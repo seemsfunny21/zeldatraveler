@@ -16,7 +16,14 @@ const MAX_QUEST_STEPS := 50000
 static func rolling_daily_average(daily_steps: Dictionary, today: String) -> float:
 	var total := 0.0
 	var count := 0
-	var cursor := Time.get_date_dict_from_system()
+	var parts := today.split("-")
+	if parts.size() != 3:
+		return DEFAULT_DAILY_TARGET
+	var cursor := {
+		"year": int(parts[0]),
+		"month": int(parts[1]),
+		"day": int(parts[2])
+	}
 	for offset in range(HISTORY_DAYS):
 		var date_key := _date_key_for_offset(cursor, offset)
 		if daily_steps.has(date_key):
