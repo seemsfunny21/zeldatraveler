@@ -8,29 +8,46 @@ var failures := 0
 
 func _initialize() -> void:
 	var registry = RegistryScript.new()
-	_check(registry.load_campaign(), "campaign JSON and counts")
+	_check(registry.load_campaign(), "campaign and dungeon data load")
 	_check(registry.chapters.size() == 13, "13 story chapters")
+	_check(registry.dungeons.size() == 3, "three Light World dungeons")
+	_check(registry.dungeons[0].get("stages", []).size() == 10, "Eastern Palace has 10 stages")
+	_check(registry.dungeons[1].get("stages", []).size() == 9, "Desert Palace has 9 stages")
+	_check(registry.dungeons[2].get("stages", []).size() == 7, "Tower of Hera has 7 stages")
 	_check(registry.heart_pieces.size() == 24, "24 heart pieces")
 	_check(registry.bottles.size() == 4, "4 bottles")
-	_check(registry.heart_containers.size() == 11, "11 heart containers")
-	_check(registry.permanent_items.size() == 22, "22 permanent items")
-	_check(registry.capacity_upgrades.size() == 2, "2 capacity goals")
 
 	var state = StateScript.new()
 	state.save_data = state._default_save()
 	state.save_data["active_quest_required_steps"] = 1000
 	state._apply_progress(2500, registry.campaign)
-	_check(state.save_data["completed_quests"].size() == 1, "first chapter completion")
-	_check(state.save_data["completed_quest_requirements"].size() == 1, "immutable completed requirement")
+	_check(state.save_data["completed_quests"].size() == 1, "chapter completion")
+	_check(state.save_data["completed_quest_requirements"].size() == 1, "completed requirement remains recorded")
 	_check(state.save_data["active_quest_index"] == 1, "chapter index advances")
-	_check(state.save_data["active_quest_progress"] == 1500, "step overflow carries to next chapter")
+	_check(state.save_data["active_quest_progress"] == 1500, "step overflow carries forward")
+
+	var reward_state = StateScript.new()
+	reward_state.save_data = reward_state._default_save()
+	reward_state.save_data["active_quest_index"] = 1
+	reward_state.save_data["active_quest_required_steps"] = 1000
+	reward_state._apply_progress(1000, registry.campaign)
+	_check(reward_state.save_data["inventory"].has("bow"), "Eastern Palace grants Bow")
+	_check(reward_state.save_data["inventory"].has("pegasus_boots"), "Eastern Palace grants Pegasus Boots")
+	_check(reward_state.save_data["inventory"].has("book_of_mudora"), "Book of Mudora available before Desert Palace")
+	reward_state.save_data["active_quest_index"] = 2
+	reward_state.save_data["active_quest_required_steps"] = 1000
+	reward_state._apply_progress(1000, registry.campaign)
+	_check(reward_state.save_data["inventory"].has("power_glove"), "Desert Palace grants Power Glove")
+	_check(reward_state.save_data["inventory"].has("magic_mirror"), "Magic Mirror available before Tower of Hera")
 
 	var first = state.recalculate_difficulty_today("2026-12-06", registry.campaign)
 	var second = state.recalculate_difficulty_today("2026-12-06", registry.campaign)
 	_check(first.get("recalculated", false), "daily calibration runs")
 	_check(not second.get("recalculated", true), "daily calibration runs once only")
+
 	print("Campaign smoke tests: %d failure(s)." % failures)
 	state.free()
+	reward_state.free()
 	registry.free()
 	quit(1 if failures > 0 else 0)
 

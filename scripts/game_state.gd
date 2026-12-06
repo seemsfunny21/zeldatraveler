@@ -5,7 +5,7 @@ signal state_changed
 
 const AdaptiveStepSystemScript = preload("res://scripts/adaptive_step_system.gd")
 const SAVE_PATH := "user://game_state.json"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 
 var save_data: Dictionary = {}
 
@@ -17,7 +17,7 @@ func _ready() -> void:
 func _default_save() -> Dictionary:
 	return {
 		"save_version": SAVE_VERSION,
-		"content_version": 2,
+		"content_version": 3,
 		"started_at": Time.get_datetime_string_from_system(),
 		"last_daily_recalculation": "",
 		"daily_target": AdaptiveStepSystemScript.DEFAULT_DAILY_TARGET,
@@ -26,6 +26,8 @@ func _default_save() -> Dictionary:
 		"daily_source_totals": {},
 		"completed_quests": [],
 		"completed_quest_requirements": {},
+		"completed_dungeons": [],
+		"claimed_chapter_entry_rewards": [],
 		"completed_checklist": [],
 		"inventory": [],
 		"unlocked_locations": ["link_house"],
@@ -76,6 +78,13 @@ func _apply_progress(step_delta: int, campaign: Dictionary) -> void:
 			if not completed.has(chapter_id):
 				completed.append(chapter_id)
 			save_data["completed_quests"] = completed
+			_grant_reward_items(chapters[index].get("rewards", []))
+			var dungeon_id := str(chapters[index].get("dungeon_id", ""))
+			if not dungeon_id.is_empty():
+				var completed_dungeons: Array = save_data.get("completed_dungeons", [])
+				if not completed_dungeons.has(dungeon_id):
+					completed_dungeons.append(dungeon_id)
+				save_data["completed_dungeons"] = completed_dungeons
 			var requirements: Dictionary = save_data.get("completed_quest_requirements", {})
 			requirements[chapter_id] = required
 			save_data["completed_quest_requirements"] = requirements
@@ -84,7 +93,34 @@ func _apply_progress(step_delta: int, campaign: Dictionary) -> void:
 			save_data["active_quest_progress"] = 0
 			save_data["active_quest_required_steps"] = 0
 			if index < chapters.size():
+				_grant_entry_rewards(chapters[index])
 				_set_requirement_for_current_chapter(campaign)
+
+
+func grant_current_chapter_entry_rewards(campaign: Dictionary) -> void:
+	var index := int(save_data.get("active_quest_index", 0))
+	var chapters: Array = campaign.get("chapters", [])
+	if index >= 0 and index < chapters.size():
+		_grant_entry_rewards(chapters[index])
+
+
+func _grant_entry_rewards(chapter: Dictionary) -> void:
+	var chapter_id := str(chapter.get("id", ""))
+	var claimed: Array = save_data.get("claimed_chapter_entry_rewards", [])
+	if claimed.has(chapter_id):
+		return
+	_grant_reward_items(chapter.get("entry_rewards", []))
+	claimed.append(chapter_id)
+	save_data["claimed_chapter_entry_rewards"] = claimed
+
+
+func _grant_reward_items(rewards: Array) -> void:
+	var inventory: Array = save_data.get("inventory", [])
+	for reward in rewards:
+		var item_id := str(reward)
+		if not inventory.has(item_id):
+			inventory.append(item_id)
+	save_data["inventory"] = inventory
 
 
 func _set_requirement_for_current_chapter(campaign: Dictionary) -> void:

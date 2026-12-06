@@ -20,6 +20,8 @@ var progress_bar: ProgressBar
 func _ready() -> void:
 	add_child(game_state)
 	registry.load_campaign()
+	game_state.grant_current_chapter_entry_rewards(registry.campaign)
+	game_state.save()
 	game_state.recalculate_difficulty_today(Time.get_date_string_from_system(), registry.campaign)
 	game_state.state_changed.connect(_refresh)
 	_build_interface()
@@ -150,12 +152,45 @@ func _render_map() -> void:
 	var current := int(game_state.save_data.get("active_quest_progress", 0))
 	var required := int(game_state.save_data.get("active_quest_required_steps", 0))
 	_add_text("Πρόοδος αποστολής: %s / %s βήματα" % [_format_number(current), _format_number(required)])
-	_add_text("Οι θέσεις στον χάρτη και η κίνηση του Link θα ενεργοποιηθούν όταν προστεθούν επαληθευμένα map coordinates και αδειοδοτημένα γραφικά.")
+	_render_active_dungeon(index, current, required)
+	_add_text("Οι ακριβείς θέσεις στον υπαίθριο χάρτη και η κίνηση του Link θα προστεθούν σε επόμενο βήμα με επαληθευμένα coordinates και αδειοδοτημένα γραφικά.")
 	_add_heading("ΣΕΙΡΑ ΠΕΡΙΠΕΤΕΙΑΣ")
 	for i in range(chapters.size()):
 		var c: Dictionary = chapters[i]
 		var marker := "✓" if i < index else ("▶" if i == index else "·")
 		_add_text("%s %02d  %s" % [marker, i + 1, str(c.get("title", ""))])
+
+
+func _render_active_dungeon(chapter_index: int, current_steps: int, required_steps: int) -> void:
+	for dungeon in registry.dungeons:
+		var chapter_id := str(dungeon.get("chapter_id", ""))
+		var dungeon_chapter_index := -1
+		for i in range(registry.chapters.size()):
+			if str(registry.chapters[i].get("id", "")) == chapter_id:
+				dungeon_chapter_index = i
+				break
+		if dungeon_chapter_index != chapter_index:
+			continue
+		_add_heading("DUNGEON · " + str(dungeon.get("name", "")))
+		var ratio := clampf(float(current_steps) / float(maxi(1, required_steps)), 0.0, 1.0)
+		var stages: Array = dungeon.get("stages", [])
+		var active_stage := 0
+		for i in range(stages.size()):
+			if ratio >= float(stages[i].get("at_percent", 0)) / 100.0:
+				active_stage = i
+		_add_text("Όροφοι: %s  ·  Πρόοδος dungeon: %d%%" % [str(dungeon.get("floors", [])), int(ratio * 100.0)])
+		for i in range(stages.size()):
+			var stage: Dictionary = stages[i]
+			var threshold := float(stage.get("at_percent", 0)) / 100.0
+			var marker := "✓" if (i < active_stage or (ratio >= 1.0 and i == stages.size() - 1)) else ("▶" if i == active_stage else "·")
+			_add_heading("%s %02d · %s · %s" % [marker, i + 1, str(stage.get("floor", "")), str(stage.get("name", ""))])
+			if i == active_stage:
+				_add_text(str(stage.get("detail", "")))
+		_add_heading("ΠΡΟΑΙΡΕΤΙΚΑ ΔΩΜΑΤΙΑ")
+		for optional_room in dungeon.get("optional_rooms", []):
+			_add_text("◇ " + str(optional_room.get("name", "")) + " — " + str(optional_room.get("detail", "")))
+		_add_text("Boss: " + str(dungeon.get("boss", "")))
+		return
 
 
 func _render_items() -> void:
@@ -175,6 +210,19 @@ func _render_items() -> void:
 
 
 func _render_quests() -> void:
+	_add_heading("DUNGEON LOG")
+	var active_index := int(game_state.save_data.get("active_quest_index", 0))
+	var completed_chapters: Array = game_state.save_data.get("completed_quests", [])
+	for dungeon in registry.dungeons:
+		var chapter_id := str(dungeon.get("chapter_id", ""))
+		var dungeon_chapter_index := -1
+		for j in range(registry.chapters.size()):
+			if str(registry.chapters[j].get("id", "")) == chapter_id:
+				dungeon_chapter_index = j
+				break
+		var dungeon_status := "ΟΛΟΚΛΗΡΩΘΗΚΕ" if completed_chapters.has(chapter_id) else ("ΕΝΕΡΓΟ" if dungeon_chapter_index == active_index else ("ΜΕΛΛΟΝΤΙΚΟ" if dungeon_chapter_index > active_index else "ΕΚΚΡΕΜΕΙ"))
+		_add_heading(str(dungeon.get("name", "")) + " · " + dungeon_status)
+		_add_text("Boss: " + str(dungeon.get("boss", "")) + " · Στάδια: " + str(dungeon.get("stages", []).size()))
 	_add_heading("ΚΥΡΙΑ ΙΣΤΟΡΙΑ — 13 ΚΕΦΑΛΑΙΑ")
 	var index := int(game_state.save_data.get("active_quest_index", 0))
 	for i in range(registry.chapters.size()):

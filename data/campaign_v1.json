@@ -1,5 +1,5 @@
 {
-  "content_version": 2,
+  "content_version": 3,
   "edition": "SNES 1991",
   "completion_targets": {
     "heart_pieces": 24,
@@ -61,7 +61,8 @@
         "pendant_courage",
         "heart_container_eastern",
         "pegasus_boots"
-      ]
+      ],
+      "dungeon_id": "eastern_palace"
     },
     {
       "id": "ch03_desert_palace",
@@ -80,10 +81,13 @@
         "Παραλαβή του Pendant of Power"
       ],
       "rewards": [
-        "book_of_mudora",
         "pendant_power",
         "heart_container_desert",
         "power_glove"
+      ],
+      "dungeon_id": "desert_palace",
+      "entry_rewards": [
+        "book_of_mudora"
       ]
     },
     {
@@ -103,10 +107,13 @@
         "Παραλαβή του Pendant of Wisdom"
       ],
       "rewards": [
-        "magic_mirror",
         "pendant_wisdom",
         "heart_container_hera",
         "moon_pearl"
+      ],
+      "dungeon_id": "tower_of_hera",
+      "entry_rewards": [
+        "magic_mirror"
       ]
     },
     {

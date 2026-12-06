@@ -60,3 +60,14 @@ The initial chapter step weights total 300,000 steps at the neutral 10,000-step 
 ## Copyright and assets
 
 No ROM, extracted sprites, screenshots, music or verbatim Nintendo dialogue are included. The app accepts licensed or user-authorized assets and independently authored text/artwork only.
+
+
+## First playable Light World dungeon routes
+
+The first three dungeons are represented as step-gated room stages in `data/dungeons_v1.json`. Stage order and puzzle/item dependencies were cross-checked against SNES walkthroughs from Thonky and Zelda Dungeon. These are original Greek summaries, not copied dialogue or Nintendo assets.
+
+- Eastern Palace: switch gate, rolling-ball corridor, map, compass, small key, Big Key, Bow chest, Eyegore key route, upper-floor switches, Armos Knights. Optional rupee/fairy detours are listed separately.
+- Desert Palace: map, first small key, compass, Big Key, Power Glove chest, optional exterior Heart Piece, later small keys, four torches, Lanmolas.
+- Tower of Hera: first key, map, flying tiles and Big Key, compass/star-switch route, Moon Pearl chest, final ascent, Moldorm.
+
+Prerequisite timing: Book of Mudora is granted when the Desert Palace chapter becomes active; Magic Mirror is granted when Tower of Hera becomes active. Eastern Palace grants Bow and Pegasus Boots after completion. Desert Palace grants Power Glove. Tower of Hera grants Moon Pearl and the third Pendant.

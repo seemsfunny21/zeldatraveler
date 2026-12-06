@@ -2,8 +2,10 @@ extends Node
 class_name ContentRegistry
 
 const CAMPAIGN_PATH := "res://data/campaign_v1.json"
+const DUNGEONS_PATH := "res://data/dungeons_v1.json"
 
 var campaign: Dictionary = {}
+var dungeons: Array = []
 var chapters: Array = []
 var heart_pieces: Array = []
 var bottles: Array = []
@@ -28,6 +30,14 @@ func load_campaign() -> bool:
 		push_error("Campaign data is not a valid JSON object.")
 		return false
 	campaign = parsed
+	if not FileAccess.file_exists(DUNGEONS_PATH):
+		push_error("Dungeon data file is missing.")
+		return false
+	var dungeon_parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DUNGEONS_PATH))
+	if not dungeon_parsed is Dictionary:
+		push_error("Dungeon data is not a valid JSON object.")
+		return false
+	dungeons = dungeon_parsed.get("dungeons", [])
 	chapters = campaign.get("chapters", [])
 	heart_pieces = campaign.get("heart_pieces", [])
 	bottles = campaign.get("bottles", [])
@@ -71,6 +81,13 @@ func validate_campaign() -> bool:
 	if capacity_upgrades.size() != 2 or permanent_completion_goals.size() != 1:
 		push_error("Campaign capacity/health completion targets are incomplete.")
 		valid = false
+	if dungeons.size() != 3:
+		push_error("Expected the first three Light World dungeons.")
+		valid = false
+	for dungeon in dungeons:
+		if str(dungeon.get("chapter_id", "")).is_empty() or dungeon.get("stages", []).is_empty():
+			push_error("A dungeon is missing its chapter link or room stages.")
+			valid = false
 	return valid
 
 
