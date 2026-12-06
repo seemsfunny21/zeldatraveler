@@ -4,38 +4,110 @@ class_name GameState
 signal state_changed
 
 const SAVE_PATH := "user://game_state.json"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 
-var save_data: Dictionary = {
-	"save_version": SAVE_VERSION,
-	"started_at": "",
-	"last_daily_recalculation": "",
-	"total_steps": 0,
-	"daily_steps": {},
-	"completed_quests": [],
-	"inventory": [],
-	"unlocked_locations": ["link_house"],
-	"active_quest_id": "",
-	"dialogue_history": []
-}
+var save_data: Dictionary = {}
 
 
-func add_synced_steps(day_key: String, steps: int) -> void:
-	if steps <= 0:
-		return
-	var daily: Dictionary = save_data.get("daily_steps", {})
-	daily[day_key] = int(daily.get(day_key, 0)) + steps
-	save_data["daily_steps"] = daily
-	save_data["total_steps"] = int(save_data.get("total_steps", 0)) + steps
+func _ready() -> void:
+	load_save()
+
+
+func _default_save() -> Dictionary:
+	return {
+		"save_version": SAVE_VERSION,
+		"content_version": 1,
+		"started_at": Time.get_datetime_string_from_system(),
+		"last_daily_recalculation": "",
+		"daily_target": AdaptiveStepSystem.DEFAULT_DAILY_TARGET,
+		"total_steps": 0,
+		"daily_steps": {},
+		"daily_source_totals": {},
+		"completed_quests": [],
+		"completed_checklist": [],
+		"inventory": [],
+		"unlocked_locations": ["link_house"],
+		"active_quest_index": 0,
+		"active_quest_progress": 0,
+		"active_quest_required_steps": 0,
+		"dialogue_history": []
+	}
+
+
+func sync_daily_total(day_key: String, source_id: String, cumulative_steps: int, campaign: Dictionary) -> int:
+	if day_key.is_empty() or source_id.is_empty() or cumulative_steps < 0:
+		return 0
+	var totals: Dictionary = save_data.get("daily_source_totals", {})
+	var source_key := day_key + ":" + source_id
+	var previous := int(totals.get(source_key, 0))
+	var delta := maxi(0, cumulative_steps - previous)
+	totals[source_key] = maxi(previous, cumulative_steps)
+	save_data["daily_source_totals"] = totals
+	if delta > 0:
+		var daily: Dictionary = save_data.get("daily_steps", {})
+		daily[day_key] = int(daily.get(day_key, 0)) + delta
+		save_data["daily_steps"] = daily
+		save_data["total_steps"] = int(save_data.get("total_steps", 0)) + delta
+		_apply_progress(delta, campaign)
 	save()
 	state_changed.emit()
+	return delta
 
 
-func complete_quest(quest_id: String) -> void:
-	var completed: Array = save_data.get("completed_quests", [])
-	if not completed.has(quest_id):
-		completed.append(quest_id)
-	save_data["completed_quests"] = completed
+func _apply_progress(step_delta: int, campaign: Dictionary) -> void:
+	var chapters: Array = campaign.get("chapters", [])
+	var index := int(save_data.get("active_quest_index", 0))
+	if index >= chapters.size():
+		return
+	if int(save_data.get("active_quest_required_steps", 0)) <= 0:
+		_set_requirement_for_current_chapter(campaign)
+	save_data["active_quest_progress"] = int(save_data.get("active_quest_progress", 0)) + step_delta
+	var required := int(save_data.get("active_quest_required_steps", 0))
+	if required > 0 and int(save_data["active_quest_progress"]) >= required:
+		var completed: Array = save_data.get("completed_quests", [])
+		var chapter_id := str(chapters[index].get("id", ""))
+		if not completed.has(chapter_id):
+			completed.append(chapter_id)
+		save_data["completed_quests"] = completed
+		save_data["active_quest_index"] = index + 1
+		save_data["active_quest_progress"] = 0
+		save_data["active_quest_required_steps"] = 0
+		_set_requirement_for_current_chapter(campaign)
+
+
+func _set_requirement_for_current_chapter(campaign: Dictionary) -> void:
+	var chapters: Array = campaign.get("chapters", [])
+	var index := int(save_data.get("active_quest_index", 0))
+	if index >= chapters.size():
+		save_data["active_quest_required_steps"] = 0
+		return
+	var base_steps := int(chapters[index].get("base_steps", 10000))
+	var target := float(save_data.get("daily_target", AdaptiveStepSystem.DEFAULT_DAILY_TARGET))
+	save_data["active_quest_required_steps"] = AdaptiveStepSystem.scale_future_quest_steps(base_steps, target)
+
+
+func recalculate_difficulty_today(today: String, campaign: Dictionary) -> Dictionary:
+	var last_day := str(save_data.get("last_daily_recalculation", ""))
+	var result := AdaptiveStepSystem.recalculate_for_day(
+		today,
+		last_day,
+		save_data.get("daily_steps", {}),
+		float(save_data.get("daily_target", AdaptiveStepSystem.DEFAULT_DAILY_TARGET))
+	)
+	if bool(result.get("recalculated", false)):
+		save_data["daily_target"] = float(result.get("daily_target", AdaptiveStepSystem.DEFAULT_DAILY_TARGET))
+		save_data["last_daily_recalculation"] = today
+		_set_requirement_for_current_chapter(campaign)
+		save()
+		state_changed.emit()
+	return result
+
+
+func complete_checklist_item(item_id: String) -> void:
+	var completed: Array = save_data.get("completed_checklist", [])
+	if not completed.has(item_id):
+		completed.append(item_id)
+	save_data["completed_checklist"] = completed
 	save()
 	state_changed.emit()
 
@@ -59,12 +131,24 @@ func save() -> void:
 
 func load_save() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
+		save_data = _default_save()
+		save()
 		return
 	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if file == null:
 		push_error("Unable to open save file.")
+		save_data = _default_save()
 		return
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if parsed is Dictionary and int(parsed.get("save_version", 0)) == SAVE_VERSION:
-		save_data = parsed
-		state_changed.emit()
+	if parsed is Dictionary:
+		var old_data: Dictionary = parsed
+		var defaults := _default_save()
+		for key in defaults:
+			if not old_data.has(key):
+				old_data[key] = defaults[key]
+		old_data["save_version"] = SAVE_VERSION
+		save_data = old_data
+	else:
+		save_data = _default_save()
+	save()
+	state_changed.emit()

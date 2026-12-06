@@ -1,28 +1,22 @@
 # A Link to the Past — Step Adventure
 
-A fresh Godot 4 project for a step-powered, chapter-based adventure based on the SNES (1991) edition of *The Legend of Zelda: A Link to the Past*.
+Godot 4.3 foundation and first playable campaign-data milestone for the SNES (1991) edition.
 
-## Current foundation
+## Implemented
+- Five-tab game UI: Map, Items, Main Quests, Side Quests and Dialogues.
+- Machine-readable campaign data with 13 canonical story chapters.
+- Completion checklist: 24 Heart Pieces, 4 Bottles, 3 Pendants, 7 Crystals, 11 Heart Containers, 8 equipment upgrades, 22 permanent items, 5 side quests/minigames and 5 story milestones.
+- Local JSON save with version migration and campaign version tracking.
+- Daily cumulative step-sync interface that applies only positive deltas, avoiding duplicate counting when a device resends the same daily total.
+- Personalized chapter step requirements based on a seven-day rolling average, recalculated once per local day.
+- Completed chapters retain their recorded requirements; daily recalibration changes only the active/future chapter requirement.
 
-- Godot 4 project structure, designed for a 2D pixel-art experience.
-- Main screen with the five agreed sections: Map, Items, Main Quests, Side Quests, and Dialogues.
-- Data-driven content registry, ready for verified map locations, quest chains, items, side quests, and dialogue.
-- Persistent game-state model.
-- Adaptive step requirement engine:
-  - recalculates once per local game day, not on every sync;
-  - uses a rolling seven-day activity average;
-  - changes only future quest requirements;
-  - clamps daily changes and minimum/maximum requirements.
-- A placeholder map presentation. No copyrighted game assets are bundled.
+## Current limitations
+- The map is a textual route view, not yet a coordinate-accurate interactive Light/Dark World map.
+- The step-sync method is ready for an Android Health Connect / sensor adapter, but no native Android source is wired yet. The UI does not pretend that steps are connected.
+- Chapter weights are provisional pacing values for an approximately 30-day experience, not in-game distances.
+- The Master Walkthrough is a verified chapter/checklist baseline, not yet a room-by-room 100% route. See [docs/MASTER_WALKTHROUGH.md](docs/MASTER_WALKTHROUGH.md).
+- No Nintendo ROM data, extracted artwork, screenshots, music or verbatim dialogue are bundled.
 
-## Important content note
-
-The project does not include Nintendo ROM data, extracted sprites, screenshots, music, maps, or dialogue text. Original screenshots or other copyrighted material must only be added where the project owner has the necessary rights or permission. Until then, the project uses neutral placeholders and original UI.
-
-## Run locally
-
-1. Install Godot 4.3 or newer.
-2. Open this folder in Godot using `project.godot`.
-3. Run `Main.tscn`.
-
-The current repository is the clean foundation only. The complete verified 100% campaign, map data, authentic item catalogue, dialogue sequence, Android step-source integration, and Android export are subsequent implementation stages.
+## Run
+Open `project.godot` in Godot 4.3+ and run `scenes/Main.tscn`.

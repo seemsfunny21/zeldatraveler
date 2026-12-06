@@ -1,115 +1,258 @@
 extends Control
 
 const NAV_ITEMS := [
-	{"id": "map", "label": "ΧΑΡΤΗΣ"},
-	{"id": "items", "label": "ΑΝΤΙΚΕΙΜΕΝΑ"},
-	{"id": "quests", "label": "ΑΠΟΣΤΟΛΕΣ"},
-	{"id": "side_quests", "label": "SIDE-QUESTS"},
-	{"id": "dialogues", "label": "ΔΙΑΛΟΓΟΙ"}
+	{"id":"map","label":"ΧΑΡΤΗΣ"},
+	{"id":"items","label":"ΑΝΤΙΚΕΙΜΕΝΑ"},
+	{"id":"quests","label":"ΑΠΟΣΤΟΛΕΣ"},
+	{"id":"side_quests","label":"SIDE-QUESTS"},
+	{"id":"dialogues","label":"ΔΙΑΛΟΓΟΙ"}
 ]
 
 var active_section := "map"
-var section_content: Label
-var map_status: Label
+var registry := ContentRegistry.new()
+var game_state := GameState.new()
+var body: VBoxContainer
+var title_label: Label
+var status_label: Label
+var progress_bar: ProgressBar
 
 
 func _ready() -> void:
+	add_child(game_state)
+	registry.load_campaign()
+	game_state.recalculate_difficulty_today(Time.get_date_string_from_system(), registry.campaign)
+	game_state.state_changed.connect(_refresh)
 	_build_interface()
+	_refresh()
 
 
 func _build_interface() -> void:
 	var background := ColorRect.new()
-	background.color = Color("#091426")
+	background.color = Color("#081321")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	var layout := VBoxContainer.new()
-	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layout.add_theme_constant_override("separation", 6)
-	layout.add_theme_constant_override("margin_left", 8)
-	layout.add_theme_constant_override("margin_right", 8)
-	layout.add_theme_constant_override("margin_top", 8)
-	layout.add_theme_constant_override("margin_bottom", 8)
-	add_child(layout)
+	var root := VBoxContainer.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_theme_constant_override("separation", 5)
+	root.add_theme_constant_override("margin_left", 7)
+	root.add_theme_constant_override("margin_right", 7)
+	root.add_theme_constant_override("margin_top", 6)
+	root.add_theme_constant_override("margin_bottom", 6)
+	add_child(root)
 
-	var heading := Label.new()
-	heading.text = "A LINK TO THE PAST  ·  STEP ADVENTURE"
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_color_override("font_color", Color("#e7d9a5"))
-	heading.add_theme_font_size_override("font_size", 11)
-	layout.add_child(heading)
+	var header := Label.new()
+	header.text = "A LINK TO THE PAST  ·  SNES 1991"
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.add_theme_color_override("font_color", Color("#e8d9a6"))
+	header.add_theme_font_size_override("font_size", 11)
+	root.add_child(header)
 
-	var map_panel := PanelContainer.new()
-	map_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var map_style := StyleBoxFlat.new()
-	map_style.bg_color = Color("#172b35")
-	map_style.border_color = Color("#56745c")
-	map_style.set_border_width_all(1)
-	map_style.set_corner_radius_all(3)
-	map_panel.add_theme_stylebox_override("panel", map_style)
-	layout.add_child(map_panel)
+	title_label = Label.new()
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.add_theme_color_override("font_color", Color("#f4f0dc"))
+	title_label.add_theme_font_size_override("font_size", 10)
+	root.add_child(title_label)
 
-	var map_stack := VBoxContainer.new()
-	map_stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	map_stack.add_theme_constant_override("separation", 8)
-	map_panel.add_child(map_stack)
+	status_label = Label.new()
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_label.add_theme_color_override("font_color", Color("#b7c9bd"))
+	status_label.add_theme_font_size_override("font_size", 8)
+	root.add_child(status_label)
 
-	var map_title := Label.new()
-	map_title.text = "WORLD MAP"
-	map_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	map_title.add_theme_color_override("font_color", Color("#e7d9a5"))
-	map_title.add_theme_font_size_override("font_size", 12)
-	map_stack.add_child(map_title)
-
-	map_status = Label.new()
-	map_status.text = "Map data and licensed artwork will be added in the content stage."
-	map_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	map_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	map_status.add_theme_color_override("font_color", Color("#d6e0d4"))
-	map_status.add_theme_font_size_override("font_size", 9)
-	map_stack.add_child(map_status)
+	progress_bar = ProgressBar.new()
+	progress_bar.custom_minimum_size = Vector2(0, 7)
+	progress_bar.show_percentage = false
+	root.add_child(progress_bar)
 
 	var nav := HBoxContainer.new()
-	nav.add_theme_constant_override("separation", 3)
-	layout.add_child(nav)
-
+	nav.add_theme_constant_override("separation", 2)
+	root.add_child(nav)
 	for item in NAV_ITEMS:
 		var button := Button.new()
 		button.text = item.label
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(0, 29)
-		button.add_theme_font_size_override("font_size", 8)
+		button.custom_minimum_size = Vector2(0, 25)
+		button.add_theme_font_size_override("font_size", 7)
 		button.pressed.connect(_on_navigation_pressed.bind(item.id))
 		nav.add_child(button)
 
-	var content_panel := PanelContainer.new()
-	var content_style := StyleBoxFlat.new()
-	content_style.bg_color = Color("#101e32")
-	content_style.border_color = Color("#304762")
-	content_style.set_border_width_all(1)
-	content_style.set_corner_radius_all(3)
-	content_panel.add_theme_stylebox_override("panel", content_style)
-	layout.add_child(content_panel)
+	var panel := PanelContainer.new()
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#122438")
+	style.border_color = Color("#47665a")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	panel.add_theme_stylebox_override("panel", style)
+	root.add_child(panel)
 
-	section_content = Label.new()
-	section_content.text = "Ο Link θα εμφανίζεται εδώ στον χάρτη."
-	section_content.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	section_content.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	section_content.add_theme_color_override("font_color", Color("#f0ead8"))
-	section_content.add_theme_font_size_override("font_size", 9)
-	content_panel.add_child(section_content)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_child(scroll)
+	body = VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 5)
+	scroll.add_child(body)
+
+
+func _refresh() -> void:
+	if not is_node_ready() or body == null:
+		return
+	var total := int(game_state.save_data.get("total_steps", 0))
+	var target := int(game_state.save_data.get("daily_target", 10000.0))
+	var index := int(game_state.save_data.get("active_quest_index", 0))
+	var chapters: Array = registry.chapters
+	var complete_count := mini(index, chapters.size())
+	title_label.text = "ΚΕΦΑΛΑΙΑ %d / %d  ·  ΣΥΝΟΛΙΚΑ ΒΗΜΑΤΑ %s" % [complete_count, chapters.size(), _format_number(total)]
+	status_label.text = "Ημερήσιος στόχος προσαρμογής: %s βήματα  ·  έκδοση περιεχομένου %d" % [_format_number(target), int(registry.campaign.get("content_version", 1))]
+	if index < chapters.size():
+		var chapter: Dictionary = chapters[index]
+		var required := int(game_state.save_data.get("active_quest_required_steps", 0))
+		var current := int(game_state.save_data.get("active_quest_progress", 0))
+		progress_bar.max_value = maxi(1, required)
+		progress_bar.value = current
+		title_label.text += "  ·  %d%%" % int(100.0 * float(current) / float(maxi(1, required)))
+	else:
+		progress_bar.max_value = 1
+		progress_bar.value = 1
+	_render_section()
 
 
 func _on_navigation_pressed(section_id: String) -> void:
 	active_section = section_id
-	match section_id:
-		"map":
-			section_content.text = "Χάρτης: θέση Link, διαδρομή και σημεία ενδιαφέροντος."
-		"items":
-			section_content.text = "Αντικείμενα: inventory και αναβαθμίσεις."
-		"quests":
-			section_content.text = "Αποστολές: κύρια ιστορία και πρόοδος."
-		"side_quests":
-			section_content.text = "Side-quests: προαιρετικές αποστολές και μυστικά."
-		"dialogues":
-			section_content.text = "Διάλογοι: ιστορικό συναντήσεων και σκηνών."
+	_render_section()
+
+
+func _render_section() -> void:
+	for child in body.get_children():
+		child.queue_free()
+	match active_section:
+		"map": _render_map()
+		"items": _render_items()
+		"quests": _render_quests()
+		"side_quests": _render_side_quests()
+		"dialogues": _render_dialogues()
+
+
+func _render_map() -> void:
+	_add_heading("HYRULE — LIGHT WORLD / DARK WORLD")
+	var index := int(game_state.save_data.get("active_quest_index", 0))
+	var chapters: Array = registry.chapters
+	if index >= chapters.size():
+		_add_text("Η κύρια ιστορία ολοκληρώθηκε. Έλεγξε τη λίστα 100% για όσα συλλεκτικά απομένουν.")
+		return
+	var chapter: Dictionary = chapters[index]
+	_add_heading("ΤΡΕΧΟΥΣΑ ΠΕΡΙΟΧΗ: " + str(chapter.get("location", "Unknown")))
+	_add_text("◆ LINK  →  " + str(chapter.get("title", "")))
+	_add_text(str(chapter.get("summary", "")))
+	_add_text("Boss / στόχος: " + str(chapter.get("boss", "—")))
+	var current := int(game_state.save_data.get("active_quest_progress", 0))
+	var required := int(game_state.save_data.get("active_quest_required_steps", 0))
+	_add_text("Πρόοδος αποστολής: %s / %s βήματα" % [_format_number(current), _format_number(required)])
+	_add_text("Οι θέσεις στον χάρτη και η κίνηση του Link θα ενεργοποιηθούν όταν προστεθούν επαληθευμένα map coordinates και αδειοδοτημένα γραφικά.")
+	_add_heading("ΣΕΙΡΑ ΠΕΡΙΠΕΤΕΙΑΣ")
+	for i in range(chapters.size()):
+		var c: Dictionary = chapters[i]
+		var marker := "✓" if i < index else ("▶" if i == index else "·")
+		_add_text("%s %02d  %s" % [marker, i + 1, str(c.get("title", ""))])
+
+
+func _render_items() -> void:
+	_add_heading("ΑΝΤΙΚΕΙΜΕΝΑ ΚΑΙ ΑΝΑΒΑΘΜΙΣΕΙΣ")
+	_add_heading("ΒΑΣΙΚΟΣ ΕΞΟΠΛΙΣΜΟΣ")
+	for item in registry.permanent_items:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+	_add_heading("ΑΝΑΒΑΘΜΙΣΕΙΣ")
+	for item in registry.equipment_upgrades:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+	_add_heading("ΜΠΟΥΚΑΛΙΑ")
+	for item in registry.bottles:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+	_add_heading("MAGIC / MEDALLIONS")
+	for item in registry.magic_and_medallions:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+
+
+func _render_quests() -> void:
+	_add_heading("ΚΥΡΙΑ ΙΣΤΟΡΙΑ — 13 ΚΕΦΑΛΑΙΑ")
+	var index := int(game_state.save_data.get("active_quest_index", 0))
+	for i in range(registry.chapters.size()):
+		var chapter: Dictionary = registry.chapters[i]
+		var status := "ΟΛΟΚΛΗΡΩΘΗΚΕ" if i < index else ("ΕΝΕΡΓΟ" if i == index else "ΚΛΕΙΔΩΜΕΝΟ")
+		_add_heading("%02d · %s · %s" % [i + 1, str(chapter.get("title", "")), status])
+		_add_text(str(chapter.get("summary", "")))
+		for objective in chapter.get("objectives", []):
+			_add_text("  • " + str(objective))
+
+
+func _render_side_quests() -> void:
+	_add_heading("100% CHECKLIST")
+	_add_heading("PIECES OF HEART — 24")
+	for item in registry.heart_pieces:
+		_add_check_item(str(item.get("id", "")), "%02d · %s — %s" % [int(item.get("number", 0)), str(item.get("name", "")), str(item.get("location", ""))])
+	_add_heading("SIDE QUESTS / MINI-GAMES")
+	for item in registry.side_quests:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+	_add_heading("HEART CONTAINERS — 11")
+	for item in registry.heart_containers:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+	_add_heading("PENDANTS — 3")
+	for item in registry.pendants:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+	_add_heading("CRYSTALS — 7")
+	for item in registry.crystals:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+	_add_heading("STORY MILESTONES")
+	for item in registry.story_milestones:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+
+
+func _render_dialogues() -> void:
+	_add_heading("ΔΙΑΛΟΓΟΙ ΚΑΙ ΣΚΗΝΕΣ")
+	_add_text("Το ιστορικό σκηνών θα καταγράφεται εδώ καθώς ξεκλειδώνονται τα κεφάλαια.")
+	_add_text("Δεν έχουν εισαχθεί αυθεντικά κείμενα ή screenshots της Nintendo. Θα προστεθούν μόνο assets για τα οποία υπάρχει άδεια χρήσης ή πρωτότυπο υλικό.")
+
+
+func _add_heading(value: String) -> void:
+	var label := Label.new()
+	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Color("#e8d9a6"))
+	label.add_theme_font_size_override("font_size", 9)
+	body.add_child(label)
+
+
+func _add_text(value: String) -> void:
+	var label := Label.new()
+	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Color("#d5e0dc"))
+	label.add_theme_font_size_override("font_size", 8)
+	body.add_child(label)
+
+
+func _add_check_item(item_id: String, label_text: String) -> void:
+	var button := Button.new()
+	var done: Array = game_state.save_data.get("completed_checklist", [])
+	button.text = ("✓  " if done.has(item_id) else "□  ") + label_text
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 8)
+	button.pressed.connect(_toggle_check_item.bind(item_id))
+	body.add_child(button)
+
+
+func _toggle_check_item(item_id: String) -> void:
+	var done: Array = game_state.save_data.get("completed_checklist", [])
+	if done.has(item_id):
+		done.erase(item_id)
+	else:
+		done.append(item_id)
+	game_state.save_data["completed_checklist"] = done
+	game_state.save()
+	game_state.state_changed.emit()
+
+
+func _format_number(value: int) -> String:
+	return String.num_int64(value)

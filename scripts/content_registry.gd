@@ -1,41 +1,74 @@
 extends Node
 class_name ContentRegistry
 
-## Content is data-driven so new chapters can be delivered in later app updates.
-## Populate only after the SNES 1991 route has been fully researched and checked.
-## Do not bundle copyrighted ROM-extracted data or artwork without permission.
+const CAMPAIGN_PATH := "res://data/campaign_v1.json"
 
-var locations: Dictionary = {}
-var items: Dictionary = {}
-var main_quests: Dictionary = {}
-var side_quests: Dictionary = {}
-var dialogues: Dictionary = {}
-var chapters: Array[Dictionary] = []
-
-
-func register_location(data: Dictionary) -> void:
-	_register_unique(locations, data, "id")
-
-
-func register_item(data: Dictionary) -> void:
-	_register_unique(items, data, "id")
+var campaign: Dictionary = {}
+var chapters: Array = []
+var heart_pieces: Array = []
+var bottles: Array = []
+var magic_and_medallions: Array = []
+var equipment_upgrades: Array = []
+var pendants: Array = []
+var crystals: Array = []
+var heart_containers: Array = []
+var permanent_items: Array = []
+var side_quests: Array = []
+var story_milestones: Array = []
 
 
-func register_main_quest(data: Dictionary) -> void:
-	_register_unique(main_quests, data, "id")
+func load_campaign() -> bool:
+	if not FileAccess.file_exists(CAMPAIGN_PATH):
+		push_error("Campaign data file is missing.")
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CAMPAIGN_PATH))
+	if not parsed is Dictionary:
+		push_error("Campaign data is not a valid JSON object.")
+		return false
+	campaign = parsed
+	chapters = campaign.get("chapters", [])
+	heart_pieces = campaign.get("heart_pieces", [])
+	bottles = campaign.get("bottles", [])
+	magic_and_medallions = campaign.get("magic_and_medallions", [])
+	equipment_upgrades = campaign.get("equipment_upgrades", [])
+	pendants = campaign.get("pendants", [])
+	crystals = campaign.get("crystals", [])
+	heart_containers = campaign.get("heart_containers", [])
+	permanent_items = campaign.get("permanent_items", [])
+	side_quests = campaign.get("side_quests", [])
+	story_milestones = campaign.get("story_milestones", [])
+	return validate_campaign()
 
 
-func register_side_quest(data: Dictionary) -> void:
-	_register_unique(side_quests, data, "id")
+func validate_campaign() -> bool:
+	var valid := true
+	var ids := {}
+	for chapter in chapters:
+		var chapter_id := str(chapter.get("id", ""))
+		if chapter_id.is_empty() or ids.has(chapter_id):
+			push_error("Campaign has a missing or duplicate chapter id: %s" % chapter_id)
+			valid = false
+		ids[chapter_id] = true
+	if chapters.size() != 13:
+		push_error("Expected 13 canonical story chapters, got %d." % chapters.size())
+		valid = false
+	if heart_pieces.size() != 24:
+		push_error("Expected 24 heart pieces, got %d." % heart_pieces.size())
+		valid = false
+	if bottles.size() != 4 or pendants.size() != 3 or crystals.size() != 7:
+		push_error("Campaign collectible target counts do not match the SNES checklist.")
+		valid = false
+	return valid
 
 
-func register_dialogue(data: Dictionary) -> void:
-	_register_unique(dialogues, data, "id")
+func get_chapter_by_id(chapter_id: String) -> Dictionary:
+	for chapter in chapters:
+		if str(chapter.get("id", "")) == chapter_id:
+			return chapter
+	return {}
 
 
-func _register_unique(target: Dictionary, data: Dictionary, key_name: String) -> void:
-	var identifier := str(data.get(key_name, "")).strip_edges()
-	if identifier.is_empty():
-		push_error("Content record is missing its '%s'." % key_name)
-		return
-	target[identifier] = data.duplicate(true)
+func get_chapter(index: int) -> Dictionary:
+	if index < 0 or index >= chapters.size():
+		return {}
+	return chapters[index]
