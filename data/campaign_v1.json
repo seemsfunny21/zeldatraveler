@@ -23,7 +23,7 @@
       "world": "light",
       "location": "Hyrule Castle / Sanctuary",
       "boss": "Ball and Chain Trooper",
-      "base_steps": 16000,
+      "base_steps": 17000,
       "summary": "Ακολούθησε το κάλεσμα της Zelda, μπες στο κάστρο, βρες τον θείο σου, πάρε το σπαθί και την ασπίδα, ελευθέρωσε τη Zelda και οδήγησέ την στο Sanctuary.",
       "objectives": [
         "Είσοδος στο Hyrule Castle",
@@ -47,7 +47,7 @@
       "world": "light",
       "location": "Eastern Palace",
       "boss": "Armos Knights",
-      "base_steps": 18000,
+      "base_steps": 19000,
       "summary": "Βρες τον Sahasrahla, εξασφάλισε πρόσβαση στο Eastern Palace, ολοκλήρωσε το dungeon και νίκησε τους Armos Knights.",
       "objectives": [
         "Συνάντηση με τον Sahasrahla",
@@ -70,7 +70,7 @@
       "world": "light",
       "location": "Desert of Mystery / Desert Palace",
       "boss": "Lanmolas",
-      "base_steps": 18000,
+      "base_steps": 19000,
       "summary": "Απόκτησε το Book of Mudora, άνοιξε την είσοδο του Desert Palace και νίκησε τους Lanmolas.",
       "objectives": [
         "Απόκτηση του Book of Mudora",
@@ -93,7 +93,7 @@
       "world": "light",
       "location": "Death Mountain / Tower of Hera",
       "boss": "Moldorm",
-      "base_steps": 18000,
+      "base_steps": 19000,
       "summary": "Ανέβα στο Death Mountain, απόκτησε το Magic Mirror, ολοκλήρωσε το Tower of Hera και νίκησε τον Moldorm.",
       "objectives": [
         "Πρόσβαση στο Death Mountain",
@@ -116,7 +116,7 @@
       "world": "light",
       "location": "Lost Woods / Hyrule Castle Tower",
       "boss": "Agahnim",
-      "base_steps": 18000,
+      "base_steps": 19000,
       "summary": "Συγκέντρωσε τα τρία Pendants, τράβηξε το Master Sword από το Lost Woods και σταμάτησε τον Agahnim στον πύργο του κάστρου.",
       "objectives": [
         "Συγκέντρωση και των τριών Pendants",
@@ -136,7 +136,7 @@
       "world": "dark",
       "location": "Dark World / Palace of Darkness",
       "boss": "Helmasaur King",
-      "base_steps": 26000,
+      "base_steps": 28000,
       "summary": "Πέρασε στον Dark World, εξασφάλισε το Moon Pearl και ολοκλήρωσε το Palace of Darkness.",
       "objectives": [
         "Είσοδος στον Dark World",
@@ -158,7 +158,7 @@
       "world": "dark",
       "location": "Dark World / Swamp Palace",
       "boss": "Arrghus",
-      "base_steps": 24000,
+      "base_steps": 26000,
       "summary": "Ενεργοποίησε τη ροή του νερού από τον Light World, μπες στο Swamp Palace και νίκησε τον Arrghus.",
       "objectives": [
         "Ενεργοποίηση floodgate",
@@ -180,7 +180,7 @@
       "world": "dark",
       "location": "Dark World / Skull Woods",
       "boss": "Mothula",
-      "base_steps": 24000,
+      "base_steps": 26000,
       "summary": "Εξερεύνησε τα επιμέρους τμήματα του Skull Woods, βρες το Fire Rod και νίκησε τη Mothula.",
       "objectives": [
         "Είσοδος στα τμήματα του Skull Woods",
@@ -202,7 +202,7 @@
       "world": "dark",
       "location": "Village of Outcasts / Thieves’ Town",
       "boss": "Blind",
-      "base_steps": 24000,
+      "base_steps": 26000,
       "summary": "Εξερεύνησε το Thieves’ Town, απελευθέρωσε την αιχμάλωτη και αποκάλυψε την πραγματική ταυτότητα του Blind.",
       "objectives": [
         "Είσοδος στο Thieves’ Town",
@@ -224,7 +224,7 @@
       "world": "dark",
       "location": "Dark World / Ice Palace",
       "boss": "Kholdstare",
-      "base_steps": 24000,
+      "base_steps": 26000,
       "summary": "Απόκτησε πρόσβαση στο Ice Palace με τα Flippers και το Blue Potion/Fire Rod strategy, βρες το Blue Mail και νίκησε τον Kholdstare.",
       "objectives": [
         "Πρόσβαση στο Ice Palace",
@@ -246,7 +246,7 @@
       "world": "dark",
       "location": "Dark World / Misery Mire",
       "boss": "Vitreous",
-      "base_steps": 24000,
+      "base_steps": 26000,
       "summary": "Ενεργοποίησε την πρόσβαση στο Misery Mire με το Ether Medallion και ολοκλήρωσε το dungeon.",
       "objectives": [
         "Απόκτηση Ether Medallion",
@@ -268,7 +268,7 @@
       "world": "dark",
       "location": "Dark World / Turtle Rock",
       "boss": "Trinexx",
-      "base_steps": 22000,
+      "base_steps": 24000,
       "summary": "Άνοιξε το Turtle Rock με το Quake Medallion, εξερεύνησε το dungeon, απόκτησε το Mirror Shield και νίκησε τον Trinexx.",
       "objectives": [
         "Απόκτηση Quake Medallion",
@@ -290,7 +290,7 @@
       "world": "dark",
       "location": "Ganon’s Tower / Pyramid of Power",
       "boss": "Agahnim 2 / Ganon",
-      "base_steps": 22000,
+      "base_steps": 25000,
       "summary": "Ολοκλήρωσε το Ganon’s Tower, νίκησε ξανά τον Agahnim και αντιμετώπισε τον Ganon στην Pyramid of Power.",
       "objectives": [
         "Είσοδος στο Ganon’s Tower με τα επτά Crystals",
