@@ -2,7 +2,7 @@
 extends EditorExportPlugin
 
 
-func _get_android_libraries(_platform: EditorExportPlatform) -> PackedStringArray:
+func _get_android_libraries(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
 	return PackedStringArray(["res://addons/health_connect/bin/health-connect-plugin-release.aar"])
 
 

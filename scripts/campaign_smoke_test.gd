@@ -58,6 +58,7 @@ func _initialize() -> void:
 	_check(not second.get("recalculated", true), "daily calibration runs once only")
 
 	print("Campaign smoke tests: %d failure(s)." % failures)
+	sync_state.free()
 	state.free()
 	reward_state.free()
 	registry.free()
