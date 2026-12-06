@@ -15,8 +15,6 @@ var heart_containers: Array = []
 var permanent_items: Array = []
 var side_quests: Array = []
 var story_milestones: Array = []
-var capacity_upgrades: Array = []
-var permanent_completion_goals: Array = []
 
 
 func load_campaign() -> bool:
@@ -39,8 +37,6 @@ func load_campaign() -> bool:
 	permanent_items = campaign.get("permanent_items", [])
 	side_quests = campaign.get("side_quests", [])
 	story_milestones = campaign.get("story_milestones", [])
-	capacity_upgrades = campaign.get("capacity_upgrades", [])
-	permanent_completion_goals = campaign.get("permanent_completion_goals", [])
 	return validate_campaign()
 
 
@@ -67,9 +63,6 @@ func validate_campaign() -> bool:
 		valid = false
 	if permanent_items.size() != 22 or side_quests.size() != 5 or story_milestones.size() != 5:
 		push_error("Campaign item/side-quest/story target counts do not match the SNES checklist.")
-		valid = false
-	if capacity_upgrades.size() != 2 or permanent_completion_goals.size() != 1:
-		push_error("Campaign capacity/health completion targets are incomplete.")
 		valid = false
 	return valid
 

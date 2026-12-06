@@ -8,8 +8,6 @@ func _initialize() -> void:
 	assert(registry.bottles.size() == 4)
 	assert(registry.heart_containers.size() == 11)
 	assert(registry.permanent_items.size() == 22)
-	assert(registry.capacity_upgrades.size() == 2)
-	assert(registry.permanent_completion_goals.size() == 1)
 
 	var state := GameState.new()
 	state.save_data = state._default_save()

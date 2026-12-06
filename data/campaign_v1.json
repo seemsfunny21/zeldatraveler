@@ -33,7 +33,10 @@
         "Μεταφορά της Zelda στο Sanctuary"
       ],
       "rewards": [
-        "sanctuary_heart_container"
+        "sanctuary_heart_container",
+        "lantern",
+        "fighter_sword",
+        "fighter_shield"
       ],
       "source_note": "Opening sequence; story order cross-checked against the SNES walkthrough references."
     },
@@ -56,7 +59,8 @@
       "rewards": [
         "bow",
         "pendant_courage",
-        "heart_container_eastern"
+        "heart_container_eastern",
+        "pegasus_boots"
       ]
     },
     {
@@ -78,7 +82,8 @@
       "rewards": [
         "book_of_mudora",
         "pendant_power",
-        "heart_container_desert"
+        "heart_container_desert",
+        "power_glove"
       ]
     },
     {
@@ -100,7 +105,8 @@
       "rewards": [
         "magic_mirror",
         "pendant_wisdom",
-        "heart_container_hera"
+        "heart_container_hera",
+        "moon_pearl"
       ]
     },
     {
@@ -140,7 +146,6 @@
         "Απελευθέρωση της πρώτης Maiden"
       ],
       "rewards": [
-        "moon_pearl",
         "hammer",
         "crystal_1",
         "heart_container_pod"
@@ -208,7 +213,8 @@
       ],
       "rewards": [
         "crystal_4",
-        "heart_container_thieves"
+        "heart_container_thieves",
+        "titan_mitt"
       ]
     },
     {

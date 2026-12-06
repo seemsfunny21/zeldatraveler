@@ -39,7 +39,6 @@ The campaign dataset tracks:
 - 3 Medallions plus the Mad Batter Half-Magic upgrade.
 - 8 equipment upgrades.
 - 22 permanent inventory items.
-- Maximum health (20 hearts), maximum Bomb capacity (50) and Arrow capacity (70).
 - 5 named side quests/minigames.
 - 5 major story milestones.
 

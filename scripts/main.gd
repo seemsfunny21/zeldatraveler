@@ -105,7 +105,7 @@ func _refresh() -> void:
 	var chapters: Array = registry.chapters
 	var complete_count := mini(index, chapters.size())
 	title_label.text = "ΚΕΦΑΛΑΙΑ %d / %d  ·  ΣΥΝΟΛΙΚΑ ΒΗΜΑΤΑ %s" % [complete_count, chapters.size(), _format_number(total)]
-	status_label.text = "Στόχος: %s βήματα/ημέρα  ·  περιεχόμενο v%d" % [_format_number(target), int(registry.campaign.get("content_version", 1))]
+	status_label.text = "Ημερήσιος στόχος προσαρμογής: %s βήματα  ·  έκδοση περιεχομένου %d" % [_format_number(target), int(registry.campaign.get("content_version", 1))]
 	if index < chapters.size():
 		var chapter: Dictionary = chapters[index]
 		var required := int(game_state.save_data.get("active_quest_required_steps", 0))
@@ -196,21 +196,6 @@ func _render_side_quests() -> void:
 		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
 	_add_heading("HEART CONTAINERS — 11")
 	for item in registry.heart_containers:
-		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
-	_add_heading("CAPACITY UPGRADES")
-	for item in registry.capacity_upgrades:
-		_add_check_item(str(item.get("id", "")), str(item.get("name", "")) + " · " + str(item.get("target", "")))
-	_add_heading("MAX HEALTH")
-	for item in registry.permanent_completion_goals:
-		_add_check_item(str(item.get("id", "")), str(item.get("name", "")) + " · " + str(item.get("target", "")))
-	_add_heading("MAGIC / MEDALLIONS")
-	for item in registry.magic_and_medallions:
-		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
-	_add_heading("EQUIPMENT UPGRADES")
-	for item in registry.equipment_upgrades:
-		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
-	_add_heading("BOTTLES")
-	for item in registry.bottles:
 		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
 	_add_heading("PENDANTS — 3")
 	for item in registry.pendants:
