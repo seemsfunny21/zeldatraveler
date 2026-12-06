@@ -51,8 +51,6 @@ jobs:
           mkdir -p /tmp/godot-templates
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp -R /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
-          mkdir -p android/build
-          unzip -q "$HOME/.local/share/godot/export_templates/4.3.stable/android_source.zip" -d android/build
       - name: Set up Godot
         uses: chickensoft-games/setup-godot@v2
         with:
@@ -70,7 +68,7 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --verbose --path . --export-debug "Android" build/zeldatraveler-debug.apk
+          godot --headless --verbose --path . --install-android-build-template --export-debug "Android" build/zeldatraveler-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

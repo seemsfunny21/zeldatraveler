@@ -3,7 +3,7 @@
 The Android export uses Godot 4.3 and the native Health Connect bridge in `android/health_connect_plugin`. The bridge reads today's aggregated `StepsRecord.COUNT_TOTAL` only after the user grants the Health Connect read-steps permission. It does not collect location, heart rate or other health records.
 
 ## Build
-The GitHub Actions workflow `.github/workflows/android.yml` builds the Android library, downloads the Godot 4.3 export templates and Android source template, exports an arm64 debug APK, and uploads it as `zeldatraveler-android-debug`.
+The GitHub Actions workflow `.github/workflows/android.yml` builds the Android library, downloads the Godot 4.3 export templates, installs the Android Gradle build template with Godot’s command-line installer, exports an arm64 debug APK, and uploads it as `zeldatraveler-android-debug`.
 
 The export preset is `Android`. Package ID: `com.seemsfunny21.zeldatraveler`. Minimum Android version: API 26.
 
