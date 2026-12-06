@@ -121,6 +121,7 @@
       "name": "Desert Palace",
       "world": "light",
       "floors": [
+        "B1",
         "1F",
         "2F"
       ],
@@ -231,7 +232,8 @@
         "2F",
         "3F",
         "4F",
-        "5F"
+        "5F",
+        "6F"
       ],
       "entry_requirements": [
         "power_glove",

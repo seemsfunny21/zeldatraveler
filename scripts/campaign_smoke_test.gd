@@ -14,6 +14,8 @@ func _initialize() -> void:
 	_check(registry.dungeons[0].get("stages", []).size() == 10, "Eastern Palace has 10 stages")
 	_check(registry.dungeons[1].get("stages", []).size() == 9, "Desert Palace has 9 stages")
 	_check(registry.dungeons[2].get("stages", []).size() == 7, "Tower of Hera has 7 stages")
+	_check(registry.dungeons[1].get("floors", []).size() == 3, "Desert Palace has B1, 1F and 2F")
+	_check(registry.dungeons[2].get("floors", []).size() == 6, "Tower of Hera has 1F through 6F")
 	_check(registry.heart_pieces.size() == 24, "24 heart pieces")
 	_check(registry.bottles.size() == 4, "4 bottles")
 

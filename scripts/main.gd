@@ -19,6 +19,7 @@ var progress_bar: ProgressBar
 
 func _ready() -> void:
 	add_child(game_state)
+	add_child(registry)
 	registry.load_campaign()
 	game_state.grant_current_chapter_entry_rewards(registry.campaign)
 	game_state.save()
@@ -148,6 +149,8 @@ func _render_map() -> void:
 	_add_heading("ΤΡΕΧΟΥΣΑ ΠΕΡΙΟΧΗ: " + str(chapter.get("location", "Unknown")))
 	_add_text("◆ LINK  →  " + str(chapter.get("title", "")))
 	_add_text(str(chapter.get("summary", "")))
+	for preparation_step in chapter.get("preparation", []):
+		_add_text("ΠΡΟΕΤΟΙΜΑΣΙΑ: " + str(preparation_step))
 	_add_text("Boss / στόχος: " + str(chapter.get("boss", "—")))
 	var current := int(game_state.save_data.get("active_quest_progress", 0))
 	var required := int(game_state.save_data.get("active_quest_required_steps", 0))
