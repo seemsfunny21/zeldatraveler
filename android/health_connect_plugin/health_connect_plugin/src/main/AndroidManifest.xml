@@ -5,6 +5,9 @@
         <package android:name="com.google.android.apps.healthdata" />
     </queries>
     <application>
+        <meta-data
+            android:name="org.godotengine.plugin.v2.HealthConnect"
+            android:value="com.seemsfunny21.healthconnect.HealthConnectPlugin" />
         <activity
             android:name="com.seemsfunny21.healthconnect.HealthPermissionActivity"
             android:exported="false"

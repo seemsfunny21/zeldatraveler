@@ -31,6 +31,10 @@ func _ready() -> void:
 	game_state.recalculate_difficulty_today(Time.get_date_string_from_system(), registry.campaign)
 	game_state.state_changed.connect(_refresh)
 	_build_interface()
+	if step_sync.is_available():
+		step_status_label.text = "Health Connect διαθέσιμο · πάτησε για συγχρονισμό"
+	else:
+		step_status_label.text = "Αυτόματος συγχρονισμός διαθέσιμος στο Android APK"
 	_refresh()
 
 
