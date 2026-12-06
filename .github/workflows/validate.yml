@@ -22,4 +22,5 @@ jobs:
       - name: Run project headlessly
         run: godot --headless --path . --quit-after 3
       - name: Campaign smoke tests
+        timeout-minutes: 5
         run: godot --headless --path . --script res://scripts/campaign_smoke_test.gd
