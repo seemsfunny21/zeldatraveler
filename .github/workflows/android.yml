@@ -39,11 +39,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-      - name: Build native Health Connect plugin
-        run: |
-          gradle -p android/health_connect_plugin assembleRelease
-          mkdir -p addons/health_connect/bin
-          cp android/health_connect_plugin/health_connect_plugin/build/outputs/aar/health_connect_plugin-release.aar addons/health_connect/bin/health-connect-plugin-release.aar
       - name: Set up Godot 4.3 export templates
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
@@ -63,6 +58,13 @@ jobs:
           godot --headless --editor --path . --install-android-build-template
           test -f android/build/build.gradle
           test -f android/build/gradle.properties
+      - name: Build native Health Connect plugin
+        run: |
+          gradle -p android/health_connect_plugin assembleRelease
+      - name: Stage Health Connect AAR for export
+        run: |
+          mkdir -p addons/health_connect/bin
+          cp android/health_connect_plugin/health_connect_plugin/build/outputs/aar/health_connect_plugin-release.aar addons/health_connect/bin/health-connect-plugin-release.aar
       - name: Configure Android debug signing
         run: |
           mkdir -p "$HOME/.android"
