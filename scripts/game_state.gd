@@ -3,6 +3,7 @@ class_name GameState
 
 signal state_changed
 
+const AdaptiveStepSystemScript = preload("res://scripts/adaptive_step_system.gd")
 const SAVE_PATH := "user://game_state.json"
 const SAVE_VERSION := 2
 
@@ -19,7 +20,7 @@ func _default_save() -> Dictionary:
 		"content_version": 1,
 		"started_at": Time.get_datetime_string_from_system(),
 		"last_daily_recalculation": "",
-		"daily_target": AdaptiveStepSystem.DEFAULT_DAILY_TARGET,
+		"daily_target": AdaptiveStepSystemScript.DEFAULT_DAILY_TARGET,
 		"total_steps": 0,
 		"daily_steps": {},
 		"daily_source_totals": {},
@@ -83,20 +84,20 @@ func _set_requirement_for_current_chapter(campaign: Dictionary) -> void:
 		save_data["active_quest_required_steps"] = 0
 		return
 	var base_steps := int(chapters[index].get("base_steps", 10000))
-	var target := float(save_data.get("daily_target", AdaptiveStepSystem.DEFAULT_DAILY_TARGET))
-	save_data["active_quest_required_steps"] = AdaptiveStepSystem.scale_future_quest_steps(base_steps, target)
+	var target := float(save_data.get("daily_target", AdaptiveStepSystemScript.DEFAULT_DAILY_TARGET))
+	save_data["active_quest_required_steps"] = AdaptiveStepSystemScript.scale_future_quest_steps(base_steps, target)
 
 
 func recalculate_difficulty_today(today: String, campaign: Dictionary) -> Dictionary:
 	var last_day := str(save_data.get("last_daily_recalculation", ""))
-	var result := AdaptiveStepSystem.recalculate_for_day(
+	var result := AdaptiveStepSystemScript.recalculate_for_day(
 		today,
 		last_day,
 		save_data.get("daily_steps", {}),
-		float(save_data.get("daily_target", AdaptiveStepSystem.DEFAULT_DAILY_TARGET))
+		float(save_data.get("daily_target", AdaptiveStepSystemScript.DEFAULT_DAILY_TARGET))
 	)
 	if bool(result.get("recalculated", false)):
-		save_data["daily_target"] = float(result.get("daily_target", AdaptiveStepSystem.DEFAULT_DAILY_TARGET))
+		save_data["daily_target"] = float(result.get("daily_target", AdaptiveStepSystemScript.DEFAULT_DAILY_TARGET))
 		save_data["last_daily_recalculation"] = today
 		_set_requirement_for_current_chapter(campaign)
 		save()

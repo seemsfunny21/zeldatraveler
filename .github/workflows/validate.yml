@@ -23,4 +23,11 @@ jobs:
         run: godot --headless --path . --quit-after 3
       - name: Campaign smoke tests
         timeout-minutes: 5
-        run: godot --headless --path . --script res://scripts/campaign_smoke_test.gd
+        shell: bash
+        run: |
+          set +e
+          timeout 30s godot --headless --path . --script res://scripts/campaign_smoke_test.gd > campaign-test.log 2>&1
+          result=$?
+          cat campaign-test.log
+          if [ "$result" -ne 0 ]; then exit "$result"; fi
+          if grep -E "SCRIPT ERROR|ERROR:|FAIL:" campaign-test.log; then exit 1; fi
