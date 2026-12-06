@@ -24,6 +24,7 @@ func _default_save() -> Dictionary:
 		"daily_steps": {},
 		"daily_source_totals": {},
 		"completed_quests": [],
+		"completed_quest_requirements": {},
 		"completed_checklist": [],
 		"inventory": [],
 		"unlocked_locations": ["link_house"],

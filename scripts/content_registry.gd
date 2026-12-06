@@ -58,6 +58,12 @@ func validate_campaign() -> bool:
 	if bottles.size() != 4 or pendants.size() != 3 or crystals.size() != 7:
 		push_error("Campaign collectible target counts do not match the SNES checklist.")
 		valid = false
+	if heart_containers.size() != 11 or equipment_upgrades.size() != 8:
+		push_error("Campaign upgrade/heart-container target counts do not match the SNES checklist.")
+		valid = false
+	if permanent_items.size() != 22 or side_quests.size() != 5 or story_milestones.size() != 5:
+		push_error("Campaign item/side-quest/story target counts do not match the SNES checklist.")
+		valid = false
 	return valid
 
 
