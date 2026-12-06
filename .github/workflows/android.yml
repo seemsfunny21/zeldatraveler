@@ -58,11 +58,6 @@ jobs:
           use-dotnet: false
       - name: Import project
         run: godot --headless --editor --path . --quit
-      - name: Install Android Gradle build template
-        run: |
-          godot --headless --editor --verbose --path . --install-android-build-template --quit
-          test -f android/build/build.gradle
-          find android/build -maxdepth 3 -type f | sort | head -40
       - name: Configure Android debug signing
         run: |
           mkdir -p "$HOME/.android"
@@ -73,7 +68,7 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --verbose --path . --export-debug "Android" build/zeldatraveler-debug.apk
+          godot --headless --verbose --path . --install-android-build-template --export-debug "Android" build/zeldatraveler-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
