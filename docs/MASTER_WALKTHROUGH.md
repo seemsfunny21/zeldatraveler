@@ -39,12 +39,13 @@ The campaign dataset tracks:
 - 3 Medallions plus the Mad Batter Half-Magic upgrade.
 - 8 equipment upgrades.
 - 22 permanent inventory items.
+- Maximum health (20 hearts), maximum Bomb capacity (50) and Arrow capacity (70).
 - 5 named side quests/minigames.
 - 5 major story milestones.
 
 ## Step pacing
 
-The initial chapter step weights are pacing parameters for a roughly 30-day step adventure. They are not distances or step counts from the SNES game. They will be personalized from a rolling seven-day activity average, recalculated once per local day, and never applied retroactively to completed chapters.
+The initial chapter step weights total 300,000 steps at the neutral 10,000-step daily baseline, for a roughly 30-day step adventure. They are not distances or step counts from the SNES game. They will be personalized from a rolling seven-day activity average, recalculated once per local day, and never applied retroactively to completed chapters.
 
 ## Verification still required before claiming full 100%
 

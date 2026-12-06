@@ -197,6 +197,21 @@ func _render_side_quests() -> void:
 	_add_heading("HEART CONTAINERS — 11")
 	for item in registry.heart_containers:
 		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+	_add_heading("CAPACITY UPGRADES")
+	for item in registry.capacity_upgrades:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")) + " · " + str(item.get("target", "")))
+	_add_heading("MAX HEALTH")
+	for item in registry.permanent_completion_goals:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")) + " · " + str(item.get("target", "")))
+	_add_heading("MAGIC / MEDALLIONS")
+	for item in registry.magic_and_medallions:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+	_add_heading("EQUIPMENT UPGRADES")
+	for item in registry.equipment_upgrades:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+	_add_heading("BOTTLES")
+	for item in registry.bottles:
+		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
 	_add_heading("PENDANTS — 3")
 	for item in registry.pendants:
 		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
