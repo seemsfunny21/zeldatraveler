@@ -70,9 +70,11 @@ private fun TravelerApp(store: LocalGameStore, steps: HealthConnectStepsDataSour
     val permissionLauncher = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract()
     ) { granted ->
-        status = if (granted.containsAll(HealthConnectStepsDataSource.permissions)) {
-            "Το Health Connect συνδέθηκε."
-        } else "Δεν δόθηκε άδεια ανάγνωσης βημάτων."
+        status = when {
+            !granted.containsAll(HealthConnectStepsDataSource.permissions) -> "Δεν δόθηκε άδεια ανάγνωσης βημάτων."
+            HealthConnectStepsDataSource.historyPermission in granted -> "Το Health Connect συνδέθηκε με πρόσβαση στο ιστορικό."
+            else -> "Συνδέθηκε. Χωρίς ιστορική άδεια, η ανάγνωση παλαιότερων βημάτων μπορεί να περιοριστεί στις τελευταίες 30 ημέρες."
+        }
     }
 
     fun update(next: GameProgress) {
@@ -147,7 +149,8 @@ private fun TravelerApp(store: LocalGameStore, steps: HealthConnectStepsDataSour
                     else -> HomeScreen(
                         progress, status, busy,
                         onRefresh = { scope.launch { refreshSteps() } },
-                        onConnect = { permissionLauncher.launch(HealthConnectStepsDataSource.permissions) },
+                        onConnect = { scope.launch { permissionLauncher.launch(steps.permissionsToRequest()) } },
+                        onClaimDaily = { update(StepProgressEngine.claimDailyUpgrade(progress)) },
                         onContinue = { update(StepProgressEngine.claimNextObjective(progress)) }
                     )
                 }
@@ -159,7 +162,7 @@ private fun TravelerApp(store: LocalGameStore, steps: HealthConnectStepsDataSour
 @Composable
 private fun HomeScreen(
     p: GameProgress, status: String, busy: Boolean,
-    onRefresh: () -> Unit, onConnect: () -> Unit, onContinue: () -> Unit
+    onRefresh: () -> Unit, onConnect: () -> Unit, onClaimDaily: () -> Unit, onContinue: () -> Unit
 ) {
     val objective = GameContent.mainObjectives.getOrNull(p.activeObjectiveIndex)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -200,12 +203,12 @@ private fun HomeScreen(
                 }
             }
         }
-        DailyUpgradeCard(p)
+        DailyUpgradeCard(p, onClaimDaily)
     }
 }
 
 @Composable
-private fun DailyUpgradeCard(p: GameProgress) {
+private fun DailyUpgradeCard(p: GameProgress, onClaim: () -> Unit) {
     val requirement = 5_000L
     val fraction = (p.dailySteps.toFloat() / requirement).coerceIn(0f, 1f)
     Card(colors = CardDefaults.cardColors(containerColor = Panel)) {
@@ -216,6 +219,9 @@ private fun DailyUpgradeCard(p: GameProgress) {
             }
             LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth(), color = Mint, trackColor = PanelLight)
             Text(if (p.dailyUpgradeClaimed) "Η σημερινή ανταμοιβή αποκτήθηκε." else "Πρόοδος: ${p.dailySteps} / $requirement", color = TextMuted)
+            if (p.dailySteps >= requirement && !p.dailyUpgradeClaimed) {
+                Button(onClick = onClaim, modifier = Modifier.fillMaxWidth()) { Text("Απόκτησε ημερήσια αναβάθμιση") }
+            }
         }
     }
 }
