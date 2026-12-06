@@ -30,6 +30,8 @@ func _initialize() -> void:
 	_check(first.get("recalculated", false), "daily calibration runs")
 	_check(not second.get("recalculated", true), "daily calibration runs once only")
 	print("Campaign smoke tests: %d failure(s)." % failures)
+	state.free()
+	registry.free()
 	quit(1 if failures > 0 else 0)
 
 
