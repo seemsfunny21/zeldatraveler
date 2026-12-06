@@ -1,0 +1,14 @@
+@tool
+extends EditorExportPlugin
+
+
+func _get_android_libraries(_platform: EditorExportPlatform) -> PackedStringArray:
+	return PackedStringArray(["res://addons/health_connect/bin/health-connect-plugin-release.aar"])
+
+
+func _get_android_dependencies(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
+	return PackedStringArray([
+		"androidx.health.connect:connect-client:1.1.0",
+		"org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0",
+		"androidx.lifecycle:lifecycle-runtime-ktx:2.8.7"
+	])

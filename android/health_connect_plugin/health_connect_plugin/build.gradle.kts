@@ -1,0 +1,19 @@
+plugins {
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.seemsfunny21.healthconnect"
+    compileSdk = 34
+    defaultConfig {
+        minSdk = 26
+    }
+}
+
+dependencies {
+    implementation("org.godotengine:godot:4.3.0.stable")
+    implementation("androidx.health.connect:connect-client:1.1.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+}

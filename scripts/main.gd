@@ -15,11 +15,16 @@ var body: VBoxContainer
 var title_label: Label
 var status_label: Label
 var progress_bar: ProgressBar
+var step_sync: Node
+var step_status_label: Label
 
 
 func _ready() -> void:
 	add_child(game_state)
 	add_child(registry)
+	step_sync = preload("res://scripts/step_sync.gd").new()
+	add_child(step_sync)
+	step_sync.sync_finished.connect(_on_steps_sync_finished)
 	registry.load_campaign()
 	game_state.grant_current_chapter_entry_rewards(registry.campaign)
 	game_state.save()
@@ -48,23 +53,43 @@ func _build_interface() -> void:
 	header.text = "A LINK TO THE PAST  ·  SNES 1991"
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.add_theme_color_override("font_color", Color("#e8d9a6"))
-	header.add_theme_font_size_override("font_size", 11)
+	header.add_theme_font_size_override("font_size", 24)
 	root.add_child(header)
 
 	title_label = Label.new()
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_label.add_theme_color_override("font_color", Color("#f4f0dc"))
-	title_label.add_theme_font_size_override("font_size", 10)
+	title_label.add_theme_font_size_override("font_size", 20)
 	root.add_child(title_label)
 
 	status_label = Label.new()
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.add_theme_color_override("font_color", Color("#b7c9bd"))
-	status_label.add_theme_font_size_override("font_size", 8)
+	status_label.add_theme_font_size_override("font_size", 16)
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(status_label)
 
+	var sync_row := HBoxContainer.new()
+	sync_row.add_theme_constant_override("separation", 8)
+	root.add_child(sync_row)
+	var sync_button := Button.new()
+	sync_button.text = "ΣΥΓΧΡΟΝΙΣΜΟΣ ΒΗΜΑΤΩΝ"
+	sync_button.custom_minimum_size = Vector2(0, 58)
+	sync_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sync_button.add_theme_font_size_override("font_size", 16)
+	sync_button.pressed.connect(_on_sync_pressed)
+	sync_row.add_child(sync_button)
+	step_status_label = Label.new()
+	step_status_label.text = "Health Connect: έλεγχος σύνδεσης…"
+	step_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	step_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	step_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	step_status_label.add_theme_color_override("font_color", Color("#b7c9bd"))
+	step_status_label.add_theme_font_size_override("font_size", 14)
+	sync_row.add_child(step_status_label)
+
 	progress_bar = ProgressBar.new()
-	progress_bar.custom_minimum_size = Vector2(0, 7)
+	progress_bar.custom_minimum_size = Vector2(0, 16)
 	progress_bar.show_percentage = false
 	root.add_child(progress_bar)
 
@@ -75,8 +100,8 @@ func _build_interface() -> void:
 		var button := Button.new()
 		button.text = item.label
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(0, 25)
-		button.add_theme_font_size_override("font_size", 7)
+		button.custom_minimum_size = Vector2(0, 62)
+		button.add_theme_font_size_override("font_size", 14)
 		button.pressed.connect(_on_navigation_pressed.bind(item.id))
 		nav.add_child(button)
 
@@ -122,6 +147,29 @@ func _refresh() -> void:
 	_render_section()
 
 
+func _on_sync_pressed() -> void:
+	if step_sync == null or not step_sync.is_available():
+		step_status_label.text = "Η αυτόματη σύνδεση απαιτεί Android APK με Health Connect."
+		return
+	step_status_label.text = "Ανάγνωση σημερινών βημάτων από Health Connect…"
+	step_sync.sync_today()
+
+
+func _on_steps_sync_finished(day_key: String, total_steps: int, status: String) -> void:
+	match status:
+		"permission_required":
+			step_status_label.text = "Χρειάζεται άδεια ανάγνωσης βημάτων. Άνοιγμα Health Connect…"
+			step_sync.request_permissions()
+		"ok":
+			var delta := game_state.sync_daily_total(day_key, "health_connect", total_steps, registry.campaign)
+			step_status_label.text = "Health Connect: %s σήμερα · +%s νέα βήματα" % [_format_number(total_steps), _format_number(delta)]
+			_refresh()
+		"unavailable":
+			step_status_label.text = "Το Health Connect δεν είναι διαθέσιμο σε αυτή τη συσκευή."
+		_:
+			step_status_label.text = "Δεν ήταν δυνατός ο συγχρονισμός. Έλεγξε την άδεια και δοκίμασε ξανά."
+
+
 func _on_navigation_pressed(section_id: String) -> void:
 	active_section = section_id
 	_render_section()
@@ -156,7 +204,7 @@ func _render_map() -> void:
 	var required := int(game_state.save_data.get("active_quest_required_steps", 0))
 	_add_text("Πρόοδος αποστολής: %s / %s βήματα" % [_format_number(current), _format_number(required)])
 	_render_active_dungeon(index, current, required)
-	_add_text("Οι ακριβείς θέσεις στον υπαίθριο χάρτη και η κίνηση του Link θα προστεθούν σε επόμενο βήμα με επαληθευμένα coordinates και αδειοδοτημένα γραφικά.")
+	_add_text("Η προβολή χάρτη είναι προς το παρόν οδηγός περιοχής και διαδρομής. Δεν εμφανίζει ακόμη γεωγραφικά ακριβή χάρτη ή κινούμενο Link.")
 	_add_heading("ΣΕΙΡΑ ΠΕΡΙΠΕΤΕΙΑΣ")
 	for i in range(chapters.size()):
 		var c: Dictionary = chapters[i]
@@ -277,7 +325,7 @@ func _render_side_quests() -> void:
 func _render_dialogues() -> void:
 	_add_heading("ΔΙΑΛΟΓΟΙ ΚΑΙ ΣΚΗΝΕΣ")
 	_add_text("Το ιστορικό σκηνών θα καταγράφεται εδώ καθώς ξεκλειδώνονται τα κεφάλαια.")
-	_add_text("Δεν έχουν εισαχθεί αυθεντικά κείμενα ή screenshots της Nintendo. Θα προστεθούν μόνο assets για τα οποία υπάρχει άδεια χρήσης ή πρωτότυπο υλικό.")
+	_add_text("Δεν περιλαμβάνονται ROM, sprites, screenshots, μουσική ή αυτούσιοι διάλογοι της Nintendo. Υποστηρίζονται μόνο αδειοδοτημένα ή πρωτότυπα assets.")
 
 
 func _add_heading(value: String) -> void:
@@ -285,7 +333,7 @@ func _add_heading(value: String) -> void:
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_color_override("font_color", Color("#e8d9a6"))
-	label.add_theme_font_size_override("font_size", 9)
+	label.add_theme_font_size_override("font_size", 20)
 	body.add_child(label)
 
 
@@ -294,7 +342,7 @@ func _add_text(value: String) -> void:
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_color_override("font_color", Color("#d5e0dc"))
-	label.add_theme_font_size_override("font_size", 8)
+	label.add_theme_font_size_override("font_size", 17)
 	body.add_child(label)
 
 
@@ -303,8 +351,9 @@ func _add_check_item(item_id: String, label_text: String) -> void:
 	var done: Array = game_state.save_data.get("completed_checklist", [])
 	button.text = ("✓  " if done.has(item_id) else "□  ") + label_text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.custom_minimum_size = Vector2(0, 54)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 8)
+	button.add_theme_font_size_override("font_size", 15)
 	button.pressed.connect(_toggle_check_item.bind(item_id))
 	body.add_child(button)
 

@@ -28,6 +28,16 @@ func _initialize() -> void:
 	_check(state.save_data["active_quest_index"] == 1, "chapter index advances")
 	_check(state.save_data["active_quest_progress"] == 1500, "step overflow carries forward")
 
+	var sync_state = StateScript.new()
+	sync_state.save_data = sync_state._default_save()
+	var first_delta: int = sync_state.sync_daily_total("2026-12-06", "health_connect", 5000, registry.campaign)
+	var duplicate_delta: int = sync_state.sync_daily_total("2026-12-06", "health_connect", 5000, registry.campaign)
+	var later_delta: int = sync_state.sync_daily_total("2026-12-06", "health_connect", 6200, registry.campaign)
+	_check(first_delta == 5000, "first cumulative Health Connect sync imports all steps")
+	_check(duplicate_delta == 0, "repeated cumulative sync does not double-count")
+	_check(later_delta == 1200, "later cumulative sync imports only the positive difference")
+	_check(int(sync_state.save_data["total_steps"]) == 6200, "cumulative sync total remains exact")
+
 	var reward_state = StateScript.new()
 	reward_state.save_data = reward_state._default_save()
 	reward_state.save_data["active_quest_index"] = 1

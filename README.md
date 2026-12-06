@@ -1,25 +1,25 @@
 # A Link to the Past — Step Adventure
 
-Godot 4.3 foundation and first playable campaign-data milestone for the SNES (1991) edition.
+Godot 4.3 Android-first step adventure prototype based on the SNES (1991) campaign structure.
 
-## Implemented
-- Room-by-room step-gated routes for the first three Light World dungeons: Eastern Palace, Desert Palace and Tower of Hera.
-- Dungeon stages show floor, room objective, route hints, optional rooms and boss; progress is tied to the active chapter's step progress.
-- Chapter rewards are added to inventory on completion. Book of Mudora and Magic Mirror are granted when their preparation chapters become active, before Desert Palace and Tower of Hera.
-- Five-tab game UI: Map, Items, Main Quests, Side Quests and Dialogues.
-- Machine-readable campaign data with 13 canonical story chapters.
-- Completion checklist: 24 Heart Pieces, 4 Bottles, 3 Pendants, 7 Crystals, 11 Heart Containers, 8 equipment upgrades, 22 permanent items, 5 side quests/minigames and 5 story milestones.
-- Local JSON save with version migration and campaign version tracking.
-- Daily cumulative step-sync interface that applies only positive deltas, avoiding duplicate counting when a device resends the same daily total.
-- Personalized chapter step requirements based on a seven-day rolling average, recalculated once per local day.
-- Completed chapters retain their recorded requirements; daily recalibration changes only the active/future chapter requirement.
+## Android build and step integration
+- Native Android Health Connect bridge reads today's aggregated step total after explicit user permission.
+- Daily totals are imported as cumulative values using a stable source key; repeated syncs only add positive deltas and cannot double-count the same steps.
+- The adaptive pacing system uses a seven-day rolling average, recalculated once per local day with a maximum 10% daily adjustment.
+- Android APK builds are produced by `.github/workflows/android.yml` and uploaded as the `zeldatraveler-android-debug` workflow artifact.
+- Minimum Android version for the Health Connect bridge: Android 8 (API 26). Health Connect must be available on the device.
 
-## Current limitations
-- The map is a textual route view, not yet a coordinate-accurate interactive Light/Dark World map.
-- The step-sync method is ready for an Android Health Connect / sensor adapter, but no native Android source is wired yet. The UI does not pretend that steps are connected.
-- Chapter weights are provisional pacing values for an approximately 30-day experience, not in-game distances.
-- The first three dungeon routes now have room-stage coverage; full tile-accurate maps and later dungeons are still outstanding. The Master Walkthrough is not yet a complete room-by-room 100% route. See [docs/MASTER_WALKTHROUGH.md](docs/MASTER_WALKTHROUGH.md).
-- No Nintendo ROM data, extracted artwork, screenshots, music or verbatim dialogue are bundled.
+## Implemented content
+- Five sections: Map, Items, Main Quests, Side Quests and Dialogues.
+- 13 canonical story chapter outline and 100% collectible checklist.
+- Step-gated room-stage routes for Eastern Palace, Desert Palace and Tower of Hera (26 route checkpoints).
+- Save persistence, chapter rewards, overflow handling and adaptive future quest requirements.
+- Portrait-oriented, touch-sized Android UI.
 
-## Run
-Open `project.godot` in Godot 4.3+ and run `scenes/Main.tscn`.
+## Known scope still incomplete
+This is **not yet the complete 100% game**. The first three Light World dungeons have summarized stage routes, but the remaining dungeons, room-by-room verified routes, coordinate-accurate Light/Dark World maps, animated Link movement, hybrid combat, full NPC scene/dialogue flow and the full 30-day campaign still need implementation and regression testing against the SNES release. The current 13-chapter story outline and checklist are not a substitute for that work.
+
+No Nintendo ROM, extracted sprites, screenshots, music or verbatim dialogue are included. Only licensed/user-authorized or original assets may be packaged.
+
+## Run locally
+Open `project.godot` in Godot 4.3. For Android export, build the Health Connect Android library and use the Android export preset. See [docs/ANDROID_BUILD.md](docs/ANDROID_BUILD.md).
