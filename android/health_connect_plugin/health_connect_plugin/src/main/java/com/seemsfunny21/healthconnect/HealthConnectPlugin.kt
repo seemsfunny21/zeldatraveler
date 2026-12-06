@@ -18,6 +18,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 class HealthConnectPlugin(godot: Godot) : GodotPlugin(godot) {
+    private val healthConnectProvider = "com.google.android.apps.healthdata"
     private val worker = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun getPluginName(): String = "HealthConnect"
@@ -28,8 +29,9 @@ class HealthConnectPlugin(godot: Godot) : GodotPlugin(godot) {
 
     @UsedByGodot
     fun requestStepsPermission() {
-        getActivity().runOnUiThread {
-            getActivity().startActivity(Intent(getActivity(), HealthPermissionActivity::class.java))
+        val host = getActivity() ?: return
+        host.runOnUiThread {
+            host.startActivity(Intent(host, HealthPermissionActivity::class.java))
         }
     }
 
@@ -39,8 +41,8 @@ class HealthConnectPlugin(godot: Godot) : GodotPlugin(godot) {
             val today = LocalDate.now(ZoneId.systemDefault())
             val dayKey = today.toString()
             try {
-                val host = getActivity()
-                if (HealthConnectClient.getSdkStatus(host, HealthConnectClient.DEFAULT_PROVIDER_PACKAGE_NAME) != HealthConnectClient.SDK_AVAILABLE) {
+                val host = getActivity() ?: return@launch
+                if (HealthConnectClient.getSdkStatus(host, healthConnectProvider) != HealthConnectClient.SDK_AVAILABLE) {
                     emitResult(dayKey, 0L, "unavailable")
                     return@launch
                 }
@@ -68,7 +70,8 @@ class HealthConnectPlugin(godot: Godot) : GodotPlugin(godot) {
     }
 
     private fun emitResult(dayKey: String, steps: Long, status: String) {
-        getActivity().runOnUiThread {
+        val host = getActivity() ?: return
+        host.runOnUiThread {
             emitSignal("steps_sync_finished", dayKey, steps, status)
         }
     }
