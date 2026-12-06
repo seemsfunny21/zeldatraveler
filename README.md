@@ -5,7 +5,7 @@ Godot 4.3 foundation and first playable campaign-data milestone for the SNES (19
 ## Implemented
 - Five-tab game UI: Map, Items, Main Quests, Side Quests and Dialogues.
 - Machine-readable campaign data with 13 canonical story chapters.
-- Completion checklist: 24 Heart Pieces, 4 Bottles, 3 Pendants, 7 Crystals, 11 Heart Containers, 8 equipment upgrades, 22 permanent items, 5 side quests/minigames and 5 story milestones.
+- Completion checklist: 24 Heart Pieces, 4 Bottles, 3 Pendants, 7 Crystals, 11 Heart Containers, 8 equipment upgrades, 22 permanent items, 5 side quests/minigames, 5 story milestones, maximum health (20 hearts) and maximum Bomb/Arrow capacity goals.
 - Local JSON save with version migration and campaign version tracking.
 - Daily cumulative step-sync interface that applies only positive deltas, avoiding duplicate counting when a device resends the same daily total.
 - Personalized chapter step requirements based on a seven-day rolling average, recalculated once per local day.

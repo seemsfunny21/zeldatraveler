@@ -58,32 +58,22 @@ func sync_daily_total(day_key: String, source_id: String, cumulative_steps: int,
 func _apply_progress(step_delta: int, campaign: Dictionary) -> void:
 	var chapters: Array = campaign.get("chapters", [])
 	var index := int(save_data.get("active_quest_index", 0))
-	var remaining := step_delta
-	while remaining > 0 and index < chapters.size():
-		if int(save_data.get("active_quest_required_steps", 0)) <= 0:
-			_set_requirement_for_current_chapter(campaign)
-		var required := int(save_data.get("active_quest_required_steps", 0))
-		var progress := int(save_data.get("active_quest_progress", 0))
-		var needed := maxi(0, required - progress)
-		if remaining < needed:
-			save_data["active_quest_progress"] = progress + remaining
-			remaining = 0
-		else:
-			remaining -= needed
-			var completed: Array = save_data.get("completed_quests", [])
-			var chapter_id := str(chapters[index].get("id", ""))
-			if not completed.has(chapter_id):
-				completed.append(chapter_id)
-			save_data["completed_quests"] = completed
-			var requirements: Dictionary = save_data.get("completed_quest_requirements", {})
-			requirements[chapter_id] = required
-			save_data["completed_quest_requirements"] = requirements
-			index += 1
-			save_data["active_quest_index"] = index
-			save_data["active_quest_progress"] = 0
-			save_data["active_quest_required_steps"] = 0
-			if index < chapters.size():
-				_set_requirement_for_current_chapter(campaign)
+	if index >= chapters.size():
+		return
+	if int(save_data.get("active_quest_required_steps", 0)) <= 0:
+		_set_requirement_for_current_chapter(campaign)
+	save_data["active_quest_progress"] = int(save_data.get("active_quest_progress", 0)) + step_delta
+	var required := int(save_data.get("active_quest_required_steps", 0))
+	if required > 0 and int(save_data["active_quest_progress"]) >= required:
+		var completed: Array = save_data.get("completed_quests", [])
+		var chapter_id := str(chapters[index].get("id", ""))
+		if not completed.has(chapter_id):
+			completed.append(chapter_id)
+		save_data["completed_quests"] = completed
+		save_data["active_quest_index"] = index + 1
+		save_data["active_quest_progress"] = 0
+		save_data["active_quest_required_steps"] = 0
+		_set_requirement_for_current_chapter(campaign)
 
 
 func _set_requirement_for_current_chapter(campaign: Dictionary) -> void:

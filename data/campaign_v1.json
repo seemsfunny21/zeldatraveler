@@ -1,5 +1,5 @@
 {
-  "content_version": 1,
+  "content_version": 2,
   "edition": "SNES 1991",
   "completion_targets": {
     "heart_pieces": 24,
@@ -11,7 +11,9 @@
     "story_milestones": 5,
     "side_quests_and_minigames": 5,
     "heart_containers": 11,
-    "permanent_items": 22
+    "permanent_items": 22,
+    "capacity_upgrades": 2,
+    "max_health_hearts": 20
   },
   "chapters": [
     {
@@ -859,5 +861,27 @@
     "status": "research_baseline",
     "note": "Canonical chapter order and checklist targets are sourced. Per-room routes, dungeon key paths, map coordinates, complete enemy/boss mechanics, full NPC dialogue and all optional secrets still require a room-by-room SNES verification pass before claiming 100% content completeness.",
     "step_balance": "Initial pacing weights are provisional and must be tuned with real player telemetry. They are not distances from the original game."
-  }
+  },
+  "capacity_upgrades": [
+    {
+      "id": "max_bomb_capacity",
+      "name": "Maximum Bomb Capacity",
+      "target": "50 bombs",
+      "detail": "Ολοκλήρωσε όλες τις αναβαθμίσεις χωρητικότητας στη Pond of Happiness."
+    },
+    {
+      "id": "max_arrow_capacity",
+      "name": "Maximum Arrow Capacity",
+      "target": "70 arrows",
+      "detail": "Ολοκλήρωσε όλες τις αναβαθμίσεις χωρητικότητας στη Pond of Happiness."
+    }
+  ],
+  "permanent_completion_goals": [
+    {
+      "id": "max_health_20",
+      "name": "Maximum Health",
+      "target": "20 full hearts",
+      "detail": "Συγκέντρωσε και τα 24 Pieces of Heart και τα 11 Heart Containers."
+    }
+  ]
 }
