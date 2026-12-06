@@ -34,7 +34,7 @@ func _ready() -> void:
 	if step_sync.is_available():
 		step_status_label.text = "Health Connect διαθέσιμο · πάτησε για συγχρονισμό"
 	else:
-		step_status_label.text = "Αυτόματος συγχρονισμός διαθέσιμος στο Android APK"
+		step_status_label.text = "Health Connect συγχρονισμός διαθέσιμος στο Android APK"
 	_refresh()
 
 
