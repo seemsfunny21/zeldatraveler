@@ -1,22 +1,39 @@
 # Zelda Traveler — Story Mode v3
 
-## Direction
-The main experience is a short Greek fairy-tale retelling of the original SNES game, not a room-by-room dungeon guide.
+## Κεφάλαιο 01 — Η διάσωση της Zelda
 
-## Implemented
-- 13 chapters rewritten as short story milestones.
-- 55 narrative scenes in total: 7 scenes for the opening rescue chapter and 4 scenes for each later chapter.
-- The opening chapter now follows the key events: Zelda's call, hidden entrance, Link's uncle, castle guards and Boomerang, Ball and Chain Trooper and Big Key, Zelda's rescue, escape to the Sanctuary.
-- Main mission cards show the story, a short action objective and rewards. Detailed room routes, small-key instructions, switch instructions and dungeon walkthrough text are no longer rendered in the main story.
-- The 9 optional Chapter 1 collection missions remain separate from the main story.
-- No step thresholds are invented; all story scene step targets remain null.
-- Authentic screenshot fields remain empty until genuine gameplay captures are supplied and checked.
+Το πρώτο κεφάλαιο έχει 9 βασικές σκηνές, με σύντομη ελληνική αφήγηση και μία αυθεντική εικόνα ανά σκηνή.
 
-## Not yet complete
-- Authentic gameplay screenshots for each scene and boss.
-- Verified map position for each story milestone.
-- Step targets and wearable/phone step synchronization.
-- Final browser/mobile visual and progression test.
+1. Το κάλεσμα μέσα στη νύχτα
+2. Προς το κάστρο
+3. Το κρυφό πέρασμα
+4. Ο τραυματισμένος θείος
+5. Οι φρουροί του κάστρου
+6. Το μπούμερανγκ
+7. Το μεγάλο κλειδί
+8. Ο αρχηγός που φρουρεί τη Zelda — boss encounter
+9. Η Zelda σώζεται — άφιξη στο Sanctuary
 
-## Source and accuracy policy
-The narrative is a concise retelling of the original *The Legend of Zelda: A Link to the Past* (SNES, 1991). It does not add a new plot or reproduce game dialogue. Optional 100% collection tasks are kept separate from the story.
+### Πρόοδος
+
+- Οι 7 κανονικές σκηνές έχουν προσωρινό στόχο 500 βημάτων η καθεμία.
+- Όταν συμπληρωθούν τα βήματα, η εικόνα ξεκλειδώνει· ο παίκτης την πατά για να προχωρήσει.
+- Η σκηνή του Ball and Chain Trooper δεν προχωρά με βήματα. Εμφανίζει πιθανότητα νίκης και επιλογές μάχης ή αναβολής.
+- Μετά τη νίκη, ο παίκτης πατά την εικόνα του αρχηγού για να περάσει στη σκηνή της διάσωσης.
+- Η τελευταία σκηνή ολοκληρώνει το κεφάλαιο στο Sanctuary και δεν είναι κουμπί συνέχειας.
+- Η σύνδεση πραγματικών βημάτων κινητού/ρολογιού παραμένει ξεχωριστή εργασία μέσω του hook `ZeldaTraveler.addSteps`.
+
+### Αρίθμηση εικόνων
+
+Οι εικόνες όλων των κεφαλαίων μοιράζονται τον φάκελο `images/` και ενιαία αύξουσα αρίθμηση: `1.png`, `2.png`, … `999.png`. Το Κεφάλαιο 01 χρησιμοποιεί τα `1.png` έως `9.png`. Οι αριθμοί είναι μόνιμα IDs και δεν επαναχρησιμοποιούνται. Η αντιστοίχιση και οι καταστάσεις καταγράφονται στο `images/manifest.json`.
+
+### Ακρίβεια και υλικό
+
+Η αφήγηση είναι σύντομη απόδοση των σημαντικών γεγονότων του αυθεντικού *The Legend of Zelda: A Link to the Past* (SNES, 1991), χωρίς επινοημένη πλοκή ή αντιγραφή διαλόγων. Οι εικόνες πρέπει να είναι αυθεντικά καρέ gameplay. Ο οδηγός λήψης βρίσκεται στο `docs/CHAPTER_01_SCREENSHOT_CAPTURE_GUIDE.md`.
+
+### Εκκρεμότητες
+
+- Ανέβασμα των 9 πραγματικών screenshots από τον χρήστη.
+- Σύνδεση πηγής βημάτων κινητού/ρολογιού.
+- Playtest σε browser και κινητό για βήματα, αλλαγή σκηνών και boss encounter.
+- Επιβεβαίωση/ρύθμιση των προσωρινών 500 βημάτων ανά σκηνή.
