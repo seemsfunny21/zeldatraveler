@@ -54,7 +54,7 @@ func _to_screen(point: Vector2) -> Vector2:
 
 func _draw() -> void:
 	var rect := _map_rect()
-	draw_rect(Rect2(Vector2.ZERO, get_size()), Color("#24170d"))
+	draw_rect(Rect2(Vector2.ZERO, get_size()), Color("#081D16"))
 	if map_texture != null:
 		draw_texture_rect(map_texture, rect, false)
 		_draw_route()
