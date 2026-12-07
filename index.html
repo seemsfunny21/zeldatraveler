@@ -1662,7 +1662,7 @@
     return true;
   };
   window.ZeldaTraveler.setHearts=value=>{battleState.hearts=Math.max(1,Math.min(20,Number(value)||1));saveBattleState();renderBossPanel();};
-  window.ZeldaTraveler.addFairy=()=>{battleState.fairies=Math.min(4,battleState.fairies+1);saveBattleState();renderBossPanel();};
+  window.ZeldaTraveler.addFairy=()=>{battleState.fairies=Math.min(4,battleState.fairies+1);saveBattleState();renderInventory();renderBossPanel();};
   window.ZeldaTraveler.unlockBossItem=id=>{unlockedItemNames.add(id);localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));renderInventory();renderBossPanel();};
 
   let QUESTS = [];
@@ -1707,15 +1707,19 @@
 
   function renderInventory() {
     if (!QUESTS.length) return;
-    const allItems = [...new Set(QUESTS.flatMap(q => q.major_items || []))];
-    unlockedItemsStrip.innerHTML = allItems.map(item => {
-      const unlocked = unlockedItemNames.has(item);
-      return '<span class="item-pill ' + (unlocked ? 'unlocked' : 'locked') + '">' +
-        (unlocked ? '✦ ' : '🔒 ') + escapeHtml(item) + '</span>';
+    const battleItems=(BATTLE_DATA.bosses||[]).flatMap(boss=>boss.helpful_items||[]);
+    const itemLabels=new Map(battleItems.map(item=>[item.id,item.name]));
+    const allItems=[...new Set([...QUESTS.flatMap(q=>q.major_items||[]),...battleItems.map(item=>item.id)])];
+    unlockedItemsStrip.innerHTML=allItems.map(item=>{
+      const unlocked=unlockedItemNames.has(item);
+      const label=itemLabels.get(item)||item;
+      return '<span class="item-pill '+(unlocked?'unlocked':'locked')+'">'+(unlocked?'✦ ':'🔒 ')+escapeHtml(label)+'</span>';
     }).join("");
-    inventoryArt.classList.toggle("has-unlocks", unlockedItemNames.size > 0);
+    if(battleState.fairies>0){
+      unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧚 Fairy × '+battleState.fairies+'</span>';
+    }
+    inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0 || battleState.fairies>0);
   }
-
   function renderMissions() {
     if (!QUESTS.length) return;
     mainMissionList.innerHTML = QUESTS.map((quest, index) => {
@@ -1799,7 +1803,7 @@
   });
 
   function unlockItem(itemName) {
-    const knownItems = new Set(QUESTS.flatMap(q => q.major_items || []));
+    const knownItems = new Set([...QUESTS.flatMap(q => q.major_items || []), ...(BATTLE_DATA.bosses || []).flatMap(boss => (boss.helpful_items || []).map(item => item.id))]);
     if (!knownItems.has(itemName)) return false;
     unlockedItemNames.add(itemName);
     localStorage.setItem("zeldaTravelerUnlockedItems", JSON.stringify([...unlockedItemNames]));
