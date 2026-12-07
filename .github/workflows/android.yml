@@ -55,6 +55,8 @@ jobs:
         run: godot --headless --editor --path . --quit
       - name: Install Godot Android build template
         run: |
+          adb start-server
+          adb devices
           timeout 5m godot --headless --editor --path . --install-android-build-template --quit
           test -f android/build/build.gradle
           test -f android/build/gradle.properties
