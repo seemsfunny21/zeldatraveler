@@ -19,6 +19,15 @@
   },
   "bosses": [
     {
+      "id": "ball_chain_trooper",
+      "chapter": 1,
+      "name": "Ball and Chain Trooper",
+      "image": "../images/chapter-01/scene-08-ball-and-chain-trooper.png",
+      "heart_target": 3,
+      "phase": "intro",
+      "helpful_items": []
+    },
+    {
       "id": "armos_knights",
       "chapter": 2,
       "name": "Armos Knights",
