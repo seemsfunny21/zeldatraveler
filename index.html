@@ -1562,7 +1562,7 @@
     const checklist=document.getElementById("bossItemChecklist");
     checklist.innerHTML=(boss.helpful_items||[]).map(item=>{
       const checked=unlockedItemNames.has(item.id);
-      return '<label class="boss-check"><input type="checkbox" data-boss-item="'+escapeHtml(item.id)+'" '+(checked?'checked':'')+' '+(item.penalty===0?'disabled':'')+' /> <span>'+escapeHtml(item.name)+(item.penalty>0?' (−'+item.penalty+'%)':'')+'</span></label>';
+      return '<label class="boss-check"><input type="checkbox" data-boss-item="'+escapeHtml(item.id)+'" '+(checked?'checked':'')+' /> <span>'+escapeHtml(item.name)+(item.penalty>0?' (−'+item.penalty+'%)':'')+'</span></label>';
     }).join("");
     const missing=(boss.helpful_items||[]).filter(i=>i.penalty>0&&!unlockedItemNames.has(i.id)).length;
     document.getElementById("bossItemSummary").textContent=(boss.helpful_items||[]).filter(i=>unlockedItemNames.has(i.id)).length+" / "+(boss.helpful_items||[]).length;
@@ -1575,6 +1575,7 @@
       ? "Αρχική περίοδος: οι πρώτες δύο νίκες αρχηγών έχουν ίδια βασική δυσκολία για όλους. Οι ελλείψεις προαιρετικού εξοπλισμού δεν επιβάλλουν ποινή."
       : "Η πιθανότητα υπολογίζεται από τις καρδιές που διαθέτεις και τις προαιρετικές ενισχύσεις που λείπουν. Τα απαραίτητα αντικείμενα του αυθεντικού μηχανισμού δεν αντικαθίστανται από ποσοστά.";
     document.getElementById("bossFightBtn").disabled=false;
+    document.getElementById("bossFightBtn").textContent="ΞΕΚΙΝΑ ΤΗ ΜΑΧΗ";
     document.getElementById("bossFairyMinus").disabled=battleState.fairies<=0;
     document.getElementById("bossFairyPlus").disabled=battleState.fairies>=4;
   }
@@ -1625,7 +1626,8 @@
     saveBattleState();
     message.classList.add("visible");
     document.getElementById("bossFairyCount").textContent=battleState.fairies;
-    if(!won) renderBossPanel();
+    if(won){ document.getElementById("bossFightBtn").disabled=true; document.getElementById("bossFightBtn").textContent="ΝΙΚΗΘΗΚΕ"; }
+    else renderBossPanel();
     message.classList.add("visible");
   });
 
