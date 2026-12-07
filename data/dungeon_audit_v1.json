@@ -222,8 +222,8 @@
   "totals": {
     "location_entries": 14,
     "floors": 58,
-    "chests": 110,
-    "small_keys": 59
+    "chests": 115,
+    "small_keys": 64
   },
   "verification_rules": [
     "A chest is a unique in-game chest; keys carried by enemies or hidden in pots must be recorded separately and must not be added to chest totals.",
