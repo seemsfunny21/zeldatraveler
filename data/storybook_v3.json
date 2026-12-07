@@ -3,7 +3,7 @@
   "game": "The Legend of Zelda: A Link to the Past",
   "edition": "SNES 1991",
   "language": "el",
-  "status": "CHAPTER_01_NINE_BEAT_STORY_WITH_500_STEP_GATES_IMAGE_ASSETS_PENDING",
+  "status": "CHAPTER_01_BOSS_GATED_STORY_AND_SANCTUARY_ENDING",
   "design_rules": {
     "narration": "Σύντομη, απλή ελληνική αφήγηση σαν παραμύθι. Μόνο τα σημαντικά γεγονότα της αυθεντικής ιστορίας.",
     "scene_template": [
@@ -15,7 +15,8 @@
     ],
     "excluded": "Δεν εμφανίζονται οδηγίες δωματίων, κλειδιά μικρής κλίμακας, διακόπτες ή λεπτομερείς διαδρομές dungeon στην κύρια αφήγηση.",
     "progression": "Κάθε σκηνή του πρώτου κεφαλαίου έχει προσωρινό στόχο 500 βημάτων. Η εικόνα ξεκλειδώνει με το όριο και το πάτημά της ανοίγει την επόμενη σκηνή. Η πραγματική πηγή βημάτων πρέπει να συνδεθεί μέσω ZeldaTraveler.addSteps.",
-    "images": "Οι εννέα θέσεις εικόνων έχουν οριστεί με ονόματα αρχείων, αλλά απαιτούν αυθεντικά στιγμιότυπα παιχνιδιού. Τα αρχεία εικόνων δεν έχουν ακόμη προστεθεί."
+    "images": "Οι εννέα θέσεις εικόνων έχουν οριστεί με ονόματα αρχείων, αλλά απαιτούν αυθεντικά στιγμιότυπα παιχνιδιού. Τα αρχεία εικόνων δεν έχουν ακόμη προστεθεί.",
+    "boss_encounters": "Στο boss_encounter η πρόοδος σταματά μέχρι να επιλεγεί μάχη. Η πιθανότητα νίκης και η επιλογή μάχης/αναβολής προβάλλονται από το battle panel. Μετά τη νίκη, το πάτημα της εικόνας συνεχίζει στην επόμενη αφηγηματική σκηνή."
   },
   "chapters": [
     {
@@ -125,31 +126,33 @@
         },
         {
           "id": "ch01_story_08",
-          "title": "Ο φρουρός της πριγκίπισσας",
-          "story": "Ο Ball and Chain Trooper φυλάει τον δρόμο προς τη Zelda. Κρατώντας ένα τεράστιο σιδερένιο όπλο, επιτίθεται στον Link και προσπαθεί να τον εμποδίσει. Ο Link συγκεντρώνει τις δυνάμεις του και τον νικά.",
-          "objective": "Νίκησε τον Ball and Chain Trooper.",
-          "completion_condition": "Νίκησε τον Ball and Chain Trooper.",
+          "title": "Ο αρχηγός που φρουρεί τη Zelda",
+          "story": "Ο Ball and Chain Trooper στέκεται μπροστά στον δρόμο προς το κελί της Zelda. Με το τεράστιο σιδερένιο όπλο του προσπαθεί να σταματήσει τον Link. Πριν επιτεθεί, ο Link μπορεί να ελέγξει τις καρδιές και τον εξοπλισμό του και να αποφασίσει αν είναι έτοιμος για τη μάχη.",
+          "objective": "Δες την πιθανότητα νίκης και αποφάσισε αν θα αντιμετωπίσεις τον φρουρό ή αν θα συνεχίσεις την προετοιμασία σου.",
+          "completion_condition": "Ο Ball and Chain Trooper νικιέται.",
           "rewards": [],
           "image_file": "images/chapter-01/scene-08-ball-and-chain-trooper.png",
           "image_caption": "Η αναμέτρηση με τον φρουρό της Zelda",
-          "step_target": 500,
+          "step_target": 0,
           "route_summary": null,
-          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING"
+          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING",
+          "boss_encounter": true
         },
         {
           "id": "ch01_story_09",
-          "title": "Η Zelda ελευθερώνεται",
-          "story": "Ο φρουρός έχει ηττηθεί και ο Link χρησιμοποιεί το μεγάλο κλειδί για να ανοίξει το κελί. Η πριγκίπισσα Zelda είναι επιτέλους ελεύθερη. Μα η περιπέτεια δεν τελειώνει εδώ· οι δυο τους πρέπει να βρουν ασφαλή έξοδο από το κάστρο.",
-          "objective": "Ελευθέρωσε τη Zelda και ξεκίνα τη διαφυγή.",
-          "completion_condition": "Ελευθέρωσε τη Zelda και ξεκίνα τη διαφυγή.",
+          "title": "Η Zelda σώζεται",
+          "story": "Ο Link νικά τον φρουρό και ελευθερώνει την πριγκίπισσα Zelda. Μαζί περνούν μέσα από τα υπόγεια μπουντρούμια και τους σκοτεινούς διαδρόμους του κάστρου, ώσπου φτάνουν στο Sanctuary. Εκεί η Zelda βρίσκει καταφύγιο και είναι πλέον ασφαλής.",
+          "objective": "Η Zelda έφτασε με ασφάλεια στο Sanctuary. Η πρώτη αποστολή ολοκληρώθηκε.",
+          "completion_condition": "Η Zelda βρίσκεται στο Sanctuary.",
           "rewards": [
             "Zelda rescued"
           ],
           "image_file": "images/chapter-01/scene-09-link-rescues-zelda.png",
           "image_caption": "Ο Link συναντά και ελευθερώνει τη Zelda",
-          "step_target": 500,
+          "step_target": 0,
           "route_summary": null,
-          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING"
+          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING",
+          "final_scene": true
         }
       ]
     },
