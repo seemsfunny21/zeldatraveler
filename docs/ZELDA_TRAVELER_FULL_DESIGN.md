@@ -711,6 +711,14 @@ The following specialist references were consulted to establish the SNES scope, 
 
 ---
 
+## 15. Quest index implementation
+
+The current HTML interface reads its 13 main-story chapter cards from `data/quest_index_v1.json`. This file is a canonical story/objective baseline aligned to the fields displayed by `index.html`; it is not a complete room-by-room walkthrough or a verified save-state engine.
+
+The index also records five named optional checklist highlights. These remain marked for further audit and do not define the complete set of optional content.
+
+No arbitrary step thresholds, map coordinates, distance estimates, or travel-based quest completion rules are stored in the quest index. The UI must not show a route line or Link map marker until the relevant map geometry and connections are verified. The order of Desert Palace and Tower of Hera is flexible after Eastern Palace, and the Crystal dungeons must not be presented as a uniquely mandatory sequence.
+
 ## Change control
 
 Any change to this document must preserve the strict-canon policy. When a new detail is added:
