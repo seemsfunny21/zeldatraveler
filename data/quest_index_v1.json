@@ -14,10 +14,12 @@
       "mission_title",
       "mission_description"
     ],
-    "no_step_thresholds": true,
+    "no_step_thresholds": false,
     "no_invented_dialogue": true,
     "no_auto_completion_from_travel": true,
-    "note": "Η κύρια αποστολή αφηγείται μόνο τα σημαντικά γεγονότα της αυθεντικής ιστορίας. Οι λεπτομερείς διαδρομές dungeon έχουν αφαιρεθεί. Οι προαιρετικές συλλογές παραμένουν ξεχωριστές. Δεν ορίζονται ακόμη στόχοι βημάτων."
+    "note": "Η κύρια ιστορία περιλαμβάνει 9 αφηγηματικές σκηνές στο Κεφάλαιο 01. Οι 7 κανονικές σκηνές έχουν προσωρινό στόχο 500 βημάτων· η 8η είναι boss encounter και η 9η ολοκληρώνει τη διάσωση στο Sanctuary. Οι εικόνες ακολουθούν ενιαία αρίθμηση.",
+    "step_targets_source": "data/storybook_v3.json",
+    "image_numbering": "Global sequential numeric files in images/ (1.png ... 999.png); never reuse numbers."
   },
   "main_quests": [
     {
@@ -61,7 +63,7 @@
         "Mushroom",
         "Magic Powder"
       ],
-      "completion_condition": "Κύρια ιστορία: η Zelda φτάνει με ασφάλεια στο Sanctuary και ο Link παίρνει το Heart Container. Πλήρης προετοιμασία κεφαλαίου: έχουν καταγραφεί τα 4 πρώτα Pieces of Heart, τα 2 πρώτα Bottles, το Bug-Catching Net και το Magic Powder.",
+      "completion_condition": "Κύρια ιστορία: ο Link νικά τον Ball and Chain Trooper, ελευθερώνει τη Zelda και τη συνοδεύει με ασφάλεια στο Sanctuary. Οι προαιρετικές συλλογές παραμένουν ξεχωριστές.",
       "route_flexibility": "fixed_opening",
       "missions": [
         {
@@ -73,7 +75,9 @@
           "route": "Ξεκίνα την περιπέτεια και άκουσε το κάλεσμα της Zelda.",
           "completion": "Ξεκίνα την περιπέτεια και άκουσε το κάλεσμα της Zelda.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "image_number": 1,
+          "image_file": "images/1.png"
         },
         {
           "id": "ch01_story_02",
@@ -84,7 +88,9 @@
           "route": "Φτάσε προς το Hyrule Castle.",
           "completion": "Φτάσε προς το Hyrule Castle.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "image_number": 2,
+          "image_file": "images/2.png"
         },
         {
           "id": "ch01_story_03",
@@ -95,7 +101,9 @@
           "route": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
           "completion": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "image_number": 3,
+          "image_file": "images/3.png"
         },
         {
           "id": "ch01_story_04",
@@ -109,7 +117,9 @@
             "Fighter's Sword",
             "Fighter's Shield"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "image_number": 4,
+          "image_file": "images/4.png"
         },
         {
           "id": "ch01_story_05",
@@ -120,7 +130,9 @@
           "route": "Αντιμετώπισε τους φρουρούς και προχώρησε.",
           "completion": "Αντιμετώπισε τους φρουρούς και προχώρησε.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "image_number": 5,
+          "image_file": "images/5.png"
         },
         {
           "id": "ch01_story_06",
@@ -133,7 +145,9 @@
           "rewards": [
             "Boomerang"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "image_number": 6,
+          "image_file": "images/6.png"
         },
         {
           "id": "ch01_story_07",
@@ -146,7 +160,9 @@
           "rewards": [
             "Big Key"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "image_number": 7,
+          "image_file": "images/7.png"
         },
         {
           "id": "ch01_story_08",
@@ -157,7 +173,9 @@
           "route": "Δες την πιθανότητα νίκης και αποφάσισε αν θα αντιμετωπίσεις τον φρουρό ή αν θα συνεχίσεις την προετοιμασία σου.",
           "completion": "Ο Ball and Chain Trooper νικιέται.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "image_number": 8,
+          "image_file": "images/8.png"
         },
         {
           "id": "ch01_story_09",
@@ -170,7 +188,9 @@
           "rewards": [
             "Zelda rescued"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "image_number": 9,
+          "image_file": "images/9.png"
         },
         {
           "id": "ch01_step_10",
