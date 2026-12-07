@@ -1,12 +1,27 @@
-# Zelda Traveler screenshots
+# Zelda Traveler — κοινή βιβλιοθήκη εικόνων
 
-This folder stores reviewed still frames from the supplied A Link to the Past walkthrough.
+Όλες οι εικόνες του παιχνιδιού αποθηκεύονται απευθείας σε αυτόν τον φάκελο με ενιαία αύξουσα αρίθμηση: `1.png`, `2.png`, `3.png` … `999.png`.
 
-- `scenes/` — story moments shown below the narrative
-- `bosses/` — boss encounter portraits
-- `items/` — item discovery images
-- `locations/` — important places and map scenes
+## Κεφάλαιο 01 — αντιστοίχιση εικόνων
 
-See `manifest.json` for required filenames. Do not mark an image verified until it has been checked against the source video.
+| Αρχείο | Σκηνή | Τι πρέπει να δείχνει |
+|---|---|---|
+| `1.png` | 01 — Το κάλεσμα μέσα στη νύχτα | Ο Link στο σπίτι/κρεβάτι καθώς δέχεται το κάλεσμα της Zelda |
+| `2.png` | 02 — Προς το κάστρο | Ο Link στη βροχή, στον δρόμο ή στη γέφυρα προς το Hyrule Castle |
+| `3.png` | 03 — Το κρυφό πέρασμα | Η κρυφή είσοδος έξω από τα τείχη και ο Link που μπαίνει/κατεβαίνει μέσα |
+| `4.png` | 04 — Ο τραυματισμένος θείος | Ο θείος δίνει στον Link το σπαθί και την ασπίδα |
+| `5.png` | 05 — Οι φρουροί του κάστρου | Ο Link μάχεται στρατιώτες μέσα στο κάστρο |
+| `6.png` | 06 — Το μπούμερανγκ | Ο Link ανοίγει το σεντούκι ή αποκτά το Boomerang |
+| `7.png` | 07 — Το μεγάλο κλειδί | Ο Link ανοίγει το σεντούκι ή αποκτά το Big Key |
+| `8.png` | 08 — Ο αρχηγός που φρουρεί τη Zelda | Ο Link και ο Ball and Chain Trooper στο ίδιο καρέ |
+| `9.png` | 09 — Η Zelda σώζεται | Ο Link και η Zelda στο Sanctuary μετά τη διαφυγή |
 
-The original YouTube link is recorded in the manifest, but the frames have not yet been extracted from it.
+## Κανόνες
+
+- Χρησιμοποιούμε αυθεντικά καρέ από το SNES παιχνίδι, όχι fan art ή εικόνες που δημιουργήθηκαν τεχνητά.
+- Κράτησε όσο γίνεται ολόκληρο το gameplay frame, χωρίς crop που κόβει Link, εχθρούς ή αντικείμενα.
+- Τα αρχεία ανεβαίνουν ως `.png` στον φάκελο `images/`.
+- Οι αριθμοί είναι μόνιμα IDs. Αν μια εικόνα είναι λάθος, αντικαθιστούμε το αρχείο με τον ίδιο αριθμό. Δεν ξαναχρησιμοποιούμε αριθμό για άλλη σκηνή.
+- Η επόμενη νέα εικόνα μετά το 9 θα είναι το `10.png`.
+- Η αναλυτική αντιστοίχιση και οι καταστάσεις επαλήθευσης υπάρχουν στο [manifest.json](manifest.json).
+- Ο οδηγός λήψης είναι στο [../docs/CHAPTER_01_SCREENSHOT_CAPTURE_GUIDE.md](../docs/CHAPTER_01_SCREENSHOT_CAPTURE_GUIDE.md).
