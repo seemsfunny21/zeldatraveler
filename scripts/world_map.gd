@@ -57,7 +57,10 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, get_size()), Color("#07131c"))
 	if map_texture != null:
 		draw_texture_rect(map_texture, rect, false)
-	_draw_link(_to_screen(_link_position()))
+		_draw_route()
+		_draw_link(_to_screen(_link_position()))
+	else:
+		draw_string(ThemeDB.fallback_font, Vector2(18, 36), "Ο ΧΑΡΤΗΣ ΔΕΝ ΦΟΡΤΩΘΗΚΕ", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f3d28a"))
 
 
 func _draw_route() -> void:
