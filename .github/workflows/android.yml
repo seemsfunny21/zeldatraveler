@@ -39,17 +39,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-      - name: Set up Godot 4.3 export templates
+      - name: Set up Godot 4.4 export templates
         run: |
-          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
-          curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.stable"
+          curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/godot-templates.tpz
           mkdir -p /tmp/godot-templates
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
-          cp -R /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          cp -R /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.stable/"
       - name: Set up Godot
         uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.3.0
+          version: 4.4.1
           use-dotnet: false
       - name: Configure Godot Android SDK paths
         run: |
