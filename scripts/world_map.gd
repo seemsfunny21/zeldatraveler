@@ -2,7 +2,8 @@ extends Control
 ## The user's fixed Hyrule map is the permanent background.
 ## Link is the only animated element; map geography never changes.
 
-const MAP_TEXTURE: Texture2D = preload("res://myphotos/map.jpg")
+const MAP_DATA_PATH := "res://myphotos/map.bin"
+var map_texture: Texture2D
 const MAP_SIZE := Vector2(1024.0, 768.0)
 const LINK_HOME := Vector2(555.0, 505.0)
 const CASTLE_GATE := Vector2(520.0, 405.0)
@@ -13,6 +14,14 @@ var active_day := 1
 var unlocked_sites: Array[String] = []
 var animation_time := 0.0
 
+
+func _ready() -> void:
+	var image := Image.new()
+	var image_error := image.load_jpg_from_buffer(FileAccess.get_file_as_bytes(MAP_DATA_PATH))
+	if image_error == OK:
+		map_texture = ImageTexture.create_from_image(image)
+	else:
+		push_error("Could not decode the supplied Hyrule map image.")
 
 func configure(steps: int, day: int, sites: Array) -> void:
 	total_steps = maxi(0, steps)
@@ -43,7 +52,7 @@ func _to_screen(point: Vector2) -> Vector2:
 func _draw() -> void:
 	var rect := _map_rect()
 	draw_rect(Rect2(Vector2.ZERO, get_size()), Color("#07131c"))
-	draw_texture_rect(MAP_TEXTURE, rect, false)
+	if map_texture != null:\n\t\tdraw_texture_rect(map_texture, rect, false)
 	_draw_route()
 	_draw_link(_to_screen(_link_position()))
 
