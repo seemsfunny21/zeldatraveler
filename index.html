@@ -1611,7 +1611,7 @@
     const foughtBoss=activeBoss;
     const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
     const chance=calculateBossProbability(foughtBoss,useFairy);
-    if(useFairy){battleState.fairies=Math.max(0,battleState.fairies-1);battleState.usedFairies=(battleState.usedFairies||0)+1;}
+    if(useFairy){battleState.fairies=Math.max(0,battleState.fairies-1);battleState.usedFairies=(battleState.usedFairies||0)+1;document.getElementById("bossUseFairy").checked=false;}
     const won=Math.random()*100<chance;
     if(won){
       if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);
