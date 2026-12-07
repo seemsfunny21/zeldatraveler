@@ -674,8 +674,8 @@
         <path d="M6,22 L8,11 L15,11 L19,16 L26,18 L27,22 Z" fill="#9c6b3b" stroke="#3b230d" stroke-width="1.5"/>
       </svg>
       <div>
-        <div class="stat-big" id="stepsDisplay">0 / 5.000</div>
-        <div class="stat-sub">Βήματα</div>
+        <div class="stat-big" id="stepsDisplay">—</div>
+        <div class="stat-sub">Βήματα / απόσταση (υπό κατασκευή)</div>
       </div>
     </div>
 
@@ -685,7 +685,7 @@
         <polygon points="17,25 4,47 30,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/>
         <polygon points="43,25 30,47 56,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/>
       </svg>
-      <div class="stat-sub" id="goalDisplay">Στόχος: Kakariko</div>
+      <div class="stat-sub" id="goalDisplay">Προορισμός: Hyrule Castle</div>
     </div>
 
     <div class="stat-cell right">
@@ -700,19 +700,19 @@
   <main class="parchment-panel">
     <div class="tab-view active" id="tab-chronicle">
       <div class="quest-banner">
-        <h2 id="questBannerText">ΚΕΦΑΛΑΙΟ 01 – ΠΡΟΣ ΤΟ KAKARIKO VILLAGE</h2>
+        <h2 id="questBannerText">ΚΕΦΑΛΑΙΟ 01 – Η ΔΙΑΣΩΣΗ ΤΗΣ ZELDA</h2>
       </div>
 
       <div class="quest-split">
-        <div class="scene-frame" id="sceneCard" title="Πάτησε όταν ολοκληρωθούν τα βήματα">
+        <div class="scene-frame" id="sceneCard" title="Εικόνα κεφαλαίου">
           <img id="sceneImg" src="./assets/scene_zelda.jpg" alt="Quest Scene" />
           <div class="tap-badge">ΠΑΤΗΣΕ ΓΙΑ ΣΥΝΕΧΕΙΑ</div>
         </div>
 
         <div class="story-copy">
           <div>
-            <p id="storyLine1">Μια μυστηριώδης φωνή αντήχησε στο σπίτι του Link... Η πριγκίπισσα Zelda καλεί σε βοήθεια.</p>
-            <p id="storyLine2">Ο Link ξεκινά από το σπίτι του προς το Kakariko Village για να βρει βοήθεια και εξοπλισμό.</p>
+            <p id="storyLine1">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
+            <p id="storyLine2">Βρες τη Zelda, ελευθέρωσέ την και συνόδευσέ την με ασφάλεια στο Sanctuary.</p>
           </div>
           <div class="divider-ornament">── ◇ ──</div>
         </div>
@@ -721,14 +721,14 @@
       <div class="mission-box">
         <div class="excl-coin">!</div>
         <div class="mission-text">
-          <strong id="missionTitle">Αποστολή πορείας:</strong>
-          <span id="missionDesc">Περπάτησε 5.000 βήματα από το σπίτι του Link έως το Kakariko Village.</span>
+          <strong id="missionTitle">Κύριος στόχος:</strong>
+          <span id="missionDesc">Βρες τη Zelda στο Hyrule Castle, ελευθέρωσέ την και ολοκλήρωσε τη διαφυγή προς το Sanctuary.</span>
         </div>
       </div>
 
       <div class="demo-controls">
-        <button class="demo-btn" id="addStepsBtn">+1.000 ΒΗΜΑΤΑ (ΔΟΚΙΜΗ)</button>
-        <button class="demo-btn" id="resetDemoBtn" style="flex: 0.55; background: linear-gradient(180deg, #5a3818 0%, #331e0b 100%);">RESET</button>
+        <button class="demo-btn" id="prevQuestBtn">ΠΡΟΗΓΟΥΜΕΝΟ</button>
+        <button class="demo-btn" id="nextQuestBtn">ΕΠΟΜΕΝΟ ΚΕΦΑΛΑΙΟ</button>
       </div>
     </div>
 
@@ -749,11 +749,9 @@
         <h2>ΡΥΘΜΙΣΕΙΣ & ΔΙΑΔΡΟΜΕΣ</h2>
       </div>
       <div class="story-copy" style="padding: 6px 4px;">
-        <p><strong>Βαθμονόμηση βημάτων:</strong> Η διαδρομή Σπίτι Link → Kakariko αντιστοιχεί σε <strong>5.000 βήματα</strong> και η κλίμακα εφαρμόζεται αναλογικά σε όλα τα σημεία του χάρτη.</p>
-        <p>Καθώς προσθέτεις βήματα, ο Link κινείται στον χάρτη προς τον στόχο κάθε κεφαλαίου.</p>
-      </div>
-      <div class="demo-controls">
-        <button class="demo-btn" id="resetSettingsBtn">ΕΠΑΝΑΦΟΡΑ ΑΠΟ ΤΗΝ ΑΡΧΗ</button>
+        <p><strong>Κανονικό περιεχόμενο:</strong> Τα κεφάλαια και οι στόχοι προέρχονται από το The Legend of Zelda: A Link to the Past για SNES.</p>
+        <p><strong>Βήματα και αποστάσεις:</strong> Δεν έχουν οριστεί ακόμη. Θα υπολογιστούν μόνο αφού ολοκληρωθεί η επαλήθευση του πραγματικού χάρτη και των συνδεδεμένων διαδρομών.</p>
+        <p>Η περιήγηση στα κεφάλαια εδώ αλλάζει μόνο την προβολή. Δεν καταγράφει ολοκλήρωση αποστολής.</p>
       </div>
     </div>
   </main>
@@ -785,73 +783,9 @@
 </div>
 
 <script>
-  // Βαθμονομημένη κλίμακα: Σπίτι Link (22, 74) -> Kakariko (18, 48) = 5.000 βήματα (~190.1 βήματα / μονάδα χάρτη)
-  const CHAPTERS = [
-    {
-      banner: "ΚΕΦΑΛΑΙΟ 01 – ΠΡΟΣ ΤΟ KAKARIKO VILLAGE",
-      targetName: "Kakariko",
-      from: { x: 22, y: 74 },
-      to: { x: 18, y: 48 },
-      goal: 5000,
-      story1: "Μια μυστηριώδης φωνή αντήχησε στο σπίτι του Link... Η πριγκίπισσα Zelda καλεί σε βοήθεια.",
-      story2: "Ο Link ξεκινά από το σπίτι του προς το Kakariko Village για να βρει βοήθεια και εξοπλισμό.",
-      missionTitle: "Αποστολή πορείας (5.000 βήματα):",
-      missionDesc: "Κάλυψε 5.000 βήματα ώστε ο Link να φτάσει στο Kakariko Village.",
-      reward: "Φανάρι & Κάλεσμα"
-    },
-    {
-      banner: "ΚΕΦΑΛΑΙΟ 02 – ΠΡΟΣ ΤΟ HYRULE CASTLE",
-      targetName: "Hyrule Castle",
-      from: { x: 18, y: 48 },
-      to: { x: 50, y: 46 },
-      goal: 6000,
-      story1: "Μετά το Kakariko, ο Link κατευθύνεται ανατολικά προς το κεντρικό κάστρο του Hyrule.",
-      story2: "Οι φρουροί του κάστρου ελέγχουν τα περάσματα γύρω από την τάφρο.",
-      missionTitle: "Αποστολή πορείας (6.000 βήματα):",
-      missionDesc: "Κάλυψε 6.000 βήματα από το Kakariko έως το Hyrule Castle.",
-      reward: "Σπαθί & Ασπίδα"
-    },
-    {
-      banner: "ΚΕΦΑΛΑΙΟ 03 – ΠΡΟΣ ΤΟ DEATH MOUNTAIN",
-      targetName: "Death Mountain",
-      from: { x: 50, y: 46 },
-      to: { x: 54, y: 13 },
-      goal: 6500,
-      story1: "Η ανάβαση προς το βραχώδες Death Mountain απαιτεί αντοχή στα απότομα μονοπάτια.",
-      story2: "Στην κορυφή βρίσκεται ο Πύργος της Ήρας και τα μυστικά των βουνών.",
-      missionTitle: "Αποστολή πορείας (6.500 βήματα):",
-      missionDesc: "Κάλυψε 6.500 βήματα από το Hyrule Castle προς το Death Mountain.",
-      reward: "Γάντι Δύναμης"
-    },
-    {
-      banner: "ΚΕΦΑΛΑΙΟ 04 – ΠΡΟΣ ΤΟ EASTERN PALACE",
-      targetName: "Eastern Palace",
-      from: { x: 54, y: 13 },
-      to: { x: 83, y: 34 },
-      goal: 7000,
-      story1: "Κατεβαίνοντας από τα βουνά προς τα ανατολικά, ο Link προσεγγίζει το Eastern Palace.",
-      story2: "Αρχαίοι μηχανισμοί φυλάσσουν τον ναό στα ανατολικά σύνορα.",
-      missionTitle: "Αποστολή πορείας (7.000 βήματα):",
-      missionDesc: "Κάλυψε 7.000 βήματα έως το Eastern Palace.",
-      reward: "Τόξο & Βέλη"
-    },
-    {
-      banner: "ΚΕΦΑΛΑΙΟ 05 – ΠΡΟΣ ΤΗ LAKE HYLIA",
-      targetName: "Lake Hylia",
-      from: { x: 83, y: 34 },
-      to: { x: 72, y: 78 },
-      goal: 8500,
-      story1: "Η πορεία στρέφεται νότια προς τη Lake Hylia και τα νερά γύρω από το νησί.",
-      story2: "Κάθε βήμα φέρνει τον Link πιο κοντά στη λύση του μυστηρίου.",
-      missionTitle: "Αποστολή πορείας (8.500 βήματα):",
-      missionDesc: "Κάλυψε 8.500 βήματα από το Eastern Palace έως τη Lake Hylia.",
-      reward: "Φυλαχτό Νερού"
-    }
-  ];
-
-  let chapterIdx = 0;
-  let steps = 0;
-  let unlocked = [];
+  const QUEST_INDEX_URL = "./data/quest_index_v1.json";
+  let QUESTS = [];
+  let activeQuestIndex = 0;
 
   const stepsDisplay = document.getElementById("stepsDisplay");
   const goalDisplay = document.getElementById("goalDisplay");
@@ -866,93 +800,61 @@
   const sceneCard = document.getElementById("sceneCard");
   const unlockedItemsStrip = document.getElementById("unlockedItemsStrip");
 
-  function fmt(n) {
-    return n.toLocaleString("el-GR");
+  function renderQuest() {
+    if (!QUESTS.length) return;
+    const quest = QUESTS[activeQuestIndex];
+
+    stepsDisplay.textContent = "—";
+    goalDisplay.textContent = "Προορισμός: " + quest.target_name;
+    stageDisplay.textContent = String(quest.chapter).padStart(2, "0");
+    questBannerText.textContent = quest.banner;
+    storyLine1.textContent = quest.story_line_1;
+    storyLine2.textContent = quest.story_line_2;
+    missionTitle.textContent = quest.mission_title;
+    missionDesc.textContent = quest.mission_description;
+
+    // No route geometry or marker coordinates are shown until verified map data exists.
+    routeLine.setAttribute("points", "");
+    linkMarker.style.display = "none";
+    sceneCard.classList.remove("ready-tap");
+    sceneCard.title = "Εικονογράφηση κεφαλαίου — δεν καταγράφει ολοκλήρωση";
+
+    const allItems = [...new Set(QUESTS.flatMap(q => q.major_items || []))];
+    unlockedItemsStrip.innerHTML = allItems.map(item =>
+      '<span class="item-pill locked">🔒 ' + escapeHtml(item) + '</span>'
+    ).join("");
+
+    document.getElementById("prevQuestBtn").disabled = activeQuestIndex === 0;
+    document.getElementById("nextQuestBtn").disabled = activeQuestIndex === QUESTS.length - 1;
   }
 
-  function render() {
-    const finished = chapterIdx >= CHAPTERS.length;
-    const ch = finished ? CHAPTERS[CHAPTERS.length - 1] : CHAPTERS[chapterIdx];
-    const shownSteps = finished ? ch.goal : Math.min(steps, ch.goal);
-    const progress = finished ? 1 : Math.min(1, steps / ch.goal);
-    const readyTap = !finished && steps >= ch.goal;
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+  }
 
-    const curX = ch.from.x + (ch.to.x - ch.from.x) * progress;
-    const curY = ch.from.y + (ch.to.y - ch.from.y) * progress;
-
-    linkMarker.style.left = curX + "%";
-    linkMarker.style.top = curY + "%";
-    routeLine.setAttribute("points", `${ch.from.x},${ch.from.y} ${ch.to.x},${ch.to.y}`);
-
-    stepsDisplay.textContent = `${fmt(shownSteps)} / ${fmt(ch.goal)}`;
-    goalDisplay.textContent = finished ? "Ολοκληρώθηκε" : `Στόχος: ${ch.targetName}`;
-    stageDisplay.textContent = String(Math.min(chapterIdx + 1, CHAPTERS.length)).padStart(2, "0");
-
-    if (finished) {
-      questBannerText.textContent = "ΟΛΟΚΛΗΡΩΘΗΚΕ Η ΠΕΡΙΗΓΗΣΗ ΣΤΟΝ ΧΑΡΤΗ!";
-      storyLine1.textContent = "Ο Link ολοκλήρωσε όλα τα κεφάλαια πορείας πάνω στον χάρτη του Hyrule.";
-      storyLine2.textContent = "Μπορείς να κάνεις RESET για νέα διαδρομή ή να προχωρήσουμε στην επόμενη φάση.";
-      missionTitle.textContent = "Τέλος διαδρομής:";
-      missionDesc.textContent = "Πάτησε RESET για επανεκκίνηση από το σπίτι του Link.";
-      sceneCard.classList.remove("ready-tap");
-    } else {
-      questBannerText.textContent = ch.banner;
-      storyLine1.textContent = ch.story1;
-      storyLine2.textContent = ch.story2;
-      if (readyTap) {
-        missionTitle.textContent = "Έφτασες στον προορισμό!";
-        missionDesc.textContent = `Πάτησε πάνω στην εικόνα στα αριστερά για να ξεκλειδώσεις το ${ch.reward} και να συνεχίσεις.`;
-        sceneCard.classList.add("ready-tap");
-      } else {
-        missionTitle.textContent = ch.missionTitle;
-        missionDesc.textContent = ch.missionDesc;
-        sceneCard.classList.remove("ready-tap");
-      }
+  document.getElementById("prevQuestBtn").addEventListener("click", () => {
+    if (activeQuestIndex > 0) {
+      activeQuestIndex -= 1;
+      renderQuest();
     }
-
-    unlockedItemsStrip.innerHTML = CHAPTERS.map((item) => {
-      const hasIt = unlocked.includes(item.reward);
-      return `<span class="item-pill ${hasIt ? "" : "locked"}">${hasIt ? "✓ " : "🔒 "}${item.reward}</span>`;
-    }).join("");
-  }
-
-  document.getElementById("addStepsBtn").addEventListener("click", () => {
-    if (chapterIdx >= CHAPTERS.length) return;
-    const goal = CHAPTERS[chapterIdx].goal;
-    if (steps >= goal) return;
-    steps = Math.min(goal, steps + 1000);
-    render();
   });
 
-  sceneCard.addEventListener("click", () => {
-    if (chapterIdx >= CHAPTERS.length) return;
-    const ch = CHAPTERS[chapterIdx];
-    if (steps < ch.goal) return;
-    if (!unlocked.includes(ch.reward)) {
-      unlocked.push(ch.reward);
+  document.getElementById("nextQuestBtn").addEventListener("click", () => {
+    if (activeQuestIndex < QUESTS.length - 1) {
+      activeQuestIndex += 1;
+      renderQuest();
     }
-    chapterIdx += 1;
-    steps = 0;
-    render();
   });
-
-  function resetAll() {
-    chapterIdx = 0;
-    steps = 0;
-    unlocked = [];
-    render();
-  }
-
-  document.getElementById("resetDemoBtn").addEventListener("click", resetAll);
-  document.getElementById("resetSettingsBtn").addEventListener("click", resetAll);
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.tab;
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-
       document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
+
       if (target === "items") {
         document.getElementById("tab-items").classList.add("active");
       } else if (target === "settings") {
@@ -960,13 +862,34 @@
       } else {
         document.getElementById("tab-chronicle").classList.add("active");
       }
+
       if (target === "map") {
         document.getElementById("mapViewport").scrollIntoView({ behavior: "smooth", block: "center" });
       }
     });
   });
 
-  render();
+  async function loadQuestIndex() {
+    try {
+      const response = await fetch(QUEST_INDEX_URL, { cache: "no-cache" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      if (!Array.isArray(data.main_quests) || data.main_quests.length !== 13) {
+        throw new Error("Το quest index δεν περιέχει τα αναμενόμενα 13 κεφάλαια.");
+      }
+      QUESTS = data.main_quests;
+      renderQuest();
+    } catch (error) {
+      questBannerText.textContent = "ΑΔΥΝΑΤΗ Η ΦΟΡΤΩΣΗ ΤΩΝ QUESTS";
+      storyLine1.textContent = "Δεν ήταν δυνατή η ανάγνωση του data/quest_index_v1.json.";
+      storyLine2.textContent = "Έλεγξε ότι το αρχείο έχει ανέβει στο ίδιο GitHub Pages branch.";
+      missionTitle.textContent = "Σφάλμα φόρτωσης:";
+      missionDesc.textContent = error.message;
+      console.error(error);
+    }
+  }
+
+  loadQuestIndex();
 </script>
 </body>
 </html>
