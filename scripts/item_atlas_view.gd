@@ -113,7 +113,7 @@ func _map_rect() -> Rect2:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, get_size()), Color("#24170d"))
+	draw_rect(Rect2(Vector2.ZERO, get_size()), Color("#081D16"))
 	if muted_texture == null:
 		return
 	var target := _map_rect()
