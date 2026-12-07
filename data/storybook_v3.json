@@ -34,7 +34,7 @@
           "objective": "Ξεκίνα την περιπέτεια και άκουσε το κάλεσμα της Zelda.",
           "completion_condition": "Ξεκίνα την περιπέτεια και άκουσε το κάλεσμα της Zelda.",
           "rewards": [],
-          "image_file": "images/1.png",
+          "image_file": "images/chapter-01/1.png",
           "image_caption": "Ο Link στο σπίτι του, καθώς δέχεται το τηλεπαθητικό κάλεσμα της Zelda",
           "step_target": 500,
           "route_summary": null,
@@ -49,7 +49,7 @@
           "objective": "Φτάσε προς το Hyrule Castle.",
           "completion_condition": "Φτάσε προς το Hyrule Castle.",
           "rewards": [],
-          "image_file": "images/2.png",
+          "image_file": "images/chapter-01/2.png",
           "image_caption": "Ο Link μέσα στη βροχή, στον δρόμο προς το Hyrule Castle",
           "step_target": 500,
           "route_summary": null,
@@ -64,7 +64,7 @@
           "objective": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
           "completion_condition": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
           "rewards": [],
-          "image_file": "images/3.png",
+          "image_file": "images/chapter-01/3.png",
           "image_caption": "Ο Link μπροστά στο κρυφό άνοιγμα έξω από το κάστρο",
           "step_target": 500,
           "route_summary": null,
@@ -82,7 +82,7 @@
             "Fighter's Sword",
             "Fighter's Shield"
           ],
-          "image_file": "images/4.png",
+          "image_file": "images/chapter-01/4.png",
           "image_caption": "Ο τραυματισμένος θείος παραδίδει στον Link το σπαθί και την ασπίδα",
           "step_target": 500,
           "route_summary": null,
@@ -97,7 +97,7 @@
           "objective": "Αντιμετώπισε τους φρουρούς και προχώρησε.",
           "completion_condition": "Αντιμετώπισε τους φρουρούς και προχώρησε.",
           "rewards": [],
-          "image_file": "images/5.png",
+          "image_file": "images/chapter-01/5.png",
           "image_caption": "Ο Link αντιμετωπίζει τους στρατιώτες μέσα στο κάστρο",
           "step_target": 500,
           "route_summary": null,
@@ -114,7 +114,7 @@
           "rewards": [
             "Boomerang"
           ],
-          "image_file": "images/6.png",
+          "image_file": "images/chapter-01/6.png",
           "image_caption": "Ο Link αποκτά το μπούμερανγκ από το σεντούκι",
           "step_target": 500,
           "route_summary": null,
@@ -129,7 +129,7 @@
           "objective": "Δες την πιθανότητα νίκης και αποφάσισε αν θα αντιμετωπίσεις τον φρουρό ή αν θα συνεχίσεις την προετοιμασία σου.",
           "completion_condition": "Ο Ball and Chain Trooper νικιέται.",
           "rewards": [],
-          "image_file": "images/7.png",
+          "image_file": "images/chapter-01/7.png",
           "image_caption": "Ο Ball and Chain Trooper μπροστά στον Link",
           "step_target": 0,
           "route_summary": null,
@@ -147,7 +147,7 @@
           "rewards": [
             "Big Key"
           ],
-          "image_file": "images/8.png",
+          "image_file": "images/chapter-01/8.png",
           "image_caption": "Το Big Key που αφήνει ο Ball and Chain Trooper μετά την ήττα του",
           "step_target": 0,
           "route_summary": null,
@@ -164,7 +164,7 @@
           "rewards": [
             "Zelda rescued"
           ],
-          "image_file": "images/9.png",
+          "image_file": "images/chapter-01/9.png",
           "image_caption": "Ο Link και η Zelda στο Sanctuary, μετά τη διαφυγή από το κάστρο",
           "step_target": 0,
           "route_summary": null,
