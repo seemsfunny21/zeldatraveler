@@ -35,6 +35,7 @@ var opening_days: Array = []
 var story_popup_layer: CanvasLayer
 var item_atlas_source: Image
 var item_texture_cache: Dictionary = {}
+var nav_buttons: Dictionary = {}
 
 
 func _ready() -> void:
@@ -63,93 +64,200 @@ func _ready() -> void:
 
 func _build_interface() -> void:
 	var background := ColorRect.new()
-	background.color = Color("#081321")
+	background.color = Color("#070d17")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	var root := VBoxContainer.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("separation", 5)
-	root.add_theme_constant_override("margin_left", 7)
-	root.add_theme_constant_override("margin_right", 7)
-	root.add_theme_constant_override("margin_top", 6)
-	root.add_theme_constant_override("margin_bottom", 6)
-	add_child(root)
+	var glow := ColorRect.new()
+	glow.color = Color(0.10, 0.19, 0.28, 0.18)
+	glow.position = Vector2(0, 0)
+	glow.custom_minimum_size = Vector2(0, 250)
+	glow.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(glow)
 
-	var header := Label.new()
-	header.text = "A LINK TO THE PAST  ·  SNES 1991"
-	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_theme_color_override("font_color", Color("#e8d9a6"))
-	header.add_theme_font_size_override("font_size", 24)
-	root.add_child(header)
+	var margins := MarginContainer.new()
+	margins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margins.add_theme_constant_override("margin_left", 12)
+	margins.add_theme_constant_override("margin_right", 12)
+	margins.add_theme_constant_override("margin_top", 10)
+	margins.add_theme_constant_override("margin_bottom", 10)
+	add_child(margins)
+
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 9)
+	margins.add_child(root)
+
+	var header_panel := PanelContainer.new()
+	var header_style := StyleBoxFlat.new()
+	header_style.bg_color = Color("#101d2b")
+	header_style.border_color = Color("#b99553")
+	header_style.set_border_width_all(1)
+	header_style.set_corner_radius_all(18)
+	header_style.shadow_color = Color(0, 0, 0, 0.34)
+	header_style.shadow_size = 12
+	header_style.content_margin_left = 14
+	header_style.content_margin_right = 14
+	header_style.content_margin_top = 9
+	header_style.content_margin_bottom = 9
+	header_panel.add_theme_stylebox_override("panel", header_style)
+	root.add_child(header_panel)
+
+	var header_column := VBoxContainer.new()
+	header_column.add_theme_constant_override("separation", 2)
+	header_panel.add_child(header_column)
+
+	var eyebrow := Label.new()
+	eyebrow.text = "A  LINK  TO  THE  PAST     ✦     1991 / 2026"
+	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	eyebrow.add_theme_color_override("font_color", Color("#d9bd7a"))
+	eyebrow.add_theme_font_size_override("font_size", 11)
+	header_column.add_child(eyebrow)
 
 	title_label = Label.new()
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_color_override("font_color", Color("#f4f0dc"))
-	title_label.add_theme_font_size_override("font_size", 20)
-	root.add_child(title_label)
+	title_label.add_theme_color_override("font_color", Color("#f5edda"))
+	title_label.add_theme_font_size_override("font_size", 18)
+	header_column.add_child(title_label)
 
 	status_label = Label.new()
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.add_theme_color_override("font_color", Color("#b7c9bd"))
-	status_label.add_theme_font_size_override("font_size", 16)
+	status_label.add_theme_color_override("font_color", Color("#9eafba"))
+	status_label.add_theme_font_size_override("font_size", 11)
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(status_label)
+	header_column.add_child(status_label)
+
+	var sync_panel := PanelContainer.new()
+	var sync_style := StyleBoxFlat.new()
+	sync_style.bg_color = Color("#0d1824")
+	sync_style.border_color = Color("#263c4d")
+	sync_style.set_border_width_all(1)
+	sync_style.set_corner_radius_all(14)
+	sync_style.content_margin_left = 10
+	sync_style.content_margin_right = 10
+	sync_style.content_margin_top = 7
+	sync_style.content_margin_bottom = 7
+	sync_panel.add_theme_stylebox_override("panel", sync_style)
+	root.add_child(sync_panel)
 
 	var sync_row := HBoxContainer.new()
-	sync_row.add_theme_constant_override("separation", 8)
-	root.add_child(sync_row)
+	sync_row.add_theme_constant_override("separation", 10)
+	sync_panel.add_child(sync_row)
+
 	var sync_button := Button.new()
-	sync_button.text = "ΣΥΓΧΡΟΝΙΣΜΟΣ ΒΗΜΑΤΩΝ"
-	sync_button.custom_minimum_size = Vector2(0, 58)
+	sync_button.text = "↻  ΣΥΓΧΡΟΝΙΣΜΟΣ"
+	sync_button.custom_minimum_size = Vector2(0, 46)
 	sync_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sync_button.add_theme_font_size_override("font_size", 16)
+	sync_button.add_theme_font_size_override("font_size", 12)
+	var sync_normal := StyleBoxFlat.new()
+	sync_normal.bg_color = Color("#b9924c")
+	sync_normal.border_color = Color("#e5c77f")
+	sync_normal.set_border_width_all(1)
+	sync_normal.set_corner_radius_all(11)
+	var sync_hover := sync_normal.duplicate()
+	sync_hover.bg_color = Color("#d1ad66")
+	var sync_pressed := sync_normal.duplicate()
+	sync_pressed.bg_color = Color("#8f6c35")
+	sync_button.add_theme_stylebox_override("normal", sync_normal)
+	sync_button.add_theme_stylebox_override("hover", sync_hover)
+	sync_button.add_theme_stylebox_override("pressed", sync_pressed)
+	sync_button.add_theme_color_override("font_color", Color("#151b20"))
+	sync_button.add_theme_color_override("font_hover_color", Color("#101820"))
 	sync_button.pressed.connect(_on_sync_pressed)
 	sync_row.add_child(sync_button)
+
 	step_status_label = Label.new()
-	step_status_label.text = "Health Connect: έλεγχος σύνδεσης…"
+	step_status_label.text = "Health Connect · έλεγχος σύνδεσης"
 	step_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	step_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	step_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	step_status_label.add_theme_color_override("font_color", Color("#b7c9bd"))
-	step_status_label.add_theme_font_size_override("font_size", 14)
+	step_status_label.add_theme_color_override("font_color", Color("#b9c8ce"))
+	step_status_label.add_theme_font_size_override("font_size", 11)
 	sync_row.add_child(step_status_label)
 
 	progress_bar = ProgressBar.new()
-	progress_bar.custom_minimum_size = Vector2(0, 16)
+	progress_bar.custom_minimum_size = Vector2(0, 9)
 	progress_bar.show_percentage = false
+	var progress_bg := StyleBoxFlat.new()
+	progress_bg.bg_color = Color("#1b2b39")
+	progress_bg.set_corner_radius_all(8)
+	var progress_fill := StyleBoxFlat.new()
+	progress_fill.bg_color = Color("#d2ad64")
+	progress_fill.set_corner_radius_all(8)
+	progress_bar.add_theme_stylebox_override("background", progress_bg)
+	progress_bar.add_theme_stylebox_override("fill", progress_fill)
 	root.add_child(progress_bar)
 
+	var nav_panel := PanelContainer.new()
+	var nav_style := StyleBoxFlat.new()
+	nav_style.bg_color = Color("#0c1722")
+	nav_style.border_color = Color("#243b4c")
+	nav_style.set_border_width_all(1)
+	nav_style.set_corner_radius_all(15)
+	nav_style.content_margin_left = 5
+	nav_style.content_margin_right = 5
+	nav_style.content_margin_top = 5
+	nav_style.content_margin_bottom = 5
+	nav_panel.add_theme_stylebox_override("panel", nav_style)
+	root.add_child(nav_panel)
+
 	var nav := HBoxContainer.new()
-	nav.add_theme_constant_override("separation", 2)
-	root.add_child(nav)
+	nav.add_theme_constant_override("separation", 4)
+	nav_panel.add_child(nav)
+	nav_buttons.clear()
 	for item in NAV_ITEMS:
 		var button := Button.new()
 		button.text = item.label
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(0, 62)
-		button.add_theme_font_size_override("font_size", 14)
+		button.custom_minimum_size = Vector2(0, 43)
+		button.add_theme_font_size_override("font_size", 10)
 		button.pressed.connect(_on_navigation_pressed.bind(item.id))
 		nav.add_child(button)
+		nav_buttons[str(item.id)] = button
+		_apply_nav_button_style(button, str(item.id) == active_section)
 
 	var panel := PanelContainer.new()
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#122438")
-	style.border_color = Color("#47665a")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	panel.add_theme_stylebox_override("panel", style)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color("#101d2b")
+	panel_style.border_color = Color("#294357")
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(17)
+	panel_style.shadow_color = Color(0, 0, 0, 0.30)
+	panel_style.shadow_size = 9
+	panel_style.content_margin_left = 9
+	panel_style.content_margin_right = 9
+	panel_style.content_margin_top = 9
+	panel_style.content_margin_bottom = 9
+	panel.add_theme_stylebox_override("panel", panel_style)
 	root.add_child(panel)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 	body = VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 5)
+	body.add_theme_constant_override("separation", 10)
 	scroll.add_child(body)
 
+
+func _apply_nav_button_style(button: Button, selected: bool) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color("#263a4b") if selected else Color("#111e2a")
+	normal.border_color = Color("#d0ad67") if selected else Color("#223646")
+	normal.set_border_width_all(1 if selected else 0)
+	normal.set_corner_radius_all(10)
+	var hover := normal.duplicate()
+	hover.bg_color = Color("#30495b")
+	var pressed := normal.duplicate()
+	pressed.bg_color = Color("#40596a")
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_color_override("font_color", Color("#f0d79d") if selected else Color("#9eafba"))
+	button.add_theme_color_override("font_hover_color", Color("#fff1cc"))
+	button.add_theme_color_override("font_pressed_color", Color("#fff1cc"))
 
 func _refresh() -> void:
 	if not is_node_ready() or body == null:
@@ -201,6 +309,8 @@ func _on_steps_sync_finished(day_key: String, total_steps: int, status: String) 
 
 func _on_navigation_pressed(section_id: String) -> void:
 	active_section = section_id
+	for key in nav_buttons:
+		_apply_nav_button_style(nav_buttons[key], str(key) == active_section)
 	_render_section()
 
 
