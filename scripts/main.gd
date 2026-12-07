@@ -906,8 +906,8 @@ func _add_heading(value: String) -> void:
 	var label := Label.new()
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_color_override("font_color", Color("#e8d9a6"))
-	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_color_override("font_color", Color("#59452a"))
+	label.add_theme_font_size_override("font_size", 19)
 	body.add_child(label)
 
 
@@ -915,8 +915,8 @@ func _add_text(value: String) -> void:
 	var label := Label.new()
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_color_override("font_color", Color("#d5e0dc"))
-	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_color_override("font_color", Color("#4c4436"))
+	label.add_theme_font_size_override("font_size", 16)
 	body.add_child(label)
 
 
