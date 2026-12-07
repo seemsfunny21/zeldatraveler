@@ -583,6 +583,9 @@ The app may show independently written summaries and paraphrases. It must not re
 
 ## 9. Dungeon data schema — implementation contract
 
+The initial source-count index is stored in `data/dungeon_audit_v1.json`. It records the 14 location map sets and their listed floors, chest totals and Small Key totals. Its calculated floor sum (58) conflicts with the 57-floor summary on Hyrule Atlas; this remains explicitly unresolved. The index is an audit baseline, not completed room data. The 8 × 8 world-grid contract is tracked separately in `data/world_map_manifest_v1.json`.
+
+
 Each dungeon should be represented as structured, testable data. Suggested fields below describe the source game's structure; they do not authorize invented content.
 
 - `id`: stable internal identifier.
@@ -676,13 +679,15 @@ These may only be discussed in a separate, clearly labelled adaptation proposal 
 
 ## 13. Research and verification backlog
 
+Implementation sequencing and the later step-to-distance adapter are defined in `docs/IMPLEMENTATION_ROADMAP.md`.
+
 This document consolidates the canonical story skeleton, world regions, completion checklist and major item/boss relationships. It does **not** claim that the full game has already been reverse-audited room by room.
 
 The following work is required before claiming a verified 100% implementation:
 
 1. **Overworld coordinates:** transcribe the complete 8 × 8 Light World and Dark World maps, including every screen, transition, door, cave, hole, portal and entrance.
 2. **Overworld connectivity:** verify every connection and prerequisite; distinguish two-way doors from one-way drops and world transitions.
-3. **Dungeon room audit:** transcribe every room and floor in all 13 story locations, including Ganon's Tower; verify all 57 dungeon floors listed by specialist references.
+3. **Dungeon room audit:** transcribe every room and floor in all 14 map sets (including the opening Hyrule Castle and Sanctuary route); reconcile the 58-floor sum from individual SNES map pages with the 57-floor total stated by Hyrule Atlas before setting a final invariant.
 4. **Keys and chests:** verify each Small Key, Big Key, Dungeon Map, Compass, chest content, locked door and key dependency.
 5. **Optional content:** audit every cave, fairy fountain, rupee chest, heart piece, upgrade pond, minigame, NPC event and secret room.
 6. **Items:** verify every pickup, prerequisite, item use, magic cost, capacity, and upgrade behavior.
