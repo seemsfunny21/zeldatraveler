@@ -14,7 +14,7 @@
       "rewards"
     ],
     "excluded": "Δεν εμφανίζονται οδηγίες δωματίων, κλειδιά μικρής κλίμακας, διακόπτες ή λεπτομερείς διαδρομές dungeon στην κύρια αφήγηση.",
-    "progression": "Οι επτά κανονικές σκηνές του πρώτου κεφαλαίου έχουν προσωρινό στόχο 500 βημάτων η καθεμία. Η σκηνή του Ball and Chain Trooper δεν παρακάμπτεται με βήματα. Μετά τη νίκη, ο Link αποκτά το Big Key στην επόμενη σκηνή και συνεχίζει για να ελευθερώσει τη Zelda. Η πραγματική πηγή βημάτων πρέπει να συνδεθεί μέσω ZeldaTraveler.addSteps.",
+    "progression": "Οι έξι πρώτες κανονικές σκηνές του πρώτου κεφαλαίου έχουν προσωρινό στόχο 500 βημάτων η καθεμία. Η μάχη με τον Ball and Chain Trooper δεν παρακάμπτεται με βήματα. Αμέσως μετά τη νίκη, ο Link παίρνει το Big Key που αφήνει ο εχθρός· αυτή η σκηνή δεν έχει επιπλέον στόχο βημάτων. Έπειτα συνεχίζει για να ελευθερώσει τη Zelda. Η πραγματική πηγή βημάτων πρέπει να συνδεθεί μέσω ZeldaTraveler.addSteps.",
     "images": "Οι εικόνες χρησιμοποιούν ενιαία αύξουσα αρίθμηση σε κοινό φάκελο images/: 1.png έως 9.png για το Κεφάλαιο 01. Οι αριθμοί είναι μόνιμα IDs και δεν επαναχρησιμοποιούνται. Τα αυθεντικά στιγμιότυπα θα προστεθούν από τον χρήστη.",
     "boss_encounters": "Στο boss_encounter η πρόοδος σταματά μέχρι να επιλεγεί μάχη. Η πιθανότητα νίκης και η επιλογή μάχης/αναβολής προβάλλονται από το battle panel. Μετά τη νίκη, το πάτημα της εικόνας συνεχίζει στην επόμενη αφηγηματική σκηνή.",
     "image_numbering": "Global numeric image IDs in /images/: 1.png, 2.png, 3.png ... 999.png. Existing IDs are never reused; new images receive the next unused number."
@@ -141,19 +141,19 @@
         {
           "id": "ch01_story_07",
           "title": "Το μεγάλο κλειδί",
-          "story": "Αφού νικήσει τον Ball and Chain Trooper, ο Link μπορεί να συνεχίσει προς το κελί της Zelda. Εκεί βρίσκει το μεγάλο κλειδί, το Big Key, που χρειάζεται για να ανοίξει την πόρτα της φυλακής της.",
-          "objective": "Πάρε το Big Key μετά τη νίκη επί του Ball and Chain Trooper.",
-          "completion_condition": "Ο Link αποκτά το Big Key.",
+          "story": "Με την ήττα του Ball and Chain Trooper, το Big Key πέφτει στο δωμάτιο. Ο Link το παίρνει και πλέον μπορεί να ανοίξει την πόρτα του κελιού της Zelda.",
+          "objective": "Πάρε το Big Key που αφήνει ο Ball and Chain Trooper μετά τη νίκη.",
+          "completion_condition": "Ο Link παίρνει το Big Key που έπεσε μετά τη μάχη.",
           "rewards": [
             "Big Key"
           ],
           "image_file": "images/8.png",
-          "image_caption": "Ο Link αποκτά το Big Key αφού νικήσει τον φρουρό",
-          "step_target": 500,
+          "image_caption": "Το Big Key που αφήνει ο Ball and Chain Trooper μετά την ήττα του",
+          "step_target": 0,
           "route_summary": null,
           "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
           "image_number": 8,
-          "image_capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Big Key, αφού έχει προηγηθεί η νίκη επί του Ball and Chain Trooper."
+          "image_capture_guide": "Αμέσως μετά τη νίκη επί του Ball and Chain Trooper: καρέ όπου φαίνεται το Big Key που αφήνει και ο Link το παραλαμβάνει. Δεν παρεμβάλλονται βήματα ή άλλη αποστολή ανάμεσα στη μάχη και την απόκτηση του κλειδιού."
         },
         {
           "id": "ch01_story_09",
