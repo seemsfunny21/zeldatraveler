@@ -1192,6 +1192,47 @@
     #tab-chronicle .mission-text { font-size:14px; }
   }
 
+
+  /* STORY SCENE + BOSS ENCOUNTER SYSTEM */
+  .story-scene-card{margin:12px 0 10px;border:2px solid #a9792b;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#f3dfb3,#dfbf7d);box-shadow:0 3px 9px rgba(0,0,0,.3)}
+  .story-scene-image{width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(135deg,#182b28,#0c1720);color:#f4dfaa;text-align:center;padding:18px;font:700 12px 'Cinzel',serif;letter-spacing:.4px}
+  .story-scene-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .story-scene-image.has-image{padding:0}
+  .story-scene-caption{padding:9px 11px;color:#60451d;font:700 10px 'Cinzel',serif;text-align:center}
+  .step-gate{margin:9px 0 13px;padding:12px;border:1.5px solid #a9792b;border-radius:10px;background:linear-gradient(180deg,#f0d9a8,#dfbf7d);color:#2a1d0e}
+  .step-gate-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 11px 'Cinzel',serif}
+  .step-gate-number{font:900 25px 'Cinzel',serif;color:#285d39;margin:7px 0 2px}
+  .step-gate-note{font-size:10px;line-height:1.5;color:#65491f}
+  .boss-panel{margin-top:14px;border:2px solid #b9852f;border-radius:13px;overflow:hidden;background:linear-gradient(180deg,#15253b,#0b1728);color:#f8e8bd;box-shadow:0 5px 14px rgba(0,0,0,.45)}
+  .boss-panel-head{padding:12px 12px 8px;text-align:center;font:800 11px 'Cinzel',serif;letter-spacing:1px;color:#f7d879}
+  .boss-art{height:170px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#40516a 0%,#1b2b42 55%,#0b1728 100%);color:#f5dfac;text-align:center;font:900 15px 'Cinzel',serif}
+  .boss-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+  .boss-art img[hidden]{display:none}
+  .boss-art-fallback{padding:15px;max-width:90%;text-shadow:0 2px 5px #000}
+  .boss-art.has-image .boss-art-fallback{display:none}
+  .boss-probability{padding:12px 14px 14px;text-align:center;background:linear-gradient(180deg,#172943,#101d31)}
+  .boss-probability-value{font:900 36px 'Cinzel',serif;color:#f4d36e;text-shadow:0 2px 5px #000}
+  .boss-probability-label{font:700 11px 'Cinzel',serif;color:#e8d9b6}
+  .boss-probability-track{height:10px;border-radius:10px;background:#34445a;overflow:hidden;margin-top:9px}
+  .boss-probability-fill{height:100%;width:0;background:linear-gradient(90deg,#bd4c39,#d8a43d,#5cb86c);transition:width .2s ease}
+  .boss-details{padding:12px;color:#f2e5c8;font-size:12px;line-height:1.55}
+  .boss-stat-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+  .boss-prep{margin-top:10px;padding:10px;border-radius:9px;background:rgba(255,255,255,.07)}
+  .boss-prep h3{font:800 11px 'Cinzel',serif;color:#f4d36e;margin-bottom:8px}
+  .boss-check{display:flex;gap:8px;align-items:center;margin:7px 0;font-size:11px}
+  .boss-check input{width:17px;height:17px;accent-color:#69b879}
+  .boss-heart-control,.boss-fairy-control{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0}
+  .boss-heart-control input{width:65px;padding:6px;border-radius:6px;border:1px solid #b9852f;background:#f3dfb3;color:#25190b;font-weight:800;text-align:center}
+  .boss-fairy-actions{display:flex;align-items:center;gap:8px}
+  .boss-mini-btn{border:1px solid #d5ad58;border-radius:7px;background:#2c4b3b;color:#fff2cc;padding:5px 10px;font-weight:800}
+  .boss-action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .boss-action-btn{border:1.5px solid #e4bd5d;border-radius:8px;padding:10px 7px;background:linear-gradient(180deg,#386b43,#183b29);color:#fff3ce;font:800 10px 'Cinzel',serif}
+  .boss-action-btn.secondary{background:linear-gradient(180deg,#49566a,#263449)}
+  .boss-message{display:none;margin-top:10px;padding:10px;border-radius:8px;background:rgba(255,224,145,.12);border:1px solid rgba(255,224,145,.35);font-size:11px;line-height:1.55}
+  .boss-message.visible{display:block}
+  .boss-caveat{margin-top:8px;color:#c5cbd4;font-size:9px;line-height:1.45}
+  @media(max-width:600px){.boss-art{height:155px}.boss-probability-value{font-size:33px}.boss-details{font-size:12px}.story-scene-image{aspect-ratio:16/9}}
+
 </style>
 </head>
 <body>
@@ -1304,6 +1345,20 @@
         </div>
       </div>
 
+
+      <figure class="story-scene-card">
+        <div class="story-scene-image" id="storySceneImage">
+          <span id="storySceneFallback">ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ ΣΚΗΝΗΣ · ΑΝΑΜΟΝΗ ΕΙΚΟΝΑΣ</span>
+          <img id="storySceneImg" alt="Στιγμιότυπο από την τρέχουσα σκηνή του A Link to the Past" hidden />
+        </div>
+        <figcaption class="story-scene-caption" id="storySceneCaption">Η εικόνα της τρέχουσας σκηνής θα εμφανίζεται εδώ.</figcaption>
+      </figure>
+      <section class="step-gate" id="stepGate">
+        <div class="step-gate-top"><span id="stepGateTitle">ΕΠΟΜΕΝΗ ΣΚΗΝΗ</span><span id="stepGateStatus">ΑΠΑΙΤΕΙΤΑΙ ΠΡΟΟΔΟΣ</span></div>
+        <div class="step-gate-number"><span id="stepGateRemaining">500</span> ΒΗΜΑΤΑ</div>
+        <div class="step-gate-note" id="stepGateNote">Η απαίτηση βημάτων είναι προσωρινή τιμή σχεδιασμού μέχρι να ολοκληρωθεί η επαλήθευση διαδρομών και ο συγχρονισμός βημάτων.</div>
+      </section>
+
       <div class="mission-box">
         <div class="excl-coin">!</div>
         <div class="mission-text">
@@ -1311,6 +1366,38 @@
           <span id="missionDesc">Βρες τη Zelda στο Hyrule Castle, ελευθέρωσέ την και ολοκλήρωσε τη διαφυγή προς το Sanctuary.</span>
         </div>
       </div>
+
+
+      <section class="boss-panel" id="bossPanel" hidden>
+        <div class="boss-panel-head">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>
+        <div class="boss-art" id="bossArt">
+          <div class="boss-art-fallback" id="bossArtFallback">ΑΡΧΗΓΟΣ</div>
+          <img id="bossImage" alt="Εικόνα αρχηγού" hidden />
+        </div>
+        <div class="boss-probability">
+          <div class="boss-probability-value" id="bossProbability">—%</div>
+          <div class="boss-probability-label">ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ</div>
+          <div class="boss-probability-track"><div class="boss-probability-fill" id="bossProbabilityFill"></div></div>
+        </div>
+        <div class="boss-details">
+          <div class="boss-stat-row"><span>Καρδιές Link</span><strong id="bossHeartSummary">—</strong></div>
+          <div class="boss-stat-row"><span>Υποστηρικτικά αντικείμενα</span><strong id="bossItemSummary">—</strong></div>
+          <div class="boss-stat-row"><span>Fairies σε μπουκάλια</span><strong id="bossFairySummary">0</strong></div>
+          <div class="boss-prep">
+            <h3>ΠΡΟΕΤΟΙΜΑΣΙΑ LINK</h3>
+            <label class="boss-heart-control"><span>Καρδιές που έχεις</span><input id="bossCurrentHearts" type="number" min="1" max="20" value="3" /></label>
+            <div id="bossItemChecklist"></div>
+            <div class="boss-fairy-control"><span>Fairies σε μπουκάλια</span><div class="boss-fairy-actions"><button class="boss-mini-btn" id="bossFairyMinus" type="button">−</button><strong id="bossFairyCount">0</strong><button class="boss-mini-btn" id="bossFairyPlus" type="button">+</button></div></div>
+            <label class="boss-check"><input id="bossUseFairy" type="checkbox" /> Χρήση μίας Fairy σε αυτή τη μάχη (+5%)</label>
+          </div>
+          <div class="boss-caveat" id="bossDifficultyNote"></div>
+          <div class="boss-action-row">
+            <button class="boss-action-btn" id="bossFightBtn" type="button">ΞΕΚΙΝΑ ΤΗ ΜΑΧΗ</button>
+            <button class="boss-action-btn secondary" id="bossPrepareBtn" type="button">ΣΥΝΕΧΙΣΕ ΕΞΕΡΕΥΝΗΣΗ</button>
+          </div>
+          <div class="boss-message" id="bossMessage" role="status" aria-live="polite"></div>
+        </div>
+      </section>
 
       <div class="demo-controls">
         <button class="demo-btn" id="prevQuestBtn">ΠΡΟΗΓΟΥΜΕΝΟ</button>
@@ -1390,6 +1477,172 @@
 
 <script>
   const QUEST_INDEX_URL = "./data/quest_index_v1.json";
+
+  const BATTLE_DATA_URL = "./data/battle_system_v1.json";
+  const STORY_SCENES_URL = "./data/story_scenes_v1.json";
+  let BATTLE_DATA = { rules: {}, bosses: [] };
+  let STORY_SCENES = [];
+  let activeBoss = null;
+  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"fairies":0,"usedFairies":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
+  const storySceneImage = document.getElementById("storySceneImage");
+  const storySceneImg = document.getElementById("storySceneImg");
+  const storySceneFallback = document.getElementById("storySceneFallback");
+  const storySceneCaption = document.getElementById("storySceneCaption");
+
+  function saveBattleState(){ localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState)); }
+  function bossForChapter(chapter){
+    const bosses = BATTLE_DATA.bosses || [];
+    return bosses.find(b => b.chapter === chapter && !battleState.defeatedBosses.includes(b.id)) || null;
+  }
+  function renderStoryScene(){
+    if(!QUESTS.length) return;
+    const quest=QUESTS[activeQuestIndex];
+    const scene=STORY_SCENES.find(s=>s.chapter===quest.chapter) || STORY_SCENES[0];
+    const imagePath=scene && scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "";
+    if(imagePath){
+      storySceneImg.src=imagePath;
+      storySceneImg.hidden=false;
+      storySceneImage.classList.add("has-image");
+      storySceneFallback.hidden=true;
+    } else {
+      storySceneImg.hidden=true;
+      storySceneImage.classList.remove("has-image");
+      storySceneFallback.hidden=false;
+      storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΚΑΡΕ";
+    }
+    storySceneCaption.textContent=scene ? scene.title : "Σκηνή ιστορίας";
+    const target=scene ? scene.step_target : 0;
+    document.getElementById("stepGateRemaining").textContent=String(target || "—");
+    document.getElementById("stepGateTitle").textContent=scene ? "ΕΠΟΜΕΝΗ ΣΚΗΝΗ · "+scene.title : "ΕΠΟΜΕΝΗ ΣΚΗΝΗ";
+    document.getElementById("stepGateStatus").textContent="ΠΡΟΣΩΡΙΝΗ ΑΠΑΙΤΗΣΗ";
+    document.getElementById("stepGateNote").textContent="Ενδεικτικός στόχος για το πρότυπο. Η πραγματική πρόοδος βημάτων και η ακριβής θέση θα συνδεθούν με τον επαληθευμένο χάρτη και τον συγχρονισμό δραστηριότητας.";
+  }
+
+  function calculateBossProbability(boss, useFairy){
+    const rules=BATTLE_DATA.rules || {};
+    const defeatedCount=(battleState.defeatedBosses || []).length;
+    let chance;
+    if(defeatedCount < (rules.intro_bosses_count || 2)){
+      chance=rules.intro_boss_base_probability || 85;
+    } else {
+      const current=Math.max(1,Math.min(20,Number(battleState.hearts)||1));
+      const missing=Math.max(0,(boss.heart_target||current)-current);
+      chance=(rules.fully_prepared_base_probability||90)-missing*(rules.missing_heart_penalty_points||3);
+      const checklist=boss.helpful_items||[];
+      checklist.forEach(item=>{
+        if(item.penalty>0 && !unlockedItemNames.has(item.id)) chance-=item.penalty;
+      });
+    }
+    if(useFairy && battleState.fairies>0) chance+=(rules.fairy_bonus_points_each||5);
+    return Math.max(rules.minimum_probability||10,Math.min(rules.maximum_probability||95,Math.round(chance)));
+  }
+
+  function renderBossPanel(){
+    const panel=document.getElementById("bossPanel");
+    if(!QUESTS.length || !BATTLE_DATA.bosses.length){panel.hidden=true;return;}
+    const quest=QUESTS[activeQuestIndex];
+    const boss=bossForChapter(quest.chapter);
+    if(!boss){panel.hidden=true;return;}
+    activeBoss=boss;
+    panel.hidden=false;
+    const bossImg=document.getElementById("bossImage");
+    const art=document.getElementById("bossArt");
+    document.getElementById("bossArtFallback").textContent=boss.name+" · ΣΤΙΓΜΙΟΤΥΠΟ ΕΚΚΡΕΜΕΙ";
+    bossImg.hidden=true;
+    bossImg.onerror=()=>{bossImg.hidden=true;art.classList.remove("has-image");};
+    bossImg.onload=()=>{bossImg.hidden=false;art.classList.add("has-image");};
+    bossImg.src=boss.image.replace("../","./");
+    document.getElementById("bossCurrentHearts").value=battleState.hearts;
+    document.getElementById("bossFairyCount").textContent=battleState.fairies;
+    document.getElementById("bossFairySummary").textContent=battleState.fairies;
+    document.getElementById("bossHeartSummary").textContent=battleState.hearts+" / "+boss.heart_target;
+    const checklist=document.getElementById("bossItemChecklist");
+    checklist.innerHTML=(boss.helpful_items||[]).map(item=>{
+      const checked=unlockedItemNames.has(item.id);
+      return '<label class="boss-check"><input type="checkbox" data-boss-item="'+escapeHtml(item.id)+'" '+(checked?'checked':'')+' '+(item.penalty===0?'disabled':'')+' /> <span>'+escapeHtml(item.name)+(item.penalty>0?' (−'+item.penalty+'%)':'')+'</span></label>';
+    }).join("");
+    const missing=(boss.helpful_items||[]).filter(i=>i.penalty>0&&!unlockedItemNames.has(i.id)).length;
+    document.getElementById("bossItemSummary").textContent=(boss.helpful_items||[]).filter(i=>unlockedItemNames.has(i.id)).length+" / "+(boss.helpful_items||[]).length;
+    const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
+    const chance=calculateBossProbability(boss,useFairy);
+    document.getElementById("bossProbability").textContent=chance+"%";
+    document.getElementById("bossProbabilityFill").style.width=chance+"%";
+    const early=(battleState.defeatedBosses||[]).length < (BATTLE_DATA.rules.intro_bosses_count||2);
+    document.getElementById("bossDifficultyNote").textContent=early
+      ? "Αρχική περίοδος: οι πρώτες δύο νίκες αρχηγών έχουν ίδια βασική δυσκολία για όλους. Οι ελλείψεις προαιρετικού εξοπλισμού δεν επιβάλλουν ποινή."
+      : "Η πιθανότητα υπολογίζεται από τις καρδιές που διαθέτεις και τις προαιρετικές ενισχύσεις που λείπουν. Τα απαραίτητα αντικείμενα του αυθεντικού μηχανισμού δεν αντικαθίστανται από ποσοστά.";
+    document.getElementById("bossFightBtn").disabled=false;
+    document.getElementById("bossFairyMinus").disabled=battleState.fairies<=0;
+    document.getElementById("bossFairyPlus").disabled=battleState.fairies>=4;
+  }
+
+  function refreshBossChance(){
+    if(activeBoss) renderBossPanel();
+  }
+
+  document.getElementById("bossCurrentHearts").addEventListener("change",e=>{
+    battleState.hearts=Math.max(1,Math.min(20,Number(e.target.value)||1));saveBattleState();renderBossPanel();
+  });
+  document.getElementById("bossFairyPlus").addEventListener("click",()=>{battleState.fairies=Math.min(4,battleState.fairies+1);saveBattleState();renderBossPanel();});
+  document.getElementById("bossFairyMinus").addEventListener("click",()=>{battleState.fairies=Math.max(0,battleState.fairies-1);saveBattleState();renderBossPanel();});
+  document.getElementById("bossUseFairy").addEventListener("change",renderBossPanel);
+  document.getElementById("bossItemChecklist").addEventListener("change",e=>{
+    const input=e.target.closest("[data-boss-item]");
+    if(!input || input.disabled) return;
+    const item=(activeBoss.helpful_items||[]).find(i=>i.id===input.dataset.bossItem);
+    if(!item || item.penalty<=0) return;
+    if(input.checked) unlockedItemNames.add(item.id); else unlockedItemNames.delete(item.id);
+    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
+    renderInventory();renderBossPanel();
+  });
+  document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
+    battleState.deferred=true;saveBattleState();
+    const message=document.getElementById("bossMessage");
+    message.textContent="Η αναμέτρηση αναβλήθηκε. Μπορείς να συνεχίσεις την εξερεύνηση, να αναζητήσεις καρδιές και αντικείμενα και να επιστρέψεις όταν είσαι έτοιμος.";
+    message.classList.add("visible");
+    document.querySelector('[data-tab="missions"]').click();
+  });
+  document.getElementById("bossFightBtn").addEventListener("click",()=>{
+    if(!activeBoss) return;
+    const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
+    const chance=calculateBossProbability(activeBoss,useFairy);
+    if(useFairy){battleState.fairies=Math.max(0,battleState.fairies-1);battleState.usedFairies=(battleState.usedFairies||0)+1;}
+    const won=Math.random()*100<chance;
+    const message=document.getElementById("bossMessage");
+    if(won){
+      if(!battleState.defeatedBosses.includes(activeBoss.id)) battleState.defeatedBosses.push(activeBoss.id);
+      battleState.retryFromHome=false;
+      message.textContent="ΝΙΚΗ! Ο Link επικράτησε απέναντι στον "+activeBoss.name+". Η ιστορία μπορεί να συνεχιστεί.";
+    }else{
+      battleState.retryFromHome=true;
+      battleState.retryBossId=activeBoss.id;
+      battleState.retryChapter=activeBoss.chapter;
+      message.textContent="ΗΤΤΑ. Ο Link ξυπνά στο σπίτι του. Οι προηγούμενες αποστολές, καρδιές και αντικείμενα διατηρούνται, αλλά πρέπει να επαναλάβει την ίδια αποστολή πριν δοκιμάσει ξανά.";
+    }
+    saveBattleState();
+    message.classList.add("visible");
+    document.getElementById("bossFairyCount").textContent=battleState.fairies;
+    renderBossPanel();
+    message.classList.add("visible");
+  });
+
+  async function loadBattleAndScenes(){
+    try{
+      const [battleResponse,sceneResponse]=await Promise.all([fetch(BATTLE_DATA_URL,{cache:"no-cache"}),fetch(STORY_SCENES_URL,{cache:"no-cache"})]);
+      if(!battleResponse.ok) throw new Error("battle data HTTP "+battleResponse.status);
+      if(!sceneResponse.ok) throw new Error("story scenes HTTP "+sceneResponse.status);
+      BATTLE_DATA=await battleResponse.json();
+      const sceneData=await sceneResponse.json();
+      STORY_SCENES=sceneData.scenes||[];
+      renderStoryScene();renderBossPanel();
+    }catch(error){console.error("Zelda Traveler battle/story load error",error);}
+  }
+  window.ZeldaTraveler=window.ZeldaTraveler||{};
+  window.ZeldaTraveler.getBattleState=()=>JSON.parse(JSON.stringify(battleState));
+  window.ZeldaTraveler.setHearts=value=>{battleState.hearts=Math.max(1,Math.min(20,Number(value)||1));saveBattleState();renderBossPanel();};
+  window.ZeldaTraveler.addFairy=()=>{battleState.fairies=Math.min(4,battleState.fairies+1);saveBattleState();renderBossPanel();};
+  window.ZeldaTraveler.unlockBossItem=id=>{unlockedItemNames.add(id);localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));renderInventory();renderBossPanel();};
+
   let QUESTS = [];
   let QUEST_DATA = { optional_checklist: [] };
   let activeQuestIndex = 0;
@@ -1559,6 +1812,8 @@
     if (activeQuestIndex > 0) {
       activeQuestIndex -= 1;
       renderQuest();
+      renderStoryScene();
+      renderBossPanel();
     }
   });
 
@@ -1566,6 +1821,8 @@
     if (activeQuestIndex < QUESTS.length - 1) {
       activeQuestIndex += 1;
       renderQuest();
+      renderStoryScene();
+      renderBossPanel();
     }
   });
 
@@ -1606,6 +1863,8 @@
       renderQuest();
       renderInventory();
       renderMissions();
+      renderStoryScene();
+      renderBossPanel();
     } catch (error) {
       questBannerText.textContent = "ΑΔΥΝΑΤΗ Η ΦΟΡΤΩΣΗ ΤΩΝ QUESTS";
       storyLine1.textContent = "Δεν ήταν δυνατή η ανάγνωση του data/quest_index_v1.json.";
@@ -1617,6 +1876,7 @@
   }
 
   loadQuestIndex();
+  loadBattleAndScenes();
 </script>
 </body>
 </html>
