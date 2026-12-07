@@ -24,18 +24,18 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var size := get_size()
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#101c29"))
-	draw_rect(Rect2(Vector2(5, 5), size - Vector2(10, 10)), Color("#26394a"), false, 3.0)
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#2a1a0d"))
+	draw_rect(Rect2(Vector2(5, 5), size - Vector2(10, 10)), Color("#4b321b"), false, 3.0)
 	_draw_scene(size)
-	draw_string(ThemeDB.fallback_font, Vector2(18, size.y - 42), title, HORIZONTAL_ALIGNMENT_LEFT, size.x - 36, 20, Color("#ffe4a0"))
-	draw_string(ThemeDB.fallback_font, Vector2(18, size.y - 17), "ΠΑΤΗΣΕ ΣΤΗΝ ΕΙΚΟΝΑ ΓΙΑ ΣΥΝΕΧΕΙΑ", HORIZONTAL_ALIGNMENT_LEFT, size.x - 36, 12, Color("#d5e0dc"))
+	draw_string(ThemeDB.fallback_font, Vector2(18, size.y - 42), title, HORIZONTAL_ALIGNMENT_LEFT, size.x - 36, 20, Color("#ffe6a0"))
+	draw_string(ThemeDB.fallback_font, Vector2(18, size.y - 17), "ΠΑΤΗΣΕ ΣΤΗΝ ΕΙΚΟΝΑ ΓΙΑ ΣΥΝΕΧΕΙΑ", HORIZONTAL_ALIGNMENT_LEFT, size.x - 36, 12, Color("#f1dfbd"))
 
 
 func _draw_scene(size: Vector2) -> void:
 	var center := Vector2(size.x * 0.5, size.y * 0.46)
-	draw_rect(Rect2(12, 12, size.x - 24, size.y * 0.64), Color("#182b38"))
+	draw_rect(Rect2(12, 12, size.x - 24, size.y * 0.64), Color("#3a2818"))
 	for x in range(24, int(size.x) - 20, 42):
-		draw_rect(Rect2(x, 15, 3, size.y * 0.57), Color("#40505a"))
+		draw_rect(Rect2(x, 15, 3, size.y * 0.57), Color("#75532b"))
 	draw_rect(Rect2(12, size.y * 0.60, size.x - 24, size.y * 0.09), Color("#66513b"))
 	match event_id:
 		"uncle":
