@@ -54,13 +54,13 @@ func _to_screen(point: Vector2) -> Vector2:
 
 func _draw() -> void:
 	var rect := _map_rect()
-	draw_rect(Rect2(Vector2.ZERO, get_size()), Color("#07131c"))
+	draw_rect(Rect2(Vector2.ZERO, get_size()), Color("#24170d"))
 	if map_texture != null:
 		draw_texture_rect(map_texture, rect, false)
 		_draw_route()
 		_draw_link(_to_screen(_link_position()))
 	else:
-		draw_string(ThemeDB.fallback_font, Vector2(18, 36), "Ο ΧΑΡΤΗΣ ΔΕΝ ΦΟΡΤΩΘΗΚΕ", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f3d28a"))
+		draw_string(ThemeDB.fallback_font, Vector2(18, 36), "Ο ΧΑΡΤΗΣ ΔΕΝ ΦΟΡΤΩΘΗΚΕ", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f5d477"))
 
 
 func _draw_route() -> void:
@@ -84,7 +84,7 @@ func _draw_link(center: Vector2) -> void:
 	# A premium locator glow keeps the original map artwork fully visible.
 	draw_circle(center, 20.0 * s, Color(0.98, 0.77, 0.29, 0.12 + 0.10 * pulse))
 	draw_circle(center, 12.0 * s, Color(0.98, 0.77, 0.29, 0.20 + 0.12 * pulse))
-	draw_arc(center, 13.0 * s, 0.0, TAU, 48, Color("#f3d28a"), 2.0 * s, true)
-	draw_circle(center, 7.0 * s, Color("#102b2b"))
-	draw_circle(center, 4.0 * s, Color("#e8c16c"))
+	draw_arc(center, 13.0 * s, 0.0, TAU, 48, Color("#f5d477"), 2.0 * s, true)
+	draw_circle(center, 7.0 * s, Color("#183a31"))
+	draw_circle(center, 4.0 * s, Color("#f0c45a"))
 	draw_circle(center + Vector2(-1.5, -1.5) * s, 1.5 * s, Color("#fff2c9"))
