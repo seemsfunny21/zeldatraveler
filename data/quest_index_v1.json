@@ -17,7 +17,7 @@
     "no_step_thresholds": false,
     "no_invented_dialogue": true,
     "no_auto_completion_from_travel": true,
-    "note": "Η κύρια ιστορία περιλαμβάνει 9 αφηγηματικές σκηνές στο Κεφάλαιο 01. Οι 7 κανονικές σκηνές έχουν προσωρινό στόχο 500 βημάτων· η 8η είναι boss encounter και η 9η ολοκληρώνει τη διάσωση στο Sanctuary. Οι εικόνες ακολουθούν ενιαία αρίθμηση.",
+    "note": "Η κύρια ιστορία περιλαμβάνει 9 αφηγηματικές σκηνές στο Κεφάλαιο 01. Η σειρά είναι: οι πρώτες 6 σκηνές, μάχη με Ball and Chain Trooper, απόκτηση Big Key, διάσωση της Zelda στο Sanctuary. Οι 7 κανονικές σκηνές έχουν προσωρινό στόχο 500 βημάτων· η μάχη είναι boss encounter και δεν παρακάμπτεται με βήματα. Οι εικόνες ακολουθούν ενιαία αρίθμηση.",
     "step_targets_source": "data/storybook_v3.json",
     "image_numbering": "Global sequential numeric files in images/ (1.png ... 999.png); never reuse numbers."
   },
@@ -38,6 +38,7 @@
         "fighter_sword_obtained",
         "fighter_shield_obtained",
         "boomerang_obtained",
+        "ball_chain_trooper_defeated",
         "big_key_obtained",
         "zelda_rescued",
         "sanctuary_reached"
@@ -150,21 +151,6 @@
           "image_file": "images/6.png"
         },
         {
-          "id": "ch01_story_07",
-          "kind": "main",
-          "title": "Το μεγάλο κλειδί",
-          "location": "Hyrule Castle · Sewers",
-          "story": "Ο Link πλησιάζει όλο και περισσότερο στο κελί της Zelda. Στην πορεία βρίσκει το μεγάλο κλειδί, αυτό που χρειάζεται για να ανοίξει την πόρτα της φυλακής. Όμως μπροστά του στέκεται ακόμη ένας ισχυρός αντίπαλος.",
-          "route": "Βρες το μεγάλο κλειδί και συνέχισε προς τη Zelda.",
-          "completion": "Βρες το μεγάλο κλειδί και συνέχισε προς τη Zelda.",
-          "rewards": [
-            "Big Key"
-          ],
-          "event_ids": [],
-          "image_number": 7,
-          "image_file": "images/7.png"
-        },
-        {
           "id": "ch01_story_08",
           "kind": "main",
           "title": "Ο αρχηγός που φρουρεί τη Zelda",
@@ -173,6 +159,21 @@
           "route": "Δες την πιθανότητα νίκης και αποφάσισε αν θα αντιμετωπίσεις τον φρουρό ή αν θα συνεχίσεις την προετοιμασία σου.",
           "completion": "Ο Ball and Chain Trooper νικιέται.",
           "rewards": [],
+          "event_ids": [],
+          "image_number": 7,
+          "image_file": "images/7.png"
+        },
+        {
+          "id": "ch01_story_07",
+          "kind": "main",
+          "title": "Το μεγάλο κλειδί",
+          "location": "Hyrule Castle · Sewers",
+          "story": "Αφού νικήσει τον Ball and Chain Trooper, ο Link μπορεί να συνεχίσει προς το κελί της Zelda. Εκεί βρίσκει το μεγάλο κλειδί, το Big Key, που χρειάζεται για να ανοίξει την πόρτα της φυλακής της.",
+          "route": "Πάρε το Big Key μετά τη νίκη επί του Ball and Chain Trooper.",
+          "completion": "Ο Link αποκτά το Big Key.",
+          "rewards": [
+            "Big Key"
+          ],
           "event_ids": [],
           "image_number": 8,
           "image_file": "images/8.png"
