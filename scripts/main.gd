@@ -832,7 +832,7 @@ func _render_settings() -> void:
 	_add_book_meta("Η ΠΡΟΣΩΠΙΚΗ ΣΟΥ ΠΕΡΙΠΕΤΕΙΑ")
 	_add_book_section("ΣΥΓΧΡΟΝΙΣΜΟΣ ΒΗΜΑΤΩΝ")
 	_add_book_paragraph("Η εφαρμογή διαβάζει τα ημερήσια βήματά σου μέσω Health Connect. Χρησιμοποίησε το κουμπί συγχρονισμού στην κορυφή για να ενημερώσεις την πρόοδό σου.")
-	var sync_available := step_sync != null and step_sync.is_available()
+	var sync_available: bool = step_sync != null and step_sync.is_available()
 	var sync_info := "Health Connect διαθέσιμο" if sync_available else "Απαιτείται Android APK και άδεια Health Connect"
 	_add_book_status("Κατάσταση σύνδεσης", sync_info, sync_available)
 	_add_book_divider()
