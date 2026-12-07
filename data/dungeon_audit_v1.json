@@ -223,12 +223,16 @@
     "location_entries": 14,
     "floors": 58,
     "chests": 115,
-    "small_keys": 64
+    "small_keys": 64,
+    "external_reference_floor_count": 57
   },
   "verification_rules": [
     "A chest is a unique in-game chest; keys carried by enemies or hidden in pots must be recorded separately and must not be added to chest totals.",
     "Room coordinates and room-to-room edges remain unverified until each floor map is transcribed.",
     "Record one-way drops, pits, stairs, doors, warp tiles, pipes and surface exits as distinct connection types.",
     "Do not infer room order from floor order or walkthrough stage percentages."
+  ],
+  "cross_source_notes": [
+    "The individual SNES dungeon index lists 14 location maps. Summing its displayed floor counts gives 58, while Hyrule Atlas describes 57 dungeon floors. This discrepancy must be reconciled before the floor total is used as a completion invariant."
   ]
 }
