@@ -36,7 +36,8 @@
         "sanctuary_heart_container",
         "lantern",
         "fighter_sword",
-        "fighter_shield"
+        "fighter_shield",
+        "boomerang"
       ],
       "source_note": "Opening sequence; story order cross-checked against the SNES walkthrough references."
     },
@@ -60,7 +61,9 @@
         "bow",
         "pendant_courage",
         "heart_container_eastern",
-        "pegasus_boots"
+        "pegasus_boots",
+        "shovel",
+        "bug_catching_net"
       ],
       "dungeon_id": "eastern_palace"
     },
@@ -83,7 +86,9 @@
       "rewards": [
         "pendant_power",
         "heart_container_desert",
-        "power_glove"
+        "power_glove",
+        "zora_flippers",
+        "flute"
       ],
       "dungeon_id": "desert_palace",
       "entry_rewards": [
@@ -112,7 +117,9 @@
       "rewards": [
         "pendant_wisdom",
         "heart_container_hera",
-        "moon_pearl"
+        "moon_pearl",
+        "magic_powder",
+        "magic_cape"
       ],
       "dungeon_id": "tower_of_hera",
       "entry_rewards": [
@@ -139,7 +146,8 @@
       ],
       "rewards": [
         "master_sword",
-        "story_agahnim_castle"
+        "story_agahnim_castle",
+        "mushroom"
       ]
     },
     {
@@ -161,7 +169,8 @@
       "rewards": [
         "hammer",
         "crystal_1",
-        "heart_container_pod"
+        "heart_container_pod",
+        "ice_rod"
       ]
     },
     {
@@ -205,7 +214,8 @@
       "rewards": [
         "fire_rod",
         "crystal_3",
-        "heart_container_skull"
+        "heart_container_skull",
+        "cane_of_byrna"
       ]
     },
     {
@@ -227,7 +237,8 @@
       "rewards": [
         "crystal_4",
         "heart_container_thieves",
-        "titan_mitt"
+        "titan_mitt",
+        "cane_of_somaria"
       ]
     },
     {
@@ -713,91 +724,91 @@
   ],
   "permanent_items": [
     {
-      "id": null,
+      "id": "pegasus_boots",
       "name": "Pegasus Boots"
     },
     {
-      "id": null,
+      "id": "power_glove",
       "name": "Power Glove"
     },
     {
-      "id": null,
+      "id": "titan_mitt",
       "name": "Titan’s Mitt"
     },
     {
-      "id": null,
+      "id": "zora_flippers",
       "name": "Zora’s Flippers"
     },
     {
-      "id": null,
+      "id": "hammer",
       "name": "Magic Hammer"
     },
     {
-      "id": null,
+      "id": "hookshot",
       "name": "Hookshot"
     },
     {
-      "id": null,
+      "id": "shovel",
       "name": "Shovel"
     },
     {
-      "id": null,
+      "id": "lantern",
       "name": "Lantern"
     },
     {
-      "id": null,
+      "id": "book_of_mudora",
       "name": "Book of Mudora"
     },
     {
-      "id": null,
+      "id": "magic_mirror",
       "name": "Magic Mirror"
     },
     {
-      "id": null,
+      "id": "moon_pearl",
       "name": "Moon Pearl"
     },
     {
-      "id": null,
+      "id": "flute",
       "name": "Flute"
     },
     {
-      "id": null,
+      "id": "boomerang",
       "name": "Boomerang"
     },
     {
-      "id": null,
+      "id": "bow",
       "name": "Bow"
     },
     {
-      "id": null,
+      "id": "fire_rod",
       "name": "Fire Rod"
     },
     {
-      "id": null,
+      "id": "ice_rod",
       "name": "Ice Rod"
     },
     {
-      "id": null,
+      "id": "magic_powder",
       "name": "Magic Powder"
     },
     {
-      "id": null,
+      "id": "cane_of_somaria",
       "name": "Cane of Somaria"
     },
     {
-      "id": null,
+      "id": "cane_of_byrna",
       "name": "Cane of Byrna"
     },
     {
-      "id": null,
+      "id": "magic_cape",
       "name": "Magic Cape"
     },
     {
-      "id": null,
+      "id": "bug_catching_net",
       "name": "Bug-Catching Net"
     },
     {
-      "id": null,
+      "id": "mushroom",
       "name": "Mushroom"
     }
   ],
