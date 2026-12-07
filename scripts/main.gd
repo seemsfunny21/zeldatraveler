@@ -19,7 +19,7 @@ const NAV_ITEMS := [
 	{"id":"items","label":"START"},
 	{"id":"quests","label":"ΑΠΟΣΤΟΛΕΣ"},
 	{"id":"side_quests","label":"SIDE-QUESTS"},
-	{"id":"dialogues","label":"ΔΙΑΛΟΓΟΙ"}
+	{"id":"dialogues","label":"ΧΡΟΝΙΚΟ"}
 ]
 
 var active_section := "map"
@@ -779,9 +779,59 @@ func _render_side_quests() -> void:
 
 
 func _render_dialogues() -> void:
-	_add_heading("ΔΙΑΛΟΓΟΙ ΚΑΙ ΣΚΗΝΕΣ")
-	_add_text("Το ιστορικό σκηνών θα καταγράφεται εδώ καθώς ξεκλειδώνονται τα κεφάλαια.")
-	_add_text("Δεν περιλαμβάνονται ROM, sprites, screenshots, μουσική ή αυτούσιοι διάλογοι της Nintendo. Υποστηρίζονται μόνο αδειοδοτημένα ή πρωτότυπα assets.")
+	var active_index := clampi(int(game_state.save_data.get("active_quest_index", 0)), 0, registry.chapters.size())
+	var current_steps := int(game_state.save_data.get("active_quest_progress", 0))
+	var required_steps := maxi(1, int(game_state.save_data.get("active_quest_required_steps", 1)))
+	_add_book_chapter("ΤΟ ΜΕΓΑΛΟ ΧΡΟΝΙΚΟ ΤΟΥ HYRULE", "Η ΙΣΤΟΡΙΑ ΤΟΥ LINK")
+	_add_book_meta("13 ΚΕΦΑΛΑΙΑ  ·  ΜΙΑ ΠΕΡΙΠΕΤΕΙΑ  ·  ΚΑΘΕ ΒΗΜΑ ΜΕΤΡΑΕΙ")
+	_add_book_paragraph("Αυτό είναι το προσωπικό σου βιβλίο της περιπέτειας. Η ιστορία ξεδιπλώνεται καθώς προχωράς στον κόσμο του Hyrule. Μπορείς να διαβάσεις τα κεφάλαια που έχεις ήδη φτάσει· όσα βρίσκονται πιο πέρα παραμένουν κλειστά, μέχρι να τα ανοίξεις με τα βήματά σου.")
+	_add_book_divider()
+	_add_book_section("ΠΡΟΟΔΟΣ ΑΝΑΓΝΩΣΗΣ")
+	var progress_text := "%d από %d κεφάλαια έχουν ολοκληρωθεί" % [active_index, registry.chapters.size()]
+	if active_index < registry.chapters.size():
+		progress_text += "  ·  %d%% του τρέχοντος κεφαλαίου" % int(100.0 * float(current_steps) / float(required_steps))
+	_add_book_paragraph(progress_text)
+
+	var opening_text := [
+		"Στο βασίλειο του Hyrule, μια παράξενη νύχτα διακόπτει την ησυχία. Ο νεαρός Link ξυπνά από μια έκκληση για βοήθεια που μοιάζει να έρχεται από μακριά. Η Zelda, φυλακισμένη στο κάστρο, προσπαθεί να επικοινωνήσει μαζί του. Χωρίς να γνωρίζει ακόμη πόσο μεγάλη είναι η περιπέτεια που τον περιμένει, ο Link αφήνει το σπίτι του και κατευθύνεται προς το κάστρο μέσα στη βροχή.",
+		"Η διαδρομή τον οδηγεί σε ένα κρυφό πέρασμα και σε μια δύσκολη συνάντηση με τον τραυματισμένο θείο του. Εκείνος του εμπιστεύεται τον εξοπλισμό του και ο Link συνεχίζει μόνος. Στους διαδρόμους του κάστρου βρίσκει τον τρόπο να φτάσει στη Zelda και να την ελευθερώσει. Μα η απόδραση δεν είναι το τέλος: οι δυο τους πρέπει να φτάσουν με ασφάλεια στο Sanctuary, όπου αποκαλύπτεται πως η απειλή είναι πολύ μεγαλύτερη από μια απλή φυλάκιση.",
+		"Στο Sanctuary, ο Link μαθαίνει για τον Agahnim και το σχέδιό του. Για να σταματήσει τη σκοτεινή δύναμη, πρέπει να αναζητήσει τα τρία Pendants και να αποδείξει πως μπορεί να κρατήσει στα χέρια του το θρυλικό Master Sword. Το ταξίδι του αρχίζει να απλώνεται σε ολόκληρο το Hyrule.",
+		"Ο Sahasrahla γίνεται οδηγός του Link στην αναζήτηση. Το Eastern Palace κρύβει παγίδες, κλειδωμένες αίθουσες και τον θησαυρό που θα του επιτρέψει να αντιμετωπίσει τους Armos Knights. Με τη νίκη του, ο Link αποκτά το πρώτο Pendant και καταλαβαίνει πως κάθε δοκιμασία τον φέρνει πιο κοντά στον σκοπό του.",
+		"Η έρημος φυλάει το επόμενο μυστικό. Για να διαβάσει τις αρχαίες επιγραφές, ο Link χρειάζεται το Book of Mudora. Στο Desert Palace εξερευνά δύο πτέρυγες, λύνει γρίφους και αντιμετωπίζει τους Lanmolas. Το δεύτερο Pendant γίνεται δικό του, όμως ο δρόμος προς το τελευταίο περνά από το επικίνδυνο Death Mountain.",
+		"Στις πλαγιές του Death Mountain και στον Tower of Hera, ο Link αναζητά το τρίτο Pendant. Το Magic Mirror ανοίγει νέες δυνατότητες στην εξερεύνηση του κόσμου. Στην κορυφή τον περιμένει ο Moldorm, μια μάχη που απαιτεί ακρίβεια και υπομονή. Με το τρίτο Pendant, η πορεία προς το Master Sword είναι πλέον ανοιχτή.",
+		"Βαθιά μέσα στο Lost Woods, ο Link βρίσκει το Master Sword. Η λεπίδα αυτή είναι η ελπίδα του Hyrule απέναντι στη μαγεία του Agahnim. Ο ήρωας επιστρέφει στον πύργο του κάστρου και αντιμετωπίζει τον μάγο. Όμως η νίκη δεν φέρνει την ειρήνη: ο Agahnim ανοίγει το πέρασμα προς τον Dark World και ο Link παρασύρεται σε έναν αλλοιωμένο καθρέφτη του βασιλείου.",
+			"Στον Dark World, η μορφή του Link αλλάζει και οι κίνδυνοι πολλαπλασιάζονται. Το Moon Pearl τον προστατεύει από τη μεταμόρφωση και του επιτρέπει να συνεχίσει. Στο Palace of Darkness αναζητά το Hammer και το Big Key, αντιμετωπίζει τον Helmasaur King και ελευθερώνει την πρώτη από τις επτά Maidens που κρατούνται φυλακισμένες.",
+		"Η επόμενη δοκιμασία βρίσκεται στο Swamp Palace. Με τη ροή του νερού αποκατεστημένη και τα Zora’s Flippers στην κατοχή του, ο Link αποκτά πρόσβαση στα πλημμυρισμένα περάσματα. Το Hookshot γίνεται πολύτιμο εργαλείο για να διασχίσει χάσματα και να φτάσει στον Arrghus. Μετά τη μάχη, ελευθερώνεται η δεύτερη Maiden.",
+		"Το Skull Woods είναι ένας λαβύρινθος από υπόγεια περάσματα και κρυφές εισόδους. Το Fire Rod φωτίζει και καθαρίζει τον δρόμο, ενώ το Big Key οδηγεί στον μεγάλο θησαυρό. Στο τέλος ο Link αντιμετωπίζει τη Mothula και απελευθερώνει την τρίτη Maiden.",
+		"Στο Thieves’ Town, μια αιχμάλωτη ζητά βοήθεια. Ο Link την οδηγεί μέσα στο dungeon, χωρίς να γνωρίζει αμέσως πως η ιστορία της κρύβει μια παγίδα. Η αλήθεια αποκαλύπτεται στην αναμέτρηση με τον Blind. Μετά τη νίκη, η τέταρτη Maiden είναι ελεύθερη και η δύναμη του ήρωα μεγαλώνει.",
+		"Το Ice Palace δοκιμάζει την αντοχή και την προετοιμασία του Link. Οι παγωμένοι διάδρομοι κρύβουν μηχανισμούς και επικίνδυνους εχθρούς. Το Blue Mail προσφέρει επιπλέον προστασία πριν από τη μάχη με τον Kholdstare. Η πέμπτη Maiden απελευθερώνεται και το ταξίδι συνεχίζεται.",
+		"Στο Misery Mire, η πρόσβαση απαιτεί το Ether Medallion και η εξερεύνηση φέρνει τον Link μπροστά σε νέους γρίφους. Το Cane of Somaria αποδεικνύεται απαραίτητο για να δημιουργήσει τα αντικείμενα που χρειάζεται. Στο τέλος τον περιμένει ο Vitreous. Με την έκτη Maiden ελεύθερη, απομένει μία τελευταία δοκιμασία.",
+		"Το Turtle Rock ανοίγει με τη δύναμη του Quake Medallion. Στο εσωτερικό του, ο Link αποκτά το Mirror Shield και αντιμετωπίζει τον Trinexx, έναν εχθρό που απαιτεί να αξιοποιήσει όσα έμαθε σε όλη τη διαδρομή. Η έβδομη Maiden ελευθερώνεται και τα επτά Crystals είναι πλέον συγκεντρωμένα.",
+		"Με τα επτά Crystals, ο δρόμος προς το Ganon’s Tower ανοίγει. Ο Link ανεβαίνει στον πύργο, αντιμετωπίζει ξανά τον Agahnim και φτάνει στην τελική αναμέτρηση με τον Ganon στην Pyramid of Power. Τα Silver Arrows γίνονται το κρίσιμο όπλο της τελευταίας μάχης. Όταν η σκοτεινή απειλή νικηθεί, ο Link ανακτά το Triforce και το Hyrule μπορεί να ελπίζει ξανά σε ειρήνη."
+	]
+
+	for i in range(registry.chapters.size()):
+		var chapter: Dictionary = registry.chapters[i]
+		var unlocked := i < active_index or (i == active_index and active_index < registry.chapters.size())
+		_add_book_divider()
+		if not unlocked:
+			_add_book_status("%02d  ·  %s" % [i + 1, str(chapter.get("title", ""))], "ΚΛΕΙΔΩΜΕΝΟ", false)
+			_add_text("Αυτό το κεφάλαιο θα αποκαλυφθεί όταν φτάσεις στο αντίστοιχο σημείο της περιπέτειας.")
+			continue
+		var is_current := i == active_index and active_index < registry.chapters.size()
+		var chapter_state := "ΤΡΕΧΟΝ ΚΕΦΑΛΑΙΟ" if is_current else "ΟΛΟΚΛΗΡΩΘΗΚΕ"
+		_add_book_chapter("ΚΕΦΑΛΑΙΟ %02d  ·  %s" % [i + 1, chapter_state], str(chapter.get("title", "")).to_upper())
+		_add_book_paragraph(opening_text[i + 1] if i + 1 < opening_text.size() else opening_text[0])
+		if not is_current:
+			_add_book_paragraph(str(chapter.get("summary", "")))
+		else:
+			_add_book_meta("Η ΣΥΝΕΧΕΙΑ ΘΑ ΞΕΚΛΕΙΔΩΣΕΙ ΜΕ ΤΑ ΕΠΟΜΕΝΑ ΒΗΜΑΤΑ")
+			_add_book_milestone("Πρόοδος αυτού του κεφαλαίου", current_steps, false)
+		_add_book_footer("ΤΕΛΟΣ ΚΕΦΑΛΑΙΟΥ %02d" % (i + 1))
+
+	if active_index >= registry.chapters.size():
+		_add_book_chapter("ΕΠΙΛΟΓΟΣ", "ΤΟ HYRULE ΒΡΙΣΚΕΙ ΞΑΝΑ ΤΗΝ ΕΙΡΗΝΗ")
+		_add_book_paragraph("Η περιπέτεια ολοκληρώθηκε. Το ταξίδι του Link μένει πια γραμμένο στο χρονικό σου, από την πρώτη νυχτερινή έκκληση μέχρι την τελική νίκη.")
 
 
 func _add_heading(value: String) -> void:
