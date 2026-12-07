@@ -1613,7 +1613,10 @@
     const quest=QUESTS[activeQuestIndex];
     const chapterScenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     const scene=chapterScenes.length ? chapterScenes[Math.min(storySceneIndex,chapterScenes.length-1)] : null;
-    if(scene){\n      storyLine1.textContent=scene.story_part_1 || scene.story || "";\n      storyLine2.textContent=[scene.story_part_2,scene.chapter_outro,scene.optional_adventure ? "ΠΡΟΑΙΡΕΤΙΚΗ ΕΞΕΡΕΥΝΗΣΗ: "+scene.optional_adventure : ""].filter(Boolean).join("\\n\\n");\n    }
+    if(scene){
+      storyLine1.textContent=scene.story_part_1 || scene.story || "";
+      storyLine2.textContent=[scene.story_part_2,scene.chapter_outro,scene.optional_adventure ? "ΠΡΟΑΙΡΕΤΙΚΗ ΕΞΕΡΕΥΝΗΣΗ: "+scene.optional_adventure : ""].filter(Boolean).join("\\n\\n");
+    }
     const imagePath=scene && scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "";
     if(imagePath){
       storySceneImg.src=imagePath; storySceneImg.hidden=false;
@@ -1623,15 +1626,15 @@
       storySceneFallback.hidden=false;
       storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΚΑΡΕ";
     }
-    storySceneCaption.textContent=scene ? scene.title : "Στιγμιότυπο κεφαλαίου · εκκρεμεί επαλήθευση";
-    const target=scene ? scene.step_target : 0;
+    storySceneCaption.textContent=scene ? (scene.image_caption || scene.title) : "Στιγμιότυπο κεφαλαίου · εκκρεμεί επαλήθευση";
+    const target=scene ? Number(scene.step_target)||0 : 0;
     const remaining=Math.max(0,target-storySceneSteps);
     document.getElementById("stepGateRemaining").textContent=String(target ? remaining : "—");
-    document.getElementById("stepGateTitle").textContent=scene ? "ΕΠΟΜΕΝΗ ΣΚΗΝΗ · "+scene.title : "ΕΠΟΜΕΝΗ ΣΚΗΝΗ";
-    document.getElementById("stepGateStatus").textContent=scene ? (remaining===0 ? "ΕΤΟΙΜΟ ΓΙΑ ΞΕΚΛΕΙΔΩΜΑ" : "ΣΕ ΕΞΕΛΙΞΗ") : "ΠΕΡΙΕΧΟΜΕΝΟ ΥΠΟ ΕΠΑΛΗΘΕΥΣΗ";
+    document.getElementById("stepGateTitle").textContent=scene ? "ΚΕΦΑΛΑΙΟ · "+scene.title : "ΙΣΤΟΡΙΑ ΚΕΦΑΛΑΙΟΥ";
+    document.getElementById("stepGateStatus").textContent=scene ? (target ? (remaining===0 ? "ΕΤΟΙΜΟ ΓΙΑ ΞΕΚΛΕΙΔΩΜΑ" : "ΣΕ ΕΞΕΛΙΞΗ") : "ΒΗΜΑΤΑ ΥΠΟ ΒΑΘΜΟΝΟΜΗΣΗ") : "ΠΕΡΙΕΧΟΜΕΝΟ ΥΠΟ ΕΠΑΛΗΘΕΥΣΗ";
     document.getElementById("stepGateNote").textContent=scene
-      ? "Πρόοδος τρέχουσας σκηνής: "+storySceneSteps+" / "+target+" βήματα. Οι τιμές είναι προσωρινές μέχρι να βαθμονομηθεί η διαδρομή και να συνδεθεί ο πραγματικός συγχρονισμός."
-      : "Το κεφάλαιο θα αποκτήσει αναλυτικές σκηνές και στόχους όταν ολοκληρωθεί η επαλήθευση του walkthrough.";
+      ? (target ? "Πρόοδος τρέχουσας σκηνής: "+storySceneSteps+" / "+target+" βήματα." : "Η πλήρης αφήγηση του κεφαλαίου είναι διαθέσιμη. Δεν εμφανίζεται αυθαίρετος στόχος βημάτων· θα προστεθεί μετά την επαλήθευση της πραγματικής διαδρομής και τη σύνδεση συγχρονισμού.")
+      : "Το περιεχόμενο του κεφαλαίου εκκρεμεί.";
   }
   function calculateBossProbability(boss, useFairy){
     const rules=BATTLE_DATA.rules || {};
