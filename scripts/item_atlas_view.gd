@@ -121,6 +121,6 @@ func _draw() -> void:
 	for region in reveal_regions:
 		var target_region := Rect2(
 			target.position + Vector2(region.position) * (target.size / source_size),
-			Vector2(region.size) * (target.size / SOURCE_SIZE)
+			Vector2(region.size) * (target.size / source_size)
 		)
 		draw_texture_rect_region(original_texture, target_region, region)
