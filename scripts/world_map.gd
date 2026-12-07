@@ -70,7 +70,7 @@ func _draw() -> void:
 		_rect(tree.x, tree.y, 13, 13, Color("#1b4b32"))
 		_rect(tree.x+3, tree.y+3, 7, 7, Color("#3d8a4c"))
 	# Roads: Link's House -> Castle -> Sanctuary -> Kakariko -> Eastern Palace.
-	var route := PackedVector2Array([Vector2(405,278),Vector2(455,245),Vector2(390,225),Vector2(325,190),Vector2(245,145),Vector2(170,175),Vector2(115,215),Vector2(245,190),Vector2(430,170),Vector2(500,120)])
+	var route := PackedVector2Array([Vector2(405,278),Vector2(325,190),Vector2(225,130),Vector2(115,215),Vector2(430,170),Vector2(500,120)])
 	_line(route, Color("#705b3d"), 13)
 	_line(route, PATH, 8)
 	# Hyrule Castle walls and keep.
@@ -117,6 +117,13 @@ func _draw() -> void:
 	_poly(PackedVector2Array([Vector2(422,159),Vector2(439,145),Vector2(456,159)]),Color("#8d5140"))
 	_rect(436, 166, 7, 11, Color("#624b3c"))
 	_label("SAHASRAHLA", 415, 143)
+	_rect(392, 265, 26, 20, Color("#d8c49a"))
+	_poly(PackedVector2Array([Vector2(388,266),Vector2(405,251),Vector2(422,266)]),Color("#8d5140"))
+	_rect(402, 273, 7, 12, Color("#624b3c"))
+	_rect(426, 158, 26, 19, Color("#d8c49a"))
+	_poly(PackedVector2Array([Vector2(422,159),Vector2(439,145),Vector2(456,159)]),Color("#8d5140"))
+	_rect(436, 166, 7, 11, Color("#624b3c"))
+	_label("SAHASRAHLA", 415, 143)
 	_label("LINK'S HOUSE", 390, 300)
 	# Link's marker follows campaign steps along the opening route.
 	var marker := _player_position()
@@ -136,8 +143,8 @@ func _player_position() -> Vector2:
 		Vector2(430,170), # Sahasrahla's House
 		Vector2(500,120)  # Eastern Palace
 	]
-	var boundaries := [0, 10000, 20000, 30000, 55000]
-	var value := clampi(total_steps, 0, 55000)
+	var boundaries := [0, 10000, 17000, 20000, 25000, 30000]
+	var value := clampi(total_steps, 0, 30000)
 	for i in range(boundaries.size()-1):
 		if value <= boundaries[i+1]:
 			var span := float(boundaries[i+1]-boundaries[i])
