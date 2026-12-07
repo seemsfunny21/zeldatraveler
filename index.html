@@ -1608,29 +1608,44 @@
   });
   document.getElementById("bossFightBtn").addEventListener("click",()=>{
     if(!activeBoss) return;
+    const foughtBoss=activeBoss;
     const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
-    const chance=calculateBossProbability(activeBoss,useFairy);
+    const chance=calculateBossProbability(foughtBoss,useFairy);
     if(useFairy){battleState.fairies=Math.max(0,battleState.fairies-1);battleState.usedFairies=(battleState.usedFairies||0)+1;}
     const won=Math.random()*100<chance;
-    const message=document.getElementById("bossMessage");
     if(won){
-      if(!battleState.defeatedBosses.includes(activeBoss.id)) battleState.defeatedBosses.push(activeBoss.id);
+      if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);
       battleState.retryFromHome=false;
-      message.textContent="ΝΙΚΗ! Ο Link επικράτησε απέναντι στον "+activeBoss.name+". Η ιστορία μπορεί να συνεχιστεί.";
+      saveBattleState();
+      const nextBoss=(BATTLE_DATA.bosses||[]).find(b=>b.chapter===foughtBoss.chapter && !battleState.defeatedBosses.includes(b.id));
+      if(nextBoss){
+        renderBossPanel();
+        const nextMessage=document.getElementById("bossMessage");
+        nextMessage.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Η επόμενη αναμέτρηση είναι με τον "+nextBoss.name+".";
+        nextMessage.classList.add("visible");
+      }else{
+        const message=document.getElementById("bossMessage");
+        message.textContent="ΝΙΚΗ! Ο Link επικράτησε απέναντι στον "+foughtBoss.name+". Η ιστορία μπορεί να συνεχιστεί.";
+        message.classList.add("visible");
+        document.getElementById("bossFightBtn").disabled=true;
+        document.getElementById("bossFightBtn").textContent="ΝΙΚΗΘΗΚΕ";
+        document.getElementById("bossFairyCount").textContent=battleState.fairies;
+      }
     }else{
       battleState.retryFromHome=true;
-      battleState.retryBossId=activeBoss.id;
-      battleState.retryChapter=activeBoss.chapter;
+      battleState.retryBossId=foughtBoss.id;
+      battleState.retryChapter=foughtBoss.chapter;
+      saveBattleState();
+      const message=document.getElementById("bossMessage");
       message.textContent="ΗΤΤΑ. Ο Link ξυπνά στο σπίτι του. Οι προηγούμενες αποστολές, καρδιές και αντικείμενα διατηρούνται, αλλά πρέπει να επαναλάβει την ίδια αποστολή πριν δοκιμάσει ξανά.";
+      message.classList.add("visible");
+      document.getElementById("bossFairyCount").textContent=battleState.fairies;
+      renderBossPanel();
+      message.textContent="ΗΤΤΑ. Ο Link ξυπνά στο σπίτι του. Οι προηγούμενες αποστολές, καρδιές και αντικείμενα διατηρούνται, αλλά πρέπει να επαναλάβει την ίδια αποστολή πριν δοκιμάσει ξανά.";
+      message.classList.add("visible");
     }
-    saveBattleState();
-    message.classList.add("visible");
-    document.getElementById("bossFairyCount").textContent=battleState.fairies;
-    if(won){ document.getElementById("bossFightBtn").disabled=true; document.getElementById("bossFightBtn").textContent="ΝΙΚΗΘΗΚΕ"; }
-    else renderBossPanel();
-    message.classList.add("visible");
+    renderInventory();
   });
-
   async function loadBattleAndScenes(){
     try{
       const [battleResponse,sceneResponse]=await Promise.all([fetch(BATTLE_DATA_URL,{cache:"no-cache"}),fetch(STORY_SCENES_URL,{cache:"no-cache"})]);
