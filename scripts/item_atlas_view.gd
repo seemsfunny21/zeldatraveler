@@ -3,7 +3,7 @@ extends Control
 ## owned objects are revealed from the original image without cropping the layout.
 
 const ATLAS_PATH := "res://myphotos/items.bin"
-const SOURCE_SIZE := Vector2(1240.0, 1220.0)
+var source_size := Vector2(1240.0, 1220.0)
 const MAIN_IDS := [
 	"pegasus_boots", "power_glove", "titan_mitt", "zora_flippers", "hammer",
 	"hookshot", "shovel", "lantern", "book_of_mudora", "magic_mirror",
@@ -42,7 +42,7 @@ func _ready() -> void:
 	if original_image.load_png_from_buffer(bytes) != OK:
 		push_error("Could not decode the supplied inventory artwork.")
 		return
-	SOURCE_SIZE = Vector2(original_image.get_width(), original_image.get_height())
+	source_size = Vector2(original_image.get_width(), original_image.get_height())
 	original_texture = ImageTexture.create_from_image(original_image)
 	var muted := original_image.duplicate()
 	for y in range(muted.get_height()):
@@ -107,8 +107,8 @@ func _center_region(center: Vector2i, side: int) -> Rect2i:
 
 func _map_rect() -> Rect2:
 	var available := get_size()
-	var factor := minf(available.x / SOURCE_SIZE.x, available.y / SOURCE_SIZE.y)
-	var drawn := SOURCE_SIZE * factor
+	var factor := minf(available.x / source_size.x, available.y / source_size.y)
+	var drawn := source_size * factor
 	return Rect2((available - drawn) * 0.5, drawn)
 
 
@@ -120,7 +120,7 @@ func _draw() -> void:
 	draw_texture_rect(muted_texture, target, false)
 	for region in reveal_regions:
 		var target_region := Rect2(
-			target.position + Vector2(region.position) * (target.size / SOURCE_SIZE),
+			target.position + Vector2(region.position) * (target.size / source_size),
 			Vector2(region.size) * (target.size / SOURCE_SIZE)
 		)
 		draw_texture_rect_region(original_texture, target_region, region)
