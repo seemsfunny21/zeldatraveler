@@ -1610,7 +1610,7 @@
   const QUEST_INDEX_URL = "./data/quest_index_v1.json";
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
-  const STORY_SCENES_URL = "./data/storybook_v2.json";
+  const STORY_SCENES_URL = "./data/storybook_v3.json";
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
@@ -1637,8 +1637,7 @@
     storyLine1.textContent=scene.story || scene.title || "";
     const detailParts=[];
     if(scene.objective) detailParts.push("ΣΤΟΧΟΣ: "+scene.objective);
-    if(scene.route_summary) detailParts.push("ΔΙΑΔΡΟΜΗ: "+scene.route_summary);
-    if(scene.completion_condition) detailParts.push("ΟΛΟΚΛΗΡΩΣΗ: "+scene.completion_condition);
+    
     if(scene.rewards && scene.rewards.length) detailParts.push("ΕΥΡΗΜΑΤΑ: "+scene.rewards.join(" · "));
     storyLine2.textContent=detailParts.join("\\n\\n");
     const imagePath=scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "";
@@ -1911,7 +1910,7 @@
         const renderStep = step => {
           const checked = completedMissionSteps.has(step.id);
           const rewards = (step.rewards || []).length
-            ? '<div class="mission-step-reward">ΑΝΤΑΜΟΙΒΗ / ΕΥΡΗΜΑ: ' + step.rewards.map(escapeHtml).join(" · ") + '</div>'
+            ? '<div class="mission-step-reward">ΑΝΤΑΜΟΙΒΗ: ' + step.rewards.map(escapeHtml).join(" · ") + '</div>'
             : "";
           return '<article class="mission-step' + (checked ? ' is-complete' : '') + '">' +
             '<div class="mission-step-head">' +
@@ -1920,8 +1919,7 @@
               '<div class="mission-step-location">' + escapeHtml(step.location || "") + '</div></div>' +
             '</div>' +
             '<p class="mission-step-story">' + escapeHtml(step.story) + '</p>' +
-            '<p class="mission-step-route"><strong>ΔΙΑΔΡΟΜΗ:</strong> ' + escapeHtml(step.route) + '</p>' +
-            '<p class="mission-step-route"><strong>ΟΛΟΚΛΗΡΩΣΗ:</strong> ' + escapeHtml(step.completion) + '</p>' +
+            '<p class="mission-step-route"><strong>ΑΠΟΣΤΟΛΗ:</strong> ' + escapeHtml(step.route || step.completion || "Συνέχισε την ιστορία.") + '</p>' +
             rewards + '</article>';
         };
         detailedSteps =
