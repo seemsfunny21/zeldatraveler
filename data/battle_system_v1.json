@@ -22,7 +22,7 @@
       "id": "ball_chain_trooper",
       "chapter": 1,
       "name": "Ball and Chain Trooper",
-      "image": "images/7.png",
+      "image": "images/chapter-01/7.png",
       "heart_target": 3,
       "phase": "intro",
       "helpful_items": [],
