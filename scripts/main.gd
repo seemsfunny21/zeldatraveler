@@ -205,7 +205,14 @@ func _render_map() -> void:
 	map.configure(int(float(total) * 10000.0 / float(daily_target)), virtual_day, game_state.save_data.get("unlocked_locations", []))
 	body.add_child(map)
 
-	_add_heading("LIGHT WORLD · ΠΡΑΓΜΑΤΙΚΗ ΔΙΑΔΡΟΜΗ ΠΕΡΙΠΕΤΕΙΑΣ")
+	_add_heading("LIGHT WORLD · ΠΡΟΣΩΡΙΝΗ ΑΠΕΙΚΟΝΙΣΗ")
+	_add_text("Ο παρακάτω σχεδιασμός δεν είναι πιστή ανακατασκευή του αρχικού χάρτη. Ο αυθεντικός χάρτης SNES 8×8 με τα πραγματικά tiles και palettes είναι διαθέσιμος από την ακόλουθη πηγή μέχρι να ενσωματωθεί σωστά στην εφαρμογή.")
+	var source_map_button := Button.new()
+	source_map_button.text = "ΠΡΟΒΟΛΗ ΑΥΘΕΝΤΙΚΟΥ ΧΑΡΤΗ SNES 8×8"
+	source_map_button.custom_minimum_size = Vector2(0, 54)
+	source_map_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	source_map_button.pressed.connect(func(): OS.shell_open("https://zelda.mtwildwood.net/a-link-to-the-past/map/"))
+	body.add_child(source_map_button)
 	_add_text("Ημέρα %d / 30  ·  %s βήματα ανά προσωπική ημέρα" % [virtual_day, _format_number(daily_target)])
 	var campaign_budget := daily_target * 30
 	var campaign_progress := clampf(float(total) / float(maxi(1, campaign_budget)), 0.0, 1.0)
