@@ -4,3 +4,8 @@ build/
 dist/
 *.tmp
 .DS_Store
+
+# Android release signing material (never commit private keys)
+native-android/app/release-keystore.jks
+*.jks
+*.keystore
