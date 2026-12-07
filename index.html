@@ -1639,6 +1639,7 @@
       BATTLE_DATA=await battleResponse.json();
       const sceneData=await sceneResponse.json();
       STORY_SCENES=sceneData.scenes||[];
+      renderInventory();
       renderStoryScene();renderBossPanel();
     }catch(error){console.error("Zelda Traveler battle/story load error",error);}
   }
