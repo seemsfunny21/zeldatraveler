@@ -42,7 +42,7 @@ class HealthConnectPlugin(godot: Godot) : GodotPlugin(godot) {
             val dayKey = today.toString()
             try {
                 val host = getActivity() ?: return@launch
-                if (HealthConnectClient.getSdkStatus(host, healthConnectProvider) != HealthConnectClient.SDK_AVAILABLE) {
+                if (HealthConnectClient.sdkStatus(host, healthConnectProvider) != HealthConnectClient.SDK_AVAILABLE) {
                     emitResult(dayKey, 0L, "unavailable")
                     return@launch
                 }
