@@ -1346,6 +1346,11 @@
   }
 
   #storyLine1, #storyLine2 { white-space: pre-line; }
+  #storyLine1, #storyLine2 { white-space: pre-line; }
+  .story-scene-controls { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+  .story-scene-controls button { border:1px solid var(--gold-dark); border-radius:8px; padding:8px 12px; background:rgba(8,21,18,.82); color:var(--parchment-light); font:inherit; font-size:.78rem; cursor:pointer; }
+  .story-scene-controls button:disabled { opacity:.35; cursor:not-allowed; }
+  #storySceneCounter { color:var(--gold-bright); font-size:.76rem; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -1467,9 +1472,14 @@
         <figcaption class="story-scene-caption" id="storySceneCaption">Η εικόνα της τρέχουσας σκηνής θα εμφανίζεται εδώ.</figcaption>
       </figure>
       <section class="step-gate" id="stepGate">
-        <div class="step-gate-top"><span id="stepGateTitle">ΕΠΟΜΕΝΗ ΣΚΗΝΗ</span><span id="stepGateStatus">ΑΠΑΙΤΕΙΤΑΙ ΠΡΟΟΔΟΣ</span></div>
-        <div class="step-gate-number"><span id="stepGateRemaining">500</span> ΒΗΜΑΤΑ</div>
-        <div class="step-gate-note" id="stepGateNote">Η απαίτηση βημάτων είναι προσωρινή τιμή σχεδιασμού μέχρι να ολοκληρωθεί η επαλήθευση διαδρομών και ο συγχρονισμός βημάτων.</div>
+        <div class="step-gate-top"><span id="stepGateTitle">ΣΚΗΝΗ ΙΣΤΟΡΙΑΣ</span><span id="stepGateStatus">ΠΡΟΕΠΙΣΚΟΠΗΣΗ</span></div>
+        <div class="step-gate-number"><span id="stepGateRemaining">—</span></div>
+        <div class="step-gate-note" id="stepGateNote">Η αφήγηση προβάλλεται ανά σκηνή. Η πρόοδος με πραγματικά βήματα θα ενεργοποιηθεί μετά την επαλήθευση των διαδρομών.</div>
+        <div class="story-scene-controls">
+          <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
+          <span id="storySceneCounter">Σκηνή 1 / 1</span>
+          <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
+        </div>
       </section>
 
       <div class="mission-box">
@@ -1592,7 +1602,7 @@
   const QUEST_INDEX_URL = "./data/quest_index_v1.json";
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
-  const STORY_SCENES_URL = "./data/storybook_v1.json";
+  const STORY_SCENES_URL = "./data/storybook_v2.json";
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
@@ -1613,12 +1623,17 @@
     if(!QUESTS.length) return;
     const quest=QUESTS[activeQuestIndex];
     const chapterScenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
-    const scene=chapterScenes.length ? chapterScenes[Math.min(storySceneIndex,chapterScenes.length-1)] : null;
-    if(scene){
-      storyLine1.textContent=scene.story_part_1 || scene.story || "";
-      storyLine2.textContent=[scene.story_part_2,scene.chapter_outro,scene.optional_adventure ? "ΠΡΟΑΙΡΕΤΙΚΗ ΕΞΕΡΕΥΝΗΣΗ: "+scene.optional_adventure : ""].filter(Boolean).join("\\n\\n");
-    }
-    const imagePath=scene && scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "";
+    if(!chapterScenes.length) return;
+    storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
+    const scene=chapterScenes[storySceneIndex];
+    storyLine1.textContent=scene.story || scene.title || "";
+    const detailParts=[];
+    if(scene.objective) detailParts.push("ΣΤΟΧΟΣ: "+scene.objective);
+    if(scene.route_summary) detailParts.push("ΔΙΑΔΡΟΜΗ: "+scene.route_summary);
+    if(scene.completion_condition) detailParts.push("ΟΛΟΚΛΗΡΩΣΗ: "+scene.completion_condition);
+    if(scene.rewards && scene.rewards.length) detailParts.push("ΕΥΡΗΜΑΤΑ: "+scene.rewards.join(" · "));
+    storyLine2.textContent=detailParts.join("\\n\\n");
+    const imagePath=scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "";
     if(imagePath){
       storySceneImg.src=imagePath; storySceneImg.hidden=false;
       storySceneImage.classList.add("has-image"); storySceneFallback.hidden=true;
@@ -1627,15 +1642,17 @@
       storySceneFallback.hidden=false;
       storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΚΑΡΕ";
     }
-    storySceneCaption.textContent=scene ? (scene.image_caption || scene.title) : "Στιγμιότυπο κεφαλαίου · εκκρεμεί επαλήθευση";
-    const target=scene ? Number(scene.step_target)||0 : 0;
-    const remaining=Math.max(0,target-storySceneSteps);
-    document.getElementById("stepGateRemaining").textContent=String(target ? remaining : "—");
-    document.getElementById("stepGateTitle").textContent=scene ? "ΚΕΦΑΛΑΙΟ · "+scene.title : "ΙΣΤΟΡΙΑ ΚΕΦΑΛΑΙΟΥ";
-    document.getElementById("stepGateStatus").textContent=scene ? (target ? (remaining===0 ? "ΕΤΟΙΜΟ ΓΙΑ ΞΕΚΛΕΙΔΩΜΑ" : "ΣΕ ΕΞΕΛΙΞΗ") : "ΒΗΜΑΤΑ ΥΠΟ ΒΑΘΜΟΝΟΜΗΣΗ") : "ΠΕΡΙΕΧΟΜΕΝΟ ΥΠΟ ΕΠΑΛΗΘΕΥΣΗ";
-    document.getElementById("stepGateNote").textContent=scene
-      ? (target ? "Πρόοδος τρέχουσας σκηνής: "+storySceneSteps+" / "+target+" βήματα." : "Η πλήρης αφήγηση του κεφαλαίου είναι διαθέσιμη. Δεν εμφανίζεται αυθαίρετος στόχος βημάτων· θα προστεθεί μετά την επαλήθευση της πραγματικής διαδρομής και τη σύνδεση συγχρονισμού.")
-      : "Το περιεχόμενο του κεφαλαίου εκκρεμεί.";
+    storySceneCaption.textContent=scene.image_caption || (scene.location ? scene.location+" · "+scene.title : scene.title);
+    const target=Number(scene.step_target)||0;
+    document.getElementById("stepGateRemaining").textContent=target ? String(Math.max(0,target-storySceneSteps))+" ΒΗΜΑΤΑ" : "ΠΡΟΕΠΙΣΚΟΠΗΣΗ";
+    document.getElementById("stepGateTitle").textContent="ΚΕΦΑΛΑΙΟ "+String(quest.chapter).padStart(2,"0")+" · "+scene.title;
+    document.getElementById("stepGateStatus").textContent=target ? "ΣΤΟΧΟΣ ΠΡΟΟΔΟΥ" : "ΠΕΡΙΕΧΟΜΕΝΟ · ΥΠΟ ΕΠΑΛΗΘΕΥΣΗ";
+    document.getElementById("stepGateNote").textContent=target
+      ? "Πρόοδος σκηνής: "+storySceneSteps+" / "+target+"."
+      : "Η σκηνή είναι διαθέσιμη για ανάγνωση και έλεγχο. Δεν αποδίδονται ακόμη βήματα ή αυτόματο ξεκλείδωμα, ώστε να μη χρησιμοποιηθούν μη επαληθευμένες αποστάσεις.";
+    document.getElementById("storySceneCounter").textContent="Σκηνή "+(storySceneIndex+1)+" / "+chapterScenes.length;
+    document.getElementById("storyPrevBtn").disabled=storySceneIndex===0;
+    document.getElementById("storyNextBtn").disabled=storySceneIndex===chapterScenes.length-1;
   }
   function calculateBossProbability(boss, useFairy){
     const rules=BATTLE_DATA.rules || {};
@@ -1769,7 +1786,7 @@
       if(!sceneResponse.ok) throw new Error("story scenes HTTP "+sceneResponse.status);
       BATTLE_DATA=await battleResponse.json();
       const sceneData=await sceneResponse.json();
-      STORY_SCENES=sceneData.chapters||[];
+      STORY_SCENES=(sceneData.chapters||[]).flatMap(ch=>(ch.scenes||[]).map(scene=>({...scene,chapter:ch.chapter,chapter_title:ch.title,location:ch.location,world:ch.world})));
       renderInventory();
       renderStoryScene();renderBossPanel();
     }catch(error){console.error("Zelda Traveler battle/story load error",error);}
@@ -1836,8 +1853,20 @@
 
     document.getElementById("prevQuestBtn").disabled = activeQuestIndex === 0;
     document.getElementById("nextQuestBtn").disabled = activeQuestIndex === QUESTS.length - 1;
+    storySceneIndex=0; storySceneSteps=0;
+    localStorage.setItem("zeldaTravelerStorySceneIndex","0");
+    localStorage.setItem("zeldaTravelerStorySceneSteps","0");
     renderStoryScene();
   }
+
+  document.getElementById("storyPrevBtn").addEventListener("click",()=>{
+    if(storySceneIndex>0){storySceneIndex--;localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));renderStoryScene();}
+  });
+  document.getElementById("storyNextBtn").addEventListener("click",()=>{
+    const quest=QUESTS[activeQuestIndex];
+    const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
+    if(storySceneIndex<scenes.length-1){storySceneIndex++;localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));renderStoryScene();}
+  });
 
   function renderInventory() {
     if (!QUESTS.length) return;
