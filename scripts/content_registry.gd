@@ -3,9 +3,13 @@ class_name ContentRegistry
 
 const CAMPAIGN_PATH := "res://data/campaign_v1.json"
 const DUNGEONS_PATH := "res://data/dungeons_v1.json"
+const DUNGEON_AUDIT_PATH := "res://data/dungeon_audit_v1.json"
+const WORLD_MAP_MANIFEST_PATH := "res://data/world_map_manifest_v1.json"
 
 var campaign: Dictionary = {}
 var dungeons: Array = []
+var dungeon_audit: Dictionary = {}
+var world_map_manifest: Dictionary = {}
 var chapters: Array = []
 var heart_pieces: Array = []
 var bottles: Array = []
@@ -38,6 +42,10 @@ func load_campaign() -> bool:
 		push_error("Dungeon data is not a valid JSON object.")
 		return false
 	dungeons = dungeon_parsed.get("dungeons", [])
+	if not _load_json_dictionary(DUNGEON_AUDIT_PATH, "dungeon audit", dungeon_audit):
+		return false
+	if not _load_json_dictionary(WORLD_MAP_MANIFEST_PATH, "world map manifest", world_map_manifest):
+		return false
 	chapters = campaign.get("chapters", [])
 	heart_pieces = campaign.get("heart_pieces", [])
 	bottles = campaign.get("bottles", [])
@@ -81,6 +89,18 @@ func validate_campaign() -> bool:
 	if capacity_upgrades.size() != 2 or permanent_completion_goals.size() != 1:
 		push_error("Campaign capacity/health completion targets are incomplete.")
 		valid = false
+	if dungeon_audit.get("locations", []).size() != 14:
+		push_error("Expected 14 canonical dungeon/location audit entries.")
+		valid = false
+	if int(dungeon_audit.get("totals", {}).get("location_entries", 0)) != 14:
+		push_error("Dungeon audit location total is inconsistent.")
+		valid = false
+	if int(world_map_manifest.get("grid", {}).get("columns", 0)) != 8 or int(world_map_manifest.get("grid", {}).get("rows", 0)) != 8:
+		push_error("World map manifest must describe the canonical 8x8 grid.")
+		valid = false
+	if world_map_manifest.get("worlds", []).size() != 2:
+		push_error("World map manifest must contain Light and Dark World.")
+		valid = false
 	if dungeons.size() != 3:
 		push_error("Expected the first three Light World dungeons.")
 		valid = false
@@ -102,3 +122,16 @@ func get_chapter(index: int) -> Dictionary:
 	if index < 0 or index >= chapters.size():
 		return {}
 	return chapters[index]
+
+
+func _load_json_dictionary(path: String, label: String, target: Dictionary) -> bool:
+	if not FileAccess.file_exists(path):
+		push_error("Missing %s data file: %s" % [label, path])
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		push_error("%s data is not a valid JSON object." % label.capitalize())
+		return false
+	target.clear()
+	target.merge(parsed, true)
+	return true
