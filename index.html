@@ -1494,30 +1494,33 @@
     const bosses = BATTLE_DATA.bosses || [];
     return bosses.find(b => b.chapter === chapter && !battleState.defeatedBosses.includes(b.id)) || null;
   }
+  let storySceneIndex = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneIndex") || 0));
+  let storySceneSteps = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneSteps") || 0));
   function renderStoryScene(){
     if(!QUESTS.length) return;
     const quest=QUESTS[activeQuestIndex];
-    const scene=STORY_SCENES.find(s=>s.chapter===quest.chapter) || STORY_SCENES[0];
+    const chapterScenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
+    const scene=chapterScenes.length ? chapterScenes[Math.min(storySceneIndex,chapterScenes.length-1)] : null;
+    if(scene && quest.chapter===1){ storyLine1.textContent=scene.story; storyLine2.textContent=""; }
     const imagePath=scene && scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "";
     if(imagePath){
-      storySceneImg.src=imagePath;
-      storySceneImg.hidden=false;
-      storySceneImage.classList.add("has-image");
-      storySceneFallback.hidden=true;
+      storySceneImg.src=imagePath; storySceneImg.hidden=false;
+      storySceneImage.classList.add("has-image"); storySceneFallback.hidden=true;
     } else {
-      storySceneImg.hidden=true;
-      storySceneImage.classList.remove("has-image");
+      storySceneImg.hidden=true; storySceneImage.classList.remove("has-image");
       storySceneFallback.hidden=false;
       storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΚΑΡΕ";
     }
-    storySceneCaption.textContent=scene ? scene.title : "Σκηνή ιστορίας";
+    storySceneCaption.textContent=scene ? scene.title : "Στιγμιότυπο κεφαλαίου · εκκρεμεί επαλήθευση";
     const target=scene ? scene.step_target : 0;
-    document.getElementById("stepGateRemaining").textContent=String(target || "—");
+    const remaining=Math.max(0,target-storySceneSteps);
+    document.getElementById("stepGateRemaining").textContent=String(target ? remaining : "—");
     document.getElementById("stepGateTitle").textContent=scene ? "ΕΠΟΜΕΝΗ ΣΚΗΝΗ · "+scene.title : "ΕΠΟΜΕΝΗ ΣΚΗΝΗ";
-    document.getElementById("stepGateStatus").textContent="ΠΡΟΣΩΡΙΝΗ ΑΠΑΙΤΗΣΗ";
-    document.getElementById("stepGateNote").textContent="Ενδεικτικός στόχος για το πρότυπο. Η πραγματική πρόοδος βημάτων και η ακριβής θέση θα συνδεθούν με τον επαληθευμένο χάρτη και τον συγχρονισμό δραστηριότητας.";
+    document.getElementById("stepGateStatus").textContent=scene ? (remaining===0 ? "ΕΤΟΙΜΟ ΓΙΑ ΞΕΚΛΕΙΔΩΜΑ" : "ΣΕ ΕΞΕΛΙΞΗ") : "ΠΕΡΙΕΧΟΜΕΝΟ ΥΠΟ ΕΠΑΛΗΘΕΥΣΗ";
+    document.getElementById("stepGateNote").textContent=scene
+      ? "Πρόοδος τρέχουσας σκηνής: "+storySceneSteps+" / "+target+" βήματα. Οι τιμές είναι προσωρινές μέχρι να βαθμονομηθεί η διαδρομή και να συνδεθεί ο πραγματικός συγχρονισμός."
+      : "Το κεφάλαιο θα αποκτήσει αναλυτικές σκηνές και στόχους όταν ολοκληρωθεί η επαλήθευση του walkthrough.";
   }
-
   function calculateBossProbability(boss, useFairy){
     const rules=BATTLE_DATA.rules || {};
     const defeatedCount=(battleState.defeatedBosses || []).length;
@@ -1622,7 +1625,7 @@
     saveBattleState();
     message.classList.add("visible");
     document.getElementById("bossFairyCount").textContent=battleState.fairies;
-    renderBossPanel();
+    if(!won) renderBossPanel();
     message.classList.add("visible");
   });
 
@@ -1639,6 +1642,23 @@
   }
   window.ZeldaTraveler=window.ZeldaTraveler||{};
   window.ZeldaTraveler.getBattleState=()=>JSON.parse(JSON.stringify(battleState));
+  window.ZeldaTraveler.getStorySceneProgress=()=>({sceneIndex:storySceneIndex,steps:storySceneSteps});
+  window.ZeldaTraveler.addSteps=delta=>{
+    const amount=Math.max(0,Math.floor(Number(delta)||0));
+    if(!amount || !STORY_SCENES.length) return false;
+    const currentChapter=QUESTS[activeQuestIndex] ? QUESTS[activeQuestIndex].chapter : 1;
+    const scenes=STORY_SCENES.filter(s=>s.chapter===currentChapter);
+    if(!scenes.length) return false;
+    storySceneSteps+=amount;
+    while(storySceneIndex<scenes.length-1 && storySceneSteps>=scenes[Math.min(storySceneIndex,scenes.length-1)].step_target){
+      storySceneSteps-=scenes[Math.min(storySceneIndex,scenes.length-1)].step_target;
+      storySceneIndex++;
+    }
+    localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
+    localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
+    renderStoryScene();
+    return true;
+  };
   window.ZeldaTraveler.setHearts=value=>{battleState.hearts=Math.max(1,Math.min(20,Number(value)||1));saveBattleState();renderBossPanel();};
   window.ZeldaTraveler.addFairy=()=>{battleState.fairies=Math.min(4,battleState.fairies+1);saveBattleState();renderBossPanel();};
   window.ZeldaTraveler.unlockBossItem=id=>{unlockedItemNames.add(id);localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));renderInventory();renderBossPanel();};
