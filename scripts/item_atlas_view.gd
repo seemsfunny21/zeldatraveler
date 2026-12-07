@@ -47,8 +47,8 @@ func _ready() -> void:
 	var muted := original_image.duplicate()
 	for y in range(muted.get_height()):
 		for x in range(muted.get_width()):
-			var c := muted.get_pixel(x, y)
-			var luminance := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+			var c: Color = muted.get_pixel(x, y)
+			var luminance: float = c.r * 0.299 + c.g * 0.587 + c.b * 0.114
 			muted.set_pixel(x, y, Color(luminance * 0.34, luminance * 0.39, luminance * 0.46, c.a))
 	muted_texture = ImageTexture.create_from_image(muted)
 	_build_reveal_regions()
