@@ -1431,7 +1431,7 @@
       </svg>
       <div>
         <div class="stat-big" id="stepsDisplay">—</div>
-        <div class="stat-sub">Βήματα / απόσταση (υπό κατασκευή)</div>
+        <div class="stat-sub">Βήματα σήμερα · Activity</div><div class="stat-sub" id="activitySyncStatus">Αναμονή σύνδεσης Activity</div>
       </div>
     </div>
 
@@ -1610,6 +1610,8 @@
 
 <script>
   const QUEST_INDEX_URL = "./data/quest_index_v1.json";
+  const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
+  const ZELDA_ACTIVITY_TOKEN_KEY = "zeldaTravelerActivityTokenV1";
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
   const STORY_SCENES_URL = "./data/storybook_v3.json";
@@ -1629,6 +1631,8 @@
   }
   let storySceneIndex = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneIndex") || 0));
   let storySceneSteps = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneSteps") || 0));
+  let latestZeldaTodaySteps = 0;
+  let zeldaActivitySyncBusy = false;
   function renderStoryScene(){
     if(!QUESTS.length) return;
     const quest=QUESTS[activeQuestIndex];
@@ -1690,6 +1694,7 @@
     localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
     localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
     renderStoryScene();
+    applyPendingZeldaActivitySteps();
     return true;
   }
   storySceneImage.addEventListener("click",advanceStoryScene);
@@ -1843,6 +1848,97 @@
   window.ZeldaTraveler.getBattleState=()=>JSON.parse(JSON.stringify(battleState));
   window.ZeldaTraveler.getStorySceneProgress=()=>({sceneIndex:storySceneIndex,steps:storySceneSteps});
   window.ZeldaTraveler.getCurrentStoryScene=()=>{const q=QUESTS[activeQuestIndex];const s=q?STORY_SCENES.filter(x=>x.chapter===q.chapter)[Math.min(storySceneIndex,Math.max(0,STORY_SCENES.filter(x=>x.chapter===q.chapter).length-1))]:null;return s?JSON.parse(JSON.stringify(s)):null;};
+  function zeldaLocalDate(){
+    return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  }
+  function applyPendingZeldaActivitySteps(){
+    if(!QUESTS.length || !STORY_SCENES.length) return;
+    const day=zeldaLocalDate();
+    const savedDay=localStorage.getItem("zeldaTravelerActivityAppliedDay");
+    let applied=savedDay===day?Math.max(0,Number(localStorage.getItem("zeldaTravelerActivityAppliedSteps")||0)):0;
+    if(savedDay!==day){
+      localStorage.setItem("zeldaTravelerActivityAppliedDay",day);
+      localStorage.setItem("zeldaTravelerActivityAppliedSteps","0");
+    }
+    let remaining=Math.max(0,latestZeldaTodaySteps-applied);
+    while(remaining>0){
+      const quest=QUESTS[activeQuestIndex];
+      if(!quest) break;
+      const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
+      const scene=scenes[storySceneIndex];
+      if(!scene || scene.boss_encounter || scene.final_scene) break;
+      const target=Math.max(0,Number(scene.step_target)||0);
+      if(!target) break;
+      const available=Math.max(0,target-storySceneSteps);
+      if(!available) break;
+      const amount=Math.min(remaining,available);
+      if(!window.ZeldaTraveler.addSteps(amount)) break;
+      applied+=amount;
+      remaining-=amount;
+      localStorage.setItem("zeldaTravelerActivityAppliedSteps",String(applied));
+      // The player still advances the story manually after the scene unlocks.
+      break;
+    }
+  }
+  async function zeldaActivityRequest(action,payload,token){
+    const response=await fetch(ACTIVITY_SYNC_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+(token||"")},
+      cache:"no-store",
+      body:JSON.stringify({action,...(payload||{})})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok || data.ok===false || data.error) {
+      const error=new Error(data.error||("Σφάλμα σύνδεσης ("+response.status+")."));
+      error.status=response.status;
+      throw error;
+    }
+    return data;
+  }
+  async function syncZeldaActivitySteps(){
+    if(zeldaActivitySyncBusy) return;
+    const token=localStorage.getItem(ZELDA_ACTIVITY_TOKEN_KEY);
+    if(!token) return;
+    zeldaActivitySyncBusy=true;
+    try{
+      const data=await zeldaActivityRequest("zeldaSteps",{},token);
+      const today=zeldaLocalDate();
+      const row=(data.days||[]).find(item=>item.activity_date===today);
+      latestZeldaTodaySteps=Math.max(0,Math.floor(Number(row&&row.steps)||0));
+      stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
+      const status=document.getElementById("activitySyncStatus");
+      if(status) status.textContent="Συνδεδεμένο · ενημέρωση "+new Date().toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"});
+      applyPendingZeldaActivitySteps();
+    }catch(error){
+      const status=document.getElementById("activitySyncStatus");
+      if(status) status.textContent=error.message||"Αποτυχία λήψης βημάτων από Activity";
+      if(error.status===401) localStorage.removeItem(ZELDA_ACTIVITY_TOKEN_KEY);
+    }finally{zeldaActivitySyncBusy=false;}
+  }
+  async function initializeZeldaActivity(){
+    const fragment=new URLSearchParams(location.hash.replace(/^#/,""));
+    const pairCode=fragment.get("pair");
+    if(pairCode && /^[0-9a-f]{64}$/.test(pairCode)){
+      history.replaceState(null,"",location.pathname+location.search);
+      const status=document.getElementById("activitySyncStatus");
+      if(status) status.textContent="Ολοκλήρωση ασφαλούς σύνδεσης...";
+      try{
+        const data=await zeldaActivityRequest("exchangeZeldaPairCode",{pairCode},"");
+        if(!/^[0-9a-f]{64}$/.test(data.zeldaToken||"")) throw new Error("Δεν επιστράφηκε έγκυρο κλειδί Zelda.");
+        localStorage.setItem(ZELDA_ACTIVITY_TOKEN_KEY,data.zeldaToken);
+        if(status) status.textContent="Η σύνδεση Activity ολοκληρώθηκε.";
+      }catch(error){
+        if(status) status.textContent=error.message||"Η σύνδεση Zelda απέτυχε. Δημιούργησε νέο σύνδεσμο από το Activity.";
+        return;
+      }
+    }
+    if(localStorage.getItem(ZELDA_ACTIVITY_TOKEN_KEY)) await syncZeldaActivitySteps();
+    else {
+      const status=document.getElementById("activitySyncStatus");
+      if(status) status.textContent="Άνοιξε το Activity και πάτησε «Σύνδεση με Zelda Traveler».";
+    }
+  }
+
   window.ZeldaTraveler.addSteps=delta=>{
     const amount=Math.max(0,Math.floor(Number(delta)||0));
     if(!amount || !STORY_SCENES.length) return false;
@@ -2123,8 +2219,13 @@
     }
   }
 
-  loadQuestIndex();
-  loadBattleAndScenes();
+  Promise.all([loadQuestIndex(),loadBattleAndScenes()]).then(async()=>{
+    await initializeZeldaActivity();
+    window.setInterval(syncZeldaActivitySteps,15*60*1000);
+  });
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible") syncZeldaActivitySteps();
+  });
 </script>
 </body>
 </html>
