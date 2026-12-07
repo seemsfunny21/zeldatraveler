@@ -390,19 +390,26 @@ func _item_id_from_name(item_name: String) -> String:
 
 
 func _get_item_texture(index: int) -> Texture2D:
-	var source_path := "res://myphotos/items.png"
+	var source_path := "res://myphotos/items.bin"
 	if not FileAccess.file_exists(source_path):
 		return null
 	var source := Image.new()
-	if source.load(source_path) != OK:
+	if source.load_png_from_buffer(FileAccess.get_file_as_bytes(source_path)) != OK:
 		return null
-	var columns := 5
-	var icon_index := posmod(index, 20)
-	var col := icon_index % columns
-	var row := int(icon_index / columns)
-	var centers_x := [190, 310, 430, 550, 670]
-	var centers_y := [170, 275, 380, 480]
-	var region := Rect2i(Vector2i(int(centers_x[col]) - 38, int(centers_y[row]) - 38), Vector2i(76, 76))
+	var region: Rect2i
+	if index >= 20 and index <= 22:
+		var equipment_centers := [Vector2i(946, 735), Vector2i(1050, 735), Vector2i(1150, 735)]
+		var center: Vector2i = equipment_centers[index - 20]
+		region = Rect2i(center - Vector2i(38, 38), Vector2i(76, 76))
+	elif index == 23:
+		region = Rect2i(Vector2i(1022, 812), Vector2i(76, 76))
+	else:
+		var icon_index := posmod(index, 20)
+		var col := icon_index % 5
+		var row := int(icon_index / 5)
+		var centers_x := [190, 310, 430, 550, 670]
+		var centers_y := [170, 275, 380, 480]
+		region = Rect2i(Vector2i(int(centers_x[col]) - 38, int(centers_y[row]) - 38), Vector2i(76, 76))
 	region.position.x = clampi(region.position.x, 0, source.get_width() - region.size.x)
 	region.position.y = clampi(region.position.y, 0, source.get_height() - region.size.y)
 	var cropped := source.get_region(region)
