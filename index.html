@@ -1045,6 +1045,75 @@
     }
   }
 
+
+  /* FULL-SCREEN MOBILE FINISH */
+  @media (max-width: 600px) {
+    html, body { width:100%; min-height:100%; }
+    body { min-height:100dvh; }
+    .app-shell {
+      display:flex; flex-direction:column; min-height:100dvh; min-height:100svh;
+      padding-top:max(7px,env(safe-area-inset-top)); padding-right:10px; padding-left:10px;
+      padding-bottom:calc(86px + env(safe-area-inset-bottom)); overflow:visible;
+    }
+    .top-header { flex:0 0 auto; margin-bottom:8px; }
+    .emblem-plaque, .subtitle-box { min-height:104px; }
+    .emblem-plaque { display:flex; flex-direction:column; justify-content:center; }
+    .parchment-panel {
+      border-width:2px;
+      box-shadow:0 5px 14px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,245,210,.7),inset 0 0 14px rgba(105,68,22,.28);
+    }
+    .app-shell:not(.map-mode) > main.parchment-panel {
+      flex:1 0 auto;
+      min-height:max(390px,calc(100dvh - 250px - env(safe-area-inset-top)));
+      margin-bottom:4px;
+    }
+    .app-shell:not(.map-mode) > main.parchment-panel > .tab-view.active { min-height:100%; }
+    #tab-map.active {
+      display:flex; flex:1 0 auto; flex-direction:column; min-height:0;
+      min-height:max(470px,calc(100dvh - 250px - env(safe-area-inset-top))); gap:5px;
+    }
+    .app-shell.map-mode > main.parchment-panel { display:none; }
+    #tab-map > .parchment-panel { display:flex; flex:1 1 auto; min-height:0; padding:6px; }
+    .map-viewport { flex:1 1 auto; min-height:330px; height:auto; aspect-ratio:auto; background:#101b13; }
+    .map-viewport img.world-map-img { object-fit:contain; image-rendering:pixelated; }
+    .map-position-status { flex:0 0 auto; margin:1px 0 0; padding:4px 2px; font-size:9px; }
+    .stats-ribbon { flex:0 0 auto; margin:2px 0 0; padding:7px 8px; grid-template-columns:1.15fr 1fr .65fr; }
+    .stat-cell { gap:5px; min-width:0; }
+    .stat-big { font-size:clamp(11px,3.2vw,14px); }
+    .stat-sub { font-size:9px; line-height:1.25; }
+    .stat-cell.center { min-width:0; }
+    .stat-cell.right { justify-content:center; text-align:center; }
+    .quest-banner { margin-bottom:9px; }
+    #tab-chronicle .story-copy { font-size:clamp(13px,3.7vw,15px); line-height:1.55; }
+    #tab-chronicle .mission-box, #tab-chronicle .demo-controls { margin-top:12px; }
+    #tab-items .inv-image-box { margin-top:4px; }
+    #tab-items .map-position-status { color:#63471e; font-size:10px; line-height:1.45; }
+    #tab-items .unlocked-strip { padding-bottom:5px; }
+    #tab-missions > p { font-size:11px; line-height:1.4; }
+    .mission-chapter summary { padding:12px 10px; font-size:10.5px; line-height:1.4; }
+    .bottom-nav-wrap {
+      padding:5px 8px calc(7px + env(safe-area-inset-bottom));
+      background:linear-gradient(180deg,rgba(6,16,14,0) 0%,rgba(6,16,14,.96) 24%,#040b09 100%);
+    }
+    .bottom-nav { max-width:none; gap:5px; }
+    .nav-btn { min-height:66px; padding:5px 2px 4px; border-radius:12px; border-width:1.5px; gap:2px; }
+    .nav-icon { width:22px; height:22px; }
+    .nav-btn span { font-size:clamp(7px,2.25vw,9px); letter-spacing:0; white-space:nowrap; }
+  }
+  @media (max-width:380px) {
+    .app-shell { padding-right:7px; padding-left:7px; }
+    .top-header { gap:6px; }
+    .emblem-plaque { flex-basis:43%; }
+    .nav-btn span { font-size:7px; }
+    .stats-ribbon { grid-template-columns:1.05fr 1fr .58fr; }
+  }
+  @media (max-height:720px) and (max-width:600px) {
+    .emblem-plaque, .subtitle-box { min-height:82px; }
+    .app-shell:not(.map-mode) > main.parchment-panel,
+    #tab-map.active { min-height:max(360px,calc(100dvh - 205px - env(safe-area-inset-top))); }
+    .map-viewport { min-height:250px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1371,6 +1440,7 @@
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.tab;
+      document.querySelector(".app-shell").classList.toggle("map-mode", target === "map");
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
