@@ -1327,34 +1327,317 @@
   ],
   "optional_checklist": [
     {
-      "id": "side_dwarven_swordsmith",
-      "name": "Dwarven Swordsmiths",
-      "objective": "Επανένωσε τους δύο Dwarven Swordsmiths και ολοκλήρωσε τη διαδικασία αναβάθμισης στο Tempered Sword.",
-      "status": "AUDIT_PENDING"
+      "id": "heart_pieces",
+      "name": "24 Pieces of Heart",
+      "objective": "Κάθε τέσσερα κομμάτια σχηματίζουν ένα επιπλέον Heart Container.",
+      "items": [
+        {
+          "id": "heart_01",
+          "name": "Lost Woods — σπηλιά κάτω από θάμνο",
+          "location": "Lost Woods",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_02",
+          "name": "Desert Palace Ridge",
+          "location": "Desert of Mystery",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_03",
+          "name": "Desert Cave",
+          "location": "Desert of Mystery",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_04",
+          "name": "Death Mountain Ridge",
+          "location": "Death Mountain",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_05",
+          "name": "Death Mountain Cave",
+          "location": "Death Mountain",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_06",
+          "name": "Thief's Hideout",
+          "location": "Light World",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_07",
+          "name": "Pyramid of Power",
+          "location": "Dark World",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_08",
+          "name": "Desert Patch — warp",
+          "location": "Desert of Mystery",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_09",
+          "name": "Digging Game",
+          "location": "Dark World",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_10",
+          "name": "Kakariko Hedge Maze",
+          "location": "Kakariko Village",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_11",
+          "name": "Green Roof House",
+          "location": "Kakariko Village",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_12",
+          "name": "Kakariko Well",
+          "location": "Kakariko Village",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_13",
+          "name": "Chest Opening Game",
+          "location": "Kakariko Village",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_14",
+          "name": "Dark World Blacksmith Area",
+          "location": "Dark World",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_15",
+          "name": "Dark World Graveyard Cave",
+          "location": "Dark World",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_16",
+          "name": "Under Rocks next to Sanctuary",
+          "location": "Sanctuary",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_17",
+          "name": "Cave next to Skull Woods",
+          "location": "Dark World",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_18",
+          "name": "Under the Tree",
+          "location": "Dark World",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_19",
+          "name": "Zora's Waterfall",
+          "location": "Zora's Domain",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_20",
+          "name": "Pump House",
+          "location": "Dark World",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_21",
+          "name": "Island in Lake Hylia",
+          "location": "Lake Hylia",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_22",
+          "name": "Misery Mire Cave",
+          "location": "Dark World",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_23",
+          "name": "Desert Ridge Cave",
+          "location": "Desert of Mystery",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "heart_24",
+          "name": "East Death Mountain Cave / Floating Island",
+          "location": "Death Mountain",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        }
+      ]
     },
     {
-      "id": "side_kakariko_race",
-      "name": "Kakariko Race",
-      "objective": "Ολοκλήρωσε το race minigame στο Kakariko Village.",
-      "status": "AUDIT_PENDING"
+      "id": "bottles",
+      "name": "4 Bottles",
+      "objective": "Συγκέντρωσε και τα τέσσερα μπουκάλια για να φυλάς νεράιδες και άλλα περιεχόμενα.",
+      "items": [
+        {
+          "id": "bottle_01",
+          "name": "Bottle 1 — πίσω από το Bar",
+          "location": "Kakariko Village",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "bottle_02",
+          "name": "Bottle 2 — Bottle Salesman",
+          "location": "Kakariko Village",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "bottle_03",
+          "name": "Bottle 3 — Purple Locked Chest",
+          "location": "Dark World / παράδοση στο Light World",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        },
+        {
+          "id": "bottle_04",
+          "name": "Bottle 4 — κάτω από τη γέφυρα",
+          "location": "Hyrule Bridge",
+          "verification_status": "LOCATION_LABEL_REQUIRES_SN​ES_SCREEN_AUDIT"
+        }
+      ]
     },
     {
-      "id": "side_outcasts_chest_game",
-      "name": "Village of Outcasts Chest Game",
-      "objective": "Παίξε το chest game στο Village of Outcasts.",
-      "status": "AUDIT_PENDING"
+      "id": "medallions",
+      "name": "Τα τρία Medallions",
+      "objective": "Bombos, Ether και Quake — ορισμένα απαιτούνται για την πρόσβαση σε dungeons.",
+      "items": [
+        {
+          "id": "medallion_bombos",
+          "name": "Bombos Medallion",
+          "location": "Desert area",
+          "verification_status": "LOCATION_AUDIT_PENDING"
+        },
+        {
+          "id": "medallion_ether",
+          "name": "Ether Medallion",
+          "location": "Death Mountain",
+          "verification_status": "LOCATION_AUDIT_PENDING"
+        },
+        {
+          "id": "medallion_quake",
+          "name": "Quake Medallion",
+          "location": "Lake of Ill Omen",
+          "verification_status": "LOCATION_AUDIT_PENDING"
+        }
+      ]
     },
     {
-      "id": "side_dark_world_digging",
-      "name": "Dark World Digging Game",
-      "objective": "Ολοκλήρωσε το digging game στο Dark World.",
-      "status": "AUDIT_PENDING"
+      "id": "equipment_upgrades",
+      "name": "Αναβαθμίσεις εξοπλισμού",
+      "objective": "Συγκέντρωσε τις αναβαθμίσεις σπαθιού, ασπίδας και πανοπλίας.",
+      "items": [
+        {
+          "id": "sword_tempered",
+          "name": "Tempered Sword — Level 3",
+          "location": "Blacksmith"
+        },
+        {
+          "id": "sword_golden",
+          "name": "Golden Sword — Level 4",
+          "location": "Pyramid Fairy"
+        },
+        {
+          "id": "shield_red",
+          "name": "Red Shield — Level 2",
+          "location": "Waterfall of Wishing"
+        },
+        {
+          "id": "shield_mirror",
+          "name": "Mirror Shield",
+          "location": "Turtle Rock"
+        },
+        {
+          "id": "mail_blue",
+          "name": "Blue Mail",
+          "location": "Ice Palace"
+        },
+        {
+          "id": "mail_red",
+          "name": "Red Mail",
+          "location": "Ganon's Tower"
+        }
+      ]
     },
     {
-      "id": "side_flute_sequence",
-      "name": "Flute Boy / Shovel / Flute",
-      "objective": "Βρες τον Flute Boy και ολοκλήρωσε τη σχετική ακολουθία Shovel και Flute.",
-      "status": "AUDIT_PENDING"
+      "id": "capacity_upgrades",
+      "name": "Αναβαθμίσεις χωρητικότητας",
+      "objective": "Αύξησε τη μέγιστη χωρητικότητα Bombs και Arrows.",
+      "items": [
+        {
+          "id": "bomb_capacity",
+          "name": "Bomb capacity upgrades",
+          "location": "Pond of Happiness"
+        },
+        {
+          "id": "arrow_capacity",
+          "name": "Arrow capacity upgrades",
+          "location": "Pond of Happiness"
+        }
+      ]
+    },
+    {
+      "id": "magic_items",
+      "name": "Προαιρετικά μαγικά εργαλεία",
+      "objective": "Βρες τα εργαλεία που διευρύνουν την εξερεύνηση και τις επιλογές στη μάχη.",
+      "items": [
+        {
+          "id": "opt_ice_rod",
+          "name": "Ice Rod",
+          "location": "Θέση προς επαλήθευση"
+        },
+        {
+          "id": "opt_magic_cape",
+          "name": "Magic Cape",
+          "location": "Θέση προς επαλήθευση"
+        },
+        {
+          "id": "opt_cane_byrna",
+          "name": "Cane of Byrna",
+          "location": "Θέση προς επαλήθευση"
+        },
+        {
+          "id": "opt_cane_somaria",
+          "name": "Cane of Somaria",
+          "location": "Misery Mire"
+        },
+        {
+          "id": "opt_bug_net",
+          "name": "Bug-Catching Net",
+          "location": "Kakariko"
+        },
+        {
+          "id": "opt_magic_powder",
+          "name": "Magic Powder",
+          "location": "Magic Shop exchange"
+        },
+        {
+          "id": "opt_flute",
+          "name": "Flute",
+          "location": "Light World exploration"
+        },
+        {
+          "id": "opt_shovel",
+          "name": "Shovel",
+          "location": "Light World exploration"
+        },
+        {
+          "id": "opt_boomerang",
+          "name": "Magic Boomerang",
+          "location": "Optional upgrade"
+        }
+      ]
     }
   ],
   "implementation_notes": [
