@@ -17,7 +17,7 @@
     "no_step_thresholds": false,
     "no_invented_dialogue": true,
     "no_auto_completion_from_travel": true,
-    "note": "Η κύρια ιστορία περιλαμβάνει 9 αφηγηματικές σκηνές στο Κεφάλαιο 01. Η σειρά είναι: οι πρώτες 6 σκηνές, μάχη με Ball and Chain Trooper, απόκτηση Big Key, διάσωση της Zelda στο Sanctuary. Οι 7 κανονικές σκηνές έχουν προσωρινό στόχο 500 βημάτων· η μάχη είναι boss encounter και δεν παρακάμπτεται με βήματα. Οι εικόνες ακολουθούν ενιαία αρίθμηση.",
+    "note": "Η κύρια ιστορία περιλαμβάνει 9 αφηγηματικές σκηνές στο Κεφάλαιο 01. Οι πρώτες 6 σκηνές έχουν προσωρινό στόχο 500 βημάτων· ακολουθεί η μάχη με Ball and Chain Trooper και αμέσως μετά η απόκτηση του Big Key που αφήνει ο εχθρός (χωρίς πρόσθετα βήματα), έπειτα η διάσωση της Zelda στο Sanctuary. Οι εικόνες ακολουθούν ενιαία αρίθμηση.",
     "step_targets_source": "data/storybook_v3.json",
     "image_numbering": "Global sequential numeric files in images/ (1.png ... 999.png); never reuse numbers."
   },
@@ -168,9 +168,9 @@
           "kind": "main",
           "title": "Το μεγάλο κλειδί",
           "location": "Hyrule Castle · Sewers",
-          "story": "Αφού νικήσει τον Ball and Chain Trooper, ο Link μπορεί να συνεχίσει προς το κελί της Zelda. Εκεί βρίσκει το μεγάλο κλειδί, το Big Key, που χρειάζεται για να ανοίξει την πόρτα της φυλακής της.",
-          "route": "Πάρε το Big Key μετά τη νίκη επί του Ball and Chain Trooper.",
-          "completion": "Ο Link αποκτά το Big Key.",
+          "story": "Με την ήττα του Ball and Chain Trooper, το Big Key πέφτει στο δωμάτιο. Ο Link το παίρνει και πλέον μπορεί να ανοίξει την πόρτα του κελιού της Zelda.",
+          "route": "Πάρε το Big Key που αφήνει ο Ball and Chain Trooper μετά τη νίκη.",
+          "completion": "Ο Link παίρνει το Big Key που έπεσε μετά τη μάχη.",
           "rewards": [
             "Big Key"
           ],
