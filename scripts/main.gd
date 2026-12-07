@@ -32,6 +32,8 @@ var step_sync: Node
 var step_status_label: Label
 var opening_days: Array = []
 var story_popup_layer: CanvasLayer
+var item_atlas_source: Image
+var item_texture_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -41,6 +43,10 @@ func _ready() -> void:
 	add_child(step_sync)
 	step_sync.sync_finished.connect(_on_steps_sync_finished)
 	registry.load_campaign()
+	item_atlas_source = Image.new()
+	var atlas_bytes := FileAccess.get_file_as_bytes("res://myphotos/items.bin")
+	if item_atlas_source.load_png_from_buffer(atlas_bytes) != OK:
+		item_atlas_source = null
 	_load_opening_days()
 	game_state.grant_current_chapter_entry_rewards(registry.campaign)
 	game_state.save()
@@ -390,12 +396,11 @@ func _item_id_from_name(item_name: String) -> String:
 
 
 func _get_item_texture(index: int) -> Texture2D:
-	var source_path := "res://myphotos/items.bin"
-	if not FileAccess.file_exists(source_path):
+	if item_texture_cache.has(index):
+		return item_texture_cache[index]
+	if item_atlas_source == null:
 		return null
-	var source := Image.new()
-	if source.load_png_from_buffer(FileAccess.get_file_as_bytes(source_path)) != OK:
-		return null
+	var source: Image = item_atlas_source
 	var region: Rect2i
 	if index >= 20 and index <= 22:
 		var equipment_centers := [Vector2i(946, 735), Vector2i(1050, 735), Vector2i(1150, 735)]
@@ -418,7 +423,9 @@ func _get_item_texture(index: int) -> Texture2D:
 			var pixel := cropped.get_pixel(x, y)
 			if pixel.r < 0.10 and pixel.g < 0.10 and pixel.b < 0.10:
 				cropped.set_pixel(x, y, Color(0, 0, 0, 0))
-	return ImageTexture.create_from_image(cropped)
+	var texture := ImageTexture.create_from_image(cropped)
+	item_texture_cache[index] = texture
+	return texture
 
 
 func _add_book_progress(total: int, virtual_day: int) -> void:
@@ -428,6 +435,10 @@ func _add_book_progress(total: int, virtual_day: int) -> void:
 	page_style.border_color = Color("#b99655")
 	page_style.set_border_width_all(2)
 	page_style.set_corner_radius_all(9)
+	page_style.content_margin_left = 12
+	page_style.content_margin_right = 12
+	page_style.content_margin_top = 10
+	page_style.content_margin_bottom = 10
 	page.add_theme_stylebox_override("panel", page_style)
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(page)
@@ -471,6 +482,10 @@ func _add_book_chapter(kicker: String, heading: String) -> void:
 	style.border_color = Color("#b99655")
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(9)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
 	panel.add_theme_stylebox_override("panel", style)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(panel)
@@ -512,6 +527,10 @@ func _add_book_paragraph(value: String) -> void:
 	style.border_color = Color("#d0bd95")
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
 	panel.add_theme_stylebox_override("panel", style)
 	body.add_child(panel)
 	var label := Label.new()
