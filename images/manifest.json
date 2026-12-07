@@ -1,15 +1,15 @@
 {
   "schema_version": 2,
-  "folder": "images/",
-  "numbering": "Global sequential numeric IDs: 1.png through 999.png. Never reuse an assigned number.",
+  "folder": "images/chapter-XX/",
+  "numbering": "Chapter-local sequential numeric filenames: each chapter starts at 1.png and continues independently. Never reuse a number within the same chapter.",
   "source_video": "https://www.youtube.com/watch?v=uRbc2kDhZ0s",
-  "status": "NINE_CHAPTER_01_SCREENSHOTS_PENDING_USER_UPLOAD",
+  "status": "CHAPTER_01_NINE_SCREENSHOTS_UPLOADED_PENDING_VISUAL_REVIEW",
   "capture_timecodes": "null means exact timestamp not yet verified against the supplied video. Use the visual event description; do not guess timestamps.",
   "chapter_01_screenshots": [
     {
       "scene_id": "ch01_story_01",
       "number": 1,
-      "path": "images/1.png",
+      "path": "images/chapter-01/1.png",
       "caption": "Ο Link στο σπίτι του, καθώς δέχεται το τηλεπαθητικό κάλεσμα της Zelda",
       "capture_guide": "Σκηνή έναρξης στο σπίτι: ο Link κοιμάται/ξυπνά και δέχεται το κάλεσμα της Zelda. Προτίμησε καρέ που φαίνεται καθαρά το σπίτι ή ο Link στο κρεβάτι.",
       "verified": false,
@@ -18,7 +18,7 @@
     {
       "scene_id": "ch01_story_02",
       "number": 2,
-      "path": "images/2.png",
+      "path": "images/chapter-01/2.png",
       "caption": "Ο Link μέσα στη βροχή, στον δρόμο προς το Hyrule Castle",
       "capture_guide": "Ο Link έξω στη βροχή, κινούμενος από το σπίτι προς το κάστρο. Ιδανικά καρέ με τη γέφυρα ή το κάστρο στο βάθος.",
       "verified": false,
@@ -27,7 +27,7 @@
     {
       "scene_id": "ch01_story_03",
       "number": 3,
-      "path": "images/3.png",
+      "path": "images/chapter-01/3.png",
       "caption": "Ο Link μπροστά στο κρυφό άνοιγμα έξω από το κάστρο",
       "capture_guide": "Η κρυφή είσοδος/τρύπα έξω από τα τείχη και ο Link να πέφτει ή να στέκεται ακριβώς πριν μπει. Όχι το πηγάδι του Kakariko.",
       "verified": false,
@@ -36,7 +36,7 @@
     {
       "scene_id": "ch01_story_04",
       "number": 4,
-      "path": "images/4.png",
+      "path": "images/chapter-01/4.png",
       "caption": "Ο τραυματισμένος θείος παραδίδει στον Link το σπαθί και την ασπίδα",
       "capture_guide": "Η σκηνή στο υπόγειο όπου ο τραυματισμένος θείος δίνει στον Link το Fighter's Sword και το Fighter's Shield.",
       "verified": false,
@@ -45,7 +45,7 @@
     {
       "scene_id": "ch01_story_05",
       "number": 5,
-      "path": "images/5.png",
+      "path": "images/chapter-01/5.png",
       "caption": "Ο Link αντιμετωπίζει τους στρατιώτες μέσα στο κάστρο",
       "capture_guide": "Μέσα στους διαδρόμους του Hyrule Castle, ο Link με σπαθί και ασπίδα να μάχεται έναν από τους φρουρούς.",
       "verified": false,
@@ -54,34 +54,34 @@
     {
       "scene_id": "ch01_story_06",
       "number": 6,
-      "path": "images/6.png",
+      "path": "images/chapter-01/6.png",
       "caption": "Ο Link αποκτά το μπούμερανγκ από το σεντούκι",
       "capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Boomerang. Να φαίνεται ο Link και το αντικείμενο/μήνυμα.",
       "verified": false,
       "capture_time_seconds": null
     },
     {
-      "scene_id": "ch01_story_07",
-      "number": 7,
-      "path": "images/7.png",
-      "caption": "Ο Link αποκτά το Big Key",
-      "capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Big Key. Να μην είναι απλώς εικόνα ενός κλειδιού από μενού.",
-      "verified": false,
-      "capture_time_seconds": null
-    },
-    {
       "scene_id": "ch01_story_08",
-      "number": 8,
-      "path": "images/8.png",
+      "number": 7,
+      "path": "images/chapter-01/7.png",
       "caption": "Ο Ball and Chain Trooper μπροστά στον Link",
       "capture_guide": "Καθαρό gameplay καρέ της μάχης με τον Ball and Chain Trooper, με τον αρχηγό και τον Link ορατούς στην ίδια εικόνα.",
       "verified": false,
       "capture_time_seconds": null
     },
     {
+      "scene_id": "ch01_story_07",
+      "number": 8,
+      "path": "images/chapter-01/8.png",
+      "caption": "Ο Link παίρνει το Big Key που αφήνει ο Ball and Chain Trooper μετά τη νίκη",
+      "capture_guide": "Αμέσως μετά τη νίκη επί του Ball and Chain Trooper: καρέ όπου ο Link παραλαμβάνει το Big Key που αφήνει ο εχθρός.",
+      "verified": false,
+      "capture_time_seconds": null
+    },
+    {
       "scene_id": "ch01_story_09",
       "number": 9,
-      "path": "images/9.png",
+      "path": "images/chapter-01/9.png",
       "caption": "Ο Link και η Zelda στο Sanctuary, μετά τη διαφυγή από το κάστρο",
       "capture_guide": "Η τελική σκηνή στο Sanctuary: ο Link συνοδεύει τη Zelda στον ιερέα/ασφαλές καταφύγιο. Προτίμησε καρέ μετά την άφιξή τους.",
       "verified": false,
@@ -90,9 +90,11 @@
   ],
   "next_available_number": 10,
   "rules": [
+    "Store all image assets under a chapter-specific folder: images/chapter-01/, images/chapter-02/, etc.",
+    "Within each chapter, use numeric filenames starting at 1.png: numbering restarts for every chapter.",
     "Use genuine SNES gameplay frames only.",
     "Keep the full gameplay frame where possible.",
-    "If an image is wrong, replace the same numbered file; do not renumber later images.",
+    "If an image is wrong, replace the same numbered file in that chapter; do not renumber later images.",
     "Record capture_time_seconds only after checking the exact source video frame."
   ]
 }
