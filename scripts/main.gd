@@ -60,7 +60,7 @@ func _ready() -> void:
 func _build_interface() -> void:
 	# Mobile adaptation of the supplied Zelda Traveler gold-and-parchment reference.
 	var background := ColorRect.new()
-	background.color = Color("#160d07")
+	background.color = Color("#071B14")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
@@ -78,7 +78,7 @@ func _build_interface() -> void:
 
 	var header_panel := PanelContainer.new()
 	var header_style := StyleBoxFlat.new()
-	header_style.bg_color = Color("#302014")
+	header_style.bg_color = Color("#123126")
 	header_style.border_color = Color("#e6b84f")
 	header_style.set_border_width_all(3)
 	header_style.set_corner_radius_all(17)
@@ -98,26 +98,26 @@ func _build_interface() -> void:
 	var eyebrow := Label.new()
 	eyebrow.text = "✦  STEP BY STEP · A LEGENDARY JOURNEY  ✦"
 	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	eyebrow.add_theme_color_override("font_color", Color("#f4d98e"))
+	eyebrow.add_theme_color_override("font_color", Color("#F6DE9C"))
 	eyebrow.add_theme_font_size_override("font_size", 9)
 	header_column.add_child(eyebrow)
 
 	title_label = Label.new()
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_color_override("font_color", Color("#fff0bd"))
+	title_label.add_theme_color_override("font_color", Color("#FFF1C8"))
 	title_label.add_theme_font_size_override("font_size", 27)
 	header_column.add_child(title_label)
 
 	status_label = Label.new()
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.add_theme_color_override("font_color", Color("#f1dfb6"))
+	status_label.add_theme_color_override("font_color", Color("#E9D9B3"))
 	status_label.add_theme_font_size_override("font_size", 10)
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header_column.add_child(status_label)
 
 	var sync_panel := PanelContainer.new()
 	var sync_style := StyleBoxFlat.new()
-	sync_style.bg_color = Color("#21140b")
+	sync_style.bg_color = Color("#0D241C")
 	sync_style.border_color = Color("#b98a35")
 	sync_style.set_border_width_all(2)
 	sync_style.set_corner_radius_all(11)
@@ -138,19 +138,19 @@ func _build_interface() -> void:
 	sync_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sync_button.add_theme_font_size_override("font_size", 10)
 	var sync_normal := StyleBoxFlat.new()
-	sync_normal.bg_color = Color("#d5a83f")
-	sync_normal.border_color = Color("#fff0a7")
+	sync_normal.bg_color = Color("#D7AD45")
+	sync_normal.border_color = Color("#FFF0B0")
 	sync_normal.set_border_width_all(2)
 	sync_normal.set_corner_radius_all(8)
 	var sync_hover := sync_normal.duplicate() as StyleBoxFlat
-	sync_hover.bg_color = Color("#f0c85e")
+	sync_hover.bg_color = Color("#F2CB69")
 	var sync_pressed := sync_normal.duplicate() as StyleBoxFlat
-	sync_pressed.bg_color = Color("#a87522")
+	sync_pressed.bg_color = Color("#9C6F25")
 	sync_button.add_theme_stylebox_override("normal", sync_normal)
 	sync_button.add_theme_stylebox_override("hover", sync_hover)
 	sync_button.add_theme_stylebox_override("pressed", sync_pressed)
-	sync_button.add_theme_color_override("font_color", Color("#241506"))
-	sync_button.add_theme_color_override("font_hover_color", Color("#160d07"))
+	sync_button.add_theme_color_override("font_color", Color("#17291D"))
+	sync_button.add_theme_color_override("font_hover_color", Color("#071B14"))
 	sync_button.pressed.connect(_on_sync_pressed)
 	sync_row.add_child(sync_button)
 
@@ -159,7 +159,7 @@ func _build_interface() -> void:
 	step_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	step_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	step_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	step_status_label.add_theme_color_override("font_color", Color("#f0dfbd"))
+	step_status_label.add_theme_color_override("font_color", Color("#EADCB9"))
 	step_status_label.add_theme_font_size_override("font_size", 9)
 	sync_row.add_child(step_status_label)
 
@@ -167,10 +167,10 @@ func _build_interface() -> void:
 	progress_bar.custom_minimum_size = Vector2(0, 7)
 	progress_bar.show_percentage = false
 	var progress_bg := StyleBoxFlat.new()
-	progress_bg.bg_color = Color("#392719")
+	progress_bg.bg_color = Color("#1A3528")
 	progress_bg.set_corner_radius_all(5)
 	var progress_fill := StyleBoxFlat.new()
-	progress_fill.bg_color = Color("#f0c04e")
+	progress_fill.bg_color = Color("#E8B64C")
 	progress_fill.set_corner_radius_all(5)
 	progress_bar.add_theme_stylebox_override("background", progress_bg)
 	progress_bar.add_theme_stylebox_override("fill", progress_fill)
@@ -180,8 +180,8 @@ func _build_interface() -> void:
 	var panel := PanelContainer.new()
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color("#d8bd83")
-	panel_style.border_color = Color("#f0c45a")
+	panel_style.bg_color = Color("#E9D7AC")
+	panel_style.border_color = Color("#E8B94F")
 	panel_style.set_border_width_all(3)
 	panel_style.set_corner_radius_all(14)
 	panel_style.shadow_color = Color(0, 0, 0, 0.52)
@@ -204,8 +204,8 @@ func _build_interface() -> void:
 
 	var nav_panel := PanelContainer.new()
 	var nav_style := StyleBoxFlat.new()
-	nav_style.bg_color = Color("#24150b")
-	nav_style.border_color = Color("#d9a83e")
+	nav_style.bg_color = Color("#0B241A")
+	nav_style.border_color = Color("#D6A53D")
 	nav_style.set_border_width_all(3)
 	nav_style.set_corner_radius_all(13)
 	nav_style.content_margin_left = 4
@@ -233,20 +233,20 @@ func _build_interface() -> void:
 
 func _apply_nav_button_style(button: Button, selected: bool) -> void:
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#17415a") if selected else Color("#382313")
-	normal.border_color = Color("#f5d16f") if selected else Color("#a97b32")
+	normal.bg_color = Color("#244B35") if selected else Color("#163326")
+	normal.border_color = Color("#F3CD67") if selected else Color("#A87B32")
 	normal.set_border_width_all(2 if selected else 1)
 	normal.set_corner_radius_all(9)
 	normal.shadow_color = Color(0.0, 0.0, 0.0, 0.45) if selected else Color(0, 0, 0, 0)
 	normal.shadow_size = 5 if selected else 0
 	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color("#245a73") if selected else Color("#52351b")
+	hover.bg_color = Color("#315D43") if selected else Color("#284C37")
 	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color("#103247") if selected else Color("#70491f")
+	pressed.bg_color = Color("#10291F") if selected else Color("#356446")
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_color_override("font_color", Color("#fff0b5") if selected else Color("#f0d18a"))
+	button.add_theme_color_override("font_color", Color("#FFF0C1") if selected else Color("#F2D895"))
 	button.add_theme_color_override("font_hover_color", Color("#fff7d9"))
 	button.add_theme_color_override("font_pressed_color", Color("#fff7d9"))
 
@@ -326,8 +326,8 @@ func _render_map() -> void:
 	var map_frame := PanelContainer.new()
 	map_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var frame_style := StyleBoxFlat.new()
-	frame_style.bg_color = Color("#382719")
-	frame_style.border_color = Color("#d9a83e")
+	frame_style.bg_color = Color("#18372A")
+	frame_style.border_color = Color("#D6A53D")
 	frame_style.set_border_width_all(2)
 	frame_style.set_corner_radius_all(18)
 	frame_style.shadow_color = Color(0, 0, 0, 0.42)
@@ -344,13 +344,13 @@ func _render_map() -> void:
 	var map_title := Label.new()
 	map_title.text = "HYRULE  ·  WORLD MAP"
 	map_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	map_title.add_theme_color_override("font_color", Color("#e8cb87"))
+	map_title.add_theme_color_override("font_color", Color("#E9D18D"))
 	map_title.add_theme_font_size_override("font_size", 13)
 	map_column.add_child(map_title)
 	var map_subtitle := Label.new()
 	map_subtitle.text = "ΑΦΕΤΗΡΙΑ: KAKARIKO VILLAGE"
 	map_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	map_subtitle.add_theme_color_override("font_color", Color("#9fb3bd"))
+	map_subtitle.add_theme_color_override("font_color", Color("#D7C79C"))
 	map_subtitle.add_theme_font_size_override("font_size", 10)
 	map_column.add_child(map_subtitle)
 	var map := WorldMapScript.new()
@@ -463,8 +463,8 @@ func _render_items() -> void:
 	var atlas_frame := PanelContainer.new()
 	atlas_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var atlas_style := StyleBoxFlat.new()
-	atlas_style.bg_color = Color("#382719")
-	atlas_style.border_color = Color("#d9a83e")
+	atlas_style.bg_color = Color("#18372A")
+	atlas_style.border_color = Color("#D6A53D")
 	atlas_style.set_border_width_all(2)
 	atlas_style.set_corner_radius_all(16)
 	atlas_style.shadow_color = Color(0, 0, 0, 0.38)
@@ -484,7 +484,7 @@ func _render_items() -> void:
 	count_label.text = "%d ΑΝΤΙΚΕΙΜΕΝΑ ΑΠΟΚΤΗΘΗΚΑΝ  ·  Η ΣΥΛΛΟΓΗ ΣΟΥ ΜΕΓΑΛΩΝΕΙ ΜΕ ΚΑΘΕ ΒΗΜΑ" % inventory.size()
 	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	count_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	count_label.add_theme_color_override("font_color", Color("#e4c77e"))
+	count_label.add_theme_color_override("font_color", Color("#E7C77F"))
 	count_label.add_theme_font_size_override("font_size", 12)
 	body.add_child(count_label)
 	_add_book_footer("ΚΑΘΕ ΑΝΤΙΚΕΙΜΕΝΟ ΑΠΟΚΑΛΥΠΤΕΤΑΙ ΟΤΑΝ ΤΟ ΑΠΟΚΤΗΣΕΙΣ")
@@ -504,8 +504,8 @@ func _add_item_grid(items: Array, icon_offset: int) -> void:
 		var tile := PanelContainer.new()
 		tile.custom_minimum_size = Vector2(0, 116)
 		var tile_style := StyleBoxFlat.new()
-		tile_style.bg_color = Color("#493018") if owned else Color("#2a1b10")
-		tile_style.border_color = Color("#d9a83e") if owned else Color("#34414a")
+		tile_style.bg_color = Color("#1B3B2A") if owned else Color("#10271D")
+		tile_style.border_color = Color("#D6A53D") if owned else Color("#8D7548")
 		tile_style.set_border_width_all(1)
 		tile_style.set_corner_radius_all(7)
 		tile.add_theme_stylebox_override("panel", tile_style)
@@ -527,13 +527,13 @@ func _add_item_grid(items: Array, icon_offset: int) -> void:
 		name.text = str(item.get("name", "Αντικείμενο"))
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		name.add_theme_color_override("font_color", Color("#f0d99c") if owned else Color("#77818a"))
+		name.add_theme_color_override("font_color", Color("#F3DFA8") if owned else Color("#A18B5B"))
 		name.add_theme_font_size_override("font_size", 12)
 		content.add_child(name)
 		var state := Label.new()
 		state.text = "ΑΠΟΚΤΗΘΗΚΕ" if owned else "ΑΝΑΜΕΝΕΤΑΙ"
 		state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		state.add_theme_color_override("font_color", Color("#8bd6a4") if owned else Color("#69747d"))
+		state.add_theme_color_override("font_color", Color("#8bd6a4") if owned else Color("#9A8968"))
 		state.add_theme_font_size_override("font_size", 9)
 		content.add_child(state)
 
@@ -584,8 +584,8 @@ func _get_item_texture(index: int) -> Texture2D:
 func _add_book_progress(total: int, virtual_day: int) -> void:
 	var page := PanelContainer.new()
 	var page_style := StyleBoxFlat.new()
-	page_style.bg_color = Color("#f2e8d0")
-	page_style.border_color = Color("#b99655")
+	page_style.bg_color = Color("#F3E7C8")
+	page_style.border_color = Color("#C39A4D")
 	page_style.set_border_width_all(2)
 	page_style.set_corner_radius_all(9)
 	page_style.content_margin_left = 12
@@ -611,7 +611,7 @@ func _add_book_progress(total: int, virtual_day: int) -> void:
 	var progress := Label.new()
 	progress.text = "%s  /  %s ΒΗΜΑΤΑ" % [_format_number(total), _format_number(CAMPAIGN_TOTAL_STEPS)]
 	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	progress.add_theme_color_override("font_color", Color("#302719"))
+	progress.add_theme_color_override("font_color", Color("#342B1D"))
 	progress.add_theme_font_size_override("font_size", 21)
 	inner.add_child(progress)
 	var bar := ProgressBar.new()
@@ -631,8 +631,8 @@ func _add_book_progress(total: int, virtual_day: int) -> void:
 func _add_book_chapter(kicker: String, heading: String) -> void:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#f2e8d0")
-	style.border_color = Color("#b99655")
+	style.bg_color = Color("#F3E7C8")
+	style.border_color = Color("#C39A4D")
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(9)
 	style.content_margin_left = 14
@@ -659,7 +659,7 @@ func _add_book_chapter(kicker: String, heading: String) -> void:
 	title.text = heading
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.add_theme_color_override("font_color", Color("#302719"))
+	title.add_theme_color_override("font_color", Color("#342B1D"))
 	title.add_theme_font_size_override("font_size", 23)
 	column.add_child(title)
 
@@ -668,7 +668,7 @@ func _add_book_section(value: String) -> void:
 	var label := Label.new()
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_color_override("font_color", Color("#78572c"))
+	label.add_theme_color_override("font_color", Color("#765421"))
 	label.add_theme_font_size_override("font_size", 18)
 	body.add_child(label)
 
@@ -676,8 +676,8 @@ func _add_book_section(value: String) -> void:
 func _add_book_paragraph(value: String) -> void:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#e5d8ba")
-	style.border_color = Color("#d0bd95")
+	style.bg_color = Color("#E9DAB7")
+	style.border_color = Color("#C7AE7B")
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
 	style.content_margin_left = 12
@@ -689,7 +689,7 @@ func _add_book_paragraph(value: String) -> void:
 	var label := Label.new()
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_color_override("font_color", Color("#3d3428"))
+	label.add_theme_color_override("font_color", Color("#3B3020"))
 	label.add_theme_font_size_override("font_size", 17)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_constant_override("margin_left", 12)
@@ -720,14 +720,14 @@ func _add_book_milestone(value: String, steps: int, done: bool, show_steps: bool
 	row.add_theme_constant_override("separation", 8)
 	var marker := Label.new()
 	marker.text = "✦" if done else "◇"
-	marker.add_theme_color_override("font_color", Color("#a17b39") if done else Color("#77818a"))
+	marker.add_theme_color_override("font_color", Color("#a17b39") if done else Color("#A18B5B"))
 	marker.add_theme_font_size_override("font_size", 17)
 	row.add_child(marker)
 	var label := Label.new()
 	label.text = value + ("  ·  %s βήματα" % _format_number(steps) if show_steps else "")
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_color_override("font_color", Color("#51432e") if done else Color("#8b806b"))
+	label.add_theme_color_override("font_color", Color("#4D3D25") if done else Color("#8A7959"))
 	label.add_theme_font_size_override("font_size", 15)
 	row.add_child(label)
 	body.add_child(row)
@@ -744,7 +744,7 @@ func _add_book_status(value: String, status: String, unlocked: bool) -> void:
 	row.add_child(title)
 	var state := Label.new()
 	state.text = status
-	state.add_theme_color_override("font_color", Color("#648052") if unlocked else Color("#9b907a"))
+	state.add_theme_color_override("font_color", Color("#557544") if unlocked else Color("#9A8968"))
 	state.add_theme_font_size_override("font_size", 10)
 	row.add_child(state)
 	body.add_child(row)
@@ -754,7 +754,7 @@ func _add_book_footer(value: String) -> void:
 	var label := Label.new()
 	label.text = "—  " + value + "  —"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_color_override("font_color", Color("#8b6935"))
+	label.add_theme_color_override("font_color", Color("#8B682D"))
 	label.add_theme_font_size_override("font_size", 11)
 	body.add_child(label)
 
@@ -897,31 +897,77 @@ func _render_dialogues() -> void:
 
 
 func _add_heading(value: String) -> void:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#E2D0A7")
+	style.border_color = Color("#B88A3E")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	panel.add_theme_stylebox_override("panel", style)
+	body.add_child(panel)
 	var label := Label.new()
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_color_override("font_color", Color("#59452a"))
-	label.add_theme_font_size_override("font_size", 19)
-	body.add_child(label)
+	label.add_theme_color_override("font_color", Color("#70501F"))
+	label.add_theme_font_size_override("font_size", 17)
+	panel.add_child(label)
 
 
 func _add_text(value: String) -> void:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#E9DAB7")
+	style.border_color = Color("#C7AE7B")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 9
+	style.content_margin_bottom = 9
+	panel.add_theme_stylebox_override("panel", style)
+	body.add_child(panel)
 	var label := Label.new()
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_color_override("font_color", Color("#4c4436"))
+	label.add_theme_color_override("font_color", Color("#443824"))
 	label.add_theme_font_size_override("font_size", 16)
-	body.add_child(label)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_child(label)
 
 
 func _add_check_item(item_id: String, label_text: String) -> void:
 	var button := Button.new()
 	var done: Array = game_state.save_data.get("completed_checklist", [])
-	button.text = ("✓  " if done.has(item_id) else "□  ") + label_text
+	button.text = ("✦  " if done.has(item_id) else "◇  ") + label_text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.custom_minimum_size = Vector2(0, 54)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 15)
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color("#F3E7C8")
+	paper.border_color = Color("#C39A4D") if done.has(item_id) else Color("#C7AE7B")
+	paper.set_border_width_all(1)
+	paper.set_corner_radius_all(7)
+	paper.content_margin_left = 12
+	paper.content_margin_right = 10
+	paper.content_margin_top = 8
+	paper.content_margin_bottom = 8
+	var hover := paper.duplicate() as StyleBoxFlat
+	hover.bg_color = Color("#F8EDCF")
+	var pressed := paper.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color("#E6D3A8")
+	button.add_theme_stylebox_override("normal", paper)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_color_override("font_color", Color("#4D3D25"))
+	button.add_theme_color_override("font_hover_color", Color("#342B1D"))
+	button.add_theme_color_override("font_pressed_color", Color("#342B1D"))
 	button.pressed.connect(_toggle_check_item.bind(item_id))
 	body.add_child(button)
 
@@ -982,7 +1028,7 @@ func _show_story_popup(event: Dictionary) -> void:
 	panel.anchor_top = 0.18
 	panel.anchor_bottom = 0.82
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color("#302014")
+	panel_style.bg_color = Color("#123126")
 	panel_style.border_color = Color("#e6b84f")
 	panel_style.set_border_width_all(2)
 	panel_style.set_corner_radius_all(8)
@@ -995,7 +1041,7 @@ func _show_story_popup(event: Dictionary) -> void:
 	heading.text = str(event.title)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	heading.add_theme_color_override("font_color", Color("#ffe4a0"))
+	heading.add_theme_color_override("font_color", Color("#FFF0C0"))
 	heading.add_theme_font_size_override("font_size", 22)
 	column.add_child(heading)
 	var scene_card = StorySceneCardScript.new()
@@ -1008,13 +1054,13 @@ func _show_story_popup(event: Dictionary) -> void:
 	detail.text = str(event.detail)
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	detail.add_theme_color_override("font_color", Color("#e0e7e8"))
+	detail.add_theme_color_override("font_color", Color("#E9DDBE"))
 	detail.add_theme_font_size_override("font_size", 16)
 	column.add_child(detail)
 	var hint := Label.new()
 	hint.text = "Πάτησε πάνω στην εικόνα για να συνεχίσεις"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_color_override("font_color", Color("#d7bd77"))
+	hint.add_theme_color_override("font_color", Color("#DDBB66"))
 	column.add_child(hint)
 
 
