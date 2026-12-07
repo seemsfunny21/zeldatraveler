@@ -1195,9 +1195,9 @@
 
   /* STORY SCENE + BOSS ENCOUNTER SYSTEM */
   .story-scene-card{margin:12px 0 10px;border:2px solid #a9792b;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#f3dfb3,#dfbf7d);box-shadow:0 3px 9px rgba(0,0,0,.3)}
-  .story-scene-image{width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(135deg,#182b28,#0c1720);color:#f4dfaa;text-align:center;padding:18px;font:700 12px 'Cinzel',serif;letter-spacing:.4px}
+  .story-scene-image{width:100%;aspect-ratio:16/9;cursor:pointer;transition:filter .2s,outline .2s;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(135deg,#182b28,#0c1720);color:#f4dfaa;text-align:center;padding:18px;font:700 12px 'Cinzel',serif;letter-spacing:.4px}
   .story-scene-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .story-scene-image.has-image{padding:0}
+  .story-scene-image.has-image{padding:0}.story-scene-image.is-unlocked{outline:4px solid #d5a83d;outline-offset:-4px;filter:brightness(1.12)}.story-scene-image[role="button"]:focus-visible{outline:3px solid #f4d36e;outline-offset:3px}.story-scene-image:not(.is-unlocked){cursor:default}
   .story-scene-caption{padding:9px 11px;color:#60451d;font:700 10px 'Cinzel',serif;text-align:center}
   .step-gate{margin:9px 0 13px;padding:12px;border:1.5px solid #a9792b;border-radius:10px;background:linear-gradient(180deg,#f0d9a8,#dfbf7d);color:#2a1d0e}
   .step-gate-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 11px 'Cinzel',serif}
@@ -1635,11 +1635,8 @@
     storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
     const scene=chapterScenes[storySceneIndex];
     storyLine1.textContent=scene.story || scene.title || "";
-    const detailParts=[];
-    if(scene.objective) detailParts.push("ΣΤΟΧΟΣ: "+scene.objective);
-    
-    if(scene.rewards && scene.rewards.length) detailParts.push("ΕΥΡΗΜΑΤΑ: "+scene.rewards.join(" · "));
-    storyLine2.textContent=detailParts.join("\\n\\n");
+    storyLine2.textContent="";
+    storyLine2.hidden=true;
     const imagePath=scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "";
     if(imagePath){
       storySceneImg.src=imagePath; storySceneImg.hidden=false;
@@ -1647,20 +1644,45 @@
     } else {
       storySceneImg.hidden=true; storySceneImage.classList.remove("has-image");
       storySceneFallback.hidden=false;
-      storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΚΑΡΕ";
+      storySceneFallback.textContent="Η ΕΙΚΟΝΑ ΤΗΣ ΣΚΗΝΗΣ ΕΚΚΡΕΜΕΙ";
     }
-    storySceneCaption.textContent=scene.image_caption || (scene.location ? scene.location+" · "+scene.title : scene.title);
-    const target=Number(scene.step_target)||0;
-    document.getElementById("stepGateRemaining").textContent=target ? String(Math.max(0,target-storySceneSteps))+" ΒΗΜΑΤΑ" : "ΠΡΟΕΠΙΣΚΟΠΗΣΗ";
-    document.getElementById("stepGateTitle").textContent="ΚΕΦΑΛΑΙΟ "+String(quest.chapter).padStart(2,"0")+" · "+scene.title;
-    document.getElementById("stepGateStatus").textContent=target ? "ΣΤΟΧΟΣ ΠΡΟΟΔΟΥ" : "ΠΕΡΙΕΧΟΜΕΝΟ · ΥΠΟ ΕΠΑΛΗΘΕΥΣΗ";
+    const target=Math.max(0,Number(scene.step_target)||0);
+    const ready=target>0 && storySceneSteps>=target;
+    storySceneImage.classList.toggle("is-unlocked",ready);
+    storySceneImage.setAttribute("role","button");
+    storySceneImage.setAttribute("tabindex","0");
+    storySceneImage.setAttribute("aria-label",ready?"Πάτησε για να συνεχίσεις την ιστορία":"Συμπλήρωσε τα βήματα για να συνεχίσεις");
+    storySceneCaption.textContent=scene.image_caption || scene.title;
+    document.getElementById("stepGateRemaining").textContent=target
+      ? (ready?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ")
+      : "ΑΝΑΜΟΝΗ ΣΤΟΧΟΥ";
+    document.getElementById("stepGateTitle").textContent="ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ";
+    document.getElementById("stepGateStatus").textContent=ready?"Η ΣΚΗΝΗ ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ";
     document.getElementById("stepGateNote").textContent=target
-      ? "Πρόοδος σκηνής: "+storySceneSteps+" / "+target+"."
-      : "Η σκηνή είναι διαθέσιμη για ανάγνωση και έλεγχο. Δεν αποδίδονται ακόμη βήματα ή αυτόματο ξεκλείδωμα, ώστε να μη χρησιμοποιηθούν μη επαληθευμένες αποστάσεις.";
-    document.getElementById("storySceneCounter").textContent="Σκηνή "+(storySceneIndex+1)+" / "+chapterScenes.length;
-    document.getElementById("storyPrevBtn").disabled=storySceneIndex===0;
-    document.getElementById("storyNextBtn").disabled=storySceneIndex===chapterScenes.length-1;
+      ? (ready?"Πάτησε πάνω στην εικόνα για να συνεχιστεί η ιστορία.": "Έχεις κάνει "+Math.min(storySceneSteps,target)+" από "+target+" βήματα. Όταν συμπληρωθούν, πάτησε την εικόνα.")
+      : "Ο στόχος βημάτων δεν έχει οριστεί.";
+    document.getElementById("storySceneCounter").textContent="";
+    document.getElementById("storyPrevBtn").hidden=true;
+    document.getElementById("storyNextBtn").hidden=true;
   }
+  function advanceStoryScene(){
+    const quest=QUESTS[activeQuestIndex];
+    const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
+    const current=scenes[storySceneIndex];
+    const target=Math.max(0,Number(current && current.step_target)||0);
+    if(!target || storySceneSteps<target) return false;
+    if(storySceneIndex>=scenes.length-1) return false;
+    storySceneSteps-=target;
+    storySceneIndex++;
+    localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
+    localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
+    renderStoryScene();
+    return true;
+  }
+  storySceneImage.addEventListener("click",advanceStoryScene);
+  storySceneImage.addEventListener("keydown",event=>{
+    if((event.key==="Enter" || event.key===" ") && advanceStoryScene()) event.preventDefault();
+  });
   function calculateBossProbability(boss, useFairy){
     const rules=BATTLE_DATA.rules || {};
     const defeatedCount=(battleState.defeatedBosses || []).length;
@@ -1808,11 +1830,9 @@
     const currentChapter=QUESTS[activeQuestIndex] ? QUESTS[activeQuestIndex].chapter : 1;
     const scenes=STORY_SCENES.filter(s=>s.chapter===currentChapter);
     if(!scenes.length) return false;
-    storySceneSteps+=amount;
-    while(storySceneIndex<scenes.length-1 && storySceneSteps>=scenes[Math.min(storySceneIndex,scenes.length-1)].step_target){
-      storySceneSteps-=scenes[Math.min(storySceneIndex,scenes.length-1)].step_target;
-      storySceneIndex++;
-    }
+    const currentTarget=Math.max(0,Number(scenes[storySceneIndex] && scenes[storySceneIndex].step_target)||0);
+    if(!currentTarget) return false;
+    storySceneSteps=Math.min(currentTarget,storySceneSteps+amount);
     localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
     localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
     renderStoryScene();
