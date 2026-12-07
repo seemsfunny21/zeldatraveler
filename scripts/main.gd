@@ -1,5 +1,8 @@
 extends Control
 
+const WorldMapScript := preload("res://scripts/world_map.gd")
+const OPENING_DAYS_PATH := "res://data/first_three_days.json"
+
 const NAV_ITEMS := [
 	{"id":"map","label":"ΧΑΡΤΗΣ"},
 	{"id":"items","label":"ΑΝΤΙΚΕΙΜΕΝΑ"},
@@ -17,6 +20,7 @@ var status_label: Label
 var progress_bar: ProgressBar
 var step_sync: Node
 var step_status_label: Label
+var opening_days: Array = []
 
 
 func _ready() -> void:
@@ -26,6 +30,7 @@ func _ready() -> void:
 	add_child(step_sync)
 	step_sync.sync_finished.connect(_on_steps_sync_finished)
 	registry.load_campaign()
+	_load_opening_days()
 	game_state.grant_current_chapter_entry_rewards(registry.campaign)
 	game_state.save()
 	game_state.recalculate_difficulty_today(Time.get_date_string_from_system(), registry.campaign)
@@ -191,29 +196,72 @@ func _render_section() -> void:
 
 
 func _render_map() -> void:
-	_add_heading("HYRULE — LIGHT WORLD / DARK WORLD")
-	var index := int(game_state.save_data.get("active_quest_index", 0))
-	var chapters: Array = registry.chapters
-	if index >= chapters.size():
-		_add_text("Η κύρια ιστορία ολοκληρώθηκε. Έλεγξε τη λίστα 100% για όσα συλλεκτικά απομένουν.")
+	var total := int(game_state.save_data.get("total_steps", 0))
+	var daily_target := maxi(1, int(game_state.save_data.get("daily_target", 10000.0)))
+	var virtual_day := clampi(int(floor(float(total) / float(daily_target))) + 1, 1, 30)
+	var map := WorldMapScript.new()
+	map.custom_minimum_size = Vector2(0, 360)
+	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map.configure(int(float(total) * 10000.0 / float(daily_target)), virtual_day, game_state.save_data.get("unlocked_locations", []))
+	body.add_child(map)
+
+	_add_heading("LIGHT WORLD · ΠΡΑΓΜΑΤΙΚΗ ΔΙΑΔΡΟΜΗ ΠΕΡΙΠΕΤΕΙΑΣ")
+	_add_text("Ημέρα %d / 30  ·  %s βήματα ανά προσωπική ημέρα" % [virtual_day, _format_number(daily_target)])
+	var campaign_budget := daily_target * 30
+	var campaign_progress := clampf(float(total) / float(maxi(1, campaign_budget)), 0.0, 1.0)
+	var campaign_bar := ProgressBar.new()
+	campaign_bar.custom_minimum_size = Vector2(0, 18)
+	campaign_bar.max_value = 100.0
+	campaign_bar.value = campaign_progress * 100.0
+	campaign_bar.show_percentage = true
+	body.add_child(campaign_bar)
+	_add_text("%s / %s βήματα · στόχος 30 ημερών" % [_format_number(total), _format_number(campaign_budget)])
+
+	if opening_days.is_empty():
+		_add_heading("Οι πρώτες ημέρες δεν φορτώθηκαν")
 		return
-	var chapter: Dictionary = chapters[index]
-	_add_heading("ΤΡΕΧΟΥΣΑ ΠΕΡΙΟΧΗ: " + str(chapter.get("location", "Unknown")))
-	_add_text("◆ LINK  →  " + str(chapter.get("title", "")))
-	_add_text(str(chapter.get("summary", "")))
-	for preparation_step in chapter.get("preparation", []):
-		_add_text("ΠΡΟΕΤΟΙΜΑΣΙΑ: " + str(preparation_step))
-	_add_text("Boss / στόχος: " + str(chapter.get("boss", "—")))
-	var current := int(game_state.save_data.get("active_quest_progress", 0))
-	var required := int(game_state.save_data.get("active_quest_required_steps", 0))
-	_add_text("Πρόοδος αποστολής: %s / %s βήματα" % [_format_number(current), _format_number(required)])
-	_render_active_dungeon(index, current, required)
-	_add_text("Η προβολή χάρτη είναι προς το παρόν οδηγός περιοχής και διαδρομής. Δεν εμφανίζει ακόμη γεωγραφικά ακριβή χάρτη ή κινούμενο Link.")
-	_add_heading("ΣΕΙΡΑ ΠΕΡΙΠΕΤΕΙΑΣ")
-	for i in range(chapters.size()):
-		var c: Dictionary = chapters[i]
-		var marker := "✓" if i < index else ("▶" if i == index else "·")
-		_add_text("%s %02d  %s" % [marker, i + 1, str(c.get("title", ""))])
+	for day_data in opening_days:
+		var day_number := int(day_data.get("day", 0))
+		var day_start := (day_number - 1) * daily_target
+		var day_end := day_number * daily_target
+		var state_label := "ΟΛΟΚΛΗΡΩΘΗΚΕ" if total >= day_end else ("ΤΡΕΧΟΥΣΑ ΗΜΕΡΑ" if virtual_day == day_number else "ΚΛΕΙΔΩΜΕΝΗ")
+		_add_heading("ΗΜΕΡΑ %02d · %s" % [day_number, str(day_data.get("title", ""))])
+		_add_text("%s  ·  %s" % [state_label, str(day_data.get("region", ""))])
+		if virtual_day == day_number or total < day_end:
+			_add_text(str(day_data.get("description", "")))
+		var objectives: Array = day_data.get("objectives", [])
+		for objective_index in range(objectives.size()):
+			var completed := total >= day_end
+			var marker := "✓" if completed else ("▶" if virtual_day == day_number and objective_index == _opening_objective_index(total, day_start, day_end, objectives.size()) else "·")
+			_add_text("%s  %s" % [marker, str(objectives[objective_index])])
+
+	var chapter_index := int(game_state.save_data.get("active_quest_index", 0))
+	if chapter_index < registry.chapters.size():
+		var chapter: Dictionary = registry.chapters[chapter_index]
+		var current := int(game_state.save_data.get("active_quest_progress", 0))
+		var required := int(game_state.save_data.get("active_quest_required_steps", 0))
+		_add_heading("ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ · " + str(chapter.get("title", "")))
+		_add_text(str(chapter.get("summary", "")))
+		_add_text("Πρόοδος κεφαλαίου: %s / %s βήματα" % [_format_number(current), _format_number(required)])
+		_render_active_dungeon(chapter_index, current, required)
+
+
+func _load_opening_days() -> void:
+	if not FileAccess.file_exists(OPENING_DAYS_PATH):
+		push_error("First three days data file is missing.")
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(OPENING_DAYS_PATH))
+	if parsed is Dictionary:
+		opening_days = parsed.get("days", [])
+	if opening_days.size() != 3:
+		push_error("Expected exactly three opening-day chapters.")
+
+
+func _opening_objective_index(total: int, day_start: int, day_end: int, objective_count: int) -> int:
+	if objective_count <= 0:
+		return -1
+	var progress := clampf(float(total - day_start) / float(maxi(1, day_end - day_start)), 0.0, 0.999)
+	return clampi(int(floor(progress * objective_count)), 0, objective_count - 1)
 
 
 func _render_active_dungeon(chapter_index: int, current_steps: int, required_steps: int) -> void:
