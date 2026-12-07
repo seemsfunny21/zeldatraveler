@@ -12,7 +12,7 @@
 
 1. The source game is **The Legend of Zelda: A Link to the Past for Super Nintendo**, released in 1991.
 2. The original game is an action-adventure game, not a 30-day walking RPG. It has no real-world step counter, daily step target, 300,000-step campaign, adaptive step difficulty, player levels, boss win percentages, stamina system, or step-priced travel.
-3. The original game does not assign real-world walking distances between locations. Therefore **no number of real-world steps can truthfully be labelled a canonical distance**. Any future step conversion would be an external interface layer, not a fact from the SNES game. This specification deliberately does not invent such distances.
+3. The original game does not assign real-world walking distances between locations. Therefore **no number of real-world steps can truthfully be labelled a canonical distance**. The project will add a separate walking-distance adapter only after the canonical map graph and content are complete. This adapter may map real walking distance to verified in-game routes, but its conversion values remain application settings, never SNES canon.
 4. The original game does not use a player-created quest board. Main progression is driven by the story, item prerequisites, dungeon completion, and the world state.
 5. The original game has no generic Rupee shop economy for swords, armour, potions, or capacity upgrades beyond the actual shops, services, prices, and upgrade interactions described in the game.
 6. No new Zelda-themed equipment or invented upgrade tiers may be added. Use only items, upgrades, characters, locations, enemies, and events present in the SNES release.
@@ -651,15 +651,18 @@ A playthrough can only be labelled **100% complete** when all applicable categor
 
 The final definition of 100% must be tied to a published checklist and an explicit list of included optional secrets. Different fan guides can define optional completion slightly differently; the project must state which checklist is used and must not silently mix incompatible definitions.
 
-## 12. Explicitly excluded non-canonical ideas
+## 12. Explicitly excluded non-canonical ideas and separate walking adapter
 
-The following previously discussed design concepts are **not part of the original SNES game** and must not appear as canon game mechanics:
+The following concepts are **not part of the original SNES game** and must never be represented as canon mechanics:
 
-- 30-day campaign and 300,000-step total.
-- 10,000 steps per day.
-- Invented real-world step distances between Link's House, Kakariko, Lost Woods, castles, dungeons or other locations.
-- Recalculating quest step requirements once per day.
+- A fixed 30-day campaign or a mandatory 300,000-step / 360,000-step total.
+- A fixed 10,000-step daily target.
+- Arbitrary fixed step prices for keys, chests, bosses or quests.
+- Invented real-world distances presented as original game facts.
+- Recalculating canonical quest requirements once per day.
 - Adaptive difficulty based on a user's walking average.
+
+A separate application adapter is approved as a future project phase. It must wait until the canonical map and route graph are verified. It will convert the user's real walking steps to physical distance and advance Link along connected, verified in-game paths to actual map destinations. Reaching a key, chest or boss is determined by reaching its verified map node; puzzle completion, item use and boss encounters remain separate canonical game-state events. The previously discussed 360,000 steps is only a provisional estimate until the complete 100% route distance is calculated. The adapter must not modify the source game's story, item dependencies, or event rules.
 - Boss win/loss percentages.
 - RPG levels, experience points or level-based combat.
 - Custom HP/stat scaling based on walking.
