@@ -2,6 +2,7 @@ extends Control
 
 const WorldMapScript := preload("res://scripts/world_map.gd")
 const StorySceneCardScript := preload("res://scripts/story_scene_card.gd")
+const ItemAtlasViewScript := preload("res://scripts/item_atlas_view.gd")
 const OPENING_DAYS_PATH := "res://data/first_three_days.json"
 const CAMPAIGN_TOTAL_STEPS := 300000
 const OPENING_STORY_EVENTS := [
@@ -15,7 +16,7 @@ const OPENING_STORY_EVENTS := [
 
 const NAV_ITEMS := [
 	{"id":"map","label":"ΧΑΡΤΗΣ"},
-	{"id":"items","label":"ΑΝΤΙΚΕΙΜΕΝΑ"},
+	{"id":"items","label":"START"},
 	{"id":"quests","label":"ΑΠΟΣΤΟΛΕΣ"},
 	{"id":"side_quests","label":"SIDE-QUESTS"},
 	{"id":"dialogues","label":"ΔΙΑΛΟΓΟΙ"}
@@ -321,20 +322,23 @@ func _render_active_dungeon(chapter_index: int, current_steps: int, required_ste
 
 
 func _render_items() -> void:
-	_add_book_chapter("ΣΥΛΛΟΓΗ", "ΑΝΤΙΚΕΙΜΕΝΑ ΚΑΙ ΚΕΙΜΗΛΙΑ")
-	_add_book_paragraph("Κάθε αντικείμενο καταγράφεται στο ημερολόγιο όταν το αποκτάς στην περιπέτεια. Όσα δεν έχουν βρεθεί παραμένουν στη σκιά· όσα ανακαλύπτεις αποκαλύπτουν τα αυθεντικά τους χρώματα.")
-	_add_book_divider()
-	_add_book_section("Ο εξοπλισμός του ήρωα")
-	var all_items: Array = registry.permanent_items
-	_add_item_grid(all_items, 0)
-	_add_book_divider()
-	_add_book_section("Αναβαθμίσεις εξοπλισμού")
-	_add_item_grid(registry.equipment_upgrades, 20)
-	_add_book_divider()
-	_add_book_section("Μπουκάλια και μαγικά κειμήλια")
-	_add_item_grid(registry.bottles + registry.magic_and_medallions, 23)
-	_add_book_footer("Η ΣΥΛΛΟΓΗ ΣΟΥ ΕΝΗΜΕΡΩΝΕΤΑΙ ΑΥΤΟΜΑΤΑ ΑΠΟ ΤΗΝ ΠΡΟΟΔΟ ΤΗΣ ΙΣΤΟΡΙΑΣ")
-
+	_add_book_chapter("START  ·  SNES 1991", "ΤΟ ΣΑΚΙΔΙΟ ΤΟΥ ΗΡΩΑ")
+	_add_book_paragraph("Η συλλογή σου, όπως ακριβώς τη θυμάσαι από το Hyrule. Τα αντικείμενα που δεν έχεις ανακαλύψει μένουν στη σκιά. Κάθε εύρεση αποκαλύπτει το αυθεντικό της χρώμα στη θέση του.")
+	var inventory: Array = game_state.save_data.get("inventory", [])
+	var checklist: Array = game_state.save_data.get("completed_checklist", [])
+	var atlas := ItemAtlasViewScript.new()
+	atlas.custom_minimum_size = Vector2(0, 700)
+	atlas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	atlas.configure(inventory, checklist)
+	body.add_child(atlas)
+	var count_label := Label.new()
+	count_label.text = "%d ΑΝΤΙΚΕΙΜΕΝΑ ΑΠΟΚΤΗΘΗΚΑΝ  ·  Η ΣΥΛΛΟΓΗ ΣΟΥ ΜΕΓΑΛΩΝΕΙ ΜΕ ΚΑΘΕ ΒΗΜΑ" % inventory.size()
+	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	count_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	count_label.add_theme_color_override("font_color", Color("#e4c77e"))
+	count_label.add_theme_font_size_override("font_size", 12)
+	body.add_child(count_label)
+	_add_book_footer("ΠΑΤΗΣΕ START ΚΑΙ ΣΥΝΕΧΙΣΕ ΤΗΝ ΠΕΡΙΠΕΤΕΙΑ")
 
 func _add_item_grid(items: Array, icon_offset: int) -> void:
 	var grid := GridContainer.new()
