@@ -58,44 +58,36 @@ func _ready() -> void:
 
 
 func _build_interface() -> void:
-	# Premium Hyrule journal shell: cinematic dark frame, parchment content,
-	# restrained antique-gold accents and a fixed bottom navigation bar.
+	# Mobile adaptation of the supplied Zelda Traveler gold-and-parchment reference.
 	var background := ColorRect.new()
-	background.color = Color("#07120f")
+	background.color = Color("#160d07")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	var upper_glow := ColorRect.new()
-	upper_glow.color = Color(0.20, 0.29, 0.19, 0.20)
-	upper_glow.custom_minimum_size = Vector2(0, 210)
-	upper_glow.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	upper_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(upper_glow)
-
 	var margins := MarginContainer.new()
 	margins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margins.add_theme_constant_override("margin_left", 12)
-	margins.add_theme_constant_override("margin_right", 12)
-	margins.add_theme_constant_override("margin_top", 9)
-	margins.add_theme_constant_override("margin_bottom", 9)
+	margins.add_theme_constant_override("margin_left", 7)
+	margins.add_theme_constant_override("margin_right", 7)
+	margins.add_theme_constant_override("margin_top", 7)
+	margins.add_theme_constant_override("margin_bottom", 7)
 	add_child(margins)
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 7)
+	root.add_theme_constant_override("separation", 6)
 	margins.add_child(root)
 
 	var header_panel := PanelContainer.new()
 	var header_style := StyleBoxFlat.new()
-	header_style.bg_color = Color("#14221b")
-	header_style.border_color = Color("#b99a5c")
-	header_style.set_border_width_all(1)
-	header_style.set_corner_radius_all(18)
-	header_style.shadow_color = Color(0, 0, 0, 0.42)
-	header_style.shadow_size = 12
-	header_style.content_margin_left = 13
-	header_style.content_margin_right = 13
-	header_style.content_margin_top = 7
-	header_style.content_margin_bottom = 7
+	header_style.bg_color = Color("#302014")
+	header_style.border_color = Color("#e6b84f")
+	header_style.set_border_width_all(3)
+	header_style.set_corner_radius_all(17)
+	header_style.shadow_color = Color(0, 0, 0, 0.65)
+	header_style.shadow_size = 13
+	header_style.content_margin_left = 10
+	header_style.content_margin_right = 10
+	header_style.content_margin_top = 6
+	header_style.content_margin_bottom = 6
 	header_panel.add_theme_stylebox_override("panel", header_style)
 	root.add_child(header_panel)
 
@@ -104,61 +96,61 @@ func _build_interface() -> void:
 	header_panel.add_child(header_column)
 
 	var eyebrow := Label.new()
-	eyebrow.text = "✦   THE HYRULE CHRONICLES   ✦"
+	eyebrow.text = "✦  STEP BY STEP · A LEGENDARY JOURNEY  ✦"
 	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	eyebrow.add_theme_color_override("font_color", Color("#d6bd82"))
+	eyebrow.add_theme_color_override("font_color", Color("#f4d98e"))
 	eyebrow.add_theme_font_size_override("font_size", 9)
 	header_column.add_child(eyebrow)
 
 	title_label = Label.new()
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_color_override("font_color", Color("#f4e8c9"))
-	title_label.add_theme_font_size_override("font_size", 21)
+	title_label.add_theme_color_override("font_color", Color("#fff0bd"))
+	title_label.add_theme_font_size_override("font_size", 27)
 	header_column.add_child(title_label)
 
 	status_label = Label.new()
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.add_theme_color_override("font_color", Color("#b8c2ad"))
+	status_label.add_theme_color_override("font_color", Color("#f1dfb6"))
 	status_label.add_theme_font_size_override("font_size", 10)
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header_column.add_child(status_label)
 
 	var sync_panel := PanelContainer.new()
 	var sync_style := StyleBoxFlat.new()
-	sync_style.bg_color = Color("#101c17")
-	sync_style.border_color = Color("#665638")
-	sync_style.set_border_width_all(1)
-	sync_style.set_corner_radius_all(13)
-	sync_style.content_margin_left = 8
-	sync_style.content_margin_right = 8
-	sync_style.content_margin_top = 5
-	sync_style.content_margin_bottom = 5
+	sync_style.bg_color = Color("#21140b")
+	sync_style.border_color = Color("#b98a35")
+	sync_style.set_border_width_all(2)
+	sync_style.set_corner_radius_all(11)
+	sync_style.content_margin_left = 7
+	sync_style.content_margin_right = 7
+	sync_style.content_margin_top = 4
+	sync_style.content_margin_bottom = 4
 	sync_panel.add_theme_stylebox_override("panel", sync_style)
 	root.add_child(sync_panel)
 
 	var sync_row := HBoxContainer.new()
-	sync_row.add_theme_constant_override("separation", 9)
+	sync_row.add_theme_constant_override("separation", 7)
 	sync_panel.add_child(sync_row)
 
 	var sync_button := Button.new()
 	sync_button.text = "↻  ΣΥΓΧΡΟΝΙΣΜΟΣ"
-	sync_button.custom_minimum_size = Vector2(0, 39)
+	sync_button.custom_minimum_size = Vector2(0, 36)
 	sync_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sync_button.add_theme_font_size_override("font_size", 11)
+	sync_button.add_theme_font_size_override("font_size", 10)
 	var sync_normal := StyleBoxFlat.new()
-	sync_normal.bg_color = Color("#b99a5c")
-	sync_normal.border_color = Color("#e6d19e")
-	sync_normal.set_border_width_all(1)
-	sync_normal.set_corner_radius_all(9)
+	sync_normal.bg_color = Color("#d5a83f")
+	sync_normal.border_color = Color("#fff0a7")
+	sync_normal.set_border_width_all(2)
+	sync_normal.set_corner_radius_all(8)
 	var sync_hover := sync_normal.duplicate() as StyleBoxFlat
-	sync_hover.bg_color = Color("#d1b779")
+	sync_hover.bg_color = Color("#f0c85e")
 	var sync_pressed := sync_normal.duplicate() as StyleBoxFlat
-	sync_pressed.bg_color = Color("#927342")
+	sync_pressed.bg_color = Color("#a87522")
 	sync_button.add_theme_stylebox_override("normal", sync_normal)
 	sync_button.add_theme_stylebox_override("hover", sync_hover)
 	sync_button.add_theme_stylebox_override("pressed", sync_pressed)
-	sync_button.add_theme_color_override("font_color", Color("#172018"))
-	sync_button.add_theme_color_override("font_hover_color", Color("#101810"))
+	sync_button.add_theme_color_override("font_color", Color("#241506"))
+	sync_button.add_theme_color_override("font_hover_color", Color("#160d07"))
 	sync_button.pressed.connect(_on_sync_pressed)
 	sync_row.add_child(sync_button)
 
@@ -167,37 +159,37 @@ func _build_interface() -> void:
 	step_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	step_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	step_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	step_status_label.add_theme_color_override("font_color", Color("#c7c9b8"))
-	step_status_label.add_theme_font_size_override("font_size", 10)
+	step_status_label.add_theme_color_override("font_color", Color("#f0dfbd"))
+	step_status_label.add_theme_font_size_override("font_size", 9)
 	sync_row.add_child(step_status_label)
 
 	progress_bar = ProgressBar.new()
-	progress_bar.custom_minimum_size = Vector2(0, 6)
+	progress_bar.custom_minimum_size = Vector2(0, 7)
 	progress_bar.show_percentage = false
 	var progress_bg := StyleBoxFlat.new()
-	progress_bg.bg_color = Color("#26352b")
+	progress_bg.bg_color = Color("#392719")
 	progress_bg.set_corner_radius_all(5)
 	var progress_fill := StyleBoxFlat.new()
-	progress_fill.bg_color = Color("#d2b36f")
+	progress_fill.bg_color = Color("#f0c04e")
 	progress_fill.set_corner_radius_all(5)
 	progress_bar.add_theme_stylebox_override("background", progress_bg)
 	progress_bar.add_theme_stylebox_override("fill", progress_fill)
 	root.add_child(progress_bar)
 
-	# Main reading surface.
+	# Warm parchment reading area framed by antique gold.
 	var panel := PanelContainer.new()
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color("#e9dfc6")
-	panel_style.border_color = Color("#b99a5c")
-	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(17)
-	panel_style.shadow_color = Color(0, 0, 0, 0.36)
-	panel_style.shadow_size = 10
-	panel_style.content_margin_left = 8
-	panel_style.content_margin_right = 8
-	panel_style.content_margin_top = 8
-	panel_style.content_margin_bottom = 8
+	panel_style.bg_color = Color("#d8bd83")
+	panel_style.border_color = Color("#f0c45a")
+	panel_style.set_border_width_all(3)
+	panel_style.set_corner_radius_all(14)
+	panel_style.shadow_color = Color(0, 0, 0, 0.52)
+	panel_style.shadow_size = 11
+	panel_style.content_margin_left = 6
+	panel_style.content_margin_right = 6
+	panel_style.content_margin_top = 6
+	panel_style.content_margin_bottom = 6
 	panel.add_theme_stylebox_override("panel", panel_style)
 	root.add_child(panel)
 
@@ -207,16 +199,15 @@ func _build_interface() -> void:
 	panel.add_child(scroll)
 	body = VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 9)
+	body.add_theme_constant_override("separation", 8)
 	scroll.add_child(body)
 
-	# Navigation stays anchored at the bottom, like a native adventure app.
 	var nav_panel := PanelContainer.new()
 	var nav_style := StyleBoxFlat.new()
-	nav_style.bg_color = Color("#101b16")
-	nav_style.border_color = Color("#8f774b")
-	nav_style.set_border_width_all(1)
-	nav_style.set_corner_radius_all(14)
+	nav_style.bg_color = Color("#24150b")
+	nav_style.border_color = Color("#d9a83e")
+	nav_style.set_border_width_all(3)
+	nav_style.set_corner_radius_all(13)
 	nav_style.content_margin_left = 4
 	nav_style.content_margin_right = 4
 	nav_style.content_margin_top = 4
@@ -225,14 +216,14 @@ func _build_interface() -> void:
 	root.add_child(nav_panel)
 
 	var nav := HBoxContainer.new()
-	nav.add_theme_constant_override("separation", 3)
+	nav.add_theme_constant_override("separation", 4)
 	nav_panel.add_child(nav)
 	nav_buttons.clear()
 	for item in NAV_ITEMS:
 		var button := Button.new()
 		button.text = item.label
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(0, 45)
+		button.custom_minimum_size = Vector2(0, 47)
 		button.add_theme_font_size_override("font_size", 9)
 		button.pressed.connect(_on_navigation_pressed.bind(item.id))
 		nav.add_child(button)
@@ -242,20 +233,23 @@ func _build_interface() -> void:
 
 func _apply_nav_button_style(button: Button, selected: bool) -> void:
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#354632") if selected else Color("#18251d")
-	normal.border_color = Color("#e0c27e") if selected else Color("#3d4b3b")
-	normal.set_border_width_all(1 if selected else 0)
-	normal.set_corner_radius_all(10)
+	normal.bg_color = Color("#17415a") if selected else Color("#382313")
+	normal.border_color = Color("#f5d16f") if selected else Color("#a97b32")
+	normal.set_border_width_all(2 if selected else 1)
+	normal.set_corner_radius_all(9)
+	normal.shadow_color = Color(0.0, 0.0, 0.0, 0.45) if selected else Color(0, 0, 0, 0)
+	normal.shadow_size = 5 if selected else 0
 	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color("#465b3c")
+	hover.bg_color = Color("#245a73") if selected else Color("#52351b")
 	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color("#596c48")
+	pressed.bg_color = Color("#103247") if selected else Color("#70491f")
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_color_override("font_color", Color("#f4dfaa") if selected else Color("#c0c6b3"))
-	button.add_theme_color_override("font_hover_color", Color("#fff0c8"))
-	button.add_theme_color_override("font_pressed_color", Color("#fff1cc"))
+	button.add_theme_color_override("font_color", Color("#fff0b5") if selected else Color("#f0d18a"))
+	button.add_theme_color_override("font_hover_color", Color("#fff7d9"))
+	button.add_theme_color_override("font_pressed_color", Color("#fff7d9"))
+
 
 func _refresh() -> void:
 	if not is_node_ready() or body == null:
@@ -332,8 +326,8 @@ func _render_map() -> void:
 	var map_frame := PanelContainer.new()
 	map_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var frame_style := StyleBoxFlat.new()
-	frame_style.bg_color = Color("#15231b")
-	frame_style.border_color = Color("#c4a568")
+	frame_style.bg_color = Color("#382719")
+	frame_style.border_color = Color("#d9a83e")
 	frame_style.set_border_width_all(2)
 	frame_style.set_corner_radius_all(18)
 	frame_style.shadow_color = Color(0, 0, 0, 0.42)
@@ -469,8 +463,8 @@ func _render_items() -> void:
 	var atlas_frame := PanelContainer.new()
 	atlas_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var atlas_style := StyleBoxFlat.new()
-	atlas_style.bg_color = Color("#142119")
-	atlas_style.border_color = Color("#c4a568")
+	atlas_style.bg_color = Color("#382719")
+	atlas_style.border_color = Color("#d9a83e")
 	atlas_style.set_border_width_all(2)
 	atlas_style.set_corner_radius_all(16)
 	atlas_style.shadow_color = Color(0, 0, 0, 0.38)
@@ -510,8 +504,8 @@ func _add_item_grid(items: Array, icon_offset: int) -> void:
 		var tile := PanelContainer.new()
 		tile.custom_minimum_size = Vector2(0, 116)
 		var tile_style := StyleBoxFlat.new()
-		tile_style.bg_color = Color("#192b3a") if owned else Color("#101d2a")
-		tile_style.border_color = Color("#c6a45e") if owned else Color("#34414a")
+		tile_style.bg_color = Color("#493018") if owned else Color("#2a1b10")
+		tile_style.border_color = Color("#d9a83e") if owned else Color("#34414a")
 		tile_style.set_border_width_all(1)
 		tile_style.set_corner_radius_all(7)
 		tile.add_theme_stylebox_override("panel", tile_style)
@@ -988,8 +982,8 @@ func _show_story_popup(event: Dictionary) -> void:
 	panel.anchor_top = 0.18
 	panel.anchor_bottom = 0.82
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color("#15283a")
-	panel_style.border_color = Color("#d0ae62")
+	panel_style.bg_color = Color("#302014")
+	panel_style.border_color = Color("#e6b84f")
 	panel_style.set_border_width_all(2)
 	panel_style.set_corner_radius_all(8)
 	panel.add_theme_stylebox_override("panel", panel_style)
