@@ -5,7 +5,7 @@ signal state_changed
 
 const AdaptiveStepSystemScript = preload("res://scripts/adaptive_step_system.gd")
 const SAVE_PATH := "user://game_state.json"
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 
 var save_data: Dictionary = {}
 
@@ -34,7 +34,9 @@ func _default_save() -> Dictionary:
 		"active_quest_index": 0,
 		"active_quest_progress": 0,
 		"active_quest_required_steps": 0,
-		"dialogue_history": []
+		"dialogue_history": [],
+		"story_seen_events": [],
+		"pending_story_event": ""
 	}
 
 
