@@ -1997,10 +1997,8 @@
 
     document.getElementById("prevQuestBtn").disabled = activeQuestIndex === 0;
     document.getElementById("nextQuestBtn").disabled = activeQuestIndex === QUESTS.length - 1;
-    storySceneIndex=0; storySceneSteps=0;
-    localStorage.setItem("zeldaTravelerStorySceneIndex","0");
-    localStorage.setItem("zeldaTravelerStorySceneSteps","0");
     renderStoryScene();
+    applyPendingZeldaActivitySteps();
   }
 
   document.getElementById("storyPrevBtn").addEventListener("click",()=>{
