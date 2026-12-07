@@ -1639,8 +1639,22 @@
     storyLine2.hidden=true;
     const imagePath=scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "";
     if(imagePath){
-      storySceneImg.src=imagePath; storySceneImg.hidden=false;
-      storySceneImage.classList.add("has-image"); storySceneFallback.hidden=true;
+      storySceneImg.hidden=true;
+      storySceneFallback.hidden=false;
+      storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΤΗΣ ΕΙΚΟΝΑΣ";
+      storySceneImage.classList.remove("has-image");
+      storySceneImg.onload=()=>{
+        storySceneImg.hidden=false;
+        storySceneFallback.hidden=true;
+        storySceneImage.classList.add("has-image");
+      };
+      storySceneImg.onerror=()=>{
+        storySceneImg.hidden=true;
+        storySceneFallback.hidden=false;
+        storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΤΗΣ ΕΙΚΟΝΑΣ";
+        storySceneImage.classList.remove("has-image");
+      };
+      storySceneImg.src=imagePath;
     } else {
       storySceneImg.hidden=true; storySceneImage.classList.remove("has-image");
       storySceneFallback.hidden=false;
