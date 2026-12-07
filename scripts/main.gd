@@ -1,7 +1,17 @@
 extends Control
 
 const WorldMapScript := preload("res://scripts/world_map.gd")
+const StorySceneCardScript := preload("res://scripts/story_scene_card.gd")
 const OPENING_DAYS_PATH := "res://data/first_three_days.json"
+const CAMPAIGN_TOTAL_STEPS := 300000
+const OPENING_STORY_EVENTS := [
+	{"id":"uncle","steps":2000,"title":"Ο τραυματισμένος θείος","detail":"Στο μυστικό πέρασμα του κάστρου βρίσκεις τον τραυματισμένο θείο σου. Σου εμπιστεύεται το σπαθί και την ασπίδα του."},
+	{"id":"castle","steps":3000,"title":"Η είσοδος στο Hyrule Castle","detail":"Με το σπαθί στα χέρια, μπαίνεις στο κάστρο και αρχίζεις να ψάχνεις τη Zelda."},
+	{"id":"boomerang","steps":4000,"title":"Το Boomerang","detail":"Εξερευνώντας τα δωμάτια του κάστρου, βρίσκεις το Boomerang."},
+	{"id":"big_key","steps":6000,"title":"Το Μεγάλο Κλειδί","detail":"Ανακαλύπτεις το Μεγάλο Κλειδί που ανοίγει την κλειδωμένη πρόσβαση προς το κελί της Zelda."},
+	{"id":"boss","steps":9000,"title":"Ο φρουρός του κελιού","detail":"Αντιμετωπίζεις τον ισχυρό φρουρό έξω από το κελί της Zelda."},
+	{"id":"zelda","steps":10000,"title":"Η διάσωση της Zelda","detail":"Ανοίγεις το κελί και ελευθερώνεις τη Zelda. Η πρώτη αποστολή ολοκληρώνεται."}
+]
 
 const NAV_ITEMS := [
 	{"id":"map","label":"ΧΑΡΤΗΣ"},
@@ -21,6 +31,7 @@ var progress_bar: ProgressBar
 var step_sync: Node
 var step_status_label: Label
 var opening_days: Array = []
+var story_popup_layer: CanvasLayer
 
 
 func _ready() -> void:
@@ -154,6 +165,8 @@ func _refresh() -> void:
 		progress_bar.max_value = 1
 		progress_bar.value = 1
 	_render_section()
+	if active_section == "map":
+		_update_story_events()
 
 
 func _on_sync_pressed() -> void:
@@ -200,50 +213,55 @@ func _render_map() -> void:
 	var daily_target := maxi(1, int(game_state.save_data.get("daily_target", 10000.0)))
 	var virtual_day := clampi(int(floor(float(total) / float(daily_target))) + 1, 1, 30)
 	var map := WorldMapScript.new()
-	map.custom_minimum_size = Vector2(0, 500)
+	map.custom_minimum_size = Vector2(0, 480)
 	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	map.configure(int(float(total) * 10000.0 / float(daily_target)), virtual_day, game_state.save_data.get("unlocked_locations", []))
+	map.configure(total, virtual_day, game_state.save_data.get("unlocked_locations", []))
 	body.add_child(map)
-	_add_text("Ανακατασκευή Light World · διάταξη 8×8 οθονών · πρωτότυπα γραφικά βασισμένα στη γεωγραφία του SNES")
 
-	_add_text("Ημέρα %d / 30  ·  %s βήματα ανά προσωπική ημέρα" % [virtual_day, _format_number(daily_target)])
-	var campaign_budget := daily_target * 30
-	var campaign_progress := clampf(float(total) / float(maxi(1, campaign_budget)), 0.0, 1.0)
+	_add_heading("%s / %s ΒΗΜΑΤΑ" % [_format_number(total), _format_number(CAMPAIGN_TOTAL_STEPS)])
+	var campaign_progress := clampf(float(total) / float(CAMPAIGN_TOTAL_STEPS), 0.0, 1.0)
 	var campaign_bar := ProgressBar.new()
-	campaign_bar.custom_minimum_size = Vector2(0, 18)
+	campaign_bar.custom_minimum_size = Vector2(0, 20)
 	campaign_bar.max_value = 100.0
 	campaign_bar.value = campaign_progress * 100.0
 	campaign_bar.show_percentage = true
 	body.add_child(campaign_bar)
-	_add_text("%s / %s βήματα · στόχος 30 ημερών" % [_format_number(total), _format_number(campaign_budget)])
+	_add_text("ΣΤΟΧΟΣ 30 ΗΜΕΡΩΝ · Ημέρα %02d / 30 · Βασικός ρυθμός 10.000 βήματα/ημέρα" % virtual_day)
 
 	if opening_days.is_empty():
 		_add_heading("Οι πρώτες ημέρες δεν φορτώθηκαν")
 		return
-	for day_data in opening_days:
-		var day_number := int(day_data.get("day", 0))
-		var day_start := (day_number - 1) * daily_target
-		var day_end := day_number * daily_target
-		var state_label := "ΟΛΟΚΛΗΡΩΘΗΚΕ" if total >= day_end else ("ΤΡΕΧΟΥΣΑ ΗΜΕΡΑ" if virtual_day == day_number else "ΚΛΕΙΔΩΜΕΝΗ")
-		_add_heading("ΗΜΕΡΑ %02d · %s" % [day_number, str(day_data.get("title", ""))])
-		_add_text("%s  ·  %s" % [state_label, str(day_data.get("region", ""))])
-		if virtual_day == day_number or total < day_end:
-			_add_text(str(day_data.get("description", "")))
-		var objectives: Array = day_data.get("objectives", [])
-		for objective_index in range(objectives.size()):
-			var completed := total >= day_end
-			var marker := "✓" if completed else ("▶" if virtual_day == day_number and objective_index == _opening_objective_index(total, day_start, day_end, objectives.size()) else "·")
-			_add_text("%s  %s" % [marker, str(objectives[objective_index])])
+	var day_number := mini(virtual_day, opening_days.size())
+	var day_data: Dictionary = opening_days[day_number - 1]
+	_add_heading("ΗΜΕΡΑ %02d – %s" % [day_number, str(day_data.get("title", ""))])
+	_add_text(str(day_data.get("region", "")))
+	_add_text(str(day_data.get("description", "")))
 
-	var chapter_index := int(game_state.save_data.get("active_quest_index", 0))
-	if chapter_index < registry.chapters.size():
-		var chapter: Dictionary = registry.chapters[chapter_index]
-		var current := int(game_state.save_data.get("active_quest_progress", 0))
-		var required := int(game_state.save_data.get("active_quest_required_steps", 0))
-		_add_heading("ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ · " + str(chapter.get("title", "")))
-		_add_text(str(chapter.get("summary", "")))
-		_add_text("Πρόοδος κεφαλαίου: %s / %s βήματα" % [_format_number(current), _format_number(required)])
-		_render_active_dungeon(chapter_index, current, required)
+	if day_number == 1:
+		_add_heading("Η ΙΣΤΟΡΙΑ ΤΗΣ ΠΡΩΤΗΣ ΝΥΧΤΑΣ")
+		_add_text("Άκουσε το τηλεπαθητικό κάλεσμα της Zelda. Ξεκίνα από το σπίτι σου, βρες τον θείο σου στο μυστικό πέρασμα, πάρε το σπαθί και την ασπίδα και μπες στο κάστρο για να τη σώσεις.")
+		var milestones := [
+			{"steps":2000,"label":"Βρες τον τραυματισμένο θείο και πάρε το σπαθί"},
+			{"steps":3000,"label":"Μπες στο Hyrule Castle"},
+			{"steps":4000,"label":"Βρες το Boomerang"},
+			{"steps":6000,"label":"Βρες το Μεγάλο Κλειδί"},
+			{"steps":9000,"label":"Νίκησε τον φρουρό έξω από το κελί"},
+			{"steps":10000,"label":"Ελευθέρωσε τη Zelda"}
+		]
+		for milestone in milestones:
+			var done := total >= int(milestone.steps)
+			_add_text(("%s  " % ("✓" if done else "○")) + str(milestone.label) + "  ·  %s βήματα" % _format_number(int(milestone.steps)))
+	else:
+		var objectives: Array = day_data.get("objectives", [])
+		for objective in objectives:
+			_add_text("○  " + str(objective))
+
+	_add_heading("ΠΡΟΟΔΟΣ ΙΣΤΟΡΙΑΣ")
+	var seen: Array = game_state.save_data.get("story_seen_events", [])
+	var pending := str(game_state.save_data.get("pending_story_event", ""))
+	for event in OPENING_STORY_EVENTS:
+		var status := "ΟΛΟΚΛΗΡΩΘΗΚΕ" if seen.has(event.id) else ("ΣΚΗΝΗ ΑΝΟΙΧΤΗ" if pending == str(event.id) else ("ΔΙΑΘΕΣΙΜΟ" if total >= int(event.steps) else "ΚΛΕΙΔΩΜΕΝΟ"))
+		_add_text("%s · %s" % [status, str(event.title)])
 
 
 func _load_opening_days() -> void:
