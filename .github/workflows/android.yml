@@ -53,13 +53,6 @@ jobs:
           use-dotnet: false
       - name: Import project
         run: godot --headless --editor --path . --quit
-      - name: Install Godot Android build template
-        run: |
-          adb start-server
-          adb devices
-          timeout 5m godot --headless --editor --path . --install-android-build-template --quit
-          test -f android/build/build.gradle
-          test -f android/build/gradle.properties
       - name: Build native Health Connect plugin
         run: |
           gradle -p android/health_connect_plugin assembleRelease
@@ -74,10 +67,12 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
-      - name: Export Android APK
+      - name: Install Android template and export APK
         run: |
           mkdir -p build
-          godot --headless --verbose --path . --export-debug "Android" build/zeldatraveler-debug.apk
+          godot --headless --verbose --path . --export-debug "Android" build/zeldatraveler-debug.apk --install-android-build-template
+          test -f android/build/build.gradle
+          test -f android/build/gradle.properties
           test -s build/zeldatraveler-debug.apk
           file build/zeldatraveler-debug.apk
       - name: Upload APK
