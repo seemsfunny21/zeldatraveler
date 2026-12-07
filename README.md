@@ -1,25 +1,29 @@
-# A Link to the Past — Step Adventure
+# A Link to the Past — Zelda Traveler
 
-Godot 4.3 Android-first step adventure prototype based on the SNES (1991) campaign structure.
+Godot 4.3 Android-first companion project based exclusively on the original SNES release (1991).
 
-## Android build and step integration
-- Native Android Health Connect bridge reads today's aggregated step total after explicit user permission.
-- Daily totals are imported as cumulative values using a stable source key; repeated syncs only add positive deltas and cannot double-count the same steps.
-- The adaptive pacing system uses a seven-day rolling average, recalculated once per local day with a maximum 10% daily adjustment.
-- Android APK builds are produced by `.github/workflows/android.yml` and uploaded as the `zeldatraveler-android-debug` workflow artifact.
-- Minimum Android version for the Health Connect bridge: Android 8 (API 26). Health Connect must be available on the device.
+## Canonical game content
+- 13 story chapters, with original item/story prerequisites and optional ordering preserved.
+- Separate Light World and Dark World maps on the matching 8 × 8 screen grid.
+- Full room-by-room dungeon maps, keys, chests, exits, NPC events, collectibles and boss behavior are the canonical content target.
+- See [the full canonical specification](docs/ZELDA_TRAVELER_FULL_DESIGN.md), [implementation phases](docs/IMPLEMENTATION_ROADMAP.md), [dungeon audit index](data/dungeon_audit_v1.json) and [world-map manifest](data/world_map_manifest_v1.json).
 
-## Implemented content
-- Five sections: Map, Items, Main Quests, Side Quests and Dialogues.
-- 13 canonical story chapter outline and 100% collectible checklist.
-- Step-gated room-stage routes for Eastern Palace, Desert Palace and Tower of Hera (26 route checkpoints).
-- Save persistence, chapter rewards, overflow handling and adaptive future quest requirements.
-- Portrait-oriented, touch-sized Android UI.
+## Walking integration — separate future adapter
+The original SNES game has no step counter or real-world distances. Health Connect step import is an application integration only. It must not define canonical quest costs or invent a fixed step price for keys, chests or bosses.
 
-## Known scope still incomplete
-This is **not yet the complete 100% game**. The first three Light World dungeons have summarized stage routes, but the remaining dungeons, room-by-room verified routes, coordinate-accurate Light/Dark World maps, animated Link movement, hybrid combat, full NPC scene/dialogue flow and the full 30-day campaign still need implementation and regression testing against the SNES release. The current 13-chapter story outline and checklist are not a substitute for that work.
+After the canonical world graph is complete, a separate adapter will convert real walking steps to distance and move Link along verified connected paths to actual map destinations. The campaign-wide step total (including the previously discussed 360,000 estimate) remains provisional until route distances and the selected 100% itinerary are measured.
 
-No Nintendo ROM, extracted sprites, screenshots, music or verbatim dialogue are included. Only licensed/user-authorized or original assets may be packaged.
+## Current prototype status
+- Native Android Health Connect bridge imports today's cumulative step total after explicit permission.
+- Duplicate cumulative syncs are deduplicated.
+- Existing adaptive daily step targets and legacy chapter thresholds remain in the prototype for compatibility; they are not the target canonical progression system and will be replaced after the content audit.
+- Existing summarized dungeon stages cover only Eastern Palace, Desert Palace and Tower of Hera. They are not room-accurate maps.
+- Android APK builds are produced by `.github/workflows/android.yml` as `zeldatraveler-android-debug`.
 
-## Run locally
-Open `project.godot` in Godot 4.3. For Android export, build the Health Connect Android library and use the Android export preset. See [docs/ANDROID_BUILD.md](docs/ANDROID_BUILD.md).
+## Verification status
+This repository is not yet a complete room-by-room 100% recreation. The audit manifests record verified SNES floor/chest/key counts and explicitly leave room coordinates, transitions and optional content pending. Do not mark the game 100% complete until those audits and regression tests pass.
+
+## Build
+Open `project.godot` in Godot 4.3. For Android export, see [docs/ANDROID_BUILD.md](docs/ANDROID_BUILD.md).
+
+No Nintendo ROM, extracted sprites, screenshots, music or verbatim dialogue are packaged. Only licensed, user-authorized or original assets may be included.
