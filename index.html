@@ -643,6 +643,8 @@
     </div>
   </header>
 
+  <!-- MAP TAB: shown only from the bottom navigation -->
+  <div class="tab-view map-tab" id="tab-map">
   <!-- TOP MAP FRAME -->
   <section class="parchment-panel">
     <div class="map-viewport" id="mapViewport">
@@ -695,6 +697,8 @@
       </div>
     </div>
   </section>
+
+  </div>
 
   <!-- BOTTOM DYNAMIC PARCHMENT CARD -->
   <main class="parchment-panel">
@@ -859,13 +863,13 @@
         document.getElementById("tab-items").classList.add("active");
       } else if (target === "settings") {
         document.getElementById("tab-settings").classList.add("active");
+      } else if (target === "map") {
+        document.getElementById("tab-map").classList.add("active");
       } else {
         document.getElementById("tab-chronicle").classList.add("active");
       }
 
-      if (target === "map") {
-        document.getElementById("mapViewport").scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
 
