@@ -1591,7 +1591,7 @@
   const QUEST_INDEX_URL = "./data/quest_index_v1.json";
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
-  const STORY_SCENES_URL = "./data/story_scenes_v1.json";
+  const STORY_SCENES_URL = "./data/storybook_v1.json";
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
@@ -1613,7 +1613,7 @@
     const quest=QUESTS[activeQuestIndex];
     const chapterScenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     const scene=chapterScenes.length ? chapterScenes[Math.min(storySceneIndex,chapterScenes.length-1)] : null;
-    if(scene && quest.chapter===1){ storyLine1.textContent=scene.story; storyLine2.textContent=""; }
+    if(scene){\n      storyLine1.textContent=scene.story_part_1 || scene.story || "";\n      storyLine2.textContent=[scene.story_part_2,scene.chapter_outro,scene.optional_adventure ? "ΠΡΟΑΙΡΕΤΙΚΗ ΕΞΕΡΕΥΝΗΣΗ: "+scene.optional_adventure : ""].filter(Boolean).join("\\n\\n");\n    }
     const imagePath=scene && scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "";
     if(imagePath){
       storySceneImg.src=imagePath; storySceneImg.hidden=false;
@@ -1765,7 +1765,7 @@
       if(!sceneResponse.ok) throw new Error("story scenes HTTP "+sceneResponse.status);
       BATTLE_DATA=await battleResponse.json();
       const sceneData=await sceneResponse.json();
-      STORY_SCENES=sceneData.scenes||[];
+      STORY_SCENES=sceneData.chapters||[];
       renderInventory();
       renderStoryScene();renderBossPanel();
     }catch(error){console.error("Zelda Traveler battle/story load error",error);}
