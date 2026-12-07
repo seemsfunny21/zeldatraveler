@@ -2,6 +2,10 @@ name: Build Native Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "native-android/**"
+      - ".github/workflows/native-android.yml"
   push:
     branches:
       - "**"
