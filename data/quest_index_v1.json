@@ -25,15 +25,23 @@
       "chapter": 1,
       "banner": "ΚΕΦΑΛΑΙΟ 01 – Η ΔΙΑΣΩΣΗ ΤΗΣ ZELDA",
       "target_name": "Hyrule Castle → Sanctuary",
-      "story_line_1": "Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.",
-      "story_line_2": "Στο κάστρο βρίσκει τον θείο του, αποκτά τον αρχικό εξοπλισμό, εντοπίζει και ελευθερώνει τη Zelda και τη συνοδεύει με ασφάλεια στο Sanctuary.",
+      "story_line_1": "Μια καταιγιστική νύχτα, η φωνή της Zelda φτάνει τηλεπαθητικά στον Link. Είναι φυλακισμένη στο Hyrule Castle και ζητά βοήθεια. Ο θείος του Link φεύγει πρώτος για το κάστρο και του ζητά να μείνει στο σπίτι· ο Link όμως ακολουθεί το κάλεσμα.",
+      "story_line_2": "Από το κρυφό πέρασμα έξω από τα τείχη, ο Link συναντά τον τραυματισμένο θείο του και παίρνει το σπαθί και την ασπίδα του. Διασχίζει το κάστρο, ελευθερώνει τη Zelda και μαζί περνούν από τις σκοτεινές κατακόμβες στο Sanctuary. Έπειτα αρχίζει η πρώτη μεγάλη εξερεύνηση του Lost Woods και του Kakariko, πριν από το Eastern Palace.",
       "mission_title": "Κύριος στόχος:",
-      "mission_description": "Βρες τη Zelda στο Hyrule Castle, ελευθέρωσέ την και ολοκλήρωσε τη διαφυγή προς το Sanctuary.",
+      "mission_description": "Ολοκλήρωσε τη διάσωση της Zelda και τη διαφυγή στο Sanctuary. Για πλήρη προετοιμασία πριν από το Eastern Palace, ολοκλήρωσε και την προαιρετική συλλογή στο Lost Woods, στο Kakariko και στο Magic Shop.",
       "prerequisites": [],
       "required_events": [
+        "lamp_obtained",
         "uncle_encountered",
+        "fighter_sword_obtained",
+        "fighter_shield_obtained",
+        "castle_map_obtained",
+        "boomerang_obtained",
         "zelda_rescued",
-        "sanctuary_reached"
+        "secret_passage_opened",
+        "sewer_keys_obtained",
+        "sanctuary_reached",
+        "sanctuary_heart_container_obtained"
       ],
       "locations": [
         "link_house",
@@ -42,12 +50,301 @@
       ],
       "boss_or_encounter": "Ball and Chain Trooper",
       "major_items": [
+        "Lamp",
         "Fighter's Sword",
         "Fighter's Shield",
-        "Lantern"
+        "Dungeon Map",
+        "Boomerang",
+        "Big Key",
+        "Small Keys",
+        "Heart Container",
+        "Piece of Heart ×4",
+        "Bottle ×2",
+        "Bug-Catching Net",
+        "Mushroom",
+        "Magic Powder"
       ],
-      "completion_condition": "Η Zelda έχει παραδοθεί με ασφάλεια στο Sanctuary.",
-      "route_flexibility": "fixed_opening"
+      "completion_condition": "Κύρια ιστορία: η Zelda φτάνει με ασφάλεια στο Sanctuary και ο Link παίρνει το Heart Container. Πλήρης προετοιμασία κεφαλαίου: έχουν καταγραφεί τα 4 πρώτα Pieces of Heart, τα 2 πρώτα Bottles, το Bug-Catching Net και το Magic Powder.",
+      "route_flexibility": "fixed_opening",
+      "missions": [
+        {
+          "id": "ch01_step_01",
+          "kind": "main",
+          "title": "Το κάλεσμα μέσα στη νύχτα",
+          "location": "Link's House",
+          "story": "Ο Link ξυπνά από την τηλεπαθητική έκκληση της Zelda. Ο θείος του έχει ήδη φύγει προς το κάστρο και του έχει ζητήσει να μείνει σπίτι.",
+          "route": "Άνοιξε το σεντούκι στο κάτω δεξί μέρος του σπιτιού και πάρε το Lamp. Έπειτα βγες από το σπίτι και κινήσου βόρεια, μέσα στη βροχή, προς το Hyrule Castle.",
+          "completion": "Το Lamp έχει προστεθεί στο inventory και ο Link έχει βγει από το σπίτι.",
+          "rewards": [
+            "Lamp"
+          ],
+          "event_ids": [
+            "lamp_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_02",
+          "kind": "main",
+          "title": "Η κρυφή είσοδος στα τείχη",
+          "location": "Hyrule Castle — ανατολική εξωτερική πλευρά",
+          "story": "Η κύρια πύλη φυλάσσεται και δεν επιτρέπει στον Link να περάσει. Η είσοδος βρίσκεται έξω από τα τείχη, στην ανατολική πλευρά.",
+          "route": "Πέρασε τη γέφυρα μπροστά από το κάστρο. Αντί να επιμείνεις στην κεντρική πύλη, πήγαινε δεξιά και ακολούθησε το στενό μονοπάτι κατά μήκος του ανατολικού τείχους προς τα βόρεια. Στο τέλος θα βρεις έναν μοναχικό θάμνο μέσα σε πέτρινο περίγραμμα. Σήκωσέ τον και πήδηξε στην τρύπα.",
+          "completion": "Ο Link έχει πέσει στο κρυφό πέρασμα κάτω από το τείχος.",
+          "rewards": [],
+          "event_ids": [
+            "castle_secret_entry_found"
+          ]
+        },
+        {
+          "id": "ch01_step_03",
+          "kind": "main",
+          "title": "Η τελευταία βοήθεια του θείου",
+          "location": "Secret Passage κάτω από το Hyrule Castle",
+          "story": "Μέσα στο πέρασμα ο Link βρίσκει τον θείο του βαριά τραυματισμένο. Καταλαβαίνει ότι δεν μπορεί να συνεχίσει και εμπιστεύεται στον Link τον εξοπλισμό του.",
+          "route": "Προχώρησε μέσα στο πέρασμα και μίλησε στον θείο σου. Πάρε το Fighter's Sword και το Fighter's Shield. Πήγαινε στο μικρό πλευρικό δωμάτιο δεξιά για το σεντούκι με 5 Rupees (με το Lamp ήδη αποκτημένο) και σήκωσε τα δοχεία για αναπλήρωση. Επέστρεψε και ανέβα τη σκάλα προς την αυλή του κάστρου.",
+          "completion": "Έχουν αποκτηθεί το Fighter's Sword και το Fighter's Shield και ο Link έχει περάσει στην αυλή.",
+          "rewards": [
+            "Fighter's Sword",
+            "Fighter's Shield"
+          ],
+          "event_ids": [
+            "uncle_encountered",
+            "fighter_sword_obtained",
+            "fighter_shield_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_04",
+          "kind": "main",
+          "title": "Η κάθοδος στα κελιά",
+          "location": "Hyrule Castle — B1 και B2",
+          "story": "Ο Link μπαίνει στο κάστρο και κατεβαίνει στα υπόγεια όπου κρατούν τη Zelda. Οι φρουροί φυλάνε τις κλειδωμένες πόρτες και τα στενά περάσματα.",
+          "route": "Στην αυλή κόψε τους θάμνους που εμποδίζουν την είσοδο και μπες στο κεντρικό κτίριο. Από την αίθουσα εισόδου πήγαινε αριστερά/δυτικά, ακολούθησε το κόκκινο χαλί προς τα βόρεια και κατέβα στο B1. Νίκησε τον μπλε φρουρό για το πρώτο Small Key και άνοιξε το κοντινό σεντούκι για τον Dungeon Map. Χρησιμοποίησε το κλειδί στην κλειδωμένη πόρτα και συνέχισε προς τα κάτω. Στο επόμενο τμήμα νίκησε τον φρουρό για το δεύτερο Small Key και άνοιξε το σεντούκι με το Boomerang. Ακολούθησε το μοναδικό διαθέσιμο πέρασμα προς το βαθύτερο επίπεδο.",
+          "completion": "Ο Link έχει φτάσει στο βαθύτερο υπόγειο και έχει συλλέξει τον Dungeon Map και το Boomerang.",
+          "rewards": [
+            "Dungeon Map",
+            "Boomerang",
+            "Small Keys"
+          ],
+          "event_ids": [
+            "castle_map_obtained",
+            "boomerang_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_05",
+          "kind": "main",
+          "title": "Η απελευθέρωση της Zelda",
+          "location": "Hyrule Castle — κελί Zelda",
+          "story": "Έξω από το κελί στέκεται ο Ball and Chain Trooper. Η Zelda βρίσκεται πίσω από την κλειδωμένη πόρτα και ο Link πρέπει πρώτα να εξουδετερώσει τον δεσμοφύλακα.",
+          "route": "Πλησίασε προσεκτικά τον φρουρό. Στο διπλανό ανοιχτό κελί υπάρχουν δοχεία: μπορείς να του πετάξεις δύο για να τον νικήσεις. Εναλλακτικά, ακινητοποίησέ τον με το Boomerang και χτύπησέ τον με το σπαθί ανάμεσα στις επιθέσεις του. Πάρε το Big Key που αφήνει, άνοιξε το κελί και μίλησε στη Zelda. Άνοιξε και το σεντούκι του κελιού· εφόσον έχεις ήδη το Lamp, περιέχει 5 Rupees.",
+          "completion": "Ο Ball and Chain Trooper έχει νικηθεί, το Big Key αποκτήθηκε και η Zelda ακολουθεί τον Link.",
+          "rewards": [
+            "Big Key"
+          ],
+          "event_ids": [
+            "ball_and_chain_trooper_defeated",
+            "zelda_rescued"
+          ]
+        },
+        {
+          "id": "ch01_step_06",
+          "kind": "main",
+          "title": "Η επιστροφή στην αίθουσα του θρόνου",
+          "location": "Hyrule Castle — από τα υπόγεια προς το Throne Room",
+          "story": "Με τη Zelda ελεύθερη, οι δυο τους πρέπει να επιστρέψουν στην κύρια αίθουσα του κάστρου. Η διαδρομή επιστροφής περνά από τα ίδια υπόγεια, αλλά υπάρχει υπερυψωμένο πέρασμα που συντομεύει ένα τμήμα της.",
+          "route": "Γύρισε από τη διαδρομή που ήρθες. Στο δωμάτιο με τους δύο πράσινους στρατιώτες χρησιμοποίησε την υπερυψωμένη πλατφόρμα στη νότια πλευρά: ανέβα τη σκάλα, ακολούθησε το στενό πέρασμα δεξιά, μετά βόρεια και ξανά δεξιά, και πέρασε στο επόμενο δωμάτιο. Συνέχισε προς τα πάνω για να επιστρέψεις στο B1 και έπειτα στον πρώτο όροφο. Διέσχισε την κεντρική αίθουσα και ανέβα τη μεγάλη σκάλα προς το Throne Room.",
+          "completion": "Ο Link και η Zelda έχουν φτάσει στην αίθουσα του θρόνου.",
+          "rewards": [],
+          "event_ids": [
+            "throne_room_reached"
+          ]
+        },
+        {
+          "id": "ch01_step_07",
+          "kind": "main",
+          "title": "Το μυστικό πέρασμα πίσω από τον θρόνο",
+          "location": "Hyrule Castle — Throne Room",
+          "story": "Η Zelda γνωρίζει έναν κρυφό δρόμο που οδηγεί έξω από το κάστρο. Πίσω από τον θρόνο βρίσκεται ένα βαρύ διακοσμητικό έπιπλο που κρύβει την είσοδο.",
+          "route": "Πήγαινε πίσω από τους δύο θρόνους. Στάσου στην αριστερή πλευρά του μεγάλου διακοσμητικού ραφιού/εμβλήματος και σπρώξ' το προς τα δεξιά. Η Zelda βοηθά να μετακινηθεί και αποκαλύπτεται η μυστική είσοδος. Μπες στο πέρασμα.",
+          "completion": "Το μυστικό πέρασμα έχει ανοίξει και ο Link με τη Zelda έχουν εισέλθει στις κατακόμβες.",
+          "rewards": [],
+          "event_ids": [
+            "secret_passage_opened"
+          ]
+        },
+        {
+          "id": "ch01_step_08",
+          "kind": "main",
+          "title": "Η διαδρομή μέσα από τις κατακόμβες",
+          "location": "Secret Passage και Sewers",
+          "story": "Το πέρασμα είναι σκοτεινό και γεμάτο μικρούς εχθρούς. Η Zelda ακολουθεί τον Link μέσα από τις κατακόμβες και τους υπονόμους προς το Sanctuary.",
+          "route": "Προχώρησε μέσα στα σκοτεινά δωμάτια. Χρησιμοποίησε το Lamp για να φωτίσεις όσα σημεία χρειάζεσαι, χωρίς να ανάβεις υποχρεωτικά κάθε πυρσό. Αντιμετώπισε ή προσπέρασε τα Keese και τα Ropes. Σε ένα σκοτεινό δωμάτιο άνοιξε το σεντούκι για Small Key και χρησιμοποίησέ το στην κλειδωμένη πόρτα προς τον βόρειο διάδρομο. Στους υπονόμους νίκησε τους αρουραίους μέχρι ένας να αφήσει το επόμενο Small Key. Άνοιξε την επόμενη κλειδωμένη πόρτα. Στο δωμάτιο με τα τρία μπλοκ, σπρώξε προς τα βόρεια το επάνω μεσαίο μπλοκ και ανέβα τη σκάλα.",
+          "completion": "Ο Link και η Zelda έχουν περάσει τα κλειδωμένα σημεία των υπονόμων και έχουν φτάσει στο δωμάτιο εξόδου.",
+          "rewards": [
+            "Small Keys"
+          ],
+          "event_ids": [
+            "sewer_keys_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_09",
+          "kind": "main",
+          "title": "Η έξοδος προς το Sanctuary",
+          "location": "Sanctuary — αίθουσα με τους μοχλούς",
+          "story": "Στο τελευταίο δωμάτιο απομένει ένας μηχανισμός που ανοίγει την πόρτα προς το Sanctuary. Μόνο ο σωστός μοχλός ανοίγει τη δίοδο.",
+          "route": "Πέρασε από τη νότια πόρτα του ξύλινου δωματίου. Στην αίθουσα με τους δύο μοχλούς πλησίασε τον δεξιό μοχλό, κράτησε το κουμπί ενέργειας και τράβηξε προς τα κάτω. Μην τραβήξεις τον αριστερό, γιατί ενεργοποιεί παγίδα. Πέρασε την πόρτα και μίλησε στον ιερέα. Πριν φύγεις, άνοιξε το μεγάλο σεντούκι πίσω από εκείνον για το Heart Container.",
+          "completion": "Η Zelda έχει παραδοθεί στον ιερέα στο Sanctuary και ο Link έχει πάρει το Heart Container.",
+          "rewards": [
+            "Heart Container"
+          ],
+          "event_ids": [
+            "sanctuary_reached",
+            "sanctuary_heart_container_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_10",
+          "kind": "optional",
+          "title": "Lost Woods — πρώτο Piece of Heart",
+          "location": "Lost Woods",
+          "story": "Μετά τη διάσωση, ο ιερέας κατευθύνει τον Link προς το Kakariko. Πριν από το χωριό, μια σύντομη παράκαμψη στο Lost Woods προσφέρει το πρώτο κομμάτι καρδιάς.",
+          "route": "Βγες από το Sanctuary, κινήσου δυτικά προς την περιοχή του Kakariko και πριν μπεις στο χωριό στρίψε βόρεια προς το Lost Woods. Απόφυγε τους κλέφτες που περιφέρονται. Εντόπισε τη χαρακτηριστική διάταξη εννέα θάμνων σε τετράγωνο 3×3. Κόψε τον μεσαίο θάμνο, πέσε στην τρύπα και πάρε το Piece of Heart 1/24 από το σεντούκι της σπηλιάς.",
+          "completion": "Το Piece of Heart 1/24 έχει προστεθεί στη συλλογή.",
+          "rewards": [
+            "Piece of Heart 1/24"
+          ],
+          "event_ids": [
+            "heart_piece_01_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_11",
+          "kind": "optional",
+          "title": "Το Mushroom στο Lost Woods",
+          "location": "Lost Woods — βορειοδυτικό τμήμα",
+          "story": "Στο δάσος βρίσκεται ένα Mushroom που θα χρειαστεί για την ανταλλαγή με τη μάγισσα και την απόκτηση του Magic Powder.",
+          "route": "Συνέχισε προς τα βορειοδυτικά μέσα στο Lost Woods και εντόπισε το Mushroom που βρίσκεται στο έδαφος ανάμεσα στα δέντρα. Σήκωσέ το και κράτησέ το στο inventory. Αγνόησε τα ψεύτικα σπαθιά· το Master Sword δεν είναι ακόμη διαθέσιμο χωρίς τα τρία Pendants.",
+          "completion": "Το Mushroom έχει συλλεχθεί.",
+          "rewards": [
+            "Mushroom"
+          ],
+          "event_ids": [
+            "mushroom_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_12",
+          "kind": "optional",
+          "title": "Kakariko — Piece of Heart στο πηγάδι",
+          "location": "Kakariko Village — βορειοδυτικό πηγάδι",
+          "story": "Το χωριό κρύβει ένα κομμάτι καρδιάς σε μια υπόγεια μυστική αίθουσα που δεν είναι προσβάσιμη από την κύρια είσοδο του πηγαδιού.",
+          "route": "Μπες στο βορειοδυτικό τμήμα του Kakariko. Ανέβα στο υπερυψωμένο έδαφος δίπλα στο πηγάδι και πήδηξε μέσα από πάνω. Άνοιξε τα σεντούκια και σήκωσε τα δοχεία για Rupees και Bombs. Στον βόρειο τοίχο εντόπισε το ραγισμένο σημείο, τοποθέτησε Bomb και πέρασε στο κρυφό δωμάτιο. Άνοιξε το σεντούκι για το Piece of Heart 2/24.",
+          "completion": "Το Piece of Heart 2/24 έχει συλλεχθεί.",
+          "rewards": [
+            "Piece of Heart 2/24"
+          ],
+          "event_ids": [
+            "heart_piece_02_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_13",
+          "kind": "optional",
+          "title": "Kakariko — Piece of Heart στο κρησφύγετο του Blind",
+          "location": "Kakariko Village — πρώην κρησφύγετο Blind",
+          "story": "Στο παλιό κρησφύγετο του κλέφτη Blind, ένα υπόγειο δωμάτιο με κινούμενα μπλοκ κρύβει ακόμη ένα κομμάτι καρδιάς.",
+          "route": "Από το σιντριβάνι πήγαινε ανατολικά προς το χαρακτηριστικό μεγάλο σπίτι στο βόρειο τμήμα του χωριού. Μπες και κατέβα στο υπόγειο. Μετακίνησε τα μπλοκ ώστε να αποκτήσεις πρόσβαση στα τέσσερα σεντούκια με Rupees. Αν μπλοκάρεις, ανέβα και ξανακατέβα τη σκάλα για να επανέλθουν. Τοποθέτησε Bomb στο ραγισμένο βόρειο τοίχο και μπες στο κρυφό δωμάτιο. Άνοιξε το σεντούκι για το Piece of Heart 3/24.",
+          "completion": "Το Piece of Heart 3/24 έχει συλλεχθεί.",
+          "rewards": [
+            "Piece of Heart 3/24"
+          ],
+          "event_ids": [
+            "heart_piece_03_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_14",
+          "kind": "optional",
+          "title": "Τα δύο πρώτα Bottles",
+          "location": "Kakariko Village — έμπορος και Tavern",
+          "story": "Δύο από τα τέσσερα Bottles του παιχνιδιού μπορούν να αποκτηθούν ήδη από την πρώτη επίσκεψη στο Kakariko.",
+          "route": "Για το Bottle 1/4, βρες τον έμπορο που κάθεται σε χαλί δυτικά από το weathercock και αγόρασέ το για 100 Rupees. Για το Bottle 2/4, πήγαινε στο Tavern στο νότιο τμήμα του χωριού, γύρισε στη βόρεια πλευρά του κτιρίου και μπες από την πίσω είσοδο. Άνοιξε το μοναδικό σεντούκι στο μικρό δωμάτιο.",
+          "completion": "Έχουν αποκτηθεί τα Bottle 1/4 και Bottle 2/4.",
+          "rewards": [
+            "Bottle 1/4",
+            "Bottle 2/4"
+          ],
+          "event_ids": [
+            "bottle_01_obtained",
+            "bottle_02_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_15",
+          "kind": "optional",
+          "title": "Το Bug-Catching Net και προμήθειες",
+          "location": "Kakariko Village",
+          "story": "Το άρρωστο αγόρι βόρεια από το Tavern χαρίζει το δίχτυ του στον Link, εφόσον έχει ήδη αποκτήσει τουλάχιστον ένα Bottle.",
+          "route": "Αφού πάρεις τουλάχιστον ένα Bottle, μίλησε στο άρρωστο αγόρι στο σπίτι ακριβώς βόρεια από το Tavern και πάρε το Bug-Catching Net. Έπειτα, αν θέλεις να ολοκληρώσεις την προετοιμασία, άνοιξε με Bomb την κρυφή νότια είσοδο της μικρής καλύβας στο νοτιοδυτικό Kakariko για Bombs, Arrows και Rupees. Σε άλλο σπίτι δυτικά από το αγόρι, άνοιξε με Bomb τον ραγισμένο τοίχο για το σεντούκι με 10 Arrows.",
+          "completion": "Το Bug-Catching Net έχει αποκτηθεί. Οι δύο κρυφές αποθήκες προμηθειών έχουν ελεγχθεί.",
+          "rewards": [
+            "Bug-Catching Net",
+            "Bombs",
+            "Arrows"
+          ],
+          "event_ids": [
+            "bug_catching_net_obtained",
+            "kakariko_supplies_checked"
+          ]
+        },
+        {
+          "id": "ch01_step_16",
+          "kind": "optional",
+          "title": "Kakariko — Piece of Heart στο 15-second game",
+          "location": "Kakariko Village — διαδρομή αγώνα",
+          "story": "Ένα ακόμη Piece of Heart κερδίζεται σε χρονομετρημένη δοκιμασία έξω από το κέντρο του χωριού.",
+          "route": "Βγες νότια από το κέντρο και βρες το μακρύ σπίτι των δύο αδελφών που μαλώνουν. Βάλε Bomb στον εσωτερικό τοίχο που χωρίζει τα δύο μέρη του σπιτιού. Πέρασε στο δυτικό δωμάτιο και βγες από την πίσω έξοδο. Μίλησε στη γυναίκα στην αφετηρία για να ξεκινήσει ο αγώνας. Κόψε ευθεία τους πρώτους θάμνους προς βορρά, πάρε το αριστερό μονοπάτι και χρησιμοποίησε το χαμηλό φράχτη/άκρη νότια από την πινακίδα για συντόμευση. Τερμάτισε μέσα σε 15 δευτερόλεπτα για το Piece of Heart 4/24.",
+          "completion": "Ο αγώνας ολοκληρώθηκε εντός 15 δευτερολέπτων και αποκτήθηκε το Piece of Heart 4/24.",
+          "rewards": [
+            "Piece of Heart 4/24"
+          ],
+          "event_ids": [
+            "heart_piece_04_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_17",
+          "kind": "optional",
+          "title": "Ανταλλαγή Mushroom για Magic Powder",
+          "location": "Magic Shop — βορειοανατολικό Hyrule",
+          "story": "Το Mushroom παραδίδεται στη μάγισσα, η οποία ετοιμάζει το Magic Powder. Το αντικείμενο βρίσκεται διαθέσιμο όταν ο Link επιστρέψει στο κατάστημα.",
+          "route": "Από το Kakariko επέστρεψε προς το Sanctuary και συνέχισε ανατολικά μέχρι το Magic Shop. Μίλησε στη μάγισσα έξω από το κατάστημα έχοντας το Mushroom επιλεγμένο. Απομακρύνσου από την οθόνη και επέστρεψε. Μπες στο κατάστημα και πάρε το σακουλάκι που εμφανίζεται στον πάγκο για να αποκτήσεις το Magic Powder.",
+          "completion": "Το Magic Powder έχει συλλεχθεί από τον πάγκο του Magic Shop.",
+          "rewards": [
+            "Magic Powder"
+          ],
+          "event_ids": [
+            "mushroom_traded",
+            "magic_powder_obtained"
+          ]
+        },
+        {
+          "id": "ch01_step_18",
+          "kind": "optional",
+          "title": "Βρες τον Sahasrahla και κλείσε την προετοιμασία",
+          "location": "Kakariko Village → Eastern Hyrule",
+          "story": "Οι κάτοικοι αποκαλύπτουν ότι ο πρεσβύτερος Sahasrahla δεν βρίσκεται στο χωριό. Η πληροφορία αυτή οδηγεί στην επόμενη κύρια αποστολή, το Eastern Palace.",
+          "route": "Μίλησε στον εγγονό του Sahasrahla στο Kakariko για να αποκαλύψει τη θέση του πρεσβύτερου στον χάρτη. Το Book of Mudora στη βιβλιοθήκη παραμένει απρόσιτο σε αυτό το στάδιο: θα χρειαστούν τα Pegasus Boots, τα οποία αποκτώνται μετά το Eastern Palace. Μην θεωρήσεις ότι πρέπει να το πάρεις τώρα.",
+          "completion": "Η θέση του Sahasrahla έχει αποκαλυφθεί και ο Link είναι έτοιμος να ξεκινήσει για το Eastern Palace.",
+          "rewards": [],
+          "event_ids": [
+            "sahasrahla_location_revealed"
+          ]
+        }
+      ],
+      "chapter_scope_note": "Οι αποστολές 01–09 αποτελούν την κύρια ιστορία της διάσωσης. Οι αποστολές 10–18 είναι προαιρετική διαδρομή συλλογής/προετοιμασίας που περιλαμβάνεται στο ίδιο κεφάλαιο για πλήρη ολοκλήρωση πριν από το Eastern Palace. Δεν απαιτούνται για την ολοκλήρωση της κύριας διάσωσης."
     },
     {
       "id": "ch02_eastern_palace",
@@ -457,6 +754,9 @@
   "sources": [
     "docs/ZELDA_TRAVELER_FULL_DESIGN.md",
     "https://www.zeldadungeon.net/a-link-to-the-past-walkthrough/",
-    "https://zelda.mtwildwood.net/a-link-to-the-past/dungeons/"
+    "https://zelda.mtwildwood.net/a-link-to-the-past/dungeons/",
+    "https://www.zeldacollection.de/en/walkthroughs/a-link-to-the-past/hyrule-castle-and-the-escape/",
+    "https://www.thonky.com/zelda-link-to-the-past/rescuing-zelda",
+    "https://www.zeldadungeon.net/a-link-to-the-past-walkthrough/zeldas-rescue/"
   ]
 }
