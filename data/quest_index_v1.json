@@ -1,0 +1,462 @@
+{
+  "schema_version": 1,
+  "game": "The Legend of Zelda: A Link to the Past",
+  "edition": "SNES 1991",
+  "language": "el",
+  "status": "CANONICAL_STORY_BASELINE_ROOM_AND_EVENT_VERIFICATION_PENDING",
+  "design_contract": {
+    "ui_source": "index.html",
+    "chapter_card_fields": [
+      "banner",
+      "target_name",
+      "story_line_1",
+      "story_line_2",
+      "mission_title",
+      "mission_description"
+    ],
+    "no_step_thresholds": true,
+    "no_invented_dialogue": true,
+    "no_auto_completion_from_travel": true,
+    "note": "Τα quests περιγράφουν αυθεντικούς στόχους και γεγονότα του SNES. Οι αποστάσεις/βήματα, οι ακριβείς συντεταγμένες και η αυτόματη ολοκλήρωση δεν ορίζονται εδώ."
+  },
+  "main_quests": [
+    {
+      "id": "ch01_zelda_rescue",
+      "chapter": 1,
+      "banner": "ΚΕΦΑΛΑΙΟ 01 – Η ΔΙΑΣΩΣΗ ΤΗΣ ZELDA",
+      "target_name": "Hyrule Castle → Sanctuary",
+      "story_line_1": "Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.",
+      "story_line_2": "Στο κάστρο βρίσκει τον θείο του, αποκτά τον αρχικό εξοπλισμό, εντοπίζει και ελευθερώνει τη Zelda και τη συνοδεύει με ασφάλεια στο Sanctuary.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Βρες τη Zelda στο Hyrule Castle, ελευθέρωσέ την και ολοκλήρωσε τη διαφυγή προς το Sanctuary.",
+      "prerequisites": [],
+      "required_events": [
+        "uncle_encountered",
+        "zelda_rescued",
+        "sanctuary_reached"
+      ],
+      "locations": [
+        "link_house",
+        "hyrule_castle",
+        "sanctuary"
+      ],
+      "boss_or_encounter": "Ball and Chain Trooper",
+      "major_items": [
+        "Fighter's Sword",
+        "Fighter's Shield",
+        "Lantern"
+      ],
+      "completion_condition": "Η Zelda έχει παραδοθεί με ασφάλεια στο Sanctuary.",
+      "route_flexibility": "fixed_opening"
+    },
+    {
+      "id": "ch02_eastern_palace",
+      "chapter": 2,
+      "banner": "ΚΕΦΑΛΑΙΟ 02 – EASTERN PALACE",
+      "target_name": "Eastern Palace",
+      "story_line_1": "Μετά τη διάσωση της Zelda, ο Link αναζητά τα τρία Pendants που θα του επιτρέψουν να αποκτήσει το Master Sword.",
+      "story_line_2": "Η πρώτη δοκιμασία βρίσκεται στο Eastern Palace, όπου πρέπει να εξερευνήσει τον ναό και να αντιμετωπίσει τους Armos Knights.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Ολοκλήρωσε το Eastern Palace, νίκησε τους Armos Knights και πάρε το Pendant of Courage.",
+      "prerequisites": [
+        "ch01_zelda_rescue"
+      ],
+      "required_events": [
+        "eastern_palace_completed",
+        "pendant_of_courage_obtained"
+      ],
+      "locations": [
+        "eastern_palace"
+      ],
+      "boss_or_encounter": "Armos Knights",
+      "major_items": [
+        "Bow",
+        "Pendant of Courage"
+      ],
+      "completion_condition": "Οι Armos Knights έχουν νικηθεί και το Pendant of Courage έχει αποκτηθεί.",
+      "route_flexibility": "first_pendant_dungeon"
+    },
+    {
+      "id": "ch03_desert_palace",
+      "chapter": 3,
+      "banner": "ΚΕΦΑΛΑΙΟ 03 – DESERT PALACE",
+      "target_name": "Desert Palace",
+      "story_line_1": "Ο Link αναζητά το δεύτερο Pendant στην έρημο. Για να διαβάσει την επιγραφή της εισόδου χρειάζεται το Book of Mudora.",
+      "story_line_2": "Μέσα στο Desert Palace αντιμετωπίζει τις παγίδες του ναού και τους Lanmolas για να αποκτήσει το Pendant of Power.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Χρησιμοποίησε το Book of Mudora για να μπεις στο Desert Palace, νίκησε τους Lanmolas και πάρε το Pendant of Power.",
+      "prerequisites": [
+        "ch02_eastern_palace"
+      ],
+      "required_events": [
+        "book_of_mudora_used",
+        "desert_palace_completed",
+        "pendant_of_power_obtained"
+      ],
+      "locations": [
+        "kakariko_village",
+        "desert_palace"
+      ],
+      "boss_or_encounter": "Lanmolas",
+      "major_items": [
+        "Book of Mudora",
+        "Power Glove",
+        "Pendant of Power"
+      ],
+      "completion_condition": "Οι Lanmolas έχουν νικηθεί και το Pendant of Power έχει αποκτηθεί.",
+      "route_flexibility": "may_swap_with_ch04"
+    },
+    {
+      "id": "ch04_tower_of_hera",
+      "chapter": 4,
+      "banner": "ΚΕΦΑΛΑΙΟ 04 – TOWER OF HERA",
+      "target_name": "Death Mountain → Tower of Hera",
+      "story_line_1": "Η αναζήτηση του τρίτου Pendant οδηγεί τον Link στο Death Mountain, όπου συναντά τον Old Man και συνεχίζει την ανάβαση.",
+      "story_line_2": "Στην κορυφή βρίσκεται το Tower of Hera. Στο εσωτερικό του ο Link αναζητά το Moon Pearl και αντιμετωπίζει τον Moldorm.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Φτάσε στο Tower of Hera, ολοκλήρωσε τον πύργο, νίκησε τον Moldorm και πάρε το Pendant of Wisdom.",
+      "prerequisites": [
+        "ch02_eastern_palace"
+      ],
+      "required_events": [
+        "old_man_route_completed",
+        "tower_of_hera_completed",
+        "pendant_of_wisdom_obtained"
+      ],
+      "locations": [
+        "death_mountain",
+        "tower_of_hera"
+      ],
+      "boss_or_encounter": "Moldorm",
+      "major_items": [
+        "Magic Mirror",
+        "Moon Pearl",
+        "Pendant of Wisdom"
+      ],
+      "completion_condition": "Ο Moldorm έχει νικηθεί και το Pendant of Wisdom έχει αποκτηθεί.",
+      "route_flexibility": "may_swap_with_ch03"
+    },
+    {
+      "id": "ch05_master_sword_agahnim",
+      "chapter": 5,
+      "banner": "ΚΕΦΑΛΑΙΟ 05 – MASTER SWORD & AGAHNIM",
+      "target_name": "Lost Woods → Hyrule Castle Tower",
+      "story_line_1": "Με τα τρία Pendants στην κατοχή του, ο Link μπορεί να διεκδικήσει το Master Sword που βρίσκεται στα Lost Woods.",
+      "story_line_2": "Έπειτα επιστρέφει στο Hyrule Castle, ανεβαίνει στον πύργο και αντιμετωπίζει τον Agahnim, αποκρούοντας τις μαγικές επιθέσεις του με το σπαθί.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Απόκτησε το Master Sword και νίκησε τον Agahnim στο Hyrule Castle Tower.",
+      "prerequisites": [
+        "ch02_eastern_palace",
+        "ch03_desert_palace",
+        "ch04_tower_of_hera"
+      ],
+      "required_events": [
+        "master_sword_obtained",
+        "agahnim_first_defeated"
+      ],
+      "locations": [
+        "lost_woods",
+        "hyrule_castle_tower"
+      ],
+      "boss_or_encounter": "Agahnim — πρώτη αναμέτρηση",
+      "major_items": [
+        "Master Sword"
+      ],
+      "completion_condition": "Ο Agahnim έχει νικηθεί στην πρώτη αναμέτρηση και έχει ανοίξει η πρόσβαση στο Dark World.",
+      "route_flexibility": "requires_all_three_pendants"
+    },
+    {
+      "id": "ch06_palace_of_darkness",
+      "chapter": 6,
+      "banner": "ΚΕΦΑΛΑΙΟ 06 – PALACE OF DARKNESS",
+      "target_name": "Palace of Darkness",
+      "story_line_1": "Ο Link περνά στο Dark World και ξεκινά την αναζήτηση των επτά Crystals και των επτά Maidens.",
+      "story_line_2": "Στο Palace of Darkness εξερευνά τον λαβύρινθο, αποκτά το Magic Hammer και αντιμετωπίζει τον Helmasaur King.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Ολοκλήρωσε το Palace of Darkness, νίκησε τον Helmasaur King και ελευθέρωσε την πρώτη Maiden.",
+      "prerequisites": [
+        "ch05_master_sword_agahnim"
+      ],
+      "required_events": [
+        "palace_of_darkness_completed",
+        "helmasaur_king_defeated",
+        "crystal_1_obtained",
+        "maiden_1_rescued"
+      ],
+      "locations": [
+        "dark_world",
+        "palace_of_darkness"
+      ],
+      "boss_or_encounter": "Helmasaur King",
+      "major_items": [
+        "Magic Hammer",
+        "Crystal 1"
+      ],
+      "completion_condition": "Ο Helmasaur King έχει νικηθεί, το Crystal 1 έχει αποκτηθεί και η Maiden έχει ελευθερωθεί.",
+      "route_flexibility": "crystal_dungeon"
+    },
+    {
+      "id": "ch07_swamp_palace",
+      "chapter": 7,
+      "banner": "ΚΕΦΑΛΑΙΟ 07 – SWAMP PALACE",
+      "target_name": "Swamp Palace",
+      "story_line_1": "Η πρόσβαση στο Swamp Palace απαιτεί να ενεργοποιηθεί πρώτα η υδάτινη διαδρομή μέσω του floodgate στον Light World.",
+      "story_line_2": "Ο Link χρησιμοποιεί τη διαδρομή προς τον βάλτο του Dark World, χειρίζεται τη στάθμη του νερού και αντιμετωπίζει τον Arrghus.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Άνοιξε το floodgate, μπες στο Swamp Palace, νίκησε τον Arrghus και ελευθέρωσε τη δεύτερη Maiden.",
+      "prerequisites": [
+        "ch05_master_sword_agahnim"
+      ],
+      "required_events": [
+        "floodgate_activated",
+        "swamp_palace_completed",
+        "arrghus_defeated",
+        "crystal_2_obtained",
+        "maiden_2_rescued"
+      ],
+      "locations": [
+        "light_world_floodgate",
+        "swamp_palace"
+      ],
+      "boss_or_encounter": "Arrghus",
+      "major_items": [
+        "Hookshot",
+        "Crystal 2"
+      ],
+      "completion_condition": "Ο Arrghus έχει νικηθεί, το Crystal 2 έχει αποκτηθεί και η Maiden έχει ελευθερωθεί.",
+      "route_flexibility": "crystal_dungeon"
+    },
+    {
+      "id": "ch08_skull_woods",
+      "chapter": 8,
+      "banner": "ΚΕΦΑΛΑΙΟ 08 – SKULL WOODS",
+      "target_name": "Skull Woods",
+      "story_line_1": "Στο Skull Woods, η διαδρομή περνά από διαφορετικές εισόδους και υπόγεια τμήματα που συνδέονται μεταξύ τους.",
+      "story_line_2": "Ο Link εξερευνά τα χωριστά τμήματα του dungeon, χρησιμοποιεί το Fire Rod όπου απαιτείται και αντιμετωπίζει τον Mothula.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Εξερεύνησε τα τμήματα του Skull Woods, νίκησε τον Mothula και ελευθέρωσε την τρίτη Maiden.",
+      "prerequisites": [
+        "ch05_master_sword_agahnim"
+      ],
+      "required_events": [
+        "fire_rod_obtained",
+        "skull_woods_completed",
+        "mothula_defeated",
+        "crystal_3_obtained",
+        "maiden_3_rescued"
+      ],
+      "locations": [
+        "skull_woods"
+      ],
+      "boss_or_encounter": "Mothula",
+      "major_items": [
+        "Fire Rod",
+        "Crystal 3"
+      ],
+      "completion_condition": "Ο Mothula έχει νικηθεί, το Crystal 3 έχει αποκτηθεί και η Maiden έχει ελευθερωθεί.",
+      "route_flexibility": "crystal_dungeon"
+    },
+    {
+      "id": "ch09_thieves_town",
+      "chapter": 9,
+      "banner": "ΚΕΦΑΛΑΙΟ 09 – THIEVES' TOWN",
+      "target_name": "Village of Outcasts → Thieves' Town",
+      "story_line_1": "Στο Village of Outcasts ο Link ανακαλύπτει την είσοδο του Thieves' Town, όπου μια αιχμάλωτη βρίσκεται μέσα στο dungeon.",
+      "story_line_2": "Καθώς προχωρά, συνοδεύει την αιχμάλωτη μέσα από τα δωμάτια και αποκαλύπτεται η πραγματική της ταυτότητα στην αναμέτρηση με τον Blind.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Ολοκλήρωσε το Thieves' Town, αποκάλυψε την ταυτότητα της αιχμάλωτης, νίκησε τον Blind και ελευθέρωσε την τέταρτη Maiden.",
+      "prerequisites": [
+        "ch05_master_sword_agahnim"
+      ],
+      "required_events": [
+        "captive_escorted",
+        "thieves_town_completed",
+        "blind_defeated",
+        "crystal_4_obtained",
+        "maiden_4_rescued"
+      ],
+      "locations": [
+        "village_of_outcasts",
+        "thieves_town"
+      ],
+      "boss_or_encounter": "Blind",
+      "major_items": [
+        "Crystal 4"
+      ],
+      "completion_condition": "Ο Blind έχει νικηθεί, το Crystal 4 έχει αποκτηθεί και η Maiden έχει ελευθερωθεί.",
+      "route_flexibility": "crystal_dungeon"
+    },
+    {
+      "id": "ch10_ice_palace",
+      "chapter": 10,
+      "banner": "ΚΕΦΑΛΑΙΟ 10 – ICE PALACE",
+      "target_name": "Ice Lake → Ice Palace",
+      "story_line_1": "Η αναζήτηση του πέμπτου Crystal οδηγεί τον Link στην παγωμένη περιοχή του Dark World και στην είσοδο του Ice Palace.",
+      "story_line_2": "Ο Link λύνει τους γρίφους με τα παγωμένα περάσματα και τα μπλοκ, χρησιμοποιεί τις κατάλληλες επιθέσεις φωτιάς και αντιμετωπίζει τον Kholdstare.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Ολοκλήρωσε το Ice Palace, νίκησε τον Kholdstare και ελευθέρωσε την πέμπτη Maiden.",
+      "prerequisites": [
+        "ch05_master_sword_agahnim"
+      ],
+      "required_events": [
+        "ice_palace_completed",
+        "kholdstare_defeated",
+        "crystal_5_obtained",
+        "maiden_5_rescued"
+      ],
+      "locations": [
+        "ice_lake",
+        "ice_palace"
+      ],
+      "boss_or_encounter": "Kholdstare",
+      "major_items": [
+        "Blue Mail",
+        "Crystal 5"
+      ],
+      "completion_condition": "Ο Kholdstare έχει νικηθεί, το Crystal 5 έχει αποκτηθεί και η Maiden έχει ελευθερωθεί.",
+      "route_flexibility": "crystal_dungeon"
+    },
+    {
+      "id": "ch11_misery_mire",
+      "chapter": 11,
+      "banner": "ΚΕΦΑΛΑΙΟ 11 – MISERY MIRE",
+      "target_name": "Misery Mire",
+      "story_line_1": "Για να ανοίξει η είσοδος του Misery Mire, ο Link πρέπει να χρησιμοποιήσει το Ether Medallion στο κατάλληλο σημείο.",
+      "story_line_2": "Μέσα στο dungeon αξιοποιεί το Cane of Somaria και αντιμετωπίζει τον Vitreous για να αποκτήσει το έκτο Crystal.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Χρησιμοποίησε το Ether Medallion στην είσοδο, ολοκλήρωσε το Misery Mire και νίκησε τον Vitreous.",
+      "prerequisites": [
+        "ch05_master_sword_agahnim"
+      ],
+      "required_events": [
+        "ether_medallion_used",
+        "cane_of_somaria_obtained",
+        "misery_mire_completed",
+        "vitreous_defeated",
+        "crystal_6_obtained",
+        "maiden_6_rescued"
+      ],
+      "locations": [
+        "misery_mire"
+      ],
+      "boss_or_encounter": "Vitreous",
+      "major_items": [
+        "Cane of Somaria",
+        "Crystal 6"
+      ],
+      "completion_condition": "Ο Vitreous έχει νικηθεί και το Crystal 6 έχει αποκτηθεί.",
+      "route_flexibility": "crystal_dungeon"
+    },
+    {
+      "id": "ch12_turtle_rock",
+      "chapter": 12,
+      "banner": "ΚΕΦΑΛΑΙΟ 12 – TURTLE ROCK",
+      "target_name": "Dark Death Mountain → Turtle Rock",
+      "story_line_1": "Στο Dark World Death Mountain βρίσκεται το Turtle Rock. Η είσοδός του απαιτεί τη χρήση του Quake Medallion.",
+      "story_line_2": "Ο Link διασχίζει τα πολυεπίπεδα περάσματα και τους σωλήνες του dungeon, αποκτά το Mirror Shield και αντιμετωπίζει τον Trinexx.",
+      "mission_title": "Κύριος στόχος:",
+      "mission_description": "Άνοιξε το Turtle Rock με το Quake Medallion, ολοκλήρωσε το dungeon και νίκησε τον Trinexx.",
+      "prerequisites": [
+        "ch05_master_sword_agahnim"
+      ],
+      "required_events": [
+        "quake_medallion_used",
+        "turtle_rock_completed",
+        "trinexx_defeated",
+        "crystal_7_obtained",
+        "maiden_7_rescued"
+      ],
+      "locations": [
+        "dark_death_mountain",
+        "turtle_rock"
+      ],
+      "boss_or_encounter": "Trinexx",
+      "major_items": [
+        "Mirror Shield",
+        "Crystal 7"
+      ],
+      "completion_condition": "Ο Trinexx έχει νικηθεί και το Crystal 7 έχει αποκτηθεί.",
+      "route_flexibility": "crystal_dungeon"
+    },
+    {
+      "id": "ch13_ganons_tower",
+      "chapter": 13,
+      "banner": "ΚΕΦΑΛΑΙΟ 13 – GANON'S TOWER & PYRAMID OF POWER",
+      "target_name": "Ganon's Tower → Pyramid of Power",
+      "story_line_1": "Με τα επτά Crystals, ο Link μπορεί να ανοίξει την είσοδο του Ganon's Tower και να αντιμετωπίσει τις τελευταίες δοκιμασίες.",
+      "story_line_2": "Στην κορυφή νικά ξανά τον Agahnim και ακολουθεί τη διαδρομή προς την Pyramid of Power, όπου αντιμετωπίζει τον Ganon και φτάνει στο Triforce.",
+      "mission_title": "Τελικός στόχος:",
+      "mission_description": "Ολοκλήρωσε το Ganon's Tower, νίκησε τον Agahnim για δεύτερη φορά και τον Ganon, χρησιμοποίησε τα Silver Arrows για το τελικό χτύπημα και φτάσε στο Triforce.",
+      "prerequisites": [
+        "crystal_1_obtained",
+        "crystal_2_obtained",
+        "crystal_3_obtained",
+        "crystal_4_obtained",
+        "crystal_5_obtained",
+        "crystal_6_obtained",
+        "crystal_7_obtained"
+      ],
+      "required_events": [
+        "ganons_tower_opened",
+        "agahnim_second_defeated",
+        "ganon_defeated",
+        "silver_arrows_final_hit",
+        "triforce_reached"
+      ],
+      "locations": [
+        "ganons_tower",
+        "pyramid_of_power"
+      ],
+      "boss_or_encounter": "Agahnim — δεύτερη αναμέτρηση, έπειτα Ganon",
+      "major_items": [
+        "Silver Arrows",
+        "Triforce"
+      ],
+      "completion_condition": "Ο Ganon έχει νικηθεί με την απαιτούμενη χρήση των Silver Arrows και ο Link έχει φτάσει στο Triforce.",
+      "route_flexibility": "requires_all_seven_crystals"
+    }
+  ],
+  "optional_checklist": [
+    {
+      "id": "side_dwarven_swordsmith",
+      "name": "Dwarven Swordsmiths",
+      "objective": "Επανένωσε τους δύο Dwarven Swordsmiths και ολοκλήρωσε τη διαδικασία αναβάθμισης στο Tempered Sword.",
+      "status": "AUDIT_PENDING"
+    },
+    {
+      "id": "side_kakariko_race",
+      "name": "Kakariko Race",
+      "objective": "Ολοκλήρωσε το race minigame στο Kakariko Village.",
+      "status": "AUDIT_PENDING"
+    },
+    {
+      "id": "side_outcasts_chest_game",
+      "name": "Village of Outcasts Chest Game",
+      "objective": "Παίξε το chest game στο Village of Outcasts.",
+      "status": "AUDIT_PENDING"
+    },
+    {
+      "id": "side_dark_world_digging",
+      "name": "Dark World Digging Game",
+      "objective": "Ολοκλήρωσε το digging game στο Dark World.",
+      "status": "AUDIT_PENDING"
+    },
+    {
+      "id": "side_flute_sequence",
+      "name": "Flute Boy / Shovel / Flute",
+      "objective": "Βρες τον Flute Boy και ολοκλήρωσε τη σχετική ακολουθία Shovel και Flute.",
+      "status": "AUDIT_PENDING"
+    }
+  ],
+  "implementation_notes": [
+    "Η σειρά 3 και 4 είναι ενδεικτική: Desert Palace και Tower of Hera μπορούν να ολοκληρωθούν με οποιαδήποτε μεταξύ τους σειρά μετά το Eastern Palace, εφόσον ικανοποιούνται οι προϋποθέσεις πρόσβασης.",
+    "Τα επτά Crystal dungeons δεν επιβάλλονται ως μία μοναδική σειρά από το αρχικό παιχνίδι. Η σειρά των κεφαλαίων μετά το Hyrule Castle Tower είναι προτεινόμενη παρουσίαση.",
+    "Η ολοκλήρωση quest πρέπει να βασίζεται στα πραγματικά story/item/boss events και όχι μόνο στην άφιξη του Link ή στα βήματα.",
+    "Οι ακριβείς διάλογοι, room-by-room διαδρομές, χάρτες, chest contents και NPC triggers χρειάζονται ξεχωριστό έλεγχο στο SNES."
+  ],
+  "sources": [
+    "docs/ZELDA_TRAVELER_FULL_DESIGN.md",
+    "https://www.zeldadungeon.net/a-link-to-the-past-walkthrough/",
+    "https://zelda.mtwildwood.net/a-link-to-the-past/dungeons/"
+  ]
+}
