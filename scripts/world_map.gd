@@ -5,7 +5,7 @@ extends Control
 const MAP_DATA_PATH := "res://myphotos/map.bin"
 var map_texture: Texture2D
 const MAP_SIZE := Vector2(1024.0, 768.0)
-const LINK_HOME := Vector2(555.0, 505.0)
+const LINK_HOME := Vector2(205.0, 355.0)
 const CASTLE_GATE := Vector2(520.0, 405.0)
 const CASTLE_CELL := Vector2(515.0, 350.0)
 
@@ -76,14 +76,12 @@ func _link_position() -> Vector2:
 
 
 func _draw_link(center: Vector2) -> void:
-	var blink := 0.35 + 0.65 * absf(sin(animation_time * 4.2))
+	var pulse := 0.5 + 0.5 * absf(sin(animation_time * 2.8))
 	var s := maxf(0.75, _map_rect().size.x / MAP_SIZE.x)
-	draw_rect(Rect2(center + Vector2(-7, -13) * s, Vector2(14, 25) * s), Color(0.035, 0.055, 0.035, blink))
-	draw_rect(Rect2(center + Vector2(-5, -12) * s, Vector2(10, 5) * s), Color(0.94, 0.78, 0.20, blink))
-	draw_rect(Rect2(center + Vector2(-4, -7) * s, Vector2(8, 7) * s), Color(0.91, 0.72, 0.52, blink))
-	draw_rect(Rect2(center + Vector2(-5, 0) * s, Vector2(10, 10) * s), Color(0.10, 0.55, 0.24, blink))
-	draw_rect(Rect2(center + Vector2(-7, 0) * s, Vector2(3, 9) * s), Color(0.91, 0.90, 0.82, blink))
-	draw_rect(Rect2(center + Vector2(4, 0) * s, Vector2(3, 9) * s), Color(0.91, 0.90, 0.82, blink))
-	draw_rect(Rect2(center + Vector2(-4, 10) * s, Vector2(3, 4) * s), Color(0.30, 0.22, 0.16, blink))
-	draw_rect(Rect2(center + Vector2(2, 10) * s, Vector2(3, 4) * s), Color(0.30, 0.22, 0.16, blink))
-	draw_circle(center + Vector2(0, 1) * s, 13.0 * s, Color(1.0, 0.88, 0.28, 0.22 + 0.25 * blink))
+	# A premium locator glow keeps the original map artwork fully visible.
+	draw_circle(center, 20.0 * s, Color(0.98, 0.77, 0.29, 0.12 + 0.10 * pulse))
+	draw_circle(center, 12.0 * s, Color(0.98, 0.77, 0.29, 0.20 + 0.12 * pulse))
+	draw_arc(center, 13.0 * s, 0.0, TAU, 48, Color("#f3d28a"), 2.0 * s, true)
+	draw_circle(center, 7.0 * s, Color("#102b2b"))
+	draw_circle(center, 4.0 * s, Color("#e8c16c"))
+	draw_circle(center + Vector2(-1.5, -1.5) * s, 1.5 * s, Color("#fff2c9"))
