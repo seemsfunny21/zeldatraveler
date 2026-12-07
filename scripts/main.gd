@@ -202,7 +202,7 @@ func _render_map() -> void:
 	var map := WorldMapScript.new()
 	map.custom_minimum_size = Vector2(0, 360)
 	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	map.configure(total, virtual_day, game_state.save_data.get("unlocked_locations", []))
+	map.configure(int(float(total) * 10000.0 / float(daily_target)), virtual_day, game_state.save_data.get("unlocked_locations", []))
 	body.add_child(map)
 
 	_add_heading("LIGHT WORLD · ΠΡΑΓΜΑΤΙΚΗ ΔΙΑΔΡΟΜΗ ΠΕΡΙΠΕΤΕΙΑΣ")
