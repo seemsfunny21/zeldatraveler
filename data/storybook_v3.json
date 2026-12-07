@@ -3,7 +3,7 @@
   "game": "The Legend of Zelda: A Link to the Past",
   "edition": "SNES 1991",
   "language": "el",
-  "status": "CHAPTER_01_NINE_SCENES_NUMERIC_IMAGE_LIBRARY_AND_BOSS_GATE",
+  "status": "CHAPTER_01_BOSS_BEFORE_BIG_KEY_NUMERIC_IMAGE_LIBRARY",
   "design_rules": {
     "narration": "Σύντομη, απλή ελληνική αφήγηση σαν παραμύθι. Μόνο τα σημαντικά γεγονότα της αυθεντικής ιστορίας.",
     "scene_template": [
@@ -14,7 +14,7 @@
       "rewards"
     ],
     "excluded": "Δεν εμφανίζονται οδηγίες δωματίων, κλειδιά μικρής κλίμακας, διακόπτες ή λεπτομερείς διαδρομές dungeon στην κύρια αφήγηση.",
-    "progression": "Οι επτά κανονικές σκηνές του πρώτου κεφαλαίου έχουν προσωρινό στόχο 500 βημάτων η καθεμία. Η εικόνα ξεκλειδώνει με τη συμπλήρωση του στόχου και το πάτημά της ανοίγει την επόμενη σκηνή. Η μάχη με τον αρχηγό δεν παρακάμπτεται με βήματα. Η πραγματική πηγή βημάτων πρέπει να συνδεθεί μέσω ZeldaTraveler.addSteps.",
+    "progression": "Οι επτά κανονικές σκηνές του πρώτου κεφαλαίου έχουν προσωρινό στόχο 500 βημάτων η καθεμία. Η σκηνή του Ball and Chain Trooper δεν παρακάμπτεται με βήματα. Μετά τη νίκη, ο Link αποκτά το Big Key στην επόμενη σκηνή και συνεχίζει για να ελευθερώσει τη Zelda. Η πραγματική πηγή βημάτων πρέπει να συνδεθεί μέσω ZeldaTraveler.addSteps.",
     "images": "Οι εικόνες χρησιμοποιούν ενιαία αύξουσα αρίθμηση σε κοινό φάκελο images/: 1.png έως 9.png για το Κεφάλαιο 01. Οι αριθμοί είναι μόνιμα IDs και δεν επαναχρησιμοποιούνται. Τα αυθεντικά στιγμιότυπα θα προστεθούν από τον χρήστη.",
     "boss_encounters": "Στο boss_encounter η πρόοδος σταματά μέχρι να επιλεγεί μάχη. Η πιθανότητα νίκης και η επιλογή μάχης/αναβολής προβάλλονται από το battle panel. Μετά τη νίκη, το πάτημα της εικόνας συνεχίζει στην επόμενη αφηγηματική σκηνή.",
     "image_numbering": "Global numeric image IDs in /images/: 1.png, 2.png, 3.png ... 999.png. Existing IDs are never reused; new images receive the next unused number."
@@ -123,37 +123,37 @@
           "image_capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Boomerang. Να φαίνεται ο Link και το αντικείμενο/μήνυμα."
         },
         {
-          "id": "ch01_story_07",
-          "title": "Το μεγάλο κλειδί",
-          "story": "Ο Link πλησιάζει όλο και περισσότερο στο κελί της Zelda. Στην πορεία βρίσκει το μεγάλο κλειδί, αυτό που χρειάζεται για να ανοίξει την πόρτα της φυλακής. Όμως μπροστά του στέκεται ακόμη ένας ισχυρός αντίπαλος.",
-          "objective": "Βρες το μεγάλο κλειδί και συνέχισε προς τη Zelda.",
-          "completion_condition": "Βρες το μεγάλο κλειδί και συνέχισε προς τη Zelda.",
-          "rewards": [
-            "Big Key"
-          ],
-          "image_file": "images/7.png",
-          "image_caption": "Ο Link αποκτά το Big Key",
-          "step_target": 500,
-          "route_summary": null,
-          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
-          "image_number": 7,
-          "image_capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Big Key. Να μην είναι απλώς εικόνα ενός κλειδιού από μενού."
-        },
-        {
           "id": "ch01_story_08",
           "title": "Ο αρχηγός που φρουρεί τη Zelda",
           "story": "Ο Ball and Chain Trooper στέκεται μπροστά στον δρόμο προς το κελί της Zelda. Με το τεράστιο σιδερένιο όπλο του προσπαθεί να σταματήσει τον Link. Πριν επιτεθεί, ο Link μπορεί να ελέγξει τις καρδιές και τον εξοπλισμό του και να αποφασίσει αν είναι έτοιμος για τη μάχη.",
           "objective": "Δες την πιθανότητα νίκης και αποφάσισε αν θα αντιμετωπίσεις τον φρουρό ή αν θα συνεχίσεις την προετοιμασία σου.",
           "completion_condition": "Ο Ball and Chain Trooper νικιέται.",
           "rewards": [],
-          "image_file": "images/8.png",
+          "image_file": "images/7.png",
           "image_caption": "Ο Ball and Chain Trooper μπροστά στον Link",
           "step_target": 0,
           "route_summary": null,
           "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "image_number": 8,
+          "image_number": 7,
           "image_capture_guide": "Καθαρό gameplay καρέ της μάχης με τον Ball and Chain Trooper, με τον αρχηγό και τον Link ορατούς στην ίδια εικόνα."
+        },
+        {
+          "id": "ch01_story_07",
+          "title": "Το μεγάλο κλειδί",
+          "story": "Αφού νικήσει τον Ball and Chain Trooper, ο Link μπορεί να συνεχίσει προς το κελί της Zelda. Εκεί βρίσκει το μεγάλο κλειδί, το Big Key, που χρειάζεται για να ανοίξει την πόρτα της φυλακής της.",
+          "objective": "Πάρε το Big Key μετά τη νίκη επί του Ball and Chain Trooper.",
+          "completion_condition": "Ο Link αποκτά το Big Key.",
+          "rewards": [
+            "Big Key"
+          ],
+          "image_file": "images/8.png",
+          "image_caption": "Ο Link αποκτά το Big Key αφού νικήσει τον φρουρό",
+          "step_target": 500,
+          "route_summary": null,
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 8,
+          "image_capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Big Key, αφού έχει προηγηθεί η νίκη επί του Ball and Chain Trooper."
         },
         {
           "id": "ch01_story_09",
