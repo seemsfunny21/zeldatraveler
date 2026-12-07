@@ -1479,25 +1479,6 @@
         </div>
         <figcaption class="story-scene-caption" id="storySceneCaption">Η εικόνα της τρέχουσας σκηνής θα εμφανίζεται εδώ.</figcaption>
       </figure>
-      <section class="step-gate" id="stepGate">
-        <div class="step-gate-top"><span id="stepGateTitle">ΣΚΗΝΗ ΙΣΤΟΡΙΑΣ</span><span id="stepGateStatus">ΠΡΟΕΠΙΣΚΟΠΗΣΗ</span></div>
-        <div class="step-gate-number"><span id="stepGateRemaining">—</span></div>
-        <div class="step-gate-note" id="stepGateNote">Η αφήγηση προβάλλεται ανά σκηνή. Η πρόοδος με πραγματικά βήματα θα ενεργοποιηθεί μετά την επαλήθευση των διαδρομών.</div>
-        <div class="story-scene-controls">
-          <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
-          <span id="storySceneCounter">Σκηνή 1 / 1</span>
-          <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
-        </div>
-      </section>
-
-      <div class="mission-box">
-        <div class="excl-coin">!</div>
-        <div class="mission-text">
-          <strong id="missionTitle">Κύριος στόχος:</strong>
-          <span id="missionDesc">Βρες τη Zelda στο Hyrule Castle, ελευθέρωσέ την και ολοκλήρωσε τη διαφυγή προς το Sanctuary.</span>
-        </div>
-      </div>
-
 
       <section class="boss-panel" id="bossPanel" hidden>
         <div class="boss-panel-head">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>
@@ -1523,12 +1504,33 @@
           </div>
           <div class="boss-caveat" id="bossDifficultyNote"></div>
           <div class="boss-action-row">
-            <button class="boss-action-btn" id="bossFightBtn" type="button">ΞΕΚΙΝΑ ΤΗ ΜΑΧΗ</button>
-            <button class="boss-action-btn secondary" id="bossPrepareBtn" type="button">ΣΥΝΕΧΙΣΕ ΕΞΕΡΕΥΝΗΣΗ</button>
+            <button class="boss-action-btn" id="bossFightBtn" type="button">ΕΠΙΤΙΘΕΜΑΙ</button>
+            <button class="boss-action-btn secondary" id="bossPrepareBtn" type="button">ΟΧΙ ΑΚΟΜΗ · ΣΥΝΕΧΙΖΩ ΠΡΟΕΤΟΙΜΑΣΙΑ</button>
           </div>
           <div class="boss-message" id="bossMessage" role="status" aria-live="polite"></div>
         </div>
       </section>
+      <section class="step-gate" id="stepGate">
+        <div class="step-gate-top"><span id="stepGateTitle">ΣΚΗΝΗ ΙΣΤΟΡΙΑΣ</span><span id="stepGateStatus">ΠΡΟΕΠΙΣΚΟΠΗΣΗ</span></div>
+        <div class="step-gate-number"><span id="stepGateRemaining">—</span></div>
+        <div class="step-gate-note" id="stepGateNote">Η αφήγηση προβάλλεται ανά σκηνή. Η πρόοδος με πραγματικά βήματα θα ενεργοποιηθεί μετά την επαλήθευση των διαδρομών.</div>
+        <div class="story-scene-controls">
+          <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
+          <span id="storySceneCounter">Σκηνή 1 / 1</span>
+          <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
+        </div>
+      </section>
+
+      <div class="mission-box">
+        <div class="excl-coin">!</div>
+        <div class="mission-text">
+          <strong id="missionTitle">Κύριος στόχος:</strong>
+          <span id="missionDesc">Βρες τη Zelda στο Hyrule Castle, ελευθέρωσέ την και ολοκλήρωσε τη διαφυγή προς το Sanctuary.</span>
+        </div>
+      </div>
+
+
+
 
       <div class="demo-controls">
         <button class="demo-btn" id="prevQuestBtn">ΠΡΟΗΓΟΥΜΕΝΟ</button>
@@ -1660,7 +1662,7 @@
     storySceneImage.setAttribute("aria-label",ready?"Πάτησε για να συνεχίσεις την ιστορία":"Ολοκλήρωσε την αποστολή για να συνεχίσεις");
     storySceneCaption.textContent=scene.image_caption || scene.title;
     const gate=document.getElementById("stepGate");
-    gate.hidden=!!scene.final_scene;
+    gate.hidden=!!scene.final_scene || !!scene.boss_encounter;
     document.getElementById("stepGateTitle").textContent=scene.boss_encounter?"ΑΝΑΜΕΤΡΗΣΗ ΜΕ ΤΟΝ ΑΡΧΗΓΟ":"ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ";
     document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":"ΑΡΧΗΓΟΣ"):ready?"ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ";
     document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΠΑΤΗΣΕ ΓΙΑ ΣΥΝΕΧΕΙΑ":"ΕΤΟΙΜΑΣΟΥ ΓΙΑ ΜΑΧΗ"):target?(ready?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"";
@@ -1725,7 +1727,9 @@
     panel.hidden=false;
     const bossImg=document.getElementById("bossImage");
     const art=document.getElementById("bossArt");
-    art.hidden=true;
+    const isStoryBossScene=!!currentScene.boss_encounter;
+    art.hidden=isStoryBossScene;
+    art.style.display=isStoryBossScene?"none":"";
     document.getElementById("bossArtFallback").textContent=boss.name+" · ΣΤΙΓΜΙΟΤΥΠΟ ΕΚΚΡΕΜΕΙ";
     bossImg.hidden=true;
     bossImg.onerror=()=>{bossImg.hidden=true;art.classList.remove("has-image");};
