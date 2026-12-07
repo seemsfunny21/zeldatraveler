@@ -78,7 +78,7 @@
           "rewards": [],
           "event_ids": [],
           "image_number": 1,
-          "image_file": "images/1.png"
+          "image_file": "images/chapter-01/1.png"
         },
         {
           "id": "ch01_story_02",
@@ -91,7 +91,7 @@
           "rewards": [],
           "event_ids": [],
           "image_number": 2,
-          "image_file": "images/2.png"
+          "image_file": "images/chapter-01/2.png"
         },
         {
           "id": "ch01_story_03",
@@ -104,7 +104,7 @@
           "rewards": [],
           "event_ids": [],
           "image_number": 3,
-          "image_file": "images/3.png"
+          "image_file": "images/chapter-01/3.png"
         },
         {
           "id": "ch01_story_04",
@@ -120,7 +120,7 @@
           ],
           "event_ids": [],
           "image_number": 4,
-          "image_file": "images/4.png"
+          "image_file": "images/chapter-01/4.png"
         },
         {
           "id": "ch01_story_05",
@@ -133,7 +133,7 @@
           "rewards": [],
           "event_ids": [],
           "image_number": 5,
-          "image_file": "images/5.png"
+          "image_file": "images/chapter-01/5.png"
         },
         {
           "id": "ch01_story_06",
@@ -148,7 +148,7 @@
           ],
           "event_ids": [],
           "image_number": 6,
-          "image_file": "images/6.png"
+          "image_file": "images/chapter-01/6.png"
         },
         {
           "id": "ch01_story_08",
@@ -161,7 +161,7 @@
           "rewards": [],
           "event_ids": [],
           "image_number": 7,
-          "image_file": "images/7.png"
+          "image_file": "images/chapter-01/7.png"
         },
         {
           "id": "ch01_story_07",
@@ -176,7 +176,7 @@
           ],
           "event_ids": [],
           "image_number": 8,
-          "image_file": "images/8.png"
+          "image_file": "images/chapter-01/8.png"
         },
         {
           "id": "ch01_story_09",
@@ -191,7 +191,7 @@
           ],
           "event_ids": [],
           "image_number": 9,
-          "image_file": "images/9.png"
+          "image_file": "images/chapter-01/9.png"
         },
         {
           "id": "ch01_step_10",
