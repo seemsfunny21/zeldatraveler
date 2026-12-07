@@ -218,50 +218,50 @@ func _render_map() -> void:
 	map.configure(total, virtual_day, game_state.save_data.get("unlocked_locations", []))
 	body.add_child(map)
 
-	_add_heading("%s / %s ΒΗΜΑΤΑ" % [_format_number(total), _format_number(CAMPAIGN_TOTAL_STEPS)])
-	var campaign_progress := clampf(float(total) / float(CAMPAIGN_TOTAL_STEPS), 0.0, 1.0)
-	var campaign_bar := ProgressBar.new()
-	campaign_bar.custom_minimum_size = Vector2(0, 20)
-	campaign_bar.max_value = 100.0
-	campaign_bar.value = campaign_progress * 100.0
-	campaign_bar.show_percentage = true
-	body.add_child(campaign_bar)
-	_add_text("ΣΤΟΧΟΣ 30 ΗΜΕΡΩΝ · Ημέρα %02d / 30 · Βασικός ρυθμός 10.000 βήματα/ημέρα" % virtual_day)
-
+	_add_book_progress(total, virtual_day)
 	if opening_days.is_empty():
-		_add_heading("Οι πρώτες ημέρες δεν φορτώθηκαν")
+		_add_book_chapter("Το χρονικό δεν είναι διαθέσιμο", "ΑΡΧΕΙΟ ΙΣΤΟΡΙΑΣ")
+		_add_book_paragraph("Δεν ήταν δυνατή η φόρτωση των κεφαλαίων της περιπέτειας.")
 		return
+
 	var day_number := mini(virtual_day, opening_days.size())
 	var day_data: Dictionary = opening_days[day_number - 1]
-	_add_heading("ΗΜΕΡΑ %02d – %s" % [day_number, str(day_data.get("title", ""))])
-	_add_text(str(day_data.get("region", "")))
-	_add_text(str(day_data.get("description", "")))
+	_add_book_chapter("ΗΜΕΡΑ %02d" % day_number, str(day_data.get("title", "")).to_upper())
+	_add_book_meta(str(day_data.get("region", "")))
+	_add_book_paragraph(str(day_data.get("description", "")))
 
 	if day_number == 1:
-		_add_heading("Η ΙΣΤΟΡΙΑ ΤΗΣ ΠΡΩΤΗΣ ΝΥΧΤΑΣ")
-		_add_text("Άκουσε το τηλεπαθητικό κάλεσμα της Zelda. Ξεκίνα από το σπίτι σου, βρες τον θείο σου στο μυστικό πέρασμα, πάρε το σπαθί και την ασπίδα και μπες στο κάστρο για να τη σώσεις.")
+		_add_book_divider()
+		_add_book_section("Το κάλεσμα μέσα στη νύχτα")
+		_add_book_paragraph("Η φωνή της Zelda διαπερνά τη σιωπή. Ο Link αφήνει την ασφάλεια του σπιτιού του και ακολουθεί το κάλεσμα προς το κάστρο. Στο μυστικό πέρασμα θα συναντήσει τον θείο του, θα παραλάβει το σπαθί και την ασπίδα και θα συνεχίσει μέσα στο Hyrule Castle.")
+		_add_book_section("Οι σταθμοί της πρώτης αποστολής")
 		var milestones := [
-			{"steps":2000,"label":"Βρες τον τραυματισμένο θείο και πάρε το σπαθί"},
-			{"steps":3000,"label":"Μπες στο Hyrule Castle"},
-			{"steps":4000,"label":"Βρες το Boomerang"},
-			{"steps":6000,"label":"Βρες το Μεγάλο Κλειδί"},
-			{"steps":9000,"label":"Νίκησε τον φρουρό έξω από το κελί"},
-			{"steps":10000,"label":"Ελευθέρωσε τη Zelda"}
+			{"steps":2000,"label":"Ο τραυματισμένος θείος παραδίδει τον εξοπλισμό"},
+			{"steps":3000,"label":"Η πύλη του Hyrule Castle ανοίγει"},
+			{"steps":4000,"label":"Το Boomerang βρίσκεται στο κάστρο"},
+			{"steps":6000,"label":"Το Μεγάλο Κλειδί περνά στα χέρια σου"},
+			{"steps":9000,"label":"Ο φρουρός του κελιού αντιμετωπίζεται"},
+			{"steps":10000,"label":"Η Zelda ελευθερώνεται"}
 		]
 		for milestone in milestones:
 			var done := total >= int(milestone.steps)
-			_add_text(("%s  " % ("✓" if done else "○")) + str(milestone.label) + "  ·  %s βήματα" % _format_number(int(milestone.steps)))
+			_add_book_milestone(str(milestone.label), int(milestone.steps), done)
 	else:
-		var objectives: Array = day_data.get("objectives", [])
-		for objective in objectives:
-			_add_text("○  " + str(objective))
+		_add_book_divider()
+		_add_book_section("Στόχοι κεφαλαίου")
+		for objective in day_data.get("objectives", []):
+			_add_book_milestone(str(objective), total, false, false)
 
-	_add_heading("ΠΡΟΟΔΟΣ ΙΣΤΟΡΙΑΣ")
+	_add_book_divider()
+	_add_book_section("Το χρονικό της αποστολής")
 	var seen: Array = game_state.save_data.get("story_seen_events", [])
 	var pending := str(game_state.save_data.get("pending_story_event", ""))
 	for event in OPENING_STORY_EVENTS:
-		var status := "ΟΛΟΚΛΗΡΩΘΗΚΕ" if seen.has(event.id) else ("ΣΚΗΝΗ ΑΝΟΙΧΤΗ" if pending == str(event.id) else ("ΔΙΑΘΕΣΙΜΟ" if total >= int(event.steps) else "ΚΛΕΙΔΩΜΕΝΟ"))
-		_add_text("%s · %s" % [status, str(event.title)])
+		var done := seen.has(event.id)
+		var unlocked := total >= int(event.steps)
+		var status := "ΟΛΟΚΛΗΡΩΘΗΚΕ" if done else ("ΑΝΟΙΧΤΗ ΣΚΗΝΗ" if pending == str(event.id) else ("ΞΕΚΛΕΙΔΩΘΗΚΕ" if unlocked else "ΑΝΑΜΕΝΕΤΑΙ"))
+		_add_book_status(str(event.title), status, done or unlocked)
+	_add_book_footer("ΤΟ ΤΑΞΙΔΙ ΣΥΝΕΧΙΖΕΤΑΙ ΜΕ ΚΑΘΕ ΒΗΜΑ")
 
 
 func _load_opening_days() -> void:
@@ -315,19 +315,269 @@ func _render_active_dungeon(chapter_index: int, current_steps: int, required_ste
 
 
 func _render_items() -> void:
-	_add_heading("ΑΝΤΙΚΕΙΜΕΝΑ ΚΑΙ ΑΝΑΒΑΘΜΙΣΕΙΣ")
-	_add_heading("ΒΑΣΙΚΟΣ ΕΞΟΠΛΙΣΜΟΣ")
-	for item in registry.permanent_items:
-		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
-	_add_heading("ΑΝΑΒΑΘΜΙΣΕΙΣ")
-	for item in registry.equipment_upgrades:
-		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
-	_add_heading("ΜΠΟΥΚΑΛΙΑ")
-	for item in registry.bottles:
-		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
-	_add_heading("MAGIC / MEDALLIONS")
-	for item in registry.magic_and_medallions:
-		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+	_add_book_chapter("ΣΥΛΛΟΓΗ", "ΑΝΤΙΚΕΙΜΕΝΑ ΚΑΙ ΚΕΙΜΗΛΙΑ")
+	_add_book_paragraph("Κάθε αντικείμενο καταγράφεται στο ημερολόγιο όταν το αποκτάς στην περιπέτεια. Όσα δεν έχουν βρεθεί παραμένουν στη σκιά· όσα ανακαλύπτεις αποκαλύπτουν τα αυθεντικά τους χρώματα.")
+	_add_book_divider()
+	_add_book_section("Ο εξοπλισμός του ήρωα")
+	var all_items: Array = registry.permanent_items
+	_add_item_grid(all_items, 0)
+	_add_book_divider()
+	_add_book_section("Αναβαθμίσεις εξοπλισμού")
+	_add_item_grid(registry.equipment_upgrades, 20)
+	_add_book_divider()
+	_add_book_section("Μπουκάλια και μαγικά κειμήλια")
+	_add_item_grid(registry.bottles + registry.magic_and_medallions, 23)
+	_add_book_footer("Η ΣΥΛΛΟΓΗ ΣΟΥ ΕΝΗΜΕΡΩΝΕΤΑΙ ΑΥΤΟΜΑΤΑ ΑΠΟ ΤΗΝ ΠΡΟΟΔΟ ΤΗΣ ΙΣΤΟΡΙΑΣ")
+
+
+func _add_item_grid(items: Array, icon_offset: int) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	body.add_child(grid)
+	for i in range(items.size()):
+		var item: Dictionary = items[i]
+		var item_id := str(item.get("id", ""))
+		if item_id.is_empty() or item_id == "null":
+			item_id = _item_id_from_name(str(item.get("name", "")))
+		var owned := _has_item(item_id)
+		var tile := PanelContainer.new()
+		tile.custom_minimum_size = Vector2(0, 116)
+		var tile_style := StyleBoxFlat.new()
+		tile_style.bg_color = Color("#192b3a") if owned else Color("#101d2a")
+		tile_style.border_color = Color("#c6a45e") if owned else Color("#34414a")
+		tile_style.set_border_width_all(1)
+		tile_style.set_corner_radius_all(7)
+		tile.add_theme_stylebox_override("panel", tile_style)
+		grid.add_child(tile)
+		var content := VBoxContainer.new()
+		content.alignment = BoxContainer.ALIGNMENT_CENTER
+		content.add_theme_constant_override("separation", 3)
+		tile.add_child(content)
+		var icon := TextureRect.new()
+		icon.custom_minimum_size = Vector2(0, 68)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var texture := _get_item_texture(icon_offset + i)
+		if texture != null:
+			icon.texture = texture
+		icon.modulate = Color(1, 1, 1, 1) if owned else Color(0.27, 0.30, 0.33, 0.78)
+		content.add_child(icon)
+		var name := Label.new()
+		name.text = str(item.get("name", "Αντικείμενο"))
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name.add_theme_color_override("font_color", Color("#f0d99c") if owned else Color("#77818a"))
+		name.add_theme_font_size_override("font_size", 12)
+		content.add_child(name)
+		var state := Label.new()
+		state.text = "ΑΠΟΚΤΗΘΗΚΕ" if owned else "ΑΝΑΜΕΝΕΤΑΙ"
+		state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		state.add_theme_color_override("font_color", Color("#8bd6a4") if owned else Color("#69747d"))
+		state.add_theme_font_size_override("font_size", 9)
+		content.add_child(state)
+
+
+func _has_item(item_id: String) -> bool:
+	var inventory: Array = game_state.save_data.get("inventory", [])
+	return inventory.has(item_id) or game_state.save_data.get("completed_checklist", []).has(item_id)
+
+
+func _item_id_from_name(item_name: String) -> String:
+	var normalized := item_name.to_lower().replace("’", "").replace("'", "").replace(" ", "_").replace("-", "_")
+	return normalized.replace(":", "").replace("/", "")
+
+
+func _get_item_texture(index: int) -> Texture2D:
+	var source_path := "res://myphotos/items.png"
+	if not FileAccess.file_exists(source_path):
+		return null
+	var source := Image.new()
+	if source.load(source_path) != OK:
+		return null
+	var columns := 5
+	var icon_index := posmod(index, 20)
+	var col := icon_index % columns
+	var row := int(icon_index / columns)
+	var centers_x := [190, 310, 430, 550, 670]
+	var centers_y := [170, 275, 380, 480]
+	var region := Rect2i(Vector2i(int(centers_x[col]) - 38, int(centers_y[row]) - 38), Vector2i(76, 76))
+	region.position.x = clampi(region.position.x, 0, source.get_width() - region.size.x)
+	region.position.y = clampi(region.position.y, 0, source.get_height() - region.size.y)
+	var cropped := source.get_region(region)
+	for y in range(cropped.get_height()):
+		for x in range(cropped.get_width()):
+			var pixel := cropped.get_pixel(x, y)
+			if pixel.r < 0.10 and pixel.g < 0.10 and pixel.b < 0.10:
+				cropped.set_pixel(x, y, Color(0, 0, 0, 0))
+	return ImageTexture.create_from_image(cropped)
+
+
+func _add_book_progress(total: int, virtual_day: int) -> void:
+	var page := PanelContainer.new()
+	var page_style := StyleBoxFlat.new()
+	page_style.bg_color = Color("#efe4c8")
+	page_style.border_color = Color("#b99655")
+	page_style.set_border_width_all(2)
+	page_style.set_corner_radius_all(9)
+	page.add_theme_stylebox_override("panel", page_style)
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(page)
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 5)
+	inner.add_theme_constant_override("margin_left", 12)
+	inner.add_theme_constant_override("margin_right", 12)
+	inner.add_theme_constant_override("margin_top", 10)
+	inner.add_theme_constant_override("margin_bottom", 10)
+	page.add_child(inner)
+	var eyebrow := Label.new()
+	eyebrow.text = "ΤΟ ΗΜΕΡΟΛΟΓΙΟ ΤΟΥ ΗΡΩΑ"
+	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	eyebrow.add_theme_color_override("font_color", Color("#8c6b36"))
+	eyebrow.add_theme_font_size_override("font_size", 12)
+	inner.add_child(eyebrow)
+	var progress := Label.new()
+	progress.text = "%s  /  %s ΒΗΜΑΤΑ" % [_format_number(total), _format_number(CAMPAIGN_TOTAL_STEPS)]
+	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	progress.add_theme_color_override("font_color", Color("#302719"))
+	progress.add_theme_font_size_override("font_size", 21)
+	inner.add_child(progress)
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(0, 13)
+	bar.max_value = CAMPAIGN_TOTAL_STEPS
+	bar.value = clampi(total, 0, CAMPAIGN_TOTAL_STEPS)
+	bar.show_percentage = false
+	inner.add_child(bar)
+	var footer := Label.new()
+	footer.text = "ΣΤΟΧΟΣ 30 ΗΜΕΡΩΝ   ·   ΗΜΕΡΑ %02d / 30" % virtual_day
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer.add_theme_color_override("font_color", Color("#80633b"))
+	footer.add_theme_font_size_override("font_size", 11)
+	inner.add_child(footer)
+
+
+func _add_book_chapter(kicker: String, heading: String) -> void:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#efe4c8")
+	style.border_color = Color("#b99655")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(9)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 5)
+	column.add_theme_constant_override("margin_left", 14)
+	column.add_theme_constant_override("margin_right", 14)
+	column.add_theme_constant_override("margin_top", 12)
+	column.add_theme_constant_override("margin_bottom", 12)
+	panel.add_child(column)
+	var small := Label.new()
+	small.text = kicker
+	small.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	small.add_theme_color_override("font_color", Color("#99743b"))
+	small.add_theme_font_size_override("font_size", 12)
+	column.add_child(small)
+	var title := Label.new()
+	title.text = heading
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_color_override("font_color", Color("#302719"))
+	title.add_theme_font_size_override("font_size", 23)
+	column.add_child(title)
+
+
+func _add_book_section(value: String) -> void:
+	var label := Label.new()
+	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Color("#78572c"))
+	label.add_theme_font_size_override("font_size", 18)
+	body.add_child(label)
+
+
+func _add_book_paragraph(value: String) -> void:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#e8dcc0")
+	style.border_color = Color("#d0bd95")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	panel.add_theme_stylebox_override("panel", style)
+	body.add_child(panel)
+	var label := Label.new()
+	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Color("#3d3428"))
+	label.add_theme_font_size_override("font_size", 17)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.add_theme_constant_override("margin_left", 12)
+	label.add_theme_constant_override("margin_right", 12)
+	label.add_theme_constant_override("margin_top", 10)
+	label.add_theme_constant_override("margin_bottom", 10)
+	panel.add_child(label)
+
+
+func _add_book_meta(value: String) -> void:
+	var label := Label.new()
+	label.text = "✦  " + value + "  ✦"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", Color("#d8bd7d"))
+	label.add_theme_font_size_override("font_size", 13)
+	body.add_child(label)
+
+
+func _add_book_divider() -> void:
+	var line := ColorRect.new()
+	line.color = Color("#9c7a43")
+	line.custom_minimum_size = Vector2(0, 1)
+	body.add_child(line)
+
+
+func _add_book_milestone(value: String, steps: int, done: bool, show_steps: bool = true) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var marker := Label.new()
+	marker.text = "✦" if done else "◇"
+	marker.add_theme_color_override("font_color", Color("#a17b39") if done else Color("#77818a"))
+	marker.add_theme_font_size_override("font_size", 17)
+	row.add_child(marker)
+	var label := Label.new()
+	label.text = value + ("  ·  %s βήματα" % _format_number(steps) if show_steps else "")
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Color("#e9dcbf") if done else Color("#c3cbd0"))
+	label.add_theme_font_size_override("font_size", 15)
+	row.add_child(label)
+	body.add_child(row)
+
+
+func _add_book_status(value: String, status: String, unlocked: bool) -> void:
+	var row := HBoxContainer.new()
+	var title := Label.new()
+	title.text = value
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_color_override("font_color", Color("#e8d9b6") if unlocked else Color("#7d8992"))
+	title.add_theme_font_size_override("font_size", 14)
+	row.add_child(title)
+	var state := Label.new()
+	state.text = status
+	state.add_theme_color_override("font_color", Color("#9bd0a7") if unlocked else Color("#77818a"))
+	state.add_theme_font_size_override("font_size", 10)
+	row.add_child(state)
+	body.add_child(row)
+
+
+func _add_book_footer(value: String) -> void:
+	var label := Label.new()
+	label.text = "—  " + value + "  —"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", Color("#d3b775"))
+	label.add_theme_font_size_override("font_size", 11)
+	body.add_child(label)
 
 
 func _render_quests() -> void:
