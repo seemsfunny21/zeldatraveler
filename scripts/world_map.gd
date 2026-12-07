@@ -69,7 +69,7 @@ func _draw() -> void:
 	for tree in [Vector2(38,42),Vector2(82,25),Vector2(132,48),Vector2(180,28),Vector2(35,105),Vector2(85,125),Vector2(140,105),Vector2(190,85),Vector2(55,330),Vector2(105,365),Vector2(160,315),Vector2(570,330),Vector2(610,370)]:
 		_rect(tree.x, tree.y, 13, 13, Color("#1b4b32"))
 		_rect(tree.x+3, tree.y+3, 7, 7, Color("#3d8a4c"))
-	# Roads: Link's House -> Castle -> Sanctuary -> Kakariko -> Eastern Palace.
+	# Opening route: Link's House -> Castle -> Sanctuary -> Kakariko -> Sahasrahla -> Eastern Palace.
 	var route := PackedVector2Array([Vector2(405,278),Vector2(325,190),Vector2(225,130),Vector2(115,215),Vector2(430,170),Vector2(500,120)])
 	_line(route, Color("#705b3d"), 13)
 	_line(route, PATH, 8)
@@ -110,13 +110,6 @@ func _draw() -> void:
 	_label("EASTERN PALACE", 455, 75)
 	_label("DESERT OF MYSTERY", 12, 410)
 	_label("LAKE HYLIA", 405, 355)
-	_rect(392, 265, 26, 20, Color("#d8c49a"))
-	_poly(PackedVector2Array([Vector2(388,266),Vector2(405,251),Vector2(422,266)]),Color("#8d5140"))
-	_rect(402, 273, 7, 12, Color("#624b3c"))
-	_rect(426, 158, 26, 19, Color("#d8c49a"))
-	_poly(PackedVector2Array([Vector2(422,159),Vector2(439,145),Vector2(456,159)]),Color("#8d5140"))
-	_rect(436, 166, 7, 11, Color("#624b3c"))
-	_label("SAHASRAHLA", 415, 143)
 	_rect(392, 265, 26, 20, Color("#d8c49a"))
 	_poly(PackedVector2Array([Vector2(388,266),Vector2(405,251),Vector2(422,266)]),Color("#8d5140"))
 	_rect(402, 273, 7, 12, Color("#624b3c"))
