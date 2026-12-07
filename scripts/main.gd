@@ -199,20 +199,12 @@ func _render_map() -> void:
 	var total := int(game_state.save_data.get("total_steps", 0))
 	var daily_target := maxi(1, int(game_state.save_data.get("daily_target", 10000.0)))
 	var virtual_day := clampi(int(floor(float(total) / float(daily_target))) + 1, 1, 30)
-	_add_heading("LIGHT WORLD · ΑΥΘΕΝΤΙΚΟΣ ΧΑΡΤΗΣ SNES")
-	_add_text("Η παλιά σχηματική απεικόνιση αφαιρέθηκε από την κύρια οθόνη επειδή δεν αντιστοιχούσε στη γεωγραφία του παιχνιδιού. Άνοιξε τον ανασυντεθειμένο χάρτη 8×8 από τα πραγματικά tiles και palettes του SNES.")
-	var source_map_button := Button.new()
-	source_map_button.text = "ΑΝΟΙΓΜΑ ΑΥΘΕΝΤΙΚΟΥ LIGHT WORLD MAP"
-	source_map_button.custom_minimum_size = Vector2(0, 58)
-	source_map_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	source_map_button.pressed.connect(func(): OS.shell_open("https://zelda.mtwildwood.net/a-link-to-the-past/map/"))
-	body.add_child(source_map_button)
-	var manual_map_button := Button.new()
-	manual_map_button.text = "ΧΑΡΤΗΣ ΚΑΙ ΠΕΡΙΟΧΕΣ ΣΤΟ ΕΓΧΕΙΡΙΔΙΟ SNES"
-	manual_map_button.custom_minimum_size = Vector2(0, 50)
-	manual_map_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	manual_map_button.pressed.connect(func(): OS.shell_open("https://zelda.mtwildwood.net/a-link-to-the-past/manual/"))
-	body.add_child(manual_map_button)
+	var map := WorldMapScript.new()
+	map.custom_minimum_size = Vector2(0, 500)
+	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map.configure(int(float(total) * 10000.0 / float(daily_target)), virtual_day, game_state.save_data.get("unlocked_locations", []))
+	body.add_child(map)
+	_add_text("Ανακατασκευή Light World · διάταξη 8×8 οθονών · πρωτότυπα γραφικά βασισμένα στη γεωγραφία του SNES")
 
 	_add_text("Ημέρα %d / 30  ·  %s βήματα ανά προσωπική ημέρα" % [virtual_day, _format_number(daily_target)])
 	var campaign_budget := daily_target * 30
