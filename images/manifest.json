@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "folder": "images/",
+  "source_video": "https://www.youtube.com/watch?v=uRbc2kDhZ0s",
+  "status": "DIRECT_VIDEO_FRAME_EXTRACTION_NOT_AVAILABLE",
+  "usage": "Αποθήκευσε εδώ μόνο στιγμιότυπα που έχουν ληφθεί και ελεγχθεί από το παρεχόμενο βίντεο. Μην χρησιμοποιείς αναζήτηση εικόνων ως υποκατάστατο των συγκεκριμένων καρέ.",
+  "folders": {"scenes":"images/scenes/","bosses":"images/bosses/","items":"images/items/","locations":"images/locations/"},
+  "pending_scenes": [
+    {"id":"ch01_house_storm","path":"images/scenes/ch01-house-storm.png","verified":false},
+    {"id":"ch01_uncle_leaves","path":"images/scenes/ch01-uncle-leaves.png","verified":false},
+    {"id":"ch01_castle_guards","path":"images/scenes/ch01-castle-guards.png","verified":false},
+    {"id":"ch01_secret_well","path":"images/scenes/ch01-secret-well.png","verified":false},
+    {"id":"ch01_uncle_meeting","path":"images/scenes/ch01-uncle-meeting.png","verified":false},
+    {"id":"ch01_castle_escape","path":"images/scenes/ch01-castle-escape.png","verified":false}
+  ],
+  "pending_bosses": [
+    {"id":"armos_knights","path":"images/bosses/armos-knights.png","verified":false},
+    {"id":"lanmolas","path":"images/bosses/lanmolas.png","verified":false},
+    {"id":"moldorm","path":"images/bosses/moldorm.png","verified":false},
+    {"id":"agahnim_1","path":"images/bosses/agahnim.png","verified":false},
+    {"id":"helmasaur_king","path":"images/bosses/helmasaur-king.png","verified":false},
+    {"id":"arrghus","path":"images/bosses/arrghus.png","verified":false},
+    {"id":"mothula","path":"images/bosses/mothula.png","verified":false},
+    {"id":"blind","path":"images/bosses/blind.png","verified":false},
+    {"id":"kholdstare","path":"images/bosses/kholdstare.png","verified":false},
+    {"id":"vitreous","path":"images/bosses/vitreous.png","verified":false},
+    {"id":"trinexx","path":"images/bosses/trinexx.png","verified":false},
+    {"id":"agahnim_2","path":"images/bosses/agahnim-2.png","verified":false},
+    {"id":"ganon","path":"images/bosses/ganon.png","verified":false}
+  ]
+}
