@@ -3,7 +3,7 @@
   "game": "The Legend of Zelda: A Link to the Past",
   "edition": "SNES 1991",
   "language": "el",
-  "status": "CHAPTER_01_BOSS_IMAGE_NUMERIC_REFERENCE",
+  "status": "CHAPTER_01_BOSS_NUMERIC_IMAGE_07_BEFORE_BIG_KEY",
   "rules": {
     "intro_bosses_count": 2,
     "intro_boss_base_probability": 85,
@@ -22,11 +22,11 @@
       "id": "ball_chain_trooper",
       "chapter": 1,
       "name": "Ball and Chain Trooper",
-      "image": "images/8.png",
+      "image": "images/7.png",
       "heart_target": 3,
       "phase": "intro",
       "helpful_items": [],
-      "image_number": 8
+      "image_number": 7
     },
     {
       "id": "armos_knights",
