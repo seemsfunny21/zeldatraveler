@@ -1345,6 +1345,7 @@
     #tab-settings .story-copy { font-size: 16px; line-height: 1.8; }
   }
 
+  #storyLine1, #storyLine2 { white-space: pre-line; }
 </style>
 </head>
 <body>
@@ -1835,6 +1836,7 @@
 
     document.getElementById("prevQuestBtn").disabled = activeQuestIndex === 0;
     document.getElementById("nextQuestBtn").disabled = activeQuestIndex === QUESTS.length - 1;
+    renderStoryScene();
   }
 
   function renderInventory() {
