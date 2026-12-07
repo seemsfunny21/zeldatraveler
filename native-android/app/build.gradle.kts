@@ -5,7 +5,7 @@ plugins {
 }
 android {
     namespace = "com.seemsfunny21.zeldatraveler"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.seemsfunny21.zeldatraveler"
         minSdk = 26
