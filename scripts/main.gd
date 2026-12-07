@@ -441,3 +441,96 @@ func _toggle_check_item(item_id: String) -> void:
 
 func _format_number(value: int) -> String:
 	return String.num_int64(value)
+
+
+
+func _update_story_events() -> void:
+	if active_section != "map":
+		return
+	var pending := str(game_state.save_data.get("pending_story_event", ""))
+	if not pending.is_empty():
+		if story_popup_layer == null:
+			for event in OPENING_STORY_EVENTS:
+				if str(event.id) == pending:
+					_show_story_popup(event)
+					return
+		return
+	var total := int(game_state.save_data.get("total_steps", 0))
+	var seen: Array = game_state.save_data.get("story_seen_events", [])
+	for event in OPENING_STORY_EVENTS:
+		if total >= int(event.steps) and not seen.has(str(event.id)):
+			game_state.save_data["pending_story_event"] = str(event.id)
+			game_state.save()
+			_show_story_popup(event)
+			return
+
+
+func _show_story_popup(event: Dictionary) -> void:
+	if story_popup_layer != null:
+		return
+	story_popup_layer = CanvasLayer.new()
+	story_popup_layer.layer = 30
+	add_child(story_popup_layer)
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	story_popup_layer.add_child(overlay)
+	var dim := ColorRect.new()
+	dim.color = Color(0.015, 0.025, 0.04, 0.92)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.05
+	panel.anchor_right = 0.95
+	panel.anchor_top = 0.18
+	panel.anchor_bottom = 0.82
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color("#15283a")
+	panel_style.border_color = Color("#d0ae62")
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(8)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	overlay.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	panel.add_child(column)
+	var heading := Label.new()
+	heading.text = str(event.title)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heading.add_theme_color_override("font_color", Color("#ffe4a0"))
+	heading.add_theme_font_size_override("font_size", 22)
+	column.add_child(heading)
+	var scene_card = StorySceneCardScript.new()
+	scene_card.custom_minimum_size = Vector2(0, 270)
+	scene_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scene_card.configure(str(event.id), str(event.title), str(event.detail))
+	scene_card.tapped.connect(_dismiss_story_popup)
+	column.add_child(scene_card)
+	var detail := Label.new()
+	detail.text = str(event.detail)
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	detail.add_theme_color_override("font_color", Color("#e0e7e8"))
+	detail.add_theme_font_size_override("font_size", 16)
+	column.add_child(detail)
+	var hint := Label.new()
+	hint.text = "Πάτησε πάνω στην εικόνα για να συνεχίσεις"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_color_override("font_color", Color("#d7bd77"))
+	column.add_child(hint)
+
+
+func _dismiss_story_popup() -> void:
+	var pending := str(game_state.save_data.get("pending_story_event", ""))
+	if pending.is_empty():
+		return
+	var seen: Array = game_state.save_data.get("story_seen_events", [])
+	if not seen.has(pending):
+		seen.append(pending)
+	game_state.save_data["story_seen_events"] = seen
+	game_state.save_data["pending_story_event"] = ""
+	game_state.save()
+	if story_popup_layer != null:
+		story_popup_layer.queue_free()
+		story_popup_layer = null
+	_refresh()
