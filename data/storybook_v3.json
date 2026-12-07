@@ -30,27 +30,25 @@
           "title": "Η νύχτα της Zelda",
           "story": "Μέσα στη νύχτα, ο Link ξυπνά από την απελπισμένη τηλεπαθητική έκκληση της πριγκίπισσας Zelda. Εκείνη κρατείται αιχμάλωτη στο Hyrule Castle. Ο θείος του Link έχει ήδη ξεκινήσει για το κάστρο, μα ο Link αποφασίζει να τον ακολουθήσει.",
           "objective": "Βγες από το σπίτι και ξεκίνα για το κάστρο.",
-          "route_summary": null,
-          "completion_condition": "Βγες από το σπίτι και ξεκίνα για το κάστρο.",
+          "completion_condition": "Ο Link ξεκινά για το Hyrule Castle.",
           "rewards": [
             "Lamp"
           ],
           "image_file": null,
-          "image_caption": null,
           "step_target": null,
+          "route_summary": null,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
         },
         {
           "id": "ch01_story_02",
           "title": "Το κρυφό άνοιγμα",
-          "story": "Η κύρια είσοδος του κάστρου φυλάσσεται από στρατιώτες. Ο Link αναζητά έναν κρυφό τρόπο να μπει και ανακαλύπτει ένα άνοιγμα έξω από τα τείχη. Χωρίς να γνωρίζει τι τον περιμένει από κάτω, πηδά στο σκοτεινό πέρασμα.",
+          "story": "Η κύρια είσοδος του κάστρου φυλάσσεται από στρατιώτες. Ο Link ανακαλύπτει ένα κρυφό άνοιγμα έξω από τα τείχη και πηδά στο σκοτεινό πέρασμα που οδηγεί κάτω από το κάστρο.",
           "objective": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
-          "route_summary": null,
-          "completion_condition": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
+          "completion_condition": "Ο Link μπαίνει στο μυστικό πέρασμα.",
           "rewards": [],
           "image_file": null,
-          "image_caption": null,
           "step_target": null,
+          "route_summary": null,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
         },
         {
@@ -58,15 +56,14 @@
           "title": "Ο θείος του Link",
           "story": "Μέσα στο σκοτάδι, ο Link βρίσκει τον θείο του βαριά τραυματισμένο. Ο θείος του δεν μπορεί να συνεχίσει και του εμπιστεύεται το σπαθί και την ασπίδα του. Τώρα η αποστολή της διάσωσης περνά στα χέρια του Link.",
           "objective": "Πάρε το σπαθί και την ασπίδα και συνέχισε προς το κάστρο.",
-          "route_summary": null,
-          "completion_condition": "Πάρε το σπαθί και την ασπίδα και συνέχισε προς το κάστρο.",
+          "completion_condition": "Ο Link παίρνει τον εξοπλισμό του θείου του.",
           "rewards": [
             "Fighter's Sword",
             "Fighter's Shield"
           ],
           "image_file": null,
-          "image_caption": null,
           "step_target": null,
+          "route_summary": null,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
         },
         {
@@ -74,59 +71,55 @@
           "title": "Οι διαβολικοί φρουροί και το μπούμερανγκ",
           "story": "Οι διάδρομοι του κάστρου είναι γεμάτοι επικίνδυνους φρουρούς. Ο Link τους αντιμετωπίζει και ανακαλύπτει ένα μπούμερανγκ, ένα χρήσιμο όπλο που μπορεί να ακινητοποιεί τους αντιπάλους από απόσταση.",
           "objective": "Πέρασε τους φρουρούς και βρες το μπούμερανγκ.",
-          "route_summary": null,
-          "completion_condition": "Πέρασε τους φρουρούς και βρες το μπούμερανγκ.",
+          "completion_condition": "Ο Link αποκτά το Boomerang.",
           "rewards": [
             "Boomerang"
           ],
           "image_file": null,
-          "image_caption": null,
           "step_target": null,
+          "route_summary": null,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
         },
         {
           "id": "ch01_story_05",
-          "title": "Το μεγάλο κλειδί",
-          "story": "Βαθύτερα στο κάστρο, ο Link βρίσκει το μεγάλο κλειδί που ανοίγει την πόρτα της φυλακής. Όμως η Zelda δεν είναι ακόμη ελεύθερη· ένας πανίσχυρος φρουρός στέκεται ανάμεσα σε εκείνη και τη σωτηρία.",
-          "objective": "Νίκησε τον φρουρό και πάρε το μεγάλο κλειδί.",
-          "route_summary": null,
-          "completion_condition": "Νίκησε τον φρουρό και πάρε το μεγάλο κλειδί.",
+          "title": "Ο φρουρός της Zelda και το μεγάλο κλειδί",
+          "story": "Μπροστά στο κελί της Zelda στέκεται ο Ball and Chain Trooper. Ο Link πρέπει πρώτα να νικήσει τον πανίσχυρο φρουρό. Όταν εκείνος πέφτει, ο Link παίρνει το μεγάλο κλειδί που ανοίγει την πόρτα της φυλακής.",
+          "objective": "Νίκησε τον Ball and Chain Trooper και πάρε το μεγάλο κλειδί.",
+          "completion_condition": "Ο φρουρός έχει νικηθεί και το Big Key έχει αποκτηθεί.",
           "rewards": [
             "Big Key"
           ],
           "image_file": null,
-          "image_caption": null,
           "step_target": null,
+          "route_summary": null,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
         },
         {
           "id": "ch01_story_06",
-          "title": "Η διάσωση της πριγκίπισσας",
-          "story": "Ο Link αντιμετωπίζει τον Ball and Chain Trooper, τον φρουρό που προστατεύει το κελί της Zelda. Μετά τη νίκη, ανοίγει την πόρτα και ελευθερώνει την πριγκίπισσα. Η πρώτη μεγάλη δοκιμασία έχει ολοκληρωθεί.",
-          "objective": "Νίκησε τον αρχηγό και ελευθέρωσε τη Zelda.",
-          "route_summary": null,
-          "completion_condition": "Νίκησε τον αρχηγό και ελευθέρωσε τη Zelda.",
+          "title": "Η διάσωση της Zelda",
+          "story": "Με το μεγάλο κλειδί στα χέρια του, ο Link ανοίγει το κελί και ελευθερώνει την πριγκίπισσα. Η Zelda είναι επιτέλους ασφαλής, όμως οι δυο τους πρέπει ακόμη να ξεφύγουν από το κάστρο.",
+          "objective": "Άνοιξε το κελί και ελευθέρωσε τη Zelda.",
+          "completion_condition": "Η Zelda ακολουθεί τον Link.",
           "rewards": [
             "Zelda rescued"
           ],
           "image_file": null,
-          "image_caption": null,
           "step_target": null,
+          "route_summary": null,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
         },
         {
           "id": "ch01_story_07",
           "title": "Η μυστική έξοδος",
-          "story": "Ο Link και η Zelda πρέπει να ξεφύγουν από το κάστρο. Ακολουθούν ένα κρυφό πέρασμα κάτω από τον θρόνο και διασχίζουν τις σκοτεινές κατακόμβες. Τελικά φτάνουν στο Sanctuary, όπου η Zelda βρίσκει καταφύγιο και ο Link ετοιμάζεται για τη μεγαλύτερη περιπέτεια που τον περιμένει.",
+          "story": "Ο Link και η Zelda ανακαλύπτουν ένα κρυφό πέρασμα κάτω από τον θρόνο. Διασχίζουν τις σκοτεινές κατακόμβες και τους υπονόμους, ώσπου φτάνουν στο Sanctuary. Η Zelda βρίσκει καταφύγιο και ο Link ετοιμάζεται για τη μεγαλύτερη περιπέτεια που τον περιμένει.",
           "objective": "Οδήγησε τη Zelda με ασφάλεια στο Sanctuary.",
-          "route_summary": null,
-          "completion_condition": "Οδήγησε τη Zelda με ασφάλεια στο Sanctuary.",
+          "completion_condition": "Η Zelda φτάνει στο Sanctuary και ο Link συνεχίζει την αποστολή του.",
           "rewards": [
             "Heart Container"
           ],
           "image_file": null,
-          "image_caption": null,
           "step_target": null,
+          "route_summary": null,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
         }
       ]
