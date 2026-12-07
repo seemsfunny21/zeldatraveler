@@ -37,4 +37,12 @@
 - Do not advertise a 100% run until every Phase A acceptance item is verified.
 
 ## Current implementation boundary
-The existing campaign_v1.json, dungeons_v1.json and GDScript prototype contain legacy step thresholds and three summarized dungeon stage routes. They are preserved during the content audit to avoid breaking the current build. They are not yet the canonical room/route database. The audit manifests added alongside this roadmap explicitly distinguish verified reference counts from still-unverified room geometry and connectivity.
+
+- `index.html` is the current mobile-first interface prototype. Its chapter card is now data-driven from `data/quest_index_v1.json`.
+- `data/quest_index_v1.json` contains the 13 canonical main-story chapter summaries and five named optional checklist highlights. It is a story/objective index, not a room-by-room walkthrough.
+- The quest index deliberately contains no step thresholds, route coordinates, estimated distances, or automatic completion rules.
+- `data/dungeon_audit_v1.json` and `data/world_map_manifest_v1.json` remain audit manifests. Dungeon room geometry and overworld feature/connection coordinates are still pending.
+- The map marker and route line are hidden until verified map coordinates and connections are available. The step/distance display remains uncalculated until the separate adapter phase.
+- The previous prototype's fixed step targets and invented chapter rewards are no longer used by the HTML interface.
+
+The current state is a connected HTML + canonical quest-data prototype, not yet a complete playable recreation. Room-by-room dungeon content, exact overworld routes, NPC/event triggers, item acquisition records, and verified completion logic remain to be built.
