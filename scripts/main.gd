@@ -16,10 +16,9 @@ const OPENING_STORY_EVENTS := [
 
 const NAV_ITEMS := [
 	{"id":"map","label":"ΧΑΡΤΗΣ"},
-	{"id":"items","label":"START"},
-	{"id":"quests","label":"ΑΠΟΣΤΟΛΕΣ"},
-	{"id":"side_quests","label":"SIDE-QUESTS"},
-	{"id":"dialogues","label":"ΧΡΟΝΙΚΟ"}
+	{"id":"items","label":"ΑΝΤΙΚΕΙΜΕΝΑ"},
+	{"id":"dialogues","label":"ΙΣΤΟΡΙΑ"},
+	{"id":"settings","label":"ΡΥΘΜΙΣΕΙΣ"}
 ]
 
 var active_section := "map"
@@ -263,18 +262,19 @@ func _refresh() -> void:
 	var index := int(game_state.save_data.get("active_quest_index", 0))
 	var chapters: Array = registry.chapters
 	var complete_count := mini(index, chapters.size())
-	title_label.text = "ΚΕΦΑΛΑΙΑ %d / %d  ·  ΣΥΝΟΛΙΚΑ ΒΗΜΑΤΑ %s" % [complete_count, chapters.size(), _format_number(total)]
-	status_label.text = "Ημερήσιος στόχος προσαρμογής: %s βήματα  ·  έκδοση περιεχομένου %d" % [_format_number(target), int(registry.campaign.get("content_version", 1))]
+	title_label.text = "ZELDA TRAVELER"
+	var daily_target := maxi(1, target)
+	var virtual_day := clampi(int(floor(float(total) / float(daily_target))) + 1, 1, 30)
+	status_label.text = "%s / %s ΒΗΜΑΤΑ  ·  ΗΜΕΡΑ %02d / 30" % [_format_number(total), _format_number(CAMPAIGN_TOTAL_STEPS), virtual_day]
 	if index < chapters.size():
 		var chapter: Dictionary = chapters[index]
 		var required := int(game_state.save_data.get("active_quest_required_steps", 0))
 		var current := int(game_state.save_data.get("active_quest_progress", 0))
-		progress_bar.max_value = maxi(1, required)
-		progress_bar.value = current
-		title_label.text += "  ·  %d%%" % int(100.0 * float(current) / float(maxi(1, required)))
+		progress_bar.max_value = CAMPAIGN_TOTAL_STEPS
+		progress_bar.value = clampi(total, 0, CAMPAIGN_TOTAL_STEPS)
 	else:
-		progress_bar.max_value = 1
-		progress_bar.value = 1
+		progress_bar.max_value = CAMPAIGN_TOTAL_STEPS
+		progress_bar.value = CAMPAIGN_TOTAL_STEPS
 	_render_section()
 	if active_section == "map":
 		_update_story_events()
@@ -319,17 +319,48 @@ func _render_section() -> void:
 		"quests": _render_quests()
 		"side_quests": _render_side_quests()
 		"dialogues": _render_dialogues()
+		"settings": _render_settings()
 
 
 func _render_map() -> void:
 	var total := int(game_state.save_data.get("total_steps", 0))
 	var daily_target := maxi(1, int(game_state.save_data.get("daily_target", 10000.0)))
 	var virtual_day := clampi(int(floor(float(total) / float(daily_target))) + 1, 1, 30)
+	var map_frame := PanelContainer.new()
+	map_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var frame_style := StyleBoxFlat.new()
+	frame_style.bg_color = Color("#0b1722")
+	frame_style.border_color = Color("#c5a15b")
+	frame_style.set_border_width_all(2)
+	frame_style.set_corner_radius_all(18)
+	frame_style.shadow_color = Color(0, 0, 0, 0.42)
+	frame_style.shadow_size = 14
+	frame_style.content_margin_left = 7
+	frame_style.content_margin_right = 7
+	frame_style.content_margin_top = 7
+	frame_style.content_margin_bottom = 7
+	map_frame.add_theme_stylebox_override("panel", frame_style)
+	body.add_child(map_frame)
+	var map_column := VBoxContainer.new()
+	map_column.add_theme_constant_override("separation", 6)
+	map_frame.add_child(map_column)
+	var map_title := Label.new()
+	map_title.text = "HYRULE  ·  WORLD MAP"
+	map_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	map_title.add_theme_color_override("font_color", Color("#e8cb87"))
+	map_title.add_theme_font_size_override("font_size", 13)
+	map_column.add_child(map_title)
+	var map_subtitle := Label.new()
+	map_subtitle.text = "ΑΦΕΤΗΡΙΑ: KAKARIKO VILLAGE"
+	map_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	map_subtitle.add_theme_color_override("font_color", Color("#9fb3bd"))
+	map_subtitle.add_theme_font_size_override("font_size", 10)
+	map_column.add_child(map_subtitle)
 	var map := WorldMapScript.new()
-	map.custom_minimum_size = Vector2(0, 480)
+	map.custom_minimum_size = Vector2(0, 430)
 	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	map.configure(total, virtual_day, game_state.save_data.get("unlocked_locations", []))
-	body.add_child(map)
+	map_column.add_child(map)
 
 	_add_book_progress(total, virtual_day)
 	if opening_days.is_empty():
@@ -428,15 +459,30 @@ func _render_active_dungeon(chapter_index: int, current_steps: int, required_ste
 
 
 func _render_items() -> void:
-	_add_book_chapter("START  ·  SNES 1991", "ΤΟ ΣΑΚΙΔΙΟ ΤΟΥ ΗΡΩΑ")
+	_add_book_chapter("Η ΣΥΛΛΟΓΗ ΤΟΥ ΗΡΩΑ  ·  SNES 1991", "ΤΑ ΑΝΤΙΚΕΙΜΕΝΑ ΤΟΥ HYRULE")
 	_add_book_paragraph("Η συλλογή σου, όπως ακριβώς τη θυμάσαι από το Hyrule. Τα αντικείμενα που δεν έχεις ανακαλύψει μένουν στη σκιά. Κάθε εύρεση αποκαλύπτει το αυθεντικό της χρώμα στη θέση του.")
 	var inventory: Array = game_state.save_data.get("inventory", [])
 	var checklist: Array = game_state.save_data.get("completed_checklist", [])
+	var atlas_frame := PanelContainer.new()
+	atlas_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var atlas_style := StyleBoxFlat.new()
+	atlas_style.bg_color = Color("#0a1119")
+	atlas_style.border_color = Color("#c5a15b")
+	atlas_style.set_border_width_all(2)
+	atlas_style.set_corner_radius_all(16)
+	atlas_style.shadow_color = Color(0, 0, 0, 0.38)
+	atlas_style.shadow_size = 12
+	atlas_style.content_margin_left = 5
+	atlas_style.content_margin_right = 5
+	atlas_style.content_margin_top = 5
+	atlas_style.content_margin_bottom = 5
+	atlas_frame.add_theme_stylebox_override("panel", atlas_style)
+	body.add_child(atlas_frame)
 	var atlas := ItemAtlasViewScript.new()
 	atlas.custom_minimum_size = Vector2(0, 700)
 	atlas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	atlas.configure(inventory, checklist)
-	body.add_child(atlas)
+	atlas_frame.add_child(atlas)
 	var count_label := Label.new()
 	count_label.text = "%d ΑΝΤΙΚΕΙΜΕΝΑ ΑΠΟΚΤΗΘΗΚΑΝ  ·  Η ΣΥΛΛΟΓΗ ΣΟΥ ΜΕΓΑΛΩΝΕΙ ΜΕ ΚΑΘΕ ΒΗΜΑ" % inventory.size()
 	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -444,7 +490,7 @@ func _render_items() -> void:
 	count_label.add_theme_color_override("font_color", Color("#e4c77e"))
 	count_label.add_theme_font_size_override("font_size", 12)
 	body.add_child(count_label)
-	_add_book_footer("ΠΑΤΗΣΕ START ΚΑΙ ΣΥΝΕΧΙΣΕ ΤΗΝ ΠΕΡΙΠΕΤΕΙΑ")
+	_add_book_footer("ΚΑΘΕ ΑΝΤΙΚΕΙΜΕΝΟ ΑΠΟΚΑΛΥΠΤΕΤΑΙ ΟΤΑΝ ΤΟ ΑΠΟΚΤΗΣΕΙΣ")
 
 func _add_item_grid(items: Array, icon_offset: int) -> void:
 	var grid := GridContainer.new()
@@ -776,6 +822,27 @@ func _render_side_quests() -> void:
 	_add_heading("STORY MILESTONES")
 	for item in registry.story_milestones:
 		_add_check_item(str(item.get("id", "")), str(item.get("name", "")))
+
+
+
+func _render_settings() -> void:
+	var total := int(game_state.save_data.get("total_steps", 0))
+	var daily_target := int(game_state.save_data.get("daily_target", 10000))
+	_add_book_chapter("ZELDA TRAVELER  ·  SYSTEM", "ΡΥΘΜΙΣΕΙΣ")
+	_add_book_meta("Η ΠΡΟΣΩΠΙΚΗ ΣΟΥ ΠΕΡΙΠΕΤΕΙΑ")
+	_add_book_section("ΣΥΓΧΡΟΝΙΣΜΟΣ ΒΗΜΑΤΩΝ")
+	_add_book_paragraph("Η εφαρμογή διαβάζει τα ημερήσια βήματά σου μέσω Health Connect. Χρησιμοποίησε το κουμπί συγχρονισμού στην κορυφή για να ενημερώσεις την πρόοδό σου.")
+	var sync_available := step_sync != null and step_sync.is_available()
+	var sync_info := "Health Connect διαθέσιμο" if sync_available else "Απαιτείται Android APK και άδεια Health Connect"
+	_add_book_status("Κατάσταση σύνδεσης", sync_info, sync_available)
+	_add_book_divider()
+	_add_book_section("ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ")
+	_add_book_paragraph("%s συνολικά βήματα έχουν καταγραφεί. Ο βασικός στόχος της περιπέτειας είναι %s βήματα σε 30 προσωπικές ημέρες." % [_format_number(total), _format_number(CAMPAIGN_TOTAL_STEPS)])
+	_add_book_status("Ημερήσιος στόχος", "%s βήματα" % _format_number(daily_target), true)
+	_add_book_divider()
+	_add_book_section("ΣΧΕΤΙΚΑ ΜΕ ΤΟ ΠΑΙΧΝΙΔΙ")
+	_add_book_paragraph("A Link to the Past · Step Adventure. Η πρόοδος ξεκλειδώνει με πραγματικά βήματα. Ο χάρτης και το inventory βασίζονται στις εικόνες αναφοράς του project.")
+	_add_book_footer("ZELDA TRAVELER  ·  1991 / 2026")
 
 
 func _render_dialogues() -> void:
