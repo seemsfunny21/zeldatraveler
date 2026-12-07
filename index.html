@@ -1351,6 +1351,14 @@
   .story-scene-controls button { border:1px solid var(--gold-dark); border-radius:8px; padding:8px 12px; background:rgba(8,21,18,.82); color:var(--parchment-light); font:inherit; font-size:.78rem; cursor:pointer; }
   .story-scene-controls button:disabled { opacity:.35; cursor:not-allowed; }
   #storySceneCounter { color:var(--gold-bright); font-size:.76rem; white-space:nowrap; }
+  .side-quest { border:1px solid rgba(215,156,53,.28); border-radius:10px; padding:10px 12px; margin:9px 0; background:rgba(8,21,18,.28); }
+  .side-quest summary { display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; }
+  .side-quest p { margin:8px 0; }
+  .optional-checklist-items { display:grid; gap:7px; }
+  .optional-check-item { display:flex; align-items:flex-start; gap:9px; padding:7px 8px; border-radius:7px; background:rgba(0,0,0,.12); cursor:pointer; }
+  .optional-check-item input { margin-top:3px; accent-color:var(--gold-mid); }
+  .optional-check-item span { display:grid; gap:2px; }
+  .optional-check-item small { opacity:.72; font-size:.75rem; }
 </style>
 </head>
 <body>
@@ -1836,6 +1844,7 @@
   const mapPositionStatus = document.getElementById("mapPositionStatus");
   const unlockedItemNames = new Set(JSON.parse(localStorage.getItem("zeldaTravelerUnlockedItems") || "[]"));
   const completedMissionSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedMissionSteps") || "[]"));
+  const completedOptionalSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedOptionalSteps") || "[]"));
 
   function renderQuest() {
     if (!QUESTS.length) return;
@@ -1938,13 +1947,25 @@
     }).join("");
 
     const optional = (QUEST_DATA.optional_checklist || []);
-    sideMissionList.innerHTML = optional.map(side =>
-      '<div class="side-quest"><strong>' + escapeHtml(side.name) + '</strong>' +
-      escapeHtml(side.objective) +
-      '<div class="mission-item-row"><span class="mission-item-tag">Προαιρετική · έλεγχος περιεχομένου σε εξέλιξη</span></div></div>'
-    ).join("");
+    sideMissionList.innerHTML = optional.map(group => {
+      const items=group.items||[];
+      const done=items.filter(item=>completedOptionalSteps.has(item.id)).length;
+      return '<details class="side-quest" open><summary><strong>'+escapeHtml(group.name)+'</strong><span class="mission-item-tag">'+done+' / '+items.length+'</span></summary>'+
+        '<p>'+escapeHtml(group.objective||"")+'</p><div class="optional-checklist-items">'+items.map(item=>{
+          const checked=completedOptionalSteps.has(item.id);
+          return '<label class="optional-check-item"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small></span></label>';
+        }).join("")+'</div></details>';
+    }).join("");
   }
 
+  sideMissionList.addEventListener("change",event=>{
+    const checkbox=event.target.closest("[data-optional-check]");
+    if(!checkbox) return;
+    const id=checkbox.dataset.optionalCheck;
+    if(checkbox.checked) completedOptionalSteps.add(id); else completedOptionalSteps.delete(id);
+    localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
+    renderMissions();
+  });
   mainMissionList.addEventListener("change", event => {
     const checkbox = event.target.closest("[data-mission-step]");
     if (!checkbox) return;
