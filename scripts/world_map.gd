@@ -10,6 +10,7 @@ const CASTLE_GATE := Vector2(520.0, 405.0)
 const CASTLE_CELL := Vector2(515.0, 350.0)
 
 var total_steps := 0
+var animated_steps := 0.0
 var active_day := 1
 var unlocked_sites: Array[String] = []
 var animation_time := 0.0
@@ -25,6 +26,7 @@ func _ready() -> void:
 
 func configure(steps: int, day: int, sites: Array) -> void:
 	total_steps = maxi(0, steps)
+	animated_steps = 0.0
 	active_day = clampi(day, 1, 30)
 	unlocked_sites.clear()
 	for site in sites:
@@ -34,6 +36,7 @@ func configure(steps: int, day: int, sites: Array) -> void:
 
 func _process(delta: float) -> void:
 	animation_time += delta
+	animated_steps = move_toward(animated_steps, float(total_steps), delta * 4200.0)
 	queue_redraw()
 
 
@@ -54,7 +57,6 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, get_size()), Color("#07131c"))
 	if map_texture != null:
 		draw_texture_rect(map_texture, rect, false)
-	_draw_route()
 	_draw_link(_to_screen(_link_position()))
 
 
@@ -68,9 +70,9 @@ func _draw_route() -> void:
 
 
 func _link_position() -> Vector2:
-	if total_steps < 3000:
-		return LINK_HOME.lerp(CASTLE_GATE, clampf(float(total_steps) / 3000.0, 0.0, 1.0))
-	return CASTLE_GATE.lerp(CASTLE_CELL, clampf(float(total_steps - 3000) / 1000.0, 0.0, 1.0))
+	if animated_steps < 3000.0:
+		return LINK_HOME.lerp(CASTLE_GATE, clampf(animated_steps / 3000.0, 0.0, 1.0))
+	return CASTLE_GATE.lerp(CASTLE_CELL, clampf((animated_steps - 3000.0) / 1000.0, 0.0, 1.0))
 
 
 func _draw_link(center: Vector2) -> void:
