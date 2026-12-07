@@ -27,3 +27,11 @@
 - `images/locations/`: location screenshots
 
 Replace each `verified: false` manifest entry only after the corresponding frame has been reviewed against the source video.
+
+
+## Browser integration API
+- `window.ZeldaTraveler.addSteps(n)`: adds steps to the active story scene; unlocks the next scene when its current threshold is met. This is an adapter hook, not a connected Health Connect/Strava sync.
+- `window.ZeldaTraveler.setHearts(n)`: records current Link hearts.
+- `window.ZeldaTraveler.addFairy()`: records one acquired bottled Fairy (maximum four in this prototype).
+- `window.ZeldaTraveler.unlockBossItem(id)`: records an acquired boss-support item by its stable ID.
+- `window.ZeldaTraveler.getBattleState()` and `getStorySceneProgress()`: read-only state snapshots for a future Android/activity integration.
