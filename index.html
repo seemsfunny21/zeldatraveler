@@ -1634,6 +1634,8 @@
     if(!chapterScenes.length) return;
     storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
     const scene=chapterScenes[storySceneIndex];
+    const encounterBoss=scene.boss_encounter ? (BATTLE_DATA.bosses||[]).find(b=>b.chapter===quest.chapter) : null;
+    const bossWon=!!(encounterBoss && (battleState.defeatedBosses||[]).includes(encounterBoss.id));
     storyLine1.textContent=scene.story || scene.title || "";
     storyLine2.textContent="";
     storyLine2.hidden=true;
@@ -1643,50 +1645,45 @@
       storySceneFallback.hidden=false;
       storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΤΗΣ ΕΙΚΟΝΑΣ";
       storySceneImage.classList.remove("has-image");
-      storySceneImg.onload=()=>{
-        storySceneImg.hidden=false;
-        storySceneFallback.hidden=true;
-        storySceneImage.classList.add("has-image");
-      };
-      storySceneImg.onerror=()=>{
-        storySceneImg.hidden=true;
-        storySceneFallback.hidden=false;
-        storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΤΗΣ ΕΙΚΟΝΑΣ";
-        storySceneImage.classList.remove("has-image");
-      };
+      storySceneImg.onload=()=>{storySceneImg.hidden=false;storySceneFallback.hidden=true;storySceneImage.classList.add("has-image");};
+      storySceneImg.onerror=()=>{storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΤΗΣ ΕΙΚΟΝΑΣ";storySceneImage.classList.remove("has-image");};
       storySceneImg.src=imagePath;
     } else {
-      storySceneImg.hidden=true; storySceneImage.classList.remove("has-image");
-      storySceneFallback.hidden=false;
-      storySceneFallback.textContent="Η ΕΙΚΟΝΑ ΤΗΣ ΣΚΗΝΗΣ ΕΚΚΡΕΜΕΙ";
+      storySceneImg.hidden=true;storySceneImage.classList.remove("has-image");
+      storySceneFallback.hidden=false;storySceneFallback.textContent="Η ΕΙΚΟΝΑ ΤΗΣ ΣΚΗΝΗΣ ΕΚΚΡΕΜΕΙ";
     }
     const target=Math.max(0,Number(scene.step_target)||0);
-    const ready=target>0 && storySceneSteps>=target;
+    const ready=scene.boss_encounter ? bossWon : (scene.final_scene ? true : target>0 && storySceneSteps>=target);
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role","button");
     storySceneImage.setAttribute("tabindex","0");
-    storySceneImage.setAttribute("aria-label",ready?"Πάτησε για να συνεχίσεις την ιστορία":"Συμπλήρωσε τα βήματα για να συνεχίσεις");
+    storySceneImage.setAttribute("aria-label",ready?"Πάτησε για να συνεχίσεις την ιστορία":"Ολοκλήρωσε την αποστολή για να συνεχίσεις");
     storySceneCaption.textContent=scene.image_caption || scene.title;
-    document.getElementById("stepGateRemaining").textContent=target
-      ? (ready?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ")
-      : "ΑΝΑΜΟΝΗ ΣΤΟΧΟΥ";
-    document.getElementById("stepGateTitle").textContent="ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ";
-    document.getElementById("stepGateStatus").textContent=ready?"Η ΣΚΗΝΗ ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ";
-    document.getElementById("stepGateNote").textContent=target
-      ? (ready?"Πάτησε πάνω στην εικόνα για να συνεχιστεί η ιστορία.": "Έχεις κάνει "+Math.min(storySceneSteps,target)+" από "+target+" βήματα. Όταν συμπληρωθούν, πάτησε την εικόνα.")
-      : "Ο στόχος βημάτων δεν έχει οριστεί.";
+    const gate=document.getElementById("stepGate");
+    gate.hidden=!!scene.final_scene;
+    document.getElementById("stepGateTitle").textContent=scene.boss_encounter?"ΑΝΑΜΕΤΡΗΣΗ ΜΕ ΤΟΝ ΑΡΧΗΓΟ":"ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ";
+    document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":"ΑΡΧΗΓΟΣ"):ready?"ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ";
+    document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΠΑΤΗΣΕ ΓΙΑ ΣΥΝΕΧΕΙΑ":"ΕΤΟΙΜΑΣΟΥ ΓΙΑ ΜΑΧΗ"):target?(ready?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"";
+    document.getElementById("stepGateNote").textContent=scene.boss_encounter?(bossWon?"Ο φρουρός νικήθηκε. Πάτησε την εικόνα για να συνεχίσεις με τη Zelda.":"Δες την πιθανότητα νίκης παρακάτω. Μπορείς να επιτεθείς ή να αναβάλεις τη μάχη για να προετοιμαστείς.") :target?(ready?"Πάτησε πάνω στην εικόνα για να συνεχιστεί η ιστορία.":"Έχεις κάνει "+Math.min(storySceneSteps,target)+" από "+target+" βήματα. Όταν συμπληρωθούν, πάτησε την εικόνα."):"";
     document.getElementById("storySceneCounter").textContent="";
     document.getElementById("storyPrevBtn").hidden=true;
     document.getElementById("storyNextBtn").hidden=true;
+    renderBossPanel();
   }
   function advanceStoryScene(){
     const quest=QUESTS[activeQuestIndex];
     const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     const current=scenes[storySceneIndex];
-    const target=Math.max(0,Number(current && current.step_target)||0);
-    if(!target || storySceneSteps<target) return false;
+    if(!current) return false;
+    if(current.boss_encounter){
+      const boss=(BATTLE_DATA.bosses||[]).find(b=>b.chapter===quest.chapter);
+      if(!boss || !(battleState.defeatedBosses||[]).includes(boss.id)) return false;
+    } else {
+      const target=Math.max(0,Number(current.step_target)||0);
+      if(!current.final_scene && (!target || storySceneSteps<target)) return false;
+    }
     if(storySceneIndex>=scenes.length-1) return false;
-    storySceneSteps-=target;
+    if(!current.boss_encounter && !current.final_scene) storySceneSteps=Math.max(0,storySceneSteps-Math.max(0,Number(current.step_target)||0));
     storySceneIndex++;
     localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
     localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
@@ -1720,12 +1717,15 @@
     const panel=document.getElementById("bossPanel");
     if(!QUESTS.length || !BATTLE_DATA.bosses.length){panel.hidden=true;return;}
     const quest=QUESTS[activeQuestIndex];
+    const currentScene=STORY_SCENES.filter(s=>s.chapter===quest.chapter)[storySceneIndex];
+    if(!currentScene || !currentScene.boss_encounter){panel.hidden=true;return;}
     const boss=bossForChapter(quest.chapter);
     if(!boss){panel.hidden=true;return;}
     activeBoss=boss;
     panel.hidden=false;
     const bossImg=document.getElementById("bossImage");
     const art=document.getElementById("bossArt");
+    art.hidden=true;
     document.getElementById("bossArtFallback").textContent=boss.name+" · ΣΤΙΓΜΙΟΤΥΠΟ ΕΚΚΡΕΜΕΙ";
     bossImg.hidden=true;
     bossImg.onerror=()=>{bossImg.hidden=true;art.classList.remove("has-image");};
@@ -1801,11 +1801,12 @@
         nextMessage.classList.add("visible");
       }else{
         const message=document.getElementById("bossMessage");
-        message.textContent="ΝΙΚΗ! Ο Link επικράτησε απέναντι στον "+foughtBoss.name+". Η ιστορία μπορεί να συνεχιστεί.";
+        message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε τη φωτογραφία του φρουρού για να ελευθερώσεις τη Zelda και να συνεχίσεις.";
         message.classList.add("visible");
         document.getElementById("bossFightBtn").disabled=true;
         document.getElementById("bossFightBtn").textContent="ΝΙΚΗΘΗΚΕ";
         document.getElementById("bossFairyCount").textContent=battleState.fairies;
+        renderStoryScene();
       }
     }else{
       battleState.retryFromHome=true;
@@ -1844,6 +1845,7 @@
     const currentChapter=QUESTS[activeQuestIndex] ? QUESTS[activeQuestIndex].chapter : 1;
     const scenes=STORY_SCENES.filter(s=>s.chapter===currentChapter);
     if(!scenes.length) return false;
+    if(scenes[storySceneIndex] && scenes[storySceneIndex].boss_encounter) return false;
     const currentTarget=Math.max(0,Number(scenes[storySceneIndex] && scenes[storySceneIndex].step_target)||0);
     if(!currentTarget) return false;
     storySceneSteps=Math.min(currentTarget,storySceneSteps+amount);
