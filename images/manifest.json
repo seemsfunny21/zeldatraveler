@@ -1,31 +1,98 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "folder": "images/",
+  "numbering": "Global sequential numeric IDs: 1.png through 999.png. Never reuse an assigned number.",
   "source_video": "https://www.youtube.com/watch?v=uRbc2kDhZ0s",
-  "status": "DIRECT_VIDEO_FRAME_EXTRACTION_NOT_AVAILABLE",
-  "usage": "Αποθήκευσε εδώ μόνο στιγμιότυπα που έχουν ληφθεί και ελεγχθεί από το παρεχόμενο βίντεο. Μην χρησιμοποιείς αναζήτηση εικόνων ως υποκατάστατο των συγκεκριμένων καρέ.",
-  "folders": {"scenes":"images/scenes/","bosses":"images/bosses/","items":"images/items/","locations":"images/locations/"},
-  "pending_scenes": [
-    {"id":"ch01_house_storm","path":"images/scenes/ch01-house-storm.png","verified":false},
-    {"id":"ch01_uncle_leaves","path":"images/scenes/ch01-uncle-leaves.png","verified":false},
-    {"id":"ch01_castle_guards","path":"images/scenes/ch01-castle-guards.png","verified":false},
-    {"id":"ch01_secret_well","path":"images/scenes/ch01-secret-well.png","verified":false},
-    {"id":"ch01_uncle_meeting","path":"images/scenes/ch01-uncle-meeting.png","verified":false},
-    {"id":"ch01_castle_escape","path":"images/scenes/ch01-castle-escape.png","verified":false}
+  "status": "NINE_CHAPTER_01_SCREENSHOTS_PENDING_USER_UPLOAD",
+  "capture_timecodes": "null means exact timestamp not yet verified against the supplied video. Use the visual event description; do not guess timestamps.",
+  "chapter_01_screenshots": [
+    {
+      "scene_id": "ch01_story_01",
+      "number": 1,
+      "path": "images/1.png",
+      "caption": "Ο Link στο σπίτι του, καθώς δέχεται το τηλεπαθητικό κάλεσμα της Zelda",
+      "capture_guide": "Σκηνή έναρξης στο σπίτι: ο Link κοιμάται/ξυπνά και δέχεται το κάλεσμα της Zelda. Προτίμησε καρέ που φαίνεται καθαρά το σπίτι ή ο Link στο κρεβάτι.",
+      "verified": false,
+      "capture_time_seconds": null
+    },
+    {
+      "scene_id": "ch01_story_02",
+      "number": 2,
+      "path": "images/2.png",
+      "caption": "Ο Link μέσα στη βροχή, στον δρόμο προς το Hyrule Castle",
+      "capture_guide": "Ο Link έξω στη βροχή, κινούμενος από το σπίτι προς το κάστρο. Ιδανικά καρέ με τη γέφυρα ή το κάστρο στο βάθος.",
+      "verified": false,
+      "capture_time_seconds": null
+    },
+    {
+      "scene_id": "ch01_story_03",
+      "number": 3,
+      "path": "images/3.png",
+      "caption": "Ο Link μπροστά στο κρυφό άνοιγμα έξω από το κάστρο",
+      "capture_guide": "Η κρυφή είσοδος/τρύπα έξω από τα τείχη και ο Link να πέφτει ή να στέκεται ακριβώς πριν μπει. Όχι το πηγάδι του Kakariko.",
+      "verified": false,
+      "capture_time_seconds": null
+    },
+    {
+      "scene_id": "ch01_story_04",
+      "number": 4,
+      "path": "images/4.png",
+      "caption": "Ο τραυματισμένος θείος παραδίδει στον Link το σπαθί και την ασπίδα",
+      "capture_guide": "Η σκηνή στο υπόγειο όπου ο τραυματισμένος θείος δίνει στον Link το Fighter's Sword και το Fighter's Shield.",
+      "verified": false,
+      "capture_time_seconds": null
+    },
+    {
+      "scene_id": "ch01_story_05",
+      "number": 5,
+      "path": "images/5.png",
+      "caption": "Ο Link αντιμετωπίζει τους στρατιώτες μέσα στο κάστρο",
+      "capture_guide": "Μέσα στους διαδρόμους του Hyrule Castle, ο Link με σπαθί και ασπίδα να μάχεται έναν από τους φρουρούς.",
+      "verified": false,
+      "capture_time_seconds": null
+    },
+    {
+      "scene_id": "ch01_story_06",
+      "number": 6,
+      "path": "images/6.png",
+      "caption": "Ο Link αποκτά το μπούμερανγκ από το σεντούκι",
+      "capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Boomerang. Να φαίνεται ο Link και το αντικείμενο/μήνυμα.",
+      "verified": false,
+      "capture_time_seconds": null
+    },
+    {
+      "scene_id": "ch01_story_07",
+      "number": 7,
+      "path": "images/7.png",
+      "caption": "Ο Link αποκτά το Big Key",
+      "capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Big Key. Να μην είναι απλώς εικόνα ενός κλειδιού από μενού.",
+      "verified": false,
+      "capture_time_seconds": null
+    },
+    {
+      "scene_id": "ch01_story_08",
+      "number": 8,
+      "path": "images/8.png",
+      "caption": "Ο Ball and Chain Trooper μπροστά στον Link",
+      "capture_guide": "Καθαρό gameplay καρέ της μάχης με τον Ball and Chain Trooper, με τον αρχηγό και τον Link ορατούς στην ίδια εικόνα.",
+      "verified": false,
+      "capture_time_seconds": null
+    },
+    {
+      "scene_id": "ch01_story_09",
+      "number": 9,
+      "path": "images/9.png",
+      "caption": "Ο Link και η Zelda στο Sanctuary, μετά τη διαφυγή από το κάστρο",
+      "capture_guide": "Η τελική σκηνή στο Sanctuary: ο Link συνοδεύει τη Zelda στον ιερέα/ασφαλές καταφύγιο. Προτίμησε καρέ μετά την άφιξή τους.",
+      "verified": false,
+      "capture_time_seconds": null
+    }
   ],
-  "pending_bosses": [
-    {"id":"armos_knights","path":"images/bosses/armos-knights.png","verified":false},
-    {"id":"lanmolas","path":"images/bosses/lanmolas.png","verified":false},
-    {"id":"moldorm","path":"images/bosses/moldorm.png","verified":false},
-    {"id":"agahnim_1","path":"images/bosses/agahnim.png","verified":false},
-    {"id":"helmasaur_king","path":"images/bosses/helmasaur-king.png","verified":false},
-    {"id":"arrghus","path":"images/bosses/arrghus.png","verified":false},
-    {"id":"mothula","path":"images/bosses/mothula.png","verified":false},
-    {"id":"blind","path":"images/bosses/blind.png","verified":false},
-    {"id":"kholdstare","path":"images/bosses/kholdstare.png","verified":false},
-    {"id":"vitreous","path":"images/bosses/vitreous.png","verified":false},
-    {"id":"trinexx","path":"images/bosses/trinexx.png","verified":false},
-    {"id":"agahnim_2","path":"images/bosses/agahnim-2.png","verified":false},
-    {"id":"ganon","path":"images/bosses/ganon.png","verified":false}
+  "next_available_number": 10,
+  "rules": [
+    "Use genuine SNES gameplay frames only.",
+    "Keep the full gameplay frame where possible.",
+    "If an image is wrong, replace the same numbered file; do not renumber later images.",
+    "Record capture_time_seconds only after checking the exact source video frame."
   ]
 }
