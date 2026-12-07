@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Zelda Traveler — Step by Step... A Legendary Journey</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+  :root {
+    --bg-night: #081512;
+    --gold-bright: #f7cf68;
+    --gold-mid: #d79c35;
+    --gold-dark: #7c5116;
+    --parchment-light: #f3e0b5;
+    --parchment-mid: #e2c58a;
+    --parchment-dark: #c59e58;
+    --ink-dark: #2a1d0e;
+    --banner-blue-top: #1a3763;
+    --banner-blue-bot: #0c1b33;
+    --cyan-glow: #58d5ff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 0%, #102a25 0%, #06100e 65%, #030807 100%);
+    color: var(--ink-dark);
+    font-family: 'Noto Serif', Georgia, serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 8px 8px 86px;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 460px;
+    background:
+      radial-gradient(ellipse at 85% 4%, rgba(88, 213, 255, 0.25) 0%, transparent 32%),
+      linear-gradient(180deg, #0c2124 0%, #0b1812 22%, #09130e 100%);
+    border: 2px solid #583b14;
+    border-radius: 22px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(247, 207, 104, 0.08);
+    padding: 8px 10px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Decorative corner leaves */
+  .leaf {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    pointer-events: none;
+    z-index: 6;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.65));
+  }
+  .leaf.tl { top: 2px; left: 2px; }
+  .leaf.tr { top: 44px; right: 2px; transform: scaleX(-1); }
+  .leaf.ml { top: 470px; left: 2px; }
+  .leaf.mr { top: 470px; right: 2px; transform: scaleX(-1); }
+  .leaf.bl { bottom: 16px; left: 2px; transform: scaleY(-1); }
+  .leaf.br { bottom: 16px; right: 2px; transform: scale(-1, -1); }
+
+  /* HEADER */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 4;
+  }
+
+  .emblem-plaque {
+    flex: 1.15;
+    background: linear-gradient(180deg, #5d472b 0%, #3a2b19 52%, #261b0f 100%);
+    border: 2.5px solid var(--gold-mid);
+    border-radius: 14px;
+    padding: 4px 10px 6px;
+    text-align: center;
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 232, 160, 0.45),
+      inset 0 0 12px rgba(0, 0, 0, 0.55);
+  }
+
+  .triforce-mini {
+    width: 34px;
+    height: 28px;
+    margin: -10px auto -4px;
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75));
+  }
+
+  .logo-zelda {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 30px;
+    line-height: 0.95;
+    letter-spacing: 1px;
+    background: linear-gradient(180deg, #ff5b4d 0%, #cf1f17 55%, #8a0f0a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 0 #260705) drop-shadow(0 0 1px #f7cf68);
+  }
+
+  .logo-traveler {
+    font-family: 'Cinzel', serif;
+    font-weight: 800;
+    font-size: 12.5px;
+    letter-spacing: 2.5px;
+    color: #f8d474;
+    text-shadow: 0 2px 2px #1a1005;
+    margin-top: 1px;
+  }
+
+  .subtitle-box {
+    flex: 1;
+    background: linear-gradient(180deg, rgba(24, 34, 34, 0.88) 0%, rgba(16, 22, 18, 0.92) 100%);
+    border: 1.5px solid #b5832d;
+    border-radius: 10px;
+    padding: 8px 28px 8px 8px;
+    text-align: center;
+    position: relative;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+  }
+
+  .subtitle-box p {
+    font-family: 'Cinzel', serif;
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: #f7e4b4;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .fairy-orb {
+    position: absolute;
+    right: -6px;
+    top: -10px;
+    width: 46px;
+    height: 46px;
+    pointer-events: none;
+    animation: fairyFloat 2.8s ease-in-out infinite;
+  }
+
+  @keyframes fairyFloat {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-4px) scale(1.06); }
+  }
+
+  /* PARCHMENT FRAME */
+  .parchment-panel {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,248,225,0.55) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(185,140,70,0.35) 0%, transparent 55%),
+      linear-gradient(180deg, #f3dfb3 0%, #e4c78c 52%, #d5b06b 100%);
+    border: 3px solid var(--gold-mid);
+    border-radius: 14px;
+    padding: 7px;
+    box-shadow:
+      0 6px 14px rgba(0, 0, 0, 0.72),
+      inset 0 0 0 1.5px #fff0c2,
+      inset 0 0 18px rgba(105, 68, 22, 0.45);
+    position: relative;
+  }
+
+  .map-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.1 / 1;
+    border: 2px solid #8a5c1e;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0b1c12;
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.45);
+  }
+
+  .map-viewport img.world-map-img,
+  .map-viewport canvas.world-map-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+    display: block;
+  }
+
+  .compass-rose {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 46px;
+    height: 46px;
+    z-index: 4;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.75));
+  }
+
+  .route-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Blinking Link Marker on Map */
+  .link-marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    transition: left 0.45s ease, top 0.45s ease;
+    pointer-events: none;
+    text-align: center;
+  }
+
+  .marker-arrow {
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 11px solid #ffe066;
+    margin: 0 auto 2px;
+    filter: drop-shadow(0 0 4px #000);
+    animation: arrowBounce 0.9s ease-in-out infinite;
+  }
+
+  @keyframes arrowBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .link-sprite-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #48e578 20%, #1d8a3e 72%, #0e4a20 100%);
+    border: 2.5px solid #fff3b0;
+    box-shadow: 0 0 12px #ffe066, 0 0 22px rgba(255, 224, 102, 0.85);
+    animation: linkBlink 0.75s steps(2, start) infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fffbe0;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  @keyframes linkBlink {
+    0% { opacity: 1; transform: scale(1.06); }
+    50% { opacity: 0.3; transform: scale(0.95); }
+    100% { opacity: 1; transform: scale(1.06); }
+  }
+
+  /* MIDDLE STATS RIBBON */
+  .stats-ribbon {
+    margin: 7px 0;
+    background: linear-gradient(180deg, #3c2912 0%, #241709 50%, #170e05 100%);
+    border: 2.5px solid var(--gold-mid);
+    border-radius: 12px;
+    padding: 6px 10px;
+    display: grid;
+    grid-template-columns: 1.3fr 0.9fr 0.8fr;
+    align-items: center;
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 rgba(255, 228, 145, 0.4);
+  }
+
+  .stat-cell {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #fff2cc;
+  }
+
+  .stat-cell.center {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    border-left: 1px solid rgba(215, 156, 53, 0.35);
+    border-right: 1px solid rgba(215, 156, 53, 0.35);
+    padding: 0 4px;
+  }
+
+  .stat-cell.right {
+    justify-content: flex-end;
+  }
+
+  .stat-big {
+    font-family: 'Cinzel', serif;
+    font-weight: 800;
+    font-size: 14px;
+    line-height: 1.05;
+    color: #fff6d6;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .stat-sub {
+    font-size: 10px;
+    color: #e6c985;
+    line-height: 1.1;
+  }
+
+  /* QUEST CARD */
+  .quest-banner {
+    background: linear-gradient(180deg, var(--banner-blue-top) 0%, var(--banner-blue-bot) 100%);
+    border: 2px solid var(--gold-bright);
+    border-radius: 9px;
+    padding: 5px 10px;
+    text-align: center;
+    margin-bottom: 8px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative;
+  }
+
+  .quest-banner::before,
+  .quest-banner::after {
+    content: "◆";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #5ee2c0;
+    font-size: 10px;
+    text-shadow: 0 0 4px #000;
+  }
+  .quest-banner::before { left: 7px; }
+  .quest-banner::after { right: 7px; }
+
+  .quest-banner h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #f9e29c;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .quest-split {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 9px;
+    align-items: stretch;
+  }
+
+  .scene-frame {
+    position: relative;
+    border: 2px solid #b58230;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #182942;
+    min-height: 146px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  .scene-frame.ready-tap {
+    border-color: #ffe066;
+    box-shadow: 0 0 14px rgba(255, 224, 102, 0.95), 0 0 24px rgba(88, 213, 255, 0.7);
+    animation: pulseTap 1.1s ease-in-out infinite;
+  }
+
+  @keyframes pulseTap {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.025); }
+  }
+
+  .scene-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .tap-badge {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    right: 5px;
+    background: rgba(12, 27, 51, 0.92);
+    border: 1px solid #ffe066;
+    border-radius: 6px;
+    color: #ffe885;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 800;
+    text-align: center;
+    padding: 3px 2px;
+    display: none;
+  }
+
+  .scene-frame.ready-tap .tap-badge {
+    display: block;
+  }
+
+  .story-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 12px;
+    line-height: 1.38;
+    color: #26190b;
+    padding-right: 2px;
+  }
+
+  .story-copy p + p {
+    margin-top: 6px;
+  }
+
+  .divider-ornament {
+    text-align: center;
+    color: #9e6d24;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-top: 4px;
+  }
+
+  .mission-box {
+    margin-top: 8px;
+    background: linear-gradient(180deg, #ebd29d 0%, #d8b572 100%);
+    border: 2px solid #b8822c;
+    border-radius: 10px;
+    padding: 7px 9px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    box-shadow: inset 0 1px 0 rgba(255,248,220,0.6);
+  }
+
+  .excl-coin {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe07d 0%, #d49424 65%, #8a580c 100%);
+    border: 2px solid #6b4106;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 19px;
+    color: #fff9e2;
+    text-shadow: 0 1px 2px #523003;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.35);
+  }
+
+  .mission-text {
+    font-size: 11.5px;
+    line-height: 1.32;
+    color: #291b0c;
+  }
+
+  .mission-text strong {
+    display: block;
+    font-size: 12px;
+    color: #1c1206;
+    margin-bottom: 1px;
+  }
+
+  .demo-controls {
+    margin-top: 7px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .demo-btn {
+    flex: 1;
+    background: linear-gradient(180deg, #27583e 0%, #163625 100%);
+    border: 1.5px solid var(--gold-bright);
+    border-radius: 8px;
+    color: #fff2cc;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 7px 6px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+
+  .demo-btn:active {
+    transform: translateY(1px);
+  }
+
+  .tab-view {
+    display: none;
+  }
+  .tab-view.active {
+    display: block;
+  }
+
+  .inv-wrapper {
+    text-align: center;
+  }
+
+  .inv-image-box {
+    border: 2px solid #8a5c1e;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+    margin-top: 6px;
+  }
+
+  .inv-image-box img {
+    width: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .unlocked-strip {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .item-pill {
+    background: #231709;
+    border: 1.5px solid var(--gold-mid);
+    color: #ffe8a3;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .item-pill.locked {
+    opacity: 0.45;
+    border-style: dashed;
+  }
+
+  /* PINNED BOTTOM NAVIGATION BAR */
+  .bottom-nav-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    padding: 6px 10px 8px;
+    background: linear-gradient(180deg, rgba(6, 16, 14, 0) 0%, rgba(6, 16, 14, 0.92) 30%, #040b09 100%);
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  .bottom-nav {
+    width: 100%;
+    max-width: 440px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .nav-btn {
+    background: linear-gradient(180deg, #4b3319 0%, #2c1d0d 55%, #1d1308 100%);
+    border: 2px solid #b9852f;
+    border-radius: 13px;
+    padding: 6px 3px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    box-shadow:
+      0 4px 8px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 rgba(255, 224, 142, 0.35);
+    transition: all 0.18s ease;
+  }
+
+  .nav-btn span {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    color: #f3d792;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(180deg, #275b78 0%, #133147 55%, #0b1d2b 100%);
+    border-color: #7ee3ff;
+    box-shadow:
+      0 0 12px rgba(94, 217, 255, 0.75),
+      inset 0 0 10px rgba(126, 227, 255, 0.45);
+  }
+
+  .nav-btn.active span {
+    color: #ffffff;
+  }
+
+  .nav-icon {
+    width: 23px;
+    height: 23px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <svg class="leaf tl" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/><path d="M8,38 C12,24 24,18 36,20 C28,30 20,38 8,38 Z" fill="#52a33b" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf tr" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/><path d="M8,38 C12,24 24,18 36,20 C28,30 20,38 8,38 Z" fill="#52a33b" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf ml" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf mr" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf bl" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf br" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="emblem-plaque">
+      <svg class="triforce-mini" viewBox="0 0 60 50">
+        <polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#7a4e08" stroke-width="2"/>
+        <polygon points="17,25 4,47 30,47" fill="#f5be36" stroke="#7a4e08" stroke-width="2"/>
+        <polygon points="43,25 30,47 56,47" fill="#f5be36" stroke="#7a4e08" stroke-width="2"/>
+      </svg>
+      <div class="logo-zelda">ZELDA</div>
+      <div class="logo-traveler">TRAVELER</div>
+    </div>
+
+    <div class="subtitle-box">
+      <p>Step by Step...<br/>A Legendary Journey</p>
+      <svg class="fairy-orb" viewBox="0 0 64 64">
+        <path d="M32,30 C16,14 4,18 10,32 C14,38 24,35 32,32 Z" fill="rgba(180,240,255,0.75)"/>
+        <path d="M32,30 C48,14 60,18 54,32 C50,38 40,35 32,32 Z" fill="rgba(180,240,255,0.75)"/>
+        <path d="M32,34 C20,38 14,48 22,52 C27,54 30,44 32,36 Z" fill="rgba(150,230,255,0.6)"/>
+        <path d="M32,34 C44,38 50,48 42,52 C37,54 34,44 32,36 Z" fill="rgba(150,230,255,0.6)"/>
+        <circle cx="32" cy="32" r="13" fill="rgba(88,213,255,0.35)"/>
+        <circle cx="32" cy="32" r="7" fill="#ffffff"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- TOP MAP FRAME -->
+  <section class="parchment-panel">
+    <div class="map-viewport" id="mapViewport">
+      <img class="world-map-img" src="./assets/zelda_map.jpg" alt="Hyrule Map" />
+      <svg class="route-svg" id="routeSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline id="routeLine" points="" fill="none" stroke="#ffe066" stroke-width="1.3" stroke-dasharray="2.4,1.6" stroke-linecap="round" />
+      </svg>
+      <svg class="compass-rose" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="24" fill="rgba(42,27,10,0.55)" stroke="#f7cf68" stroke-width="2"/>
+        <polygon points="32,6 37,27 32,32 27,27" fill="#ffd966"/>
+        <polygon points="32,58 37,37 32,32 27,37" fill="#b88428"/>
+        <polygon points="6,32 27,27 32,32 27,37" fill="#b88428"/>
+        <polygon points="58,32 37,27 32,32 37,37" fill="#ffd966"/>
+        <circle cx="32" cy="32" r="4" fill="#fff0b8" stroke="#634008" stroke-width="1.5"/>
+      </svg>
+
+      <div class="link-marker" id="linkMarker" style="left: 22%; top: 74%;">
+        <div class="marker-arrow"></div>
+        <div class="link-sprite-dot">L</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MIDDLE STATS RIBBON -->
+  <section class="stats-ribbon">
+    <div class="stat-cell">
+      <svg width="24" height="24" viewBox="0 0 32 32">
+        <path d="M5,22 L27,22 L27,25 L5,25 Z" fill="#d9c39e"/>
+        <path d="M6,22 L8,11 L15,11 L19,16 L26,18 L27,22 Z" fill="#9c6b3b" stroke="#3b230d" stroke-width="1.5"/>
+      </svg>
+      <div>
+        <div class="stat-big" id="stepsDisplay">0 / 5.000</div>
+        <div class="stat-sub">Βήματα</div>
+      </div>
+    </div>
+
+    <div class="stat-cell center">
+      <svg width="24" height="20" viewBox="0 0 60 50">
+        <polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#663e06" stroke-width="2"/>
+        <polygon points="17,25 4,47 30,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/>
+        <polygon points="43,25 30,47 56,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/>
+      </svg>
+      <div class="stat-sub" id="goalDisplay">Στόχος: Kakariko</div>
+    </div>
+
+    <div class="stat-cell right">
+      <div>
+        <div class="stat-sub">Κεφάλαιο</div>
+        <div class="stat-big" id="stageDisplay">01</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM DYNAMIC PARCHMENT CARD -->
+  <main class="parchment-panel">
+    <div class="tab-view active" id="tab-chronicle">
+      <div class="quest-banner">
+        <h2 id="questBannerText">ΚΕΦΑΛΑΙΟ 01 – ΠΡΟΣ ΤΟ KAKARIKO VILLAGE</h2>
+      </div>
+
+      <div class="quest-split">
+        <div class="scene-frame" id="sceneCard" title="Πάτησε όταν ολοκληρωθούν τα βήματα">
+          <img id="sceneImg" src="./assets/scene_zelda.jpg" alt="Quest Scene" />
+          <div class="tap-badge">ΠΑΤΗΣΕ ΓΙΑ ΣΥΝΕΧΕΙΑ</div>
+        </div>
+
+        <div class="story-copy">
+          <div>
+            <p id="storyLine1">Μια μυστηριώδης φωνή αντήχησε στο σπίτι του Link... Η πριγκίπισσα Zelda καλεί σε βοήθεια.</p>
+            <p id="storyLine2">Ο Link ξεκινά από το σπίτι του προς το Kakariko Village για να βρει βοήθεια και εξοπλισμό.</p>
+          </div>
+          <div class="divider-ornament">── ◇ ──</div>
+        </div>
+      </div>
+
+      <div class="mission-box">
+        <div class="excl-coin">!</div>
+        <div class="mission-text">
+          <strong id="missionTitle">Αποστολή πορείας:</strong>
+          <span id="missionDesc">Περπάτησε 5.000 βήματα από το σπίτι του Link έως το Kakariko Village.</span>
+        </div>
+      </div>
+
+      <div class="demo-controls">
+        <button class="demo-btn" id="addStepsBtn">+1.000 ΒΗΜΑΤΑ (ΔΟΚΙΜΗ)</button>
+        <button class="demo-btn" id="resetDemoBtn" style="flex: 0.55; background: linear-gradient(180deg, #5a3818 0%, #331e0b 100%);">RESET</button>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-items">
+      <div class="quest-banner">
+        <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
+      </div>
+      <div class="inv-wrapper">
+        <div class="inv-image-box">
+          <img src="./assets/inventory_pixel.jpg" alt="Classic Inventory" />
+        </div>
+        <div class="unlocked-strip" id="unlockedItemsStrip"></div>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-settings">
+      <div class="quest-banner">
+        <h2>ΡΥΘΜΙΣΕΙΣ & ΔΙΑΔΡΟΜΕΣ</h2>
+      </div>
+      <div class="story-copy" style="padding: 6px 4px;">
+        <p><strong>Βαθμονόμηση βημάτων:</strong> Η διαδρομή Σπίτι Link → Kakariko αντιστοιχεί σε <strong>5.000 βήματα</strong> και η κλίμακα εφαρμόζεται αναλογικά σε όλα τα σημεία του χάρτη.</p>
+        <p>Καθώς προσθέτεις βήματα, ο Link κινείται στον χάρτη προς τον στόχο κάθε κεφαλαίου.</p>
+      </div>
+      <div class="demo-controls">
+        <button class="demo-btn" id="resetSettingsBtn">ΕΠΑΝΑΦΟΡΑ ΑΠΟ ΤΗΝ ΑΡΧΗ</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- PINNED BOTTOM NAVIGATION -->
+<div class="bottom-nav-wrap">
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="chronicle">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M8,6 L24,6 L24,25 L8,25 Z" fill="#f3dfb3" stroke="#5c3a10" stroke-width="2"/><line x1="11" y1="11" x2="21" y2="11" stroke="#7a4e16" stroke-width="2"/><line x1="11" y1="16" x2="21" y2="16" stroke="#7a4e16" stroke-width="2"/><line x1="11" y1="21" x2="17" y2="21" stroke="#7a4e16" stroke-width="2"/></svg>
+      <span>ΧΡΟΝΙΚΟ</span>
+    </button>
+
+    <button class="nav-btn" data-tab="items">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M11,10 L21,10 L25,18 C25,24 21,27 16,27 C11,27 7,24 7,18 Z" fill="#c79546" stroke="#4a2e08" stroke-width="2"/><path d="M12,7 L20,7 L18,10 L14,10 Z" fill="#e5b869" stroke="#4a2e08" stroke-width="1.5"/></svg>
+      <span>ΑΝΤΙΚΕΙΜΕΝΑ</span>
+    </button>
+
+    <button class="nav-btn" data-tab="map">
+      <svg class="nav-icon" viewBox="0 0 32 32"><polygon points="5,8 12,6 20,9 27,7 27,24 20,26 12,23 5,25" fill="#e5c88b" stroke="#4a2e08" stroke-width="2"/><path d="M10,14 Q16,11 22,17" fill="none" stroke="#b8291c" stroke-width="2" stroke-dasharray="2,2"/></svg>
+      <span>ΧΑΡΤΗΣ</span>
+    </button>
+
+    <button class="nav-btn" data-tab="settings">
+      <svg class="nav-icon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="#d99e32" stroke="#4a2e08" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="#2c1d0d"/><path d="M16,4 L16,8 M16,24 L16,28 M4,16 L8,16 M24,16 L28,16 M8,8 L11,11 M21,21 L24,24 M24,8 L21,11 M11,21 L8,24" stroke="#f7cf68" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>ΡΥΘΜΙΣΕΙΣ</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  // Βαθμονομημένη κλίμακα: Σπίτι Link (22, 74) -> Kakariko (18, 48) = 5.000 βήματα (~190.1 βήματα / μονάδα χάρτη)
+  const CHAPTERS = [
+    {
+      banner: "ΚΕΦΑΛΑΙΟ 01 – ΠΡΟΣ ΤΟ KAKARIKO VILLAGE",
+      targetName: "Kakariko",
+      from: { x: 22, y: 74 },
+      to: { x: 18, y: 48 },
+      goal: 5000,
+      story1: "Μια μυστηριώδης φωνή αντήχησε στο σπίτι του Link... Η πριγκίπισσα Zelda καλεί σε βοήθεια.",
+      story2: "Ο Link ξεκινά από το σπίτι του προς το Kakariko Village για να βρει βοήθεια και εξοπλισμό.",
+      missionTitle: "Αποστολή πορείας (5.000 βήματα):",
+      missionDesc: "Κάλυψε 5.000 βήματα ώστε ο Link να φτάσει στο Kakariko Village.",
+      reward: "Φανάρι & Κάλεσμα"
+    },
+    {
+      banner: "ΚΕΦΑΛΑΙΟ 02 – ΠΡΟΣ ΤΟ HYRULE CASTLE",
+      targetName: "Hyrule Castle",
+      from: { x: 18, y: 48 },
+      to: { x: 50, y: 46 },
+      goal: 6000,
+      story1: "Μετά το Kakariko, ο Link κατευθύνεται ανατολικά προς το κεντρικό κάστρο του Hyrule.",
+      story2: "Οι φρουροί του κάστρου ελέγχουν τα περάσματα γύρω από την τάφρο.",
+      missionTitle: "Αποστολή πορείας (6.000 βήματα):",
+      missionDesc: "Κάλυψε 6.000 βήματα από το Kakariko έως το Hyrule Castle.",
+      reward: "Σπαθί & Ασπίδα"
+    },
+    {
+      banner: "ΚΕΦΑΛΑΙΟ 03 – ΠΡΟΣ ΤΟ DEATH MOUNTAIN",
+      targetName: "Death Mountain",
+      from: { x: 50, y: 46 },
+      to: { x: 54, y: 13 },
+      goal: 6500,
+      story1: "Η ανάβαση προς το βραχώδες Death Mountain απαιτεί αντοχή στα απότομα μονοπάτια.",
+      story2: "Στην κορυφή βρίσκεται ο Πύργος της Ήρας και τα μυστικά των βουνών.",
+      missionTitle: "Αποστολή πορείας (6.500 βήματα):",
+      missionDesc: "Κάλυψε 6.500 βήματα από το Hyrule Castle προς το Death Mountain.",
+      reward: "Γάντι Δύναμης"
+    },
+    {
+      banner: "ΚΕΦΑΛΑΙΟ 04 – ΠΡΟΣ ΤΟ EASTERN PALACE",
+      targetName: "Eastern Palace",
+      from: { x: 54, y: 13 },
+      to: { x: 83, y: 34 },
+      goal: 7000,
+      story1: "Κατεβαίνοντας από τα βουνά προς τα ανατολικά, ο Link προσεγγίζει το Eastern Palace.",
+      story2: "Αρχαίοι μηχανισμοί φυλάσσουν τον ναό στα ανατολικά σύνορα.",
+      missionTitle: "Αποστολή πορείας (7.000 βήματα):",
+      missionDesc: "Κάλυψε 7.000 βήματα έως το Eastern Palace.",
+      reward: "Τόξο & Βέλη"
+    },
+    {
+      banner: "ΚΕΦΑΛΑΙΟ 05 – ΠΡΟΣ ΤΗ LAKE HYLIA",
+      targetName: "Lake Hylia",
+      from: { x: 83, y: 34 },
+      to: { x: 72, y: 78 },
+      goal: 8500,
+      story1: "Η πορεία στρέφεται νότια προς τη Lake Hylia και τα νερά γύρω από το νησί.",
+      story2: "Κάθε βήμα φέρνει τον Link πιο κοντά στη λύση του μυστηρίου.",
+      missionTitle: "Αποστολή πορείας (8.500 βήματα):",
+      missionDesc: "Κάλυψε 8.500 βήματα από το Eastern Palace έως τη Lake Hylia.",
+      reward: "Φυλαχτό Νερού"
+    }
+  ];
+
+  let chapterIdx = 0;
+  let steps = 0;
+  let unlocked = [];
+
+  const stepsDisplay = document.getElementById("stepsDisplay");
+  const goalDisplay = document.getElementById("goalDisplay");
+  const stageDisplay = document.getElementById("stageDisplay");
+  const linkMarker = document.getElementById("linkMarker");
+  const routeLine = document.getElementById("routeLine");
+  const questBannerText = document.getElementById("questBannerText");
+  const storyLine1 = document.getElementById("storyLine1");
+  const storyLine2 = document.getElementById("storyLine2");
+  const missionTitle = document.getElementById("missionTitle");
+  const missionDesc = document.getElementById("missionDesc");
+  const sceneCard = document.getElementById("sceneCard");
+  const unlockedItemsStrip = document.getElementById("unlockedItemsStrip");
+
+  function fmt(n) {
+    return n.toLocaleString("el-GR");
+  }
+
+  function render() {
+    const finished = chapterIdx >= CHAPTERS.length;
+    const ch = finished ? CHAPTERS[CHAPTERS.length - 1] : CHAPTERS[chapterIdx];
+    const shownSteps = finished ? ch.goal : Math.min(steps, ch.goal);
+    const progress = finished ? 1 : Math.min(1, steps / ch.goal);
+    const readyTap = !finished && steps >= ch.goal;
+
+    const curX = ch.from.x + (ch.to.x - ch.from.x) * progress;
+    const curY = ch.from.y + (ch.to.y - ch.from.y) * progress;
+
+    linkMarker.style.left = curX + "%";
+    linkMarker.style.top = curY + "%";
+    routeLine.setAttribute("points", `${ch.from.x},${ch.from.y} ${ch.to.x},${ch.to.y}`);
+
+    stepsDisplay.textContent = `${fmt(shownSteps)} / ${fmt(ch.goal)}`;
+    goalDisplay.textContent = finished ? "Ολοκληρώθηκε" : `Στόχος: ${ch.targetName}`;
+    stageDisplay.textContent = String(Math.min(chapterIdx + 1, CHAPTERS.length)).padStart(2, "0");
+
+    if (finished) {
+      questBannerText.textContent = "ΟΛΟΚΛΗΡΩΘΗΚΕ Η ΠΕΡΙΗΓΗΣΗ ΣΤΟΝ ΧΑΡΤΗ!";
+      storyLine1.textContent = "Ο Link ολοκλήρωσε όλα τα κεφάλαια πορείας πάνω στον χάρτη του Hyrule.";
+      storyLine2.textContent = "Μπορείς να κάνεις RESET για νέα διαδρομή ή να προχωρήσουμε στην επόμενη φάση.";
+      missionTitle.textContent = "Τέλος διαδρομής:";
+      missionDesc.textContent = "Πάτησε RESET για επανεκκίνηση από το σπίτι του Link.";
+      sceneCard.classList.remove("ready-tap");
+    } else {
+      questBannerText.textContent = ch.banner;
+      storyLine1.textContent = ch.story1;
+      storyLine2.textContent = ch.story2;
+      if (readyTap) {
+        missionTitle.textContent = "Έφτασες στον προορισμό!";
+        missionDesc.textContent = `Πάτησε πάνω στην εικόνα στα αριστερά για να ξεκλειδώσεις το ${ch.reward} και να συνεχίσεις.`;
+        sceneCard.classList.add("ready-tap");
+      } else {
+        missionTitle.textContent = ch.missionTitle;
+        missionDesc.textContent = ch.missionDesc;
+        sceneCard.classList.remove("ready-tap");
+      }
+    }
+
+    unlockedItemsStrip.innerHTML = CHAPTERS.map((item) => {
+      const hasIt = unlocked.includes(item.reward);
+      return `<span class="item-pill ${hasIt ? "" : "locked"}">${hasIt ? "✓ " : "🔒 "}${item.reward}</span>`;
+    }).join("");
+  }
+
+  document.getElementById("addStepsBtn").addEventListener("click", () => {
+    if (chapterIdx >= CHAPTERS.length) return;
+    const goal = CHAPTERS[chapterIdx].goal;
+    if (steps >= goal) return;
+    steps = Math.min(goal, steps + 1000);
+    render();
+  });
+
+  sceneCard.addEventListener("click", () => {
+    if (chapterIdx >= CHAPTERS.length) return;
+    const ch = CHAPTERS[chapterIdx];
+    if (steps < ch.goal) return;
+    if (!unlocked.includes(ch.reward)) {
+      unlocked.push(ch.reward);
+    }
+    chapterIdx += 1;
+    steps = 0;
+    render();
+  });
+
+  function resetAll() {
+    chapterIdx = 0;
+    steps = 0;
+    unlocked = [];
+    render();
+  }
+
+  document.getElementById("resetDemoBtn").addEventListener("click", resetAll);
+  document.getElementById("resetSettingsBtn").addEventListener("click", resetAll);
+
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
+      if (target === "items") {
+        document.getElementById("tab-items").classList.add("active");
+      } else if (target === "settings") {
+        document.getElementById("tab-settings").classList.add("active");
+      } else {
+        document.getElementById("tab-chronicle").classList.add("active");
+      }
+      if (target === "map") {
+        document.getElementById("mapViewport").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>
