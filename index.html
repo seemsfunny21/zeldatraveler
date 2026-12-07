@@ -1655,11 +1655,11 @@
       storySceneFallback.hidden=false;storySceneFallback.textContent="Η ΕΙΚΟΝΑ ΤΗΣ ΣΚΗΝΗΣ ΕΚΚΡΕΜΕΙ";
     }
     const target=Math.max(0,Number(scene.step_target)||0);
-    const ready=scene.boss_encounter ? bossWon : (scene.final_scene ? true : target>0 && storySceneSteps>=target);
+    const ready=!scene.final_scene && (scene.boss_encounter ? bossWon : target>0 && storySceneSteps>=target);
     storySceneImage.classList.toggle("is-unlocked",ready);
-    storySceneImage.setAttribute("role","button");
-    storySceneImage.setAttribute("tabindex","0");
-    storySceneImage.setAttribute("aria-label",ready?"Πάτησε για να συνεχίσεις την ιστορία":"Ολοκλήρωσε την αποστολή για να συνεχίσεις");
+    storySceneImage.setAttribute("role",scene.final_scene?"img":"button");
+    storySceneImage.setAttribute("tabindex",scene.final_scene?"-1":"0");
+    storySceneImage.setAttribute("aria-label",scene.final_scene?"Τέλος Κεφαλαίου 01":"Πάτησε για να συνεχίσεις την ιστορία");
     storySceneCaption.textContent=scene.image_caption || scene.title;
     const gate=document.getElementById("stepGate");
     gate.hidden=!!scene.final_scene || !!scene.boss_encounter;
@@ -1676,7 +1676,7 @@
     const quest=QUESTS[activeQuestIndex];
     const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     const current=scenes[storySceneIndex];
-    if(!current) return false;
+    if(!current || current.final_scene) return false;
     if(current.boss_encounter){
       const boss=(BATTLE_DATA.bosses||[]).find(b=>b.chapter===quest.chapter);
       if(!boss || !(battleState.defeatedBosses||[]).includes(boss.id)) return false;
