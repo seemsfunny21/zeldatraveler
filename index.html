@@ -2,7 +2,8 @@
 <html lang="el">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#06100e" />
 <title>Zelda Traveler — Step by Step... A Legendary Journey</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap');
@@ -606,6 +607,321 @@
     width: 23px;
     height: 23px;
   }
+
+  /* MOBILE APP LAYOUT — full-viewport responsive presentation */
+  @media (max-width: 600px) {
+    html {
+      min-height: 100%;
+      background: #06100e;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      display: block;
+      width: 100%;
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 0;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 50% 0%, #102a25 0%, #06100e 65%, #030807 100%);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: none;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: max(8px, env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: clip;
+      background:
+        radial-gradient(ellipse at 85% 4%, rgba(88, 213, 255, 0.2) 0%, transparent 32%),
+        linear-gradient(180deg, #0c2124 0%, #0b1812 22%, #09130e 100%);
+    }
+
+    .leaf {
+      width: 30px;
+      height: 30px;
+      opacity: 0.8;
+    }
+    .leaf.tl { top: 4px; left: 3px; }
+    .leaf.tr { top: 4px; right: 3px; }
+    .leaf.ml, .leaf.mr { display: none; }
+    .leaf.bl, .leaf.br { bottom: 6px; }
+
+    .top-header {
+      gap: 8px;
+      margin: 2px 0 10px;
+      align-items: stretch;
+    }
+
+    .emblem-plaque {
+      flex: 0 0 44%;
+      min-width: 0;
+      border-width: 2px;
+      border-radius: 12px;
+      padding: 5px 6px 7px;
+    }
+
+    .triforce-mini {
+      width: 28px;
+      height: 23px;
+      margin: -7px auto -3px;
+    }
+
+    .logo-zelda {
+      font-size: clamp(25px, 8vw, 34px);
+    }
+
+    .logo-traveler {
+      font-size: clamp(10px, 3vw, 12px);
+      letter-spacing: 2px;
+    }
+
+    .subtitle-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      padding: 8px 22px 8px 8px;
+    }
+
+    .subtitle-box p {
+      font-size: clamp(9px, 2.8vw, 11px);
+    }
+
+    .fairy-orb {
+      width: 38px;
+      height: 38px;
+      right: -4px;
+      top: -7px;
+    }
+
+    .parchment-panel {
+      width: 100%;
+      border-width: 2px;
+      border-radius: 13px;
+      padding: 8px;
+    }
+
+    #tab-chronicle .quest-banner,
+    #tab-items .quest-banner,
+    #tab-settings .quest-banner {
+      margin-bottom: 10px;
+      padding: 8px 22px;
+      border-radius: 9px;
+    }
+
+    .quest-banner h2 {
+      font-size: clamp(11px, 3.2vw, 14px);
+      line-height: 1.35;
+    }
+
+    .quest-split {
+      grid-template-columns: minmax(104px, 36%) minmax(0, 1fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .scene-frame {
+      min-height: 0;
+      height: auto;
+      aspect-ratio: 3 / 4;
+      align-self: stretch;
+    }
+
+    .scene-frame img {
+      object-fit: cover;
+    }
+
+    .story-copy {
+      min-width: 0;
+      font-size: clamp(12px, 3.45vw, 14px);
+      line-height: 1.48;
+      padding: 2px 1px 0 0;
+      overflow-wrap: anywhere;
+    }
+
+    .story-copy p + p {
+      margin-top: 9px;
+    }
+
+    .divider-ornament {
+      margin-top: 8px;
+      font-size: 10px;
+    }
+
+    .mission-box {
+      margin-top: 10px;
+      padding: 9px;
+      gap: 9px;
+      align-items: flex-start;
+    }
+
+    .excl-coin {
+      width: 34px;
+      height: 34px;
+      font-size: 20px;
+    }
+
+    .mission-text {
+      min-width: 0;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .mission-text strong {
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    .demo-controls {
+      margin-top: 10px;
+      gap: 8px;
+    }
+
+    .demo-btn {
+      min-height: 44px;
+      padding: 9px 5px;
+      font-size: clamp(9px, 2.7vw, 11px);
+      line-height: 1.25;
+    }
+
+    .map-viewport {
+      aspect-ratio: 1 / 1;
+      border-radius: 7px;
+    }
+
+    .compass-rose {
+      width: 40px;
+      height: 40px;
+    }
+
+    .stats-ribbon {
+      margin: 9px 0 0;
+      padding: 8px 7px;
+      grid-template-columns: 1.2fr 1fr 0.7fr;
+      gap: 4px;
+    }
+
+    .stat-cell {
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .stat-cell svg {
+      flex: 0 0 auto;
+      max-width: 20px;
+    }
+
+    .stat-big {
+      font-size: clamp(11px, 3.3vw, 14px);
+    }
+
+    .stat-sub {
+      font-size: clamp(8px, 2.35vw, 10px);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .inv-image-box {
+      margin-top: 4px;
+    }
+
+    .inv-image-box img {
+      width: 100%;
+      height: auto;
+    }
+
+    .unlocked-strip {
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .item-pill {
+      font-size: 11px;
+      padding: 6px 10px;
+    }
+
+    #tab-settings .story-copy {
+      gap: 12px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .bottom-nav-wrap {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 7px 10px calc(8px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(6,16,14,0) 0%, rgba(6,16,14,.96) 24%, #040b09 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .bottom-nav {
+      width: 100%;
+      max-width: none;
+      gap: 7px;
+    }
+
+    .nav-btn {
+      min-width: 0;
+      min-height: 58px;
+      border-radius: 12px;
+      padding: 6px 2px;
+      gap: 3px;
+    }
+
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+    }
+
+    .nav-btn span {
+      font-size: clamp(8px, 2.45vw, 10px);
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .app-shell { padding-left: 9px; padding-right: 9px; }
+    .quest-split { grid-template-columns: minmax(96px, 34%) minmax(0, 1fr); gap: 8px; }
+    .story-copy { font-size: 12px; line-height: 1.42; }
+    .mission-box { padding: 8px 7px; }
+    .bottom-nav { gap: 5px; }
+    .nav-btn { min-height: 56px; }
+  }
+
+  @media (max-height: 680px) and (max-width: 600px) {
+    .top-header { margin-bottom: 7px; }
+    .emblem-plaque { padding-top: 3px; padding-bottom: 5px; }
+    .triforce-mini { width: 24px; height: 20px; }
+    .logo-zelda { font-size: 25px; }
+    .parchment-panel { padding: 7px; }
+    .scene-frame { aspect-ratio: 4 / 5; }
+    .story-copy { line-height: 1.38; }
+    .mission-box { margin-top: 7px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
 </style>
 </head>
 <body>
