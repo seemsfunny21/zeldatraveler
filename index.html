@@ -560,7 +560,7 @@
     width: 100%;
     max-width: 440px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 6px;
     pointer-events: auto;
   }
@@ -607,6 +607,125 @@
     width: 23px;
     height: 23px;
   }
+
+  /* MISSIONS, PROGRESSION AND INVENTORY STATES */
+  .mission-list { display: grid; gap: 8px; }
+  .mission-chapter {
+    border: 1.5px solid #a9792b;
+    border-radius: 9px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #f0d9a8 0%, #dfbf7d 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .mission-chapter summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 10px;
+    color: #281a0b;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .mission-chapter summary::-webkit-details-marker { display: none; }
+  .mission-chapter summary::after {
+    content: "＋";
+    color: #6d4815;
+    font-size: 17px;
+    flex: 0 0 auto;
+  }
+  .mission-chapter[open] summary::after { content: "−"; }
+  .mission-chapter-body {
+    border-top: 1px solid rgba(111,72,20,.35);
+    padding: 9px 11px 11px;
+    color: #2a1d0e;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .mission-chapter-body p + p { margin-top: 7px; }
+  .mission-kicker {
+    display: block;
+    margin: 0 0 3px;
+    color: #795018;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .35px;
+  }
+  .mission-item-row { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .mission-item-tag {
+    border:1px solid #9a6b27;
+    border-radius:14px;
+    padding:3px 8px;
+    font-size:10px;
+    color:#4b3211;
+    background:rgba(255,245,216,.45);
+  }
+  .side-quest-section {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 2px dashed #9d702c;
+  }
+  .side-quest {
+    padding: 9px 10px;
+    margin-top: 7px;
+    border: 1px solid #a9792b;
+    border-radius: 8px;
+    background: rgba(255,239,199,.48);
+    color: #2a1d0e;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .side-quest strong { display:block; margin-bottom:3px; }
+  .inventory-art {
+    position: relative;
+    isolation: isolate;
+  }
+  .inventory-art img {
+    filter: grayscale(.72) saturate(.35) brightness(.78);
+    opacity: .38;
+    transition: filter .25s ease, opacity .25s ease;
+  }
+  .inventory-art.has-unlocks img {
+    filter: grayscale(.35) saturate(.72) brightness(.9);
+    opacity: .62;
+  }
+  .item-pill {
+    background: #231709;
+    border: 1.5px solid var(--gold-mid);
+    color: #ffe8a3;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .item-pill.locked {
+    opacity: .42;
+    filter: grayscale(1);
+    border-style: dashed;
+    color: #6d604b;
+    background: #30291f;
+  }
+  .item-pill.unlocked {
+    opacity: 1;
+    filter: none;
+    border-color: #e8c45b;
+    color: #fff3bd;
+    background: linear-gradient(180deg,#386b43,#183b29);
+    box-shadow: 0 0 8px rgba(104,220,128,.28);
+  }
+  .map-position-status {
+    margin-top: 7px;
+    text-align: center;
+    color: #f7e4b4;
+    font: 10px 'Cinzel',serif;
+    letter-spacing: .25px;
+  }
+  .link-marker[hidden] { display:none !important; }
+  .link-marker .link-sprite-dot { animation: linkBlink .65s steps(2,start) infinite; }
 
   /* MOBILE APP LAYOUT — full-viewport responsive presentation */
   @media (max-width: 600px) {
@@ -724,11 +843,15 @@
       line-height: 1.35;
     }
 
-    .quest-split {
-      grid-template-columns: minmax(104px, 36%) minmax(0, 1fr);
-      gap: 10px;
-      align-items: stretch;
+    .quest-split.story-only { display:block; }
+    .quest-split.story-only .story-copy {
+      display:block;
+      width:100%;
+      font-size: clamp(13px, 3.7vw, 15px);
+      line-height:1.58;
+      padding:3px 2px;
     }
+    .quest-split.story-only .divider-ornament { margin-top:12px; }
 
     .scene-frame {
       min-height: 0;
@@ -895,11 +1018,11 @@
 
   @media (max-width: 360px) {
     .app-shell { padding-left: 9px; padding-right: 9px; }
-    .quest-split { grid-template-columns: minmax(96px, 34%) minmax(0, 1fr); gap: 8px; }
-    .story-copy { font-size: 12px; line-height: 1.42; }
+    .quest-split.story-only .story-copy { font-size: 13px; line-height: 1.5; }
     .mission-box { padding: 8px 7px; }
-    .bottom-nav { gap: 5px; }
-    .nav-btn { min-height: 56px; }
+    .bottom-nav { gap: 4px; }
+    .nav-btn { min-height: 56px; padding-left:1px; padding-right:1px; }
+    .nav-btn span { font-size: 7.5px; }
   }
 
   @media (max-height: 680px) and (max-width: 600px) {
@@ -908,8 +1031,7 @@
     .triforce-mini { width: 24px; height: 20px; }
     .logo-zelda { font-size: 25px; }
     .parchment-panel { padding: 7px; }
-    .scene-frame { aspect-ratio: 4 / 5; }
-    .story-copy { line-height: 1.38; }
+    .quest-split.story-only .story-copy { line-height: 1.45; }
     .mission-box { margin-top: 7px; }
   }
 
@@ -983,6 +1105,7 @@
       </div>
     </div>
   </section>
+  <div class="map-position-status" id="mapPositionStatus">ΘΕΣΗ LINK: ΑΝΑΜΟΝΗ ΣΥΓΧΡΟΝΙΣΜΟΥ</div>
 
   <!-- MIDDLE STATS RIBBON -->
   <section class="stats-ribbon">
@@ -1023,12 +1146,7 @@
         <h2 id="questBannerText">ΚΕΦΑΛΑΙΟ 01 – Η ΔΙΑΣΩΣΗ ΤΗΣ ZELDA</h2>
       </div>
 
-      <div class="quest-split">
-        <div class="scene-frame" id="sceneCard" title="Εικόνα κεφαλαίου">
-          <img id="sceneImg" src="./assets/scene_zelda.jpg" alt="Quest Scene" />
-          <div class="tap-badge">ΠΑΤΗΣΕ ΓΙΑ ΣΥΝΕΧΕΙΑ</div>
-        </div>
-
+      <div class="quest-split story-only">
         <div class="story-copy">
           <div>
             <p id="storyLine1">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
@@ -1057,11 +1175,26 @@
         <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
       </div>
       <div class="inv-wrapper">
-        <div class="inv-image-box">
-          <img src="./assets/inventory_pixel.jpg" alt="Classic Inventory" />
+        <div class="inv-image-box inventory-art" id="inventoryArt">
+          <img src="./assets/inventory_pixel.jpg" alt="Αχνό περίγραμμα αντικειμένων που θα φωτίζονται με το ξεκλείδωμα" />
         </div>
+        <p class="map-position-status">Τα αντικείμενα φωτίζονται μόνο όταν καταγραφεί το αντίστοιχο γεγονός στο παιχνίδι.</p>
         <div class="unlocked-strip" id="unlockedItemsStrip"></div>
       </div>
+    </div>
+
+    <div class="tab-view" id="tab-missions">
+      <div class="quest-banner">
+        <h2>ΑΠΟΣΤΟΛΕΣ & ΠΡΟΟΔΟΣ</h2>
+      </div>
+      <p class="mission-chapter-body" style="margin-bottom:9px;border:0;padding:0 2px;background:transparent;">
+        Όλα τα κύρια κεφάλαια και οι στόχοι τους. Άνοιξε κάθε κεφάλαιο για να δεις τις αποστολές, τις απαιτήσεις και τα αντικείμενά του.
+      </p>
+      <div class="mission-list" id="mainMissionList"></div>
+      <section class="side-quest-section">
+        <div class="quest-banner"><h2>ΥΠΟΑΠΟΣΤΟΛΕΣ · EXTRA ΑΝΤΙΚΕΙΜΕΝΑ</h2></div>
+        <div id="sideMissionList"></div>
+      </section>
     </div>
 
     <div class="tab-view" id="tab-settings">
@@ -1085,6 +1218,11 @@
       <span>ΧΡΟΝΙΚΟ</span>
     </button>
 
+    <button class="nav-btn" data-tab="missions">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M7 5h18v22H7z" fill="#f3dfb3" stroke="#5c3a10" stroke-width="2"/><path d="M11 11h10M11 16h10M11 21h7" stroke="#7a4e16" stroke-width="2" stroke-linecap="round"/><path d="m21 22 2 2 4-5" fill="none" stroke="#2f8a42" stroke-width="2"/></svg>
+      <span>ΑΠΟΣΤΟΛΕΣ</span>
+    </button>
+
     <button class="nav-btn" data-tab="items">
       <svg class="nav-icon" viewBox="0 0 32 32"><path d="M11,10 L21,10 L25,18 C25,24 21,27 16,27 C11,27 7,24 7,18 Z" fill="#c79546" stroke="#4a2e08" stroke-width="2"/><path d="M12,7 L20,7 L18,10 L14,10 Z" fill="#e5b869" stroke="#4a2e08" stroke-width="1.5"/></svg>
       <span>ΑΝΤΙΚΕΙΜΕΝΑ</span>
@@ -1104,7 +1242,7 @@
 
 <script>
   const QUEST_INDEX_URL = "./data/quest_index_v1.json";
-  let QUESTS = [];
+  let QUESTS = [];\n  let QUEST_DATA = { optional_checklist: [] };
   let activeQuestIndex = 0;
 
   const stepsDisplay = document.getElementById("stepsDisplay");
@@ -1117,8 +1255,12 @@
   const storyLine2 = document.getElementById("storyLine2");
   const missionTitle = document.getElementById("missionTitle");
   const missionDesc = document.getElementById("missionDesc");
-  const sceneCard = document.getElementById("sceneCard");
   const unlockedItemsStrip = document.getElementById("unlockedItemsStrip");
+  const inventoryArt = document.getElementById("inventoryArt");
+  const mainMissionList = document.getElementById("mainMissionList");
+  const sideMissionList = document.getElementById("sideMissionList");
+  const mapPositionStatus = document.getElementById("mapPositionStatus");
+  const unlockedItemNames = new Set(JSON.parse(localStorage.getItem("zeldaTravelerUnlockedItems") || "[]"));
 
   function renderQuest() {
     if (!QUESTS.length) return;
@@ -1130,23 +1272,79 @@
     questBannerText.textContent = quest.banner;
     storyLine1.textContent = quest.story_line_1;
     storyLine2.textContent = quest.story_line_2;
-    missionTitle.textContent = quest.mission_title;
-    missionDesc.textContent = quest.mission_description;
 
-    // No route geometry or marker coordinates are shown until verified map data exists.
+    // The map marker is only displayed after a real position is supplied by the progress adapter.
     routeLine.setAttribute("points", "");
-    linkMarker.style.display = "none";
-    sceneCard.classList.remove("ready-tap");
-    sceneCard.title = "Εικονογράφηση κεφαλαίου — δεν καταγράφει ολοκλήρωση";
-
-    const allItems = [...new Set(QUESTS.flatMap(q => q.major_items || []))];
-    unlockedItemsStrip.innerHTML = allItems.map(item =>
-      '<span class="item-pill locked">🔒 ' + escapeHtml(item) + '</span>'
-    ).join("");
 
     document.getElementById("prevQuestBtn").disabled = activeQuestIndex === 0;
     document.getElementById("nextQuestBtn").disabled = activeQuestIndex === QUESTS.length - 1;
   }
+
+  function renderInventory() {
+    if (!QUESTS.length) return;
+    const allItems = [...new Set(QUESTS.flatMap(q => q.major_items || []))];
+    unlockedItemsStrip.innerHTML = allItems.map(item => {
+      const unlocked = unlockedItemNames.has(item);
+      return '<span class="item-pill ' + (unlocked ? 'unlocked' : 'locked') + '">' +
+        (unlocked ? '✦ ' : '🔒 ') + escapeHtml(item) + '</span>';
+    }).join("");
+    inventoryArt.classList.toggle("has-unlocks", unlockedItemNames.size > 0);
+  }
+
+  function renderMissions() {
+    if (!QUESTS.length) return;
+    mainMissionList.innerHTML = QUESTS.map((quest, index) => {
+      const items = (quest.major_items || []).map(item =>
+        '<span class="mission-item-tag">' + escapeHtml(item) + '</span>'
+      ).join("");
+      const events = (quest.required_events || []).map(event =>
+        '<span class="mission-item-tag">' + escapeHtml(event.replaceAll("_", " ")) + '</span>'
+      ).join("");
+      return '<details class="mission-chapter"' + (index === 0 ? ' open' : '') + '>' +
+        '<summary>' + escapeHtml(quest.banner) + '</summary>' +
+        '<div class="mission-chapter-body">' +
+          '<span class="mission-kicker">ΚΥΡΙΟΣ ΣΤΟΧΟΣ</span><p>' + escapeHtml(quest.mission_description) + '</p>' +
+          '<p><span class="mission-kicker">ΠΕΡΙΟΧΗ / ΠΡΟΟΡΙΣΜΟΣ</span>' + escapeHtml(quest.target_name) + '</p>' +
+          '<p><span class="mission-kicker">ΣΥΝΘΗΚΗ ΟΛΟΚΛΗΡΩΣΗΣ</span>' + escapeHtml(quest.completion_condition || "Υπό επαλήθευση") + '</p>' +
+          (quest.boss_or_encounter ? '<p><span class="mission-kicker">ΑΝΤΙΠΑΛΟΣ / ΑΝΑΜΕΤΡΗΣΗ</span>' + escapeHtml(quest.boss_or_encounter) + '</p>' : '') +
+          '<span class="mission-kicker" style="margin-top:9px">ΑΝΤΙΚΕΙΜΕΝΑ ΚΕΦΑΛΑΙΟΥ</span><div class="mission-item-row">' + items + '</div>' +
+          '<span class="mission-kicker" style="margin-top:9px">ΑΠΑΙΤΟΥΜΕΝΑ ΓΕΓΟΝΟΤΑ ΠΑΙΧΝΙΔΙΟΥ</span><div class="mission-item-row">' + events + '</div>' +
+        '</div></details>';
+    }).join("");
+
+    const optional = (QUEST_DATA.optional_checklist || []);
+    sideMissionList.innerHTML = optional.map(side =>
+      '<div class="side-quest"><strong>' + escapeHtml(side.name) + '</strong>' +
+      escapeHtml(side.objective) +
+      '<div class="mission-item-row"><span class="mission-item-tag">Προαιρετική · έλεγχος περιεχομένου σε εξέλιξη</span></div></div>'
+    ).join("");
+  }
+
+  function unlockItem(itemName) {
+    const knownItems = new Set(QUESTS.flatMap(q => q.major_items || []));
+    if (!knownItems.has(itemName)) return false;
+    unlockedItemNames.add(itemName);
+    localStorage.setItem("zeldaTravelerUnlockedItems", JSON.stringify([...unlockedItemNames]));
+    renderInventory();
+    return true;
+  }
+
+  // Game/progress integration contract: call this only after the actual game confirms an item pickup.
+  window.ZeldaTraveler = window.ZeldaTraveler || {};
+  window.ZeldaTraveler.unlockItem = unlockItem;
+  window.addEventListener("zelda:item-unlocked", event => {
+    if (event.detail && typeof event.detail.name === "string") unlockItem(event.detail.name);
+  });
+
+  // Coordinates are normalized percentages from the verified world-map coordinate dataset.
+  window.ZeldaTraveler.setMapPosition = function(x, y, label) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) return false;
+    linkMarker.style.left = x + "%";
+    linkMarker.style.top = y + "%";
+    linkMarker.hidden = false;
+    mapPositionStatus.textContent = "ΘΕΣΗ LINK: " + (label || "ΤΕΛΕΥΤΑΙΑ ΕΠΙΒΕΒΑΙΩΜΕΝΗ ΘΕΣΗ");
+    return true;
+  };
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, char => ({
@@ -1177,6 +1375,8 @@
 
       if (target === "items") {
         document.getElementById("tab-items").classList.add("active");
+      } else if (target === "missions") {
+        document.getElementById("tab-missions").classList.add("active");
       } else if (target === "settings") {
         document.getElementById("tab-settings").classList.add("active");
       } else if (target === "map") {
@@ -1197,8 +1397,11 @@
       if (!Array.isArray(data.main_quests) || data.main_quests.length !== 13) {
         throw new Error("Το quest index δεν περιέχει τα αναμενόμενα 13 κεφάλαια.");
       }
+      QUEST_DATA = data;
       QUESTS = data.main_quests;
       renderQuest();
+      renderInventory();
+      renderMissions();
     } catch (error) {
       questBannerText.textContent = "ΑΔΥΝΑΤΗ Η ΦΟΡΤΩΣΗ ΤΩΝ QUESTS";
       storyLine1.textContent = "Δεν ήταν δυνατή η ανάγνωση του data/quest_index_v1.json.";
