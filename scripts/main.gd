@@ -45,10 +45,6 @@ func _ready() -> void:
 	add_child(step_sync)
 	step_sync.sync_finished.connect(_on_steps_sync_finished)
 	registry.load_campaign()
-	item_atlas_source = Image.new()
-	var atlas_bytes := FileAccess.get_file_as_bytes("res://myphotos/items.bin")
-	if item_atlas_source.load_png_from_buffer(atlas_bytes) != OK:
-		item_atlas_source = null
 	_load_opening_days()
 	game_state.grant_current_chapter_entry_rewards(registry.campaign)
 	game_state.save()
@@ -154,9 +150,9 @@ func _build_interface() -> void:
 	sync_normal.border_color = Color("#e5c77f")
 	sync_normal.set_border_width_all(1)
 	sync_normal.set_corner_radius_all(11)
-	var sync_hover := sync_normal.duplicate()
+	var sync_hover := sync_normal.duplicate() as StyleBoxFlat
 	sync_hover.bg_color = Color("#d1ad66")
-	var sync_pressed := sync_normal.duplicate()
+	var sync_pressed := sync_normal.duplicate() as StyleBoxFlat
 	sync_pressed.bg_color = Color("#8f6c35")
 	sync_button.add_theme_stylebox_override("normal", sync_normal)
 	sync_button.add_theme_stylebox_override("hover", sync_hover)
@@ -248,9 +244,9 @@ func _apply_nav_button_style(button: Button, selected: bool) -> void:
 	normal.border_color = Color("#d0ad67") if selected else Color("#223646")
 	normal.set_border_width_all(1 if selected else 0)
 	normal.set_corner_radius_all(10)
-	var hover := normal.duplicate()
+	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = Color("#30495b")
-	var pressed := normal.duplicate()
+	var pressed := normal.duplicate() as StyleBoxFlat
 	pressed.bg_color = Color("#40596a")
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
