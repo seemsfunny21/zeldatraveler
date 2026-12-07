@@ -3,7 +3,7 @@
   "game": "The Legend of Zelda: A Link to the Past",
   "edition": "SNES 1991",
   "language": "el",
-  "status": "CHAPTER_01_BOSS_GATED_STORY_AND_SANCTUARY_ENDING",
+  "status": "CHAPTER_01_NINE_SCENES_NUMERIC_IMAGE_LIBRARY_AND_BOSS_GATE",
   "design_rules": {
     "narration": "Σύντομη, απλή ελληνική αφήγηση σαν παραμύθι. Μόνο τα σημαντικά γεγονότα της αυθεντικής ιστορίας.",
     "scene_template": [
@@ -14,9 +14,10 @@
       "rewards"
     ],
     "excluded": "Δεν εμφανίζονται οδηγίες δωματίων, κλειδιά μικρής κλίμακας, διακόπτες ή λεπτομερείς διαδρομές dungeon στην κύρια αφήγηση.",
-    "progression": "Κάθε σκηνή του πρώτου κεφαλαίου έχει προσωρινό στόχο 500 βημάτων. Η εικόνα ξεκλειδώνει με το όριο και το πάτημά της ανοίγει την επόμενη σκηνή. Η πραγματική πηγή βημάτων πρέπει να συνδεθεί μέσω ZeldaTraveler.addSteps.",
-    "images": "Οι εννέα θέσεις εικόνων έχουν οριστεί με ονόματα αρχείων, αλλά απαιτούν αυθεντικά στιγμιότυπα παιχνιδιού. Τα αρχεία εικόνων δεν έχουν ακόμη προστεθεί.",
-    "boss_encounters": "Στο boss_encounter η πρόοδος σταματά μέχρι να επιλεγεί μάχη. Η πιθανότητα νίκης και η επιλογή μάχης/αναβολής προβάλλονται από το battle panel. Μετά τη νίκη, το πάτημα της εικόνας συνεχίζει στην επόμενη αφηγηματική σκηνή."
+    "progression": "Οι επτά κανονικές σκηνές του πρώτου κεφαλαίου έχουν προσωρινό στόχο 500 βημάτων η καθεμία. Η εικόνα ξεκλειδώνει με τη συμπλήρωση του στόχου και το πάτημά της ανοίγει την επόμενη σκηνή. Η μάχη με τον αρχηγό δεν παρακάμπτεται με βήματα. Η πραγματική πηγή βημάτων πρέπει να συνδεθεί μέσω ZeldaTraveler.addSteps.",
+    "images": "Οι εικόνες χρησιμοποιούν ενιαία αύξουσα αρίθμηση σε κοινό φάκελο images/: 1.png έως 9.png για το Κεφάλαιο 01. Οι αριθμοί είναι μόνιμα IDs και δεν επαναχρησιμοποιούνται. Τα αυθεντικά στιγμιότυπα θα προστεθούν από τον χρήστη.",
+    "boss_encounters": "Στο boss_encounter η πρόοδος σταματά μέχρι να επιλεγεί μάχη. Η πιθανότητα νίκης και η επιλογή μάχης/αναβολής προβάλλονται από το battle panel. Μετά τη νίκη, το πάτημα της εικόνας συνεχίζει στην επόμενη αφηγηματική σκηνή.",
+    "image_numbering": "Global numeric image IDs in /images/: 1.png, 2.png, 3.png ... 999.png. Existing IDs are never reused; new images receive the next unused number."
   },
   "chapters": [
     {
@@ -33,11 +34,13 @@
           "objective": "Ξεκίνα την περιπέτεια και άκουσε το κάλεσμα της Zelda.",
           "completion_condition": "Ξεκίνα την περιπέτεια και άκουσε το κάλεσμα της Zelda.",
           "rewards": [],
-          "image_file": "images/chapter-01/scene-01-link-house-rain.png",
-          "image_caption": "Το σπίτι του Link μέσα στη βροχερή νύχτα",
+          "image_file": "images/1.png",
+          "image_caption": "Ο Link στο σπίτι του, καθώς δέχεται το τηλεπαθητικό κάλεσμα της Zelda",
           "step_target": 500,
           "route_summary": null,
-          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING"
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 1,
+          "image_capture_guide": "Σκηνή έναρξης στο σπίτι: ο Link κοιμάται/ξυπνά και δέχεται το κάλεσμα της Zelda. Προτίμησε καρέ που φαίνεται καθαρά το σπίτι ή ο Link στο κρεβάτι."
         },
         {
           "id": "ch01_story_02",
@@ -46,11 +49,13 @@
           "objective": "Φτάσε προς το Hyrule Castle.",
           "completion_condition": "Φτάσε προς το Hyrule Castle.",
           "rewards": [],
-          "image_file": "images/chapter-01/scene-02-link-bridge-castle.png",
-          "image_caption": "Ο Link διασχίζει τη γέφυρα προς το κάστρο",
+          "image_file": "images/2.png",
+          "image_caption": "Ο Link μέσα στη βροχή, στον δρόμο προς το Hyrule Castle",
           "step_target": 500,
           "route_summary": null,
-          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING"
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 2,
+          "image_capture_guide": "Ο Link έξω στη βροχή, κινούμενος από το σπίτι προς το κάστρο. Ιδανικά καρέ με τη γέφυρα ή το κάστρο στο βάθος."
         },
         {
           "id": "ch01_story_03",
@@ -59,11 +64,13 @@
           "objective": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
           "completion_condition": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
           "rewards": [],
-          "image_file": "images/chapter-01/scene-03-link-falls-into-well.png",
-          "image_caption": "Ο Link πέφτει στο κρυφό άνοιγμα έξω από το κάστρο",
+          "image_file": "images/3.png",
+          "image_caption": "Ο Link μπροστά στο κρυφό άνοιγμα έξω από το κάστρο",
           "step_target": 500,
           "route_summary": null,
-          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING"
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 3,
+          "image_capture_guide": "Η κρυφή είσοδος/τρύπα έξω από τα τείχη και ο Link να πέφτει ή να στέκεται ακριβώς πριν μπει. Όχι το πηγάδι του Kakariko."
         },
         {
           "id": "ch01_story_04",
@@ -75,11 +82,13 @@
             "Fighter's Sword",
             "Fighter's Shield"
           ],
-          "image_file": "images/chapter-01/scene-04-link-finds-uncle.png",
-          "image_caption": "Ο Link βρίσκει τον τραυματισμένο θείο του",
+          "image_file": "images/4.png",
+          "image_caption": "Ο τραυματισμένος θείος παραδίδει στον Link το σπαθί και την ασπίδα",
           "step_target": 500,
           "route_summary": null,
-          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING"
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 4,
+          "image_capture_guide": "Η σκηνή στο υπόγειο όπου ο τραυματισμένος θείος δίνει στον Link το Fighter's Sword και το Fighter's Shield."
         },
         {
           "id": "ch01_story_05",
@@ -88,11 +97,13 @@
           "objective": "Αντιμετώπισε τους φρουρούς και προχώρησε.",
           "completion_condition": "Αντιμετώπισε τους φρουρούς και προχώρησε.",
           "rewards": [],
-          "image_file": "images/chapter-01/scene-05-link-fights-guards.png",
-          "image_caption": "Ο Link αντιμετωπίζει τους στρατιώτες του κάστρου",
+          "image_file": "images/5.png",
+          "image_caption": "Ο Link αντιμετωπίζει τους στρατιώτες μέσα στο κάστρο",
           "step_target": 500,
           "route_summary": null,
-          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING"
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 5,
+          "image_capture_guide": "Μέσα στους διαδρόμους του Hyrule Castle, ο Link με σπαθί και ασπίδα να μάχεται έναν από τους φρουρούς."
         },
         {
           "id": "ch01_story_06",
@@ -103,11 +114,13 @@
           "rewards": [
             "Boomerang"
           ],
-          "image_file": "images/chapter-01/scene-06-link-finds-boomerang.png",
-          "image_caption": "Ο Link αποκτά το μπούμερανγκ",
+          "image_file": "images/6.png",
+          "image_caption": "Ο Link αποκτά το μπούμερανγκ από το σεντούκι",
           "step_target": 500,
           "route_summary": null,
-          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING"
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 6,
+          "image_capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Boomerang. Να φαίνεται ο Link και το αντικείμενο/μήνυμα."
         },
         {
           "id": "ch01_story_07",
@@ -118,11 +131,13 @@
           "rewards": [
             "Big Key"
           ],
-          "image_file": "images/chapter-01/scene-07-link-big-key.png",
-          "image_caption": "Το μεγάλο κλειδί του κάστρου",
+          "image_file": "images/7.png",
+          "image_caption": "Ο Link αποκτά το Big Key",
           "step_target": 500,
           "route_summary": null,
-          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING"
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 7,
+          "image_capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Big Key. Να μην είναι απλώς εικόνα ενός κλειδιού από μενού."
         },
         {
           "id": "ch01_story_08",
@@ -131,12 +146,14 @@
           "objective": "Δες την πιθανότητα νίκης και αποφάσισε αν θα αντιμετωπίσεις τον φρουρό ή αν θα συνεχίσεις την προετοιμασία σου.",
           "completion_condition": "Ο Ball and Chain Trooper νικιέται.",
           "rewards": [],
-          "image_file": "images/chapter-01/scene-08-ball-and-chain-trooper.png",
-          "image_caption": "Η αναμέτρηση με τον φρουρό της Zelda",
+          "image_file": "images/8.png",
+          "image_caption": "Ο Ball and Chain Trooper μπροστά στον Link",
           "step_target": 0,
           "route_summary": null,
-          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING",
-          "boss_encounter": true
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "boss_encounter": true,
+          "image_number": 8,
+          "image_capture_guide": "Καθαρό gameplay καρέ της μάχης με τον Ball and Chain Trooper, με τον αρχηγό και τον Link ορατούς στην ίδια εικόνα."
         },
         {
           "id": "ch01_story_09",
@@ -147,12 +164,14 @@
           "rewards": [
             "Zelda rescued"
           ],
-          "image_file": "images/chapter-01/scene-09-link-rescues-zelda.png",
-          "image_caption": "Ο Link συναντά και ελευθερώνει τη Zelda",
+          "image_file": "images/9.png",
+          "image_caption": "Ο Link και η Zelda στο Sanctuary, μετά τη διαφυγή από το κάστρο",
           "step_target": 0,
           "route_summary": null,
-          "verification_status": "STORY_BEAT_AND_STEP_GATE_DRAFT_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "final_scene": true,
+          "image_number": 9,
+          "image_capture_guide": "Η τελική σκηνή στο Sanctuary: ο Link συνοδεύει τη Zelda στον ιερέα/ασφαλές καταφύγιο. Προτίμησε καρέ μετά την άφιξή τους."
         }
       ]
     },
