@@ -42,14 +42,7 @@
       "image": "../images/bosses/lanmolas.png",
       "heart_target": 6,
       "phase": "intro",
-      "helpful_items": [
-        {
-          "id": "book_of_mudora",
-          "name": "Book of Mudora",
-          "penalty": 0,
-          "role": "Προϋπόθεση πρόσβασης στο Desert Palace, όχι bonus μάχης"
-        }
-      ]
+      "helpful_items": []
     },
     {
       "id": "moldorm",
@@ -94,7 +87,7 @@
         {
           "id": "magic_hammer",
           "name": "Magic Hammer",
-          "penalty": 0,
+          "penalty": 10,
           "role": "Απαραίτητο για τον αυθεντικό μηχανισμό του αρχηγού",
           "required": true
         },
@@ -117,7 +110,7 @@
         {
           "id": "hookshot",
           "name": "Hookshot",
-          "penalty": 0,
+          "penalty": 10,
           "role": "Απαραίτητο για τον αυθεντικό μηχανισμό του αρχηγού",
           "required": true
         },
@@ -206,14 +199,14 @@
         {
           "id": "fire_rod",
           "name": "Fire Rod",
-          "penalty": 0,
+          "penalty": 10,
           "role": "Απαραίτητο για τον αυθεντικό μηχανισμό του αρχηγού",
           "required": true
         },
         {
           "id": "ice_rod",
           "name": "Ice Rod",
-          "penalty": 0,
+          "penalty": 10,
           "role": "Απαραίτητο για τον αυθεντικό μηχανισμό του αρχηγού",
           "required": true
         }
@@ -246,7 +239,7 @@
         {
           "id": "silver_arrows",
           "name": "Silver Arrows",
-          "penalty": 0,
+          "penalty": 10,
           "role": "Απαραίτητα για το τελικό χτύπημα",
           "required": true
         },
