@@ -1393,7 +1393,7 @@
 
 
   </style>
-<link rel="stylesheet" href="./style.css?v=31" />
+<link rel="stylesheet" href="./style.css?v=32" />
 </head>
 <body>
 
@@ -1617,7 +1617,7 @@
         </div>
         <p id="zeldaAccountStatus" class="zelda-account-status">Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή. Κάνε εγγραφή ή σύνδεση για συγχρονισμό σε άλλες συσκευές.</p>
         <div id="zeldaAccountForm" class="zelda-account-form">
-          <div class="zelda-account-field"><label for="zeldaPlayerName">ΟΝΟΜΑ ΠΑΙΚΤΗ</label><input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" placeholder="Μία λέξη, χωρίς κενά"></div>
+          <div class="zelda-account-field"><label for="zeldaPlayerName">ΟΝΟΜΑ ΠΑΙΚΤΗ</label><input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" list="zeldaSavedPlayers" placeholder="Μία λέξη, χωρίς κενά"><datalist id="zeldaSavedPlayers"></datalist></div>
           <div class="zelda-account-field"><label for="zeldaCredentialType">ΤΡΟΠΟΣ ΑΣΦΑΛΕΙΑΣ</label><select id="zeldaCredentialType" class="zelda-credential-select"><option value="pin">PIN · 4 έως 8 ψηφία</option><option value="password">Κωδικός πρόσβασης · 6 έως 20 χαρακτήρες</option></select></div>
           <div class="zelda-account-field zelda-account-secret"><label for="zeldaPlayerPin" id="zeldaCredentialLabel">PIN</label><input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="new-password" placeholder="4–8 ψηφία"></div>
           <p class="zelda-credential-hint" id="zeldaCredentialHint">Ο λογαριασμός seemsfunny χρησιμοποιεί PIN 4–8 ψηφίων που ορίστηκε στην εγγραφή Zelda. Δεν χρησιμοποιείται ο κωδικός του κεντρικού SeemsFunny.</p>
@@ -2523,6 +2523,30 @@
     else{label.textContent="Κωδικός πρόσβασης (6–20 χαρακτήρες)";input.removeAttribute("inputmode");input.removeAttribute("pattern");input.maxLength=20;input.minLength=6;input.placeholder="6–20 χαρακτήρες";}
   }
   document.getElementById("zeldaCredentialType").addEventListener("change",updateZeldaCredentialField);
+  const ZELDA_SAVED_PLAYERS_KEY = "zeldaTravelerSavedPlayersV1";
+  function getSavedZeldaPlayers(){
+    try{
+      const names=JSON.parse(localStorage.getItem(ZELDA_SAVED_PLAYERS_KEY)||"[]");
+      return Array.isArray(names)?names.filter(name=>typeof name==="string").slice(0,12):[];
+    }catch(_){return [];}
+  }
+  function rememberZeldaPlayer(name){
+    const normalized=String(name||"").trim().normalize("NFC");
+    if(!normalized)return;
+    const names=getSavedZeldaPlayers().filter(item=>item.toLocaleLowerCase("el-GR")!==normalized.toLocaleLowerCase("el-GR"));
+    names.unshift(normalized);
+    localStorage.setItem(ZELDA_SAVED_PLAYERS_KEY,JSON.stringify(names.slice(0,12)));
+    renderSavedZeldaPlayers();
+  }
+  function renderSavedZeldaPlayers(){
+    const list=document.getElementById("zeldaSavedPlayers");
+    if(!list)return;
+    list.replaceChildren(...getSavedZeldaPlayers().map(name=>{
+      const option=document.createElement("option");option.value=name;return option;
+    }));
+  }
+  renderSavedZeldaPlayers();
+
   async function zeldaAccountSubmit(action){
     const nameInput=document.getElementById("zeldaPlayerName");
     const name=nameInput.value.trim().normalize("NFC");
@@ -2548,7 +2572,7 @@
     try{
       const data=await window.zeldaActivityRequest(action,{name,credential,credentialType},"");
       if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");
-      localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);
+      localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);\n      rememberZeldaPlayer(data.player?.name||name);
       document.getElementById("zeldaPlayerPin").value="";
       renderZeldaAccount(data.player);
       await initializeZeldaCloudState();
