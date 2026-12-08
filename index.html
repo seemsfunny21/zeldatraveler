@@ -1672,12 +1672,12 @@
 </div>
 
 <script>
-  const QUEST_INDEX_URL = "./data/quest_index_v1.json";
+  const QUEST_INDEX_URL = "./data/quest_index_v2.json";
   const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
-  const STORY_SCENES_URL = "./data/storybook_v3.json";
+  const STORY_SCENES_URL = "./data/storybook_v4.json";
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
@@ -1688,8 +1688,9 @@
   const storySceneCaption = document.getElementById("storySceneCaption");
 
   function saveBattleState(){ localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState)); queueGameStateSave(); }
-  function bossForChapter(chapter){
+  function bossForChapter(chapter, bossId){
     const bosses = BATTLE_DATA.bosses || [];
+    if (bossId) return bosses.find(b => b.id === bossId && !battleState.defeatedBosses.includes(b.id)) || null;
     return bosses.find(b => b.chapter === chapter && !battleState.defeatedBosses.includes(b.id)) || null;
   }
   let storySceneIndex = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneIndex") || 0));
@@ -1705,7 +1706,7 @@
     if(!chapterScenes.length) return;
     storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
     const scene=chapterScenes[storySceneIndex];
-    const encounterBoss=scene.boss_encounter ? (BATTLE_DATA.bosses||[]).find(b=>b.chapter===quest.chapter) : null;
+    const encounterBoss=scene.boss_encounter ? (BATTLE_DATA.bosses||[]).find(b=>b.id===scene.boss_id) || bossForChapter(quest.chapter) : null;
     const bossWon=!!(encounterBoss && (battleState.defeatedBosses||[]).includes(encounterBoss.id));
     storyLine1.textContent=scene.story || scene.title || "";
     storyLine2.textContent="";
@@ -1794,7 +1795,7 @@
     const quest=QUESTS[activeQuestIndex];
     const currentScene=STORY_SCENES.filter(s=>s.chapter===quest.chapter)[storySceneIndex];
     if(!currentScene || !currentScene.boss_encounter){panel.hidden=true;return;}
-    const boss=bossForChapter(quest.chapter);
+    const boss=bossForChapter(quest.chapter,currentScene.boss_id);
     if(!boss){panel.hidden=true;return;}
     activeBoss=boss;
     panel.hidden=false;
