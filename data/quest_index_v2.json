@@ -79,7 +79,14 @@
           "rewards": [],
           "event_ids": [],
           "image_number": 1,
-          "image_file": "images/chapter-01/1.png"
+          "image_file": "images/chapter-01/1.png",
+          "step_target": 500,
+          "step_stages": [
+            {
+              "title": "Το αρχικό κάλεσμα της Zelda",
+              "target": 500
+            }
+          ]
         },
         {
           "id": "ch01_story_02",
@@ -92,7 +99,14 @@
           "rewards": [],
           "event_ids": [],
           "image_number": 2,
-          "image_file": "images/chapter-01/2.png"
+          "image_file": "images/chapter-01/2.png",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το Hyrule Castle",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_03",
@@ -105,7 +119,14 @@
           "rewards": [],
           "event_ids": [],
           "image_number": 3,
-          "image_file": "images/chapter-01/3.png"
+          "image_file": "images/chapter-01/3.png",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Εντοπισμός του κρυφού περάσματος",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_04",
@@ -121,7 +142,14 @@
           ],
           "event_ids": [],
           "image_number": 4,
-          "image_file": "images/chapter-01/4.png"
+          "image_file": "images/chapter-01/4.png",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Απόκτηση του σπαθιού και της ασπίδας",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_05",
@@ -134,7 +162,14 @@
           "rewards": [],
           "event_ids": [],
           "image_number": 5,
-          "image_file": "images/chapter-01/5.png"
+          "image_file": "images/chapter-01/5.png",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Πέρασμα από τους φρουρούς του κάστρου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_06",
@@ -149,7 +184,14 @@
           ],
           "event_ids": [],
           "image_number": 6,
-          "image_file": "images/chapter-01/6.png"
+          "image_file": "images/chapter-01/6.png",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Αναζήτηση του Boomerang",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_08",
@@ -162,7 +204,14 @@
           "rewards": [],
           "event_ids": [],
           "image_number": 7,
-          "image_file": "images/chapter-01/7.png"
+          "image_file": "images/chapter-01/7.png",
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch01_story_07",
@@ -177,7 +226,14 @@
           ],
           "event_ids": [],
           "image_number": 8,
-          "image_file": "images/chapter-01/8.png"
+          "image_file": "images/chapter-01/8.png",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_09",
@@ -192,7 +248,8 @@
           ],
           "event_ids": [],
           "image_number": 9,
-          "image_file": "images/chapter-01/9.png"
+          "image_file": "images/chapter-01/9.png",
+          "step_target": 0
         },
         {
           "id": "ch01_step_10",
@@ -207,6 +264,13 @@
           ],
           "event_ids": [
             "heart_piece_01_obtained"
+          ],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικής αποστολής",
+              "target": 50
+            }
           ]
         },
         {
@@ -222,6 +286,13 @@
           ],
           "event_ids": [
             "mushroom_obtained"
+          ],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικής αποστολής",
+              "target": 50
+            }
           ]
         },
         {
@@ -237,6 +308,13 @@
           ],
           "event_ids": [
             "heart_piece_02_obtained"
+          ],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικής αποστολής",
+              "target": 50
+            }
           ]
         },
         {
@@ -252,6 +330,13 @@
           ],
           "event_ids": [
             "heart_piece_03_obtained"
+          ],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικής αποστολής",
+              "target": 50
+            }
           ]
         },
         {
@@ -269,6 +354,13 @@
           "event_ids": [
             "bottle_01_obtained",
             "bottle_02_obtained"
+          ],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικής αποστολής",
+              "target": 50
+            }
           ]
         },
         {
@@ -287,6 +379,13 @@
           "event_ids": [
             "bug_catching_net_obtained",
             "kakariko_supplies_checked"
+          ],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικής αποστολής",
+              "target": 50
+            }
           ]
         },
         {
@@ -302,6 +401,13 @@
           ],
           "event_ids": [
             "heart_piece_04_obtained"
+          ],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικής αποστολής",
+              "target": 50
+            }
           ]
         },
         {
@@ -318,6 +424,13 @@
           "event_ids": [
             "mushroom_traded",
             "magic_powder_obtained"
+          ],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικής αποστολής",
+              "target": 50
+            }
           ]
         },
         {
@@ -331,6 +444,13 @@
           "rewards": [],
           "event_ids": [
             "sahasrahla_location_revealed"
+          ],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικής αποστολής",
+              "target": 50
+            }
           ]
         }
       ],
@@ -376,7 +496,14 @@
           "route": "Βρες τον Sahasrahla και ξεκίνα για το Eastern Palace.",
           "completion": "Βρες τον Sahasrahla και ξεκίνα για το Eastern Palace.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch02_story_02",
@@ -389,7 +516,18 @@
           "rewards": [
             "Bow"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch02_story_03",
@@ -400,7 +538,14 @@
           "route": "Νίκησε τους Armos Knights.",
           "completion": "Νίκησε τους Armos Knights.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch02_story_04",
@@ -414,7 +559,8 @@
             "Pendant of Courage",
             "Heart Container"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -464,7 +610,14 @@
           "rewards": [
             "Book of Mudora"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch03_story_02",
@@ -477,7 +630,18 @@
           "rewards": [
             "Power Glove"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch03_story_03",
@@ -488,7 +652,14 @@
           "route": "Νίκησε τους Lanmolas.",
           "completion": "Νίκησε τους Lanmolas.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch03_story_04",
@@ -502,7 +673,8 @@
             "Pendant of Power",
             "Heart Container"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -550,7 +722,14 @@
           "route": "Βοήθησε τον ηλικιωμένο στο Death Mountain.",
           "completion": "Βοήθησε τον ηλικιωμένο στο Death Mountain.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch04_story_02",
@@ -563,7 +742,18 @@
           "rewards": [
             "Magic Mirror"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch04_story_03",
@@ -574,7 +764,14 @@
           "route": "Νίκησε τον Moldorm.",
           "completion": "Νίκησε τον Moldorm.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch04_story_04",
@@ -588,7 +785,8 @@
             "Pendant of Wisdom",
             "Heart Container"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -637,7 +835,14 @@
           "rewards": [
             "Master Sword"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch05_story_02",
@@ -648,7 +853,18 @@
           "route": "Φτάσε στον Agahnim στο Hyrule Castle Tower.",
           "completion": "Φτάσε στον Agahnim στο Hyrule Castle Tower.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch05_story_03",
@@ -659,7 +875,14 @@
           "route": "Νίκησε τον Agahnim.",
           "completion": "Νίκησε τον Agahnim.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch05_story_04",
@@ -672,7 +895,8 @@
           "rewards": [
             "Dark World unlocked"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -720,7 +944,14 @@
           "route": "Βρες την πρώτη φυλακισμένη στο Palace of Darkness.",
           "completion": "Βρες την πρώτη φυλακισμένη στο Palace of Darkness.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch06_story_02",
@@ -733,7 +964,18 @@
           "rewards": [
             "Magic Hammer"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch06_story_03",
@@ -744,7 +986,14 @@
           "route": "Νίκησε τον Helmasaur King.",
           "completion": "Νίκησε τον Helmasaur King.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch06_story_04",
@@ -757,7 +1006,8 @@
           "rewards": [
             "Crystal 1"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -806,7 +1056,14 @@
           "route": "Άνοιξε τον δρόμο προς το Swamp Palace.",
           "completion": "Άνοιξε τον δρόμο προς το Swamp Palace.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch07_story_02",
@@ -819,7 +1076,18 @@
           "rewards": [
             "Hookshot"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch07_story_03",
@@ -830,7 +1098,14 @@
           "route": "Νίκησε τον Arrghus.",
           "completion": "Νίκησε τον Arrghus.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch07_story_04",
@@ -843,7 +1118,8 @@
           "rewards": [
             "Crystal 2"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -891,7 +1167,14 @@
           "route": "Βρες την είσοδο του Skull Woods.",
           "completion": "Βρες την είσοδο του Skull Woods.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch08_story_02",
@@ -904,7 +1187,18 @@
           "rewards": [
             "Fire Rod"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch08_story_03",
@@ -915,7 +1209,14 @@
           "route": "Νίκησε τον Mothula.",
           "completion": "Νίκησε τον Mothula.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch08_story_04",
@@ -928,7 +1229,8 @@
           "rewards": [
             "Crystal 3"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -976,7 +1278,14 @@
           "route": "Ακολούθησε την ιστορία της γυναίκας.",
           "completion": "Ακολούθησε την ιστορία της γυναίκας.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch09_story_02",
@@ -987,7 +1296,18 @@
           "route": "Αποκάλυψε την παγίδα του Blind.",
           "completion": "Αποκάλυψε την παγίδα του Blind.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch09_story_03",
@@ -998,7 +1318,14 @@
           "route": "Νίκησε τον Blind.",
           "completion": "Νίκησε τον Blind.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch09_story_04",
@@ -1011,7 +1338,8 @@
           "rewards": [
             "Crystal 4"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -1059,7 +1387,14 @@
           "route": "Μπες στο Ice Palace.",
           "completion": "Μπες στο Ice Palace.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch10_story_02",
@@ -1072,7 +1407,18 @@
           "rewards": [
             "Blue Mail"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch10_story_03",
@@ -1083,7 +1429,14 @@
           "route": "Νίκησε τον Kholdstare.",
           "completion": "Νίκησε τον Kholdstare.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch10_story_04",
@@ -1096,7 +1449,8 @@
           "rewards": [
             "Crystal 5"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -1145,7 +1499,14 @@
           "route": "Άνοιξε την είσοδο του Misery Mire.",
           "completion": "Άνοιξε την είσοδο του Misery Mire.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch11_story_02",
@@ -1158,7 +1519,18 @@
           "rewards": [
             "Cane of Somaria"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch11_story_03",
@@ -1169,7 +1541,14 @@
           "route": "Νίκησε τον Vitreous.",
           "completion": "Νίκησε τον Vitreous.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch11_story_04",
@@ -1182,7 +1561,8 @@
           "rewards": [
             "Crystal 6"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -1231,7 +1611,14 @@
           "route": "Άνοιξε την είσοδο του Turtle Rock.",
           "completion": "Άνοιξε την είσοδο του Turtle Rock.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch12_story_02",
@@ -1244,7 +1631,18 @@
           "rewards": [
             "Mirror Shield"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch12_story_03",
@@ -1255,7 +1653,14 @@
           "route": "Νίκησε τον Trinexx.",
           "completion": "Νίκησε τον Trinexx.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch12_story_04",
@@ -1268,7 +1673,8 @@
           "rewards": [
             "Crystal 7"
           ],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -1323,7 +1729,14 @@
           "route": "Μπες στο Ganon's Tower.",
           "completion": "Μπες στο Ganon's Tower.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το Ganon's Tower",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch13_story_02",
@@ -1334,7 +1747,14 @@
           "route": "Φτάσε στην κορυφή του πύργου.",
           "completion": "Φτάσε στην κορυφή του πύργου.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ανάβαση προς την κορυφή του πύργου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch13_story_03",
@@ -1345,7 +1765,14 @@
           "route": "Νίκησε τον Agahnim για δεύτερη φορά.",
           "completion": "Νίκησε τον Agahnim για δεύτερη φορά.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον Agahnim",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch13_story_04",
@@ -1356,7 +1783,14 @@
           "route": "Νίκησε τον Ganon και ολοκλήρωσε την περιπέτεια.",
           "completion": "Νίκησε τον Ganon και ολοκλήρωσε την περιπέτεια.",
           "rewards": [],
-          "event_ids": []
+          "event_ids": [],
+          "step_target": 100,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον Ganon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch13_story_05",
@@ -1368,7 +1802,8 @@
           "location": "Pyramid of Power · Triforce Chamber",
           "rewards": [
             "The End"
-          ]
+          ],
+          "step_target": 0
         }
       ],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
@@ -1391,7 +1826,14 @@
           "location": "Lost Woods",
           "details": "Κόψε τον κεντρικό θάμνο στη διάταξη 3×3 πίσω από τον ανοιχτό κορμό και πέσε στην κρυφή τρύπα.",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_02",
@@ -1402,7 +1844,14 @@
             "Bombs"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_03",
@@ -1413,7 +1862,14 @@
             "Bombs"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_04",
@@ -1424,7 +1880,14 @@
             "Bombs"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_05",
@@ -1432,7 +1895,14 @@
           "location": "Great Swamp / Swamp Ruins",
           "details": "Τράβηξε τον δεξιό μοχλό στα Swamp Ruins για να ανοίξει η πύλη και να αδειάσει η εξωτερική δεξαμενή.",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_06",
@@ -1441,7 +1911,14 @@
           "details": "Αφού περάσεις το πρώτο τμήμα του Desert Palace, πήγαινε νότια κατά μήκος του δυτικού γκρεμού.",
           "requires_event": "desert_palace_first_section",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_07",
@@ -1452,7 +1929,14 @@
             "Bombs"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_08",
@@ -1463,7 +1947,14 @@
             "Zora's Flippers"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_09",
@@ -1474,7 +1965,14 @@
             "Pegasus Boots"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_10",
@@ -1482,7 +1980,14 @@
           "location": "Death Mountain",
           "details": "Από την κορυφή της μακριάς σκάλας πήγαινε ανατολικά και πέσε στο μικρό ledge νότια της εισόδου του Spectacle Rock. Μπες στη σπηλιά και προχώρησε βόρεια.",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_11",
@@ -1493,7 +1998,14 @@
             "Magic Mirror"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_12",
@@ -1501,7 +2013,14 @@
           "location": "Pyramid of Power",
           "details": "Από την κορυφή κατέβα τις νότιες και ανατολικές σκάλες, πήδα στο μικρό ανατολικό ledge και ακολούθησε το μονοπάτι.",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_13",
@@ -1512,7 +2031,14 @@
             "Magic Mirror"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_14",
@@ -1524,7 +2050,14 @@
           ],
           "requires_event": "master_sword_claimed",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_15",
@@ -1535,7 +2068,14 @@
             "Magic Mirror"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_16",
@@ -1543,7 +2083,14 @@
           "location": "Village of Outcasts",
           "details": "Πλήρωσε 80 Rupees ανά γύρο και σκάψε όσο περισσότερο μπορείς μέσα στον χρόνο. Το Piece of Heart είναι τυχαίο έπαθλο.",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_17",
@@ -1556,7 +2103,14 @@
             "Bombs"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_18",
@@ -1567,7 +2121,14 @@
             "Magic Cape"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_19",
@@ -1575,7 +2136,14 @@
           "location": "Village of Outcasts",
           "details": "Παίξε το παιχνίδι σεντουκιών στο βορειοδυτικό σπίτι μέχρι να κερδίσεις το Piece of Heart.",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_20",
@@ -1587,7 +2155,14 @@
             "Magic Hammer"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_21",
@@ -1595,7 +2170,14 @@
           "location": "Swamp of Evil",
           "details": "Μπες στο στόμα της φυτοειδούς κατασκευής στα βορειοδυτικά. Απόφυγε τα Sparks και λύσε τον γρίφο μπλοκ για να φτάσεις στο σεντούκι.",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_22",
@@ -1607,7 +2189,14 @@
             "Titan's Mitt"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_23",
@@ -1623,6 +2212,13 @@
           "requires_any_items": [
             "Ether Medallion",
             "Cane of Somaria"
+          ],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
           ]
         },
         {
@@ -1636,7 +2232,14 @@
           ],
           "requires_event": "turtle_rock_outer_ledge_reached",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         }
       ]
     },
@@ -1651,7 +2254,14 @@
           "location": "Kakariko Village",
           "details": "Αγόρασε το Bottle από τον έμπορο που κάθεται στο χαλί με 100 Rupees.",
           "reward": "Bottle",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "bottle_02",
@@ -1659,7 +2269,14 @@
           "location": "Kakariko Village — Tavern",
           "details": "Μπες από τη μυστική πίσω είσοδο του Tavern και άνοιξε το σεντούκι στο επάνω τμήμα.",
           "reward": "Bottle",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "bottle_03",
@@ -1673,7 +2290,14 @@
             "Zora's Flippers"
           ],
           "reward": "Bottle",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "bottle_04",
@@ -1687,6 +2311,13 @@
             "Titan's Mitt",
             "Magic Mirror",
             "Flute"
+          ],
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
           ]
         }
       ]
@@ -1702,7 +2333,14 @@
           "location": "Kakariko Village / Sahasrahla sequence",
           "details": "Απόκτησέ τα από τον Sahasrahla αφού ολοκληρωθεί το σχετικό Eastern Palace event.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_power_glove",
@@ -1710,7 +2348,14 @@
           "location": "Desert Palace",
           "details": "Στο Big Chest του Desert Palace.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_titans_mitt",
@@ -1718,7 +2363,14 @@
           "location": "Thieves' Town",
           "details": "Στο Big Chest του Thieves' Town.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_flippers",
@@ -1726,7 +2378,14 @@
           "location": "Zora's Domain",
           "details": "Αγόρασέ τα από τον King Zora.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_magic_hammer",
@@ -1734,7 +2393,14 @@
           "location": "Palace of Darkness",
           "details": "Στο Big Chest του Palace of Darkness.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_hookshot",
@@ -1742,7 +2408,14 @@
           "location": "Swamp Palace",
           "details": "Στο Big Chest του Swamp Palace.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_shovel",
@@ -1750,7 +2423,14 @@
           "location": "Flute Boy / Haunted Grove",
           "details": "Πάρε το από τον Flute Boy στο Dark World πριν αναζητήσεις το Flute.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_lantern",
@@ -1758,7 +2438,14 @@
           "location": "Link's House / opening",
           "details": "Αρχικό αντικείμενο του opening sequence.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_book_mudora",
@@ -1766,7 +2453,14 @@
           "location": "Kakariko Village library",
           "details": "Σήκωσε τα βιβλία από το ράφι της βιβλιοθήκης με Pegasus Boots.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_magic_mirror",
@@ -1774,7 +2468,14 @@
           "location": "Death Mountain",
           "details": "Απόκτησέ το από τον Old Man στο Death Mountain.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_moon_pearl",
@@ -1782,7 +2483,14 @@
           "location": "Tower of Hera",
           "details": "Στο Big Chest του Tower of Hera.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_flute",
@@ -1790,7 +2498,14 @@
           "location": "Haunted Grove",
           "details": "Με το Shovel σκάψε στο σημείο που υποδεικνύει ο Flute Boy.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_boomerang",
@@ -1798,7 +2513,14 @@
           "location": "Hyrule Castle",
           "details": "Στο αρχικό Hyrule Castle.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_bow",
@@ -1806,7 +2528,14 @@
           "location": "Eastern Palace",
           "details": "Στο Big Chest του Eastern Palace.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_fire_rod",
@@ -1814,7 +2543,14 @@
           "location": "Skull Woods",
           "details": "Στο Big Chest του Skull Woods.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_ice_rod",
@@ -1822,7 +2558,14 @@
           "location": "Cave east of Lake Hylia",
           "details": "Μπες στη σπηλιά ανατολικά της Lake Hylia και άνοιξε το σεντούκι.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_magic_powder",
@@ -1830,7 +2573,14 @@
           "location": "Magic Shop",
           "details": "Παράδωσε το Mushroom στη μάγισσα και επέστρεψε για το Magic Powder.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_cane_somaria",
@@ -1838,7 +2588,14 @@
           "location": "Misery Mire",
           "details": "Στο Big Chest του Misery Mire.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_cane_byrna",
@@ -1846,7 +2603,14 @@
           "location": "Dark World Death Mountain cave",
           "details": "Εξερεύνησε τη σπηλιά στο Dark World Death Mountain και ολοκλήρωσε τη διαδρομή με τις παγίδες.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_magic_cape",
@@ -1854,7 +2618,14 @@
           "location": "Graveyard",
           "details": "Άνοιξε τον μεγάλο τάφο με Pegasus Boots και μπες στο κρυφό πέρασμα.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_bug_net",
@@ -1862,7 +2633,14 @@
           "location": "Kakariko Village",
           "details": "Μίλησε στο άρρωστο αγόρι στο σπίτι βόρεια από το Tavern έχοντας ένα Bottle.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "item_mushroom",
@@ -1870,7 +2648,14 @@
           "location": "Lost Woods",
           "details": "Σήκωσε το Mushroom στο Lost Woods και παράδωσέ το στη μάγισσα.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         }
       ]
     },
@@ -1888,7 +2673,14 @@
             "Magic Powder"
           ],
           "reward": "Half Magic",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "medallion_bombos",
@@ -1900,7 +2692,14 @@
             "Book of Mudora"
           ],
           "reward": "Bombos Medallion",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "medallion_ether",
@@ -1911,7 +2710,14 @@
             "Book of Mudora"
           ],
           "reward": "Ether Medallion",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "medallion_quake",
@@ -1919,7 +2725,14 @@
           "location": "Northeast Dark World — circle of stones",
           "details": "Ρίξε ένα αντικείμενο στον κύκλο από πέτρες στα βορειοανατολικά του Dark World και μίλησε στον Quake Fish.",
           "reward": "Quake Medallion",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         }
       ]
     },
@@ -1938,7 +2751,14 @@
             "Titan's Mitt"
           ],
           "reward": "Tempered Sword",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "upgrade_sword_golden",
@@ -1950,7 +2770,14 @@
             "Super Bomb"
           ],
           "reward": "Golden Sword",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "upgrade_shield_red",
@@ -1961,7 +2788,14 @@
             "Fighter's Shield"
           ],
           "reward": "Red Shield",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "upgrade_shield_mirror",
@@ -1972,7 +2806,14 @@
             "Turtle Rock Big Key"
           ],
           "reward": "Mirror Shield",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "upgrade_mail_blue",
@@ -1983,7 +2824,14 @@
             "Ice Palace Big Key"
           ],
           "reward": "Blue Mail",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "upgrade_mail_red",
@@ -1994,7 +2842,14 @@
             "Ganon's Tower Big Key"
           ],
           "reward": "Red Mail",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "upgrade_boomerang_magic",
@@ -2005,7 +2860,14 @@
             "Boomerang"
           ],
           "reward": "Magical Boomerang",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "upgrade_silver_arrows",
@@ -2017,7 +2879,14 @@
             "Super Bomb"
           ],
           "reward": "Silver Arrows",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         }
       ]
     },
@@ -2033,7 +2902,14 @@
           "details": "Άνοιξε το σεντούκι στο Sanctuary αφού ολοκληρώσεις τη διάσωση της Zelda.",
           "requires_event": "zelda_delivered_to_sanctuary",
           "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_container_boss_1",
@@ -2042,7 +2918,14 @@
           "details": "Συλλέγεται μετά τη νίκη επί του Armos Knights.",
           "requires_event": "boss_armos_knights_defeated",
           "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_container_boss_2",
@@ -2051,7 +2934,14 @@
           "details": "Συλλέγεται μετά τη νίκη επί του Lanmolas.",
           "requires_event": "boss_lanmolas_defeated",
           "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_container_boss_3",
@@ -2060,7 +2950,14 @@
           "details": "Συλλέγεται μετά τη νίκη επί του Moldorm.",
           "requires_event": "boss_moldorm_defeated",
           "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_container_boss_4",
@@ -2069,7 +2966,14 @@
           "details": "Συλλέγεται μετά τη νίκη επί του Helmasaur King.",
           "requires_event": "boss_helmasaur_king_defeated",
           "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_container_boss_5",
@@ -2078,7 +2982,14 @@
           "details": "Συλλέγεται μετά τη νίκη επί του Arrghus.",
           "requires_event": "boss_arrghus_defeated",
           "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_container_boss_6",
@@ -2087,7 +2998,14 @@
           "details": "Συλλέγεται μετά τη νίκη επί του Mothula.",
           "requires_event": "boss_mothula_defeated",
           "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_container_boss_7",
@@ -2096,7 +3014,14 @@
           "details": "Συλλέγεται μετά τη νίκη επί του Blind.",
           "requires_event": "boss_blind_defeated",
           "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_container_boss_8",
@@ -2105,7 +3030,14 @@
           "details": "Συλλέγεται μετά τη νίκη επί του Kholdstare.",
           "requires_event": "boss_kholdstare_defeated",
           "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_container_boss_9",
@@ -2114,7 +3046,14 @@
           "details": "Συλλέγεται μετά τη νίκη επί του Vitreous.",
           "requires_event": "boss_vitreous_defeated",
           "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "heart_container_boss_10",
@@ -2123,7 +3062,14 @@
           "details": "Συλλέγεται μετά τη νίκη επί του Trinexx.",
           "requires_event": "boss_trinexx_defeated",
           "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         }
       ]
     },
@@ -2138,7 +3084,14 @@
           "location": "Pond of Happiness",
           "details": "Χρησιμοποίησε το Pond of Happiness μέχρι η μέγιστη χωρητικότητα Bombs να φτάσει τα 50. Οι ενδιάμεσες αυξήσεις και οι τιμές δεν κωδικοποιούνται πριν επαληθευτούν.",
           "reward": "Maximum 50 Bombs",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "capacity_arrows_70",
@@ -2146,7 +3099,14 @@
           "location": "Pond of Happiness",
           "details": "Χρησιμοποίησε το Pond of Happiness μέχρι η μέγιστη χωρητικότητα Arrows να φτάσει τα 70. Οι ενδιάμεσες αυξήσεις και οι τιμές δεν κωδικοποιούνται πριν επαληθευτούν.",
           "reward": "Maximum 70 Arrows",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         }
       ]
     },
@@ -2165,7 +3125,14 @@
           ],
           "requires_event": "dark_blacksmith_freed",
           "reward": "Tempered Sword access",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "quest_mushroom_trade",
@@ -2174,7 +3141,14 @@
           "details": "Σήκωσε το Mushroom στο Lost Woods και παράδωσέ το στη μάγισσα έξω από το Magic Shop. Επέστρεψε αφού ολοκληρωθεί η μετατροπή.",
           "requires_event": "mushroom_delivered",
           "reward": "Magic Powder",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "quest_flute_boy",
@@ -2186,7 +3160,14 @@
           ],
           "requires_event": "flute_boy_event_completed",
           "reward": "Flute",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "quest_purple_chest",
@@ -2195,7 +3176,14 @@
           "details": "Πάρε το σεντούκι που ακολουθεί τον Link και μετέφερέ το στον πρώην κλέφτη στο Light World. Αν πέσεις από ledge, το σεντούκι μένει πίσω.",
           "requires_event": "purple_chest_acquired",
           "reward": "Bottle",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "quest_super_bomb",
@@ -2204,7 +3192,14 @@
           "details": "Αφού εμφανιστεί το Super Bomb στο Bomb Shop, αγόρασέ το και μετέφερέ το στην Pyramid of Power. Χρησιμοποίησέ το στον ραγισμένο τοίχο για να ανοίξεις την είσοδο της Mysterious Pond.",
           "requires_event": "super_bomb_available",
           "reward": "Pyramid Fairy access",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         }
       ]
     },
@@ -2222,7 +3217,14 @@
             "Bombs"
           ],
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "minigame_digging",
@@ -2230,7 +3232,14 @@
           "location": "Village of Outcasts",
           "details": "Πλήρωσε 80 Rupees ανά γύρο και σκάψε για το τυχαίο Piece of Heart.",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "minigame_chest",
@@ -2238,7 +3247,14 @@
           "location": "Village of Outcasts",
           "details": "Άνοιγε τα σεντούκια του παιχνιδιού μέχρι να κερδίσεις το Piece of Heart.",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "step_target": 50,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 50
+            }
+          ]
         }
       ]
     }
