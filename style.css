@@ -602,3 +602,10 @@ body {
 @media (max-width:360px) {
   .inventory-check-grid { grid-template-columns:1fr; }
 }
+
+/* Text-only storybook edition: keep the narrative, remove all illustration presentation. */
+.story-scene-card{margin:10px 0 12px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.story-scene-image{width:100%!important;aspect-ratio:auto!important;min-height:58px!important;height:auto!important;border:1px solid #b58a3d!important;border-radius:10px!important;background:linear-gradient(180deg,#f7ebce,#dfc58e)!important;color:#25432d!important;padding:15px 12px!important;font:800 12px 'Cinzel',serif!important;letter-spacing:.7px!important;box-shadow:0 3px 9px rgba(0,0,0,.2)!important}
+.story-scene-image img{display:none!important}
+.story-scene-image.is-unlocked{outline:2px solid #d5a83d!important;outline-offset:2px!important;filter:none!important}
+.story-scene-caption{display:none!important}
