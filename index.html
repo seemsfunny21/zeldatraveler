@@ -1393,7 +1393,7 @@
 
 
   </style>
-<link rel="stylesheet" href="./style.css?v=17" />
+<link rel="stylesheet" href="./style.css?v=18" />
 </head>
 <body>
 
@@ -1517,6 +1517,8 @@
       </figure>
         <div class="story-copy">
           <div>
+            <h3 id="storySceneTitle" class="story-scene-title"></h3>
+            <p id="storySceneLocation" class="story-scene-location"></p>
             <section class="story-chapter-summary" id="storyChapterSummaryPanel" hidden>
               <span>ΠΕΡΙΛΗΨΗ ΚΕΦΑΛΑΙΟΥ</span>
               <p id="storyChapterSummary"></p>
@@ -1875,6 +1877,13 @@
     const bossWon=!!(encounterBoss && (battleState.defeatedBosses||[]).includes(encounterBoss.id));
     const target=getSceneStepTarget(scene);
     const stageInfo=getSceneStepStage(scene,storySceneSteps);
+    const storySceneTitle=document.getElementById("storySceneTitle");
+    const storySceneLocation=document.getElementById("storySceneLocation");
+    if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
+    if(storySceneLocation){
+      storySceneLocation.textContent=scene.location||"";
+      storySceneLocation.hidden=!String(scene.location||"").trim();
+    }
     storyLine1.textContent=scene.story || scene.title || "";
     storyLine2.textContent=scene.objective || scene.completion_condition || "";
     storyLine2.hidden=!storyLine2.textContent.trim();
