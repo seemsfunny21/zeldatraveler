@@ -1393,7 +1393,7 @@
 
 
   </style>
-<link rel="stylesheet" href="./style.css?v=27" />
+<link rel="stylesheet" href="./style.css?v=28" />
 </head>
 <body>
 
@@ -1620,7 +1620,7 @@
           </select>
           <label for="zeldaPlayerPin" id="zeldaCredentialLabel">PIN</label>
           <input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="new-password" placeholder="4–8 ψηφία">
-          <p class="zelda-credential-hint">Χρησιμοποίησε το ίδιο στοιχείο σύνδεσης κάθε φορά που συνδέεσαι.</p>
+          <p class="zelda-credential-hint" id="zeldaCredentialHint">Ο λογαριασμός seemsfunny χρησιμοποιεί PIN 4–8 ψηφίων που ορίστηκε στην εγγραφή Zelda. Δεν χρησιμοποιείται ο κωδικός του κεντρικού SeemsFunny.</p>
           <div class="zelda-account-actions">
             <button type="button" class="demo-btn" id="zeldaRegisterBtn">Δημιουργία</button>
             <button type="button" class="demo-btn" id="zeldaLoginBtn">Σύνδεση</button>
@@ -1720,6 +1720,25 @@
   const QUEST_INDEX_URL = "./data/quest_index_v2.json";
   const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
+  // Zelda uses its own player token; the Supabase publishable key belongs in
+  // the apikey header, never in Authorization (which carries the player token).
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yh7HLMlh_EtnTOxLjqE8ZA_h7n6xSpQ";
+  async function zeldaActivityRequest(action,payload={},token=""){
+    const headers={"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY};
+    if(token) headers.Authorization="Bearer "+token;
+    const response=await fetch(ACTIVITY_SYNC_URL,{
+      method:"POST",headers,cache:"no-store",
+      body:JSON.stringify({action,...payload})
+    });
+    let data={};
+    try{data=await response.json();}catch(_){}
+    if(!response.ok||data.error){
+      const error=new Error(data.error||"Δεν ήταν δυνατή η επικοινωνία με τον λογαριασμό Zelda.");
+      error.status=response.status;error.payload=data;throw error;
+    }
+    return data;
+  }
+
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
   const STORY_BOOK_URL = "./story/a_link_to_the_past.txt";
