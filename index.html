@@ -1359,6 +1359,18 @@
   .optional-check-item input { margin-top:3px; accent-color:var(--gold-mid); }
   .optional-check-item span { display:grid; gap:2px; }
   .optional-check-item small { opacity:.72; font-size:.75rem; }
+
+  .zelda-account-panel{margin:8px 0 12px;padding:12px;border:2px solid #b9852f;border-radius:11px;background:linear-gradient(180deg,#342819,#1c160f);color:#f7e4b4;box-shadow:inset 0 1px 0 rgba(255,224,142,.2)}
+  .zelda-account-panel h3{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.6px;text-align:center;color:#f7cf68;margin-bottom:8px}
+  .zelda-account-panel p{font-size:11px;line-height:1.45;margin:5px 0 9px;color:#f0dfb8}
+  .zelda-account-panel label{display:block;font:10px 'Cinzel',serif;color:#e8c77d;margin:8px 0 4px}
+  .zelda-account-panel input{display:block;width:100%;border:1px solid #9a6b27;border-radius:7px;background:#100f0b;color:#fff1c8;padding:10px 11px;font:14px Georgia,serif;outline:none;user-select:text}
+  .zelda-account-panel input:focus{border-color:#7ee3ff;box-shadow:0 0 0 2px rgba(126,227,255,.18)}
+  .zelda-account-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+  .zelda-account-panel .demo-btn{min-height:40px;font-size:10px}
+  #zeldaAccountActive{display:grid;gap:7px}
+  #zeldaAccountActive .demo-btn{width:100%}
+
 </style>
 </head>
 <body>
@@ -1569,9 +1581,28 @@
       <div class="quest-banner">
         <h2>ΡΥΘΜΙΣΕΙΣ & ΔΙΑΔΡΟΜΕΣ</h2>
       </div>
+      <section class="zelda-account-panel">
+        <h3>ΛΟΓΑΡΙΑΣΜΟΣ ΠΑΙΚΤΗ</h3>
+        <p id="zeldaAccountStatus">Δημιούργησε λογαριασμό ή συνδέσου για να καταγράφονται τα δικά σου βήματα.</p>
+        <div id="zeldaAccountForm">
+          <label for="zeldaPlayerName">Όνομα παίκτη</label>
+          <input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" placeholder="Το όνομά σου">
+          <label for="zeldaPlayerPin">PIN 6 ψηφίων</label>
+          <input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="••••••">
+          <div class="zelda-account-actions">
+            <button type="button" class="demo-btn" id="zeldaRegisterBtn">Δημιουργία</button>
+            <button type="button" class="demo-btn" id="zeldaLoginBtn">Σύνδεση</button>
+          </div>
+        </div>
+        <div id="zeldaAccountActive" hidden>
+          <p id="zeldaPlayerWelcome"></p>
+          <button type="button" class="demo-btn" id="zeldaConnectActivityBtn">Σύνδεση Activity APK</button>
+          <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
+        </div>
+      </section>
       <div class="story-copy" style="padding: 6px 4px;">
         <p><strong>Κανονικό περιεχόμενο:</strong> Τα κεφάλαια και οι στόχοι προέρχονται από το The Legend of Zelda: A Link to the Past για SNES.</p>
-        <p><strong>Βήματα και αποστάσεις:</strong> Δεν έχουν οριστεί ακόμη. Θα υπολογιστούν μόνο αφού ολοκληρωθεί η επαλήθευση του πραγματικού χάρτη και των συνδεδεμένων διαδρομών.</p>
+        <p><strong>Προσωπικά βήματα:</strong> Κάθε λογαριασμός Zelda συνδέεται ξεχωριστά με το Activity. Η Ποδηλασία δεν απαιτείται.</p>
         <p>Η περιήγηση στα κεφάλαια εδώ αλλάζει μόνο την προβολή. Δεν καταγράφει ολοκλήρωση αποστολής.</p>
       </div>
     </div>
@@ -1612,6 +1643,7 @@
   const QUEST_INDEX_URL = "./data/quest_index_v1.json";
   const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
   const ZELDA_ACTIVITY_TOKEN_KEY = "zeldaTravelerActivityTokenV1";
+  const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
   const STORY_SCENES_URL = "./data/storybook_v3.json";
@@ -1897,24 +1929,55 @@
     }
     return data;
   }
+
+  function renderZeldaAccount(player){
+    const form=document.getElementById("zeldaAccountForm"),active=document.getElementById("zeldaAccountActive"),status=document.getElementById("zeldaAccountStatus");
+    if(player){form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+player.name;status.textContent="Ο λογαριασμός σου είναι ενεργός. Τα βήματα καταγράφονται ξεχωριστά για αυτόν τον παίκτη.";}
+    else{form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Δημιούργησε λογαριασμό ή συνδέσου για να καταγράφονται τα δικά σου βήματα.";}
+  }
+  async function zeldaAccountSubmit(action){
+    const name=document.getElementById("zeldaPlayerName").value.trim(),pin=document.getElementById("zeldaPlayerPin").value.trim(),status=document.getElementById("zeldaAccountStatus");
+    status.dataset.error="";status.textContent=action==="registerZeldaPlayer"?"Δημιουργία λογαριασμού...":"Έλεγχος στοιχείων...";
+    try{const data=await zeldaActivityRequest(action,{name,pin},"");if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);document.getElementById("zeldaPlayerPin").value="";renderZeldaAccount(data.player);await syncZeldaActivitySteps();}
+    catch(error){status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
+  }
+  async function initializeZeldaPlayer(){
+    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);if(!token){renderZeldaAccount(null);return;}
+    try{const data=await zeldaActivityRequest("zeldaPlayerMe",{},token);renderZeldaAccount(data.player);}
+    catch(error){localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);renderZeldaAccount(null);document.getElementById("zeldaAccountStatus").textContent=error.message||"Συνδέσου ξανά με το όνομα και το PIN σου.";}
+  }
+  document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>zeldaAccountSubmit("registerZeldaPlayer"));
+  document.getElementById("zeldaLoginBtn").addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
+  document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
+    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);if(token)try{await zeldaActivityRequest("logoutZeldaPlayer",{},token);}catch(_){}
+    localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);renderZeldaAccount(null);latestZeldaTodaySteps=0;stepsDisplay.textContent="—";
+    const status=document.getElementById("activitySyncStatus");if(status)status.textContent="Συνδέσου ξανά για τα προσωπικά σου βήματα.";
+  });
+  document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
+    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);if(!token){alert("Συνδέσου πρώτα στον λογαριασμό Zelda.");return;}
+    const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";
+    try{const data=await zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");location.href="seemsfunnyactivity://zelda-connect?code="+data.pairCode;button.textContent="Άνοιγμα Activity APK...";}
+    catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση Activity APK";button.disabled=false;},2500);}
+  });
+
   async function syncZeldaActivitySteps(){
     if(zeldaActivitySyncBusy) return;
-    const token=localStorage.getItem(ZELDA_ACTIVITY_TOKEN_KEY);
-    if(!token) return;
+    const playerToken=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY),legacyToken=localStorage.getItem(ZELDA_ACTIVITY_TOKEN_KEY);
+    if(!playerToken&&!legacyToken)return;
     zeldaActivitySyncBusy=true;
     try{
-      const data=await zeldaActivityRequest("zeldaSteps",{},token);
+      const data=playerToken?await zeldaActivityRequest("zeldaPlayerSteps",{},playerToken):await zeldaActivityRequest("zeldaSteps",{},legacyToken);
       const today=zeldaLocalDate();
       const row=(data.days||[]).find(item=>item.activity_date===today);
       latestZeldaTodaySteps=Math.max(0,Math.floor(Number(row&&row.steps)||0));
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
       const status=document.getElementById("activitySyncStatus");
-      if(status) status.textContent="Συνδεδεμένο · ενημέρωση "+new Date().toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"});
+      if(status) status.textContent=(playerToken?"Λογαριασμός Zelda · ":"Activity · ")+new Date().toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"});
       applyPendingZeldaActivitySteps();
     }catch(error){
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent=error.message||"Αποτυχία λήψης βημάτων από Activity";
-      if(error.status===401) localStorage.removeItem(ZELDA_ACTIVITY_TOKEN_KEY);
+      if(error.status===401){if(playerToken){localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);renderZeldaAccount(null);}else localStorage.removeItem(ZELDA_ACTIVITY_TOKEN_KEY);}
     }finally{zeldaActivitySyncBusy=false;}
   }
   async function initializeZeldaActivity(){
@@ -1934,7 +1997,7 @@
         return;
       }
     }
-    if(localStorage.getItem(ZELDA_ACTIVITY_TOKEN_KEY)) await syncZeldaActivitySteps();
+    if(localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)||localStorage.getItem(ZELDA_ACTIVITY_TOKEN_KEY)) await syncZeldaActivitySteps();
     else {
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent="Άνοιξε το Activity και πάτησε «Σύνδεση με Zelda Traveler».";
@@ -2220,6 +2283,7 @@
   }
 
   Promise.all([loadQuestIndex(),loadBattleAndScenes()]).then(async()=>{
+    await initializeZeldaPlayer();
     await initializeZeldaActivity();
     window.setInterval(syncZeldaActivitySteps,15*60*1000);
   });
