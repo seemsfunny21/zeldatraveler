@@ -1372,6 +1372,7 @@
   .zelda-account-panel .demo-btn{min-height:40px;font-size:10px}
   #zeldaAccountActive{display:grid;gap:7px}
   #zeldaAccountActive .demo-btn{width:100%}
+  #zeldaResetProgressBtn{border-color:#d66b50;background:linear-gradient(180deg,#7b3025,#481b17);color:#fff0df}
   .chapter-access-gate{margin:12px 0 16px;padding:15px;border:2px solid #d5a342;border-radius:12px;background:linear-gradient(180deg,#263d35,#101f1b);color:#f7e4b4;text-align:center;box-shadow:0 0 18px rgba(215,156,53,.16)}
   .chapter-access-gate h3{font:700 14px 'Cinzel',serif;color:#f7cf68;margin-bottom:7px}
   .chapter-access-gate p{font-size:12px;line-height:1.55;margin:5px 0 11px}
@@ -1626,6 +1627,7 @@
         <div id="zeldaAccountActive" hidden>
           <p id="zeldaPlayerWelcome"></p>
           <button type="button" class="demo-btn" id="zeldaConnectActivityBtn">Σύνδεση Activity APK</button>
+          <button type="button" class="demo-btn" id="zeldaResetProgressBtn">Επαναφορά προόδου</button>
           <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
         </div>
       </section>
@@ -2016,6 +2018,7 @@
   document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>zeldaAccountSubmit("registerZeldaPlayer"));
   document.getElementById("zeldaLoginBtn").addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
+  document.getElementById("zeldaResetProgressBtn").addEventListener("click", resetZeldaGameProgress);
   document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
     const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
     if(token){await saveZeldaCloudStateNow();try{await zeldaActivityRequest("logoutZeldaPlayer",{},token);}catch(_){}}
@@ -2255,6 +2258,91 @@
       }
     }
   }
+  async function resetZeldaGameProgress() {
+    const token = localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    if (!token || !isZeldaLoggedIn()) {
+      alert("Για επαναφορά προόδου πρέπει πρώτα να συνδεθείς στον λογαριασμό Zelda.");
+      return;
+    }
+    const confirmed = window.confirm(
+      "Να γίνει πλήρης επαναφορά της προόδου Zelda;\\n\\n" +
+      "Θα μηδενιστούν κεφάλαια, σκηνές, αποστολές, αντικείμενα, αρχηγοί και βήματα που έχουν ήδη πιστωθεί στο παιχνίδι.\\n\\n" +
+      "Ο λογαριασμός, η σύνδεση Activity APK και το ιστορικό βημάτων θα διατηρηθούν. Η ενέργεια δεν αναιρείται."
+    );
+    if (!confirmed) return;
+
+    const button = document.getElementById("zeldaResetProgressBtn");
+    const status = document.getElementById("zeldaAccountStatus");
+    button.disabled = true;
+    button.textContent = "Επαναφορά...";
+    try {
+      // Refresh today's source total first. It remains in the activity history,
+      // but the already-recorded total will not be credited a second time.
+      await syncZeldaActivitySteps();
+      if (zeldaCloudSaveTimer) {
+        clearTimeout(zeldaCloudSaveTimer);
+        zeldaCloudSaveTimer = null;
+      }
+      while (zeldaCloudSaveBusy) {
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      zeldaCloudSaveQueued = false;
+
+      activeQuestIndex = 0;
+      storySceneIndex = 0;
+      storySceneSteps = 0;
+      battleState = {
+        hearts: 3, fairies: 0, usedFairies: 0,
+        defeatedBosses: [], retryFromHome: false, deferred: false
+      };
+      unlockedItemNames.clear();
+      completedMissionSteps.clear();
+      completedOptionalSteps.clear();
+
+      localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
+      localStorage.setItem("zeldaTravelerStorySceneIndex", "0");
+      localStorage.setItem("zeldaTravelerStorySceneSteps", "0");
+      localStorage.setItem("zeldaTravelerUnlockedItems", "[]");
+      localStorage.setItem("zeldaTravelerCompletedMissionSteps", "[]");
+      localStorage.setItem("zeldaTravelerCompletedOptionalSteps", "[]");
+
+      // Keep all Health Connect / Activity records intact and mark today's
+      // already-synced steps as seen, so they cannot refill the reset progress.
+      localStorage.setItem(zeldaAppliedKey("day"), zeldaLocalDate());
+      localStorage.setItem(zeldaAppliedKey("steps"), String(latestZeldaTodaySteps));
+
+      renderQuest();
+      renderInventory();
+      renderMissions();
+      renderStoryScene();
+      renderBossPanel();
+
+      const result = await zeldaActivityRequest("zeldaSaveGameState", {
+        state: captureZeldaGameState(false),
+        expectedVersion: zeldaCloudVersion
+      }, token);
+      zeldaCloudVersion = Number(result.version) || zeldaCloudVersion;
+      status.dataset.error = "";
+      status.textContent = "Η πρόοδος μηδενίστηκε και αποθηκεύτηκε στο cloud. Ο λογαριασμός και το ιστορικό βημάτων παραμένουν ανέπαφα.";
+    } catch (error) {
+      status.dataset.error = "1";
+      status.textContent = "Δεν επιβεβαιώθηκε η αποθήκευση της επαναφοράς: " + (error.message || "Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.");
+      if (error.status === 409) {
+        try {
+          const latest = await zeldaActivityRequest("zeldaGetGameState", {}, token);
+          if (latest.state) {
+            zeldaCloudVersion = Number(latest.version) || 0;
+            writeZeldaGameState(latest.state);
+            status.textContent = "Υπήρξε αλλαγή προόδου από άλλη συσκευή. Φορτώθηκε η νεότερη αποθήκευση· δοκίμασε ξανά την επαναφορά.";
+          }
+        } catch (_) {}
+      }
+    } finally {
+      button.disabled = false;
+      button.textContent = "Επαναφορά προόδου";
+    }
+  }
+
   function scheduleZeldaCloudSave() {
     if (applyingZeldaCloudState) return;
     if (!isZeldaLoggedIn()) { storeZeldaGuestProgress(); return; }
