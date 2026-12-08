@@ -609,3 +609,215 @@ body {
 .story-scene-image img{display:none!important}
 .story-scene-image.is-unlocked{outline:2px solid #d5a83d!important;outline-offset:2px!important;filter:none!important}
 .story-scene-caption{display:none!important}
+
+
+/* V3 — Legendary Journey parchment / navy / wood visual system */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=EB+Garamond:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --zt-night:#081321;
+  --zt-night-deep:#050b14;
+  --zt-wood:#2b1a0e;
+  --zt-wood-mid:#472c18;
+  --zt-gold:#c8963e;
+  --zt-gold-light:#f6d365;
+  --zt-paper:#f3e0b5;
+  --zt-paper-mid:#e4c68b;
+  --zt-paper-deep:#c9a15b;
+  --zt-ink:#2c1b0e;
+  --zt-blue:#0b192c;
+  --zt-blue-mid:#1d4e89;
+  --zt-cyan:#64dfdf;
+}
+html,body {
+  background:radial-gradient(circle at top,#172a3a 0%,#0b131e 60%,#060a10 100%) !important;
+}
+body {
+  color:var(--zt-ink);
+  font-family:'EB Garamond',Georgia,serif !important;
+}
+.app-shell {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(100,223,223,.09),transparent 36%),
+    linear-gradient(180deg,#102033 0%,#0b1726 45%,#07111d 100%) !important;
+  border:2px solid var(--zt-gold) !important;
+  border-radius:18px !important;
+  box-shadow:0 18px 48px rgba(0,0,0,.82),inset 0 0 24px rgba(246,211,101,.08) !important;
+}
+.emblem-plaque {
+  background:linear-gradient(145deg,#4b3828,#2c1e14) !important;
+  border:2px solid var(--zt-gold) !important;
+  border-radius:10px !important;
+}
+.logo-zelda {
+  background:linear-gradient(180deg,#ff5959 0%,#b31217 100%) !important;
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.85)) !important;
+}
+.logo-traveler { color:var(--zt-gold-light) !important; }
+.subtitle-box {
+  background:linear-gradient(90deg,rgba(28,22,18,.96),rgba(44,33,24,.94)) !important;
+  border:1.5px solid var(--zt-gold) !important;
+  border-radius:9px !important;
+}
+.subtitle-box p {
+  color:#fff3d1 !important;
+  font-family:'Cinzel',serif !important;
+}
+.fairy-orb { filter:drop-shadow(0 0 9px rgba(100,223,223,.8)); }
+.parchment-panel {
+  background:
+    radial-gradient(circle at 20% 20%,rgba(255,250,235,.48),transparent 60%),
+    linear-gradient(180deg,var(--zt-paper) 0%,var(--zt-paper-mid) 65%,var(--zt-paper-deep) 100%) !important;
+  border:3px solid var(--zt-gold) !important;
+  border-radius:14px !important;
+  box-shadow:0 8px 20px rgba(0,0,0,.58),inset 0 0 22px rgba(110,71,22,.32) !important;
+}
+.quest-banner,.tab-view .quest-banner {
+  background:linear-gradient(90deg,#0c1c33 0%,#17345c 50%,#0c1c33 100%) !important;
+  border:2px solid var(--zt-gold) !important;
+  border-radius:999px !important;
+  box-shadow:0 4px 10px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+.quest-banner h2,.tab-view .quest-banner h2 {
+  color:#f7e4b2 !important;
+  font-family:'Cinzel',serif !important;
+  letter-spacing:.45px;
+}
+.quest-banner::before,.quest-banner::after { color:var(--zt-cyan) !important; }
+.story-copy {
+  display:block !important;
+  color:var(--zt-ink) !important;
+  font-family:'EB Garamond',Georgia,serif !important;
+  font-size:18px !important;
+  line-height:1.62 !important;
+  text-align:justify;
+  hyphens:auto;
+  text-rendering:optimizeLegibility;
+}
+.story-copy p + p { margin-top:12px !important; }
+.story-copy strong { color:#211506 !important; }
+.story-copy p:first-of-type::first-letter {
+  float:left;
+  padding:2px 6px 0 0;
+  color:#7c2d12;
+  font-family:'Cinzel',serif;
+  font-size:2.1em;
+  font-weight:800;
+  line-height:.82;
+}
+.quest-split.story-only { display:block !important; }
+.quest-split.story-only::after { content:"";display:table;clear:both; }
+#tab-chronicle .story-scene-card {
+  float:left !important;
+  width:42% !important;
+  max-width:210px;
+  margin:3px 14px 8px 0 !important;
+  border:2px solid #9e7232 !important;
+  border-radius:10px !important;
+  overflow:hidden !important;
+  background:#d8c39e !important;
+  box-shadow:0 4px 12px rgba(60,35,10,.35) !important;
+}
+#tab-chronicle .story-scene-image {
+  width:100% !important;
+  min-height:170px !important;
+  height:auto !important;
+  aspect-ratio:3 / 4 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:linear-gradient(145deg,#d9c79e,#8c7043) !important;
+  color:#4b3215 !important;
+  box-shadow:none !important;
+  font:700 10px 'Cinzel',serif !important;
+}
+#tab-chronicle .story-scene-image img {
+  display:block !important;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+#tab-chronicle .story-scene-image img[hidden] { display:none !important; }
+#tab-chronicle .story-scene-image.is-unlocked { outline:0 !important; filter:none !important; }
+#tab-chronicle .story-scene-image #storySceneFallback {
+  display:block;
+  padding:12px;
+}
+#tab-chronicle .story-scene-caption { display:none !important; }
+.story-scene-controls button {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:1.5px solid var(--zt-gold) !important;
+  border-radius:8px !important;
+  color:#fff6df !important;
+  font-family:'Cinzel',serif !important;
+}
+#storySceneCounter { color:#60451d !important; }
+.step-gate,.mission-box {
+  border-color:#b8822c !important;
+  background:linear-gradient(180deg,#ebd29d 0%,#d8b572 100%) !important;
+  color:var(--zt-ink) !important;
+}
+.mission-text,.mission-text strong { color:var(--zt-ink) !important; font-family:'EB Garamond',Georgia,serif !important; }
+.demo-btn,.boss-action-btn {
+  background:linear-gradient(180deg,#27583e 0%,#163625 100%) !important;
+  border:1.5px solid var(--zt-gold-light) !important;
+  color:#fff2cc !important;
+  font-family:'Cinzel',serif !important;
+}
+.stats-ribbon {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:2.5px solid var(--zt-gold) !important;
+  color:#fff6df !important;
+}
+.stat-big { color:#fff !important; font-family:'Cinzel',serif !important; }
+.stat-sub { color:#e6cfa3 !important; font-family:'EB Garamond',Georgia,serif !important; }
+.stat-cell.center { border-color:rgba(200,150,62,.35) !important; }
+.bottom-nav-wrap {
+  background:linear-gradient(180deg,rgba(6,10,16,0) 0%,rgba(6,10,16,.96) 28%,#040810 100%) !important;
+}
+.nav-btn {
+  background:linear-gradient(180deg,#4b311b 0%,#2a190d 100%) !important;
+  border:2px solid var(--zt-gold) !important;
+  border-radius:12px !important;
+}
+.nav-btn span { color:#f3dfb9 !important; font-family:'Cinzel',serif !important; }
+.nav-btn.active {
+  background:radial-gradient(circle at top,#1f5c8f 0%,#0d2842 75%,#071726 100%) !important;
+  border-color:#72efdd !important;
+  box-shadow:0 0 14px rgba(114,239,221,.5),inset 0 0 10px rgba(114,239,221,.3) !important;
+}
+.nav-btn.active span { color:#fff !important; }
+.mission-chapter,.mission-step,.side-quest {
+  font-family:'EB Garamond',Georgia,serif !important;
+}
+.mission-chapter { background:linear-gradient(180deg,#f3e0b5,#e4c68b) !important; border-color:#a9792b !important; }
+.mission-chapter summary { color:#281a0b !important; font-family:'Cinzel',serif !important; }
+.mission-chapter-body,.mission-step { color:#2c1b0e !important; }
+.side-quest { background:linear-gradient(180deg,#f3e0b5,#dfbf7d) !important; color:#2c1b0e !important; border-color:#a9792b !important; }
+.optional-check-item { background:rgba(255,248,225,.58) !important; }
+.optional-check-item strong { color:#2c1b0e !important; }
+.optional-check-location,.optional-check-details { color:#60451d !important; }
+.optional-check-note { color:#60451d !important; }
+.zelda-account-panel,.boss-panel,.chapter-access-gate {
+  border-color:var(--zt-gold) !important;
+}
+@media (max-width:600px) {
+  .app-shell { background:linear-gradient(180deg,#102033 0%,#0b1726 55%,#07111d 100%) !important; }
+  .story-copy { font-size:clamp(16px,4.7vw,18px) !important; line-height:1.58 !important; }
+  #tab-chronicle .story-scene-card { width:42% !important; margin-right:11px !important; }
+  #tab-chronicle .story-scene-image { min-height:155px !important; }
+  .nav-btn { min-height:62px !important; }
+}
+@media (max-width:380px) {
+  #tab-chronicle .story-scene-card { width:40% !important; margin-right:9px !important; }
+  #tab-chronicle .story-scene-image { min-height:135px !important; }
+  .story-copy { font-size:16px !important; line-height:1.52 !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fairy-orb,.link-sprite-dot,.marker-arrow { animation:none !important; }
+}
