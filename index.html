@@ -2304,14 +2304,16 @@
   function openZeldaAccountSettings(mode) {
     const settingsButton = document.querySelector('.nav-btn[data-tab="settings"]');
     if (settingsButton) settingsButton.click();
-    if (mode) {
+    if (mode === "pin" || mode === "password") {
       document.getElementById("zeldaCredentialType").value = mode;
       updateZeldaCredentialField();
     }
     document.getElementById("zeldaPlayerName").focus();
     document.getElementById("zeldaAccountStatus").textContent = mode === "register"
       ? "Δημιούργησε δωρεάν λογαριασμό για να ξεκλειδώσεις τη συνέχεια."
-      : "Συνδέσου στον λογαριασμό σου για να συνεχίσεις την πρόοδό σου.";
+      : mode === "login"
+        ? "Συνδέσου στον λογαριασμό σου για να συνεχίσεις την πρόοδό σου."
+        : "Σύνδεση και εγγραφή λογαριασμού Zelda.";
   }
   async function goToZeldaQuest(index) {
     if (!isZeldaLoggedIn() && index > 0) {
