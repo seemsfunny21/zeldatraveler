@@ -494,3 +494,26 @@ body {
 .optional-check-reward { color:#b8d28a; font-size:.7rem; font-weight:700; letter-spacing:.035em; }
 .optional-check-item.is-complete { border-color:rgba(170,207,118,.35); background:rgba(77,111,55,.16); }
 .optional-check-item.is-complete strong { color:#b9d59a; text-decoration:line-through; }
+
+.optional-check-requirements {
+  color:#e7c77b;
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.025em;
+  line-height:1.35;
+}
+.optional-check-note {
+  color:rgba(238,226,194,.58);
+  font-size:.68rem;
+  line-height:1.35;
+}
+.optional-check-item input { width:17px; height:17px; }
+.optional-check-item > span { gap:4px; }
+.side-quest summary strong { min-width:0; font-size:.84rem; line-height:1.3; }
+.side-quest summary .mission-item-tag { flex:0 0 auto; white-space:nowrap; }
+@media (max-width:600px) {
+  .optional-checklist-items { gap:5px; padding-inline:7px; }
+  .optional-check-item { padding:8px; gap:8px; }
+  .optional-check-item strong { font-size:.79rem; }
+  .optional-check-details { font-size:.73rem; }
+}
