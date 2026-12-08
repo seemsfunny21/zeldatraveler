@@ -18,12 +18,13 @@
     "no_invented_dialogue": true,
     "no_auto_completion_from_travel": true,
     "note": "Οι κύριες αφηγηματικές σκηνές και οι προαιρετικοί στόχοι έχουν βασική απαίτηση 5.000 βημάτων, η οποία προσαρμόζεται ανά παίκτη από τον μέσο όρο των τριών τελευταίων ημερών (περίπου 3.500–7.500). Η τελική περιπέτεια ξεκλειδώνει μετά από 30 ενεργές ημέρες με τουλάχιστον 2.000 βήματα ανά ημέρα. Η χαμένη ημέρα δεν μηδενίζει την πρόοδο.",
-    "step_targets_source": "data/story_sections_v1.json + adaptive runtime scaling in index.html",
+    "step_targets_source": "Base targets are defined in the runtime section parser; adaptive scaling is applied in index.html.",
     "image_numbering": "Global sequential numeric files in images/ (1.png ... 999.png); never reuse numbers.",
     "optional_content": "Προαιρετικές αποστολές με σταθερά IDs, ξεχωριστή αποθήκευση ολοκλήρωσης, περιγραφή και οδηγία. Δεν ορίζονται step distances πριν επαληθευτεί ο χάρτης.",
-    "main_missions_source": "data/story_sections_v1.json, generated verbatim from story/a_link_to_the_past.txt",
+    "main_missions_source": "story/a_link_to_the_past.txt (loaded and parsed directly at runtime by index.html)",
     "main_mission_rule": "One main mission per numbered book section. Always render the entire section.story text; never replace it with a summary.",
-    "legacy_storybook_v4": "Retained for historical reference only; not used for active main-story narration or missions."
+    "legacy_storybook_v4": "Retained for historical reference only; not used for active main-story narration or missions.",
+    "generated_snapshot": "data/story_sections_v1.json is a verification snapshot only; runtime reads the original /story/ text file."
   },
   "main_quests": [
     {
