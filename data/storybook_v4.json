@@ -44,7 +44,8 @@
               "title": "Το αρχικό κάλεσμα της Zelda",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "zelda"
         },
         {
           "id": "ch01_story_02",
@@ -63,7 +64,8 @@
               "title": "Διαδρομή προς το Hyrule Castle",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "uncle"
         },
         {
           "id": "ch01_story_03",
@@ -82,7 +84,8 @@
               "title": "Εντοπισμός του κρυφού περάσματος",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch01_story_04",
@@ -104,7 +107,8 @@
               "title": "Απόκτηση του σπαθιού και της ασπίδας",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "uncle"
         },
         {
           "id": "ch01_story_05",
@@ -123,7 +127,8 @@
               "title": "Πέρασμα από τους φρουρούς του κάστρου",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "hyrule"
         },
         {
           "id": "ch01_story_06",
@@ -144,7 +149,8 @@
               "title": "Αναζήτηση του Boomerang",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch01_story_08",
@@ -165,7 +171,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch01_story_07",
@@ -186,7 +193,8 @@
               "title": "Εύρεση του Big Key",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch01_story_09",
@@ -202,7 +210,8 @@
           "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
           "image_number": 9,
           "image_capture_guide": "Η τελική σκηνή στο Sanctuary: ο Link συνοδεύει τη Zelda στον ιερέα/ασφαλές καταφύγιο. Προτίμησε καρέ μετά την άφιξή τους.",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "zelda"
         }
       ],
       "chapter_summary": "Ακολούθησε την ιστορία του Link: από το κρυφό πέρασμα και τη συνάντηση με τον θείο του μέχρι τη διάσωση της Zelda και την άφιξη στο Sanctuary."
@@ -230,7 +239,8 @@
               "title": "Διαδρομή προς το dungeon",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "uncle"
         },
         {
           "id": "ch02_story_02",
@@ -254,7 +264,8 @@
               "title": "Εύρεση του Big Key",
               "target": 2500
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch02_story_03",
@@ -273,7 +284,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch02_story_04",
@@ -288,7 +300,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "uncle"
         }
       ],
       "chapter_summary": "Βρες τον Sahasrahla και ξεκίνα για το Eastern Palace. Απόκτησε το Bow. Νίκησε τους Armos Knights. Πάρε το Pendant of Courage και συνέχισε την αναζήτηση."
@@ -318,7 +331,8 @@
               "title": "Διαδρομή προς το dungeon",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch03_story_02",
@@ -342,7 +356,8 @@
               "title": "Εύρεση του Big Key",
               "target": 2500
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch03_story_03",
@@ -361,7 +376,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch03_story_04",
@@ -376,7 +392,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "link"
         }
       ],
       "chapter_summary": "Βρες το Book of Mudora. Απόκτησε το Power Glove. Νίκησε τους Lanmolas. Πάρε το Pendant of Power."
@@ -404,7 +421,8 @@
               "title": "Διαδρομή προς το dungeon",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "uncle"
         },
         {
           "id": "ch04_story_02",
@@ -428,7 +446,8 @@
               "title": "Εύρεση του Big Key",
               "target": 2500
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch04_story_03",
@@ -447,7 +466,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch04_story_04",
@@ -462,7 +482,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "link"
         }
       ],
       "chapter_summary": "Βοήθησε τον ηλικιωμένο στο Death Mountain. Απόκτησε το Magic Mirror. Νίκησε τον Moldorm. Πάρε το Pendant of Wisdom."
@@ -492,7 +513,8 @@
               "title": "Απόκτηση του Master Sword",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch05_story_02",
@@ -514,7 +536,8 @@
               "title": "Εύρεση του Big Key",
               "target": 2500
             }
-          ]
+          ],
+          "image_role": "hyrule"
         },
         {
           "id": "ch05_story_03",
@@ -533,7 +556,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch05_story_04",
@@ -547,7 +571,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "hyrule"
         }
       ],
       "chapter_summary": "Απόκτησε το Master Sword. Φτάσε στον Agahnim στο Hyrule Castle Tower. Νίκησε τον Agahnim. Πέρασε στον Dark World και ξεκίνα τη νέα αποστολή."
@@ -575,7 +600,8 @@
               "title": "Διαδρομή προς το dungeon",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch06_story_02",
@@ -599,7 +625,8 @@
               "title": "Εύρεση του Big Key",
               "target": 2500
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch06_story_03",
@@ -618,7 +645,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch06_story_04",
@@ -632,7 +660,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "link"
         }
       ],
       "chapter_summary": "Βρες την πρώτη φυλακισμένη στο Palace of Darkness. Απόκτησε το Magic Hammer. Νίκησε τον Helmasaur King. Ελευθέρωσε την πρώτη Maiden."
@@ -660,7 +689,8 @@
               "title": "Διαδρομή προς το dungeon",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "hyrule"
         },
         {
           "id": "ch07_story_02",
@@ -684,7 +714,8 @@
               "title": "Εύρεση του Big Key",
               "target": 2500
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch07_story_03",
@@ -703,7 +734,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch07_story_04",
@@ -717,7 +749,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "link"
         }
       ],
       "chapter_summary": "Άνοιξε τον δρόμο προς το Swamp Palace. Απόκτησε το Hookshot. Νίκησε τον Arrghus. Ελευθέρωσε τη δεύτερη Maiden."
@@ -745,7 +778,8 @@
               "title": "Διαδρομή προς το dungeon",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "hyrule"
         },
         {
           "id": "ch08_story_02",
@@ -769,7 +803,8 @@
               "title": "Εύρεση του Big Key",
               "target": 2500
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch08_story_03",
@@ -788,7 +823,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch08_story_04",
@@ -802,7 +838,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "link"
         }
       ],
       "chapter_summary": "Βρες την είσοδο του Skull Woods. Απόκτησε το Fire Rod. Νίκησε τον Mothula. Ελευθέρωσε την τρίτη Maiden."
@@ -830,7 +867,8 @@
               "title": "Διαδρομή προς το dungeon",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch09_story_02",
@@ -852,7 +890,8 @@
               "title": "Εύρεση του Big Key",
               "target": 2500
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch09_story_03",
@@ -871,7 +910,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch09_story_04",
@@ -885,7 +925,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "link"
         }
       ],
       "chapter_summary": "Ακολούθησε την ιστορία της γυναίκας. Αποκάλυψε την παγίδα του Blind. Νίκησε τον Blind. Ελευθέρωσε την τέταρτη Maiden."
@@ -913,7 +954,8 @@
               "title": "Διαδρομή προς το dungeon",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "hyrule"
         },
         {
           "id": "ch10_story_02",
@@ -937,7 +979,8 @@
               "title": "Εύρεση του Big Key",
               "target": 2500
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch10_story_03",
@@ -956,7 +999,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch10_story_04",
@@ -970,7 +1014,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "link"
         }
       ],
       "chapter_summary": "Μπες στο Ice Palace. Φτάσε στην καρδιά του Ice Palace. Νίκησε τον Kholdstare. Ελευθέρωσε την πέμπτη Maiden."
@@ -998,7 +1043,8 @@
               "title": "Διαδρομή προς το dungeon",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "hyrule"
         },
         {
           "id": "ch11_story_02",
@@ -1022,7 +1068,8 @@
               "title": "Εύρεση του Big Key",
               "target": 2500
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch11_story_03",
@@ -1041,7 +1088,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch11_story_04",
@@ -1055,7 +1103,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "link"
         }
       ],
       "chapter_summary": "Άνοιξε την είσοδο του Misery Mire. Απόκτησε το Cane of Somaria. Νίκησε τον Vitreous. Ελευθέρωσε την έκτη Maiden."
@@ -1083,7 +1132,8 @@
               "title": "Διαδρομή προς το dungeon",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "hyrule"
         },
         {
           "id": "ch12_story_02",
@@ -1107,7 +1157,8 @@
               "title": "Εύρεση του Big Key",
               "target": 2500
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch12_story_03",
@@ -1126,7 +1177,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch12_story_04",
@@ -1140,7 +1192,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "link"
         }
       ],
       "chapter_summary": "Άνοιξε την είσοδο του Turtle Rock. Απόκτησε το Mirror Shield. Νίκησε τον Trinexx. Ελευθέρωσε την έβδομη Maiden."
@@ -1168,7 +1221,8 @@
               "title": "Διαδρομή προς το Ganon's Tower",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch13_story_02",
@@ -1186,7 +1240,8 @@
               "title": "Ανάβαση προς την κορυφή του πύργου",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "link"
         },
         {
           "id": "ch13_story_03",
@@ -1205,7 +1260,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον Agahnim",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch13_story_04",
@@ -1225,7 +1281,8 @@
               "title": "Προσέγγιση και προετοιμασία για τον Ganon",
               "target": 5000
             }
-          ]
+          ],
+          "image_role": "boss"
         },
         {
           "id": "ch13_story_05",
@@ -1237,7 +1294,8 @@
           ],
           "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "final_scene": true
+          "final_scene": true,
+          "image_role": "link"
         }
       ],
       "chapter_summary": "Μπες στο Ganon's Tower. Φτάσε στην κορυφή του πύργου. Νίκησε τον Agahnim για δεύτερη φορά. Νίκησε τον Ganon και ολοκλήρωσε την περιπέτεια."
