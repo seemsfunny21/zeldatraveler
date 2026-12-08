@@ -1393,7 +1393,7 @@
 
 
   </style>
-<link rel="stylesheet" href="./style.css?v=16" />
+<link rel="stylesheet" href="./style.css?v=17" />
 </head>
 <body>
 
@@ -1517,6 +1517,10 @@
       </figure>
         <div class="story-copy">
           <div>
+            <section class="story-chapter-summary" id="storyChapterSummaryPanel" hidden>
+              <span>ΠΕΡΙΛΗΨΗ ΚΕΦΑΛΑΙΟΥ</span>
+              <p id="storyChapterSummary"></p>
+            </section>
             <p id="storyLine1" class="story-narrative">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
             <div class="story-objective-panel" id="storyObjectivePanel" hidden>
               <span class="story-objective-label">ΣΤΟΧΟΣ ΣΚΗΝΗΣ</span>
@@ -1908,6 +1912,13 @@
     storySceneImage.setAttribute("tabindex",isChapterEndScene?"-1":"0");
     storySceneImage.setAttribute("aria-label",isChapterEndScene?"Τέλος Κεφαλαίου "+String(quest.chapter).padStart(2,"0"):"Πάτησε για να συνεχίσεις την ιστορία");
     storySceneCaption.textContent=scene.image_caption || scene.title;
+    if(scene.location) storySceneCaption.textContent+=" · "+scene.location;
+    const chapterSummary=String(scene.chapter_summary||"").trim();
+    const chapterSummaryPanel=document.getElementById("storyChapterSummaryPanel");
+    const chapterSummaryText=document.getElementById("storyChapterSummary");
+    const showChapterSummary=storySceneIndex===0&&!!chapterSummary;
+    if(chapterSummaryText) chapterSummaryText.textContent=chapterSummary;
+    if(chapterSummaryPanel) chapterSummaryPanel.hidden=!showChapterSummary;
     const gate=document.getElementById("stepGate");
     gate.hidden=isChapterEndScene;
     const stageTitle=stageInfo?.title || "";
@@ -2126,7 +2137,7 @@
       if(!sceneResponse.ok) throw new Error("story scenes HTTP "+sceneResponse.status);
       BATTLE_DATA=await battleResponse.json();
       const sceneData=await sceneResponse.json();
-      STORY_SCENES=(sceneData.chapters||[]).flatMap(ch=>(ch.scenes||[]).map(scene=>({...scene,chapter:ch.chapter,chapter_title:ch.title,location:ch.location,world:ch.world})));
+      STORY_SCENES=(sceneData.chapters||[]).flatMap(ch=>(ch.scenes||[]).map(scene=>({...scene,chapter:ch.chapter,chapter_title:ch.title,chapter_summary:ch.chapter_summary,location:ch.location,world:ch.world})));
       renderInventory();
       renderStoryScene();renderBossPanel();
     }catch(error){console.error("Zelda Traveler battle/story load error",error);}
