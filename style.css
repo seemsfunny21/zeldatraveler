@@ -544,3 +544,47 @@ body {
   color:rgba(242,232,202,.65);
   font-size:.68rem;
 }
+
+.inventory-check-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  margin-top:9px;
+}
+.inventory-check-item {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  padding:7px 8px;
+  border:1px solid rgba(113,91,46,.28);
+  border-radius:8px;
+  background:rgba(255,250,229,.48);
+  color:#4b3919;
+  font-size:.73rem;
+  line-height:1.25;
+}
+.inventory-check-item input {
+  flex:0 0 auto;
+  width:16px;
+  height:16px;
+  margin:0;
+  accent-color:#527b3e;
+}
+.inventory-check-item span { min-width:0; overflow-wrap:anywhere; }
+.inventory-check-item.unlocked {
+  border-color:rgba(73,119,57,.58);
+  background:rgba(176,207,135,.38);
+  color:#23451f;
+}
+.inventory-check-item.locked { opacity:.78; }
+.optional-check-item.is-locked { opacity:.68; }
+.optional-check-item.is-locked input { cursor:not-allowed; }
+.optional-check-event {
+  color:#b6b0a0;
+  font-size:.66rem;
+  line-height:1.35;
+}
+@media (max-width:360px) {
+  .inventory-check-grid { grid-template-columns:1fr; }
+}
