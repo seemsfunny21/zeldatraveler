@@ -76,7 +76,11 @@
           "boss_encounter": false,
           "chapter_end": false,
           "image_number": 3,
-          "image_caption": "Ενότητα 1.3: Τα 50 Βήματα στην Είσοδο των Υπογείων"
+          "image_caption": "Ενότητα 1.3: Τα 50 Βήματα στην Είσοδο των Υπογείων",
+          "rewards": [
+            "Fighter's Sword",
+            "Fighter's Shield"
+          ]
         },
         {
           "id": "book_ch01_sec_04",
@@ -96,7 +100,10 @@
           "boss_encounter": false,
           "chapter_end": false,
           "image_number": 6,
-          "image_caption": "Ενότητα 1.4: Τα 50 Βήματα για το Αντικείμενο (Το Μπούμερανγκ)"
+          "image_caption": "Ενότητα 1.4: Τα 50 Βήματα για το Αντικείμενο (Το Μπούμερανγκ)",
+          "rewards": [
+            "Boomerang"
+          ]
         },
         {
           "id": "book_ch01_sec_05",
@@ -116,7 +123,10 @@
           "boss_encounter": false,
           "chapter_end": false,
           "image_number": 8,
-          "image_caption": "Ενότητα 1.5: Τα 50 Βήματα για το Μεγάλο Κλειδί"
+          "image_caption": "Ενότητα 1.5: Τα 50 Βήματα για το Μεγάλο Κλειδί",
+          "rewards": [
+            "Big Key"
+          ]
         },
         {
           "id": "book_ch01_sec_06",
@@ -140,7 +150,10 @@
           "boss_id": "ball_chain_trooper",
           "chapter_end": true,
           "image_number": 7,
-          "image_caption": "Ενότητα 1.6: Τα 100 Βήματα προς τον Φύλακα & Η Απόδραση στο Ιερό"
+          "image_caption": "Ενότητα 1.6: Τα 100 Βήματα προς τον Φύλακα & Η Απόδραση στο Ιερό",
+          "rewards": [
+            "Zelda rescued"
+          ]
         }
       ]
     },
@@ -203,7 +216,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 2.3: Τα 50 Βήματα για το Αντικείμενο (Το Τόξο & Τα Βέλη)"
+          "image_caption": "Ενότητα 2.3: Τα 50 Βήματα για το Αντικείμενο (Το Τόξο & Τα Βέλη)",
+          "rewards": [
+            "Bow"
+          ]
         },
         {
           "id": "book_ch02_sec_04",
@@ -245,7 +261,11 @@
           ],
           "boss_id": "armos_knights",
           "chapter_end": true,
-          "image_caption": "Ενότητα 2.5: Τα 100 Βήματα προς τους Άρμος Ιππότες & Το Μενταγιόν του Θάρρους"
+          "image_caption": "Ενότητα 2.5: Τα 100 Βήματα προς τους Άρμος Ιππότες & Το Μενταγιόν του Θάρρους",
+          "rewards": [
+            "Pendant of Courage",
+            "Heart Container"
+          ]
         }
       ]
     },
@@ -270,7 +290,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 3.1: Τα 100 Βήματα στην Έρημο του Μυστηρίου"
+          "image_caption": "Ενότητα 3.1: Τα 100 Βήματα στην Έρημο του Μυστηρίου",
+          "rewards": [
+            "Book of Mudora"
+          ]
         },
         {
           "id": "book_ch03_sec_02",
@@ -308,7 +331,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 3.3: Τα 50 Βήματα για το Αντικείμενο (Τα Γάντια της Δύναμης)"
+          "image_caption": "Ενότητα 3.3: Τα 50 Βήματα για το Αντικείμενο (Τα Γάντια της Δύναμης)",
+          "rewards": [
+            "Power Glove"
+          ]
         },
         {
           "id": "book_ch03_sec_04",
@@ -350,7 +376,11 @@
           ],
           "boss_id": "lanmolas",
           "chapter_end": true,
-          "image_caption": "Ενότητα 3.5: Τα 100 Βήματα προς τον Λάανμολας & Το Μενταγιόν της Δύναμης"
+          "image_caption": "Ενότητα 3.5: Τα 100 Βήματα προς τον Λάανμολας & Το Μενταγιόν της Δύναμης",
+          "rewards": [
+            "Pendant of Power",
+            "Heart Container"
+          ]
         }
       ]
     },
@@ -413,7 +443,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 4.3: Τα 50 Βήματα για το Αντικείμενο (Ο Γάντζος)"
+          "image_caption": "Ενότητα 4.3: Τα 50 Βήματα για το Αντικείμενο (Ο Γάντζος)",
+          "rewards": [
+            "Hookshot"
+          ]
         },
         {
           "id": "book_ch04_sec_04",
@@ -455,7 +488,11 @@
           ],
           "boss_id": "moldorm",
           "chapter_end": true,
-          "image_caption": "Ενότητα 4.5: Τα 100 Βήματα προς τον Μόλντορμ & Το Μενταγιόν της Σοφίας"
+          "image_caption": "Ενότητα 4.5: Τα 100 Βήματα προς τον Μόλντορμ & Το Μενταγιόν της Σοφίας",
+          "rewards": [
+            "Pendant of Wisdom",
+            "Heart Container"
+          ]
         }
       ]
     },
@@ -518,7 +555,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 5.3: Τα 50 Βήματα της Δοκιμασίας & Η Αφύπνιση του Master Sword"
+          "image_caption": "Ενότητα 5.3: Τα 50 Βήματα της Δοκιμασίας & Η Αφύπνιση του Master Sword",
+          "rewards": [
+            "Master Sword"
+          ]
         },
         {
           "id": "book_ch05_sec_04",
@@ -556,7 +596,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": true,
-          "image_caption": "Ενότητα 5.5: Τα 100 Βήματα προς τον Πύργο του Άγκαχνιμ & Η Τελική Πύλη"
+          "image_caption": "Ενότητα 5.5: Τα 100 Βήματα προς τον Πύργο του Άγκαχνιμ & Η Τελική Πύλη",
+          "rewards": [
+            "Dark World unlocked"
+          ]
         }
       ]
     },
@@ -619,7 +662,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 6.3: Τα 50 Βήματα για το Αντικείμενο (Το Μαγικό Σφυρί)"
+          "image_caption": "Ενότητα 6.3: Τα 50 Βήματα για το Αντικείμενο (Το Μαγικό Σφυρί)",
+          "rewards": [
+            "Magic Hammer"
+          ]
         },
         {
           "id": "book_ch06_sec_04",
@@ -661,7 +707,10 @@
           ],
           "boss_id": "agahnim_1",
           "chapter_end": true,
-          "image_caption": "Ενότητα 6.5: Τα 100 Βήματα προς τον Άγκαχνιμ & Το Άνοιγμα του Σκοτεινού Κόσμου"
+          "image_caption": "Ενότητα 6.5: Τα 100 Βήματα προς τον Άγκαχνιμ & Το Άνοιγμα του Σκοτεινού Κόσμου",
+          "rewards": [
+            "Dark World unlocked"
+          ]
         }
       ]
     },
@@ -724,7 +773,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 7.3: Τα 50 Βήματα για το Αντικείμενο (Η Ενισχυμένη Φαρέτρα & Τα Ασημένια Βέλη)"
+          "image_caption": "Ενότητα 7.3: Τα 50 Βήματα για το Αντικείμενο (Η Ενισχυμένη Φαρέτρα & Τα Ασημένια Βέλη)",
+          "rewards": [
+            "Silver Arrows"
+          ]
         },
         {
           "id": "book_ch07_sec_04",
@@ -766,7 +818,10 @@
           ],
           "boss_id": "helmasaur_king",
           "chapter_end": true,
-          "image_caption": "Ενότητα 7.5: Τα 100 Βήματα προς τον Χέλμασαουρ & Η Διάσωση του 1ου Απογόνου"
+          "image_caption": "Ενότητα 7.5: Τα 100 Βήματα προς τον Χέλμασαουρ & Η Διάσωση του 1ου Απογόνου",
+          "rewards": [
+            "Crystal 1"
+          ]
         }
       ]
     },
@@ -829,7 +884,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 8.3: Τα 50 Βήματα για το Αντικείμενο (Ο Μπλε Μανδύας & Η Ενισχυμένη Άμυνα)"
+          "image_caption": "Ενότητα 8.3: Τα 50 Βήματα για το Αντικείμενο (Ο Μπλε Μανδύας & Η Ενισχυμένη Άμυνα)",
+          "rewards": [
+            "Blue Mail"
+          ]
         },
         {
           "id": "book_ch08_sec_04",
@@ -871,7 +929,10 @@
           ],
           "boss_id": "arrghus",
           "chapter_end": true,
-          "image_caption": "Ενότητα 8.5: Τα 100 Βήματα προς τον Αργκους & Η Διάσωση του 2ου Απογόνου"
+          "image_caption": "Ενότητα 8.5: Τα 100 Βήματα προς τον Αργκους & Η Διάσωση του 2ου Απογόνου",
+          "rewards": [
+            "Crystal 2"
+          ]
         }
       ]
     },
@@ -934,7 +995,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 9.3: Τα 50 Βήματα για το Αντικείμενο (Ο Πύρινος Ράβδος)"
+          "image_caption": "Ενότητα 9.3: Τα 50 Βήματα για το Αντικείμενο (Ο Πύρινος Ράβδος)",
+          "rewards": [
+            "Fire Rod"
+          ]
         },
         {
           "id": "book_ch09_sec_04",
@@ -976,7 +1040,10 @@
           ],
           "boss_id": "mothula",
           "chapter_end": true,
-          "image_caption": "Ενότητα 9.5: Τα 100 Βήματα προς τον Μόθουλα & Η Διάσωση του 3ου Απογόνου"
+          "image_caption": "Ενότητα 9.5: Τα 100 Βήματα προς τον Μόθουλα & Η Διάσωση του 3ου Απογόνου",
+          "rewards": [
+            "Crystal 3"
+          ]
         }
       ]
     },
@@ -1039,7 +1106,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 10.3: Τα 50 Βήματα για το Αντικείμενο (Ο Κόκκινος Χιτώνας / Η Μέγιστη Άμυνα)"
+          "image_caption": "Ενότητα 10.3: Τα 50 Βήματα για το Αντικείμενο (Ο Κόκκινος Χιτώνας / Η Μέγιστη Άμυνα)",
+          "rewards": [
+            "Red Mail"
+          ]
         },
         {
           "id": "book_ch10_sec_04",
@@ -1081,7 +1151,10 @@
           ],
           "boss_id": "kholdstare",
           "chapter_end": true,
-          "image_caption": "Ενότητα 10.5: Τα 100 Βήματα προς τον Κόλντστορμ & Η Διάσωση του 4ου Απογόνου"
+          "image_caption": "Ενότητα 10.5: Τα 100 Βήματα προς τον Κόλντστορμ & Η Διάσωση του 4ου Απογόνου",
+          "rewards": [
+            "Crystal 4"
+          ]
         }
       ]
     },
@@ -1144,7 +1217,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 11.3: Τα 50 Βήματα για το Αντικείμενο (Το Μαγικό Μπαστούνι της Σομάρια)"
+          "image_caption": "Ενότητα 11.3: Τα 50 Βήματα για το Αντικείμενο (Το Μαγικό Μπαστούνι της Σομάρια)",
+          "rewards": [
+            "Cane of Somaria"
+          ]
         },
         {
           "id": "book_ch11_sec_04",
@@ -1186,7 +1262,10 @@
           ],
           "boss_id": "vitreous",
           "chapter_end": true,
-          "image_caption": "Ενότητα 11.5: Τα 100 Βήματα προς τον Βίτρεους & Η Διάσωση του 5ου Απογόνου"
+          "image_caption": "Ενότητα 11.5: Τα 100 Βήματα προς τον Βίτρεους & Η Διάσωση του 5ου Απογόνου",
+          "rewards": [
+            "Crystal 5"
+          ]
         }
       ]
     },
@@ -1249,7 +1328,10 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 12.3: Τα 50 Βήματα για το Αντικείμενο (Η Ασπίδα του Καθρέφτη)"
+          "image_caption": "Ενότητα 12.3: Τα 50 Βήματα για το Αντικείμενο (Η Ασπίδα του Καθρέφτη)",
+          "rewards": [
+            "Mirror Shield"
+          ]
         },
         {
           "id": "book_ch12_sec_04",
@@ -1291,7 +1373,11 @@
           ],
           "boss_id": "trinexx",
           "chapter_end": true,
-          "image_caption": "Ενότητα 12.5: Τα 100 Βήματα προς τον Τράινεξ & Η Διάσωση της Ζέλντα"
+          "image_caption": "Ενότητα 12.5: Τα 100 Βήματα προς τον Τράινεξ & Η Διάσωση της Ζέλντα",
+          "rewards": [
+            "Crystal 6",
+            "Zelda rescued"
+          ]
         }
       ]
     },
@@ -1354,7 +1440,11 @@
           ],
           "boss_encounter": false,
           "chapter_end": false,
-          "image_caption": "Ενότητα 13.3: Τα 50 Βήματα για το Αντικείμενο (Τα Ασημένια Βέλη & Το Χρυσό Σπαθί)"
+          "image_caption": "Ενότητα 13.3: Τα 50 Βήματα για το Αντικείμενο (Τα Ασημένια Βέλη & Το Χρυσό Σπαθί)",
+          "rewards": [
+            "Silver Arrows",
+            "Golden Sword"
+          ]
         },
         {
           "id": "book_ch13_sec_04",
@@ -1397,7 +1487,10 @@
           ],
           "boss_id": "agahnim_2",
           "chapter_end": true,
-          "image_caption": "Ενότητα 13.5: Τα 100 Βήματα προς τον Άγκαχνιμ & Τον Γκάνον — Η Σωτηρία της Χαϊρούλ"
+          "image_caption": "Ενότητα 13.5: Τα 100 Βήματα προς τον Άγκαχνιμ & Τον Γκάνον — Η Σωτηρία της Χαϊρούλ",
+          "rewards": [
+            "The End"
+          ]
         }
       ]
     }
