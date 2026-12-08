@@ -517,3 +517,30 @@ body {
   .optional-check-item strong { font-size:.79rem; }
   .optional-check-details { font-size:.73rem; }
 }
+
+.optional-overview {
+  margin:8px 0 12px;
+  padding:11px 12px 9px;
+  border:1px solid rgba(226,198,126,.36);
+  border-radius:12px;
+  background:linear-gradient(145deg,rgba(49,83,47,.95),rgba(14,39,24,.98));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 5px 13px rgba(0,0,0,.2);
+}
+.optional-overview > div:first-child {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  color:#fff0c8;
+  font-size:.75rem;
+}
+.optional-overview > div:first-child span {
+  color:#d9c58f;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.optional-overview .side-quest-progress { margin:8px 0 6px; }
+.optional-overview > small {
+  color:rgba(242,232,202,.65);
+  font-size:.68rem;
+}
