@@ -320,3 +320,106 @@ body {
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+/* V2.2 — polished Hyrule atmosphere and clearer visual hierarchy */
+.app-shell {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(174,207,112,.13),transparent 36%),
+    radial-gradient(ellipse at 100% 34%,rgba(211,171,83,.07),transparent 38%),
+    linear-gradient(180deg,#183a25 0%,#0d2819 42%,#07190f 100%) !important;
+}
+.app-shell::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  border-radius:inherit;
+  background:linear-gradient(115deg,rgba(255,255,255,.035),transparent 22%,transparent 76%,rgba(238,205,126,.035));
+}
+.top-header,.stats-ribbon,.parchment-panel,.tab-view,.bottom-nav-wrap { position:relative; }
+.top-header { gap:8px; }
+.emblem-plaque,.subtitle-box {
+  border-radius:12px;
+  box-shadow:0 5px 13px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,205,.2);
+}
+.logo-zelda { letter-spacing:1.4px; }
+.parchment-panel {
+  border-radius:14px;
+  box-shadow:0 8px 20px rgba(0,0,0,.48),inset 0 0 0 1px rgba(255,249,222,.78),inset 0 0 22px rgba(112,75,25,.18);
+}
+.map-viewport {
+  box-shadow:0 0 0 1px rgba(255,232,157,.45),0 6px 15px rgba(0,0,0,.4),inset 0 0 18px rgba(0,0,0,.32);
+}
+.stats-ribbon {
+  border-radius:11px;
+  box-shadow:0 5px 13px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,205,.2);
+}
+.quest-banner {
+  position:relative;
+  overflow:hidden;
+}
+.quest-banner::after {
+  text-shadow:0 0 8px rgba(255,224,130,.65);
+}
+.story-scene-card,.mission-chapter,.boss-panel,.boss-account-panel,.zelda-account-panel,.chapter-access-gate {
+  border-radius:12px;
+  box-shadow:0 5px 14px rgba(0,0,0,.27),inset 0 1px 0 rgba(255,245,205,.13);
+}
+.story-scene-card {
+  transform:translateZ(0);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.story-scene-image img,.story-scene-card img {
+  transition:transform .35s ease,filter .35s ease;
+}
+.demo-btn,.boss-action-btn,.story-scene-controls button,.nav-btn {
+  transition:transform .18s ease,filter .18s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.demo-btn:active,.boss-action-btn:active,.story-scene-controls button:active,.nav-btn:active {
+  transform:translateY(1px) scale(.98);
+  filter:brightness(1.13);
+}
+.nav-btn.active {
+  position:relative;
+  box-shadow:0 0 0 1px rgba(255,231,154,.25),0 0 15px rgba(188,220,123,.32),inset 0 0 12px rgba(255,231,154,.2);
+}
+.nav-btn.active::before {
+  content:"";
+  position:absolute;
+  top:3px;
+  left:22%;
+  right:22%;
+  height:2px;
+  border-radius:2px;
+  background:linear-gradient(90deg,transparent,#fff0b0,transparent);
+  opacity:.9;
+}
+.item-pill,.mission-step,.map-position-status {
+  transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .story-scene-card:hover {
+    transform:translateY(-2px);
+    border-color:#f0d27a;
+    box-shadow:0 9px 20px rgba(0,0,0,.35),0 0 12px rgba(231,195,103,.13);
+  }
+  .story-scene-card:hover img { transform:scale(1.025); filter:saturate(1.06); }
+  .demo-btn:hover,.boss-action-btn:hover,.story-scene-controls button:hover,.nav-btn:hover {
+    filter:brightness(1.12);
+    box-shadow:0 5px 13px rgba(0,0,0,.42),0 0 9px rgba(235,204,119,.14);
+  }
+}
+@media (max-width:600px) {
+  .top-header { gap:6px; }
+  .parchment-panel { padding:6px; }
+  .quest-banner { margin-bottom:7px; }
+  .story-scene-card,.boss-panel { margin-top:9px; }
+  .nav-btn { min-height:60px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .story-scene-card,.story-scene-image img,.story-scene-card img,
+  .demo-btn,.boss-action-btn,.story-scene-controls button,.nav-btn {
+    transition:none !important;
+  }
+}
