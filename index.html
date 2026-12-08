@@ -1393,7 +1393,7 @@
 
 
   </style>
-<link rel="stylesheet" href="./style.css?v=30" />
+<link rel="stylesheet" href="./style.css?v=31" />
 </head>
 <body>
 
@@ -1608,75 +1608,62 @@
     </div>
 
     <div class="tab-view" id="tab-settings">
-      <div class="quest-banner">
-        <h2>ΡΥΘΜΙΣΕΙΣ & ΔΙΑΔΡΟΜΕΣ</h2>
-      </div>
-      <section class="zelda-account-panel">
-        <h3>ΛΟΓΑΡΙΑΣΜΟΣ ΠΑΙΚΤΗ</h3>
-        <p id="zeldaAccountStatus">Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή. Κάνε εγγραφή ή σύνδεση για συγχρονισμό σε άλλες συσκευές.</p>
-        <div id="zeldaAccountForm">
-          <label for="zeldaPlayerName">Όνομα παίκτη</label>
-          <input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" placeholder="Μία λέξη, χωρίς κενά">
-          <label for="zeldaCredentialType">Τρόπος ασφάλειας</label>
-          <select id="zeldaCredentialType" class="zelda-credential-select">
-            <option value="pin">PIN · 4 έως 8 ψηφία</option>
-            <option value="password">Κωδικός πρόσβασης · 6 έως 20 χαρακτήρες</option>
-          </select>
-          <label for="zeldaPlayerPin" id="zeldaCredentialLabel">PIN</label>
-          <input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="new-password" placeholder="4–8 ψηφία">
+      <div class="quest-banner"><h2>ΡΥΘΜΙΣΕΙΣ & ΔΙΑΔΡΟΜΕΣ</h2></div>
+
+      <section class="zelda-account-panel" aria-labelledby="zeldaAccountTitle">
+        <div class="zelda-account-heading">
+          <span class="zelda-account-emblem" aria-hidden="true">♟</span>
+          <div><h3 id="zeldaAccountTitle">ΛΟΓΑΡΙΑΣΜΟΣ ΠΑΙΚΤΗ</h3><span class="zelda-account-kicker">ΤΑΥΤΟΤΗΤΑ · ΑΠΟΘΗΚΕΥΣΗ · ΣΥΓΧΡΟΝΙΣΜΟΣ</span></div>
+        </div>
+        <p id="zeldaAccountStatus" class="zelda-account-status">Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή. Κάνε εγγραφή ή σύνδεση για συγχρονισμό σε άλλες συσκευές.</p>
+        <div id="zeldaAccountForm" class="zelda-account-form">
+          <div class="zelda-account-field"><label for="zeldaPlayerName">ΟΝΟΜΑ ΠΑΙΚΤΗ</label><input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" placeholder="Μία λέξη, χωρίς κενά"></div>
+          <div class="zelda-account-field"><label for="zeldaCredentialType">ΤΡΟΠΟΣ ΑΣΦΑΛΕΙΑΣ</label><select id="zeldaCredentialType" class="zelda-credential-select"><option value="pin">PIN · 4 έως 8 ψηφία</option><option value="password">Κωδικός πρόσβασης · 6 έως 20 χαρακτήρες</option></select></div>
+          <div class="zelda-account-field zelda-account-secret"><label for="zeldaPlayerPin" id="zeldaCredentialLabel">PIN</label><input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="new-password" placeholder="4–8 ψηφία"></div>
           <p class="zelda-credential-hint" id="zeldaCredentialHint">Ο λογαριασμός seemsfunny χρησιμοποιεί PIN 4–8 ψηφίων που ορίστηκε στην εγγραφή Zelda. Δεν χρησιμοποιείται ο κωδικός του κεντρικού SeemsFunny.</p>
-          <div class="zelda-account-actions">
-            <button type="button" class="demo-btn" id="zeldaRegisterBtn">Δημιουργία</button>
-            <button type="button" class="demo-btn" id="zeldaLoginBtn">Σύνδεση</button>
+          <div class="zelda-account-actions"><button type="button" class="demo-btn" id="zeldaRegisterBtn">Δημιουργία</button><button type="button" class="demo-btn" id="zeldaLoginBtn">Σύνδεση</button></div>
+        </div>
+        <div id="zeldaAccountActive" class="zelda-account-active" hidden>
+          <p id="zeldaPlayerWelcome" class="zelda-player-welcome"></p>
+          <div class="zelda-account-actions-active">
+            <button type="button" class="demo-btn" id="zeldaConnectActivityBtn">Σύνδεση Activity APK</button>
+            <button type="button" class="demo-btn" id="zeldaResetProgressBtn">Επαναφορά προόδου</button>
+            <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
           </div>
         </div>
-        <div id="zeldaAccountActive" hidden>
-          <p id="zeldaPlayerWelcome"></p>
-          <button type="button" class="demo-btn" id="zeldaConnectActivityBtn">Σύνδεση Activity APK</button>
-          <button type="button" class="demo-btn" id="zeldaResetProgressBtn">Επαναφορά προόδου</button>
-          <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
+        <div class="zelda-account-foot"><span>✦</span> Η πρόοδος του Link ακολουθεί τον λογαριασμό σου.</div>
+      </section>
+
+      <section class="reader-settings-panel" aria-labelledby="readerSettingsTitle">
+        <div class="reader-settings-heading"><div><h3 id="readerSettingsTitle">ΕΜΦΑΝΙΣΗ & ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ</h3><p>Οι αλλαγές εφαρμόζονται αμέσως και αποθηκεύονται σε αυτή τη συσκευή.</p></div><span class="reader-live-indicator">LIVE</span></div>
+        <div class="reader-settings-layout">
+          <div class="reader-settings-controls">
+            <label class="reader-setting-row"><span>Έντονα γράμματα</span><input id="readerBold" type="checkbox" checked></label>
+            <label class="reader-setting-field" for="readerTextSize"><span>Μέγεθος γραμμάτων</span><select id="readerTextSize"><option value="small">Μικρό</option><option value="normal" selected>Κανονικό</option><option value="large">Μεγάλο</option><option value="xlarge">Πολύ μεγάλο</option></select></label>
+            <label class="reader-setting-field" for="readerFont"><span>Γραφή κειμένου</span><select id="readerFont"><option value="serif" selected>Κλασική, σαν βιβλίο</option><option value="sans">Καθαρή, απλή γραφή</option></select></label>
+            <label class="reader-setting-field" for="readerTheme"><span>Εμφάνιση σελίδας</span><select id="readerTheme"><option value="parchment" selected>Περγαμηνή Zelda</option><option value="night">Νυχτερινή</option><option value="contrast">Υψηλή αντίθεση</option></select></label>
+            <label class="reader-setting-field" for="readerSpacing"><span>Απόσταση γραμμών</span><select id="readerSpacing"><option value="normal">Κανονική</option><option value="relaxed" selected>Άνετη</option><option value="wide">Μεγάλη</option></select></label>
+            <button type="button" class="demo-btn reader-reset-btn" id="readerReset">Επαναφορά εμφάνισης</button>
+          </div>
+          <div class="reader-preview-wrap">
+            <div class="reader-preview-top"><span>ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΒΙΒΛΙΟΥ</span><span>✧</span></div>
+            <article class="reader-preview-page">
+              <div class="reader-preview-chapter">ΚΕΦΑΛΑΙΟ Ι · ΤΟ ΚΑΛΕΣΜΑ</div>
+              <h4>Μια νύχτα στο Hyrule</h4>
+              <p class="reader-preview-content">Η βροχή χτυπούσε απαλά τη στέγη του μικρού σπιτιού, όταν ο Link άνοιξε τα μάτια του. Έξω, οι αστραπές φώτιζαν για μια στιγμή τα βουνά και τα δέντρα. Τότε, μια αχνή φωνή ακούστηκε μέσα στη νύχτα, σαν να ερχόταν από πολύ μακριά. Η Zelda ζητούσε βοήθεια και ο Link κατάλαβε πως αυτή δεν θα ήταν μια συνηθισμένη νύχτα.</p>
+              <div class="reader-preview-rule">✦ ✧ ✦</div>
+              <p class="reader-preview-choice">«Θα ακολουθήσω τη φωνή», σκέφτηκε ο Link.</p>
+            </article>
+            <div class="reader-preview-caption">Το δείγμα αλλάζει ζωντανά με τις επιλογές σου.</div>
+          </div>
         </div>
       </section>
-      <section class="reader-settings-panel" aria-labelledby="readerSettingsTitle">
-        <h3 id="readerSettingsTitle">ΕΜΦΑΝΙΣΗ & ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ</h3>
-        <p>Προσαρμόζεις την εμφάνιση του παραμυθιού όπως σε ξεκουράζει. Οι επιλογές αποθηκεύονται σε αυτή τη συσκευή.</p>
-        <label class="reader-setting-row"><span>Έντονα γράμματα (Bold)</span><input id="readerBold" type="checkbox" checked></label>
-        <label class="reader-setting-field" for="readerTextSize">Μέγεθος γραμμάτων
-          <select id="readerTextSize">
-            <option value="small">Μικρό</option>
-            <option value="normal" selected>Κανονικό</option>
-            <option value="large">Μεγάλο</option>
-            <option value="xlarge">Πολύ μεγάλο</option>
-          </select>
-        </label>
-        <label class="reader-setting-field" for="readerFont">Γραφή κειμένου
-          <select id="readerFont">
-            <option value="serif" selected>Κλασική, σαν βιβλίο</option>
-            <option value="sans">Καθαρή, απλή γραφή</option>
-          </select>
-        </label>
-        <label class="reader-setting-field" for="readerTheme">Εμφάνιση σελίδας
-          <select id="readerTheme">
-            <option value="parchment" selected>Περγαμηνή Zelda</option>
-            <option value="night">Νυχτερινή, ξεκούραστη</option>
-            <option value="contrast">Υψηλή αντίθεση</option>
-          </select>
-        </label>
-        <label class="reader-setting-field" for="readerSpacing">Απόσταση γραμμών
-          <select id="readerSpacing">
-            <option value="normal">Κανονική</option>
-            <option value="relaxed" selected>Άνετη</option>
-            <option value="wide">Μεγάλη</option>
-          </select>
-        </label>
-        <button type="button" class="demo-btn reader-reset-btn" id="readerReset">Επαναφορά εμφάνισης</button>
-      </section>
-      <div class="story-copy" style="padding: 6px 4px;">
+      <div class="story-copy settings-info-copy" style="padding:6px 4px">
         <p><strong>Κανονικό περιεχόμενο:</strong> Τα κεφάλαια και οι στόχοι προέρχονται από το The Legend of Zelda: A Link to the Past για SNES.</p>
         <p><strong>Προσωπικά βήματα:</strong> Κάθε λογαριασμός Zelda συνδέεται ξεχωριστά με το Activity. Η Ποδηλασία δεν απαιτείται.</p>
         <p>Η περιήγηση στα κεφάλαια εδώ αλλάζει μόνο την προβολή. Δεν καταγράφει ολοκλήρωση αποστολής.</p>
       </div>
-    </div>
+    </div>>
   </main>
 </div>
 
@@ -2513,7 +2500,10 @@
       localStorage.setItem(READER_PREFS_KEY,JSON.stringify(next));
       applyReaderPrefs(next);
     };
-    Object.values(controls).forEach(control=>control.addEventListener("change",save));
+    Object.values(controls).forEach(control=>{
+      control.addEventListener("input",save);
+      control.addEventListener("change",save);
+    });
     document.getElementById("readerReset").addEventListener("click",()=>{
       localStorage.removeItem(READER_PREFS_KEY);
       controls.bold.checked=defaultReaderPrefs.bold;
