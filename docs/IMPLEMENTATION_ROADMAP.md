@@ -49,3 +49,19 @@
 - Fixed step targets are not used to pretend that unknown map distances are verified.
 
 The current state is a connected HTML + canonical quest-data prototype with an expanded optional completion checklist, not yet a complete playable recreation. The next blocking work is coordinate-level overworld transcription, dungeon room/connection transcription, then the canonical event engine and separate walking-distance adapter.
+
+## Release readiness audit — 2026-12-08
+
+### Implemented in the current playable story build
+- The story contains all 13 chapters and 58 scenes. Chapters 2–13 now have expanded Greek narration aligned with the SNES 1991 sequence; the Chapter 13 Triforce epilogue is also present in the mission list.
+- Chapter progression is now stateful: Chapter 2 requires Chapter 1; Desert Palace and Tower of Hera unlock together after Eastern Palace; Chapter 5 requires both; later chapters unlock sequentially.
+- Completing a story scene records its matching mission step. Reaching a chapter's final scene records that chapter as completed and persists it in the cloud game-state payload.
+- Optional checklist item prerequisites now enforce both item requirements and story-event requirements. Boss defeat events are derived from the battle state; four non-automatic events (Purple Chest, Blacksmith reunion, Flute Boy, Super Bomb) have explicit player confirmation controls.
+- A temporary cloud-state/network failure no longer clears a valid Zelda player token. Only an explicit expired/invalid-session response clears it; when a cached player identity exists, the app keeps the local game state available while the service is unreachable.
+- The chapter-navigation controls no longer bypass progression gates. Existing saves without the new completion arrays infer completed earlier chapters from the saved chapter index.
+
+### Still required before claiming that only photographs remain
+- The Light World / Dark World manifest still has **0 verified feature coordinates and 0 verified connections**. The map grid is defined, but the canonical overworld graph is not transcribed.
+- Dungeon audit counts exist for 14 locations, but room coordinates and room-to-room connections remain unverified. The source index itself has a 58-vs-57 floor-count discrepancy that must be reconciled.
+- Therefore, Chapter 1 retains its current step thresholds, while Chapters 2–13 remain explicitly in manual story-progression mode until verified route distances and the separate real-world step adapter are completed. No arbitrary distance values are presented as verified.
+- Scene and boss photographs are still pending. Image work remains the final visual phase, after the route and progression data are complete.
