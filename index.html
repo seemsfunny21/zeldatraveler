@@ -666,6 +666,17 @@
     background:rgba(255,245,216,.45);
   }
   .mission-step-list { display:grid; gap:9px; margin-top:10px; }
+  .mission-section.is-locked { background:rgba(31,35,37,.12); border:1px dashed rgba(92,75,47,.48); border-radius:9px; margin:7px 0; }
+  .mission-section-locked { display:grid; grid-template-columns:24px 1fr; gap:3px 8px; align-items:center; padding:12px; color:#68583c; }
+  .mission-section-locked span { grid-row:span 2; font-size:18px; }
+  .mission-section-locked strong { font-family:'Cinzel',serif; font-size:10px; letter-spacing:.3px; }
+  .mission-section-locked small { font-size:10px; line-height:1.4; }
+  .mission-section.is-current { border-color:#b9852f; box-shadow:0 0 0 1px rgba(185,133,47,.12); }
+  .mission-section.is-complete { border-color:#66834b; }
+  .mission-section-locked.chapter-locked { margin:0; padding:16px 10px; text-align:center; }
+  .mission-section-locked.chapter-locked span { display:block; font-size:24px; }
+  .mission-section-locked.chapter-locked strong,.mission-section-locked.chapter-locked small { display:block; }
+  .zelda-activity-link { display:block; margin-top:10px; text-align:center; text-decoration:none; }
   .mission-step {
     padding:11px 12px;
     border:1px solid rgba(121,80,24,.42);
@@ -1598,7 +1609,7 @@
         <h2>ΑΠΟΣΤΟΛΕΣ & ΠΡΟΟΔΟΣ</h2>
       </div>
       <p class="mission-chapter-body" style="margin-bottom:9px;border:0;padding:0 2px;background:transparent;">
-        Άνοιξε ένα κεφάλαιο και μετά την ενότητα που θέλεις. Κάθε ενότητα περιέχει το πλήρες αντίστοιχο απόσπασμα του βιβλίου. Οι μη ξεκλειδωμένες ενότητες είναι διαθέσιμες για ανάγνωση ως προεπισκόπηση.
+        Οι αποστολές ξεκλειδώνουν διαδοχικά καθώς προχωράς. Η ιστορία και οι οδηγίες κάθε ενότητας εμφανίζονται μόνο όταν φτάσεις σε αυτήν.
       </p>
       <div class="mission-list" id="mainMissionList"></div>
       <section class="side-quest-section">
@@ -1631,6 +1642,7 @@
             <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
           </div>
         </div>
+        <a class="demo-btn zelda-activity-link" href="https://seemsfunny21.github.io/activity/" target="_blank" rel="noopener">↗ ΑΝΟΙΓΜΑ ACTIVITY · ΒΗΜΑΤΑ & ΔΡΑΣΤΗΡΙΟΤΗΤΑ</a>
         <div class="zelda-account-foot"><span>✦</span> Η πρόοδος του Link ακολουθεί τον λογαριασμό σου.</div>
       </section>
 
@@ -3468,19 +3480,27 @@
     mainMissionList.innerHTML=QUESTS.map((quest,index)=>{
       const bookScenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
       const bookTitle=bookScenes[0]?.chapter_title||quest.banner;
-      const unlocked=isZeldaChapterUnlocked(index),completed=completedChapters.has(Number(quest.chapter));
-      const sections=bookScenes.map((scene,sectionIndex)=>{
-        const done=completedMissionSteps.has(scene.id),preview=!unlocked&&!done;
+      const chapterUnlocked=isZeldaChapterUnlocked(index),completed=completedChapters.has(Number(quest.chapter));
+      const activeChapterScenes=STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter));
+      const activeScene=activeChapterScenes[storySceneIndex];
+      const sections=chapterUnlocked?bookScenes.map((scene,sectionIndex)=>{
+        const done=completedMissionSteps.has(scene.id);
+        const isCurrent=index===activeQuestIndex&&activeScene?.id===scene.id;
+        const sectionUnlocked=done||isCurrent;
+        if(!sectionUnlocked){
+          return '<div class="mission-section is-locked" aria-disabled="true"><div class="mission-section-locked"><span>🔒</span><strong>ΕΝΟΤΗΤΑ '+String(sectionIndex+1).padStart(2,"0")+' · ΚΛΕΙΔΩΜΕΝΗ</strong><small>Ολοκλήρωσε την προηγούμενη αποστολή για να αποκαλυφθεί.</small></div></div>';
+        }
         const reward=(scene.rewards||[]).length?'<div class="mission-step-reward">ΑΝΤΑΜΟΙΒΗ: '+scene.rewards.map(escapeHtml).join(" · ")+'</div>':"";
-        return '<details class="mission-section'+(preview?' is-preview':'')+'">'+
-          '<summary><span class="mission-section-heading">'+escapeHtml(scene.section_label||("Ενότητα "+(sectionIndex+1)))+' · '+escapeHtml(scene.title||"")+'</span><span class="mission-section-status">'+(done?'✓':'')+'</span></summary>'+
+        const heading=String(scene.title||"").replace(/^\s*βήματα?\s*[:·—-]?\s*/i,"").replace(/\s*[·—-]?\s*\d[\d.,]*\s*βήματα?\s*$/i,"").trim();
+        return '<details class="mission-section'+(done?' is-complete':' is-current')+'">'+
+          '<summary><span class="mission-section-heading">'+escapeHtml(scene.section_label||("Ενότητα "+(sectionIndex+1)))+(heading?' · '+escapeHtml(heading):'')+'</span><span class="mission-section-status">'+(done?'✓':isCurrent?'●':'')+'</span></summary>'+
           '<div class="mission-section-content"><p class="mission-section-story">'+escapeHtml(scene.story||"")+'</p>'+
           renderChoiceButtons(scene)+reward+
-          '<span class="mission-section-foot">'+(done?'ΟΛΟΚΛΗΡΩΘΗΚΕ':preview?'ΠΡΟΕΠΙΣΚΟΠΗΣΗ · ΔΙΑΘΕΣΙΜΗ ΓΙΑ ΑΝΑΓΝΩΣΗ':'ΚΥΡΙΑ ΙΣΤΟΡΙΑ')+'</span></div></details>';
-      }).join("");
+          '<span class="mission-section-foot">'+(done?'ΟΛΟΚΛΗΡΩΘΗΚΕ':'ΤΡΕΧΟΥΣΑ ΑΠΟΣΤΟΛΗ')+'</span></div></details>';
+      }).join(""):'<div class="mission-section-locked chapter-locked"><span>🔒</span><strong>ΤΟ ΚΕΦΑΛΑΙΟ ΔΕΝ ΕΧΕΙ ΞΕΚΛΕΙΔΩΘΕΙ</strong><small>Ολοκλήρωσε το προηγούμενο κεφάλαιο για να συνεχίσεις.</small></div>';
       const mainDone=bookScenes.filter(scene=>completedMissionSteps.has(scene.id)).length;
-      return '<details class="mission-chapter'+(unlocked?' is-unlocked':' is-locked')+'"'+(index===activeQuestIndex?' open':'')+'>'+
-        '<summary><span>'+escapeHtml(bookTitle)+'</span><small>'+(completed?'ΟΛΟΚΛΗΡΩΘΗΚΕ':unlocked?'ΞΕΚΛΕΙΔΩΜΕΝΟ':'ΠΡΟΕΠΙΣΚΟΠΗΣΗ')+' · '+mainDone+'/'+bookScenes.length+'</small></summary>'+
+      return '<details class="mission-chapter'+(chapterUnlocked?' is-unlocked':' is-locked')+'"'+(index===activeQuestIndex?' open':'')+'>'+
+        '<summary><span>'+(chapterUnlocked?escapeHtml(bookTitle):'🔒 ΚΕΦΑΛΑΙΟ '+String(quest.chapter).padStart(2,"0")+' · ΚΛΕΙΔΩΜΕΝΟ')+'</span><small>'+(completed?'ΟΛΟΚΛΗΡΩΘΗΚΕ':chapterUnlocked?'ΞΕΚΛΕΙΔΩΜΕΝΟ':'ΚΛΕΙΔΩΜΕΝΟ')+' · '+mainDone+'/'+bookScenes.length+'</small></summary>'+
         '<div class="mission-chapter-body"><div class="mission-section-list">'+sections+'</div></div></details>';
     }).join("");
     const optionalMissionGroups=QUESTS.map(quest=>{
