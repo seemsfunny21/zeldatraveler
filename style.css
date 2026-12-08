@@ -1784,3 +1784,6 @@ button{
  .zelda-account-form{grid-template-columns:1fr}
  .zelda-account-panel .zelda-account-secret,.zelda-account-panel .zelda-credential-hint,.zelda-account-panel .zelda-account-actions{grid-column:1}
 }
+
+/* Respect the account panel's hidden state even when its active layout uses grid. */
+#zeldaAccountActive[hidden]{display:none!important}
