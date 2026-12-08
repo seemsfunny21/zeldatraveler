@@ -3347,9 +3347,23 @@
     }
   }
 
+  function initializeWelcomeMessage(){
+    const overlay=document.getElementById("welcomeOverlay");
+    const nameInput=document.getElementById("welcomePlayerName");
+    nameInput.value=localStorage.getItem("zeldaTravelerGuestName")||"Link";
+    if(!localStorage.getItem("zeldaTravelerWelcomeDismissed"))overlay.hidden=false;
+    document.getElementById("welcomeStartBtn").addEventListener("click",()=>{
+      const name=(nameInput.value||"Link").trim().normalize("NFC").replace(/\s+/g," ").slice(0,24)||"Link";
+      localStorage.setItem("zeldaTravelerGuestName",name);
+      if(document.getElementById("welcomeDontShowAgain").checked)localStorage.setItem("zeldaTravelerWelcomeDismissed","1");
+      if(goalDisplay)goalDisplay.textContent=name;
+      overlay.hidden=true;
+    });
+  }
   Promise.all([loadQuestIndex(),loadBattleAndScenes()]).then(async()=>{
     await initializeZeldaPlayer();
     await initializeZeldaActivity();
+    initializeWelcomeMessage();
     window.setInterval(syncZeldaCloudStateIfNewer,30*1000);
   });
   document.addEventListener("visibilitychange",()=>{
