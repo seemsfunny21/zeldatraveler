@@ -14,7 +14,7 @@
       "rewards"
     ],
     "excluded": "Δεν εμφανίζονται οδηγίες δωματίων, κλειδιά μικρής κλίμακας, διακόπτες ή λεπτομερείς διαδρομές dungeon στην κύρια αφήγηση.",
-    "progression": "Οι έξι πρώτες κανονικές σκηνές του πρώτου κεφαλαίου έχουν προσωρινό στόχο 500 βημάτων η καθεμία. Η μάχη με τον Ball and Chain Trooper δεν παρακάμπτεται με βήματα. Αμέσως μετά τη νίκη, ο Link παίρνει το Big Key που αφήνει ο εχθρός· αυτή η σκηνή δεν έχει επιπλέον στόχο βημάτων. Έπειτα συνεχίζει για να ελευθερώσει τη Zelda. Η πραγματική πηγή βημάτων πρέπει να συνδεθεί μέσω ZeldaTraveler.addSteps.",
+    "progression": "Τα chapters 02–13 διαθέτουν πλήρη αφήγηση και χειροκίνητη μετάβαση ανά σκηνή μέχρι να ολοκληρωθεί ο χάρτης διαδρομών και να υπολογιστούν πραγματικές αποστάσεις. Δεν χρησιμοποιούνται αυθαίρετα step targets. Το Κεφάλαιο 01 διατηρεί τους ήδη υπάρχοντες προσωρινούς στόχους.",
     "images": "Οι εικόνες χρησιμοποιούν ενιαία αύξουσα αρίθμηση σε κοινό φάκελο images/: 1.png έως 9.png για το Κεφάλαιο 01. Οι αριθμοί είναι μόνιμα IDs και δεν επαναχρησιμοποιούνται. Τα αυθεντικά στιγμιότυπα θα προστεθούν από τον χρήστη.",
     "boss_encounters": "Κάθε σκηνή αρχηγού δηλώνει ρητά boss_id. Το Κεφάλαιο 13 περιλαμβάνει δύο διαδοχικές αναμετρήσεις: Agahnim και Ganon. Η πρόοδος σταματά σε κάθε αναμέτρηση μέχρι τη νίκη.",
     "image_numbering": "Global numeric image IDs in /images/: 1.png, 2.png, 3.png ... 999.png. Existing IDs are never reused; new images receive the next unused number.",
@@ -195,8 +195,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Το μήνυμα του Sahasrahla",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch02_story_02",
@@ -210,8 +211,9 @@
           ],
           "image_file": null,
           "image_caption": "Το τόξο των αρχαίων ηρώων",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch02_story_03",
@@ -269,8 +271,9 @@
           ],
           "image_file": null,
           "image_caption": "Το βιβλίο της ερήμου",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch03_story_02",
@@ -284,8 +287,9 @@
           ],
           "image_file": null,
           "image_caption": "Το δώρο της δύναμης",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch03_story_03",
@@ -341,8 +345,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Το χαμένο μονοπάτι του βουνού",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch04_story_02",
@@ -356,8 +361,9 @@
           ],
           "image_file": null,
           "image_caption": "Ο καθρέφτης των κόσμων",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch04_story_03",
@@ -415,8 +421,9 @@
           ],
           "image_file": null,
           "image_caption": "Το Master Sword",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch05_story_02",
@@ -428,8 +435,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Η επιστροφή στο κάστρο",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch05_story_03",
@@ -484,8 +492,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Η πρώτη φυλακισμένη",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch06_story_02",
@@ -499,8 +508,9 @@
           ],
           "image_file": null,
           "image_caption": "Το Magic Hammer",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch06_story_03",
@@ -555,8 +565,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Το πλημμυρισμένο παλάτι",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch07_story_02",
@@ -570,8 +581,9 @@
           ],
           "image_file": null,
           "image_caption": "Το Hookshot",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch07_story_03",
@@ -626,8 +638,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Το δάσος των κρανίων",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch08_story_02",
@@ -641,8 +654,9 @@
           ],
           "image_file": null,
           "image_caption": "Το Fire Rod",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch08_story_03",
@@ -697,8 +711,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Η γυναίκα στο χωριό",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch09_story_02",
@@ -710,8 +725,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Η αλήθεια πίσω από τη μεταμφίεση",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch09_story_03",
@@ -766,8 +782,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Το παγωμένο παλάτι",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch10_story_02",
@@ -779,8 +796,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Η παγωμένη φυλακή",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch10_story_03",
@@ -835,8 +853,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Η έρημος της ομίχλης",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch11_story_02",
@@ -850,8 +869,9 @@
           ],
           "image_file": null,
           "image_caption": "Το Cane of Somaria",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch11_story_03",
@@ -906,8 +926,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Το βουνό της χελώνας",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch12_story_02",
@@ -921,8 +942,9 @@
           ],
           "image_file": null,
           "image_caption": "Το Mirror Shield",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch12_story_03",
@@ -977,8 +999,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Ο δρόμος προς τον Ganon",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch13_story_02",
@@ -990,8 +1013,9 @@
           "rewards": [],
           "image_file": null,
           "image_caption": "Η τελευταία ανάβαση",
-          "step_target": null,
-          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
+          "progression_mode": "manual_until_verified_route_distance"
         },
         {
           "id": "ch13_story_03",
