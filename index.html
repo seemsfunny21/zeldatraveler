@@ -2667,7 +2667,7 @@
           const eventControl=item.requires_event&&!isDerivedZeldaStoryEvent(item.requires_event)?'<button type="button" class="event-confirm-btn" data-event-toggle="'+escapeHtml(item.requires_event)+'">'+(completedStoryEvents.has(item.requires_event)?'ΑΝΑΙΡΕΣΗ ΕΠΙΒΕΒΑΙΩΣΗΣ':'ΕΠΙΒΕΒΑΙΩΣΗ ΓΕΓΟΝΟΤΟΣ')+'</button>':"";
           const note=item.note?'<small class="optional-check-note">'+escapeHtml(item.note)+'</small>':"";
           const disabled=!checked&&(missingItems.length>0||!hasAnyRequired||!eventComplete);
-          return '<label class="optional-check-item'+(checked?' is-complete':'')+(disabled?' is-locked':'')+'"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+(disabled?' disabled':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+requirements+anyRequirements+eventGate+eventControl+details+reward+note+'</span></label>';
+          return '<div class="optional-check-item'+(checked?' is-complete':'')+(disabled?' is-locked':'')+'"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'" aria-label="Ολοκλήρωση: '+escapeHtml(item.name)+'"'+(checked?' checked':'')+(disabled?' disabled':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+requirements+anyRequirements+eventGate+eventControl+details+reward+note+'</span></div>';
         }).join("")+'</div></details>';
     }).join("");
   }
