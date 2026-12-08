@@ -3187,6 +3187,8 @@
     if(!item) return false;
     const key=sideQuestProgressKey(type,id);
     if((Number(sideQuestProgressById[key])||0)<getSideQuestTarget(item)) return false;
+    const travelState=sideQuestTravelProgressById[key];
+    if(travelState&&Number(travelState.progress||0)<Number(travelState.required||0))return false;
     if(type==="mission") {
       completedMissionSteps.add(id);
       grantZeldaRewards(item.rewards||[]);
