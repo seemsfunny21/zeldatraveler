@@ -23,8 +23,7 @@
     "optional_content": "Προαιρετικές αποστολές με σταθερά IDs, ξεχωριστή αποθήκευση ολοκλήρωσης, περιγραφή και οδηγία. Δεν ορίζονται step distances πριν επαληθευτεί ο χάρτης.",
     "main_missions_source": "story/a_link_to_the_past.txt (loaded and parsed directly at runtime by index.html)",
     "main_mission_rule": "One main mission per numbered book section. Always render the entire section.story text; never replace it with a summary.",
-    "legacy_storybook_v4": "Retained for historical reference only; not used for active main-story narration or missions.",
-    "generated_snapshot": "data/story_sections_v1.json is a verification snapshot only; runtime reads the original /story/ text file."
+    "legacy_storybook_v4": "Not used by the active game; the original /story/ book is parsed directly at runtime."
   },
   "main_quests": [
     {
