@@ -2907,7 +2907,7 @@
   }
   function sideQuestProgressKey(type,id) { return String(type)+":"+String(id); }
   function findSideQuest(type,id) {
-    if(type==="event") return {id,title:"Επιβεβαίωση γεγονότος",step_target:50};
+    if(type==="event") return {id,title:"Επιβεβαίωση γεγονότος",step_target:CAMPAIGN_BASE_STAGE_STEPS};
     if(type==="mission") {
       for(const quest of QUESTS) {
         const item=(quest.missions||[]).find(step=>step.id===id && step.kind==="optional");
