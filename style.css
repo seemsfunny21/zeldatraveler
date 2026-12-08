@@ -1048,3 +1048,28 @@ body {
   line-height: 1.55;
 }
 .story-objective-panel[hidden], #storyCompletionLine[hidden] { display: none !important; }
+
+
+.story-chapter-summary {
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border: 1px solid rgba(135, 111, 73, .42);
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(91, 73, 43, .12), rgba(27, 44, 58, .08));
+}
+.story-chapter-summary span {
+  display: block;
+  margin-bottom: 5px;
+  color: #a17b3d;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+.story-chapter-summary p {
+  margin: 0;
+  color: #e7dcc2;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.story-chapter-summary[hidden] { display: none !important; }
