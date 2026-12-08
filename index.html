@@ -1435,7 +1435,7 @@
   <!-- TOP MAP FRAME -->
   <section class="parchment-panel">
     <div class="map-viewport" id="mapViewport">
-      <img class="world-map-img" src="./images/darkmap.jpg" alt="Hyrule Map" />
+      <img class="world-map-img" id="worldMapImage" src="./assets/zelda_map.jpg" alt="Φωτεινός χάρτης της Hyrule" data-world="light" />
       <svg class="route-svg" id="routeSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
         <polyline id="routeLine" points="" fill="none" stroke="#ffe066" stroke-width="1.3" stroke-dasharray="2.4,1.6" stroke-linecap="round" />
       </svg>
@@ -1871,6 +1871,42 @@
     if(n===1) return sectionIndex>=5?"Sanctuary":sectionIndex===0?"Link's House":"Hyrule Castle";
     return ({2:"Kakariko Village",3:"Desert of Mystery",4:"Death Mountain",5:"Hyrule Castle",6:"Dark World",7:"Great Swamp",8:"Skull Woods",9:"Village of Outcasts",10:"Ice Palace",11:"Misery Mire",12:"Death Mountain",13:"Ganon's Tower"})[n]||"";
   }
+
+  // Switch maps at the canonical story transition into the Dark World (chapter 6).
+  function updateWorldMapForProgress(){
+    const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
+    const darkWorld=chapter>=6;
+    const mapImage=document.getElementById("worldMapImage");
+    if(mapImage){
+      const nextSrc=darkWorld?"./images/darkmap.jpg":"./assets/zelda_map.jpg";
+      if(!mapImage.getAttribute("src")?.endsWith(nextSrc.split("/").pop())) mapImage.src=nextSrc;
+      mapImage.dataset.world=darkWorld?"dark":"light";
+      mapImage.alt=darkWorld?"Σκοτεινός χάρτης της Hyrule":"Φωτεινός χάρτης της Hyrule";
+    }
+    let location=normalizeTravelLocation(currentAdventureLocation||getChapterTravelLocation(chapter,storySceneIndex));
+    if(chapter===1) location=storySceneIndex===0?"Link's House":storySceneIndex>=5?"Sanctuary":"Hyrule Castle";
+    if(chapter===5) location=storySceneIndex===0?"Lost Woods":"Hyrule Castle";
+    const chapterLocations={6:"Palace of Darkness",7:"Great Swamp",8:"Skull Woods",9:"Village of Outcasts",10:"Ice Palace",11:"Misery Mire",12:"Death Mountain",13:"Ganon's Tower"};
+    if(darkWorld && (!location || location==="Dark World")) location=chapterLocations[chapter]||"Dark World";
+    const mapPoints={
+      "Link's House":[43,76],"Hyrule Castle":[51,52],"Sanctuary":[59,43],
+      "Kakariko Village":[34,48],"Eastern Hyrule":[73,47],
+      "Desert of Mystery":[17,76],"Death Mountain":[72,19],"Lost Woods":[36,24],
+      "Dark World":[50,53],"Palace of Darkness":[77,62],"Great Swamp":[43,76],
+      "Skull Woods":[24,29],"Village of Outcasts":[20,53],"Ice Palace":[78,29],
+      "Misery Mire":[18,78],"Ganon's Tower":[52,48]
+    };
+    const point=mapPoints[location]||mapPoints[darkWorld?(chapterLocations[chapter]||"Dark World"):"Link's House"];
+    if(linkMarker && point){
+      linkMarker.style.left=point[0]+"%";
+      linkMarker.style.top=point[1]+"%";
+      linkMarker.hidden=false;
+    }
+    if(mapPositionStatus){
+      mapPositionStatus.textContent=(darkWorld?"ΣΚΟΤΕΙΝΟΣ ΚΟΣΜΟΣ":"ΦΩΤΕΙΝΟΣ ΚΟΣΜΟΣ")+" · ΘΕΣΗ LINK: "+location;
+      mapPositionStatus.classList.add("visible");
+    }
+  }
   function getCurrentAdventureLocation(){
     if(currentAdventureLocation) return currentAdventureLocation;
     const quest=QUESTS[activeQuestIndex];
@@ -1918,6 +1954,7 @@
     if(!chapterScenes.length) return;
     storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
     const scene=chapterScenes[storySceneIndex];
+    updateWorldMapForProgress();
     const encounterIds=Array.isArray(scene.boss_ids)&&scene.boss_ids.length?scene.boss_ids:(scene.boss_id?[scene.boss_id]:[]);
     const defeatedBossIds=battleState.defeatedBosses||[];
     const encounterBoss=encounterIds.map(id=>(BATTLE_DATA.bosses||[]).find(b=>b.id===id)).find(b=>b&&!defeatedBossIds.includes(b.id))||null;
