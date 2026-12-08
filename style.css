@@ -1,0 +1,160 @@
+/* Zelda Traveler — visual edition v2
+   Presentation-only overrides. Gameplay, progression, storage and sync stay unchanged. */
+:root {
+  --zt-forest-950:#06140e;
+  --zt-forest-900:#0a2016;
+  --zt-forest-800:#123523;
+  --zt-forest-700:#1b4a30;
+  --zt-forest-600:#28613c;
+  --zt-gold:#d7ad52;
+  --zt-gold-bright:#f4d77e;
+  --zt-parchment:#f5e8c8;
+  --zt-parchment-deep:#dfc58e;
+  --zt-ink:#2b210f;
+}
+html { background:var(--zt-forest-950); }
+body {
+  background:
+    radial-gradient(ellipse at 50% -8%,rgba(72,128,79,.28),transparent 48%),
+    linear-gradient(180deg,#0b2418 0%,#06140e 72%,#030a06 100%);
+}
+.app-shell {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(76,132,79,.17),transparent 38%),
+    linear-gradient(180deg,#102b1d 0%,#0a1c13 42%,#07140d 100%);
+  border-color:#795b27;
+  box-shadow:0 18px 48px rgba(0,0,0,.78),inset 0 0 30px rgba(237,199,104,.055);
+}
+.emblem-plaque {
+  background:linear-gradient(155deg,#36583a 0%,#1d3b29 55%,#102719 100%);
+  border-color:var(--zt-gold);
+}
+.logo-zelda {
+  background:linear-gradient(180deg,#fff0ad 0%,#e6bd5d 48%,#a97828 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  filter:drop-shadow(0 2px 0 #30200b) drop-shadow(0 0 5px rgba(247,207,104,.22));
+}
+.logo-traveler { color:#f8e6ae; }
+.subtitle-box {
+  background:linear-gradient(145deg,rgba(31,67,43,.96),rgba(9,29,18,.96));
+  border-color:#b88b3b;
+}
+.subtitle-box p { color:#f8e9c2; }
+.fairy-orb { filter:drop-shadow(0 0 9px rgba(140,238,173,.7)); }
+.parchment-panel {
+  background:
+    radial-gradient(circle at 15% 8%,rgba(255,255,255,.52),transparent 42%),
+    linear-gradient(145deg,#f7ebce 0%,#ead6a8 58%,#d9bd80 100%);
+  border-color:#d2a84e;
+  box-shadow:0 7px 18px rgba(0,0,0,.52),inset 0 0 0 1px rgba(255,249,222,.85),inset 0 0 22px rgba(121,82,27,.2);
+}
+.map-viewport {
+  border:3px solid #9a712d;
+  border-radius:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,.38),inset 0 0 18px rgba(0,0,0,.3);
+}
+.stats-ribbon {
+  background:linear-gradient(180deg,#234b32 0%,#153722 55%,#0d2618 100%);
+  border-color:#d3aa50;
+  box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,235,174,.22);
+}
+.stat-cell.center { border-color:rgba(244,215,126,.38); }
+.stat-big { color:#fff1c6; }
+.stat-sub { color:#e4d3a6; }
+.quest-banner,.tab-view .quest-banner {
+  background:linear-gradient(180deg,#356442 0%,#173b27 55%,#0d2819 100%);
+  border:2px solid #e1bd62;
+  box-shadow:0 4px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.17);
+}
+.quest-banner h2,.tab-view .quest-banner h2 { color:#fff0bd; }
+.quest-banner::before,.quest-banner::after { color:#f4d77e; }
+.story-scene-card {
+  border-color:#b58a3d;
+  background:linear-gradient(180deg,#f7ebce,#dfc58e);
+  box-shadow:0 5px 13px rgba(54,37,12,.2);
+}
+.story-scene-image { background:linear-gradient(135deg,#234b32,#0b2015); }
+.story-scene-caption { color:#63491f; }
+.mission-box {
+  background:linear-gradient(180deg,#f5e6bf,#e4cb94);
+  border-color:#bd9140;
+}
+.demo-btn,.boss-action-btn {
+  background:linear-gradient(180deg,#39734a,#1b482d);
+  border-color:#e4c36c;
+  color:#fff4d5;
+  box-shadow:0 3px 8px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.15);
+}
+.demo-btn:active,.boss-action-btn:active { transform:translateY(1px); filter:brightness(1.08); }
+.nav-btn {
+  background:linear-gradient(180deg,#4c3b20 0%,#302313 58%,#1c160c 100%);
+  border-color:#b98b3c;
+}
+.nav-btn.active {
+  background:linear-gradient(180deg,#3c7950 0%,#205033 58%,#12351f 100%);
+  border-color:#f1d27b;
+  box-shadow:0 0 13px rgba(128,198,126,.34),inset 0 0 10px rgba(244,215,126,.2);
+}
+.nav-btn.active span { color:#fff4d4; }
+.bottom-nav-wrap {
+  background:linear-gradient(180deg,rgba(6,20,14,0) 0%,rgba(6,20,14,.96) 28%,#030a06 100%);
+}
+.mission-chapter {
+  background:linear-gradient(180deg,#f7ebce,#e4cb95);
+  border-color:#b88a3c;
+}
+.mission-step.is-complete { background:rgba(199,224,177,.72); border-color:#64834c; }
+.mission-progress-fill { background:linear-gradient(90deg,#4c8048,#8aab58); }
+.item-pill.unlocked {
+  background:linear-gradient(180deg,#39734a,#173d27);
+  border-color:#e5c76d;
+}
+.boss-panel {
+  background:linear-gradient(160deg,#1d4a30 0%,#102d1d 58%,#091d12 100%);
+  border-color:#d5ad59;
+}
+.boss-art {
+  background:radial-gradient(ellipse at center,#52734e 0%,#24442e 52%,#102719 100%);
+}
+.boss-probability { background:linear-gradient(180deg,#244b32,#153522); }
+.boss-probability-track { background:#49604a; }
+.boss-account-panel,.zelda-account-panel {
+  background:linear-gradient(155deg,#294b32,#102719);
+  border-color:#d2a64e;
+}
+.zelda-account-panel input,.zelda-credential-select {
+  border-color:#a9833b;
+  background:#0b1c12;
+}
+.zelda-account-panel input:focus,.zelda-credential-select:focus {
+  border-color:#e9cf7b;
+  box-shadow:0 0 0 2px rgba(233,207,123,.2);
+}
+.chapter-access-gate {
+  background:linear-gradient(155deg,#2c5839,#10291a);
+  border-color:#d9b45c;
+}
+.chapter-access-gate button { background:#20452d; border-color:#d9b45c; }
+.chapter-access-gate button.primary { background:linear-gradient(180deg,#bd9344,#76531e); }
+.mission-locked { background:rgba(15,48,29,.92); }
+#storySceneCounter { color:#79551e; }
+.story-scene-controls button {
+  background:linear-gradient(180deg,#315c3a,#183923);
+  border-color:#b58b3e;
+  color:#fff0c4;
+}
+@media (max-width:600px) {
+  body { background:#07180f; }
+  .app-shell {
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(69,120,73,.18),transparent 42%),
+      linear-gradient(180deg,#10291b 0%,#08180f 100%);
+  }
+  .emblem-plaque,.subtitle-box { min-height:98px; }
+  .map-viewport { border-width:2px; }
+  .nav-btn { min-height:64px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fairy-orb,.link-sprite-dot,.marker-arrow { animation:none !important; }
+}
