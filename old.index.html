@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#06100e" />
+<title>Zelda Traveler — Step by Step... A Legendary Journey</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+  :root {
+    --bg-night: #081512;
+    --gold-bright: #f7cf68;
+    --gold-mid: #d79c35;
+    --gold-dark: #7c5116;
+    --parchment-light: #f3e0b5;
+    --parchment-mid: #e2c58a;
+    --parchment-dark: #c59e58;
+    --ink-dark: #2a1d0e;
+    --banner-blue-top: #1a3763;
+    --banner-blue-bot: #0c1b33;
+    --cyan-glow: #58d5ff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 0%, #102a25 0%, #06100e 65%, #030807 100%);
+    color: var(--ink-dark);
+    font-family: 'Noto Serif', Georgia, serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 8px 8px 86px;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 460px;
+    background:
+      radial-gradient(ellipse at 85% 4%, rgba(88, 213, 255, 0.25) 0%, transparent 32%),
+      linear-gradient(180deg, #0c2124 0%, #0b1812 22%, #09130e 100%);
+    border: 2px solid #583b14;
+    border-radius: 22px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(247, 207, 104, 0.08);
+    padding: 8px 10px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Decorative corner leaves */
+  .leaf {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    pointer-events: none;
+    z-index: 6;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.65));
+  }
+  .leaf.tl { top: 2px; left: 2px; }
+  .leaf.tr { top: 44px; right: 2px; transform: scaleX(-1); }
+  .leaf.ml { top: 470px; left: 2px; }
+  .leaf.mr { top: 470px; right: 2px; transform: scaleX(-1); }
+  .leaf.bl { bottom: 16px; left: 2px; transform: scaleY(-1); }
+  .leaf.br { bottom: 16px; right: 2px; transform: scale(-1, -1); }
+
+  /* HEADER */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 4;
+  }
+
+  .emblem-plaque {
+    flex: 1.15;
+    background: linear-gradient(180deg, #5d472b 0%, #3a2b19 52%, #261b0f 100%);
+    border: 2.5px solid var(--gold-mid);
+    border-radius: 14px;
+    padding: 4px 10px 6px;
+    text-align: center;
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 232, 160, 0.45),
+      inset 0 0 12px rgba(0, 0, 0, 0.55);
+  }
+
+  .triforce-mini {
+    width: 34px;
+    height: 28px;
+    margin: -10px auto -4px;
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75));
+  }
+
+  .logo-zelda {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 30px;
+    line-height: 0.95;
+    letter-spacing: 1px;
+    background: linear-gradient(180deg, #ff5b4d 0%, #cf1f17 55%, #8a0f0a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 0 #260705) drop-shadow(0 0 1px #f7cf68);
+  }
+
+  .logo-traveler {
+    font-family: 'Cinzel', serif;
+    font-weight: 800;
+    font-size: 12.5px;
+    letter-spacing: 2.5px;
+    color: #f8d474;
+    text-shadow: 0 2px 2px #1a1005;
+    margin-top: 1px;
+  }
+
+  .subtitle-box {
+    flex: 1;
+    background: linear-gradient(180deg, rgba(24, 34, 34, 0.88) 0%, rgba(16, 22, 18, 0.92) 100%);
+    border: 1.5px solid #b5832d;
+    border-radius: 10px;
+    padding: 8px 28px 8px 8px;
+    text-align: center;
+    position: relative;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+  }
+
+  .subtitle-box p {
+    font-family: 'Cinzel', serif;
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: #f7e4b4;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .fairy-orb {
+    position: absolute;
+    right: -6px;
+    top: -10px;
+    width: 46px;
+    height: 46px;
+    pointer-events: none;
+    animation: fairyFloat 2.8s ease-in-out infinite;
+  }
+
+  @keyframes fairyFloat {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-4px) scale(1.06); }
+  }
+
+  /* PARCHMENT FRAME */
+  .parchment-panel {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,248,225,0.55) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(185,140,70,0.35) 0%, transparent 55%),
+      linear-gradient(180deg, #f3dfb3 0%, #e4c78c 52%, #d5b06b 100%);
+    border: 3px solid var(--gold-mid);
+    border-radius: 14px;
+    padding: 7px;
+    box-shadow:
+      0 6px 14px rgba(0, 0, 0, 0.72),
+      inset 0 0 0 1.5px #fff0c2,
+      inset 0 0 18px rgba(105, 68, 22, 0.45);
+    position: relative;
+  }
+
+  .map-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.1 / 1;
+    border: 2px solid #8a5c1e;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0b1c12;
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.45);
+  }
+
+  .map-viewport img.world-map-img,
+  .map-viewport canvas.world-map-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+    display: block;
+  }
+
+  .compass-rose {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 46px;
+    height: 46px;
+    z-index: 4;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.75));
+  }
+
+  .route-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Blinking Link Marker on Map */
+  .link-marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    transition: left 0.45s ease, top 0.45s ease;
+    pointer-events: none;
+    text-align: center;
+  }
+
+  .marker-arrow {
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 11px solid #ffe066;
+    margin: 0 auto 2px;
+    filter: drop-shadow(0 0 4px #000);
+    animation: arrowBounce 0.9s ease-in-out infinite;
+  }
+
+  @keyframes arrowBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .link-sprite-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #48e578 20%, #1d8a3e 72%, #0e4a20 100%);
+    border: 2.5px solid #fff3b0;
+    box-shadow: 0 0 12px #ffe066, 0 0 22px rgba(255, 224, 102, 0.85);
+    animation: linkBlink 0.75s steps(2, start) infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fffbe0;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  @keyframes linkBlink {
+    0% { opacity: 1; transform: scale(1.06); }
+    50% { opacity: 0.3; transform: scale(0.95); }
+    100% { opacity: 1; transform: scale(1.06); }
+  }
+
+  /* MIDDLE STATS RIBBON */
+  .stats-ribbon {
+    margin: 7px 0;
+    background: linear-gradient(180deg, #3c2912 0%, #241709 50%, #170e05 100%);
+    border: 2.5px solid var(--gold-mid);
+    border-radius: 12px;
+    padding: 6px 10px;
+    display: grid;
+    grid-template-columns: 1.3fr 0.9fr 0.8fr;
+    align-items: center;
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 rgba(255, 228, 145, 0.4);
+  }
+
+  .stat-cell {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #fff2cc;
+  }
+
+  .stat-cell.center {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    border-left: 1px solid rgba(215, 156, 53, 0.35);
+    border-right: 1px solid rgba(215, 156, 53, 0.35);
+    padding: 0 4px;
+  }
+
+  .stat-cell.right {
+    justify-content: flex-end;
+  }
+
+  .stat-big {
+    font-family: 'Cinzel', serif;
+    font-weight: 800;
+    font-size: 14px;
+    line-height: 1.05;
+    color: #fff6d6;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .stat-sub {
+    font-size: 10px;
+    color: #e6c985;
+    line-height: 1.1;
+  }
+
+  /* QUEST CARD */
+  .quest-banner {
+    background: linear-gradient(180deg, var(--banner-blue-top) 0%, var(--banner-blue-bot) 100%);
+    border: 2px solid var(--gold-bright);
+    border-radius: 9px;
+    padding: 5px 10px;
+    text-align: center;
+    margin-bottom: 8px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative;
+  }
+
+  .quest-banner::before,
+  .quest-banner::after {
+    content: "◆";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #5ee2c0;
+    font-size: 10px;
+    text-shadow: 0 0 4px #000;
+  }
+  .quest-banner::before { left: 7px; }
+  .quest-banner::after { right: 7px; }
+
+  .quest-banner h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #f9e29c;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .quest-split {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 9px;
+    align-items: stretch;
+  }
+  .quest-split.story-only { display:block; }
+
+  .scene-frame {
+    position: relative;
+    border: 2px solid #b58230;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #182942;
+    min-height: 146px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  .scene-frame.ready-tap {
+    border-color: #ffe066;
+    box-shadow: 0 0 14px rgba(255, 224, 102, 0.95), 0 0 24px rgba(88, 213, 255, 0.7);
+    animation: pulseTap 1.1s ease-in-out infinite;
+  }
+
+  @keyframes pulseTap {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.025); }
+  }
+
+  .scene-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .tap-badge {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    right: 5px;
+    background: rgba(12, 27, 51, 0.92);
+    border: 1px solid #ffe066;
+    border-radius: 6px;
+    color: #ffe885;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 800;
+    text-align: center;
+    padding: 3px 2px;
+    display: none;
+  }
+
+  .scene-frame.ready-tap .tap-badge {
+    display: block;
+  }
+
+  .story-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 12px;
+    line-height: 1.38;
+    color: #26190b;
+    padding-right: 2px;
+  }
+
+  .story-copy p + p {
+    margin-top: 6px;
+  }
+
+  .divider-ornament {
+    text-align: center;
+    color: #9e6d24;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-top: 4px;
+  }
+
+  .mission-box {
+    margin-top: 8px;
+    background: linear-gradient(180deg, #ebd29d 0%, #d8b572 100%);
+    border: 2px solid #b8822c;
+    border-radius: 10px;
+    padding: 7px 9px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    box-shadow: inset 0 1px 0 rgba(255,248,220,0.6);
+  }
+
+  .excl-coin {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe07d 0%, #d49424 65%, #8a580c 100%);
+    border: 2px solid #6b4106;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 19px;
+    color: #fff9e2;
+    text-shadow: 0 1px 2px #523003;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.35);
+  }
+
+  .mission-text {
+    font-size: 11.5px;
+    line-height: 1.32;
+    color: #291b0c;
+  }
+
+  .mission-text strong {
+    display: block;
+    font-size: 12px;
+    color: #1c1206;
+    margin-bottom: 1px;
+  }
+
+  .demo-controls {
+    margin-top: 7px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .demo-btn {
+    flex: 1;
+    background: linear-gradient(180deg, #27583e 0%, #163625 100%);
+    border: 1.5px solid var(--gold-bright);
+    border-radius: 8px;
+    color: #fff2cc;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 7px 6px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+
+  .demo-btn:active {
+    transform: translateY(1px);
+  }
+
+  .tab-view {
+    display: none;
+  }
+  .tab-view.active {
+    display: block;
+  }
+
+  .inv-wrapper {
+    text-align: center;
+  }
+
+  .inv-image-box {
+    border: 2px solid #8a5c1e;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+    margin-top: 6px;
+  }
+
+  .inv-image-box img {
+    width: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .unlocked-strip {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .item-pill {
+    background: #231709;
+    border: 1.5px solid var(--gold-mid);
+    color: #ffe8a3;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .item-pill.locked {
+    opacity: 0.45;
+    border-style: dashed;
+  }
+
+  /* PINNED BOTTOM NAVIGATION BAR */
+  .bottom-nav-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    padding: 6px 10px 8px;
+    background: linear-gradient(180deg, rgba(6, 16, 14, 0) 0%, rgba(6, 16, 14, 0.92) 30%, #040b09 100%);
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  .bottom-nav {
+    width: 100%;
+    max-width: 440px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .nav-btn {
+    background: linear-gradient(180deg, #4b3319 0%, #2c1d0d 55%, #1d1308 100%);
+    border: 2px solid #b9852f;
+    border-radius: 13px;
+    padding: 6px 3px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    box-shadow:
+      0 4px 8px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 rgba(255, 224, 142, 0.35);
+    transition: all 0.18s ease;
+  }
+
+  .nav-btn span {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    color: #f3d792;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(180deg, #275b78 0%, #133147 55%, #0b1d2b 100%);
+    border-color: #7ee3ff;
+    box-shadow:
+      0 0 12px rgba(94, 217, 255, 0.75),
+      inset 0 0 10px rgba(126, 227, 255, 0.45);
+  }
+
+  .nav-btn.active span {
+    color: #ffffff;
+  }
+
+  .nav-icon {
+    width: 23px;
+    height: 23px;
+  }
+
+  /* MISSIONS, PROGRESSION AND INVENTORY STATES */
+  .mission-list { display: grid; gap: 8px; }
+  .mission-chapter {
+    border: 1.5px solid #a9792b;
+    border-radius: 9px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #f0d9a8 0%, #dfbf7d 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .mission-chapter summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 10px;
+    color: #281a0b;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .mission-chapter summary::-webkit-details-marker { display: none; }
+  .mission-chapter summary::after {
+    content: "＋";
+    color: #6d4815;
+    font-size: 17px;
+    flex: 0 0 auto;
+  }
+  .mission-chapter[open] summary::after { content: "−"; }
+  .mission-chapter-body {
+    border-top: 1px solid rgba(111,72,20,.35);
+    padding: 9px 11px 11px;
+    color: #2a1d0e;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .mission-chapter-body p + p { margin-top: 7px; }
+  .mission-kicker {
+    display: block;
+    margin: 0 0 3px;
+    color: #795018;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .35px;
+  }
+  .mission-item-row { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .mission-item-tag {
+    border:1px solid #9a6b27;
+    border-radius:14px;
+    padding:3px 8px;
+    font-size:10px;
+    color:#4b3211;
+    background:rgba(255,245,216,.45);
+  }
+  .mission-step-list { display:grid; gap:9px; margin-top:10px; }
+  .mission-step {
+    padding:11px 12px;
+    border:1px solid rgba(121,80,24,.42);
+    border-radius:9px;
+    background:rgba(255,248,225,.58);
+    color:#2a1d0e;
+  }
+  .mission-step.is-complete { background:rgba(213,231,190,.62); border-color:#6f8b4e; }
+  .mission-step-head { display:flex; align-items:flex-start; gap:9px; }
+  .mission-step-head input { width:19px; height:19px; flex:0 0 19px; margin:2px 0 0; accent-color:#557b39; }
+  .mission-step-title { font-weight:900; font-size:13px; line-height:1.45; }
+  .mission-step-location { margin-top:2px; color:#795018; font-size:10px; font-weight:800; letter-spacing:.25px; }
+  .mission-step-story { margin:8px 0 0; font-family:'Noto Serif',Georgia,serif; font-size:13px; line-height:1.7; }
+  .mission-step-route { margin:7px 0 0; font-size:12px; line-height:1.65; }
+  .mission-step-reward { margin-top:7px; color:#5d471d; font-size:10px; font-weight:800; }
+  .mission-progress { margin:9px 0 12px; padding:9px 10px; border-radius:8px; background:rgba(111,72,20,.1); }
+  .mission-progress-label { display:flex; justify-content:space-between; gap:8px; font-size:11px; font-weight:900; color:#5b3b12; }
+  .mission-progress-track { height:7px; margin-top:7px; border-radius:8px; background:rgba(85,59,25,.2); overflow:hidden; }
+  .mission-progress-fill { height:100%; width:0; background:#628747; transition:width .2s ease; }
+  .mission-step-group-title { margin:14px 0 5px; color:#795018; font-family:'Cinzel',serif; font-size:11px; font-weight:900; letter-spacing:.5px; }
+  .side-quest-section {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 2px dashed #9d702c;
+  }
+  .side-quest {
+    padding: 9px 10px;
+    margin-top: 7px;
+    border: 1px solid #a9792b;
+    border-radius: 8px;
+    background: rgba(255,239,199,.48);
+    color: #2a1d0e;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .side-quest strong { display:block; margin-bottom:3px; }
+  .inventory-art {
+    position: relative;
+    isolation: isolate;
+  }
+  .inventory-art img {
+    filter: grayscale(.72) saturate(.35) brightness(.78);
+    opacity: .38;
+    transition: filter .25s ease, opacity .25s ease;
+  }
+  .inventory-art.has-unlocks img {
+    filter: grayscale(.35) saturate(.72) brightness(.9);
+    opacity: .62;
+  }
+  .item-pill {
+    background: #231709;
+    border: 1.5px solid var(--gold-mid);
+    color: #ffe8a3;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .item-pill.locked {
+    opacity: .42;
+    filter: grayscale(1);
+    border-style: dashed;
+    color: #6d604b;
+    background: #30291f;
+  }
+  .item-pill.unlocked {
+    opacity: 1;
+    filter: none;
+    border-color: #e8c45b;
+    color: #fff3bd;
+    background: linear-gradient(180deg,#386b43,#183b29);
+    box-shadow: 0 0 8px rgba(104,220,128,.28);
+  }
+  .map-position-status {
+    margin-top: 7px;
+    text-align: center;
+    color: #f7e4b4;
+    font: 10px 'Cinzel',serif;
+    letter-spacing: .25px;
+  }
+  .link-marker[hidden] { display:none !important; }
+  .link-marker .link-sprite-dot { animation: linkBlink .65s steps(2,start) infinite; }
+
+  /* MOBILE APP LAYOUT — full-viewport responsive presentation */
+  @media (max-width: 600px) {
+    html {
+      min-height: 100%;
+      background: #06100e;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      display: block;
+      width: 100%;
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 0;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 50% 0%, #102a25 0%, #06100e 65%, #030807 100%);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: none;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: max(8px, env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: clip;
+      background:
+        radial-gradient(ellipse at 85% 4%, rgba(88, 213, 255, 0.2) 0%, transparent 32%),
+        linear-gradient(180deg, #0c2124 0%, #0b1812 22%, #09130e 100%);
+    }
+
+    .leaf {
+      width: 30px;
+      height: 30px;
+      opacity: 0.8;
+    }
+    .leaf.tl { top: 4px; left: 3px; }
+    .leaf.tr { top: 4px; right: 3px; }
+    .leaf.ml, .leaf.mr { display: none; }
+    .leaf.bl, .leaf.br { bottom: 6px; }
+
+    .top-header {
+      gap: 8px;
+      margin: 2px 0 10px;
+      align-items: stretch;
+    }
+
+    .emblem-plaque {
+      flex: 0 0 44%;
+      min-width: 0;
+      border-width: 2px;
+      border-radius: 12px;
+      padding: 5px 6px 7px;
+    }
+
+    .triforce-mini {
+      width: 28px;
+      height: 23px;
+      margin: -7px auto -3px;
+    }
+
+    .logo-zelda {
+      font-size: clamp(25px, 8vw, 34px);
+    }
+
+    .logo-traveler {
+      font-size: clamp(10px, 3vw, 12px);
+      letter-spacing: 2px;
+    }
+
+    .subtitle-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      padding: 8px 22px 8px 8px;
+    }
+
+    .subtitle-box p {
+      font-size: clamp(9px, 2.8vw, 11px);
+    }
+
+    .fairy-orb {
+      width: 38px;
+      height: 38px;
+      right: -4px;
+      top: -7px;
+    }
+
+    .parchment-panel {
+      width: 100%;
+      border-width: 2px;
+      border-radius: 13px;
+      padding: 8px;
+    }
+
+    #tab-chronicle .quest-banner,
+    #tab-items .quest-banner,
+    #tab-settings .quest-banner {
+      margin-bottom: 10px;
+      padding: 8px 22px;
+      border-radius: 9px;
+    }
+
+    .quest-banner h2 {
+      font-size: clamp(11px, 3.2vw, 14px);
+      line-height: 1.35;
+    }
+
+    .quest-split.story-only { display:block; }
+    .quest-split.story-only .story-copy {
+      display:block;
+      width:100%;
+      font-size: clamp(13px, 3.7vw, 15px);
+      line-height:1.58;
+      padding:3px 2px;
+    }
+    .quest-split.story-only .divider-ornament { margin-top:12px; }
+
+    .scene-frame {
+      min-height: 0;
+      height: auto;
+      aspect-ratio: 3 / 4;
+      align-self: stretch;
+    }
+
+    .scene-frame img {
+      object-fit: cover;
+    }
+
+    .story-copy {
+      min-width: 0;
+      font-size: clamp(12px, 3.45vw, 14px);
+      line-height: 1.48;
+      padding: 2px 1px 0 0;
+      overflow-wrap: anywhere;
+    }
+
+    .story-copy p + p {
+      margin-top: 9px;
+    }
+
+    .divider-ornament {
+      margin-top: 8px;
+      font-size: 10px;
+    }
+
+    .mission-box {
+      margin-top: 10px;
+      padding: 9px;
+      gap: 9px;
+      align-items: flex-start;
+    }
+
+    .excl-coin {
+      width: 34px;
+      height: 34px;
+      font-size: 20px;
+    }
+
+    .mission-text {
+      min-width: 0;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .mission-text strong {
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    .demo-controls {
+      margin-top: 10px;
+      gap: 8px;
+    }
+
+    .demo-btn {
+      min-height: 44px;
+      padding: 9px 5px;
+      font-size: clamp(9px, 2.7vw, 11px);
+      line-height: 1.25;
+    }
+
+    .map-viewport {
+      aspect-ratio: 1 / 1;
+      border-radius: 7px;
+    }
+
+    .compass-rose {
+      width: 40px;
+      height: 40px;
+    }
+
+    .stats-ribbon {
+      margin: 9px 0 0;
+      padding: 8px 7px;
+      grid-template-columns: 1.2fr 1fr 0.7fr;
+      gap: 4px;
+    }
+
+    .stat-cell {
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .stat-cell svg {
+      flex: 0 0 auto;
+      max-width: 20px;
+    }
+
+    .stat-big {
+      font-size: clamp(11px, 3.3vw, 14px);
+    }
+
+    .stat-sub {
+      font-size: clamp(8px, 2.35vw, 10px);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .inv-image-box {
+      margin-top: 4px;
+    }
+
+    .inv-image-box img {
+      width: 100%;
+      height: auto;
+    }
+
+    .unlocked-strip {
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .item-pill {
+      font-size: 11px;
+      padding: 6px 10px;
+    }
+
+    #tab-settings .story-copy {
+      gap: 12px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .bottom-nav-wrap {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 7px 10px calc(8px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(6,16,14,0) 0%, rgba(6,16,14,.96) 24%, #040b09 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .bottom-nav {
+      width: 100%;
+      max-width: none;
+      gap: 7px;
+    }
+
+    .nav-btn {
+      min-width: 0;
+      min-height: 58px;
+      border-radius: 12px;
+      padding: 6px 2px;
+      gap: 3px;
+    }
+
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+    }
+
+    .nav-btn span {
+      font-size: clamp(8px, 2.45vw, 10px);
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .app-shell { padding-left: 9px; padding-right: 9px; }
+    .quest-split.story-only .story-copy { font-size: 13px; line-height: 1.5; }
+    .mission-box { padding: 8px 7px; }
+    .bottom-nav { gap: 4px; }
+    .nav-btn { min-height: 56px; padding-left:1px; padding-right:1px; }
+    .nav-btn span { font-size: 7.5px; }
+  }
+
+  @media (max-height: 680px) and (max-width: 600px) {
+    .top-header { margin-bottom: 7px; }
+    .emblem-plaque { padding-top: 3px; padding-bottom: 5px; }
+    .triforce-mini { width: 24px; height: 20px; }
+    .logo-zelda { font-size: 25px; }
+    .parchment-panel { padding: 7px; }
+    .quest-split.story-only .story-copy { line-height: 1.45; }
+    .mission-box { margin-top: 7px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+
+  /* FULL-SCREEN MOBILE FINISH */
+  @media (max-width: 600px) {
+    html, body { width:100%; min-height:100%; }
+    body { min-height:100dvh; }
+    .app-shell {
+      display:flex; flex-direction:column; min-height:100dvh;
+      padding-top:max(7px,env(safe-area-inset-top)); padding-right:10px; padding-left:10px;
+      padding-bottom:calc(86px + env(safe-area-inset-bottom)); overflow:visible;
+    }
+    .top-header { flex:0 0 auto; margin-bottom:8px; }
+    .emblem-plaque, .subtitle-box { min-height:104px; }
+    .emblem-plaque { display:flex; flex-direction:column; justify-content:center; }
+    .parchment-panel {
+      border-width:2px;
+      box-shadow:0 5px 14px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,245,210,.7),inset 0 0 14px rgba(105,68,22,.28);
+    }
+    .app-shell:not(.map-mode) > main.parchment-panel {
+      flex:1 0 auto;
+      min-height:max(390px,calc(100dvh - 250px - env(safe-area-inset-top)));
+      margin-bottom:4px;
+    }
+    .app-shell:not(.map-mode) > main.parchment-panel > .tab-view.active { min-height:100%; }
+    #tab-map.active {
+      display:flex; flex:1 0 auto; flex-direction:column; min-height:0;
+      min-height:max(470px,calc(100dvh - 250px - env(safe-area-inset-top))); gap:5px;
+    }
+    .app-shell.map-mode > main.parchment-panel { display:none; }
+    #tab-map > .parchment-panel { display:flex; flex:1 1 auto; min-height:0; padding:6px; }
+    .map-viewport { flex:1 1 auto; min-height:330px; height:auto; aspect-ratio:auto; background:#101b13; }
+    .map-viewport img.world-map-img { object-fit:contain; image-rendering:pixelated; }
+    .map-position-status { flex:0 0 auto; margin:1px 0 0; padding:4px 2px; font-size:9px; }
+    .stats-ribbon { flex:0 0 auto; margin:2px 0 0; padding:7px 8px; grid-template-columns:1.15fr 1fr .65fr; }
+    .stat-cell { gap:5px; min-width:0; }
+    .stat-big { font-size:clamp(11px,3.2vw,14px); }
+    .stat-sub { font-size:9px; line-height:1.25; }
+    .stat-cell.center { min-width:0; }
+    .stat-cell.right { justify-content:center; text-align:center; }
+    .quest-banner { margin-bottom:9px; }
+    #tab-chronicle .story-copy { font-size:clamp(13px,3.7vw,15px); line-height:1.55; }
+    #tab-chronicle .mission-box, #tab-chronicle .demo-controls { margin-top:12px; }
+    #tab-items .inv-image-box { margin-top:4px; }
+    #tab-items .map-position-status { color:#63471e; font-size:10px; line-height:1.45; }
+    #tab-items .unlocked-strip { padding-bottom:5px; }
+    #tab-missions > p { font-size:11px; line-height:1.4; }
+    .mission-chapter summary { padding:12px 10px; font-size:10.5px; line-height:1.4; }
+    .bottom-nav-wrap {
+      padding:5px 8px calc(7px + env(safe-area-inset-bottom));
+      background:linear-gradient(180deg,rgba(6,16,14,0) 0%,rgba(6,16,14,.96) 24%,#040b09 100%);
+    }
+    .bottom-nav { max-width:none; gap:5px; }
+    .nav-btn { min-height:66px; padding:5px 2px 4px; border-radius:12px; border-width:1.5px; gap:2px; }
+    .nav-icon { width:22px; height:22px; }
+    .nav-btn span { font-size:clamp(7px,2.25vw,9px); letter-spacing:0; white-space:nowrap; }
+  }
+  @media (max-width:380px) {
+    .app-shell { padding-right:7px; padding-left:7px; }
+    .top-header { gap:6px; }
+    .emblem-plaque { flex-basis:43%; }
+    .nav-btn span { font-size:7px; }
+    .stats-ribbon { grid-template-columns:1.05fr 1fr .58fr; }
+  }
+  @media (max-height:720px) and (max-width:600px) {
+    .emblem-plaque, .subtitle-box { min-height:82px; }
+    .app-shell:not(.map-mode) > main.parchment-panel,
+    #tab-map.active { min-height:max(360px,calc(100dvh - 205px - env(safe-area-inset-top))); }
+    .map-viewport { min-height:250px; }
+  }
+
+
+  /* STORYBOOK READING TYPOGRAPHY */
+  .story-copy {
+    font-family:'Noto Serif', Georgia, serif;
+    font-size:18px;
+    line-height:1.82;
+    font-weight:400;
+    letter-spacing:.08px;
+    color:#2b1d0e;
+    text-rendering:optimizeLegibility;
+  }
+  .story-copy p + p { margin-top:18px; }
+  .story-copy strong { font-weight:700; color:#211506; }
+  .divider-ornament { margin-top:20px; font-size:13px; letter-spacing:5px; }
+  .mission-box {
+    padding:13px 14px;
+    gap:13px;
+    border-radius:13px;
+  }
+  .mission-text { font-size:15px; line-height:1.65; }
+  .mission-text strong { font-size:15px; margin-bottom:4px; }
+  .excl-coin { width:38px; height:38px; font-size:21px; }
+  .mission-chapter summary { font-size:13px; line-height:1.5; padding:14px 13px; }
+  .mission-chapter-body { font-size:15px; line-height:1.7; padding:13px 14px 15px; }
+  .mission-chapter-body p + p { margin-top:12px; }
+  .mission-kicker { font-size:10px; margin-bottom:5px; letter-spacing:.5px; }
+  .mission-item-tag { font-size:12px; padding:5px 10px; }
+  .side-quest { font-size:14px; line-height:1.65; padding:12px 13px; }
+  .side-quest strong { margin-bottom:5px; }
+  #tab-missions > p { font-size:14px; line-height:1.65; }
+
+  @media (max-width:600px) {
+    #tab-chronicle .story-copy {
+      font-size:clamp(17px,4.7vw,19px);
+      line-height:1.85;
+      letter-spacing:.06px;
+      padding:7px 5px 2px;
+    }
+    #tab-chronicle .story-copy p + p { margin-top:20px; }
+    #tab-chronicle .divider-ornament { margin-top:22px; font-size:14px; }
+    #tab-chronicle .mission-box { padding:13px 12px; gap:11px; }
+    #tab-chronicle .mission-text { font-size:15px; line-height:1.7; }
+    #tab-chronicle .mission-text strong { font-size:15px; }
+    #tab-chronicle .demo-btn { font-size:12px; padding:11px 8px; }
+    #tab-missions > p { font-size:14px; line-height:1.7; }
+    .mission-chapter summary { font-size:12px; padding:14px 11px; }
+    .mission-chapter-body { font-size:15px; line-height:1.75; padding:13px 12px 15px; }
+    .mission-kicker { font-size:10px; }
+    .mission-item-tag { font-size:12px; padding:5px 9px; }
+    .side-quest { font-size:14px; line-height:1.7; }
+    #tab-settings .story-copy { font-size:15px; line-height:1.75; }
+  }
+  @media (max-width:360px) {
+    #tab-chronicle .story-copy { font-size:17px; line-height:1.78; }
+    #tab-chronicle .mission-text { font-size:14px; }
+  }
+
+
+  /* STORY SCENE + BOSS ENCOUNTER SYSTEM */
+  .story-scene-card{margin:12px 0 10px;border:2px solid #a9792b;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#f3dfb3,#dfbf7d);box-shadow:0 3px 9px rgba(0,0,0,.3)}
+  .story-scene-image{width:100%;aspect-ratio:16/9;cursor:pointer;transition:filter .2s,outline .2s;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(135deg,#182b28,#0c1720);color:#f4dfaa;text-align:center;padding:18px;font:700 12px 'Cinzel',serif;letter-spacing:.4px}
+  .story-scene-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .story-scene-image.has-image{padding:0}.story-scene-image.is-unlocked{outline:4px solid #d5a83d;outline-offset:-4px;filter:brightness(1.12)}.story-scene-image[role="button"]:focus-visible{outline:3px solid #f4d36e;outline-offset:3px}.story-scene-image:not(.is-unlocked){cursor:default}
+  .story-scene-caption{padding:9px 11px;color:#60451d;font:700 10px 'Cinzel',serif;text-align:center}
+  .step-gate{margin:9px 0 13px;padding:12px;border:1.5px solid #a9792b;border-radius:10px;background:linear-gradient(180deg,#f0d9a8,#dfbf7d);color:#2a1d0e}
+  .step-gate-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 11px 'Cinzel',serif}
+  .step-gate-number{font:900 25px 'Cinzel',serif;color:#285d39;margin:7px 0 2px}
+  .step-gate-note{font-size:10px;line-height:1.5;color:#65491f}
+  .boss-panel{margin-top:14px;border:2px solid #b9852f;border-radius:13px;overflow:hidden;background:linear-gradient(180deg,#15253b,#0b1728);color:#f8e8bd;box-shadow:0 5px 14px rgba(0,0,0,.45)}
+  .boss-panel-head{padding:12px 12px 8px;text-align:center;font:800 11px 'Cinzel',serif;letter-spacing:1px;color:#f7d879}
+  .boss-art{height:170px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#40516a 0%,#1b2b42 55%,#0b1728 100%);color:#f5dfac;text-align:center;font:900 15px 'Cinzel',serif}
+  .boss-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+  .boss-art img[hidden]{display:none}
+  .boss-art-fallback{padding:15px;max-width:90%;text-shadow:0 2px 5px #000}
+  .boss-art.has-image .boss-art-fallback{display:none}
+  .boss-probability{padding:12px 14px 14px;text-align:center;background:linear-gradient(180deg,#172943,#101d31)}
+  .boss-probability-value{font:900 36px 'Cinzel',serif;color:#f4d36e;text-shadow:0 2px 5px #000}
+  .boss-probability-label{font:700 11px 'Cinzel',serif;color:#e8d9b6}
+  .boss-probability-track{height:10px;border-radius:10px;background:#34445a;overflow:hidden;margin-top:9px}
+  .boss-probability-fill{height:100%;width:0;background:linear-gradient(90deg,#bd4c39,#d8a43d,#5cb86c);transition:width .2s ease}
+  .boss-details{padding:12px;color:#f2e5c8;font-size:12px;line-height:1.55}
+  .boss-stat-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+  .boss-prep{margin-top:10px;padding:10px;border-radius:9px;background:rgba(255,255,255,.07)}
+  .boss-prep h3{font:800 11px 'Cinzel',serif;color:#f4d36e;margin-bottom:8px}
+  .boss-check{display:flex;gap:8px;align-items:center;margin:7px 0;font-size:11px}
+  .boss-check input{width:17px;height:17px;accent-color:#69b879}
+  .boss-heart-control,.boss-fairy-control{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0}
+  .boss-heart-control input{width:65px;padding:6px;border-radius:6px;border:1px solid #b9852f;background:#f3dfb3;color:#25190b;font-weight:800;text-align:center}
+  .boss-fairy-actions{display:flex;align-items:center;gap:8px}
+  .boss-mini-btn{border:1px solid #d5ad58;border-radius:7px;background:#2c4b3b;color:#fff2cc;padding:5px 10px;font-weight:800}
+  .boss-action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .boss-action-btn{border:1.5px solid #e4bd5d;border-radius:8px;padding:10px 7px;background:linear-gradient(180deg,#386b43,#183b29);color:#fff3ce;font:800 10px 'Cinzel',serif}
+  .boss-action-btn.secondary{background:linear-gradient(180deg,#49566a,#263449)}
+  .boss-message{display:none;margin-top:10px;padding:10px;border-radius:8px;background:rgba(255,224,145,.12);border:1px solid rgba(255,224,145,.35);font-size:11px;line-height:1.55}
+  .boss-message.visible{display:block}
+  .boss-caveat{margin-top:8px;color:#c5cbd4;font-size:9px;line-height:1.45}
+  @media(max-width:600px){.boss-art{height:155px}.boss-probability-value{font-size:33px}.boss-details{font-size:12px}.story-scene-image{aspect-ratio:16/9}}
+
+
+
+  /* SHARED VISUAL SYSTEM — every tab follows the Chronicle's Zelda parchment theme */
+  :root {
+    --zt-ink: #2b1d0e;
+    --zt-ink-soft: #60451d;
+    --zt-parchment: #f3dfb3;
+    --zt-parchment-mid: #e4c78c;
+    --zt-parchment-deep: #d5b06b;
+    --zt-gold: #d79c35;
+    --zt-gold-light: #f7cf68;
+    --zt-blue-top: #1a3763;
+    --zt-blue-bottom: #0c1b33;
+    --zt-green-top: #386b43;
+    --zt-green-bottom: #183b29;
+  }
+
+  .tab-view {
+    color: var(--zt-ink);
+    font-family: 'Noto Serif', Georgia, serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .tab-view h1, .tab-view h2, .tab-view h3,
+  .tab-view .quest-banner, .tab-view .mission-kicker,
+  .tab-view .map-position-status, .tab-view .story-scene-caption,
+  .tab-view .step-gate-top, .tab-view .boss-panel-head,
+  .tab-view .boss-probability-label, .tab-view .boss-prep h3 {
+    font-family: 'Cinzel', Georgia, serif;
+  }
+  .tab-view .quest-banner {
+    background: linear-gradient(180deg, var(--zt-blue-top), var(--zt-blue-bottom));
+    border-color: var(--zt-gold-light);
+    color: #f9e29c;
+  }
+  .tab-view .quest-banner h2 {
+    color: #f9e29c;
+    font-family: 'Cinzel', Georgia, serif;
+  }
+  #tab-items .map-position-status,
+  #tab-settings .map-position-status,
+  #tab-map .map-position-status {
+    color: var(--zt-ink-soft);
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 11px;
+    line-height: 1.55;
+    letter-spacing: .2px;
+  }
+  #tab-items .inv-image-box {
+    border: 2px solid var(--zt-gold);
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--zt-parchment), var(--zt-parchment-deep));
+    box-shadow: inset 0 0 0 1px rgba(255,240,194,.65), 0 3px 8px rgba(0,0,0,.22);
+  }
+  #tab-items .unlocked-strip { gap: 7px; }
+  #tab-items .item-pill {
+    font-family: 'Noto Serif', Georgia, serif;
+    border-color: var(--zt-gold);
+  }
+  #tab-items .item-pill.unlocked {
+    background: linear-gradient(180deg, var(--zt-green-top), var(--zt-green-bottom));
+    border-color: var(--zt-gold-light);
+    color: #fff3bd;
+  }
+  #tab-missions .mission-chapter {
+    background: linear-gradient(180deg, var(--zt-parchment), var(--zt-parchment-mid));
+    border-color: #a9792b;
+  }
+  #tab-missions .mission-chapter summary,
+  #tab-missions .mission-chapter-body,
+  #tab-missions .mission-step,
+  #tab-missions .side-quest {
+    color: var(--zt-ink);
+    font-family: 'Noto Serif', Georgia, serif;
+  }
+  #tab-settings .story-copy {
+    color: var(--zt-ink);
+    font-family: 'Noto Serif', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.8;
+  }
+  #tab-settings .story-copy p + p { margin-top: 16px; }
+  #tab-map .stats-ribbon {
+    font-family: 'Noto Serif', Georgia, serif;
+    border-color: var(--zt-gold);
+  }
+  #tab-map .map-position-status {
+    display: block;
+    margin: 7px auto;
+    padding: 7px 10px;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid var(--zt-gold);
+    border-radius: 8px;
+    background: linear-gradient(180deg, #f3dfb3, #dfbf7d);
+    color: var(--zt-ink);
+    text-align: center;
+  }
+  .boss-panel, .boss-probability {
+    border-color: var(--zt-gold);
+  }
+  .demo-btn, .boss-action-btn {
+    font-family: 'Cinzel', Georgia, serif;
+  }
+  @media (max-width: 600px) {
+    .tab-view { font-size: 15px; line-height: 1.65; }
+    #tab-items .map-position-status,
+    #tab-settings .map-position-status,
+    #tab-map .map-position-status { font-size: 10px; }
+    #tab-settings .story-copy { font-size: 16px; line-height: 1.8; }
+  }
+
+  #storyLine1, #storyLine2 { white-space: pre-line; }
+  #storyLine1, #storyLine2 { white-space: pre-line; }
+  .story-scene-controls { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+  .story-scene-controls button { border:1px solid var(--gold-dark); border-radius:8px; padding:8px 12px; background:rgba(8,21,18,.82); color:var(--parchment-light); font:inherit; font-size:.78rem; cursor:pointer; }
+  .story-scene-controls button:disabled { opacity:.35; cursor:not-allowed; }
+  #storySceneCounter { color:var(--gold-bright); font-size:.76rem; white-space:nowrap; }
+  .side-quest { border:1px solid rgba(215,156,53,.28); border-radius:10px; padding:10px 12px; margin:9px 0; background:rgba(8,21,18,.28); }
+  .side-quest summary { display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; }
+  .side-quest p { margin:8px 0; }
+  .optional-checklist-items { display:grid; gap:7px; }
+  .optional-check-item { display:flex; align-items:flex-start; gap:9px; padding:7px 8px; border-radius:7px; background:rgba(0,0,0,.12); cursor:pointer; }
+  .optional-check-item input { margin-top:3px; accent-color:var(--gold-mid); }
+  .optional-check-item span { display:grid; gap:2px; }
+  .optional-check-item small { opacity:.72; font-size:.75rem; }
+
+  .zelda-account-panel{margin:8px 0 12px;padding:12px;border:2px solid #b9852f;border-radius:11px;background:linear-gradient(180deg,#342819,#1c160f);color:#f7e4b4;box-shadow:inset 0 1px 0 rgba(255,224,142,.2)}
+  .zelda-account-panel h3{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.6px;text-align:center;color:#f7cf68;margin-bottom:8px}
+  .zelda-account-panel p{font-size:11px;line-height:1.45;margin:5px 0 9px;color:#f0dfb8}
+  .zelda-account-panel label{display:block;font:10px 'Cinzel',serif;color:#e8c77d;margin:8px 0 4px}
+  .zelda-account-panel input{display:block;width:100%;border:1px solid #9a6b27;border-radius:7px;background:#100f0b;color:#fff1c8;padding:10px 11px;font:14px Georgia,serif;outline:none;user-select:text}
+  .zelda-account-panel input:focus,.zelda-credential-select:focus{border-color:#7ee3ff;box-shadow:0 0 0 2px rgba(126,227,255,.18)}
+  .zelda-credential-select{display:block;width:100%;border:1px solid #9a6b27;border-radius:7px;background:#100f0b;color:#fff1c8;padding:10px 11px;font:14px Georgia,serif;margin:4px 0 8px}
+  .zelda-credential-hint{font-size:11px;color:#c5b17d;margin:4px 0 8px}
+  .zelda-account-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+  .zelda-account-panel .demo-btn{min-height:40px;font-size:10px}
+  #zeldaAccountActive{display:grid;gap:7px}
+  #zeldaAccountActive .demo-btn{width:100%}
+  #zeldaResetProgressBtn{border-color:#d66b50;background:linear-gradient(180deg,#7b3025,#481b17);color:#fff0df}
+  .chapter-access-gate{margin:12px 0 16px;padding:15px;border:2px solid #d5a342;border-radius:12px;background:linear-gradient(180deg,#263d35,#101f1b);color:#f7e4b4;text-align:center;box-shadow:0 0 18px rgba(215,156,53,.16)}
+  .chapter-access-gate h3{font:700 14px 'Cinzel',serif;color:#f7cf68;margin-bottom:7px}
+  .chapter-access-gate p{font-size:12px;line-height:1.55;margin:5px 0 11px}
+  .chapter-access-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chapter-access-gate button{min-height:42px;border:1px solid #d5a342;border-radius:8px;background:#1a3763;color:#fff1c8;font:700 10px 'Cinzel',serif;padding:8px}
+  .chapter-access-gate button.primary{background:linear-gradient(180deg,#b9852f,#80531b);color:#fff7df}
+  .chapter-access-gate button:focus-visible{outline:2px solid #7ee3ff;outline-offset:2px}
+  .mission-locked{border:1px solid rgba(215,156,53,.35);border-radius:10px;padding:12px;margin:8px 0;background:rgba(8,21,18,.45);color:#e8c77d;font-size:11px}
+  .mission-locked strong{display:block;color:#f7cf68;font:700 11px 'Cinzel',serif;margin-bottom:5px}
+
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <svg class="leaf tl" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/><path d="M8,38 C12,24 24,18 36,20 C28,30 20,38 8,38 Z" fill="#52a33b" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf tr" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/><path d="M8,38 C12,24 24,18 36,20 C28,30 20,38 8,38 Z" fill="#52a33b" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf ml" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf mr" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf bl" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf br" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="emblem-plaque">
+      <svg class="triforce-mini" viewBox="0 0 60 50">
+        <polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#7a4e08" stroke-width="2"/>
+        <polygon points="17,25 4,47 30,47" fill="#f5be36" stroke="#7a4e08" stroke-width="2"/>
+        <polygon points="43,25 30,47 56,47" fill="#f5be36" stroke="#7a4e08" stroke-width="2"/>
+      </svg>
+      <div class="logo-zelda">ZELDA</div>
+      <div class="logo-traveler">TRAVELER</div>
+    </div>
+
+    <div class="subtitle-box">
+      <p>Step by Step...<br/>A Legendary Journey</p>
+      <svg class="fairy-orb" viewBox="0 0 64 64">
+        <path d="M32,30 C16,14 4,18 10,32 C14,38 24,35 32,32 Z" fill="rgba(180,240,255,0.75)"/>
+        <path d="M32,30 C48,14 60,18 54,32 C50,38 40,35 32,32 Z" fill="rgba(180,240,255,0.75)"/>
+        <path d="M32,34 C20,38 14,48 22,52 C27,54 30,44 32,36 Z" fill="rgba(150,230,255,0.6)"/>
+        <path d="M32,34 C44,38 50,48 42,52 C37,54 34,44 32,36 Z" fill="rgba(150,230,255,0.6)"/>
+        <circle cx="32" cy="32" r="13" fill="rgba(88,213,255,0.35)"/>
+        <circle cx="32" cy="32" r="7" fill="#ffffff"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- MAP TAB: shown only from the bottom navigation -->
+  <div class="tab-view map-tab" id="tab-map">
+  <!-- TOP MAP FRAME -->
+  <section class="parchment-panel">
+    <div class="map-viewport" id="mapViewport">
+      <img class="world-map-img" src="./assets/zelda_map.jpg" alt="Hyrule Map" />
+      <svg class="route-svg" id="routeSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline id="routeLine" points="" fill="none" stroke="#ffe066" stroke-width="1.3" stroke-dasharray="2.4,1.6" stroke-linecap="round" />
+      </svg>
+      <svg class="compass-rose" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="24" fill="rgba(42,27,10,0.55)" stroke="#f7cf68" stroke-width="2"/>
+        <polygon points="32,6 37,27 32,32 27,27" fill="#ffd966"/>
+        <polygon points="32,58 37,37 32,32 27,37" fill="#b88428"/>
+        <polygon points="6,32 27,27 32,32 27,37" fill="#b88428"/>
+        <polygon points="58,32 37,27 32,32 37,37" fill="#ffd966"/>
+        <circle cx="32" cy="32" r="4" fill="#fff0b8" stroke="#634008" stroke-width="1.5"/>
+      </svg>
+
+      <div class="link-marker" id="linkMarker" hidden style="left: 22%; top: 74%;">
+        <div class="marker-arrow"></div>
+        <div class="link-sprite-dot">L</div>
+      </div>
+    </div>
+  </section>
+  <div class="map-position-status" id="mapPositionStatus">ΘΕΣΗ LINK: ΑΝΑΜΟΝΗ ΣΥΓΧΡΟΝΙΣΜΟΥ</div>
+
+  <!-- MIDDLE STATS RIBBON -->
+  <section class="stats-ribbon">
+    <div class="stat-cell">
+      <svg width="24" height="24" viewBox="0 0 32 32">
+        <path d="M5,22 L27,22 L27,25 L5,25 Z" fill="#d9c39e"/>
+        <path d="M6,22 L8,11 L15,11 L19,16 L26,18 L27,22 Z" fill="#9c6b3b" stroke="#3b230d" stroke-width="1.5"/>
+      </svg>
+      <div>
+        <div class="stat-big" id="stepsDisplay">—</div>
+        <div class="stat-sub">Βήματα σήμερα · Activity</div><div class="stat-sub" id="activitySyncStatus">Αναμονή σύνδεσης Activity</div>
+      </div>
+    </div>
+
+    <div class="stat-cell center">
+      <svg width="24" height="20" viewBox="0 0 60 50">
+        <polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#663e06" stroke-width="2"/>
+        <polygon points="17,25 4,47 30,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/>
+        <polygon points="43,25 30,47 56,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/>
+      </svg>
+      <div class="stat-sub" id="goalDisplay">Προορισμός: Hyrule Castle</div>
+    </div>
+
+    <div class="stat-cell right">
+      <div>
+        <div class="stat-sub">Κεφάλαιο</div>
+        <div class="stat-big" id="stageDisplay">01</div>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
+  <!-- BOTTOM DYNAMIC PARCHMENT CARD -->
+  <main class="parchment-panel">
+    <div class="tab-view active" id="tab-chronicle">
+      <div class="quest-banner">
+        <h2 id="questBannerText">ΚΕΦΑΛΑΙΟ 01 – Η ΔΙΑΣΩΣΗ ΤΗΣ ZELDA</h2>
+      </div>
+
+      <div class="quest-split story-only">
+        <div class="story-copy">
+          <div>
+            <p id="storyLine1">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
+            <p id="storyLine2">Βρες τη Zelda, ελευθέρωσέ την και συνόδευσέ την με ασφάλεια στο Sanctuary.</p>
+          </div>
+          <div class="divider-ornament">── ◇ ──</div>
+        </div>
+      </div>
+
+
+      <figure class="story-scene-card">
+        <div class="story-scene-image" id="storySceneImage">
+          <span id="storySceneFallback">ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ ΣΚΗΝΗΣ · ΑΝΑΜΟΝΗ ΕΙΚΟΝΑΣ</span>
+          <img id="storySceneImg" alt="Στιγμιότυπο από την τρέχουσα σκηνή του A Link to the Past" hidden />
+        </div>
+        <figcaption class="story-scene-caption" id="storySceneCaption">Η εικόνα της τρέχουσας σκηνής θα εμφανίζεται εδώ.</figcaption>
+      </figure>
+      <section class="chapter-access-gate" id="chapterAccessGate" hidden aria-live="polite">
+        <h3 id="chapterAccessTitle">ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΠΡΩΤΟ ΚΕΦΑΛΑΙΟ</h3>
+        <p id="chapterAccessText">Η συνέχεια της περιπέτειας ξεκλειδώνει με δωρεάν λογαριασμό. Η πρόοδός σου θα αποθηκευτεί και θα είναι διαθέσιμη από κάθε συσκευή.</p>
+        <div class="chapter-access-actions" id="chapterAccessGuestActions">
+          <button type="button" class="primary" id="chapterGateRegisterBtn">ΔΗΜΙΟΥΡΓΙΑ ΛΟΓΑΡΙΑΣΜΟΥ</button>
+          <button type="button" id="chapterGateLoginBtn">ΕΧΩ ΛΟΓΑΡΙΑΣΜΟ</button>
+          <button type="button" id="chapterGateReplayBtn" style="grid-column:1/-1">ΕΠΑΝΑΛΗΨΗ ΚΕΦΑΛΑΙΟΥ 01</button>
+        </div>
+        <div id="chapterAccessMemberActions" hidden>
+          <button type="button" class="primary" id="chapterGateContinueBtn">ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ 02</button>
+        </div>
+      </section>
+
+      <section class="boss-panel" id="bossPanel" hidden>
+        <div class="boss-panel-head">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>
+        <div class="boss-art" id="bossArt">
+          <div class="boss-art-fallback" id="bossArtFallback">ΑΡΧΗΓΟΣ</div>
+          <img id="bossImage" alt="Εικόνα αρχηγού" hidden />
+        </div>
+        <div class="boss-probability">
+          <div class="boss-probability-value" id="bossProbability">—%</div>
+          <div class="boss-probability-label">ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ</div>
+          <div class="boss-probability-track"><div class="boss-probability-fill" id="bossProbabilityFill"></div></div>
+        </div>
+        <div class="boss-details">
+          <div class="boss-stat-row"><span>Καρδιές Link</span><strong id="bossHeartSummary">—</strong></div>
+          <div class="boss-stat-row"><span>Υποστηρικτικά αντικείμενα</span><strong id="bossItemSummary">—</strong></div>
+          <div class="boss-stat-row"><span>Fairies σε μπουκάλια</span><strong id="bossFairySummary">0</strong></div>
+          <div class="boss-prep">
+            <h3>ΠΡΟΕΤΟΙΜΑΣΙΑ LINK</h3>
+            <label class="boss-heart-control"><span>Καρδιές που έχεις</span><input id="bossCurrentHearts" type="number" min="1" max="20" value="3" /></label>
+            <div id="bossItemChecklist"></div>
+            <div class="boss-fairy-control"><span>Fairies σε μπουκάλια</span><div class="boss-fairy-actions"><button class="boss-mini-btn" id="bossFairyMinus" type="button">−</button><strong id="bossFairyCount">0</strong><button class="boss-mini-btn" id="bossFairyPlus" type="button">+</button></div></div>
+            <label class="boss-check"><input id="bossUseFairy" type="checkbox" /> Χρήση μίας Fairy σε αυτή τη μάχη (+5%)</label>
+          </div>
+          <div class="boss-caveat" id="bossDifficultyNote"></div>
+          <div class="boss-action-row">
+            <button class="boss-action-btn" id="bossFightBtn" type="button">ΕΠΙΤΙΘΕΜΑΙ</button>
+            <button class="boss-action-btn secondary" id="bossPrepareBtn" type="button">ΟΧΙ ΑΚΟΜΗ · ΣΥΝΕΧΙΖΩ ΠΡΟΕΤΟΙΜΑΣΙΑ</button>
+          </div>
+          <div class="boss-message" id="bossMessage" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="step-gate" id="stepGate">
+        <div class="step-gate-top"><span id="stepGateTitle">ΣΚΗΝΗ ΙΣΤΟΡΙΑΣ</span><span id="stepGateStatus">ΠΡΟΕΠΙΣΚΟΠΗΣΗ</span></div>
+        <div class="step-gate-number"><span id="stepGateRemaining">—</span></div>
+        <div class="step-gate-note" id="stepGateNote">Η αφήγηση προβάλλεται ανά σκηνή. Η πρόοδος με πραγματικά βήματα θα ενεργοποιηθεί μετά την επαλήθευση των διαδρομών.</div>
+        <div class="story-scene-controls">
+          <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
+          <span id="storySceneCounter">Σκηνή 1 / 1</span>
+          <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
+        </div>
+      </section>
+
+      <div class="mission-box">
+        <div class="excl-coin">!</div>
+        <div class="mission-text">
+          <strong id="missionTitle">Κύριος στόχος:</strong>
+          <span id="missionDesc">Βρες τη Zelda στο Hyrule Castle, ελευθέρωσέ την και ολοκλήρωσε τη διαφυγή προς το Sanctuary.</span>
+        </div>
+      </div>
+
+
+
+
+      <div class="demo-controls" style="display:none" aria-hidden="true">
+        <button class="demo-btn" id="prevQuestBtn">ΠΡΟΗΓΟΥΜΕΝΟ</button>
+        <button class="demo-btn" id="nextQuestBtn">ΕΠΟΜΕΝΟ ΚΕΦΑΛΑΙΟ</button>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-items">
+      <div class="quest-banner">
+        <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
+      </div>
+      <div class="inv-wrapper">
+        <div class="inv-image-box inventory-art" id="inventoryArt">
+          <img src="./assets/inventory_pixel.jpg" alt="Αχνό περίγραμμα αντικειμένων που θα φωτίζονται με το ξεκλείδωμα" />
+        </div>
+        <p class="map-position-status">Τα αντικείμενα φωτίζονται μόνο όταν καταγραφεί το αντίστοιχο γεγονός στο παιχνίδι.</p>
+        <div class="unlocked-strip" id="unlockedItemsStrip"></div>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-missions">
+      <div class="quest-banner">
+        <h2>ΑΠΟΣΤΟΛΕΣ & ΠΡΟΟΔΟΣ</h2>
+      </div>
+      <p class="mission-chapter-body" style="margin-bottom:9px;border:0;padding:0 2px;background:transparent;">
+        Όλα τα κύρια κεφάλαια και οι στόχοι τους. Άνοιξε κάθε κεφάλαιο για να δεις τις αποστολές, τις απαιτήσεις και τα αντικείμενά του.
+      </p>
+      <div class="mission-list" id="mainMissionList"></div>
+      <section class="side-quest-section">
+        <div class="quest-banner"><h2>ΥΠΟΑΠΟΣΤΟΛΕΣ · EXTRA ΑΝΤΙΚΕΙΜΕΝΑ</h2></div>
+        <div id="sideMissionList"></div>
+      </section>
+    </div>
+
+    <div class="tab-view" id="tab-settings">
+      <div class="quest-banner">
+        <h2>ΡΥΘΜΙΣΕΙΣ & ΔΙΑΔΡΟΜΕΣ</h2>
+      </div>
+      <section class="zelda-account-panel" style="margin-bottom:12px;">
+        <h3>ΔΟΚΙΜΑΣΤΙΚΗ ΕΚΔΟΣΗ V2</h3>
+        <p>Άνοιξε τη νέα εμφάνιση του Zelda Traveler χωρίς να αλλάξει η κανονική έκδοση.</p>
+        <a class="demo-btn" href="https://raw.githack.com/seemsfunny21/zeldatraveler/feature/zelda-v2-visual-redesign/index.html" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;">ΑΝΟΙΓΜΑ ZELDA V2</a>
+      </section>
+      <section class="zelda-account-panel">
+        <h3>ΛΟΓΑΡΙΑΣΜΟΣ ΠΑΙΚΤΗ</h3>
+        <p id="zeldaAccountStatus">Δημιούργησε λογαριασμό ή συνδέσου για να καταγράφονται τα δικά σου βήματα.</p>
+        <div id="zeldaAccountForm">
+          <label for="zeldaPlayerName">Όνομα παίκτη</label>
+          <input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" placeholder="Το όνομά σου">
+          <label for="zeldaCredentialType">Τρόπος ασφάλειας</label>
+          <select id="zeldaCredentialType" class="zelda-credential-select">
+            <option value="pin">PIN · 4 έως 8 ψηφία</option>
+            <option value="password">Κωδικός πρόσβασης · 6 έως 20 χαρακτήρες</option>
+          </select>
+          <label for="zeldaPlayerPin" id="zeldaCredentialLabel">PIN</label>
+          <input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="new-password" placeholder="4–8 ψηφία">
+          <p class="zelda-credential-hint">Χρησιμοποίησε το ίδιο στοιχείο σύνδεσης κάθε φορά που συνδέεσαι.</p>
+          <div class="zelda-account-actions">
+            <button type="button" class="demo-btn" id="zeldaRegisterBtn">Δημιουργία</button>
+            <button type="button" class="demo-btn" id="zeldaLoginBtn">Σύνδεση</button>
+          </div>
+        </div>
+        <div id="zeldaAccountActive" hidden>
+          <p id="zeldaPlayerWelcome"></p>
+          <button type="button" class="demo-btn" id="zeldaConnectActivityBtn">Σύνδεση Activity APK</button>
+          <button type="button" class="demo-btn" id="zeldaResetProgressBtn">Επαναφορά προόδου</button>
+          <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
+        </div>
+      </section>
+      <div class="story-copy" style="padding: 6px 4px;">
+        <p><strong>Κανονικό περιεχόμενο:</strong> Τα κεφάλαια και οι στόχοι προέρχονται από το The Legend of Zelda: A Link to the Past για SNES.</p>
+        <p><strong>Προσωπικά βήματα:</strong> Κάθε λογαριασμός Zelda συνδέεται ξεχωριστά με το Activity. Η Ποδηλασία δεν απαιτείται.</p>
+        <p>Η περιήγηση στα κεφάλαια εδώ αλλάζει μόνο την προβολή. Δεν καταγράφει ολοκλήρωση αποστολής.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- PINNED BOTTOM NAVIGATION -->
+<div class="bottom-nav-wrap">
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="chronicle">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M8,6 L24,6 L24,25 L8,25 Z" fill="#f3dfb3" stroke="#5c3a10" stroke-width="2"/><line x1="11" y1="11" x2="21" y2="11" stroke="#7a4e16" stroke-width="2"/><line x1="11" y1="16" x2="21" y2="16" stroke="#7a4e16" stroke-width="2"/><line x1="11" y1="21" x2="17" y2="21" stroke="#7a4e16" stroke-width="2"/></svg>
+      <span>ΧΡΟΝΙΚΟ</span>
+    </button>
+
+    <button class="nav-btn" data-tab="missions">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M7 5h18v22H7z" fill="#f3dfb3" stroke="#5c3a10" stroke-width="2"/><path d="M11 11h10M11 16h10M11 21h7" stroke="#7a4e16" stroke-width="2" stroke-linecap="round"/><path d="m21 22 2 2 4-5" fill="none" stroke="#2f8a42" stroke-width="2"/></svg>
+      <span>ΑΠΟΣΤΟΛΕΣ</span>
+    </button>
+
+    <button class="nav-btn" data-tab="items">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M11,10 L21,10 L25,18 C25,24 21,27 16,27 C11,27 7,24 7,18 Z" fill="#c79546" stroke="#4a2e08" stroke-width="2"/><path d="M12,7 L20,7 L18,10 L14,10 Z" fill="#e5b869" stroke="#4a2e08" stroke-width="1.5"/></svg>
+      <span>ΑΝΤΙΚΕΙΜΕΝΑ</span>
+    </button>
+
+    <button class="nav-btn" data-tab="map">
+      <svg class="nav-icon" viewBox="0 0 32 32"><polygon points="5,8 12,6 20,9 27,7 27,24 20,26 12,23 5,25" fill="#e5c88b" stroke="#4a2e08" stroke-width="2"/><path d="M10,14 Q16,11 22,17" fill="none" stroke="#b8291c" stroke-width="2" stroke-dasharray="2,2"/></svg>
+      <span>ΧΑΡΤΗΣ</span>
+    </button>
+
+    <button class="nav-btn" data-tab="settings">
+      <svg class="nav-icon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="#d99e32" stroke="#4a2e08" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="#2c1d0d"/><path d="M16,4 L16,8 M16,24 L16,28 M4,16 L8,16 M24,16 L28,16 M8,8 L11,11 M21,21 L24,24 M24,8 L21,11 M11,21 L8,24" stroke="#f7cf68" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>ΡΥΘΜΙΣΕΙΣ</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  const QUEST_INDEX_URL = "./data/quest_index_v1.json";
+  const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
+  const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
+
+  const BATTLE_DATA_URL = "./data/battle_system_v1.json";
+  const STORY_SCENES_URL = "./data/storybook_v3.json";
+  let BATTLE_DATA = { rules: {}, bosses: [] };
+  let STORY_SCENES = [];
+  let activeBoss = null;
+  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"fairies":0,"usedFairies":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
+  const storySceneImage = document.getElementById("storySceneImage");
+  const storySceneImg = document.getElementById("storySceneImg");
+  const storySceneFallback = document.getElementById("storySceneFallback");
+  const storySceneCaption = document.getElementById("storySceneCaption");
+
+  function saveBattleState(){ localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState)); queueGameStateSave(); }
+  function bossForChapter(chapter){
+    const bosses = BATTLE_DATA.bosses || [];
+    return bosses.find(b => b.chapter === chapter && !battleState.defeatedBosses.includes(b.id)) || null;
+  }
+  let storySceneIndex = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneIndex") || 0));
+  let storySceneSteps = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneSteps") || 0));
+  let latestZeldaTodaySteps = 0;
+  let activeZeldaPlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "legacy";
+  const zeldaAppliedKey = suffix => "zeldaTravelerActivityApplied:" + activeZeldaPlayerId + ":" + suffix;
+  let zeldaActivitySyncBusy = false;
+  function renderStoryScene(){
+    if(!QUESTS.length) return;
+    const quest=QUESTS[activeQuestIndex];
+    const chapterScenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
+    if(!chapterScenes.length) return;
+    storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
+    const scene=chapterScenes[storySceneIndex];
+    const encounterBoss=scene.boss_encounter ? (BATTLE_DATA.bosses||[]).find(b=>b.chapter===quest.chapter) : null;
+    const bossWon=!!(encounterBoss && (battleState.defeatedBosses||[]).includes(encounterBoss.id));
+    storyLine1.textContent=scene.story || scene.title || "";
+    storyLine2.textContent="";
+    storyLine2.hidden=true;
+    const imagePath=scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "";
+    if(imagePath){
+      storySceneImg.hidden=true;
+      storySceneFallback.hidden=false;
+      storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΤΗΣ ΕΙΚΟΝΑΣ";
+      storySceneImage.classList.remove("has-image");
+      storySceneImg.onload=()=>{storySceneImg.hidden=false;storySceneFallback.hidden=true;storySceneImage.classList.add("has-image");};
+      storySceneImg.onerror=()=>{storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΤΗΣ ΕΙΚΟΝΑΣ";storySceneImage.classList.remove("has-image");};
+      storySceneImg.src=imagePath;
+    } else {
+      storySceneImg.hidden=true;storySceneImage.classList.remove("has-image");
+      storySceneFallback.hidden=false;storySceneFallback.textContent="Η ΕΙΚΟΝΑ ΤΗΣ ΣΚΗΝΗΣ ΕΚΚΡΕΜΕΙ";
+    }
+    const target=Math.max(0,Number(scene.step_target)||0);
+    const isChapterEndScene=!!scene.final_scene || storySceneIndex>=chapterScenes.length-1;
+    const ready=!isChapterEndScene && (scene.boss_encounter ? bossWon : target>0 && storySceneSteps>=target);
+    storySceneImage.classList.toggle("is-unlocked",ready);
+    storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
+    storySceneImage.setAttribute("tabindex",isChapterEndScene?"-1":"0");
+    storySceneImage.setAttribute("aria-label",isChapterEndScene?"Τέλος Κεφαλαίου "+String(quest.chapter).padStart(2,"0"):"Πάτησε για να συνεχίσεις την ιστορία");
+    storySceneCaption.textContent=scene.image_caption || scene.title;
+    const gate=document.getElementById("stepGate");
+    gate.hidden=isChapterEndScene || !!scene.boss_encounter;
+    document.getElementById("stepGateTitle").textContent=scene.boss_encounter?"ΑΝΑΜΕΤΡΗΣΗ ΜΕ ΤΟΝ ΑΡΧΗΓΟ":"ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ";
+    document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":"ΑΡΧΗΓΟΣ"):ready?"ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ";
+    document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΠΑΤΗΣΕ ΓΙΑ ΣΥΝΕΧΕΙΑ":"ΕΤΟΙΜΑΣΟΥ ΓΙΑ ΜΑΧΗ"):target?(ready?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"";
+    document.getElementById("stepGateNote").textContent=scene.boss_encounter?(bossWon?"Ο φρουρός νικήθηκε. Πάτησε την εικόνα για να συνεχίσεις με τη Zelda.":"Δες την πιθανότητα νίκης παρακάτω. Μπορείς να επιτεθείς ή να αναβάλεις τη μάχη για να προετοιμαστείς.") :target?(ready?"Πάτησε πάνω στην εικόνα για να συνεχιστεί η ιστορία.":"Έχεις κάνει "+Math.min(storySceneSteps,target)+" από "+target+" βήματα. Όταν συμπληρωθούν, πάτησε την εικόνα."):"";
+    document.getElementById("storySceneCounter").textContent="";
+    document.getElementById("storyPrevBtn").hidden=true;
+    document.getElementById("storyNextBtn").hidden=true;
+    renderBossPanel();
+    renderChapterAccessGate(scene);
+  }
+  function advanceStoryScene(){
+    if (!isZeldaLoggedIn() && activeQuestIndex > 0) return false;
+    const quest=QUESTS[activeQuestIndex];
+    const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
+    const current=scenes[storySceneIndex];
+    if(!current || current.final_scene) return false;
+    if(current.boss_encounter){
+      const boss=(BATTLE_DATA.bosses||[]).find(b=>b.chapter===quest.chapter);
+      if(!boss || !(battleState.defeatedBosses||[]).includes(boss.id)) return false;
+    } else {
+      const target=Math.max(0,Number(current.step_target)||0);
+      if(!current.final_scene && (!target || storySceneSteps<target)) return false;
+    }
+    if(storySceneIndex>=scenes.length-1) return false;
+    if(!current.boss_encounter && !current.final_scene) storySceneSteps=Math.max(0,storySceneSteps-Math.max(0,Number(current.step_target)||0));
+    storySceneIndex++;
+    localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));queueGameStateSave();
+    localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));queueGameStateSave();
+    renderStoryScene();
+    applyPendingZeldaActivitySteps();
+    return true;
+  }
+  storySceneImage.addEventListener("click",advanceStoryScene);
+  storySceneImage.addEventListener("keydown",event=>{
+    if((event.key==="Enter" || event.key===" ") && advanceStoryScene()) event.preventDefault();
+  });
+  function calculateBossProbability(boss, useFairy){
+    const rules=BATTLE_DATA.rules || {};
+    const defeatedCount=(battleState.defeatedBosses || []).length;
+    let chance;
+    if(defeatedCount < (rules.intro_bosses_count || 2)){
+      chance=rules.intro_boss_base_probability || 85;
+    } else {
+      const current=Math.max(1,Math.min(20,Number(battleState.hearts)||1));
+      const missing=Math.max(0,(boss.heart_target||current)-current);
+      chance=(rules.fully_prepared_base_probability||90)-missing*(rules.missing_heart_penalty_points||3);
+      const checklist=boss.helpful_items||[];
+      checklist.forEach(item=>{
+        if(item.penalty>0 && !unlockedItemNames.has(item.id)) chance-=item.penalty;
+      });
+    }
+    if(useFairy && battleState.fairies>0) chance+=(rules.fairy_bonus_points_each||5);
+    return Math.max(rules.minimum_probability||10,Math.min(rules.maximum_probability||95,Math.round(chance)));
+  }
+
+  function renderBossPanel(){
+    const panel=document.getElementById("bossPanel");
+    if(!QUESTS.length || !BATTLE_DATA.bosses.length){panel.hidden=true;return;}
+    const quest=QUESTS[activeQuestIndex];
+    const currentScene=STORY_SCENES.filter(s=>s.chapter===quest.chapter)[storySceneIndex];
+    if(!currentScene || !currentScene.boss_encounter){panel.hidden=true;return;}
+    const boss=bossForChapter(quest.chapter);
+    if(!boss){panel.hidden=true;return;}
+    activeBoss=boss;
+    panel.hidden=false;
+    const bossImg=document.getElementById("bossImage");
+    const art=document.getElementById("bossArt");
+    const isStoryBossScene=!!currentScene.boss_encounter;
+    art.hidden=isStoryBossScene;
+    art.style.display=isStoryBossScene?"none":"";
+    document.getElementById("bossArtFallback").textContent=boss.name+" · ΣΤΙΓΜΙΟΤΥΠΟ ΕΚΚΡΕΜΕΙ";
+    bossImg.hidden=true;
+    bossImg.onerror=()=>{bossImg.hidden=true;art.classList.remove("has-image");};
+    bossImg.onload=()=>{bossImg.hidden=false;art.classList.add("has-image");};
+    bossImg.src=boss.image.replace("../","./");
+    document.getElementById("bossCurrentHearts").value=battleState.hearts;
+    document.getElementById("bossFairyCount").textContent=battleState.fairies;
+    document.getElementById("bossFairySummary").textContent=battleState.fairies;
+    document.getElementById("bossHeartSummary").textContent=battleState.hearts+" / "+boss.heart_target;
+    const checklist=document.getElementById("bossItemChecklist");
+    checklist.innerHTML=(boss.helpful_items||[]).map(item=>{
+      const checked=unlockedItemNames.has(item.id);
+      return '<label class="boss-check"><input type="checkbox" data-boss-item="'+escapeHtml(item.id)+'" '+(checked?'checked':'')+' /> <span>'+escapeHtml(item.name)+(item.penalty>0?' (−'+item.penalty+'%)':'')+'</span></label>';
+    }).join("");
+    const missing=(boss.helpful_items||[]).filter(i=>i.penalty>0&&!unlockedItemNames.has(i.id)).length;
+    document.getElementById("bossItemSummary").textContent=(boss.helpful_items||[]).filter(i=>unlockedItemNames.has(i.id)).length+" / "+(boss.helpful_items||[]).length;
+    const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
+    const chance=calculateBossProbability(boss,useFairy);
+    document.getElementById("bossProbability").textContent=chance+"%";
+    document.getElementById("bossProbabilityFill").style.width=chance+"%";
+    const early=(battleState.defeatedBosses||[]).length < (BATTLE_DATA.rules.intro_bosses_count||2);
+    document.getElementById("bossDifficultyNote").textContent=early
+      ? "Αρχική περίοδος: οι πρώτες δύο νίκες αρχηγών έχουν ίδια βασική δυσκολία για όλους. Οι ελλείψεις προαιρετικού εξοπλισμού δεν επιβάλλουν ποινή."
+      : "Η πιθανότητα υπολογίζεται από τις καρδιές που διαθέτεις και τις προαιρετικές ενισχύσεις που λείπουν. Τα απαραίτητα αντικείμενα του αυθεντικού μηχανισμού δεν αντικαθίστανται από ποσοστά.";
+    document.getElementById("bossFightBtn").disabled=false;
+    document.getElementById("bossFightBtn").textContent="ΞΕΚΙΝΑ ΤΗ ΜΑΧΗ";
+    document.getElementById("bossFairyMinus").disabled=battleState.fairies<=0;
+    document.getElementById("bossFairyPlus").disabled=battleState.fairies>=4;
+  }
+
+  function refreshBossChance(){
+    if(activeBoss) renderBossPanel();
+  }
+
+  document.getElementById("bossCurrentHearts").addEventListener("change",e=>{
+    battleState.hearts=Math.max(1,Math.min(20,Number(e.target.value)||1));saveBattleState();renderBossPanel();
+  });
+  document.getElementById("bossFairyPlus").addEventListener("click",()=>{battleState.fairies=Math.min(4,battleState.fairies+1);saveBattleState();renderBossPanel();});
+  document.getElementById("bossFairyMinus").addEventListener("click",()=>{battleState.fairies=Math.max(0,battleState.fairies-1);saveBattleState();renderBossPanel();});
+  document.getElementById("bossUseFairy").addEventListener("change",renderBossPanel);
+  document.getElementById("bossItemChecklist").addEventListener("change",e=>{
+    const input=e.target.closest("[data-boss-item]");
+    if(!input || input.disabled) return;
+    const item=(activeBoss.helpful_items||[]).find(i=>i.id===input.dataset.bossItem);
+    if(!item || item.penalty<=0) return;
+    if(input.checked) unlockedItemNames.add(item.id); else unlockedItemNames.delete(item.id);
+    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));queueGameStateSave();
+    renderInventory();renderBossPanel();
+  });
+  document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
+    battleState.deferred=true;saveBattleState();
+    const message=document.getElementById("bossMessage");
+    message.textContent="Η αναμέτρηση αναβλήθηκε. Μπορείς να συνεχίσεις την εξερεύνηση, να αναζητήσεις καρδιές και αντικείμενα και να επιστρέψεις όταν είσαι έτοιμος.";
+    message.classList.add("visible");
+    document.querySelector('[data-tab="missions"]').click();
+  });
+  document.getElementById("bossFightBtn").addEventListener("click",()=>{
+    if(!activeBoss) return;
+    const foughtBoss=activeBoss;
+    const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
+    const chance=calculateBossProbability(foughtBoss,useFairy);
+    if(useFairy){battleState.fairies=Math.max(0,battleState.fairies-1);battleState.usedFairies=(battleState.usedFairies||0)+1;document.getElementById("bossUseFairy").checked=false;}
+    const won=Math.random()*100<chance;
+    if(won){
+      if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);
+      battleState.retryFromHome=false;
+      saveBattleState();
+      const nextBoss=(BATTLE_DATA.bosses||[]).find(b=>b.chapter===foughtBoss.chapter && !battleState.defeatedBosses.includes(b.id));
+      if(nextBoss){
+        renderBossPanel();
+        const nextMessage=document.getElementById("bossMessage");
+        nextMessage.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Η επόμενη αναμέτρηση είναι με τον "+nextBoss.name+".";
+        nextMessage.classList.add("visible");
+      }else{
+        const message=document.getElementById("bossMessage");
+        message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε τη φωτογραφία του φρουρού για να ελευθερώσεις τη Zelda και να συνεχίσεις.";
+        message.classList.add("visible");
+        document.getElementById("bossFightBtn").disabled=true;
+        document.getElementById("bossFightBtn").textContent="ΝΙΚΗΘΗΚΕ";
+        document.getElementById("bossFairyCount").textContent=battleState.fairies;
+        renderStoryScene();
+      }
+    }else{
+      battleState.retryFromHome=true;
+      battleState.retryBossId=foughtBoss.id;
+      battleState.retryChapter=foughtBoss.chapter;
+      saveBattleState();
+      const message=document.getElementById("bossMessage");
+      message.textContent="ΗΤΤΑ. Ο Link ξυπνά στο σπίτι του. Οι προηγούμενες αποστολές, καρδιές και αντικείμενα διατηρούνται, αλλά πρέπει να επαναλάβει την ίδια αποστολή πριν δοκιμάσει ξανά.";
+      message.classList.add("visible");
+      document.getElementById("bossFairyCount").textContent=battleState.fairies;
+      renderBossPanel();
+      message.textContent="ΗΤΤΑ. Ο Link ξυπνά στο σπίτι του. Οι προηγούμενες αποστολές, καρδιές και αντικείμενα διατηρούνται, αλλά πρέπει να επαναλάβει την ίδια αποστολή πριν δοκιμάσει ξανά.";
+      message.classList.add("visible");
+    }
+    renderInventory();
+  });
+  async function loadBattleAndScenes(){
+    try{
+      const [battleResponse,sceneResponse]=await Promise.all([fetch(BATTLE_DATA_URL,{cache:"no-cache"}),fetch(STORY_SCENES_URL,{cache:"no-cache"})]);
+      if(!battleResponse.ok) throw new Error("battle data HTTP "+battleResponse.status);
+      if(!sceneResponse.ok) throw new Error("story scenes HTTP "+sceneResponse.status);
+      BATTLE_DATA=await battleResponse.json();
+      const sceneData=await sceneResponse.json();
+      STORY_SCENES=(sceneData.chapters||[]).flatMap(ch=>(ch.scenes||[]).map(scene=>({...scene,chapter:ch.chapter,chapter_title:ch.title,location:ch.location,world:ch.world})));
+      renderInventory();
+      renderStoryScene();renderBossPanel();
+    }catch(error){console.error("Zelda Traveler battle/story load error",error);}
+  }
+  window.ZeldaTraveler=window.ZeldaTraveler||{};
+  window.ZeldaTraveler.getBattleState=()=>JSON.parse(JSON.stringify(battleState));
+  window.ZeldaTraveler.getStorySceneProgress=()=>({sceneIndex:storySceneIndex,steps:storySceneSteps});
+  window.ZeldaTraveler.getCurrentStoryScene=()=>{const q=QUESTS[activeQuestIndex];const s=q?STORY_SCENES.filter(x=>x.chapter===q.chapter)[Math.min(storySceneIndex,Math.max(0,STORY_SCENES.filter(x=>x.chapter===q.chapter).length-1))]:null;return s?JSON.parse(JSON.stringify(s)):null;};
+  function zeldaLocalDate(){
+    const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Athens",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    const part=name=>parts.find(item=>item.type===name)?.value||"00";
+    return part("year")+"-"+part("month")+"-"+part("day");
+  }
+  function applyPendingZeldaActivitySteps(){
+    if(!QUESTS.length || !STORY_SCENES.length) return;
+    const day=zeldaLocalDate();
+    const dayKey=zeldaAppliedKey("day"),stepsKey=zeldaAppliedKey("steps");
+    const savedDay=localStorage.getItem(dayKey);
+    let applied=savedDay===day?Math.max(0,Number(localStorage.getItem(stepsKey)||0)):0;
+    if(savedDay!==day){
+      localStorage.setItem(dayKey,day);queueGameStateSave();
+      localStorage.setItem(stepsKey,"0");queueGameStateSave();
+    }
+    let remaining=Math.max(0,latestZeldaTodaySteps-applied);
+    while(remaining>0){
+      const quest=QUESTS[activeQuestIndex];
+      if(!quest) break;
+      const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
+      const scene=scenes[storySceneIndex];
+      if(!scene || scene.boss_encounter || scene.final_scene) break;
+      const target=Math.max(0,Number(scene.step_target)||0);
+      if(!target) break;
+      const available=Math.max(0,target-storySceneSteps);
+      if(!available) break;
+      const amount=Math.min(remaining,available);
+      if(!window.ZeldaTraveler.addSteps(amount)) break;
+      applied+=amount;
+      remaining-=amount;
+      localStorage.setItem(stepsKey,String(applied));queueGameStateSave();
+      // The player still advances the story manually after the scene unlocks.
+      break;
+    }
+  }
+  async function zeldaActivityRequest(action,payload,token){
+    const response=await fetch(ACTIVITY_SYNC_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+(token||"")},
+      cache:"no-store",
+      body:JSON.stringify({action,...(payload||{})})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok || data.ok===false || data.error) {
+      const error=new Error(data.error||("Σφάλμα σύνδεσης ("+response.status+")."));
+      error.status=response.status;
+      error.payload=data;
+      throw error;
+    }
+    return data;
+  }
+
+  function renderZeldaAccount(player){
+    const form=document.getElementById("zeldaAccountForm"),active=document.getElementById("zeldaAccountActive"),status=document.getElementById("zeldaAccountStatus");
+    if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+player.name;status.textContent="Ο λογαριασμός σου είναι ενεργός. Η πρόοδος και τα βήματά σου συνδέονται με αυτόν τον λογαριασμό.";}
+    else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Ως επισκέπτης μπορείς να ολοκληρώσεις το πρώτο κεφάλαιο. Για τη συνέχεια απαιτείται δωρεάν λογαριασμός.";}
+    renderMissions();
+    renderChapterAccessGate(STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter || 1))[storySceneIndex]);
+  }
+  function updateZeldaCredentialField(){
+    const mode=document.getElementById("zeldaCredentialType").value,input=document.getElementById("zeldaPlayerPin"),label=document.getElementById("zeldaCredentialLabel");
+    if(mode==="pin"){label.textContent="PIN (4–8 ψηφία)";input.inputMode="numeric";input.pattern="[0-9]*";input.maxLength=8;input.minLength=4;input.placeholder="4–8 ψηφία";}
+    else{label.textContent="Κωδικός πρόσβασης (6–20 χαρακτήρες)";input.removeAttribute("inputmode");input.removeAttribute("pattern");input.maxLength=20;input.minLength=6;input.placeholder="6–20 χαρακτήρες";}
+  }
+  document.getElementById("zeldaCredentialType").addEventListener("change",updateZeldaCredentialField);
+  async function zeldaAccountSubmit(action){
+    const name=document.getElementById("zeldaPlayerName").value.trim(),credential=document.getElementById("zeldaPlayerPin").value,credentialType=document.getElementById("zeldaCredentialType").value,status=document.getElementById("zeldaAccountStatus");
+    document.getElementById("zeldaPlayerPin").autocomplete=action==="registerZeldaPlayer"?"new-password":"current-password";
+    status.dataset.error="";status.textContent=action==="registerZeldaPlayer"?"Δημιουργία λογαριασμού...":"Έλεγχος στοιχείων...";
+    try{
+      const data=await zeldaActivityRequest(action,{name,credential,credentialType},"");
+      if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");
+      localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);
+      document.getElementById("zeldaPlayerPin").value="";
+      renderZeldaAccount(data.player);
+      await initializeZeldaCloudState();
+      renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
+      await syncZeldaActivitySteps();
+    }
+    catch(error){status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
+  }
+  async function initializeZeldaPlayer(){
+    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    if(!token){renderZeldaAccount(null);restoreZeldaGuestProgress();return;}
+    try{
+      const data=await zeldaActivityRequest("zeldaPlayerMe",{},token);
+      renderZeldaAccount(data.player);
+      await initializeZeldaCloudState();
+    }catch(error){
+      localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
+      renderZeldaAccount(null);
+      restoreZeldaGuestProgress();
+      document.getElementById("zeldaAccountStatus").textContent=error.message||"Συνδέσου ξανά με το όνομα και το PIN σου.";
+    }
+  }
+  updateZeldaCredentialField();
+  document.getElementById("chapterGateRegisterBtn").addEventListener("click",()=>openZeldaAccountSettings("register"));
+  document.getElementById("chapterGateLoginBtn").addEventListener("click",()=>openZeldaAccountSettings("login"));
+  document.getElementById("chapterGateReplayBtn").addEventListener("click",replayZeldaFirstChapter);
+  document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
+  document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>zeldaAccountSubmit("registerZeldaPlayer"));
+  document.getElementById("zeldaLoginBtn").addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
+  document.getElementById("zeldaResetProgressBtn").addEventListener("click", resetZeldaGameProgress);
+  document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
+    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    if(token){await saveZeldaCloudStateNow();try{await zeldaActivityRequest("logoutZeldaPlayer",{},token);}catch(_){}}
+    localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
+    zeldaCloudVersion=0;
+    renderZeldaAccount(null);
+    restoreZeldaGuestProgress();
+    latestZeldaTodaySteps=0;stepsDisplay.textContent="—";
+    const status=document.getElementById("activitySyncStatus");if(status)status.textContent="Συνδέσου ξανά για τα προσωπικά σου βήματα.";
+  });
+  document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
+    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);if(!token){alert("Συνδέσου πρώτα στον λογαριασμό Zelda.");return;}
+    const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";
+    try{const data=await zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");location.href="seemsfunnyactivity://zelda-connect?code="+data.pairCode;button.textContent="Άνοιγμα Activity APK...";}
+    catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση Activity APK";button.disabled=false;},2500);}
+  });
+
+  async function syncZeldaActivitySteps(){
+    if(zeldaActivitySyncBusy) return;
+    const playerToken=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    if(!playerToken)return;
+    zeldaActivitySyncBusy=true;
+    try{
+      const data=await zeldaActivityRequest("zeldaPlayerSteps",{},playerToken);
+      const today=zeldaLocalDate();
+      const row=(data.days||[]).find(item=>item.activity_date===today);
+      latestZeldaTodaySteps=Math.max(0,Math.floor(Number(row&&row.steps)||0));
+      stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
+      const status=document.getElementById("activitySyncStatus");
+      if(status) status.textContent="Λογαριασμός Zelda · "+new Date().toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"});
+      applyPendingZeldaActivitySteps();
+    }catch(error){
+      const status=document.getElementById("activitySyncStatus");
+      if(status) status.textContent=error.message||"Αποτυχία λήψης βημάτων από Activity";
+      if(error.status===401){localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);renderZeldaAccount(null);}
+    }finally{zeldaActivitySyncBusy=false;}
+  }
+  async function initializeZeldaActivity(){
+    if(localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)) await syncZeldaActivitySteps();
+    else {
+      const status=document.getElementById("activitySyncStatus");
+      if(status) status.textContent="Συνδέσου στον λογαριασμό Zelda για να εμφανιστούν τα προσωπικά σου βήματα.";
+    }
+  }
+
+  window.ZeldaTraveler.addSteps=delta=>{
+    if (!isZeldaLoggedIn() && activeQuestIndex > 0) return false;
+    const amount=Math.max(0,Math.floor(Number(delta)||0));
+    if(!amount || !STORY_SCENES.length) return false;
+    const currentChapter=QUESTS[activeQuestIndex] ? QUESTS[activeQuestIndex].chapter : 1;
+    const scenes=STORY_SCENES.filter(s=>s.chapter===currentChapter);
+    if(!scenes.length) return false;
+    if(scenes[storySceneIndex] && scenes[storySceneIndex].boss_encounter) return false;
+    const currentTarget=Math.max(0,Number(scenes[storySceneIndex] && scenes[storySceneIndex].step_target)||0);
+    if(!currentTarget) return false;
+    storySceneSteps=Math.min(currentTarget,storySceneSteps+amount);
+    localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));queueGameStateSave();
+    localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));queueGameStateSave();
+    renderStoryScene();
+    return true;
+  };
+  window.ZeldaTraveler.setHearts=value=>{battleState.hearts=Math.max(1,Math.min(20,Number(value)||1));saveBattleState();renderBossPanel();};
+  window.ZeldaTraveler.addFairy=()=>{battleState.fairies=Math.min(4,battleState.fairies+1);saveBattleState();renderInventory();renderBossPanel();};
+  window.ZeldaTraveler.unlockBossItem=id=>{unlockedItemNames.add(id);localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));queueGameStateSave();renderInventory();renderBossPanel();};
+
+  let QUESTS = [];
+  let QUEST_DATA = { optional_checklist: [] };
+  let activeQuestIndex = 0;
+
+  const stepsDisplay = document.getElementById("stepsDisplay");
+  const goalDisplay = document.getElementById("goalDisplay");
+  const stageDisplay = document.getElementById("stageDisplay");
+  const linkMarker = document.getElementById("linkMarker");
+  const routeLine = document.getElementById("routeLine");
+  const questBannerText = document.getElementById("questBannerText");
+  const storyLine1 = document.getElementById("storyLine1");
+  const storyLine2 = document.getElementById("storyLine2");
+  const missionTitle = document.getElementById("missionTitle");
+  const missionDesc = document.getElementById("missionDesc");
+  const unlockedItemsStrip = document.getElementById("unlockedItemsStrip");
+  const inventoryArt = document.getElementById("inventoryArt");
+  const mainMissionList = document.getElementById("mainMissionList");
+  const sideMissionList = document.getElementById("sideMissionList");
+  const mapPositionStatus = document.getElementById("mapPositionStatus");
+  const unlockedItemNames = new Set(JSON.parse(localStorage.getItem("zeldaTravelerUnlockedItems") || "[]"));
+  const completedMissionSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedMissionSteps") || "[]"));
+  const completedOptionalSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedOptionalSteps") || "[]"));
+
+  const ZELDA_GUEST_STATE_KEY = "zeldaTravelerGuestProgressV1";
+  let zeldaCloudVersion = 0;
+  let zeldaCloudSaveTimer = null;
+  let zeldaCloudSaveBusy = false;
+  let zeldaCloudSaveQueued = false;
+  let applyingZeldaCloudState = false;
+  function isZeldaLoggedIn() {
+    return !!localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY) && activeZeldaPlayerId !== "legacy";
+  }
+  function captureZeldaGameState(guestOnly = false) {
+    const chapter = guestOnly ? 1 : Math.max(1, Number(QUESTS[activeQuestIndex]?.chapter) || 1);
+    const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
+    const sceneIndex = guestOnly && firstChapterScenes.length
+      ? Math.min(storySceneIndex, firstChapterScenes.length - 1)
+      : storySceneIndex;
+    const dayKey = zeldaAppliedKey("day");
+    const stepsKey = zeldaAppliedKey("steps");
+    return {
+      schemaVersion: 1,
+      chapter,
+      activeQuestIndex: guestOnly ? 0 : activeQuestIndex,
+      storySceneIndex: Math.max(0, Number(sceneIndex) || 0),
+      storySceneSteps: Math.max(0, Number(storySceneSteps) || 0),
+      battleState: JSON.parse(JSON.stringify(battleState)),
+      unlockedItems: [...unlockedItemNames],
+      completedMissionSteps: [...completedMissionSteps],
+      completedOptionalSteps: [...completedOptionalSteps],
+      activityApplied: {
+        day: localStorage.getItem(dayKey) || "",
+        steps: Math.max(0, Number(localStorage.getItem(stepsKey) || 0))
+      }
+    };
+  }
+  function writeZeldaGameState(state) {
+    if (!state || typeof state !== "object") return;
+    applyingZeldaCloudState = true;
+    try {
+      const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
+      const requestedIndex = Math.max(0, Math.floor(Number(state.activeQuestIndex) || 0));
+      activeQuestIndex = isZeldaLoggedIn() ? Math.min(QUESTS.length - 1, requestedIndex) : 0;
+      storySceneIndex = Math.max(0, Math.floor(Number(state.storySceneIndex) || 0));
+      if (firstChapterScenes.length && activeQuestIndex === 0) storySceneIndex = Math.min(storySceneIndex, firstChapterScenes.length - 1);
+      storySceneSteps = Math.max(0, Math.floor(Number(state.storySceneSteps) || 0));
+      if (state.battleState && typeof state.battleState === "object") {
+        battleState = {
+          hearts: Math.max(1, Math.min(20, Number(state.battleState.hearts) || 3)),
+          fairies: Math.max(0, Math.min(4, Number(state.battleState.fairies) || 0)),
+          usedFairies: Math.max(0, Number(state.battleState.usedFairies) || 0),
+          defeatedBosses: Array.isArray(state.battleState.defeatedBosses) ? state.battleState.defeatedBosses.filter(x => typeof x === "string") : [],
+          retryFromHome: !!state.battleState.retryFromHome,
+          deferred: !!state.battleState.deferred,
+          ...(state.battleState.retryBossId ? {retryBossId:String(state.battleState.retryBossId)} : {}),
+          ...(state.battleState.retryChapter ? {retryChapter:Number(state.battleState.retryChapter)} : {})
+        };
+      }
+      const replaceSet = (target, values) => {
+        target.clear();
+        if (Array.isArray(values)) values.filter(x => typeof x === "string").forEach(x => target.add(x));
+      };
+      replaceSet(unlockedItemNames, state.unlockedItems);
+      replaceSet(completedMissionSteps, state.completedMissionSteps);
+      replaceSet(completedOptionalSteps, state.completedOptionalSteps);
+      localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
+      localStorage.setItem("zeldaTravelerStorySceneIndex", String(storySceneIndex));
+      localStorage.setItem("zeldaTravelerStorySceneSteps", String(storySceneSteps));
+      localStorage.setItem("zeldaTravelerUnlockedItems", JSON.stringify([...unlockedItemNames]));queueGameStateSave();
+      localStorage.setItem("zeldaTravelerCompletedMissionSteps", JSON.stringify([...completedMissionSteps]));queueGameStateSave();
+      localStorage.setItem("zeldaTravelerCompletedOptionalSteps", JSON.stringify([...completedOptionalSteps]));
+      const applied = state.activityApplied || {};
+      localStorage.setItem(zeldaAppliedKey("day"), String(applied.day || ""));
+      localStorage.setItem(zeldaAppliedKey("steps"), String(Math.max(0, Number(applied.steps) || 0)));
+    } finally {
+      applyingZeldaCloudState = false;
+    }
+    renderQuest();
+    renderInventory();
+    renderMissions();
+    renderStoryScene();
+    renderBossPanel();
+  }
+  function storeZeldaGuestProgress() {
+    if (isZeldaLoggedIn() || applyingZeldaCloudState) return;
+    const state = captureZeldaGameState(true);
+    localStorage.setItem(ZELDA_GUEST_STATE_KEY, JSON.stringify(state));
+  }
+  function restoreZeldaGuestProgress() {
+    let state = null;
+    try { state = JSON.parse(localStorage.getItem(ZELDA_GUEST_STATE_KEY) || "null"); } catch (_) {}
+    if (state) writeZeldaGameState(state);
+    else {
+      activeQuestIndex = 0;
+      storeZeldaGuestProgress();
+    }
+    activeQuestIndex = 0;
+    renderQuest();
+    renderMissions();
+    renderStoryScene();
+  }
+  async function saveZeldaCloudStateNow() {
+    const token = localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    if (!token || !isZeldaLoggedIn() || applyingZeldaCloudState) return;
+    if (zeldaCloudSaveBusy) { zeldaCloudSaveQueued = true; return; }
+    zeldaCloudSaveBusy = true;
+    try {
+      const result = await zeldaActivityRequest("zeldaSaveGameState", {
+        state: captureZeldaGameState(false),
+        expectedVersion: zeldaCloudVersion
+      }, token);
+      zeldaCloudVersion = Number(result.version) || zeldaCloudVersion;
+      const status = document.getElementById("zeldaAccountStatus");
+      if (status && !status.dataset.error) status.textContent = "Η πρόοδός σου αποθηκεύτηκε και συγχρονίζεται σε όλες τις συσκευές.";
+    } catch (error) {
+      if (error.status === 409) {
+        let latest = error.payload && error.payload.state ? error.payload : null;
+        if (!latest) {
+          try { latest = await zeldaActivityRequest("zeldaGetGameState", {}, token); } catch (_) {}
+        }
+        if (latest && latest.state) {
+          zeldaCloudVersion = Number(latest.version) || 0;
+          writeZeldaGameState(latest.state);
+          const status = document.getElementById("zeldaAccountStatus");
+          if (status) status.textContent = "Υπήρχε νεότερη πρόοδος σε άλλη συσκευή. Φορτώθηκε η πιο πρόσφατη αποθήκευση.";
+        }
+      } else {
+        const status = document.getElementById("zeldaAccountStatus");
+        if (status) { status.dataset.error = "1"; status.textContent = "Δεν αποθηκεύτηκε η πρόοδος στο cloud: " + (error.message || "Έλεγξε τη σύνδεσή σου."); }
+      }
+    } finally {
+      zeldaCloudSaveBusy = false;
+      if (zeldaCloudSaveQueued) {
+        zeldaCloudSaveQueued = false;
+        scheduleZeldaCloudSave();
+      }
+    }
+  }
+  async function resetZeldaGameProgress() {
+    const token = localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    if (!token || !isZeldaLoggedIn()) {
+      alert("Για επαναφορά προόδου πρέπει πρώτα να συνδεθείς στον λογαριασμό Zelda.");
+      return;
+    }
+    const confirmed = window.confirm(
+      "Να γίνει πλήρης επαναφορά της προόδου Zelda;\n\n" +
+      "Θα μηδενιστούν κεφάλαια, σκηνές, αποστολές, αντικείμενα, αρχηγοί και βήματα που έχουν ήδη πιστωθεί στο παιχνίδι.\n\n" +
+      "Ο λογαριασμός, η σύνδεση Activity APK και το ιστορικό βημάτων θα διατηρηθούν. Η ενέργεια δεν αναιρείται."
+    );
+    if (!confirmed) return;
+
+    const button = document.getElementById("zeldaResetProgressBtn");
+    const status = document.getElementById("zeldaAccountStatus");
+    button.disabled = true;
+    button.textContent = "Επαναφορά...";
+    try {
+      // Refresh today's source total first. It remains in the activity history,
+      // but the already-recorded total will not be credited a second time.
+      const activityData = await zeldaActivityRequest("zeldaPlayerSteps", {}, token);
+      const today = zeldaLocalDate();
+      const todayRow = (activityData.days || []).find(item => item.activity_date === today);
+      latestZeldaTodaySteps = Math.max(0, Math.floor(Number(todayRow && todayRow.steps) || 0));
+      stepsDisplay.textContent = latestZeldaTodaySteps.toLocaleString("el-GR");
+      if (zeldaCloudSaveTimer) {
+        clearTimeout(zeldaCloudSaveTimer);
+        zeldaCloudSaveTimer = null;
+      }
+      while (zeldaCloudSaveBusy) {
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+      zeldaCloudSaveQueued = false;
+
+      activeQuestIndex = 0;
+      storySceneIndex = 0;
+      storySceneSteps = 0;
+      battleState = {
+        hearts: 3, fairies: 0, usedFairies: 0,
+        defeatedBosses: [], retryFromHome: false, deferred: false
+      };
+      unlockedItemNames.clear();
+      completedMissionSteps.clear();
+      completedOptionalSteps.clear();
+
+      localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
+      localStorage.setItem("zeldaTravelerStorySceneIndex", "0");
+      localStorage.setItem("zeldaTravelerStorySceneSteps", "0");
+      localStorage.setItem("zeldaTravelerUnlockedItems", "[]");
+      localStorage.setItem("zeldaTravelerCompletedMissionSteps", "[]");
+      localStorage.setItem("zeldaTravelerCompletedOptionalSteps", "[]");
+
+      // Keep all Health Connect / Activity records intact and mark today's
+      // already-synced steps as seen, so they cannot refill the reset progress.
+      localStorage.setItem(zeldaAppliedKey("day"), zeldaLocalDate());
+      localStorage.setItem(zeldaAppliedKey("steps"), String(latestZeldaTodaySteps));
+
+      renderQuest();
+      renderInventory();
+      renderMissions();
+      renderStoryScene();
+      renderBossPanel();
+
+      const result = await zeldaActivityRequest("zeldaSaveGameState", {
+        state: captureZeldaGameState(false),
+        expectedVersion: zeldaCloudVersion
+      }, token);
+      zeldaCloudVersion = Number(result.version) || zeldaCloudVersion;
+      status.dataset.error = "";
+      status.textContent = "Η πρόοδος μηδενίστηκε και αποθηκεύτηκε στο cloud. Ο λογαριασμός και το ιστορικό βημάτων παραμένουν ανέπαφα.";
+    } catch (error) {
+      status.dataset.error = "1";
+      status.textContent = "Δεν επιβεβαιώθηκε η αποθήκευση της επαναφοράς: " + (error.message || "Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.");
+      if (error.status === 409) {
+        try {
+          const latest = await zeldaActivityRequest("zeldaGetGameState", {}, token);
+          if (latest.state) {
+            zeldaCloudVersion = Number(latest.version) || 0;
+            writeZeldaGameState(latest.state);
+            status.textContent = "Υπήρξε αλλαγή προόδου από άλλη συσκευή. Φορτώθηκε η νεότερη αποθήκευση· δοκίμασε ξανά την επαναφορά.";
+          }
+        } catch (_) {}
+      }
+    } finally {
+      button.disabled = false;
+      button.textContent = "Επαναφορά προόδου";
+    }
+  }
+
+  function scheduleZeldaCloudSave() {
+    if (applyingZeldaCloudState) return;
+    if (!isZeldaLoggedIn()) { storeZeldaGuestProgress(); return; }
+    if (zeldaCloudSaveTimer) clearTimeout(zeldaCloudSaveTimer);
+    zeldaCloudSaveTimer = setTimeout(() => {
+      zeldaCloudSaveTimer = null;
+      saveZeldaCloudStateNow();
+    }, 650);
+  }
+  function queueGameStateSave() { scheduleZeldaCloudSave(); }
+  async function initializeZeldaCloudState() {
+    const token = localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    if (!token || !isZeldaLoggedIn()) return;
+    const remote = await zeldaActivityRequest("zeldaGetGameState", {}, token);
+    if (remote.state) {
+      zeldaCloudVersion = Number(remote.version) || 0;
+      writeZeldaGameState(remote.state);
+      const status = document.getElementById("zeldaAccountStatus");
+      if (status) status.textContent = "Η πρόοδός σου φορτώθηκε από το cloud και είναι διαθέσιμη σε όλες τις συσκευές.";
+    } else {
+      let guest = null;
+      try { guest = JSON.parse(localStorage.getItem(ZELDA_GUEST_STATE_KEY) || "null"); } catch (_) {}
+      const initial = guest || captureZeldaGameState(false);
+      zeldaCloudVersion = 0;
+      writeZeldaGameState(initial);
+      await saveZeldaCloudStateNow();
+    }
+  }
+  async function syncZeldaCloudStateIfNewer() {
+    const token = localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    if (!token || !isZeldaLoggedIn() || document.visibilityState !== "visible" ||
+        zeldaCloudSaveBusy || zeldaCloudSaveTimer) return;
+    try {
+      const remote = await zeldaActivityRequest("zeldaGetGameState", {}, token);
+      const version = Number(remote.version) || 0;
+      if (remote.state && version > zeldaCloudVersion) {
+        zeldaCloudVersion = version;
+        writeZeldaGameState(remote.state);
+        const status = document.getElementById("zeldaAccountStatus");
+        if (status) status.textContent = "Η νεότερη πρόοδος από άλλη συσκευή συγχρονίστηκε.";
+      }
+    } catch (_) {}
+  }
+  function replayZeldaFirstChapter() {
+    if (isZeldaLoggedIn()) return false;
+    activeQuestIndex = 0;
+    storySceneIndex = 0;
+    storySceneSteps = 0;
+    battleState = {hearts:3,fairies:0,usedFairies:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+    unlockedItemNames.clear();
+    completedMissionSteps.clear();
+    completedOptionalSteps.clear();
+    localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
+    localStorage.setItem("zeldaTravelerStorySceneIndex", "0");
+    localStorage.setItem("zeldaTravelerStorySceneSteps", "0");
+    localStorage.setItem("zeldaTravelerUnlockedItems", "[]");
+    localStorage.setItem("zeldaTravelerCompletedMissionSteps", "[]");
+    localStorage.setItem("zeldaTravelerCompletedOptionalSteps", "[]");
+    queueGameStateSave();
+    renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
+    return true;
+  }
+  function renderChapterAccessGate(scene) {
+    const gate = document.getElementById("chapterAccessGate");
+    if (!gate) return;
+    const quest = QUESTS[activeQuestIndex];
+    const chapter = Number(quest?.chapter) || 1;
+    const chapterScenes = STORY_SCENES.filter(item => item.chapter === chapter);
+    const isChapterEnd = !!scene && (!!scene.final_scene || storySceneIndex >= chapterScenes.length - 1);
+    const loggedIn = isZeldaLoggedIn();
+    const showGuestGate = isChapterEnd && chapter === 1 && !loggedIn;
+    const showMemberGate = isChapterEnd && loggedIn && activeQuestIndex < QUESTS.length - 1;
+    gate.hidden = !showGuestGate && !showMemberGate;
+    if (!gate.hidden) {
+      document.getElementById("chapterAccessTitle").textContent = "ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΚΕΦΑΛΑΙΟ " + String(chapter).padStart(2, "0");
+      document.getElementById("chapterAccessText").textContent = showGuestGate
+        ? "Η συνέχεια της περιπέτειας ξεκλειδώνει με δωρεάν λογαριασμό. Η πρόοδός σου στο πρώτο κεφάλαιο θα μεταφερθεί αυτόματα και θα είναι διαθέσιμη από κάθε συσκευή."
+        : "Η πρόοδός σου αποθηκεύεται στον λογαριασμό σου. Μπορείς να συνεχίσεις την περιπέτεια από οποιαδήποτε συσκευή.";
+    }
+    document.getElementById("chapterAccessGuestActions").hidden = !showGuestGate;
+    document.getElementById("chapterAccessMemberActions").hidden = !showMemberGate;
+    if (showMemberGate) {
+      document.getElementById("chapterGateContinueBtn").textContent = "ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ " + String(chapter + 1).padStart(2, "0");
+    }
+  }
+  function openZeldaAccountSettings(mode) {
+    const settingsButton = document.querySelector('.nav-btn[data-tab="settings"]');
+    if (settingsButton) settingsButton.click();
+    if (mode === "pin" || mode === "password") {
+      document.getElementById("zeldaCredentialType").value = mode;
+      updateZeldaCredentialField();
+    }
+    document.getElementById("zeldaPlayerName").focus();
+    document.getElementById("zeldaAccountStatus").textContent = mode === "register"
+      ? "Δημιούργησε δωρεάν λογαριασμό για να ξεκλειδώσεις τη συνέχεια."
+      : mode === "login"
+        ? "Συνδέσου στον λογαριασμό σου για να συνεχίσεις την πρόοδό σου."
+        : "Σύνδεση και εγγραφή λογαριασμού Zelda.";
+  }
+  async function goToZeldaQuest(index) {
+    if (!isZeldaLoggedIn() && index > 0) {
+      openZeldaAccountSettings("register");
+      return false;
+    }
+    if (index < 0 || index >= QUESTS.length) return false;
+    activeQuestIndex = index;
+    storySceneIndex = 0;
+    storySceneSteps = 0;
+    localStorage.setItem("zeldaTravelerStorySceneIndex", "0");
+    localStorage.setItem("zeldaTravelerStorySceneSteps", "0");
+    renderQuest();
+    renderStoryScene();
+    renderBossPanel();
+    queueGameStateSave();
+    return true;
+  }
+
+  function renderQuest() {
+    if (!QUESTS.length) return;
+    if (!isZeldaLoggedIn() && activeQuestIndex > 0) activeQuestIndex = 0;
+    const quest = QUESTS[activeQuestIndex];
+
+    stepsDisplay.textContent = "—";
+    goalDisplay.textContent = "Προορισμός: " + quest.target_name;
+    stageDisplay.textContent = String(quest.chapter).padStart(2, "0");
+    questBannerText.textContent = quest.banner;
+    storyLine1.textContent = quest.story_line_1;
+    storyLine2.textContent = quest.story_line_2;
+
+    // The map marker is only displayed after a real position is supplied by the progress adapter.
+    routeLine.setAttribute("points", "");
+
+    document.getElementById("prevQuestBtn").disabled = activeQuestIndex === 0;
+    document.getElementById("nextQuestBtn").disabled = activeQuestIndex === QUESTS.length - 1;
+    renderStoryScene();
+    applyPendingZeldaActivitySteps();
+  }
+
+  document.getElementById("storyPrevBtn").addEventListener("click",()=>{
+    if(storySceneIndex>0){storySceneIndex--;localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));queueGameStateSave();renderStoryScene();}
+  });
+  // The visible "Επόμενη" control must use the same progression gate as tapping the scene.
+  // Never increment the scene index directly: advanceStoryScene validates required steps
+  // (or a defeated boss) before revealing the next part of the story.
+  document.getElementById("storyNextBtn").addEventListener("click",()=>{
+    advanceStoryScene();
+  });
+
+  function renderInventory() {
+    if (!QUESTS.length) return;
+    const battleItems=(BATTLE_DATA.bosses||[]).flatMap(boss=>boss.helpful_items||[]);
+    const itemLabels=new Map(battleItems.map(item=>[item.id,item.name]));
+    const allItems=[...new Set([...QUESTS.flatMap(q=>q.major_items||[]),...battleItems.map(item=>item.id)])];
+    unlockedItemsStrip.innerHTML=allItems.map(item=>{
+      const unlocked=unlockedItemNames.has(item);
+      const label=itemLabels.get(item)||item;
+      return '<span class="item-pill '+(unlocked?'unlocked':'locked')+'">'+(unlocked?'✦ ':'🔒 ')+escapeHtml(label)+'</span>';
+    }).join("");
+    if(battleState.fairies>0){
+      unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧚 Fairy × '+battleState.fairies+'</span>';
+    }
+    inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0 || battleState.fairies>0);
+  }
+  function renderMissions() {
+    if (!QUESTS.length) return;
+    mainMissionList.innerHTML = QUESTS.map((quest, index) => {
+      if (index > 0 && !isZeldaLoggedIn()) {
+        return '<div class="mission-locked"><strong>🔒 ' + escapeHtml(quest.banner) + '</strong>Το κεφάλαιο ξεκλειδώνει μετά από δωρεάν εγγραφή ή σύνδεση.</div>';
+      }
+      const items = (quest.major_items || []).map(item =>
+        '<span class="mission-item-tag">' + escapeHtml(item) + '</span>'
+      ).join("");
+      const events = (quest.required_events || []).map(event =>
+        '<span class="mission-item-tag">' + escapeHtml(event.replaceAll("_", " ")) + '</span>'
+      ).join("");
+      let detailedSteps = "";
+      if (Array.isArray(quest.missions) && quest.missions.length) {
+        const mainSteps = quest.missions.filter(step => step.kind === "main");
+        const optionalSteps = quest.missions.filter(step => step.kind === "optional");
+        const done = quest.missions.filter(step => completedMissionSteps.has(step.id)).length;
+        const total = quest.missions.length;
+        const pct = total ? Math.round(done / total * 100) : 0;
+        const renderStep = step => {
+          const checked = completedMissionSteps.has(step.id);
+          const rewards = (step.rewards || []).length
+            ? '<div class="mission-step-reward">ΑΝΤΑΜΟΙΒΗ: ' + step.rewards.map(escapeHtml).join(" · ") + '</div>'
+            : "";
+          return '<article class="mission-step' + (checked ? ' is-complete' : '') + '">' +
+            '<div class="mission-step-head">' +
+              '<input type="checkbox" data-mission-step="' + escapeHtml(step.id) + '"' + (checked ? ' checked' : '') + ' aria-label="Σήμανση ολοκλήρωσης: ' + escapeHtml(step.title) + '">' +
+              '<div><div class="mission-step-title">' + escapeHtml(step.title) + '</div>' +
+              '<div class="mission-step-location">' + escapeHtml(step.location || "") + '</div></div>' +
+            '</div>' +
+            '<p class="mission-step-story">' + escapeHtml(step.story) + '</p>' +
+            '<p class="mission-step-route"><strong>ΑΠΟΣΤΟΛΗ:</strong> ' + escapeHtml(step.route || step.completion || "Συνέχισε την ιστορία.") + '</p>' +
+            rewards + '</article>';
+        };
+        detailedSteps =
+          '<div class="mission-progress"><div class="mission-progress-label"><span>ΠΡΟΟΔΟΣ ΚΕΦΑΛΑΙΟΥ</span><span data-mission-progress-label="' + escapeHtml(quest.id) + '">' + done + ' / ' + total + '</span></div>' +
+          '<div class="mission-progress-track"><div class="mission-progress-fill" data-mission-progress-fill="' + escapeHtml(quest.id) + '" style="width:' + pct + '%"></div></div></div>' +
+          (quest.chapter_scope_note ? '<p>' + escapeHtml(quest.chapter_scope_note) + '</p>' : '') +
+          '<div class="mission-step-group-title">ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ · ΔΙΑΣΩΣΗ ZELDA</div>' +
+          '<div class="mission-step-list">' + mainSteps.map(renderStep).join("") + '</div>' +
+          '<div class="mission-step-group-title">ΠΡΟΑΙΡΕΤΙΚΗ ΣΥΛΛΟΓΗ · ΠΛΗΡΗΣ ΠΡΟΕΤΟΙΜΑΣΙΑ 100%</div>' +
+          '<div class="mission-step-list">' + optionalSteps.map(renderStep).join("") + '</div>';
+      }
+      return '<details class="mission-chapter"' + (index === 0 ? ' open' : '') + '>' +
+        '<summary>' + escapeHtml(quest.banner) + '</summary>' +
+        '<div class="mission-chapter-body">' +
+          '<span class="mission-kicker">ΚΥΡΙΟΣ ΣΤΟΧΟΣ</span><p>' + escapeHtml(quest.mission_description) + '</p>' +
+          '<p><span class="mission-kicker">ΠΕΡΙΟΧΗ / ΠΡΟΟΡΙΣΜΟΣ</span>' + escapeHtml(quest.target_name) + '</p>' +
+          '<p><span class="mission-kicker">ΣΥΝΘΗΚΗ ΟΛΟΚΛΗΡΩΣΗΣ</span>' + escapeHtml(quest.completion_condition || "Υπό επαλήθευση") + '</p>' +
+          (quest.boss_or_encounter ? '<p><span class="mission-kicker">ΑΝΤΙΠΑΛΟΣ / ΑΝΑΜΕΤΡΗΣΗ</span>' + escapeHtml(quest.boss_or_encounter) + '</p>' : '') +
+          detailedSteps +
+          '<span class="mission-kicker" style="margin-top:9px">ΑΝΤΙΚΕΙΜΕΝΑ ΚΕΦΑΛΑΙΟΥ</span><div class="mission-item-row">' + items + '</div>' +
+          '<span class="mission-kicker" style="margin-top:9px">ΑΠΑΙΤΟΥΜΕΝΑ ΓΕΓΟΝΟΤΑ ΠΑΙΧΝΙΔΙΟΥ</span><div class="mission-item-row">' + events + '</div>' +
+        '</div></details>';
+    }).join("");
+
+    if (!isZeldaLoggedIn()) {
+      sideMissionList.innerHTML = '<div class="mission-locked"><strong>🔒 Προαιρετικές αποστολές</strong>Οι επιπλέον συλλογές ξεκλειδώνουν με λογαριασμό Zelda.</div>';
+      return;
+    }
+    const optional = (QUEST_DATA.optional_checklist || []);
+    sideMissionList.innerHTML = optional.map(group => {
+      const items=group.items||[];
+      const done=items.filter(item=>completedOptionalSteps.has(item.id)).length;
+      return '<details class="side-quest" open><summary><strong>'+escapeHtml(group.name)+'</strong><span class="mission-item-tag">'+done+' / '+items.length+'</span></summary>'+
+        '<p>'+escapeHtml(group.objective||"")+'</p><div class="optional-checklist-items">'+items.map(item=>{
+          const checked=completedOptionalSteps.has(item.id);
+          return '<label class="optional-check-item"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small></span></label>';
+        }).join("")+'</div></details>';
+    }).join("");
+  }
+
+  sideMissionList.addEventListener("change",event=>{
+    const checkbox=event.target.closest("[data-optional-check]");
+    if(!checkbox) return;
+    const id=checkbox.dataset.optionalCheck;
+    if(checkbox.checked) completedOptionalSteps.add(id); else completedOptionalSteps.delete(id);
+    localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));queueGameStateSave();
+    renderMissions();
+  });
+  mainMissionList.addEventListener("change", event => {
+    const checkbox = event.target.closest("[data-mission-step]");
+    if (!checkbox) return;
+    const stepId = checkbox.dataset.missionStep;
+    if (checkbox.checked) completedMissionSteps.add(stepId);
+    else completedMissionSteps.delete(stepId);
+    localStorage.setItem("zeldaTravelerCompletedMissionSteps", JSON.stringify([...completedMissionSteps]));queueGameStateSave();
+    const card = checkbox.closest(".mission-step");
+    if (card) card.classList.toggle("is-complete", checkbox.checked);
+    const quest = QUESTS.find(item => Array.isArray(item.missions) && item.missions.some(step => step.id === stepId));
+    if (quest) {
+      const done = quest.missions.filter(step => completedMissionSteps.has(step.id)).length;
+      const total = quest.missions.length;
+      const label = mainMissionList.querySelector('[data-mission-progress-label="' + quest.id + '"]');
+      const fill = mainMissionList.querySelector('[data-mission-progress-fill="' + quest.id + '"]');
+      if (label) label.textContent = done + " / " + total;
+      if (fill) fill.style.width = (total ? done / total * 100 : 0) + "%";
+    }
+  });
+
+  function unlockItem(itemName) {
+    const knownItems = new Set([...QUESTS.flatMap(q => q.major_items || []), ...(BATTLE_DATA.bosses || []).flatMap(boss => (boss.helpful_items || []).map(item => item.id))]);
+    if (!knownItems.has(itemName)) return false;
+    unlockedItemNames.add(itemName);
+    localStorage.setItem("zeldaTravelerUnlockedItems", JSON.stringify([...unlockedItemNames]));queueGameStateSave();
+    renderInventory();
+    return true;
+  }
+
+  // Game/progress integration contract: call this only after the actual game confirms an item pickup.
+  window.ZeldaTraveler = window.ZeldaTraveler || {};
+  window.ZeldaTraveler.unlockItem = unlockItem;
+  window.addEventListener("zelda:item-unlocked", event => {
+    if (event.detail && typeof event.detail.name === "string") unlockItem(event.detail.name);
+  });
+
+  // Coordinates are normalized percentages from the verified world-map coordinate dataset.
+  window.ZeldaTraveler.setMapPosition = function(x, y, label) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) return false;
+    linkMarker.style.left = x + "%";
+    linkMarker.style.top = y + "%";
+    linkMarker.hidden = false;
+    mapPositionStatus.textContent = "ΘΕΣΗ LINK: " + (label || "ΤΕΛΕΥΤΑΙΑ ΕΠΙΒΕΒΑΙΩΜΕΝΗ ΘΕΣΗ");
+    return true;
+  };
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+  }
+
+  document.getElementById("prevQuestBtn").addEventListener("click", () => {
+    if (activeQuestIndex > 0) goToZeldaQuest(activeQuestIndex - 1);
+  });
+
+  document.getElementById("nextQuestBtn").addEventListener("click", () => {
+    if (activeQuestIndex < QUESTS.length - 1) goToZeldaQuest(activeQuestIndex + 1);
+  });
+
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      document.querySelector(".app-shell").classList.toggle("map-mode", target === "map");
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
+
+      if (target === "items") {
+        document.getElementById("tab-items").classList.add("active");
+      } else if (target === "missions") {
+        document.getElementById("tab-missions").classList.add("active");
+      } else if (target === "settings") {
+        document.getElementById("tab-settings").classList.add("active");
+      } else if (target === "map") {
+        document.getElementById("tab-map").classList.add("active");
+      } else {
+        document.getElementById("tab-chronicle").classList.add("active");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  async function loadQuestIndex() {
+    try {
+      const response = await fetch(QUEST_INDEX_URL, { cache: "no-cache" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      if (!Array.isArray(data.main_quests) || data.main_quests.length !== 13) {
+        throw new Error("Το quest index δεν περιέχει τα αναμενόμενα 13 κεφάλαια.");
+      }
+      QUEST_DATA = data;
+      QUESTS = data.main_quests;
+      renderQuest();
+      renderInventory();
+      renderMissions();
+      renderStoryScene();
+      renderBossPanel();
+    } catch (error) {
+      questBannerText.textContent = "ΑΔΥΝΑΤΗ Η ΦΟΡΤΩΣΗ ΤΩΝ QUESTS";
+      storyLine1.textContent = "Δεν ήταν δυνατή η ανάγνωση του data/quest_index_v1.json.";
+      storyLine2.textContent = "Έλεγξε ότι το αρχείο έχει ανέβει στο ίδιο GitHub Pages branch.";
+      missionTitle.textContent = "Σφάλμα φόρτωσης:";
+      missionDesc.textContent = error.message;
+      console.error(error);
+    }
+  }
+
+  Promise.all([loadQuestIndex(),loadBattleAndScenes()]).then(async()=>{
+    await initializeZeldaPlayer();
+    await initializeZeldaActivity();
+    window.setInterval(syncZeldaActivitySteps,15*60*1000);
+    window.setInterval(syncZeldaCloudStateIfNewer,30*1000);
+  });
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible"){syncZeldaActivitySteps();syncZeldaCloudStateIfNewer();}
+  });
+</script>
+</body>
+</html>
