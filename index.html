@@ -1756,6 +1756,7 @@
     nextButton.disabled=!ready;
     nextButton.setAttribute("aria-label",ready?"Επόμενη σκηνή":"Η επόμενη σκηνή δεν έχει ξεκλειδώσει ακόμη");
     renderBossPanel();
+    document.getElementById("nextQuestBtn").disabled = !isZeldaChapterUnlocked(activeQuestIndex + 1);
     renderChapterAccessGate(scene);
   }
   function advanceStoryScene(){
@@ -1778,6 +1779,7 @@
     localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));queueGameStateSave();
     localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));queueGameStateSave();
     renderStoryScene();
+    renderMissions();
     applyPendingZeldaActivitySteps();
     return true;
   }
@@ -2727,6 +2729,7 @@
       if (label) label.textContent = done + " / " + total;
       if (fill) fill.style.width = (total ? done / total * 100 : 0) + "%";
     }
+    renderMissions();
   });
 
   function unlockItem(itemName) {
