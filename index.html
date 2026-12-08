@@ -2513,6 +2513,14 @@
       completedOptionalSteps.clear();
       completedChapters.clear();
       completedStoryEvents.clear();
+      activeSideQuestId="";
+      activeSideQuestType="";
+      sideQuestProgressById={};
+      campaignStartDate=today;
+      localStorage.setItem("zeldaTravelerActiveSideQuestId","");
+      localStorage.setItem("zeldaTravelerActiveSideQuestType","");
+      localStorage.setItem("zeldaTravelerSideQuestProgress","{}");
+      localStorage.setItem("zeldaTravelerCampaignStartDate",campaignStartDate);
 
       localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
       localStorage.setItem("zeldaTravelerStorySceneIndex", "0");
@@ -2527,6 +2535,7 @@
       // already-synced steps as seen, so they cannot refill the reset progress.
       localStorage.setItem(zeldaAppliedKey("day"), zeldaLocalDate());
       localStorage.setItem(zeldaAppliedKey("steps"), String(latestZeldaTodaySteps));
+      renderCampaignProgress(activityRows);
 
       renderQuest();
       renderInventory();
@@ -2614,6 +2623,14 @@
     completedOptionalSteps.clear();
     completedChapters.clear();
     completedStoryEvents.clear();
+    activeSideQuestId="";
+    activeSideQuestType="";
+    sideQuestProgressById={};
+    campaignStartDate=zeldaLocalDate();
+    localStorage.setItem("zeldaTravelerActiveSideQuestId","");
+    localStorage.setItem("zeldaTravelerActiveSideQuestType","");
+    localStorage.setItem("zeldaTravelerSideQuestProgress","{}");
+    localStorage.setItem("zeldaTravelerCampaignStartDate",campaignStartDate);
     localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
     localStorage.setItem("zeldaTravelerStorySceneIndex", "0");
     localStorage.setItem("zeldaTravelerStorySceneSteps", "0");
