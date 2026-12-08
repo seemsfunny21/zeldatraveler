@@ -2502,7 +2502,12 @@
     Object.values(controls).forEach(control=>control.addEventListener("change",save));
     document.getElementById("readerReset").addEventListener("click",()=>{
       localStorage.removeItem(READER_PREFS_KEY);
-      initializeReaderPreferences();
+      controls.bold.checked=defaultReaderPrefs.bold;
+      controls.size.value=defaultReaderPrefs.size;
+      controls.font.value=defaultReaderPrefs.font;
+      controls.theme.value=defaultReaderPrefs.theme;
+      controls.spacing.value=defaultReaderPrefs.spacing;
+      applyReaderPrefs(defaultReaderPrefs);
     });
     applyReaderPrefs(prefs);
   }
