@@ -2395,7 +2395,7 @@
       storySceneIndex: Math.max(0, Number(sceneIndex) || 0),
       storySceneSteps: Math.max(0, Number(storySceneSteps) || 0),
       campaignStartDate: campaignStartDate || zeldaLocalDate(),
-      walkingDates: guestOnly ? {} : JSON.parse(JSON.stringify(zeldaWalkingDates)),
+      walkingDates: JSON.parse(JSON.stringify(zeldaWalkingDates)),
       activeSideQuestId: guestOnly ? "" : activeSideQuestId,
       activeSideQuestType: guestOnly ? "" : activeSideQuestType,
       sideQuestProgressById: guestOnly ? {} : JSON.parse(JSON.stringify(sideQuestProgressById)),
@@ -2988,7 +2988,11 @@
     if (!QUESTS.length) return;
     mainMissionList.innerHTML = QUESTS.map((quest, index) => {
       if (index > 0 && !isZeldaChapterUnlocked(index)) {
-        return '<div class="mission-locked"><strong>🔒 ' + escapeHtml(quest.banner) + '</strong>Ολοκλήρωσε πρώτα τα προηγούμενα κεφάλαια για να ξεκλειδώσεις αυτή την αποστολή.</div>';
+        const chapterNumber=Number(quest.chapter)||index+1;
+        const lockMessage=chapterNumber>=13 && isZeldaLoggedIn() && completedChapters.has(12)
+          ? "Η τελική περιπέτεια ξεκλειδώνει αφού περπατήσεις σε 30 διαφορετικές ημέρες, με τουλάχιστον 2.000 βήματα την ημέρα. Πρόοδος: "+Math.min(30,getCampaignDayNumber())+"/30 ημέρες."
+          : "Ολοκλήρωσε πρώτα τα προηγούμενα κεφάλαια για να ξεκλειδώσεις αυτή την αποστολή.";
+        return '<div class="mission-locked"><strong>🔒 ' + escapeHtml(quest.banner) + '</strong>' + escapeHtml(lockMessage) + '</div>';
       }
       const items = (quest.major_items || []).map(item =>
         '<span class="mission-item-tag">' + escapeHtml(item) + '</span>'
