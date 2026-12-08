@@ -1450,3 +1450,13 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
   letter-spacing:.04em;
   text-align:center;
 }
+
+
+/* Always show Link on the dark Hyrule map, with a clear blinking/pulsing marker. */
+#mapViewport .link-marker:not([hidden]){display:flex!important;flex-direction:column;align-items:center;opacity:1!important;visibility:visible!important;z-index:12!important}
+#mapViewport .link-sprite-dot{position:relative;width:28px!important;height:28px!important;border:2px solid #fff4bd!important;border-radius:50%!important;color:#fff!important;background:radial-gradient(circle at 35% 28%,#fff5a8 0%,#e6b83e 24%,#258a4b 60%,#0b3824 100%)!important;box-shadow:0 0 0 3px rgba(255,224,102,.28),0 0 13px 5px rgba(255,224,102,.9),0 0 25px rgba(61,235,139,.8)!important;animation:linkMapPulse .85s ease-in-out infinite!important}
+#mapViewport .link-sprite-dot::after{content:"";position:absolute;inset:-7px;border:2px solid rgba(255,224,102,.85);border-radius:50%;animation:linkMapRing 1.25s ease-out infinite}
+@keyframes linkMapPulse{0%,100%{opacity:1;transform:scale(1.08);filter:brightness(1.2)}50%{opacity:.32;transform:scale(.82);filter:brightness(.8)}}
+@keyframes linkMapRing{0%{opacity:.9;transform:scale(.65)}100%{opacity:0;transform:scale(1.65)}}
+#activitySyncStatus:empty{display:none!important}
+@media(prefers-reduced-motion:reduce){#mapViewport .link-sprite-dot,#mapViewport .link-sprite-dot::after{animation-duration:1.6s!important}}
