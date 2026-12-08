@@ -423,3 +423,74 @@ body {
     transition:none !important;
   }
 }
+
+/* Optional side quests — compact expandable checklist */
+.side-quest {
+  margin:8px 0;
+  overflow:hidden;
+  border:1px solid rgba(226,198,126,.22);
+  border-radius:12px;
+  background:linear-gradient(145deg,rgba(18,45,31,.92),rgba(10,28,23,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 14px rgba(0,0,0,.16);
+}
+.side-quest summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px;
+  cursor:pointer;
+  color:#f3e7c4;
+  list-style:none;
+}
+.side-quest summary::-webkit-details-marker { display:none; }
+.side-quest summary::after {
+  content:"＋";
+  color:#dfc47c;
+  font-size:17px;
+  margin-left:3px;
+}
+.side-quest[open] summary::after { content:"−"; }
+.side-quest > p {
+  margin:0;
+  padding:0 12px 9px;
+  color:rgba(244,235,207,.76);
+  font-size:.82rem;
+  line-height:1.45;
+}
+.side-quest-progress {
+  height:3px;
+  margin:0 12px 9px;
+  overflow:hidden;
+  border-radius:9px;
+  background:rgba(255,255,255,.08);
+}
+.side-quest-progress span {
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#789b55,#e4cb83);
+  box-shadow:0 0 8px rgba(197,218,132,.35);
+}
+.optional-checklist-items {
+  display:grid;
+  gap:6px;
+  padding:0 9px 10px;
+}
+.optional-check-item {
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:9px;
+  border:1px solid rgba(230,213,167,.12);
+  border-radius:9px;
+  background:rgba(5,18,14,.34);
+}
+.optional-check-item input { flex:0 0 auto; margin-top:3px; accent-color:#b9d17a; }
+.optional-check-item > span { display:grid; gap:3px; min-width:0; }
+.optional-check-item strong { color:#f3e9ce; font-size:.83rem; line-height:1.35; }
+.optional-check-location { color:#cbb77f; font-size:.72rem; }
+.optional-check-details { color:rgba(240,237,218,.78); font-size:.77rem; line-height:1.45; }
+.optional-check-reward { color:#b8d28a; font-size:.7rem; font-weight:700; letter-spacing:.035em; }
+.optional-check-item.is-complete { border-color:rgba(170,207,118,.35); background:rgba(77,111,55,.16); }
+.optional-check-item.is-complete strong { color:#b9d59a; text-decoration:line-through; }
