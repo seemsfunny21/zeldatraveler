@@ -1870,11 +1870,12 @@
     }
     const today = zeldaLocalDate();
     const campaignRows = (rows || []).filter(row => row.activity_date >= campaignStartDate && row.activity_date <= today);
-    const total = Math.min(300000, campaignRows.reduce((sum, row) => sum + Math.max(0, Math.floor(Number(row.steps) || 0)), 0));
+    const stepsEarnedSinceReset = row => Math.max(0, Math.floor(Number(row.steps) || 0) - Math.max(0, Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)]) || 0)));
+    const total = Math.min(300000, campaignRows.reduce((sum, row) => sum + stepsEarnedSinceReset(row), 0));
     let walkingDaysChanged = false;
     for (const row of campaignRows) {
       const date = String(row.activity_date);
-      if (Math.max(0, Math.floor(Number(row.steps) || 0)) >= CAMPAIGN_MIN_WALKING_DAY_STEPS && zeldaWalkingDates[date] !== true) {
+      if (stepsEarnedSinceReset(row) >= CAMPAIGN_MIN_WALKING_DAY_STEPS && zeldaWalkingDates[date] !== true) {
         zeldaWalkingDates[date] = true;
         walkingDaysChanged = true;
       }
