@@ -1027,6 +1027,20 @@
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
           "boss_id": "ganon",
+          "final_scene": false
+        },
+        {
+          "id": "ch13_story_05",
+          "title": "Η ειρήνη επιστρέφει στη Hyrule",
+          "story": "Μετά την ήττα του Ganon, η απειλή πάνω από τη Hyrule τελειώνει. Η περιπέτεια του Link φτάνει στο τέλος της και η νίκη του αποκαθιστά την ειρήνη στο βασίλειο.",
+          "objective": "Η κύρια ιστορία ολοκληρώθηκε.",
+          "rewards": [
+            "The End"
+          ],
+          "image_file": null,
+          "image_caption": "Το τέλος της περιπέτειας του Link",
+          "step_target": 0,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
       ],
