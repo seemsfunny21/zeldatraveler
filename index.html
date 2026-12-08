@@ -1384,7 +1384,7 @@
   .mission-locked strong{display:block;color:#f7cf68;font:700 11px 'Cinzel',serif;margin-bottom:5px}
 
 </style>
-<link rel="stylesheet" href="./style.css?v=8" />
+<link rel="stylesheet" href="./style.css?v=9" />
 </head>
 <body>
 
@@ -2559,10 +2559,15 @@
     sideMissionList.innerHTML = optional.map(group => {
       const items=group.items||[];
       const done=items.filter(item=>completedOptionalSteps.has(item.id)).length;
-      return '<details class="side-quest" open><summary><strong>'+escapeHtml(group.name)+'</strong><span class="mission-item-tag">'+done+' / '+items.length+'</span></summary>'+
-        '<p>'+escapeHtml(group.objective||"")+'</p><div class="optional-checklist-items">'+items.map(item=>{
+      const pct=items.length?Math.round(done/items.length*100):0;
+      return '<details class="side-quest"><summary><strong>'+escapeHtml(group.name)+'</strong><span class="mission-item-tag">'+done+' / '+items.length+'</span></summary>'+
+        '<p>'+escapeHtml(group.objective||"")+'</p>'+
+        '<div class="side-quest-progress"><span style="width:'+pct+'%"></span></div>'+
+        '<div class="optional-checklist-items">'+items.map(item=>{
           const checked=completedOptionalSteps.has(item.id);
-          return '<label class="optional-check-item"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small></span></label>';
+          const details=item.details?'<small class="optional-check-details">'+escapeHtml(item.details)+'</small>':"";
+          const reward=item.reward?'<small class="optional-check-reward">ΑΝΤΑΜΟΙΒΗ · '+escapeHtml(item.reward)+'</small>':"";
+          return '<label class="optional-check-item'+(checked?' is-complete':'')+'"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+details+reward+'</span></label>';
         }).join("")+'</div></details>';
     }).join("");
   }
