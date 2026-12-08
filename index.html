@@ -1708,7 +1708,7 @@
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
-  const STORY_SCENES_URL = "./data/storybook_v4.json?v=4";
+  const STORY_SCENES_URL = "./data/story_sections_v1.json?v=1";
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
@@ -1991,8 +1991,10 @@
     const quest=QUESTS[activeQuestIndex];
     const currentScene=STORY_SCENES.filter(s=>s.chapter===quest.chapter)[storySceneIndex];
     if(!currentScene || !currentScene.boss_encounter){panel.hidden=true;return;}
-    const boss=(BATTLE_DATA.bosses||[]).find(b=>b.id===currentScene.boss_id) || bossForChapter(quest.chapter,currentScene.boss_id);
-    if(!boss || (battleState.defeatedBosses||[]).includes(boss.id)){panel.hidden=true;return;}
+    const encounterIds=Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length?currentScene.boss_ids:(currentScene.boss_id?[currentScene.boss_id]:[]);
+    const defeatedBossIds=battleState.defeatedBosses||[];
+    const boss=encounterIds.map(id=>(BATTLE_DATA.bosses||[]).find(b=>b.id===id)).find(b=>b&&!defeatedBossIds.includes(b.id)) || (!encounterIds.length?bossForChapter(quest.chapter):null);
+    if(!boss){panel.hidden=true;return;}
     activeBoss=boss;
     panel.hidden=false;
     const bossImg=document.getElementById("bossImage");
@@ -2104,7 +2106,7 @@
       queueGameStateSave();
       renderStoryScene();
       renderBossPanel();
-      const retryScene=STORY_SCENES.find(scene=>scene.chapter===foughtBoss.chapter&&scene.boss_id===foughtBoss.id);
+      const retryScene=STORY_SCENES.find(scene=>scene.chapter===foughtBoss.chapter&&(scene.boss_id===foughtBoss.id||(scene.boss_ids||[]).includes(foughtBoss.id)));
       const retryTarget=getSceneStepTarget(retryScene);
       message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του. Οι προηγούμενες αποστολές, τα αντικείμενα και οι καρδιές διατηρούνται. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       message.classList.add("visible");
@@ -2118,7 +2120,19 @@
       BATTLE_DATA=await battleResponse.json();
       const sceneData=await sceneResponse.json();
       STORY_SCENES=(sceneData.chapters||[]).flatMap(ch=>(ch.scenes||[]).map(scene=>({...scene,chapter:ch.chapter,chapter_title:ch.title,chapter_summary:ch.chapter_summary,location:ch.location,world:ch.world})));
+      QUESTS.forEach(quest=>{
+        const bookChapter=(sceneData.chapters||[]).find(ch=>Number(ch.chapter)===Number(quest.chapter));
+        if(bookChapter){
+          quest.book_title=bookChapter.title;
+          quest.banner=bookChapter.title;
+          quest.target_name=bookChapter.title.replace(/^ΚΕΦΑΛΑΙΟ\s+\d+\s*:\s*/,"");
+          quest.mission_description="Οι κύριες αποστολές αυτού του κεφαλαίου είναι οι "+bookChapter.scenes.length+" ενότητες του αυθεντικού βιβλίου.";
+          quest.completion_condition="Ολοκλήρωσε όλες τις ενότητες του κεφαλαίου και την τελική αναμέτρηση, όπου υπάρχει.";
+        }
+      });
       renderInventory();
+      renderMissions();
+      renderQuest();
       renderStoryScene();renderBossPanel();
     }catch(error){console.error("Zelda Traveler battle/story load error",error);}
   }
@@ -2415,11 +2429,11 @@
     return true;
   }
   const storyEventMissionMap = {
-    zelda_delivered_to_sanctuary: "ch01_story_09",
-    desert_palace_first_section: "ch03_story_01",
-    master_sword_claimed: "ch05_story_01",
-    turtle_rock_region_reached: "ch12_story_01",
-    turtle_rock_outer_ledge_reached: "ch12_story_02",
+    zelda_delivered_to_sanctuary: "book_ch01_sec_06",
+    desert_palace_first_section: "book_ch03_sec_01",
+    master_sword_claimed: "book_ch05_sec_03",
+    turtle_rock_region_reached: "book_ch12_sec_01",
+    turtle_rock_outer_ledge_reached: "book_ch12_sec_02",
     mushroom_delivered: "ch01_step_17"
   };
   function isDerivedZeldaStoryEvent(eventId) {
@@ -2784,14 +2798,14 @@
     const quest = QUESTS[activeQuestIndex];
     const chapter = Number(quest?.chapter) || 1;
     const chapterScenes = STORY_SCENES.filter(item => item.chapter === chapter);
-    const isChapterEnd = !!scene && (!!scene.final_scene || storySceneIndex >= chapterScenes.length - 1);
+    const isChapterEnd = !!scene && (!!scene.chapter_end || !!scene.final_scene || storySceneIndex >= chapterScenes.length - 1);
+    const chapterComplete=completedChapters.has(chapter);
     const loggedIn = isZeldaLoggedIn();
     const nextIndex=activeQuestIndex+1;
-    const nextChapter=Number(QUESTS[nextIndex]?.chapter)||chapter+1;
     const nextUnlocked=nextIndex<QUESTS.length&&isZeldaChapterUnlocked(nextIndex);
-    const showGuestGate = isChapterEnd && chapter === 1 && !loggedIn;
-    const showMemberGate = isChapterEnd && loggedIn && nextIndex < QUESTS.length && nextUnlocked;
-    const showCampaignGate = isChapterEnd && loggedIn && chapter === 12 &&
+    const showGuestGate = isChapterEnd && chapterComplete && chapter === 1 && !loggedIn;
+    const showMemberGate = isChapterEnd && chapterComplete && loggedIn && nextIndex < QUESTS.length && nextUnlocked;
+    const showCampaignGate = isChapterEnd && chapterComplete && loggedIn && chapter === 12 &&
       nextIndex < QUESTS.length && !nextUnlocked && getCampaignDayNumber() < 30;
     gate.hidden = !showGuestGate && !showMemberGate && !showCampaignGate;
     if (!gate.hidden) {
@@ -2855,10 +2869,12 @@
     if (activeQuestIndex > 0 && !isZeldaChapterUnlocked(activeQuestIndex)) activeQuestIndex = 0;
     const quest = QUESTS[activeQuestIndex];
 
+    const bookScenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
+    const bookTitle=bookScenes[0]?.chapter_title||quest.banner;
     stepsDisplay.textContent = "—";
-    goalDisplay.textContent = "Προορισμός: " + quest.target_name;
+    goalDisplay.textContent = "Κεφάλαιο: " + bookTitle.replace(/^ΚΕΦΑΛΑΙΟ\s+\d+\s*:\s*/,"");
     stageDisplay.textContent = String(quest.chapter).padStart(2, "0");
-    questBannerText.textContent = quest.banner;
+    questBannerText.textContent = bookTitle;
     storyLine1.textContent = quest.story_line_1;
     storyLine2.textContent = quest.story_line_2;
 
@@ -3050,100 +3066,44 @@
   function renderMissions() {
     if (!QUESTS.length) return;
     mainMissionList.innerHTML = QUESTS.map((quest, index) => {
+      const bookScenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
+      const bookTitle=bookScenes[0]?.chapter_title||quest.banner;
       if (index > 0 && !isZeldaChapterUnlocked(index)) {
         const chapterNumber=Number(quest.chapter)||index+1;
         const lockMessage=chapterNumber>=13 && isZeldaLoggedIn() && completedChapters.has(12)
           ? "Η τελική περιπέτεια ξεκλειδώνει αφού περπατήσεις σε 30 διαφορετικές ημέρες, με τουλάχιστον 2.000 βήματα την ημέρα. Πρόοδος: "+Math.min(30,getCampaignDayNumber())+"/30 ημέρες."
-          : "Ολοκλήρωσε πρώτα τα προηγούμενα κεφάλαια για να ξεκλειδώσεις αυτή την αποστολή.";
-        return '<div class="mission-locked"><strong>🔒 ' + escapeHtml(quest.banner) + '</strong>' + escapeHtml(lockMessage) + '</div>';
+          : "Ολοκλήρωσε πρώτα τις προηγούμενες ενότητες για να ξεκλειδώσεις αυτό το κεφάλαιο.";
+        return '<div class="mission-locked"><strong>🔒 ' + escapeHtml(bookTitle) + '</strong>' + escapeHtml(lockMessage) + '</div>';
       }
-      const items = (quest.major_items || []).map(item =>
-        '<span class="mission-item-tag">' + escapeHtml(item) + '</span>'
-      ).join("");
-      const events = (quest.required_events || []).map(event =>
-        '<span class="mission-item-tag">' + escapeHtml(event.replaceAll("_", " ")) + '</span>'
-      ).join("");
-      let detailedSteps = "";
-      if (Array.isArray(quest.missions) && quest.missions.length) {
-        const mainSteps = quest.missions.filter(step => step.kind === "main");
-        const optionalSteps = quest.missions.filter(step => step.kind === "optional");
-        const done = mainSteps.filter(step => completedMissionSteps.has(step.id)).length;
-        const total = mainSteps.length;
-        const optionalDone = optionalSteps.filter(step => completedMissionSteps.has(step.id)).length;
-        const pct = total ? Math.round(done / total * 100) : 0;
-        const renderStep = step => {
-          const checked = completedMissionSteps.has(step.id);
-          const rewards = (step.rewards || []).length
-            ? '<div class="mission-step-reward">ΑΝΤΑΜΟΙΒΗ: ' + step.rewards.map(escapeHtml).join(" · ") + '</div>'
-            : "";
-          const action = step.kind === "optional"
-            ? renderSideQuestAction("mission",step,checked,false)
-            : '<span class="side-quest-state">'+(checked?'✓ ΟΛΟΚΛΗΡΩΘΗΚΕ':'Η ΠΡΟΟΔΟΣ ΓΙΝΕΤΑΙ ΜΕ ΤΑ ΒΗΜΑΤΑ ΤΗΣ ΙΣΤΟΡΙΑΣ')+'</span>';
-          return '<article class="mission-step' + (checked ? ' is-complete' : '') + '">' +
-            '<div class="mission-step-head">' +
-              '<span class="mission-step-state">'+(checked?'✓':'•')+'</span>' +
-              '<div><div class="mission-step-title">' + escapeHtml(step.title) + '</div>' +
-              '<div class="mission-step-location">' + escapeHtml(step.location || "") + '</div></div>' +
-            '</div>' +
-            '<p class="mission-step-story">' + escapeHtml(step.story) + '</p>' +
-            '<p class="mission-step-route"><strong>ΑΠΟΣΤΟΛΗ:</strong> ' + escapeHtml(step.route || step.completion || "Συνέχισε την ιστορία.") + '</p>' +
-            action + rewards + '</article>';
-        };
-        detailedSteps =
-          '<div class="mission-progress"><div class="mission-progress-label"><span>ΠΡΟΟΔΟΣ ΚΕΦΑΛΑΙΟΥ</span><span data-mission-progress-label="' + escapeHtml(quest.id) + '">' + done + ' / ' + total + '</span></div>' +
-          '<div class="mission-progress-track"><div class="mission-progress-fill" data-mission-progress-fill="' + escapeHtml(quest.id) + '" style="width:' + pct + '%"></div></div></div>' +
-          (quest.chapter_scope_note ? '<p>' + escapeHtml(quest.chapter_scope_note) + '</p>' : '') +
-          '<div class="mission-step-group-title">ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ</div>' +
-          '<div class="mission-step-list">' + mainSteps.map(renderStep).join("") + '</div>' +
-          (optionalSteps.length ? '<div class="mission-step-group-title">ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ · '+optionalDone+' / '+optionalSteps.length+'</div><div class="mission-step-list">' + optionalSteps.map(renderStep).join("") + '</div>' : "");
-      }
-      return '<details class="mission-chapter"' + (index === 0 ? ' open' : '') + '>' +
-        '<summary>' + escapeHtml(quest.banner) + '</summary>' +
-        '<div class="mission-chapter-body">' +
-          '<span class="mission-kicker">ΚΥΡΙΟΣ ΣΤΟΧΟΣ</span><p>' + escapeHtml(quest.mission_description) + '</p>' +
-          '<p><span class="mission-kicker">ΠΕΡΙΟΧΗ / ΠΡΟΟΡΙΣΜΟΣ</span>' + escapeHtml(quest.target_name) + '</p>' +
-          '<p><span class="mission-kicker">ΣΥΝΘΗΚΗ ΟΛΟΚΛΗΡΩΣΗΣ</span>' + escapeHtml(quest.completion_condition || "Υπό επαλήθευση") + '</p>' +
-          (quest.boss_or_encounter ? '<p><span class="mission-kicker">ΑΝΤΙΠΑΛΟΣ / ΑΝΑΜΕΤΡΗΣΗ</span>' + escapeHtml(quest.boss_or_encounter) + '</p>' : '') +
-          detailedSteps +
-          '<span class="mission-kicker" style="margin-top:9px">ΑΝΤΙΚΕΙΜΕΝΑ ΚΕΦΑΛΑΙΟΥ</span><div class="mission-item-row">' + items + '</div>' +
-          '<span class="mission-kicker" style="margin-top:9px">ΑΠΑΙΤΟΥΜΕΝΑ ΓΕΓΟΝΟΤΑ ΠΑΙΧΝΙΔΙΟΥ</span><div class="mission-item-row">' + events + '</div>' +
-        '</div></details>';
-    }).join("");
-
-    if (!isZeldaLoggedIn()) {
-      sideMissionList.innerHTML = '<div class="mission-locked"><strong>🔒 Προαιρετικές αποστολές</strong>Οι επιπλέον συλλογές ξεκλειδώνουν με λογαριασμό Zelda.</div>';
-      return;
-    }
-    const optional = (QUEST_DATA.optional_checklist || []);
-    const allOptionalItems=optional.flatMap(group=>group.items||[]);
-    const allOptionalDone=allOptionalItems.filter(item=>completedOptionalSteps.has(item.id)).length;
-    const allOptionalPct=allOptionalItems.length?Math.round(allOptionalDone/allOptionalItems.length*100):0;
-    const optionalOverview='<section class="optional-overview"><div><strong>ΣΥΝΟΛΙΚΗ ΠΡΟΟΔΟΣ 100%</strong><span>'+allOptionalDone+' / '+allOptionalItems.length+' στόχοι</span></div><div class="side-quest-progress"><span style="width:'+allOptionalPct+'%"></span></div><small>Επίλεξε μία προαιρετική αποστολή. Τα βήματα πιστώνονται μόνο στην ενεργή αποστολή.</small></section>';
-    sideMissionList.innerHTML = optionalOverview+optional.map(group => {
-      const items=group.items||[];
-      const done=items.filter(item=>completedOptionalSteps.has(item.id)).length;
-      const pct=items.length?Math.round(done/items.length*100):0;
-      return '<details class="side-quest"><summary><strong>'+escapeHtml(group.name)+'</strong><span class="mission-item-tag">'+done+' / '+items.length+'</span></summary>'+
-        '<p>'+escapeHtml(group.objective||"")+'</p>'+
-        '<div class="side-quest-progress"><span style="width:'+pct+'%"></span></div>'+
-        '<div class="optional-checklist-items">'+items.map(item=>{
-          const checked=completedOptionalSteps.has(item.id);
-          const details=item.details?'<small class="optional-check-details">'+escapeHtml(item.details)+'</small>':"";
-          const reward=item.reward?'<small class="optional-check-reward">ΑΝΤΑΜΟΙΒΗ · '+escapeHtml(item.reward)+'</small>':"";
-          const missingItems=(item.requires_items||[]).filter(req=>!hasUnlockedItem(req));
-          const anyItems=item.requires_any_items||[];
-          const hasAnyRequired=!anyItems.length||anyItems.some(req=>hasUnlockedItem(req));
-          const requirements=(item.requires_items&&item.requires_items.length)?'<small class="optional-check-requirements">'+(missingItems.length?'ΛΕΙΠΟΥΝ · ':'ΑΠΑΙΤΟΥΜΕΝΑ · ')+escapeHtml((missingItems.length?missingItems:item.requires_items).join(" · "))+'</small>':"";
-          const anyRequirements=anyItems.length?'<small class="optional-check-requirements">'+(hasAnyRequired?'ΕΝΑ ΑΠΟ ΤΑ ΠΑΡΑΚΑΤΩ · ':'ΧΡΕΙΑΖΕΤΑΙ ΕΝΑ ΑΠΟ · ')+escapeHtml(anyItems.join(" / "))+'</small>':"";
-          const eventComplete=!item.requires_event||hasZeldaStoryEvent(item.requires_event);
-          const eventGate=item.requires_event?'<small class="optional-check-event">'+(eventComplete?'ΓΕΓΟΝΟΣ ΕΠΙΒΕΒΑΙΩΜΕΝΟ · ':'ΑΠΑΙΤΕΙΤΑΙ ΓΕΓΟΝΟΣ · ')+escapeHtml(item.requires_event.replace(/_/g," "))+'</small>':"";
-          const eventControl=item.requires_event&&!isDerivedZeldaStoryEvent(item.requires_event)&&!completedStoryEvents.has(item.requires_event)
-            ? renderSideQuestAction("event",{id:item.requires_event,title:"Επιβεβαίωση γεγονότος"},false,false) : "";
-          const note=item.note?'<small class="optional-check-note">'+escapeHtml(item.note)+'</small>':"";
-          const disabled=!sideQuestRequirementsMet(item);
-          const action=renderSideQuestAction("checklist",item,checked,disabled);
-          return '<div class="optional-check-item'+(checked?' is-complete':'')+(disabled?' is-locked':'')+'"><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+requirements+anyRequirements+eventGate+eventControl+details+reward+note+action+'</span></div>';
-        }).join("")+'</div></details>';
+      const mainSteps=bookScenes.map(scene=>({...scene,kind:"main",location:scene.section_label,route:"Ολοκλήρωσε την ενότητα με την απαιτούμενη πρόοδο βημάτων."}));
+      const optionalSteps=(quest.missions||[]).filter(step=>step.kind==="optional");
+      const done=mainSteps.filter(step=>completedMissionSteps.has(step.id)).length;
+      const total=mainSteps.length;
+      const optionalDone=optionalSteps.filter(step=>completedMissionSteps.has(step.id)).length;
+      const pct=total?Math.round(done/total*100):0;
+      const renderStep=step=>{
+        const checked=completedMissionSteps.has(step.id);
+        const rewards=(step.rewards||[]).length?'<div class="mission-step-reward">ΑΝΤΑΜΟΙΒΗ: '+step.rewards.map(escapeHtml).join(" · ")+'</div>':"";
+        const action=step.kind==="optional"
+          ? renderSideQuestAction("mission",step,checked,false)
+          : '<span class="side-quest-state">'+(checked?'✓ ΟΛΟΚΛΗΡΩΘΗΚΕ':'Η ΠΡΟΟΔΟΣ ΓΙΝΕΤΑΙ ΜΕ ΤΑ ΒΗΜΑΤΑ ΤΗΣ ΕΝΟΤΗΤΑΣ')+'</span>';
+        return '<article class="mission-step'+(checked?' is-complete':'')+'">'+
+          '<div class="mission-step-head"><span class="mission-step-state">'+(checked?'✓':'•')+'</span><div><div class="mission-step-title">'+escapeHtml(step.title)+'</div><div class="mission-step-location">'+escapeHtml(step.location||"")+'</div></div></div>'+
+          '<p class="mission-step-story">'+escapeHtml(step.story||"")+'</p>'+
+          (step.kind==="optional"?'<p class="mission-step-route"><strong>ΠΡΟΑΙΡΕΤΙΚΗ ΑΠΟΣΤΟΛΗ:</strong> '+escapeHtml(step.route||step.completion||"")+'</p>':"")+
+          action+rewards+'</article>';
+      };
+      const detailedSteps=
+        '<div class="mission-progress"><div class="mission-progress-label"><span>ΠΡΟΟΔΟΣ ΕΝΟΤΗΤΩΝ</span><span data-mission-progress-label="'+escapeHtml(quest.id)+'">'+done+' / '+total+'</span></div>'+
+        '<div class="mission-progress-track"><div class="mission-progress-fill" data-mission-progress-fill="'+escapeHtml(quest.id)+'" style="width:'+pct+'%"></div></div></div>'+
+        '<div class="mission-step-group-title">ΚΥΡΙΕΣ ΑΠΟΣΤΟΛΕΣ · '+done+' / '+total+'</div>'+
+        '<div class="mission-step-list">'+mainSteps.map(renderStep).join("")+'</div>'+
+        (optionalSteps.length?'<div class="mission-step-group-title">ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ · '+optionalDone+' / '+optionalSteps.length+'</div><div class="mission-step-list">'+optionalSteps.map(renderStep).join("")+'</div>':"");
+      return '<details class="mission-chapter"'+(index===activeQuestIndex?' open':'')+'>'+
+        '<summary>'+escapeHtml(bookTitle)+'</summary>'+
+        '<div class="mission-chapter-body"><span class="mission-kicker">ΒΙΒΛΙΟ · '+bookScenes.length+' ΕΝΟΤΗΤΕΣ</span>'+
+        '<p>Κάθε κύρια αποστολή είναι μία ολόκληρη ενότητα του βιβλίου. Το πλήρες κείμενο εμφανίζεται χωρίς περίληψη ή περικοπή.</p>'+
+        detailedSteps+'</div></details>';
     }).join("");
   }
   function handleSideQuestActionClick(event) {
