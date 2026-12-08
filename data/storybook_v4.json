@@ -38,7 +38,13 @@
           "route_summary": null,
           "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
           "image_number": 1,
-          "image_capture_guide": "Σκηνή έναρξης στο σπίτι: ο Link κοιμάται/ξυπνά και δέχεται το κάλεσμα της Zelda. Προτίμησε καρέ που φαίνεται καθαρά το σπίτι ή ο Link στο κρεβάτι."
+          "image_capture_guide": "Σκηνή έναρξης στο σπίτι: ο Link κοιμάται/ξυπνά και δέχεται το κάλεσμα της Zelda. Προτίμησε καρέ που φαίνεται καθαρά το σπίτι ή ο Link στο κρεβάτι.",
+          "step_stages": [
+            {
+              "title": "Το αρχικό κάλεσμα της Zelda",
+              "target": 500
+            }
+          ]
         },
         {
           "id": "ch01_story_02",
@@ -47,11 +53,17 @@
           "objective": "Φτάσε προς το Hyrule Castle.",
           "completion_condition": "Φτάσε προς το Hyrule Castle.",
           "rewards": [],
-          "step_target": 500,
+          "step_target": 50,
           "route_summary": null,
           "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
           "image_number": 2,
-          "image_capture_guide": "Ο Link έξω στη βροχή, κινούμενος από το σπίτι προς το κάστρο. Ιδανικά καρέ με τη γέφυρα ή το κάστρο στο βάθος."
+          "image_capture_guide": "Ο Link έξω στη βροχή, κινούμενος από το σπίτι προς το κάστρο. Ιδανικά καρέ με τη γέφυρα ή το κάστρο στο βάθος.",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το Hyrule Castle",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_03",
@@ -60,11 +72,17 @@
           "objective": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
           "completion_condition": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
           "rewards": [],
-          "step_target": 500,
+          "step_target": 50,
           "route_summary": null,
           "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
           "image_number": 3,
-          "image_capture_guide": "Η κρυφή είσοδος/τρύπα έξω από τα τείχη και ο Link να πέφτει ή να στέκεται ακριβώς πριν μπει. Όχι το πηγάδι του Kakariko."
+          "image_capture_guide": "Η κρυφή είσοδος/τρύπα έξω από τα τείχη και ο Link να πέφτει ή να στέκεται ακριβώς πριν μπει. Όχι το πηγάδι του Kakariko.",
+          "step_stages": [
+            {
+              "title": "Εντοπισμός του κρυφού περάσματος",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_04",
@@ -76,11 +94,17 @@
             "Fighter's Sword",
             "Fighter's Shield"
           ],
-          "step_target": 500,
+          "step_target": 50,
           "route_summary": null,
           "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
           "image_number": 4,
-          "image_capture_guide": "Η σκηνή στο υπόγειο όπου ο τραυματισμένος θείος δίνει στον Link το Fighter's Sword και το Fighter's Shield."
+          "image_capture_guide": "Η σκηνή στο υπόγειο όπου ο τραυματισμένος θείος δίνει στον Link το Fighter's Sword και το Fighter's Shield.",
+          "step_stages": [
+            {
+              "title": "Απόκτηση του σπαθιού και της ασπίδας",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_05",
@@ -89,11 +113,17 @@
           "objective": "Αντιμετώπισε τους φρουρούς και προχώρησε.",
           "completion_condition": "Αντιμετώπισε τους φρουρούς και προχώρησε.",
           "rewards": [],
-          "step_target": 500,
+          "step_target": 50,
           "route_summary": null,
           "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
           "image_number": 5,
-          "image_capture_guide": "Μέσα στους διαδρόμους του Hyrule Castle, ο Link με σπαθί και ασπίδα να μάχεται έναν από τους φρουρούς."
+          "image_capture_guide": "Μέσα στους διαδρόμους του Hyrule Castle, ο Link με σπαθί και ασπίδα να μάχεται έναν από τους φρουρούς.",
+          "step_stages": [
+            {
+              "title": "Πέρασμα από τους φρουρούς του κάστρου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_06",
@@ -104,11 +134,17 @@
           "rewards": [
             "Boomerang"
           ],
-          "step_target": 500,
+          "step_target": 50,
           "route_summary": null,
           "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
           "image_number": 6,
-          "image_capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Boomerang. Να φαίνεται ο Link και το αντικείμενο/μήνυμα."
+          "image_capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Boomerang. Να φαίνεται ο Link και το αντικείμενο/μήνυμα.",
+          "step_stages": [
+            {
+              "title": "Αναζήτηση του Boomerang",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_08",
@@ -117,13 +153,19 @@
           "objective": "Δες την πιθανότητα νίκης και αποφάσισε αν θα αντιμετωπίσεις τον φρουρό ή αν θα συνεχίσεις την προετοιμασία σου.",
           "completion_condition": "Ο Ball and Chain Trooper νικιέται.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "route_summary": null,
           "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
           "image_number": 7,
           "image_capture_guide": "Καθαρό gameplay καρέ της μάχης με τον Ball and Chain Trooper, με τον αρχηγό και τον Link ορατούς στην ίδια εικόνα.",
           "boss_encounter": true,
-          "boss_id": "ball_chain_trooper"
+          "boss_id": "ball_chain_trooper",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch01_story_07",
@@ -134,11 +176,17 @@
           "rewards": [
             "Big Key"
           ],
-          "step_target": 0,
+          "step_target": 50,
           "route_summary": null,
           "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
           "image_number": 8,
-          "image_capture_guide": "Αμέσως μετά τη νίκη επί του Ball and Chain Trooper: καρέ όπου φαίνεται το Big Key που αφήνει και ο Link το παραλαμβάνει. Δεν παρεμβάλλονται βήματα ή άλλη αποστολή ανάμεσα στη μάχη και την απόκτηση του κλειδιού."
+          "image_capture_guide": "Αμέσως μετά τη νίκη επί του Ball and Chain Trooper: καρέ όπου φαίνεται το Big Key που αφήνει και ο Link το παραλαμβάνει. Δεν παρεμβάλλονται βήματα ή άλλη αποστολή ανάμεσα στη μάχη και την απόκτηση του κλειδιού.",
+          "step_stages": [
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch01_story_09",
@@ -174,9 +222,15 @@
           "route_summary": null,
           "completion_condition": "Βρες τον Sahasrahla και ξεκίνα για το Eastern Palace.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch02_story_02",
@@ -188,9 +242,19 @@
           "rewards": [
             "Bow"
           ],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch02_story_03",
@@ -200,10 +264,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τους Armos Knights.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "armos_knights"
+          "boss_id": "armos_knights",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch02_story_04",
@@ -216,7 +286,7 @@
             "Pendant of Courage",
             "Heart Container"
           ],
-          "step_target": null,
+          "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
@@ -240,9 +310,15 @@
           "rewards": [
             "Book of Mudora"
           ],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch03_story_02",
@@ -254,9 +330,19 @@
           "rewards": [
             "Power Glove"
           ],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch03_story_03",
@@ -266,10 +352,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τους Lanmolas.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "lanmolas"
+          "boss_id": "lanmolas",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch03_story_04",
@@ -282,7 +374,7 @@
             "Pendant of Power",
             "Heart Container"
           ],
-          "step_target": null,
+          "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
@@ -304,9 +396,15 @@
           "route_summary": null,
           "completion_condition": "Βοήθησε τον ηλικιωμένο στο Death Mountain.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch04_story_02",
@@ -318,9 +416,19 @@
           "rewards": [
             "Magic Mirror"
           ],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch04_story_03",
@@ -330,10 +438,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τον Moldorm.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "moldorm"
+          "boss_id": "moldorm",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch04_story_04",
@@ -346,7 +460,7 @@
             "Pendant of Wisdom",
             "Heart Container"
           ],
-          "step_target": null,
+          "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
@@ -370,9 +484,15 @@
           "rewards": [
             "Master Sword"
           ],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch05_story_02",
@@ -382,9 +502,19 @@
           "route_summary": null,
           "completion_condition": "Φτάσε στον Agahnim στο Hyrule Castle Tower.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch05_story_03",
@@ -394,10 +524,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τον Agahnim.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "agahnim_1"
+          "boss_id": "agahnim_1",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch05_story_04",
@@ -409,7 +545,7 @@
           "rewards": [
             "Dark World unlocked"
           ],
-          "step_target": null,
+          "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
@@ -431,9 +567,15 @@
           "route_summary": null,
           "completion_condition": "Βρες την πρώτη φυλακισμένη στο Palace of Darkness.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch06_story_02",
@@ -445,9 +587,19 @@
           "rewards": [
             "Magic Hammer"
           ],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch06_story_03",
@@ -457,10 +609,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τον Helmasaur King.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "helmasaur_king"
+          "boss_id": "helmasaur_king",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch06_story_04",
@@ -472,7 +630,7 @@
           "rewards": [
             "Crystal 1"
           ],
-          "step_target": null,
+          "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
@@ -494,9 +652,15 @@
           "route_summary": null,
           "completion_condition": "Άνοιξε τον δρόμο προς το Swamp Palace.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch07_story_02",
@@ -508,9 +672,19 @@
           "rewards": [
             "Hookshot"
           ],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch07_story_03",
@@ -520,10 +694,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τον Arrghus.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "arrghus"
+          "boss_id": "arrghus",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch07_story_04",
@@ -535,7 +715,7 @@
           "rewards": [
             "Crystal 2"
           ],
-          "step_target": null,
+          "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
@@ -557,9 +737,15 @@
           "route_summary": null,
           "completion_condition": "Βρες την είσοδο του Skull Woods.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch08_story_02",
@@ -571,9 +757,19 @@
           "rewards": [
             "Fire Rod"
           ],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch08_story_03",
@@ -583,10 +779,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τον Mothula.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "mothula"
+          "boss_id": "mothula",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch08_story_04",
@@ -598,7 +800,7 @@
           "rewards": [
             "Crystal 3"
           ],
-          "step_target": null,
+          "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
@@ -620,9 +822,15 @@
           "route_summary": null,
           "completion_condition": "Ακολούθησε την ιστορία της γυναίκας.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch09_story_02",
@@ -632,9 +840,19 @@
           "route_summary": null,
           "completion_condition": "Αποκάλυψε την παγίδα του Blind.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch09_story_03",
@@ -644,10 +862,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τον Blind.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "blind"
+          "boss_id": "blind",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch09_story_04",
@@ -659,7 +883,7 @@
           "rewards": [
             "Crystal 4"
           ],
-          "step_target": null,
+          "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
@@ -681,9 +905,15 @@
           "route_summary": null,
           "completion_condition": "Μπες στο Ice Palace.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch10_story_02",
@@ -695,9 +925,19 @@
           "rewards": [
             "Blue Mail"
           ],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch10_story_03",
@@ -707,10 +947,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τον Kholdstare.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "kholdstare"
+          "boss_id": "kholdstare",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch10_story_04",
@@ -722,7 +968,7 @@
           "rewards": [
             "Crystal 5"
           ],
-          "step_target": null,
+          "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
@@ -744,9 +990,15 @@
           "route_summary": null,
           "completion_condition": "Άνοιξε την είσοδο του Misery Mire.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch11_story_02",
@@ -758,9 +1010,19 @@
           "rewards": [
             "Cane of Somaria"
           ],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch11_story_03",
@@ -770,10 +1032,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τον Vitreous.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "vitreous"
+          "boss_id": "vitreous",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch11_story_04",
@@ -785,7 +1053,7 @@
           "rewards": [
             "Crystal 6"
           ],
-          "step_target": null,
+          "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
@@ -807,9 +1075,15 @@
           "route_summary": null,
           "completion_condition": "Άνοιξε την είσοδο του Turtle Rock.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το dungeon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch12_story_02",
@@ -821,9 +1095,19 @@
           "rewards": [
             "Mirror Shield"
           ],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Εύρεση του βασικού αντικειμένου",
+              "target": 50
+            },
+            {
+              "title": "Εύρεση του Big Key",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch12_story_03",
@@ -833,10 +1117,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τον Trinexx.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "trinexx"
+          "boss_id": "trinexx",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον αρχηγό",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch12_story_04",
@@ -848,7 +1138,7 @@
           "rewards": [
             "Crystal 7"
           ],
-          "step_target": null,
+          "step_target": 0,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "final_scene": true
         }
@@ -870,9 +1160,15 @@
           "route_summary": null,
           "completion_condition": "Μπες στο Ganon's Tower.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Διαδρομή προς το Ganon's Tower",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch13_story_02",
@@ -882,9 +1178,15 @@
           "route_summary": null,
           "completion_condition": "Φτάσε στην κορυφή του πύργου.",
           "rewards": [],
-          "step_target": 0,
+          "step_target": 50,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
-          "progression_mode": "manual_until_verified_route_distance"
+          "progression_mode": "manual_until_verified_route_distance",
+          "step_stages": [
+            {
+              "title": "Ανάβαση προς την κορυφή του πύργου",
+              "target": 50
+            }
+          ]
         },
         {
           "id": "ch13_story_03",
@@ -894,10 +1196,16 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τον Agahnim για δεύτερη φορά.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
-          "boss_id": "agahnim_2"
+          "boss_id": "agahnim_2",
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον Agahnim",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch13_story_04",
@@ -907,11 +1215,17 @@
           "route_summary": null,
           "completion_condition": "Νίκησε τον Ganon και ολοκλήρωσε την περιπέτεια.",
           "rewards": [],
-          "step_target": null,
+          "step_target": 100,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "boss_encounter": true,
           "boss_id": "ganon",
-          "final_scene": false
+          "final_scene": false,
+          "step_stages": [
+            {
+              "title": "Προσέγγιση και προετοιμασία για τον Ganon",
+              "target": 100
+            }
+          ]
         },
         {
           "id": "ch13_story_05",
