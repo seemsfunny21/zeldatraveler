@@ -1495,12 +1495,12 @@
   <section class="campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
     <div class="campaign-progress-head">
       <strong>Η ΜΕΓΑΛΗ ΠΕΡΙΠΕΤΕΙΑ · 30 ΗΜΕΡΕΣ</strong>
-      <span id="campaignStepsTotal">0 / 300.000</span>
+      <span id="campaignStepsTotal">0 βήματα συνολικά</span>
     </div>
     <div class="campaign-progress-track"><span id="campaignProgressFill"></span></div>
     <div class="campaign-progress-foot">
       <span id="campaignDayLabel">Ημέρα 1 / 30</span>
-      <span>Στόχος: 300.000 βήματα</span>
+      <span>Αρχική απαίτηση: <b id="adaptiveStepTarget">5.000 βήματα</b></span>
     </div>
   </section>
 
@@ -1741,19 +1741,46 @@
     }
   } catch (_) { zeldaAppliedByDate = {}; }
   let zeldaActivitySyncBusy = false;
+  const CAMPAIGN_BASE_STAGE_STEPS = 5000;
+  const CAMPAIGN_MIN_STAGE_STEPS = 3500;
+  const CAMPAIGN_MAX_STAGE_STEPS = 8000;
+  function getCampaignDayNumber() {
+    const startDate = campaignStartDate || zeldaLocalDate();
+    const start = Date.parse(startDate + "T00:00:00Z");
+    const today = Date.parse(zeldaLocalDate() + "T00:00:00Z");
+    return Number.isFinite(start) && Number.isFinite(today)
+      ? Math.max(1, Math.floor((today - start) / 86400000) + 1) : 1;
+  }
+  function getAdaptiveStepMultiplier() {
+    const today = zeldaLocalDate();
+    const history = (latestZeldaActivityRows || [])
+      .filter(row => row && row.activity_date >= (campaignStartDate || today) && row.activity_date < today)
+      .sort((a,b) => String(b.activity_date).localeCompare(String(a.activity_date)))
+      .slice(0,3);
+    if (!history.length) return 1;
+    const average = history.reduce((sum,row) => sum + Math.max(0,Math.floor(Number(row.steps)||0)),0) / history.length;
+    const raw = Math.max(CAMPAIGN_MIN_STAGE_STEPS,Math.min(CAMPAIGN_MAX_STAGE_STEPS,average));
+    return raw / CAMPAIGN_BASE_STAGE_STEPS;
+  }
+  function scaleAdaptiveStepTarget(value) {
+    const base = Math.max(0,Number(value)||0);
+    if (!base) return 0;
+    const scaled = Math.round(base * getAdaptiveStepMultiplier() / 50) * 50;
+    return Math.max(1,scaled);
+  }
   function getSceneStepTarget(scene) {
     if (!scene) return 0;
     if (Array.isArray(scene.step_stages) && scene.step_stages.length) {
-      return scene.step_stages.reduce((sum, stage) => sum + Math.max(0, Number(stage.target) || 0), 0);
+      return scene.step_stages.reduce((sum, stage) => sum + scaleAdaptiveStepTarget(stage.target), 0);
     }
-    return Math.max(0, Number(scene.step_target) || 0);
+    return scaleAdaptiveStepTarget(scene.step_target);
   }
   function getSceneStepStage(scene, progress) {
     const stages = Array.isArray(scene?.step_stages) ? scene.step_stages : [];
     if (!stages.length) return null;
     let offset = 0;
     for (const stage of stages) {
-      const target = Math.max(0, Number(stage.target) || 0);
+      const target = scaleAdaptiveStepTarget(stage.target);
       if (progress < offset + target) {
         return { title: stage.title || "Επόμενο βήμα", target, progress: Math.max(0, Math.min(target, progress - offset)), remaining: Math.max(0, offset + target - progress) };
       }
@@ -1773,6 +1800,11 @@
     const start = Date.parse(campaignStartDate + "T00:00:00Z");
     const current = Date.parse(today + "T00:00:00Z");
     const elapsed = Number.isFinite(start) && Number.isFinite(current) ? Math.max(1, Math.floor((current - start) / 86400000) + 1) : 1;
+    const adaptiveTarget = Math.round(CAMPAIGN_BASE_STAGE_STEPS * getAdaptiveStepMultiplier());
+    const adaptiveLabel = document.getElementById("adaptiveStepTarget");
+    if (adaptiveLabel) adaptiveLabel.textContent = adaptiveTarget.toLocaleString("el-GR") + " βήματα";
+    const nextChapterButton = document.getElementById("nextQuestBtn");
+    if (nextChapterButton) nextChapterButton.disabled = !isZeldaChapterUnlocked(activeQuestIndex + 1);
     const label = document.getElementById("campaignStepsTotal");
     const fill = document.getElementById("campaignProgressFill");
     const day = document.getElementById("campaignDayLabel");
@@ -2309,6 +2341,8 @@
     if (index <= 0) return true;
     if (!isZeldaLoggedIn() || index >= QUESTS.length) return false;
     const chapter = Number(QUESTS[index]?.chapter) || index + 1;
+    // The final chapter is deliberately held until the 30th calendar day.
+    if (chapter >= 13 && getCampaignDayNumber() < 30) return false;
     for (let required = 1; required < chapter; required++) {
       if (!completedChapters.has(required)) return false;
     }
@@ -2808,8 +2842,8 @@
     return null;
   }
   function getSideQuestTarget(item) {
-    if(Array.isArray(item?.step_stages)&&item.step_stages.length) return item.step_stages.reduce((sum,stage)=>sum+Math.max(0,Number(stage.target)||0),0);
-    return Math.max(1,Number(item?.step_target)||50);
+    if(Array.isArray(item?.step_stages)&&item.step_stages.length) return item.step_stages.reduce((sum,stage)=>sum+scaleAdaptiveStepTarget(stage.target),0);
+    return Math.max(1,scaleAdaptiveStepTarget(item?.step_target||CAMPAIGN_BASE_STAGE_STEPS));
   }
   function sideQuestRequirementsMet(item) {
     const missing=(item?.requires_items||[]).some(req=>!hasUnlockedItem(req));
