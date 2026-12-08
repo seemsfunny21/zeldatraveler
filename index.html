@@ -1981,43 +1981,49 @@
   document.getElementById("bossFightBtn").addEventListener("click",()=>{
     if(!activeBoss) return;
     const foughtBoss=activeBoss;
+    const quest=QUESTS[activeQuestIndex];
+    const currentScene=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter)[storySceneIndex];
+    const target=getSceneStepTarget(currentScene);
+    const missingRequired=(foughtBoss.helpful_items||[]).filter(item=>item.required&&!hasUnlockedItem(item.id));
+    if(storySceneSteps<target||missingRequired.length){
+      renderBossPanel();
+      return;
+    }
     const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
     const chance=calculateBossProbability(foughtBoss,useFairy);
-    if(useFairy){battleState.fairies=Math.max(0,battleState.fairies-1);battleState.usedFairies=(battleState.usedFairies||0)+1;document.getElementById("bossUseFairy").checked=false;}
+    if(useFairy){
+      battleState.fairies=Math.max(0,battleState.fairies-1);
+      battleState.usedFairies=(battleState.usedFairies||0)+1;
+      document.getElementById("bossUseFairy").checked=false;
+    }
     const won=Math.random()*100<chance;
+    const message=document.getElementById("bossMessage");
     if(won){
       if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);
       battleState.retryFromHome=false;
+      delete battleState.retryBossId;
+      delete battleState.retryChapter;
       saveBattleState();
-      const nextBoss=(BATTLE_DATA.bosses||[]).find(b=>b.chapter===foughtBoss.chapter && !battleState.defeatedBosses.includes(b.id));
-      if(nextBoss){
-        renderStoryScene();
-        const nextMessage=document.getElementById("bossMessage");
-        nextMessage.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Η επόμενη αναμέτρηση είναι με τον "+nextBoss.name+".";
-        nextMessage.classList.add("visible");
-      }else{
-        const message=document.getElementById("bossMessage");
-        message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε τη φωτογραφία του φρουρού για να ελευθερώσεις τη Zelda και να συνεχίσεις.";
-        message.classList.add("visible");
-        document.getElementById("bossFightBtn").disabled=true;
-        document.getElementById("bossFightBtn").textContent="ΝΙΚΗΘΗΚΕ";
-        document.getElementById("bossFairyCount").textContent=battleState.fairies;
-        renderStoryScene();
-      }
+      message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε την εικόνα της ιστορίας για να συνεχίσεις.";
+      message.classList.add("visible");
+      renderStoryScene();
+      renderBossPanel();
+      renderInventory();
     }else{
       battleState.retryFromHome=true;
       battleState.retryBossId=foughtBoss.id;
       battleState.retryChapter=foughtBoss.chapter;
+      // The failed encounter sends Link home. The boss approach must be earned again;
+      // earlier completed quests, items and heart upgrades remain intact.
+      storySceneSteps=0;
+      localStorage.setItem("zeldaTravelerStorySceneSteps","0");
       saveBattleState();
-      const message=document.getElementById("bossMessage");
-      message.textContent="ΗΤΤΑ. Ο Link ξυπνά στο σπίτι του. Οι προηγούμενες αποστολές, καρδιές και αντικείμενα διατηρούνται, αλλά πρέπει να επαναλάβει την ίδια αποστολή πριν δοκιμάσει ξανά.";
-      message.classList.add("visible");
-      document.getElementById("bossFairyCount").textContent=battleState.fairies;
+      queueGameStateSave();
+      renderStoryScene();
       renderBossPanel();
-      message.textContent="ΗΤΤΑ. Ο Link ξυπνά στο σπίτι του. Οι προηγούμενες αποστολές, καρδιές και αντικείμενα διατηρούνται, αλλά πρέπει να επαναλάβει την ίδια αποστολή πριν δοκιμάσει ξανά.";
+      message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του. Οι προηγούμενες αποστολές, τα αντικείμενα και οι καρδιές διατηρούνται. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά τα 100 βήματα προσέγγισης.";
       message.classList.add("visible");
     }
-    renderInventory();
   });
   async function loadBattleAndScenes(){
     try{
