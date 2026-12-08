@@ -1969,7 +1969,7 @@
     if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+player.name;status.textContent="Ο λογαριασμός σου είναι ενεργός. Η πρόοδος και τα βήματά σου συνδέονται με αυτόν τον λογαριασμό.";}
     else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Ως επισκέπτης μπορείς να ολοκληρώσεις το πρώτο κεφάλαιο. Για τη συνέχεια απαιτείται δωρεάν λογαριασμός.";}
     renderMissions();
-    renderChapterAccessGate(STORY_SCENES.filter(scene=>scene.chapter===1)[storySceneIndex]);
+    renderChapterAccessGate(STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter || 1))[storySceneIndex]);
   }
   function updateZeldaCredentialField(){
     const mode=document.getElementById("zeldaCredentialType").value,input=document.getElementById("zeldaPlayerPin"),label=document.getElementById("zeldaCredentialLabel");
@@ -2010,7 +2010,7 @@
   updateZeldaCredentialField();
   document.getElementById("chapterGateRegisterBtn").addEventListener("click",()=>openZeldaAccountSettings("register"));
   document.getElementById("chapterGateLoginBtn").addEventListener("click",()=>openZeldaAccountSettings("pin"));
-  document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(1));
+  document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>zeldaAccountSubmit("registerZeldaPlayer"));
   document.getElementById("zeldaLoginBtn").addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
   document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
@@ -2282,16 +2282,24 @@
   function renderChapterAccessGate(scene) {
     const gate = document.getElementById("chapterAccessGate");
     if (!gate) return;
-    const isChapterOneEnd = !!(scene && scene.final_scene && QUESTS[activeQuestIndex] && QUESTS[activeQuestIndex].chapter === 1);
-    gate.hidden = !isChapterOneEnd;
-    if (!isChapterOneEnd) return;
+    const quest = QUESTS[activeQuestIndex];
+    const chapter = Number(quest?.chapter) || 1;
+    const isChapterEnd = !!(scene && scene.final_scene);
     const loggedIn = isZeldaLoggedIn();
-    document.getElementById("chapterAccessTitle").textContent = "ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΠΡΩΤΟ ΚΕΦΑΛΑΙΟ";
-    document.getElementById("chapterAccessText").textContent = loggedIn
-      ? "Η πρόοδός σου αποθηκεύεται στον λογαριασμό σου. Μπορείς να συνεχίσεις την περιπέτεια από οποιαδήποτε συσκευή."
-      : "Η συνέχεια της περιπέτειας ξεκλειδώνει με δωρεάν λογαριασμό. Η πρόοδός σου στο πρώτο κεφάλαιο θα μεταφερθεί αυτόματα και θα είναι διαθέσιμη από κάθε συσκευή.";
-    document.getElementById("chapterAccessGuestActions").hidden = loggedIn;
-    document.getElementById("chapterAccessMemberActions").hidden = !loggedIn || QUESTS.length < 2;
+    const showGuestGate = isChapterEnd && chapter === 1 && !loggedIn;
+    const showMemberGate = isChapterEnd && loggedIn && activeQuestIndex < QUESTS.length - 1;
+    gate.hidden = !showGuestGate && !showMemberGate;
+    if (!gate.hidden) {
+      document.getElementById("chapterAccessTitle").textContent = "ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΚΕΦΑΛΑΙΟ " + String(chapter).padStart(2, "0");
+      document.getElementById("chapterAccessText").textContent = showGuestGate
+        ? "Η συνέχεια της περιπέτειας ξεκλειδώνει με δωρεάν λογαριασμό. Η πρόοδός σου στο πρώτο κεφάλαιο θα μεταφερθεί αυτόματα και θα είναι διαθέσιμη από κάθε συσκευή."
+        : "Η πρόοδός σου αποθηκεύεται στον λογαριασμό σου. Μπορείς να συνεχίσεις την περιπέτεια από οποιαδήποτε συσκευή.";
+    }
+    document.getElementById("chapterAccessGuestActions").hidden = !showGuestGate;
+    document.getElementById("chapterAccessMemberActions").hidden = !showMemberGate;
+    if (showMemberGate) {
+      document.getElementById("chapterGateContinueBtn").textContent = "ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ " + String(chapter + 1).padStart(2, "0");
+    }
   }
   function openZeldaAccountSettings(mode) {
     const settingsButton = document.querySelector('.nav-btn[data-tab="settings"]');
