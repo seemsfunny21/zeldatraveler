@@ -1673,7 +1673,6 @@
 <script>
   const QUEST_INDEX_URL = "./data/quest_index_v1.json";
   const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
-  const ZELDA_ACTIVITY_TOKEN_KEY = "zeldaTravelerActivityTokenV1";
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
@@ -2038,45 +2037,29 @@
 
   async function syncZeldaActivitySteps(){
     if(zeldaActivitySyncBusy) return;
-    const playerToken=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY),legacyToken=localStorage.getItem(ZELDA_ACTIVITY_TOKEN_KEY);
-    if(!playerToken&&!legacyToken)return;
+    const playerToken=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    if(!playerToken)return;
     zeldaActivitySyncBusy=true;
     try{
-      const data=playerToken?await zeldaActivityRequest("zeldaPlayerSteps",{},playerToken):await zeldaActivityRequest("zeldaSteps",{},legacyToken);
+      const data=await zeldaActivityRequest("zeldaPlayerSteps",{},playerToken);
       const today=zeldaLocalDate();
       const row=(data.days||[]).find(item=>item.activity_date===today);
       latestZeldaTodaySteps=Math.max(0,Math.floor(Number(row&&row.steps)||0));
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
       const status=document.getElementById("activitySyncStatus");
-      if(status) status.textContent=(playerToken?"Λογαριασμός Zelda · ":"Activity · ")+new Date().toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"});
+      if(status) status.textContent="Λογαριασμός Zelda · "+new Date().toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"});
       applyPendingZeldaActivitySteps();
     }catch(error){
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent=error.message||"Αποτυχία λήψης βημάτων από Activity";
-      if(error.status===401){if(playerToken){localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);renderZeldaAccount(null);}else localStorage.removeItem(ZELDA_ACTIVITY_TOKEN_KEY);}
+      if(error.status===401){localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);renderZeldaAccount(null);}
     }finally{zeldaActivitySyncBusy=false;}
   }
   async function initializeZeldaActivity(){
-    const fragment=new URLSearchParams(location.hash.replace(/^#/,""));
-    const pairCode=fragment.get("pair");
-    if(pairCode && /^[0-9a-f]{64}$/.test(pairCode)){
-      history.replaceState(null,"",location.pathname+location.search);
-      const status=document.getElementById("activitySyncStatus");
-      if(status) status.textContent="Ολοκλήρωση ασφαλούς σύνδεσης...";
-      try{
-        const data=await zeldaActivityRequest("exchangeZeldaPairCode",{pairCode},"");
-        if(!/^[0-9a-f]{64}$/.test(data.zeldaToken||"")) throw new Error("Δεν επιστράφηκε έγκυρο κλειδί Zelda.");
-        localStorage.setItem(ZELDA_ACTIVITY_TOKEN_KEY,data.zeldaToken);
-        if(status) status.textContent="Η σύνδεση Activity ολοκληρώθηκε.";
-      }catch(error){
-        if(status) status.textContent=error.message||"Η σύνδεση Zelda απέτυχε. Δημιούργησε νέο σύνδεσμο από το Activity.";
-        return;
-      }
-    }
-    if(localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)||localStorage.getItem(ZELDA_ACTIVITY_TOKEN_KEY)) await syncZeldaActivitySteps();
+    if(localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)) await syncZeldaActivitySteps();
     else {
       const status=document.getElementById("activitySyncStatus");
-      if(status) status.textContent="Άνοιξε το Activity και πάτησε «Σύνδεση με Zelda Traveler».";
+      if(status) status.textContent="Συνδέσου στον λογαριασμό Zelda για να εμφανιστούν τα προσωπικά σου βήματα.";
     }
   }
 
