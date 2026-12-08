@@ -1856,110 +1856,81 @@
   }
 
   function renderStoryScene(){
-    if(!QUESTS.length) return;
+    if(!QUESTS.length || !STORY_SCENES.length) return;
     const quest=QUESTS[activeQuestIndex];
     const chapterScenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     if(!chapterScenes.length) return;
     storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
     const scene=chapterScenes[storySceneIndex];
-    if (scene.final_scene) {
-      const chapterNumber=Number(quest.chapter);
-      if (!completedChapters.has(chapterNumber)) {
-        completedChapters.add(chapterNumber);
-        completedMissionSteps.add(scene.id);
-        awardMissionRewards(scene);
-        localStorage.setItem("zeldaTravelerCompletedChapters",JSON.stringify([...completedChapters]));
-        localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
-        queueGameStateSave();
-      }
-    }
-    const encounterBoss=scene.boss_encounter ? (BATTLE_DATA.bosses||[]).find(b=>b.id===scene.boss_id) || bossForChapter(quest.chapter) : null;
-    const bossWon=!!(encounterBoss && (battleState.defeatedBosses||[]).includes(encounterBoss.id));
+    const encounterIds=Array.isArray(scene.boss_ids)&&scene.boss_ids.length?scene.boss_ids:(scene.boss_id?[scene.boss_id]:[]);
+    const defeatedBossIds=battleState.defeatedBosses||[];
+    const encounterBoss=encounterIds.map(id=>(BATTLE_DATA.bosses||[]).find(b=>b.id===id)).find(b=>b&&!defeatedBossIds.includes(b.id))||null;
+    const bossWon=encounterIds.length>0&&encounterIds.every(id=>defeatedBossIds.includes(id));
     const target=getSceneStepTarget(scene);
     const stageInfo=getSceneStepStage(scene,storySceneSteps);
+    const isChapterEndScene=!!scene.chapter_end||!!scene.final_scene||storySceneIndex>=chapterScenes.length-1;
+    const stepsReady=target===0||storySceneSteps>=target;
+    const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady);
+    if(chapterComplete&&!completedChapters.has(Number(quest.chapter))){
+      completedChapters.add(Number(quest.chapter));
+      completedMissionSteps.add(scene.id);
+      awardMissionRewards(scene);
+      localStorage.setItem("zeldaTravelerCompletedChapters",JSON.stringify([...completedChapters]));
+      localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
+      queueGameStateSave();
+      renderMissions();
+    }
     const storySceneTitle=document.getElementById("storySceneTitle");
     const storySceneLocation=document.getElementById("storySceneLocation");
     if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
-    if(storySceneLocation){
-      storySceneLocation.textContent=scene.location||"";
-      storySceneLocation.hidden=!String(scene.location||"").trim();
-    }
-    storyLine1.textContent=scene.story || scene.title || "";
-    storyLine2.textContent=scene.objective || scene.completion_condition || "";
+    if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
+    storyLine1.textContent=scene.story||scene.title||"";
+    storyLine2.textContent=scene.objective||scene.completion_condition||"";
     storyLine2.hidden=!storyLine2.textContent.trim();
     const objectivePanel=document.getElementById("storyObjectivePanel");
     if(objectivePanel) objectivePanel.hidden=!storyLine2.textContent.trim();
     const completionLine=document.getElementById("storyCompletionLine");
     const objectiveText=String(scene.objective||"").trim();
     const completionText=String(scene.completion_condition||"").trim();
-    const showCompletion=!!completionText && !!objectiveText && completionText!==objectiveText;
-    if(completionLine){
-      completionLine.textContent=showCompletion?"ΟΛΟΚΛΗΡΩΣΗ: "+completionText:"";
-      completionLine.hidden=!showCompletion;
-    }
+    const showCompletion=!!completionText&&!!objectiveText&&completionText!==objectiveText;
+    if(completionLine){completionLine.textContent=showCompletion?"ΟΛΟΚΛΗΡΩΣΗ: "+completionText:"";completionLine.hidden=!showCompletion;}
     const chapterFolder=String(scene.chapter||quest.chapter).padStart(2,"0");
-    const imagePath=scene.image_file
-      ? "./"+scene.image_file.replace(/^\.\//,"")
-      : scene.image_number
-        ? "./images/chapter-"+chapterFolder+"/"+String(scene.image_number)+".png"
-        : "";
-    const missingImageText=(scene.title||"Η ΣΚΗΝΗ").toLocaleUpperCase("el-GR")+" · ΑΥΘΕΝΤΙΚΟ ΚΑΡΕ SNES ΕΚΚΡΕΜΕΙ";
-    storySceneImg.hidden=true;
-    storySceneFallback.hidden=false;
-    storySceneFallback.textContent=missingImageText;
-    storySceneImage.classList.remove("has-image");
+    const imagePath=scene.image_file?"./"+scene.image_file.replace(/^\\.\\//,""):scene.image_number?"./images/chapter-"+chapterFolder+"/"+String(scene.image_number)+".png":"";
+    const missingImageText=(scene.title||"Η ΕΝΟΤΗΤΑ").toLocaleUpperCase("el-GR")+" · ΕΙΚΟΝΑ ΕΚΚΡΕΜΕΙ";
+    storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent=missingImageText;storySceneImage.classList.remove("has-image");
     if(imagePath){
       storySceneImg.onload=()=>{storySceneImg.hidden=false;storySceneFallback.hidden=true;storySceneImage.classList.add("has-image");};
       storySceneImg.onerror=()=>{storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent=missingImageText;storySceneImage.classList.remove("has-image");};
       storySceneImg.src=imagePath;
     }
-    const isChapterEndScene=!!scene.final_scene || storySceneIndex>=chapterScenes.length-1;
-    const stepsReady=target===0 || storySceneSteps>=target;
-    const ready=!isChapterEndScene && (scene.boss_encounter ? bossWon : stepsReady);
+    const ready=!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady);
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
     storySceneImage.setAttribute("tabindex",isChapterEndScene?"-1":"0");
     storySceneImage.setAttribute("aria-label",isChapterEndScene?"Τέλος Κεφαλαίου "+String(quest.chapter).padStart(2,"0"):"Πάτησε για να συνεχίσεις την ιστορία");
-    storySceneCaption.textContent=scene.image_caption || scene.title;
+    storySceneCaption.textContent=scene.image_caption||scene.title;
     if(scene.location) storySceneCaption.textContent+=" · "+scene.location;
     const chapterSummary=String(scene.chapter_summary||"").trim();
     const chapterSummaryPanel=document.getElementById("storyChapterSummaryPanel");
     const chapterSummaryText=document.getElementById("storyChapterSummary");
-    const showChapterSummary=storySceneIndex===0&&!!chapterSummary;
     if(chapterSummaryText) chapterSummaryText.textContent=chapterSummary;
-    if(chapterSummaryPanel) chapterSummaryPanel.hidden=!showChapterSummary;
+    if(chapterSummaryPanel) chapterSummaryPanel.hidden=storySceneIndex!==0||!chapterSummary;
     const gate=document.getElementById("stepGate");
-    gate.hidden=isChapterEndScene;
-    const stageTitle=stageInfo?.title || "";
-    document.getElementById("stepGateTitle").textContent=scene.boss_encounter
-      ? "ΒΗΜΑΤΑ ΓΙΑ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ"
-      : target ? (stageTitle || "ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ") : "ΠΡΟΟΔΟΣ ΙΣΤΟΡΙΑΣ";
-    document.getElementById("stepGateStatus").textContent=scene.boss_encounter
-      ? (bossWon?"ΝΙΚΗ":stepsReady?"ΕΤΟΙΜΟΣ":"ΠΡΟΟΔΟΣ")
-      : target ? (stepsReady?"ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ") : "ΧΕΙΡΟΚΙΝΗΤΑ";
-    document.getElementById("stepGateRemaining").textContent=scene.boss_encounter
-      ? (bossWon?"Ο ΑΡΧΗΓΟΣ ΝΙΚΗΘΗΚΕ":stepsReady?"ΕΤΟΙΜΟΣ ΓΙΑ ΜΑΧΗ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ")
-      : target ? (stepsReady?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ") : "ΣΥΝΕΧΙΣΕ";
-    document.getElementById("stepGateNote").textContent=scene.boss_encounter
-      ? (bossWon
-        ? "Ο αρχηγός νικήθηκε. Πάτησε την εικόνα για να συνεχίσεις."
-        : stepsReady
-          ? "Ολοκλήρωσες τα "+target.toLocaleString("el-GR")+" βήματα προετοιμασίας. Έλεγξε τον απαιτούμενο εξοπλισμό και ξεκίνα τη μάχη."
-          : "Πλησίασε τον αρχηγό και προετοιμάσου. Η αναμέτρηση ξεκλειδώνει μετά από "+target+" βήματα.")
-      : target
-        ? (stepsReady
-          ? "Ο στόχος ολοκληρώθηκε. Πάτησε πάνω στην εικόνα για να συνεχιστεί η ιστορία."
-          : (stageTitle ? stageTitle+" · " : "")+"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα. "+(stageInfo&&stageInfo.remaining>0?"Απομένουν "+stageInfo.remaining+" στο τρέχον στάδιο.":""))
-        : "Οι αποστάσεις αυτής της διαδρομής δεν έχουν ακόμη επαληθευτεί στον χάρτη SNES. Η ιστορία συνεχίζεται χειροκίνητα, χωρίς αυθαίρετο στόχο βημάτων.";
-    document.getElementById("storySceneCounter").textContent="ΣΚΗΝΗ "+(storySceneIndex+1)+" / "+chapterScenes.length;
+    gate.hidden=isChapterEndScene&&chapterComplete;
+    const stageTitle=stageInfo?.title||"";
+    document.getElementById("stepGateTitle").textContent=scene.boss_encounter?"ΒΗΜΑΤΑ ΓΙΑ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ":target?(stageTitle||"ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ"):"ΠΡΟΟΔΟΣ ΙΣΤΟΡΙΑΣ";
+    document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":stepsReady?"ΕΤΟΙΜΟΣ":"ΠΡΟΟΔΟΣ"):target?(stepsReady?"ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ"):"ΧΕΙΡΟΚΙΝΗΤΑ";
+    document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΟΛΕΣ ΟΙ ΑΝΑΜΕΤΡΗΣΕΙΣ ΟΛΟΚΛΗΡΩΘΗΚΑΝ":stepsReady?"ΕΤΟΙΜΟΣ ΓΙΑ ΜΑΧΗ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):target?(stepsReady?"ΟΛΟΚΛΗΡΩΘΗΚΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"ΣΥΝΕΧΙΣΕ";
+    document.getElementById("stepGateNote").textContent=scene.boss_encounter?(bossWon?"Ολοκληρώθηκαν οι αναμετρήσεις του κεφαλαίου.":stepsReady?"Ολοκλήρωσες τα "+target.toLocaleString("el-GR")+" βήματα. Ξεκίνα την αναμέτρηση.":"Η αναμέτρηση ξεκλειδώνει μετά από "+target.toLocaleString("el-GR")+" βήματα."):target?(stepsReady?(isChapterEndScene?"Ολοκλήρωσες την τελευταία ενότητα του κεφαλαίου.":"Η ενότητα ολοκληρώθηκε. Πάτησε την εικόνα για να συνεχίσεις."):"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα."):"Η ιστορία συνεχίζεται χωρίς μη επαληθευμένη απόσταση.";
+    document.getElementById("storySceneCounter").textContent=(scene.section_label||"ΕΝΟΤΗΤΑ "+(storySceneIndex+1))+" / "+chapterScenes.length;
     const prevButton=document.getElementById("storyPrevBtn");
     const nextButton=document.getElementById("storyNextBtn");
     prevButton.hidden=storySceneIndex===0;
     nextButton.hidden=isChapterEndScene;
     nextButton.disabled=!ready;
-    nextButton.setAttribute("aria-label",ready?"Επόμενη σκηνή":"Η επόμενη σκηνή δεν έχει ξεκλειδώσει ακόμη");
+    nextButton.setAttribute("aria-label",ready?"Επόμενη ενότητα":"Η επόμενη ενότητα δεν έχει ξεκλειδώσει ακόμη");
     renderBossPanel();
-    document.getElementById("nextQuestBtn").disabled = !isZeldaChapterUnlocked(activeQuestIndex + 1);
+    document.getElementById("nextQuestBtn").disabled=!isZeldaChapterUnlocked(activeQuestIndex+1);
     renderChapterAccessGate(scene);
   }
   function advanceStoryScene(){
