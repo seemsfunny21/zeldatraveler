@@ -1708,7 +1708,7 @@
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
-  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"fairies":0,"usedFairies":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
+  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"fairies":0,"usedFairies":0,"heartPieces":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
   const storySceneImage = document.getElementById("storySceneImage");
   const storySceneImg = document.getElementById("storySceneImg");
   const storySceneFallback = document.getElementById("storySceneFallback");
@@ -2206,9 +2206,11 @@
     try{
       const data=await zeldaActivityRequest("zeldaPlayerSteps",{},playerToken);
       const today=zeldaLocalDate();
-      const row=(data.days||[]).find(item=>item.activity_date===today);
+      const activityRows=data.days||[];
+      const row=activityRows.find(item=>item.activity_date===today);
       latestZeldaTodaySteps=Math.max(0,Math.floor(Number(row&&row.steps)||0));
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
+      renderCampaignProgress(activityRows);
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent="Λογαριασμός Zelda · "+new Date().toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"});
       applyPendingZeldaActivitySteps();
@@ -2485,9 +2487,11 @@
       // but the already-recorded total will not be credited a second time.
       const activityData = await zeldaActivityRequest("zeldaPlayerSteps", {}, token);
       const today = zeldaLocalDate();
-      const todayRow = (activityData.days || []).find(item => item.activity_date === today);
+      const activityRows = activityData.days || [];
+      const todayRow = activityRows.find(item => item.activity_date === today);
       latestZeldaTodaySteps = Math.max(0, Math.floor(Number(todayRow && todayRow.steps) || 0));
       stepsDisplay.textContent = latestZeldaTodaySteps.toLocaleString("el-GR");
+      renderCampaignProgress(activityRows);
       if (zeldaCloudSaveTimer) {
         clearTimeout(zeldaCloudSaveTimer);
         zeldaCloudSaveTimer = null;
@@ -2501,7 +2505,7 @@
       storySceneIndex = 0;
       storySceneSteps = 0;
       battleState = {
-        hearts: 3, fairies: 0, usedFairies: 0,
+        hearts: 3, fairies: 0, usedFairies: 0, heartPieces: 0,
         defeatedBosses: [], retryFromHome: false, deferred: false
       };
       unlockedItemNames.clear();
@@ -2604,7 +2608,7 @@
     activeQuestIndex = 0;
     storySceneIndex = 0;
     storySceneSteps = 0;
-    battleState = {hearts:3,fairies:0,usedFairies:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+    battleState = {hearts:3,fairies:0,usedFairies:0,heartPieces:0,defeatedBosses:[],retryFromHome:false,deferred:false};
     unlockedItemNames.clear();
     completedMissionSteps.clear();
     completedOptionalSteps.clear();
