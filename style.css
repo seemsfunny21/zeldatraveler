@@ -1486,3 +1486,68 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
   color:#f0dba9;
   font:12px/1.35 'EB Garamond',Georgia,serif;
 }
+
+
+/* Compact map footer and navigation; the map itself remains the visual focus. */
+#mapPositionStatus{display:none!important}
+.combined-stats-ribbon{
+  margin:5px 0 7px!important;
+  padding:5px 8px 6px!important;
+  border-width:1.5px!important;
+  border-radius:9px!important;
+}
+.combined-stats-ribbon .stats-main-row{gap:4px}
+.combined-stats-ribbon .stat-cell{gap:4px}
+.combined-stats-ribbon .stat-cell svg{width:18px!important;height:17px!important;flex:0 0 18px}
+.combined-stats-ribbon .stat-big{font-size:11px!important;line-height:1.05}
+.combined-stats-ribbon .stat-sub{font-size:8px!important;line-height:1.1}
+.combined-stats-ribbon .campaign-progress{
+  margin:5px 0 0!important;
+  padding:5px 0 0!important;
+}
+.combined-stats-ribbon .campaign-progress-head{font-size:8px!important;line-height:1.2}
+.combined-stats-ribbon .campaign-progress-track{height:4px!important;margin-top:4px!important}
+.combined-stats-ribbon .campaign-progress-foot{margin-top:3px!important;font-size:7px!important;line-height:1.15}
+#tab-chronicle .step-gate{
+  margin:7px 0 9px!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#tab-chronicle .step-gate-top,
+#tab-chronicle .step-gate-number,
+#tab-chronicle .step-gate-note{display:none!important}
+#tab-chronicle .story-scene-controls{
+  min-height:34px;
+  margin:0!important;
+  padding:0!important;
+  gap:6px!important;
+}
+#tab-chronicle .story-scene-controls button{
+  min-height:30px!important;
+  padding:5px 9px!important;
+  font-size:9px!important;
+}
+.bottom-nav-wrap{
+  padding:4px 10px max(5px,env(safe-area-inset-bottom))!important;
+}
+.bottom-nav{gap:5px!important}
+.nav-btn{
+  min-height:46px!important;
+  padding:4px 2px 3px!important;
+  gap:2px!important;
+  border-width:1.5px!important;
+  border-radius:10px!important;
+}
+.nav-icon{width:19px!important;height:19px!important}
+.nav-btn span{font-size:8px!important;line-height:1.1}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}
+@media(max-width:600px){
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))!important}
+  .bottom-nav-wrap{padding-bottom:max(5px,env(safe-area-inset-bottom))!important}
+  .nav-btn{min-height:46px!important}
+}
+.story-choices-title{letter-spacing:.04em}
+.story-choice-btn{font-size:16px;line-height:1.48;padding:9px 11px}
+.story-choice-footer{font-size:10px}
