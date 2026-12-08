@@ -484,13 +484,13 @@
           "rewards": [
             "Master Sword"
           ],
-          "step_target": 100,
+          "step_target": 50,
           "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING",
           "progression_mode": "manual_until_verified_route_distance",
           "step_stages": [
             {
-              "title": "Διαδρομή προς το dungeon",
-              "target": 100
+              "title": "Απόκτηση του Master Sword",
+              "target": 50
             }
           ]
         },
@@ -507,7 +507,7 @@
           "progression_mode": "manual_until_verified_route_distance",
           "step_stages": [
             {
-              "title": "Εύρεση του βασικού αντικειμένου",
+              "title": "Προσέγγιση του Hyrule Castle Tower",
               "target": 50
             },
             {
