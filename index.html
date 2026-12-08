@@ -2042,28 +2042,49 @@
     const savedDay=localStorage.getItem(dayKey);
     let applied=savedDay===day?Math.max(0,Number(localStorage.getItem(stepsKey)||0)):0;
     if(savedDay!==day){
-      localStorage.setItem(dayKey,day);queueGameStateSave();
-      localStorage.setItem(stepsKey,"0");queueGameStateSave();
+      localStorage.setItem(dayKey,day);
+      localStorage.setItem(stepsKey,"0");
+      queueGameStateSave();
     }
-    let remaining=Math.max(0,latestZeldaTodaySteps-applied);
-    while(remaining>0){
-      const quest=QUESTS[activeQuestIndex];
-      if(!quest) break;
-      const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
-      const scene=scenes[storySceneIndex];
-      if(!scene || scene.boss_encounter || scene.final_scene) break;
-      const target=Math.max(0,Number(scene.step_target)||0);
-      if(!target) break;
-      const available=Math.max(0,target-storySceneSteps);
-      if(!available) break;
-      const amount=Math.min(remaining,available);
-      if(!window.ZeldaTraveler.addSteps(amount)) break;
-      applied+=amount;
-      remaining-=amount;
-      localStorage.setItem(stepsKey,String(applied));queueGameStateSave();
-      // The player still advances the story manually after the scene unlocks.
-      break;
+    const remaining=Math.max(0,latestZeldaTodaySteps-applied);
+    if(!remaining) return;
+
+    // One active side quest can consume the next steps. Progress is kept per
+    // objective, so pausing one quest never erases it or reuses credited steps.
+    if(activeSideQuestId && activeSideQuestType){
+      const sideQuest=findSideQuest(activeSideQuestType,activeSideQuestId);
+      if(!sideQuest){activeSideQuestId="";activeSideQuestType="";}
+      else{
+        const key=sideQuestProgressKey(activeSideQuestType,activeSideQuestId);
+        const target=getSideQuestTarget(sideQuest);
+        const progress=Math.max(0,Number(sideQuestProgressById[key])||0);
+        const amount=Math.min(remaining,Math.max(0,target-progress));
+        if(amount>0){
+          sideQuestProgressById[key]=progress+amount;
+          applied+=amount;
+          localStorage.setItem("zeldaTravelerSideQuestProgress",JSON.stringify(sideQuestProgressById));
+          localStorage.setItem(stepsKey,String(applied));
+          queueGameStateSave();
+          renderMissions();
+        }
+        return;
+      }
     }
+
+    const quest=QUESTS[activeQuestIndex];
+    if(!quest) return;
+    const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
+    const scene=scenes[storySceneIndex];
+    if(!scene || scene.final_scene) return;
+    const target=getSceneStepTarget(scene);
+    if(!target) return;
+    const available=Math.max(0,target-storySceneSteps);
+    if(!available) return;
+    const amount=Math.min(remaining,available);
+    if(!window.ZeldaTraveler.addSteps(amount)) return;
+    applied+=amount;
+    localStorage.setItem(stepsKey,String(applied));
+    queueGameStateSave();
   }
   async function zeldaActivityRequest(action,payload,token){
     const response=await fetch(ACTIVITY_SYNC_URL,{
@@ -2201,12 +2222,14 @@
     const currentChapter=QUESTS[activeQuestIndex] ? QUESTS[activeQuestIndex].chapter : 1;
     const scenes=STORY_SCENES.filter(s=>s.chapter===currentChapter);
     if(!scenes.length) return false;
-    if(scenes[storySceneIndex] && scenes[storySceneIndex].boss_encounter) return false;
-    const currentTarget=Math.max(0,Number(scenes[storySceneIndex] && scenes[storySceneIndex].step_target)||0);
+    const currentScene=scenes[storySceneIndex];
+    if(!currentScene || currentScene.final_scene) return false;
+    const currentTarget=getSceneStepTarget(currentScene);
     if(!currentTarget) return false;
     storySceneSteps=Math.min(currentTarget,storySceneSteps+amount);
-    localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));queueGameStateSave();
-    localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));queueGameStateSave();
+    localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
+    localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
+    queueGameStateSave();
     renderStoryScene();
     return true;
   };
