@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "folder": "images/story/",
+  "files": [
+    {
+      "role": "zelda",
+      "path": "images/story/zelda.png",
+      "description": "Η Zelda — πρώτη σκηνή και σκηνές με την πριγκίπισσα"
+    },
+    {
+      "role": "link",
+      "path": "images/story/link.png",
+      "description": "Ο Link — βασικές σκηνές περιπέτειας"
+    },
+    {
+      "role": "uncle",
+      "path": "images/story/uncle.png",
+      "description": "Ο θείος του Link / σοφός ή γέροντας"
+    },
+    {
+      "role": "boss",
+      "path": "images/story/cave-boss.png",
+      "description": "Αρχηγός ή μεγάλος εχθρός"
+    },
+    {
+      "role": "hyrule",
+      "path": "images/story/hyrule.png",
+      "description": "Τοποθεσίες, κάστρο, μονοπάτια και περιοχές της Hyrule"
+    }
+  ],
+  "selection": "Each scene stores image_role in data/storybook_v4.json; index.html resolves the role to the corresponding file.",
+  "image_missing_behavior": "Keep story text and progression visible; show the image upload placeholder until the file exists."
+}
