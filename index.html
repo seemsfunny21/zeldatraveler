@@ -2957,7 +2957,7 @@
       const todayRow = activityRows.find(item => item.activity_date === today);
       latestZeldaTodaySteps = Math.max(0, Math.floor(Number(todayRow && todayRow.steps) || 0));
       renderTodayStepProgress();
-      stepsDisplay = latestZeldaTodaySteps.toLocaleString("el-GR");
+      stepsDisplay.textContent = latestZeldaTodaySteps.toLocaleString("el-GR");
       renderCampaignProgress(activityRows);
       if (zeldaCloudSaveTimer) {
         clearTimeout(zeldaCloudSaveTimer);
