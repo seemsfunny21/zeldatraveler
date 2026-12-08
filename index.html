@@ -2228,9 +2228,9 @@
     if (index <= 0) return true;
     if (!isZeldaLoggedIn() || index >= QUESTS.length) return false;
     const chapter = Number(QUESTS[index]?.chapter) || index + 1;
-    if (chapter === 2) return completedChapters.has(1);
-    if (chapter === 3 || chapter === 4) return completedChapters.has(2);
-    for (let required = 1; required < chapter; required++) if (!completedChapters.has(required)) return false;
+    for (let required = 1; required < chapter; required++) {
+      if (!completedChapters.has(required)) return false;
+    }
     return true;
   }
   const storyEventMissionMap = {
@@ -2261,11 +2261,15 @@
     const dayKey = zeldaAppliedKey("day");
     const stepsKey = zeldaAppliedKey("steps");
     return {
-      schemaVersion: 2,
+      schemaVersion: 3,
       chapter,
       activeQuestIndex: guestOnly ? 0 : activeQuestIndex,
       storySceneIndex: Math.max(0, Number(sceneIndex) || 0),
       storySceneSteps: Math.max(0, Number(storySceneSteps) || 0),
+      campaignStartDate: campaignStartDate || zeldaLocalDate(),
+      activeSideQuestId: guestOnly ? "" : activeSideQuestId,
+      activeSideQuestType: guestOnly ? "" : activeSideQuestType,
+      sideQuestProgressById: guestOnly ? {} : JSON.parse(JSON.stringify(sideQuestProgressById)),
       battleState: JSON.parse(JSON.stringify(battleState)),
       unlockedItems: [...unlockedItemNames],
       completedMissionSteps: [...completedMissionSteps],
@@ -2286,13 +2290,23 @@
       const requestedIndex = Math.max(0, Math.floor(Number(state.activeQuestIndex) || 0));
       activeQuestIndex = isZeldaLoggedIn() ? Math.min(QUESTS.length - 1, requestedIndex) : 0;
       storySceneIndex = Math.max(0, Math.floor(Number(state.storySceneIndex) || 0));
-      if (firstChapterScenes.length && activeQuestIndex === 0) storySceneIndex = Math.min(storySceneIndex, firstChapterScenes.length - 1);
       storySceneSteps = Math.max(0, Math.floor(Number(state.storySceneSteps) || 0));
+      campaignStartDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(state.campaignStartDate || "")) ? String(state.campaignStartDate) : (campaignStartDate || zeldaLocalDate());
+      localStorage.setItem("zeldaTravelerCampaignStartDate", campaignStartDate);
+      activeSideQuestId = typeof state.activeSideQuestId === "string" ? state.activeSideQuestId : "";
+      activeSideQuestType = typeof state.activeSideQuestType === "string" ? state.activeSideQuestType : "";
+      sideQuestProgressById = state.sideQuestProgressById && typeof state.sideQuestProgressById === "object" && !Array.isArray(state.sideQuestProgressById)
+        ? Object.fromEntries(Object.entries(state.sideQuestProgressById).filter(([key,value]) => typeof key === "string" && Number.isFinite(Number(value))).map(([key,value]) => [key,Math.max(0,Math.min(100000,Math.floor(Number(value))))]))
+        : {};
+      localStorage.setItem("zeldaTravelerActiveSideQuestId", activeSideQuestId);
+      localStorage.setItem("zeldaTravelerActiveSideQuestType", activeSideQuestType);
+      localStorage.setItem("zeldaTravelerSideQuestProgress", JSON.stringify(sideQuestProgressById));
       if (state.battleState && typeof state.battleState === "object") {
         battleState = {
           hearts: Math.max(1, Math.min(20, Number(state.battleState.hearts) || 3)),
           fairies: Math.max(0, Math.min(4, Number(state.battleState.fairies) || 0)),
           usedFairies: Math.max(0, Number(state.battleState.usedFairies) || 0),
+          heartPieces: Math.max(0, Math.min(3, Number(state.battleState.heartPieces) || 0)),
           defeatedBosses: Array.isArray(state.battleState.defeatedBosses) ? state.battleState.defeatedBosses.filter(x => typeof x === "string") : [],
           retryFromHome: !!state.battleState.retryFromHome,
           deferred: !!state.battleState.deferred,
@@ -2312,6 +2326,10 @@
       if (!Array.isArray(state.completedChapters)) {
         for (let i = 0; i < requestedIndex; i++) completedChapters.add(Number(QUESTS[i]?.chapter) || i + 1);
       }
+      while (activeQuestIndex > 0 && !isZeldaChapterUnlocked(activeQuestIndex)) activeQuestIndex--;
+      if (firstChapterScenes.length && activeQuestIndex === 0) storySceneIndex = Math.min(storySceneIndex, firstChapterScenes.length - 1);
+      const currentScenes = STORY_SCENES.filter(scene => scene.chapter === Number(QUESTS[activeQuestIndex]?.chapter || 1));
+      if (currentScenes.length) storySceneIndex = Math.min(storySceneIndex, currentScenes.length - 1);
       localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
       localStorage.setItem("zeldaTravelerStorySceneIndex", String(storySceneIndex));
       localStorage.setItem("zeldaTravelerStorySceneSteps", String(storySceneSteps));
