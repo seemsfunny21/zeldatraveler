@@ -2875,8 +2875,12 @@
     goalDisplay.textContent = "Κεφάλαιο: " + bookTitle.replace(/^ΚΕΦΑΛΑΙΟ\s+\d+\s*:\s*/,"");
     stageDisplay.textContent = String(quest.chapter).padStart(2, "0");
     questBannerText.textContent = bookTitle;
-    storyLine1.textContent = quest.story_line_1;
-    storyLine2.textContent = quest.story_line_2;
+    if(!bookScenes.length){
+      storyLine1.textContent="Φόρτωση της ενότητας από το βιβλίο…";
+      storyLine2.textContent="";
+      storyLine2.hidden=true;
+      document.getElementById("storyObjectivePanel").hidden=true;
+    }
 
     // The map marker is only displayed after a real position is supplied by the progress adapter.
     routeLine.setAttribute("points", "");
