@@ -1708,7 +1708,7 @@
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
-  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"fairies":0,"usedFairies":0,"heartPieces":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
+  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"fairies":0,"usedFairies":0,"heartPieces":0,"bottles":0,"rupees":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
   const storySceneImage = document.getElementById("storySceneImage");
   const storySceneImg = document.getElementById("storySceneImg");
   const storySceneFallback = document.getElementById("storySceneFallback");
@@ -2367,6 +2367,8 @@
           fairies: Math.max(0, Math.min(4, Number(state.battleState.fairies) || 0)),
           usedFairies: Math.max(0, Number(state.battleState.usedFairies) || 0),
           heartPieces: Math.max(0, Math.min(3, Number(state.battleState.heartPieces) || 0)),
+          bottles: Math.max(0, Math.min(4, Number(state.battleState.bottles) || 0)),
+          rupees: Math.max(0, Number(state.battleState.rupees) || 0),
           defeatedBosses: Array.isArray(state.battleState.defeatedBosses) ? state.battleState.defeatedBosses.filter(x => typeof x === "string") : [],
           retryFromHome: !!state.battleState.retryFromHome,
           deferred: !!state.battleState.deferred,
@@ -2505,7 +2507,7 @@
       storySceneIndex = 0;
       storySceneSteps = 0;
       battleState = {
-        hearts: 3, fairies: 0, usedFairies: 0, heartPieces: 0,
+        hearts: 3, fairies: 0, usedFairies: 0, heartPieces: 0, bottles: 0, rupees: 0,
         defeatedBosses: [], retryFromHome: false, deferred: false
       };
       unlockedItemNames.clear();
@@ -2617,7 +2619,7 @@
     activeQuestIndex = 0;
     storySceneIndex = 0;
     storySceneSteps = 0;
-    battleState = {hearts:3,fairies:0,usedFairies:0,heartPieces:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+    battleState = {hearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
     unlockedItemNames.clear();
     completedMissionSteps.clear();
     completedOptionalSteps.clear();
@@ -2748,7 +2750,13 @@
     if(battleState.fairies>0){
       unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧚 Fairy × '+battleState.fairies+'</span>';
     }
-    inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0 || battleState.fairies>0);
+    if(battleState.bottles>0){
+      unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧴 Bottle × '+battleState.bottles+'</span>';
+    }
+    if(battleState.rupees>0){
+      unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🪙 Rupees × '+battleState.rupees+'</span>';
+    }
+    inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0 || battleState.fairies>0 || battleState.bottles>0 || battleState.rupees>0);
   }
   const bossItemAliases = {
     bow:"Bow", magic_hammer:"Magic Hammer", hookshot:"Hookshot",
