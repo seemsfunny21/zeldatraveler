@@ -2971,6 +2971,13 @@
       activeQuestIndex = 0;
       storySceneIndex = 0;
       storySceneSteps = 0;
+      // A full reset must also return Link and the story choices to the opening scene.
+      currentAdventureLocation = getChapterTravelLocation(1, 0);
+      storyChoiceSelections = {};
+      sideQuestTravelProgressById = {};
+      localStorage.setItem("zeldaTravelerCurrentLocation", currentAdventureLocation);
+      localStorage.setItem("zeldaTravelerStoryChoices", "{}");
+      localStorage.setItem("zeldaTravelerSideQuestTravelProgress", "{}");
       battleState = {
         hearts: 3, fairies: 0, usedFairies: 0, heartPieces: 0, bottles: 0, rupees: 0,
         defeatedBosses: [], retryFromHome: false, deferred: false
@@ -3011,6 +3018,8 @@
       renderMissions();
       renderStoryScene();
       renderBossPanel();
+      // Move the viewport back to the beginning as well as resetting game state.
+      window.scrollTo({ top: 0, behavior: "smooth" });
 
       const result = await window.zeldaActivityRequest("zeldaSaveGameState", {
         state: captureZeldaGameState(false),
