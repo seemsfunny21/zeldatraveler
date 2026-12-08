@@ -2918,7 +2918,28 @@
     renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
     return true;
   }
-  function renderChapterAccessGate(scene){const gate=document.getElementById("chapterAccessGate");if(gate)gate.hidden=true;}
+  function renderChapterAccessGate(scene){
+    const gate=document.getElementById("chapterAccessGate");
+    if(!gate)return;
+    const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
+    const scenes=STORY_SCENES.filter(item=>item.chapter===chapter);
+    const isEnd=!!scene&&(!!scene.chapter_end||!!scene.final_scene||storySceneIndex>=scenes.length-1);
+    const complete=completedChapters.has(chapter);
+    const nextIndex=activeQuestIndex+1;
+    const hasNext=nextIndex<QUESTS.length;
+    const nextUnlocked=hasNext&&isZeldaChapterUnlocked(nextIndex);
+    const showNext=isEnd&&complete&&hasNext&&nextUnlocked;
+    const showFinalWait=isEnd&&complete&&chapter===12&&hasNext&&!nextUnlocked&&getCampaignDayNumber()<30;
+    gate.hidden=!showNext&&!showFinalWait;
+    if(gate.hidden)return;
+    document.getElementById("chapterAccessTitle").textContent=showFinalWait?"Η ΠΥΛΗ ΤΟΥ GANON ΠΕΡΙΜΕΝΕΙ":"ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΚΕΦΑΛΑΙΟ "+String(chapter).padStart(2,"0");
+    document.getElementById("chapterAccessText").textContent=showFinalWait
+      ?"Η τελική περιπέτεια θα ανοίξει όταν συμπληρωθούν 30 ενεργές ημέρες με τουλάχιστον 2.000 βήματα. Έχεις "+getCampaignDayNumber()+" / 30 ημέρες."
+      :"Η αποστολή ολοκληρώθηκε. Μπορείς να συνεχίσεις στο επόμενο κεφάλαιο όποτε είσαι έτοιμος.";
+    document.getElementById("chapterAccessGuestActions").hidden=true;
+    document.getElementById("chapterAccessMemberActions").hidden=!showNext;
+    if(showNext)document.getElementById("chapterGateContinueBtn").textContent="ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ "+String(Number(QUESTS[nextIndex]?.chapter)||chapter+1).padStart(2,"0");
+  }
   function openZeldaAccountSettings(mode) {
     const settingsButton = document.querySelector('.nav-btn[data-tab="settings"]');
     if (settingsButton) settingsButton.click();
