@@ -2478,6 +2478,20 @@
       "category": "consumable_or_dungeon_key",
       "location": "Σχετικό event / dungeon",
       "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Quake Medallion",
+      "name": "Quake Medallion",
+      "category": "progression_item",
+      "location": "Story / side-quest event",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Tempered Sword",
+      "name": "Tempered Sword",
+      "category": "progression_item",
+      "location": "Story / side-quest event",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
     }
   ]
 }
