@@ -158,3 +158,118 @@ body {
 @media (prefers-reduced-motion:reduce) {
   .fairy-orb,.link-sprite-dot,.marker-arrow { animation:none !important; }
 }
+
+
+/* V2.1 — unmistakable A Link to the Past home-screen treatment */
+html, body {
+  background: #041109 !important;
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(80,130,65,.42) 0%, rgba(10,38,21,.18) 42%, transparent 70%),
+    linear-gradient(180deg,#0b2818 0%,#06170e 58%,#020904 100%) !important;
+}
+.app-shell {
+  background:
+    linear-gradient(135deg,rgba(42,91,49,.24),transparent 34%),
+    linear-gradient(180deg,#183a25 0%,#0d2819 38%,#07190f 100%) !important;
+  border: 3px solid #c39a43 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 0 0 2px #382a12, 0 18px 48px rgba(0,0,0,.9), inset 0 0 32px rgba(230,194,105,.12) !important;
+}
+.top-header { gap: 8px !important; margin-bottom: 10px !important; }
+.emblem-plaque {
+  background: linear-gradient(145deg,#527344 0%,#294d30 48%,#142f1d 100%) !important;
+  border: 2px solid #e4c36e !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,239,177,.2), inset 0 -8px 18px rgba(0,0,0,.22) !important;
+}
+.logo-zelda {
+  background: linear-gradient(180deg,#fff5c8 0%,#f0d477 42%,#b77b26 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 2px 0 #34220b) drop-shadow(0 0 5px rgba(255,224,130,.4)) !important;
+}
+.logo-traveler { color:#fff0bd !important; }
+.subtitle-box {
+  background: linear-gradient(145deg,#315c39 0%,#173b25 58%,#0c2416 100%) !important;
+  border: 2px solid #d5ad59 !important;
+  box-shadow: inset 0 0 0 1px rgba(255,239,177,.14), 0 4px 10px rgba(0,0,0,.38) !important;
+}
+.subtitle-box p { color:#fff0c8 !important; }
+.parchment-panel {
+  background: linear-gradient(145deg,#fff2d1 0%,#ead5a4 58%,#d1b477 100%) !important;
+  border: 4px solid #c69a43 !important;
+  border-radius: 13px !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,.58), inset 0 0 0 2px rgba(255,250,222,.78), inset 0 0 24px rgba(112,75,25,.22) !important;
+}
+.map-viewport {
+  border: 3px solid #73501e !important;
+  border-radius: 7px !important;
+  box-shadow: 0 0 0 2px #e6c46c, 0 5px 13px rgba(0,0,0,.45) !important;
+}
+.stats-ribbon {
+  background: linear-gradient(180deg,#41663b 0%,#24482c 52%,#15341f 100%) !important;
+  border: 2px solid #e1bf65 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 5px 12px rgba(0,0,0,.5), inset 0 1px rgba(255,245,200,.22) !important;
+}
+.stat-cell, .stat-big { color:#fff2c9 !important; }
+.stat-sub { color:#e7d5a4 !important; }
+.quest-banner, .tab-view .quest-banner {
+  background: linear-gradient(180deg,#527746 0%,#315b35 48%,#183b24 100%) !important;
+  border: 2px solid #f0d27a !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 10px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.2) !important;
+}
+.quest-banner h2, .tab-view .quest-banner h2 { color:#fff2c6 !important; }
+.quest-banner::before, .quest-banner::after { color:#f5d77d !important; }
+.story-scene-card {
+  background: linear-gradient(145deg,#fff0ca,#dfc58e) !important;
+  border: 2px solid #c59a47 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 5px 14px rgba(0,0,0,.25) !important;
+}
+.story-scene-image { background:#173b25 !important; }
+.story-scene-caption { color:#5b421c !important; }
+.story-copy { color:#30210e !important; }
+.mission-box {
+  background: linear-gradient(145deg,#fff0c9 0%,#e3c88e 100%) !important;
+  border: 2px solid #bd9140 !important;
+  border-radius: 10px !important;
+}
+.demo-btn, .boss-action-btn, .story-scene-controls button {
+  background: linear-gradient(180deg,#527c43 0%,#285233 58%,#173a24 100%) !important;
+  border: 2px solid #e6c66f !important;
+  color:#fff4d5 !important;
+  border-radius:9px !important;
+  box-shadow:0 3px 8px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.18) !important;
+}
+.nav-btn {
+  background: linear-gradient(180deg,#4b6738 0%,#2b4728 55%,#172e1b 100%) !important;
+  border: 2px solid #bd984c !important;
+}
+.nav-btn span { color:#f8e9b9 !important; }
+.nav-btn.active {
+  background: linear-gradient(180deg,#78984b 0%,#416b37 58%,#24472a 100%) !important;
+  border-color:#ffe28a !important;
+  box-shadow:0 0 13px rgba(188,220,123,.4),inset 0 0 10px rgba(255,231,154,.25) !important;
+}
+.nav-btn.active span { color:#fff9df !important; }
+.bottom-nav-wrap {
+  background:linear-gradient(180deg,rgba(4,17,9,0) 0%,rgba(4,17,9,.97) 28%,#020904 100%) !important;
+}
+.boss-panel, .boss-account-panel, .zelda-account-panel, .chapter-access-gate {
+  background:linear-gradient(145deg,#315c39 0%,#173b25 62%,#0b2415 100%) !important;
+  border-color:#d6b15d !important;
+}
+.boss-probability { background:linear-gradient(180deg,#41683d,#23472b) !important; }
+.chapter-access-gate button { background:#315b37 !important; border-color:#dfbd67 !important; }
+.chapter-access-gate button.primary { background:linear-gradient(180deg,#c59b4c,#79551f) !important; }
+@media (max-width:600px) {
+  body { background:#06170d !important; }
+  .app-shell { border-width:2px !important; padding:8px 9px 14px !important; }
+  .emblem-plaque,.subtitle-box { min-height:92px !important; }
+  .stats-ribbon { padding:8px 7px !important; }
+  .nav-btn { min-height:62px !important; }
+}
