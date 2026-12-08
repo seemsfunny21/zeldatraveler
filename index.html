@@ -3217,9 +3217,8 @@
   function renderMissions() {
     if(!QUESTS.length||!STORY_SCENES.length)return;
     const renderChoiceButtons=scene=>{
-      const selected=String(storyChoiceSelections[scene.id]||"");
       if(!Array.isArray(scene.choices)||!scene.choices.length)return "";
-      return '<div class="mission-choice-list"><span>ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ</span>'+scene.choices.map(choice=>'<button type="button" class="mission-choice-btn'+(selected===choice.id?' selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'">'+(selected===choice.id?'✓ ':'◇ ')+escapeHtml(choice.text)+'</button>').join("")+'</div>';
+      return '<div class="mission-choice-list"><span>ΕΠΙΛΟΓΕΣ ΤΟΥ ΒΙΒΛΙΟΥ</span>'+scene.choices.map(choice=>'<p class="mission-choice-text">◇ '+escapeHtml(choice.text)+'</p>').join("")+'</div>';
     };
     mainMissionList.innerHTML=QUESTS.map((quest,index)=>{
       const bookScenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
@@ -3277,7 +3276,7 @@
   }
   mainMissionList.addEventListener("click",handleSideQuestActionClick);
   sideMissionList.addEventListener("click",handleSideQuestActionClick);
-  mainMissionList.addEventListener("click",handleStoryChoiceClick);
+  
 
   function unlockItem(itemName) {
     const knownItems = new Set([...QUESTS.flatMap(q => q.major_items || []), ...(BATTLE_DATA.bosses || []).flatMap(boss => (boss.helpful_items || []).map(item => item.id))]);
@@ -3302,6 +3301,7 @@
     linkMarker.style.top = y + "%";
     linkMarker.hidden = false;
     mapPositionStatus.textContent = "ΘΕΣΗ LINK: " + (label || "ΤΕΛΕΥΤΑΙΑ ΕΠΙΒΕΒΑΙΩΜΕΝΗ ΘΕΣΗ");
+    mapPositionStatus.classList.add("visible");
     return true;
   };
 
