@@ -1680,3 +1680,22 @@ button{
   .reader-settings-panel{padding:10px}
   .reader-setting-row,.reader-setting-field{font-size:13px}
 }
+
+
+/* Restore the original, comfortable navigation button size. */
+.bottom-nav-wrap{padding:5px 10px max(8px,env(safe-area-inset-bottom))!important}
+.bottom-nav{gap:5px!important}
+.nav-btn{min-height:60px!important;padding:7px 4px 6px!important;gap:4px!important;border-width:2px!important;border-radius:11px!important}
+.nav-icon{width:23px!important;height:23px!important}
+.nav-btn span{font-size:9px!important;line-height:1.2!important}
+@media(max-width:600px){
+  .nav-btn{min-height:60px!important;padding:7px 3px 6px!important}
+  .nav-icon{width:22px!important;height:22px!important}
+  .nav-btn span{font-size:8px!important}
+}
+.campaign-progress-day{margin:7px 0 2px;padding-top:6px;border-top:1px solid rgba(215,156,53,.24)}
+.campaign-progress-day .campaign-progress-head{margin-bottom:4px}
+.campaign-progress-day .campaign-progress-head strong{color:#e7ce94;font-size:9px;letter-spacing:.035em}
+.campaign-progress-day .campaign-progress-head span{color:#fff1c8;font-size:10px;font-weight:800;font-family:'Cinzel',serif}
+.campaign-progress-day .campaign-progress-track{height:5px;overflow:hidden;border-radius:8px;background:rgba(0,0,0,.42);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.campaign-progress-day .campaign-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#79a96c,#c5dc8a);transition:width .35s ease}
