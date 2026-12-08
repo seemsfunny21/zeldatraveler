@@ -1384,7 +1384,7 @@
   .mission-locked strong{display:block;color:#f7cf68;font:700 11px 'Cinzel',serif;margin-bottom:5px}
 
 </style>
-<link rel="stylesheet" href="./style.css?v=10" />
+<link rel="stylesheet" href="./style.css?v=11" />
 </head>
 <body>
 
@@ -2483,13 +2483,14 @@
   function renderInventory() {
     if (!QUESTS.length) return;
     const battleItems=(BATTLE_DATA.bosses||[]).flatMap(boss=>boss.helpful_items||[]);
-    const itemLabels=new Map(battleItems.map(item=>[item.id,item.name]));
-    const allItems=[...new Set([...QUESTS.flatMap(q=>q.major_items||[]),...battleItems.map(item=>item.id)])];
-    unlockedItemsStrip.innerHTML=allItems.map(item=>{
+    const catalog=Array.isArray(QUEST_DATA.inventory_catalog)?QUEST_DATA.inventory_catalog:[];
+    const itemLabels=new Map([...battleItems.map(item=>[item.id,item.name]),...catalog.map(item=>[item.id,item.name])]);
+    const allItems=[...new Set([...catalog.map(item=>item.id),...QUESTS.flatMap(q=>q.major_items||[]),...battleItems.map(item=>item.id)])];
+    unlockedItemsStrip.innerHTML='<div class="inventory-check-grid">'+allItems.map(item=>{
       const unlocked=unlockedItemNames.has(item);
       const label=itemLabels.get(item)||item;
-      return '<span class="item-pill '+(unlocked?'unlocked':'locked')+'">'+(unlocked?'✦ ':'🔒 ')+escapeHtml(label)+'</span>';
-    }).join("");
+      return '<label class="inventory-check-item '+(unlocked?'unlocked':'locked')+'"><input type="checkbox" data-inventory-item="'+escapeHtml(item)+'"'+(unlocked?' checked':'')+'><span>'+escapeHtml(label)+'</span></label>';
+    }).join("")+'</div>';
     if(battleState.fairies>0){
       unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧚 Fairy × '+battleState.fairies+'</span>';
     }
@@ -2571,14 +2572,26 @@
           const checked=completedOptionalSteps.has(item.id);
           const details=item.details?'<small class="optional-check-details">'+escapeHtml(item.details)+'</small>':"";
           const reward=item.reward?'<small class="optional-check-reward">ΑΝΤΑΜΟΙΒΗ · '+escapeHtml(item.reward)+'</small>':"";
-          const requirements=(item.requires_items&&item.requires_items.length)?'<small class="optional-check-requirements">ΑΠΑΙΤΕΙ · '+escapeHtml(item.requires_items.join(" · "))+'</small>':"";
-          const eventGate=item.requires_event?'<small class="optional-check-requirements">ΠΡΟΗΓΟΥΜΕΝΟ ΓΕΓΟΝΟΣ · '+escapeHtml(item.requires_event.replace(/_/g," "))+'</small>':"";
+          const missingItems=(item.requires_items||[]).filter(req=>!unlockedItemNames.has(req));
+          const requirements=(item.requires_items&&item.requires_items.length)?'<small class="optional-check-requirements">'+(missingItems.length?'ΛΕΙΠΟΥΝ · ':'ΑΠΑΙΤΟΥΜΕΝΑ · ')+escapeHtml((missingItems.length?missingItems:item.requires_items).join(" · "))+'</small>':"";
+          const eventGate=item.requires_event?'<small class="optional-check-event">ΣΥΝΔΕΔΕΜΕΝΟ ΓΕΓΟΝΟΣ · '+escapeHtml(item.requires_event.replace(/_/g," "))+'</small>':"";
           const note=item.note?'<small class="optional-check-note">'+escapeHtml(item.note)+'</small>':"";
-          return '<label class="optional-check-item'+(checked?' is-complete':'')+'"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+requirements+eventGate+details+reward+note+'</span></label>';
+          const disabled=!checked&&missingItems.length>0;
+          return '<label class="optional-check-item'+(checked?' is-complete':'')+(disabled?' is-locked':'')+'"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+(disabled?' disabled':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+requirements+eventGate+details+reward+note+'</span></label>';
         }).join("")+'</div></details>';
     }).join("");
   }
 
+  unlockedItemsStrip.addEventListener("change",event=>{
+    const checkbox=event.target.closest("[data-inventory-item]");
+    if(!checkbox) return;
+    const id=checkbox.dataset.inventoryItem;
+    if(checkbox.checked) unlockedItemNames.add(id); else unlockedItemNames.delete(id);
+    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));queueGameStateSave();
+    renderInventory();
+    renderMissions();
+    renderBossPanel();
+  });
   sideMissionList.addEventListener("change",event=>{
     const checkbox=event.target.closest("[data-optional-check]");
     if(!checkbox) return;
