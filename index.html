@@ -1393,7 +1393,7 @@
 
 
   </style>
-<link rel="stylesheet" href="./style.css?v=28" />
+<link rel="stylesheet" href="./style.css?v=29" />
 </head>
 <body>
 
@@ -1466,6 +1466,10 @@
     <section class="campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
       <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span id="campaignStepsTotal">0 / 300.000</span></div>
       <div class="campaign-progress-track"><span id="campaignProgressFill"></span></div>
+      <div class="campaign-progress-day">
+        <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ</strong><span id="todayStepsTotal">0 / 5.000</span></div>
+        <div class="campaign-progress-track"><span id="todayStepsProgressFill"></span></div>
+      </div>
       <div class="campaign-progress-foot"><span id="campaignDayLabel">Ημέρες περιπέτειας: 0 / 30</span><span>Μία ενεργή ημέρα από 2.000 βήματα</span></div>
     </section>
   </section>
@@ -1738,6 +1742,8 @@
     }
     return data;
   }
+  // Expose the request helper explicitly for all account and sync handlers.
+  window.zeldaActivityRequest = zeldaActivityRequest;
 
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
@@ -1858,6 +1864,13 @@
     }
     return { title: stages[stages.length - 1].title || "Ολοκληρώθηκε", target: 0, progress: 0, remaining: 0 };
   }
+  function renderTodayStepProgress(){
+    const total=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0));
+    const label=document.getElementById("todayStepsTotal");
+    const fill=document.getElementById("todayStepsProgressFill");
+    if(label) label.textContent=Math.min(total,5000).toLocaleString("el-GR")+" / 5.000";
+    if(fill) fill.style.width=(Math.min(total,5000)/5000*100)+"%";
+  }
   function renderCampaignProgress(rows) {
     if (!campaignStartDate) {
       campaignStartDate = zeldaLocalDate();
@@ -1891,6 +1904,7 @@
     if (label) label.textContent = total.toLocaleString("el-GR") + " / 300.000";
     if (fill) fill.style.width = (total / 300000 * 100) + "%";
     if (day) day.textContent = "Ημέρες περπατήματος: " + Math.min(30, activeDays) + " / 30";
+    renderTodayStepProgress();
   }
 
   const SIDEQUEST_TRAVEL_STEPS=2000;
@@ -2542,7 +2556,7 @@
     nameInput.value=name;
     status.textContent=action==="registerZeldaPlayer"?"Δημιουργία λογαριασμού...":"Έλεγχος στοιχείων...";
     try{
-      const data=await zeldaActivityRequest(action,{name,credential,credentialType},"");
+      const data=await window.zeldaActivityRequest(action,{name,credential,credentialType},"");
       if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");
       localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);
       document.getElementById("zeldaPlayerPin").value="";
@@ -2557,7 +2571,7 @@
     const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
     if(!token){renderZeldaAccount(null);restoreZeldaGuestProgress();return;}
     try{
-      const data=await zeldaActivityRequest("zeldaPlayerMe",{},token);
+      const data=await window.zeldaActivityRequest("zeldaPlayerMe",{},token);
       renderZeldaAccount(data.player);
     }catch(error){
       if(error.status===401){
@@ -2593,19 +2607,19 @@
   document.getElementById("zeldaResetProgressBtn").addEventListener("click", resetZeldaGameProgress);
   document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
     const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
-    if(token){await saveZeldaCloudStateNow();try{await zeldaActivityRequest("logoutZeldaPlayer",{},token);}catch(_){}}
+    if(token){await saveZeldaCloudStateNow();try{await window.zeldaActivityRequest("logoutZeldaPlayer",{},token);}catch(_){}}
     localStorage.setItem(ZELDA_GUEST_STATE_KEY,JSON.stringify(captureZeldaGameState(false)));
     localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
     zeldaCloudVersion=0;
     renderZeldaAccount(null);
     restoreZeldaGuestProgress();
-    latestZeldaTodaySteps=0;stepsDisplay.textContent="—";
+    latestZeldaTodaySteps=0;stepsDisplay.textContent="—";renderTodayStepProgress();
     const status=document.getElementById("activitySyncStatus");if(status)status.textContent="";
   });
   document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
     const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);if(!token){alert("Συνδέσου πρώτα στον λογαριασμό Zelda.");return;}
     const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";
-    try{const data=await zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");location.href="seemsfunnyactivity://zelda-connect?code="+data.pairCode;button.textContent="Άνοιγμα Activity APK...";}
+    try{const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");location.href="seemsfunnyactivity://zelda-connect?code="+data.pairCode;button.textContent="Άνοιγμα Activity APK...";}
     catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση Activity APK";button.disabled=false;},2500);}
   });
 
@@ -2615,12 +2629,13 @@
     if(!playerToken)return;
     zeldaActivitySyncBusy=true;
     try{
-      const data=await zeldaActivityRequest("zeldaPlayerSteps",{},playerToken);
+      const data=await window.zeldaActivityRequest("zeldaPlayerSteps",{},playerToken);
       const today=zeldaLocalDate();
       const activityRows=data.days||[];
       latestZeldaActivityRows=activityRows;
       const row=activityRows.find(item=>item.activity_date===today);
       latestZeldaTodaySteps=Math.max(0,Math.floor(Number(row&&row.steps)||0));
+      renderTodayStepProgress();
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
       renderCampaignProgress(activityRows);
       // Re-render all active objectives after recalculating the player's
@@ -2869,7 +2884,7 @@
     if (zeldaCloudSaveBusy) { zeldaCloudSaveQueued = true; return; }
     zeldaCloudSaveBusy = true;
     try {
-      const result = await zeldaActivityRequest("zeldaSaveGameState", {
+      const result = await window.zeldaActivityRequest("zeldaSaveGameState", {
         state: captureZeldaGameState(false),
         expectedVersion: zeldaCloudVersion
       }, token);
@@ -2880,7 +2895,7 @@
       if (error.status === 409) {
         let latest = error.payload && error.payload.state ? error.payload : null;
         if (!latest) {
-          try { latest = await zeldaActivityRequest("zeldaGetGameState", {}, token); } catch (_) {}
+          try { latest = await window.zeldaActivityRequest("zeldaGetGameState", {}, token); } catch (_) {}
         }
         if (latest && latest.state) {
           zeldaCloudVersion = Number(latest.version) || 0;
@@ -2920,13 +2935,14 @@
     try {
       // Refresh today's source total first. It remains in the activity history,
       // but the already-recorded total will not be credited a second time.
-      const activityData = await zeldaActivityRequest("zeldaPlayerSteps", {}, token);
+      const activityData = await window.zeldaActivityRequest("zeldaPlayerSteps", {}, token);
       const today = zeldaLocalDate();
       const activityRows = activityData.days || [];
       latestZeldaActivityRows = activityRows;
       const todayRow = activityRows.find(item => item.activity_date === today);
       latestZeldaTodaySteps = Math.max(0, Math.floor(Number(todayRow && todayRow.steps) || 0));
-      stepsDisplay.textContent = latestZeldaTodaySteps.toLocaleString("el-GR");
+      renderTodayStepProgress();
+      stepsDisplay = latestZeldaTodaySteps.toLocaleString("el-GR");
       renderCampaignProgress(activityRows);
       if (zeldaCloudSaveTimer) {
         clearTimeout(zeldaCloudSaveTimer);
@@ -2981,7 +2997,7 @@
       renderStoryScene();
       renderBossPanel();
 
-      const result = await zeldaActivityRequest("zeldaSaveGameState", {
+      const result = await window.zeldaActivityRequest("zeldaSaveGameState", {
         state: captureZeldaGameState(false),
         expectedVersion: zeldaCloudVersion
       }, token);
@@ -2993,7 +3009,7 @@
       status.textContent = "Δεν επιβεβαιώθηκε η αποθήκευση της επαναφοράς: " + (error.message || "Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.");
       if (error.status === 409) {
         try {
-          const latest = await zeldaActivityRequest("zeldaGetGameState", {}, token);
+          const latest = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
           if (latest.state) {
             zeldaCloudVersion = Number(latest.version) || 0;
             writeZeldaGameState(latest.state);
@@ -3020,7 +3036,7 @@
   async function initializeZeldaCloudState() {
     const token = localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
     if (!token || !isZeldaLoggedIn()) return;
-    const remote = await zeldaActivityRequest("zeldaGetGameState", {}, token);
+    const remote = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
     if (remote.state) {
       zeldaCloudVersion = Number(remote.version) || 0;
       writeZeldaGameState(remote.state);
@@ -3040,7 +3056,7 @@
     if (!token || !isZeldaLoggedIn() || document.visibilityState !== "visible" ||
         zeldaCloudSaveBusy || zeldaCloudSaveTimer) return;
     try {
-      const remote = await zeldaActivityRequest("zeldaGetGameState", {}, token);
+      const remote = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
       const version = Number(remote.version) || 0;
       if (remote.state && version > zeldaCloudVersion) {
         zeldaCloudVersion = version;
