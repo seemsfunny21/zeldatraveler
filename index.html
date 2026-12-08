@@ -1456,46 +1456,18 @@
   </section>
   <div class="map-position-status" id="mapPositionStatus">ΧΑΡΤΗΣ: Η ΘΕΣΗ LINK ΘΑ ΕΝΕΡΓΟΠΟΙΗΘΕΙ ΜΕΤΑ ΤΗΝ ΕΠΑΛΗΘΕΥΣΗ ΤΩΝ ΔΙΑΔΡΟΜΩΝ</div>
 
-  <!-- MIDDLE STATS RIBBON -->
-  <section class="stats-ribbon">
-    <div class="stat-cell">
-      <svg width="24" height="24" viewBox="0 0 32 32">
-        <path d="M5,22 L27,22 L27,25 L5,25 Z" fill="#d9c39e"/>
-        <path d="M6,22 L8,11 L15,11 L19,16 L26,18 L27,22 Z" fill="#9c6b3b" stroke="#3b230d" stroke-width="1.5"/>
-      </svg>
-      <div>
-        <div class="stat-big" id="stepsDisplay">—</div>
-        <div class="stat-sub">Βήματα σήμερα · Activity</div><div class="stat-sub" id="activitySyncStatus">Αναμονή σύνδεσης Activity</div>
-      </div>
+  <!-- COMBINED MAP STATUS + CAMPAIGN PROGRESS -->
+  <section class="stats-ribbon combined-stats-ribbon">
+    <div class="stats-main-row">
+      <div class="stat-cell"><svg width="24" height="24" viewBox="0 0 32 32"><path d="M5,22 L27,22 L27,25 L5,25 Z" fill="#d9c39e"/><path d="M6,22 L8,11 L15,11 L19,16 L26,18 L27,22 Z" fill="#9c6b3b" stroke="#3b230d" stroke-width="1.5"/></svg><div><div class="stat-big" id="stepsDisplay">—</div><div class="stat-sub">Βήματα σήμερα</div><div class="stat-sub" id="activitySyncStatus">Αναμονή σύνδεσης Activity</div></div></div>
+      <div class="stat-cell center"><svg width="24" height="20" viewBox="0 0 60 50"><polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#663e06" stroke-width="2"/><polygon points="17,25 4,47 30,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/><polygon points="43,25 30,47 56,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/></svg><div><div class="stat-sub">Παίκτης</div><div class="stat-big" id="goalDisplay">Link</div></div></div>
+      <div class="stat-cell right"><div><div class="stat-sub">Κεφάλαιο</div><div class="stat-big" id="stageDisplay">01</div></div></div>
     </div>
-
-    <div class="stat-cell center">
-      <svg width="24" height="20" viewBox="0 0 60 50">
-        <polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#663e06" stroke-width="2"/>
-        <polygon points="17,25 4,47 30,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/>
-        <polygon points="43,25 30,47 56,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/>
-      </svg>
-      <div class="stat-sub" id="goalDisplay">Προορισμός: Hyrule Castle</div>
-    </div>
-
-    <div class="stat-cell right">
-      <div>
-        <div class="stat-sub">Κεφάλαιο</div>
-        <div class="stat-big" id="stageDisplay">01</div>
-      </div>
-    </div>
-  </section>
-  <section class="campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
-    <div class="campaign-progress-head">
-      <strong>Η ΜΕΓΑΛΗ ΠΕΡΙΠΕΤΕΙΑ · 30 ΗΜΕΡΕΣ</strong>
-      <span id="campaignStepsTotal">0 / 300.000</span>
-    </div>
-    <div class="campaign-progress-track"><span id="campaignProgressFill"></span></div>
-    <div class="campaign-progress-foot">
-      <span id="campaignDayLabel">Ημέρες περπατήματος: 0 / 30</span>
-      <span>Απαίτηση σταδίου: <b id="adaptiveStepTarget">5.000 βήματα</b></span>
-      <span>Ημέρα μετρά από 2.000 βήματα · προαιρετικός στόχος: 300.000</span>
-    </div>
+    <section class="campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
+      <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span id="campaignStepsTotal">0 / 300.000</span></div>
+      <div class="campaign-progress-track"><span id="campaignProgressFill"></span></div>
+      <div class="campaign-progress-foot"><span id="campaignDayLabel">Ημέρες περιπέτειας: 0 / 30</span><span>Μία ενεργή ημέρα από 2.000 βήματα</span></div>
+    </section>
   </section>
 
   </section>
@@ -1524,6 +1496,7 @@
               <p id="storyChapterSummary"></p>
             </section>
             <p id="storyLine1" class="story-narrative">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
+            <section class="story-choices-panel" id="storyChoicesPanel" hidden aria-label="Επιλογές για τον Link"></section>
             <div class="story-objective-panel" id="storyObjectivePanel" hidden>
               <span class="story-objective-label">ΣΤΟΧΟΣ ΣΚΗΝΗΣ</span>
               <p id="storyLine2"></p>
@@ -1611,10 +1584,7 @@
         <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
       </div>
       <div class="inv-wrapper">
-        <div class="inv-image-box inventory-art" id="inventoryArt">
-          <img src="./assets/inventory_pixel.jpg" alt="Αχνό περίγραμμα αντικειμένων που θα φωτίζονται με το ξεκλείδωμα" />
-        </div>
-        <p class="map-position-status">Σημείωσε όσα αντικείμενα έχεις αποκτήσει. Οι προϋποθέσεις των προαιρετικών αποστολών ελέγχονται από αυτή τη λίστα.</p>
+        <p class="inventory-intro">Η συλλογή του Link. Τα αντικείμενα που έχεις αποκτήσει φωτίζονται, ενώ τα υπόλοιπα παραμένουν κλειδωμένα.</p>
         <div class="unlocked-strip" id="unlockedItemsStrip"></div>
       </div>
     </div>
@@ -1624,7 +1594,7 @@
         <h2>ΑΠΟΣΤΟΛΕΣ & ΠΡΟΟΔΟΣ</h2>
       </div>
       <p class="mission-chapter-body" style="margin-bottom:9px;border:0;padding:0 2px;background:transparent;">
-        Όλα τα κύρια κεφάλαια και οι στόχοι τους. Άνοιξε κάθε κεφάλαιο για να δεις τις αποστολές, τις απαιτήσεις και τα αντικείμενά του.
+        Άνοιξε ένα κεφάλαιο και μετά την ενότητα που θέλεις. Κάθε ενότητα περιέχει το πλήρες αντίστοιχο απόσπασμα του βιβλίου. Οι μη ξεκλειδωμένες ενότητες είναι διαθέσιμες για ανάγνωση ως προεπισκόπηση.
       </p>
       <div class="mission-list" id="mainMissionList"></div>
       <section class="side-quest-section">
@@ -1670,6 +1640,18 @@
       </div>
     </div>
   </main>
+</div>
+
+<div class="welcome-overlay" id="welcomeOverlay" hidden>
+  <section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-triforce">▲</div><p class="welcome-kicker">A LINK TO THE PAST · 1991</p>
+    <h2 id="welcomeTitle">Καλώς ήρθες στη Χαϊρούλ</h2><p class="welcome-copy">Η περιπέτεια αρχίζει. Πώς θα σε φωνάζουμε;</p>
+    <label class="welcome-name-label" for="welcomePlayerName">Όνομα ή ψευδώνυμο</label>
+    <input id="welcomePlayerName" type="text" maxlength="24" value="Link" autocomplete="nickname" />
+    <p class="welcome-note">Μπορείς οποιαδήποτε στιγμή, από τις <strong>Ρυθμίσεις</strong>, να κάνεις εγγραφή ή σύνδεση ώστε να μη χάσεις την πρόοδό σου και να τη μεταφέρεις σε άλλη συσκευή.</p>
+    <label class="welcome-dismiss"><input type="checkbox" id="welcomeDontShowAgain" /> Να μην εμφανιστεί ξανά αυτό το μήνυμα</label>
+    <button type="button" class="welcome-start-btn" id="welcomeStartBtn">ΞΕΚΙΝΑ ΤΗΝ ΠΕΡΙΠΕΤΕΙΑ</button>
+  </section>
 </div>
 
 <!-- PINNED BOTTOM NAVIGATION -->
@@ -1731,6 +1713,11 @@
   let activeSideQuestId = localStorage.getItem("zeldaTravelerActiveSideQuestId") || "";
   let activeSideQuestType = localStorage.getItem("zeldaTravelerActiveSideQuestType") || "";
   let sideQuestProgressById = {};
+  let sideQuestTravelProgressById = {};
+  try { sideQuestTravelProgressById = JSON.parse(localStorage.getItem("zeldaTravelerSideQuestTravelProgress") || "{}") || {}; } catch (_) { sideQuestTravelProgressById = {}; }
+  let currentAdventureLocation = localStorage.getItem("zeldaTravelerCurrentLocation") || "";
+  let storyChoiceSelections = {};
+  try { storyChoiceSelections = JSON.parse(localStorage.getItem("zeldaTravelerStoryChoices") || "{}") || {}; } catch (_) { storyChoiceSelections = {}; }
   try { sideQuestProgressById = JSON.parse(localStorage.getItem("zeldaTravelerSideQuestProgress") || "{}") || {}; } catch (_) { sideQuestProgressById = {}; }
   let activeZeldaPlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "legacy";
   const zeldaAppliedKey = suffix => "zeldaTravelerActivityApplied:" + activeZeldaPlayerId + ":" + suffix;
@@ -1934,7 +1921,6 @@
     renderChapterAccessGate(scene);
   }
   function advanceStoryScene(){
-    if (!isZeldaLoggedIn() && activeQuestIndex > 0) return false;
     const quest=QUESTS[activeQuestIndex];
     const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     const current=scenes[storySceneIndex];
@@ -2171,14 +2157,20 @@
         const sectionNumber=match[1]+"."+match[2];
         const last=index===group.length-1;
         const bossIds=last?(bossByChapter[chapter]||[]):[];
+        const rawSectionText=body.join("\n").trim();
+        const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
+        const choiceBlock=choiceMatch?choiceMatch[1]:"";
+        const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),text:match[1].trim()}));
+        const narrativeText=choiceMatch?rawSectionText.slice(0,choiceMatch.index).trim():rawSectionText;
         const scene={
           id:"book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(index+1).padStart(2,"0"),
           chapter,
           section_number:sectionNumber,
           section_label:"Ενότητα "+sectionNumber,
           title:heading.line,
-          source_story:body.join("\n").trim(),
-           story:cleanStoryNarrative(body.join("\n").trim()),
+          source_story:rawSectionText,
+          story:cleanStoryNarrative(narrativeText),
+          choices,
           objective:"Ολοκλήρωσε την ενότητα με τα βήματα της ιστορίας και προχώρησε στην επόμενη.",
           step_target:5000,
           step_stages:[{title:"Πρόοδος ενότητας",target:5000}],
@@ -2308,7 +2300,7 @@
   function renderZeldaAccount(player){
     const form=document.getElementById("zeldaAccountForm"),active=document.getElementById("zeldaAccountActive"),status=document.getElementById("zeldaAccountStatus");
     if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);localStorage.setItem("zeldaTravelerActivePlayerName",String(player.name||"Παίκτης"));form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+(player.name||"Παίκτης");status.textContent="Ο λογαριασμός σου είναι ενεργός. Η πρόοδος και τα βήματά σου συνδέονται με αυτόν τον λογαριασμό.";}
-    else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");localStorage.removeItem("zeldaTravelerActivePlayerName");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Ως επισκέπτης μπορείς να ολοκληρώσεις το πρώτο κεφάλαιο. Για τη συνέχεια απαιτείται δωρεάν λογαριασμός.";}
+    else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");localStorage.removeItem("zeldaTravelerActivePlayerName");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή. Κάνε εγγραφή ή σύνδεση για ασφαλή αποθήκευση και συγχρονισμό σε άλλες συσκευές.";}
     renderMissions();
     renderChapterAccessGate(STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter || 1))[storySceneIndex]);
   }
@@ -2393,6 +2385,7 @@
   document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
     const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
     if(token){await saveZeldaCloudStateNow();try{await zeldaActivityRequest("logoutZeldaPlayer",{},token);}catch(_){}}
+    localStorage.setItem(ZELDA_GUEST_STATE_KEY,JSON.stringify(captureZeldaGameState(false)));
     localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
     zeldaCloudVersion=0;
     renderZeldaAccount(null);
@@ -2445,7 +2438,6 @@
   }
 
   window.ZeldaTraveler.addSteps=delta=>{
-    if (!isZeldaLoggedIn() && activeQuestIndex > 0) return false;
     const amount=Math.max(0,Math.floor(Number(delta)||0));
     if(!amount || !STORY_SCENES.length) return false;
     const currentChapter=QUESTS[activeQuestIndex] ? QUESTS[activeQuestIndex].chapter : 1;
@@ -2500,9 +2492,10 @@
   function isZeldaLoggedIn() {
     return !!localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY) && activeZeldaPlayerId !== "legacy";
   }
+  function getZeldaDisplayName(){return isZeldaLoggedIn()?(localStorage.getItem("zeldaTravelerActivePlayerName")||"Link"):(localStorage.getItem("zeldaTravelerGuestName")||"Link");}
   function isZeldaChapterUnlocked(index) {
     if (index <= 0) return true;
-    if (!isZeldaLoggedIn() || index >= QUESTS.length) return false;
+    if (index >= QUESTS.length) return false;
     const chapter = Number(QUESTS[index]?.chapter) || index + 1;
     // The final chapter is deliberately held until the 30th calendar day.
     if (chapter >= 13 && getCampaignDayNumber() < 30) return false;
@@ -2531,22 +2524,23 @@
     return !!(bossMatch && (battleState.defeatedBosses || []).includes(bossMatch[1]));
   }
   function captureZeldaGameState(guestOnly = false) {
-    const chapter = guestOnly ? 1 : Math.max(1, Number(QUESTS[activeQuestIndex]?.chapter) || 1);
+    const chapter = Math.max(1, Number(QUESTS[activeQuestIndex]?.chapter) || 1);
     const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
-    const sceneIndex = guestOnly && firstChapterScenes.length
-      ? Math.min(storySceneIndex, firstChapterScenes.length - 1)
-      : storySceneIndex;
+    const sceneIndex = storySceneIndex;
     return {
       schemaVersion: 3,
       chapter,
-      activeQuestIndex: guestOnly ? 0 : activeQuestIndex,
+      activeQuestIndex,
       storySceneIndex: Math.max(0, Number(sceneIndex) || 0),
       storySceneSteps: Math.max(0, Number(storySceneSteps) || 0),
       campaignStartDate: campaignStartDate || zeldaLocalDate(),
       walkingDates: JSON.parse(JSON.stringify(zeldaWalkingDates)),
-      activeSideQuestId: guestOnly ? "" : activeSideQuestId,
-      activeSideQuestType: guestOnly ? "" : activeSideQuestType,
-      sideQuestProgressById: guestOnly ? {} : JSON.parse(JSON.stringify(sideQuestProgressById)),
+      activeSideQuestId,
+      activeSideQuestType,
+      sideQuestProgressById: JSON.parse(JSON.stringify(sideQuestProgressById)),
+      sideQuestTravelProgressById: JSON.parse(JSON.stringify(sideQuestTravelProgressById)),
+      currentAdventureLocation,
+      storyChoiceSelections: JSON.parse(JSON.stringify(storyChoiceSelections)),
       battleState: JSON.parse(JSON.stringify(battleState)),
       unlockedItems: [...unlockedItemNames],
       completedMissionSteps: [...completedMissionSteps],
@@ -2564,7 +2558,7 @@
     try {
       const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
       const requestedIndex = Math.max(0, Math.floor(Number(state.activeQuestIndex) || 0));
-      activeQuestIndex = isZeldaLoggedIn() ? Math.min(QUESTS.length - 1, requestedIndex) : 0;
+      activeQuestIndex = Math.min(QUESTS.length - 1, requestedIndex);
       storySceneIndex = Math.max(0, Math.floor(Number(state.storySceneIndex) || 0));
       storySceneSteps = Math.max(0, Math.floor(Number(state.storySceneSteps) || 0));
       campaignStartDate = /^\d{4}-\d{2}-\d{2}$/.test(String(state.campaignStartDate || "")) ? String(state.campaignStartDate) : (campaignStartDate || zeldaLocalDate());
@@ -2581,6 +2575,12 @@
       localStorage.setItem("zeldaTravelerActiveSideQuestId", activeSideQuestId);
       localStorage.setItem("zeldaTravelerActiveSideQuestType", activeSideQuestType);
       localStorage.setItem("zeldaTravelerSideQuestProgress", JSON.stringify(sideQuestProgressById));
+      sideQuestTravelProgressById = state.sideQuestTravelProgressById && typeof state.sideQuestTravelProgressById === "object" ? state.sideQuestTravelProgressById : {};
+      localStorage.setItem("zeldaTravelerSideQuestTravelProgress", JSON.stringify(sideQuestTravelProgressById));
+      currentAdventureLocation = typeof state.currentAdventureLocation === "string" ? state.currentAdventureLocation : "";
+      localStorage.setItem("zeldaTravelerCurrentLocation", currentAdventureLocation);
+      storyChoiceSelections = state.storyChoiceSelections && typeof state.storyChoiceSelections === "object" ? state.storyChoiceSelections : storyChoiceSelections;
+      localStorage.setItem("zeldaTravelerStoryChoices", JSON.stringify(storyChoiceSelections));
       if (state.battleState && typeof state.battleState === "object") {
         battleState = {
           hearts: Math.max(1, Math.min(20, Number(state.battleState.hearts) || 3)),
@@ -2650,7 +2650,6 @@
       activeQuestIndex = 0;
       storeZeldaGuestProgress();
     }
-    activeQuestIndex = 0;
     renderQuest();
     renderMissions();
     renderStoryScene();
@@ -2875,38 +2874,7 @@
     renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
     return true;
   }
-  function renderChapterAccessGate(scene) {
-    const gate = document.getElementById("chapterAccessGate");
-    if (!gate) return;
-    const quest = QUESTS[activeQuestIndex];
-    const chapter = Number(quest?.chapter) || 1;
-    const chapterScenes = STORY_SCENES.filter(item => item.chapter === chapter);
-    const isChapterEnd = !!scene && (!!scene.chapter_end || !!scene.final_scene || storySceneIndex >= chapterScenes.length - 1);
-    const chapterComplete=completedChapters.has(chapter);
-    const loggedIn = isZeldaLoggedIn();
-    const nextIndex=activeQuestIndex+1;
-    const nextUnlocked=nextIndex<QUESTS.length&&isZeldaChapterUnlocked(nextIndex);
-    const showGuestGate = isChapterEnd && chapterComplete && chapter === 1 && !loggedIn;
-    const showMemberGate = isChapterEnd && chapterComplete && loggedIn && nextIndex < QUESTS.length && nextUnlocked;
-    const showCampaignGate = isChapterEnd && chapterComplete && loggedIn && chapter === 12 &&
-      nextIndex < QUESTS.length && !nextUnlocked && getCampaignDayNumber() < 30;
-    gate.hidden = !showGuestGate && !showMemberGate && !showCampaignGate;
-    if (!gate.hidden) {
-      document.getElementById("chapterAccessTitle").textContent = showCampaignGate
-        ? "Η ΠΥΛΗ ΤΟΥ GANON ΠΕΡΙΜΕΝΕΙ"
-        : "ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΚΕΦΑΛΑΙΟ " + String(chapter).padStart(2, "0");
-      document.getElementById("chapterAccessText").textContent = showGuestGate
-        ? "Η συνέχεια της περιπέτειας ξεκλειδώνει με δωρεάν λογαριασμό. Η πρόοδός σου στο πρώτο κεφάλαιο θα μεταφερθεί αυτόματα και θα είναι διαθέσιμη από κάθε συσκευή."
-        : showCampaignGate
-          ? "Για να ανοίξει η τελική περιπέτεια, χρειάζονται 30 διαφορετικές ημέρες με τουλάχιστον 2.000 βήματα. Έχεις συμπληρώσει "+getCampaignDayNumber()+" / 30 ημέρες. Ο συνολικός στόχος των 300.000 βημάτων είναι ξεχωριστή πρόκληση και δεν κλειδώνει τον Ganon."
-          : "Η πρόοδός σου αποθηκεύεται στον λογαριασμό σου. Μπορείς να συνεχίσεις την περιπέτεια από οποιαδήποτε συσκευή.";
-    }
-    document.getElementById("chapterAccessGuestActions").hidden = !showGuestGate;
-    document.getElementById("chapterAccessMemberActions").hidden = !showMemberGate;
-    if (showMemberGate) {
-      document.getElementById("chapterGateContinueBtn").textContent = "ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ " + String(nextChapter).padStart(2, "0");
-    }
-  }
+  function renderChapterAccessGate(scene){const gate=document.getElementById("chapterAccessGate");if(gate)gate.hidden=true;}
   function openZeldaAccountSettings(mode) {
     const settingsButton = document.querySelector('.nav-btn[data-tab="settings"]');
     if (settingsButton) settingsButton.click();
@@ -2923,10 +2891,6 @@
   }
   async function goToZeldaQuest(index) {
     if (index < 0 || index >= QUESTS.length) return false;
-    if (!isZeldaLoggedIn() && index > 0) {
-      openZeldaAccountSettings("register");
-      return false;
-    }
     if (!isZeldaChapterUnlocked(index)) {
       const status=document.getElementById("zeldaAccountStatus");
       const chapter=Number(QUESTS[index]?.chapter)||index+1;
@@ -2936,6 +2900,8 @@
       return false;
     }
     activeQuestIndex = index;
+    currentAdventureLocation=getChapterTravelLocation(Number(QUESTS[index]?.chapter)||index+1,0);
+    localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
     storySceneIndex = 0;
     storySceneSteps = 0;
     localStorage.setItem("zeldaTravelerStorySceneIndex", "0");
@@ -2955,7 +2921,7 @@
     const bookScenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
     const bookTitle=bookScenes[0]?.chapter_title||quest.banner;
     stepsDisplay.textContent = "—";
-    goalDisplay.textContent = "Κεφάλαιο: " + bookTitle.replace(/^ΚΕΦΑΛΑΙΟ\s+\d+\s*:\s*/,"");
+    goalDisplay.textContent = getZeldaDisplayName();
     stageDisplay.textContent = String(quest.chapter).padStart(2, "0");
     questBannerText.textContent = bookTitle;
     if(!bookScenes.length){
