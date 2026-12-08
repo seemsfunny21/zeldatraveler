@@ -2750,6 +2750,146 @@
     }
     inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0 || battleState.fairies>0);
   }
+  const bossItemAliases = {
+    bow:"Bow", magic_hammer:"Magic Hammer", hookshot:"Hookshot",
+    fire_rod:"Fire Rod", ice_rod:"Ice Rod"
+  };
+  function hasUnlockedItem(itemId) {
+    const reverse=Object.entries(bossItemAliases).find(([,canonical])=>canonical===itemId)?.[0];
+    return unlockedItemNames.has(itemId) ||
+      (!!bossItemAliases[itemId] && unlockedItemNames.has(bossItemAliases[itemId])) ||
+      (!!reverse && unlockedItemNames.has(reverse));
+  }
+  function sideQuestProgressKey(type,id) { return String(type)+":"+String(id); }
+  function findSideQuest(type,id) {
+    if(type==="event") return {id,title:"Επιβεβαίωση γεγονότος",step_target:50};
+    if(type==="mission") {
+      for(const quest of QUESTS) {
+        const item=(quest.missions||[]).find(step=>step.id===id && step.kind==="optional");
+        if(item) return item;
+      }
+    }
+    if(type==="checklist") {
+      return (QUEST_DATA.optional_checklist||[]).flatMap(group=>group.items||[]).find(item=>item.id===id)||null;
+    }
+    return null;
+  }
+  function getSideQuestTarget(item) {
+    if(Array.isArray(item?.step_stages)&&item.step_stages.length) return item.step_stages.reduce((sum,stage)=>sum+Math.max(0,Number(stage.target)||0),0);
+    return Math.max(1,Number(item?.step_target)||50);
+  }
+  function sideQuestRequirementsMet(item) {
+    const missing=(item?.requires_items||[]).some(req=>!hasUnlockedItem(req));
+    const any=item?.requires_any_items||[];
+    const missingAny=any.length&&!any.some(req=>hasUnlockedItem(req));
+    return !missing&&!missingAny&&(!item?.requires_event||hasZeldaStoryEvent(item.requires_event));
+  }
+  function renderSideQuestAction(type,item,checked,disabled=false) {
+    const id=String(item.id);
+    const key=sideQuestProgressKey(type,id);
+    const target=getSideQuestTarget(item);
+    const progress=Math.min(target,Math.max(0,Number(sideQuestProgressById[key])||0));
+    const active=activeSideQuestId===id&&activeSideQuestType===type;
+    if(checked) return '<span class="side-quest-state">✓ ΟΛΟΚΛΗΡΩΘΗΚΕ</span>';
+    if(active&&progress>=target) return '<button type="button" class="side-quest-action complete" data-sidequest-complete="1">ΟΛΟΚΛΗΡΩΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ · '+progress+' / '+target+'</button>';
+    const label=active?'ΕΝΕΡΓΗ ΑΠΟΣΤΟΛΗ · ':'ΕΝΑΡΞΗ ΑΠΟΣΤΟΛΗΣ · ';
+    return '<button type="button" class="side-quest-action" data-sidequest-start="'+type+'" data-sidequest-id="'+escapeHtml(id)+'" '+(disabled?'disabled':'')+'>'+label+progress+' / '+target+' ΒΗΜΑΤΑ</button>';
+  }
+  function startSideQuest(type,id) {
+    if(!isZeldaLoggedIn()) { openZeldaAccountSettings("register"); return false; }
+    const item=findSideQuest(type,id);
+    if(!item||!["mission","checklist","event"].includes(type)) return false;
+    if(type==="mission"&&completedMissionSteps.has(id)) return false;
+    if(type==="checklist"&&completedOptionalSteps.has(id)) return false;
+    if(type==="event"&&completedStoryEvents.has(id)) return false;
+    if(type!=="event"&&!sideQuestRequirementsMet(item)) return false;
+    activeSideQuestId=String(id);
+    activeSideQuestType=type;
+    localStorage.setItem("zeldaTravelerActiveSideQuestId",activeSideQuestId);
+    localStorage.setItem("zeldaTravelerActiveSideQuestType",activeSideQuestType);
+    queueGameStateSave();
+    renderMissions();
+    applyPendingZeldaActivitySteps();
+    return true;
+  }
+  function grantZeldaRewards(rewards) {
+    for(const raw of (Array.isArray(rewards)?rewards:[rewards])) {
+      const reward=String(raw||"").trim();
+      if(!reward) continue;
+      const lower=reward.toLocaleLowerCase("en");
+      if(lower.includes("piece of heart")) {
+        battleState.heartPieces=Math.max(0,Number(battleState.heartPieces)||0)+1;
+        if(battleState.heartPieces>=4) {
+          battleState.heartPieces-=4;
+          battleState.hearts=Math.min(20,(Number(battleState.hearts)||3)+1);
+        }
+      }
+      if(lower.includes("heart container")) battleState.hearts=Math.min(20,(Number(battleState.hearts)||3)+1);
+      if(lower.includes("bottle")) battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
+      if(lower==="fairy"||lower==="fairy bottle") battleState.fairies=Math.min(4,(Number(battleState.fairies)||0)+1);
+      const rupeeMatch=/rupees?\s*(\d+)/i.exec(reward);
+      if(rupeeMatch) battleState.rupees=Math.max(0,(Number(battleState.rupees)||0)+Number(rupeeMatch[1]||0));
+      const catalog=(QUEST_DATA.inventory_catalog||[]);
+      const found=catalog.find(item=>String(item.name||"").toLocaleLowerCase("en")===lower || String(item.id||"").toLocaleLowerCase("en")===lower);
+      if(found) unlockedItemNames.add(found.id);
+      if(lower==="silver arrows") unlockedItemNames.add("silver_arrows");
+      if(["master sword","tempered sword","golden sword"].includes(lower)) unlockedItemNames.add("sword_upgrade");
+    }
+    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
+    battleState.hearts=Math.max(1,Math.min(20,Number(battleState.hearts)||3));
+    battleState.heartPieces=Math.max(0,Math.min(3,Number(battleState.heartPieces)||0));
+    battleState.bottles=Math.max(0,Math.min(4,Number(battleState.bottles)||0));
+    battleState.rupees=Math.max(0,Number(battleState.rupees)||0);
+    localStorage.setItem("zeldaTravelerBattleState",JSON.stringify(battleState));
+    queueGameStateSave();
+  }
+  function awardMissionRewards(scene) {
+    const quest=QUESTS[activeQuestIndex];
+    const mission=(quest?.missions||[]).find(step=>step.id===scene.id);
+    if(!mission) return;
+    grantZeldaRewards(mission.rewards||[]);
+    (mission.event_ids||mission.events||[]).forEach(id=>completedStoryEvents.add(id));
+    const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||0;
+    const guaranteedHeartContainer={2:"heart_container_boss_1",3:"heart_container_boss_2",4:"heart_container_boss_3"}[chapter];
+    if(guaranteedHeartContainer&&(mission.rewards||[]).some(reward=>String(reward).toLowerCase().includes("heart container"))) {
+      completedOptionalSteps.add(guaranteedHeartContainer);
+      localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
+    }
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+    queueGameStateSave();
+  }
+  function completeActiveSideQuest() {
+    if(!activeSideQuestId||!activeSideQuestType) return false;
+    const type=activeSideQuestType,id=activeSideQuestId;
+    const item=findSideQuest(type,id);
+    if(!item) return false;
+    const key=sideQuestProgressKey(type,id);
+    if((Number(sideQuestProgressById[key])||0)<getSideQuestTarget(item)) return false;
+    if(type==="mission") {
+      completedMissionSteps.add(id);
+      grantZeldaRewards(item.rewards||[]);
+      (item.event_ids||item.events||[]).forEach(eventId=>completedStoryEvents.add(eventId));
+      localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
+    } else if(type==="checklist") {
+      completedOptionalSteps.add(id);
+      if(item.reward) grantZeldaRewards([item.reward]);
+      if(item.completes_event) completedStoryEvents.add(item.completes_event);
+      localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
+    } else if(type==="event") {
+      completedStoryEvents.add(id);
+    }
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+    activeSideQuestId="";
+    activeSideQuestType="";
+    localStorage.setItem("zeldaTravelerActiveSideQuestId","");
+    localStorage.setItem("zeldaTravelerActiveSideQuestType","");
+    queueGameStateSave();
+    renderInventory();
+    renderMissions();
+    renderBossPanel();
+    applyPendingZeldaActivitySteps();
+    return true;
+  }
   function renderMissions() {
     if (!QUESTS.length) return;
     mainMissionList.innerHTML = QUESTS.map((quest, index) => {
