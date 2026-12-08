@@ -1009,3 +1009,42 @@ body {
   #tab-chronicle .story-scene-image { min-height:125px !important; }
   #tab-chronicle .story-copy { font-size:15px !important; line-height:1.65 !important; }
 }
+
+
+/* Storybook scene text: keep the full narrative and its playable objective together. */
+.story-narrative {
+  white-space: pre-line;
+  margin: 0;
+  line-height: 1.85;
+}
+.story-objective-panel {
+  margin-top: 16px;
+  padding: 13px 15px;
+  border: 1px solid rgba(215, 170, 82, .42);
+  border-left: 3px solid var(--gold-bright, #d9ad5b);
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(89, 61, 25, .26), rgba(13, 27, 24, .58));
+}
+.story-objective-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--gold-bright, #e0bd72);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+#storyLine2 {
+  margin: 0;
+  color: var(--parchment-light, #f1e4c4);
+  font-weight: 600;
+  line-height: 1.6;
+}
+#storyCompletionLine {
+  display: block;
+  margin-top: 7px;
+  color: rgba(241, 228, 196, .76);
+  font-size: .82rem;
+  line-height: 1.55;
+}
+.story-objective-panel[hidden], #storyCompletionLine[hidden] { display: none !important; }
