@@ -222,9 +222,7 @@
           "objective": "Νίκησε τους Armos Knights.",
           "route_summary": null,
           "completion_condition": "Νίκησε τους Armos Knights.",
-          "rewards": [
-            "Armos Knights"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Οι πέτρινοι ιππότες",
           "step_target": null,
@@ -298,9 +296,7 @@
           "objective": "Νίκησε τους Lanmolas.",
           "route_summary": null,
           "completion_condition": "Νίκησε τους Lanmolas.",
-          "rewards": [
-            "Lanmolas"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Οι Lanmolas της άμμου",
           "step_target": null,
@@ -372,9 +368,7 @@
           "objective": "Νίκησε τον Moldorm.",
           "route_summary": null,
           "completion_condition": "Νίκησε τον Moldorm.",
-          "rewards": [
-            "Moldorm"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Ο Moldorm στον πύργο",
           "step_target": null,
@@ -446,9 +440,7 @@
           "objective": "Νίκησε τον Agahnim.",
           "route_summary": null,
           "completion_condition": "Νίκησε τον Agahnim.",
-          "rewards": [
-            "Agahnim"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Η μαγεία του Agahnim",
           "step_target": null,
@@ -519,9 +511,7 @@
           "objective": "Νίκησε τον Helmasaur King.",
           "route_summary": null,
           "completion_condition": "Νίκησε τον Helmasaur King.",
-          "rewards": [
-            "Helmasaur King"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Ο Helmasaur King",
           "step_target": null,
@@ -592,9 +582,7 @@
           "objective": "Νίκησε τον Arrghus.",
           "route_summary": null,
           "completion_condition": "Νίκησε τον Arrghus.",
-          "rewards": [
-            "Arrghus"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Ο Arrghus",
           "step_target": null,
@@ -665,9 +653,7 @@
           "objective": "Νίκησε τον Mothula.",
           "route_summary": null,
           "completion_condition": "Νίκησε τον Mothula.",
-          "rewards": [
-            "Mothula"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Ο Mothula",
           "step_target": null,
@@ -736,9 +722,7 @@
           "objective": "Νίκησε τον Blind.",
           "route_summary": null,
           "completion_condition": "Νίκησε τον Blind.",
-          "rewards": [
-            "Blind"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Η μάχη με τον Blind",
           "step_target": null,
@@ -793,7 +777,9 @@
           "objective": "Φτάσε στην καρδιά του Ice Palace.",
           "route_summary": null,
           "completion_condition": "Φτάσε στην καρδιά του Ice Palace.",
-          "rewards": [],
+          "rewards": [
+            "Blue Mail"
+          ],
           "image_file": null,
           "image_caption": "Η παγωμένη φυλακή",
           "step_target": 0,
@@ -807,9 +793,7 @@
           "objective": "Νίκησε τον Kholdstare.",
           "route_summary": null,
           "completion_condition": "Νίκησε τον Kholdstare.",
-          "rewards": [
-            "Kholdstare"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Ο Kholdstare",
           "step_target": null,
@@ -880,9 +864,7 @@
           "objective": "Νίκησε τον Vitreous.",
           "route_summary": null,
           "completion_condition": "Νίκησε τον Vitreous.",
-          "rewards": [
-            "Vitreous"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Ο Vitreous",
           "step_target": null,
@@ -953,9 +935,7 @@
           "objective": "Νίκησε τον Trinexx.",
           "route_summary": null,
           "completion_condition": "Νίκησε τον Trinexx.",
-          "rewards": [
-            "Trinexx"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Ο Trinexx",
           "step_target": null,
@@ -1024,9 +1004,7 @@
           "objective": "Νίκησε τον Agahnim για δεύτερη φορά.",
           "route_summary": null,
           "completion_condition": "Νίκησε τον Agahnim για δεύτερη φορά.",
-          "rewards": [
-            "Agahnim"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Η τελική αναμέτρηση με τον Agahnim",
           "step_target": null,
@@ -1041,10 +1019,7 @@
           "objective": "Νίκησε τον Ganon και ολοκλήρωσε την περιπέτεια.",
           "route_summary": null,
           "completion_condition": "Νίκησε τον Ganon και ολοκλήρωσε την περιπέτεια.",
-          "rewards": [
-            "Ganon",
-            "The End"
-          ],
+          "rewards": [],
           "image_file": null,
           "image_caption": "Η μάχη για τη Hyrule",
           "step_target": null,
