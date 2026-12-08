@@ -1393,7 +1393,7 @@
 
 
   </style>
-<link rel="stylesheet" href="./style.css?v=26" />
+<link rel="stylesheet" href="./style.css?v=27" />
 </head>
 <body>
 
@@ -1632,6 +1632,40 @@
           <button type="button" class="demo-btn" id="zeldaResetProgressBtn">Επαναφορά προόδου</button>
           <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
         </div>
+      </section>
+      <section class="reader-settings-panel" aria-labelledby="readerSettingsTitle">
+        <h3 id="readerSettingsTitle">ΕΜΦΑΝΙΣΗ & ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ</h3>
+        <p>Προσαρμόζεις την εμφάνιση του παραμυθιού όπως σε ξεκουράζει. Οι επιλογές αποθηκεύονται σε αυτή τη συσκευή.</p>
+        <label class="reader-setting-row"><span>Έντονα γράμματα (Bold)</span><input id="readerBold" type="checkbox" checked></label>
+        <label class="reader-setting-field" for="readerTextSize">Μέγεθος γραμμάτων
+          <select id="readerTextSize">
+            <option value="small">Μικρό</option>
+            <option value="normal" selected>Κανονικό</option>
+            <option value="large">Μεγάλο</option>
+            <option value="xlarge">Πολύ μεγάλο</option>
+          </select>
+        </label>
+        <label class="reader-setting-field" for="readerFont">Γραφή κειμένου
+          <select id="readerFont">
+            <option value="serif" selected>Κλασική, σαν βιβλίο</option>
+            <option value="sans">Καθαρή, απλή γραφή</option>
+          </select>
+        </label>
+        <label class="reader-setting-field" for="readerTheme">Εμφάνιση σελίδας
+          <select id="readerTheme">
+            <option value="parchment" selected>Περγαμηνή Zelda</option>
+            <option value="night">Νυχτερινή, ξεκούραστη</option>
+            <option value="contrast">Υψηλή αντίθεση</option>
+          </select>
+        </label>
+        <label class="reader-setting-field" for="readerSpacing">Απόσταση γραμμών
+          <select id="readerSpacing">
+            <option value="normal">Κανονική</option>
+            <option value="relaxed" selected>Άνετη</option>
+            <option value="wide">Μεγάλη</option>
+          </select>
+        </label>
+        <button type="button" class="demo-btn reader-reset-btn" id="readerReset">Επαναφορά εμφάνισης</button>
       </section>
       <div class="story-copy" style="padding: 6px 4px;">
         <p><strong>Κανονικό περιεχόμενο:</strong> Τα κεφάλαια και οι στόχοι προέρχονται από το The Legend of Zelda: A Link to the Past για SNES.</p>
@@ -2413,6 +2447,48 @@
     renderMissions();
     renderChapterAccessGate(STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter || 1))[storySceneIndex]);
   }
+  const READER_PREFS_KEY="zeldaTravelerReaderPreferencesV1";
+  const defaultReaderPrefs={bold:true,size:"normal",font:"serif",theme:"parchment",spacing:"relaxed"};
+  function readReaderPrefs(){
+    try{return {...defaultReaderPrefs,...JSON.parse(localStorage.getItem(READER_PREFS_KEY)||"{}")};}
+    catch(_){return {...defaultReaderPrefs};}
+  }
+  function applyReaderPrefs(prefs=readReaderPrefs()){
+    const body=document.body;
+    body.classList.toggle("reader-bold",!!prefs.bold);
+    ["small","normal","large","xlarge"].forEach(value=>body.classList.toggle("reader-size-"+value,prefs.size===value));
+    body.classList.toggle("reader-font-sans",prefs.font==="sans");
+    ["parchment","night","contrast"].forEach(value=>body.classList.toggle("reader-theme-"+value,prefs.theme===value));
+    ["normal","relaxed","wide"].forEach(value=>body.classList.toggle("reader-spacing-"+value,prefs.spacing===value));
+  }
+  function initializeReaderPreferences(){
+    const prefs=readReaderPrefs();
+    const controls={
+      bold:document.getElementById("readerBold"),
+      size:document.getElementById("readerTextSize"),
+      font:document.getElementById("readerFont"),
+      theme:document.getElementById("readerTheme"),
+      spacing:document.getElementById("readerSpacing")
+    };
+    controls.bold.checked=!!prefs.bold;
+    controls.size.value=prefs.size;
+    controls.font.value=prefs.font;
+    controls.theme.value=prefs.theme;
+    controls.spacing.value=prefs.spacing;
+    const save=()=>{
+      const next={bold:controls.bold.checked,size:controls.size.value,font:controls.font.value,theme:controls.theme.value,spacing:controls.spacing.value};
+      localStorage.setItem(READER_PREFS_KEY,JSON.stringify(next));
+      applyReaderPrefs(next);
+    };
+    Object.values(controls).forEach(control=>control.addEventListener("change",save));
+    document.getElementById("readerReset").addEventListener("click",()=>{
+      localStorage.removeItem(READER_PREFS_KEY);
+      initializeReaderPreferences();
+    });
+    applyReaderPrefs(prefs);
+  }
+  initializeReaderPreferences();
+
   function updateZeldaCredentialField(){
     const mode=document.getElementById("zeldaCredentialType").value,input=document.getElementById("zeldaPlayerPin"),label=document.getElementById("zeldaCredentialLabel");
     if(mode==="pin"){label.textContent="PIN (4–8 ψηφία)";input.inputMode="numeric";input.pattern="[0-9]*";input.maxLength=8;input.minLength=4;input.placeholder="4–8 ψηφία";}
