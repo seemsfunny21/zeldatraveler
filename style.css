@@ -475,3 +475,171 @@ body {
     box-shadow:inset 0 0 0 1px rgba(255,237,170,.2),0 0 9px rgba(198,180,99,.25) !important;
   }
 }
+
+
+/* V4 — final mobile home polish based on the approved A Link to the Past reference */
+@media (max-width: 600px) {
+  /* Preserve native hidden states for boss, chapter gates, and scene images. */
+  [hidden] { display: none !important; }
+
+  .app-shell:has(#tab-chronicle.active) {
+    width: min(100%, 520px) !important;
+    margin-inline: auto !important;
+    padding-bottom: 12px !important;
+    gap: 6px !important;
+  }
+
+  .app-shell:has(#tab-chronicle.active) .map-viewport {
+    aspect-ratio: 1.48 / 1 !important;
+    overflow: hidden !important;
+    position: relative !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .world-map-img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .map-position-status {
+    text-align: center !important;
+    letter-spacing: .45px !important;
+  }
+
+  .app-shell:has(#tab-chronicle.active) #tab-chronicle > .quest-banner {
+    position: relative !important;
+    margin: 0 0 7px !important;
+    padding: 9px 10px !important;
+    background: linear-gradient(180deg,#fff3d6 0%,#e7d2a3 100%) !important;
+    border: 2px solid #b68b3d !important;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.55),0 3px 8px rgba(0,0,0,.24) !important;
+  }
+  .app-shell:has(#tab-chronicle.active) #tab-chronicle > .quest-banner h2 {
+    color: #2b2113 !important;
+    font: 800 12px/1.35 'Noto Serif',Georgia,serif !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .quest-split.story-only {
+    display: block !important;
+    margin: 0 0 8px !important;
+    padding: 9px 10px !important;
+    border: 1px solid #b88d45 !important;
+    border-radius: 5px !important;
+    background: linear-gradient(180deg,#fff2d4,#e8d2a1) !important;
+    box-shadow: inset 0 1px rgba(255,255,255,.7),0 3px 8px rgba(0,0,0,.2) !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .story-copy {
+    color: #302313 !important;
+    font: 12px/1.5 Georgia,serif !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .story-copy p {
+    margin: 0 0 4px !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .divider-ornament {
+    margin: 4px 0 0 !important;
+    color: #a77a31 !important;
+    line-height: 1 !important;
+  }
+
+  .app-shell:has(#tab-chronicle.active) .story-scene-card {
+    margin: 8px 0 !important;
+    padding: 6px !important;
+    border: 3px double #c9a452 !important;
+    background: linear-gradient(180deg,#173b25,#0b2417) !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .story-scene-image {
+    width: 100% !important;
+    min-height: 0 !important;
+    aspect-ratio: 2.65 / 1 !important;
+    overflow: hidden !important;
+    display: grid !important;
+    place-items: center !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .story-scene-image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    image-rendering: pixelated;
+  }
+  .app-shell:has(#tab-chronicle.active) .story-scene-fallback {
+    color: #f0d99d !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .story-scene-caption {
+    color: #f5e7bf !important;
+    text-align: left !important;
+    font: 11px/1.4 Georgia,serif !important;
+  }
+
+  .app-shell:has(#tab-chronicle.active) .boss-panel {
+    padding: 9px !important;
+    border: 3px double #b88d45 !important;
+    background: linear-gradient(180deg,#fff0cf,#e4cb96) !important;
+    color: #302313 !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .boss-panel-head {
+    color: #342513 !important;
+    font: 800 12px 'Cinzel',Georgia,serif !important;
+    padding-bottom: 7px !important;
+    border-bottom: 1px solid rgba(115,79,29,.35) !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .boss-art {
+    border: 2px solid #8e6a30 !important;
+    border-radius: 5px !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .boss-probability {
+    border: 1px solid #b68b3d !important;
+    border-radius: 5px !important;
+    color: #fff0c8 !important;
+  }
+  .app-shell:has(#tab-chronicle.active) .boss-prep {
+    background: rgba(255,249,230,.58) !important;
+    border: 1px solid rgba(142,106,48,.42) !important;
+    border-radius: 5px !important;
+  }
+
+  .app-shell:has(#tab-chronicle.active) #tab-items {
+    margin-top: 9px !important;
+    padding: 9px 0 2px !important;
+  }
+  .app-shell:has(#tab-chronicle.active) #tab-items > .quest-banner {
+    margin-bottom: 8px !important;
+    padding: 8px 9px !important;
+  }
+  .app-shell:has(#tab-chronicle.active) #tab-items .inv-wrapper {
+    display: grid !important;
+    gap: 7px !important;
+  }
+  .app-shell:has(#tab-chronicle.active) #tab-items .inv-image-box {
+    overflow: hidden !important;
+    border: 2px solid #c9a451 !important;
+    border-radius: 5px !important;
+    background: #102719 !important;
+  }
+  .app-shell:has(#tab-chronicle.active) #tab-items .inv-image-box img {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+    image-rendering: pixelated;
+  }
+  .app-shell:has(#tab-chronicle.active) #tab-items .unlocked-strip {
+    display: grid !important;
+    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .bottom-nav-wrap {
+    padding: 5px 6px max(7px,env(safe-area-inset-bottom)) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+  .bottom-nav {
+    max-width: 520px !important;
+    margin-inline: auto !important;
+  }
+  .nav-btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+  }
+  .nav-btn .nav-icon {
+    width: 22px !important;
+    height: 22px !important;
+  }
+}
