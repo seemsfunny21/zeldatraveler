@@ -1393,22 +1393,14 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 .welcome-overlay[hidden]{display:none!important}
 .welcome-card{
   width:min(100%,390px);
-  padding:22px 19px 18px;
-  border:2px solid #c8963e;
-  border-radius:18px;
-  background:radial-gradient(circle at 50% 0,rgba(90,145,124,.2),transparent 40%),linear-gradient(180deg,#f3e0b5,#d8b779);
-  color:#2c1b0e;
+  padding:0;
+  overflow:hidden;
+  border:1px solid rgba(224,183,91,.65);
+  border-radius:12px;
+  background:#050505;
+  color:#fff1c8;
   text-align:center;
-  box-shadow:0 18px 55px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,255,255,.45);
-}
-.welcome-triforce{color:#b57d24;font-size:35px;line-height:1}
-.welcome-kicker{margin:7px 0;color:#85601f;font:800 9px 'Cinzel',serif;letter-spacing:.14em}
-.welcome-card h2{color:#203d34;font:900 20px 'Cinzel',serif}
-.welcome-copy{margin:9px 0 12px;font:16px 'EB Garamond',serif}
-.welcome-name-label{display:block;margin:0 0 5px;color:#6b4b1b;text-align:left;font:800 10px 'Cinzel',serif}
-.welcome-card input[type=text]{
-  width:100%;padding:11px 12px;border:1px solid #a77a31;border-radius:8px;
-  background:#fff8e6;color:#2c1b0e;font:18px 'EB Garamond',serif;user-select:text
+  box-shadow:0 18px 55px rgba(0,0,0,.72),0 0 22px rgba(215,156,53,.12);
 }
 .welcome-note{margin:12px 0;color:#5e4723;font:13px/1.45 'EB Garamond',serif}
 .welcome-dismiss{display:flex;align-items:center;justify-content:center;gap:7px;margin:9px 0 13px;color:#5b431e;font:12px 'EB Garamond',serif}
@@ -1494,9 +1486,3 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
   color:#f0dba9;
   font:12px/1.35 'EB Garamond',Georgia,serif;
 }
-.welcome-card > h2{margin:15px 16px 6px}
-.welcome-card > .welcome-copy{margin:6px 16px 12px}
-.welcome-card > .welcome-name-label,
-.welcome-card > input[type=text]{width:calc(100% - 32px);margin-left:16px;margin-right:16px}
-.welcome-card > .welcome-name-label{text-align:left}
-.welcome-card > .welcome-start-btn{width:calc(100% - 32px);margin:14px 16px 0}
