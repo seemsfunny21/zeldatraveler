@@ -2597,8 +2597,9 @@
       if (Array.isArray(quest.missions) && quest.missions.length) {
         const mainSteps = quest.missions.filter(step => step.kind === "main");
         const optionalSteps = quest.missions.filter(step => step.kind === "optional");
-        const done = quest.missions.filter(step => completedMissionSteps.has(step.id)).length;
-        const total = quest.missions.length;
+        const done = mainSteps.filter(step => completedMissionSteps.has(step.id)).length;
+        const total = mainSteps.length;
+        const optionalDone = optionalSteps.filter(step => completedMissionSteps.has(step.id)).length;
         const pct = total ? Math.round(done / total * 100) : 0;
         const renderStep = step => {
           const checked = completedMissionSteps.has(step.id);
@@ -2621,7 +2622,7 @@
           (quest.chapter_scope_note ? '<p>' + escapeHtml(quest.chapter_scope_note) + '</p>' : '') +
           '<div class="mission-step-group-title">ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ · ΔΙΑΣΩΣΗ ZELDA</div>' +
           '<div class="mission-step-list">' + mainSteps.map(renderStep).join("") + '</div>' +
-          '<div class="mission-step-group-title">ΠΡΟΑΙΡΕΤΙΚΗ ΣΥΛΛΟΓΗ · ΠΛΗΡΗΣ ΠΡΟΕΤΟΙΜΑΣΙΑ 100%</div>' +
+          '<div class="mission-step-group-title">ΠΡΟΑΙΡΕΤΙΚΗ ΣΥΛΛΟΓΗ · ΠΛΗΡΗΣ ΠΡΟΕΤΟΙΜΑΣΙΑ 100% · '+optionalDone+' / '+optionalSteps.length+'</div>' +
           '<div class="mission-step-list">' + optionalSteps.map(renderStep).join("") + '</div>';
       }
       return '<details class="mission-chapter"' + (index === 0 ? ' open' : '') + '>' +
@@ -2722,8 +2723,9 @@
     if (card) card.classList.toggle("is-complete", checkbox.checked);
     const quest = QUESTS.find(item => Array.isArray(item.missions) && item.missions.some(step => step.id === stepId));
     if (quest) {
-      const done = quest.missions.filter(step => completedMissionSteps.has(step.id)).length;
-      const total = quest.missions.length;
+      const mainSteps = quest.missions.filter(step => step.kind === "main");
+      const done = mainSteps.filter(step => completedMissionSteps.has(step.id)).length;
+      const total = mainSteps.length;
       const label = mainMissionList.querySelector('[data-mission-progress-label="' + quest.id + '"]');
       const fill = mainMissionList.querySelector('[data-mission-progress-fill="' + quest.id + '"]');
       if (label) label.textContent = done + " / " + total;
