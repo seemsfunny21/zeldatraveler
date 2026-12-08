@@ -1770,6 +1770,8 @@
   try { zeldaWalkingDates = JSON.parse(localStorage.getItem(zeldaAppliedKey("walkingDays")) || "{}") || {}; } catch (_) { zeldaWalkingDates = {}; }
   let latestZeldaActivityRows = [];
   let zeldaAppliedByDate = {};
+  let zeldaResetBaselineByDate = {};
+  try { zeldaResetBaselineByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("resetBaselineByDate")) || "{}") || {}; } catch (_) { zeldaResetBaselineByDate = {}; }
   try {
     zeldaAppliedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("byDate")) || "{}") || {};
     if (!Object.keys(zeldaAppliedByDate).length) {
@@ -1855,8 +1857,10 @@
     const total=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0));
     const label=document.getElementById("todayStepsTotal");
     const fill=document.getElementById("todayStepsProgressFill");
-    if(label) label.textContent=Math.min(total,5000).toLocaleString("el-GR")+" / 5.000";
-    if(fill) fill.style.width=(Math.min(total,5000)/5000*100)+"%";
+    const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[zeldaLocalDate()])||0));
+    const earned=Math.max(0,total-baseline);
+    if(label) label.textContent=Math.min(earned,5000).toLocaleString("el-GR")+" / 5.000";
+    if(fill) fill.style.width=(Math.min(earned,5000)/5000*100)+"%";
   }
   function renderCampaignProgress(rows) {
     if (!campaignStartDate) {
@@ -2077,7 +2081,7 @@
     document.getElementById("nextQuestBtn").disabled=!isZeldaChapterUnlocked(activeQuestIndex+1);
     renderChapterAccessGate(scene);
   }
-  function advanceStoryScene(){
+  function advanceStoryScene(processPending=true){
     const quest=QUESTS[activeQuestIndex];
     const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     const current=scenes[storySceneIndex];
@@ -2104,7 +2108,7 @@
     renderMissions();
     renderInventory();
     renderBossPanel();
-    applyPendingZeldaActivitySteps();
+    if(processPending) applyPendingZeldaActivitySteps();
     return true;
   }
   storySceneImage.addEventListener("click",advanceStoryScene);
@@ -2452,10 +2456,15 @@
       const target=getSceneStepTarget(scene);if(!target)return;
       const available=Math.max(0,target-storySceneSteps);if(!available)return;
       const amount=Math.min(remaining,available);
+      const previousQuestIndex=activeQuestIndex,previousSceneIndex=storySceneIndex;
       if(!window.ZeldaTraveler.addSteps(amount))return;
       zeldaAppliedByDate[date]=appliedToday+amount;
       localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
-      queueGameStateSave();if(amount<remaining)return;
+      queueGameStateSave();
+      if(amount<remaining){
+        if(activeQuestIndex!==previousQuestIndex||storySceneIndex!==previousSceneIndex) continue;
+        return;
+      }
     }
   }
 
@@ -2691,6 +2700,9 @@
     localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
     queueGameStateSave();
     renderStoryScene();
+    // Completing a normal story quest advances directly to the next scene.
+    // Boss encounters still require the actual battle to be won.
+    if(storySceneSteps>=currentTarget && !currentScene.boss_encounter && !currentScene.boss_id && !(Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length)) advanceStoryScene(false);
     return true;
   };
   window.ZeldaTraveler.setHearts=value=>{battleState.hearts=Math.max(1,Math.min(20,Number(value)||1));saveBattleState();renderBossPanel();};
@@ -2787,7 +2799,8 @@
       completedChapters: [...completedChapters],
       completedStoryEvents: [...completedStoryEvents],
       activityApplied: {
-        byDate: JSON.parse(JSON.stringify(zeldaAppliedByDate))
+        byDate: JSON.parse(JSON.stringify(zeldaAppliedByDate)),
+        resetBaselineByDate: JSON.parse(JSON.stringify(zeldaResetBaselineByDate))
       }
     };
   }
@@ -2867,6 +2880,10 @@
         if(applied.day&&Number(applied.steps)>0) zeldaAppliedByDate[String(applied.day)]=Math.max(0,Math.floor(Number(applied.steps)));
       }
       localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
+      zeldaResetBaselineByDate = applied.resetBaselineByDate && typeof applied.resetBaselineByDate === "object" && !Array.isArray(applied.resetBaselineByDate)
+        ? Object.fromEntries(Object.entries(applied.resetBaselineByDate).filter(([date,value])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]))
+        : {};
+      localStorage.setItem(zeldaAppliedKey("resetBaselineByDate"),JSON.stringify(zeldaResetBaselineByDate));
     } finally {
       applyingZeldaCloudState = false;
     }
@@ -3010,7 +3027,9 @@
       // Keep Health Connect / Activity history intact and mark every already-synced
       // date as seen, so reset cannot replay old steps into the new game.
       zeldaAppliedByDate=Object.fromEntries(activityRows.map(row=>[String(row.activity_date),Math.max(0,Math.floor(Number(row.steps)||0))]));
+      zeldaResetBaselineByDate={...zeldaResetBaselineByDate,[today]:latestZeldaTodaySteps};
       localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
+      localStorage.setItem(zeldaAppliedKey("resetBaselineByDate"),JSON.stringify(zeldaResetBaselineByDate));
       renderCampaignProgress(activityRows);
 
       renderQuest();
