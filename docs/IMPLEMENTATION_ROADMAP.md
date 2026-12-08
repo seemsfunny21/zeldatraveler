@@ -40,8 +40,9 @@
 
 - `index.html` is the current mobile-first interface. Main-story data is loaded from `data/quest_index_v2.json` and narrative data from `data/storybook_v4.json`.
 - The optional 100% checklist now contains 83 entries across nine groups: 24 Pieces of Heart, 4 Bottles, 22 permanent inventory items, Mad Batter + 3 Medallions, 8 equipment upgrades, 11 Heart Containers, 2 capacity goals, 5 named side-quest/event entries and 3 minigames.
-- Optional entries include guide-checked descriptions, named regions, item prerequisites and event prerequisites where known. The interface displays those requirements and saves completion through the existing per-player cloud/local state.
-- Optional checklist progress is grouped by category and has a total 100% progress indicator. Checklist completion remains player-confirmed; requirements are displayed as guidance and are not yet enforced by a canonical event engine.
+- Optional entries include guide-checked descriptions, named regions, item prerequisites and event prerequisites where known. The interface displays requirements and saves completion through the existing per-player cloud/local state.
+- The inventory tab now exposes a 33-entry acquisition checklist. All-of and any-of item prerequisites are enforced before an optional objective can be checked; story-event prerequisites remain informational until the canonical event engine is implemented.
+- Optional checklist progress is grouped by category and has a total 100% progress indicator. Collectible/event completion remains player-confirmed; it is not inferred from map coordinates or walking steps.
 - The 24 Piece of Heart descriptions and Bottle locations were corrected against SNES walkthrough references. Inventory categories and upgrade rules follow the consolidated SNES 100% checklist.
 - `data/dungeon_audit_v1.json` and `data/world_map_manifest_v1.json` remain audit manifests. The overworld manifest currently has zero verified feature coordinates and zero verified connections; dungeon room geometry and room-to-room edges remain pending.
 - The map marker and route line remain hidden until verified map coordinates and connections are available. The real-world step/distance adapter is intentionally not active.
