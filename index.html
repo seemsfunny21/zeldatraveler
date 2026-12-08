@@ -3245,7 +3245,6 @@
   Promise.all([loadQuestIndex(),loadBattleAndScenes()]).then(async()=>{
     await initializeZeldaPlayer();
     await initializeZeldaActivity();
-    window.setInterval(syncZeldaActivitySteps,15*60*1000);
     window.setInterval(syncZeldaCloudStateIfNewer,30*1000);
   });
   document.addEventListener("visibilitychange",()=>{
