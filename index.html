@@ -1895,7 +1895,7 @@
       chance=(rules.fully_prepared_base_probability||90)-missing*(rules.missing_heart_penalty_points||3);
       const checklist=boss.helpful_items||[];
       checklist.forEach(item=>{
-        if(item.penalty>0 && !unlockedItemNames.has(item.id)) chance-=item.penalty;
+        if(item.penalty>0 && !hasUnlockedItem(item.id)) chance-=item.penalty;
       });
     }
     if(useFairy && battleState.fairies>0) chance+=(rules.fairy_bonus_points_each||5);
@@ -1908,15 +1908,14 @@
     const quest=QUESTS[activeQuestIndex];
     const currentScene=STORY_SCENES.filter(s=>s.chapter===quest.chapter)[storySceneIndex];
     if(!currentScene || !currentScene.boss_encounter){panel.hidden=true;return;}
-    const boss=bossForChapter(quest.chapter,currentScene.boss_id);
-    if(!boss){panel.hidden=true;return;}
+    const boss=(BATTLE_DATA.bosses||[]).find(b=>b.id===currentScene.boss_id) || bossForChapter(quest.chapter,currentScene.boss_id);
+    if(!boss || (battleState.defeatedBosses||[]).includes(boss.id)){panel.hidden=true;return;}
     activeBoss=boss;
     panel.hidden=false;
     const bossImg=document.getElementById("bossImage");
     const art=document.getElementById("bossArt");
-    const isStoryBossScene=!!currentScene.boss_encounter;
-    art.hidden=isStoryBossScene;
-    art.style.display=isStoryBossScene?"none":"";
+    art.hidden=true;
+    art.style.display="none";
     document.getElementById("bossArtFallback").textContent=boss.name+" · ΣΤΙΓΜΙΟΤΥΠΟ ΕΚΚΡΕΜΕΙ";
     bossImg.hidden=true;
     bossImg.onerror=()=>{bossImg.hidden=true;art.classList.remove("has-image");};
@@ -1928,11 +1927,12 @@
     document.getElementById("bossHeartSummary").textContent=battleState.hearts+" / "+boss.heart_target;
     const checklist=document.getElementById("bossItemChecklist");
     checklist.innerHTML=(boss.helpful_items||[]).map(item=>{
-      const checked=unlockedItemNames.has(item.id);
-      return '<label class="boss-check"><input type="checkbox" data-boss-item="'+escapeHtml(item.id)+'" '+(checked?'checked':'')+' /> <span>'+escapeHtml(item.name)+(item.penalty>0?' (−'+item.penalty+'%)':'')+'</span></label>';
+      const checked=hasUnlockedItem(item.id);
+      return '<label class="boss-check"><input type="checkbox" disabled data-boss-item="'+escapeHtml(item.id)+'" '+(checked?'checked':'')+' /> <span>'+escapeHtml(item.name)+(item.penalty>0?' (−'+item.penalty+'%)':'')+(item.required?' · ΑΠΑΙΤΕΙΤΑΙ':'')+'</span></label>';
     }).join("");
-    const missing=(boss.helpful_items||[]).filter(i=>i.penalty>0&&!unlockedItemNames.has(i.id)).length;
-    document.getElementById("bossItemSummary").textContent=(boss.helpful_items||[]).filter(i=>unlockedItemNames.has(i.id)).length+" / "+(boss.helpful_items||[]).length;
+    const missing=(boss.helpful_items||[]).filter(i=>!hasUnlockedItem(i.id));
+    const missingRequired=missing.filter(i=>i.required);
+    document.getElementById("bossItemSummary").textContent=(boss.helpful_items||[]).filter(i=>hasUnlockedItem(i.id)).length+" / "+(boss.helpful_items||[]).length;
     const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
     const chance=calculateBossProbability(boss,useFairy);
     document.getElementById("bossProbability").textContent=chance+"%";
@@ -1941,12 +1941,25 @@
     document.getElementById("bossDifficultyNote").textContent=early
       ? "Αρχική περίοδος: οι πρώτες δύο νίκες αρχηγών έχουν ίδια βασική δυσκολία για όλους. Οι ελλείψεις προαιρετικού εξοπλισμού δεν επιβάλλουν ποινή."
       : "Η πιθανότητα υπολογίζεται από τις καρδιές που διαθέτεις και τις προαιρετικές ενισχύσεις που λείπουν. Τα απαραίτητα αντικείμενα του αυθεντικού μηχανισμού δεν αντικαθίστανται από ποσοστά.";
-    document.getElementById("bossFightBtn").disabled=false;
-    document.getElementById("bossFightBtn").textContent="ΞΕΚΙΝΑ ΤΗ ΜΑΧΗ";
+    const target=getSceneStepTarget(currentScene);
+    const stepsReady=storySceneSteps>=target;
+    const canFight=stepsReady&&missingRequired.length===0;
+    const fightButton=document.getElementById("bossFightBtn");
+    fightButton.disabled=!canFight;
+    fightButton.textContent=canFight?"ΞΕΚΙΝΑ ΤΗ ΜΑΧΗ":"ΑΠΑΙΤΕΙΤΑΙ ΠΡΟΕΤΟΙΜΑΣΙΑ";
+    const message=document.getElementById("bossMessage");
+    if(!canFight){
+      const reason=missingRequired.length
+        ? "Λείπει απαραίτητος εξοπλισμός: "+missingRequired.map(item=>item.name).join(" · ")+". Ολοκλήρωσε πρώτα την αντίστοιχη αποστολή."
+        : "Απομένουν "+Math.max(0,target-storySceneSteps)+" βήματα προσέγγισης πριν ανοίξει η μάχη.";
+      message.textContent=reason;
+      message.classList.add("visible");
+    } else {
+      message.classList.remove("visible");
+    }
     document.getElementById("bossFairyMinus").disabled=battleState.fairies<=0;
     document.getElementById("bossFairyPlus").disabled=battleState.fairies>=4;
   }
-
   function refreshBossChance(){
     if(activeBoss) renderBossPanel();
   }
