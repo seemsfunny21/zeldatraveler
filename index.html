@@ -1730,6 +1730,16 @@
   try { sideQuestProgressById = JSON.parse(localStorage.getItem("zeldaTravelerSideQuestProgress") || "{}") || {}; } catch (_) { sideQuestProgressById = {}; }
   let activeZeldaPlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "legacy";
   const zeldaAppliedKey = suffix => "zeldaTravelerActivityApplied:" + activeZeldaPlayerId + ":" + suffix;
+  let latestZeldaActivityRows = [];
+  let zeldaAppliedByDate = {};
+  try {
+    zeldaAppliedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("byDate")) || "{}") || {};
+    if (!Object.keys(zeldaAppliedByDate).length) {
+      const legacyDay=localStorage.getItem(zeldaAppliedKey("day"))||"";
+      const legacySteps=Math.max(0,Number(localStorage.getItem(zeldaAppliedKey("steps"))||0));
+      if(legacyDay&&legacySteps) zeldaAppliedByDate[legacyDay]=legacySteps;
+    }
+  } catch (_) { zeldaAppliedByDate = {}; }
   let zeldaActivitySyncBusy = false;
   function getSceneStepTarget(scene) {
     if (!scene) return 0;
@@ -2319,8 +2329,6 @@
     const sceneIndex = guestOnly && firstChapterScenes.length
       ? Math.min(storySceneIndex, firstChapterScenes.length - 1)
       : storySceneIndex;
-    const dayKey = zeldaAppliedKey("day");
-    const stepsKey = zeldaAppliedKey("steps");
     return {
       schemaVersion: 3,
       chapter,
@@ -2338,8 +2346,7 @@
       completedChapters: [...completedChapters],
       completedStoryEvents: [...completedStoryEvents],
       activityApplied: {
-        day: localStorage.getItem(dayKey) || "",
-        steps: Math.max(0, Number(localStorage.getItem(stepsKey) || 0))
+        byDate: JSON.parse(JSON.stringify(zeldaAppliedByDate))
       }
     };
   }
@@ -2402,8 +2409,13 @@
       localStorage.setItem("zeldaTravelerCompletedChapters", JSON.stringify([...completedChapters]));
       localStorage.setItem("zeldaTravelerCompletedStoryEvents", JSON.stringify([...completedStoryEvents]));
       const applied = state.activityApplied || {};
-      localStorage.setItem(zeldaAppliedKey("day"), String(applied.day || ""));
-      localStorage.setItem(zeldaAppliedKey("steps"), String(Math.max(0, Number(applied.steps) || 0)));
+      if(applied.byDate&&typeof applied.byDate==="object"&&!Array.isArray(applied.byDate)){
+        zeldaAppliedByDate=Object.fromEntries(Object.entries(applied.byDate).filter(([date,value])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]));
+      }else{
+        zeldaAppliedByDate={};
+        if(applied.day&&Number(applied.steps)>0) zeldaAppliedByDate[String(applied.day)]=Math.max(0,Math.floor(Number(applied.steps)));
+      }
+      localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
     } finally {
       applyingZeldaCloudState = false;
     }
