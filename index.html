@@ -1706,6 +1706,16 @@
     if(!chapterScenes.length) return;
     storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
     const scene=chapterScenes[storySceneIndex];
+    if (scene.final_scene) {
+      const chapterNumber=Number(quest.chapter);
+      if (!completedChapters.has(chapterNumber)) {
+        completedChapters.add(chapterNumber);
+        completedMissionSteps.add(scene.id);
+        localStorage.setItem("zeldaTravelerCompletedChapters",JSON.stringify([...completedChapters]));
+        localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
+        queueGameStateSave();
+      }
+    }
     const encounterBoss=scene.boss_encounter ? (BATTLE_DATA.bosses||[]).find(b=>b.id===scene.boss_id) || bossForChapter(quest.chapter) : null;
     const bossWon=!!(encounterBoss && (battleState.defeatedBosses||[]).includes(encounterBoss.id));
     storyLine1.textContent=scene.story || scene.title || "";
@@ -1763,6 +1773,7 @@
     }
     if(storySceneIndex>=scenes.length-1) return false;
     if(!current.boss_encounter && !current.final_scene) storySceneSteps=Math.max(0,storySceneSteps-Math.max(0,Number(current.step_target)||0));
+    if(current.id){completedMissionSteps.add(current.id);localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));}
     storySceneIndex++;
     localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));queueGameStateSave();
     localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));queueGameStateSave();
@@ -1975,8 +1986,8 @@
 
   function renderZeldaAccount(player){
     const form=document.getElementById("zeldaAccountForm"),active=document.getElementById("zeldaAccountActive"),status=document.getElementById("zeldaAccountStatus");
-    if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+player.name;status.textContent="Ο λογαριασμός σου είναι ενεργός. Η πρόοδος και τα βήματά σου συνδέονται με αυτόν τον λογαριασμό.";}
-    else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Ως επισκέπτης μπορείς να ολοκληρώσεις το πρώτο κεφάλαιο. Για τη συνέχεια απαιτείται δωρεάν λογαριασμός.";}
+    if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);localStorage.setItem("zeldaTravelerActivePlayerName",String(player.name||"Παίκτης"));form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+(player.name||"Παίκτης");status.textContent="Ο λογαριασμός σου είναι ενεργός. Η πρόοδος και τα βήματά σου συνδέονται με αυτόν τον λογαριασμό.";}
+    else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");localStorage.removeItem("zeldaTravelerActivePlayerName");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Ως επισκέπτης μπορείς να ολοκληρώσεις το πρώτο κεφάλαιο. Για τη συνέχεια απαιτείται δωρεάν λογαριασμός.";}
     renderMissions();
     renderChapterAccessGate(STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter || 1))[storySceneIndex]);
   }
@@ -2008,12 +2019,28 @@
     try{
       const data=await zeldaActivityRequest("zeldaPlayerMe",{},token);
       renderZeldaAccount(data.player);
+    }catch(error){
+      if(error.status===401){
+        localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
+        renderZeldaAccount(null);
+        restoreZeldaGuestProgress();
+        document.getElementById("zeldaAccountStatus").textContent="Η σύνδεση έληξε. Συνδέσου ξανά με το όνομα και το PIN σου.";
+        return;
+      }
+      const cachedId=localStorage.getItem("zeldaTravelerActivePlayerId");
+      if(cachedId&&cachedId!=="legacy"){
+        renderZeldaAccount({id:cachedId,name:localStorage.getItem("zeldaTravelerActivePlayerName")||"Παίκτης"});
+        document.getElementById("zeldaAccountStatus").textContent="Ο λογαριασμός διατηρήθηκε. Δεν ήταν δυνατός ο προσωρινός έλεγχος σύνδεσης· η τοπική πρόοδος παραμένει διαθέσιμη.";
+        return;
+      }
+      document.getElementById("zeldaAccountStatus").textContent="Δεν ήταν δυνατός ο έλεγχος του λογαριασμού. Έλεγξε τη σύνδεση και δοκίμασε ξανά χωρίς να δημιουργήσεις νέο λογαριασμό.";
+      return;
+    }
+    try{
       await initializeZeldaCloudState();
     }catch(error){
-      localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
-      renderZeldaAccount(null);
-      restoreZeldaGuestProgress();
-      document.getElementById("zeldaAccountStatus").textContent=error.message||"Συνδέσου ξανά με το όνομα και το PIN σου.";
+      const status=document.getElementById("zeldaAccountStatus");
+      if(status) status.textContent="Ο λογαριασμός είναι ενεργός, αλλά ο συγχρονισμός της προόδου απέτυχε προσωρινά. Η τοπική πρόοδος δεν διαγράφηκε και θα γίνει νέα προσπάθεια.";
     }
   }
   updateZeldaCredentialField();
@@ -2111,6 +2138,8 @@
   const unlockedItemNames = new Set(JSON.parse(localStorage.getItem("zeldaTravelerUnlockedItems") || "[]"));
   const completedMissionSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedMissionSteps") || "[]"));
   const completedOptionalSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedOptionalSteps") || "[]"));
+  const completedChapters = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedChapters") || "[]").map(Number));
+  const completedStoryEvents = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedStoryEvents") || "[]"));
 
   const ZELDA_GUEST_STATE_KEY = "zeldaTravelerGuestProgressV1";
   let zeldaCloudVersion = 0;
@@ -2120,6 +2149,34 @@
   let applyingZeldaCloudState = false;
   function isZeldaLoggedIn() {
     return !!localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY) && activeZeldaPlayerId !== "legacy";
+  }
+  function isZeldaChapterUnlocked(index) {
+    if (index <= 0) return true;
+    if (!isZeldaLoggedIn() || index >= QUESTS.length) return false;
+    const chapter = Number(QUESTS[index]?.chapter) || index + 1;
+    if (chapter === 2) return completedChapters.has(1);
+    if (chapter === 3 || chapter === 4) return completedChapters.has(2);
+    for (let required = 1; required < chapter; required++) if (!completedChapters.has(required)) return false;
+    return true;
+  }
+  const storyEventMissionMap = {
+    zelda_delivered_to_sanctuary: "ch01_story_09",
+    desert_palace_first_section: "ch03_story_01",
+    master_sword_claimed: "ch05_story_01",
+    turtle_rock_region_reached: "ch12_story_01",
+    turtle_rock_outer_ledge_reached: "ch12_story_02",
+    mushroom_delivered: "ch01_step_17"
+  };
+  function isDerivedZeldaStoryEvent(eventId) {
+    return Object.prototype.hasOwnProperty.call(storyEventMissionMap, eventId) || /^boss_.+_defeated$/.test(eventId);
+  }
+  function hasZeldaStoryEvent(eventId) {
+    if (!eventId || completedStoryEvents.has(eventId)) return true;
+    if (eventId === "zelda_delivered_to_sanctuary" && completedChapters.has(1)) return true;
+    const missionId = storyEventMissionMap[eventId];
+    if (missionId && completedMissionSteps.has(missionId)) return true;
+    const bossMatch = /^boss_(.+)_defeated$/.exec(eventId);
+    return !!(bossMatch && (battleState.defeatedBosses || []).includes(bossMatch[1]));
   }
   function captureZeldaGameState(guestOnly = false) {
     const chapter = guestOnly ? 1 : Math.max(1, Number(QUESTS[activeQuestIndex]?.chapter) || 1);
@@ -2139,6 +2196,8 @@
       unlockedItems: [...unlockedItemNames],
       completedMissionSteps: [...completedMissionSteps],
       completedOptionalSteps: [...completedOptionalSteps],
+      completedChapters: [...completedChapters],
+      completedStoryEvents: [...completedStoryEvents],
       activityApplied: {
         day: localStorage.getItem(dayKey) || "",
         steps: Math.max(0, Number(localStorage.getItem(stepsKey) || 0))
@@ -2174,12 +2233,19 @@
       replaceSet(unlockedItemNames, state.unlockedItems);
       replaceSet(completedMissionSteps, state.completedMissionSteps);
       replaceSet(completedOptionalSteps, state.completedOptionalSteps);
+      replaceSet(completedChapters, state.completedChapters);
+      replaceSet(completedStoryEvents, state.completedStoryEvents);
+      if (!Array.isArray(state.completedChapters)) {
+        for (let i = 0; i < requestedIndex; i++) completedChapters.add(Number(QUESTS[i]?.chapter) || i + 1);
+      }
       localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
       localStorage.setItem("zeldaTravelerStorySceneIndex", String(storySceneIndex));
       localStorage.setItem("zeldaTravelerStorySceneSteps", String(storySceneSteps));
       localStorage.setItem("zeldaTravelerUnlockedItems", JSON.stringify([...unlockedItemNames]));queueGameStateSave();
       localStorage.setItem("zeldaTravelerCompletedMissionSteps", JSON.stringify([...completedMissionSteps]));queueGameStateSave();
       localStorage.setItem("zeldaTravelerCompletedOptionalSteps", JSON.stringify([...completedOptionalSteps]));
+      localStorage.setItem("zeldaTravelerCompletedChapters", JSON.stringify([...completedChapters]));
+      localStorage.setItem("zeldaTravelerCompletedStoryEvents", JSON.stringify([...completedStoryEvents]));
       const applied = state.activityApplied || {};
       localStorage.setItem(zeldaAppliedKey("day"), String(applied.day || ""));
       localStorage.setItem(zeldaAppliedKey("steps"), String(Math.max(0, Number(applied.steps) || 0)));
@@ -2291,6 +2357,8 @@
       unlockedItemNames.clear();
       completedMissionSteps.clear();
       completedOptionalSteps.clear();
+      completedChapters.clear();
+      completedStoryEvents.clear();
 
       localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
       localStorage.setItem("zeldaTravelerStorySceneIndex", "0");
@@ -2298,6 +2366,8 @@
       localStorage.setItem("zeldaTravelerUnlockedItems", "[]");
       localStorage.setItem("zeldaTravelerCompletedMissionSteps", "[]");
       localStorage.setItem("zeldaTravelerCompletedOptionalSteps", "[]");
+      localStorage.setItem("zeldaTravelerCompletedChapters", "[]");
+      localStorage.setItem("zeldaTravelerCompletedStoryEvents", "[]");
 
       // Keep all Health Connect / Activity records intact and mark today's
       // already-synced steps as seen, so they cannot refill the reset progress.
@@ -2388,12 +2458,16 @@
     unlockedItemNames.clear();
     completedMissionSteps.clear();
     completedOptionalSteps.clear();
+    completedChapters.clear();
+    completedStoryEvents.clear();
     localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
     localStorage.setItem("zeldaTravelerStorySceneIndex", "0");
     localStorage.setItem("zeldaTravelerStorySceneSteps", "0");
     localStorage.setItem("zeldaTravelerUnlockedItems", "[]");
     localStorage.setItem("zeldaTravelerCompletedMissionSteps", "[]");
     localStorage.setItem("zeldaTravelerCompletedOptionalSteps", "[]");
+    localStorage.setItem("zeldaTravelerCompletedChapters", "[]");
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents", "[]");
     queueGameStateSave();
     renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
     return true;
@@ -2407,7 +2481,7 @@
     const isChapterEnd = !!scene && (!!scene.final_scene || storySceneIndex >= chapterScenes.length - 1);
     const loggedIn = isZeldaLoggedIn();
     const showGuestGate = isChapterEnd && chapter === 1 && !loggedIn;
-    const showMemberGate = isChapterEnd && loggedIn && activeQuestIndex < QUESTS.length - 1;
+    const showMemberGate = isChapterEnd && loggedIn && activeQuestIndex < QUESTS.length - 1 && isZeldaChapterUnlocked(activeQuestIndex + 1);
     gate.hidden = !showGuestGate && !showMemberGate;
     if (!gate.hidden) {
       document.getElementById("chapterAccessTitle").textContent = "ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΚΕΦΑΛΑΙΟ " + String(chapter).padStart(2, "0");
@@ -2418,7 +2492,7 @@
     document.getElementById("chapterAccessGuestActions").hidden = !showGuestGate;
     document.getElementById("chapterAccessMemberActions").hidden = !showMemberGate;
     if (showMemberGate) {
-      document.getElementById("chapterGateContinueBtn").textContent = "ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ " + String(chapter + 1).padStart(2, "0");
+      document.getElementById("chapterGateContinueBtn").textContent = "ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ " + String(Number(QUESTS[activeQuestIndex + 1]?.chapter) || chapter + 1).padStart(2, "0");
     }
   }
   function openZeldaAccountSettings(mode) {
@@ -2436,11 +2510,16 @@
         : "Σύνδεση και εγγραφή λογαριασμού Zelda.";
   }
   async function goToZeldaQuest(index) {
+    if (index < 0 || index >= QUESTS.length) return false;
     if (!isZeldaLoggedIn() && index > 0) {
       openZeldaAccountSettings("register");
       return false;
     }
-    if (index < 0 || index >= QUESTS.length) return false;
+    if (!isZeldaChapterUnlocked(index)) {
+      const status=document.getElementById("zeldaAccountStatus");
+      if(status) status.textContent="Το επόμενο κεφάλαιο ξεκλειδώνει όταν ολοκληρωθεί η προηγούμενη αποστολή.";
+      return false;
+    }
     activeQuestIndex = index;
     storySceneIndex = 0;
     storySceneSteps = 0;
@@ -2455,7 +2534,7 @@
 
   function renderQuest() {
     if (!QUESTS.length) return;
-    if (!isZeldaLoggedIn() && activeQuestIndex > 0) activeQuestIndex = 0;
+    if (activeQuestIndex > 0 && !isZeldaChapterUnlocked(activeQuestIndex)) activeQuestIndex = 0;
     const quest = QUESTS[activeQuestIndex];
 
     stepsDisplay.textContent = "—";
@@ -2469,7 +2548,7 @@
     routeLine.setAttribute("points", "");
 
     document.getElementById("prevQuestBtn").disabled = activeQuestIndex === 0;
-    document.getElementById("nextQuestBtn").disabled = activeQuestIndex === QUESTS.length - 1;
+    document.getElementById("nextQuestBtn").disabled = !isZeldaChapterUnlocked(activeQuestIndex + 1);
     renderStoryScene();
     applyPendingZeldaActivitySteps();
   }
@@ -2503,8 +2582,8 @@
   function renderMissions() {
     if (!QUESTS.length) return;
     mainMissionList.innerHTML = QUESTS.map((quest, index) => {
-      if (index > 0 && !isZeldaLoggedIn()) {
-        return '<div class="mission-locked"><strong>🔒 ' + escapeHtml(quest.banner) + '</strong>Το κεφάλαιο ξεκλειδώνει μετά από δωρεάν εγγραφή ή σύνδεση.</div>';
+      if (index > 0 && !isZeldaChapterUnlocked(index)) {
+        return '<div class="mission-locked"><strong>🔒 ' + escapeHtml(quest.banner) + '</strong>Ολοκλήρωσε πρώτα τα προηγούμενα κεφάλαια για να ξεκλειδώσεις αυτή την αποστολή.</div>';
       }
       const items = (quest.major_items || []).map(item =>
         '<span class="mission-item-tag">' + escapeHtml(item) + '</span>'
@@ -2581,10 +2660,12 @@
           const hasAnyRequired=!anyItems.length||anyItems.some(req=>unlockedItemNames.has(req));
           const requirements=(item.requires_items&&item.requires_items.length)?'<small class="optional-check-requirements">'+(missingItems.length?'ΛΕΙΠΟΥΝ · ':'ΑΠΑΙΤΟΥΜΕΝΑ · ')+escapeHtml((missingItems.length?missingItems:item.requires_items).join(" · "))+'</small>':"";
           const anyRequirements=anyItems.length?'<small class="optional-check-requirements">'+(hasAnyRequired?'ΕΝΑ ΑΠΟ ΤΑ ΠΑΡΑΚΑΤΩ · ':'ΧΡΕΙΑΖΕΤΑΙ ΕΝΑ ΑΠΟ · ')+escapeHtml(anyItems.join(" / "))+'</small>':"";
-          const eventGate=item.requires_event?'<small class="optional-check-event">ΣΥΝΔΕΔΕΜΕΝΟ ΓΕΓΟΝΟΣ · '+escapeHtml(item.requires_event.replace(/_/g," "))+'</small>':"";
+          const eventComplete=!item.requires_event||hasZeldaStoryEvent(item.requires_event);
+          const eventGate=item.requires_event?'<small class="optional-check-event">'+(eventComplete?'ΓΕΓΟΝΟΣ ΕΠΙΒΕΒΑΙΩΜΕΝΟ · ':'ΑΠΑΙΤΕΙΤΑΙ ΓΕΓΟΝΟΣ · ')+escapeHtml(item.requires_event.replace(/_/g," "))+'</small>':"";
+          const eventControl=item.requires_event&&!isDerivedZeldaStoryEvent(item.requires_event)?'<button type="button" class="event-confirm-btn" data-event-toggle="'+escapeHtml(item.requires_event)+'">'+(completedStoryEvents.has(item.requires_event)?'ΑΝΑΙΡΕΣΗ ΕΠΙΒΕΒΑΙΩΣΗΣ':'ΕΠΙΒΕΒΑΙΩΣΗ ΓΕΓΟΝΟΤΟΣ')+'</button>':"";
           const note=item.note?'<small class="optional-check-note">'+escapeHtml(item.note)+'</small>':"";
-          const disabled=!checked&&(missingItems.length>0||!hasAnyRequired);
-          return '<label class="optional-check-item'+(checked?' is-complete':'')+(disabled?' is-locked':'')+'"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+(disabled?' disabled':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+requirements+anyRequirements+eventGate+details+reward+note+'</span></label>';
+          const disabled=!checked&&(missingItems.length>0||!hasAnyRequired||!eventComplete);
+          return '<label class="optional-check-item'+(checked?' is-complete':'')+(disabled?' is-locked':'')+'"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+(disabled?' disabled':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+requirements+anyRequirements+eventGate+eventControl+details+reward+note+'</span></label>';
         }).join("")+'</div></details>';
     }).join("");
   }
@@ -2599,10 +2680,31 @@
     renderMissions();
     renderBossPanel();
   });
+  sideMissionList.addEventListener("click",event=>{
+    const button=event.target.closest("[data-event-toggle]");
+    if(!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const eventId=button.dataset.eventToggle;
+    if(completedStoryEvents.has(eventId)) completedStoryEvents.delete(eventId);
+    else completedStoryEvents.add(eventId);
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+    queueGameStateSave();
+    renderMissions();
+  });
   sideMissionList.addEventListener("change",event=>{
     const checkbox=event.target.closest("[data-optional-check]");
     if(!checkbox) return;
     const id=checkbox.dataset.optionalCheck;
+    const item=QUEST_DATA.optional_checklist.flatMap(group=>group.items||[]).find(entry=>entry.id===id);
+    const missing=(item?.requires_items||[]).some(req=>!unlockedItemNames.has(req));
+    const anyRequired=item?.requires_any_items||[];
+    const missingAny=anyRequired.length&&!anyRequired.some(req=>unlockedItemNames.has(req));
+    if(checkbox.checked&&(missing||missingAny||(item?.requires_event&&!hasZeldaStoryEvent(item.requires_event)))){
+      checkbox.checked=false;
+      renderMissions();
+      return;
+    }
     if(checkbox.checked) completedOptionalSteps.add(id); else completedOptionalSteps.delete(id);
     localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));queueGameStateSave();
     renderMissions();
@@ -2664,7 +2766,7 @@
   });
 
   document.getElementById("nextQuestBtn").addEventListener("click", () => {
-    if (activeQuestIndex < QUESTS.length - 1) goToZeldaQuest(activeQuestIndex + 1);
+    if (isZeldaChapterUnlocked(activeQuestIndex + 1)) goToZeldaQuest(activeQuestIndex + 1);
   });
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
