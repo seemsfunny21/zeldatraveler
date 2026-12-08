@@ -821,3 +821,109 @@ body {
 @media (prefers-reduced-motion:reduce) {
   .fairy-orb,.link-sprite-dot,.marker-arrow { animation:none !important; }
 }
+
+
+/* Campaign and quest mechanics */
+.campaign-progress {
+  margin: 0 0 8px;
+  padding: 9px 11px 8px;
+  border: 1.5px solid var(--zt-gold, #c8963e);
+  border-radius: 10px;
+  color: #f7e4b4;
+  background: linear-gradient(180deg, #263d35 0%, #101f1b 100%);
+  box-shadow: inset 0 1px 0 rgba(255,224,142,.15), 0 4px 10px rgba(0,0,0,.4);
+}
+.campaign-progress-head,.campaign-progress-foot {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.campaign-progress-head {
+  font: 800 10px 'Cinzel',serif;
+  letter-spacing:.3px;
+  color:#f7d889;
+}
+.campaign-progress-head span { color:#fff8df; font-size:11px; }
+.campaign-progress-track,.side-quest-progress {
+  height:8px;
+  margin-top:7px;
+  overflow:hidden;
+  border-radius:20px;
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(200,150,62,.45);
+}
+.campaign-progress-track span,.side-quest-progress span {
+  display:block;
+  height:100%;
+  width:0;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#2c8a60,#72efdd);
+  box-shadow:0 0 8px rgba(114,239,221,.4);
+  transition:width .25s ease;
+}
+.campaign-progress-foot {
+  margin-top:5px;
+  color:#d9c99f;
+  font:10px 'EB Garamond',serif;
+}
+.side-quest-action {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:30px;
+  margin-top:7px;
+  padding:5px 10px;
+  border:1px solid #8e6427;
+  border-radius:7px;
+  color:#fff4d4;
+  background:linear-gradient(180deg,#315f48,#173b2b);
+  font:800 9px 'Cinzel',serif;
+  cursor:pointer;
+}
+.side-quest-action:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+  filter:grayscale(.7);
+}
+.side-quest-action.complete {
+  background:linear-gradient(180deg,#8a6825,#5b3e12);
+  border-color:#f6d365;
+}
+.side-quest-state {
+  display:block;
+  margin-top:5px;
+  color:#71501d;
+  font:700 10px 'EB Garamond',serif;
+}
+.mission-step-state {
+  flex:0 0 22px;
+  width:22px;
+  height:22px;
+  display:grid;
+  place-items:center;
+  border:1px solid #98702f;
+  border-radius:50%;
+  color:#6b4a17;
+  background:rgba(255,248,225,.65);
+  font:800 11px 'Cinzel',serif;
+}
+.mission-step.is-complete .mission-step-state {
+  color:#fff;
+  background:#52753b;
+  border-color:#52753b;
+}
+.boss-required-warning {
+  margin:7px 0;
+  padding:7px 9px;
+  border:1px solid #9a4a2d;
+  border-radius:7px;
+  color:#fff0df;
+  background:#642c21;
+  font:700 11px 'EB Garamond',serif;
+}
+@media (max-width:600px) {
+  .campaign-progress { margin-bottom:7px; }
+  .campaign-progress-head { font-size:9px; }
+}
