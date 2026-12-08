@@ -1721,14 +1721,15 @@
       storySceneFallback.hidden=false;storySceneFallback.textContent="Η ΕΙΚΟΝΑ ΤΗΣ ΣΚΗΝΗΣ ΕΚΚΡΕΜΕΙ";
     }
     const target=Math.max(0,Number(scene.step_target)||0);
-    const ready=!scene.final_scene && (scene.boss_encounter ? bossWon : target>0 && storySceneSteps>=target);
+    const isChapterEndScene=!!scene.final_scene || storySceneIndex>=chapterScenes.length-1;
+    const ready=!isChapterEndScene && (scene.boss_encounter ? bossWon : target>0 && storySceneSteps>=target);
     storySceneImage.classList.toggle("is-unlocked",ready);
-    storySceneImage.setAttribute("role",scene.final_scene?"img":"button");
-    storySceneImage.setAttribute("tabindex",scene.final_scene?"-1":"0");
-    storySceneImage.setAttribute("aria-label",scene.final_scene?"Τέλος Κεφαλαίου 01":"Πάτησε για να συνεχίσεις την ιστορία");
+    storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
+    storySceneImage.setAttribute("tabindex",isChapterEndScene?"-1":"0");
+    storySceneImage.setAttribute("aria-label",isChapterEndScene?"Τέλος Κεφαλαίου "+String(quest.chapter).padStart(2,"0"):"Πάτησε για να συνεχίσεις την ιστορία");
     storySceneCaption.textContent=scene.image_caption || scene.title;
     const gate=document.getElementById("stepGate");
-    gate.hidden=!!scene.final_scene || !!scene.boss_encounter;
+    gate.hidden=isChapterEndScene || !!scene.boss_encounter;
     document.getElementById("stepGateTitle").textContent=scene.boss_encounter?"ΑΝΑΜΕΤΡΗΣΗ ΜΕ ΤΟΝ ΑΡΧΗΓΟ":"ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ";
     document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":"ΑΡΧΗΓΟΣ"):ready?"ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ";
     document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΠΑΤΗΣΕ ΓΙΑ ΣΥΝΕΧΕΙΑ":"ΕΤΟΙΜΑΣΟΥ ΓΙΑ ΜΑΧΗ"):target?(ready?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"";
@@ -2284,7 +2285,8 @@
     if (!gate) return;
     const quest = QUESTS[activeQuestIndex];
     const chapter = Number(quest?.chapter) || 1;
-    const isChapterEnd = !!(scene && scene.final_scene);
+    const chapterScenes = STORY_SCENES.filter(item => item.chapter === chapter);
+    const isChapterEnd = !!scene && (!!scene.final_scene || storySceneIndex >= chapterScenes.length - 1);
     const loggedIn = isZeldaLoggedIn();
     const showGuestGate = isChapterEnd && chapter === 1 && !loggedIn;
     const showMemberGate = isChapterEnd && loggedIn && activeQuestIndex < QUESTS.length - 1;
