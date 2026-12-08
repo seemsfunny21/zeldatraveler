@@ -2845,16 +2845,6 @@
         }).join("")+'</div></details>';
     }).join("");
   }
-  unlockedItemsStrip.addEventListener("change",event=>{
-    const checkbox=event.target.closest("[data-inventory-item]");
-    if(!checkbox) return;
-    const id=checkbox.dataset.inventoryItem;
-    if(checkbox.checked) unlockedItemNames.add(id); else unlockedItemNames.delete(id);
-    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));queueGameStateSave();
-    renderInventory();
-    renderMissions();
-    renderBossPanel();
-  });
   function handleSideQuestActionClick(event) {
     const complete=event.target.closest("[data-sidequest-complete]");
     if(complete){event.preventDefault();completeActiveSideQuest();return;}
@@ -2865,44 +2855,6 @@
   }
   mainMissionList.addEventListener("click",handleSideQuestActionClick);
   sideMissionList.addEventListener("click",handleSideQuestActionClick);
-  sideMissionList.addEventListener("change",event=>{
-    const checkbox=event.target.closest("[data-optional-check]");
-    if(!checkbox) return;
-    const id=checkbox.dataset.optionalCheck;
-    const item=QUEST_DATA.optional_checklist.flatMap(group=>group.items||[]).find(entry=>entry.id===id);
-    const missing=(item?.requires_items||[]).some(req=>!unlockedItemNames.has(req));
-    const anyRequired=item?.requires_any_items||[];
-    const missingAny=anyRequired.length&&!anyRequired.some(req=>unlockedItemNames.has(req));
-    if(checkbox.checked&&(missing||missingAny||(item?.requires_event&&!hasZeldaStoryEvent(item.requires_event)))){
-      checkbox.checked=false;
-      renderMissions();
-      return;
-    }
-    if(checkbox.checked) completedOptionalSteps.add(id); else completedOptionalSteps.delete(id);
-    localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));queueGameStateSave();
-    renderMissions();
-  });
-  mainMissionList.addEventListener("change", event => {
-    const checkbox = event.target.closest("[data-mission-step]");
-    if (!checkbox) return;
-    const stepId = checkbox.dataset.missionStep;
-    if (checkbox.checked) completedMissionSteps.add(stepId);
-    else completedMissionSteps.delete(stepId);
-    localStorage.setItem("zeldaTravelerCompletedMissionSteps", JSON.stringify([...completedMissionSteps]));queueGameStateSave();
-    const card = checkbox.closest(".mission-step");
-    if (card) card.classList.toggle("is-complete", checkbox.checked);
-    const quest = QUESTS.find(item => Array.isArray(item.missions) && item.missions.some(step => step.id === stepId));
-    if (quest) {
-      const mainSteps = quest.missions.filter(step => step.kind === "main");
-      const done = mainSteps.filter(step => completedMissionSteps.has(step.id)).length;
-      const total = mainSteps.length;
-      const label = mainMissionList.querySelector('[data-mission-progress-label="' + quest.id + '"]');
-      const fill = mainMissionList.querySelector('[data-mission-progress-fill="' + quest.id + '"]');
-      if (label) label.textContent = done + " / " + total;
-      if (fill) fill.style.width = (total ? done / total * 100 : 0) + "%";
-    }
-    renderMissions();
-  });
 
   function unlockItem(itemName) {
     const knownItems = new Set([...QUESTS.flatMap(q => q.major_items || []), ...(BATTLE_DATA.bosses || []).flatMap(boss => (boss.helpful_items || []).map(item => item.id))]);
