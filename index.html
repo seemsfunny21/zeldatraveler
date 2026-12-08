@@ -2556,7 +2556,11 @@
       return;
     }
     const optional = (QUEST_DATA.optional_checklist || []);
-    sideMissionList.innerHTML = optional.map(group => {
+    const allOptionalItems=optional.flatMap(group=>group.items||[]);
+    const allOptionalDone=allOptionalItems.filter(item=>completedOptionalSteps.has(item.id)).length;
+    const allOptionalPct=allOptionalItems.length?Math.round(allOptionalDone/allOptionalItems.length*100):0;
+    const optionalOverview='<section class="optional-overview"><div><strong>ΣΥΝΟΛΙΚΗ ΠΡΟΟΔΟΣ 100%</strong><span>'+allOptionalDone+' / '+allOptionalItems.length+' στόχοι</span></div><div class="side-quest-progress"><span style="width:'+allOptionalPct+'%"></span></div><small>Οι στόχοι είναι προαιρετικοί. Οι απαιτήσεις εμφανίζονται σε κάθε εγγραφή.</small></section>';
+    sideMissionList.innerHTML = optionalOverview+optional.map(group => {
       const items=group.items||[];
       const done=items.filter(item=>completedOptionalSteps.has(item.id)).length;
       const pct=items.length?Math.round(done/items.length*100):0;
