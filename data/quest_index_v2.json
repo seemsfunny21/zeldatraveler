@@ -3,7 +3,7 @@
   "game": "The Legend of Zelda: A Link to the Past",
   "edition": "SNES 1991",
   "language": "el",
-  "status": "MAIN_STORY_AND_OPTIONAL_SIDE_QUEST_CHECKLIST_EXPANDED",
+  "status": "OPTIONAL_100_PERCENT_CHECKLIST_CANONICAL_CONTENT_EXPANDED",
   "design_contract": {
     "ui_source": "index.html",
     "chapter_card_fields": [
@@ -1396,553 +1396,883 @@
     {
       "id": "heart_pieces",
       "name": "Τα 24 Pieces of Heart",
-      "objective": "Συγκέντρωσε και τα 24 κομμάτια. Κάθε τέσσερα δημιουργούν ένα επιπλέον Heart Container.",
+      "objective": "Κάθε τέσσερα κομμάτια δημιουργούν ένα Heart Container. Οι ακριβείς διαδρομές και τα αντικείμενα πρόσβασης εμφανίζονται σε κάθε στόχο.",
       "items": [
         {
           "id": "heart_01",
           "name": "Piece of Heart 1/24 — Lost Woods — κρυφή τρύπα",
           "location": "Lost Woods",
-          "details": "Κόψε τον μεσαίο θάμνο στη διάταξη 3×3 πίσω από τον ανοιχτό κορμό και πέσε στην κρυφή τρύπα.",
+          "details": "Κόψε τον κεντρικό θάμνο στη διάταξη 3×3 πίσω από τον ανοιχτό κορμό και πέσε στην κρυφή τρύπα.",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_02",
           "name": "Piece of Heart 2/24 — Kakariko — πηγάδι",
           "location": "Kakariko Village",
-          "details": "Πήδηξε στο πηγάδι από το υπερυψωμένο σημείο και βάλε Bomb στον ραγισμένο τοίχο του υπογείου.",
+          "details": "Πήδηξε στο πηγάδι από το υπερυψωμένο σημείο και βάλε Bomb στον ραγισμένο τοίχο.",
+          "requires_items": [
+            "Bombs"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_03",
-          "name": "Piece of Heart 3/24 — Kakariko — κρησφύγετο Blind",
+          "name": "Piece of Heart 3/24 — Kakariko — Blind's Hideout",
           "location": "Kakariko Village",
-          "details": "Μπες στο πέτρινο κτίριο με τα κάγκελα, κατέβα στο υπόγειο και άνοιξε με Bomb τον κρυφό τοίχο.",
+          "details": "Κατέβα στο υπόγειο του πέτρινου κτιρίου με τα κάγκελα και βάλε Bomb στον ραγισμένο τοίχο.",
+          "requires_items": [
+            "Bombs"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_04",
           "name": "Piece of Heart 4/24 — Kakariko — αγώνας 15 δευτερολέπτων",
           "location": "Kakariko Village",
-          "details": "Άνοιξε με Bomb τη δυτική έξοδο του νοτιοδυτικού σπιτιού και ολοκλήρωσε τον αγώνα μέσα σε 15 δευτερόλεπτα.",
+          "details": "Άνοιξε με Bomb τη δυτική έξοδο του νοτιοδυτικού σπιτιού και τερμάτισε τον αγώνα μέσα σε 15 δευτερόλεπτα.",
+          "requires_items": [
+            "Bombs"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_05",
-          "name": "Piece of Heart 5/24 — Great Swamp — αποστράγγιση νερού",
-          "location": "Great Swamp",
-          "details": "Τράβηξε τον δεξιό μοχλό στα Swamp Ruins για να αδειάσει η εξωτερική δεξαμενή.",
+          "name": "Piece of Heart 5/24 — Great Swamp — αποστράγγιση",
+          "location": "Great Swamp / Swamp Ruins",
+          "details": "Τράβηξε τον δεξιό μοχλό στα Swamp Ruins για να ανοίξει η πύλη και να αδειάσει η εξωτερική δεξαμενή.",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_06",
-          "name": "Piece of Heart 6/24 — Desert of Mystery — νότια πλαγιά",
+          "name": "Piece of Heart 6/24 — Desert of Mystery — δυτική πλαγιά",
           "location": "Desert of Mystery",
-          "details": "Μετά το πρώτο τμήμα του Desert Palace ακολούθησε νότια τον δυτικό γκρεμό.",
+          "details": "Αφού περάσεις το πρώτο τμήμα του Desert Palace, πήγαινε νότια κατά μήκος του δυτικού γκρεμού.",
+          "requires_event": "desert_palace_first_section",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_07",
-          "name": "Piece of Heart 7/24 — Desert of Mystery — βορειοανατολική σπηλιά",
+          "name": "Piece of Heart 7/24 — Aginah's Cave — κρυφός τοίχος",
           "location": "Desert of Mystery",
-          "details": "Μπες στη σπηλιά στα βορειοανατολικά και βάλε Bomb στον ραγισμένο νότιο τοίχο.",
+          "details": "Μπες στη σπηλιά στα βορειοανατολικά της ερήμου και βάλε Bomb στον ραγισμένο νότιο τοίχο.",
+          "requires_items": [
+            "Bombs"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_08",
           "name": "Piece of Heart 8/24 — Zora's Domain — κάτω από τον καταρράκτη",
           "location": "Zora's Domain",
           "details": "Με τα Flippers κολύμπησε νότια, κατέβα από τον πρώτο καταρράκτη και πήγαινε δυτικά.",
+          "requires_items": [
+            "Zora's Flippers"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_09",
           "name": "Piece of Heart 9/24 — Λόφος πάνω από το Sanctuary",
           "location": "Sanctuary",
-          "details": "Σπάσε με Pegasus Boots τον σωρό βράχων στον λόφο και μπες στη σκάλα.",
+          "details": "Σπάσε με dash τον σωρό βράχων στον λόφο και κατέβα τη σκάλα.",
+          "requires_items": [
+            "Pegasus Boots"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_10",
-          "name": "Piece of Heart 10/24 — Death Mountain — σπηλιά σε χαμηλό ledge",
+          "name": "Piece of Heart 10/24 — Death Mountain — σπηλιά στο χαμηλό ledge",
           "location": "Death Mountain",
-          "details": "Πήγαινε ανατολικά από την κορυφή και πέσε στο μικρό ledge νότια της εισόδου του Spectacle Rock.",
+          "details": "Από την κορυφή της μακριάς σκάλας πήγαινε ανατολικά και πέσε στο μικρό ledge νότια της εισόδου του Spectacle Rock. Μπες στη σπηλιά και προχώρησε βόρεια.",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_11",
           "name": "Piece of Heart 11/24 — Spectacle Rock — κορυφή",
-          "location": "Death Mountain / Dark World",
-          "details": "Χρησιμοποίησε warp προς Dark World και μετά Magic Mirror στο σημείο του Spectacle Rock.",
+          "location": "Death Mountain",
+          "details": "Χρησιμοποίησε το warp ανατολικά του Spectacle Rock για να περάσεις στο Dark World. Στάσου στην αντίστοιχη θέση και χρησιμοποίησε Magic Mirror.",
+          "requires_items": [
+            "Magic Mirror"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_12",
-          "name": "Piece of Heart 12/24 — Pyramid of Power — ανατολικό μονοπάτι",
+          "name": "Piece of Heart 12/24 — Pyramid of Power — ανατολικό ledge",
           "location": "Pyramid of Power",
-          "details": "Από την κορυφή κατέβα νότια και ανατολικά, πήδα στο μικρό ledge και ακολούθησε το μονοπάτι.",
+          "details": "Από την κορυφή κατέβα τις νότιες και ανατολικές σκάλες, πήδα στο μικρό ανατολικό ledge και ακολούθησε το μονοπάτι.",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_13",
           "name": "Piece of Heart 13/24 — Ice Lake — μικρό νησί",
-          "location": "Lake Hylia / Dark World",
-          "details": "Στο Dark World στάσου στα ρηχά βορειοδυτικά της λίμνης και χρησιμοποίησε Magic Mirror.",
+          "location": "Ice Lake / Dark World",
+          "details": "Στο Dark World κολύμπησε στα ρηχά βορειοδυτικά της λίμνης, μέσα στον κύκλο από πέτρες, και χρησιμοποίησε Magic Mirror.",
+          "requires_items": [
+            "Magic Mirror"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_14",
-          "name": "Piece of Heart 14/24 — Lumberjacks' House — κούτσουρο",
+          "name": "Piece of Heart 14/24 — Lumberjacks' House — Strange Tree",
           "location": "Lumberjacks' House",
-          "details": "Μετά το Master Sword κάνε dash στο δέντρο με τα διαφορετικά φύλλα και μπες στο κούτσουρο.",
+          "details": "Μετά την απόκτηση του Master Sword, κάνε dash στο δέντρο με τα διαφορετικά φύλλα, πέσε στο κούτσουρο και πέρασε από την πόρτα.",
+          "requires_items": [
+            "Pegasus Boots"
+          ],
+          "requires_event": "master_sword_claimed",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_15",
           "name": "Piece of Heart 15/24 — Νότια από το Grove του Flute Boy",
-          "location": "Dark World → Light World",
-          "details": "Ακολούθησε το βέλος από μοβ θάμνους, μπες στον κύκλο και χρησιμοποίησε Magic Mirror.",
+          "location": "Dark World — νότια του Bomb Shop",
+          "details": "Ακολούθησε το βέλος από μοβ θάμνους, μπες στον κύκλο, χρησιμοποίησε Magic Mirror και εξερεύνησε τη σπηλιά.",
+          "requires_items": [
+            "Magic Mirror"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_16",
           "name": "Piece of Heart 16/24 — Village of Outcasts — Digging Game",
           "location": "Village of Outcasts",
-          "details": "Παίξε το παιχνίδι σκαψίματος και σκάβε μέχρι να τελειώσει ο χρόνος.",
+          "details": "Πλήρωσε 80 Rupees ανά γύρο και σκάψε όσο περισσότερο μπορείς μέσα στον χρόνο. Το Piece of Heart είναι τυχαίο έπαθλο.",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_17",
-          "name": "Piece of Heart 17/24 — Ghostly Garden — σπηλιά νεκροταφείου",
+          "name": "Piece of Heart 17/24 — Ghostly Garden — κρυφή σπηλιά",
           "location": "Dark World Graveyard",
-          "details": "Άνοιξε το πέρασμα με dash στους βράχους, ανέβα στο ledge, χρησιμοποίησε Magic Mirror και βάλε Bomb στον βόρειο τοίχο της σπηλιάς.",
+          "details": "Μπες στο νεκροταφείο, κάνε dash στον νοτιοανατολικό σωρό βράχων, ανέβα στο ledge και χρησιμοποίησε Magic Mirror. Στη σπηλιά βάλε Bomb στον βόρειο τοίχο.",
+          "requires_items": [
+            "Pegasus Boots",
+            "Magic Mirror",
+            "Bombs"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_18",
-          "name": "Piece of Heart 18/24 — Βορειοδυτικά του Sanctuary — Bumper Cave",
-          "location": "Dark World",
-          "details": "Μπες στη σπηλιά βορειοδυτικά του Sanctuary. Χρειάζεται Magic Cape για να περάσεις τον μπλε Bumper.",
+          "name": "Piece of Heart 18/24 — Bumper Cave — βορειοδυτικά του Sanctuary",
+          "location": "Dark World Death Mountain entrance",
+          "details": "Μπες στη σπηλιά στη θέση της εισόδου του Death Mountain. Χρησιμοποίησε Magic Cape για να περάσεις τον μπλε Bumper και να φτάσεις στο ledge.",
+          "requires_items": [
+            "Magic Cape"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_19",
-          "name": "Piece of Heart 19/24 — Village of Outcasts — παιχνίδι σεντουκιών",
+          "name": "Piece of Heart 19/24 — Village of Outcasts — Treasure Chest Game",
           "location": "Village of Outcasts",
-          "details": "Παίξε το Treasure Chest Game στο βορειοδυτικό σπίτι μέχρι να κερδίσεις το Piece of Heart.",
+          "details": "Παίξε το παιχνίδι σεντουκιών στο βορειοδυτικό σπίτι μέχρι να κερδίσεις το Piece of Heart.",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_20",
-          "name": "Piece of Heart 20/24 — Village of Outcasts — μοβ πάσσαλοι",
-          "location": "Village of Outcasts / πρώην περιοχή Blacksmith",
-          "details": "Με Titan's Mitt σήκωσε τους μαύρους βράχους και με Magic Hammer χτύπησε όλους τους μοβ πασσάλους.",
+          "name": "Piece of Heart 20/24 — Village of Outcasts — κήπος με πασσάλους",
+          "location": "Dark World — πρώην περιοχή Smithy",
+          "details": "Με Titan's Mitt σήκωσε τους μαύρους βράχους και με Magic Hammer χτύπησε και τους 22 μοβ πασσάλους. Κατέβα τη σκάλα που εμφανίζεται.",
+          "requires_items": [
+            "Titan's Mitt",
+            "Magic Hammer"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_21",
           "name": "Piece of Heart 21/24 — Swamp of Evil — γρίφος μπλοκ",
           "location": "Swamp of Evil",
-          "details": "Μπες στο στόμα της φυτοειδούς κατασκευής στα βορειοδυτικά και λύσε τον γρίφο των μπλοκ.",
+          "details": "Μπες στο στόμα της φυτοειδούς κατασκευής στα βορειοδυτικά. Απόφυγε τα Sparks και λύσε τον γρίφο μπλοκ για να φτάσεις στο σεντούκι.",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_22",
           "name": "Piece of Heart 22/24 — Swamp of Evil — βορειοανατολική σπηλιά",
           "location": "Swamp of Evil → Light World",
-          "details": "Στο βορειοανατολικό άκρο χρησιμοποίησε Magic Mirror, σήκωσε τον μεγάλο βράχο και λύσε τον γρίφο.",
+          "details": "Στο βορειοανατολικό άκρο χρησιμοποίησε Magic Mirror, σήκωσε τον μεγάλο βράχο και λύσε τον γρίφο μπλοκ στη σπηλιά.",
+          "requires_items": [
+            "Magic Mirror",
+            "Titan's Mitt"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_23",
-          "name": "Piece of Heart 23/24 — Dark Death Mountain — κρυφή διαδρομή",
-          "location": "Dark World Death Mountain",
-          "details": "Από την περιοχή Turtle Rock μπες στη σπηλιά δυτικά, ακολούθησε το κρυφό μονοπάτι και χρησιμοποίησε Magic Mirror.",
+          "name": "Piece of Heart 23/24 — Dark Death Mountain — αόρατο μονοπάτι",
+          "location": "Dark World Death Mountain / δυτικά του Turtle Rock",
+          "details": "Από την περιοχή του Turtle Rock πήγαινε δυτικά, σήκωσε τον λευκό βράχο και μπες στη σπηλιά. Ακολούθησε το αόρατο μονοπάτι με Ether για να το βλέπεις ή με Cane of Somaria για να εντοπίζεις την άκρη του. Βάλε Bomb στους κρυφούς τοίχους και χρησιμοποίησε Magic Mirror στο τέλος.",
+          "requires_items": [
+            "Quake Medallion",
+            "Cane of Somaria",
+            "Magic Mirror"
+          ],
+          "requires_event": "turtle_rock_region_reached",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "heart_24",
           "name": "Piece of Heart 24/24 — Turtle Rock — εξωτερικό ledge",
           "location": "Turtle Rock",
-          "details": "Κατά τη διαδρομή του Turtle Rock βγες στο μακρύ εξωτερικό ledge, χρησιμοποίησε Magic Mirror και ολοκλήρωσε τη σπηλιά στο Light World.",
+          "details": "Στη διαδρομή του Turtle Rock βγες στο μακρύ εξωτερικό ledge και χρησιμοποίησε Magic Mirror στο ανατολικό άκρο. Στη σπηλιά του Light World λύσε τη μάχη με τα Goriyas και άνοιξε το σεντούκι.",
+          "requires_items": [
+            "Magic Mirror",
+            "Magic Hammer"
+          ],
+          "requires_event": "turtle_rock_outer_ledge_reached",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         }
       ]
     },
     {
       "id": "bottles",
       "name": "Τα 4 Bottles",
-      "objective": "Βρες και τα τέσσερα μπουκάλια για Fairies, potions και άλλα περιεχόμενα.",
+      "objective": "Οι τέσσερις αυθεντικές τοποθεσίες και προϋποθέσεις απόκτησης.",
       "items": [
         {
           "id": "bottle_01",
-          "name": "Bottle 1/4 — σεντούκι πίσω από το Bar",
+          "name": "Bottle 1/4 — Bottle Merchant",
           "location": "Kakariko Village",
-          "details": "Μπες στο Bar από την πίσω είσοδο και άνοιξε το σεντούκι.",
+          "details": "Αγόρασε το Bottle από τον έμπορο που κάθεται στο χαλί με 100 Rupees.",
           "reward": "Bottle",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "bottle_02",
-          "name": "Bottle 2/4 — Bottle Merchant",
-          "location": "Kakariko Village",
-          "details": "Αγόρασε το Bottle από τον έμπορο στο χαλί για 100 Rupees.",
+          "name": "Bottle 2/4 — κρυφό σεντούκι Tavern",
+          "location": "Kakariko Village — Tavern",
+          "details": "Μπες από τη μυστική πίσω είσοδο του Tavern και άνοιξε το σεντούκι στο επάνω τμήμα.",
           "reward": "Bottle",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "bottle_03",
-          "name": "Bottle 3/4 — Purple Locked Chest",
-          "location": "Dark World → Light World",
-          "details": "Πάρε το κλειδωμένο σεντούκι και οδήγησέ το στον πρώην κλέφτη στο Light World χωρίς warp.",
+          "name": "Bottle 3/4 — Man Under the Bridge",
+          "location": "Κάτω από τη γέφυρα ανατολικά του Link's House",
+          "details": "Με τα Flippers κολύμπησε κάτω από τη γέφυρα και μίλησε στον άντρα που κατασκηνώνει εκεί.",
+          "requires_items": [
+            "Zora's Flippers"
+          ],
           "reward": "Bottle",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "bottle_04",
-          "name": "Bottle 4/4 — κάτω από τη γέφυρα",
-          "location": "Hyrule Bridge",
-          "details": "Κολύμπησε κάτω από τη γέφυρα και μίλησε στον άντρα που βρίσκεται εκεί.",
+          "name": "Bottle 4/4 — Purple Locked Chest",
+          "location": "Dark World Smithy → πρώην κλέφτης νότια του Desert entrance",
+          "details": "Πάρε το μωβ σεντούκι στην περιοχή του Dark World Smithy. Μετέφερέ το χωρίς να το εγκαταλείψεις και μίλησε στον πρώην κλέφτη στο Light World.",
+          "requires_event": "purple_chest_acquired",
           "reward": "Bottle",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         }
       ]
     },
     {
-      "id": "medallions",
-      "name": "Τα τρία Medallions",
-      "objective": "Απόκτησε Bombos, Ether και Quake.",
+      "id": "permanent_items",
+      "name": "Τα 22 μόνιμα αντικείμενα",
+      "objective": "Κατάλογος μόνιμων inventory items της έκδοσης SNES. Τα αντικείμενα της κύριας ιστορίας παραμένουν επίσης καταγεγραμμένα στην κύρια πρόοδο.",
       "items": [
+        {
+          "id": "item_pegasus_boots",
+          "name": "Pegasus Boots",
+          "location": "Kakariko Village / Sahasrahla sequence",
+          "details": "Απόκτησέ τα από τον Sahasrahla αφού ολοκληρωθεί το σχετικό Eastern Palace event.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_power_glove",
+          "name": "Power Glove",
+          "location": "Desert Palace",
+          "details": "Στο Big Chest του Desert Palace.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_titans_mitt",
+          "name": "Titan's Mitt",
+          "location": "Thieves' Town",
+          "details": "Στο Big Chest του Thieves' Town.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_flippers",
+          "name": "Zora's Flippers",
+          "location": "Zora's Domain",
+          "details": "Αγόρασέ τα από τον King Zora.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_magic_hammer",
+          "name": "Magic Hammer",
+          "location": "Palace of Darkness",
+          "details": "Στο Big Chest του Palace of Darkness.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_hookshot",
+          "name": "Hookshot",
+          "location": "Swamp Palace",
+          "details": "Στο Big Chest του Swamp Palace.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_shovel",
+          "name": "Shovel",
+          "location": "Flute Boy / Haunted Grove",
+          "details": "Πάρε το από τον Flute Boy στο Dark World πριν αναζητήσεις το Flute.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_lantern",
+          "name": "Lantern",
+          "location": "Link's House / opening",
+          "details": "Αρχικό αντικείμενο του opening sequence.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_book_mudora",
+          "name": "Book of Mudora",
+          "location": "Kakariko Village library",
+          "details": "Σήκωσε τα βιβλία από το ράφι της βιβλιοθήκης με Pegasus Boots.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_magic_mirror",
+          "name": "Magic Mirror",
+          "location": "Death Mountain",
+          "details": "Απόκτησέ το από τον Old Man στο Death Mountain.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_moon_pearl",
+          "name": "Moon Pearl",
+          "location": "Tower of Hera",
+          "details": "Στο Big Chest του Tower of Hera.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_flute",
+          "name": "Flute",
+          "location": "Haunted Grove",
+          "details": "Με το Shovel σκάψε στο σημείο που υποδεικνύει ο Flute Boy.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_boomerang",
+          "name": "Boomerang",
+          "location": "Hyrule Castle",
+          "details": "Στο αρχικό Hyrule Castle.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_bow",
+          "name": "Bow",
+          "location": "Eastern Palace",
+          "details": "Στο Big Chest του Eastern Palace.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_fire_rod",
+          "name": "Fire Rod",
+          "location": "Skull Woods",
+          "details": "Στο Big Chest του Skull Woods.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_ice_rod",
+          "name": "Ice Rod",
+          "location": "Cave east of Lake Hylia",
+          "details": "Μπες στη σπηλιά ανατολικά της Lake Hylia και άνοιξε το σεντούκι.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_magic_powder",
+          "name": "Magic Powder",
+          "location": "Magic Shop",
+          "details": "Παράδωσε το Mushroom στη μάγισσα και επέστρεψε για το Magic Powder.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_cane_somaria",
+          "name": "Cane of Somaria",
+          "location": "Misery Mire",
+          "details": "Στο Big Chest του Misery Mire.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_cane_byrna",
+          "name": "Cane of Byrna",
+          "location": "Dark World Death Mountain cave",
+          "details": "Εξερεύνησε τη σπηλιά στο Dark World Death Mountain και ολοκλήρωσε τη διαδρομή με τις παγίδες.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_magic_cape",
+          "name": "Magic Cape",
+          "location": "Graveyard",
+          "details": "Άνοιξε τον μεγάλο τάφο με Pegasus Boots και μπες στο κρυφό πέρασμα.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_bug_net",
+          "name": "Bug-Catching Net",
+          "location": "Kakariko Village",
+          "details": "Μίλησε στο άρρωστο αγόρι στο σπίτι βόρεια από το Tavern έχοντας ένα Bottle.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        },
+        {
+          "id": "item_mushroom",
+          "name": "Mushroom",
+          "location": "Lost Woods",
+          "details": "Σήκωσε το Mushroom στο Lost Woods και παράδωσέ το στη μάγισσα.",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο."
+        }
+      ]
+    },
+    {
+      "id": "magic_medallions",
+      "name": "Magic upgrade και Medallions",
+      "objective": "Mad Batter / Half Magic και τα τρία Medallions. Οι τοποθεσίες διορθώθηκαν με βάση τον οδηγό SNES.",
+      "items": [
+        {
+          "id": "mad_batter",
+          "name": "Mad Batter — Half Magic",
+          "location": "Well south of the Blacksmith",
+          "details": "Ρίξε Magic Powder στον βωμό μέσα στο πηγάδι για να μειωθεί στο μισό η κατανάλωση μαγείας.",
+          "requires_items": [
+            "Magic Powder"
+          ],
+          "reward": "Half Magic",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
         {
           "id": "medallion_bombos",
           "name": "Bombos Medallion",
-          "location": "Desert area",
-          "details": "Βρες το αντίστοιχο σημάδι στην περιοχή της ερήμου και χρησιμοποίησε το Bombos Medallion.",
+          "location": "Dark World plateau",
+          "details": "Από το αντίστοιχο σημείο του Dark World χρησιμοποίησε Magic Mirror για να φτάσεις στο Light World plateau και διάβασε την επιγραφή με το Book of Mudora.",
+          "requires_items": [
+            "Magic Mirror",
+            "Book of Mudora"
+          ],
           "reward": "Bombos Medallion",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "medallion_ether",
           "name": "Ether Medallion",
-          "location": "Death Mountain",
-          "details": "Στάσου στην επιγραφή στην κορυφή του Death Mountain και διάβασε την αρχαία γραφή με το Book of Mudora.",
+          "location": "Broken bridge west of Tower of Hera",
+          "details": "Διάβασε την επιγραφή στο σπασμένο γεφύρι δυτικά της εισόδου του Tower of Hera με το Book of Mudora.",
+          "requires_items": [
+            "Book of Mudora"
+          ],
           "reward": "Ether Medallion",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "medallion_quake",
           "name": "Quake Medallion",
-          "location": "Lake of Ill Omen",
-          "details": "Ρίξε ένα αντικείμενο στη λίμνη και αντιμετώπισε τον Quake Fish.",
+          "location": "Northeast Dark World — circle of stones",
+          "details": "Ρίξε ένα αντικείμενο στον κύκλο από πέτρες στα βορειοανατολικά του Dark World και μίλησε στον Quake Fish.",
           "reward": "Quake Medallion",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         }
       ]
     },
     {
       "id": "equipment_upgrades",
-      "name": "Αναβαθμίσεις εξοπλισμού",
-      "objective": "Συγκέντρωσε τις αναβαθμίσεις σπαθιού, ασπίδας, πανοπλίας και βελών.",
+      "name": "Οι 8 αναβαθμίσεις εξοπλισμού",
+      "objective": "Μόνο οι αυθεντικές αναβαθμίσεις σπαθιού, ασπίδας, πανοπλίας, Boomerang και βελών.",
       "items": [
         {
-          "id": "sword_tempered",
-          "name": "Tempered Sword — Level 3",
+          "id": "upgrade_sword_tempered",
+          "name": "Tempered Sword",
           "location": "Blacksmith",
-          "details": "Απελευθέρωσε τον δεύτερο σιδερά στο Dark World και επέστρεψε μαζί του στο σιδηρουργείο.",
-          "reward": "Tempered Sword — Level 3",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "details": "Επανένωσε τους δύο Dwarven Swordsmiths και άφησε το Master Sword για tempering.",
+          "requires_items": [
+            "Master Sword"
+          ],
+          "reward": "Tempered Sword",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
-          "id": "sword_golden",
-          "name": "Golden Sword — Level 4",
-          "location": "Pyramid Fairy",
-          "details": "Με το Super Bomb άνοιξε την είσοδο της Great Fairy στην Pyramid of Power και πρόσφερε το σπαθί.",
-          "reward": "Golden Sword — Level 4",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "id": "upgrade_sword_golden",
+          "name": "Golden Sword",
+          "location": "Mysterious Pond — Pyramid of Power",
+          "details": "Μετέφερε το Super Bomb στην Pyramid of Power, άνοιξε τον ραγισμένο τοίχο και πρόσφερε το Tempered Sword στη Mysterious Pond.",
+          "requires_items": [
+            "Tempered Sword",
+            "Super Bomb"
+          ],
+          "reward": "Golden Sword",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
-          "id": "shield_red",
-          "name": "Red Shield — Level 2",
+          "id": "upgrade_shield_red",
+          "name": "Red Shield",
           "location": "Waterfall of Wishing",
-          "details": "Ρίξε το Fighter's Shield στη νεράιδα της λίμνης και δέξου την αναβάθμιση.",
-          "reward": "Red Shield — Level 2",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "details": "Πρόσφερε το Fighter's Shield στη νεράιδα της Waterfall of Wishing.",
+          "requires_items": [
+            "Fighter's Shield"
+          ],
+          "reward": "Red Shield",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
-          "id": "shield_mirror",
-          "name": "Mirror Shield — Level 3",
+          "id": "upgrade_shield_mirror",
+          "name": "Mirror Shield",
           "location": "Turtle Rock",
-          "details": "Απόκτησε το Mirror Shield στο Turtle Rock dungeon.",
-          "reward": "Mirror Shield — Level 3",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "details": "Άνοιξε το Big Chest του Turtle Rock.",
+          "requires_items": [
+            "Turtle Rock Big Key"
+          ],
+          "reward": "Mirror Shield",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
-          "id": "mail_blue",
+          "id": "upgrade_mail_blue",
           "name": "Blue Mail",
           "location": "Ice Palace",
-          "details": "Άνοιξε το σεντούκι με το Blue Mail στο Ice Palace.",
+          "details": "Άνοιξε το Big Chest του Ice Palace.",
+          "requires_items": [
+            "Ice Palace Big Key"
+          ],
           "reward": "Blue Mail",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
-          "id": "mail_red",
+          "id": "upgrade_mail_red",
           "name": "Red Mail",
           "location": "Ganon's Tower",
-          "details": "Άνοιξε το σεντούκι με το Red Mail στον Ganon's Tower.",
+          "details": "Άνοιξε το Big Chest του Ganon's Tower.",
+          "requires_items": [
+            "Ganon's Tower Big Key"
+          ],
           "reward": "Red Mail",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
-          "id": "silver_arrows",
-          "name": "Silver Arrows",
-          "location": "Pyramid Fairy",
-          "details": "Με το Super Bomb άνοιξε την Pyramid Fairy και πρόσφερε τα βέλη για αναβάθμιση.",
-          "reward": "Silver Arrows",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "magic_boomerang",
+          "id": "upgrade_boomerang_magic",
           "name": "Magical Boomerang",
           "location": "Waterfall of Wishing",
-          "details": "Ρίξε το Boomerang στη νεράιδα της λίμνης για αναβάθμιση.",
+          "details": "Πρόσφερε το Boomerang στη νεράιδα της Waterfall of Wishing.",
+          "requires_items": [
+            "Boomerang"
+          ],
           "reward": "Magical Boomerang",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "upgrade_silver_arrows",
+          "name": "Silver Arrows",
+          "location": "Mysterious Pond — Pyramid of Power",
+          "details": "Πρόσφερε το Bow στη Mysterious Pond αφού ανοίξεις την είσοδο με το Super Bomb.",
+          "requires_items": [
+            "Bow",
+            "Super Bomb"
+          ],
+          "reward": "Silver Arrows",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        }
+      ]
+    },
+    {
+      "id": "heart_containers",
+      "name": "Τα 11 Heart Containers",
+      "objective": "Ένα στο Sanctuary και δέκα από τους δέκα κύριους dungeon bosses. Μαζί με τα 24 Pieces of Heart φτάνουν το όριο των 20 καρδιών.",
+      "items": [
+        {
+          "id": "heart_container_sanctuary",
+          "name": "Heart Container 1/11 — Sanctuary",
+          "location": "Sanctuary",
+          "details": "Άνοιξε το σεντούκι στο Sanctuary αφού ολοκληρώσεις τη διάσωση της Zelda.",
+          "requires_event": "zelda_delivered_to_sanctuary",
+          "reward": "Heart Container",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "heart_container_boss_1",
+          "name": "Heart Container 2/11 — Armos Knights",
+          "location": "Eastern Palace",
+          "details": "Συλλέγεται μετά τη νίκη επί του Armos Knights.",
+          "requires_event": "boss_armos_knights_defeated",
+          "reward": "Heart Container",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "heart_container_boss_2",
+          "name": "Heart Container 3/11 — Lanmolas",
+          "location": "Desert Palace",
+          "details": "Συλλέγεται μετά τη νίκη επί του Lanmolas.",
+          "requires_event": "boss_lanmolas_defeated",
+          "reward": "Heart Container",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "heart_container_boss_3",
+          "name": "Heart Container 4/11 — Moldorm",
+          "location": "Tower of Hera",
+          "details": "Συλλέγεται μετά τη νίκη επί του Moldorm.",
+          "requires_event": "boss_moldorm_defeated",
+          "reward": "Heart Container",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "heart_container_boss_4",
+          "name": "Heart Container 5/11 — Helmasaur King",
+          "location": "Palace of Darkness",
+          "details": "Συλλέγεται μετά τη νίκη επί του Helmasaur King.",
+          "requires_event": "boss_helmasaur_king_defeated",
+          "reward": "Heart Container",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "heart_container_boss_5",
+          "name": "Heart Container 6/11 — Arrghus",
+          "location": "Swamp Palace",
+          "details": "Συλλέγεται μετά τη νίκη επί του Arrghus.",
+          "requires_event": "boss_arrghus_defeated",
+          "reward": "Heart Container",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "heart_container_boss_6",
+          "name": "Heart Container 7/11 — Mothula",
+          "location": "Skull Woods",
+          "details": "Συλλέγεται μετά τη νίκη επί του Mothula.",
+          "requires_event": "boss_mothula_defeated",
+          "reward": "Heart Container",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "heart_container_boss_7",
+          "name": "Heart Container 8/11 — Blind",
+          "location": "Thieves' Town",
+          "details": "Συλλέγεται μετά τη νίκη επί του Blind.",
+          "requires_event": "boss_blind_defeated",
+          "reward": "Heart Container",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "heart_container_boss_8",
+          "name": "Heart Container 9/11 — Kholdstare",
+          "location": "Ice Palace",
+          "details": "Συλλέγεται μετά τη νίκη επί του Kholdstare.",
+          "requires_event": "boss_kholdstare_defeated",
+          "reward": "Heart Container",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "heart_container_boss_9",
+          "name": "Heart Container 10/11 — Vitreous",
+          "location": "Misery Mire",
+          "details": "Συλλέγεται μετά τη νίκη επί του Vitreous.",
+          "requires_event": "boss_vitreous_defeated",
+          "reward": "Heart Container",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "heart_container_boss_10",
+          "name": "Heart Container 11/11 — Trinexx",
+          "location": "Turtle Rock",
+          "details": "Συλλέγεται μετά τη νίκη επί του Trinexx.",
+          "requires_event": "boss_trinexx_defeated",
+          "reward": "Heart Container",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         }
       ]
     },
     {
       "id": "capacity_upgrades",
-      "name": "Αναβαθμίσεις χωρητικότητας",
-      "objective": "Αύξησε τη μέγιστη χωρητικότητα Bombs και Arrows.",
+      "name": "Μέγιστη χωρητικότητα",
+      "objective": "Τελικό όριο 50 Bombs και 70 Arrows. Δεν εμφανίζονται αυθαίρετες ενδιάμεσες τιμές ή κόστος.",
       "items": [
         {
-          "id": "bomb_capacity",
-          "name": "Μέγιστη χωρητικότητα Bombs",
+          "id": "capacity_bombs_50",
+          "name": "Bomb capacity — 50",
           "location": "Pond of Happiness",
-          "details": "Ρίξε Rupees στη λίμνη της νεράιδας για να αυξήσεις τη μέγιστη χωρητικότητα Bombs.",
-          "reward": "Μέγιστη χωρητικότητα Bombs",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "details": "Χρησιμοποίησε το Pond of Happiness μέχρι η μέγιστη χωρητικότητα Bombs να φτάσει τα 50. Οι ενδιάμεσες αυξήσεις και οι τιμές δεν κωδικοποιούνται πριν επαληθευτούν.",
+          "reward": "Maximum 50 Bombs",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
-          "id": "arrow_capacity",
-          "name": "Μέγιστη χωρητικότητα Arrows",
+          "id": "capacity_arrows_70",
+          "name": "Arrow capacity — 70",
           "location": "Pond of Happiness",
-          "details": "Ρίξε Rupees στη λίμνη της νεράιδας για να αυξήσεις τη μέγιστη χωρητικότητα Arrows.",
-          "reward": "Μέγιστη χωρητικότητα Arrows",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "details": "Χρησιμοποίησε το Pond of Happiness μέχρι η μέγιστη χωρητικότητα Arrows να φτάσει τα 70. Οι ενδιάμεσες αυξήσεις και οι τιμές δεν κωδικοποιούνται πριν επαληθευτούν.",
+          "reward": "Maximum 70 Arrows",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         }
       ]
     },
     {
-      "id": "magic_items",
-      "name": "Προαιρετικά εργαλεία και μαγικά αντικείμενα",
-      "objective": "Βρες τα εργαλεία εξερεύνησης και μάχης που δεν απαιτούνται όλα για την κύρια ιστορία.",
+      "id": "named_side_quests",
+      "name": "Αλυσίδες προαιρετικών αποστολών",
+      "objective": "Οι αυθεντικές ανταλλαγές, NPC events και υπηρεσίες που χρειάζονται περισσότερα από ένα βήματα.",
       "items": [
         {
-          "id": "opt_ice_rod",
-          "name": "Ice Rod",
-          "location": "Cave east of Lake Hylia",
-          "details": "Βρες το Ice Rod στη σπηλιά ανατολικά της Lake Hylia.",
-          "reward": "Ice Rod",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "opt_magic_cape",
-          "name": "Magic Cape",
-          "location": "Graveyard",
-          "details": "Σήκωσε τον μεγάλο τάφο με τα Pegasus Boots και άνοιξε το κρυφό πέρασμα.",
-          "reward": "Magic Cape",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "opt_cane_byrna",
-          "name": "Cane of Byrna",
-          "location": "Death Mountain cave",
-          "details": "Εξερεύνησε τη σπηλιά στο Dark World Death Mountain και ολοκλήρωσε τη διαδρομή με τις παγίδες.",
-          "reward": "Cane of Byrna",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "opt_cane_somaria",
-          "name": "Cane of Somaria",
-          "location": "Misery Mire",
-          "details": "Απόκτησέ το στο Misery Mire dungeon.",
-          "reward": "Cane of Somaria",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "opt_bug_net",
-          "name": "Bug-Catching Net",
-          "location": "Kakariko Village",
-          "details": "Μίλησε στο άρρωστο αγόρι βόρεια από το Tavern έχοντας ήδη ένα Bottle.",
-          "reward": "Bug-Catching Net",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "opt_magic_powder",
-          "name": "Magic Powder",
-          "location": "Magic Shop",
-          "details": "Παράδωσε το Mushroom στη μάγισσα και επέστρεψε αργότερα στο κατάστημα.",
-          "reward": "Magic Powder",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "opt_flute",
-          "name": "Flute",
-          "location": "Haunted Grove",
-          "details": "Σκάψε στο Haunted Grove με το Shovel και πάρε το Flute.",
-          "reward": "Flute",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "opt_shovel",
-          "name": "Shovel",
-          "location": "Dark World — Haunted Grove",
-          "details": "Μίλησε στον Flute Boy στο Dark World για να σου δώσει το Shovel.",
-          "reward": "Shovel",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "opt_mushroom",
-          "name": "Mushroom",
-          "location": "Lost Woods",
-          "details": "Σήκωσε το Mushroom στο Lost Woods και κράτησέ το μέχρι να το παραδώσεις στη μάγισσα.",
-          "reward": "Mushroom",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        }
-      ]
-    },
-    {
-      "id": "side_quests",
-      "name": "Αποστολές ανταλλαγών και βοήθειας",
-      "objective": "Ολοκλήρωσε τις μικρές ιστορίες και τις αλυσίδες ανταλλαγών στους δύο κόσμους.",
-      "items": [
-        {
-          "id": "quest_blacksmith_rescue",
-          "name": "Διάσωση του δεύτερου Blacksmith",
-          "location": "Dark World — Village of Outcasts",
-          "details": "Βρες τον φυλακισμένο σιδερά, άνοιξε το κλουβί και συνόδευσέ τον πίσω στο Light World.",
-          "reward": "Πρόσβαση στο Tempered Sword",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "quest_purple_chest",
-          "name": "Η παράδοση του Purple Locked Chest",
-          "location": "Dark World → πρώην σπίτι του κλέφτη",
-          "details": "Πάρε το σεντούκι που δεν ανοίγει και οδήγησέ το στον πρώην ιδιοκτήτη του. Μην χρησιμοποιήσεις warp όσο το μεταφέρεις.",
-          "reward": "Bottle",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "quest_flute_boy",
-          "name": "Η ιστορία του Flute Boy",
-          "location": "Haunted Grove",
-          "details": "Στο Dark World μίλησε στον Flute Boy, πάρε το Shovel, βρες το Flute στο Light World και επέστρεψε για να ενεργοποιήσεις τη δύναμή του.",
-          "reward": "Flute",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "id": "quest_blacksmith_reunion",
+          "name": "Οι δύο Dwarven Swordsmiths",
+          "location": "Dark World Smithy",
+          "details": "Βρες τον δεύτερο σιδερά φυλακισμένο στο Dark World. Ελευθέρωσέ τον και επέστρεψε μαζί του στο σιδηρουργείο στο Light World.",
+          "requires_items": [
+            "Titan's Mitt"
+          ],
+          "requires_event": "dark_blacksmith_freed",
+          "reward": "Tempered Sword access",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "quest_mushroom_trade",
-          "name": "Ανταλλαγή Mushroom",
+          "name": "Το Mushroom της μάγισσας",
           "location": "Lost Woods → Magic Shop",
-          "details": "Συλλέξε το Mushroom, παράδωσέ το στη μάγισσα έξω από το Magic Shop και επέστρεψε αργότερα.",
+          "details": "Σήκωσε το Mushroom στο Lost Woods και παράδωσέ το στη μάγισσα έξω από το Magic Shop. Επέστρεψε αφού ολοκληρωθεί η μετατροπή.",
+          "requires_event": "mushroom_delivered",
           "reward": "Magic Powder",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "quest_flute_boy",
+          "name": "Η τελευταία επιθυμία του Flute Boy",
+          "location": "Haunted Grove",
+          "details": "Στο Dark World μίλησε στον Flute Boy και πάρε το Shovel. Στο Light World σκάψε στο σημείο του Flute και επέστρεψε για να ενεργοποιήσεις τη μετακίνησή του.",
+          "requires_items": [
+            "Shovel"
+          ],
+          "requires_event": "flute_boy_event_completed",
+          "reward": "Flute",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+        },
+        {
+          "id": "quest_purple_chest",
+          "name": "Το Purple Locked Chest",
+          "location": "Dark World Smithy → Light World south of Desert",
+          "details": "Πάρε το σεντούκι που ακολουθεί τον Link και μετέφερέ το στον πρώην κλέφτη στο Light World. Αν πέσεις από ledge, το σεντούκι μένει πίσω.",
+          "requires_event": "purple_chest_acquired",
+          "reward": "Bottle",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "quest_super_bomb",
-          "name": "Το Super Bomb και η Pyramid Fairy",
+          "name": "Το Super Bomb και η Mysterious Pond",
           "location": "Bomb Shop → Pyramid of Power",
-          "details": "Αγόρασε το Super Bomb και χρησιμοποίησέ το στον ραγισμένο τοίχο της Pyramid of Power.",
-          "reward": "Πρόσβαση στην Pyramid Fairy",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "details": "Αφού εμφανιστεί το Super Bomb στο Bomb Shop, αγόρασέ το και μετέφερέ το στην Pyramid of Power. Χρησιμοποίησέ το στον ραγισμένο τοίχο για να ανοίξεις την είσοδο της Mysterious Pond.",
+          "requires_event": "super_bomb_available",
+          "reward": "Pyramid Fairy access",
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         }
       ]
     },
     {
       "id": "minigames",
-      "name": "Προκλήσεις και παιχνίδια",
-      "objective": "Ολοκλήρωσε τις προαιρετικές δοκιμασίες και δραστηριότητες ανταμοιβής.",
+      "name": "Τα τρία βασικά Mini-games",
+      "objective": "Race Game, Digging Game και Treasure Chest Game.",
       "items": [
         {
           "id": "minigame_race",
-          "name": "15-second race",
+          "name": "Race Game — κάτω από 15 δευτερόλεπτα",
           "location": "Kakariko Village",
-          "details": "Ολοκλήρωσε τη χρονομετρημένη διαδρομή μέσα στο όριο.",
+          "details": "Μπες από τη δυτική έξοδο του νοτιοδυτικού σπιτιού και ολοκλήρωσε τη διαδρομή σε λιγότερο από 15 δευτερόλεπτα.",
+          "requires_items": [
+            "Bombs"
+          ],
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "minigame_digging",
           "name": "Digging Game",
           "location": "Village of Outcasts",
-          "details": "Παίξε επαναλαμβανόμενα για να βρεις το κρυμμένο Piece of Heart.",
+          "details": "Πλήρωσε 80 Rupees ανά γύρο και σκάψε για το τυχαίο Piece of Heart.",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         },
         {
           "id": "minigame_chest",
           "name": "Treasure Chest Game",
           "location": "Village of Outcasts",
-          "details": "Άνοιγε σεντούκια μέχρι να εμφανιστεί το Piece of Heart.",
+          "details": "Άνοιγε τα σεντούκια του παιχνιδιού μέχρι να κερδίσεις το Piece of Heart.",
           "reward": "Piece of Heart",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
-        },
-        {
-          "id": "minigame_fairy",
-          "name": "Pond of Happiness",
-          "location": "Lake Hylia",
-          "details": "Ρίξε Rupees στη λίμνη για ανταμοιβές και αναβαθμίσεις χωρητικότητας.",
-          "reward": "Pond of Happiness",
-          "verification_status": "SNES_1991_GUIDE_CROSS_CHECKED"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
         }
       ]
     }
   ],
   "implementation_notes": [
-    "Η σειρά 3 και 4 είναι ενδεικτική: Desert Palace και Tower of Hera μπορούν να ολοκληρωθούν με οποιαδήποτε μεταξύ τους σειρά μετά το Eastern Palace, εφόσον ικανοποιούνται οι προϋποθέσεις πρόσβασης.",
-    "Τα επτά Crystal dungeons δεν επιβάλλονται ως μία μοναδική σειρά από το αρχικό παιχνίδι. Η σειρά των κεφαλαίων μετά το Hyrule Castle Tower είναι προτεινόμενη παρουσίαση.",
-    "Η ολοκλήρωση quest πρέπει να βασίζεται στα πραγματικά story/item/boss events και όχι μόνο στην άφιξη του Link ή στα βήματα.",
-    "Οι ακριβείς διάλογοι, room-by-room διαδρομές, χάρτες, chest contents και NPC triggers χρειάζονται ξεχωριστό έλεγχο στο SNES."
+    "Οι 24 Heart Piece τοποθεσίες ακολουθούν τον οδηγό Thonky και τις διασταυρώσεις SNES collectibles.",
+    "Τα 22 permanent items είναι κατάλογος 100% inventory και όχι όλα προαιρετικά για την κύρια ιστορία.",
+    "Τα 11 Heart Containers αντιστοιχούν στο Sanctuary και στους δέκα bosses που αφήνουν Heart Container. Agahnim και Ganon δεν δίνουν Heart Container.",
+    "Οι απαιτήσεις items/events είναι πληροφοριακά metadata μέχρι να ολοκληρωθεί ο canonical event engine. Δεν ενεργοποιούν ακόμη αυτόματο κλείδωμα/ξεκλείδωμα.",
+    "Οι ακριβείς world-map συντεταγμένες, συνδέσεις cave/overworld και οι αποστάσεις παραμένουν UNVERIFIED. Δεν δημιουργούνται step targets από εικασίες.",
+    "Τα capacity upgrade increments και rupee costs παραμένουν pending SNES verification."
   ],
   "sources": [
     {
+      "title": "Mt. Wildwood — SNES Collectibles",
+      "url": "https://zelda.mtwildwood.net/a-link-to-the-past/collectibles/",
+      "scope": "24 Pieces of Heart, 11 Heart Containers, 4 Bottles, Pendants και Crystals"
+    },
+    {
       "title": "Thonky — List of Pieces of Heart",
       "url": "https://www.thonky.com/zelda-link-to-the-past/pieces-of-heart",
-      "scope": "Και οι 24 τοποθεσίες Pieces of Heart"
+      "scope": "Οδηγίες και απαιτούμενα αντικείμενα για τις 24 τοποθεσίες"
     },
     {
       "title": "Zelda Central — 100% Completion Checklist",
       "url": "https://zeldacentral.com/games/a-link-to-the-past/100-completion-checklist/",
-      "scope": "Κατηγορίες 100% και προαιρετικό περιεχόμενο"
+      "scope": "100% inventory, equipment upgrades, capacities και checklist scope"
     },
     {
-      "title": "ZeldaCollection — SNES Interactive Map",
-      "url": "https://zeldacollection.de/en/walkthroughs/a-link-to-the-past/a-link-to-the-past-interactive-map/",
-      "scope": "Διασταύρωση collectibles, bottles και equipment"
+      "title": "ZSR — Bottle",
+      "url": "https://www.zsr.gg/alttp/inventory/bottle",
+      "scope": "Τέσσερις τοποθεσίες Bottles"
     }
   ]
 }
