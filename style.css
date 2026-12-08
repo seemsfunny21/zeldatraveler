@@ -927,3 +927,85 @@ body {
   .campaign-progress { margin-bottom:7px; }
   .campaign-progress-head { font-size:9px; }
 }
+
+
+/* HOME LAYOUT — Hyrule map stays above the active story on every tab. */
+#tab-map.map-home-panel {
+  display:block !important;
+  width:100%;
+  margin:0 0 9px;
+}
+#tab-map.map-home-panel > .parchment-panel {
+  display:block;
+  width:100%;
+  min-height:0;
+  padding:7px;
+}
+#tab-map.map-home-panel .map-viewport {
+  width:100%;
+  aspect-ratio:1.1 / 1;
+  min-height:0;
+  height:auto;
+}
+#tab-map.map-home-panel .map-viewport img.world-map-img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+#tab-map.map-home-panel .stats-ribbon { margin-top:7px; }
+#tab-map.map-home-panel .campaign-progress { margin-bottom:0; }
+#tab-map.map-home-panel .map-position-status { margin:6px auto; }
+#tab-chronicle .quest-split.story-only { display:block !important; }
+#tab-chronicle .quest-split.story-only::after { content:"";display:table;clear:both; }
+#tab-chronicle .story-scene-card {
+  float:left !important;
+  width:42% !important;
+  max-width:210px;
+  margin:3px 14px 8px 0 !important;
+}
+#tab-chronicle .story-scene-image {
+  display:flex !important;
+  width:100% !important;
+  min-height:170px !important;
+  height:auto !important;
+  aspect-ratio:3 / 4 !important;
+  padding:0 !important;
+}
+#tab-chronicle .story-scene-image img {
+  display:block !important;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+#tab-chronicle .story-scene-image img[hidden] { display:none !important; }
+#tab-chronicle .story-copy {
+  display:block !important;
+  width:auto;
+  min-width:0;
+  overflow-wrap:break-word;
+  font-size:clamp(16px,2.1vw,19px) !important;
+  line-height:1.72 !important;
+  padding:2px 3px 4px !important;
+}
+#tab-chronicle .story-copy p + p { margin-top:14px; }
+#tab-chronicle .story-scene-caption { display:none !important; }
+@media (max-width:600px) {
+  #tab-map.map-home-panel .map-viewport { aspect-ratio:1 / 1; }
+  #tab-chronicle .story-scene-card {
+    width:40% !important;
+    max-width:175px;
+    margin:3px 10px 7px 0 !important;
+  }
+  #tab-chronicle .story-scene-image { min-height:145px !important; }
+  #tab-chronicle .story-copy {
+    font-size:clamp(15px,4.2vw,17px) !important;
+    line-height:1.7 !important;
+  }
+}
+@media (max-width:380px) {
+  #tab-chronicle .story-scene-card { width:39% !important; margin-right:8px !important; }
+  #tab-chronicle .story-scene-image { min-height:125px !important; }
+  #tab-chronicle .story-copy { font-size:15px !important; line-height:1.65 !important; }
+}
