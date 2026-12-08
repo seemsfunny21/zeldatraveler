@@ -2112,6 +2112,28 @@
       message.classList.add("visible");
     }
   });
+  // Keep the source book untouched, but omit game-stat explanations from the
+  // player-facing story. Pickups and rewards remain available in the inventory.
+  function cleanStoryNarrative(sourceText){
+    const hiddenMechanics = [
+      /\\b(?:\\d+|τρεις|τέσσερις|πέντε|έξι|επτά|οκτώ|εννέα|δέκα|έντεκα|δώδεκα|δεκατρείς|δεκατέσσερις)\\s+καρδι(?:ές|ών)\\b/i,
+      /καρδι(?:ές|ών)\\s+(?:αντοχής|του λινκ|του ήρωα|σου)/i,
+      /(?:γεμάτ|άδει|χάσ|αναπληρ|διατηρ|κατάστασ|ενέργ|πιθανότητ).{0,65}καρδι|καρδι.{0,65}(?:γεμάτ|άδει|χάσ|αναπληρ|διατηρ|κατάστασ|ενέργ|πιθανότητ)/i,
+      /χωρίς να χάσ(?:ει|ει ούτε|ει καμία|ει ούτε μισή).{0,35}καρδ/i,
+      /καρδιά.{0,45}(?:αντοχής|αναπληρ|αύξησε|ανέβασε|δύναμη του λινκ)|(?:αύξησε|ανέβασε).{0,45}καρδι/i,
+      /fair(?:y|ies)\\b|fairies\\b/i,
+      /πιθανότητ.{0,80}(?:επιβίω|του λινκ|εξοπλισμ)|πιθανότητες του λινκ/i,
+      /αναβάθμ|ενισχυμένη φαρέτρα|μείωνε.{0,45}ζημι|μείωνε.{0,45}κάθε ζημιά|μέγιστη άμυνα/i,
+      /αύξαν(?:ε|οντας).{0,55}πιθανότητ|αύξησε.{0,55}πιθανότητ/i,
+      /έλεγξε.{0,35}καρδι(?:ές|ών)|βεβαιώσου.{0,35}καρδι(?:ές|ών)/i
+    ];
+    return String(sourceText||"").split(/(?<=[.!?])(?=\\s|$)/).filter(part=>{
+      const trimmed=part.trim();
+      if(!trimmed) return true;
+      return !hiddenMechanics.some(pattern=>pattern.test(trimmed));
+    }).join("").replace(/[ \\t]+\\n/g,"\\n").replace(/\\n{3,}/g,"\\n\\n").trim();
+  }
+
   function parseStoryBookSections(bookText){
     const lines=String(bookText||"").replace(/\r/g,"").split("\n");
     const chapterTitles={};
@@ -2128,9 +2150,9 @@
       "3.1":["Book of Mudora"],"3.3":["Power Glove"],"3.5":["Pendant of Power","Heart Container"],
       "4.3":["Hookshot"],"4.5":["Pendant of Wisdom","Heart Container"],
       "5.3":["Master Sword"],"5.5":["Dark World unlocked"],"6.3":["Magic Hammer"],"6.5":["Dark World unlocked"],
-      "7.3":["Silver Arrows"],"7.5":["Crystal 1"],"8.3":["Blue Mail"],"8.5":["Crystal 2"],
-      "9.3":["Fire Rod"],"9.5":["Crystal 3"],"10.3":["Red Mail"],"10.5":["Crystal 4"],
-      "11.3":["Cane of Somaria"],"11.5":["Crystal 5"],"12.3":["Mirror Shield"],"12.5":["Crystal 6","Zelda rescued"],
+      "7.3":["Silver Arrows"],"7.5":["Crystal 1","Heart Container"],"8.3":["Blue Mail"],"8.5":["Crystal 2","Heart Container"],
+      "9.3":["Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.3":["Red Mail"],"10.5":["Crystal 4","Heart Container"],
+      "11.3":["Cane of Somaria"],"11.5":["Crystal 5","Heart Container"],"12.3":["Mirror Shield"],"12.5":["Crystal 6","Heart Container","Zelda rescued"],
       "13.3":["Silver Arrows","Golden Sword"],"13.5":["The End"]
     };
     const chapterOneImages={1:"images/chapter-01/1.png",2:"images/chapter-01/2.png",3:"images/chapter-01/3.png",4:"images/chapter-01/6.png",5:"images/chapter-01/8.png",6:"images/chapter-01/7.png"};
@@ -2155,7 +2177,7 @@
           section_number:sectionNumber,
           section_label:"Ενότητα "+sectionNumber,
           title:heading.line,
-          story:body.join("\n").trim(),
+          source_story:body.join("\n").trim(),\n           story:cleanStoryNarrative(body.join("\n").trim()),
           objective:"Ολοκλήρωσε την ενότητα με τα βήματα της ιστορίας και προχώρησε στην επόμενη.",
           step_target:5000,
           step_stages:[{title:"Πρόοδος ενότητας",target:5000}],
