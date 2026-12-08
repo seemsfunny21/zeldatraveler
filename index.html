@@ -1393,7 +1393,7 @@
 
 
   </style>
-<link rel="stylesheet" href="./style.css?v=21" />
+<link rel="stylesheet" href="./style.css?v=22" />
 </head>
 <body>
 
@@ -1435,7 +1435,7 @@
   <!-- TOP MAP FRAME -->
   <section class="parchment-panel">
     <div class="map-viewport" id="mapViewport">
-      <img class="world-map-img" src="./assets/zelda_map.jpg" alt="Hyrule Map" />
+      <img class="world-map-img" src="./images/darkmap.jpg" alt="Hyrule Map" />
       <svg class="route-svg" id="routeSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
         <polyline id="routeLine" points="" fill="none" stroke="#ffe066" stroke-width="1.3" stroke-dasharray="2.4,1.6" stroke-linecap="round" />
       </svg>
@@ -1448,7 +1448,7 @@
         <circle cx="32" cy="32" r="4" fill="#fff0b8" stroke="#634008" stroke-width="1.5"/>
       </svg>
 
-      <div class="link-marker" id="linkMarker" hidden style="left: 22%; top: 74%;">
+      <div class="link-marker" id="linkMarker" style="left: 22%; top: 74%;" aria-label="Η θέση του Link στον χάρτη">
         <div class="marker-arrow"></div>
         <div class="link-sprite-dot">L</div>
       </div>
@@ -2435,7 +2435,7 @@
     renderZeldaAccount(null);
     restoreZeldaGuestProgress();
     latestZeldaTodaySteps=0;stepsDisplay.textContent="—";
-    const status=document.getElementById("activitySyncStatus");if(status)status.textContent="Συνδέσου ξανά για τα προσωπικά σου βήματα.";
+    const status=document.getElementById("activitySyncStatus");if(status)status.textContent="";
   });
   document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
     const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);if(!token){alert("Συνδέσου πρώτα στον λογαριασμό Zelda.");return;}
@@ -2477,7 +2477,7 @@
     if(localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)) await syncZeldaActivitySteps();
     else {
       const status=document.getElementById("activitySyncStatus");
-      if(status) status.textContent="Συνδέσου στον λογαριασμό Zelda για να εμφανιστούν τα προσωπικά σου βήματα.";
+      if(status) status.textContent="";
     }
   }
 
@@ -2996,7 +2996,7 @@
       document.getElementById("storyObjectivePanel").hidden=true;
     }
 
-    // The map marker is only displayed after a real position is supplied by the progress adapter.
+    // Keep Link visible at the starting point; the map adapter can move him when a new position is supplied.
     routeLine.setAttribute("points", "");
 
     document.getElementById("prevQuestBtn").disabled = activeQuestIndex === 0;
