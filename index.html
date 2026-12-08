@@ -2572,7 +2572,8 @@
     try{
       const data=await window.zeldaActivityRequest(action,{name,credential,credentialType},"");
       if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");
-      localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);\n      rememberZeldaPlayer(data.player?.name||name);
+      localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);
+      rememberZeldaPlayer(data.player?.name||name);
       document.getElementById("zeldaPlayerPin").value="";
       renderZeldaAccount(data.player);
       await initializeZeldaCloudState();
