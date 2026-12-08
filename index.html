@@ -2114,7 +2114,8 @@
       renderStoryScene();
       renderBossPanel();
       const retryScene=STORY_SCENES.find(scene=>scene.chapter===foughtBoss.chapter&&scene.boss_id===foughtBoss.id);
-      const retryTarget=getSceneStepTarget(retryScene);\n      message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του. Οι προηγούμενες αποστολές, τα αντικείμενα και οι καρδιές διατηρούνται. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
+      const retryTarget=getSceneStepTarget(retryScene);
+      message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του. Οι προηγούμενες αποστολές, τα αντικείμενα και οι καρδιές διατηρούνται. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       message.classList.add("visible");
     }
   });
