@@ -1713,3 +1713,74 @@ button{
   line-height:1.25!important;
   border-width:2px!important;
 }
+
+
+/* Compact settings layout with an immediate, true-to-life reading preview. */
+.reader-settings-panel{padding:10px;margin:9px 0 12px;border-radius:12px}
+.reader-settings-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.reader-settings-heading h3{margin:0;text-align:left;font-size:11px}
+.reader-settings-heading p{margin:3px 0 0;text-align:left;font:11px/1.35 'EB Garamond',serif;color:#ddcfaa}
+.reader-live-indicator{flex:0 0 auto;padding:4px 7px;border:1px solid rgba(126,227,255,.55);border-radius:20px;background:rgba(35,91,111,.25);color:#9ce8ff;font:800 8px 'Cinzel',serif;letter-spacing:.1em}
+.reader-settings-layout{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:9px;align-items:start}
+.reader-settings-controls{display:grid;gap:5px;min-width:0}
+.reader-settings-controls .reader-setting-row,.reader-settings-controls .reader-setting-field{margin:0;padding:6px 7px;gap:6px;border-radius:7px;font:700 10px/1.25 'EB Garamond',serif}
+.reader-settings-controls .reader-setting-row{min-height:34px}
+.reader-settings-controls .reader-setting-row input{width:17px;height:17px;flex:0 0 17px}
+.reader-settings-controls .reader-setting-field{align-items:stretch;gap:3px}
+.reader-settings-controls .reader-setting-field select{min-height:29px;padding:4px 6px;font-size:11px}
+.reader-settings-controls .reader-reset-btn{min-height:32px;margin:1px 0 0;padding:6px;font-size:9px}
+.reader-preview-wrap{min-width:0;padding:7px;border:1px solid rgba(205,160,77,.36);border-radius:9px;background:rgba(0,0,0,.18)}
+.reader-preview-top{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;color:#e8c77d;font:800 8px 'Cinzel',serif;letter-spacing:.04em}
+.reader-preview-page{padding:10px 9px;border:1px solid #b78a43;border-radius:6px;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.55),transparent 50%),linear-gradient(180deg,#f3e0b5,#dfc18a);color:#30210f;box-shadow:0 3px 9px rgba(0,0,0,.22)}
+.reader-preview-chapter{margin-bottom:6px;color:#80571d;font:800 7px 'Cinzel',serif;letter-spacing:.05em}
+.reader-preview-page h4{margin:0 0 6px;color:#4a3214;font:800 13px 'EB Garamond',serif}
+.reader-preview-content{font:14px/1.55 'EB Garamond',Georgia,serif;text-align:justify;user-select:text}
+.reader-preview-rule{text-align:center;margin:7px 0;color:#9b702e;font-size:9px}
+.reader-preview-choice{padding-top:5px;border-top:1px solid rgba(125,87,35,.25);font:italic 11px/1.4 'EB Garamond',serif}
+.reader-preview-caption{margin-top:5px;color:#d9c99f;text-align:center;font:9px 'EB Garamond',serif}
+.reader-bold .reader-preview-content,.reader-bold .reader-preview-choice{font-weight:800}
+.reader-size-small .reader-preview-content{font-size:12px}
+.reader-size-normal .reader-preview-content{font-size:14px}
+.reader-size-large .reader-preview-content{font-size:17px}
+.reader-size-xlarge .reader-preview-content{font-size:20px}
+.reader-font-sans .reader-preview-content,.reader-font-sans .reader-preview-choice{font-family:Arial,Helvetica,sans-serif}
+.reader-spacing-normal .reader-preview-content{line-height:1.5}
+.reader-spacing-relaxed .reader-preview-content{line-height:1.8}
+.reader-spacing-wide .reader-preview-content{line-height:2.05}
+.reader-theme-night .reader-preview-page{background:linear-gradient(145deg,#182321,#101918);border-color:#657c6e;color:#f1ead8}
+.reader-theme-night .reader-preview-page h4,.reader-theme-night .reader-preview-content,.reader-theme-night .reader-preview-choice,.reader-theme-night .reader-preview-chapter{color:#f1ead8}
+.reader-theme-night .reader-preview-choice{border-color:rgba(219,185,112,.25)}
+.reader-theme-contrast .reader-preview-page{background:#fff;border:2px solid #111;color:#000}
+.reader-theme-contrast .reader-preview-page h4,.reader-theme-contrast .reader-preview-content,.reader-theme-contrast .reader-preview-choice,.reader-theme-contrast .reader-preview-chapter{color:#000}
+.reader-theme-contrast .reader-preview-choice{border-color:#111}
+
+/* Player account: clear identity, compact credential form and separated actions. */
+.zelda-account-panel{padding:11px;margin:8px 0 10px;border:1.5px solid #b9852f;border-radius:13px;background:radial-gradient(circle at 100% 0,rgba(215,156,53,.13),transparent 38%),linear-gradient(160deg,#2c3022,#151d17);box-shadow:inset 0 1px 0 rgba(255,224,142,.16),0 6px 16px rgba(0,0,0,.2)}
+.zelda-account-heading{display:flex;align-items:center;gap:9px;padding-bottom:8px;border-bottom:1px solid rgba(215,156,53,.25)}
+.zelda-account-emblem{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #c79a48;border-radius:10px;background:linear-gradient(145deg,#58431f,#211b10);color:#f7d77f;font-size:19px;text-shadow:0 0 9px rgba(247,207,104,.45)}
+.zelda-account-heading h3{margin:0;text-align:left;font:800 11px 'Cinzel',serif;letter-spacing:.06em;color:#f7cf68}
+.zelda-account-kicker{display:block;margin-top:3px;color:#c8b78b;font:8px 'Cinzel',serif;letter-spacing:.035em}
+.zelda-account-panel .zelda-account-status{margin:8px 1px;color:#e9dfc5;font:12px/1.45 'EB Garamond',serif}
+.zelda-account-form{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.zelda-account-field{min-width:0}
+.zelda-account-panel .zelda-account-field label{margin:0 0 4px;font:800 8px 'Cinzel',serif;letter-spacing:.04em;color:#e8c77d}
+.zelda-account-panel .zelda-account-field input,.zelda-account-panel .zelda-account-field select{width:100%;min-height:35px;padding:6px 8px;border:1px solid rgba(185,133,47,.75);border-radius:7px;background:#10150f;color:#fff1c8;font:12px 'EB Garamond',Georgia,serif}
+.zelda-account-panel .zelda-account-secret{grid-column:1/-1}
+.zelda-account-panel .zelda-credential-hint{grid-column:1/-1;margin:0;color:#c5b17d;font:10px/1.35 'EB Garamond',serif}
+.zelda-account-panel .zelda-account-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0}
+.zelda-account-panel .zelda-account-actions .demo-btn{min-height:37px;padding:7px;font-size:9px}
+.zelda-account-active{display:grid;gap:8px}
+.zelda-player-welcome{padding:9px 10px!important;border:1px solid rgba(215,156,53,.28);border-radius:8px;background:rgba(0,0,0,.16);font:700 13px/1.4 'EB Garamond',serif!important}
+.zelda-account-actions-active{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.zelda-account-actions-active .demo-btn{min-height:38px;padding:7px;font-size:9px}
+.zelda-account-actions-active #zeldaConnectActivityBtn{grid-column:1/-1}
+.zelda-account-actions-active #zeldaResetProgressBtn{border-color:#d66b50;background:linear-gradient(180deg,#7b3025,#481b17);color:#fff0df}
+.zelda-account-foot{margin-top:9px;padding-top:7px;border-top:1px solid rgba(215,156,53,.2);color:#cdbb8b;font:10px 'EB Garamond',serif;text-align:center}
+.zelda-account-foot span{color:#f7cf68}
+@media(max-width:370px){
+ .reader-settings-layout{grid-template-columns:1fr}
+ .reader-preview-page{padding:12px}
+ .reader-preview-content{font-size:15px}
+ .zelda-account-form{grid-template-columns:1fr}
+ .zelda-account-panel .zelda-account-secret,.zelda-account-panel .zelda-credential-hint,.zelda-account-panel .zelda-account-actions{grid-column:1}
+}
