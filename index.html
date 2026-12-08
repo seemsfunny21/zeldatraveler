@@ -1492,6 +1492,17 @@
       </div>
     </div>
   </section>
+  <section class="campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
+    <div class="campaign-progress-head">
+      <strong>Η ΜΕΓΑΛΗ ΠΕΡΙΠΕΤΕΙΑ · 30 ΗΜΕΡΕΣ</strong>
+      <span id="campaignStepsTotal">0 / 300.000</span>
+    </div>
+    <div class="campaign-progress-track"><span id="campaignProgressFill"></span></div>
+    <div class="campaign-progress-foot">
+      <span id="campaignDayLabel">Ημέρα 1 / 30</span>
+      <span>Στόχος: 300.000 βήματα</span>
+    </div>
+  </section>
 
   </div>
 
@@ -1712,9 +1723,54 @@
   let storySceneIndex = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneIndex") || 0));
   let storySceneSteps = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneSteps") || 0));
   let latestZeldaTodaySteps = 0;
+  let campaignStartDate = localStorage.getItem("zeldaTravelerCampaignStartDate") || "";
+  let activeSideQuestId = localStorage.getItem("zeldaTravelerActiveSideQuestId") || "";
+  let activeSideQuestType = localStorage.getItem("zeldaTravelerActiveSideQuestType") || "";
+  let sideQuestProgressById = {};
+  try { sideQuestProgressById = JSON.parse(localStorage.getItem("zeldaTravelerSideQuestProgress") || "{}") || {}; } catch (_) { sideQuestProgressById = {}; }
   let activeZeldaPlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "legacy";
   const zeldaAppliedKey = suffix => "zeldaTravelerActivityApplied:" + activeZeldaPlayerId + ":" + suffix;
   let zeldaActivitySyncBusy = false;
+  function getSceneStepTarget(scene) {
+    if (!scene) return 0;
+    if (Array.isArray(scene.step_stages) && scene.step_stages.length) {
+      return scene.step_stages.reduce((sum, stage) => sum + Math.max(0, Number(stage.target) || 0), 0);
+    }
+    return Math.max(0, Number(scene.step_target) || 0);
+  }
+  function getSceneStepStage(scene, progress) {
+    const stages = Array.isArray(scene?.step_stages) ? scene.step_stages : [];
+    if (!stages.length) return null;
+    let offset = 0;
+    for (const stage of stages) {
+      const target = Math.max(0, Number(stage.target) || 0);
+      if (progress < offset + target) {
+        return { title: stage.title || "Επόμενο βήμα", target, progress: Math.max(0, Math.min(target, progress - offset)), remaining: Math.max(0, offset + target - progress) };
+      }
+      offset += target;
+    }
+    return { title: stages[stages.length - 1].title || "Ολοκληρώθηκε", target: 0, progress: 0, remaining: 0 };
+  }
+  function renderCampaignProgress(rows) {
+    if (!campaignStartDate) {
+      campaignStartDate = zeldaLocalDate();
+      localStorage.setItem("zeldaTravelerCampaignStartDate", campaignStartDate);
+      queueGameStateSave();
+    }
+    const today = zeldaLocalDate();
+    const total = Math.min(300000, (rows || []).filter(row => row.activity_date >= campaignStartDate && row.activity_date <= today)
+      .reduce((sum, row) => sum + Math.max(0, Math.floor(Number(row.steps) || 0)), 0));
+    const start = Date.parse(campaignStartDate + "T00:00:00Z");
+    const current = Date.parse(today + "T00:00:00Z");
+    const elapsed = Number.isFinite(start) && Number.isFinite(current) ? Math.max(1, Math.floor((current - start) / 86400000) + 1) : 1;
+    const label = document.getElementById("campaignStepsTotal");
+    const fill = document.getElementById("campaignProgressFill");
+    const day = document.getElementById("campaignDayLabel");
+    if (label) label.textContent = total.toLocaleString("el-GR") + " / 300.000";
+    if (fill) fill.style.width = (total / 300000 * 100) + "%";
+    if (day) day.textContent = elapsed >= 30 ? "Ημέρα 30 / 30" : "Ημέρα " + elapsed + " / 30";
+  }
+
   function renderStoryScene(){
     if(!QUESTS.length) return;
     const quest=QUESTS[activeQuestIndex];
