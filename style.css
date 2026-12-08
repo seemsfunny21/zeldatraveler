@@ -1460,3 +1460,43 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 @keyframes linkMapRing{0%{opacity:.9;transform:scale(.65)}100%{opacity:0;transform:scale(1.65)}}
 #activitySyncStatus:empty{display:none!important}
 @media(prefers-reduced-motion:reduce){#mapViewport .link-sprite-dot,#mapViewport .link-sprite-dot::after{animation-duration:1.6s!important}}
+
+
+/* First-visit welcome artwork: the reminder sits in the black strip below the artwork's number 3. */
+.welcome-card{
+  padding:0 0 17px!important;
+  overflow:hidden;
+  background:linear-gradient(180deg,#f3e0b5,#d8b779)!important;
+}
+.welcome-start-art{
+  display:block;
+  width:100%;
+  max-height:min(46vh,390px);
+  object-fit:contain;
+  object-position:center top;
+  background:#050505;
+}
+.welcome-intro-black{
+  margin:0;
+  padding:12px 16px 9px;
+  background:#050505;
+  color:#fff1c8;
+  border-top:1px solid rgba(224,183,91,.6);
+  border-bottom:1px solid rgba(224,183,91,.45);
+}
+.welcome-intro-black .welcome-note{
+  margin:0 0 8px;
+  color:#fff1c8;
+  font:600 14px/1.45 'EB Garamond',Georgia,serif;
+}
+.welcome-intro-black .welcome-dismiss{
+  margin:5px 0 0;
+  color:#f0dba9;
+  font:12px/1.35 'EB Garamond',Georgia,serif;
+}
+.welcome-card > h2{margin:15px 16px 6px}
+.welcome-card > .welcome-copy{margin:6px 16px 12px}
+.welcome-card > .welcome-name-label,
+.welcome-card > input[type=text]{width:calc(100% - 32px);margin-left:16px;margin-right:16px}
+.welcome-card > .welcome-name-label{text-align:left}
+.welcome-card > .welcome-start-btn{width:calc(100% - 32px);margin:14px 16px 0}
