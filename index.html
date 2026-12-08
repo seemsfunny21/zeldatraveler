@@ -1726,7 +1726,7 @@
     }
     const target=Math.max(0,Number(scene.step_target)||0);
     const isChapterEndScene=!!scene.final_scene || storySceneIndex>=chapterScenes.length-1;
-    const ready=!isChapterEndScene && (scene.boss_encounter ? bossWon : target>0 && storySceneSteps>=target);
+    const ready=!isChapterEndScene && (scene.boss_encounter ? bossWon : target===0 || storySceneSteps>=target);
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
     storySceneImage.setAttribute("tabindex",isChapterEndScene?"-1":"0");
@@ -1736,8 +1736,8 @@
     gate.hidden=isChapterEndScene || !!scene.boss_encounter;
     document.getElementById("stepGateTitle").textContent=scene.boss_encounter?"ΑΝΑΜΕΤΡΗΣΗ ΜΕ ΤΟΝ ΑΡΧΗΓΟ":"ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ";
     document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":"ΑΡΧΗΓΟΣ"):ready?"ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ";
-    document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΠΑΤΗΣΕ ΓΙΑ ΣΥΝΕΧΕΙΑ":"ΕΤΟΙΜΑΣΟΥ ΓΙΑ ΜΑΧΗ"):target?(ready?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"";
-    document.getElementById("stepGateNote").textContent=scene.boss_encounter?(bossWon?"Ο φρουρός νικήθηκε. Πάτησε την εικόνα για να συνεχίσεις με τη Zelda.":"Δες την πιθανότητα νίκης παρακάτω. Μπορείς να επιτεθείς ή να αναβάλεις τη μάχη για να προετοιμαστείς.") :target?(ready?"Πάτησε πάνω στην εικόνα για να συνεχιστεί η ιστορία.":"Έχεις κάνει "+Math.min(storySceneSteps,target)+" από "+target+" βήματα. Όταν συμπληρωθούν, πάτησε την εικόνα."):"";
+    document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΠΑΤΗΣΕ ΓΙΑ ΣΥΝΕΧΕΙΑ":"ΕΤΟΙΜΑΣΟΥ ΓΙΑ ΜΑΧΗ"):target?(ready?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"ΣΥΝΕΧΙΣΕ";
+    document.getElementById("stepGateNote").textContent=scene.boss_encounter?(bossWon?"Ο αρχηγός νικήθηκε. Πάτησε την εικόνα για να συνεχίσεις.":"Δες την πιθανότητα νίκης παρακάτω. Μπορείς να επιτεθείς ή να αναβάλεις τη μάχη για να προετοιμαστείς.") :target?(ready?"Πάτησε πάνω στην εικόνα για να συνεχιστεί η ιστορία.":"Έχεις κάνει "+Math.min(storySceneSteps,target)+" από "+target+" βήματα. Όταν συμπληρωθούν, πάτησε την εικόνα."):"Η σκηνή δεν έχει ακόμη συνδεθεί με επαληθευμένη απόσταση. Μπορείς να συνεχίσεις την αφήγηση χειροκίνητα.");
     document.getElementById("storySceneCounter").textContent="";
     document.getElementById("storyPrevBtn").hidden=true;
     document.getElementById("storyNextBtn").hidden=true;
@@ -1755,7 +1755,7 @@
       if(!boss || !(battleState.defeatedBosses||[]).includes(boss.id)) return false;
     } else {
       const target=Math.max(0,Number(current.step_target)||0);
-      if(!current.final_scene && (!target || storySceneSteps<target)) return false;
+      if(!current.final_scene && target>0 && storySceneSteps<target) return false;
     }
     if(storySceneIndex>=scenes.length-1) return false;
     if(!current.boss_encounter && !current.final_scene) storySceneSteps=Math.max(0,storySceneSteps-Math.max(0,Number(current.step_target)||0));
