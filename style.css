@@ -1018,6 +1018,7 @@ body {
   line-height: 1.85;
 }
 .story-objective-panel {
+  clear: both;
   margin-top: 16px;
   padding: 13px 15px;
   border: 1px solid rgba(215, 170, 82, .42);
@@ -1051,6 +1052,7 @@ body {
 
 
 .story-chapter-summary {
+  clear: both;
   margin: 0 0 14px;
   padding: 11px 14px;
   border: 1px solid rgba(135, 111, 73, .42);
