@@ -580,6 +580,20 @@ body {
 .inventory-check-item.locked { opacity:.78; }
 .optional-check-item.is-locked { opacity:.68; }
 .optional-check-item.is-locked input { cursor:not-allowed; }
+.event-confirm-btn {
+  display:inline-flex;
+  margin:5px 0 2px;
+  padding:5px 8px;
+  border:1px solid rgba(222,190,103,.42);
+  border-radius:8px;
+  background:rgba(31,70,49,.55);
+  color:#f1d98c;
+  font:inherit;
+  font-size:.72rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.event-confirm-btn:active { transform:scale(.98); }
 .optional-check-event {
   color:#b6b0a0;
   font-size:.66rem;
