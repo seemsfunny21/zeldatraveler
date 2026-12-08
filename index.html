@@ -2227,6 +2227,7 @@
       const data=await zeldaActivityRequest("zeldaPlayerSteps",{},playerToken);
       const today=zeldaLocalDate();
       const activityRows=data.days||[];
+      latestZeldaActivityRows=activityRows;
       const row=activityRows.find(item=>item.activity_date===today);
       latestZeldaTodaySteps=Math.max(0,Math.floor(Number(row&&row.steps)||0));
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
@@ -2512,6 +2513,7 @@
       const activityData = await zeldaActivityRequest("zeldaPlayerSteps", {}, token);
       const today = zeldaLocalDate();
       const activityRows = activityData.days || [];
+      latestZeldaActivityRows = activityRows;
       const todayRow = activityRows.find(item => item.activity_date === today);
       latestZeldaTodaySteps = Math.max(0, Math.floor(Number(todayRow && todayRow.steps) || 0));
       stepsDisplay.textContent = latestZeldaTodaySteps.toLocaleString("el-GR");
@@ -2555,10 +2557,10 @@
       localStorage.setItem("zeldaTravelerCompletedChapters", "[]");
       localStorage.setItem("zeldaTravelerCompletedStoryEvents", "[]");
 
-      // Keep all Health Connect / Activity records intact and mark today's
-      // already-synced steps as seen, so they cannot refill the reset progress.
-      localStorage.setItem(zeldaAppliedKey("day"), zeldaLocalDate());
-      localStorage.setItem(zeldaAppliedKey("steps"), String(latestZeldaTodaySteps));
+      // Keep Health Connect / Activity history intact and mark every already-synced
+      // date as seen, so reset cannot replay old steps into the new game.
+      zeldaAppliedByDate=Object.fromEntries(activityRows.map(row=>[String(row.activity_date),Math.max(0,Math.floor(Number(row.steps)||0))]));
+      localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
       renderCampaignProgress(activityRows);
 
       renderQuest();
