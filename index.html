@@ -1393,7 +1393,7 @@
 
 
   </style>
-<link rel="stylesheet" href="./style.css?v=22" />
+<link rel="stylesheet" href="./style.css?v=23" />
 </head>
 <body>
 
@@ -1644,12 +1644,14 @@
 
 <div class="welcome-overlay" id="welcomeOverlay" hidden>
   <section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-    <div class="welcome-triforce">▲</div><p class="welcome-kicker">A LINK TO THE PAST · 1991</p>
+    <img class="welcome-start-art" src="./images/start.jpg" alt="Η αρχή της περιπέτειας Zelda" />
+    <div class="welcome-intro-black">
+      <p class="welcome-note">Για να μην χάνεις την πρόοδό σου, στις <strong>Ρυθμίσεις</strong> κάνε εγγραφή.</p>
+      <label class="welcome-dismiss"><input type="checkbox" id="welcomeDontShowAgain" /> Να μην εμφανιστεί ξανά αυτό το μήνυμα</label>
+    </div>
     <h2 id="welcomeTitle">Καλώς ήρθες στη Χαϊρούλ</h2><p class="welcome-copy">Η περιπέτεια αρχίζει. Πώς θα σε φωνάζουμε;</p>
     <label class="welcome-name-label" for="welcomePlayerName">Όνομα ή ψευδώνυμο</label>
     <input id="welcomePlayerName" type="text" maxlength="24" value="Link" autocomplete="nickname" />
-    <p class="welcome-note">Μπορείς οποιαδήποτε στιγμή, από τις <strong>Ρυθμίσεις</strong>, να κάνεις εγγραφή ή σύνδεση ώστε να μη χάσεις την πρόοδό σου και να τη μεταφέρεις σε άλλη συσκευή.</p>
-    <label class="welcome-dismiss"><input type="checkbox" id="welcomeDontShowAgain" /> Να μην εμφανιστεί ξανά αυτό το μήνυμα</label>
     <button type="button" class="welcome-start-btn" id="welcomeStartBtn">ΞΕΚΙΝΑ ΤΗΝ ΠΕΡΙΠΕΤΕΙΑ</button>
   </section>
 </div>
