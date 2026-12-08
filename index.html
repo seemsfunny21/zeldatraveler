@@ -2718,6 +2718,131 @@
     }
     inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0 || battleState.fairies>0);
   }
+  const bossItemAliases = {
+    bow:"Bow", magic_hammer:"Magic Hammer", hookshot:"Hookshot",
+    fire_rod:"Fire Rod", ice_rod:"Ice Rod"
+  };
+  function hasUnlockedItem(itemId) {
+    return unlockedItemNames.has(itemId) || (!!bossItemAliases[itemId] && unlockedItemNames.has(bossItemAliases[itemId]));
+  }
+  function sideQuestProgressKey(type,id) { return String(type)+":"+String(id); }
+  function findSideQuest(type,id) {
+    if(type==="event") return {id,title:"Επιβεβαίωση γεγονότος",step_target:50};
+    if(type==="mission") {
+      for(const quest of QUESTS) {
+        const item=(quest.missions||[]).find(step=>step.id===id && step.kind==="optional");
+        if(item) return item;
+      }
+    }
+    if(type==="checklist") {
+      return (QUEST_DATA.optional_checklist||[]).flatMap(group=>group.items||[]).find(item=>item.id===id)||null;
+    }
+    return null;
+  }
+  function getSideQuestTarget(item) {
+    if(Array.isArray(item?.step_stages)&&item.step_stages.length) return item.step_stages.reduce((sum,stage)=>sum+Math.max(0,Number(stage.target)||0),0);
+    return Math.max(1,Number(item?.step_target)||50);
+  }
+  function sideQuestRequirementsMet(item) {
+    const missing=(item?.requires_items||[]).some(req=>!hasUnlockedItem(req));
+    const any=item?.requires_any_items||[];
+    const missingAny=any.length&&!any.some(req=>hasUnlockedItem(req));
+    return !missing&&!missingAny&&(!item?.requires_event||hasZeldaStoryEvent(item.requires_event));
+  }
+  function renderSideQuestAction(type,item,checked,disabled=false) {
+    const id=String(item.id);
+    const key=sideQuestProgressKey(type,id);
+    const target=getSideQuestTarget(item);
+    const progress=Math.min(target,Math.max(0,Number(sideQuestProgressById[key])||0));
+    const active=activeSideQuestId===id&&activeSideQuestType===type;
+    if(checked) return '<span class="side-quest-state">✓ ΟΛΟΚΛΗΡΩΘΗΚΕ</span>';
+    if(active&&progress>=target) return '<button type="button" class="side-quest-action complete" data-sidequest-complete="1">ΟΛΟΚΛΗΡΩΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ · '+progress+' / '+target+'</button>';
+    const label=active?'ΕΝΕΡΓΗ ΑΠΟΣΤΟΛΗ · ':'ΕΝΑΡΞΗ ΑΠΟΣΤΟΛΗΣ · ';
+    return '<button type="button" class="side-quest-action" data-sidequest-start="'+type+'" data-sidequest-id="'+escapeHtml(id)+'" '+(disabled?'disabled':'')+'>'+label+progress+' / '+target+' ΒΗΜΑΤΑ</button>';
+  }
+  function startSideQuest(type,id) {
+    if(!isZeldaLoggedIn()) { openZeldaAccountSettings("register"); return false; }
+    const item=findSideQuest(type,id);
+    if(!item||!["mission","checklist","event"].includes(type)) return false;
+    if(type==="mission"&&completedMissionSteps.has(id)) return false;
+    if(type==="checklist"&&completedOptionalSteps.has(id)) return false;
+    if(type==="event"&&completedStoryEvents.has(id)) return false;
+    if(type!=="event"&&!sideQuestRequirementsMet(item)) return false;
+    activeSideQuestId=String(id);
+    activeSideQuestType=type;
+    localStorage.setItem("zeldaTravelerActiveSideQuestId",activeSideQuestId);
+    localStorage.setItem("zeldaTravelerActiveSideQuestType",activeSideQuestType);
+    queueGameStateSave();
+    renderMissions();
+    applyPendingZeldaActivitySteps();
+    return true;
+  }
+  function grantZeldaRewards(rewards) {
+    for(const raw of (Array.isArray(rewards)?rewards:[rewards])) {
+      const reward=String(raw||"").trim();
+      if(!reward) continue;
+      const lower=reward.toLocaleLowerCase("en");
+      if(lower.includes("piece of heart")) {
+        battleState.heartPieces=Math.max(0,Number(battleState.heartPieces)||0)+1;
+        if(battleState.heartPieces>=4) {
+          battleState.heartPieces-=4;
+          battleState.hearts=Math.min(20,(Number(battleState.hearts)||3)+1);
+        }
+      }
+      if(lower.includes("heart container")) battleState.hearts=Math.min(20,(Number(battleState.hearts)||3)+1);
+      const catalog=(QUEST_DATA.inventory_catalog||[]);
+      const found=catalog.find(item=>String(item.name||"").toLocaleLowerCase("en")===lower || String(item.id||"").toLocaleLowerCase("en")===lower);
+      if(found) unlockedItemNames.add(found.id);
+      if(lower==="silver arrows") unlockedItemNames.add("silver_arrows");
+      if(["master sword","tempered sword","golden sword"].includes(lower)) unlockedItemNames.add("sword_upgrade");
+    }
+    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
+    battleState.hearts=Math.max(1,Math.min(20,Number(battleState.hearts)||3));
+    battleState.heartPieces=Math.max(0,Math.min(3,Number(battleState.heartPieces)||0));
+    localStorage.setItem("zeldaTravelerBattleState",JSON.stringify(battleState));
+    queueGameStateSave();
+  }
+  function awardMissionRewards(scene) {
+    const quest=QUESTS[activeQuestIndex];
+    const mission=(quest?.missions||[]).find(step=>step.id===scene.id);
+    if(!mission) return;
+    grantZeldaRewards(mission.rewards||[]);
+    (mission.event_ids||[]).forEach(id=>completedStoryEvents.add(id));
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+    queueGameStateSave();
+  }
+  function completeActiveSideQuest() {
+    if(!activeSideQuestId||!activeSideQuestType) return false;
+    const type=activeSideQuestType,id=activeSideQuestId;
+    const item=findSideQuest(type,id);
+    if(!item) return false;
+    const key=sideQuestProgressKey(type,id);
+    if((Number(sideQuestProgressById[key])||0)<getSideQuestTarget(item)) return false;
+    if(type==="mission") {
+      completedMissionSteps.add(id);
+      grantZeldaRewards(item.rewards||[]);
+      (item.event_ids||[]).forEach(eventId=>completedStoryEvents.add(eventId));
+      localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
+    } else if(type==="checklist") {
+      completedOptionalSteps.add(id);
+      if(item.reward) grantZeldaRewards([item.reward]);
+      if(item.completes_event) completedStoryEvents.add(item.completes_event);
+      localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
+    } else if(type==="event") {
+      completedStoryEvents.add(id);
+    }
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+    activeSideQuestId="";
+    activeSideQuestType="";
+    localStorage.setItem("zeldaTravelerActiveSideQuestId","");
+    localStorage.setItem("zeldaTravelerActiveSideQuestType","");
+    queueGameStateSave();
+    renderInventory();
+    renderMissions();
+    renderBossPanel();
+    applyPendingZeldaActivitySteps();
+    return true;
+  }
   function renderMissions() {
     if (!QUESTS.length) return;
     mainMissionList.innerHTML = QUESTS.map((quest, index) => {
@@ -2743,15 +2868,18 @@
           const rewards = (step.rewards || []).length
             ? '<div class="mission-step-reward">ΑΝΤΑΜΟΙΒΗ: ' + step.rewards.map(escapeHtml).join(" · ") + '</div>'
             : "";
+          const action = step.kind === "optional"
+            ? renderSideQuestAction("mission",step,checked,false)
+            : '<span class="side-quest-state">'+(checked?'✓ ΟΛΟΚΛΗΡΩΘΗΚΕ':'Η ΠΡΟΟΔΟΣ ΓΙΝΕΤΑΙ ΜΕ ΤΑ ΒΗΜΑΤΑ ΤΗΣ ΙΣΤΟΡΙΑΣ')+'</span>';
           return '<article class="mission-step' + (checked ? ' is-complete' : '') + '">' +
             '<div class="mission-step-head">' +
-              '<input type="checkbox" data-mission-step="' + escapeHtml(step.id) + '"' + (checked ? ' checked' : '') + ' aria-label="Σήμανση ολοκλήρωσης: ' + escapeHtml(step.title) + '">' +
+              '<span class="mission-step-state">'+(checked?'✓':'•')+'</span>' +
               '<div><div class="mission-step-title">' + escapeHtml(step.title) + '</div>' +
               '<div class="mission-step-location">' + escapeHtml(step.location || "") + '</div></div>' +
             '</div>' +
             '<p class="mission-step-story">' + escapeHtml(step.story) + '</p>' +
             '<p class="mission-step-route"><strong>ΑΠΟΣΤΟΛΗ:</strong> ' + escapeHtml(step.route || step.completion || "Συνέχισε την ιστορία.") + '</p>' +
-            rewards + '</article>';
+            action + rewards + '</article>';
         };
         detailedSteps =
           '<div class="mission-progress"><div class="mission-progress-label"><span>ΠΡΟΟΔΟΣ ΚΕΦΑΛΑΙΟΥ</span><span data-mission-progress-label="' + escapeHtml(quest.id) + '">' + done + ' / ' + total + '</span></div>' +
@@ -2759,7 +2887,7 @@
           (quest.chapter_scope_note ? '<p>' + escapeHtml(quest.chapter_scope_note) + '</p>' : '') +
           '<div class="mission-step-group-title">ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ</div>' +
           '<div class="mission-step-list">' + mainSteps.map(renderStep).join("") + '</div>' +
-          (optionalSteps.length ? '<div class="mission-step-group-title">ΠΡΟΑΙΡΕΤΙΚΗ ΣΥΛΛΟΓΗ · '+optionalDone+' / '+optionalSteps.length+'</div><div class="mission-step-list">' + optionalSteps.map(renderStep).join("") + '</div>' : "");
+          (optionalSteps.length ? '<div class="mission-step-group-title">ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ · '+optionalDone+' / '+optionalSteps.length+'</div><div class="mission-step-list">' + optionalSteps.map(renderStep).join("") + '</div>' : "");
       }
       return '<details class="mission-chapter"' + (index === 0 ? ' open' : '') + '>' +
         '<summary>' + escapeHtml(quest.banner) + '</summary>' +
@@ -2782,7 +2910,7 @@
     const allOptionalItems=optional.flatMap(group=>group.items||[]);
     const allOptionalDone=allOptionalItems.filter(item=>completedOptionalSteps.has(item.id)).length;
     const allOptionalPct=allOptionalItems.length?Math.round(allOptionalDone/allOptionalItems.length*100):0;
-    const optionalOverview='<section class="optional-overview"><div><strong>ΣΥΝΟΛΙΚΗ ΠΡΟΟΔΟΣ 100%</strong><span>'+allOptionalDone+' / '+allOptionalItems.length+' στόχοι</span></div><div class="side-quest-progress"><span style="width:'+allOptionalPct+'%"></span></div><small>Οι στόχοι είναι προαιρετικοί. Οι απαιτήσεις εμφανίζονται σε κάθε εγγραφή.</small></section>';
+    const optionalOverview='<section class="optional-overview"><div><strong>ΣΥΝΟΛΙΚΗ ΠΡΟΟΔΟΣ 100%</strong><span>'+allOptionalDone+' / '+allOptionalItems.length+' στόχοι</span></div><div class="side-quest-progress"><span style="width:'+allOptionalPct+'%"></span></div><small>Επίλεξε μία προαιρετική αποστολή. Τα βήματα πιστώνονται μόνο στην ενεργή αποστολή.</small></section>';
     sideMissionList.innerHTML = optionalOverview+optional.map(group => {
       const items=group.items||[];
       const done=items.filter(item=>completedOptionalSteps.has(item.id)).length;
@@ -2794,21 +2922,22 @@
           const checked=completedOptionalSteps.has(item.id);
           const details=item.details?'<small class="optional-check-details">'+escapeHtml(item.details)+'</small>':"";
           const reward=item.reward?'<small class="optional-check-reward">ΑΝΤΑΜΟΙΒΗ · '+escapeHtml(item.reward)+'</small>':"";
-          const missingItems=(item.requires_items||[]).filter(req=>!unlockedItemNames.has(req));
+          const missingItems=(item.requires_items||[]).filter(req=>!hasUnlockedItem(req));
           const anyItems=item.requires_any_items||[];
-          const hasAnyRequired=!anyItems.length||anyItems.some(req=>unlockedItemNames.has(req));
+          const hasAnyRequired=!anyItems.length||anyItems.some(req=>hasUnlockedItem(req));
           const requirements=(item.requires_items&&item.requires_items.length)?'<small class="optional-check-requirements">'+(missingItems.length?'ΛΕΙΠΟΥΝ · ':'ΑΠΑΙΤΟΥΜΕΝΑ · ')+escapeHtml((missingItems.length?missingItems:item.requires_items).join(" · "))+'</small>':"";
           const anyRequirements=anyItems.length?'<small class="optional-check-requirements">'+(hasAnyRequired?'ΕΝΑ ΑΠΟ ΤΑ ΠΑΡΑΚΑΤΩ · ':'ΧΡΕΙΑΖΕΤΑΙ ΕΝΑ ΑΠΟ · ')+escapeHtml(anyItems.join(" / "))+'</small>':"";
           const eventComplete=!item.requires_event||hasZeldaStoryEvent(item.requires_event);
           const eventGate=item.requires_event?'<small class="optional-check-event">'+(eventComplete?'ΓΕΓΟΝΟΣ ΕΠΙΒΕΒΑΙΩΜΕΝΟ · ':'ΑΠΑΙΤΕΙΤΑΙ ΓΕΓΟΝΟΣ · ')+escapeHtml(item.requires_event.replace(/_/g," "))+'</small>':"";
-          const eventControl=item.requires_event&&!isDerivedZeldaStoryEvent(item.requires_event)?'<button type="button" class="event-confirm-btn" data-event-toggle="'+escapeHtml(item.requires_event)+'">'+(completedStoryEvents.has(item.requires_event)?'ΑΝΑΙΡΕΣΗ ΕΠΙΒΕΒΑΙΩΣΗΣ':'ΕΠΙΒΕΒΑΙΩΣΗ ΓΕΓΟΝΟΤΟΣ')+'</button>':"";
+          const eventControl=item.requires_event&&!isDerivedZeldaStoryEvent(item.requires_event)&&!completedStoryEvents.has(item.requires_event)
+            ? renderSideQuestAction("event",{id:item.requires_event,title:"Επιβεβαίωση γεγονότος"},false,false) : "";
           const note=item.note?'<small class="optional-check-note">'+escapeHtml(item.note)+'</small>':"";
-          const disabled=!checked&&(missingItems.length>0||!hasAnyRequired||!eventComplete);
-          return '<div class="optional-check-item'+(checked?' is-complete':'')+(disabled?' is-locked':'')+'"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'" aria-label="Ολοκλήρωση: '+escapeHtml(item.name)+'"'+(checked?' checked':'')+(disabled?' disabled':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+requirements+anyRequirements+eventGate+eventControl+details+reward+note+'</span></div>';
+          const disabled=!sideQuestRequirementsMet(item);
+          const action=renderSideQuestAction("checklist",item,checked,disabled);
+          return '<div class="optional-check-item'+(checked?' is-complete':'')+(disabled?' is-locked':'')+'"><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+requirements+anyRequirements+eventGate+eventControl+details+reward+note+action+'</span></div>';
         }).join("")+'</div></details>';
     }).join("");
   }
-
   unlockedItemsStrip.addEventListener("change",event=>{
     const checkbox=event.target.closest("[data-inventory-item]");
     if(!checkbox) return;
