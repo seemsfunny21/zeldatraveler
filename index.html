@@ -2741,8 +2741,9 @@
     if (!QUESTS.length) return;
     const battleItems=(BATTLE_DATA.bosses||[]).flatMap(boss=>boss.helpful_items||[]);
     const catalog=Array.isArray(QUEST_DATA.inventory_catalog)?QUEST_DATA.inventory_catalog:[];
-    const itemLabels=new Map([...catalog.map(item=>[item.id,item.name]),...battleItems.filter(item=>!bossItemAliases[item.id]).map(item=>[item.id,item.name])]);
-    const allItems=[...new Set([...catalog.map(item=>item.id),...battleItems.filter(item=>!bossItemAliases[item.id]).map(item=>item.id)])];
+    const questItems=QUESTS.flatMap(quest=>quest.major_items||[]);
+    const itemLabels=new Map([...catalog.map(item=>[item.id,item.name]),...questItems.map(item=>[item,item]),...battleItems.filter(item=>!bossItemAliases[item.id]).map(item=>[item.id,item.name])]);
+    const allItems=[...new Set([...catalog.map(item=>item.id),...questItems,...battleItems.filter(item=>!bossItemAliases[item.id]).map(item=>item.id)])];
     unlockedItemsStrip.innerHTML='<div class="inventory-check-grid">'+allItems.map(item=>{
       const unlocked=hasUnlockedItem(item);
       const label=itemLabels.get(item)||item;
@@ -2841,6 +2842,8 @@
       const catalog=(QUEST_DATA.inventory_catalog||[]);
       const found=catalog.find(item=>String(item.name||"").toLocaleLowerCase("en")===lower || String(item.id||"").toLocaleLowerCase("en")===lower);
       if(found) unlockedItemNames.add(found.id);
+      if(QUESTS.some(quest=>(quest.major_items||[]).some(item=>String(item).toLocaleLowerCase("en")===lower))) unlockedItemNames.add(reward);
+      if(lower.includes("big key")) unlockedItemNames.add(reward);
       if(lower==="silver arrows") unlockedItemNames.add("silver_arrows");
       if(["master sword","tempered sword","golden sword"].includes(lower)) unlockedItemNames.add("sword_upgrade");
     }
@@ -2857,6 +2860,7 @@
     const mission=(quest?.missions||[]).find(step=>step.id===scene.id);
     if(!mission) return;
     grantZeldaRewards(mission.rewards||[]);
+    if((scene.step_stages||[]).some(stage=>String(stage.title||"").toLowerCase().includes("big key"))) grantZeldaRewards(["Big Key"]);
     (mission.event_ids||mission.events||[]).forEach(id=>completedStoryEvents.add(id));
     const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||0;
     const guaranteedHeartContainer={2:"heart_container_boss_1",3:"heart_container_boss_2",4:"heart_container_boss_3"}[chapter];
