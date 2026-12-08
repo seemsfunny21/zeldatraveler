@@ -2280,6 +2280,21 @@
       await saveZeldaCloudStateNow();
     }
   }
+  async function syncZeldaCloudStateIfNewer() {
+    const token = localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    if (!token || !isZeldaLoggedIn() || document.visibilityState !== "visible" ||
+        zeldaCloudSaveBusy || zeldaCloudSaveTimer) return;
+    try {
+      const remote = await zeldaActivityRequest("zeldaGetGameState", {}, token);
+      const version = Number(remote.version) || 0;
+      if (remote.state && version > zeldaCloudVersion) {
+        zeldaCloudVersion = version;
+        writeZeldaGameState(remote.state);
+        const status = document.getElementById("zeldaAccountStatus");
+        if (status) status.textContent = "Η νεότερη πρόοδος από άλλη συσκευή συγχρονίστηκε.";
+      }
+    } catch (_) {}
+  }
   function renderChapterAccessGate(scene) {
     const gate = document.getElementById("chapterAccessGate");
     if (!gate) return;
@@ -2574,9 +2589,10 @@
     await initializeZeldaPlayer();
     await initializeZeldaActivity();
     window.setInterval(syncZeldaActivitySteps,15*60*1000);
+    window.setInterval(syncZeldaCloudStateIfNewer,30*1000);
   });
   document.addEventListener("visibilitychange",()=>{
-    if(document.visibilityState==="visible") syncZeldaActivitySteps();
+    if(document.visibilityState==="visible"){syncZeldaActivitySteps();syncZeldaCloudStateIfNewer();}
   });
 </script>
 </body>
