@@ -3555,7 +3555,14 @@
       } else {
         document.getElementById("tab-chronicle").classList.add("active");
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      // Keep the map visible above the navigation, but take the player directly
+      // to the selected menu content below it instead of jumping to page top.
+      const menuPanel = document.querySelector(".app-shell > main.parchment-panel");
+      if (menuPanel) {
+        const top = menuPanel.getBoundingClientRect().top + window.scrollY - 10;
+        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      }
     });
   });
 
