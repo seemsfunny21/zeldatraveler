@@ -1664,6 +1664,8 @@
   let storySceneIndex = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneIndex") || 0));
   let storySceneSteps = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneSteps") || 0));
   let latestZeldaTodaySteps = 0;
+  let activeZeldaPlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "legacy";
+  const zeldaAppliedKey = suffix => "zeldaTravelerActivityApplied:" + activeZeldaPlayerId + ":" + suffix;
   let zeldaActivitySyncBusy = false;
   function renderStoryScene(){
     if(!QUESTS.length) return;
@@ -1888,11 +1890,12 @@
   function applyPendingZeldaActivitySteps(){
     if(!QUESTS.length || !STORY_SCENES.length) return;
     const day=zeldaLocalDate();
-    const savedDay=localStorage.getItem("zeldaTravelerActivityAppliedDay");
-    let applied=savedDay===day?Math.max(0,Number(localStorage.getItem("zeldaTravelerActivityAppliedSteps")||0)):0;
+    const dayKey=zeldaAppliedKey("day"),stepsKey=zeldaAppliedKey("steps");
+    const savedDay=localStorage.getItem(dayKey);
+    let applied=savedDay===day?Math.max(0,Number(localStorage.getItem(stepsKey)||0)):0;
     if(savedDay!==day){
-      localStorage.setItem("zeldaTravelerActivityAppliedDay",day);
-      localStorage.setItem("zeldaTravelerActivityAppliedSteps","0");
+      localStorage.setItem(dayKey,day);
+      localStorage.setItem(stepsKey,"0");
     }
     let remaining=Math.max(0,latestZeldaTodaySteps-applied);
     while(remaining>0){
@@ -1909,7 +1912,7 @@
       if(!window.ZeldaTraveler.addSteps(amount)) break;
       applied+=amount;
       remaining-=amount;
-      localStorage.setItem("zeldaTravelerActivityAppliedSteps",String(applied));
+      localStorage.setItem(stepsKey,String(applied));
       // The player still advances the story manually after the scene unlocks.
       break;
     }
@@ -1932,8 +1935,8 @@
 
   function renderZeldaAccount(player){
     const form=document.getElementById("zeldaAccountForm"),active=document.getElementById("zeldaAccountActive"),status=document.getElementById("zeldaAccountStatus");
-    if(player){form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+player.name;status.textContent="Ο λογαριασμός σου είναι ενεργός. Τα βήματα καταγράφονται ξεχωριστά για αυτόν τον παίκτη.";}
-    else{form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Δημιούργησε λογαριασμό ή συνδέσου για να καταγράφονται τα δικά σου βήματα.";}
+    if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+player.name;status.textContent="Ο λογαριασμός σου είναι ενεργός. Τα βήματα καταγράφονται ξεχωριστά για αυτόν τον παίκτη.";}
+    else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Δημιούργησε λογαριασμό ή συνδέσου για να καταγράφονται τα δικά σου βήματα.";}
   }
   async function zeldaAccountSubmit(action){
     const name=document.getElementById("zeldaPlayerName").value.trim(),pin=document.getElementById("zeldaPlayerPin").value.trim(),status=document.getElementById("zeldaAccountStatus");
