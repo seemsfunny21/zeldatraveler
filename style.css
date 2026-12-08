@@ -1551,3 +1551,132 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}
 .story-choices-title{letter-spacing:.04em}
 .story-choice-btn{font-size:16px;line-height:1.48;padding:9px 11px}
 .story-choice-footer{font-size:10px}
+
+
+/* Reader preferences: persistent, personal and limited to the reading surface. */
+.reader-settings-panel{
+  margin:12px 0;
+  padding:13px;
+  border:1px solid rgba(205,160,77,.55);
+  border-radius:12px;
+  background:linear-gradient(145deg,rgba(35,47,37,.96),rgba(17,29,25,.98));
+  color:#f6e8c5;
+  box-shadow:inset 0 1px 0 rgba(255,235,184,.08),0 5px 16px rgba(0,0,0,.16);
+}
+.reader-settings-panel h3{
+  margin:0 0 6px;
+  color:#f2d184;
+  text-align:center;
+  font:800 12px/1.35 'Cinzel',serif;
+  letter-spacing:.045em;
+}
+.reader-settings-panel>p{
+  margin:0 0 11px;
+  color:#e4d7b8;
+  font:600 13px/1.5 'EB Garamond',Georgia,serif;
+  text-align:center;
+}
+.reader-setting-row,.reader-setting-field{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:7px 0;
+  padding:9px 10px;
+  border:1px solid rgba(218,187,121,.22);
+  border-radius:8px;
+  background:rgba(255,255,255,.045);
+  color:#fff2d3;
+  font:700 12px/1.35 'EB Garamond',Georgia,serif;
+}
+.reader-setting-row input{
+  width:20px;height:20px;flex:0 0 20px;
+  accent-color:#b9d48c;
+}
+.reader-setting-field{flex-direction:column;align-items:stretch;gap:5px}
+.reader-setting-field select{
+  width:100%;
+  min-height:38px;
+  padding:7px 9px;
+  border:1px solid #a78343;
+  border-radius:7px;
+  background:#f4e7c9;
+  color:#2e2416;
+  font:700 13px 'EB Garamond',Georgia,serif;
+}
+.reader-reset-btn{width:100%;margin-top:7px}
+button{
+  font-family:'Cinzel',Georgia,serif;
+  font-weight:800;
+}
+.reader-bold #tab-chronicle .story-copy,
+.reader-bold #tab-chronicle .story-copy p,
+.reader-bold #tab-chronicle .story-copy span,
+.reader-bold #tab-chronicle .story-copy button,
+.reader-bold #tab-chronicle .story-scene-caption,
+.reader-bold #tab-chronicle .story-scene-title,
+.reader-bold #tab-chronicle .story-choices-panel,
+.reader-bold #tab-chronicle .story-choice-btn{
+  font-weight:800!important;
+}
+.reader-bold #tab-chronicle .story-narrative,
+.reader-bold #tab-chronicle .story-choice-btn{font-weight:700!important}
+.reader-font-sans #tab-chronicle .story-copy,
+.reader-font-sans #tab-chronicle .story-copy p,
+.reader-font-sans #tab-chronicle .story-copy button,
+.reader-font-sans #tab-chronicle .story-scene-caption{
+  font-family:Arial,Helvetica,sans-serif!important;
+}
+.reader-size-small #tab-chronicle .story-narrative,
+.reader-size-small #tab-chronicle .story-choice-btn,
+.reader-size-small #tab-chronicle .story-chapter-summary p{font-size:14px!important}
+.reader-size-normal #tab-chronicle .story-narrative,
+.reader-size-normal #tab-chronicle .story-choice-btn,
+.reader-size-normal #tab-chronicle .story-chapter-summary p{font-size:16px!important}
+.reader-size-large #tab-chronicle .story-narrative,
+.reader-size-large #tab-chronicle .story-choice-btn,
+.reader-size-large #tab-chronicle .story-chapter-summary p{font-size:19px!important}
+.reader-size-xlarge #tab-chronicle .story-narrative,
+.reader-size-xlarge #tab-chronicle .story-choice-btn,
+.reader-size-xlarge #tab-chronicle .story-chapter-summary p{font-size:22px!important}
+.reader-spacing-normal #tab-chronicle .story-narrative,
+.reader-spacing-normal #tab-chronicle .story-choice-btn{line-height:1.5!important}
+.reader-spacing-relaxed #tab-chronicle .story-narrative,
+.reader-spacing-relaxed #tab-chronicle .story-choice-btn{line-height:1.8!important}
+.reader-spacing-wide #tab-chronicle .story-narrative,
+.reader-spacing-wide #tab-chronicle .story-choice-btn{line-height:2.05!important}
+.reader-theme-night #tab-chronicle .story-copy{
+  padding:15px!important;
+  border:1px solid rgba(219,185,112,.25);
+  border-radius:12px;
+  background:linear-gradient(145deg,#182321,#101918)!important;
+  color:#f1ead8!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);
+}
+.reader-theme-night #tab-chronicle .story-copy p,
+.reader-theme-night #tab-chronicle .story-copy h3,
+.reader-theme-night #tab-chronicle .story-scene-caption{color:#f1ead8!important}
+.reader-theme-night #tab-chronicle .story-choice-btn{
+  border-color:#60796c!important;
+  background:#24332d!important;
+  color:#fff3d5!important;
+}
+.reader-theme-contrast #tab-chronicle .story-copy{
+  padding:15px!important;
+  border:2px solid #111!important;
+  border-radius:10px;
+  background:#fff!important;
+  color:#000!important;
+}
+.reader-theme-contrast #tab-chronicle .story-copy p,
+.reader-theme-contrast #tab-chronicle .story-copy h3,
+.reader-theme-contrast #tab-chronicle .story-scene-caption{color:#000!important}
+.reader-theme-contrast #tab-chronicle .story-choice-btn{
+  border:2px solid #111!important;
+  background:#fff!important;
+  color:#000!important;
+}
+@media(max-width:420px){
+  .reader-settings-panel{padding:10px}
+  .reader-setting-row,.reader-setting-field{font-size:13px}
+}
