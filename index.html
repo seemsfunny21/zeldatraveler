@@ -1499,9 +1499,9 @@
     </div>
     <div class="campaign-progress-track"><span id="campaignProgressFill"></span></div>
     <div class="campaign-progress-foot">
-      <span id="campaignDayLabel">Ημέρα 1 / 30</span>
+      <span id="campaignDayLabel">Ημέρες περπατήματος: 0 / 30</span>
       <span>Απαίτηση σταδίου: <b id="adaptiveStepTarget">5.000 βήματα</b></span>
-      <span>Προαιρετικός συνολικός στόχος: 300.000</span>
+      <span>Ημέρα μετρά από 2.000 βήματα · προαιρετικός στόχος: 300.000</span>
     </div>
   </section>
 
@@ -1725,6 +1725,9 @@
   let storySceneSteps = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneSteps") || 0));
   let latestZeldaTodaySteps = 0;
   let campaignStartDate = localStorage.getItem("zeldaTravelerCampaignStartDate") || "";
+  const CAMPAIGN_MIN_WALKING_DAY_STEPS = 2000;
+  let zeldaWalkingDates = {};
+  try { zeldaWalkingDates = JSON.parse(localStorage.getItem(zeldaAppliedKey("walkingDays")) || "{}") || {}; } catch (_) { zeldaWalkingDates = {}; }
   let activeSideQuestId = localStorage.getItem("zeldaTravelerActiveSideQuestId") || "";
   let activeSideQuestType = localStorage.getItem("zeldaTravelerActiveSideQuestType") || "";
   let sideQuestProgressById = {};
@@ -1746,11 +1749,12 @@
   const CAMPAIGN_MIN_STAGE_STEPS = 3500;
   const CAMPAIGN_MAX_STAGE_STEPS = 8000;
   function getCampaignDayNumber() {
-    const startDate = campaignStartDate || zeldaLocalDate();
-    const start = Date.parse(startDate + "T00:00:00Z");
-    const today = Date.parse(zeldaLocalDate() + "T00:00:00Z");
-    return Number.isFinite(start) && Number.isFinite(today)
-      ? Math.max(1, Math.floor((today - start) / 86400000) + 1) : 1;
+    return Object.keys(zeldaWalkingDates || {}).filter(date =>
+      /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+      date >= (campaignStartDate || zeldaLocalDate()) &&
+      date <= zeldaLocalDate() &&
+      zeldaWalkingDates[date] === true
+    ).length;
   }
   function getAdaptiveStepMultiplier() {
     const today = zeldaLocalDate();
@@ -1796,11 +1800,21 @@
       queueGameStateSave();
     }
     const today = zeldaLocalDate();
-    const total = Math.min(300000, (rows || []).filter(row => row.activity_date >= campaignStartDate && row.activity_date <= today)
-      .reduce((sum, row) => sum + Math.max(0, Math.floor(Number(row.steps) || 0)), 0));
-    const start = Date.parse(campaignStartDate + "T00:00:00Z");
-    const current = Date.parse(today + "T00:00:00Z");
-    const elapsed = Number.isFinite(start) && Number.isFinite(current) ? Math.max(1, Math.floor((current - start) / 86400000) + 1) : 1;
+    const campaignRows = (rows || []).filter(row => row.activity_date >= campaignStartDate && row.activity_date <= today);
+    const total = Math.min(300000, campaignRows.reduce((sum, row) => sum + Math.max(0, Math.floor(Number(row.steps) || 0)), 0));
+    let walkingDaysChanged = false;
+    for (const row of campaignRows) {
+      const date = String(row.activity_date);
+      if (Math.max(0, Math.floor(Number(row.steps) || 0)) >= CAMPAIGN_MIN_WALKING_DAY_STEPS && zeldaWalkingDates[date] !== true) {
+        zeldaWalkingDates[date] = true;
+        walkingDaysChanged = true;
+      }
+    }
+    if (walkingDaysChanged) {
+      localStorage.setItem(zeldaAppliedKey("walkingDays"), JSON.stringify(zeldaWalkingDates));
+      queueGameStateSave();
+    }
+    const activeDays = getCampaignDayNumber();
     const adaptiveTarget = Math.round(CAMPAIGN_BASE_STAGE_STEPS * getAdaptiveStepMultiplier());
     const adaptiveLabel = document.getElementById("adaptiveStepTarget");
     if (adaptiveLabel) adaptiveLabel.textContent = adaptiveTarget.toLocaleString("el-GR") + " βήματα";
@@ -1811,7 +1825,7 @@
     const day = document.getElementById("campaignDayLabel");
     if (label) label.textContent = total.toLocaleString("el-GR") + " / 300.000";
     if (fill) fill.style.width = (total / 300000 * 100) + "%";
-    if (day) day.textContent = elapsed >= 30 ? "Ημέρα 30 / 30" : "Ημέρα " + elapsed + " / 30";
+    if (day) day.textContent = "Ημέρες περπατήματος: " + Math.min(30, activeDays) + " / 30";
   }
 
   function renderStoryScene(){
@@ -2381,6 +2395,7 @@
       storySceneIndex: Math.max(0, Number(sceneIndex) || 0),
       storySceneSteps: Math.max(0, Number(storySceneSteps) || 0),
       campaignStartDate: campaignStartDate || zeldaLocalDate(),
+      walkingDates: guestOnly ? {} : JSON.parse(JSON.stringify(zeldaWalkingDates)),
       activeSideQuestId: guestOnly ? "" : activeSideQuestId,
       activeSideQuestType: guestOnly ? "" : activeSideQuestType,
       sideQuestProgressById: guestOnly ? {} : JSON.parse(JSON.stringify(sideQuestProgressById)),
@@ -2406,6 +2421,10 @@
       storySceneSteps = Math.max(0, Math.floor(Number(state.storySceneSteps) || 0));
       campaignStartDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(state.campaignStartDate || "")) ? String(state.campaignStartDate) : (campaignStartDate || zeldaLocalDate());
       localStorage.setItem("zeldaTravelerCampaignStartDate", campaignStartDate);
+      zeldaWalkingDates = state.walkingDates && typeof state.walkingDates === "object" && !Array.isArray(state.walkingDates)
+        ? Object.fromEntries(Object.entries(state.walkingDates).filter(([date,value]) => /^\\d{4}-\\d{2}-\\d{2}$/.test(date) && value === true))
+        : {};
+      localStorage.setItem(zeldaAppliedKey("walkingDays"), JSON.stringify(zeldaWalkingDates));
       activeSideQuestId = typeof state.activeSideQuestId === "string" ? state.activeSideQuestId : "";
       activeSideQuestType = typeof state.activeSideQuestType === "string" ? state.activeSideQuestType : "";
       sideQuestProgressById = state.sideQuestProgressById && typeof state.sideQuestProgressById === "object" && !Array.isArray(state.sideQuestProgressById)
@@ -2578,6 +2597,8 @@
       activeSideQuestType="";
       sideQuestProgressById={};
       campaignStartDate=today;
+      zeldaWalkingDates={};
+      localStorage.setItem(zeldaAppliedKey("walkingDays"),"{}");
       localStorage.setItem("zeldaTravelerActiveSideQuestId","");
       localStorage.setItem("zeldaTravelerActiveSideQuestType","");
       localStorage.setItem("zeldaTravelerSideQuestProgress","{}");
@@ -2688,6 +2709,8 @@
     activeSideQuestType="";
     sideQuestProgressById={};
     campaignStartDate=zeldaLocalDate();
+    zeldaWalkingDates={};
+    localStorage.setItem(zeldaAppliedKey("walkingDays"),"{}");
     localStorage.setItem("zeldaTravelerActiveSideQuestId","");
     localStorage.setItem("zeldaTravelerActiveSideQuestType","");
     localStorage.setItem("zeldaTravelerSideQuestProgress","{}");
