@@ -1837,7 +1837,7 @@
       : target
         ? (stepsReady
           ? "Ο στόχος ολοκληρώθηκε. Πάτησε πάνω στην εικόνα για να συνεχιστεί η ιστορία."
-          : (stageTitle ? stageTitle+" · " : "")+"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα. "+(stageInfo&&stageInfo.remaining>0?"Απομένουν "+stageInfo.remaining στο τρέχον στάδιο.":""))
+          : (stageTitle ? stageTitle+" · " : "")+"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα. "+(stageInfo&&stageInfo.remaining>0?"Απομένουν "+stageInfo.remaining+" στο τρέχον στάδιο.":""))
         : "Οι αποστάσεις αυτής της διαδρομής δεν έχουν ακόμη επαληθευτεί στον χάρτη SNES. Η ιστορία συνεχίζεται χειροκίνητα, χωρίς αυθαίρετο στόχο βημάτων.";
     document.getElementById("storySceneCounter").textContent="ΣΚΗΝΗ "+(storySceneIndex+1)+" / "+chapterScenes.length;
     const prevButton=document.getElementById("storyPrevBtn");
