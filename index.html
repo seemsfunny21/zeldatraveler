@@ -1609,7 +1609,7 @@
       </div>
       <section class="zelda-account-panel">
         <h3>ΛΟΓΑΡΙΑΣΜΟΣ ΠΑΙΚΤΗ</h3>
-        <p id="zeldaAccountStatus">Δημιούργησε λογαριασμό ή συνδέσου για να καταγράφονται τα δικά σου βήματα.</p>
+        <p id="zeldaAccountStatus">Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή. Κάνε εγγραφή ή σύνδεση για συγχρονισμό σε άλλες συσκευές.</p>
         <div id="zeldaAccountForm">
           <label for="zeldaPlayerName">Όνομα παίκτη</label>
           <input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" placeholder="Μία λέξη, χωρίς κενά">
@@ -3264,7 +3264,7 @@
             (item.reward?'<small class="sidequest-reward">ΑΝΤΑΜΟΙΒΗ: '+escapeHtml(item.reward)+'</small>':"")+'</article>';
         }).join("")+'</details>';
     }).join("");
-    sideMissionList.innerHTML=optionalMissionGroups+checklistGroups||'<p class="sidequest-empty">Δεν υπάρχουν διαθέσιμες προαιρετικές αποστολές.</p>';
+    sideMissionList.innerHTML='<div class="sidequest-current-location">ΤΡΕΧΟΥΣΑ ΠΕΡΙΟΧΗ LINK · '+escapeHtml(getCurrentAdventureLocation()||"Άγνωστη περιοχή")+'</div>'+(optionalMissionGroups+checklistGroups||'<p class="sidequest-empty">Δεν υπάρχουν διαθέσιμες προαιρετικές αποστολές.</p>');
   }
   function handleSideQuestActionClick(event) {
     const complete=event.target.closest("[data-sidequest-complete]");
