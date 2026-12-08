@@ -1508,6 +1508,7 @@
         <div class="chapter-access-actions" id="chapterAccessGuestActions">
           <button type="button" class="primary" id="chapterGateRegisterBtn">ΔΗΜΙΟΥΡΓΙΑ ΛΟΓΑΡΙΑΣΜΟΥ</button>
           <button type="button" id="chapterGateLoginBtn">ΕΧΩ ΛΟΓΑΡΙΑΣΜΟ</button>
+          <button type="button" id="chapterGateReplayBtn" style="grid-column:1/-1">ΕΠΑΝΑΛΗΨΗ ΚΕΦΑΛΑΙΟΥ 01</button>
         </div>
         <div id="chapterAccessMemberActions" hidden>
           <button type="button" class="primary" id="chapterGateContinueBtn">ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ 02</button>
@@ -2010,7 +2011,8 @@
   }
   updateZeldaCredentialField();
   document.getElementById("chapterGateRegisterBtn").addEventListener("click",()=>openZeldaAccountSettings("register"));
-  document.getElementById("chapterGateLoginBtn").addEventListener("click",()=>openZeldaAccountSettings("pin"));
+  document.getElementById("chapterGateLoginBtn").addEventListener("click",()=>openZeldaAccountSettings("login"));
+  document.getElementById("chapterGateReplayBtn").addEventListener("click",replayZeldaFirstChapter);
   document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>zeldaAccountSubmit("registerZeldaPlayer"));
   document.getElementById("zeldaLoginBtn").addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
@@ -2076,6 +2078,7 @@
   }
 
   window.ZeldaTraveler.addSteps=delta=>{
+    if (!isZeldaLoggedIn() && activeQuestIndex > 0) return false;
     const amount=Math.max(0,Math.floor(Number(delta)||0));
     if(!amount || !STORY_SCENES.length) return false;
     const currentChapter=QUESTS[activeQuestIndex] ? QUESTS[activeQuestIndex].chapter : 1;
@@ -2294,6 +2297,25 @@
         if (status) status.textContent = "Η νεότερη πρόοδος από άλλη συσκευή συγχρονίστηκε.";
       }
     } catch (_) {}
+  }
+  function replayZeldaFirstChapter() {
+    if (isZeldaLoggedIn()) return false;
+    activeQuestIndex = 0;
+    storySceneIndex = 0;
+    storySceneSteps = 0;
+    battleState = {hearts:3,fairies:0,usedFairies:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+    unlockedItemNames.clear();
+    completedMissionSteps.clear();
+    completedOptionalSteps.clear();
+    localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
+    localStorage.setItem("zeldaTravelerStorySceneIndex", "0");
+    localStorage.setItem("zeldaTravelerStorySceneSteps", "0");
+    localStorage.setItem("zeldaTravelerUnlockedItems", "[]");
+    localStorage.setItem("zeldaTravelerCompletedMissionSteps", "[]");
+    localStorage.setItem("zeldaTravelerCompletedOptionalSteps", "[]");
+    queueGameStateSave();
+    renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
+    return true;
   }
   function renderChapterAccessGate(scene) {
     const gate = document.getElementById("chapterAccessGate");
