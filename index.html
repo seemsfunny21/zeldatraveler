@@ -1418,7 +1418,7 @@
     </div>
 
     <div class="subtitle-box">
-      <p>Step by Step...<br/>A Legendary Journey</p>
+      <p>A Legendary Journey</p>
       <svg class="fairy-orb" viewBox="0 0 64 64">
         <path d="M32,30 C16,14 4,18 10,32 C14,38 24,35 32,32 Z" fill="rgba(180,240,255,0.75)"/>
         <path d="M32,30 C48,14 60,18 54,32 C50,38 40,35 32,32 Z" fill="rgba(180,240,255,0.75)"/>
@@ -1454,7 +1454,7 @@
       </div>
     </div>
   </section>
-  <div class="map-position-status" id="mapPositionStatus">ΧΑΡΤΗΣ: Η ΘΕΣΗ LINK ΘΑ ΕΝΕΡΓΟΠΟΙΗΘΕΙ ΜΕΤΑ ΤΗΝ ΕΠΑΛΗΘΕΥΣΗ ΤΩΝ ΔΙΑΔΡΟΜΩΝ</div>
+  <div class="map-position-status" id="mapPositionStatus" aria-hidden="true"></div>
 
   <!-- COMBINED MAP STATUS + CAMPAIGN PROGRESS -->
   <section class="stats-ribbon combined-stats-ribbon">
@@ -2216,13 +2216,42 @@
       /πιθανότητ.{0,80}(?:επιβίω|του λινκ|εξοπλισμ)|πιθανότητες του λινκ/i,
       /αναβάθμ|ενισχυμένη φαρέτρα|μείωνε.{0,45}ζημι|μείωνε.{0,45}κάθε ζημιά|μέγιστη άμυνα/i,
       /αύξαν(?:ε|οντας).{0,55}πιθανότητ|αύξησε.{0,55}πιθανότητ/i,
-      /έλεγξε.{0,35}καρδι(?:ές|ών)|βεβαιώσου.{0,35}καρδι(?:ές|ών)/i
+      /έλεγξε.{0,35}καρδι(?:ές|ών)|βεβαιώσου.{0,35}καρδι(?:ές|ών)/i,
+      /\b\d+\s+βήμα(?:τα|τος)\b/i,
+      /(?:πορεία|διαδρομή|είσοδος).{0,55}\b(?:πενήντα|εκατό|\d+)\s+βήμα/i,
+      /μετρά\s+νοερά.{0,45}βήμα/i,
+      /κάθε βήμα.{0,60}(?:μετρή|αποστολ|πρόοδο)/i
     ];
     return String(sourceText||"").split(/(?<=[.!?])(?=\s|$)/).filter(part=>{
       const trimmed=part.trim();
       if(!trimmed) return true;
       return !hiddenMechanics.some(pattern=>pattern.test(trimmed));
     }).join("").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+  }
+
+  function cleanStoryChoiceText(value){
+    let text=String(value||"").trim()
+      .replace(/\s*\((?:\d+\s+)?βήματα?[^)]*\)/gi,"")
+      .replace(/\s*\(Side Quest\)/gi,"")
+      .replace(/και ξεκίνα την πορεία των \d+ βημάτων προς/gi,"και πάρε τον δρόμο προς")
+      .replace(/και ξεκίνα τα \d+ βήματα προς/gi,"και κατευθύνσου προς")
+      .replace(/και ξεκίνα τα \d+ βήματα για το/gi,"και αναζήτησε το")
+      .replace(/και ξεκίνα τα \d+ βήματα της εισόδου/gi,"και πέρασε στο εσωτερικό")
+      .replace(/και ξεκίνα τα \d+ βήματα της δοκιμασίας/gi,"και δοκίμασε τη δύναμή σου στη δοκιμασία")
+      .replace(/και ξεκίνα τα \d+ βήματα της επιστροφής προς/gi,"και πάρε τον δρόμο της επιστροφής προς")
+      .replace(/\s*\(\d+\s+βήματα[^)]*\)/gi,"")
+      .replace(/\s*\(Side Quest\)/gi,"")
+      .replace(/ξεκίνα τα \d+ βήματα προς τον/gi,"προχώρησε προς τον")
+      .replace(/ξεκίνα τα \d+ βήματα προς την/gi,"προχώρησε προς την")
+      .replace(/ξεκίνα τα \d+ βήματα της εισόδου/gi,"πέρασε στο εσωτερικό")
+      .replace(/ξεκίνα τα \d+ βήματα για το/gi,"αναζήτησε το")
+      .replace(/\s+/g," ").trim();
+    if(/(?:έλεγξε|βεβαιώσου|γέμισε).{0,100}(?:καρδι|fair(?:y|ies)|εφόδι|μπουκάλ)/i.test(text))
+      return "Πάρε μια στιγμή να συγκεντρωθείς και ετοιμάσου για όσα σε περιμένουν.";
+    if(/(?:καρδιές|καρδιά).{0,50}(?:κρυμμέν|μαζέψ|βρεις)|(?:κρυμμέν|μαζέψ|βρεις).{0,50}καρδι/i.test(text))
+      text=text.replace(/καρδι(?:ές|ών)/gi,"θησαυρούς");
+    text=text.replace(/\s*\([^)]*Side Quest[^)]*\)/gi,"");
+    return text;
   }
 
   function parseStoryBookSections(bookText){
@@ -2265,7 +2294,7 @@
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
-        const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),text:match[1].trim()}));
+        const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),text:cleanStoryChoiceText(match[1])}));
         const narrativeText=choiceMatch?rawSectionText.slice(0,choiceMatch.index).trim():rawSectionText;
         const scene={
           id:"book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(index+1).padStart(2,"0"),
@@ -2276,7 +2305,7 @@
           source_story:rawSectionText,
           story:cleanStoryNarrative(narrativeText),
           choices,
-          objective:"Ολοκλήρωσε την ενότητα με τα βήματα της ιστορίας και προχώρησε στην επόμενη.",
+          objective:"",
           step_target:5000,
           step_stages:[{title:"Πρόοδος ενότητας",target:5000}],
           boss_encounter:bossIds.length>0,
