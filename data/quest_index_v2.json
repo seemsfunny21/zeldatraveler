@@ -17,8 +17,8 @@
     "no_step_thresholds": false,
     "no_invented_dialogue": true,
     "no_auto_completion_from_travel": true,
-    "note": "Η κύρια ιστορία περιλαμβάνει 9 αφηγηματικές σκηνές στο Κεφάλαιο 01. Οι πρώτες 6 σκηνές έχουν προσωρινό στόχο 500 βημάτων· ακολουθεί η μάχη με Ball and Chain Trooper και αμέσως μετά η απόκτηση του Big Key που αφήνει ο εχθρός (χωρίς πρόσθετα βήματα), έπειτα η διάσωση της Zelda στο Sanctuary. Οι εικόνες ακολουθούν ενιαία αρίθμηση.",
-    "step_targets_source": "data/storybook_v3.json",
+    "note": "Οι κύριες αφηγηματικές σκηνές και οι προαιρετικοί στόχοι έχουν βασική απαίτηση 5.000 βημάτων, η οποία προσαρμόζεται ανά παίκτη από τον μέσο όρο των τριών τελευταίων ημερών (περίπου 3.500–7.500). Η τελική περιπέτεια ξεκλειδώνει μετά από 30 ενεργές ημέρες με τουλάχιστον 2.000 βήματα ανά ημέρα. Η χαμένη ημέρα δεν μηδενίζει την πρόοδο.",
+    "step_targets_source": "data/storybook_v4.json + adaptive runtime scaling in index.html",
     "image_numbering": "Global sequential numeric files in images/ (1.png ... 999.png); never reuse numbers.",
     "optional_content": "Προαιρετικές αποστολές με σταθερά IDs, ξεχωριστή αποθήκευση ολοκλήρωσης, περιγραφή και οδηγία. Δεν ορίζονται step distances πριν επαληθευτεί ο χάρτης."
   },
