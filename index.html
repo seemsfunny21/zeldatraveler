@@ -1751,7 +1751,7 @@
     const current=scenes[storySceneIndex];
     if(!current || current.final_scene) return false;
     if(current.boss_encounter){
-      const boss=(BATTLE_DATA.bosses||[]).find(b=>b.chapter===quest.chapter);
+      const boss=(BATTLE_DATA.bosses||[]).find(b=>b.id===current.boss_id) || bossForChapter(quest.chapter,current.boss_id);
       if(!boss || !(battleState.defeatedBosses||[]).includes(boss.id)) return false;
     } else {
       const target=Math.max(0,Number(current.step_target)||0);
