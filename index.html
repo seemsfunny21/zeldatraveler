@@ -1592,7 +1592,7 @@
           <label for="zeldaCredentialType">Τρόπος ασφάλειας</label>
           <select id="zeldaCredentialType" class="zelda-credential-select">
             <option value="pin">PIN · 4 έως 8 ψηφία</option>
-            <option value="password">Κωδικός πρόσβασης · 8 έως 64 χαρακτήρες</option>
+            <option value="password">Κωδικός πρόσβασης · 6 έως 20 χαρακτήρες</option>
           </select>
           <label for="zeldaPlayerPin" id="zeldaCredentialLabel">PIN</label>
           <input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="new-password" placeholder="4–8 ψηφία">
@@ -1949,7 +1949,7 @@
   function updateZeldaCredentialField(){
     const mode=document.getElementById("zeldaCredentialType").value,input=document.getElementById("zeldaPlayerPin"),label=document.getElementById("zeldaCredentialLabel");
     if(mode==="pin"){label.textContent="PIN (4–8 ψηφία)";input.inputMode="numeric";input.pattern="[0-9]*";input.maxLength=8;input.minLength=4;input.placeholder="4–8 ψηφία";}
-    else{label.textContent="Κωδικός πρόσβασης (8–64 χαρακτήρες)";input.removeAttribute("inputmode");input.removeAttribute("pattern");input.maxLength=64;input.minLength=8;input.placeholder="Ο προσωπικός σου κωδικός";}
+    else{label.textContent="Κωδικός πρόσβασης (6–20 χαρακτήρες)";input.removeAttribute("inputmode");input.removeAttribute("pattern");input.maxLength=20;input.minLength=6;input.placeholder="6–20 χαρακτήρες";}
   }
   document.getElementById("zeldaCredentialType").addEventListener("change",updateZeldaCredentialField);
   async function zeldaAccountSubmit(action){
