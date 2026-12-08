@@ -1393,7 +1393,7 @@
 
 
   </style>
-<link rel="stylesheet" href="./style.css?v=23" />
+<link rel="stylesheet" href="./style.css?v=24" />
 </head>
 <body>
 
@@ -1643,16 +1643,12 @@
 </div>
 
 <div class="welcome-overlay" id="welcomeOverlay" hidden>
-  <section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <section class="welcome-card" role="dialog" aria-modal="true" aria-label="Υπενθύμιση εγγραφής">
     <img class="welcome-start-art" src="./images/start.jpg" alt="Η αρχή της περιπέτειας Zelda" />
     <div class="welcome-intro-black">
       <p class="welcome-note">Για να μην χάνεις την πρόοδό σου, στις <strong>Ρυθμίσεις</strong> κάνε εγγραφή.</p>
       <label class="welcome-dismiss"><input type="checkbox" id="welcomeDontShowAgain" /> Να μην εμφανιστεί ξανά αυτό το μήνυμα</label>
     </div>
-    <h2 id="welcomeTitle">Καλώς ήρθες στη Χαϊρούλ</h2><p class="welcome-copy">Η περιπέτεια αρχίζει. Πώς θα σε φωνάζουμε;</p>
-    <label class="welcome-name-label" for="welcomePlayerName">Όνομα ή ψευδώνυμο</label>
-    <input id="welcomePlayerName" type="text" maxlength="24" value="Link" autocomplete="nickname" />
-    <button type="button" class="welcome-start-btn" id="welcomeStartBtn">ΞΕΚΙΝΑ ΤΗΝ ΠΕΡΙΠΕΤΕΙΑ</button>
   </section>
 </div>
 
@@ -3420,16 +3416,25 @@
 
   function initializeWelcomeMessage(){
     const overlay=document.getElementById("welcomeOverlay");
-    const nameInput=document.getElementById("welcomePlayerName");
-    nameInput.value=localStorage.getItem("zeldaTravelerGuestName")||"Link";
-    if(isZeldaLoggedIn()||localStorage.getItem("zeldaTravelerWelcomeDismissed"))overlay.hidden=true;
-    else overlay.hidden=false;
-    document.getElementById("welcomeStartBtn").addEventListener("click",()=>{
-      const name=(nameInput.value||"Link").trim().normalize("NFC").replace(/\s+/g," ").slice(0,24)||"Link";
-      localStorage.setItem("zeldaTravelerGuestName",name);
-      if(document.getElementById("welcomeDontShowAgain").checked)localStorage.setItem("zeldaTravelerWelcomeDismissed","1");
-      if(goalDisplay)goalDisplay.textContent=name;
+    const dontShowAgain=document.getElementById("welcomeDontShowAgain");
+    if(isZeldaLoggedIn()||localStorage.getItem("zeldaTravelerWelcomeDismissed")){
       overlay.hidden=true;
+      return;
+    }
+    overlay.hidden=false;
+    // Checking the option saves the preference and closes the reminder immediately.
+    dontShowAgain.addEventListener("change",()=>{
+      if(dontShowAgain.checked){
+        localStorage.setItem("zeldaTravelerWelcomeDismissed","1");
+        overlay.hidden=true;
+      }
+    });
+    // Clicking outside the card closes it for this visit only.
+    overlay.addEventListener("click",event=>{
+      if(event.target===overlay)overlay.hidden=true;
+    });
+    document.addEventListener("keydown",event=>{
+      if(event.key==="Escape"&&!overlay.hidden)overlay.hidden=true;
     });
   }
   Promise.all([loadQuestIndex(),loadBattleAndScenes()]).then(async()=>{
