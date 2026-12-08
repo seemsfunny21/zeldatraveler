@@ -1626,15 +1626,17 @@
           "id": "heart_23",
           "name": "Piece of Heart 23/24 — Dark Death Mountain — αόρατο μονοπάτι",
           "location": "Dark World Death Mountain / δυτικά του Turtle Rock",
-          "details": "Από την περιοχή του Turtle Rock πήγαινε δυτικά, σήκωσε τον λευκό βράχο και μπες στη σπηλιά. Ακολούθησε το αόρατο μονοπάτι με Ether για να το βλέπεις ή με Cane of Somaria για να εντοπίζεις την άκρη του. Βάλε Bomb στους κρυφούς τοίχους και χρησιμοποίησε Magic Mirror στο τέλος.",
+          "details": "Από την περιοχή του Turtle Rock πήγαινε δυτικά, σήκωσε τον λευκό βράχο και μπες στη σπηλιά. Ακολούθησε το αόρατο μονοπάτι χρησιμοποιώντας Ether για να το αποκαλύψεις ή Cane of Somaria για να εντοπίζεις την άκρη του. Βάλε Bomb στους κρυφούς τοίχους και χρησιμοποίησε Magic Mirror στο τέλος.",
           "requires_items": [
-            "Quake Medallion",
-            "Cane of Somaria",
             "Magic Mirror"
           ],
           "requires_event": "turtle_rock_region_reached",
           "reward": "Piece of Heart",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "requires_any_items": [
+            "Ether Medallion",
+            "Cane of Somaria"
+          ]
         },
         {
           "id": "heart_24",
@@ -1678,6 +1680,9 @@
           "location": "Κάτω από τη γέφυρα ανατολικά του Link's House",
           "details": "Με τα Flippers κολύμπησε κάτω από τη γέφυρα και μίλησε στον άντρα που κατασκηνώνει εκεί.",
           "requires_items": [
+            "Pendant of Courage",
+            "Pegasus Boots",
+            "Power Glove",
             "Zora's Flippers"
           ],
           "reward": "Bottle",
@@ -1690,7 +1695,12 @@
           "details": "Πάρε το μωβ σεντούκι στην περιοχή του Dark World Smithy. Μετέφερέ το χωρίς να το εγκαταλείψεις και μίλησε στον πρώην κλέφτη στο Light World.",
           "requires_event": "purple_chest_acquired",
           "reward": "Bottle",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
+          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
+          "requires_items": [
+            "Titan's Mitt",
+            "Magic Mirror",
+            "Flute"
+          ]
         }
       ]
     },
@@ -1937,7 +1947,8 @@
           "location": "Blacksmith",
           "details": "Επανένωσε τους δύο Dwarven Swordsmiths και άφησε το Master Sword για tempering.",
           "requires_items": [
-            "Master Sword"
+            "Master Sword",
+            "Titan's Mitt"
           ],
           "reward": "Tempered Sword",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING"
@@ -2491,6 +2502,20 @@
       "name": "Tempered Sword",
       "category": "progression_item",
       "location": "Story / side-quest event",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Ether Medallion",
+      "name": "Ether Medallion",
+      "category": "medallion",
+      "location": "Medallion quest",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Bombos Medallion",
+      "name": "Bombos Medallion",
+      "category": "medallion",
+      "location": "Medallion quest",
       "verification_status": "SNES_1991_ITEM_CATALOG"
     }
   ]
