@@ -1419,3 +1419,7 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
   font:800 10px 'Cinzel',serif;cursor:pointer
 }
 @media(prefers-reduced-motion:reduce){.welcome-overlay{backdrop-filter:none}}
+
+
+.inventory-item-art svg{display:block;width:35px;height:35px}
+#tab-chronicle .story-objective-panel{display:none!important}
