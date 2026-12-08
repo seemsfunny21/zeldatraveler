@@ -1747,7 +1747,7 @@
   let zeldaActivitySyncBusy = false;
   const CAMPAIGN_BASE_STAGE_STEPS = 5000;
   const CAMPAIGN_MIN_STAGE_STEPS = 3500;
-  const CAMPAIGN_MAX_STAGE_STEPS = 8000;
+  const CAMPAIGN_MAX_STAGE_STEPS = 7500;
   function getCampaignDayNumber() {
     return Object.keys(zeldaWalkingDates || {}).filter(date =>
       /^\d{4}-\d{2}-\d{2}$/.test(date) &&
@@ -1764,8 +1764,11 @@
       .slice(0,3);
     if (!history.length) return 1;
     const average = history.reduce((sum,row) => sum + Math.max(0,Math.floor(Number(row.steps)||0)),0) / history.length;
-    const raw = Math.max(CAMPAIGN_MIN_STAGE_STEPS,Math.min(CAMPAIGN_MAX_STAGE_STEPS,average));
-    return raw / CAMPAIGN_BASE_STAGE_STEPS;
+    // Gentle response: low activity lowers the target, while high activity raises it more slowly.
+    const raw = average <= CAMPAIGN_BASE_STAGE_STEPS
+      ? Math.max(CAMPAIGN_MIN_STAGE_STEPS,3500 + (average - 2000) * 0.5)
+      : Math.min(CAMPAIGN_MAX_STAGE_STEPS,5000 + (average - 5000) * 0.25);
+    return Math.round(raw / 50) * 50 / CAMPAIGN_BASE_STAGE_STEPS;
   }
   function scaleAdaptiveStepTarget(value) {
     const base = Math.max(0,Number(value)||0);
