@@ -1193,6 +1193,14 @@
   }
 
 
+
+  /* TEXT-ONLY STORYBOOK MODE: illustrations are intentionally hidden for this edition. */
+  .story-scene-card{margin:10px 0 12px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+  .story-scene-image{aspect-ratio:auto;min-height:58px;border:1px solid #b58a3d;border-radius:10px;background:linear-gradient(180deg,#f7ebce,#dfc58e);color:#25432d;padding:15px 12px;font:800 12px 'Cinzel',serif;letter-spacing:.7px;box-shadow:0 3px 9px rgba(0,0,0,.2)}
+  .story-scene-image img{display:none!important}
+  .story-scene-image.is-unlocked{outline:2px solid #d5a83d;outline-offset:2px;filter:none}
+  .story-scene-caption{display:none}
+
   /* STORY SCENE + BOSS ENCOUNTER SYSTEM */
   .story-scene-card{margin:12px 0 10px;border:2px solid #a9792b;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#f3dfb3,#dfbf7d);box-shadow:0 3px 9px rgba(0,0,0,.3)}
   .story-scene-image{width:100%;aspect-ratio:16/9;cursor:pointer;transition:filter .2s,outline .2s;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(135deg,#182b28,#0c1720);color:#f4dfaa;text-align:center;padding:18px;font:700 12px 'Cinzel',serif;letter-spacing:.4px}
@@ -1499,10 +1507,10 @@
 
       <figure class="story-scene-card">
         <div class="story-scene-image" id="storySceneImage">
-          <span id="storySceneFallback">ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ ΣΚΗΝΗΣ · ΑΝΑΜΟΝΗ ΕΙΚΟΝΑΣ</span>
+          <span id="storySceneFallback">ΣΥΝΕΧΕΙΑ ΤΗΣ ΙΣΤΟΡΙΑΣ</span>
           <img id="storySceneImg" alt="Στιγμιότυπο από την τρέχουσα σκηνή του A Link to the Past" hidden />
         </div>
-        <figcaption class="story-scene-caption" id="storySceneCaption">Η εικόνα της τρέχουσας σκηνής θα εμφανίζεται εδώ.</figcaption>
+        <figcaption class="story-scene-caption" id="storySceneCaption">ΣΥΝΕΧΕΙΑ ΤΗΣ ΙΣΤΟΡΙΑΣ</figcaption>
       </figure>
       <section class="chapter-access-gate" id="chapterAccessGate" hidden aria-live="polite">
         <h3 id="chapterAccessTitle">ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΠΡΩΤΟ ΚΕΦΑΛΑΙΟ</h3>
@@ -1677,7 +1685,7 @@
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
-  const STORY_SCENES_URL = "./data/storybook_v4.json";
+  const STORY_SCENES_URL = "./data/storybook_v4.json?v=2";
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
@@ -1732,7 +1740,7 @@
       storySceneImg.src=imagePath;
     } else {
       storySceneImg.hidden=true;storySceneImage.classList.remove("has-image");
-      storySceneFallback.hidden=false;storySceneFallback.textContent="Η ΕΙΚΟΝΑ ΤΗΣ ΣΚΗΝΗΣ ΕΚΚΡΕΜΕΙ";
+      storySceneFallback.hidden=false;storySceneFallback.textContent="ΠΑΤΗΣΕ ΓΙΑ ΝΑ ΣΥΝΕΧΙΣΕΙΣ ΤΗΝ ΙΣΤΟΡΙΑ";
     }
     const target=Math.max(0,Number(scene.step_target)||0);
     const isChapterEndScene=!!scene.final_scene || storySceneIndex>=chapterScenes.length-1;
