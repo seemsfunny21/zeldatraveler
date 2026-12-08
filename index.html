@@ -1750,7 +1750,7 @@
   const CAMPAIGN_MAX_STAGE_STEPS = 8000;
   function getCampaignDayNumber() {
     return Object.keys(zeldaWalkingDates || {}).filter(date =>
-      /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(date) &&
       date >= (campaignStartDate || zeldaLocalDate()) &&
       date <= zeldaLocalDate() &&
       zeldaWalkingDates[date] === true
@@ -2419,10 +2419,10 @@
       activeQuestIndex = isZeldaLoggedIn() ? Math.min(QUESTS.length - 1, requestedIndex) : 0;
       storySceneIndex = Math.max(0, Math.floor(Number(state.storySceneIndex) || 0));
       storySceneSteps = Math.max(0, Math.floor(Number(state.storySceneSteps) || 0));
-      campaignStartDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(state.campaignStartDate || "")) ? String(state.campaignStartDate) : (campaignStartDate || zeldaLocalDate());
+      campaignStartDate = /^\d{4}-\d{2}-\d{2}$/.test(String(state.campaignStartDate || "")) ? String(state.campaignStartDate) : (campaignStartDate || zeldaLocalDate());
       localStorage.setItem("zeldaTravelerCampaignStartDate", campaignStartDate);
       zeldaWalkingDates = state.walkingDates && typeof state.walkingDates === "object" && !Array.isArray(state.walkingDates)
-        ? Object.fromEntries(Object.entries(state.walkingDates).filter(([date,value]) => /^\\d{4}-\\d{2}-\\d{2}$/.test(date) && value === true))
+        ? Object.fromEntries(Object.entries(state.walkingDates).filter(([date,value]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && value === true))
         : {};
       localStorage.setItem(zeldaAppliedKey("walkingDays"), JSON.stringify(zeldaWalkingDates));
       activeSideQuestId = typeof state.activeSideQuestId === "string" ? state.activeSideQuestId : "";
@@ -2474,7 +2474,7 @@
       localStorage.setItem("zeldaTravelerCompletedStoryEvents", JSON.stringify([...completedStoryEvents]));
       const applied = state.activityApplied || {};
       if(applied.byDate&&typeof applied.byDate==="object"&&!Array.isArray(applied.byDate)){
-        zeldaAppliedByDate=Object.fromEntries(Object.entries(applied.byDate).filter(([date,value])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]));
+        zeldaAppliedByDate=Object.fromEntries(Object.entries(applied.byDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]));
       }else{
         zeldaAppliedByDate={};
         if(applied.day&&Number(applied.steps)>0) zeldaAppliedByDate[String(applied.day)]=Math.max(0,Math.floor(Number(applied.steps)));
