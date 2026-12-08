@@ -2620,10 +2620,9 @@
           '<div class="mission-progress"><div class="mission-progress-label"><span>ΠΡΟΟΔΟΣ ΚΕΦΑΛΑΙΟΥ</span><span data-mission-progress-label="' + escapeHtml(quest.id) + '">' + done + ' / ' + total + '</span></div>' +
           '<div class="mission-progress-track"><div class="mission-progress-fill" data-mission-progress-fill="' + escapeHtml(quest.id) + '" style="width:' + pct + '%"></div></div></div>' +
           (quest.chapter_scope_note ? '<p>' + escapeHtml(quest.chapter_scope_note) + '</p>' : '') +
-          '<div class="mission-step-group-title">ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ · ΔΙΑΣΩΣΗ ZELDA</div>' +
+          '<div class="mission-step-group-title">ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ</div>' +
           '<div class="mission-step-list">' + mainSteps.map(renderStep).join("") + '</div>' +
-          '<div class="mission-step-group-title">ΠΡΟΑΙΡΕΤΙΚΗ ΣΥΛΛΟΓΗ · ΠΛΗΡΗΣ ΠΡΟΕΤΟΙΜΑΣΙΑ 100% · '+optionalDone+' / '+optionalSteps.length+'</div>' +
-          '<div class="mission-step-list">' + optionalSteps.map(renderStep).join("") + '</div>';
+          (optionalSteps.length ? '<div class="mission-step-group-title">ΠΡΟΑΙΡΕΤΙΚΗ ΣΥΛΛΟΓΗ · '+optionalDone+' / '+optionalSteps.length+'</div><div class="mission-step-list">' + optionalSteps.map(renderStep).join("") + '</div>' : "");
       }
       return '<details class="mission-chapter"' + (index === 0 ? ' open' : '') + '>' +
         '<summary>' + escapeHtml(quest.banner) + '</summary>' +
