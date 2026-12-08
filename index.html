@@ -1954,6 +1954,7 @@
   document.getElementById("zeldaCredentialType").addEventListener("change",updateZeldaCredentialField);
   async function zeldaAccountSubmit(action){
     const name=document.getElementById("zeldaPlayerName").value.trim(),credential=document.getElementById("zeldaPlayerPin").value,credentialType=document.getElementById("zeldaCredentialType").value,status=document.getElementById("zeldaAccountStatus");
+    document.getElementById("zeldaPlayerPin").autocomplete=action==="registerZeldaPlayer"?"new-password":"current-password";
     status.dataset.error="";status.textContent=action==="registerZeldaPlayer"?"Δημιουργία λογαριασμού...":"Έλεγχος στοιχείων...";
     try{const data=await zeldaActivityRequest(action,{name,credential,credentialType},"");if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);document.getElementById("zeldaPlayerPin").value="";renderZeldaAccount(data.player);await syncZeldaActivitySteps();}
     catch(error){status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
