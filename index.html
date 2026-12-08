@@ -2278,7 +2278,11 @@
     try {
       // Refresh today's source total first. It remains in the activity history,
       // but the already-recorded total will not be credited a second time.
-      await syncZeldaActivitySteps();
+      const activityData = await zeldaActivityRequest("zeldaPlayerSteps", {}, token);
+      const today = zeldaLocalDate();
+      const todayRow = (activityData.days || []).find(item => item.activity_date === today);
+      latestZeldaTodaySteps = Math.max(0, Math.floor(Number(todayRow && todayRow.steps) || 0));
+      stepsDisplay.textContent = latestZeldaTodaySteps.toLocaleString("el-GR");
       if (zeldaCloudSaveTimer) {
         clearTimeout(zeldaCloudSaveTimer);
         zeldaCloudSaveTimer = null;
