@@ -1365,7 +1365,9 @@
   .zelda-account-panel p{font-size:11px;line-height:1.45;margin:5px 0 9px;color:#f0dfb8}
   .zelda-account-panel label{display:block;font:10px 'Cinzel',serif;color:#e8c77d;margin:8px 0 4px}
   .zelda-account-panel input{display:block;width:100%;border:1px solid #9a6b27;border-radius:7px;background:#100f0b;color:#fff1c8;padding:10px 11px;font:14px Georgia,serif;outline:none;user-select:text}
-  .zelda-account-panel input:focus{border-color:#7ee3ff;box-shadow:0 0 0 2px rgba(126,227,255,.18)}
+  .zelda-account-panel input:focus,.zelda-credential-select:focus{border-color:#7ee3ff;box-shadow:0 0 0 2px rgba(126,227,255,.18)}
+  .zelda-credential-select{display:block;width:100%;border:1px solid #9a6b27;border-radius:7px;background:#100f0b;color:#fff1c8;padding:10px 11px;font:14px Georgia,serif;margin:4px 0 8px}
+  .zelda-credential-hint{font-size:11px;color:#c5b17d;margin:4px 0 8px}
   .zelda-account-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
   .zelda-account-panel .demo-btn{min-height:40px;font-size:10px}
   #zeldaAccountActive{display:grid;gap:7px}
@@ -1587,8 +1589,14 @@
         <div id="zeldaAccountForm">
           <label for="zeldaPlayerName">Όνομα παίκτη</label>
           <input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" placeholder="Το όνομά σου">
-          <label for="zeldaPlayerPin">PIN 6 ψηφίων</label>
-          <input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="••••••">
+          <label for="zeldaCredentialType">Τρόπος ασφάλειας</label>
+          <select id="zeldaCredentialType" class="zelda-credential-select">
+            <option value="pin">PIN · 4 έως 8 ψηφία</option>
+            <option value="password">Κωδικός πρόσβασης · 8 έως 64 χαρακτήρες</option>
+          </select>
+          <label for="zeldaPlayerPin" id="zeldaCredentialLabel">PIN</label>
+          <input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="new-password" placeholder="4–8 ψηφία">
+          <p class="zelda-credential-hint">Χρησιμοποίησε το ίδιο στοιχείο σύνδεσης κάθε φορά που συνδέεσαι.</p>
           <div class="zelda-account-actions">
             <button type="button" class="demo-btn" id="zeldaRegisterBtn">Δημιουργία</button>
             <button type="button" class="demo-btn" id="zeldaLoginBtn">Σύνδεση</button>
@@ -1938,10 +1946,16 @@
     if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+player.name;status.textContent="Ο λογαριασμός σου είναι ενεργός. Τα βήματα καταγράφονται ξεχωριστά για αυτόν τον παίκτη.";}
     else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Δημιούργησε λογαριασμό ή συνδέσου για να καταγράφονται τα δικά σου βήματα.";}
   }
+  function updateZeldaCredentialField(){
+    const mode=document.getElementById("zeldaCredentialType").value,input=document.getElementById("zeldaPlayerPin"),label=document.getElementById("zeldaCredentialLabel");
+    if(mode==="pin"){label.textContent="PIN (4–8 ψηφία)";input.inputMode="numeric";input.pattern="[0-9]*";input.maxLength=8;input.minLength=4;input.placeholder="4–8 ψηφία";}
+    else{label.textContent="Κωδικός πρόσβασης (8–64 χαρακτήρες)";input.removeAttribute("inputmode");input.removeAttribute("pattern");input.maxLength=64;input.minLength=8;input.placeholder="Ο προσωπικός σου κωδικός";}
+  }
+  document.getElementById("zeldaCredentialType").addEventListener("change",updateZeldaCredentialField);
   async function zeldaAccountSubmit(action){
-    const name=document.getElementById("zeldaPlayerName").value.trim(),pin=document.getElementById("zeldaPlayerPin").value.trim(),status=document.getElementById("zeldaAccountStatus");
+    const name=document.getElementById("zeldaPlayerName").value.trim(),credential=document.getElementById("zeldaPlayerPin").value,credentialType=document.getElementById("zeldaCredentialType").value,status=document.getElementById("zeldaAccountStatus");
     status.dataset.error="";status.textContent=action==="registerZeldaPlayer"?"Δημιουργία λογαριασμού...":"Έλεγχος στοιχείων...";
-    try{const data=await zeldaActivityRequest(action,{name,pin},"");if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);document.getElementById("zeldaPlayerPin").value="";renderZeldaAccount(data.player);await syncZeldaActivitySteps();}
+    try{const data=await zeldaActivityRequest(action,{name,credential,credentialType},"");if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);document.getElementById("zeldaPlayerPin").value="";renderZeldaAccount(data.player);await syncZeldaActivitySteps();}
     catch(error){status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
   }
   async function initializeZeldaPlayer(){
@@ -1949,6 +1963,7 @@
     try{const data=await zeldaActivityRequest("zeldaPlayerMe",{},token);renderZeldaAccount(data.player);}
     catch(error){localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);renderZeldaAccount(null);document.getElementById("zeldaAccountStatus").textContent=error.message||"Συνδέσου ξανά με το όνομα και το PIN σου.";}
   }
+  updateZeldaCredentialField();
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>zeldaAccountSubmit("registerZeldaPlayer"));
   document.getElementById("zeldaLoginBtn").addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
   document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
