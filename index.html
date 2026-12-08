@@ -2088,10 +2088,11 @@
   document.getElementById("storyPrevBtn").addEventListener("click",()=>{
     if(storySceneIndex>0){storySceneIndex--;localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));renderStoryScene();}
   });
+  // The visible "Επόμενη" control must use the same progression gate as tapping the scene.
+  // Never increment the scene index directly: advanceStoryScene validates required steps
+  // (or a defeated boss) before revealing the next part of the story.
   document.getElementById("storyNextBtn").addEventListener("click",()=>{
-    const quest=QUESTS[activeQuestIndex];
-    const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
-    if(storySceneIndex<scenes.length-1){storySceneIndex++;localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));renderStoryScene();}
+    advanceStoryScene();
   });
 
   function renderInventory() {
