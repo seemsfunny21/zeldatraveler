@@ -1517,8 +1517,12 @@
       </figure>
         <div class="story-copy">
           <div>
-            <p id="storyLine1">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
-            <p id="storyLine2">Βρες τη Zelda, ελευθέρωσέ την και συνόδευσέ την με ασφάλεια στο Sanctuary.</p>
+            <p id="storyLine1" class="story-narrative">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
+            <div class="story-objective-panel" id="storyObjectivePanel" hidden>
+              <span class="story-objective-label">ΣΤΟΧΟΣ ΣΚΗΝΗΣ</span>
+              <p id="storyLine2"></p>
+              <small id="storyCompletionLine" hidden></small>
+            </div>
           </div>
           <div class="divider-ornament">── ◇ ──</div>
         </div>
@@ -1698,7 +1702,7 @@
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
-  const STORY_SCENES_URL = "./data/storybook_v4.json?v=3";
+  const STORY_SCENES_URL = "./data/storybook_v4.json?v=4";
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
@@ -1741,7 +1745,7 @@
   const CAMPAIGN_BASE_STAGE_STEPS = 5000;
   // Personal difficulty range: lower activity is accommodated, while consistently
   // higher activity raises the challenge without making it grow without limit.
-  const CAMPAIGN_MIN_STAGE_STEPS = 2500;
+  const CAMPAIGN_MIN_STAGE_STEPS = 1000;
   const CAMPAIGN_MAX_STAGE_STEPS = 12000;
   function getCampaignDayNumber() {
     return Object.keys(zeldaWalkingDates || {}).filter(date =>
@@ -1766,13 +1770,19 @@
       (sum,row) => sum + Math.max(0,Math.floor(Number(row.steps)||0)), 0
     ) / history.length;
 
-    // 2,000 steps/day -> 2,500-step stage; 5,000 -> 5,000;
-    // 13,000 -> 9,800; 15,000 -> 11,000. Clamp at 2,500–12,000.
-    const raw = average <= CAMPAIGN_BASE_STAGE_STEPS
-      ? Math.max(CAMPAIGN_MIN_STAGE_STEPS,
-          2500 + (average - 2000) * (2500 / 3000))
-      : Math.min(CAMPAIGN_MAX_STAGE_STEPS,
-          CAMPAIGN_BASE_STAGE_STEPS + (average - CAMPAIGN_BASE_STAGE_STEPS) * 0.6);
+    // A player averaging 2,000 steps gets an 1,800-step stage so
+    // normal daily activity can move the story forward. The target returns
+    // smoothly to the 5,000-step baseline at 5,000/day, then rises for
+    // more active players: 13,000 -> 9,800 and 15,000 -> 11,000.
+    let raw;
+    if (average <= 2000) {
+      raw = Math.max(CAMPAIGN_MIN_STAGE_STEPS, average * 0.9);
+    } else if (average <= CAMPAIGN_BASE_STAGE_STEPS) {
+      raw = 1800 + (average - 2000) * (3200 / 3000);
+    } else {
+      raw = Math.min(CAMPAIGN_MAX_STAGE_STEPS,
+        CAMPAIGN_BASE_STAGE_STEPS + (average - CAMPAIGN_BASE_STAGE_STEPS) * 0.6);
+    }
 
     const target = Math.max(CAMPAIGN_MIN_STAGE_STEPS,
       Math.min(CAMPAIGN_MAX_STAGE_STEPS, Math.round(raw / 50) * 50));
@@ -1862,21 +1872,33 @@
     const target=getSceneStepTarget(scene);
     const stageInfo=getSceneStepStage(scene,storySceneSteps);
     storyLine1.textContent=scene.story || scene.title || "";
-    storyLine2.textContent="";
-    storyLine2.hidden=true;
-    const storyImagePaths = {"zelda":"images/story/zelda.png","link":"images/story/link.png","uncle":"images/story/uncle.png","boss":"images/story/cave-boss.png","hyrule":"images/story/hyrule.png"};
-    const imagePath=scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "./"+(storyImagePaths[scene.image_role] || storyImagePaths.link);
+    storyLine2.textContent=scene.objective || scene.completion_condition || "";
+    storyLine2.hidden=!storyLine2.textContent.trim();
+    const objectivePanel=document.getElementById("storyObjectivePanel");
+    if(objectivePanel) objectivePanel.hidden=!storyLine2.textContent.trim();
+    const completionLine=document.getElementById("storyCompletionLine");
+    const objectiveText=String(scene.objective||"").trim();
+    const completionText=String(scene.completion_condition||"").trim();
+    const showCompletion=!!completionText && !!objectiveText && completionText!==objectiveText;
+    if(completionLine){
+      completionLine.textContent=showCompletion?"ΟΛΟΚΛΗΡΩΣΗ: "+completionText:"";
+      completionLine.hidden=!showCompletion;
+    }
+    const chapterFolder=String(scene.chapter||quest.chapter).padStart(2,"0");
+    const imagePath=scene.image_file
+      ? "./"+scene.image_file.replace(/^\.\//,"")
+      : scene.image_number
+        ? "./images/chapter-"+chapterFolder+"/"+String(scene.image_number)+".png"
+        : "";
+    const missingImageText=(scene.title||"Η ΣΚΗΝΗ").toLocaleUpperCase("el-GR")+" · ΑΥΘΕΝΤΙΚΟ ΚΑΡΕ SNES ΕΚΚΡΕΜΕΙ";
+    storySceneImg.hidden=true;
+    storySceneFallback.hidden=false;
+    storySceneFallback.textContent=missingImageText;
+    storySceneImage.classList.remove("has-image");
     if(imagePath){
-      storySceneImg.hidden=true;
-      storySceneFallback.hidden=false;
-      storySceneFallback.textContent="Η ΕΙΚΟΝΑ ΤΗΣ ΣΚΗΝΗΣ ΘΑ ΠΡΟΣΤΕΘΕΙ ΣΤΟΝ ΦΑΚΕΛΟ images/story/";
-      storySceneImage.classList.remove("has-image");
       storySceneImg.onload=()=>{storySceneImg.hidden=false;storySceneFallback.hidden=true;storySceneImage.classList.add("has-image");};
-      storySceneImg.onerror=()=>{storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent="Η ΕΙΚΟΝΑ ΤΗΣ ΣΚΗΝΗΣ ΘΑ ΠΡΟΣΤΕΘΕΙ ΣΤΟΝ ΦΑΚΕΛΟ images/story/";storySceneImage.classList.remove("has-image");};
+      storySceneImg.onerror=()=>{storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent=missingImageText;storySceneImage.classList.remove("has-image");};
       storySceneImg.src=imagePath;
-    } else {
-      storySceneImg.hidden=true;storySceneImage.classList.remove("has-image");
-      storySceneFallback.hidden=false;storySceneFallback.textContent="ΠΑΤΗΣΕ ΓΙΑ ΝΑ ΣΥΝΕΧΙΣΕΙΣ ΤΗΝ ΙΣΤΟΡΙΑ";
     }
     const isChapterEndScene=!!scene.final_scene || storySceneIndex>=chapterScenes.length-1;
     const stepsReady=target===0 || storySceneSteps>=target;
@@ -1902,7 +1924,7 @@
       ? (bossWon
         ? "Ο αρχηγός νικήθηκε. Πάτησε την εικόνα για να συνεχίσεις."
         : stepsReady
-          ? "Ολοκλήρωσες τα 100 βήματα προετοιμασίας. Έλεγξε τον απαιτούμενο εξοπλισμό και ξεκίνα τη μάχη."
+          ? "Ολοκλήρωσες τα "+target.toLocaleString("el-GR")+" βήματα προετοιμασίας. Έλεγξε τον απαιτούμενο εξοπλισμό και ξεκίνα τη μάχη."
           : "Πλησίασε τον αρχηγό και προετοιμάσου. Η αναμέτρηση ξεκλειδώνει μετά από "+target+" βήματα.")
       : target
         ? (stepsReady
@@ -2091,7 +2113,7 @@
       queueGameStateSave();
       renderStoryScene();
       renderBossPanel();
-      message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του. Οι προηγούμενες αποστολές, τα αντικείμενα και οι καρδιές διατηρούνται. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά τα 100 βήματα προσέγγισης.";
+      const retryScene=STORY_SCENES.find(scene=>scene.chapter===foughtBoss.chapter&&scene.boss_id===foughtBoss.id);\n      const retryTarget=getSceneStepTarget(retryScene);\n      message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του. Οι προηγούμενες αποστολές, τα αντικείμενα και οι καρδιές διατηρούνται. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       message.classList.add("visible");
     }
   });
