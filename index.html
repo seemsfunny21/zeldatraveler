@@ -2777,19 +2777,28 @@
     const chapterScenes = STORY_SCENES.filter(item => item.chapter === chapter);
     const isChapterEnd = !!scene && (!!scene.final_scene || storySceneIndex >= chapterScenes.length - 1);
     const loggedIn = isZeldaLoggedIn();
+    const nextIndex=activeQuestIndex+1;
+    const nextChapter=Number(QUESTS[nextIndex]?.chapter)||chapter+1;
+    const nextUnlocked=nextIndex<QUESTS.length&&isZeldaChapterUnlocked(nextIndex);
     const showGuestGate = isChapterEnd && chapter === 1 && !loggedIn;
-    const showMemberGate = isChapterEnd && loggedIn && activeQuestIndex < QUESTS.length - 1 && isZeldaChapterUnlocked(activeQuestIndex + 1);
-    gate.hidden = !showGuestGate && !showMemberGate;
+    const showMemberGate = isChapterEnd && loggedIn && nextIndex < QUESTS.length && nextUnlocked;
+    const showCampaignGate = isChapterEnd && loggedIn && chapter === 12 &&
+      nextIndex < QUESTS.length && !nextUnlocked && getCampaignDayNumber() < 30;
+    gate.hidden = !showGuestGate && !showMemberGate && !showCampaignGate;
     if (!gate.hidden) {
-      document.getElementById("chapterAccessTitle").textContent = "ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΚΕΦΑΛΑΙΟ " + String(chapter).padStart(2, "0");
+      document.getElementById("chapterAccessTitle").textContent = showCampaignGate
+        ? "Η ΠΥΛΗ ΤΟΥ GANON ΠΕΡΙΜΕΝΕΙ"
+        : "ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΚΕΦΑΛΑΙΟ " + String(chapter).padStart(2, "0");
       document.getElementById("chapterAccessText").textContent = showGuestGate
         ? "Η συνέχεια της περιπέτειας ξεκλειδώνει με δωρεάν λογαριασμό. Η πρόοδός σου στο πρώτο κεφάλαιο θα μεταφερθεί αυτόματα και θα είναι διαθέσιμη από κάθε συσκευή."
-        : "Η πρόοδός σου αποθηκεύεται στον λογαριασμό σου. Μπορείς να συνεχίσεις την περιπέτεια από οποιαδήποτε συσκευή.";
+        : showCampaignGate
+          ? "Για να ανοίξει η τελική περιπέτεια, χρειάζονται 30 διαφορετικές ημέρες με τουλάχιστον 2.000 βήματα. Έχεις συμπληρώσει "+getCampaignDayNumber()+" / 30 ημέρες. Ο συνολικός στόχος των 300.000 βημάτων είναι ξεχωριστή πρόκληση και δεν κλειδώνει τον Ganon."
+          : "Η πρόοδός σου αποθηκεύεται στον λογαριασμό σου. Μπορείς να συνεχίσεις την περιπέτεια από οποιαδήποτε συσκευή.";
     }
     document.getElementById("chapterAccessGuestActions").hidden = !showGuestGate;
     document.getElementById("chapterAccessMemberActions").hidden = !showMemberGate;
     if (showMemberGate) {
-      document.getElementById("chapterGateContinueBtn").textContent = "ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ " + String(Number(QUESTS[activeQuestIndex + 1]?.chapter) || chapter + 1).padStart(2, "0");
+      document.getElementById("chapterGateContinueBtn").textContent = "ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ " + String(nextChapter).padStart(2, "0");
     }
   }
   function openZeldaAccountSettings(mode) {
@@ -2814,7 +2823,10 @@
     }
     if (!isZeldaChapterUnlocked(index)) {
       const status=document.getElementById("zeldaAccountStatus");
-      if(status) status.textContent="Το επόμενο κεφάλαιο ξεκλειδώνει όταν ολοκληρωθεί η προηγούμενη αποστολή.";
+      const chapter=Number(QUESTS[index]?.chapter)||index+1;
+      if(status) status.textContent=chapter>=13
+        ? "Η τελική περιπέτεια ξεκλειδώνει μετά από 30 διαφορετικές ημέρες με τουλάχιστον 2.000 βήματα. Πρόοδος: "+getCampaignDayNumber()+"/30."
+        : "Το επόμενο κεφάλαιο ξεκλειδώνει όταν ολοκληρωθεί η προηγούμενη αποστολή.";
       return false;
     }
     activeQuestIndex = index;
