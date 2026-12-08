@@ -1790,6 +1790,8 @@
     }
     const encounterBoss=scene.boss_encounter ? (BATTLE_DATA.bosses||[]).find(b=>b.id===scene.boss_id) || bossForChapter(quest.chapter) : null;
     const bossWon=!!(encounterBoss && (battleState.defeatedBosses||[]).includes(encounterBoss.id));
+    const target=getSceneStepTarget(scene);
+    const stageInfo=getSceneStepStage(scene,storySceneSteps);
     storyLine1.textContent=scene.story || scene.title || "";
     storyLine2.textContent="";
     storyLine2.hidden=true;
@@ -1806,20 +1808,37 @@
       storySceneImg.hidden=true;storySceneImage.classList.remove("has-image");
       storySceneFallback.hidden=false;storySceneFallback.textContent="ΠΑΤΗΣΕ ΓΙΑ ΝΑ ΣΥΝΕΧΙΣΕΙΣ ΤΗΝ ΙΣΤΟΡΙΑ";
     }
-    const target=Math.max(0,Number(scene.step_target)||0);
     const isChapterEndScene=!!scene.final_scene || storySceneIndex>=chapterScenes.length-1;
-    const ready=!isChapterEndScene && (scene.boss_encounter ? bossWon : target===0 || storySceneSteps>=target);
+    const stepsReady=target===0 || storySceneSteps>=target;
+    const ready=!isChapterEndScene && (scene.boss_encounter ? bossWon : stepsReady);
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
     storySceneImage.setAttribute("tabindex",isChapterEndScene?"-1":"0");
     storySceneImage.setAttribute("aria-label",isChapterEndScene?"Τέλος Κεφαλαίου "+String(quest.chapter).padStart(2,"0"):"Πάτησε για να συνεχίσεις την ιστορία");
     storySceneCaption.textContent=scene.image_caption || scene.title;
     const gate=document.getElementById("stepGate");
-    gate.hidden=isChapterEndScene || !!scene.boss_encounter;
-    document.getElementById("stepGateTitle").textContent=scene.boss_encounter?"ΑΝΑΜΕΤΡΗΣΗ ΜΕ ΤΟΝ ΑΡΧΗΓΟ":target?"ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ":"ΠΡΟΟΔΟΣ ΙΣΤΟΡΙΑΣ";
-    document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":"ΑΡΧΗΓΟΣ"):target?(ready?"ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ"):"ΧΕΙΡΟΚΙΝΗΤΑ";
-    document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΠΑΤΗΣΕ ΓΙΑ ΣΥΝΕΧΕΙΑ":"ΕΤΟΙΜΑΣΟΥ ΓΙΑ ΜΑΧΗ"):target?(ready?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"ΣΥΝΕΧΙΣΕ";
-    document.getElementById("stepGateNote").textContent=scene.boss_encounter?(bossWon?"Ο αρχηγός νικήθηκε. Πάτησε την εικόνα για να συνεχίσεις.":"Δες την πιθανότητα νίκης παρακάτω. Μπορείς να επιτεθείς ή να αναβάλεις τη μάχη για να προετοιμαστείς.") :target?(ready?"Πάτησε πάνω στην εικόνα για να συνεχιστεί η ιστορία.":"Έχεις κάνει "+Math.min(storySceneSteps,target)+" από "+target+" βήματα. Όταν συμπληρωθούν, πάτησε την εικόνα."):"Οι αποστάσεις αυτής της διαδρομής δεν έχουν ακόμη επαληθευτεί στον χάρτη SNES. Η ιστορία συνεχίζεται χειροκίνητα, χωρίς αυθαίρετο στόχο βημάτων.";
+    gate.hidden=isChapterEndScene;
+    const stageTitle=stageInfo?.title || "";
+    document.getElementById("stepGateTitle").textContent=scene.boss_encounter
+      ? "ΒΗΜΑΤΑ ΓΙΑ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ"
+      : target ? (stageTitle || "ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ") : "ΠΡΟΟΔΟΣ ΙΣΤΟΡΙΑΣ";
+    document.getElementById("stepGateStatus").textContent=scene.boss_encounter
+      ? (bossWon?"ΝΙΚΗ":stepsReady?"ΕΤΟΙΜΟΣ":"ΠΡΟΟΔΟΣ")
+      : target ? (stepsReady?"ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ") : "ΧΕΙΡΟΚΙΝΗΤΑ";
+    document.getElementById("stepGateRemaining").textContent=scene.boss_encounter
+      ? (bossWon?"Ο ΑΡΧΗΓΟΣ ΝΙΚΗΘΗΚΕ":stepsReady?"ΕΤΟΙΜΟΣ ΓΙΑ ΜΑΧΗ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ")
+      : target ? (stepsReady?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ") : "ΣΥΝΕΧΙΣΕ";
+    document.getElementById("stepGateNote").textContent=scene.boss_encounter
+      ? (bossWon
+        ? "Ο αρχηγός νικήθηκε. Πάτησε την εικόνα για να συνεχίσεις."
+        : stepsReady
+          ? "Ολοκλήρωσες τα 100 βήματα προετοιμασίας. Έλεγξε τον απαιτούμενο εξοπλισμό και ξεκίνα τη μάχη."
+          : "Πλησίασε τον αρχηγό και προετοιμάσου. Η αναμέτρηση ξεκλειδώνει μετά από "+target+" βήματα.")
+      : target
+        ? (stepsReady
+          ? "Ο στόχος ολοκληρώθηκε. Πάτησε πάνω στην εικόνα για να συνεχιστεί η ιστορία."
+          : (stageTitle ? stageTitle+" · " : "")+"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα. "+(stageInfo&&stageInfo.remaining>0?"Απομένουν "+stageInfo.remaining στο τρέχον στάδιο.":""))
+        : "Οι αποστάσεις αυτής της διαδρομής δεν έχουν ακόμη επαληθευτεί στον χάρτη SNES. Η ιστορία συνεχίζεται χειροκίνητα, χωρίς αυθαίρετο στόχο βημάτων.";
     document.getElementById("storySceneCounter").textContent="ΣΚΗΝΗ "+(storySceneIndex+1)+" / "+chapterScenes.length;
     const prevButton=document.getElementById("storyPrevBtn");
     const nextButton=document.getElementById("storyNextBtn");
@@ -1837,21 +1856,26 @@
     const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     const current=scenes[storySceneIndex];
     if(!current || current.final_scene) return false;
+    const target=getSceneStepTarget(current);
     if(current.boss_encounter){
       const boss=(BATTLE_DATA.bosses||[]).find(b=>b.id===current.boss_id) || bossForChapter(quest.chapter,current.boss_id);
-      if(!boss || !(battleState.defeatedBosses||[]).includes(boss.id)) return false;
-    } else {
-      const target=Math.max(0,Number(current.step_target)||0);
-      if(!current.final_scene && target>0 && storySceneSteps<target) return false;
-    }
+      if(!boss || !(battleState.defeatedBosses||[]).includes(boss.id) || storySceneSteps<target) return false;
+    } else if(target>0 && storySceneSteps<target) return false;
     if(storySceneIndex>=scenes.length-1) return false;
-    if(!current.boss_encounter && !current.final_scene) storySceneSteps=Math.max(0,storySceneSteps-Math.max(0,Number(current.step_target)||0));
-    if(current.id){completedMissionSteps.add(current.id);localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));}
+    if(target>0) storySceneSteps=Math.max(0,storySceneSteps-target);
+    if(current.id){
+      completedMissionSteps.add(current.id);
+      localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
+      awardMissionRewards(current);
+    }
     storySceneIndex++;
-    localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));queueGameStateSave();
-    localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));queueGameStateSave();
-    renderStoryScene();
+    localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
+    localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
+    queueGameStateSave();
+    renderQuest();
     renderMissions();
+    renderInventory();
+    renderBossPanel();
     applyPendingZeldaActivitySteps();
     return true;
   }
