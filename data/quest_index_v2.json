@@ -2274,5 +2274,210 @@
       "url": "https://www.zsr.gg/alttp/inventory/bottle",
       "scope": "Τέσσερις τοποθεσίες Bottles"
     }
+  ],
+  "inventory_catalog": [
+    {
+      "id": "Pegasus Boots",
+      "name": "Pegasus Boots",
+      "category": "permanent",
+      "location": "Kakariko Village / Sahasrahla sequence",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Power Glove",
+      "name": "Power Glove",
+      "category": "permanent",
+      "location": "Desert Palace",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Titan's Mitt",
+      "name": "Titan's Mitt",
+      "category": "permanent",
+      "location": "Thieves' Town",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Zora's Flippers",
+      "name": "Zora's Flippers",
+      "category": "permanent",
+      "location": "Zora's Domain",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Magic Hammer",
+      "name": "Magic Hammer",
+      "category": "permanent",
+      "location": "Palace of Darkness",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Hookshot",
+      "name": "Hookshot",
+      "category": "permanent",
+      "location": "Swamp Palace",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Shovel",
+      "name": "Shovel",
+      "category": "permanent",
+      "location": "Flute Boy / Haunted Grove",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Lantern",
+      "name": "Lantern",
+      "category": "permanent",
+      "location": "Link's House / opening",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Book of Mudora",
+      "name": "Book of Mudora",
+      "category": "permanent",
+      "location": "Kakariko Village library",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Magic Mirror",
+      "name": "Magic Mirror",
+      "category": "permanent",
+      "location": "Death Mountain",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Moon Pearl",
+      "name": "Moon Pearl",
+      "category": "permanent",
+      "location": "Tower of Hera",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Flute",
+      "name": "Flute",
+      "category": "permanent",
+      "location": "Haunted Grove",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Boomerang",
+      "name": "Boomerang",
+      "category": "permanent",
+      "location": "Hyrule Castle",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Bow",
+      "name": "Bow",
+      "category": "permanent",
+      "location": "Eastern Palace",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Fire Rod",
+      "name": "Fire Rod",
+      "category": "permanent",
+      "location": "Skull Woods",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Ice Rod",
+      "name": "Ice Rod",
+      "category": "permanent",
+      "location": "Cave east of Lake Hylia",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Magic Powder",
+      "name": "Magic Powder",
+      "category": "permanent",
+      "location": "Magic Shop",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Cane of Somaria",
+      "name": "Cane of Somaria",
+      "category": "permanent",
+      "location": "Misery Mire",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Cane of Byrna",
+      "name": "Cane of Byrna",
+      "category": "permanent",
+      "location": "Dark World Death Mountain cave",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Magic Cape",
+      "name": "Magic Cape",
+      "category": "permanent",
+      "location": "Graveyard",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Bug-Catching Net",
+      "name": "Bug-Catching Net",
+      "category": "permanent",
+      "location": "Kakariko Village",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Mushroom",
+      "name": "Mushroom",
+      "category": "permanent",
+      "location": "Lost Woods",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Bombs",
+      "name": "Bombs",
+      "category": "consumable_or_dungeon_key",
+      "location": "Σχετικό event / dungeon",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Super Bomb",
+      "name": "Super Bomb",
+      "category": "consumable_or_dungeon_key",
+      "location": "Σχετικό event / dungeon",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Master Sword",
+      "name": "Master Sword",
+      "category": "consumable_or_dungeon_key",
+      "location": "Σχετικό event / dungeon",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Fighter's Shield",
+      "name": "Fighter's Shield",
+      "category": "consumable_or_dungeon_key",
+      "location": "Σχετικό event / dungeon",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Turtle Rock Big Key",
+      "name": "Turtle Rock Big Key",
+      "category": "consumable_or_dungeon_key",
+      "location": "Σχετικό event / dungeon",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Ice Palace Big Key",
+      "name": "Ice Palace Big Key",
+      "category": "consumable_or_dungeon_key",
+      "location": "Σχετικό event / dungeon",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Ganon's Tower Big Key",
+      "name": "Ganon's Tower Big Key",
+      "category": "consumable_or_dungeon_key",
+      "location": "Σχετικό event / dungeon",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    }
   ]
 }
