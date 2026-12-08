@@ -1393,7 +1393,7 @@
 
 
   </style>
-<link rel="stylesheet" href="./style.css?v=18" />
+<link rel="stylesheet" href="./style.css?v=19" />
 </head>
 <body>
 
@@ -1642,7 +1642,7 @@
         <p id="zeldaAccountStatus">Δημιούργησε λογαριασμό ή συνδέσου για να καταγράφονται τα δικά σου βήματα.</p>
         <div id="zeldaAccountForm">
           <label for="zeldaPlayerName">Όνομα παίκτη</label>
-          <input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" placeholder="Το όνομά σου">
+          <input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" placeholder="Μία λέξη, χωρίς κενά">
           <label for="zeldaCredentialType">Τρόπος ασφάλειας</label>
           <select id="zeldaCredentialType" class="zelda-credential-select">
             <option value="pin">PIN · 4 έως 8 ψηφία</option>
@@ -2251,9 +2251,27 @@
   }
   document.getElementById("zeldaCredentialType").addEventListener("change",updateZeldaCredentialField);
   async function zeldaAccountSubmit(action){
-    const name=document.getElementById("zeldaPlayerName").value.trim(),credential=document.getElementById("zeldaPlayerPin").value,credentialType=document.getElementById("zeldaCredentialType").value,status=document.getElementById("zeldaAccountStatus");
+    const nameInput=document.getElementById("zeldaPlayerName");
+    const name=nameInput.value.trim().normalize("NFC");
+    const credential=document.getElementById("zeldaPlayerPin").value;
+    const credentialType=document.getElementById("zeldaCredentialType").value;
+    const status=document.getElementById("zeldaAccountStatus");
     document.getElementById("zeldaPlayerPin").autocomplete=action==="registerZeldaPlayer"?"new-password":"current-password";
-    status.dataset.error="";status.textContent=action==="registerZeldaPlayer"?"Δημιουργία λογαριασμού...":"Έλεγχος στοιχείων...";
+    status.dataset.error="";
+    if(!/^[\p{L}\p{N}_-]{1,24}$/u.test(name)){
+      status.dataset.error="1";
+      status.textContent="Το όνομα παίκτη πρέπει να είναι μία λέξη, χωρίς κενά ή σύμβολα.";
+      return;
+    }
+    if(credentialType==="pin"?!/^\d{4,8}$/.test(credential):!/^[\p{L}\p{N}]{6,20}$/u.test(credential)){
+      status.dataset.error="1";
+      status.textContent=credentialType==="pin"
+        ?"Το PIN πρέπει να έχει 4 έως 8 ψηφία."
+        :"Ο κωδικός πρέπει να έχει 6 έως 20 γράμματα ή αριθμούς, χωρίς κενά.";
+      return;
+    }
+    nameInput.value=name;
+    status.textContent=action==="registerZeldaPlayer"?"Δημιουργία λογαριασμού...":"Έλεγχος στοιχείων...";
     try{
       const data=await zeldaActivityRequest(action,{name,credential,credentialType},"");
       if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");
