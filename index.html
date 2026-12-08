@@ -1384,7 +1384,7 @@
   .mission-locked strong{display:block;color:#f7cf68;font:700 11px 'Cinzel',serif;margin-bottom:5px}
 
 </style>
-<link rel="stylesheet" href="./style.css?v=9" />
+<link rel="stylesheet" href="./style.css?v=10" />
 </head>
 <body>
 
@@ -2567,7 +2567,10 @@
           const checked=completedOptionalSteps.has(item.id);
           const details=item.details?'<small class="optional-check-details">'+escapeHtml(item.details)+'</small>':"";
           const reward=item.reward?'<small class="optional-check-reward">ΑΝΤΑΜΟΙΒΗ · '+escapeHtml(item.reward)+'</small>':"";
-          return '<label class="optional-check-item'+(checked?' is-complete':'')+'"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+details+reward+'</span></label>';
+          const requirements=(item.requires_items&&item.requires_items.length)?'<small class="optional-check-requirements">ΑΠΑΙΤΕΙ · '+escapeHtml(item.requires_items.join(" · "))+'</small>':"";
+          const eventGate=item.requires_event?'<small class="optional-check-requirements">ΠΡΟΗΓΟΥΜΕΝΟ ΓΕΓΟΝΟΣ · '+escapeHtml(item.requires_event.replace(/_/g," "))+'</small>':"";
+          const note=item.note?'<small class="optional-check-note">'+escapeHtml(item.note)+'</small>':"";
+          return '<label class="optional-check-item'+(checked?' is-complete':'')+'"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small class="optional-check-location">'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small>'+requirements+eventGate+details+reward+note+'</span></label>';
         }).join("")+'</div></details>';
     }).join("");
   }
