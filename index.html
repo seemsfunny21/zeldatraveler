@@ -1783,6 +1783,7 @@
       if (!completedChapters.has(chapterNumber)) {
         completedChapters.add(chapterNumber);
         completedMissionSteps.add(scene.id);
+        awardMissionRewards(scene);
         localStorage.setItem("zeldaTravelerCompletedChapters",JSON.stringify([...completedChapters]));
         localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
         queueGameStateSave();
