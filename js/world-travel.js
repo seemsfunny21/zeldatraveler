@@ -8,6 +8,7 @@
  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
  const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
  const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
+ const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Ice Palace","Misery Mire","Ganon's Tower"].includes(location);
  function persist(){
   localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
   localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation||"");
@@ -91,7 +92,7 @@
   const encounterChance=Math.max(0,Math.min(100,Number(config.encounter_chance_percent)||0));
   const shouldEncounter=Math.random()*100<encounterChance;
   if(shouldEncounter){
-   const dark=route.to==="Dark World"||route.to==="Village of Outcasts";
+   const dark=isDarkLocation(route.to);
    const candidates=config.enemies.filter(enemy=>enemy.world===(dark?"dark":"light"));
    const enemy=candidates[Math.floor(Math.random()*candidates.length)];
    if(enemy){
@@ -222,7 +223,7 @@
  }).catch(error=>{console.warn("Zelda travel system unavailable",error);if(panel)panel.hidden=true;});
  function spawnDarkPathEncounter(){
   if(!config||worldTravelState.pendingEncounter)return false;
-  const location=currentLocation(),dark=location==="Dark World"||location==="Village of Outcasts";
+  const location=currentLocation(),dark=isDarkLocation(location);
   const candidates=config.enemies.filter(enemy=>enemy.world===(dark?"dark":"light"));
   const enemy=candidates[Math.floor(Math.random()*candidates.length)];
   if(!enemy)return false;
