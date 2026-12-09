@@ -503,23 +503,26 @@
           .replace(/μετρώντας\s+κάθε\s+βήμα/giu,"προχωρώντας προσεκτικά")
           .replace(/κάθε\s+βήμα\s+απαιτούσε\s+προσοχή/giu,"η πορεία απαιτούσε προσοχή")
           .replace(/χωρίς\s+να\s+χάσει\s+(?:καμία|ούτε\s+μία)\s+από\s+τις\s+καρδιές\s+του/giu,"")
-          .replace(/(?:με|έχοντας|και)\s+(?:μόνο\s+)?(?:\d+|τρεις|τέσσερις|πέντε|έξι|επτά|οκτώ|εννέα|δέκα|έντεκα|δώδεκα|δεκατρείς|δεκατέσσερις)\s+(?:γεμάτες\s+)?καρδι(?:ές|ών)(?:\s+αντοχής)?(?:\s+του)?/giu,"")
+          .replace(/(?:με|έχοντας|και)\s+(?:μόνο\s+)?(?:\d+|τρεις|τέσσερις|πέντε|έξι|επτά|οκτώ|εννέα|δέκα|έντεκα|δώδεκα|δεκατρείς|δεκατέσσερις)\s+(?:γεμάτες\s+)?καρδι(?:ές|ών)(?:\s+αντοχής)?(?:\s+στο\s+στήθος\s+του|\s+του)?/giu,"")
           .replace(/(?:οι\s+)?(?:γεμάτες|άδειες|πλήρεις)\s+καρδι(?:ές|ών)(?:\s+του)?/giu,"")
           .replace(/καρδι(?:ές|ών)\s+αντοχής/giu,"")
           .replace(/(?:μια|μία|νέα)\s+Καρδιά\s+Αντοχής/giu,"μια νέα δύναμη")
           .replace(/Καρδιά\s+Αντοχής/giu,"δύναμη");
-        if(/\bβήμ/iu.test(sentence) || /\bsteps?\b/i.test(sentence)) {
+        if(/βήμ/iu.test(sentence) || /\bsteps?\b/i.test(sentence)) {
           if(!battleAction.test(sentence)) return "";
-          sentence=sentence.replace(/\bβήμ\w*/giu,"").replace(/\bsteps?\b/gi,"");
+          sentence=sentence.replace(/βήμ\w*/giu,"").replace(/\bsteps?\b/gi,"");
         }
         if(gameHeart.test(sentence)) {
           if(!battleAction.test(sentence)) return "";
           sentence=sentence.replace(gameHeart,"");
         }
+        if(/πιθανότητ|πιθανότητες.{0,60}(?:καρδι|εξοπλισ|νίκη)/i.test(sentence)) return "";
         if(puzzleObject.test(sentence) && puzzleAction.test(sentence)) return "";
         sentence=sentence
           .replace(/[,;]\s*[,;]/g,",")
           .replace(/\s+([,.;!?])/g,"$1")
+          .replace(/^\s*[,;:]+\s*/,"")
+          .replace(/:\s*,/g,": ")
           .replace(/([,;])\s*\./g,".")
           .replace(/\s{2,}/g," ")
           .trim();
