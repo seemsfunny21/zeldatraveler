@@ -154,10 +154,12 @@
             Number.isFinite(Number(item.tier)) && Number(item.tier) >= 0 &&
             Number.isFinite(Number(item.durability)) && Number(item.durability) >= 0 && Number(item.durability) <= 100
           ).map(([id,item]) => [id, {
+            name: String(item.name || id).slice(0, 80),
             tier: Math.max(0, Math.floor(Number(item.tier))),
             durability: Math.max(0, Math.min(100, Number(item.durability))),
-            lastGoalDate: /^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.lastGoalDate || "")) ? String(item.lastGoalDate) : "",
-            lastProcessedDate: /^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.lastProcessedDate || "")) ? String(item.lastProcessedDate) : ""
+            wearPercentPerInactiveDay: Number.isFinite(Number(item.wearPercentPerInactiveDay)) && Number(item.wearPercentPerInactiveDay) > 0 ? Number(item.wearPercentPerInactiveDay) : null,
+            lastGoalDate: /^\d{4}-\d{2}-\d{2}$/.test(String(item.lastGoalDate || "")) ? String(item.lastGoalDate) : "",
+            lastProcessedDate: /^\d{4}-\d{2}-\d{2}$/.test(String(item.lastProcessedDate || "")) ? String(item.lastProcessedDate) : ""
           }]))
         : {};
       localStorage.setItem("zeldaTravelerBonusEquipmentV1", JSON.stringify(bonusEquipmentState));
@@ -190,7 +192,7 @@
       }
       localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
       zeldaResetBaselineByDate = applied.resetBaselineByDate && typeof applied.resetBaselineByDate === "object" && !Array.isArray(applied.resetBaselineByDate)
-        ? Object.fromEntries(Object.entries(applied.resetBaselineByDate).filter(([date,value])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]))
+        ? Object.fromEntries(Object.entries(applied.resetBaselineByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]))
         : {};
       localStorage.setItem(zeldaAppliedKey("resetBaselineByDate"),JSON.stringify(zeldaResetBaselineByDate));
     } finally {
