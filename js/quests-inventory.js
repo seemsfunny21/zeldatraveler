@@ -477,18 +477,34 @@
       if(event.key==="Escape"&&!overlay.hidden)overlay.hidden=true;
     });
   }
-  Promise.all([loadQuestIndex(),loadBattleAndScenes()]).then(async()=>{
-    await initializeZeldaPlayer();
-    await initializeZeldaActivity();
-    initializeWelcomeMessage();
-    window.setInterval(syncZeldaCloudStateIfNewer,30*1000);
-  }).catch(error=>{
-    console.error("Zelda Traveler startup failed:",error);
-    const message=document.getElementById("ztBootMessage");
-    if(message)message.textContent="Κάποιο στοιχείο δεν φόρτωσε. Η περιπέτεια θα ανοίξει με όσα δεδομένα είναι διαθέσιμα.";
-  }).finally(()=>{
-    window.setTimeout(()=>document.body.classList.remove("zt-loading"),450);
-  });
+  (async()=>{
+    const bootMessage=document.getElementById("ztBootMessage");
+    let dataTimedOut=false;
+    try{
+      // Only static game data gates the first screen. Account and Activity
+      // network checks run in the background so a slow API cannot trap the user.
+      await Promise.race([
+        Promise.all([loadQuestIndex(),loadBattleAndScenes()]),
+        new Promise(resolve=>window.setTimeout(()=>{dataTimedOut=true;resolve();},12000))
+      ]);
+      if(dataTimedOut&&bootMessage){
+        bootMessage.textContent="Η φόρτωση καθυστερεί. Ανοίγουμε την περιπέτεια και συνεχίζουμε στο παρασκήνιο…";
+      }
+      initializeWelcomeMessage();
+      Promise.resolve().then(()=>initializeZeldaPlayer()).catch(error=>{
+        console.error("Zelda account initialization failed:",error);
+      });
+      Promise.resolve().then(()=>initializeZeldaActivity()).catch(error=>{
+        console.error("Zelda Activity initialization failed:",error);
+      });
+      window.setInterval(()=>{syncZeldaCloudStateIfNewer().catch(error=>console.warn("Zelda cloud refresh:",error));},30*1000);
+    }catch(error){
+      console.error("Zelda Traveler startup failed:",error);
+      if(bootMessage)bootMessage.textContent="Κάποια δεδομένα δεν φόρτωσαν. Μπορείς να συνεχίσεις και να γίνει νέα προσπάθεια.";
+    }finally{
+      window.setTimeout(()=>document.body.classList.remove("zt-loading"),dataTimedOut?900:450);
+    }
+  })();
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible"){syncZeldaActivitySteps();syncZeldaCloudStateIfNewer();}
   });
