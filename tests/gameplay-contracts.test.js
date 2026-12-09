@@ -173,7 +173,7 @@ test('adaptive target uses seven completed days and stays fixed until the next s
 });
 
 
-test('Chronicle presentation removes game counters and puzzle walkthroughs while preserving battle narration', () => {
+test('Chronicle removes gameplay counters and puzzle walkthroughs across the complete story', () => {
   const vm = require('node:vm');
   const source = read('js/story-engine.js');
   const extract = signature => {
@@ -194,16 +194,30 @@ test('Chronicle presentation removes game counters and puzzle walkthroughs while
     \${extract('function cleanStoryChoiceText(')}
     globalThis.api = { heading: cleanStoryHeading, story: cleanStoryNarrative, choice: cleanStoryChoiceText };
   \`, ctx);
-  const narrative = 'Ο Λινκ είχε τρεις καρδιές αντοχής και διένυσε εκατό βήματα προς την αίθουσα. Ο αρχηγός όρμησε πάνω του και ο Λινκ απέκρουσε το χτύπημα με την ασπίδα του. Έπειτα πάτησε τον κρυφό διακόπτη για να ανοίξει η πύλη.';
-  const cleaned = ctx.api.story(narrative);
-  assert.doesNotMatch(cleaned, /βήμ|καρδιές αντοχής|διακόπτη/i);
-  assert.match(cleaned, /αρχηγός όρμησε/i);
-  assert.match(cleaned, /απέκρουσε το χτύπημα/i);
-  assert.equal(ctx.api.heading('Ενότητα 1.2: Τα 100 Βήματα στη Βροχή προς το Κάστρο'), 'Η Βροχή προς το Κάστρο');
+
+  const book = read('story/a_link_to_the_past.txt');
+  const sections = book.split(/(?=^Ενότητα\\s+\\d+\\.\\d+:)/m).filter(part => /^Ενότητα\\s+\\d+\\.\\d+:/m.test(part));
+  assert.ok(sections.length >= 60, 'All story sections are available');
+  for (const section of sections) {
+    const [heading, ...bodyLines] = section.split(/\\r?\\n/);
+    const cleanedHeading = ctx.api.heading(heading);
+    assert.doesNotMatch(cleanedHeading, /βήμ/i, \`Step counter leaked into title: \${heading}\`);
+    const body = bodyLines.join('\\n').split(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i)[0];
+    const cleaned = ctx.api.story(body);
+    assert.doesNotMatch(cleaned, /βήμ|καρδιά\\s+αντοχής|καρδι(?:ές|ών)\\s+αντοχής|heart\\s+container/i, \`Game counters leaked into: \${heading}\`);
+    assert.doesNotMatch(cleaned, /(?:πάτησε|ενεργοποίησε|τοποθέτησε|σπρώξε|τράβηξε|άναψε|ρύθμισε).{0,80}(?:διακόπτη|μοχλ|γρίφ|πλάκ(?:α|ες)\\s+πίεσης)/i, \`Puzzle solution leaked into: \${heading}\`);
+    const choiceBlock = section.split(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i)[1] || '';
+    for (const line of choiceBlock.split(/\\r?\\n/).filter(line => /^\\s*\\d+\\./.test(line))) {
+      const choice = ctx.api.choice(line.replace(/^\\s*\\d+\\.\\s*/, ''));
+      assert.doesNotMatch(choice, /βήμ|καρδι(?:ές|ών)\\s+αντοχής|Side Quest/i, \`Game mechanics leaked into choice: \${line}\`);
+    }
+  }
+
+  const battle = ctx.api.story('Ο αρχηγός όρμησε πάνω στον Link και εκείνος απέκρουσε το χτύπημα με την ασπίδα του.');
+  assert.match(battle, /απέκρουσε το χτύπημα/i, 'Real battle narration remains visible');
   const choice = ctx.api.choice('Πήγαινε στο κάστρο και ξεκίνα την πορεία των 100 βημάτων. (Side Quest)');
   assert.doesNotMatch(choice, /βήμ|Side Quest/i);
 });
-
 test('the Chronicle contains only book controls; gameplay panels live in Missions', () => {
   const html = read('index.html');
   const chronicle = html.slice(html.indexOf('id="tab-chronicle"'), html.indexOf('id="tab-items"'));
