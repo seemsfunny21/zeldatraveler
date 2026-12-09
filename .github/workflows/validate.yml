@@ -44,6 +44,9 @@ jobs:
 
           const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
           if (scripts.length !== 9) fail(`Expected 9 external scripts, found ${scripts.length}.`);
+          for (const required of ['./js/equipment-system.js', './js/daily-bonus.js']) {
+            if (!scripts.some(src => src.split('?')[0] === required)) fail(`Missing required gameplay module: ${required}`);
+          }
           for (const src of scripts) {
             const localPath = src.split('?')[0].replace(/^\.\//, '');
             if (!fs.existsSync(localPath)) fail(`Missing script file: ${src}`);
