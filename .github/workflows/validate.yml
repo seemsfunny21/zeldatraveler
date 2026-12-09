@@ -24,6 +24,7 @@ jobs:
           node --check js/game-state.js
           node --check js/quests-inventory.js
           node --check js/register-wizard.js
+          node --check js/account-dialogs.js
           node --check js/item-details.js
           node <<'NODE'
           const fs = require('node:fs');
