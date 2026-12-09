@@ -1,0 +1,190 @@
+  const QUEST_INDEX_URL = "./data/quest_index_v2.json";
+  const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
+  const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
+  // Zelda uses its own player token; the Supabase publishable key belongs in
+  // the apikey header, never in Authorization (which carries the player token).
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yh7HLMlh_EtnTOxLjqE8ZA_h7n6xSpQ";
+  async function zeldaActivityRequest(action,payload={},token=""){
+    const headers={"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY};
+    if(token) headers.Authorization="Bearer "+token;
+    const response=await fetch(ACTIVITY_SYNC_URL,{
+      method:"POST",headers,cache:"no-store",
+      body:JSON.stringify({action,...payload})
+    });
+    let data={};
+    try{data=await response.json();}catch(_){}
+    if(!response.ok||data.error){
+      const error=new Error(data.error||"Δεν ήταν δυνατή η επικοινωνία με τον λογαριασμό Zelda.");
+      error.status=response.status;error.payload=data;throw error;
+    }
+    return data;
+  }
+  // Expose the request helper explicitly for all account and sync handlers.
+  window.zeldaActivityRequest = zeldaActivityRequest;
+
+
+  const BATTLE_DATA_URL = "./data/battle_system_v1.json";
+  const STORY_BOOK_URL = "./story/a_link_to_the_past.txt";
+  let BATTLE_DATA = { rules: {}, bosses: [] };
+  let STORY_SCENES = [];
+  let activeBoss = null;
+  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"fairies":0,"usedFairies":0,"heartPieces":0,"bottles":0,"rupees":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
+  const storySceneImage = document.getElementById("storySceneImage");
+  const storySceneImg = document.getElementById("storySceneImg");
+  const storySceneFallback = document.getElementById("storySceneFallback");
+  const storySceneCaption = document.getElementById("storySceneCaption");
+
+  function saveBattleState(){ localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState)); queueGameStateSave(); }
+  function bossForChapter(chapter, bossId){
+    const bosses = BATTLE_DATA.bosses || [];
+    if (bossId) return bosses.find(b => b.id === bossId && !battleState.defeatedBosses.includes(b.id)) || null;
+    return bosses.find(b => b.chapter === chapter && !battleState.defeatedBosses.includes(b.id)) || null;
+  }
+  let storySceneIndex = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneIndex") || 0));
+  let storySceneSteps = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneSteps") || 0));
+  let latestZeldaTodaySteps = 0;
+  let campaignStartDate = localStorage.getItem("zeldaTravelerCampaignStartDate") || "";
+  let activeSideQuestId = localStorage.getItem("zeldaTravelerActiveSideQuestId") || "";
+  let activeSideQuestType = localStorage.getItem("zeldaTravelerActiveSideQuestType") || "";
+  let sideQuestProgressById = {};
+  let sideQuestTravelProgressById = {};
+  try { sideQuestTravelProgressById = JSON.parse(localStorage.getItem("zeldaTravelerSideQuestTravelProgress") || "{}") || {}; } catch (_) { sideQuestTravelProgressById = {}; }
+  let currentAdventureLocation = localStorage.getItem("zeldaTravelerCurrentLocation") || "";
+  let storyChoiceSelections = {};
+  try { storyChoiceSelections = JSON.parse(localStorage.getItem("zeldaTravelerStoryChoices") || "{}") || {}; } catch (_) { storyChoiceSelections = {}; }
+  try { sideQuestProgressById = JSON.parse(localStorage.getItem("zeldaTravelerSideQuestProgress") || "{}") || {}; } catch (_) { sideQuestProgressById = {}; }
+  let activeZeldaPlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "legacy";
+  const zeldaAppliedKey = suffix => "zeldaTravelerActivityApplied:" + activeZeldaPlayerId + ":" + suffix;
+  const CAMPAIGN_MIN_WALKING_DAY_STEPS = 2000;
+  let zeldaWalkingDates = {};
+  try { zeldaWalkingDates = JSON.parse(localStorage.getItem(zeldaAppliedKey("walkingDays")) || "{}") || {}; } catch (_) { zeldaWalkingDates = {}; }
+  let latestZeldaActivityRows = [];
+  let zeldaAppliedByDate = {};
+  let zeldaResetBaselineByDate = {};
+  try { zeldaResetBaselineByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("resetBaselineByDate")) || "{}") || {}; } catch (_) { zeldaResetBaselineByDate = {}; }
+  try {
+    zeldaAppliedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("byDate")) || "{}") || {};
+    if (!Object.keys(zeldaAppliedByDate).length) {
+      const legacyDay=localStorage.getItem(zeldaAppliedKey("day"))||"";
+      const legacySteps=Math.max(0,Number(localStorage.getItem(zeldaAppliedKey("steps"))||0));
+      if(legacyDay&&legacySteps) zeldaAppliedByDate[legacyDay]=legacySteps;
+    }
+  } catch (_) { zeldaAppliedByDate = {}; }
+  let zeldaActivitySyncBusy = false;
+  const CAMPAIGN_BASE_STAGE_STEPS = 5000;
+  // Personal difficulty range: lower activity is accommodated, while consistently
+  // higher activity raises the challenge without making it grow without limit.
+  const CAMPAIGN_MIN_STAGE_STEPS = 1000;
+  const CAMPAIGN_MAX_STAGE_STEPS = 12000;
+  function getCampaignDayNumber() {
+    return Object.keys(zeldaWalkingDates || {}).filter(date =>
+      /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+      date >= (campaignStartDate || zeldaLocalDate()) &&
+      date <= zeldaLocalDate() &&
+      zeldaWalkingDates[date] === true
+    ).length;
+  }
+  function getAdaptiveStepMultiplier() {
+    const today = zeldaLocalDate();
+    // Use up to the last three completed days, never today's partial total.
+    // The rolling average prevents one unusually active/rest day from changing
+    // the difficulty too sharply.
+    const history = (latestZeldaActivityRows || [])
+      .filter(row => row && row.activity_date >= (campaignStartDate || today) && row.activity_date < today)
+      .sort((a,b) => String(b.activity_date).localeCompare(String(a.activity_date)))
+      .slice(0,3);
+    if (!history.length) return 1;
+
+    const average = history.reduce(
+      (sum,row) => sum + Math.max(0,Math.floor(Number(row.steps)||0)), 0
+    ) / history.length;
+
+    // A player averaging 2,000 steps gets an 1,800-step stage so
+    // normal daily activity can move the story forward. The target returns
+    // smoothly to the 5,000-step baseline at 5,000/day, then rises for
+    // more active players: 13,000 -> 9,800 and 15,000 -> 11,000.
+    let raw;
+    if (average <= 2000) {
+      raw = Math.max(CAMPAIGN_MIN_STAGE_STEPS, average * 0.9);
+    } else if (average <= CAMPAIGN_BASE_STAGE_STEPS) {
+      raw = 1800 + (average - 2000) * (3200 / 3000);
+    } else {
+      raw = Math.min(CAMPAIGN_MAX_STAGE_STEPS,
+        CAMPAIGN_BASE_STAGE_STEPS + (average - CAMPAIGN_BASE_STAGE_STEPS) * 0.6);
+    }
+
+    const target = Math.max(CAMPAIGN_MIN_STAGE_STEPS,
+      Math.min(CAMPAIGN_MAX_STAGE_STEPS, Math.round(raw / 50) * 50));
+    return target / CAMPAIGN_BASE_STAGE_STEPS;
+  }
+  function scaleAdaptiveStepTarget(value) {
+    const base = Math.max(0,Number(value)||0);
+    if (!base) return 0;
+    const scaled = Math.round(base * getAdaptiveStepMultiplier() / 50) * 50;
+    return Math.max(1,scaled);
+  }
+  function getSceneStepTarget(scene) {
+    if (!scene) return 0;
+    if (Array.isArray(scene.step_stages) && scene.step_stages.length) {
+      return scene.step_stages.reduce((sum, stage) => sum + scaleAdaptiveStepTarget(stage.target), 0);
+    }
+    return scaleAdaptiveStepTarget(scene.step_target);
+  }
+  function getSceneStepStage(scene, progress) {
+    const stages = Array.isArray(scene?.step_stages) ? scene.step_stages : [];
+    if (!stages.length) return null;
+    let offset = 0;
+    for (const stage of stages) {
+      const target = scaleAdaptiveStepTarget(stage.target);
+      if (progress < offset + target) {
+        return { title: stage.title || "Επόμενο βήμα", target, progress: Math.max(0, Math.min(target, progress - offset)), remaining: Math.max(0, offset + target - progress) };
+      }
+      offset += target;
+    }
+    return { title: stages[stages.length - 1].title || "Ολοκληρώθηκε", target: 0, progress: 0, remaining: 0 };
+  }
+  function renderTodayStepProgress(){
+    const total=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0));
+    const label=document.getElementById("todayStepsTotal");
+    const fill=document.getElementById("todayStepsProgressFill");
+    const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[zeldaLocalDate()])||0));
+    const earned=Math.max(0,total-baseline);
+    if(label) label.textContent=Math.min(earned,5000).toLocaleString("el-GR")+" / 5.000";
+    if(fill) fill.style.width=(Math.min(earned,5000)/5000*100)+"%";
+  }
+  function renderCampaignProgress(rows) {
+    if (!campaignStartDate) {
+      campaignStartDate = zeldaLocalDate();
+      localStorage.setItem("zeldaTravelerCampaignStartDate", campaignStartDate);
+      queueGameStateSave();
+    }
+    const today = zeldaLocalDate();
+    const campaignRows = (rows || []).filter(row => row.activity_date >= campaignStartDate && row.activity_date <= today);
+    const stepsEarnedSinceReset = row => Math.max(0, Math.floor(Number(row.steps) || 0) - Math.max(0, Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)]) || 0)));
+    const total = Math.min(360000, campaignRows.reduce((sum, row) => sum + stepsEarnedSinceReset(row), 0));
+    let walkingDaysChanged = false;
+    for (const row of campaignRows) {
+      const date = String(row.activity_date);
+      if (stepsEarnedSinceReset(row) >= CAMPAIGN_MIN_WALKING_DAY_STEPS && zeldaWalkingDates[date] !== true) {
+        zeldaWalkingDates[date] = true;
+        walkingDaysChanged = true;
+      }
+    }
+    if (walkingDaysChanged) {
+      localStorage.setItem(zeldaAppliedKey("walkingDays"), JSON.stringify(zeldaWalkingDates));
+      queueGameStateSave();
+    }
+    const activeDays = getCampaignDayNumber();
+    const adaptiveTarget = Math.round(CAMPAIGN_BASE_STAGE_STEPS * getAdaptiveStepMultiplier());
+    const adaptiveLabel = document.getElementById("adaptiveStepTarget");
+    if (adaptiveLabel) adaptiveLabel.textContent = adaptiveTarget.toLocaleString("el-GR") + " βήματα";
+    const nextChapterButton = document.getElementById("nextQuestBtn");
+    if (nextChapterButton) nextChapterButton.disabled = !isZeldaChapterUnlocked(activeQuestIndex + 1);
+    const label = document.getElementById("campaignStepsTotal");
+    const fill = document.getElementById("campaignProgressFill");
+    const day = document.getElementById("campaignDayLabel");
+    if (label) label.textContent = total.toLocaleString("el-GR") + " / 360.000";
+    if (fill) fill.style.width = (total / 360000 * 100) + "%";
+    if (day) day.textContent = "Ημέρες περπατήματος: " + Math.min(30, activeDays) + " / 30";
+    renderTodayStepProgress();
+  }
