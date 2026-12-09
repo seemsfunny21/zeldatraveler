@@ -80,6 +80,9 @@ test('cloud sync conflicts preserve this device state and expose explicit recove
   assert.match(game, /writeZeldaGameState\(latest\.state\)/);
   assert.match(game, /async function restoreZeldaConflictSnapshot\(\)/);
   assert.match(game, /zeldaTravelerCloudBeforeConflictRestoreV1/);
+  assert.match(game, /backup\.playerId !== activePlayerId/);
+  assert.match(game, /playerId: localStorage\.getItem\("zeldaTravelerActivePlayerId"\)/);
+  assert.match(account, /backup\.playerId!==String\(player\.id\)/);
   assert.match(account, /zeldaRestoreConflictBtn/);
   assert.match(html, /id="zeldaRestoreConflictBtn" hidden/);
 });
@@ -95,4 +98,11 @@ test('a sync conflict backup is retained until an explicit cloud recovery succee
   assert.match(restore, /if \(!saved\)/);
   assert.match(restore, /removeItem\(["']zeldaTravelerConflictBackupV1["']\)/);
   assert.match(restore, /while \(zeldaCloudSaveBusy\)/);
+});
+
+test('conflict recovery cannot be exposed across different player accounts', () => {
+  const account = read('js/account-sync.js');
+  const game = read('js/game-state.js');
+  assert.match(account, /recoveryButton\.hidden=!player\|\|!backup\|\|!backup\.state\|\|backup\.playerId!==String\(player\.id\)/);
+  assert.match(game, /backup\.playerId !== activePlayerId/);
 });
