@@ -179,6 +179,44 @@
         </div>
       </section>
 
+      <div class="story-scene-controls">
+        <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
+        <span id="storySceneCounter">Ενότητα 1 / 1</span>
+        <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
+      </div>
+
+
+
+      <div class="demo-controls" aria-hidden="true">
+        <button class="demo-btn" id="prevQuestBtn">ΠΡΟΗΓΟΥΜΕΝΟ</button>
+        <button class="demo-btn" id="nextQuestBtn">ΕΠΟΜΕΝΟ ΚΕΦΑΛΑΙΟ</button>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-items">
+      <div class="quest-banner">
+        <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
+      </div>
+      <div class="inv-wrapper">
+        <p class="inventory-intro">Η συλλογή του Link. Τα αντικείμενα αποκαλύπτονται καθώς τα αποκτάς στην περιπέτεια.</p>
+        <div class="inventory-art-board" id="inventoryArtBoard" aria-label="Συλλογή αντικειμένων του Link">
+          <img src="./assets/inventory_pixel.jpg" alt="Το inventory του Link με αντικείμενα, μενταγιόν, κρυστάλλους και εξοπλισμό" />
+          <div class="inventory-art-lights" id="inventoryArtLights" aria-hidden="true"></div>
+        </div>
+        
+        <div class="unlocked-strip" id="unlockedItemsStrip"></div>
+        <section id="townServicesPanel" class="town-services-panel" aria-live="polite"></section>
+        <div id="bonusEquipmentPanel" class="bonus-equipment-panel" hidden></div>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-missions">
+      <div class="quest-banner">
+        <h2>ΑΠΟΣΤΟΛΕΣ & ΠΡΟΟΔΟΣ</h2>
+      </div>
+      <p class="mission-chapter-body mission-intro-copy">
+        Οι αποστολές και οι μηχανισμοί της περιπέτειας παρακολουθούνται εδώ. Το Χρονικό παραμένει αφιερωμένο αποκλειστικά στην αφήγηση.
+      </p>
       <section class="boss-panel" id="bossPanel" hidden>
         <div class="boss-panel-head">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>
         <div class="boss-art" id="bossArt">
@@ -213,13 +251,7 @@
         <div class="step-gate-top"><span id="stepGateTitle">ΣΚΗΝΗ ΙΣΤΟΡΙΑΣ</span><span id="stepGateStatus">ΠΡΟΕΠΙΣΚΟΠΗΣΗ</span></div>
         <div class="step-gate-number"><span id="stepGateRemaining">—</span></div>
         <div class="step-gate-note" id="stepGateNote">Η αφήγηση προβάλλεται ανά σκηνή. Η πρόοδος με πραγματικά βήματα θα ενεργοποιηθεί μετά την επαλήθευση των διαδρομών.</div>
-        <div class="story-scene-controls">
-          <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
-          <span id="storySceneCounter">Σκηνή 1 / 1</span>
-          <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
-        </div>
       </section>
-
       <section class="daily-bonus-panel" id="dailyBonusPanel" hidden aria-live="polite">
         <div class="daily-bonus-heading">
           <div><span class="daily-bonus-eyebrow">ΕΠΙΠΛΕΟΝ ΠΡΟΚΛΗΣΗ</span><h3>Μονοπάτια πέρα από τον στόχο</h3></div>
@@ -238,7 +270,6 @@
           <button type="button" id="darkPathNpcAcceptBtn">ΑΠΟΔΟΧΗ ΑΠΟΣΤΟΛΗΣ</button>
         </div>
       </section>
-
       <div class="mission-box">
         <div class="excl-coin">!</div>
         <div class="mission-text">
@@ -246,37 +277,6 @@
           <span id="missionDesc">Βρες τη Zelda στο Hyrule Castle, ελευθέρωσέ την και ολοκλήρωσε τη διαφυγή προς το Sanctuary.</span>
         </div>
       </div>
-
-      <div class="demo-controls" aria-hidden="true">
-        <button class="demo-btn" id="prevQuestBtn">ΠΡΟΗΓΟΥΜΕΝΟ</button>
-        <button class="demo-btn" id="nextQuestBtn">ΕΠΟΜΕΝΟ ΚΕΦΑΛΑΙΟ</button>
-      </div>
-    </div>
-
-    <div class="tab-view" id="tab-items">
-      <div class="quest-banner">
-        <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
-      </div>
-      <div class="inv-wrapper">
-        <p class="inventory-intro">Η συλλογή του Link. Τα αντικείμενα αποκαλύπτονται καθώς τα αποκτάς στην περιπέτεια.</p>
-        <div class="inventory-art-board" id="inventoryArtBoard" aria-label="Συλλογή αντικειμένων του Link">
-          <img src="./assets/inventory_pixel.jpg" alt="Το inventory του Link με αντικείμενα, μενταγιόν, κρυστάλλους και εξοπλισμό" />
-          <div class="inventory-art-lights" id="inventoryArtLights" aria-hidden="true"></div>
-        </div>
-        
-        <div class="unlocked-strip" id="unlockedItemsStrip"></div>
-        <section id="townServicesPanel" class="town-services-panel" aria-live="polite"></section>
-        <div id="bonusEquipmentPanel" class="bonus-equipment-panel" hidden></div>
-      </div>
-    </div>
-
-    <div class="tab-view" id="tab-missions">
-      <div class="quest-banner">
-        <h2>ΑΠΟΣΤΟΛΕΣ & ΠΡΟΟΔΟΣ</h2>
-      </div>
-      <p class="mission-chapter-body mission-intro-copy">
-        Οι αποστολές ξεκλειδώνουν διαδοχικά καθώς προχωράς. Η ιστορία και οι οδηγίες κάθε ενότητας εμφανίζονται μόνο όταν φτάσεις σε αυτήν.
-      </p>
       <div class="mission-list" id="mainMissionList"></div>
       <section class="side-quest-section">
         <div class="quest-banner"><h2>ΥΠΟΑΠΟΣΤΟΛΕΣ · EXTRA ΑΝΤΙΚΕΙΜΕΝΑ</h2></div>
