@@ -1421,7 +1421,7 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 
 
 #mapPositionStatus:not(.visible){display:none!important}
-#mapPositionStatus.visible{display:block!important}
+#mapPositionStatus.visible{display:flex!important;align-items:center!important;justify-content:center!important}
 #tab-items .unlocked-strip{display:block!important;width:100%}
 .inventory-item-grid{width:100%}
 .mission-choice-text{margin:0;padding:5px 7px;border-radius:6px;background:rgba(255,251,235,.7);color:#3a2a15;font:13px/1.4 'EB Garamond',Georgia,serif}
@@ -1492,7 +1492,6 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 
 
 /* Compact map footer and navigation; the map itself remains the visual focus. */
-#mapPositionStatus{display:none!important}
 .combined-stats-ribbon{
   margin:5px 0 7px!important;
   padding:5px 8px 6px!important;
@@ -4885,9 +4884,7 @@ body.zt-loading .zt-boot-screen{display:flex}
 #tab-chronicle > .quest-banner:after,
 #tab-items > .quest-banner:after,
 #tab-missions > .quest-banner:after,
-#tab-settings > .quest-banner:after,
-#tab-map > .map-position-status:before,
-#tab-map > .map-position-status:after{display:none!important}
+#tab-settings > .quest-banner:after{display:none!important}
 /* Map status now shares the quest-banner component; no local theme override. */
 
 /* Settings: every information box and control uses the map progress palette. */
