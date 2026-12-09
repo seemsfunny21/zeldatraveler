@@ -1,7 +1,7 @@
 (function(){
  "use strict";
  const panel=document.getElementById("worldTravelPanel");
- const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterText","travelEncounterResult","travelFightBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelRetreatBtn"];
+ const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterText","travelEncounterResult","travelFightBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelRetreatBtn"];
  const el=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
  let config=null;
  let busy=false;
@@ -46,11 +46,13 @@
    el.travelEncounterCard.hidden=!pending;
    if(pending){
     el.travelEncounterTitle.textContent="ΕΧΘΡΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
-    el.travelEncounterText.textContent="Ο Link συνάντησε "+pending.name+" στη διαδρομή από "+pending.origin+" προς "+pending.destination+". Δυσκολία "+pending.difficulty+"/5. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα ή τη σπάνια Golden Bee για πλεονέκτημα ή να υποχωρήσει.";
+    el.travelEncounterText.textContent="Ο Link συνάντησε "+pending.name+" στη διαδρομή από "+pending.origin+" προς "+pending.destination+". Δυσκολία "+pending.difficulty+"/5. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα τη σπάνια Golden Bee ή μαγικό όπλο για πλεονέκτημα ή να υποχωρήσει.";
     el.travelBombBtn.disabled=Number(battleState.bombs||0)<1;
     el.travelArrowBtn.disabled=Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow");
     el.travelBeeBtn.disabled=Number(battleState.bees||0)<1;
     el.travelGoldenBeeBtn.disabled=Number(battleState.goldenBees||0)<1;
+    const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
+    el.travelMagicBtn.disabled=!magicAvailable||Number(battleState.magicPower||0)<Number(config.combat.magic_cost||20);
     el.travelFightBtn.disabled=false;
     el.travelRetreatBtn.disabled=false;
    }
@@ -167,6 +169,12 @@
    unlockedItemNames.delete("Golden Bee");
    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
    chance=100;
+  }else if(action==="magic"){
+   const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
+   const cost=Math.max(1,Number(config.combat.magic_cost)||20);
+   if(!magicAvailable||Number(battleState.magicPower||0)<cost)return;
+   battleState.magicPower=Math.max(0,Number(battleState.magicPower||0)-cost);
+   chance+=Number(config.combat.magic_bonus)||25;
   }
   chance=Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(chance)));
   const won=goldenBeeUsed||Math.random()*100<chance;
@@ -204,6 +212,7 @@
  if(el.travelArrowBtn)el.travelArrowBtn.addEventListener("click",()=>resolveEncounter("arrow"));
  if(el.travelBeeBtn)el.travelBeeBtn.addEventListener("click",()=>resolveEncounter("bee"));
  if(el.travelGoldenBeeBtn)el.travelGoldenBeeBtn.addEventListener("click",()=>resolveEncounter("goldenbee"));
+ if(el.travelMagicBtn)el.travelMagicBtn.addEventListener("click",()=>resolveEncounter("magic"));
  if(el.travelRetreatBtn)el.travelRetreatBtn.addEventListener("click",()=>resolveEncounter("retreat"));
  fetch("./data/travel_encounters_v1.json").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
   config=data;
