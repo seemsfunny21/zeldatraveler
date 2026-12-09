@@ -153,6 +153,11 @@
     }
     const activeDays = getCampaignDayNumber();
     const adaptiveTarget = Math.round(CAMPAIGN_BASE_STAGE_STEPS * getAdaptiveStepMultiplier());
+    const todayRow = campaignRows.find(row => String(row.activity_date) === today);
+    const todayEarned = todayRow ? stepsEarnedSinceReset(todayRow) : Math.max(0, Math.floor(Number(latestZeldaTodaySteps)||0) - Math.max(0, Math.floor(Number(zeldaResetBaselineByDate[today])||0)));
+    if (window.ZeldaEquipment && typeof window.ZeldaEquipment.recordDailyStatus === "function") {
+      window.ZeldaEquipment.recordDailyStatus(today, todayEarned >= adaptiveTarget);
+    }
     const adaptiveLabel = document.getElementById("adaptiveStepTarget");
     if (adaptiveLabel) adaptiveLabel.textContent = adaptiveTarget.toLocaleString("el-GR") + " βήματα";
     const nextChapterButton = document.getElementById("nextQuestBtn");
