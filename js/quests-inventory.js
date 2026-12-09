@@ -216,7 +216,11 @@
           battleState.hearts=Math.min(20,(Number(battleState.hearts)||3)+1);
         }
       }
-      if(lower.includes("heart container")) battleState.hearts=Math.min(20,(Number(battleState.hearts)||3)+1);
+      if(lower.includes("heart container")) {
+        battleState.maxHearts=Math.min(20,Number(battleState.maxHearts)||Number(battleState.hearts)||3);
+        battleState.maxHearts=Math.min(20,battleState.maxHearts+1);
+        battleState.hearts=battleState.maxHearts;
+      }
       if(lower.includes("bottle")) battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
       if(lower==="fairy"||lower==="fairy bottle") battleState.fairies=Math.min(4,(Number(battleState.fairies)||0)+1);
       const rupeeMatch=/rupees?\s*(\d+)/i.exec(reward);
