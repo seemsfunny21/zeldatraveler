@@ -4856,3 +4856,151 @@ body.zt-loading .zt-boot-screen{display:flex}
 @media(max-width:600px){
   #tab-map .map-position-status{font-size:10px!important;padding:8px 9px!important}
 }
+
+
+/* UNIFIED TAB HEADERS + DARK GOLD SETTINGS SURFACES
+   Visual-only overrides: no control, navigation or game-state behavior changes. */
+#tab-chronicle > .quest-banner,
+#tab-items > .quest-banner,
+#tab-missions > .quest-banner,
+#tab-settings > .quest-banner{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:58px!important;
+  padding:10px 14px!important;
+  margin:2px 0 12px!important;
+  text-align:center!important;
+}
+#tab-chronicle > .quest-banner h2,
+#tab-items > .quest-banner h2,
+#tab-missions > .quest-banner h2,
+#tab-settings > .quest-banner h2{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  font-family:'Cinzel',Georgia,serif!important;
+  font-size:clamp(11px,3vw,13px)!important;
+  font-weight:800!important;
+  line-height:1.35!important;
+  letter-spacing:.035em!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+  text-wrap:balance;
+}
+#tab-chronicle > .quest-banner:after,
+#tab-items > .quest-banner:after,
+#tab-missions > .quest-banner:after,
+#tab-settings > .quest-banner:after{display:none!important}
+#tab-map .map-position-status{
+  box-sizing:border-box!important;
+  min-height:58px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:10px 14px!important;
+  line-height:1.4!important;
+  text-wrap:balance;
+}
+
+/* Settings: every information box and control uses the map progress palette. */
+#tab-settings .zelda-account-panel,
+#tab-settings .reader-settings-panel,
+#tab-settings .reader-choice-group,
+#tab-settings .reader-setting-row,
+#tab-settings .reader-setting-field,
+#tab-settings .reader-preview-wrap,
+#tab-settings .reader-preview-page,
+#tab-settings .settings-info-copy,
+#tab-settings .zelda-account-status,
+#tab-settings .account-intro-card,
+#tab-settings .zelda-credential-hint{
+  background:linear-gradient(155deg,#172b25 0%,#0d1d19 58%,#08130f 100%)!important;
+  border-color:#c49a4d!important;
+  color:#f2e7c9!important;
+  box-shadow:inset 0 1px rgba(255,235,180,.08),0 4px 11px rgba(0,0,0,.24)!important;
+}
+#tab-settings .zelda-account-panel,
+#tab-settings .reader-settings-panel{
+  border:1.5px solid #d1ad5b!important;
+  border-radius:14px!important;
+}
+#tab-settings .zelda-account-panel :is(h3,strong),
+#tab-settings .reader-settings-panel :is(h3,strong),
+#tab-settings .reader-preview-page h4,
+#tab-settings .reader-preview-chapter,
+#tab-settings .reader-choice-label,
+#tab-settings .zelda-account-kicker,
+#tab-settings .reader-preview-top,
+#tab-settings .reader-preview-caption{
+  color:#f0d17b!important;
+}
+#tab-settings .zelda-account-panel p,
+#tab-settings .reader-settings-panel p,
+#tab-settings .reader-setting-row,
+#tab-settings .reader-setting-field,
+#tab-settings .settings-info-copy,
+#tab-settings .reader-preview-content,
+#tab-settings .reader-preview-choice,
+#tab-settings .reader-preview-page,
+#tab-settings .zelda-account-status{
+  color:#f4ecd8!important;
+}
+#tab-settings .reader-choice-group{
+  border:1px solid rgba(207,170,91,.68)!important;
+  border-radius:10px!important;
+}
+#tab-settings .reader-choice-buttons button,
+#tab-settings .reader-setting-field select,
+#tab-settings .reader-setting-row input,
+#tab-settings .zelda-account-panel input,
+#tab-settings .zelda-account-panel select{
+  background:linear-gradient(180deg,#203b30 0%,#10271e 100%)!important;
+  border:1.5px solid #bd984c!important;
+  color:#f3dfaa!important;
+}
+#tab-settings .reader-choice-buttons button.selected{
+  background:linear-gradient(180deg,#765b2b 0%,#493719 100%)!important;
+  border-color:#f0d17b!important;
+  color:#fff4d5!important;
+}
+#tab-settings .reader-choice-buttons button:focus-visible,
+#tab-settings .reader-setting-field select:focus,
+#tab-settings .reader-setting-row input:focus,
+#tab-settings .zelda-account-panel input:focus,
+#tab-settings .zelda-account-panel select:focus{
+  outline:2px solid rgba(240,209,123,.7)!important;
+  outline-offset:2px!important;
+}
+#tab-settings .reader-preview-page{
+  border:1px solid #bd984c!important;
+  border-radius:10px!important;
+}
+#tab-settings .reader-preview-page h4,
+#tab-settings .reader-preview-chapter,
+#tab-settings .reader-preview-rule,
+#tab-settings .reader-preview-caption{color:#f0d17b!important}
+#tab-settings .reader-preview-top{
+  border-color:rgba(207,170,91,.45)!important;
+}
+#tab-settings .settings-info-copy{
+  border-left:4px solid #d2ad59!important;
+}
+#tab-settings .reader-setting-row input{accent-color:#d2ad59!important}
+#tab-settings .reader-choice-buttons button:not(.selected):hover,
+#tab-settings .reader-reset-btn:hover{
+  filter:brightness(1.12)!important;
+}
+@media(max-width:520px){
+  #tab-chronicle > .quest-banner,
+  #tab-items > .quest-banner,
+  #tab-missions > .quest-banner,
+  #tab-settings > .quest-banner,
+  #tab-map .map-position-status{
+    min-height:54px!important;
+    padding:9px 10px!important;
+  }
+}
