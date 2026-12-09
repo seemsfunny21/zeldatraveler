@@ -30,7 +30,7 @@
   let zeldaCloudSaveQueued = false;
   let applyingZeldaCloudState = false;
   function isZeldaLoggedIn() {
-    return !!localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY) && activeZeldaPlayerId !== "legacy";
+    return !!getZeldaPlayerToken() && activeZeldaPlayerId !== "legacy";
   }
   function getZeldaDisplayName(){return isZeldaLoggedIn()?(localStorage.getItem("zeldaTravelerActivePlayerName")||"Link"):(localStorage.getItem("zeldaTravelerGuestName")||"Link");}
   function isZeldaChapterUnlocked(index) {
@@ -200,7 +200,7 @@
     renderStoryScene();
   }
   async function saveZeldaCloudStateNow() {
-    const token = localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    const token = getZeldaPlayerToken();
     if (!token || !isZeldaLoggedIn() || applyingZeldaCloudState) return;
     if (zeldaCloudSaveBusy) { zeldaCloudSaveQueued = true; return; }
     zeldaCloudSaveBusy = true;
@@ -237,7 +237,7 @@
     }
   }
   async function resetZeldaGameProgress() {
-    const token = localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    const token = getZeldaPlayerToken();
     if (!token || !isZeldaLoggedIn()) {
       alert("Για επαναφορά προόδου πρέπει πρώτα να συνδεθείς στον λογαριασμό Zelda.");
       return;
@@ -366,7 +366,7 @@
   }
   function queueGameStateSave() { scheduleZeldaCloudSave(); }
   async function initializeZeldaCloudState() {
-    const token = localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    const token = getZeldaPlayerToken();
     if (!token || !isZeldaLoggedIn()) return;
     const remote = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
     if (remote.state) {
@@ -384,7 +384,7 @@
     }
   }
   async function syncZeldaCloudStateIfNewer() {
-    const token = localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    const token = getZeldaPlayerToken();
     if (!token || !isZeldaLoggedIn() || document.visibilityState !== "visible" ||
         zeldaCloudSaveBusy || zeldaCloudSaveTimer) return;
     try {
