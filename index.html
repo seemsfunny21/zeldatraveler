@@ -3040,7 +3040,7 @@ body.reader-underline #tab-settings .reader-preview-choice{
   document.getElementById("chapterGateLoginBtn").addEventListener("click",()=>openZeldaAccountSettings("login"));
   document.getElementById("chapterGateReplayBtn").addEventListener("click",replayZeldaFirstChapter);
   document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
-  document.getElementById("zeldaRegisterBtn").addEventListener("click",openZeldaRegisterWizard);
+  document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>window.openZeldaRegisterWizard?.());
   document.getElementById("zeldaLoginBtn").addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
   document.getElementById("zeldaResetProgressBtn").addEventListener("click", resetZeldaGameProgress);
   document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
