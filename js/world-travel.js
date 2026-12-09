@@ -36,7 +36,7 @@
   if(worldTravelState.recovery&&!route&&el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται στο σπίτι του. Για να επιστρέψει στο "+worldTravelState.recovery.destination+" χρειάζεται να ολοκληρώσει διαδρομή 100 βημάτων. Η πρόοδος της ιστορίας διατηρείται." ;
   if(el.worldTravelStart){
    el.worldTravelStart.disabled=!!route||!!pending||busy;
-   el.worldTravelStart.textContent=route?"ΔΙΑΔΡΟΜΗ ΣΕ ΕΞΕΛΙΞΗ":"ΕΝΑΡΞΗ ΔΙΑΔΡΟΜΗΣ";
+   el.worldTravelStart.textContent=route?"ΔΙΑΔΡΟΜΗ ΣΕ ΕΞΕΛΙΞΗ":worldTravelState.recovery?"ΕΠΙΣΤΡΟΦΗ ΣΤΗΝ ΠΕΡΙΟΧΗ":"ΕΝΑΡΞΗ ΔΙΑΔΡΟΜΗΣ";
   }
   if(el.worldTravelProgress){
    el.worldTravelProgress.hidden=!route;
