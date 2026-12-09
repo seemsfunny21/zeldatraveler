@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#092017" />
 <title>Zelda Traveler — Step by Step... A Legendary Journey</title>
 
-<link rel="stylesheet" href="./style.css?v=42" />
+<link rel="stylesheet" href="./style.css?v=43" />
 
   <link rel="stylesheet" href="./account-ui.css?v=41">
 </head>
@@ -231,9 +231,13 @@
       </section>
     </div>
 
-    <div class="tab-view" id="tab-settings">
-      <div class="quest-banner"><h2>ΡΥΘΜΙΣΕΙΣ & ΔΙΑΔΡΟΜΕΣ</h2></div>
-
+    <div class="tab-view settings1-view" id="tab-settings1">
+      <div class="quest-banner settings1-banner"><h2>ΡΥΘΜΙΣΕΙΣ & ΔΙΑΔΡΟΜΕΣ</h2></div>
+      <section class="stats-ribbon settings1-progress-card" aria-labelledby="settings1ProgressTitle">
+        <div class="settings1-progress-heading">
+          <span class="settings1-progress-emblem" aria-hidden="true">✦</span>
+          <div><h2 id="settings1ProgressTitle">ΠΡΟΟΔΟΣ & ΒΗΜΑΤΑ</h2><p>Ο λογαριασμός σου κρατά την περιπέτεια ασφαλή σε κάθε συσκευή.</p></div>
+        </div>
       <section class="zelda-account-panel" aria-labelledby="zeldaAccountTitle">
         <div class="zelda-account-heading">
           <span class="zelda-account-emblem" aria-hidden="true">♟</span>
@@ -307,6 +311,12 @@
         <p class="account-dialog-lead">Αν το επιτρέψεις, θα αποθηκευτεί μόνο το ασφαλές διακριτικό σύνδεσης και το όνομα παίκτη. Το PIN ή ο κωδικός σου δεν αποθηκεύεται.</p>
         <button type="button" id="zeldaRememberYes" class="account-dialog-primary">ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ</button><button type="button" id="zeldaRememberNo" class="account-dialog-secondary">ΜΟΝΟ ΓΙΑ ΑΥΤΗ ΤΗΝ ΚΑΡΤΕΛΑ</button>
       </section></div>
+      </section>
+    </div>
+
+    <div class="tab-view" id="tab-settings">
+      <div class="quest-banner"><h2>ΡΥΘΜΙΣΕΙΣ & ΔΙΑΔΡΟΜΕΣ</h2></div>
+
       <section class="reader-settings-panel" aria-labelledby="readerSettingsTitle">
         <div class="reader-settings-heading"><div><h3 id="readerSettingsTitle">ΕΜΦΑΝΙΣΗ & ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ</h3><p>Διάλεξε πώς θέλεις να διαβάζεις. Η αλλαγή φαίνεται αμέσως.</p></div><span class="reader-live-indicator">LIVE</span></div>
         <div class="reader-settings-controls">
@@ -407,6 +417,10 @@
     <button class="nav-btn" data-tab="settings">
       <svg class="nav-icon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="#d99e32" stroke="#4a2e08" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="#2c1d0d"/><path d="M16,4 L16,8 M16,24 L16,28 M4,16 L8,16 M24,16 L28,16 M8,8 L11,11 M21,21 L24,24 M24,8 L21,11 M11,21 L8,24" stroke="#f7cf68" stroke-width="2.5" stroke-linecap="round"/></svg>
       <span>ΡΥΘΜΙΣΕΙΣ</span>
+    </button>
+    <button class="nav-btn" data-tab="settings1" aria-label="Ρυθμίσεις 1">
+      <svg class="nav-icon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="#d99e32" stroke="#4a2e08" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="#2c1d0d"/><path d="M16,4 L16,8 M16,24 L16,28 M4,16 L8,16 M24,16 L28,16 M8,8 L11,11 M21,21 L24,24 M24,8 L21,11 M11,21 L8,24" stroke="#f7cf68" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>ΡΥΘΜΙΣΕΙΣ1</span>
     </button>
   </nav>
 </div>
