@@ -30,7 +30,14 @@
     "bonus_rewards_never_block_main_story": true,
     "rare_upgrades_require_motivation_challenges": true,
     "first_unlock_and_recovery_have_separate_costs": true,
-    "recovery_may_be_easier_than_first_unlock": true
+    "recovery_may_be_easier_than_first_unlock": true,
+    "bonus_step_rewards": {
+      "15": "Unlock one optional Dark Path decision",
+      "20": "Increase maximum bomb capacity by 5 up to the SNES ceiling of 50",
+      "25": "Increase maximum arrow capacity by 5 up to the SNES ceiling of 70",
+      "40": "Grant one Bottle up to the canonical four-bottle limit; if full, grant 20 Rupees"
+    },
+    "reward_claims": "Each milestone reward is granted once per player per date; the daily state prevents repeated claims on sync refresh."
   },
   "equipment_wear": {
     "enabled": true,
@@ -62,7 +69,17 @@
     "restore_target": "lowest_durability_eligible_upgrade",
     "successful_restore_sets_durability_percent": 100,
     "failure_must_not_erase_daily_step_credit": true,
-    "side_path_does_not_consume_campaign_day": true
+    "side_path_does_not_consume_campaign_day": true,
+    "outcomes": [
+      "restore lowest-durability eligible bonus upgrade",
+      "20 Rupees",
+      "empty Bottle if capacity allows",
+      "optional NPC delivery side quest to Kakariko",
+      "random travel enemy encounter",
+      "trap with no reward"
+    ],
+    "outcome_weights_status": "PROVISIONAL_EQUAL_WEIGHT_BALANCE_TEST",
+    "failed_outcome": "No steps, story progress, hearts or Rupees are removed by a trap."
   },
   "combat": {
     "encounters_can_happen_on_verified_travel_edges": true,
