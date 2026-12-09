@@ -4835,3 +4835,24 @@ body.zt-loading .zt-boot-screen{display:flex}
 @keyframes ztTriforceFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.035)}}
 @keyframes ztBootProgress{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
 @media(prefers-reduced-motion:reduce){.zt-boot-triforce,.zt-boot-track span{animation:none!important}}
+
+
+/* MAP ROUTE INFO — blue chapter-style panel matching the other main tabs. */
+#tab-map .map-position-status{
+  display:block!important;
+  width:100%;
+  max-width:none;
+  margin:8px 0 7px!important;
+  padding:9px 12px!important;
+  border:1.5px solid #d8b45d!important;
+  border-radius:10px!important;
+  background:linear-gradient(180deg,#173b63 0%,#0b203d 100%)!important;
+  color:#f7e4b2!important;
+  box-shadow:0 4px 10px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.13)!important;
+  font:700 11px/1.5 'Cinzel',Georgia,serif!important;
+  letter-spacing:.2px;
+  text-align:center;
+}
+@media(max-width:600px){
+  #tab-map .map-position-status{font-size:10px!important;padding:8px 9px!important}
+}
