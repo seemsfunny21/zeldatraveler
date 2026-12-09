@@ -136,6 +136,9 @@
   if(unlockedItemNames.has("Master Sword")||unlockedItemNames.has("Tempered Sword")||unlockedItemNames.has("Golden Sword")||unlockedItemNames.has("sword_upgrade"))chance+=Number(config.combat.sword_bonus)||10;
   if(unlockedItemNames.has("Fighter's Shield")||unlockedItemNames.has("Red Shield")||unlockedItemNames.has("Mirror Shield"))chance+=Number(config.combat.shield_bonus)||5;
   if(unlockedItemNames.has("Bow"))chance+=Number(config.combat.bow_bonus)||5;
+  const charmTier=Math.max(0,Math.min(3,Number(bonusEquipmentState?.travelers_charm?.tier)||0));
+  const charmDurability=Math.max(0,Number(bonusEquipmentState?.travelers_charm?.durability)||0);
+  if(charmTier>0&&charmDurability>0)chance+=charmTier*Number(config.combat.traveler_charm_bonus_per_tier||5);
   if(action==="bomb"){
    if(Number(battleState.bombs||0)<1)return;
    battleState.bombs=Math.max(0,battleState.bombs-1);
