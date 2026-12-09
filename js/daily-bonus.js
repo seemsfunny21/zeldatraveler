@@ -8,6 +8,9 @@
   const offer=document.getElementById("darkPathOffer");
   const resultLine=document.getElementById("darkPathResult");
   const enterButton=document.getElementById("darkPathEnterBtn");
+  const npcOffer=document.getElementById("darkPathNpcOffer");
+  const npcText=document.getElementById("darkPathNpcText");
+  const npcAcceptButton=document.getElementById("darkPathNpcAcceptBtn");
   const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
   function save(){
     localStorage.setItem(KEY,JSON.stringify(dailyAdventureState||{}));
@@ -38,6 +41,12 @@
       resultLine.textContent="";
     }
     if(enterButton)enterButton.disabled=!available;
+    const npcQuest=worldTravelState?.npcSideQuest;
+    if(npcOffer){
+      npcOffer.hidden=!(npcQuest&&["offered","accepted"].includes(npcQuest.status));
+      if(npcText)npcText.textContent=npcQuest?.status==="accepted"?"Ο ταξιδιώτης περιμένει βοήθεια στο Kakariko Village. Η διαδρομή κοστίζει 2.000 βήματα και δεν αφαιρεί πρόοδο από την κύρια ιστορία.":"Ένας ταξιδιώτης στο μονοπάτι ζητά να μεταφέρεις ένα μήνυμα στο Kakariko Village. Αν το αποδεχτείς, μπορείς να ολοκληρώσεις την αποστολή όποτε θέλεις.";
+      if(npcAcceptButton){npcAcceptButton.disabled=npcQuest?.status!=="offered";npcAcceptButton.textContent=npcQuest?.status==="accepted"?"ΑΠΟΣΤΟΛΗ ΣΕ ΕΞΕΛΙΞΗ":"ΑΠΟΔΟΧΗ ΑΠΟΣΤΟΛΗΣ";}
+    }
   }
   function update(date,earnedSteps,goalSteps){
     if(!validDate(date))return;
@@ -74,8 +83,6 @@
     const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
     const record=dailyAdventureState[date];
     if(!record||record.darkPathStatus!=="available")return;
-    // First implemented Dark Path discovery: restore the least durable eligible
-    // application upgrade. No random odds or untested reward quantities are invented.
     const restored=window.ZeldaEquipment&&typeof window.ZeldaEquipment.restoreLowestDurability==="function"
       ?window.ZeldaEquipment.restoreLowestDurability():false;
     if(restored){
@@ -83,12 +90,55 @@
       const item=equipment[restored];
       record.darkPathResult="Στο σκοτεινό μονοπάτι ο Link βρήκε μια αρχαία πηγή. Η αντοχή του «"+String(item?.name||restored)+"» αποκαταστάθηκε στο 100%.";
     }else{
-      record.darkPathResult="Ο Link ακολούθησε το σκοτεινό μονοπάτι, αλλά δεν βρήκε ακόμη αναβάθμιση που να χρειάζεται αποκατάσταση. Τα βήματα της ημέρας παραμένουν κανονικά καταχωρισμένα.";
+      const roll=Math.random();
+      if(roll<0.20){
+        battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
+        record.darkPathResult="Ο Link βρήκε ένα κόκκινο Rupee και κέρδισε 20 Rupees. Τα βήματα της ημέρας διατηρούνται.";
+        if(typeof saveBattleState==="function")saveBattleState();
+      }else if(roll<0.40){
+        if(Number(battleState.bottles||0)<4){
+          battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
+          record.darkPathResult="Σε ένα κρυφό σεντούκι ο Link βρήκε ένα άδειο μαγικό μπουκάλι. Τα βήματα της ημέρας διατηρούνται.";
+        }else{
+          battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
+          record.darkPathResult="Το σεντούκι ήταν άδειο από μπουκάλια, αλλά ο Link βρήκε 20 Rupees.";
+        }
+        if(typeof saveBattleState==="function")saveBattleState();
+      }else if(roll<0.60){
+        if(!worldTravelState.npcSideQuest||worldTravelState.npcSideQuest.status==="completed"){
+          worldTravelState.npcSideQuest={status:"offered",destination:"Kakariko Village",reward:20,required:2000};
+          record.darkPathResult="Ο Link συνάντησε έναν ταξιδιώτη που ζητά βοήθεια. Μια προαιρετική αποστολή εμφανίστηκε. Μπορεί να την αποδεχτεί τώρα ή να επιστρέψει αργότερα.";
+          localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
+        }else{
+          battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
+          record.darkPathResult="Ο Link βρήκε 20 Rupees. Ο ταξιδιώτης εξακολουθεί να περιμένει την προηγούμενη βοήθεια.";
+          if(typeof saveBattleState==="function")saveBattleState();
+        }
+      }else if(roll<0.80){
+        const spawned=window.ZeldaWorldTravel&&typeof window.ZeldaWorldTravel.spawnDarkPathEncounter==="function"&&window.ZeldaWorldTravel.spawnDarkPathEncounter();
+        record.darkPathResult=spawned?"Το μονοπάτι έκρυβε έναν εχθρό! Ο Link πρέπει να αποφασίσει πώς θα τον αντιμετωπίσει στον χάρτη.":"Το μονοπάτι ήταν ήσυχο. Δεν εμφανίστηκε εχθρός και ο Link δεν έχασε βήματα.";
+      }else{
+        record.darkPathResult="Ήταν παγίδα! Ο Link δεν κέρδισε αντικείμενο ή Rupees, αλλά δεν έχασε βήματα, καρδιές ή πρόοδο.";
+      }
     }
     record.darkPathStatus="resolved";
     save();
     render(date,record);
   }
+  function acceptNpcQuest(){
+    if(!worldTravelState.npcSideQuest||worldTravelState.npcSideQuest.status!=="offered")return;
+    worldTravelState.npcSideQuest.status="accepted";
+    localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
+    if(typeof queueGameStateSave==="function")queueGameStateSave();
+    const destination=document.getElementById("worldTravelDestination");
+    if(destination)destination.value="Kakariko Village";
+    const mapButton=document.querySelector('.nav-btn[data-tab="map"]');
+    mapButton?.click();
+    if(window.ZeldaWorldTravel)window.ZeldaWorldTravel.render();
+    const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+    render(date,dailyAdventureState[date]||dayRecord(date));
+  }
+  if(npcAcceptButton)npcAcceptButton.addEventListener("click",acceptNpcQuest);
   if(enterButton)enterButton.addEventListener("click",enterDarkPath);
   window.ZeldaDailyBonus={update,getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
 })();
