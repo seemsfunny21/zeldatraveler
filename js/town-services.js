@@ -6,7 +6,7 @@
  const esc=value=>typeof escapeHtml==="function"?escapeHtml(String(value)):String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function emptyBottles(){
   const potions=battleState.potions||{};
-  const filled=(Number(battleState.fairies)||0)+(Number(battleState.bees)||0)+Object.values(potions).reduce((sum,n)=>sum+(Number(n)||0),0);
+  const filled=(Number(battleState.fairies)||0)+(Number(battleState.bees)||0)+(Number(battleState.goldenBees)||0)+Object.values(potions).reduce((sum,n)=>sum+(Number(n)||0),0);
   return Math.max(0,(Number(battleState.bottles)||0)-filled);
  }
  function locationNow(){return String(currentAdventureLocation||getCurrentAdventureLocation?.()||"").trim();}
@@ -77,5 +77,5 @@
   panel.querySelectorAll("[data-use-potion]").forEach(button=>button.addEventListener("click",()=>usePotion(button.dataset.usePotion)));
  }
  fetch("./data/shop_catalog_v1.json").then(r=>{if(!r.ok)throw new Error("shop catalog");return r.json();}).then(data=>{shopData=data;render();}).catch(error=>{console.warn("Zelda shops unavailable",error);if(panel)panel.innerHTML='<p class="town-services-muted">Τα καταστήματα δεν φόρτωσαν. Δοκίμασε ξανά αργότερα.</p>';});
- window.ZeldaShops={render,getEmptyBottles:emptyBottles,getState:()=>({rupees:battleState.rupees,bottles:battleState.bottles,potions:{...(battleState.potions||{})},bombs:battleState.bombs,arrows:battleState.arrows,magicPower:battleState.magicPower})};
+ window.ZeldaShops={render,getEmptyBottles:emptyBottles,getState:()=>({rupees:battleState.rupees,bottles:battleState.bottles,potions:{...(battleState.potions||{})},bombs:battleState.bombs,arrows:battleState.arrows,magicPower:battleState.magicPower,goldenBees:battleState.goldenBees})};
 })();
