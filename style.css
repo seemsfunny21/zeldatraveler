@@ -5309,3 +5309,14 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .town-service-stock{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .town-service-stock span{padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.07);font-size:.68rem;color:#e7d8b8}
 @media(max-width:420px){.town-services-panel{padding:11px}.town-services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Hyrule routes and random travel encounters */
+.world-travel-panel{margin:0 0 16px;padding:13px;border:1px solid rgba(211,174,94,.42);border-radius:15px;background:linear-gradient(145deg,rgba(13,34,25,.96),rgba(40,34,22,.95));color:#f5e8c7}
+.world-travel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.world-travel-heading h3{margin:0;color:#f5d98f;font-size:.95rem}.world-travel-heading span{font-size:.62rem;letter-spacing:.08em;color:#c9b17c}
+.world-travel-panel>p{margin:8px 0;color:#d9cdb1;font-size:.75rem;line-height:1.45}
+.world-travel-controls{display:flex;gap:8px;align-items:stretch}.world-travel-controls select{flex:1;min-width:0;padding:9px;border:1px solid rgba(221,192,132,.35);border-radius:8px;background:#1a2a22;color:#f4e8ca;font-size:.75rem}.world-travel-controls button,.travel-encounter-actions button{padding:9px 11px;border:1px solid #c7a85e;border-radius:8px;background:linear-gradient(#71572c,#4b371c);color:#fff1c9;font-size:.68rem;font-weight:800}
+.world-travel-progress{margin-top:9px;padding:9px;border-radius:8px;background:rgba(255,255,255,.06);color:#ead9af;font-size:.75rem}
+.travel-encounter-card{margin-top:12px;padding:12px;border:1px solid rgba(190,126,76,.6);border-radius:12px;background:linear-gradient(140deg,rgba(66,35,25,.95),rgba(30,26,23,.95))}
+.travel-encounter-card h4{margin:0;color:#f2c17c}.travel-encounter-card p{color:#eadbc3;font-size:.76rem;line-height:1.45}.travel-encounter-actions{display:flex;flex-wrap:wrap;gap:7px}.travel-encounter-actions button:disabled{opacity:.4}
+#travelEncounterResult{min-height:1.2em;margin-bottom:0}
+@media(max-width:440px){.world-travel-controls{flex-direction:column}.world-travel-controls button{width:100%}.travel-encounter-actions{display:grid;grid-template-columns:1fr}}
