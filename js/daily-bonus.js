@@ -27,7 +27,7 @@
     summary.textContent="Σήμερα: "+record.earnedSteps.toLocaleString("el-GR")+" / "+record.goalSteps.toLocaleString("el-GR")+" βήματα στόχου · "+extra.toLocaleString("el-GR")+" επιπλέον βήματα. Τα βήματα δεν αφαιρούνται ποτέ από την κύρια πρόοδο.";
     milestones.innerHTML=THRESHOLDS.map(value=>{
       const unlocked=record.unlockedMilestones.includes(value);
-      const reward=({15:"Σκοτεινό μονοπάτι",20:"Χωρητικότητα βομβών +5",25:"Χωρητικότητα βελών +5",40:"Μπουκάλι ή 20 Rupees"})[value];
+      const reward=({15:"Σκοτεινό μονοπάτι",20:"Χωρητικότητα βομβών +5",25:"Χωρητικότητα βελών +5",40:"Traveler's Charm · έως βαθμίδα 3"})[value];
       return '<div class="daily-bonus-milestone'+(unlocked?' unlocked':'')+'"><strong>+'+value+'%</strong><span>'+(unlocked?'Ξεκλειδώθηκε':'Ορόσημο')+'</span><small>'+reward+'</small></div>';
     }).join("");
     const available=record.darkPathStatus==="available";
