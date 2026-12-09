@@ -69,12 +69,18 @@
       }else if(milestone===25){
         battleState.maxArrows=Math.min(70,(Number(battleState.maxArrows)||30)+5);
       }else if(milestone===40){
-        if(Number(battleState.bottles||0)>Number(battleState.fairies||0)+Number(battleState.bees||0)+Number(battleState.goldenBees||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0)&&Number(battleState.goldenBees||0)<1){
+        const charm=bonusEquipmentState.travelers_charm;
+        if(!charm||Number(charm.tier||0)<=0){
+          window.ZeldaEquipment?.registerUpgrade("travelers_charm",{name:"Traveler's Charm",tier:1,durability:100,wearPercentPerInactiveDay:5,lastGoalDate:date,lastProcessedDate:date});
+        }else if(Number(charm.durability||0)<100){
+          window.ZeldaEquipment?.registerUpgrade("travelers_charm",{name:"Traveler's Charm",tier:Math.max(1,Number(charm.tier)||1),durability:100,wearPercentPerInactiveDay:5,lastGoalDate:date,lastProcessedDate:date});
+        }else if(Number(charm.tier||1)<3){
+          window.ZeldaEquipment?.registerUpgrade("travelers_charm",{name:"Traveler's Charm",tier:Math.min(3,Number(charm.tier||1)+1),durability:100,wearPercentPerInactiveDay:5,lastGoalDate:date,lastProcessedDate:date});
+        }else if(Number(battleState.bottles||0)>Number(battleState.fairies||0)+Number(battleState.bees||0)+Number(battleState.goldenBees||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0)&&Number(battleState.goldenBees||0)<1){
           battleState.goldenBees=1;
           unlockedItemNames.add("Golden Bee");
           localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
-        }else if(Number(battleState.bottles||0)<4)battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
-        else battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
+        }else battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
       }
       changed=true;
     }
@@ -100,12 +106,18 @@
         record.darkPathResult="Ο Link βρήκε ένα κόκκινο Rupee και κέρδισε 20 Rupees. Τα βήματα της ημέρας διατηρούνται.";
         if(typeof saveBattleState==="function")saveBattleState();
       }else if(roll<0.40){
-        if(Number(battleState.bottles||0)<4){
+        const filled=Number(battleState.fairies||0)+Number(battleState.bees||0)+Number(battleState.goldenBees||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0);
+        if(Number(battleState.bottles||0)>filled&&Number(battleState.goldenBees||0)<1){
+          battleState.goldenBees=1;
+          unlockedItemNames.add("Golden Bee");
+          localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
+          record.darkPathResult="Ο Link βρήκε τη σπάνια Golden Bee και την αποθήκευσε σε άδειο μπουκάλι.";
+        }else if(Number(battleState.bottles||0)<4){
           battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
           record.darkPathResult="Σε ένα κρυφό σεντούκι ο Link βρήκε ένα άδειο μαγικό μπουκάλι. Τα βήματα της ημέρας διατηρούνται.";
         }else{
           battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
-          record.darkPathResult="Το σεντούκι ήταν άδειο από μπουκάλια, αλλά ο Link βρήκε 20 Rupees.";
+          record.darkPathResult="Το σεντούκι δεν είχε διαθέσιμο μπουκάλι. Ο Link βρήκε 20 Rupees.";
         }
         if(typeof saveBattleState==="function")saveBattleState();
       }else if(roll<0.60){
