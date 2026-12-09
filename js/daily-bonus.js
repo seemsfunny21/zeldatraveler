@@ -71,6 +71,8 @@
       }else if(milestone===40){
         if(Number(battleState.bottles||0)>Number(battleState.fairies||0)+Number(battleState.bees||0)+Number(battleState.goldenBees||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0)&&Number(battleState.goldenBees||0)<1){
           battleState.goldenBees=1;
+          unlockedItemNames.add("Golden Bee");
+          localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
         }else if(Number(battleState.bottles||0)<4)battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
         else battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
       }
