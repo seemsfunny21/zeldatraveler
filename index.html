@@ -1567,8 +1567,8 @@ body.reader-theme-night #tab-settings .reader-preview-page h4{color:#e4c47f!impo
 body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!important}
 
 /* Dedicated map tab: never show the map behind Chronicle, Missions, Items or Settings. */
-.map-home-panel{display:none!important}
-.app-shell.map-mode .map-home-panel{display:block!important}
+.map-home-panel,.map-home-panel[hidden]{display:none!important}
+.map-home-panel.is-visible{display:block!important}
 .app-shell.map-mode>main.parchment-panel{display:none!important}
 /* Inventory reference image with per-item acquisition glow. */
 .inventory-art-board{position:relative;width:100%;max-width:565px;margin:12px auto 5px;aspect-ratio:565/351;border:2px solid #b9852f;border-radius:12px;overflow:hidden;background:#050505;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,230,150,.25)}
@@ -1651,7 +1651,7 @@ body.reader-underline #tab-settings .reader-preview-choice{
   </header>
 
   <!-- MAP TAB: shown only from the bottom navigation -->
-  <section class="map-home-panel" id="tab-map">
+  <section class="map-home-panel" id="tab-map" hidden aria-hidden="true">
   <!-- TOP MAP FRAME -->
   <section class="parchment-panel">
     <div class="map-viewport" id="mapViewport">
@@ -3887,10 +3887,16 @@ body.reader-underline #tab-settings .reader-preview-choice{
       document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
       if (target === "map") {
         shell.classList.add("map-mode");
+        mapPanel.hidden = false;
+        mapPanel.setAttribute("aria-hidden", "false");
+        mapPanel.classList.add("is-visible");
         mapPanel.scrollIntoView({ top: 0, behavior: "smooth", block: "start" });
         return;
       }
       shell.classList.remove("map-mode");
+      mapPanel.classList.remove("is-visible");
+      mapPanel.hidden = true;
+      mapPanel.setAttribute("aria-hidden", "true");
       if (target === "items") {
         document.getElementById("tab-items").classList.add("active");
       } else if (target === "missions") {
