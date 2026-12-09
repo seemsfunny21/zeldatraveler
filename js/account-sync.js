@@ -1,5 +1,18 @@
   const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
+  const ZELDA_SESSION_TOKEN_KEY = "zeldaTravelerSessionTokenV1";
+  function getZeldaPlayerToken(){
+    return getZeldaPlayerToken()||sessionStorage.getItem(ZELDA_SESSION_TOKEN_KEY)||"";
+  }
+  function setZeldaPlayerToken(token,rememberDevice){
+    clearZeldaPlayerToken();
+    sessionStorage.removeItem(ZELDA_SESSION_TOKEN_KEY);
+    (rememberDevice?localStorage:sessionStorage).setItem(rememberDevice?ZELDA_PLAYER_TOKEN_KEY:ZELDA_SESSION_TOKEN_KEY,token);
+  }
+  function clearZeldaPlayerToken(){
+    clearZeldaPlayerToken();
+    sessionStorage.removeItem(ZELDA_SESSION_TOKEN_KEY);
+  }
   // Zelda uses its own player token; the Supabase publishable key belongs in
   // the apikey header, never in Authorization (which carries the player token).
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yh7HLMlh_EtnTOxLjqE8ZA_h7n6xSpQ";
@@ -217,8 +230,9 @@
     try{
       const data=await window.zeldaActivityRequest(action,{name,credential,credentialType},"");
       if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");
-      localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);
-      rememberZeldaPlayer(data.player?.name||name);
+      const rememberDevice=window.confirm("Να θυμάται αυτή η συσκευή τον λογαριασμό σου;\\n\\nΑν επιλέξεις OK, θα αποθηκευτεί το ασφαλές διακριτικό σύνδεσης και το όνομά σου για αυτόματη είσοδο. Το PIN/ο κωδικός σου δεν αποθηκεύεται. Αν επιλέξεις Άκυρο, η σύνδεση θα ισχύει μόνο σε αυτή την καρτέλα.");
+      setZeldaPlayerToken(data.playerToken,rememberDevice);
+      if(rememberDevice)rememberZeldaPlayer(data.player?.name||name);
       document.getElementById("zeldaPlayerPin").value="";
       renderZeldaAccount(data.player);
       await initializeZeldaCloudState();
@@ -233,14 +247,14 @@
     zeldaLoginButton.addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
   }
   async function initializeZeldaPlayer(){
-    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    const token=getZeldaPlayerToken();
     if(!token){renderZeldaAccount(null);restoreZeldaGuestProgress();return;}
     try{
       const data=await window.zeldaActivityRequest("zeldaPlayerMe",{},token);
       renderZeldaAccount(data.player);
     }catch(error){
       if(error.status===401){
-        localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
+        clearZeldaPlayerToken();
         renderZeldaAccount(null);
         restoreZeldaGuestProgress();
         document.getElementById("zeldaAccountStatus").textContent="Η σύνδεση έληξε. Συνδέσου ξανά με το όνομα και το PIN σου.";
@@ -270,10 +284,10 @@
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>window.openZeldaRegisterWizard?.());
   document.getElementById("zeldaResetProgressBtn").addEventListener("click", resetZeldaGameProgress);
   document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
-    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    const token=getZeldaPlayerToken();
     if(token){await saveZeldaCloudStateNow();try{await window.zeldaActivityRequest("logoutZeldaPlayer",{},token);}catch(_){}}
     localStorage.setItem(ZELDA_GUEST_STATE_KEY,JSON.stringify(captureZeldaGameState(false)));
-    localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
+    clearZeldaPlayerToken();
     zeldaCloudVersion=0;
     renderZeldaAccount(null);
     restoreZeldaGuestProgress();
@@ -281,15 +295,15 @@
     const status=document.getElementById("activitySyncStatus");if(status)status.textContent="";
   });
   document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
-    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);if(!token){alert("Συνδέσου πρώτα στον λογαριασμό Zelda.");return;}
+    const token=getZeldaPlayerToken();if(!token){alert("Συνδέσου πρώτα στον λογαριασμό Zelda.");return;}
     const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";
-    try{const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");location.href="seemsfunnyactivity://zelda-connect?code="+data.pairCode;button.textContent="Άνοιγμα Activity APK...";}
+    try{const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");location.href="intent://zelda-connect?code="+data.pairCode+"#Intent;scheme=seemsfunnyactivity;package=gr.seemsfunny.applications.native;S.browser_fallback_url=https%3A%2F%2Fseemsfunny21.github.io%2Factivity%2F;end";button.textContent="Άνοιγμα Activity APK...";}
     catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση Activity APK";button.disabled=false;},2500);}
   });
 
   async function syncZeldaActivitySteps(){
     if(zeldaActivitySyncBusy) return;
-    const playerToken=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
+    const playerToken=getZeldaPlayerToken();
     if(!playerToken)return;
     zeldaActivitySyncBusy=true;
     try{
@@ -314,11 +328,11 @@
     }catch(error){
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent=error.message||"Αποτυχία λήψης βημάτων από Activity";
-      if(error.status===401){localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);renderZeldaAccount(null);}
+      if(error.status===401){clearZeldaPlayerToken();renderZeldaAccount(null);}
     }finally{zeldaActivitySyncBusy=false;}
   }
   async function initializeZeldaActivity(){
-    if(localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)) await syncZeldaActivitySteps();
+    if(getZeldaPlayerToken()) await syncZeldaActivitySteps();
     else {
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent="";
