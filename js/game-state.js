@@ -159,6 +159,7 @@
           maxArrows: Math.max(30,Math.min(70,Number(state.battleState.maxArrows)||30)),
           arrows: Math.max(0,Math.min(Math.max(30,Math.min(70,Number(state.battleState.maxArrows)||30)),Number(state.battleState.arrows)||0)),
           bees: Math.max(0,Math.min(4,Number(state.battleState.bees)||0)),
+          goldenBees: Math.max(0,Math.min(1,Number(state.battleState.goldenBees)||0)),
           defeatedBosses: Array.isArray(state.battleState.defeatedBosses) ? state.battleState.defeatedBosses.filter(x => typeof x === "string") : [],
           retryFromHome: !!state.battleState.retryFromHome,
           deferred: !!state.battleState.deferred,
@@ -358,7 +359,7 @@
       localStorage.setItem("zeldaTravelerSideQuestTravelProgress", "{}");
       battleState = {
         hearts: 3, maxHearts: 3, fairies: 0, usedFairies: 0, heartPieces: 0, bottles: 0, rupees: 0,
-        magicPower: 100, maxMagic: 100, potions: {red:0,green:0,blue:0}, bombs: 0, maxBombs: 10, arrows: 0, maxArrows: 30, bees: 0,
+        magicPower: 100, maxMagic: 100, potions: {red:0,green:0,blue:0}, bombs: 0, maxBombs: 10, arrows: 0, maxArrows: 30, bees: 0, goldenBees: 0,
         defeatedBosses: [], retryFromHome: false, deferred: false
       };
       bonusEquipmentState = {};
@@ -482,7 +483,7 @@
     activeQuestIndex = 0;
     storySceneIndex = 0;
     storySceneSteps = 0;
-    battleState = {hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+    battleState = {hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
     worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
     localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
     unlockedItemNames.clear();
