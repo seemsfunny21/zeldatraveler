@@ -178,38 +178,40 @@ test('Chronicle removes gameplay counters and puzzle walkthroughs across the com
   const source = read('js/story-engine.js');
   const extract = signature => {
     const start = source.indexOf(signature);
-    assert.notEqual(start, -1, \`Missing function: \${signature}\`);
+    assert.notEqual(start, -1, 'Missing function: ' + signature);
     const open = source.indexOf('{', start);
     let depth = 0;
     for (let i = open; i < source.length; i++) {
       if (source[i] === '{') depth++;
       if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1);
     }
-    throw new Error(\`Unclosed function: \${signature}\`);
+    throw new Error('Unclosed function: ' + signature);
   };
   const ctx = vm.createContext({});
-  vm.runInContext(\`
-    \${extract('function cleanStoryHeading(')}
-    \${extract('function cleanStoryNarrative(')}
-    \${extract('function cleanStoryChoiceText(')}
-    globalThis.api = { heading: cleanStoryHeading, story: cleanStoryNarrative, choice: cleanStoryChoiceText };
-  \`, ctx);
+  const helpers = [
+    extract('function cleanStoryHeading('),
+    extract('function cleanStoryNarrative('),
+    extract('function cleanStoryChoiceText('),
+    'globalThis.api = { heading: cleanStoryHeading, story: cleanStoryNarrative, choice: cleanStoryChoiceText };'
+  ].join('\n');
+  vm.runInContext(helpers, ctx);
 
   const book = read('story/a_link_to_the_past.txt');
-  const sections = book.split(/(?=^Ενότητα\\s+\\d+\\.\\d+:)/m).filter(part => /^Ενότητα\\s+\\d+\\.\\d+:/m.test(part));
+  const sections = book.split(/(?=^Ενότητα\s+\d+\.\d+:)/m).filter(part => /^Ενότητα\s+\d+\.\d+:/m.test(part));
   assert.ok(sections.length >= 60, 'All story sections are available');
   for (const section of sections) {
-    const [heading, ...bodyLines] = section.split(/\\r?\\n/);
+    const parts = section.split(/\r?\n/);
+    const heading = parts.shift();
     const cleanedHeading = ctx.api.heading(heading);
-    assert.doesNotMatch(cleanedHeading, /βήμ/i, \`Step counter leaked into title: \${heading}\`);
-    const body = bodyLines.join('\\n').split(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i)[0];
+    assert.doesNotMatch(cleanedHeading, /βήμ/i, 'Step counter leaked into title: ' + heading);
+    const body = parts.join('\n').split(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i)[0];
     const cleaned = ctx.api.story(body);
-    assert.doesNotMatch(cleaned, /βήμ|καρδιά\\s+αντοχής|καρδι(?:ές|ών)\\s+αντοχής|heart\\s+container/i, \`Game counters leaked into: \${heading}\`);
-    assert.doesNotMatch(cleaned, /(?:πάτησε|ενεργοποίησε|τοποθέτησε|σπρώξε|τράβηξε|άναψε|ρύθμισε).{0,80}(?:διακόπτη|μοχλ|γρίφ|πλάκ(?:α|ες)\\s+πίεσης)/i, \`Puzzle solution leaked into: \${heading}\`);
+    assert.doesNotMatch(cleaned, /βήμ|καρδιά\s+αντοχής|καρδι(?:ές|ών)\s+αντοχής|heart\s+container/i, 'Game counters leaked into: ' + heading);
+    assert.doesNotMatch(cleaned, /(?:πάτησε|ενεργοποίησε|τοποθέτησε|σπρώξε|τράβηξε|άναψε|ρύθμισε).{0,80}(?:διακόπτη|μοχλ|γρίφ|πλάκ(?:α|ες)\s+πίεσης)/i, 'Puzzle solution leaked into: ' + heading);
     const choiceBlock = section.split(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i)[1] || '';
-    for (const line of choiceBlock.split(/\\r?\\n/).filter(line => /^\\s*\\d+\\./.test(line))) {
-      const choice = ctx.api.choice(line.replace(/^\\s*\\d+\\.\\s*/, ''));
-      assert.doesNotMatch(choice, /βήμ|καρδι(?:ές|ών)\\s+αντοχής|Side Quest/i, \`Game mechanics leaked into choice: \${line}\`);
+    for (const line of choiceBlock.split(/\r?\n/).filter(line => /^\s*\d+\./.test(line))) {
+      const choice = ctx.api.choice(line.replace(/^\s*\d+\.\s*/, ''));
+      assert.doesNotMatch(choice, /βήμ|καρδι(?:ές|ών)\s+αντοχής|Side Quest/i, 'Game mechanics leaked into choice: ' + line);
     }
   }
 
