@@ -168,6 +168,9 @@
     if (window.ZeldaDailyBonus && typeof window.ZeldaDailyBonus.update === "function") {
       window.ZeldaDailyBonus.update(today, todayEarned, adaptiveTarget);
     }
+    if (window.ZeldaWorldTravel && typeof window.ZeldaWorldTravel.updateFromRows === "function") {
+      window.ZeldaWorldTravel.updateFromRows(campaignRows);
+    }
     const adaptiveLabel = document.getElementById("adaptiveStepTarget");
     if (adaptiveLabel) adaptiveLabel.textContent = adaptiveTarget.toLocaleString("el-GR") + " βήματα";
     const nextChapterButton = document.getElementById("nextQuestBtn");
