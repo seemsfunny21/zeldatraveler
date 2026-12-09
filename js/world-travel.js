@@ -151,6 +151,8 @@
   }else if(action==="goldenbee"){
    if(Number(battleState.goldenBees||0)<1)return;
    battleState.goldenBees=0;
+   unlockedItemNames.delete("Golden Bee");
+   localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
    chance=100;
   }
   chance=Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(chance)));
