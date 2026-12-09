@@ -141,7 +141,29 @@
     ],
     "story_progress_cost": "NONE",
     "travel_progress": "Independent from main-story progress; accumulates across dates and persists to guest/cloud state.",
-    "verified_map_coordinates_only": true
+    "verified_map_coordinates_only": true,
+    "node_data": "data/world_map_nodes_v1.json",
+    "node_loader": "js/world-map-nodes.js",
+    "travel_destinations": [
+      "Link's House",
+      "Hyrule Castle",
+      "Sanctuary",
+      "Kakariko Village",
+      "Eastern Hyrule",
+      "Desert of Mystery",
+      "Death Mountain",
+      "Lost Woods",
+      "Dark World",
+      "Palace of Darkness",
+      "Great Swamp",
+      "Skull Woods",
+      "Village of Outcasts",
+      "Ice Palace",
+      "Misery Mire",
+      "Ganon's Tower"
+    ],
+    "coordinate_status": "LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED",
+    "legacy_coordinate_note": "These positions are retained for continuity and extracted into a dedicated data file. They are not represented as independently verified SNES coordinates; replace them only after checking against a verified map image."
   },
   "narrative": {
     "format": "illustrated_interactive_storybook",
@@ -173,7 +195,9 @@
     "runtime_modules_are_separated_by_system": true,
     "modules": [
       "js/town-services.js",
-      "data/shop_catalog_v1.json"
+      "data/shop_catalog_v1.json",
+      "js/world-map-nodes.js",
+      "data/world_map_nodes_v1.json"
     ]
   },
   "encounters": {
