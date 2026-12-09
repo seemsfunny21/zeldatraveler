@@ -195,7 +195,10 @@
       1,
       5,
       20
-    ]
+    ],
+    "magic_cost": 20,
+    "magic_bonus_percent": 25,
+    "note": "Magic weapon attacks consume the app magic meter; cost and bonus are provisional playtest values."
   },
   "equipment": {
     "wear_rate_status": "PROVISIONAL_PLAYTEST",
