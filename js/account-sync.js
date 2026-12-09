@@ -284,16 +284,48 @@
   document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>window.openZeldaRegisterWizard?.());
   document.getElementById("zeldaResetProgressBtn").addEventListener("click", resetZeldaGameProgress);
-  document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
+  const zeldaLogoutButton=document.getElementById("zeldaLogoutBtn");
+  zeldaLogoutButton.addEventListener("click",async()=>{
+    if(zeldaLogoutButton.disabled)return;
     const token=getZeldaPlayerToken();
-    if(token){await saveZeldaCloudStateNow();try{await window.zeldaActivityRequest("logoutZeldaPlayer",{},token);}catch(_){}}
-    localStorage.setItem(ZELDA_GUEST_STATE_KEY,JSON.stringify(captureZeldaGameState(false)));
-    clearZeldaPlayerToken();
-    zeldaCloudVersion=0;
-    renderZeldaAccount(null);
-    restoreZeldaGuestProgress();
-    latestZeldaTodaySteps=0;stepsDisplay.textContent="—";renderTodayStepProgress();
-    const status=document.getElementById("activitySyncStatus");if(status)status.textContent="";
+    const accountStatus=document.getElementById("zeldaAccountStatus");
+    zeldaLogoutButton.disabled=true;
+    zeldaLogoutButton.textContent="Αποσύνδεση...";
+    if(accountStatus){accountStatus.dataset.error="";accountStatus.textContent="Αποθήκευση προόδου και αποσύνδεση...";}
+    try{
+      // Preserve the current game locally before any network operation.
+      try{localStorage.setItem(ZELDA_GUEST_STATE_KEY,JSON.stringify(captureZeldaGameState(false)));}
+      catch(storageError){if(accountStatus)accountStatus.textContent="Δεν ήταν δυνατή η δημιουργία τοπικού αντιγράφου προόδου. Γίνεται αποσύνδεση...";}
+      if(token){
+        // A stalled cloud request must never leave the logout button unresponsive.
+        await Promise.race([saveZeldaCloudStateNow(),new Promise(resolve=>setTimeout(resolve,4000))]);
+        try{
+          await Promise.race([
+            window.zeldaActivityRequest("logoutZeldaPlayer",{},token),
+            new Promise((_,reject)=>setTimeout(()=>reject(new Error("timeout")),2500))
+          ]);
+        }catch(_){}
+      }
+      clearZeldaPlayerToken();
+      zeldaCloudVersion=0;
+      renderZeldaAccount(null);
+      restoreZeldaGuestProgress();
+      latestZeldaTodaySteps=0;
+      stepsDisplay.textContent="—";
+      renderTodayStepProgress();
+      const activityStatus=document.getElementById("activitySyncStatus");
+      if(activityStatus)activityStatus.textContent="";
+      if(accountStatus){accountStatus.dataset.error="";accountStatus.textContent="Έγινε αποσύνδεση από τον λογαριασμό. Η τοπική πρόοδος διατηρήθηκε σε αυτή τη συσκευή.";}
+    }catch(error){
+      // Fail closed locally: a cloud/revocation error must not keep the device signed in.
+      clearZeldaPlayerToken();
+      zeldaCloudVersion=0;
+      try{renderZeldaAccount(null);restoreZeldaGuestProgress();}catch(_){}
+      if(accountStatus){accountStatus.dataset.error="1";accountStatus.textContent="Έγινε τοπική αποσύνδεση, αλλά παρουσιάστηκε σφάλμα κατά την επαναφορά της τοπικής προόδου: "+(error.message||"Άγνωστο σφάλμα.");}
+    }finally{
+      zeldaLogoutButton.disabled=false;
+      zeldaLogoutButton.textContent="Αποσύνδεση λογαριασμού";
+    }
   });
   document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
     const token=getZeldaPlayerToken();if(!token){alert("Συνδέσου πρώτα στον λογαριασμό Zelda.");return;}
