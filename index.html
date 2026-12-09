@@ -1475,7 +1475,7 @@
       <div class="stat-cell right"><div><div class="stat-sub">Κεφάλαιο</div><div class="stat-big" id="stageDisplay">01</div></div></div>
     </div>
     <section class="campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
-      <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span id="campaignStepsTotal">0 / 300.000</span></div>
+      <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span id="campaignStepsTotal">0 / 360.000</span></div>
       <div class="campaign-progress-track"><span id="campaignProgressFill"></span></div>
       <div class="campaign-progress-day">
         <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ</strong><span id="todayStepsTotal">0 / 5.000</span></div>
@@ -1883,7 +1883,7 @@
     const today = zeldaLocalDate();
     const campaignRows = (rows || []).filter(row => row.activity_date >= campaignStartDate && row.activity_date <= today);
     const stepsEarnedSinceReset = row => Math.max(0, Math.floor(Number(row.steps) || 0) - Math.max(0, Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)]) || 0)));
-    const total = Math.min(300000, campaignRows.reduce((sum, row) => sum + stepsEarnedSinceReset(row), 0));
+    const total = Math.min(360000, campaignRows.reduce((sum, row) => sum + stepsEarnedSinceReset(row), 0));
     let walkingDaysChanged = false;
     for (const row of campaignRows) {
       const date = String(row.activity_date);
@@ -1905,8 +1905,8 @@
     const label = document.getElementById("campaignStepsTotal");
     const fill = document.getElementById("campaignProgressFill");
     const day = document.getElementById("campaignDayLabel");
-    if (label) label.textContent = total.toLocaleString("el-GR") + " / 300.000";
-    if (fill) fill.style.width = (total / 300000 * 100) + "%";
+    if (label) label.textContent = total.toLocaleString("el-GR") + " / 360.000";
+    if (fill) fill.style.width = (total / 360000 * 100) + "%";
     if (day) day.textContent = "Ημέρες περπατήματος: " + Math.min(30, activeDays) + " / 30";
     renderTodayStepProgress();
   }
