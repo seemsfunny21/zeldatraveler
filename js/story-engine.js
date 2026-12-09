@@ -291,6 +291,10 @@
       awardMissionRewards(current);
     }
     storySceneIndex++;
+    // The next section receives a fresh difficulty snapshot from the latest
+    // completed-day activity average; the current section remains unchanged.
+    storySceneStepMultiplier = getAdaptiveStepMultiplier();
+    localStorage.setItem("zeldaTravelerStorySceneStepMultiplier", String(storySceneStepMultiplier));
     worldTravelState.isFreeRoam=false;
     worldTravelState.location="";
     worldTravelState.route=null;
