@@ -5,10 +5,22 @@
   "encounter_chance_percent": 20,
   "encounter_chance_status": "PROVISIONAL_APPLICATION_BALANCE",
   "world_locations": [
+    "Link's House",
+    "Hyrule Castle",
+    "Sanctuary",
     "Kakariko Village",
     "Eastern Hyrule",
+    "Desert of Mystery",
+    "Death Mountain",
+    "Lost Woods",
+    "Dark World",
+    "Palace of Darkness",
+    "Great Swamp",
+    "Skull Woods",
     "Village of Outcasts",
-    "Dark World"
+    "Ice Palace",
+    "Misery Mire",
+    "Ganon's Tower"
   ],
   "enemies": [
     {
