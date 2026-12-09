@@ -454,7 +454,7 @@
     if(showNext)document.getElementById("chapterGateContinueBtn").textContent="ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ "+String(Number(QUESTS[nextIndex]?.chapter)||chapter+1).padStart(2,"0");
   }
   function openZeldaAccountSettings(mode) {
-    const settingsButton = document.querySelector('.nav-btn[data-tab="settings1"]');
+    const settingsButton = document.querySelector('.nav-btn[data-tab="settings"]');
     if (settingsButton) settingsButton.click();
     if (mode === "pin" || mode === "password") {
       document.getElementById("zeldaCredentialType").value = mode;
