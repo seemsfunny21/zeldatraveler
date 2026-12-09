@@ -33,9 +33,9 @@
     "recovery_may_be_easier_than_first_unlock": true,
     "bonus_step_rewards": {
       "15": "Unlock one optional Dark Path decision",
-      "20": "Increase maximum bomb capacity by 5 up to the SNES ceiling of 50",
-      "25": "Increase maximum arrow capacity by 5 up to the SNES ceiling of 70",
-      "40": "Grant one Bottle up to the canonical four-bottle limit; if full, grant 20 Rupees"
+      "20": "Increase maximum bomb capacity by 5 up to 50",
+      "25": "Increase maximum arrow capacity by 5 up to 70",
+      "40": "Acquire or re-earn Traveler's Charm (up to tier 3); if capped, Golden Bee or 20 Rupees"
     },
     "reward_claims": "Each milestone reward is granted once per player per date; the daily state prevents repeated claims on sync refresh."
   },
@@ -196,5 +196,12 @@
       5,
       20
     ]
+  },
+  "equipment": {
+    "wear_rate_status": "PROVISIONAL_PLAYTEST",
+    "wear_percent_per_inactive_day": 5,
+    "bonus_upgrade_catalog": "data/equipment_v1.json",
+    "application_bonus_item": "Traveler's Charm",
+    "permanent_story_items_never_decay": true
   }
 }
