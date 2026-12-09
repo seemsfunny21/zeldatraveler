@@ -4696,3 +4696,116 @@ body.reader-theme-contrast #tab-settings .reader-choice-buttons button:not(.sele
 .item-detail-state{display:inline-block;margin-top:10px;padding:5px 9px;border:1px solid #95651e;border-radius:20px;background:#f4d98e;color:#53370e;font:800 9px Cinzel,serif}
 .item-detail-state.unlocked{background:linear-gradient(#d5f0ad,#82bd62);border-color:#477b31;color:#214619}
 @media(max-width:380px){.item-detail-overlay{padding:10px}.item-detail-panel{padding:14px}.item-detail-layout{grid-template-columns:82px minmax(0,1fr);gap:10px}.item-detail-art{min-height:90px}.item-detail-art svg{width:64px;height:64px}.item-detail-copy{font-size:12px}}
+
+/* Extracted registration and account button styles — step 7. */
+/* Registration/login fields: use the same warm gold parchment as the settings page. */
+#tab-settings .zelda-account-panel input,
+#tab-settings .zelda-account-panel select,
+#tab-settings .zelda-account-panel .zelda-credential-select{
+  background:linear-gradient(145deg,#f6e5bb 0%,#e9ce91 58%,#d9b66f 100%)!important;
+  color:#34230e!important;
+  border:1.5px solid #a97932!important;
+  box-shadow:inset 0 1px 0 rgba(255,248,220,.75),inset 0 2px 5px rgba(100,65,17,.12),0 2px 5px rgba(0,0,0,.12)!important;
+  caret-color:#523711!important;
+}
+#tab-settings .zelda-account-panel input::placeholder{
+  color:#765a31!important;opacity:1!important;
+}
+#tab-settings .zelda-account-panel input:focus,
+#tab-settings .zelda-account-panel select:focus{
+  outline:2px solid rgba(218,178,91,.55)!important;
+  border-color:#6f4a19!important;
+}
+#tab-settings .zelda-wizard-step input,
+#tab-settings .zelda-wizard-step select{
+  background:linear-gradient(145deg,#f6e5bb 0%,#e9ce91 58%,#d9b66f 100%)!important;
+  color:#34230e!important;
+  border:1.5px solid #a97932!important;
+  box-shadow:inset 0 1px 0 rgba(255,248,220,.75),inset 0 2px 5px rgba(100,65,17,.12),0 2px 5px rgba(0,0,0,.12)!important;
+  caret-color:#523711!important;
+}
+#tab-settings .zelda-wizard-step input::placeholder{
+  color:#765a31!important;opacity:1!important;
+}
+#tab-settings .zelda-wizard-step input:focus,
+#tab-settings .zelda-wizard-step select:focus{
+  outline:2px solid rgba(218,178,91,.55)!important;border-color:#6f4a19!important;
+}
+/* Keep readable dark text on the gold controls in every reading theme. */
+body.reader-theme-night #tab-settings .zelda-account-panel input,
+body.reader-theme-night #tab-settings .zelda-account-panel select,
+body.reader-theme-night #tab-settings .zelda-wizard-step input,
+body.reader-theme-night #tab-settings .zelda-wizard-step select,
+body.reader-theme-contrast #tab-settings .zelda-account-panel input,
+body.reader-theme-contrast #tab-settings .zelda-account-panel select,
+body.reader-theme-contrast #tab-settings .zelda-wizard-step input,
+body.reader-theme-contrast #tab-settings .zelda-wizard-step select{
+  background:linear-gradient(145deg,#f6e5bb 0%,#e9ce91 58%,#d9b66f 100%)!important;
+  color:#34230e!important;border-color:#a97932!important;
+}
+
+/* Registration wizard actions must match the gold plaque, not browser-default white buttons. */
+#tab-settings .zelda-register-dialog button,
+#tab-settings .zelda-wizard-primary,
+#tab-settings .zelda-wizard-secondary,
+#tab-settings #zeldaWizardClose{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  background:linear-gradient(180deg,#c99b49 0%,#a9792f 52%,#80551e 100%)!important;
+  color:#fff5d9!important;
+  border:1.5px solid #704918!important;
+  border-radius:10px!important;
+  box-shadow:inset 0 1px 0 rgba(255,244,208,.42),0 3px 8px rgba(74,45,12,.25)!important;
+  text-shadow:0 1px 1px rgba(48,29,8,.35)!important;
+}
+#tab-settings .zelda-register-dialog button:hover,
+#tab-settings .zelda-register-dialog button:focus-visible{
+  background:linear-gradient(180deg,#dfba69 0%,#b98a3b 55%,#8d6226 100%)!important;
+  border-color:#563711!important;
+  outline:2px solid rgba(218,178,91,.5)!important;
+  outline-offset:2px!important;
+}
+#tab-settings .zelda-register-dialog button:disabled{
+  opacity:.58!important;filter:saturate(.65)!important;
+}
+#tab-settings #zeldaWizardClose{
+  width:32px!important;height:32px!important;padding:0!important;
+  border-radius:50%!important;font:700 22px Georgia,serif!important;
+}
+#tab-settings .zelda-wizard-actions .zelda-wizard-secondary{
+  background:linear-gradient(180deg,#e8cf98 0%,#c49b58 100%)!important;
+  color:#493116!important;text-shadow:none!important;
+}
+
+/* Ενοποίηση των δύο βασικών ενεργειών και της ενημέρωσης λογαριασμού. */
+body #tab-settings .zelda-account-panel .zelda-account-actions #zeldaRegisterBtn{
+  background:linear-gradient(180deg,#d9b45f 0%,#a9792c 100%)!important;
+  border:1px solid #795018!important;
+  color:#fff9e9!important;
+  box-shadow:inset 0 1px rgba(255,248,220,.42),0 3px 8px rgba(73,45,12,.24)!important;
+  text-shadow:0 1px 1px rgba(45,28,8,.35)!important;
+}
+body #tab-settings .zelda-account-panel .zelda-account-actions #zeldaLoginBtn{
+  background:linear-gradient(180deg,#f3dfaa 0%,#d1ad68 100%)!important;
+  border:1px solid #9a7134!important;
+  color:#49300f!important;
+  box-shadow:inset 0 1px rgba(255,250,230,.65),0 3px 7px rgba(73,45,12,.16)!important;
+  text-shadow:0 1px rgba(255,248,220,.35)!important;
+}
+body #tab-settings .zelda-account-panel .zelda-account-actions #zeldaRegisterBtn:hover,
+body #tab-settings .zelda-account-panel .zelda-account-actions #zeldaLoginBtn:hover{
+  filter:brightness(1.07) saturate(1.04)!important;
+  transform:translateY(-1px);
+}
+body #tab-settings .zelda-account-panel .zelda-account-actions .demo-btn:focus-visible{
+  outline:2px solid #f4d783!important;outline-offset:2px!important;
+}
+body #tab-settings .zelda-account-panel .zelda-credential-hint{
+  background:linear-gradient(135deg,#e9d39b 0%,#d3b36e 100%)!important;
+  border:1px solid #a77b36!important;
+  color:#503714!important;
+  box-shadow:inset 0 1px rgba(255,248,224,.55),0 2px 5px rgba(76,51,17,.10)!important;
+  text-decoration:none!important;
+  border-radius:8px!important;
+  padding:8px 10px!important;
+}
