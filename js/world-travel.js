@@ -24,7 +24,16 @@
   const pending=worldTravelState.pendingEncounter;
   const location=currentLocation();
   if(el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται: "+(location||"Άγνωστη περιοχή")+". Η εξερεύνηση είναι προαιρετική και τα βήματα διαδρομής δεν αφαιρούνται από την κύρια ιστορία.";
-  if(el.worldTravelDestination)el.worldTravelDestination.value=route?.to||el.worldTravelDestination.value;
+  if(el.worldTravelDestination){
+   if(worldTravelState.recovery&&!route){
+    el.worldTravelDestination.value=worldTravelState.recovery.destination;
+    el.worldTravelDestination.disabled=true;
+   }else{
+    el.worldTravelDestination.disabled=!!route;
+    el.worldTravelDestination.value=route?.to||el.worldTravelDestination.value;
+   }
+  }
+  if(worldTravelState.recovery&&!route&&el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται στο σπίτι του. Για να επιστρέψει στο "+worldTravelState.recovery.destination+" χρειάζεται να ολοκληρώσει διαδρομή 100 βημάτων. Η πρόοδος της ιστορίας διατηρείται." ;
   if(el.worldTravelStart){
    el.worldTravelStart.disabled=!!route||!!pending||busy;
    el.worldTravelStart.textContent=route?"ΔΙΑΔΡΟΜΗ ΣΕ ΕΞΕΛΙΞΗ":"ΕΝΑΡΞΗ ΔΙΑΔΡΟΜΗΣ";
