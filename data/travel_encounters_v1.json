@@ -20,7 +20,8 @@
     "Village of Outcasts",
     "Ice Palace",
     "Misery Mire",
-    "Ganon's Tower"
+    "Ganon's Tower",
+    "Pyramid Shop"
   ],
   "enemies": [
     {
@@ -102,5 +103,6 @@
     20
   ],
   "death_return_steps": 100,
-  "note": "Enemy identities and currency denominations are canonical SNES elements. Encounter frequency and the simple app combat modifiers are provisional balancing parameters and require playtesting."
+  "note": "Enemy identities and currency denominations are canonical SNES elements. Encounter frequency and the simple app combat modifiers are provisional balancing parameters and require playtesting.",
+  "notes": " Pyramid Shop is a route destination; no independently verified map coordinate is supplied."
 }
