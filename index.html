@@ -1456,6 +1456,49 @@
 
   </style>
 <link rel="stylesheet" href="./style.css?v=32" />
+
+<style>
+/* Settings use the same warm parchment surface as the Chronicle. */
+#tab-settings .zelda-account-panel,#tab-settings .reader-settings-panel{
+  color:#30210f!important;background:radial-gradient(circle at 20% 12%,rgba(255,255,255,.48),transparent 58%),linear-gradient(145deg,#fff2d1 0%,#ead5a4 58%,#d1b477 100%)!important;
+  border:2px solid #c69a43!important;border-radius:13px!important;
+  box-shadow:0 5px 13px rgba(0,0,0,.24),inset 0 0 0 1px rgba(255,250,222,.72),inset 0 0 16px rgba(112,75,25,.14)!important
+}
+#tab-settings .zelda-account-panel h3,#tab-settings .reader-settings-heading h3{color:#684719!important}
+#tab-settings .zelda-account-panel p,#tab-settings .reader-settings-heading p{color:#60451d!important}
+#tab-settings .zelda-account-kicker{color:#80571d!important}
+#tab-settings .zelda-account-panel label{color:#684719!important}
+#tab-settings .zelda-account-panel input,#tab-settings .zelda-credential-select{background:#fff7e5!important;color:#30210f!important;border:1px solid #b78a43!important}
+#tab-settings .zelda-account-status{background:rgba(255,255,255,.35)!important;color:#493315!important}
+#tab-settings .zelda-account-foot{color:#684719!important}
+#tab-settings .zelda-account-emblem{background:linear-gradient(145deg,#f8e6b9,#d8b979)!important;color:#684719!important}
+#tab-settings .reader-live-indicator{background:#e2edda!important;border-color:#78956b!important;color:#315b32!important}
+#tab-settings .reader-settings-layout{display:block!important}
+#tab-settings .reader-settings-controls{display:grid!important;grid-template-columns:1fr!important;gap:9px!important}
+#tab-settings .reader-choice-group{min-width:0;padding:7px 8px;border:1px solid rgba(140,96,35,.28);border-radius:9px;background:rgba(255,255,255,.25)}
+#tab-settings .reader-choice-label{display:block;margin:0 0 6px;color:#604018;font:700 11px/1.3 'Cinzel',Georgia,serif}
+#tab-settings .reader-choice-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#tab-settings .reader-choice-buttons.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tab-settings .reader-choice-buttons.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#tab-settings .reader-choice-buttons button{min-width:0;min-height:34px;padding:6px 3px;border:1px solid #a87a32;border-radius:7px;background:linear-gradient(180deg,#fff4d8,#e6ce9b);color:#513716;font:700 9px/1.2 'Cinzel',Georgia,serif;box-shadow:inset 0 1px rgba(255,255,255,.75);cursor:pointer}
+#tab-settings .reader-choice-buttons button.selected{background:linear-gradient(180deg,#315c39,#173b25);border-color:#d5ad59;color:#fff0c8;box-shadow:0 2px 6px rgba(0,0,0,.2),inset 0 1px rgba(255,239,177,.2)}
+#tab-settings .reader-choice-buttons button:focus-visible{outline:2px solid #315c39;outline-offset:2px}
+#tab-settings .reader-setting-row{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border:1px solid rgba(140,96,35,.28);border-radius:8px;background:rgba(255,255,255,.28);color:#513716;font-size:11px}
+#tab-settings .reader-setting-row input{width:18px;height:18px;accent-color:#315c39}
+#tab-settings .reader-reset-btn{min-height:34px;color:#fff0c8}
+#tab-settings .reader-preview-wrap{display:block!important;margin-top:10px;padding:9px;border:1px solid #b78a43;border-radius:10px;background:rgba(255,255,255,.2)}
+#tab-settings .reader-preview-top{color:#684719!important;font-size:9px}
+#tab-settings .reader-preview-page{padding:13px 12px;border:1px solid #b78a43;border-radius:7px;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.55),transparent 50%),linear-gradient(180deg,#f3e0b5,#dfc18a);color:#30210f;box-shadow:0 3px 9px rgba(0,0,0,.16)}
+#tab-settings .reader-preview-chapter{color:#80571d}
+#tab-settings .reader-preview-page h4{color:#4a3214}
+#tab-settings .reader-preview-caption{color:#684719}
+#tab-settings .settings-info-copy{color:#30210f!important}
+@media(max-width:520px){
+  #tab-settings .reader-choice-buttons button{font-size:8px;min-height:36px}
+  #tab-settings .reader-preview-wrap{display:block!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -1697,27 +1740,57 @@
       </section>
 
       <section class="reader-settings-panel" aria-labelledby="readerSettingsTitle">
-        <div class="reader-settings-heading"><div><h3 id="readerSettingsTitle">ΕΜΦΑΝΙΣΗ & ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ</h3><p>Οι αλλαγές εφαρμόζονται αμέσως και αποθηκεύονται σε αυτή τη συσκευή.</p></div><span class="reader-live-indicator">LIVE</span></div>
-        <div class="reader-settings-layout">
-          <div class="reader-settings-controls">
-            <label class="reader-setting-row"><span>Έντονα γράμματα</span><input id="readerBold" type="checkbox" checked></label>
-            <label class="reader-setting-field" for="readerTextSize"><span>Μέγεθος γραμμάτων</span><select id="readerTextSize"><option value="small">Μικρό</option><option value="normal" selected>Κανονικό</option><option value="large">Μεγάλο</option><option value="xlarge">Πολύ μεγάλο</option></select></label>
-            <label class="reader-setting-field" for="readerFont"><span>Γραφή κειμένου</span><select id="readerFont"><option value="serif" selected>Κλασική, σαν βιβλίο</option><option value="sans">Καθαρή, απλή γραφή</option></select></label>
-            <label class="reader-setting-field" for="readerTheme"><span>Εμφάνιση σελίδας</span><select id="readerTheme"><option value="parchment" selected>Περγαμηνή Zelda</option><option value="night">Νυχτερινή</option><option value="contrast">Υψηλή αντίθεση</option></select></label>
-            <label class="reader-setting-field" for="readerSpacing"><span>Απόσταση γραμμών</span><select id="readerSpacing"><option value="normal">Κανονική</option><option value="relaxed" selected>Άνετη</option><option value="wide">Μεγάλη</option></select></label>
-            <button type="button" class="demo-btn reader-reset-btn" id="readerReset">Επαναφορά εμφάνισης</button>
+        <div class="reader-settings-heading"><div><h3 id="readerSettingsTitle">ΕΜΦΑΝΙΣΗ & ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ</h3><p>Διάλεξε πώς θέλεις να διαβάζεις. Η αλλαγή φαίνεται αμέσως.</p></div><span class="reader-live-indicator">LIVE</span></div>
+        <div class="reader-settings-controls">
+          <div class="reader-choice-group" data-reader-group="size">
+            <div class="reader-choice-label">Μέγεθος γραμμάτων</div>
+            <div class="reader-choice-buttons" role="group" aria-label="Μέγεθος γραμμάτων">
+              <button type="button" data-reader-target="readerTextSize" data-value="small">Μικρό</button>
+              <button type="button" data-reader-target="readerTextSize" data-value="normal">Μεσαίο</button>
+              <button type="button" data-reader-target="readerTextSize" data-value="large">Μεγάλο</button>
+              <button type="button" data-reader-target="readerTextSize" data-value="xlarge">Πολύ μεγάλο</button>
+            </div>
+            <select id="readerTextSize" hidden aria-hidden="true" tabindex="-1"><option value="small">Μικρό</option><option value="normal" selected>Μεσαίο</option><option value="large">Μεγάλο</option><option value="xlarge">Πολύ μεγάλο</option></select>
           </div>
-          <div class="reader-preview-wrap">
-            <div class="reader-preview-top"><span>ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΒΙΒΛΙΟΥ</span><span>✧</span></div>
-            <article class="reader-preview-page">
-              <div class="reader-preview-chapter">ΚΕΦΑΛΑΙΟ Ι · ΤΟ ΚΑΛΕΣΜΑ</div>
-              <h4>Μια νύχτα στο Hyrule</h4>
-              <p class="reader-preview-content">Η βροχή χτυπούσε απαλά τη στέγη του μικρού σπιτιού, όταν ο Link άνοιξε τα μάτια του. Έξω, οι αστραπές φώτιζαν για μια στιγμή τα βουνά και τα δέντρα. Τότε, μια αχνή φωνή ακούστηκε μέσα στη νύχτα, σαν να ερχόταν από πολύ μακριά. Η Zelda ζητούσε βοήθεια και ο Link κατάλαβε πως αυτή δεν θα ήταν μια συνηθισμένη νύχτα.</p>
-              <div class="reader-preview-rule">✦ ✧ ✦</div>
-              <p class="reader-preview-choice">«Θα ακολουθήσω τη φωνή», σκέφτηκε ο Link.</p>
-            </article>
-            <div class="reader-preview-caption">Το δείγμα αλλάζει ζωντανά με τις επιλογές σου.</div>
+          <div class="reader-choice-group" data-reader-group="font">
+            <div class="reader-choice-label">Γραμματοσειρά</div>
+            <div class="reader-choice-buttons two" role="group" aria-label="Γραμματοσειρά">
+              <button type="button" data-reader-target="readerFont" data-value="serif">Κλασική</button>
+              <button type="button" data-reader-target="readerFont" data-value="sans">Απλή</button>
+            </div>
+            <select id="readerFont" hidden aria-hidden="true" tabindex="-1"><option value="serif" selected>Κλασική</option><option value="sans">Απλή</option></select>
           </div>
+          <div class="reader-choice-group" data-reader-group="theme">
+            <div class="reader-choice-label">Φόντο ανάγνωσης</div>
+            <div class="reader-choice-buttons three" role="group" aria-label="Φόντο ανάγνωσης">
+              <button type="button" data-reader-target="readerTheme" data-value="parchment">Περγαμηνή</button>
+              <button type="button" data-reader-target="readerTheme" data-value="night">Νυχτερινό</button>
+              <button type="button" data-reader-target="readerTheme" data-value="contrast">Αντίθεση</button>
+            </div>
+            <select id="readerTheme" hidden aria-hidden="true" tabindex="-1"><option value="parchment" selected>Περγαμηνή</option><option value="night">Νυχτερινό</option><option value="contrast">Αντίθεση</option></select>
+          </div>
+          <div class="reader-choice-group" data-reader-group="spacing">
+            <div class="reader-choice-label">Απόσταση γραμμών</div>
+            <div class="reader-choice-buttons three" role="group" aria-label="Απόσταση γραμμών">
+              <button type="button" data-reader-target="readerSpacing" data-value="normal">Κανονική</button>
+              <button type="button" data-reader-target="readerSpacing" data-value="relaxed">Άνετη</button>
+              <button type="button" data-reader-target="readerSpacing" data-value="wide">Μεγάλη</button>
+            </div>
+            <select id="readerSpacing" hidden aria-hidden="true" tabindex="-1"><option value="normal">Κανονική</option><option value="relaxed" selected>Άνετη</option><option value="wide">Μεγάλη</option></select>
+          </div>
+          <label class="reader-setting-row"><span>Έντονα γράμματα</span><input id="readerBold" type="checkbox" checked></label>
+          <button type="button" class="demo-btn reader-reset-btn" id="readerReset">Επαναφορά εμφάνισης</button>
+        </div>
+        <div class="reader-preview-wrap">
+          <div class="reader-preview-top"><span>ΖΩΝΤΑΝΗ ΠΡΟΕΠΙΣΚΟΠΗΣΗ</span><span>✧</span></div>
+          <article class="reader-preview-page">
+            <div class="reader-preview-chapter">ΚΕΦΑΛΑΙΟ Ι · ΤΟ ΚΑΛΕΣΜΑ</div>
+            <h4>Μια νύχτα στο Hyrule</h4>
+            <p class="reader-preview-content">Η βροχή χτυπούσε απαλά τη στέγη του μικρού σπιτιού, όταν ο Link άνοιξε τα μάτια του. Έξω, οι αστραπές φώτιζαν για μια στιγμή τα βουνά και τα δέντρα. Τότε, μια αχνή φωνή ακούστηκε μέσα στη νύχτα, σαν να ερχόταν από πολύ μακριά. Η Zelda ζητούσε βοήθεια και ο Link κατάλαβε πως αυτή δεν θα ήταν μια συνηθισμένη νύχτα.</p>
+            <div class="reader-preview-rule">✦ ✧ ✦</div>
+            <p class="reader-preview-choice">«Θα ακολουθήσω τη φωνή», σκέφτηκε ο Link.</p>
+          </article>
+          <div class="reader-preview-caption">Το κείμενο προσαρμόζεται στις επιλογές σου.</div>
         </div>
       </section>
       <div class="story-copy settings-info-copy" style="padding:6px 4px">
@@ -2580,11 +2653,28 @@
     controls.font.value=prefs.font;
     controls.theme.value=prefs.theme;
     controls.spacing.value=prefs.spacing;
+    const syncChoiceButtons=()=>{
+      document.querySelectorAll("[data-reader-target]").forEach(button=>{
+        const active=controls[({readerTextSize:"size",readerFont:"font",readerTheme:"theme",readerSpacing:"spacing"})[button.dataset.readerTarget]]?.value===button.dataset.value;
+        button.classList.toggle("selected",!!active);
+        button.setAttribute("aria-pressed",active?"true":"false");
+      });
+    };
     const save=()=>{
       const next={bold:controls.bold.checked,size:controls.size.value,font:controls.font.value,theme:controls.theme.value,spacing:controls.spacing.value};
       localStorage.setItem(READER_PREFS_KEY,JSON.stringify(next));
       applyReaderPrefs(next);
+      syncChoiceButtons();
     };
+    document.querySelectorAll("[data-reader-target]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const map={readerTextSize:"size",readerFont:"font",readerTheme:"theme",readerSpacing:"spacing"};
+        const control=controls[map[button.dataset.readerTarget]];
+        if(!control)return;
+        control.value=button.dataset.value;
+        save();
+      });
+    });
     Object.values(controls).forEach(control=>{
       control.addEventListener("input",save);
       control.addEventListener("change",save);
@@ -2597,8 +2687,10 @@
       controls.theme.value=defaultReaderPrefs.theme;
       controls.spacing.value=defaultReaderPrefs.spacing;
       applyReaderPrefs(defaultReaderPrefs);
+      syncChoiceButtons();
     });
     applyReaderPrefs(prefs);
+    syncChoiceButtons();
   }
   initializeReaderPreferences();
 
