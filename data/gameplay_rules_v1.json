@@ -92,7 +92,17 @@
       "chapter-gated Super Bomb"
     ],
     "persistence": "battleState in local guest save and authenticated cloud snapshot",
-    "balance_note": "Canonical SNES prices retained; the application has not yet implemented a complete magic-combat meter."
+    "balance_note": "Canonical SNES prices retained; the application has not yet implemented a complete magic-combat meter.",
+    "shop_catalog": "data/shop_catalog_v1.json",
+    "shop_runtime": "js/town-services.js",
+    "location_aware_shops": true,
+    "empty_bottle_required_for_bottled_goods": true,
+    "magic_power_state": true,
+    "consumable_capacity": {
+      "bottles": 4,
+      "bombs": 30,
+      "arrows": 30
+    }
   },
   "world_map": {
     "worlds": [
@@ -103,7 +113,18 @@
     "world_switch_uses_story_flags_and_verified_transitions": true,
     "route_geometry_requires_verified_map_nodes_and_connections": true,
     "real_world_steps_are_not_real_world_geolocation": true,
-    "unverified_coordinates_must_not_be_guessed": true
+    "unverified_coordinates_must_not_be_guessed": true,
+    "travel_runtime": "js/world-travel.js",
+    "route_step_cost": 2000,
+    "free_roam_destinations": [
+      "Kakariko Village",
+      "Eastern Hyrule",
+      "Village of Outcasts",
+      "Dark World"
+    ],
+    "story_progress_cost": "NONE",
+    "travel_progress": "Independent from main-story progress; accumulates across dates and persists to guest/cloud state.",
+    "verified_map_coordinates_only": true
   },
   "narrative": {
     "format": "illustrated_interactive_storybook",
@@ -136,6 +157,27 @@
     "modules": [
       "js/town-services.js",
       "data/shop_catalog_v1.json"
+    ]
+  },
+  "encounters": {
+    "runtime": "js/world-travel.js",
+    "catalog": "data/travel_encounters_v1.json",
+    "chance_percent": 20,
+    "chance_status": "PROVISIONAL_APPLICATION_BALANCE",
+    "combat_inputs": [
+      "current hearts",
+      "enemy difficulty",
+      "sword",
+      "shield",
+      "bow",
+      "optional bomb"
+    ],
+    "retreat": "Return to route origin without losing steps or story progress.",
+    "defeat": "Return to Link's House; preserve completed story and items; 100-step return route to the prior destination.",
+    "reward_currency_denominations": [
+      1,
+      5,
+      20
     ]
   }
 }
