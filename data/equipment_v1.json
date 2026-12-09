@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "BALANCE_TEST_REQUIRED",
+  "scope": "application_bonus_upgrades_only",
+  "wear_starts_after_consecutive_inactive_days": 3,
+  "wear_percent_per_inactive_day": null,
+  "successful_daily_goal_pauses_wear": true,
+  "zero_durability_downgrades_one_tier": true,
+  "permanent_story_items_never_decay": true,
+  "upgrades": [],
+  "note": "No bonus upgrade item or decay rate is enabled until its gameplay effect and daily wear rate have been play-tested. Do not apply durability to canonical story items."
+}
