@@ -1469,7 +1469,48 @@
     #tab-settings .reader-setting-field select{max-width:60%}
   }
 
-  </style>
+  
+  /* FIXED TOP BRAND BAR — stays visible like the bottom navigation. */
+  @media (max-width: 600px) {
+    .top-header {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      min-height: calc(118px + env(safe-area-inset-top));
+      margin: 0 !important;
+      padding: max(7px, env(safe-area-inset-top)) 10px 7px;
+      align-items: stretch;
+      background: linear-gradient(180deg, #07140f 0%, #0b1c18 88%, rgba(9,24,19,.98) 100%);
+      border-bottom: 1px solid rgba(215,156,53,.42);
+      box-shadow: 0 5px 16px rgba(0,0,0,.48);
+      z-index: 60;
+    }
+    .app-shell {
+      padding-top: calc(126px + env(safe-area-inset-top)) !important;
+    }
+    .top-header .emblem-plaque,
+    .top-header .subtitle-box {
+      min-height: 104px;
+    }
+  }
+  @media (max-height: 720px) and (max-width: 600px) {
+    .top-header {
+      min-height: calc(96px + env(safe-area-inset-top));
+      padding-top: max(5px, env(safe-area-inset-top));
+      padding-bottom: 5px;
+    }
+    .top-header .emblem-plaque,
+    .top-header .subtitle-box {
+      min-height: 82px;
+    }
+    .app-shell {
+      padding-top: calc(104px + env(safe-area-inset-top)) !important;
+    }
+  }
+
+</style>
 <link rel="stylesheet" href="./style.css?v=32" />
 
 <style>
