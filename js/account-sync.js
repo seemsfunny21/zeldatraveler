@@ -68,7 +68,7 @@
             const travelAmount=Math.min(remaining,travelTarget-travelProgress);
             travel.progress=travelProgress+travelAmount;sideQuestTravelProgressById[key]=travel;
             remaining-=travelAmount;appliedToday+=travelAmount;
-            if(travel.progress>=travelTarget&&travel.to){currentAdventureLocation=travel.to;localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);}
+            // Side-quest travel is tracked independently; keep the main-story location unchanged.
             localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
             localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify({...zeldaAppliedByDate,[date]:appliedToday}));
             queueGameStateSave();renderMissions();
