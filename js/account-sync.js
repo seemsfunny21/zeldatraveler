@@ -230,7 +230,7 @@
     try{
       const data=await window.zeldaActivityRequest(action,{name,credential,credentialType},"");
       if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");
-      const rememberDevice=window.confirm("Να θυμάται αυτή η συσκευή τον λογαριασμό σου;\n\nΑν επιλέξεις OK, θα αποθηκευτεί το ασφαλές διακριτικό σύνδεσης και το όνομά σου για αυτόματη είσοδο. Το PIN/ο κωδικός σου δεν αποθηκεύεται. Αν επιλέξεις Άκυρο, η σύνδεση θα ισχύει μόνο σε αυτή την καρτέλα.");
+      const rememberDevice=await window.askZeldaRememberDevice();
       setZeldaPlayerToken(data.playerToken,rememberDevice);
       if(rememberDevice)rememberZeldaPlayer(data.player?.name||name);
       document.getElementById("zeldaPlayerPin").value="";
@@ -241,10 +241,11 @@
     }
     catch(error){status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
   }
+  window.zeldaAccountSubmit=zeldaAccountSubmit;
   const zeldaLoginButton=document.getElementById("zeldaLoginBtn");
   if(zeldaLoginButton&&!zeldaLoginButton.dataset.loginHandlerBound){
     zeldaLoginButton.dataset.loginHandlerBound="1";
-    zeldaLoginButton.addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
+    zeldaLoginButton.addEventListener("click",()=>window.openZeldaLoginDialog?.());
   }
   async function initializeZeldaPlayer(){
     const token=getZeldaPlayerToken();
