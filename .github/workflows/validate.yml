@@ -31,6 +31,7 @@ jobs:
           node --check js/register-wizard.js
           node --check js/account-dialogs.js
           node --check js/item-details.js
+          node --test tests/*.test.js
           node <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
