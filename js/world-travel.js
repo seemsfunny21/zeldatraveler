@@ -1,7 +1,7 @@
 (function(){
  "use strict";
  const panel=document.getElementById("worldTravelPanel");
- const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterText","travelEncounterResult","travelFightBtn","travelBombBtn","travelRetreatBtn"];
+ const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterText","travelEncounterResult","travelFightBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelRetreatBtn"];
  const el=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
  let config=null;
  let busy=false;
@@ -37,8 +37,10 @@
    el.travelEncounterCard.hidden=!pending;
    if(pending){
     el.travelEncounterTitle.textContent="ΕΧΘΡΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
-    el.travelEncounterText.textContent="Ο Link συνάντησε "+pending.name+" στη διαδρομή από "+pending.origin+" προς "+pending.destination+". Δυσκολία "+pending.difficulty+"/5. Μπορεί να πολεμήσει, να χρησιμοποιήσει μία βόμβα για πλεονέκτημα ή να υποχωρήσει.";
+    el.travelEncounterText.textContent="Ο Link συνάντησε "+pending.name+" στη διαδρομή από "+pending.origin+" προς "+pending.destination+". Δυσκολία "+pending.difficulty+"/5. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος ή μέλισσα για πλεονέκτημα ή να υποχωρήσει.";
     el.travelBombBtn.disabled=Number(battleState.bombs||0)<1;
+    el.travelArrowBtn.disabled=Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow");
+    el.travelBeeBtn.disabled=Number(battleState.bees||0)<1;
     el.travelFightBtn.disabled=false;
     el.travelRetreatBtn.disabled=false;
    }
@@ -137,6 +139,14 @@
    if(Number(battleState.bombs||0)<1)return;
    battleState.bombs=Math.max(0,battleState.bombs-1);
    chance+=Number(config.combat.bomb_bonus)||20;
+  }else if(action==="arrow"){
+   if(Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow"))return;
+   battleState.arrows=Math.max(0,battleState.arrows-1);
+   chance+=Number(config.combat.arrow_bonus)||15;
+  }else if(action==="bee"){
+   if(Number(battleState.bees||0)<1)return;
+   battleState.bees=Math.max(0,battleState.bees-1);
+   chance+=Number(config.combat.bee_bonus)||20;
   }
   chance=Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(chance)));
   const won=Math.random()*100<chance;
@@ -171,6 +181,8 @@
  if(el.worldTravelStart)el.worldTravelStart.addEventListener("click",startRoute);
  if(el.travelFightBtn)el.travelFightBtn.addEventListener("click",()=>resolveEncounter("fight"));
  if(el.travelBombBtn)el.travelBombBtn.addEventListener("click",()=>resolveEncounter("bomb"));
+ if(el.travelArrowBtn)el.travelArrowBtn.addEventListener("click",()=>resolveEncounter("arrow"));
+ if(el.travelBeeBtn)el.travelBeeBtn.addEventListener("click",()=>resolveEncounter("bee"));
  if(el.travelRetreatBtn)el.travelRetreatBtn.addEventListener("click",()=>resolveEncounter("retreat"));
  fetch("./data/travel_encounters_v1.json").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
   config=data;
