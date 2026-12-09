@@ -1,0 +1,72 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = file => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
+const json = file => JSON.parse(read(file));
+
+test('every shop can be reached from a configured travel destination', () => {
+  const travel = json('data/travel_encounters_v1.json');
+  const shops = json('data/shop_catalog_v1.json');
+  for (const shop of shops.shops) {
+    assert.ok(
+      shop.locations.some(location => travel.world_locations.includes(location)),
+      `Shop "${shop.id}" has no reachable destination`
+    );
+  }
+});
+
+test('every configured travel destination is selectable in the map UI', () => {
+  const travel = json('data/travel_encounters_v1.json');
+  const html = read('index.html');
+  const selector = html.match(/<select id="worldTravelDestination"[\s\S]*?<\/select>/);
+  assert.ok(selector, 'Travel destination selector exists');
+  for (const location of travel.world_locations) {
+    assert.ok(selector[0].includes(`value="${location}"`), `Missing destination option: ${location}`);
+  }
+});
+
+test('unverified legacy map percentages are not presented as canonical coordinates', () => {
+  const map = json('data/world_map_nodes_v1.json');
+  const story = read('js/story-engine.js');
+  assert.equal(map.status, 'LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED');
+  assert.match(story, /roamingLocation\?null/);
+  assert.match(story, /Δεν υπάρχει επαληθευμένη θέση στον χάρτη/);
+});
+
+test('new gameplay systems are included in versioned local and cloud state', () => {
+  const game = read('js/game-state.js');
+  assert.match(game, /schemaVersion:\s*7/);
+  for (const key of ['bonusEquipmentState', 'dailyAdventureState', 'worldTravelState', 'battleState']) {
+    assert.ok(game.includes(key), `Missing persisted game-state key: ${key}`);
+  }
+});
+
+test('travel and recovery rules are wired to the configured step costs', () => {
+  const travel = json('data/travel_encounters_v1.json');
+  const source = read('js/world-travel.js');
+  assert.equal(travel.travel_step_cost, 2000);
+  assert.equal(travel.death_return_steps, 100);
+  for (const fn of ['startRoute', 'finishRoute', 'updateFromRows', 'resolveEncounter']) {
+    assert.match(source, new RegExp(`function ${fn}\\s*\\(`), `Missing travel flow: ${fn}`);
+  }
+});
+
+test('all encounter actions have a visible control and event handler', () => {
+  const html = read('index.html');
+  const source = read('js/world-travel.js');
+  const controls = {
+    travelFightBtn: 'fight',
+    travelBombBtn: 'bomb',
+    travelArrowBtn: 'arrow',
+    travelBeeBtn: 'bee',
+    travelGoldenBeeBtn: 'goldenbee',
+    travelMagicBtn: 'magic',
+    travelRetreatBtn: 'retreat'
+  };
+  for (const [id, action] of Object.entries(controls)) {
+    assert.ok(html.includes(`id="${id}"`), `Missing encounter control: ${id}`);
+    assert.ok(source.includes(`resolveEncounter("${action}")`), `Missing encounter handler: ${action}`);
+  }
+});
