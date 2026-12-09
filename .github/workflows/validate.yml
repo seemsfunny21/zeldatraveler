@@ -23,6 +23,8 @@ jobs:
           node --check js/account-sync.js
           node --check js/game-state.js
           node --check js/quests-inventory.js
+          node --check js/equipment-system.js
+          node --check js/daily-bonus.js
           node --check js/register-wizard.js
           node --check js/account-dialogs.js
           node --check js/item-details.js
@@ -41,7 +43,7 @@ jobs:
           if (/\sstyle\s*=/i.test(html)) fail('Inline style attribute found in index.html.');
 
           const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
-          if (scripts.length !== 7) fail(`Expected 7 external scripts, found ${scripts.length}.`);
+          if (scripts.length !== 9) fail(`Expected 9 external scripts, found ${scripts.length}.`);
           for (const src of scripts) {
             const localPath = src.split('?')[0].replace(/^\.\//, '');
             if (!fs.existsSync(localPath)) fail(`Missing script file: ${src}`);
