@@ -5369,3 +5369,58 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   .nav-btn {padding-left:0!important;padding-right:0!important}
   .nav-icon {width:18px!important;height:18px!important}
 }
+
+
+/* SETTINGS 1 — use the exact green/gold palette of the Map progress panels. */
+#tab-settings1 .settings1-progress-card,
+#tab-settings1 .zelda-account-panel,
+#tab-settings1 .zelda-register-dialog,
+#tab-settings1 .account-dialog-panel {
+  background:linear-gradient(180deg,#41663b 0%,#24482c 52%,#15341f 100%)!important;
+  border:2px solid #e1bf65!important;
+  border-radius:10px!important;
+  box-shadow:0 5px 12px rgba(0,0,0,.5),inset 0 1px rgba(255,245,200,.22)!important;
+  color:#fff2c9!important;
+}
+#tab-settings1 .settings1-progress-heading {border-color:rgba(225,191,101,.55)!important}
+#tab-settings1 .settings1-progress-emblem {
+  background:linear-gradient(180deg,#527746 0%,#315b35 48%,#183b24 100%)!important;
+  border-color:#e1bf65!important;
+}
+#tab-settings1 .account-intro-card,
+#tab-settings1 .zelda-account-status {
+  background:linear-gradient(180deg,#315b35 0%,#183b24 100%)!important;
+  border:1px solid #e1bf65!important;
+  color:#fff2c9!important;
+}
+#tab-settings1 .account-entry-actions button,
+#tab-settings1 .zelda-account-actions-active button,
+#tab-settings1 .zelda-activity-link,
+#tab-settings1 .account-action-primary,
+#tab-settings1 .account-action-secondary,
+#tab-settings1 .zelda-wizard-primary,
+#tab-settings1 .zelda-wizard-secondary,
+#tab-settings1 .account-dialog-primary,
+#tab-settings1 .account-dialog-secondary {
+  background:linear-gradient(180deg,#527746 0%,#315b35 48%,#183b24 100%)!important;
+  border:1.5px solid #e1bf65!important;
+  color:#fff2c9!important;
+  box-shadow:0 3px 8px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.15)!important;
+}
+#tab-settings1 .account-entry-actions button strong,
+#tab-settings1 .account-entry-actions button small,
+#tab-settings1 .account-entry-actions button>b,
+#tab-settings1 .zelda-account-panel :is(h3,strong,.zelda-account-kicker),
+#tab-settings1 .zelda-register-dialog :is(h3,label,.zelda-wizard-top),
+#tab-settings1 .account-dialog-panel :is(h3,.account-dialog-eyebrow) {color:#fff2c6!important}
+#tab-settings1 .zelda-account-panel :is(p,small,label,.zelda-account-foot,.zelda-account-status),
+#tab-settings1 .zelda-register-dialog :is(p,small),
+#tab-settings1 .account-dialog-panel :is(p,label) {color:#e7d5a4!important}
+#tab-settings1 .zelda-account-panel :is(input,select),
+#tab-settings1 .zelda-register-dialog :is(input,select),
+#tab-settings1 .account-dialog-panel :is(input,select) {
+  background:linear-gradient(145deg,#214b35 0%,#153a29 58%,#0d2b1e 100%)!important;
+  border:1px solid #e1bf65!important;
+  color:#fff2c9!important;
+}
+#tab-settings1 .account-dialog-panel select option {background:#153a29;color:#fff2c9}
