@@ -69,7 +69,9 @@
       }else if(milestone===25){
         battleState.maxArrows=Math.min(70,(Number(battleState.maxArrows)||30)+5);
       }else if(milestone===40){
-        if(Number(battleState.bottles||0)<4)battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
+        if(Number(battleState.bottles||0)>Number(battleState.fairies||0)+Number(battleState.bees||0)+Number(battleState.goldenBees||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0)&&Number(battleState.goldenBees||0)<1){
+          battleState.goldenBees=1;
+        }else if(Number(battleState.bottles||0)<4)battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
         else battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
       }
       changed=true;
