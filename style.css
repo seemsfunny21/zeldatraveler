@@ -5248,3 +5248,15 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page {
 html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reader-preview-content,.reader-preview-choice,.reader-preview-chapter) {
   color:#000!important;
 }
+
+/* Story choice confirmation: same gold parchment dialog language as item details. */
+.story-choice-confirm-overlay{z-index:10020}
+.story-choice-confirm-panel{width:min(100%,390px);text-align:center;padding:20px 18px 18px}
+.story-choice-confirm-emblem{width:48px;height:48px;margin:2px auto 12px;display:grid;place-items:center;border:1.5px solid #a97829;border-radius:50%;background:radial-gradient(circle,#fff0b8,#d4a449);color:#80520e;font:900 27px Cinzel,serif;box-shadow:inset 0 0 10px #8a5a1833,0 3px 8px #69400b44}
+.story-choice-confirm-copy{font-size:14px;line-height:1.65;text-align:center}
+.story-choice-confirm-copy p{margin:0}
+.story-choice-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.story-choice-confirm-actions button{min-height:43px;border:1.5px solid #80551c;border-radius:10px;font:900 11px Cinzel,serif;letter-spacing:.5px;cursor:pointer;box-shadow:0 3px 8px #69400b33}
+.story-choice-confirm-yes{background:linear-gradient(#fff0bd,#c9943b);color:#38220a}
+.story-choice-confirm-cancel{background:linear-gradient(#f9e9c5,#d8bd83);color:#49300f}
+.story-choice-confirm-actions button:focus-visible{outline:2px solid #fff8d5;outline-offset:3px}
