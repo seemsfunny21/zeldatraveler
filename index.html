@@ -1572,10 +1572,14 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
 .app-shell.map-mode>main.parchment-panel{display:none!important}
 /* Inventory reference image with per-item acquisition glow. */
 .inventory-art-board{position:relative;width:100%;max-width:565px;margin:12px auto 5px;aspect-ratio:565/351;border:2px solid #b9852f;border-radius:12px;overflow:hidden;background:#050505;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,230,150,.25)}
-.inventory-art-board>img{display:block;width:100%;height:100%;object-fit:contain;position:relative;z-index:1}
+.inventory-art-board>img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;z-index:1;opacity:0;filter:brightness(0)}
 .inventory-art-lights{position:absolute;inset:0;z-index:2;pointer-events:none}
-.inventory-art-light{position:absolute;display:block;border-radius:50%;opacity:.18;transition:opacity .25s ease,filter .25s ease;filter:blur(7px);box-shadow:0 0 5px 3px rgba(255,255,255,.05)}
+.inventory-art-light{position:absolute;display:block;border-radius:50%;opacity:0;transition:opacity .25s ease,filter .25s ease;filter:blur(7px);box-shadow:0 0 5px 3px rgba(255,255,255,.05)}
 .inventory-art-light.lit{opacity:.9;filter:blur(5px);box-shadow:0 0 10px 5px rgba(255,226,113,.9),0 0 22px 9px rgba(83,235,157,.45);background:rgba(255,235,135,.13)}
+.inventory-art-item{position:absolute;display:flex;align-items:center;justify-content:center;transition:opacity .3s ease,filter .3s ease,transform .3s ease}
+.inventory-art-item svg{width:100%;height:100%;max-width:42px;max-height:42px;overflow:visible}
+.inventory-art-item.veiled{opacity:.16;filter:grayscale(1) brightness(.42) blur(2.5px)}
+.inventory-art-item.revealed{opacity:1;filter:drop-shadow(0 0 5px rgba(255,218,112,.7));transform:scale(1.04)}
 .inventory-art-legend{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 10px;color:#e8d4a9;font-size:10px}
 .inventory-legend-lit,.inventory-legend-dim{width:9px;height:9px;border-radius:50%;display:inline-block}
 .inventory-legend-lit{background:#ffe27a;box-shadow:0 0 8px #f4d45f}
@@ -1803,12 +1807,12 @@ body.reader-underline #tab-settings .reader-preview-choice{
         <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
       </div>
       <div class="inv-wrapper">
-        <p class="inventory-intro">Η συλλογή του Link. Όσα έχεις αποκτήσει φωτίζονται πάνω στην αυθεντική εικόνα του inventory.</p>
+        <p class="inventory-intro">Η συλλογή του Link. Τα αντικείμενα αποκαλύπτονται καθώς τα αποκτάς στην περιπέτεια.</p>
         <div class="inventory-art-board" id="inventoryArtBoard" aria-label="Συλλογή αντικειμένων του Link">
           <img src="./assets/inventory_pixel.jpg" alt="Το inventory του Link με αντικείμενα, μενταγιόν, κρυστάλλους και εξοπλισμό" />
           <div class="inventory-art-lights" id="inventoryArtLights" aria-hidden="true"></div>
         </div>
-        <div class="inventory-art-legend"><span class="inventory-legend-lit"></span> Αποκτήθηκε <span class="inventory-legend-dim"></span> Δεν έχει αποκτηθεί</div>
+        
         <div class="unlocked-strip" id="unlockedItemsStrip"></div>
       </div>
     </div>
@@ -3581,7 +3585,11 @@ body.reader-underline #tab-settings .reader-preview-choice{
     if(!layer)return;
     layer.innerHTML=inventoryArtSlots.map(([item,x,y,w,h])=>{
       const unlocked=hasUnlockedItem(item);
-      return '<span class="inventory-art-light '+(unlocked?'lit':'')+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%" title="'+escapeHtml(item)+(unlocked?' · αποκτήθηκε':' · δεν αποκτήθηκε')+'"></span>';
+      const rightSide=x>=70;
+      const visible=unlocked||rightSide;
+      const icon=visible?getInventoryItemIcon(item):"";
+      return (unlocked?'<span class="inventory-art-light lit" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"></span>':'')+
+        (visible?'<span class="inventory-art-item '+(unlocked?'revealed':'veiled')+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%" title="'+escapeHtml(item)+(unlocked?' · αποκτήθηκε':' · κλειδωμένο')+'">'+icon+'</span>':'');
     }).join("");
   }
   function renderInventory(){
