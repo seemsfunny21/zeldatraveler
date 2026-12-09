@@ -559,20 +559,6 @@
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
         const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),text:cleanStoryChoiceText(match[1]),requires_side_quest:/\(Side Quest\)/i.test(match[1])}));
         const narrativeText=choiceMatch?rawSectionText.slice(0,choiceMatch.index).trim():rawSectionText;
-        // Real-world walking milestones follow the user's canonical adventure rules:
-        // chapter 1 opens with a zero-step decision, then 100 to the castle,
-        // 50 to enter the dungeon, 50 for the item, 50 for the Big Key,
-        // and 100 to reach the boss. Later dungeons repeat 100/50/50/50/100.
-        const sectionIndex=Number(match[2]);
-        const stepTarget=chapter===1&&sectionIndex===1?0:
-          sectionIndex===1?100:
-          sectionIndex===5?100:50;
-        const stepTitle=stepTarget===0?"Εισαγωγή και επιλογή πορείας":
-          sectionIndex===1?"Διαδρομή προς το dungeon":
-          sectionIndex===2?"Είσοδος στο dungeon":
-          sectionIndex===3?"Εύρεση αντικειμένου":
-          sectionIndex===4?"Εύρεση Μεγάλου Κλειδιού":
-          "Πορεία προς τον αρχηγό";
         const scene={
           id:"book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(index+1).padStart(2,"0"),
           chapter,
@@ -583,8 +569,8 @@
           story:cleanStoryNarrative(narrativeText),
           choices,
           objective:"",
-          step_target:stepTarget,
-          step_stages:stepTarget?[{title:stepTitle,target:stepTarget}]:[],
+          step_target:5000,
+          step_stages:[{title:"Πρόοδος ενότητας",target:5000}],
           boss_encounter:bossIds.length>0,
           chapter_end:last,
           image_caption:heading.line
