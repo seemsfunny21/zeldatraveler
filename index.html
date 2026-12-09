@@ -5302,7 +5302,7 @@ body.reader-theme-contrast #tab-settings .reader-choice-buttons button:not(.sele
     <h3 class="item-detail-heading" id="itemDetailTitle">Πληροφορίες αντικειμένου</h3>
     <div class="item-detail-layout">
       <div class="item-detail-art" id="itemDetailArt"></div>
-      <div class="item-detail-copy"><p id="itemDetailDescription"></p><p id="itemDetailUse"></p><div class="item-detail-meta" id="itemDetailLocation"></div><span class="item-detail-state" id="itemDetailState"></span></div>
+      <div class="item-detail-copy"><p id="itemDetailDescription"></p><div class="item-detail-meta" id="itemDetailLocation"></div><span class="item-detail-state" id="itemDetailState"></span></div>
     </div>
   </section>
 </div>
@@ -5368,7 +5368,6 @@ body.reader-theme-contrast #tab-settings .reader-choice-buttons button:not(.sele
   document.getElementById("itemDetailTitle").textContent=data[0]||name;
   document.getElementById("itemDetailArt").innerHTML=card.querySelector(".inventory-item-art")?.innerHTML||"";
   document.getElementById("itemDetailDescription").textContent=data[1];
-  document.getElementById("itemDetailUse").textContent=data[2];
   document.getElementById("itemDetailLocation").textContent=data[3]||"Αντικείμενο συλλογής του Link.";
   const unlocked=card.classList.contains("unlocked"),state=document.getElementById("itemDetailState");
   state.textContent=unlocked?"ΑΠΟΚΤΗΘΗΚΕ":"ΑΚΟΜΗ ΚΛΕΙΔΩΜΕΝΟ";state.classList.toggle("unlocked",unlocked);
@@ -5377,5 +5376,54 @@ body.reader-theme-contrast #tab-settings .reader-choice-buttons button:not(.sele
  });
 })();
 </script>
+
+<style id="zt-final-gold-registration-fields">
+/* Registration/login fields: use the same warm gold parchment as the settings page. */
+#tab-settings .zelda-account-panel input,
+#tab-settings .zelda-account-panel select,
+#tab-settings .zelda-account-panel .zelda-credential-select{
+  background:linear-gradient(145deg,#f6e5bb 0%,#e9ce91 58%,#d9b66f 100%)!important;
+  color:#34230e!important;
+  border:1.5px solid #a97932!important;
+  box-shadow:inset 0 1px 0 rgba(255,248,220,.75),inset 0 2px 5px rgba(100,65,17,.12),0 2px 5px rgba(0,0,0,.12)!important;
+  caret-color:#523711!important;
+}
+#tab-settings .zelda-account-panel input::placeholder{
+  color:#765a31!important;opacity:1!important;
+}
+#tab-settings .zelda-account-panel input:focus,
+#tab-settings .zelda-account-panel select:focus{
+  outline:2px solid rgba(218,178,91,.55)!important;
+  border-color:#6f4a19!important;
+}
+#tab-settings .zelda-wizard-step input,
+#tab-settings .zelda-wizard-step select{
+  background:linear-gradient(145deg,#f6e5bb 0%,#e9ce91 58%,#d9b66f 100%)!important;
+  color:#34230e!important;
+  border:1.5px solid #a97932!important;
+  box-shadow:inset 0 1px 0 rgba(255,248,220,.75),inset 0 2px 5px rgba(100,65,17,.12),0 2px 5px rgba(0,0,0,.12)!important;
+  caret-color:#523711!important;
+}
+#tab-settings .zelda-wizard-step input::placeholder{
+  color:#765a31!important;opacity:1!important;
+}
+#tab-settings .zelda-wizard-step input:focus,
+#tab-settings .zelda-wizard-step select:focus{
+  outline:2px solid rgba(218,178,91,.55)!important;border-color:#6f4a19!important;
+}
+/* Keep readable dark text on the gold controls in every reading theme. */
+body.reader-theme-night #tab-settings .zelda-account-panel input,
+body.reader-theme-night #tab-settings .zelda-account-panel select,
+body.reader-theme-night #tab-settings .zelda-wizard-step input,
+body.reader-theme-night #tab-settings .zelda-wizard-step select,
+body.reader-theme-contrast #tab-settings .zelda-account-panel input,
+body.reader-theme-contrast #tab-settings .zelda-account-panel select,
+body.reader-theme-contrast #tab-settings .zelda-wizard-step input,
+body.reader-theme-contrast #tab-settings .zelda-wizard-step select{
+  background:linear-gradient(145deg,#f6e5bb 0%,#e9ce91 58%,#d9b66f 100%)!important;
+  color:#34230e!important;border-color:#a97932!important;
+}
+</style>
+
 </body>
 </html>
