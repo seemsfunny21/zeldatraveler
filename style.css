@@ -1,3 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;
+
 /* Zelda Traveler — visual edition v2
    Presentation-only overrides. Gameplay, progression, storage and sync stay unchanged. */
 :root {
@@ -612,7 +615,8 @@ body {
 
 
 /* V3 — Legendary Journey parchment / navy / wood visual system */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=EB+Garamond:wght@400;500;600;700;800&display=swap');
+
+700;800;900&family=EB+Garamond:wght@400;500;600;700;800&display=swap');
 
 :root {
   --zt-night:#081321;
@@ -1889,7 +1893,8 @@ button{
 }
 
 /* Extracted from the original index.html — base stylesheet, step 1. */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=EB+Garamond:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+700;800;900&family=EB+Garamond:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 
   :root {
     --bg-night: #081512;
