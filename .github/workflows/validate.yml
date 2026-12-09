@@ -16,6 +16,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Validate JavaScript syntax and app structure
         run: |
           node --check js/activity-steps.js
@@ -72,3 +76,5 @@ jobs:
           if (process.exitCode) process.exit(process.exitCode);
           console.log('HTML structure, linked assets, JavaScript syntax and data JSON: OK');
           NODE
+      - name: Run browser gameplay smoke test
+        run: node tests/browser-smoke.mjs
