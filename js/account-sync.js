@@ -107,6 +107,8 @@
     const form=document.getElementById("zeldaAccountForm"),active=document.getElementById("zeldaAccountActive"),status=document.getElementById("zeldaAccountStatus");
     if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);localStorage.setItem("zeldaTravelerActivePlayerName",String(player.name||"Παίκτης"));form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+(player.name||"Παίκτης");status.textContent="Ο λογαριασμός σου είναι ενεργός. Η πρόοδος και τα βήματά σου συνδέονται με αυτόν τον λογαριασμό.";}
     else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");localStorage.removeItem("zeldaTravelerActivePlayerName");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή. Κάνε εγγραφή ή σύνδεση για ασφαλή αποθήκευση και συγχρονισμό σε άλλες συσκευές.";}
+    const recoveryButton=document.getElementById("zeldaRestoreConflictBtn");
+    if(recoveryButton)recoveryButton.hidden=!localStorage.getItem("zeldaTravelerConflictBackupV1");
     if(goalDisplay)goalDisplay.textContent=getZeldaDisplayName();
     renderMissions();
     renderChapterAccessGate(STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter || 1))[storySceneIndex]);
@@ -292,6 +294,7 @@
   document.getElementById("chapterGateReplayBtn").addEventListener("click",()=>replayZeldaFirstChapter());
   document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>window.openZeldaRegisterWizard?.());
+  document.getElementById("zeldaRestoreConflictBtn").addEventListener("click",()=>window.restoreZeldaConflictSnapshot?.());
   document.getElementById("zeldaResetProgressBtn").addEventListener("click",()=>resetZeldaGameProgress());
   const zeldaLogoutButton=document.getElementById("zeldaLogoutBtn");
   zeldaLogoutButton.addEventListener("click",async()=>{
