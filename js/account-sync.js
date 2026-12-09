@@ -292,7 +292,7 @@
   document.getElementById("chapterGateReplayBtn").addEventListener("click",()=>replayZeldaFirstChapter());
   document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>window.openZeldaRegisterWizard?.());
-  document.getElementById("zeldaResetProgressBtn").addEventListener("click", resetZeldaGameProgress);
+  document.getElementById("zeldaResetProgressBtn").addEventListener("click",()=>resetZeldaGameProgress());
   const zeldaLogoutButton=document.getElementById("zeldaLogoutBtn");
   zeldaLogoutButton.addEventListener("click",async()=>{
     if(zeldaLogoutButton.disabled)return;
