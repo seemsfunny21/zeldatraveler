@@ -57,11 +57,15 @@
       "Skull Woods":[24,29],"Village of Outcasts":[20,53],"Ice Palace":[78,29],
       "Misery Mire":[18,78],"Ganon's Tower":[52,48]
     };
-    const point=window.ZeldaWorldMapNodes?.getPoint(location)||mapPoints[location]||mapPoints[darkWorld?(chapterLocations[chapter]||"Dark World"):"Link's House"];
-    if(linkMarker && point){
-      linkMarker.style.left=point[0]+"%";
-      linkMarker.style.top=point[1]+"%";
-      linkMarker.hidden=false;
+    const point=window.ZeldaWorldMapNodes?.getPoint(location)||mapPoints[location]||(roamingLocation?null:mapPoints[darkWorld?(chapterLocations[chapter]||"Dark World"):"Link's House"]);
+    if(linkMarker){
+      if(point){
+        linkMarker.style.left=point[0]+"%";
+        linkMarker.style.top=point[1]+"%";
+        linkMarker.hidden=false;
+      }else{
+        linkMarker.hidden=true;
+      }
     }
     if(mapPositionStatus){
       const chapterScenes=STORY_SCENES.filter(scene=>Number(scene.chapter)===chapter);
@@ -79,7 +83,7 @@
         origin=locationAt(chapter-1,Math.max(0,previousChapterScenes.length-1));
       }
       mapPositionStatus.textContent=worldTravelState?.isFreeRoam
-        ? "Ο Link εξερευνά την περιοχή: "+location
+        ? "Ο Link εξερευνά την περιοχή: "+location+(point?"":" · Δεν υπάρχει επαληθευμένη θέση στον χάρτη για αυτό το σημείο.")
         : origin===location
           ? "Ο Link βρίσκεται στην τοποθεσία: "+location
           : "Ο Link μετακινείται από "+origin+" προς "+location;
