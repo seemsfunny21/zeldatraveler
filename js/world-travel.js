@@ -1,0 +1,175 @@
+(function(){
+ "use strict";
+ const panel=document.getElementById("worldTravelPanel");
+ const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterText","travelEncounterResult","travelFightBtn","travelBombBtn","travelRetreatBtn"];
+ const el=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
+ let config=null;
+ let busy=false;
+ const validDate=value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||""));
+ const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+ const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
+ function persist(){
+  localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
+  localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation||"");
+  if(typeof queueGameStateSave==="function")queueGameStateSave();
+ }
+ function getEarned(row){
+  const date=String(row.activity_date||"");
+  const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate?.[date])||0));
+  return Math.max(0,Math.floor(Number(row.steps)||0)-baseline);
+ }
+ function render(){
+  if(!panel||!config)return;
+  const route=worldTravelState.route;
+  const pending=worldTravelState.pendingEncounter;
+  const location=currentLocation();
+  if(el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται: "+(location||"Άγνωστη περιοχή")+". Η εξερεύνηση είναι προαιρετική και τα βήματα διαδρομής δεν αφαιρούνται από την κύρια ιστορία.";
+  if(el.worldTravelDestination)el.worldTravelDestination.value=route?.to||el.worldTravelDestination.value;
+  if(el.worldTravelStart){
+   el.worldTravelStart.disabled=!!route||!!pending||busy;
+   el.worldTravelStart.textContent=route?"ΔΙΑΔΡΟΜΗ ΣΕ ΕΞΕΛΙΞΗ":"ΕΝΑΡΞΗ ΔΙΑΔΡΟΜΗΣ";
+  }
+  if(el.worldTravelProgress){
+   el.worldTravelProgress.hidden=!route;
+   el.worldTravelProgress.textContent=route?"Διαδρομή: "+route.from+" → "+route.to+" · "+Math.min(route.progress,route.required).toLocaleString("el-GR")+" / "+route.required.toLocaleString("el-GR")+" βήματα. Η πρόοδος διατηρείται και μεταξύ ημερών.":"";
+  }
+  if(el.travelEncounterCard){
+   el.travelEncounterCard.hidden=!pending;
+   if(pending){
+    el.travelEncounterTitle.textContent="ΕΧΘΡΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
+    el.travelEncounterText.textContent="Ο Link συνάντησε "+pending.name+" στη διαδρομή από "+pending.origin+" προς "+pending.destination+". Δυσκολία "+pending.difficulty+"/5. Μπορεί να πολεμήσει, να χρησιμοποιήσει μία βόμβα για πλεονέκτημα ή να υποχωρήσει.";
+    el.travelBombBtn.disabled=Number(battleState.bombs||0)<1;
+    el.travelFightBtn.disabled=false;
+    el.travelRetreatBtn.disabled=false;
+   }
+  }
+ }
+ function startRoute(){
+  if(!config||worldTravelState.route||worldTravelState.pendingEncounter)return;
+  const destination=String(el.worldTravelDestination?.value||"");
+  if(!config.world_locations.includes(destination))return;
+  const from=currentLocation();
+  if(!from||from===destination){if(el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται ήδη σε αυτή την περιοχή.";return;}
+  const rows=Array.isArray(latestZeldaActivityRows)?latestZeldaActivityRows:[];
+  const processed={};
+  rows.forEach(row=>{if(validDate(row.activity_date))processed[row.activity_date]=getEarned(row);});
+  const recovery=worldTravelState.recovery&&worldTravelState.recovery.destination===destination?worldTravelState.recovery:null;
+  worldTravelState.route={from,to:destination,required:recovery?100:Math.max(1,Number(config.travel_step_cost)||2000),progress:recovery?Math.max(0,Number(recovery.progress)||0):0,startedDate:today()};
+  worldTravelState.lastProcessedByDate=processed;
+  worldTravelState.pendingEncounter=null;
+  persist();render();
+ }
+ function finishRoute(){
+  const route=worldTravelState.route;
+  if(!route)return;
+  worldTravelState.isFreeRoam=true;
+  worldTravelState.location=route.to;
+  currentAdventureLocation=route.to;
+  worldTravelState.route=null;
+  if(worldTravelState.recovery&&worldTravelState.recovery.destination===route.to)worldTravelState.recovery=null;
+  const encounterChance=Math.max(0,Math.min(100,Number(config.encounter_chance_percent)||0));
+  const shouldEncounter=Math.random()*100<encounterChance;
+  if(shouldEncounter){
+   const dark=route.to==="Dark World"||route.to==="Village of Outcasts";
+   const candidates=config.enemies.filter(enemy=>enemy.world===(dark?"dark":"light"));
+   const enemy=candidates[Math.floor(Math.random()*candidates.length)];
+   if(enemy){
+    worldTravelState.pendingEncounter={id:enemy.id,name:enemy.name,difficulty:enemy.difficulty,world:enemy.world,origin:route.from,destination:route.to};
+    if(el.travelEncounterResult)el.travelEncounterResult.textContent="";
+   }
+  }
+  worldTravelState.encounterHistory=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
+  persist();
+  window.ZeldaTraveler?.refreshWorldMap?.();
+  window.ZeldaShops?.render?.();
+  if(worldTravelState.pendingEncounter){
+   document.querySelector('.nav-btn[data-tab="map"]')?.click();
+  }
+  render();
+ }
+ function updateFromRows(rows){
+  if(!config||!worldTravelState.route||busy)return;
+  busy=true;
+  try{
+   const route=worldTravelState.route;
+   const ordered=(rows||[]).filter(row=>validDate(row.activity_date)&&row.activity_date>=route.startedDate).sort((a,b)=>String(a.activity_date).localeCompare(String(b.activity_date)));
+   let changed=false;
+   for(const row of ordered){
+    const date=String(row.activity_date),earned=getEarned(row);
+    const previous=Number(worldTravelState.lastProcessedByDate?.[date]??0);
+    const delta=Math.max(0,earned-previous);
+    if(delta>0){
+     route.progress=Math.min(route.required,route.progress+delta);
+     changed=true;
+    }
+    worldTravelState.lastProcessedByDate[date]=Math.max(previous,earned);
+   }
+   if(changed)persist();
+   if(route.progress>=route.required){finishRoute();return;}
+   render();
+  }finally{busy=false;}
+ }
+ function resolveEncounter(action){
+  const enemy=worldTravelState.pendingEncounter;
+  if(!enemy||!config)return;
+  if(action==="retreat"){
+   const origin=enemy.origin;
+   worldTravelState.pendingEncounter=null;
+   worldTravelState.isFreeRoam=true;
+   worldTravelState.location=origin;
+   currentAdventureLocation=origin;
+   if(el.travelEncounterResult)el.travelEncounterResult.textContent="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
+   persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return;
+  }
+  let chance=Number(config.combat.base_win_percent)||65;
+  chance+=(Number(battleState.hearts||0)-enemy.difficulty)*Number(config.combat.heart_advantage_points||5);
+  if(unlockedItemNames.has("Master Sword")||unlockedItemNames.has("Tempered Sword")||unlockedItemNames.has("Golden Sword")||unlockedItemNames.has("sword_upgrade"))chance+=Number(config.combat.sword_bonus)||10;
+  if(unlockedItemNames.has("Fighter's Shield")||unlockedItemNames.has("Red Shield")||unlockedItemNames.has("Mirror Shield"))chance+=Number(config.combat.shield_bonus)||5;
+  if(unlockedItemNames.has("Bow"))chance+=Number(config.combat.bow_bonus)||5;
+  if(action==="bomb"){
+   if(Number(battleState.bombs||0)<1)return;
+   battleState.bombs=Math.max(0,battleState.bombs-1);
+   chance+=Number(config.combat.bomb_bonus)||20;
+  }
+  chance=Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(chance)));
+  const won=Math.random()*100<chance;
+  const message=el.travelEncounterResult;
+  if(won){
+   const rewards=config.reward_rupees||[1,5,20];
+   const reward=Number(rewards[Math.floor(Math.random()*rewards.length)])||1;
+   battleState.rupees=Math.max(0,Number(battleState.rupees)||0)+reward;
+   if(message)message.textContent="Νίκη! Ο Link νίκησε τον "+enemy.name+" και βρήκε "+reward+" Rupees.";
+  }else{
+   battleState.hearts=Math.max(0,Number(battleState.hearts||0)-Number(enemy.damage||1));
+   if(battleState.hearts<=0){
+    const destination=enemy.destination;
+    battleState.hearts=1;
+    worldTravelState.isFreeRoam=true;
+    worldTravelState.location="Link's House";
+    currentAdventureLocation="Link's House";
+    worldTravelState.recovery={destination,required:100,progress:0};
+    if(message)message.textContent="Ο Link εξαντλήθηκε και επέστρεψε στο σπίτι του. Η ιστορία και τα αντικείμενά του διατηρούνται. Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";
+   }else if(message)message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+enemy.damage+" καρδιά"+(enemy.damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";
+  }
+  worldTravelState.encounterHistory.push(today()+":"+enemy.id+":"+action+":"+(won?"win":"loss"));
+  worldTravelState.encounterHistory=worldTravelState.encounterHistory.slice(-100);
+  worldTravelState.pendingEncounter=null;
+  persist();
+  if(typeof saveBattleState==="function")saveBattleState();
+  window.ZeldaTraveler?.refreshWorldMap?.();
+  window.ZeldaShops?.render?.();
+  if(typeof renderInventory==="function")renderInventory();
+  render();
+ }
+ if(el.worldTravelStart)el.worldTravelStart.addEventListener("click",startRoute);
+ if(el.travelFightBtn)el.travelFightBtn.addEventListener("click",()=>resolveEncounter("fight"));
+ if(el.travelBombBtn)el.travelBombBtn.addEventListener("click",()=>resolveEncounter("bomb"));
+ if(el.travelRetreatBtn)el.travelRetreatBtn.addEventListener("click",()=>resolveEncounter("retreat"));
+ fetch("./data/travel_encounters_v1.json").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
+  config=data;
+  render();
+  if(worldTravelState.pendingEncounter)document.querySelector('.nav-btn[data-tab="map"]')?.click();
+  window.ZeldaTraveler?.refreshWorldMap?.();
+ }).catch(error=>{console.warn("Zelda travel system unavailable",error);if(panel)panel.hidden=true;});
+ window.ZeldaWorldTravel={updateFromRows,onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";},getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),render};
+})();
