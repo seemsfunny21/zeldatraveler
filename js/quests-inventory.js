@@ -1,4 +1,10 @@
   async function goToZeldaQuest(index) {
+    if (worldTravelState?.recovery) {
+      const status=document.getElementById("mapPositionStatus");
+      if(status)status.textContent="Ο Link πρέπει πρώτα να ολοκληρώσει τη διαδρομή επιστροφής των 100 βημάτων προς "+worldTravelState.recovery.destination+".";
+      document.querySelector('.nav-btn[data-tab="map"]')?.click();
+      return false;
+    }
     if (index < 0 || index >= QUESTS.length) return false;
     if (!isZeldaChapterUnlocked(index)) {
       const status=document.getElementById("zeldaAccountStatus");
