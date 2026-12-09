@@ -71,9 +71,9 @@
     "failure_must_not_erase_daily_step_credit": true,
     "side_path_does_not_consume_campaign_day": true,
     "outcomes": [
-      "restore lowest-durability eligible bonus upgrade",
+      "restore the eligible bonus upgrade with the lowest durability to 100%",
       "20 Rupees",
-      "empty Bottle if capacity allows",
+      "Golden Bee in an empty bottle; if unavailable, an empty Bottle or 20 Rupees",
       "optional NPC delivery side quest to Kakariko",
       "random travel enemy encounter",
       "trap with no reward"
