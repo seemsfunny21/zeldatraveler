@@ -106,3 +106,15 @@ test('conflict recovery cannot be exposed across different player accounts', () 
   assert.match(account, /recoveryButton\.hidden=!player\|\|!backup\|\|!backup\.state\|\|backup\.playerId!==String\(player\.id\)/);
   assert.match(game, /backup\.playerId !== activePlayerId/);
 });
+
+test('adaptive step target is frozen for the active story section and saved across devices', () => {
+  const activity = read('js/activity-steps.js');
+  const story = read('js/story-engine.js');
+  const game = read('js/game-state.js');
+  assert.match(activity, /function getCurrentStorySceneStepMultiplier\(\)/);
+  assert.match(activity, /scaleAdaptiveStepTarget\(stage\.target, multiplier\)/);
+  assert.match(game, /storySceneStepMultiplier:/);
+  assert.match(game, /state\.storySceneStepMultiplier/);
+  assert.match(story, /storySceneStepMultiplier = getAdaptiveStepMultiplier\(\)/);
+  assert.match(story, /zeldaTravelerStorySceneStepMultiplier/);
+});
