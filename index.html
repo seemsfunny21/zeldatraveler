@@ -1598,6 +1598,16 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
 #tab-settings #zeldaLoginBtn{background:linear-gradient(180deg,#f7edcf,#e4d2a7)!important;border:1px solid #a9874c!important;color:#4e391a!important}
 #tab-settings .zelda-account-foot{padding-top:7px;border-top:1px solid rgba(139,96,31,.2)}
 @media(max-width:520px){.inventory-art-board{margin-top:9px}#tab-settings .zelda-account-panel{padding:12px!important}}
+
+/* Underline reading preference: applies to the actual story and live preview. */
+body.reader-underline #tab-chronicle .story-copy,
+body.reader-underline #tab-settings .reader-preview-content,
+body.reader-underline #tab-settings .reader-preview-choice{
+  text-decoration-line:underline!important;
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
+  text-decoration-color:currentColor;
+}
 </style>
 
 </head>
@@ -1885,6 +1895,7 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
             <select id="readerSpacing" hidden aria-hidden="true" tabindex="-1"><option value="normal">Κανονική</option><option value="relaxed" selected>Άνετη</option><option value="wide">Μεγάλη</option></select>
           </div>
           <label class="reader-setting-row"><span>Έντονα γράμματα</span><input id="readerBold" type="checkbox" checked></label>
+          <label class="reader-setting-row"><span>Υπογραμμισμένα γράμματα</span><input id="readerUnderline" type="checkbox"></label>
           <button type="button" class="demo-btn reader-reset-btn" id="readerReset">Επαναφορά εμφάνισης</button>
         </div>
         <div class="reader-preview-wrap">
@@ -2740,6 +2751,7 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
   function applyReaderPrefs(prefs=readReaderPrefs()){
     const body=document.body;
     body.classList.toggle("reader-bold",!!prefs.bold);
+    body.classList.toggle("reader-underline",!!prefs.underline);
     ["small","normal","large","xlarge"].forEach(value=>body.classList.toggle("reader-size-"+value,prefs.size===value));
     body.classList.toggle("reader-font-sans",prefs.font==="sans");
     ["parchment","night","contrast"].forEach(value=>body.classList.toggle("reader-theme-"+value,prefs.theme===value));
@@ -2749,12 +2761,14 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
     const prefs=readReaderPrefs();
     const controls={
       bold:document.getElementById("readerBold"),
+      underline:document.getElementById("readerUnderline"),
       size:document.getElementById("readerTextSize"),
       font:document.getElementById("readerFont"),
       theme:document.getElementById("readerTheme"),
       spacing:document.getElementById("readerSpacing")
     };
     controls.bold.checked=!!prefs.bold;
+    controls.underline.checked=!!prefs.underline;
     controls.size.value=prefs.size;
     controls.font.value=prefs.font;
     controls.theme.value=prefs.theme;
@@ -2767,7 +2781,7 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
       });
     };
     const save=()=>{
-      const next={bold:controls.bold.checked,size:controls.size.value,font:controls.font.value,theme:controls.theme.value,spacing:controls.spacing.value};
+      const next={bold:controls.bold.checked,underline:controls.underline.checked,size:controls.size.value,font:controls.font.value,theme:controls.theme.value,spacing:controls.spacing.value};
       localStorage.setItem(READER_PREFS_KEY,JSON.stringify(next));
       applyReaderPrefs(next);
       syncChoiceButtons();
@@ -2788,6 +2802,7 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
     document.getElementById("readerReset").addEventListener("click",()=>{
       localStorage.removeItem(READER_PREFS_KEY);
       controls.bold.checked=defaultReaderPrefs.bold;
+      controls.underline.checked=defaultReaderPrefs.underline;
       controls.size.value=defaultReaderPrefs.size;
       controls.font.value=defaultReaderPrefs.font;
       controls.theme.value=defaultReaderPrefs.theme;
