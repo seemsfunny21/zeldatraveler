@@ -5041,6 +5041,166 @@ body.reader-theme-contrast #tab-settings .zelda-wizard-step select{
   #tab-settings .zelda-wizard-step h3{font-size:17px}
 }
 </style>
+
+<style id="zt-gold-surface-audit">
+/* INVENTORY: replace the pale/white item tiles with the same warm gold material. */
+#tab-items .inventory-item-card{
+  border:1.5px solid #b9852f!important;
+  background:linear-gradient(155deg,#f0d79f 0%,#dfbd78 58%,#cda45c 100%)!important;
+  color:#38250e!important;
+  box-shadow:inset 0 1px 0 rgba(255,239,190,.72),0 3px 8px rgba(67,43,12,.18)!important;
+  filter:none!important;
+}
+#tab-items .inventory-item-card.locked{
+  opacity:.72!important;
+  filter:saturate(.58) brightness(.88)!important;
+  border-style:dashed!important;
+}
+#tab-items .inventory-item-art{
+  border:1.5px solid #a9792b!important;
+  background:linear-gradient(145deg,#e9ca87,#c69a4d)!important;
+  color:#4b3211!important;
+  box-shadow:inset 0 1px 0 rgba(255,239,190,.58),0 2px 5px rgba(76,48,13,.18)!important;
+}
+#tab-items .inventory-item-card.unlocked{
+  border-color:#e4bd60!important;
+  background:linear-gradient(155deg,#f8e6b6 0%,#e9c978 54%,#d5a94e 100%)!important;
+  color:#35220c!important;
+  box-shadow:0 0 0 1px rgba(223,183,91,.38),0 0 13px rgba(224,177,70,.3),inset 0 1px 0 rgba(255,247,211,.82)!important;
+}
+#tab-items .inventory-item-card.unlocked .inventory-item-art{
+  border-color:#e3b954!important;
+  background:linear-gradient(145deg,#ffe9a8,#d6a844)!important;
+  color:#4b300b!important;
+  filter:sepia(.38) saturate(1.22) drop-shadow(0 0 5px rgba(255,211,99,.48))!important;
+}
+#tab-items .inventory-item-card.unlocked .inventory-item-state{color:#5d4215!important}
+#tab-items .item-pill{background:linear-gradient(145deg,#e9ca87,#c99a45)!important;border-color:#a9792b!important;color:#39250d!important}
+#tab-items .item-pill.locked{background:linear-gradient(145deg,#d9c18e,#bda16a)!important;color:#584522!important}
+
+/* MISSIONS: gold parchment on every nested panel, including locked/current/completed states. */
+#tab-missions .mission-chapter,
+#tab-missions .mission-step,
+#tab-missions .mission-section,
+#tab-missions .mission-section.is-locked,
+#tab-missions .mission-section-locked,
+#tab-missions .mission-choice-list,
+#tab-missions .mission-choice-text,
+#tab-missions .mission-item-tag,
+#tab-missions .optional-check-item,
+#tab-missions .mission-progress,
+#tab-missions .side-quest,
+#tab-missions .side-quest-action,
+#tab-missions .mission-box{
+  border-color:#b9852f!important;
+  background:linear-gradient(150deg,#f1dfb5 0%,#e5ca91 58%,#d7b875 100%)!important;
+  color:#38250e!important;
+  box-shadow:inset 0 1px 0 rgba(255,244,211,.58),0 2px 5px rgba(83,56,17,.08)!important;
+}
+#tab-missions .mission-chapter summary,
+#tab-missions .mission-section>summary{color:#39270f!important}
+#tab-missions .mission-chapter-body,
+#tab-missions .mission-section-content,
+#tab-missions .mission-section-story,
+#tab-missions .mission-step-story,
+#tab-missions .mission-step-route,
+#tab-missions .mission-step-title,
+#tab-missions .mission-choice-text,
+#tab-missions .optional-check-item,
+#tab-missions .optional-check-item strong{color:#38250e!important}
+#tab-missions .mission-section.is-locked,
+#tab-missions .mission-section-locked,
+#tab-missions .mission-chapter.is-locked>summary,
+#tab-missions .mission-chapter.is-locked .mission-chapter-body{
+  background:linear-gradient(150deg,#dfcca2,#cfb47a)!important;
+  color:#5b4828!important;
+}
+#tab-missions .mission-step.is-complete{
+  background:linear-gradient(150deg,#e8dba9,#d5c27e)!important;
+  border-color:#8b8b45!important;
+}
+#tab-missions .mission-progress-track{background:rgba(105,75,27,.24)!important}
+#tab-missions .mission-progress-fill{background:linear-gradient(90deg,#9a762c,#d8b653)!important}
+#tab-missions .mission-item-tag{background:linear-gradient(145deg,#f4e4bc,#dfc58e)!important}
+#tab-missions .mission-step-group-title,
+#tab-missions .mission-step-location,
+#tab-missions .mission-section-foot,
+#tab-missions .mission-kicker{color:#76501a!important}
+#tab-missions .mission-section-status{color:#4d7137!important}
+#tab-missions .mission-chapter-body,
+#tab-missions .mission-section-content{border-color:rgba(133,91,28,.32)!important}
+
+/* SETTINGS: no arbitrary white/translucent-white tiles; each reading theme owns its palette. */
+#tab-settings .reader-choice-group,
+#tab-settings .reader-setting-row,
+#tab-settings .reader-setting-field,
+#tab-settings .reader-preview-wrap,
+#tab-settings .settings-info-copy,
+#tab-settings .zelda-account-status,
+#tab-settings .zelda-credential-hint{
+  border-color:#bd9144!important;
+}
+body.reader-theme-parchment #tab-settings .reader-choice-group,
+body.reader-theme-parchment #tab-settings .reader-setting-row,
+body.reader-theme-parchment #tab-settings .reader-setting-field,
+body.reader-theme-parchment #tab-settings .reader-preview-wrap,
+body.reader-theme-parchment #tab-settings .settings-info-copy{
+  background:linear-gradient(150deg,#f1dfb5 0%,#e5ca91 60%,#d8b978 100%)!important;
+  color:#39270f!important;
+  box-shadow:inset 0 1px 0 rgba(255,244,211,.58),0 2px 6px rgba(83,56,17,.08)!important;
+}
+body.reader-theme-parchment #tab-settings .reader-setting-field select,
+body.reader-theme-parchment #tab-settings .reader-choice-buttons button:not(.selected){
+  background:linear-gradient(180deg,#f7e8c2,#e3c88e)!important;
+  border:1.5px solid #a9792b!important;
+  color:#4b3211!important;
+}
+body.reader-theme-parchment #tab-settings .reader-setting-row,
+body.reader-theme-parchment #tab-settings .reader-choice-label,
+body.reader-theme-parchment #tab-settings .reader-setting-field,
+body.reader-theme-parchment #tab-settings .settings-info-copy,
+body.reader-theme-parchment #tab-settings .zelda-account-status,
+body.reader-theme-parchment #tab-settings .zelda-credential-hint{color:#4b3211!important}
+body.reader-theme-night #tab-settings .reader-choice-group,
+body.reader-theme-night #tab-settings .reader-setting-row,
+body.reader-theme-night #tab-settings .reader-setting-field,
+body.reader-theme-night #tab-settings .reader-preview-wrap,
+body.reader-theme-night #tab-settings .settings-info-copy,
+body.reader-theme-night #tab-settings .zelda-account-status,
+body.reader-theme-night #tab-settings .zelda-credential-hint{
+  background:linear-gradient(145deg,#29382d,#18271e)!important;
+  border-color:#ad8745!important;
+  color:#f1e4c5!important;
+}
+body.reader-theme-night #tab-settings .reader-setting-field select,
+body.reader-theme-night #tab-settings .reader-choice-buttons button:not(.selected){
+  background:linear-gradient(180deg,#29382d,#18271e)!important;
+  border:1.5px solid #ad8745!important;
+  color:#f1e4c5!important;
+}
+body.reader-theme-contrast #tab-settings .reader-choice-group,
+body.reader-theme-contrast #tab-settings .reader-setting-row,
+body.reader-theme-contrast #tab-settings .reader-setting-field,
+body.reader-theme-contrast #tab-settings .reader-preview-wrap,
+body.reader-theme-contrast #tab-settings .settings-info-copy,
+body.reader-theme-contrast #tab-settings .zelda-account-status,
+body.reader-theme-contrast #tab-settings .zelda-credential-hint{
+  background:#f0d79f!important;border:2px solid #6d4815!important;color:#241707!important;
+}
+body.reader-theme-contrast #tab-settings .reader-setting-field select,
+body.reader-theme-contrast #tab-settings .reader-choice-buttons button:not(.selected){
+  background:#f7e8c2!important;border:2px solid #6d4815!important;color:#241707!important;
+}
+#tab-settings .reader-choice-buttons button.selected{
+  background:linear-gradient(180deg,#315d45,#173b2b)!important;
+  border-color:#d6b66e!important;color:#fff1cb!important;
+}
+#tab-settings .reader-setting-field select,
+#tab-settings .reader-choice-buttons button,
+#tab-settings .reader-setting-row input{accent-color:#527c4a}
+#tab-settings .reader-setting-field select{min-width:0;max-width:62%;border-radius:7px;padding:6px 8px}
+</style>
+
 <script id="zt-register-wizard-script">
 (function(){
   const wizard=document.getElementById("zeldaRegisterWizard");
