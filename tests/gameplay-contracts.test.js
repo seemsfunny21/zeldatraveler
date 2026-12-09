@@ -120,3 +120,54 @@ test('adaptive step target is frozen for the active story section and saved acro
   assert.match(story, /zeldaTravelerStorySceneStepMultiplier/);
   assert.match(chapters, /storySceneStepMultiplier = getAdaptiveStepMultiplier\(\)/);
 });
+
+test('adaptive target uses seven completed days and stays fixed until the next section', () => {
+  const vm = require('node:vm');
+  const source = read('js/activity-steps.js');
+  const extract = signature => {
+    const start = source.indexOf(signature);
+    assert.notEqual(start, -1, `Missing function: ${signature}`);
+    const open = source.indexOf('{', start);
+    let depth = 0;
+    for (let i = open; i < source.length; i++) {
+      if (source[i] === '{') depth++;
+      if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1);
+    }
+    throw new Error(`Unclosed function: ${signature}`);
+  };
+  const ctx = vm.createContext({
+    latestZeldaActivityRows: [],
+    campaignStartDate: '2026-12-01',
+    zeldaLocalDate: () => '2026-12-09',
+    CAMPAIGN_BASE_STAGE_STEPS: 5000,
+    CAMPAIGN_MIN_STAGE_STEPS: 1000,
+    CAMPAIGN_MAX_STAGE_STEPS: 12000,
+    localStorage: { values: {}, setItem(k,v) { this.values[k] = v; } }
+  });
+  vm.runInContext(`
+    let storySceneStepMultiplier = null;
+    ${extract('function getAdaptiveStepMultiplier()')}
+    ${extract('function getCurrentStorySceneStepMultiplier()')}
+    ${extract('function scaleAdaptiveStepTarget(')}
+    globalThis.api = {
+      current: () => getCurrentStorySceneStepMultiplier(),
+      target: value => scaleAdaptiveStepTarget(value),
+      nextSection: () => { storySceneStepMultiplier = getAdaptiveStepMultiplier(); },
+      historyTarget: () => getAdaptiveStepMultiplier()
+    };
+  `, ctx);
+  const rows = average => Array.from({ length: 8 }, (_, i) => ({
+    activity_date: `2026-12-${String(8-i).padStart(2,'0')}`,
+    steps: average
+  }));
+  ctx.latestZeldaActivityRows = rows(2000);
+  assert.equal(ctx.api.historyTarget(), 0.36);
+  assert.equal(ctx.api.current(), 0.36);
+  assert.equal(ctx.api.target(5000), 1800);
+  ctx.latestZeldaActivityRows = rows(5000);
+  assert.equal(ctx.api.historyTarget(), 1);
+  assert.equal(ctx.api.current(), 0.36, 'active section must retain its original multiplier');
+  ctx.api.nextSection();
+  assert.equal(ctx.api.current(), 1, 'next section adopts the updated activity average');
+  assert.equal(ctx.api.target(5000), 5000);
+});
