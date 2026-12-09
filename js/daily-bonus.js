@@ -8,7 +8,7 @@
   const offer=document.getElementById("darkPathOffer");
   const resultLine=document.getElementById("darkPathResult");
   const enterButton=document.getElementById("darkPathEnterBtn");
-  const validDate=value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||""));
+  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
   function save(){
     localStorage.setItem(KEY,JSON.stringify(dailyAdventureState||{}));
     if(typeof queueGameStateSave==="function")queueGameStateSave();
