@@ -188,6 +188,20 @@
         </div>
       </section>
 
+      <section class="daily-bonus-panel" id="dailyBonusPanel" hidden aria-live="polite">
+        <div class="daily-bonus-heading">
+          <div><span class="daily-bonus-eyebrow">ΕΠΙΠΛΕΟΝ ΠΡΟΚΛΗΣΗ</span><h3>Μονοπάτια πέρα από τον στόχο</h3></div>
+          <span class="daily-bonus-symbol" aria-hidden="true">✦</span>
+        </div>
+        <p class="daily-bonus-summary" id="dailyBonusSummary">Τα επιπλέον βήματα ξεκλειδώνουν προαιρετικά ορόσημα χωρίς να αφαιρούνται από την πρόοδο της κύριας ιστορίας.</p>
+        <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
+        <div class="dark-path-offer" id="darkPathOffer" hidden>
+          <div class="dark-path-copy"><strong>Το σκοτεινό μονοπάτι</strong><p id="darkPathDescription">Ένα κρυφό πέρασμα εμφανίστηκε πέρα από τον ημερήσιο στόχο.</p></div>
+          <button type="button" id="darkPathEnterBtn">ΑΚΟΛΟΥΘΗΣΕ ΤΟ ΜΟΝΟΠΑΤΙ</button>
+        </div>
+        <p class="dark-path-result" id="darkPathResult" hidden></p>
+      </section>
+
       <div class="mission-box">
         <div class="excl-coin">!</div>
         <div class="mission-text">
@@ -431,6 +445,7 @@
 <script src="./js/game-state.js"></script>
 <script src="./js/quests-inventory.js"></script>
 <script src="./js/equipment-system.js?v=1"></script>
+<script src="./js/daily-bonus.js?v=1"></script>
 
 <script id="zt-register-wizard-script" src="./js/account-dialogs.js"></script>
 
