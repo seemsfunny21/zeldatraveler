@@ -110,7 +110,7 @@
       if(!sceneId||!choiceId)return;
       const selectedScene=STORY_SCENES.find(item=>item.id===sceneId);
       const selectedOption=(selectedScene?.choices||[]).find(item=>String(item.id)===String(choiceId));
-      const needsSideQuest=/side\s*quest/i.test(String(selectedOption?.text||""));
+      const needsSideQuest=!!selectedOption?.requires_side_quest||/side\s*quest/i.test(String(selectedOption?.text||""));
       storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending":choiceId;
       localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
       queueGameStateSave();
@@ -498,7 +498,7 @@
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
-        const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),text:cleanStoryChoiceText(match[1])}));
+        const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),text:cleanStoryChoiceText(match[1]),requires_side_quest:/\(Side Quest\)/i.test(match[1])}));
         const narrativeText=choiceMatch?rawSectionText.slice(0,choiceMatch.index).trim():rawSectionText;
         const scene={
           id:"book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(index+1).padStart(2,"0"),
