@@ -80,7 +80,9 @@
     "max_percent": 95,
     "arrow_bonus": 15,
     "bee_bonus": 20,
-    "note": "App-only combat modifiers; arrows require the Bow, a bee consumes one bottled bee, and a bomb consumes one bomb. All modifiers are provisional for playtesting."
+    "note": "App-only combat modifiers; magic weapons consume 20 points from the app's 100-point magic meter. These values are provisional for playtesting.",
+    "magic_cost": 20,
+    "magic_bonus": 25
   },
   "reward_rupees": [
     1,
