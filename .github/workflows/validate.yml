@@ -1,0 +1,64 @@
+name: Zelda Traveler validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax and app structure
+        run: |
+          node --check js/activity-steps.js
+          node --check js/story-engine.js
+          node --check js/account-sync.js
+          node --check js/game-state.js
+          node --check js/quests-inventory.js
+          node --check js/register-wizard.js
+          node --check js/item-details.js
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const html = fs.readFileSync('index.html', 'utf8');
+
+          const fail = message => {
+            console.error(message);
+            process.exitCode = 1;
+          };
+
+          if (/<style\b/i.test(html)) fail('Embedded <style> block found in index.html.');
+          if (/<script\b(?![^>]*\bsrc=)[^>]*>/i.test(html)) fail('Inline <script> found in index.html.');
+          if (/\sstyle\s*=/i.test(html)) fail('Inline style attribute found in index.html.');
+
+          const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
+          if (scripts.length !== 7) fail(`Expected 7 external scripts, found ${scripts.length}.`);
+          for (const src of scripts) {
+            const localPath = src.split('?')[0].replace(/^\.\//, '');
+            if (!fs.existsSync(localPath)) fail(`Missing script file: ${src}`);
+          }
+
+          const stylesheets = [...html.matchAll(/<link\b[^>]*\bhref=["']([^"']+\.css(?:\?[^"']*)?)["'][^>]*>/gi)].map(match => match[1]);
+          if (!stylesheets.some(href => fs.existsSync(href.split('?')[0].replace(/^\.\//, '')))) {
+            fail('No linked stylesheet file exists.');
+          }
+
+          for (const file of fs.readdirSync('data').filter(name => name.endsWith('.json'))) {
+            try {
+              JSON.parse(fs.readFileSync(path.join('data', file), 'utf8'));
+            } catch (error) {
+              fail(`Invalid JSON in data/${file}: ${error.message}`);
+            }
+          }
+
+          if (process.exitCode) process.exit(process.exitCode);
+          console.log('HTML structure, linked assets, JavaScript syntax and data JSON: OK');
+          NODE
