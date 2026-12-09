@@ -5107,3 +5107,144 @@ html body #tab-settings .zelda-account-panel .account-entry-actions button{
   border-color:#d3aa50!important;
   border-radius:11px!important;
 }
+
+
+/* SETTINGS PALETTE — fixed green/gold chrome; reader preview follows the chosen reading theme. */
+html body #tab-settings .zelda-account-panel,
+html body #tab-settings .reader-settings-panel,
+html body #tab-settings .reader-choice-group,
+html body #tab-settings .reader-setting-row,
+html body #tab-settings .reader-setting-field,
+html body #tab-settings .reader-preview-wrap,
+html body #tab-settings .settings-info-copy,
+html body #tab-settings .zelda-account-status,
+html body #tab-settings .account-intro-card,
+html body #tab-settings .zelda-credential-hint,
+html body #tab-settings .zelda-register-dialog,
+html body #tab-settings .account-dialog-panel {
+  background:linear-gradient(180deg,#234b32 0%,#153722 55%,#0d2618 100%)!important;
+  border-color:#d3aa50!important;
+  color:#f4ecd8!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,235,174,.16)!important;
+}
+html body #tab-settings .zelda-account-panel,
+html body #tab-settings .reader-settings-panel {
+  border:1.5px solid #d3aa50!important;
+  border-radius:13px!important;
+}
+html body #tab-settings .reader-choice-group,
+html body #tab-settings .reader-setting-row,
+html body #tab-settings .reader-setting-field,
+html body #tab-settings .reader-preview-wrap,
+html body #tab-settings .settings-info-copy,
+html body #tab-settings .zelda-account-status,
+html body #tab-settings .account-intro-card,
+html body #tab-settings .zelda-credential-hint {
+  border:1px solid rgba(211,170,80,.78)!important;
+  border-radius:9px!important;
+}
+html body #tab-settings :is(h3,strong,.reader-choice-label,.reader-preview-chapter,.reader-preview-page h4,.reader-preview-top,.reader-preview-caption,.zelda-account-kicker,.zelda-wizard-top,.account-dialog-eyebrow) {
+  color:#f0d17b!important;
+}
+html body #tab-settings :is(p,small,label,.reader-setting-row,.reader-setting-field,.reader-preview-content,.reader-preview-choice,.settings-info-copy,.zelda-account-status,.zelda-account-foot,.account-dialog-lead,.account-dialog-foot) {
+  color:#f4ecd8!important;
+}
+html body #tab-settings .reader-live-indicator {
+  background:linear-gradient(180deg,#765b2b 0%,#493719 100%)!important;
+  border:1px solid #f0d17b!important;
+  color:#fff1cb!important;
+}
+html body #tab-settings .reader-choice-buttons button,
+html body #tab-settings .reader-setting-field select,
+html body #tab-settings .reader-setting-row input,
+html body #tab-settings .zelda-account-panel input,
+html body #tab-settings .zelda-account-panel select,
+html body #tab-settings .zelda-wizard-step input,
+html body #tab-settings .zelda-wizard-step select,
+html body #tab-settings .account-dialog-panel input,
+html body #tab-settings .account-dialog-panel select {
+  background:linear-gradient(180deg,#1b402b 0%,#0d281a 100%)!important;
+  border:1px solid #c49a4d!important;
+  color:#f4dfaa!important;
+  accent-color:#d3aa50!important;
+}
+html body #tab-settings .reader-choice-buttons button {
+  min-height:34px;
+  border-radius:8px!important;
+  font-weight:800!important;
+}
+html body #tab-settings .reader-choice-buttons button.selected,
+html body #tab-settings .account-action-primary,
+html body #tab-settings .zelda-wizard-primary,
+html body #tab-settings .account-dialog-primary {
+  background:linear-gradient(180deg,#8a6a2d 0%,#60471d 100%)!important;
+  border:1.5px solid #f0d17b!important;
+  color:#fff4d5!important;
+  box-shadow:inset 0 1px rgba(255,244,210,.25),0 3px 8px rgba(0,0,0,.25)!important;
+}
+html body #tab-settings .account-action-secondary,
+html body #tab-settings .zelda-wizard-secondary,
+html body #tab-settings .account-dialog-secondary,
+html body #tab-settings .reader-reset-btn,
+html body #tab-settings .account-entry-actions button,
+html body #tab-settings .zelda-account-actions-active button,
+html body #tab-settings .zelda-activity-link {
+  background:linear-gradient(180deg,#1b402b 0%,#0d281a 100%)!important;
+  border:1px solid #d3aa50!important;
+  color:#f4dfaa!important;
+}
+html body #tab-settings .account-entry-actions button :is(strong,small),
+html body #tab-settings .zelda-account-actions-active button,
+html body #tab-settings .zelda-activity-link {
+  color:#f4ecd8!important;
+}
+html body #tab-settings .reader-choice-buttons button:hover,
+html body #tab-settings .account-entry-actions button:hover,
+html body #tab-settings .zelda-account-actions-active button:hover,
+html body #tab-settings .reader-reset-btn:hover,
+html body #tab-settings .zelda-activity-link:hover {
+  filter:brightness(1.16) saturate(1.08)!important;
+}
+html body #tab-settings :is(button,input,select):focus-visible {
+  outline:2px solid #f0d17b!important;
+  outline-offset:2px!important;
+}
+html body #tab-settings .reader-setting-row input[type="checkbox"] {
+  accent-color:#e0bd67!important;
+}
+html body #tab-settings .zelda-wizard-progress {
+  background:#07170e!important;
+  border:1px solid #a7833f!important;
+}
+html body #tab-settings .zelda-wizard-progress span {
+  background:linear-gradient(90deg,#a77b2e,#f0d17b)!important;
+}
+html body #tab-settings .zelda-credential-hint {
+  padding:8px 10px!important;
+}
+
+/* The sample page is the only settings surface that changes with the reader theme. */
+html body #tab-settings .reader-preview-page {
+  background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.55),transparent 50%),linear-gradient(180deg,#f3e0b5,#dfc18a)!important;
+  border:1px solid #d3aa50!important;
+  color:#30210f!important;
+}
+html body #tab-settings .reader-preview-page :is(h4,.reader-preview-content,.reader-preview-choice,.reader-preview-chapter) {
+  color:#30210f!important;
+}
+html body.reader-theme-night #tab-settings .reader-preview-page {
+  background:linear-gradient(145deg,#182321,#101918)!important;
+  border-color:#657c6e!important;
+  color:#f1ead8!important;
+}
+html body.reader-theme-night #tab-settings .reader-preview-page :is(h4,.reader-preview-content,.reader-preview-choice,.reader-preview-chapter) {
+  color:#f1ead8!important;
+}
+html body.reader-theme-contrast #tab-settings .reader-preview-page {
+  background:#fff!important;
+  border:2px solid #111!important;
+  color:#000!important;
+}
+html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reader-preview-content,.reader-preview-choice,.reader-preview-chapter) {
+  color:#000!important;
+}
