@@ -35,19 +35,19 @@ jobs:
             process.exitCode = 1;
           };
 
-          if (/<style\\b/i.test(html)) fail('Embedded <style> block found in index.html.');
-          if (/<script\\b(?![^>]*\\bsrc=)[^>]*>/i.test(html)) fail('Inline <script> found in index.html.');
-          if (/\\sstyle\\s*=/i.test(html)) fail('Inline style attribute found in index.html.');
+          if (/<style\b/i.test(html)) fail('Embedded <style> block found in index.html.');
+          if (/<script\b(?![^>]*\bsrc=)[^>]*>/i.test(html)) fail('Inline <script> found in index.html.');
+          if (/\sstyle\s*=/i.test(html)) fail('Inline style attribute found in index.html.');
 
-          const scripts = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
+          const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
           if (scripts.length !== 7) fail(`Expected 7 external scripts, found ${scripts.length}.`);
           for (const src of scripts) {
-            const localPath = src.split('?')[0].replace(/^\\.\\//, '');
+            const localPath = src.split('?')[0].replace(/^\.\//, '');
             if (!fs.existsSync(localPath)) fail(`Missing script file: ${src}`);
           }
 
-          const stylesheets = [...html.matchAll(/<link\\b[^>]*\\bhref=["']([^"']+\\.css(?:\\?[^"']*)?)["'][^>]*>/gi)].map(match => match[1]);
-          if (!stylesheets.some(href => fs.existsSync(href.split('?')[0].replace(/^\\.\\//, '')))) {
+          const stylesheets = [...html.matchAll(/<link\b[^>]*\bhref=["']([^"']+\.css(?:\?[^"']*)?)["'][^>]*>/gi)].map(match => match[1]);
+          if (!stylesheets.some(href => fs.existsSync(href.split('?')[0].replace(/^\.\//, '')))) {
             fail('No linked stylesheet file exists.');
           }
 
