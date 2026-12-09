@@ -21,3 +21,51 @@
 .account-dialog-eyebrow{text-align:center;color:#79531f;font:800 9px Cinzel,serif;letter-spacing:1.1px}.account-dialog-panel h3{margin:0 0 2px}.account-dialog-lead{margin:0 0 5px}.account-dialog-panel label{margin:6px 0 0}.account-dialog-error{margin:0}.account-dialog-primary,.account-dialog-secondary{width:100%;cursor:pointer}.account-dialog-foot{margin:3px 0 0;color:#684d28;text-align:center;font:11px/1.4 'EB Garamond',serif}
 .account-dialog-close{position:absolute;right:9px;top:8px;width:34px;height:34px;border:1px solid #80551c;border-radius:50%;background:linear-gradient(#fff0bd,#c9943b);color:#38220a;font-size:23px;font-weight:900;line-height:1}.account-remember-panel{gap:10px;text-align:center}
 @media(max-width:380px){.account-dialog-panel{padding:17px 14px 14px}.account-dialog-panel h3{font-size:15px}}
+
+/* Green-and-gold controls for registration and login */
+#tab-settings .account-entry-actions .account-action-primary,
+#tab-settings .account-entry-actions .account-action-secondary{
+  background:linear-gradient(180deg,#28563d 0%,#19432e 55%,#102d20 100%)!important;
+  border:1.5px solid #d5ad55!important;
+  color:#f3d47d!important;
+  box-shadow:inset 0 1px rgba(255,235,170,.18),0 4px 10px rgba(0,0,0,.3),0 0 0 1px rgba(213,173,85,.12)!important;
+}
+#tab-settings .account-entry-actions button strong,
+#tab-settings .account-entry-actions button small,
+#tab-settings .account-entry-actions button>b,
+#tab-settings .account-entry-actions button>span:first-child{color:#f3d47d!important}
+#tab-settings .zelda-register-wizard .zelda-wizard-step input,
+#tab-settings .zelda-register-wizard .zelda-wizard-step select,
+.account-dialog-panel input,
+.account-dialog-panel select{
+  background:linear-gradient(145deg,#214b35 0%,#153a29 58%,#0d2b1e 100%)!important;
+  border:1.5px solid #c99e45!important;
+  color:#f4d782!important;
+  caret-color:#ffe6a0;
+  box-shadow:inset 0 1px rgba(255,239,190,.12),inset 0 2px 6px rgba(0,0,0,.28),0 0 0 1px rgba(201,158,69,.12)!important;
+}
+#tab-settings .zelda-register-wizard .zelda-wizard-step input::placeholder,
+.account-dialog-panel input::placeholder{color:#d0b66f!important;opacity:.82}
+#tab-settings .zelda-register-wizard .zelda-wizard-step select option,
+.account-dialog-panel select option{background:#153a29;color:#f4d782}
+#tab-settings .zelda-register-wizard .zelda-wizard-primary,
+#tab-settings .zelda-register-wizard .zelda-wizard-secondary,
+.account-dialog-primary,
+.account-dialog-secondary,
+#tab-settings .zelda-register-dialog button:not(#zeldaWizardClose){
+  background:linear-gradient(180deg,#28563d 0%,#19432e 55%,#102d20 100%)!important;
+  border:1.5px solid #d5ad55!important;
+  color:#f5d77e!important;
+  box-shadow:inset 0 1px rgba(255,235,170,.2),0 3px 8px rgba(0,0,0,.3)!important;
+}
+#tab-settings .zelda-wizard-step label,
+.account-dialog-panel label{color:#a8792d!important}
+#tab-settings .zelda-wizard-step small,
+.account-dialog-foot{color:#6b4c1d!important}
+#tab-settings .zelda-register-wizard .zelda-wizard-step input:focus,
+#tab-settings .zelda-register-wizard .zelda-wizard-step select:focus,
+.account-dialog-panel input:focus,
+.account-dialog-panel select:focus{
+  outline:none;border-color:#f0d17a!important;
+  box-shadow:0 0 0 2px rgba(220,180,83,.24),inset 0 1px rgba(255,239,190,.12)!important;
+}
