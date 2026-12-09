@@ -248,13 +248,22 @@
     const nextButton=document.getElementById("storyNextBtn");
     prevButton.hidden=storySceneIndex===0;
     nextButton.hidden=isChapterEndScene;
-    nextButton.disabled=!ready;
+    nextButton.disabled=!ready||!!worldTravelState?.recovery;
+    if(worldTravelState?.recovery){
+      document.getElementById("stepGateNote").textContent="Ο Link επέστρεψε στο σπίτι του. Πριν συνεχίσει την ιστορία, πρέπει να ολοκληρώσει διαδρομή 100 βημάτων προς "+worldTravelState.recovery.destination+".";
+    }
     nextButton.setAttribute("aria-label",ready?"Επόμενη ενότητα":"Η επόμενη ενότητα δεν έχει ξεκλειδώσει ακόμη");
     renderBossPanel();
     document.getElementById("nextQuestBtn").disabled=!isZeldaChapterUnlocked(activeQuestIndex+1);
     renderChapterAccessGate(scene);
   }
   function advanceStoryScene(processPending=true,confirmedChoice=false){
+    if(worldTravelState?.recovery){
+      const status=document.getElementById("mapPositionStatus");
+      if(status)status.textContent="Ο Link πρέπει πρώτα να επιστρέψει από το σπίτι του στην προηγούμενη περιοχή. Απαιτούνται 100 βήματα διαδρομής.";
+      document.querySelector('.nav-btn[data-tab="map"]')?.click();
+      return false;
+    }
     const quest=QUESTS[activeQuestIndex];
     const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     const current=scenes[storySceneIndex];
@@ -359,15 +368,17 @@
       : "Η πιθανότητα υπολογίζεται από τις καρδιές που διαθέτεις και τις προαιρετικές ενισχύσεις που λείπουν. Τα απαραίτητα αντικείμενα του αυθεντικού μηχανισμού δεν αντικαθίστανται από ποσοστά.";
     const target=getSceneStepTarget(currentScene);
     const stepsReady=storySceneSteps>=target;
-    const canFight=stepsReady&&missingRequired.length===0;
+    const canFight=stepsReady&&missingRequired.length===0&&!worldTravelState?.recovery;
     const fightButton=document.getElementById("bossFightBtn");
     fightButton.disabled=!canFight;
     fightButton.textContent=canFight?"ΞΕΚΙΝΑ ΤΗ ΜΑΧΗ":"ΑΠΑΙΤΕΙΤΑΙ ΠΡΟΕΤΟΙΜΑΣΙΑ";
     const message=document.getElementById("bossMessage");
     if(!canFight){
-      const reason=missingRequired.length
-        ? "Λείπει απαραίτητος εξοπλισμός: "+missingRequired.map(item=>item.name).join(" · ")+". Ολοκλήρωσε πρώτα την αντίστοιχη αποστολή."
-        : "Απομένουν "+Math.max(0,target-storySceneSteps)+" βήματα προσέγγισης πριν ανοίξει η μάχη.";
+      const reason=worldTravelState?.recovery
+        ? "Πρέπει πρώτα να ολοκληρώσεις τη διαδρομή επιστροφής των 100 βημάτων προς "+worldTravelState.recovery.destination+"."
+        : missingRequired.length
+          ? "Λείπει απαραίτητος εξοπλισμός: "+missingRequired.map(item=>item.name).join(" · ")+". Ολοκλήρωσε πρώτα την αντίστοιχη αποστολή."
+          : "Απομένουν "+Math.max(0,target-storySceneSteps)+" βήματα προσέγγισης πριν ανοίξει η μάχη.";
       message.textContent=reason;
       message.classList.add("visible");
     } else {
