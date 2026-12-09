@@ -34,11 +34,11 @@
     const savedDailyAdventure = JSON.parse(localStorage.getItem("zeldaTravelerDailyAdventureV1") || "{}");
     if (savedDailyAdventure && typeof savedDailyAdventure === "object" && !Array.isArray(savedDailyAdventure)) dailyAdventureState = savedDailyAdventure;
   } catch (_) { dailyAdventureState = {}; }
-  let worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null};
+  let worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
   try {
     const savedWorldTravel = JSON.parse(localStorage.getItem("zeldaTravelerWorldTravelV1") || "{}");
     if (savedWorldTravel && typeof savedWorldTravel === "object" && !Array.isArray(savedWorldTravel)) worldTravelState = Object.assign(worldTravelState,savedWorldTravel);
-  } catch (_) { worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null}; }
+  } catch (_) { worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null}; }
 
   const ZELDA_GUEST_STATE_KEY = "zeldaTravelerGuestProgressV1";
   let zeldaCloudVersion = 0;
@@ -209,7 +209,8 @@
         lastProcessedByDate: travel.lastProcessedByDate && typeof travel.lastProcessedByDate === "object" ? Object.fromEntries(Object.entries(travel.lastProcessedByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))])) : {},
         pendingEncounter: travel.pendingEncounter && typeof travel.pendingEncounter === "object" ? {id:String(travel.pendingEncounter.id||"").slice(0,80),name:String(travel.pendingEncounter.name||"").slice(0,80),difficulty:Math.max(1,Math.min(5,Math.floor(Number(travel.pendingEncounter.difficulty)||1))),world:travel.pendingEncounter.world==="dark"?"dark":"light",origin:String(travel.pendingEncounter.origin||"").slice(0,80),destination:String(travel.pendingEncounter.destination||"").slice(0,80)} : null,
         encounterHistory: Array.isArray(travel.encounterHistory) ? travel.encounterHistory.slice(-100).map(x=>String(x).slice(0,120)) : [],
-        recovery: travel.recovery && typeof travel.recovery === "object" && allowedTravelLocations.includes(travel.recovery.destination) ? {destination:travel.recovery.destination,required:100,progress:Math.max(0,Math.min(100,Math.floor(Number(travel.recovery.progress)||0)))} : null
+        recovery: travel.recovery && typeof travel.recovery === "object" && allowedTravelLocations.includes(travel.recovery.destination) ? {destination:travel.recovery.destination,required:100,progress:Math.max(0,Math.min(100,Math.floor(Number(travel.recovery.progress)||0)))} : null,
+        npcSideQuest: travel.npcSideQuest && typeof travel.npcSideQuest === "object" && ["offered","accepted","completed"].includes(travel.npcSideQuest.status) ? {status:travel.npcSideQuest.status,destination:"Kakariko Village",reward:20,required:2000} : null
       };
       localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
       replaceSet(unlockedItemNames, state.unlockedItems);
@@ -364,7 +365,7 @@
       localStorage.setItem("zeldaTravelerBonusEquipmentV1", "{}");
       dailyAdventureState = {};
       localStorage.setItem("zeldaTravelerDailyAdventureV1", "{}");
-      worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null};
+      worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
       localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
       unlockedItemNames.clear();
       completedMissionSteps.clear();
@@ -482,7 +483,7 @@
     storySceneIndex = 0;
     storySceneSteps = 0;
     battleState = {hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
-    worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null};
+    worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
     localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
     unlockedItemNames.clear();
     completedMissionSteps.clear();
