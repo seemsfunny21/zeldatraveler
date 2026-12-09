@@ -17,8 +17,8 @@
  function canBuy(ware){
   if(Number(battleState.rupees||0)<ware.price)return "Δεν έχεις αρκετά Rupees.";
   if(ware.bottle&&emptyBottles()<1)return "Χρειάζεσαι άδειο μπουκάλι.";
-  if(ware.bombs&&Number(battleState.bombs||0)+ware.bombs>30)return "Δεν υπάρχει αρκετός χώρος για τις βόμβες.";
-  if(ware.arrows&&Number(battleState.arrows||0)+ware.arrows>30)return "Έχεις φτάσει το όριο των βελών.";
+  if(ware.bombs&&Number(battleState.bombs||0)+ware.bombs>Number(battleState.maxBombs||10))return "Δεν υπάρχει αρκετός χώρος για τις βόμβες.";
+  if(ware.arrows&&Number(battleState.arrows||0)+ware.arrows>Number(battleState.maxArrows||30))return "Έχεις φτάσει το όριο των βελών.";
   if(ware.potion&&Number(battleState.potions?.[ware.potion]||0)>=4)return "Έχεις ήδη αρκετά φίλτρα αυτού του τύπου.";
   if(ware.bee&&Number(battleState.bees||0)>=4)return "Δεν υπάρχει χώρος για άλλη μέλισσα.";
   if(ware.unlock&&unlockedItemNames.has(ware.unlock))return "Το αντικείμενο βρίσκεται ήδη στο Inventory.";
@@ -39,8 +39,8 @@
   if(blocked){message=blocked;render();return;}
   battleState.rupees=Math.max(0,Number(battleState.rupees||0)-ware.price);
   if(ware.potion)battleState.potions[ware.potion]=(Number(battleState.potions[ware.potion])||0)+1;
-  if(ware.bombs)battleState.bombs=Math.min(30,(Number(battleState.bombs)||0)+ware.bombs);
-  if(ware.arrows)battleState.arrows=Math.min(30,(Number(battleState.arrows)||0)+ware.arrows);
+  if(ware.bombs)battleState.bombs=Math.min(Number(battleState.maxBombs||10),(Number(battleState.bombs)||0)+ware.bombs);
+  if(ware.arrows)battleState.arrows=Math.min(Number(battleState.maxArrows||30),(Number(battleState.arrows)||0)+ware.arrows);
   if(ware.bee)battleState.bees=Math.min(4,(Number(battleState.bees)||0)+ware.bee);
   if(ware.unlock)unlockedItemNames.add(ware.unlock);
   if(ware.id==="heart")battleState.hearts=Math.min(Number(battleState.maxHearts)||20,(Number(battleState.hearts)||0)+1);
@@ -64,8 +64,8 @@
    ["Καρδιές",Number(battleState.hearts||0)+" / "+Number(battleState.maxHearts||battleState.hearts||3)],
    ["Μαγική ενέργεια",Number(battleState.magicPower??100)+" / "+Number(battleState.maxMagic||100)],
    ["Μπουκάλια",emptyBottles()+" άδεια / "+Number(battleState.bottles||0)],
-   ["Βόμβες",Number(battleState.bombs||0)+" / 30"],
-   ["Βέλη",Number(battleState.arrows||0)+" / 30"]
+   ["Βόμβες",Number(battleState.bombs||0)+" / "+Number(battleState.maxBombs||10)],
+   ["Βέλη",Number(battleState.arrows||0)+" / "+Number(battleState.maxArrows||30)]
   ];
   const potionsHtml=[["red","Κόκκινο",potions.red],["green","Πράσινο",potions.green],["blue","Μπλε",potions.blue]].filter(x=>Number(x[2])>0).map(([id,label,count])=>'<button class="town-service-use" type="button" data-use-potion="'+id+'">Χρήση '+label+' φίλτρου × '+count+'</button>').join("");
   panel.innerHTML='<div class="town-services-heading"><div><h3>Καταστήματα & προμήθειες</h3><span class="town-services-location">Τοποθεσία Link: '+esc(locationNow()||"Δεν έχει οριστεί")+'</span></div><strong>🪙 '+Number(battleState.rupees||0)+'</strong></div>'+
