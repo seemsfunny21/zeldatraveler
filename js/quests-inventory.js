@@ -275,16 +275,26 @@
       completedStoryEvents.add(id);
     }
     localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
-    const completedLocation=normalizeTravelLocation(item.location||"");
-    if(completedLocation){currentAdventureLocation=completedLocation;localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);}
+    // Side quests use their own travel/progress state. Never move the main-story marker.
     activeSideQuestId="";
     activeSideQuestType="";
     localStorage.setItem("zeldaTravelerActiveSideQuestId","");
     localStorage.setItem("zeldaTravelerActiveSideQuestType","");
+    // Completing a side quest resolves any pending story choice that explicitly sent Link on a detour.
+    let resolvedStoryChoice=false;
+    Object.entries(storyChoiceSelections||{}).forEach(([sceneId,value])=>{
+      const selected=String(value||"");
+      if(selected.endsWith(":pending")){
+        storyChoiceSelections[sceneId]=selected.slice(0,-8);
+        resolvedStoryChoice=true;
+      }
+    });
+    if(resolvedStoryChoice)localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     queueGameStateSave();
     renderInventory();
     renderMissions();
     renderBossPanel();
+    if(resolvedStoryChoice)renderStoryScene();
     applyPendingZeldaActivitySteps();
     return true;
   }
