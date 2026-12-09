@@ -83,3 +83,16 @@ test('cloud sync conflicts preserve this device state and expose explicit recove
   assert.match(account, /zeldaRestoreConflictBtn/);
   assert.match(html, /id="zeldaRestoreConflictBtn" hidden/);
 });
+
+test('a sync conflict backup is retained until an explicit cloud recovery succeeds', () => {
+  const game = read('js/game-state.js');
+  const save = game.slice(game.indexOf('async function saveZeldaCloudStateNow'), game.indexOf('async function restoreZeldaConflictSnapshot'));
+  const restore = game.slice(game.indexOf('async function restoreZeldaConflictSnapshot'), game.indexOf('async function resetZeldaGameProgress'));
+  assert.match(save, /return true/);
+  assert.match(save, /return false/);
+  assert.doesNotMatch(save, /removeItem\(["']zeldaTravelerConflictBackupV1["']\)/);
+  assert.match(restore, /const saved = await saveZeldaCloudStateNow\(\)/);
+  assert.match(restore, /if \(!saved\)/);
+  assert.match(restore, /removeItem\(["']zeldaTravelerConflictBackupV1["']\)/);
+  assert.match(restore, /while \(zeldaCloudSaveBusy\)/);
+});
