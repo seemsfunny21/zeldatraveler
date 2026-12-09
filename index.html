@@ -1565,6 +1565,39 @@ body.reader-theme-night #tab-settings .reader-preview-page{
 body.reader-theme-night #tab-settings .reader-preview-chapter,
 body.reader-theme-night #tab-settings .reader-preview-page h4{color:#e4c47f!important}
 body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!important}
+
+/* Dedicated map tab: never show the map behind Chronicle, Missions, Items or Settings. */
+.map-home-panel{display:none!important}
+.app-shell.map-mode .map-home-panel{display:block!important}
+.app-shell.map-mode>main.parchment-panel{display:none!important}
+/* Inventory reference image with per-item acquisition glow. */
+.inventory-art-board{position:relative;width:100%;max-width:565px;margin:12px auto 5px;aspect-ratio:565/351;border:2px solid #b9852f;border-radius:12px;overflow:hidden;background:#050505;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,230,150,.25)}
+.inventory-art-board>img{display:block;width:100%;height:100%;object-fit:contain;position:relative;z-index:1}
+.inventory-art-lights{position:absolute;inset:0;z-index:2;pointer-events:none}
+.inventory-art-light{position:absolute;display:block;border-radius:50%;opacity:.18;transition:opacity .25s ease,filter .25s ease;filter:blur(7px);box-shadow:0 0 5px 3px rgba(255,255,255,.05)}
+.inventory-art-light.lit{opacity:.9;filter:blur(5px);box-shadow:0 0 10px 5px rgba(255,226,113,.9),0 0 22px 9px rgba(83,235,157,.45);background:rgba(255,235,135,.13)}
+.inventory-art-legend{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 10px;color:#e8d4a9;font-size:10px}
+.inventory-legend-lit,.inventory-legend-dim{width:9px;height:9px;border-radius:50%;display:inline-block}
+.inventory-legend-lit{background:#ffe27a;box-shadow:0 0 8px #f4d45f}
+.inventory-legend-dim{margin-left:8px;background:#686868;opacity:.6}
+/* Cleaner account form: clear hierarchy, one field per row, distinct primary/secondary actions. */
+#tab-settings .zelda-account-panel{padding:14px!important}
+#tab-settings .zelda-account-heading{padding-bottom:9px;border-bottom:1px solid rgba(139,96,31,.25)}
+#tab-settings .zelda-account-heading h3{font-size:13px!important;letter-spacing:.65px!important}
+#tab-settings .zelda-account-kicker{font-size:8px!important;letter-spacing:.8px!important}
+#tab-settings .zelda-account-status{padding:9px 11px!important;border-left:3px solid #b9852f!important;border-radius:5px 9px 9px 5px!important;font-size:10px!important}
+#tab-settings .zelda-account-form{grid-template-columns:1fr!important;gap:7px!important}
+#tab-settings .zelda-account-field{padding:0!important}
+#tab-settings .zelda-account-field label{font-size:9px!important;letter-spacing:.35px!important;margin:4px 0 5px!important}
+#tab-settings .zelda-account-panel input,#tab-settings .zelda-credential-select{width:100%!important;min-height:43px!important;border-radius:8px!important;padding:10px 12px!important;font-size:13px!important;box-shadow:inset 0 1px 2px rgba(65,42,12,.08)!important}
+#tab-settings .zelda-account-panel input:focus,#tab-settings .zelda-credential-select:focus{outline:2px solid rgba(65,117,69,.28)!important;border-color:#56804b!important}
+#tab-settings .zelda-credential-hint{grid-column:1!important;margin:0 2px 2px!important;padding:6px 8px!important;border-radius:7px!important;background:rgba(255,255,255,.28)!important;color:#70552d!important;line-height:1.45!important}
+#tab-settings .zelda-account-actions{grid-template-columns:1fr!important;gap:7px!important;margin-top:3px!important}
+#tab-settings .zelda-account-panel .zelda-account-actions .demo-btn{min-height:42px!important;border-radius:8px!important;font-size:10px!important;letter-spacing:.35px!important}
+#tab-settings #zeldaRegisterBtn{background:linear-gradient(180deg,#bd913d,#8a6122)!important;border:1px solid #795018!important;color:#fff8e5!important;box-shadow:0 3px 7px rgba(76,48,13,.22)!important}
+#tab-settings #zeldaLoginBtn{background:linear-gradient(180deg,#f7edcf,#e4d2a7)!important;border:1px solid #a9874c!important;color:#4e391a!important}
+#tab-settings .zelda-account-foot{padding-top:7px;border-top:1px solid rgba(139,96,31,.2)}
+@media(max-width:520px){.inventory-art-board{margin-top:9px}#tab-settings .zelda-account-panel{padding:12px!important}}
 </style>
 
 </head>
@@ -1760,7 +1793,12 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
         <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
       </div>
       <div class="inv-wrapper">
-        <p class="inventory-intro">Η συλλογή του Link. Τα αντικείμενα που έχεις αποκτήσει φωτίζονται, ενώ τα υπόλοιπα παραμένουν κλειδωμένα.</p>
+        <p class="inventory-intro">Η συλλογή του Link. Όσα έχεις αποκτήσει φωτίζονται πάνω στην αυθεντική εικόνα του inventory.</p>
+        <div class="inventory-art-board" id="inventoryArtBoard" aria-label="Συλλογή αντικειμένων του Link">
+          <img src="./assets/inventory_pixel.jpg" alt="Το inventory του Link με αντικείμενα, μενταγιόν, κρυστάλλους και εξοπλισμό" />
+          <div class="inventory-art-lights" id="inventoryArtLights" aria-hidden="true"></div>
+        </div>
+        <div class="inventory-art-legend"><span class="inventory-legend-lit"></span> Αποκτήθηκε <span class="inventory-legend-dim"></span> Δεν έχει αποκτηθεί</div>
         <div class="unlocked-strip" id="unlockedItemsStrip"></div>
       </div>
     </div>
@@ -1787,13 +1825,13 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
           <span class="zelda-account-emblem" aria-hidden="true">♟</span>
           <div><h3 id="zeldaAccountTitle">ΛΟΓΑΡΙΑΣΜΟΣ ΠΑΙΚΤΗ</h3><span class="zelda-account-kicker">ΤΑΥΤΟΤΗΤΑ · ΑΠΟΘΗΚΕΥΣΗ · ΣΥΓΧΡΟΝΙΣΜΟΣ</span></div>
         </div>
-        <p id="zeldaAccountStatus" class="zelda-account-status">Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή. Κάνε εγγραφή ή σύνδεση για συγχρονισμό σε άλλες συσκευές.</p>
+        <p id="zeldaAccountStatus" class="zelda-account-status">Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή. Δημιούργησε λογαριασμό για να τη συνεχίσεις από κάθε συσκευή.</p>
         <div id="zeldaAccountForm" class="zelda-account-form">
-          <div class="zelda-account-field"><label for="zeldaPlayerName">ΟΝΟΜΑ ΠΑΙΚΤΗ</label><input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" list="zeldaSavedPlayers" placeholder="Μία λέξη, χωρίς κενά"><datalist id="zeldaSavedPlayers"></datalist></div>
-          <div class="zelda-account-field"><label for="zeldaCredentialType">ΤΡΟΠΟΣ ΑΣΦΑΛΕΙΑΣ</label><select id="zeldaCredentialType" class="zelda-credential-select"><option value="pin">PIN · 4 έως 8 ψηφία</option><option value="password">Κωδικός πρόσβασης · 6 έως 20 χαρακτήρες</option></select></div>
-          <div class="zelda-account-field zelda-account-secret"><label for="zeldaPlayerPin" id="zeldaCredentialLabel">PIN</label><input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="new-password" placeholder="4–8 ψηφία"></div>
-          <p class="zelda-credential-hint" id="zeldaCredentialHint">Ο λογαριασμός seemsfunny χρησιμοποιεί PIN 4–8 ψηφίων που ορίστηκε στην εγγραφή Zelda. Δεν χρησιμοποιείται ο κωδικός του κεντρικού SeemsFunny.</p>
-          <div class="zelda-account-actions"><button type="button" class="demo-btn" id="zeldaRegisterBtn">Δημιουργία</button><button type="button" class="demo-btn" id="zeldaLoginBtn">Σύνδεση</button></div>
+          <div class="zelda-account-field zelda-account-name-field"><label for="zeldaPlayerName">1 · ΨΕΥΔΩΝΥΜΟ ΠΑΙΚΤΗ</label><input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" list="zeldaSavedPlayers" placeholder="Μία λέξη, χωρίς κενά"><datalist id="zeldaSavedPlayers"></datalist></div>
+          <div class="zelda-account-field"><label for="zeldaCredentialType">2 · ΤΡΟΠΟΣ ΠΡΟΣΤΑΣΙΑΣ</label><select id="zeldaCredentialType" class="zelda-credential-select"><option value="pin">PIN · 4 έως 8 ψηφία</option><option value="password">Κωδικός · 6 έως 20 χαρακτήρες</option></select></div>
+          <div class="zelda-account-field zelda-account-secret"><label for="zeldaPlayerPin" id="zeldaCredentialLabel">3 · PIN</label><input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="new-password" placeholder="Πληκτρολόγησε το PIN σου"></div>
+          <p class="zelda-credential-hint" id="zeldaCredentialHint">Το PIN ή ο κωδικός αφορά μόνο τον λογαριασμό Zelda.</p>
+          <div class="zelda-account-actions"><button type="button" class="demo-btn" id="zeldaRegisterBtn">ΔΗΜΙΟΥΡΓΙΑ ΛΟΓΑΡΙΑΣΜΟΥ</button><button type="button" class="demo-btn" id="zeldaLoginBtn">ΕΧΩ ΛΟΓΑΡΙΑΣΜΟ · ΣΥΝΔΕΣΗ</button></div>
         </div>
         <div id="zeldaAccountActive" class="zelda-account-active" hidden>
           <p id="zeldaPlayerWelcome" class="zelda-player-welcome"></p>
@@ -3512,6 +3550,25 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
     if(/triforce/.test(value))return svg('<path d="m16 3 7 12H9zM8 17l-6 11h13zM24 17l-7 11h13z" fill="#efc54d" stroke="#795019" stroke-width="1.5"/>');
     return svg('<path d="m16 2 4 9 10 5-10 5-4 9-4-9-10-5 10-5z" fill="#e7c56e" stroke="#795019" stroke-width="2"/>');
   }
+  const inventoryArtSlots=[
+    ["Bow",7,16,10,15],["Boomerang",17,16,10,15],["Hookshot",27,16,10,15],["Bombs",37,16,10,15],["Mushroom",47,16,10,15],["Bottle",57,16,10,15],
+    ["Fire Rod",7,34,10,15],["Ice Rod",17,34,10,15],["Bombos Medallion",27,34,10,15],["Ether Medallion",37,34,10,15],["Quake Medallion",47,34,10,15],
+    ["Lantern",7,52,10,15],["Book of Mudora",17,52,10,15],["Shovel",27,52,10,15],["Bug-Catching Net",37,52,10,15],["Magic Powder",47,52,10,15],
+    ["Pegasus Boots",14,70,12,16],["Magic Hammer",27,70,12,16],["Flute",39,70,12,16],["Magic Cape",51,70,12,16],
+    ["Pendant of Courage",74,17,9,16],["Pendant of Power",84,17,9,16],["Pendant of Wisdom",94,17,9,16],
+    ["Crystal 1",73,38,5,12],["Crystal 2",80,38,5,12],["Crystal 3",87,38,5,12],["Crystal 4",94,38,5,12],
+    ["Crystal 5",76,44,5,12],["Crystal 6",84,44,5,12],["Crystal 7",92,44,5,12],
+    ["Master Sword",73,70,10,17],["Fighter's Shield",83,70,10,17],["Blue Mail",93,70,10,17],
+    ["Silver Arrows",73,88,10,17],["Mirror Shield",83,88,10,17],["Red Mail",93,88,10,17]
+  ];
+  function renderInventoryArtLights(){
+    const layer=document.getElementById("inventoryArtLights");
+    if(!layer)return;
+    layer.innerHTML=inventoryArtSlots.map(([item,x,y,w,h])=>{
+      const unlocked=hasUnlockedItem(item);
+      return '<span class="inventory-art-light '+(unlocked?'lit':'')+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%" title="'+escapeHtml(item)+(unlocked?' · αποκτήθηκε':' · δεν αποκτήθηκε')+'"></span>';
+    }).join("");
+  }
   function renderInventory(){
     if(!QUESTS.length)return;
     const battleItems=(BATTLE_DATA.bosses||[]).flatMap(boss=>boss.helpful_items||[]);
@@ -3527,6 +3584,7 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
     if(battleState.bottles>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧴 Bottle × '+battleState.bottles+'</span>';
     if(battleState.rupees>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🪙 Rupees × '+battleState.rupees+'</span>';
     if(inventoryArt)inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0||battleState.fairies>0||battleState.bottles>0||battleState.rupees>0);
+    renderInventoryArtLights();
   }
   const bossItemAliases = {
     bow:"Bow", magic_hammer:"Magic Hammer", hookshot:"Hookshot",
@@ -3800,16 +3858,16 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
 
-      // The Hyrule map is now permanently displayed above the story.
-      // Its navigation button simply returns the player to the top map.
+      // The map is a dedicated tab: hide it completely in every other menu.
+      const shell=document.querySelector(".app-shell");
+      const mapPanel=document.getElementById("tab-map");
+      document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
       if (target === "map") {
-        document.querySelector(".app-shell").classList.remove("map-mode");
-        document.getElementById("tab-map").scrollIntoView({ top: 0, behavior: "smooth", block: "start" });
+        shell.classList.add("map-mode");
+        mapPanel.scrollIntoView({ top: 0, behavior: "smooth", block: "start" });
         return;
       }
-
-      document.querySelector(".app-shell").classList.remove("map-mode");
-      document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
+      shell.classList.remove("map-mode");
       if (target === "items") {
         document.getElementById("tab-items").classList.add("active");
       } else if (target === "missions") {
@@ -3820,12 +3878,11 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
         document.getElementById("tab-chronicle").classList.add("active");
       }
 
-      // Keep the map visible above the navigation, but take the player directly
-      // to the selected menu content below it instead of jumping to page top.
-      const menuPanel = document.querySelector(".app-shell > main.parchment-panel");
-      if (menuPanel) {
-        const top = menuPanel.getBoundingClientRect().top + window.scrollY - 10;
-        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      // Open the selected content without leaving the map in the viewport.
+      const menuPanel=document.querySelector(".app-shell > main.parchment-panel");
+      if(menuPanel){
+        const top=menuPanel.getBoundingClientRect().top+window.scrollY-10;
+        window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
       }
     });
   });
