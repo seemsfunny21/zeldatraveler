@@ -172,7 +172,7 @@
       localStorage.setItem("zeldaTravelerBonusEquipmentV1", JSON.stringify(bonusEquipmentState));
       dailyAdventureState = state.dailyAdventureState && typeof state.dailyAdventureState === "object" && !Array.isArray(state.dailyAdventureState)
         ? Object.fromEntries(Object.entries(state.dailyAdventureState).filter(([date,day]) =>
-            /^\\d{4}-\\d{2}-\\d{2}$/.test(date) && day && typeof day === "object" && !Array.isArray(day)
+            /^\d{4}-\d{2}-\d{2}$/.test(date) && day && typeof day === "object" && !Array.isArray(day)
           ).map(([date,day]) => [date, {
             earnedSteps: Math.max(0, Math.min(100000, Math.floor(Number(day.earnedSteps) || 0))),
             goalSteps: Math.max(1, Math.min(50000, Math.floor(Number(day.goalSteps) || 5000))),
