@@ -40,6 +40,9 @@ try {
 
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  await page.waitForFunction(() => !document.body.classList.contains('zt-loading'), { timeout: 15000 });
+  const welcomeChoice = page.locator('#welcomeDontShowAgain');
+  if (await welcomeChoice.isVisible()) await welcomeChoice.check();
 
   await page.locator('.nav-btn[data-tab="map"]').click();
   await page.locator('#worldTravelDestination').selectOption('Pyramid Shop');
