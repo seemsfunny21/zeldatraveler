@@ -132,6 +132,7 @@
    persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return;
   }
   let chance=Number(config.combat.base_win_percent)||65;
+  const goldenBeeUsed=action==="goldenbee";
   chance+=(Number(battleState.hearts||0)-enemy.difficulty)*Number(config.combat.heart_advantage_points||5);
   if(unlockedItemNames.has("Master Sword")||unlockedItemNames.has("Tempered Sword")||unlockedItemNames.has("Golden Sword")||unlockedItemNames.has("sword_upgrade"))chance+=Number(config.combat.sword_bonus)||10;
   if(unlockedItemNames.has("Fighter's Shield")||unlockedItemNames.has("Red Shield")||unlockedItemNames.has("Mirror Shield"))chance+=Number(config.combat.shield_bonus)||5;
@@ -159,7 +160,7 @@
    chance=100;
   }
   chance=Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(chance)));
-  const won=Math.random()*100<chance;
+  const won=goldenBeeUsed||Math.random()*100<chance;
   const message=el.travelEncounterResult;
   if(won){
    const rewards=config.reward_rupees||[1,5,20];
