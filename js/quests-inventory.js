@@ -137,6 +137,9 @@
     }).join("")+'</div>';
     if(battleState.fairies>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧚 Fairy × '+battleState.fairies+'</span>';
     if(battleState.bottles>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧴 Bottle × '+battleState.bottles+'</span>';
+    if(Number(battleState.goldenBees||0)>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🐝 Golden Bee × '+battleState.goldenBees+'</span>';
+    if(Number(battleState.bombs||0)>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">💣 Bombs × '+battleState.bombs+' / '+Number(battleState.maxBombs||10)+'</span>';
+    if(Number(battleState.arrows||0)>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🏹 Arrows × '+battleState.arrows+' / '+Number(battleState.maxArrows||30)+'</span>';
     if(battleState.rupees>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🪙 Rupees × '+battleState.rupees+'</span>';
     if(inventoryArt)inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0||battleState.fairies>0||battleState.bottles>0||battleState.rupees>0);
     renderInventoryArtLights();
