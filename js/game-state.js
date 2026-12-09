@@ -298,6 +298,7 @@
         try {
           localStorage.setItem("zeldaTravelerConflictBackupV1", JSON.stringify({
             capturedAt: new Date().toISOString(),
+            playerId: localStorage.getItem("zeldaTravelerActivePlayerId") || "",
             remoteVersion: Number(latest && latest.version) || zeldaCloudVersion,
             state: localConflictState
           }));
@@ -331,8 +332,9 @@
     const status = document.getElementById("zeldaAccountStatus");
     let backup = null;
     try { backup = JSON.parse(localStorage.getItem("zeldaTravelerConflictBackupV1") || "null"); } catch (_) {}
-    if (!backup || !backup.state || !isZeldaLoggedIn()) {
-      if (status) status.textContent = "Δεν υπάρχει διαθέσιμο αντίγραφο ανάκτησης για αυτόν τον λογαριασμό.";
+    const activePlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "";
+    if (!backup || !backup.state || !isZeldaLoggedIn() || !backup.playerId || backup.playerId !== activePlayerId) {
+      if (status) status.textContent = "Δεν υπάρχει διαθέσιμο αντίγραφο ανάκτησης για αυτόν τον λογαριασμό. Τα αντίγραφα άλλων λογαριασμών δεν μπορούν να επαναφερθούν εδώ.";
       return;
     }
     const accepted = window.confirm(
@@ -346,6 +348,7 @@
       zeldaCloudSaveQueued = false;
       localStorage.setItem("zeldaTravelerCloudBeforeConflictRestoreV1", JSON.stringify({
         capturedAt: new Date().toISOString(),
+        playerId: activePlayerId,
         state: captureZeldaGameState(false)
       }));
       writeZeldaGameState(backup.state);
