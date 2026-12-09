@@ -90,6 +90,8 @@
       activeQuestIndex,
       storySceneIndex: Math.max(0, Number(sceneIndex) || 0),
       storySceneSteps: Math.max(0, Number(storySceneSteps) || 0),
+      storySceneStepMultiplier: Number.isFinite(Number(storySceneStepMultiplier)) && Number(storySceneStepMultiplier) > 0
+        ? Math.max(0.2, Math.min(2.4, Number(storySceneStepMultiplier))) : null,
       campaignStartDate: campaignStartDate || zeldaLocalDate(),
       walkingDates: JSON.parse(JSON.stringify(zeldaWalkingDates)),
       activeSideQuestId,
@@ -122,6 +124,10 @@
       activeQuestIndex = Math.min(QUESTS.length - 1, requestedIndex);
       storySceneIndex = Math.max(0, Math.floor(Number(state.storySceneIndex) || 0));
       storySceneSteps = Math.max(0, Math.floor(Number(state.storySceneSteps) || 0));
+      storySceneStepMultiplier = Number.isFinite(Number(state.storySceneStepMultiplier)) && Number(state.storySceneStepMultiplier) > 0
+        ? Math.max(0.2, Math.min(2.4, Number(state.storySceneStepMultiplier))) : null;
+      if (storySceneStepMultiplier === null) localStorage.removeItem("zeldaTravelerStorySceneStepMultiplier");
+      else localStorage.setItem("zeldaTravelerStorySceneStepMultiplier", String(storySceneStepMultiplier));
       campaignStartDate = /^\d{4}-\d{2}-\d{2}$/.test(String(state.campaignStartDate || "")) ? String(state.campaignStartDate) : (campaignStartDate || zeldaLocalDate());
       localStorage.setItem("zeldaTravelerCampaignStartDate", campaignStartDate);
       zeldaWalkingDates = state.walkingDates && typeof state.walkingDates === "object" && !Array.isArray(state.walkingDates)
@@ -408,6 +414,8 @@
       activeQuestIndex = 0;
       storySceneIndex = 0;
       storySceneSteps = 0;
+      storySceneStepMultiplier = null;
+      localStorage.removeItem("zeldaTravelerStorySceneStepMultiplier");
       // A full reset must also return Link and the story choices to the opening scene.
       currentAdventureLocation = getChapterTravelLocation(1, 0);
       storyChoiceSelections = {};
