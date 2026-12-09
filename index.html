@@ -432,5 +432,16 @@
 </div>
 <script id="zt-item-details-behavior" src="./js/item-details.js"></script>
 
+<script id="zt-unlock-app">
+  // The app shell is hidden during boot. Always remove the loading layer
+  // after all application scripts have had a chance to initialize.
+  document.body.classList.remove("zt-loading");
+  const bootScreen = document.getElementById("ztBootScreen");
+  if (bootScreen) {
+    bootScreen.hidden = true;
+    bootScreen.setAttribute("aria-hidden", "true");
+  }
+</script>
+
 </body>
 </html>
