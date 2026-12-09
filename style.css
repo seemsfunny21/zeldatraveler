@@ -5320,3 +5320,6 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .travel-encounter-card h4{margin:0;color:#f2c17c}.travel-encounter-card p{color:#eadbc3;font-size:.76rem;line-height:1.45}.travel-encounter-actions{display:flex;flex-wrap:wrap;gap:7px}.travel-encounter-actions button:disabled{opacity:.4}
 #travelEncounterResult{min-height:1.2em;margin-bottom:0}
 @media(max-width:440px){.world-travel-controls{flex-direction:column}.world-travel-controls button{width:100%}.travel-encounter-actions{display:grid;grid-template-columns:1fr}}
+
+.dark-path-npc-offer{margin-top:10px;padding:10px;border:1px solid rgba(212,177,106,.45);border-radius:10px;background:rgba(70,58,30,.28);color:#f3e5c4}
+.dark-path-npc-offer strong{color:#f2d28c;font-size:.8rem}.dark-path-npc-offer p{font-size:.75rem;line-height:1.45;color:#e4d7b8}.dark-path-npc-offer button{padding:8px 10px;border:1px solid #c8a75d;border-radius:8px;background:#584321;color:#fff0c8;font-size:.7rem;font-weight:800}
