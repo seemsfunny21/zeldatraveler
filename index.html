@@ -6,10 +6,19 @@
 <meta name="theme-color" content="#092017" />
 <title>Zelda Traveler — Step by Step... A Legendary Journey</title>
 
-<link rel="stylesheet" href="./style.css?v=35" />
+<link rel="stylesheet" href="./style.css?v=36" />
 
 </head>
-<body>
+<body class="zt-loading">
+<div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
+  <div class="zt-boot-card">
+    <div class="zt-boot-triforce" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="zt-boot-title">ZELDA <span>TRAVELER</span></div>
+    <p id="ztBootMessage">Η Hyrule ετοιμάζεται για την περιπέτειά σου…</p>
+    <div class="zt-boot-track"><span></span></div>
+    <small>Φόρτωση ιστορίας · αποστολών · λογαριασμού</small>
+  </div>
+</div>
 
 <div class="app-shell">
   <svg class="leaf tl" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/><path d="M8,38 C12,24 24,18 36,20 C28,30 20,38 8,38 Z" fill="#52a33b" stroke="#183812" stroke-width="2"/></svg>
