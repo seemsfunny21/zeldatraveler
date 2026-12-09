@@ -4873,6 +4873,15 @@ body.zt-loading .zt-boot-screen{display:flex}
   overflow-wrap:anywhere!important;
   text-wrap:balance;
 }
+#tab-map > .map-position-status{
+  color:#f9e29c!important;
+  font-family:'Cinzel',Georgia,serif!important;
+  font-size:clamp(11px,3vw,13px)!important;
+  font-weight:800!important;
+  line-height:1.35!important;
+  letter-spacing:.035em!important;
+  text-align:center!important;
+}
 #tab-chronicle > .quest-banner:after,
 #tab-items > .quest-banner:after,
 #tab-missions > .quest-banner:after,
