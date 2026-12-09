@@ -104,25 +104,38 @@
       Math.min(CAMPAIGN_MAX_STAGE_STEPS, Math.round(raw / 50) * 50));
     return target / CAMPAIGN_BASE_STAGE_STEPS;
   }
-  function scaleAdaptiveStepTarget(value) {
+  // Freeze the adaptive difficulty for the lifetime of a story section. This
+  // prevents a refreshed activity history or a new calendar day from changing
+  // the required steps underneath progress already earned in that section.
+  let storySceneStepMultiplier = null;
+  function getCurrentStorySceneStepMultiplier() {
+    if (!Number.isFinite(Number(storySceneStepMultiplier)) || Number(storySceneStepMultiplier) <= 0) {
+      storySceneStepMultiplier = getAdaptiveStepMultiplier();
+      localStorage.setItem("zeldaTravelerStorySceneStepMultiplier", String(storySceneStepMultiplier));
+    }
+    return Math.max(0.2, Math.min(2.4, Number(storySceneStepMultiplier)));
+  }
+  function scaleAdaptiveStepTarget(value, multiplier = getCurrentStorySceneStepMultiplier()) {
     const base = Math.max(0,Number(value)||0);
     if (!base) return 0;
-    const scaled = Math.round(base * getAdaptiveStepMultiplier() / 50) * 50;
+    const scaled = Math.round(base * multiplier / 50) * 50;
     return Math.max(1,scaled);
   }
   function getSceneStepTarget(scene) {
     if (!scene) return 0;
+    const multiplier = getCurrentStorySceneStepMultiplier();
     if (Array.isArray(scene.step_stages) && scene.step_stages.length) {
-      return scene.step_stages.reduce((sum, stage) => sum + scaleAdaptiveStepTarget(stage.target), 0);
+      return scene.step_stages.reduce((sum, stage) => sum + scaleAdaptiveStepTarget(stage.target, multiplier), 0);
     }
-    return scaleAdaptiveStepTarget(scene.step_target);
+    return scaleAdaptiveStepTarget(scene.step_target, multiplier);
   }
   function getSceneStepStage(scene, progress) {
     const stages = Array.isArray(scene?.step_stages) ? scene.step_stages : [];
     if (!stages.length) return null;
+    const multiplier = getCurrentStorySceneStepMultiplier();
     let offset = 0;
     for (const stage of stages) {
-      const target = scaleAdaptiveStepTarget(stage.target);
+      const target = scaleAdaptiveStepTarget(stage.target, multiplier);
       if (progress < offset + target) {
         return { title: stage.title || "Επόμενο βήμα", target, progress: Math.max(0, Math.min(target, progress - offset)), remaining: Math.max(0, offset + target - progress) };
       }
