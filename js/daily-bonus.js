@@ -43,14 +43,17 @@
     const earned=Math.max(0,Math.floor(Number(earnedSteps)||0));
     const goal=Math.max(1,Math.floor(Number(goalSteps)||5000));
     const record=dayRecord(date);
-    record.earnedSteps=Math.max(record.earnedSteps,earned);
-    record.goalSteps=goal;
-    record.bonusPercent=Math.max(0,Math.round((record.earnedSteps/goal-1)*100));
+    let changed=false;
+    const nextEarned=Math.max(record.earnedSteps,earned);
+    if(nextEarned!==record.earnedSteps){record.earnedSteps=nextEarned;changed=true;}
+    if(record.goalSteps!==goal){record.goalSteps=goal;changed=true;}
+    const nextBonus=Math.max(0,Math.round((record.earnedSteps/goal-1)*100));
+    if(record.bonusPercent!==nextBonus){record.bonusPercent=nextBonus;changed=true;}
     const unlocked=THRESHOLDS.filter(value=>record.bonusPercent>=value);
-    const previous=record.unlockedMilestones.length;
-    record.unlockedMilestones=[...new Set([...record.unlockedMilestones,...unlocked])];
-    if(record.bonusPercent>=15&&record.darkPathStatus==="locked")record.darkPathStatus="available";
-    if(previous!==record.unlockedMilestones.length||record.darkPathStatus==="available"||record.earnedSteps===earned)save();
+    const nextMilestones=[...new Set([...record.unlockedMilestones,...unlocked])];
+    if(nextMilestones.length!==record.unlockedMilestones.length){record.unlockedMilestones=nextMilestones;changed=true;}
+    if(record.bonusPercent>=15&&record.darkPathStatus==="locked"){record.darkPathStatus="available";changed=true;}
+    if(changed)save();
     render(date,record);
   }
   function enterDarkPath(){
