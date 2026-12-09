@@ -24,7 +24,8 @@
     summary.textContent="Σήμερα: "+record.earnedSteps.toLocaleString("el-GR")+" / "+record.goalSteps.toLocaleString("el-GR")+" βήματα στόχου · "+extra.toLocaleString("el-GR")+" επιπλέον βήματα. Τα βήματα δεν αφαιρούνται ποτέ από την κύρια πρόοδο.";
     milestones.innerHTML=THRESHOLDS.map(value=>{
       const unlocked=record.unlockedMilestones.includes(value);
-      return '<div class="daily-bonus-milestone'+(unlocked?' unlocked':'')+'"><strong>+'+value+'%</strong><span>'+(unlocked?'Ξεκλειδώθηκε':'Ορόσημο')+'</span></div>';
+      const reward=({15:"Σκοτεινό μονοπάτι",20:"Χωρητικότητα βομβών +5",25:"Χωρητικότητα βελών +5",40:"Μπουκάλι ή 20 Rupees"})[value];
+      return '<div class="daily-bonus-milestone'+(unlocked?' unlocked':'')+'"><strong>+'+value+'%</strong><span>'+(unlocked?'Ξεκλειδώθηκε':'Ορόσημο')+'</span><small>'+reward+'</small></div>';
     }).join("");
     const available=record.darkPathStatus==="available";
     offer.hidden=!available;
@@ -49,9 +50,22 @@
     if(record.goalSteps!==goal){record.goalSteps=goal;changed=true;}
     const nextBonus=Math.max(0,Math.round((record.earnedSteps/goal-1)*100));
     if(record.bonusPercent!==nextBonus){record.bonusPercent=nextBonus;changed=true;}
+    const newlyUnlocked=THRESHOLDS.filter(value=>record.bonusPercent>=value&&!record.unlockedMilestones.includes(value));
     const unlocked=THRESHOLDS.filter(value=>record.bonusPercent>=value);
     const nextMilestones=[...new Set([...record.unlockedMilestones,...unlocked])];
     if(nextMilestones.length!==record.unlockedMilestones.length){record.unlockedMilestones=nextMilestones;changed=true;}
+    for(const milestone of newlyUnlocked){
+      if(milestone===20){
+        battleState.maxBombs=Math.min(50,(Number(battleState.maxBombs)||10)+5);
+      }else if(milestone===25){
+        battleState.maxArrows=Math.min(70,(Number(battleState.maxArrows)||30)+5);
+      }else if(milestone===40){
+        if(Number(battleState.bottles||0)<4)battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
+        else battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
+      }
+      changed=true;
+    }
+    if(newlyUnlocked.length&&typeof saveBattleState==="function")saveBattleState();
     if(record.bonusPercent>=15&&record.darkPathStatus==="locked"){record.darkPathStatus="available";changed=true;}
     if(changed)save();
     render(date,record);
