@@ -29,7 +29,8 @@
   // Switch maps at the canonical story transition into the Dark World (chapter 6).
   function updateWorldMapForProgress(){
     const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
-    const darkWorld=chapter>=6;
+    const darkWorldLocations=["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Ice Palace","Misery Mire","Ganon's Tower"];
+    const darkWorld=worldTravelState?.isFreeRoam?darkWorldLocations.includes(worldTravelState.location):chapter>=6;
     const mapImage=document.getElementById("worldMapImage");
     if(mapImage){
       const nextSrc=darkWorld?"./images/darkmap.jpg":"./assets/zelda_map.jpg";
@@ -77,9 +78,11 @@
         const previousChapterScenes=STORY_SCENES.filter(scene=>Number(scene.chapter)===chapter-1);
         origin=locationAt(chapter-1,Math.max(0,previousChapterScenes.length-1));
       }
-      mapPositionStatus.textContent=origin===location
-        ? "Ο Link βρίσκεται στην τοποθεσία: "+location
-        : "Ο Link μετακινείται από "+origin+" προς "+location;
+      mapPositionStatus.textContent=worldTravelState?.isFreeRoam
+        ? "Ο Link εξερευνά την περιοχή: "+location
+        : origin===location
+          ? "Ο Link βρίσκεται στην τοποθεσία: "+location
+          : "Ο Link μετακινείται από "+origin+" προς "+location;
       mapPositionStatus.classList.add("visible");
     }
   }
