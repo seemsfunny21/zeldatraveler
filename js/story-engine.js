@@ -103,6 +103,35 @@
       '<div class="story-choice-list">'+choices.map(choice=>'<button type="button" class="story-choice-btn'+(selected===choice.id?' selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">'+(selected===choice.id?'✓':'◇')+'</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+
       '<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου οδηγεί σε προαιρετική εξερεύνηση. Ολοκλήρωσε μία σχετική Side Quest για να συνεχίσεις.':selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε πώς θα κινηθεί ο Link.')+'</span><button type="button" data-open-sidequests>ΕΞΕΡΕΥΝΗΣΗ SIDE QUESTS</button></div>';
   }
+  let pendingStoryChoice=null;
+  const storyChoiceDialog=document.getElementById("storyChoiceConfirmOverlay");
+  function closeStoryChoiceDialog(){
+    if(storyChoiceDialog)storyChoiceDialog.hidden=true;
+    pendingStoryChoice=null;
+    document.body.style.overflow="";
+  }
+  function commitStoryChoice(){
+    if(!pendingStoryChoice)return;
+    const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
+    closeStoryChoiceDialog();
+    const needsSideQuest=!!selectedOption?.requires_side_quest||/side\\s*quest/i.test(String(selectedOption?.text||""));
+    storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending":choiceId;
+    localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+    queueGameStateSave();
+    const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
+    if(needsSideQuest){
+      renderStoryChoices(current||selectedScene);
+      document.querySelector('.nav-btn[data-tab="missions"]')?.click();
+      document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
+      return;
+    }
+    if(current?.id===sceneId){
+      renderStoryChoices(current);
+      const advanced=advanceStoryScene(false,true);
+      if(advanced)applyPendingZeldaActivitySteps();
+      else renderStoryScene();
+    }else renderMissions();
+  }
   function handleStoryChoiceClick(event){
     const choice=event.target.closest("[data-story-choice]");
     if(choice){
@@ -111,29 +140,16 @@
       const selectedScene=STORY_SCENES.find(item=>item.id===sceneId);
       const selectedOption=(selectedScene?.choices||[]).find(item=>String(item.id)===String(choiceId));
       if(!selectedOption)return;
-      const confirmed=window.confirm('Είσαι σίγουρος ότι θέλεις να «'+selectedOption.text+'»;');
-      if(!confirmed)return;
-      const needsSideQuest=!!selectedOption?.requires_side_quest||/side\s*quest/i.test(String(selectedOption?.text||""));
-      storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending":choiceId;
-      localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
-      queueGameStateSave();
-      const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
-      if(needsSideQuest){
-        renderStoryChoices(current||selectedScene);
-        document.querySelector('.nav-btn[data-tab="missions"]')?.click();
-        document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
-        return;
+      pendingStoryChoice={sceneId,choiceId,selectedScene,selectedOption};
+      const title=document.getElementById("storyChoiceConfirmTitle");
+      const copy=document.getElementById("storyChoiceConfirmText");
+      if(title)title.textContent="Επιβεβαίωση επιλογής";
+      if(copy)copy.textContent='Είσαι σίγουρος ότι θέλεις να «'+selectedOption.text+'»;';
+      if(storyChoiceDialog){
+        storyChoiceDialog.hidden=false;
+        document.body.style.overflow="hidden";
+        document.getElementById("storyChoiceConfirmYes")?.focus();
       }
-      if(current?.id===sceneId){
-        renderStoryChoices(current);
-        const currentTarget=getSceneStepTarget(current);
-        const currentChapterScenes=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter));
-        const isChapterEnd=!!current.chapter_end||!!current.final_scene||storySceneIndex>=currentChapterScenes.length-1;
-        if(!isChapterEnd&&!current.boss_encounter&&storySceneSteps>=currentTarget){
-          advanceStoryScene(false);
-          applyPendingZeldaActivitySteps();
-        }else renderStoryScene();
-      }else renderMissions();
       return;
     }
     if(event.target.closest("[data-open-sidequests]")){
@@ -142,6 +158,11 @@
     }
   }
   document.getElementById("storyChoicesPanel")?.addEventListener("click",handleStoryChoiceClick);
+  document.getElementById("storyChoiceConfirmYes")?.addEventListener("click",commitStoryChoice);
+  document.getElementById("storyChoiceConfirmCancel")?.addEventListener("click",closeStoryChoiceDialog);
+  storyChoiceDialog?.addEventListener("click",event=>{if(event.target===storyChoiceDialog)closeStoryChoiceDialog();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&storyChoiceDialog&&!storyChoiceDialog.hidden)closeStoryChoiceDialog();});
+
 
   function renderStoryScene(){
     if(!QUESTS.length || !STORY_SCENES.length) return;
@@ -226,7 +247,7 @@
     document.getElementById("nextQuestBtn").disabled=!isZeldaChapterUnlocked(activeQuestIndex+1);
     renderChapterAccessGate(scene);
   }
-  function advanceStoryScene(processPending=true){
+  function advanceStoryScene(processPending=true,confirmedChoice=false){
     const quest=QUESTS[activeQuestIndex];
     const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     const current=scenes[storySceneIndex];
@@ -238,9 +259,9 @@
     if(current.boss_encounter){
       const boss=(BATTLE_DATA.bosses||[]).find(b=>b.id===current.boss_id) || bossForChapter(quest.chapter,current.boss_id);
       if(!boss || !(battleState.defeatedBosses||[]).includes(boss.id) || storySceneSteps<target) return false;
-    } else if(target>0 && storySceneSteps<target) return false;
+    } else if(target>0 && storySceneSteps<target && !confirmedChoice) return false;
     if(storySceneIndex>=scenes.length-1) return false;
-    if(target>0) storySceneSteps=Math.max(0,storySceneSteps-target);
+    if(target>0 && !confirmedChoice) storySceneSteps=Math.max(0,storySceneSteps-target);
     if(current.id){
       completedMissionSteps.add(current.id);
       localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
