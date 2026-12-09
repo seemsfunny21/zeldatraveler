@@ -2,15 +2,15 @@
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
   const ZELDA_SESSION_TOKEN_KEY = "zeldaTravelerSessionTokenV1";
   function getZeldaPlayerToken(){
-    return getZeldaPlayerToken()||sessionStorage.getItem(ZELDA_SESSION_TOKEN_KEY)||"";
+    return localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)||sessionStorage.getItem(ZELDA_SESSION_TOKEN_KEY)||"";
   }
   function setZeldaPlayerToken(token,rememberDevice){
-    clearZeldaPlayerToken();
+    localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
     sessionStorage.removeItem(ZELDA_SESSION_TOKEN_KEY);
     (rememberDevice?localStorage:sessionStorage).setItem(rememberDevice?ZELDA_PLAYER_TOKEN_KEY:ZELDA_SESSION_TOKEN_KEY,token);
   }
   function clearZeldaPlayerToken(){
-    clearZeldaPlayerToken();
+    localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
     sessionStorage.removeItem(ZELDA_SESSION_TOKEN_KEY);
   }
   // Zelda uses its own player token; the Supabase publishable key belongs in
