@@ -5291,3 +5291,21 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .dark-path-offer button{flex:0 0 auto;padding:9px 11px;border:1px solid #c8a4dc;border-radius:9px;background:linear-gradient(#624879,#3d2c50);color:#fff3ff;font-size:.68rem;font-weight:800;letter-spacing:.03em}
 .dark-path-result{margin:10px 0 0;padding:10px;border-left:3px solid #bca0d1;border-radius:6px;background:rgba(102,77,122,.18);color:#f0e2f5;font-size:.8rem;line-height:1.5}
 @media(max-width:420px){.daily-bonus-milestones{gap:4px}.daily-bonus-milestone{padding:7px 2px;font-size:.64rem}.dark-path-offer{align-items:stretch;flex-direction:column}.dark-path-offer button{width:100%}}
+
+/* Canonical shop and bottle services */
+.town-services-panel{margin:16px 0;padding:14px;border:1px solid rgba(208,170,92,.42);border-radius:16px;background:linear-gradient(145deg,rgba(17,34,26,.97),rgba(44,34,21,.96));color:#f5e8c7}
+.town-services-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.town-services-heading h3{margin:0;color:#f5d98f;font-size:1rem}
+.town-services-location{font-size:.72rem;color:#cbbd9e}
+.town-services-wallet{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 12px;color:#f3d78d;font-size:.78rem}
+.town-services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.town-service-card{padding:10px;border:1px solid rgba(221,192,132,.22);border-radius:11px;background:rgba(255,255,255,.045)}
+.town-service-card strong{display:block;color:#ffe7ad;font-size:.82rem}
+.town-service-card p{margin:5px 0;color:#d9cdb1;font-size:.72rem;line-height:1.4;min-height:2em}
+.town-service-card button,.town-service-use{width:100%;padding:8px;border:1px solid #c7a85e;border-radius:8px;background:linear-gradient(#71572c,#4b371c);color:#fff1c9;font-weight:800;font-size:.72rem}
+.town-service-card button:disabled,.town-service-use:disabled{opacity:.42;filter:grayscale(.6)}
+.town-services-message{margin:10px 0 0;min-height:1.2em;color:#d8e9c5;font-size:.76rem;line-height:1.4}
+.town-services-muted{color:#bdb29b;font-size:.76rem;line-height:1.5}
+.town-service-stock{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.town-service-stock span{padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.07);font-size:.68rem;color:#e7d8b8}
+@media(max-width:420px){.town-services-panel{padding:11px}.town-services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
