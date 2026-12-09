@@ -3681,3 +3681,426 @@ body.reader-underline #tab-settings .reader-preview-choice{
     border-color:#c69a43 !important;
   }
 }
+
+/* Extracted shared reader, gold surface and missions styles — step 4. */
+/* One visual system across every Zelda Traveler tab. The map artwork itself remains intact. */
+:root{
+  --zt-parchment:linear-gradient(155deg,#f0dfb8 0%,#e8d09d 46%,#dfc184 100%);
+  --zt-parchment-card:linear-gradient(145deg,#fff0ca 0%,#ead3a0 52%,#dfc58e 100%);
+  --zt-ink:#30210f;
+  --zt-ink-muted:#63491f;
+  --zt-reader-size:16px;
+  --zt-reader-line:1.8;
+  --zt-reader-font:'EB Garamond',Georgia,serif;
+}
+body.reader-size-small{--zt-reader-size:14px}
+body.reader-size-normal{--zt-reader-size:16px}
+body.reader-size-large{--zt-reader-size:19px}
+body.reader-size-xlarge{--zt-reader-size:22px}
+body.reader-spacing-normal{--zt-reader-line:1.5}
+body.reader-spacing-relaxed{--zt-reader-line:1.8}
+body.reader-spacing-wide{--zt-reader-line:2.05}
+body.reader-font-sans{--zt-reader-font:Arial,Helvetica,sans-serif}
+body:not(.reader-font-sans){--zt-reader-font:'EB Garamond',Georgia,serif}
+
+/* Warm Chronicle gold is the common page, shell and card surface. */
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell{
+  background:var(--zt-parchment)!important;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell>.parchment-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell>main.parchment-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell>main.parchment-panel>.tab-view,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-map>section.parchment-panel{
+  background:var(--zt-parchment)!important;
+  color:var(--zt-ink)!important;
+  border-color:#c69a43!important;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) main.parchment-panel .tab-view :is(
+  .story-copy,.story-scene-card,.story-objective-panel,.story-choices-panel,
+  .story-chapter-summary,.mission-box,.mission-chapter,.side-quest-section,
+  .zelda-account-panel,.reader-settings-panel,.reader-preview-wrap,
+  .reader-preview-page,.settings-info-copy,.inventory-intro,.unlocked-strip
+){
+  background:var(--zt-parchment-card)!important;
+  color:var(--zt-ink)!important;
+  border-color:#bd9140!important;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) main.parchment-panel .tab-view :is(
+  p,li,label,.story-narrative,.story-scene-title,.story-scene-location,
+  .story-scene-caption,.story-objective-label,.mission-text,.mission-chapter-body,
+  .inventory-intro,.zelda-account-panel,.reader-settings-panel,.settings-info-copy,
+  .story-chapter-summary,.story-choices-panel
+){color:var(--zt-ink)!important}
+
+/* Settings typography now drives reading text in every tab, not just the Chronicle. */
+main.parchment-panel .tab-view :is(
+  p,li,label,.story-copy,.story-narrative,.story-choice-btn,
+  .story-scene-caption,.story-scene-location,.story-chapter-summary p,
+  .story-objective-panel,.mission-text,.mission-chapter-body,
+  .mission-step,.mission-description,.inventory-intro,
+  .zelda-account-panel p,.zelda-account-panel label,
+  .reader-settings-panel p,.reader-setting-row,.reader-setting-field,
+  .settings-info-copy
+){
+  font-family:var(--zt-reader-font)!important;
+  font-size:var(--zt-reader-size)!important;
+  line-height:var(--zt-reader-line)!important;
+}
+body.reader-bold main.parchment-panel .tab-view :is(
+  p,li,label,.story-copy,.story-narrative,.story-choice-btn,
+  .story-scene-caption,.story-scene-location,.story-chapter-summary p,
+  .story-objective-panel,.mission-text,.mission-chapter-body,
+  .mission-step,.mission-description,.inventory-intro,
+  .zelda-account-panel p,.zelda-account-panel label,
+  .reader-settings-panel p,.reader-setting-row,.reader-setting-field,
+  .settings-info-copy
+){font-weight:700!important}
+body:not(.reader-bold) main.parchment-panel .tab-view :is(
+  p,li,label,.story-copy,.story-narrative,.story-choice-btn,
+  .story-scene-caption,.story-scene-location,.story-chapter-summary p,
+  .story-objective-panel,.mission-text,.mission-chapter-body,
+  .mission-step,.mission-description,.inventory-intro,
+  .zelda-account-panel p,.zelda-account-panel label,
+  .reader-settings-panel p,.reader-setting-row,.reader-setting-field,
+  .settings-info-copy
+){font-weight:400}
+body.reader-underline main.parchment-panel .tab-view :is(
+  p,li,.story-narrative,.story-choice-btn,.story-scene-caption,
+  .story-chapter-summary p,.mission-text,.mission-chapter-body,
+  .inventory-intro,.settings-info-copy
+){text-decoration:underline;text-decoration-thickness:.045em;text-underline-offset:.14em}
+
+/* The other two reader themes also cover the entire app surface consistently. */
+body.reader-theme-night .app-shell,
+body.reader-theme-night .app-shell>.parchment-panel,
+body.reader-theme-night .app-shell>main.parchment-panel,
+body.reader-theme-night .app-shell>main.parchment-panel>.tab-view,
+body.reader-theme-night #tab-map>section.parchment-panel{
+  background:linear-gradient(155deg,#26352e 0%,#19251f 58%,#111a17 100%)!important;
+  color:#eee4ca!important;border-color:#9c793d!important;
+}
+body.reader-theme-night main.parchment-panel .tab-view :is(
+  .story-copy,.story-scene-card,.story-objective-panel,.story-choices-panel,
+  .story-chapter-summary,.mission-box,.mission-chapter,.side-quest-section,
+  .zelda-account-panel,.reader-settings-panel,.reader-preview-wrap,
+  .reader-preview-page,.settings-info-copy,.inventory-intro,.unlocked-strip
+){
+  background:linear-gradient(145deg,#26352e,#19251f 62%,#111a17)!important;
+  color:#eee4ca!important;border-color:#9c793d!important;
+}
+body.reader-theme-night main.parchment-panel .tab-view :is(p,li,label,.story-narrative,.story-scene-title,.story-scene-location,.story-scene-caption,.mission-text,.mission-chapter-body,.inventory-intro,.settings-info-copy){color:#eee4ca!important}
+body.reader-theme-contrast .app-shell,
+body.reader-theme-contrast .app-shell>.parchment-panel,
+body.reader-theme-contrast .app-shell>main.parchment-panel,
+body.reader-theme-contrast .app-shell>main.parchment-panel>.tab-view,
+body.reader-theme-contrast #tab-map>section.parchment-panel{
+  background:#fff!important;color:#000!important;border-color:#000!important;
+}
+body.reader-theme-contrast main.parchment-panel .tab-view :is(
+  .story-copy,.story-scene-card,.story-objective-panel,.story-choices-panel,
+  .story-chapter-summary,.mission-box,.mission-chapter,.side-quest-section,
+  .zelda-account-panel,.reader-settings-panel,.reader-preview-wrap,
+  .reader-preview-page,.settings-info-copy,.inventory-intro,.unlocked-strip
+){background:#fff!important;color:#000!important;border:1px solid #000!important}
+body.reader-theme-contrast main.parchment-panel .tab-view :is(p,li,label,.story-narrative,.story-scene-title,.story-scene-location,.story-scene-caption,.mission-text,.mission-chapter-body,.inventory-intro,.settings-info-copy){color:#000!important}
+
+/* The darker gold visible lower in the Chronicle is now the page-wide paper tone. */
+:root{
+ --zt-paper-gold:#e3c88e;
+ --zt-paper-gold-deep:#dfc184;
+ --zt-paper-card:#ead3a0;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell > main.parchment-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell > main.parchment-panel > .tab-view,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell > main.parchment-panel > .tab-view > .parchment-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-map,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-items,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-missions,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-settings{
+ background:var(--zt-paper-gold)!important;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) .parchment-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-copy,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-narrative,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-chapter-summary,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-scene-card,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-missions .mission-chapter,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-missions .mission-box,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-missions .side-quest,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-items .inv-wrapper,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-settings .zelda-account-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-settings .reader-settings-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-settings .reader-preview-page{
+ background:var(--zt-paper-gold)!important;
+ background-image:none!important;
+ color:#30210f!important;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) .story-copy,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .story-copy p,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .story-narrative{
+ background:transparent!important;
+ color:#30210f!important;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) .story-choice-btn,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .story-choices-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .reader-setting-row,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .reader-setting-field{
+ background:var(--zt-paper-card)!important;
+ color:#30210f!important;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) .parchment-panel{
+ border-color:#c69a43!important;
+ box-shadow:0 8px 20px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,235,174,.22)!important;
+}
+
+/* Missions tab only: reuse the established Zelda Traveler gold paper, ink and forest-green controls. */
+#tab-missions{
+  color:#30210f!important;
+  font-family:'EB Garamond',Georgia,serif!important;
+}
+#tab-missions .quest-banner h2,
+#tab-missions .sidequest-group>summary,
+#tab-missions .mission-chapter>summary,
+#tab-missions .mission-section>summary,
+#tab-missions .mission-choice-list>span,
+#tab-missions .mission-section-foot,
+#tab-missions .sidequest-route>summary{
+  font-family:'Cinzel',Georgia,serif!important;
+  letter-spacing:.025em;
+}
+#tab-missions .mission-chapter,
+#tab-missions .sidequest-group{
+  background:#ead3a0!important;
+  background-image:none!important;
+  border:1.5px solid #bd9140!important;
+  border-radius:11px!important;
+  box-shadow:0 4px 11px rgba(67,43,12,.13),inset 0 1px 0 rgba(255,244,211,.55)!important;
+  color:#30210f!important;
+}
+#tab-missions .mission-chapter>summary,
+#tab-missions .sidequest-group>summary{
+  min-height:46px;
+  padding:10px 11px!important;
+  background:#ead3a0!important;
+  color:#30210f!important;
+  font:800 10px/1.35 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .mission-chapter>summary small,
+#tab-missions .sidequest-group>summary small{
+  color:#68491a!important;
+  font:700 8px/1.35 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .mission-chapter.is-locked>summary{
+  background:#d8bf89!important;
+  color:#60491f!important;
+}
+#tab-missions .mission-chapter-body{
+  padding:8px!important;
+  background:#e3c88e!important;
+  border-top:1px solid rgba(151,107,39,.32)!important;
+}
+#tab-missions .mission-section{
+  background:#ead3a0!important;
+  border:1px solid #bd9140!important;
+  border-radius:9px!important;
+  box-shadow:inset 0 1px 0 rgba(255,244,211,.45)!important;
+}
+#tab-missions .mission-section>summary{
+  min-height:39px;
+  padding:9px 10px!important;
+  background:#ead3a0!important;
+  color:#30210f!important;
+  font:700 10px/1.4 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .mission-section.is-current>summary{
+  background:#f0dfb8!important;
+  box-shadow:inset 3px 0 0 #66834a!important;
+}
+#tab-missions .mission-section.is-complete>summary{
+  background:#dce2bd!important;
+}
+#tab-missions .mission-section-content{
+  background:#ead3a0!important;
+  border-top:1px solid rgba(151,107,39,.3)!important;
+  color:#30210f!important;
+}
+#tab-missions .mission-section-story,
+#tab-missions .mission-choice-text,
+#tab-missions .sidequest-card>p,
+#tab-missions .sidequest-route>p{
+  color:#30210f!important;
+  font-family:var(--zt-reader-font,'EB Garamond',Georgia,serif)!important;
+  font-size:var(--zt-reader-size,16px)!important;
+  line-height:var(--zt-reader-line,1.65)!important;
+}
+#tab-missions .mission-section-foot,
+#tab-missions .sidequest-card-head strong{
+  color:#68491a!important;
+}
+#tab-missions .mission-section-status{color:#52783b!important}
+#tab-missions .mission-section-locked{
+  padding:11px!important;
+  background:#d8bf89!important;
+  border:1px dashed #a77a34!important;
+  border-radius:8px!important;
+  color:#60491f!important;
+  font-family:'EB Garamond',Georgia,serif!important;
+}
+#tab-missions .mission-section-locked strong{
+  display:block;
+  color:#60451d!important;
+  font:700 9px 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .mission-section-locked small{color:#684f27!important}
+#tab-missions .mission-choice-list{
+  background:#dfc58e!important;
+  border:1px solid rgba(151,107,39,.28)!important;
+  border-radius:8px!important;
+}
+#tab-missions .mission-choice-list>span{color:#68491a!important}
+#tab-missions .mission-choice-text{margin:0!important}
+#tab-missions .mission-step-reward,
+#tab-missions .sidequest-reward{color:#426b36!important;font-weight:700!important}
+#tab-missions .sidequest-card{
+  margin:0 8px 8px!important;
+  padding:10px!important;
+  background:#e3c88e!important;
+  border:1px solid #bd9140!important;
+  border-radius:9px!important;
+  color:#30210f!important;
+  box-shadow:inset 0 1px 0 rgba(255,244,211,.4)!important;
+}
+#tab-missions .sidequest-card-head strong{
+  font:700 12px 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .sidequest-card-head span,
+#tab-missions .sidequest-travel-note,
+#tab-missions .sidequest-requirements{
+  color:#68491a!important;
+  font-family:'EB Garamond',Georgia,serif!important;
+}
+#tab-missions .sidequest-route{
+  border-top:1px dashed rgba(125,87,35,.38)!important;
+}
+#tab-missions .sidequest-route>summary{color:#68491a!important}
+#tab-missions .sidequest-action{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:36px!important;
+  margin-top:8px!important;
+  padding:8px 12px!important;
+  border:1.5px solid #bd9140!important;
+  border-radius:8px!important;
+  background:linear-gradient(180deg,#315f40 0%,#173b28 100%)!important;
+  color:#fff2cc!important;
+  font:700 9px/1.25 'Cinzel',Georgia,serif!important;
+  box-shadow:0 3px 7px rgba(39,31,13,.2),inset 0 1px 0 rgba(255,255,255,.14)!important;
+}
+#tab-missions .sidequest-action:disabled{
+  opacity:.58!important;
+  filter:saturate(.55)!important;
+}
+#tab-missions .sidequest-current-location{
+  padding:8px 10px!important;
+  border:1px solid #bd9140!important;
+  border-radius:8px!important;
+  background:#ead3a0!important;
+  color:#68491a!important;
+  font:700 9px 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .sidequest-empty{
+  padding:10px!important;
+  color:#60451d!important;
+  font-family:'EB Garamond',Georgia,serif!important;
+}
+#tab-missions .mission-chapter *,
+#tab-missions .sidequest-group *{
+  text-shadow:none;
+}
+@media(max-width:600px){
+  #tab-missions .mission-chapter>summary,
+  #tab-missions .sidequest-group>summary{min-height:44px;padding:9px!important}
+  #tab-missions .mission-section-story,
+  #tab-missions .sidequest-card>p,
+  #tab-missions .sidequest-route>p{font-size:var(--zt-reader-size,16px)!important}
+  #tab-missions .sidequest-card{margin:0 6px 7px!important;padding:9px!important}
+}
+
+/* Missions is a consumer of the central Reader Preferences, never a separate reader. */
+#tab-missions :is(
+  p,li,label,summary,button,small,strong,em,span,h1,h2,h3,h4,a,
+  input,select,textarea
+){
+  font-family:var(--zt-reader-font)!important;
+  font-size:var(--zt-reader-size)!important;
+  line-height:var(--zt-reader-line)!important;
+}
+body.reader-bold #tab-missions :is(
+  p,li,label,summary,button,small,strong,em,span,h1,h2,h3,h4,a
+){font-weight:700!important}
+body:not(.reader-bold) #tab-missions :is(
+  p,li,label,summary,button,small,strong,em,span,h1,h2,h3,h4,a
+){font-weight:400!important}
+body.reader-underline #tab-missions :is(
+  p,li,label,summary,button,small,strong,em,span,h1,h2,h3,h4,a
+){
+  text-decoration:underline!important;
+  text-decoration-thickness:.045em!important;
+  text-underline-offset:.14em!important;
+}
+body:not(.reader-underline) #tab-missions :is(
+  p,li,label,summary,button,small,strong,em,span,h1,h2,h3,h4,a
+){text-decoration:none!important}
+
+/* Keep the gold mission surfaces, but do not hard-code reading typography. */
+#tab-missions>p.mission-chapter-body{
+  margin:0 0 12px!important;
+  padding:0 5px 10px!important;
+  color:var(--zt-ink)!important;
+  border-bottom:1px solid rgba(151,107,39,.32)!important;
+}
+#tab-missions .mission-section-story{
+  margin:0!important;
+  padding:12px 12px 10px!important;
+  color:var(--zt-ink)!important;
+}
+#tab-missions .mission-chapter-body,
+#tab-missions .mission-chapter-body p,
+#tab-missions .mission-section-story,
+#tab-missions .mission-choice-text,
+#tab-missions .mission-section-locked small,
+#tab-missions .sidequest-card p,
+#tab-missions .sidequest-travel-note,
+#tab-missions .sidequest-requirements,
+#tab-missions .sidequest-empty{
+  color:var(--zt-ink)!important;
+}
+#tab-missions .mission-chapter>summary,
+#tab-missions .sidequest-group>summary,
+#tab-missions .mission-section>summary,
+#tab-missions .mission-choice-list>span,
+#tab-missions .mission-section-foot,
+#tab-missions .sidequest-card-head strong,
+#tab-missions .sidequest-route>summary{
+  color:#68491a!important;
+}
+#tab-missions .mission-section-locked{
+  background:#d8bf89!important;
+  color:#60491f!important;
+}
+#tab-missions .mission-section-locked strong{color:#60451d!important}
+#tab-missions .mission-section-locked small{display:block;color:#684f27!important}
+#tab-missions .mission-choice-list{
+  padding:10px 12px!important;
+  background:#dfc58e!important;
+}
+#tab-missions .mission-choice-list>span{
+  display:block;
+  margin-bottom:6px;
+}
+#tab-missions .mission-choice-text{margin:4px 0!important}
+#tab-missions .mission-step-reward,
+#tab-missions .sidequest-reward{color:#426b36!important}
