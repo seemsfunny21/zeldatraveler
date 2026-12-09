@@ -45,10 +45,10 @@
       localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
     }
     let location=roamingLocation||canonicalStoryLocation||normalizeTravelLocation(currentAdventureLocation);
-    if(chapter===1) location=storySceneIndex===0?"Link's House":storySceneIndex>=5?"Sanctuary":"Hyrule Castle";
-    if(chapter===5) location=storySceneIndex===0?"Lost Woods":"Hyrule Castle";
+    if(!roamingLocation&&chapter===1) location=storySceneIndex===0?"Link's House":storySceneIndex>=5?"Sanctuary":"Hyrule Castle";
+    if(!roamingLocation&&chapter===5) location=storySceneIndex===0?"Lost Woods":"Hyrule Castle";
     const chapterLocations={6:"Palace of Darkness",7:"Great Swamp",8:"Skull Woods",9:"Village of Outcasts",10:"Ice Palace",11:"Misery Mire",12:"Death Mountain",13:"Ganon's Tower"};
-    if(darkWorld && (!location || location==="Dark World")) location=chapterLocations[chapter]||"Dark World";
+    if(darkWorld && !roamingLocation && (!location || location==="Dark World")) location=chapterLocations[chapter]||"Dark World";
     const mapPoints={
       "Link's House":[55,67],"Hyrule Castle":[51,52],"Sanctuary":[59,43],
       "Kakariko Village":[34,48],"Eastern Hyrule":[73,47],
