@@ -4592,5 +4592,273 @@ body:not(.reader-underline) #tab-missions :is(
 #tab-missions .sidequest-reward{color:#426b36!important}
 </style>
 
+
+<style id="zt-settings-premium-refresh">
+/* Settings-only visual refresh: preserve every control and its existing behavior. */
+#tab-settings{
+  padding:0 2px 18px!important;
+  gap:12px;
+}
+#tab-settings>.quest-banner{
+  margin:2px 0 12px!important;
+  position:relative;
+  overflow:hidden;
+}
+#tab-settings>.quest-banner:after{
+  content:"✦  ✧  ✦";
+  display:block;
+  margin:-1px 0 5px;
+  color:#83d9c9;
+  font:10px 'Cinzel',Georgia,serif;
+  letter-spacing:5px;
+  text-align:center;
+  opacity:.8;
+}
+#tab-settings .zelda-account-panel{
+  position:relative;
+  overflow:hidden;
+  margin:0 0 12px!important;
+  padding:15px 13px 12px!important;
+  border:1.5px solid #c99a43!important;
+  border-radius:15px!important;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(107,157,119,.2),transparent 42%),
+    linear-gradient(145deg,#263d32 0%,#172820 58%,#101b17 100%)!important;
+  color:#f5e8c8!important;
+  box-shadow:0 7px 17px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,235,180,.14),inset 0 0 0 1px rgba(201,154,67,.16)!important;
+}
+#tab-settings .zelda-account-panel:before,
+#tab-settings .reader-settings-panel:before{
+  content:"";
+  position:absolute;
+  top:0;left:14px;right:14px;
+  height:2px;
+  border-radius:0 0 4px 4px;
+  background:linear-gradient(90deg,transparent,#f1d28a,#fff0c4,#f1d28a,transparent);
+  opacity:.8;
+}
+#tab-settings .zelda-account-heading{
+  padding:0 0 10px!important;
+  margin-bottom:9px!important;
+  border-bottom:1px solid rgba(220,183,105,.28)!important;
+}
+#tab-settings .zelda-account-emblem{
+  width:40px!important;height:40px!important;flex-basis:40px!important;
+  border:1px solid #e0b85e!important;
+  border-radius:12px!important;
+  background:linear-gradient(145deg,#74552a,#3a2d1b)!important;
+  color:#ffe4a0!important;
+  box-shadow:0 3px 9px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.15)!important;
+}
+#tab-settings .zelda-account-panel h3{color:#f5d58b!important;letter-spacing:.8px!important}
+#tab-settings .zelda-account-kicker{color:#d2b778!important}
+#tab-settings .zelda-account-status{
+  padding:10px 11px!important;
+  border:1px solid rgba(213,176,101,.2)!important;
+  border-left:3px solid #d5aa55!important;
+  border-radius:7px 10px 10px 7px!important;
+  background:rgba(5,14,10,.32)!important;
+  color:#f0e3c2!important;
+}
+#tab-settings .zelda-account-panel label{color:#e8c77d!important}
+#tab-settings .zelda-account-panel input,
+#tab-settings .zelda-credential-select{
+  background:#101a15!important;
+  color:#fff1cf!important;
+  border:1px solid #8e7444!important;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.22)!important;
+}
+#tab-settings .zelda-account-panel input::placeholder{color:#a99b7d!important}
+#tab-settings .zelda-account-panel input:focus,
+#tab-settings .zelda-credential-select:focus{
+  border-color:#81d9c5!important;
+  box-shadow:0 0 0 3px rgba(103,206,182,.15)!important;
+}
+#tab-settings .zelda-credential-hint{
+  color:#d5c49e!important;
+  background:rgba(0,0,0,.18)!important;
+}
+#tab-settings .zelda-account-panel .demo-btn,
+#tab-settings .zelda-activity-link{
+  border:1px solid #c99a43!important;
+  border-radius:9px!important;
+  letter-spacing:.3px!important;
+  box-shadow:0 3px 7px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.12)!important;
+}
+#tab-settings #zeldaRegisterBtn{
+  background:linear-gradient(180deg,#bd9344,#80551e)!important;
+  color:#fff5d9!important;
+}
+#tab-settings #zeldaLoginBtn{
+  background:linear-gradient(180deg,#344d3e,#1b3025)!important;
+  color:#f4e8c8!important;
+}
+#tab-settings .zelda-activity-link{
+  background:linear-gradient(180deg,#243e34,#14271f)!important;
+  color:#f2dfb3!important;
+}
+#tab-settings .zelda-account-foot{
+  color:#d9c28f!important;
+  padding-top:9px!important;
+  border-top:1px solid rgba(220,183,105,.2)!important;
+}
+#tab-settings .reader-settings-panel{
+  position:relative;
+  overflow:hidden;
+  margin:0 0 12px!important;
+  padding:15px 12px 12px!important;
+  border:1.5px solid #c69a43!important;
+  border-radius:15px!important;
+  background:linear-gradient(155deg,#fff1ce 0%,#ead5a5 58%,#d9bd82 100%)!important;
+  color:#30210f!important;
+  box-shadow:0 7px 17px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(255,247,215,.48)!important;
+}
+#tab-settings .reader-settings-heading{
+  padding:0 0 10px!important;
+  margin:0 0 10px!important;
+  border-bottom:1px solid rgba(139,96,31,.28)!important;
+}
+#tab-settings .reader-settings-heading h3{
+  color:#684719!important;
+  font-size:13px!important;
+  letter-spacing:.55px!important;
+}
+#tab-settings .reader-settings-heading p{color:#75572a!important}
+#tab-settings .reader-live-indicator{
+  background:linear-gradient(180deg,#e7f0dc,#cbdcba)!important;
+  border:1px solid #78956b!important;
+  color:#315b32!important;
+  box-shadow:0 2px 5px rgba(67,93,42,.12)!important;
+}
+#tab-settings .reader-settings-controls{
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:9px!important;
+}
+#tab-settings .reader-choice-group{
+  min-width:0!important;
+  padding:9px!important;
+  border:1px solid rgba(140,96,35,.32)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,rgba(255,250,231,.68),rgba(226,202,151,.55))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.65),0 2px 5px rgba(100,67,24,.07)!important;
+}
+#tab-settings .reader-choice-label{
+  min-height:26px;
+  display:flex!important;
+  align-items:center;
+  margin:0 0 7px!important;
+  color:#674719!important;
+  font:700 10px/1.35 'Cinzel',Georgia,serif!important;
+  letter-spacing:.2px;
+}
+#tab-settings .reader-choice-buttons{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:5px!important;
+}
+#tab-settings .reader-choice-buttons button{
+  min-width:0!important;
+  min-height:35px!important;
+  padding:6px 5px!important;
+  border:1px solid #b18a4a!important;
+  border-radius:8px!important;
+  background:linear-gradient(180deg,#fff7e2,#e8d5aa)!important;
+  color:#62451d!important;
+  font:600 10px/1.25 'Cinzel',Georgia,serif!important;
+  box-shadow:0 2px 4px rgba(91,61,23,.12),inset 0 1px rgba(255,255,255,.8)!important;
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease!important;
+}
+#tab-settings .reader-choice-buttons button.selected{
+  border-color:#4b7c60!important;
+  background:linear-gradient(180deg,#315b45,#1c3c2d)!important;
+  color:#fff0c7!important;
+  box-shadow:0 0 0 1px rgba(201,154,67,.65),0 3px 8px rgba(34,66,43,.22),inset 0 1px rgba(255,255,255,.13)!important;
+}
+#tab-settings .reader-choice-buttons button:active{transform:translateY(1px)}
+#tab-settings .reader-setting-row{
+  min-height:42px!important;
+  padding:8px 10px!important;
+  border:1px solid rgba(140,96,35,.3)!important;
+  border-radius:9px!important;
+  background:rgba(255,249,228,.62)!important;
+  color:#5f421c!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.7)!important;
+}
+#tab-settings .reader-setting-row input{
+  width:19px!important;height:19px!important;
+  accent-color:#527c4a!important;
+}
+#tab-settings .reader-reset-btn{
+  min-height:39px!important;
+  border:1px solid #99702f!important;
+  border-radius:9px!important;
+  background:linear-gradient(180deg,#4a3822,#2d2115)!important;
+  color:#f6e5bd!important;
+  box-shadow:0 3px 7px rgba(75,49,17,.2),inset 0 1px rgba(255,255,255,.1)!important;
+}
+#tab-settings .reader-preview-wrap{
+  margin-top:12px!important;
+  padding:10px!important;
+  border:1px solid rgba(140,96,35,.42)!important;
+  border-radius:11px!important;
+  background:linear-gradient(145deg,#e4cb94,#d4b77a)!important;
+}
+#tab-settings .reader-preview-top{
+  color:#684719!important;
+  font:700 9px 'Cinzel',Georgia,serif!important;
+  letter-spacing:.65px;
+}
+#tab-settings .reader-preview-page{
+  padding:13px!important;
+  border:1px solid #bd9140!important;
+  border-radius:8px!important;
+  background:linear-gradient(155deg,#fff5dc,#f0dfb8 72%,#e6d09e)!important;
+  color:#30210f!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 8px rgba(91,61,23,.12)!important;
+}
+#tab-settings .reader-preview-chapter{
+  color:#8a6226!important;
+  font:700 9px 'Cinzel',Georgia,serif!important;
+  letter-spacing:.5px;
+}
+#tab-settings .reader-preview-page h4{color:#493016!important}
+#tab-settings .reader-preview-content,
+#tab-settings .reader-preview-choice{
+  color:#30210f!important;
+  font-family:var(--zt-reader-font)!important;
+  font-size:var(--zt-reader-size)!important;
+  line-height:var(--zt-reader-line)!important;
+}
+#tab-settings .reader-preview-rule{color:#a77b35!important}
+#tab-settings .reader-preview-caption{
+  margin-top:7px!important;
+  color:#684719!important;
+  text-align:center;
+}
+#tab-settings .settings-info-copy{
+  margin:0 0 12px!important;
+  padding:12px 13px!important;
+  border:1px solid #bd9140!important;
+  border-left:4px solid #a87a31!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,#f8e9c4,#e8d09d)!important;
+  color:#493315!important;
+  box-shadow:0 4px 10px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.65)!important;
+}
+#tab-settings .settings-info-copy p{margin:5px 0!important}
+@media(max-width:520px){
+  #tab-settings .reader-settings-controls{grid-template-columns:1fr!important}
+  #tab-settings .reader-choice-group{padding:9px 10px!important}
+  #tab-settings .reader-choice-label{min-height:0!important}
+  #tab-settings .reader-choice-buttons button{min-height:38px!important;font-size:10px!important}
+  #tab-settings .reader-preview-wrap{display:block!important}
+  #tab-settings .reader-preview-page{padding:11px!important}
+}
+@media(min-width:521px){
+  #tab-settings .reader-settings-controls{grid-template-columns:1fr 1fr!important}
+  #tab-settings .reader-preview-wrap{max-width:100%!important}
+}
+</style>
 </body>
 </html>
