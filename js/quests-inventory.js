@@ -134,6 +134,7 @@
     if(battleState.rupees>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🪙 Rupees × '+battleState.rupees+'</span>';
     if(inventoryArt)inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0||battleState.fairies>0||battleState.bottles>0||battleState.rupees>0);
     renderInventoryArtLights();
+    if(typeof renderBonusEquipmentPanel==="function")renderBonusEquipmentPanel();
   }
   const bossItemAliases = {
     bow:"Bow", magic_hammer:"Magic Hammer", hookshot:"Hookshot",
