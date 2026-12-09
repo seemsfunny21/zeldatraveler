@@ -20,7 +20,12 @@
     "resume_incomplete_side_quests": true
   },
   "motivation": {
-    "bonus_thresholds_percent": [15, 20, 25, 40],
+    "bonus_thresholds_percent": [
+      15,
+      20,
+      25,
+      40
+    ],
     "bonus_rewards_are_optional": true,
     "bonus_rewards_never_block_main_story": true,
     "rare_upgrades_require_motivation_challenges": true,
@@ -75,10 +80,25 @@
     "shop_catalog_is_data_driven": true,
     "consumables_can_be_purchased": true,
     "treasures_can_be_sold_where_supported_by_canon": true,
-    "story_critical_items_are_not_shop_locked": true
+    "story_critical_items_are_not_shop_locked": true,
+    "shops": "SNES_1991_SHOP_CATALOG",
+    "price_source": "Official Nintendo SNES instruction manual and cross-checked SNES shop reference",
+    "features": [
+      "location-specific stock",
+      "rupee wallet",
+      "empty-bottle checks",
+      "potion use",
+      "bomb and arrow capacity",
+      "chapter-gated Super Bomb"
+    ],
+    "persistence": "battleState in local guest save and authenticated cloud snapshot",
+    "balance_note": "Canonical SNES prices retained; the application has not yet implemented a complete magic-combat meter."
   },
   "world_map": {
-    "worlds": ["light", "dark"],
+    "worlds": [
+      "light",
+      "dark"
+    ],
     "link_marker_uses_current_story_or_travel_node": true,
     "world_switch_uses_story_flags_and_verified_transitions": true,
     "route_geometry_requires_verified_map_nodes_and_connections": true,
@@ -112,6 +132,10 @@
     "combat_rules": "data/battle_system_v*.json",
     "map_nodes_and_routes": "data/world_map_manifest_v*.json",
     "global_game_rules": "data/gameplay_rules_v1.json",
-    "runtime_modules_are_separated_by_system": true
+    "runtime_modules_are_separated_by_system": true,
+    "modules": [
+      "js/town-services.js",
+      "data/shop_catalog_v1.json"
+    ]
   }
 }
