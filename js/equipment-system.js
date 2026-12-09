@@ -3,7 +3,7 @@
   const STORAGE_KEY="zeldaTravelerBonusEquipmentV1";
   const WEAR_START_DAYS=3;
   const panel=document.getElementById("bonusEquipmentPanel");
-  const validDate=value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||""));
+  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
   const ordinal=value=>{if(!validDate(value))return 0;const [y,m,d]=String(value).split("-").map(Number);return Math.floor(Date.UTC(y,m-1,d)/86400000);};
   const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
   function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(bonusEquipmentState));if(typeof queueGameStateSave==="function")queueGameStateSave();renderBonusEquipmentPanel();}
