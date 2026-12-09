@@ -70,3 +70,16 @@ test('all encounter actions have a visible control and event handler', () => {
     assert.ok(source.includes(`resolveEncounter("${action}")`), `Missing encounter handler: ${action}`);
   }
 });
+
+test('cloud sync conflicts preserve this device state and expose explicit recovery', () => {
+  const game = read('js/game-state.js');
+  const account = read('js/account-sync.js');
+  const html = read('index.html');
+  assert.match(game, /zeldaTravelerConflictBackupV1/);
+  assert.match(game, /const localConflictState = captureZeldaGameState\(false\)/);
+  assert.match(game, /writeZeldaGameState\(latest\.state\)/);
+  assert.match(game, /async function restoreZeldaConflictSnapshot\(\)/);
+  assert.match(game, /zeldaTravelerCloudBeforeConflictRestoreV1/);
+  assert.match(account, /zeldaRestoreConflictBtn/);
+  assert.match(html, /id="zeldaRestoreConflictBtn" hidden/);
+});
