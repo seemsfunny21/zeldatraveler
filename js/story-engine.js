@@ -92,21 +92,31 @@
     if(!panel)return;
     const choices=Array.isArray(scene?.choices)?scene.choices:[];
     if(!choices.length){panel.hidden=true;panel.innerHTML="";return;}
-    const selected=String(storyChoiceSelections[scene.id]||"");
+    const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
+    const choicePending=String(storyChoiceSelections[scene.id]||"").endsWith(":pending");
     panel.hidden=false;
     panel.innerHTML='<div class="story-choices-title">ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ</div>'+
       '<div class="story-choice-list">'+choices.map(choice=>'<button type="button" class="story-choice-btn'+(selected===choice.id?' selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">'+(selected===choice.id?'✓':'◇')+'</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+
-      '<div class="story-choice-footer"><span>'+(selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε πώς θα κινηθεί ο Link.')+'</span><button type="button" data-open-sidequests>ΕΞΕΡΕΥΝΗΣΗ SIDE QUESTS</button></div>';
+      '<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου οδηγεί σε προαιρετική εξερεύνηση. Ολοκλήρωσε μία σχετική Side Quest για να συνεχίσεις.':selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε πώς θα κινηθεί ο Link.')+'</span><button type="button" data-open-sidequests>ΕΞΕΡΕΥΝΗΣΗ SIDE QUESTS</button></div>';
   }
   function handleStoryChoiceClick(event){
     const choice=event.target.closest("[data-story-choice]");
     if(choice){
       const sceneId=choice.dataset.storyScene,choiceId=choice.dataset.storyChoice;
       if(!sceneId||!choiceId)return;
-      storyChoiceSelections[sceneId]=choiceId;
+      const selectedScene=STORY_SCENES.find(item=>item.id===sceneId);
+      const selectedOption=(selectedScene?.choices||[]).find(item=>String(item.id)===String(choiceId));
+      const needsSideQuest=/side\\s*quest/i.test(String(selectedOption?.text||""));
+      storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending":choiceId;
       localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
       queueGameStateSave();
       const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
+      if(needsSideQuest){
+        renderStoryChoices(current||selectedScene);
+        document.querySelector('.nav-btn[data-tab="missions"]')?.click();
+        document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
+        return;
+      }
       if(current?.id===sceneId){
         renderStoryChoices(current);
         const currentTarget=getSceneStepTarget(current);
@@ -142,7 +152,10 @@
     const stageInfo=getSceneStepStage(scene,storySceneSteps);
     const isChapterEndScene=!!scene.chapter_end||!!scene.final_scene||storySceneIndex>=chapterScenes.length-1;
     const stepsReady=target===0||storySceneSteps>=target;
-    const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady);
+    const choiceRequired=Array.isArray(scene.choices)&&scene.choices.length>0;
+    const choiceValue=String(storyChoiceSelections[scene.id]||"");
+    const choiceMade=!choiceRequired||!!choiceValue&&!choiceValue.endsWith(":pending");
+    const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady)&&choiceMade;
     if(chapterComplete&&!completedChapters.has(Number(quest.chapter))){
       completedChapters.add(Number(quest.chapter));
       completedMissionSteps.add(scene.id);
@@ -176,8 +189,6 @@
       storySceneImg.onerror=()=>{storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent=missingImageText;storySceneImage.classList.remove("has-image");};
       storySceneImg.src=imagePath;
     }
-    const choiceRequired=Array.isArray(scene.choices)&&scene.choices.length>0;
-    const choiceMade=!choiceRequired||!!storyChoiceSelections[scene.id];
     const ready=!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade;
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
@@ -214,7 +225,8 @@
     const current=scenes[storySceneIndex];
     if(!current || current.final_scene) return false;
     const requiredChoices=Array.isArray(current.choices)?current.choices:[];
-    if(requiredChoices.length&&!storyChoiceSelections[current.id]) return false;
+    const selectedChoice=String(storyChoiceSelections[current.id]||"");
+    if(requiredChoices.length&&(!selectedChoice||selectedChoice.endsWith(":pending"))) return false;
     const target=getSceneStepTarget(current);
     if(current.boss_encounter){
       const boss=(BATTLE_DATA.bosses||[]).find(b=>b.id===current.boss_id) || bossForChapter(quest.chapter,current.boss_id);
