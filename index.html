@@ -4283,5 +4283,58 @@ body.reader-theme-contrast main.parchment-panel .tab-view :is(
 ){background:#fff!important;color:#000!important;border:1px solid #000!important}
 body.reader-theme-contrast main.parchment-panel .tab-view :is(p,li,label,.story-narrative,.story-scene-title,.story-scene-location,.story-scene-caption,.mission-text,.mission-chapter-body,.inventory-intro,.settings-info-copy){color:#000!important}
 </style>
+
+<style id="zt-uniform-gold-background-fix">
+/* The darker gold visible lower in the Chronicle is now the page-wide paper tone. */
+:root{
+ --zt-paper-gold:#e3c88e;
+ --zt-paper-gold-deep:#dfc184;
+ --zt-paper-card:#ead3a0;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell > main.parchment-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell > main.parchment-panel > .tab-view,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .app-shell > main.parchment-panel > .tab-view > .parchment-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-map,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-items,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-missions,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-settings{
+ background:var(--zt-paper-gold)!important;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) .parchment-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-copy,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-narrative,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-chapter-summary,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-scene-card,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-missions .mission-chapter,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-missions .mission-box,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-missions .side-quest,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-items .inv-wrapper,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-settings .zelda-account-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-settings .reader-settings-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-settings .reader-preview-page{
+ background:var(--zt-paper-gold)!important;
+ background-image:none!important;
+ color:#30210f!important;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) .story-copy,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .story-copy p,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .story-narrative{
+ background:transparent!important;
+ color:#30210f!important;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) .story-choice-btn,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .story-choices-panel,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .reader-setting-row,
+body:not(.reader-theme-night):not(.reader-theme-contrast) .reader-setting-field{
+ background:var(--zt-paper-card)!important;
+ color:#30210f!important;
+}
+body:not(.reader-theme-night):not(.reader-theme-contrast) .parchment-panel{
+ border-color:#c69a43!important;
+ box-shadow:0 8px 20px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,235,174,.22)!important;
+}
+</style>
 </body>
 </html>
