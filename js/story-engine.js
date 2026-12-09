@@ -37,7 +37,12 @@
       mapImage.dataset.world=darkWorld?"dark":"light";
       mapImage.alt=darkWorld?"Σκοτεινός χάρτης της Hyrule":"Φωτεινός χάρτης της Hyrule";
     }
-    let location=normalizeTravelLocation(currentAdventureLocation||getChapterTravelLocation(chapter,storySceneIndex));
+    const canonicalStoryLocation=normalizeTravelLocation(getChapterTravelLocation(chapter,storySceneIndex));
+    if(canonicalStoryLocation&&currentAdventureLocation!==canonicalStoryLocation){
+      currentAdventureLocation=canonicalStoryLocation;
+      localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
+    }
+    let location=canonicalStoryLocation||normalizeTravelLocation(currentAdventureLocation);
     if(chapter===1) location=storySceneIndex===0?"Link's House":storySceneIndex>=5?"Sanctuary":"Hyrule Castle";
     if(chapter===5) location=storySceneIndex===0?"Lost Woods":"Hyrule Castle";
     const chapterLocations={6:"Palace of Darkness",7:"Great Swamp",8:"Skull Woods",9:"Village of Outcasts",10:"Ice Palace",11:"Misery Mire",12:"Death Mountain",13:"Ganon's Tower"};
@@ -78,9 +83,8 @@
     }
   }
   function getCurrentAdventureLocation(){
-    if(currentAdventureLocation) return currentAdventureLocation;
     const quest=QUESTS[activeQuestIndex];
-    return getChapterTravelLocation(Number(quest?.chapter)||1,storySceneIndex);
+    return getChapterTravelLocation(Number(quest?.chapter)||1,storySceneIndex)||currentAdventureLocation;
   }
   function getSideQuestTravelPlan(item){
     const from=normalizeTravelLocation(getCurrentAdventureLocation());
@@ -106,7 +110,7 @@
       if(!sceneId||!choiceId)return;
       const selectedScene=STORY_SCENES.find(item=>item.id===sceneId);
       const selectedOption=(selectedScene?.choices||[]).find(item=>String(item.id)===String(choiceId));
-      const needsSideQuest=/side\\s*quest/i.test(String(selectedOption?.text||""));
+      const needsSideQuest=/side\s*quest/i.test(String(selectedOption?.text||""));
       storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending":choiceId;
       localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
       queueGameStateSave();
