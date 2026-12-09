@@ -1566,9 +1566,9 @@ body.reader-theme-night #tab-settings .reader-preview-page h4{color:#e4c47f!impo
 body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!important}
 
 /* Dedicated map tab: never show the map behind Chronicle, Missions, Items or Settings. */
-.map-home-panel{display:none!important}
-.map-home-panel.active{display:flex!important;flex-direction:column}
-.app-shell.map-mode>main.parchment-panel{display:none!important}
+/* Map is an exclusive tab: explicit non-active state always wins. */
+#tab-map, #tab-map:not(.active){display:none!important}
+#tab-map.active{display:flex!important;flex-direction:column}
 /* Inventory reference image with per-item acquisition glow. */
 .inventory-art-board{position:relative;width:100%;max-width:565px;margin:12px auto 5px;aspect-ratio:565/351;border:2px solid #b9852f;border-radius:12px;overflow:hidden;background:#050505;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,230,150,.25)}
 .inventory-art-board>img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;z-index:1;opacity:0;filter:brightness(0)}
@@ -3872,13 +3872,22 @@ body.reader-underline #tab-settings .reader-preview-choice{
     if (isZeldaChapterUnlocked(activeQuestIndex + 1)) goToZeldaQuest(activeQuestIndex + 1);
   });
 
+  const initialMapTab = document.getElementById("tab-map");
+  if (initialMapTab) { initialMapTab.classList.remove("active"); initialMapTab.style.setProperty("display", "none", "important"); initialMapTab.setAttribute("aria-hidden", "true"); }
+
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.tab;
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
       // All destinations, including the map, are ordinary tabs inside the same content panel.
       document.querySelectorAll(".tab-view").forEach((view) => {
-        view.classList.toggle("active", view.id === "tab-" + target);
+        const isSelected = view.id === "tab-" + target;
+        view.classList.toggle("active", isSelected);
+        if (view.id === "tab-map") {
+          // Force a real display state as well as the active class, preventing stale CSS/cache state.
+          view.style.setProperty("display", isSelected ? "flex" : "none", "important");
+          view.setAttribute("aria-hidden", isSelected ? "false" : "true");
+        }
       });
       const selected=document.getElementById("tab-" + target);
       if(selected){
