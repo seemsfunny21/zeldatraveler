@@ -1403,6 +1403,57 @@
   .mission-locked strong{display:block;color:#f7cf68;font:700 11px 'Cinzel',serif;margin-bottom:5px}
 
 
+
+  /* COMPACT SETTINGS — unified Zelda control panel */
+  #tab-settings{padding-bottom:8px}
+  #tab-settings>.quest-banner{margin-bottom:9px}
+  #tab-settings .zelda-account-panel,
+  #tab-settings .reader-settings-panel{
+    margin:8px 0;padding:11px;border:1px solid rgba(215,156,53,.72);
+    border-radius:13px;background:linear-gradient(145deg,rgba(49,39,25,.98),rgba(22,27,25,.98));
+    box-shadow:0 5px 16px rgba(0,0,0,.2),inset 0 1px rgba(255,230,165,.12)
+  }
+  #tab-settings .zelda-account-heading{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+  #tab-settings .zelda-account-emblem{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:1px solid #d5a342;border-radius:10px;background:linear-gradient(145deg,#60451d,#282014);color:#f7cf68}
+  #tab-settings .zelda-account-panel h3,#tab-settings .reader-settings-heading h3{margin:0;text-align:left;font-size:12px;letter-spacing:.45px}
+  #tab-settings .zelda-account-kicker{display:block;margin-top:2px;color:#c8ad70;font:9px 'Cinzel',serif;letter-spacing:.5px}
+  #tab-settings .zelda-account-status{margin:6px 0 9px;padding:8px 9px;border-radius:8px;background:rgba(255,255,255,.055);font-size:10px;line-height:1.45}
+  #tab-settings .zelda-account-form{display:grid;grid-template-columns:1fr 1fr;gap:2px 9px}
+  #tab-settings .zelda-account-field{min-width:0}
+  #tab-settings .zelda-account-field label{margin:5px 0 3px;font-size:9px}
+  #tab-settings .zelda-account-panel input,#tab-settings .zelda-credential-select{padding:8px 9px;font-size:12px;min-height:37px}
+  #tab-settings .zelda-credential-hint{grid-column:1/-1;margin:5px 0;font-size:9px}
+  #tab-settings .zelda-account-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+  #tab-settings .zelda-account-panel .demo-btn{min-height:35px;padding:7px 8px;font-size:9px}
+  #tab-settings #zeldaAccountActive{gap:6px}
+  #tab-settings .zelda-account-actions-active{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #tab-settings #zeldaResetProgressBtn{grid-column:1/-1}
+  #tab-settings .zelda-activity-link{display:flex;align-items:center;justify-content:center;min-height:34px;margin-top:8px;padding:7px 9px;font-size:9px;text-align:center}
+  #tab-settings .zelda-account-foot{margin-top:7px;font-size:9px;text-align:center;opacity:.8}
+  #tab-settings .reader-settings-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  #tab-settings .reader-settings-heading p{margin:3px 0 0;font-size:9px;line-height:1.35;color:#d7c49c}
+  #tab-settings .reader-live-indicator{padding:3px 7px;border:1px solid #6f9a69;border-radius:20px;color:#b9e2a8;font-size:8px;letter-spacing:.7px}
+  #tab-settings .reader-settings-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+  #tab-settings .reader-settings-controls{display:grid;gap:6px}
+  #tab-settings .reader-setting-row,#tab-settings .reader-setting-field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:7px 8px;border:1px solid rgba(215,156,53,.22);border-radius:8px;background:rgba(255,255,255,.045);font-size:10px;color:#f5e5c2}
+  #tab-settings .reader-setting-field select{max-width:58%;min-width:0;padding:5px 6px;border:1px solid #927039;border-radius:6px;background:#17140f;color:#fff0c4;font-size:10px}
+  #tab-settings .reader-setting-row input{width:17px;height:17px;accent-color:#d5a342}
+  #tab-settings .reader-reset-btn{min-height:32px;padding:6px 8px;font-size:9px}
+  #tab-settings .reader-preview-wrap{min-width:0;padding:8px;border:1px solid rgba(215,156,53,.3);border-radius:9px;background:rgba(0,0,0,.15)}
+  #tab-settings .reader-preview-top,#tab-settings .reader-preview-caption{font-size:8px}
+  #tab-settings .reader-preview-page{padding:9px;min-height:0}
+  #tab-settings .reader-preview-chapter{font-size:8px}
+  #tab-settings .reader-preview-page h4{font-size:12px;margin:5px 0}
+  #tab-settings .reader-preview-content,#tab-settings .reader-preview-choice{font-size:9px;line-height:1.45}
+  #tab-settings .settings-info-copy{margin:7px 2px;padding:8px 10px!important;border-left:2px solid #b9852f;border-radius:0 8px 8px 0;background:rgba(255,255,255,.045);font-size:10px!important;line-height:1.5!important}
+  #tab-settings .settings-info-copy p{margin:3px 0!important}
+  @media(max-width:520px){
+    #tab-settings .reader-settings-layout{grid-template-columns:1fr}
+    #tab-settings .reader-preview-wrap{display:none}
+    #tab-settings .zelda-account-form{grid-template-columns:1fr 1fr}
+    #tab-settings .reader-setting-field select{max-width:60%}
+  }
+
   </style>
 <link rel="stylesheet" href="./style.css?v=32" />
 </head>
@@ -1465,7 +1516,6 @@
       </div>
     </div>
   </section>
-  <div class="map-position-status" id="mapPositionStatus" aria-hidden="true"></div>
 
   <!-- COMBINED MAP STATUS + CAMPAIGN PROGRESS -->
   <section class="stats-ribbon combined-stats-ribbon">
