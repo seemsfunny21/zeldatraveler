@@ -1939,6 +1939,35 @@ body.reader-underline #tab-settings .reader-preview-choice{
           <p class="zelda-credential-hint" id="zeldaCredentialHint">Το PIN ή ο κωδικός αφορά μόνο τον λογαριασμό Zelda.</p>
           <div class="zelda-account-actions"><button type="button" class="demo-btn" id="zeldaRegisterBtn">ΔΗΜΙΟΥΡΓΙΑ ΛΟΓΑΡΙΑΣΜΟΥ</button><button type="button" class="demo-btn" id="zeldaLoginBtn">ΕΧΩ ΛΟΓΑΡΙΑΣΜΟ · ΣΥΝΔΕΣΗ</button></div>
         </div>
+        <div id="zeldaRegisterWizard" class="zelda-register-wizard" hidden>
+          <div class="zelda-register-dialog" role="dialog" aria-modal="true" aria-labelledby="zeldaWizardTitle">
+            <div class="zelda-wizard-top"><span>✦ ΝΕΟΣ ΠΑΙΚΤΗΣ ✦</span><button type="button" id="zeldaWizardClose" aria-label="Κλείσιμο">×</button></div>
+            <div class="zelda-wizard-progress"><span id="zeldaWizardProgress"></span></div>
+            <section id="zeldaWizardStepName" class="zelda-wizard-step">
+              <h3 id="zeldaWizardTitle">Πώς σε λένε;</h3>
+              <p>Διάλεξε ένα όνομα παίκτη. Θα εμφανίζεται στην περιπέτειά σου.</p>
+              <label for="zeldaWizardName">ΤΟ ΟΝΟΜΑ ΣΟΥ</label>
+              <input id="zeldaWizardName" type="text" maxlength="24" autocomplete="username" placeholder="Γράψε το όνομά σου">
+              <small>Μία λέξη, χωρίς κενά. Έως 24 χαρακτήρες.</small>
+              <p id="zeldaWizardNameError" class="zelda-wizard-error" aria-live="polite"></p>
+              <button type="button" class="zelda-wizard-primary" id="zeldaWizardNext">ΕΠΟΜΕΝΟ →</button>
+            </section>
+            <section id="zeldaWizardStepCredential" class="zelda-wizard-step" hidden>
+              <h3>Προστάτευσε τον λογαριασμό σου</h3>
+              <p>Διάλεξε αν θέλεις να συνδέεσαι με PIN ή με κωδικό. Το σύστημα θα αποθηκεύσει αυτόματα την επιλογή σου.</p>
+              <label for="zeldaWizardType">ΤΡΟΠΟΣ ΣΥΝΔΕΣΗΣ</label>
+              <select id="zeldaWizardType" class="zelda-credential-select">
+                <option value="pin">PIN · 4 έως 8 ψηφία</option>
+                <option value="password">Κωδικός · 6 έως 20 χαρακτήρες</option>
+              </select>
+              <label id="zeldaWizardCredentialLabel" for="zeldaWizardCredential">ΤΟ PIN ΣΟΥ</label>
+              <input id="zeldaWizardCredential" type="password" inputmode="numeric" maxlength="8" minlength="4" autocomplete="new-password" placeholder="Πληκτρολόγησε 4–8 ψηφία">
+              <small id="zeldaWizardCredentialHint">Χρησιμοποίησε 4 έως 8 αριθμούς.</small>
+              <p id="zeldaWizardCredentialError" class="zelda-wizard-error" aria-live="polite"></p>
+              <div class="zelda-wizard-actions"><button type="button" class="zelda-wizard-secondary" id="zeldaWizardBack">← ΠΙΣΩ</button><button type="button" class="zelda-wizard-primary" id="zeldaWizardCreate">ΔΗΜΙΟΥΡΓΙΑ ΛΟΓΑΡΙΑΣΜΟΥ</button></div>
+            </section>
+          </div>
+        </div>
         <div id="zeldaAccountActive" class="zelda-account-active" hidden>
           <p id="zeldaPlayerWelcome" class="zelda-player-welcome"></p>
           <div class="zelda-account-actions-active">
@@ -3011,7 +3040,7 @@ body.reader-underline #tab-settings .reader-preview-choice{
   document.getElementById("chapterGateLoginBtn").addEventListener("click",()=>openZeldaAccountSettings("login"));
   document.getElementById("chapterGateReplayBtn").addEventListener("click",replayZeldaFirstChapter);
   document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
-  document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>zeldaAccountSubmit("registerZeldaPlayer"));
+  document.getElementById("zeldaRegisterBtn").addEventListener("click",openZeldaRegisterWizard);
   document.getElementById("zeldaLoginBtn").addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
   document.getElementById("zeldaResetProgressBtn").addEventListener("click", resetZeldaGameProgress);
   document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
@@ -4860,5 +4889,232 @@ body:not(.reader-underline) #tab-missions :is(
   #tab-settings .reader-preview-wrap{max-width:100%!important}
 }
 </style>
+
+<style id="zt-settings-gold-contrast-wizard">
+/* Gold-frame controls and readable account fields in every reading theme. */
+#tab-settings .reader-choice-group{
+  border:1.5px solid #c49a4d!important;
+  background:linear-gradient(145deg,#f6e5bb,#e8ce96)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.72),0 3px 8px rgba(92,62,20,.09)!important;
+}
+#tab-settings .reader-choice-buttons button{
+  border:1.5px solid #bd9144!important;
+  background:linear-gradient(180deg,#fff5d9,#ead4a5)!important;
+  color:#563b19!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.8),0 2px 4px rgba(83,55,18,.1)!important;
+}
+#tab-settings .reader-choice-buttons button.selected{
+  border:1.5px solid #d6b66e!important;
+  background:linear-gradient(180deg,#315d45,#173b2b)!important;
+  color:#fff1cb!important;
+  box-shadow:0 0 0 1px rgba(169,124,48,.5),0 3px 8px rgba(34,66,43,.22)!important;
+}
+#tab-settings .reader-setting-row{
+  border:1.5px solid #c49a4d!important;
+  background:linear-gradient(145deg,#f6e5bb,#e8ce96)!important;
+  color:#563b19!important;
+}
+#tab-settings .zelda-account-panel{
+  border:2px solid #c49a4d!important;
+}
+body.reader-theme-parchment #tab-settings .zelda-account-panel{
+  background:linear-gradient(150deg,#f7e8c3 0%,#e8cf9d 58%,#d9b979 100%)!important;
+  color:#493116!important;
+  box-shadow:0 7px 17px rgba(80,54,18,.18),inset 0 1px rgba(255,255,255,.7)!important;
+}
+body.reader-theme-parchment #tab-settings .zelda-account-panel h3,
+body.reader-theme-parchment #tab-settings .zelda-account-panel label,
+body.reader-theme-parchment #tab-settings .zelda-account-kicker{
+  color:#68451c!important;
+}
+body.reader-theme-parchment #tab-settings .zelda-account-panel p,
+body.reader-theme-parchment #tab-settings .zelda-account-foot,
+body.reader-theme-parchment #tab-settings .zelda-credential-hint{
+  color:#624821!important;
+}
+body.reader-theme-parchment #tab-settings .zelda-account-status{
+  background:rgba(255,248,226,.78)!important;
+  color:#503819!important;
+  border-color:#bd9144!important;
+}
+body.reader-theme-parchment #tab-settings .zelda-account-panel input,
+body.reader-theme-parchment #tab-settings .zelda-credential-select{
+  background:linear-gradient(180deg,#fff9e9,#f2e2bd)!important;
+  color:#30210f!important;
+  border:1.5px solid #a87a32!important;
+  caret-color:#315d45!important;
+}
+body.reader-theme-parchment #tab-settings .zelda-account-panel input::placeholder{
+  color:#806743!important;opacity:1!important;
+}
+body.reader-theme-parchment #tab-settings .zelda-account-panel input:focus,
+body.reader-theme-parchment #tab-settings .zelda-credential-select:focus{
+  border-color:#315d45!important;box-shadow:0 0 0 3px rgba(49,93,69,.17)!important;
+}
+body.reader-theme-contrast #tab-settings .zelda-account-panel{
+  background:linear-gradient(145deg,#202a25,#111a16)!important;color:#fff4d9!important;
+}
+body.reader-theme-contrast #tab-settings .zelda-account-panel h3,
+body.reader-theme-contrast #tab-settings .zelda-account-panel label,
+body.reader-theme-contrast #tab-settings .zelda-account-kicker{color:#f3d28a!important}
+body.reader-theme-contrast #tab-settings .zelda-account-panel p,
+body.reader-theme-contrast #tab-settings .zelda-account-foot,
+body.reader-theme-contrast #tab-settings .zelda-credential-hint{color:#f0e5ca!important}
+body.reader-theme-contrast #tab-settings .zelda-account-panel input,
+body.reader-theme-contrast #tab-settings .zelda-credential-select{
+  background:#080f0c!important;color:#fff5df!important;border:1.5px solid #d0a64f!important;
+}
+body.reader-theme-contrast #tab-settings .zelda-account-panel input::placeholder{color:#c6b995!important;opacity:1!important}
+body.reader-theme-night #tab-settings .zelda-account-panel input,
+body.reader-theme-night #tab-settings .zelda-credential-select{
+  background:#101a15!important;color:#fff1cf!important;border:1.5px solid #c49a4d!important;
+}
+body.reader-theme-night #tab-settings .zelda-account-panel input::placeholder{color:#c9bd9e!important;opacity:1!important}
+body.reader-theme-night #tab-settings .reader-choice-group,
+body.reader-theme-night #tab-settings .reader-setting-row{
+  background:linear-gradient(145deg,#26372d,#19271f)!important;border-color:#a78345!important;color:#f1e4c5!important;
+}
+body.reader-theme-night #tab-settings .reader-choice-buttons button{
+  background:linear-gradient(180deg,#26372d,#17251e)!important;color:#f0e3c4!important;border-color:#b18b49!important;
+}
+body.reader-theme-night #tab-settings .reader-choice-buttons button.selected{
+  background:linear-gradient(180deg,#315d45,#173b2b)!important;color:#fff1cb!important;border-color:#e0bd6d!important;
+}
+/* Registration is a short two-step dialogue, styled like the main gold plaque. */
+#tab-settings .zelda-register-wizard[hidden],
+#tab-settings .zelda-wizard-step[hidden]{display:none!important}
+#tab-settings .zelda-register-wizard{
+  position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;
+  padding:18px;background:rgba(5,10,8,.78);backdrop-filter:blur(5px);
+}
+#tab-settings .zelda-register-dialog{
+  width:min(100%,430px);max-height:min(88dvh,680px);overflow:auto;
+  padding:17px;border:2px solid #c99a43;border-radius:17px;
+  background:linear-gradient(150deg,#fff0ca,#e7cc94 65%,#d6b477);
+  color:#493116;box-shadow:0 18px 55px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.8);
+}
+#tab-settings .zelda-wizard-top{display:flex;align-items:center;justify-content:space-between;color:#79531f;font:700 11px 'Cinzel',Georgia,serif;letter-spacing:1px}
+#tab-settings .zelda-wizard-top button{width:32px;height:32px;border:1px solid #b78a43;border-radius:50%;background:#f8e8c2;color:#593c19;font-size:22px}
+#tab-settings .zelda-wizard-progress{height:5px;margin:12px 0 18px;border-radius:9px;background:rgba(117,78,27,.2);overflow:hidden}
+#tab-settings .zelda-wizard-progress span{display:block;width:50%;height:100%;border-radius:9px;background:linear-gradient(90deg,#bd913d,#e2bd68);transition:width .2s}
+#tab-settings .zelda-wizard-step h3{margin:0 0 7px;color:#513819;font:700 18px 'Cinzel',Georgia,serif;text-align:left}
+#tab-settings .zelda-wizard-step p{color:#674c28;font-size:13px;line-height:1.5;margin:6px 0 13px}
+#tab-settings .zelda-wizard-step label{display:block;margin:12px 0 5px;color:#68451c;font:700 10px 'Cinzel',Georgia,serif;letter-spacing:.5px}
+#tab-settings .zelda-wizard-step input,
+#tab-settings .zelda-wizard-step select{
+  display:block;width:100%;min-height:49px;padding:12px;border:1.5px solid #a87a32;border-radius:10px;
+  background:linear-gradient(180deg,#fffaf0,#f1dfb8);color:#30210f;font:16px Georgia,serif;
+}
+#tab-settings .zelda-wizard-step input::placeholder{color:#806743;opacity:1}
+#tab-settings .zelda-wizard-step small{display:block;margin:6px 2px;color:#70552d;font-size:11px;line-height:1.45}
+#tab-settings .zelda-wizard-error{min-height:18px;color:#9a3024!important;font-weight:700}
+#tab-settings .zelda-wizard-primary,
+#tab-settings .zelda-wizard-secondary{
+  min-height:46px;padding:10px 13px;border:1.5px solid #a87a32;border-radius:10px;
+  font:700 11px 'Cinzel',Georgia,serif;letter-spacing:.25px;
+}
+#tab-settings .zelda-wizard-primary{width:100%;margin-top:8px;background:linear-gradient(180deg,#315d45,#173b2b);color:#fff1cb;border-color:#c49a4d}
+#tab-settings .zelda-wizard-secondary{background:linear-gradient(180deg,#fff4d8,#e6ce9b);color:#563b19}
+#tab-settings .zelda-wizard-actions{display:grid;grid-template-columns:.75fr 1.5fr;gap:8px;margin-top:8px}
+body.reader-theme-night #tab-settings .zelda-register-dialog,
+body.reader-theme-contrast #tab-settings .zelda-register-dialog{
+  background:linear-gradient(150deg,#26372d,#111b16)!important;color:#f4e8cc!important;border-color:#c49a4d!important;
+}
+body.reader-theme-night #tab-settings .zelda-wizard-top,
+body.reader-theme-night #tab-settings .zelda-wizard-step h3,
+body.reader-theme-night #tab-settings .zelda-wizard-step label,
+body.reader-theme-contrast #tab-settings .zelda-wizard-top,
+body.reader-theme-contrast #tab-settings .zelda-wizard-step h3,
+body.reader-theme-contrast #tab-settings .zelda-wizard-step label{color:#f1d28c!important}
+body.reader-theme-night #tab-settings .zelda-wizard-step p,
+body.reader-theme-night #tab-settings .zelda-wizard-step small,
+body.reader-theme-contrast #tab-settings .zelda-wizard-step p,
+body.reader-theme-contrast #tab-settings .zelda-wizard-step small{color:#eee2c6!important}
+body.reader-theme-night #tab-settings .zelda-wizard-step input,
+body.reader-theme-night #tab-settings .zelda-wizard-step select,
+body.reader-theme-contrast #tab-settings .zelda-wizard-step input,
+body.reader-theme-contrast #tab-settings .zelda-wizard-step select{
+  background:#0d1712!important;color:#fff2d5!important;border-color:#c49a4d!important;
+}
+@media(max-width:520px){
+  #tab-settings .zelda-register-dialog{padding:15px;border-radius:15px}
+  #tab-settings .zelda-wizard-step h3{font-size:17px}
+}
+</style>
+<script id="zt-register-wizard-script">
+(function(){
+  const wizard=document.getElementById("zeldaRegisterWizard");
+  if(!wizard)return;
+  const nameInput=document.getElementById("zeldaWizardName");
+  const typeInput=document.getElementById("zeldaWizardType");
+  const credentialInput=document.getElementById("zeldaWizardCredential");
+  const nameStep=document.getElementById("zeldaWizardStepName");
+  const credentialStep=document.getElementById("zeldaWizardStepCredential");
+  const progress=document.getElementById("zeldaWizardProgress");
+  const nameError=document.getElementById("zeldaWizardNameError");
+  const credentialError=document.getElementById("zeldaWizardCredentialError");
+  const originalName=document.getElementById("zeldaPlayerName");
+  const originalType=document.getElementById("zeldaCredentialType");
+  const originalCredential=document.getElementById("zeldaPlayerPin");
+  const accountStatus=document.getElementById("zeldaAccountStatus");
+  function setWizardStep(step){
+    const first=step===1;
+    nameStep.hidden=!first;credentialStep.hidden=first;
+    progress.style.width=first?"50%":"100%";
+    if(first)nameInput.focus();else credentialInput.focus();
+  }
+  function updateWizardCredential(){
+    const pin=typeInput.value==="pin";
+    document.getElementById("zeldaWizardCredentialLabel").textContent=pin?"ΤΟ PIN ΣΟΥ":"Ο ΚΩΔΙΚΟΣ ΣΟΥ";
+    document.getElementById("zeldaWizardCredentialHint").textContent=pin?"Χρησιμοποίησε 4 έως 8 αριθμούς.":"Χρησιμοποίησε 6 έως 20 γράμματα ή αριθμούς, χωρίς κενά.";
+    credentialInput.inputMode=pin?"numeric":"text";
+    credentialInput.maxLength=pin?8:20;
+    credentialInput.minLength=pin?4:6;
+    credentialInput.placeholder=pin?"Πληκτρολόγησε 4–8 ψηφία":"Πληκτρολόγησε 6–20 χαρακτήρες";
+    credentialInput.value="";
+    credentialError.textContent="";
+  }
+  window.openZeldaRegisterWizard=function(){
+    nameInput.value=originalName.value||"";
+    typeInput.value=originalType.value||"pin";
+    nameError.textContent="";credentialError.textContent="";
+    updateWizardCredential();setWizardStep(1);wizard.hidden=false;
+  };
+  function closeWizard(){wizard.hidden=true;}
+  document.getElementById("zeldaWizardClose").addEventListener("click",closeWizard);
+  document.getElementById("zeldaWizardNext").addEventListener("click",()=>{
+    const name=nameInput.value.trim().normalize("NFC");
+    if(!/^[\p{L}\p{N}_-]{1,24}$/u.test(name)){
+      nameError.textContent="Γράψε ένα όνομα μίας λέξης, χωρίς κενά ή σύμβολα.";nameInput.focus();return;
+    }
+    nameInput.value=name;nameError.textContent="";setWizardStep(2);
+  });
+  document.getElementById("zeldaWizardBack").addEventListener("click",()=>setWizardStep(1));
+  typeInput.addEventListener("change",updateWizardCredential);
+  document.getElementById("zeldaWizardCreate").addEventListener("click",async()=>{
+    const name=nameInput.value.trim().normalize("NFC");
+    const credential=credentialInput.value;
+    const pin=typeInput.value==="pin";
+    if(pin?!/^\d{4,8}$/.test(credential):!/^[\p{L}\p{N}]{6,20}$/u.test(credential)){
+      credentialError.textContent=pin?"Το PIN πρέπει να έχει 4 έως 8 ψηφία.":"Ο κωδικός πρέπει να έχει 6 έως 20 γράμματα ή αριθμούς.";credentialInput.focus();return;
+    }
+    originalName.value=name;originalType.value=typeInput.value;originalCredential.value=credential;
+    document.getElementById("zeldaRegisterBtn").disabled=true;
+    document.getElementById("zeldaWizardCreate").disabled=true;
+    try{
+      await zeldaAccountSubmit("registerZeldaPlayer");
+      if(!document.getElementById("zeldaAccountActive").hidden){closeWizard();}
+      else{credentialError.textContent=accountStatus.textContent||"Δεν ολοκληρώθηκε η εγγραφή.";}
+    }catch(error){credentialError.textContent=error.message||"Δεν ολοκληρώθηκε η εγγραφή.";}
+    finally{
+      document.getElementById("zeldaRegisterBtn").disabled=false;
+      document.getElementById("zeldaWizardCreate").disabled=false;
+    }
+  });
+  wizard.addEventListener("click",event=>{if(event.target===wizard)closeWizard();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!wizard.hidden)closeWizard();});
+})();
+</script>
+
 </body>
 </html>
