@@ -213,10 +213,10 @@
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
     storyLine1.textContent=scene.story||scene.title||"";
     renderStoryChoices(scene);
-    storyLine2.textContent=scene.objective||scene.completion_condition||"";
-    storyLine2.hidden=!storyLine2.textContent.trim();
+    storyLine2.textContent="";
+    storyLine2.hidden=true;
     const objectivePanel=document.getElementById("storyObjectivePanel");
-    if(objectivePanel) objectivePanel.hidden=!storyLine2.textContent.trim();
+    if(objectivePanel) objectivePanel.hidden=true;
     const completionLine=document.getElementById("storyCompletionLine");
     const objectiveText=String(scene.objective||"").trim();
     const completionText=String(scene.completion_condition||"").trim();
@@ -238,7 +238,7 @@
     storySceneImage.setAttribute("aria-label",isChapterEndScene?"Τέλος Κεφαλαίου "+String(quest.chapter).padStart(2,"0"):"Πάτησε για να συνεχίσεις την ιστορία");
     storySceneCaption.textContent=scene.image_caption||scene.title;
     if(scene.location) storySceneCaption.textContent+=" · "+scene.location;
-    const chapterSummary=String(scene.chapter_summary||"").trim();
+    const chapterSummary=cleanStoryNarrative(scene.chapter_summary||"");
     const chapterSummaryPanel=document.getElementById("storyChapterSummaryPanel");
     const chapterSummaryText=document.getElementById("storyChapterSummary");
     if(chapterSummaryText) chapterSummaryText.textContent=chapterSummary;
@@ -467,54 +467,88 @@
   });
   // Keep the source book untouched, but omit game-stat explanations from the
   // player-facing story. Pickups and rewards remain available in the inventory.
+  function cleanStoryHeading(sourceTitle){
+    let title=String(sourceTitle||"").trim().replace(/^Ενότητα\s+\d+\.\d+:\s*/i,"");
+    title=title
+      .replace(/^Τα\s+\d+\s+Βήματα\s+για\s+το\s+Αντικείμενο\s*\((.+)\)$/i,"$1")
+      .replace(/^Τα\s+\d+\s+Βήματα\s+για\s+το\s+Μεγάλο\s+Κλειδί$/i,"Το Μεγάλο Κλειδί")
+      .replace(/^Τα\s+\d+\s+Βήματα\s+στη\s+Βροχή/i,"Η Βροχή")
+      .replace(/^Τα\s+\d+\s+Βήματα\s+στις\s+/i,"Οι ")
+      .replace(/^Τα\s+\d+\s+Βήματα\s+στην\s+/i,"Η ")
+      .replace(/^Τα\s+\d+\s+Βήματα\s+στο\s+/i,"Η Πορεία στο ")
+      .replace(/^Τα\s+\d+\s+Βήματα\s+προς\s+/i,"Η Πορεία προς ")
+      .replace(/^Τα\s+\d+\s+Βήματα\s+της\s+Δοκιμασίας/i,"Η Δοκιμασία")
+      .replace(/^Τα\s+\d+\s+Βήματα\s+της\s+Επιστροφής/i,"Η Επιστροφή")
+      .replace(/\s*&\s*/g," · ")
+      .replace(/\s+/g," ")
+      .trim();
+    return title;
+  }
+
   function cleanStoryNarrative(sourceText){
-    const hiddenMechanics = [
-      /\b(?:\d+|τρεις|τέσσερις|πέντε|έξι|επτά|οκτώ|εννέα|δέκα|έντεκα|δώδεκα|δεκατρείς|δεκατέσσερις)\s+καρδι(?:ές|ών)\b/i,
-      /καρδι(?:ές|ών)\s+(?:αντοχής|του λινκ|του ήρωα|σου)/i,
-      /(?:γεμάτ|άδει|χάσ|αναπληρ|διατηρ|κατάστασ|ενέργ|πιθανότητ).{0,65}καρδι|καρδι.{0,65}(?:γεμάτ|άδει|χάσ|αναπληρ|διατηρ|κατάστασ|ενέργ|πιθανότητ)/i,
-      /χωρίς να χάσ(?:ει|ει ούτε|ει καμία|ει ούτε μισή).{0,35}καρδ/i,
-      /καρδιά.{0,45}(?:αντοχής|αναπληρ|αύξησε|ανέβασε|δύναμη του λινκ)|(?:αύξησε|ανέβασε).{0,45}καρδι/i,
-      /fair(?:y|ies)\b|fairies\b/i,
-      /πιθανότητ.{0,80}(?:επιβίω|του λινκ|εξοπλισμ)|πιθανότητες του λινκ/i,
-      /αναβάθμ|ενισχυμένη φαρέτρα|μείωνε.{0,45}ζημι|μείωνε.{0,45}κάθε ζημιά|μέγιστη άμυνα/i,
-      /αύξαν(?:ε|οντας).{0,55}πιθανότητ|αύξησε.{0,55}πιθανότητ/i,
-      /έλεγξε.{0,35}καρδι(?:ές|ών)|βεβαιώσου.{0,35}καρδι(?:ές|ών)/i,
-      /\b\d+\s+βήμα(?:τα|τος)\b/i,
-      /(?:πορεία|διαδρομή|είσοδος).{0,55}\b(?:πενήντα|εκατό|\d+)\s+βήμα/i,
-      /\b(?:πενήντα|εκατό|διακόσια|τριάντα|\d+)\s+βημάτων?\b/i,
-      /μετρά\s+νοερά.{0,45}βήμα/i,
-      /κάθε βήμα.{0,60}(?:μετρή|αποστολ|πρόοδο)/i
-    ];
-    return String(sourceText||"").split(/(?<=[.!?])(?=\s|$)/).filter(part=>{
-      const trimmed=part.trim();
-      if(!trimmed) return true;
-      return !hiddenMechanics.some(pattern=>pattern.test(trimmed));
-    }).join("").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+    const gameHeart = /(?:\b(?:\d+|τρεις|τέσσερις|πέντε|έξι|επτά|οκτώ|εννέα|δέκα|έντεκα|δώδεκα|δεκατρείς|δεκατέσσερις)\s+)?καρδι(?:ές|ών)(?:\s+αντοχής)?|καρδιά\s+αντοχής|heart\s+container/i;
+    const puzzleObject = /γρίφ|διακόπτ|μοχλ|πλάκ(?:α|ες)\s+πίεσης|στάθμη\s+του\s+νερού|δάδ(?:α|ες)|κρυστάλλιν(?:ο|ους|η|α)\s+(?:διακόπτ|μπλοκ)|σύμβολ(?:ο|α)/i;
+    const puzzleAction = /(?:πρέπει|έπρεπε|χρειάζεται|χρειαζόταν|χρησιμοποίησ|πάτησ|χτύπησ|ενεργοποι|τοποθέτησ|σπρώξ|τράβηξ|ανάψ|σβήσ|ρύθμισ|μετέφερε)/i;
+    const battleAction = /(?:μάχη|εχθρ|φρουρ|αρχηγ|επιθε|επίθεσ|σπαθ|βέλ|βόμβ|αντεπιθ|πολεμ|χτύπησε|απέκρουσ|νίκησ|νυχτερίδ|τέρας)/i;
+    return String(sourceText||"")
+      .split(/(?<=[.!?])(?=\s|$)/)
+      .map(part=>{
+        let sentence=part.trim();
+        if(!sentence) return "";
+        // Remove step counters while retaining the surrounding action when it is a real encounter.
+        sentence=sentence
+          .replace(/(?:με\s+)?τα\s+(?:τελευταία\s+)?(?:\d+|πενήντα|εκατό|είκοσι|τριάντα|σαράντα|εβδομήντα|ογδόντα|ενενήντα|πρώτα|επόμενα)\s+βήματα(?:\s+(?:της|του|προς|στη|στην|στο|για)[^,;.!?]*)?/giu,"")
+          .replace(/(?:στα|στα πρώτα|στα τελευταία|στα επόμενα)\s+(?:\d+|πενήντα|εκατό|είκοσι|τριάντα|σαράντα|εβδομήντα|ογδόντα|ενενήντα|πρώτα|επόμενα)\s+βήματα/giu,"")
+          .replace(/μετρώντας\s+κάθε\s+βήμα/giu,"προχωρώντας προσεκτικά")
+          .replace(/κάθε\s+βήμα\s+απαιτούσε\s+προσοχή/giu,"η πορεία απαιτούσε προσοχή")
+          .replace(/χωρίς\s+να\s+χάσει\s+(?:καμία|ούτε\s+μία)\s+από\s+τις\s+καρδιές\s+του/giu,"")
+          .replace(/(?:με|έχοντας|και)\s+(?:μόνο\s+)?(?:\d+|τρεις|τέσσερις|πέντε|έξι|επτά|οκτώ|εννέα|δέκα|έντεκα|δώδεκα|δεκατρείς|δεκατέσσερις)\s+(?:γεμάτες\s+)?καρδι(?:ές|ών)(?:\s+αντοχής)?(?:\s+του)?/giu,"")
+          .replace(/(?:οι\s+)?(?:γεμάτες|άδειες|πλήρεις)\s+καρδι(?:ές|ών)(?:\s+του)?/giu,"")
+          .replace(/καρδι(?:ές|ών)\s+αντοχής/giu,"")
+          .replace(/(?:μια|μία|νέα)\s+Καρδιά\s+Αντοχής/giu,"μια νέα δύναμη")
+          .replace(/Καρδιά\s+Αντοχής/giu,"δύναμη");
+        if(/\bβήμ/iu.test(sentence) || /\bsteps?\b/i.test(sentence)) {
+          if(!battleAction.test(sentence)) return "";
+          sentence=sentence.replace(/\bβήμ\w*/giu,"").replace(/\bsteps?\b/gi,"");
+        }
+        if(gameHeart.test(sentence)) {
+          if(!battleAction.test(sentence)) return "";
+          sentence=sentence.replace(gameHeart,"");
+        }
+        if(puzzleObject.test(sentence) && puzzleAction.test(sentence)) return "";
+        sentence=sentence
+          .replace(/[,;]\s*[,;]/g,",")
+          .replace(/\s+([,.;!?])/g,"$1")
+          .replace(/([,;])\s*\./g,".")
+          .replace(/\s{2,}/g," ")
+          .trim();
+        if(!sentence || /^(?:και|όμως|ενώ|αλλά|καθώς)[,.;\s]*$/i.test(sentence)) return "";
+        return sentence;
+      })
+      .filter(Boolean)
+      .join(" ")
+      .replace(/[ \t]+\n/g,"\n")
+      .replace(/\n{3,}/g,"\n\n")
+      .trim();
   }
 
   function cleanStoryChoiceText(value){
     let text=String(value||"").trim()
-      .replace(/\s*\((?:\d+\s+)?βήματα?[^)]*\)/gi,"")
+      .replace(/\s*\((?:\d+\s+)?βήματα?[^)]*\)/giu,"")
       .replace(/\s*\(Side Quest\)/gi,"")
-      .replace(/και ξεκίνα την πορεία των \d+ βημάτων προς/gi,"και πάρε τον δρόμο προς")
-      .replace(/και ξεκίνα τα \d+ βήματα προς/gi,"και κατευθύνσου προς")
-      .replace(/και ξεκίνα τα \d+ βήματα για το/gi,"και αναζήτησε το")
-      .replace(/και ξεκίνα τα \d+ βήματα της εισόδου/gi,"και πέρασε στο εσωτερικό")
-      .replace(/και ξεκίνα τα \d+ βήματα της δοκιμασίας/gi,"και δοκίμασε τη δύναμή σου στη δοκιμασία")
-      .replace(/και ξεκίνα τα \d+ βήματα της επιστροφής προς/gi,"και πάρε τον δρόμο της επιστροφής προς")
-      .replace(/\s*\(\d+\s+βήματα[^)]*\)/gi,"")
-      .replace(/\s*\(Side Quest\)/gi,"")
-      .replace(/ξεκίνα τα \d+ βήματα προς τον/gi,"προχώρησε προς τον")
-      .replace(/ξεκίνα τα \d+ βήματα προς την/gi,"προχώρησε προς την")
-      .replace(/ξεκίνα τα \d+ βήματα της εισόδου/gi,"πέρασε στο εσωτερικό")
-      .replace(/ξεκίνα τα \d+ βήματα για το/gi,"αναζήτησε το")
+      .replace(/(?:και\s+)?ξεκίνα\s+την\s+πορεία\s+των\s+\d+\s+βημάτων\s+προς/giu,"και πάρε τον δρόμο προς")
+      .replace(/(?:και\s+)?ξεκίνα\s+τα\s+\d+\s+βήματα\s+(?:προς|για|της|στη|στην|στο)[^,.;]*/giu,"")
+      .replace(/ξεκίνα\s+τα\s+\d+\s+βήματα\s+της\s+δοκιμασίας/giu,"δοκίμασε τη δύναμή σου")
+      .replace(/ξεκίνα\s+τα\s+\d+\s+βήματα\s+της\s+επιστροφής\s+προς/giu,"πάρε τον δρόμο της επιστροφής προς")
+      .replace(/\b\d+\s+βήματα?\b/giu,"")
+      .replace(/\b(?:τρεις|τέσσερις|πέντε|έξι|επτά|οκτώ|εννέα|δέκα)\s+καρδι(?:ές|ών)(?:\s+αντοχής)?/giu,"")
+      .replace(/(?:κρυμμένες|γεμάτες|άδειες)\s+καρδι(?:ές|ών)/giu,"ευρήματα")
       .replace(/\s+/g," ").trim();
-    if(/(?:έλεγξε|βεβαιώσου|γέμισε).{0,100}(?:καρδι|fair(?:y|ies)|εφόδι|μπουκάλ)/i.test(text))
-      return "Πάρε μια στιγμή να συγκεντρωθείς και ετοιμάσου για όσα σε περιμένουν.";
-    if(/(?:καρδιές|καρδιά).{0,50}(?:κρυμμέν|μαζέψ|βρεις)|(?:κρυμμέν|μαζέψ|βρεις).{0,50}καρδι/i.test(text))
-      text=text.replace(/καρδι(?:ές|ών)/gi,"θησαυρούς");
-    text=text.replace(/\s*\([^)]*Side Quest[^)]*\)/gi,"");
-    return text;
+    if(/(?:γρίφ|διακόπτ|μοχλ|πλάκ(?:α|ες)\s+πίεσης|δάδ(?:α|ες)|σύμβολ)/i.test(text) &&
+       /(?:πάτησε|χτύπησε|ενεργοποίησε|τοποθέτησε|σπρώξε|τράβηξε|άναψε|σβήσε|ρύθμισε|χρησιμοποίησε)/i.test(text)) {
+      return "Εξερεύνησε προσεκτικά την περιοχή και αναζήτησε το μονοπάτι που κρύβεται μπροστά σου.";
+    }
+    return text.replace(/\s*[,;]\s*[,;]/g,",").trim();
   }
 
   function parseStoryBookSections(bookText){
@@ -564,7 +598,7 @@
           chapter,
           section_number:sectionNumber,
           section_label:"Ενότητα "+sectionNumber,
-          title:heading.line,
+          title:cleanStoryHeading(heading.line),
           source_story:rawSectionText,
           story:cleanStoryNarrative(narrativeText),
           choices,
@@ -573,7 +607,7 @@
           step_stages:[{title:"Πρόοδος ενότητας",target:5000}],
           boss_encounter:bossIds.length>0,
           chapter_end:last,
-          image_caption:heading.line
+          image_caption:cleanStoryHeading(heading.line)
         };
         if(bossIds.length){scene.boss_ids=bossIds;scene.boss_id=bossIds[0];}
         if(rewardsBySection[sectionNumber])scene.rewards=rewardsBySection[sectionNumber];
