@@ -1470,45 +1470,7 @@
   }
 
   
-  /* Compact fixed brand bar: page content begins below it, never underneath it. */
-  @media (max-width: 600px) {
-    .top-header {
-      position: fixed !important;
-      top: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      min-height: calc(76px + env(safe-area-inset-top));
-      margin: 0 !important;
-      padding: max(5px, env(safe-area-inset-top)) 10px 5px;
-      align-items: stretch;
-      background: linear-gradient(180deg, #07140f 0%, #0b1c18 88%, rgba(9,24,19,.98) 100%);
-      border-bottom: 1px solid rgba(215,156,53,.42);
-      box-shadow: 0 4px 12px rgba(0,0,0,.42);
-      z-index: 60;
-    }
-    .app-shell {
-      padding-top: calc(82px + env(safe-area-inset-top)) !important;
-    }
-    .top-header .emblem-plaque,
-    .top-header .subtitle-box {
-      min-height: 64px;
-    }
-    .top-header .emblem-plaque { padding: 3px 7px 4px; }
-    .top-header .triforce-mini { width: 26px; height: 21px; margin: -7px auto -3px; }
-    .top-header .logo-zelda { font-size: 24px; }
-    .top-header .logo-traveler { font-size: 10px; letter-spacing: 2px; }
-    .top-header .subtitle-box { padding: 6px 26px 6px 6px; }
-    .top-header .subtitle-box p { font-size: 9px; line-height: 1.35; }
-    .top-header .subtitle-box p strong { font-size: 9.5px; }
-    .top-header .fairy-orb { width: 38px; height: 38px; right: -6px; top: -9px; }
-  }
-  @media (max-height: 720px) and (max-width: 600px) {
-    .top-header .emblem-plaque,
-    .top-header .subtitle-box { min-height: 58px; }
-    .top-header .logo-zelda { font-size: 22px; }
-    .app-shell { padding-top: calc(76px + env(safe-area-inset-top)) !important; }
-  }
+/* Previous fixed-header override removed: header now occupies its own layout row. */
 
 </style>
 <link rel="stylesheet" href="./style.css?v=33" />
@@ -1667,6 +1629,81 @@ body.reader-underline #tab-settings .reader-preview-choice{
   text-decoration-thickness:1px;
   text-underline-offset:3px;
   text-decoration-color:currentColor;
+}
+</style>
+
+
+<style id="mobile-layout-final-override">
+@media (max-width:600px) {
+  html, body {
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:hidden !important;
+  }
+  body { height:100dvh !important; }
+  .app-shell {
+    display:flex !important;
+    flex-direction:column !important;
+    width:100% !important;
+    max-width:none !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:calc(4px + env(safe-area-inset-top)) 8px calc(82px + env(safe-area-inset-bottom)) !important;
+    overflow:hidden !important;
+  }
+  .app-shell > .top-header,
+  .top-header {
+    position:relative !important;
+    inset:auto !important;
+    flex:0 0 66px !important;
+    height:66px !important;
+    min-height:66px !important;
+    width:100% !important;
+    margin:0 0 7px !important;
+    padding:0 !important;
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+    z-index:2 !important;
+  }
+  .top-header .emblem-plaque,
+  .top-header .subtitle-box {
+    height:64px !important;
+    min-height:64px !important;
+    padding-top:4px !important;
+    padding-bottom:4px !important;
+  }
+  .top-header .emblem-plaque { flex:0 0 44% !important; }
+  .top-header .triforce-mini { width:23px !important; height:18px !important; margin:-5px auto -2px !important; }
+  .top-header .logo-zelda { font-size:23px !important; line-height:.9 !important; }
+  .top-header .logo-traveler { font-size:9px !important; letter-spacing:1.8px !important; }
+  .top-header .subtitle-box { flex:1 1 auto !important; padding-left:5px !important; padding-right:25px !important; }
+  .top-header .subtitle-box p { font-size:8.5px !important; line-height:1.3 !important; }
+  .top-header .subtitle-box p strong { font-size:9px !important; }
+  .top-header .fairy-orb { width:34px !important; height:34px !important; right:-5px !important; top:-8px !important; }
+  .app-shell > main.parchment-panel {
+    display:block !important;
+    position:relative !important;
+    flex:1 1 0% !important;
+    width:100% !important;
+    min-height:0 !important;
+    height:0 !important;
+    margin:0 0 4px !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior:contain;
+  }
+  .app-shell > main.parchment-panel > .tab-view,
+  .app-shell > main.parchment-panel > .tab-view.active,
+  .app-shell > main.parchment-panel > #tab-map.active {
+    min-height:0 !important;
+    height:auto !important;
+  }
 }
 </style>
 
