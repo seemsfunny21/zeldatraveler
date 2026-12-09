@@ -5248,3 +5248,124 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page {
 html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reader-preview-content,.reader-preview-choice,.reader-preview-chapter) {
   color:#000!important;
 }
+
+
+/* SETTINGS 1 — clean foundation copied from the map's parchment + progress ribbon layout. */
+#tab-settings1 { gap:10px; }
+#tab-settings1 > .settings1-banner {
+  background:linear-gradient(180deg,#244f78 0%,#173b62 58%,#102b49 100%)!important;
+  border:2px solid #d3aa50!important;
+  box-shadow:0 4px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.2)!important;
+  border-radius:10px!important;
+}
+#tab-settings1 > .settings1-banner h2 { color:#fff0bd!important; }
+#tab-settings1 .settings1-progress-card {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  width:100%;
+  margin:0;
+  padding:12px;
+  border:1.5px solid #d3aa50!important;
+  border-radius:11px!important;
+  background:linear-gradient(180deg,#234b32 0%,#153722 55%,#0d2618 100%)!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,235,174,.22)!important;
+}
+#tab-settings1 .settings1-progress-heading {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:0 0 9px;
+  border-bottom:1px solid rgba(211,170,80,.55);
+}
+#tab-settings1 .settings1-progress-emblem {
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  flex:0 0 30px;
+  border:1px solid #d3aa50;
+  border-radius:50%;
+  color:#f0d17b;
+  background:linear-gradient(145deg,#315c3c,#102a1b);
+  font-size:17px;
+}
+#tab-settings1 .settings1-progress-heading h2 {
+  margin:0;
+  color:#f0d17b;
+  font:800 13px/1.25 'Cinzel',serif;
+  letter-spacing:.045em;
+}
+#tab-settings1 .settings1-progress-heading p {
+  margin:3px 0 0;
+  color:#f4ecd8;
+  font:600 11px/1.35 'EB Garamond',serif;
+}
+#tab-settings1 .zelda-account-panel {
+  width:100%;
+  margin:0;
+  padding:10px;
+  border:1px solid #d3aa50!important;
+  border-radius:9px!important;
+  background:linear-gradient(180deg,#234b32 0%,#153722 55%,#0d2618 100%)!important;
+  color:#f4ecd8!important;
+  box-shadow:inset 0 1px 0 rgba(255,235,174,.16)!important;
+}
+#tab-settings1 .zelda-account-panel :is(h3,strong,.zelda-account-kicker) {color:#f0d17b!important}
+#tab-settings1 .zelda-account-panel :is(p,small,label,.zelda-account-foot,.zelda-account-status) {color:#f4ecd8!important}
+#tab-settings1 .account-intro-card,
+#tab-settings1 .zelda-account-status {
+  background:rgba(5,20,12,.32)!important;
+  border:1px solid rgba(211,170,80,.65)!important;
+  color:#f4ecd8!important;
+}
+#tab-settings1 .account-entry-actions button,
+#tab-settings1 .zelda-account-actions-active button,
+#tab-settings1 .zelda-activity-link {
+  background:linear-gradient(180deg,#1b402b 0%,#0d281a 100%)!important;
+  border:1px solid #d3aa50!important;
+  color:#f4ecd8!important;
+}
+#tab-settings1 .account-entry-actions button strong {color:#f0d17b!important}
+#tab-settings1 .account-entry-actions button small {color:#f4ecd8!important}
+#tab-settings1 .account-action-primary {
+  background:linear-gradient(180deg,#8a6a2d 0%,#60471d 100%)!important;
+  border:1.5px solid #f0d17b!important;
+  color:#fff4d5!important;
+}
+#tab-settings1 .zelda-account-panel :is(input,select) {
+  background:#102b1c!important;
+  border:1px solid #c49a4d!important;
+  color:#f4dfaa!important;
+}
+#tab-settings1 .zelda-account-panel :is(button,a):focus-visible {
+  outline:2px solid #f0d17b!important;
+  outline-offset:2px!important;
+}
+#tab-settings1 .zelda-register-dialog,
+#tab-settings1 .account-dialog-panel {
+  background:linear-gradient(180deg,#234b32 0%,#153722 55%,#0d2618 100%)!important;
+  border:1.5px solid #d3aa50!important;
+  color:#f4ecd8!important;
+}
+#tab-settings1 .zelda-register-dialog :is(h3,label,.zelda-wizard-top),
+#tab-settings1 .account-dialog-panel :is(h3,.account-dialog-eyebrow) {color:#f0d17b!important}
+#tab-settings1 .zelda-register-dialog :is(p,small),
+#tab-settings1 .account-dialog-panel :is(p,label) {color:#f4ecd8!important}
+#tab-settings1 .zelda-register-dialog :is(input,select),
+#tab-settings1 .account-dialog-panel :is(input,select) {
+  background:#102b1c!important;
+  border:1px solid #c49a4d!important;
+  color:#f4dfaa!important;
+}
+#tab-settings1 .bottom-nav {gap:4px}
+@media (max-width:420px) {
+  #tab-settings1 .settings1-progress-card {padding:9px;gap:8px}
+  #tab-settings1 .zelda-account-panel {padding:8px}
+}
+@media (max-width:360px) {
+  .bottom-nav {gap:2px!important}
+  .nav-btn span {font-size:clamp(6px,1.8vw,7.5px)!important;letter-spacing:-.02em}
+  .nav-btn {padding-left:0!important;padding-right:0!important}
+  .nav-icon {width:18px!important;height:18px!important}
+}
