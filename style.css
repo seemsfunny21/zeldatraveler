@@ -4809,3 +4809,9 @@ body #tab-settings .zelda-account-panel .zelda-credential-hint{
   border-radius:8px!important;
   padding:8px 10px!important;
 }
+
+/* Static inline-style cleanup — step 8. */
+.chapter-gate-replay-btn { grid-column: 1 / -1; }
+.demo-controls { display: none; }
+.mission-intro-copy { margin-bottom: 9px; border: 0; padding: 0 2px; background: transparent; }
+.story-copy.settings-info-compact { padding: 6px 4px; }
