@@ -84,6 +84,7 @@
     }
   }
   function getCurrentAdventureLocation(){
+    if(worldTravelState?.isFreeRoam&&worldTravelState.location)return worldTravelState.location;
     const quest=QUESTS[activeQuestIndex];
     return getChapterTravelLocation(Number(quest?.chapter)||1,storySceneIndex)||currentAdventureLocation;
   }
