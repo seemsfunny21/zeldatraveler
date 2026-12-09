@@ -5004,3 +5004,34 @@ body.zt-loading .zt-boot-screen{display:flex}
     padding:9px 10px!important;
   }
 }
+
+
+/* Extend the same dark-gold settings palette to registration and login dialogs. */
+#tab-settings .zelda-register-dialog,
+#tab-settings .account-dialog-panel{
+  background:radial-gradient(circle at 18% 0%,rgba(209,173,91,.12),transparent 42%),linear-gradient(155deg,#172b25 0%,#0d1d19 58%,#08130f 100%)!important;
+  border:1.5px solid #d1ad5b!important;
+  color:#f4ecd8!important;
+  box-shadow:0 18px 55px #000b,inset 0 0 0 1px rgba(255,235,180,.08),inset 0 0 22px rgba(0,0,0,.2)!important;
+}
+#tab-settings .zelda-register-dialog :is(h3,p),
+#tab-settings .account-dialog-panel :is(h3,p){
+  color:#f4ecd8!important;
+}
+#tab-settings .zelda-register-dialog .zelda-wizard-top,
+#tab-settings .account-dialog-panel .account-dialog-eyebrow,
+#tab-settings .zelda-register-dialog .zelda-wizard-step label,
+#tab-settings .account-dialog-panel label{
+  color:#f0d17b!important;
+}
+#tab-settings .zelda-register-dialog .zelda-wizard-step small,
+#tab-settings .account-dialog-panel .account-dialog-foot{
+  color:#d9c99f!important;
+}
+#tab-settings .zelda-register-dialog .zelda-wizard-progress{
+  background:#06140f!important;
+  border:1px solid #8e713a!important;
+}
+#tab-settings .zelda-register-dialog .zelda-wizard-progress span{
+  background:linear-gradient(90deg,#9b7838,#f0d17b)!important;
+}
