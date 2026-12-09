@@ -5038,11 +5038,14 @@ body.zt-loading .zt-boot-screen{display:flex}
 }
 
 
-/* FINAL VISUAL CONSISTENCY — map banner, gold settings canvas, dark-gold inner panels.
-   Deliberately stronger than reader-theme selectors so the settings palette stays stable
-   regardless of the selected reading theme. */
+/* FINAL VISUAL CONSISTENCY — match the Map information bar to the blue tab headers.
+   Keep the same blue gradient, gold frame, corner radius and shadow as .quest-banner. */
 html body #tab-map .map-position-status{
-  border-radius:12px!important;
+  background:linear-gradient(180deg,var(--zt-blue-top) 0%,var(--zt-blue-bottom) 100%)!important;
+  border:2px solid var(--zt-gold-light)!important;
+  border-radius:9px!important;
+  color:#f9e29c!important;
+  box-shadow:0 3px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2)!important;
   overflow:hidden;
 }
 
