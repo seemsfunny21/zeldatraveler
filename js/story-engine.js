@@ -38,11 +38,12 @@
       mapImage.alt=darkWorld?"Σκοτεινός χάρτης της Hyrule":"Φωτεινός χάρτης της Hyrule";
     }
     const canonicalStoryLocation=normalizeTravelLocation(getChapterTravelLocation(chapter,storySceneIndex));
-    if(canonicalStoryLocation&&currentAdventureLocation!==canonicalStoryLocation){
+    const roamingLocation=worldTravelState?.isFreeRoam&&worldTravelState.location?normalizeTravelLocation(worldTravelState.location):"";
+    if(!roamingLocation&&canonicalStoryLocation&&currentAdventureLocation!==canonicalStoryLocation){
       currentAdventureLocation=canonicalStoryLocation;
       localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
     }
-    let location=canonicalStoryLocation||normalizeTravelLocation(currentAdventureLocation);
+    let location=roamingLocation||canonicalStoryLocation||normalizeTravelLocation(currentAdventureLocation);
     if(chapter===1) location=storySceneIndex===0?"Link's House":storySceneIndex>=5?"Sanctuary":"Hyrule Castle";
     if(chapter===5) location=storySceneIndex===0?"Lost Woods":"Hyrule Castle";
     const chapterLocations={6:"Palace of Darkness",7:"Great Swamp",8:"Skull Woods",9:"Village of Outcasts",10:"Ice Palace",11:"Misery Mire",12:"Death Mountain",13:"Ganon's Tower"};
@@ -273,7 +274,13 @@
       awardMissionRewards(current);
     }
     storySceneIndex++;
+    worldTravelState.isFreeRoam=false;
+    worldTravelState.location="";
+    worldTravelState.route=null;
+    localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
+    const previousStoryLocation=currentAdventureLocation;
     currentAdventureLocation=getChapterTravelLocation(Number(quest.chapter)||1,storySceneIndex);
+    if(window.ZeldaWorldTravel&&typeof window.ZeldaWorldTravel.onStoryTravel==="function")window.ZeldaWorldTravel.onStoryTravel(previousStoryLocation,currentAdventureLocation,quest.chapter,storySceneIndex);
     localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
     localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
     localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
@@ -580,5 +587,6 @@
   }
   window.ZeldaTraveler=window.ZeldaTraveler||{};
   window.ZeldaTraveler.getBattleState=()=>JSON.parse(JSON.stringify(battleState));
+  window.ZeldaTraveler.refreshWorldMap=()=>{updateWorldMapForProgress();};
   window.ZeldaTraveler.getStorySceneProgress=()=>({sceneIndex:storySceneIndex,steps:storySceneSteps});
   window.ZeldaTraveler.getCurrentStoryScene=()=>{const q=QUESTS[activeQuestIndex];const s=q?STORY_SCENES.filter(x=>x.chapter===q.chapter)[Math.min(storySceneIndex,Math.max(0,STORY_SCENES.filter(x=>x.chapter===q.chapter).length-1))]:null;return s?JSON.parse(JSON.stringify(s)):null;};
