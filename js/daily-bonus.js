@@ -128,6 +128,12 @@
   function acceptNpcQuest(){
     if(!worldTravelState.npcSideQuest||worldTravelState.npcSideQuest.status!=="offered")return;
     worldTravelState.npcSideQuest.status="accepted";
+    const current=worldTravelState.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
+    if(current==="Kakariko Village"){
+      worldTravelState.npcSideQuest.status="completed";
+      battleState.rupees=Math.max(0,Number(battleState.rupees||0))+Number(worldTravelState.npcSideQuest.reward||20);
+      if(typeof saveBattleState==="function")saveBattleState();
+    }
     localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
     if(typeof queueGameStateSave==="function")queueGameStateSave();
     const destination=document.getElementById("worldTravelDestination");
