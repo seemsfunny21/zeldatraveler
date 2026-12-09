@@ -292,7 +292,13 @@
     renderInventory();
     renderMissions();
     renderBossPanel();
-    if(resolvedStoryChoice)renderStoryScene();
+    if(resolvedStoryChoice){
+      // A completed detour returns the player to the exact story branch that requested it.
+      advanceStoryScene(false,true);
+      document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
+      renderStoryScene();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
     applyPendingZeldaActivitySteps();
     return true;
   }
@@ -337,7 +343,7 @@
           return '<article class="sidequest-card"><div class="sidequest-card-head"><strong>'+escapeHtml(item.title)+'</strong><span>'+escapeHtml(item.location||"")+'</span></div>'+
             '<p>'+escapeHtml(item.story||"")+'</p><details class="sidequest-route"><summary>Δες οδηγίες αποστολής</summary><p>'+escapeHtml(item.route||item.completion||"")+'</p></details>'+
             renderSideQuestAction("mission",item,done,false)+
-            (plan.required?'<small class="sidequest-travel-note">Απαιτείται μία ημέρα μετακίνησης από '+escapeHtml(plan.from)+' προς '+escapeHtml(plan.to)+'.</small>':"")+
+            (plan.required?'<small class="sidequest-travel-note">Η μετάβαση από '+escapeHtml(plan.from)+' προς '+escapeHtml(plan.to)+' απαιτεί βήματα, χωρίς να καταναλώνει ημέρα της κύριας περιπέτειας.</small>':"")+
             ((item.rewards||[]).length?'<small class="sidequest-reward">ΑΝΤΑΜΟΙΒΗ: '+item.rewards.map(escapeHtml).join(" · ")+'</small>':"")+'</article>';
         }).join("")+'</details>';
     }).join("");
