@@ -6,12 +6,19 @@
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
-  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"fairies":0,"usedFairies":0,"heartPieces":0,"bottles":0,"rupees":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
+  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"maxHearts":3,"fairies":0,"usedFairies":0,"heartPieces":0,"bottles":0,"rupees":0,"magicPower":100,"maxMagic":100,"potions":{"red":0,"green":0,"blue":0},"bombs":0,"arrows":0,"bees":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
   const storySceneImage = document.getElementById("storySceneImage");
   const storySceneImg = document.getElementById("storySceneImg");
   const storySceneFallback = document.getElementById("storySceneFallback");
   const storySceneCaption = document.getElementById("storySceneCaption");
 
+  battleState.maxHearts=Math.max(3,Math.min(20,Number(battleState.maxHearts)||Number(battleState.hearts)||3));
+  battleState.maxMagic=Math.max(1,Math.min(100,Number(battleState.maxMagic)||100));
+  battleState.magicPower=Math.max(0,Math.min(battleState.maxMagic,Number(battleState.magicPower??battleState.maxMagic)));
+  battleState.potions=Object.assign({red:0,green:0,blue:0},battleState.potions||{});
+  battleState.bombs=Math.max(0,Math.min(30,Number(battleState.bombs)||0));
+  battleState.arrows=Math.max(0,Math.min(30,Number(battleState.arrows)||0));
+  battleState.bees=Math.max(0,Math.min(4,Number(battleState.bees)||0));
   function saveBattleState(){ localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState)); queueGameStateSave(); }
   function bossForChapter(chapter, bossId){
     const bosses = BATTLE_DATA.bosses || [];
