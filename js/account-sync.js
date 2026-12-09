@@ -227,6 +227,11 @@
     }
     catch(error){status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
   }
+  const zeldaLoginButton=document.getElementById("zeldaLoginBtn");
+  if(zeldaLoginButton&&!zeldaLoginButton.dataset.loginHandlerBound){
+    zeldaLoginButton.dataset.loginHandlerBound="1";
+    zeldaLoginButton.addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
+  }
   async function initializeZeldaPlayer(){
     const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
     if(!token){renderZeldaAccount(null);restoreZeldaGuestProgress();return;}
@@ -263,7 +268,6 @@
   document.getElementById("chapterGateReplayBtn").addEventListener("click",replayZeldaFirstChapter);
   document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>window.openZeldaRegisterWizard?.());
-  document.getElementById("zeldaLoginBtn").addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
   document.getElementById("zeldaResetProgressBtn").addEventListener("click", resetZeldaGameProgress);
   document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
     const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);
