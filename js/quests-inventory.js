@@ -25,6 +25,8 @@
     localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
     storySceneIndex = 0;
     storySceneSteps = 0;
+    storySceneStepMultiplier = getAdaptiveStepMultiplier();
+    localStorage.setItem("zeldaTravelerStorySceneStepMultiplier", String(storySceneStepMultiplier));
     localStorage.setItem("zeldaTravelerStorySceneIndex", "0");
     localStorage.setItem("zeldaTravelerStorySceneSteps", "0");
     renderQuest();
