@@ -19,10 +19,20 @@
   async function zeldaActivityRequest(action,payload={},token=""){
     const headers={"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY};
     if(token) headers.Authorization="Bearer "+token;
-    const response=await fetch(ACTIVITY_SYNC_URL,{
-      method:"POST",headers,cache:"no-store",
-      body:JSON.stringify({action,...payload})
-    });
+    const controller=new AbortController();
+    const timeoutId=window.setTimeout(()=>controller.abort(),15000);
+    let response;
+    try{
+      response=await fetch(ACTIVITY_SYNC_URL,{
+        method:"POST",headers,cache:"no-store",signal:controller.signal,
+        body:JSON.stringify({action,...payload})
+      });
+    }catch(error){
+      if(error&&error.name==="AbortError") throw new Error("Η επικοινωνία με τον λογαριασμό καθυστέρησε. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.");
+      throw error;
+    }finally{
+      window.clearTimeout(timeoutId);
+    }
     let data={};
     try{data=await response.json();}catch(_){}
     if(!response.ok||data.error){
