@@ -283,6 +283,9 @@
         expectedVersion: zeldaCloudVersion
       }, token);
       zeldaCloudVersion = Number(result.version) || zeldaCloudVersion;
+      localStorage.removeItem("zeldaTravelerConflictBackupV1");
+      const recoveryButton = document.getElementById("zeldaRestoreConflictBtn");
+      if (recoveryButton) recoveryButton.hidden = true;
       const status = document.getElementById("zeldaAccountStatus");
       if (status && !status.dataset.error) status.textContent = "Η πρόοδός σου αποθηκεύτηκε και συγχρονίζεται σε όλες τις συσκευές.";
     } catch (error) {
@@ -291,11 +294,26 @@
         if (!latest) {
           try { latest = await window.zeldaActivityRequest("zeldaGetGameState", {}, token); } catch (_) {}
         }
+        // Keep this device's unsynced progress before loading the newer cloud
+        // version. The player can explicitly recover it from the account panel.
+        const localConflictState = captureZeldaGameState(false);
+        try {
+          localStorage.setItem("zeldaTravelerConflictBackupV1", JSON.stringify({
+            capturedAt: new Date().toISOString(),
+            remoteVersion: Number(latest && latest.version) || zeldaCloudVersion,
+            state: localConflictState
+          }));
+        } catch (_) {}
+        const recoveryButton = document.getElementById("zeldaRestoreConflictBtn");
+        if (recoveryButton) recoveryButton.hidden = false;
         if (latest && latest.state) {
           zeldaCloudVersion = Number(latest.version) || 0;
           writeZeldaGameState(latest.state);
           const status = document.getElementById("zeldaAccountStatus");
-          if (status) status.textContent = "Υπήρχε νεότερη πρόοδος σε άλλη συσκευή. Φορτώθηκε η πιο πρόσφατη αποθήκευση.";
+          if (status) status.textContent = "Υπήρχε νεότερη πρόοδος σε άλλη συσκευή. Φορτώθηκε η αποθήκευση cloud. Η πρόοδος αυτής της συσκευής κρατήθηκε ως αντίγραφο ανάκτησης.";
+        } else {
+          const status = document.getElementById("zeldaAccountStatus");
+          if (status) status.textContent = "Υπήρξε σύγκρουση συγχρονισμού. Η τοπική πρόοδος κρατήθηκε ως αντίγραφο ανάκτησης.";
         }
       } else {
         const status = document.getElementById("zeldaAccountStatus");
@@ -309,6 +327,33 @@
       }
     }
   }
+  async function restoreZeldaConflictSnapshot() {
+    const status = document.getElementById("zeldaAccountStatus");
+    let backup = null;
+    try { backup = JSON.parse(localStorage.getItem("zeldaTravelerConflictBackupV1") || "null"); } catch (_) {}
+    if (!backup || !backup.state || !isZeldaLoggedIn()) {
+      if (status) status.textContent = "Δεν υπάρχει διαθέσιμο αντίγραφο ανάκτησης για αυτόν τον λογαριασμό.";
+      return;
+    }
+    const accepted = window.confirm(
+      "Να επαναφερθεί η πρόοδος που είχε αυτή η συσκευή πριν από τη σύγκρουση;\\n\\n" +
+      "Η τρέχουσα πρόοδος cloud θα αντικατασταθεί, αλλά θα κρατηθεί ξεχωριστά ως αντίγραφο ασφαλείας. Η ενέργεια δεν συγχωνεύει αυτόματα τις δύο εκδοχές."
+    );
+    if (!accepted) return;
+    try {
+      localStorage.setItem("zeldaTravelerCloudBeforeConflictRestoreV1", JSON.stringify({
+        capturedAt: new Date().toISOString(),
+        state: captureZeldaGameState(false)
+      }));
+      writeZeldaGameState(backup.state);
+      await saveZeldaCloudStateNow();
+      if (status && !status.dataset.error) status.textContent = "Η τοπική πρόοδος ανάκτησης αποθηκεύτηκε στο cloud. Η προηγούμενη cloud εκδοχή διατηρήθηκε σε ξεχωριστό αντίγραφο.";
+    } catch (error) {
+      if (status) { status.dataset.error = "1"; status.textContent = "Δεν ολοκληρώθηκε η ανάκτηση: " + (error.message || "Δοκίμασε ξανά."); }
+    }
+  }
+  window.restoreZeldaConflictSnapshot = restoreZeldaConflictSnapshot;
+
   async function resetZeldaGameProgress() {
     const token = getZeldaPlayerToken();
     if (!token || !isZeldaLoggedIn()) {
