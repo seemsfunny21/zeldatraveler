@@ -171,3 +171,44 @@ test('adaptive target uses seven completed days and stays fixed until the next s
   assert.equal(ctx.api.current(), 1, 'next section adopts the updated activity average');
   assert.equal(ctx.api.target(5000), 5000);
 });
+
+test('the complete 13-chapter story uses the agreed canonical 50/100-step milestones', () => {
+  const vm = require('node:vm');
+  const storySource = read('js/story-engine.js');
+  const book = read('story/a_link_to_the_past.txt');
+  const extractFunction = signature => {
+    const start = storySource.indexOf(signature);
+    assert.notEqual(start, -1, `Missing parser function: ${signature}`);
+    const open = storySource.indexOf('{', start);
+    let depth = 0;
+    for (let i = open; i < storySource.length; i++) {
+      if (storySource[i] === '{') depth++;
+      if (storySource[i] === '}' && --depth === 0) return storySource.slice(start, i + 1);
+    }
+    throw new Error(`Unclosed function: ${signature}`);
+  };
+  const context = vm.createContext({
+    cleanStoryChoiceText: value => String(value).replace(/\\s*\\(Side Quest\\)/i, '').trim(),
+    cleanStoryNarrative: value => String(value).trim()
+  });
+  vm.runInContext(`${extractFunction('function parseStoryBookSections(')}
+    globalThis.parseBook = parseStoryBookSections;`, context);
+  const chapters = context.parseBook(book);
+  assert.equal(chapters.length, 13, 'all 13 chapters load');
+  assert.equal(chapters[0].scenes.length, 6, 'the opening chapter retains its six story sections');
+  assert.ok(chapters.slice(1).every(chapter => chapter.scenes.length === 5),
+    'chapters 2–13 each contain five story sections');
+
+  const targets = chapters.map(chapter => chapter.scenes.map(scene => scene.step_target));
+  assert.deepEqual(JSON.parse(JSON.stringify(targets[0])), [0, 100, 50, 50, 50, 100]);
+  for (const chapterTargets of targets.slice(1)) {
+    assert.deepEqual(JSON.parse(JSON.stringify(chapterTargets)), [100, 50, 50, 50, 100]);
+  }
+  for (const chapter of chapters) {
+    for (const scene of chapter.scenes) {
+      assert.equal(scene.step_stages.reduce((sum, stage) => sum + stage.target, 0), scene.step_target,
+        `step stages match the target for ${scene.section_number}`);
+    }
+  }
+});
+
