@@ -57,7 +57,7 @@
       "Skull Woods":[24,29],"Village of Outcasts":[20,53],"Ice Palace":[78,29],
       "Misery Mire":[18,78],"Ganon's Tower":[52,48]
     };
-    const point=mapPoints[location]||mapPoints[darkWorld?(chapterLocations[chapter]||"Dark World"):"Link's House"];
+    const point=window.ZeldaWorldMapNodes?.getPoint(location)||mapPoints[location]||mapPoints[darkWorld?(chapterLocations[chapter]||"Dark World"):"Link's House"];
     if(linkMarker && point){
       linkMarker.style.left=point[0]+"%";
       linkMarker.style.top=point[1]+"%";
