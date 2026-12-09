@@ -411,6 +411,18 @@
   </nav>
 </div>
 
+<div class="item-detail-overlay story-choice-confirm-overlay" id="storyChoiceConfirmOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="storyChoiceConfirmTitle">
+  <section class="item-detail-panel story-choice-confirm-panel">
+    <div class="item-detail-heading" id="storyChoiceConfirmTitle">Επιβεβαίωση επιλογής</div>
+    <div class="story-choice-confirm-emblem" aria-hidden="true">✦</div>
+    <div class="item-detail-copy story-choice-confirm-copy"><p id="storyChoiceConfirmText"></p></div>
+    <div class="story-choice-confirm-actions">
+      <button type="button" class="story-choice-confirm-yes" id="storyChoiceConfirmYes">ΝΑΙ</button>
+      <button type="button" class="story-choice-confirm-cancel" id="storyChoiceConfirmCancel">ΑΚΥΡΩΣΗ</button>
+    </div>
+  </section>
+</div>
+
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
 <script src="./js/activity-steps.js"></script>
 <script src="./js/story-engine.js?v=3"></script>
@@ -427,17 +439,6 @@
     <div class="item-detail-layout">
       <div class="item-detail-art" id="itemDetailArt"></div>
       <div class="item-detail-copy"><p id="itemDetailDescription"></p><div class="item-detail-meta" id="itemDetailLocation"></div><span class="item-detail-state" id="itemDetailState"></span></div>
-    </div>
-  </section>
-</div>
-<div class="item-detail-overlay story-choice-confirm-overlay" id="storyChoiceConfirmOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="storyChoiceConfirmTitle">
-  <section class="item-detail-panel story-choice-confirm-panel">
-    <div class="item-detail-heading" id="storyChoiceConfirmTitle">Επιβεβαίωση επιλογής</div>
-    <div class="story-choice-confirm-emblem" aria-hidden="true">✦</div>
-    <div class="item-detail-copy story-choice-confirm-copy"><p id="storyChoiceConfirmText"></p></div>
-    <div class="story-choice-confirm-actions">
-      <button type="button" class="story-choice-confirm-yes" id="storyChoiceConfirmYes">ΝΑΙ</button>
-      <button type="button" class="story-choice-confirm-cancel" id="storyChoiceConfirmCancel">ΑΚΥΡΩΣΗ</button>
     </div>
   </section>
 </div>
