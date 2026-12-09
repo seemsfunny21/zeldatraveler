@@ -549,6 +549,8 @@
     activeQuestIndex = 0;
     storySceneIndex = 0;
     storySceneSteps = 0;
+    storySceneStepMultiplier = null;
+    localStorage.removeItem("zeldaTravelerStorySceneStepMultiplier");
     battleState = {hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
     worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
     localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
