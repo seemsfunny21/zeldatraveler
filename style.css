@@ -5035,3 +5035,100 @@ body.zt-loading .zt-boot-screen{display:flex}
 #tab-settings .zelda-register-dialog .zelda-wizard-progress span{
   background:linear-gradient(90deg,#9b7838,#f0d17b)!important;
 }
+
+
+/* FINAL VISUAL CONSISTENCY — map banner, gold settings canvas, dark-gold inner panels.
+   Deliberately stronger than reader-theme selectors so the settings palette stays stable
+   regardless of the selected reading theme. */
+html body #tab-map .map-position-status{
+  border-radius:12px!important;
+  overflow:hidden;
+}
+
+/* Keep the parchment/gold page as the outer canvas; apply the map progress palette
+   consistently to every settings card and nested information surface. */
+html body #tab-settings .zelda-account-panel,
+html body #tab-settings .reader-settings-panel,
+html body #tab-settings .reader-choice-group,
+html body #tab-settings .reader-setting-row,
+html body #tab-settings .reader-setting-field,
+html body #tab-settings .reader-preview-wrap,
+html body #tab-settings .reader-preview-page,
+html body #tab-settings .settings-info-copy,
+html body #tab-settings .zelda-account-status,
+html body #tab-settings .account-intro-card,
+html body #tab-settings .zelda-credential-hint{
+  background:linear-gradient(180deg,#234b32 0%,#153722 55%,#0d2618 100%)!important;
+  border-color:#d3aa50!important;
+  color:#f4ecd8!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,235,174,.16)!important;
+}
+html body #tab-settings .zelda-account-panel,
+html body #tab-settings .reader-settings-panel{
+  border:1.5px solid #d3aa50!important;
+  border-radius:13px!important;
+}
+html body #tab-settings .reader-choice-group,
+html body #tab-settings .reader-setting-row,
+html body #tab-settings .reader-setting-field,
+html body #tab-settings .reader-preview-wrap,
+html body #tab-settings .reader-preview-page,
+html body #tab-settings .zelda-account-status,
+html body #tab-settings .account-intro-card,
+html body #tab-settings .zelda-credential-hint{
+  border:1px solid rgba(211,170,80,.78)!important;
+  border-radius:9px!important;
+}
+html body #tab-settings :is(h3,strong,.reader-choice-label,.reader-preview-chapter,.reader-preview-page h4,.reader-preview-top,.reader-preview-caption,.zelda-account-kicker){
+  color:#f0d17b!important;
+}
+html body #tab-settings :is(p,small,.reader-setting-row,.reader-setting-field,.reader-preview-content,.reader-preview-choice,.settings-info-copy,.zelda-account-status){
+  color:#f4ecd8!important;
+}
+html body #tab-settings .reader-choice-buttons button,
+html body #tab-settings .reader-setting-field select,
+html body #tab-settings .reader-setting-row input,
+html body #tab-settings .zelda-account-panel input,
+html body #tab-settings .zelda-account-panel select,
+html body #tab-settings .zelda-wizard-step input,
+html body #tab-settings .zelda-wizard-step select,
+html body #tab-settings .account-dialog-panel input,
+html body #tab-settings .account-dialog-panel select{
+  background:linear-gradient(180deg,#1b402b 0%,#0d281a 100%)!important;
+  border:1px solid #c49a4d!important;
+  color:#f4dfaa!important;
+  accent-color:#d3aa50!important;
+}
+html body #tab-settings .reader-choice-buttons button.selected,
+html body #tab-settings .zelda-wizard-primary,
+html body #tab-settings .zelda-wizard-secondary,
+html body #tab-settings .account-dialog-primary,
+html body #tab-settings .account-dialog-secondary{
+  background:linear-gradient(180deg,#315d3e 0%,#173b27 100%)!important;
+  border:1.5px solid #e0bd67!important;
+  color:#fff1cb!important;
+}
+html body #tab-settings .reader-preview-page{
+  border-color:#d3aa50!important;
+}
+html body #tab-settings .reader-preview-top{
+  border-color:rgba(211,170,80,.55)!important;
+}
+html body #tab-settings .zelda-register-dialog,
+html body #tab-settings .account-dialog-panel{
+  background:linear-gradient(180deg,#234b32 0%,#153722 55%,#0d2618 100%)!important;
+  border:1.5px solid #d3aa50!important;
+  color:#f4ecd8!important;
+}
+html body #tab-settings .zelda-register-dialog :is(h3,p,label,small),
+html body #tab-settings .account-dialog-panel :is(h3,p,label,small){
+  color:#f4ecd8!important;
+}
+html body #tab-settings .zelda-register-dialog :is(.zelda-wizard-top,label),
+html body #tab-settings .account-dialog-panel .account-dialog-eyebrow{
+  color:#f0d17b!important;
+}
+html body #tab-settings .zelda-account-panel .account-entry-actions button{
+  border-color:#d3aa50!important;
+  border-radius:11px!important;
+}
