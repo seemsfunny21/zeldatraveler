@@ -1421,7 +1421,7 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 
 
 #mapPositionStatus:not(.visible){display:none!important}
-#mapPositionStatus.visible{display:block!important}
+#mapPositionStatus.visible{display:flex!important;align-items:center!important;justify-content:center!important}
 #tab-items .unlocked-strip{display:block!important;width:100%}
 .inventory-item-grid{width:100%}
 .mission-choice-text{margin:0;padding:5px 7px;border-radius:6px;background:rgba(255,251,235,.7);color:#3a2a15;font:13px/1.4 'EB Garamond',Georgia,serif}
@@ -1492,7 +1492,6 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 
 
 /* Compact map footer and navigation; the map itself remains the visual focus. */
-#mapPositionStatus{display:none!important}
 .combined-stats-ribbon{
   margin:5px 0 7px!important;
   padding:5px 8px 6px!important;
@@ -3194,8 +3193,7 @@ button{
     font-family: 'Cinzel', Georgia, serif;
   }
   #tab-items .map-position-status,
-  #tab-settings .map-position-status,
-  #tab-map .map-position-status {
+  #tab-settings .map-position-status {
     color: var(--zt-ink-soft);
     font-family: 'Cinzel', Georgia, serif;
     font-size: 11px;
@@ -4837,26 +4835,7 @@ body.zt-loading .zt-boot-screen{display:flex}
 @media(prefers-reduced-motion:reduce){.zt-boot-triforce,.zt-boot-track span{animation:none!important}}
 
 
-/* MAP ROUTE INFO — exact same palette, border and corner radius as the other tab banners. */
-#tab-map .map-position-status{
-  display:block!important;
-  box-sizing:border-box!important;
-  width:100%;
-  max-width:none;
-  margin:8px 0 7px!important;
-  padding:9px 12px!important;
-  border:2px solid #f0d27a!important;
-  border-radius:8px!important;
-  background:linear-gradient(180deg,#527746 0%,#315b35 48%,#183b24 100%)!important;
-  color:#fff2c6!important;
-  box-shadow:0 4px 10px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.2)!important;
-  font:700 11px/1.5 'Cinzel',Georgia,serif!important;
-  letter-spacing:.2px;
-  text-align:center;
-}
-@media(max-width:600px){
-  #tab-map .map-position-status{font-size:10px!important;padding:8px 9px!important}
-}
+/* Map status now shares the quest-banner component; no local theme override. */
 
 
 /* UNIFIED TAB HEADERS + DARK GOLD SETTINGS SURFACES
@@ -4864,7 +4843,8 @@ body.zt-loading .zt-boot-screen{display:flex}
 #tab-chronicle > .quest-banner,
 #tab-items > .quest-banner,
 #tab-missions > .quest-banner,
-#tab-settings > .quest-banner{
+#tab-settings > .quest-banner,
+#tab-map > .map-position-status{
   box-sizing:border-box!important;
   display:flex!important;
   align-items:center!important;
@@ -4892,20 +4872,20 @@ body.zt-loading .zt-boot-screen{display:flex}
   overflow-wrap:anywhere!important;
   text-wrap:balance;
 }
+#tab-map > .map-position-status{
+  color:#f9e29c!important;
+  font-family:'Cinzel',Georgia,serif!important;
+  font-size:clamp(11px,3vw,13px)!important;
+  font-weight:800!important;
+  line-height:1.35!important;
+  letter-spacing:.035em!important;
+  text-align:center!important;
+}
 #tab-chronicle > .quest-banner:after,
 #tab-items > .quest-banner:after,
 #tab-missions > .quest-banner:after,
 #tab-settings > .quest-banner:after{display:none!important}
-#tab-map .map-position-status{
-  box-sizing:border-box!important;
-  min-height:58px!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  padding:10px 14px!important;
-  line-height:1.4!important;
-  text-wrap:balance;
-}
+/* Map status now shares the quest-banner component; no local theme override. */
 
 /* Settings: every information box and control uses the map progress palette. */
 #tab-settings .zelda-account-panel,
@@ -5038,16 +5018,7 @@ body.zt-loading .zt-boot-screen{display:flex}
 }
 
 
-/* FINAL VISUAL CONSISTENCY — match the Map information bar to the blue tab headers.
-   Keep the same blue gradient, gold frame, corner radius and shadow as .quest-banner. */
-html body #tab-map .map-position-status{
-  background:linear-gradient(180deg,var(--zt-blue-top) 0%,var(--zt-blue-bottom) 100%)!important;
-  border:2px solid var(--zt-gold-light)!important;
-  border-radius:9px!important;
-  color:#f9e29c!important;
-  box-shadow:0 3px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2)!important;
-  overflow:hidden;
-}
+/* Map status now shares the quest-banner component; no local theme override. */
 
 /* Keep the parchment/gold page as the outer canvas; apply the map progress palette
    consistently to every settings card and nested information surface. */
