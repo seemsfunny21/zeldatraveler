@@ -9,7 +9,13 @@
       return false;
     }
     activeQuestIndex = index;
+    worldTravelState.isFreeRoam=false;
+    worldTravelState.location="";
+    worldTravelState.route=null;
+    localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
+    const previousStoryLocation=currentAdventureLocation;
     currentAdventureLocation=getChapterTravelLocation(Number(QUESTS[index]?.chapter)||index+1,0);
+    if(window.ZeldaWorldTravel&&typeof window.ZeldaWorldTravel.onStoryTravel==="function")window.ZeldaWorldTravel.onStoryTravel(previousStoryLocation,currentAdventureLocation,Number(QUESTS[index]?.chapter)||index+1,0);
     localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
     storySceneIndex = 0;
     storySceneSteps = 0;
