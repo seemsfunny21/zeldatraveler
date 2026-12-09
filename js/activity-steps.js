@@ -1,26 +1,4 @@
   const QUEST_INDEX_URL = "./data/quest_index_v2.json";
-  const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
-  const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
-  // Zelda uses its own player token; the Supabase publishable key belongs in
-  // the apikey header, never in Authorization (which carries the player token).
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yh7HLMlh_EtnTOxLjqE8ZA_h7n6xSpQ";
-  async function zeldaActivityRequest(action,payload={},token=""){
-    const headers={"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY};
-    if(token) headers.Authorization="Bearer "+token;
-    const response=await fetch(ACTIVITY_SYNC_URL,{
-      method:"POST",headers,cache:"no-store",
-      body:JSON.stringify({action,...payload})
-    });
-    let data={};
-    try{data=await response.json();}catch(_){}
-    if(!response.ok||data.error){
-      const error=new Error(data.error||"Δεν ήταν δυνατή η επικοινωνία με τον λογαριασμό Zelda.");
-      error.status=response.status;error.payload=data;throw error;
-    }
-    return data;
-  }
-  // Expose the request helper explicitly for all account and sync handlers.
-  window.zeldaActivityRequest = zeldaActivityRequest;
 
 
   const BATTLE_DATA_URL = "./data/battle_system_v1.json";
