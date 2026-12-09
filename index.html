@@ -4513,5 +4513,89 @@ body:not(.reader-theme-night):not(.reader-theme-contrast) .parchment-panel{
 }
 </style>
 
+
+<style id="zt-missions-reader-style-fix">
+/* Keep reader accessibility typography settings from leaking into the Missions UI. */
+#tab-missions,
+#tab-missions *{
+  text-decoration:none!important;
+  text-decoration-line:none!important;
+}
+#tab-missions .mission-chapter-body,
+#tab-missions .mission-chapter-body p,
+#tab-missions .mission-section-story,
+#tab-missions .mission-choice-text,
+#tab-missions .mission-section-locked small,
+#tab-missions .sidequest-card p,
+#tab-missions .sidequest-travel-note,
+#tab-missions .sidequest-requirements,
+#tab-missions .sidequest-empty{
+  font-family:var(--zt-reader-font,'EB Garamond',Georgia,serif)!important;
+  font-size:var(--zt-reader-size,16px)!important;
+  font-weight:400!important;
+  font-style:normal!important;
+  line-height:var(--zt-reader-line,1.65)!important;
+  letter-spacing:normal!important;
+  text-transform:none!important;
+}
+#tab-missions>p.mission-chapter-body{
+  margin:0 0 12px!important;
+  padding:0 5px 10px!important;
+  color:#30210f!important;
+  font-size:17px!important;
+  line-height:1.6!important;
+  border-bottom:1px solid rgba(151,107,39,.32)!important;
+}
+#tab-missions .mission-section-story{
+  margin:0!important;
+  padding:12px 12px 10px!important;
+  color:#30210f!important;
+  font-weight:400!important;
+}
+#tab-missions .mission-chapter>summary,
+#tab-missions .sidequest-group>summary,
+#tab-missions .mission-section>summary,
+#tab-missions .mission-choice-list>span,
+#tab-missions .mission-section-foot,
+#tab-missions .sidequest-card-head strong,
+#tab-missions .sidequest-route>summary{
+  font-family:'Cinzel',Georgia,serif!important;
+  font-weight:700!important;
+  text-decoration:none!important;
+}
+#tab-missions .mission-section-locked{
+  background:#d8bf89!important;
+  color:#60491f!important;
+}
+#tab-missions .mission-section-locked strong{
+  font-family:'Cinzel',Georgia,serif!important;
+  font-size:9px!important;
+  font-weight:700!important;
+}
+#tab-missions .mission-section-locked small{
+  display:block;
+  color:#684f27!important;
+}
+#tab-missions .mission-choice-list{
+  padding:10px 12px!important;
+  background:#dfc58e!important;
+}
+#tab-missions .mission-choice-list>span{
+  display:block;
+  margin-bottom:6px;
+  color:#68491a!important;
+}
+#tab-missions .mission-choice-text{
+  margin:4px 0!important;
+  color:#30210f!important;
+}
+#tab-missions .mission-step-reward,
+#tab-missions .sidequest-reward{
+  font-family:'Cinzel',Georgia,serif!important;
+  font-size:9px!important;
+  font-weight:700!important;
+}
+</style>
+
 </body>
 </html>
