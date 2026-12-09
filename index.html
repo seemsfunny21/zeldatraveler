@@ -4515,11 +4515,43 @@ body:not(.reader-theme-night):not(.reader-theme-contrast) .parchment-panel{
 
 
 <style id="zt-missions-reader-style-fix">
-/* Keep reader accessibility typography settings from leaking into the Missions UI. */
-#tab-missions,
-#tab-missions *{
-  text-decoration:none!important;
-  text-decoration-line:none!important;
+/* Missions is a consumer of the central Reader Preferences, never a separate reader. */
+#tab-missions :is(
+  p,li,label,summary,button,small,strong,em,span,h1,h2,h3,h4,a,
+  input,select,textarea
+){
+  font-family:var(--zt-reader-font)!important;
+  font-size:var(--zt-reader-size)!important;
+  line-height:var(--zt-reader-line)!important;
+}
+body.reader-bold #tab-missions :is(
+  p,li,label,summary,button,small,strong,em,span,h1,h2,h3,h4,a
+){font-weight:700!important}
+body:not(.reader-bold) #tab-missions :is(
+  p,li,label,summary,button,small,strong,em,span,h1,h2,h3,h4,a
+){font-weight:400!important}
+body.reader-underline #tab-missions :is(
+  p,li,label,summary,button,small,strong,em,span,h1,h2,h3,h4,a
+){
+  text-decoration:underline!important;
+  text-decoration-thickness:.045em!important;
+  text-underline-offset:.14em!important;
+}
+body:not(.reader-underline) #tab-missions :is(
+  p,li,label,summary,button,small,strong,em,span,h1,h2,h3,h4,a
+){text-decoration:none!important}
+
+/* Keep the gold mission surfaces, but do not hard-code reading typography. */
+#tab-missions>p.mission-chapter-body{
+  margin:0 0 12px!important;
+  padding:0 5px 10px!important;
+  color:var(--zt-ink)!important;
+  border-bottom:1px solid rgba(151,107,39,.32)!important;
+}
+#tab-missions .mission-section-story{
+  margin:0!important;
+  padding:12px 12px 10px!important;
+  color:var(--zt-ink)!important;
 }
 #tab-missions .mission-chapter-body,
 #tab-missions .mission-chapter-body p,
@@ -4530,27 +4562,7 @@ body:not(.reader-theme-night):not(.reader-theme-contrast) .parchment-panel{
 #tab-missions .sidequest-travel-note,
 #tab-missions .sidequest-requirements,
 #tab-missions .sidequest-empty{
-  font-family:var(--zt-reader-font,'EB Garamond',Georgia,serif)!important;
-  font-size:var(--zt-reader-size,16px)!important;
-  font-weight:400!important;
-  font-style:normal!important;
-  line-height:var(--zt-reader-line,1.65)!important;
-  letter-spacing:normal!important;
-  text-transform:none!important;
-}
-#tab-missions>p.mission-chapter-body{
-  margin:0 0 12px!important;
-  padding:0 5px 10px!important;
-  color:#30210f!important;
-  font-size:17px!important;
-  line-height:1.6!important;
-  border-bottom:1px solid rgba(151,107,39,.32)!important;
-}
-#tab-missions .mission-section-story{
-  margin:0!important;
-  padding:12px 12px 10px!important;
-  color:#30210f!important;
-  font-weight:400!important;
+  color:var(--zt-ink)!important;
 }
 #tab-missions .mission-chapter>summary,
 #tab-missions .sidequest-group>summary,
@@ -4559,23 +4571,14 @@ body:not(.reader-theme-night):not(.reader-theme-contrast) .parchment-panel{
 #tab-missions .mission-section-foot,
 #tab-missions .sidequest-card-head strong,
 #tab-missions .sidequest-route>summary{
-  font-family:'Cinzel',Georgia,serif!important;
-  font-weight:700!important;
-  text-decoration:none!important;
+  color:#68491a!important;
 }
 #tab-missions .mission-section-locked{
   background:#d8bf89!important;
   color:#60491f!important;
 }
-#tab-missions .mission-section-locked strong{
-  font-family:'Cinzel',Georgia,serif!important;
-  font-size:9px!important;
-  font-weight:700!important;
-}
-#tab-missions .mission-section-locked small{
-  display:block;
-  color:#684f27!important;
-}
+#tab-missions .mission-section-locked strong{color:#60451d!important}
+#tab-missions .mission-section-locked small{display:block;color:#684f27!important}
 #tab-missions .mission-choice-list{
   padding:10px 12px!important;
   background:#dfc58e!important;
@@ -4583,18 +4586,10 @@ body:not(.reader-theme-night):not(.reader-theme-contrast) .parchment-panel{
 #tab-missions .mission-choice-list>span{
   display:block;
   margin-bottom:6px;
-  color:#68491a!important;
 }
-#tab-missions .mission-choice-text{
-  margin:4px 0!important;
-  color:#30210f!important;
-}
+#tab-missions .mission-choice-text{margin:4px 0!important}
 #tab-missions .mission-step-reward,
-#tab-missions .sidequest-reward{
-  font-family:'Cinzel',Georgia,serif!important;
-  font-size:9px!important;
-  font-weight:700!important;
-}
+#tab-missions .sidequest-reward{color:#426b36!important}
 </style>
 
 </body>
