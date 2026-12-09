@@ -128,8 +128,13 @@
     if(current?.id===sceneId){
       renderStoryChoices(current);
       const advanced=advanceStoryScene(false,true);
-      if(advanced)applyPendingZeldaActivitySteps();
-      else renderStoryScene();
+      if(advanced){
+        applyPendingZeldaActivitySteps();
+        // Start the newly revealed story section at the top of the page.
+        window.scrollTo({top:0,behavior:"smooth"});
+        document.documentElement.scrollTop=0;
+        document.body.scrollTop=0;
+      }else renderStoryScene();
     }else renderMissions();
   }
   function handleStoryChoiceClick(event){
