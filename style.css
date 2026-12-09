@@ -4813,3 +4813,25 @@ body #tab-settings .zelda-account-panel .zelda-credential-hint{
 .mission-intro-copy { margin-bottom: 9px; border: 0; padding: 0 2px; background: transparent; }
 .story-copy.settings-info-compact { padding: 6px 4px; }
 .link-marker { left: 55%; top: 67%; }
+
+
+/* Zelda Traveler — first-load Triforce screen */
+body.zt-loading{overflow:hidden!important}
+body.zt-loading .app-shell{visibility:hidden!important;opacity:0!important}
+.zt-boot-screen{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#254b2d 0%,#102b1b 42%,#041109 100%);color:#f8e9bd}
+body.zt-loading .zt-boot-screen{display:flex}
+.zt-boot-card{width:min(100%,360px);padding:30px 22px 26px;text-align:center;border:1px solid rgba(232,196,105,.65);border-radius:22px;background:linear-gradient(155deg,rgba(31,67,41,.88),rgba(6,23,14,.96));box-shadow:0 20px 70px #000b,inset 0 0 30px rgba(238,201,112,.09)}
+.zt-boot-triforce{position:relative;width:94px;height:82px;margin:0 auto 22px;filter:drop-shadow(0 0 12px rgba(255,215,105,.45));animation:ztTriforceFloat 2.4s ease-in-out infinite}
+.zt-boot-triforce i{position:absolute;width:0;height:0;border-left:24px solid transparent;border-right:24px solid transparent;border-bottom:42px solid #f4d477}
+.zt-boot-triforce i:nth-child(1){left:23px;top:0}
+.zt-boot-triforce i:nth-child(2){left:0;top:40px;border-bottom-color:#d6a943}
+.zt-boot-triforce i:nth-child(3){right:0;top:40px;border-bottom-color:#e9c15e}
+.zt-boot-title{font:900 25px Cinzel,Georgia,serif;letter-spacing:2px;color:#ffe9a8;text-shadow:0 2px 0 #5c3b12,0 0 16px #f4d47755}
+.zt-boot-title span{display:block;margin-top:3px;font-size:11px;letter-spacing:5px;color:#e5c77e}
+.zt-boot-card p{margin:18px 0 16px;font:600 14px 'EB Garamond',Georgia,serif;color:#f5e8c8}
+.zt-boot-track{height:5px;overflow:hidden;border-radius:8px;background:#ffffff20}
+.zt-boot-track span{display:block;width:36%;height:100%;border-radius:8px;background:linear-gradient(90deg,#9c772e,#ffe69a,#b78a36);box-shadow:0 0 12px #f4d477;animation:ztBootProgress 1.5s ease-in-out infinite}
+.zt-boot-card small{display:block;margin-top:13px;font:10px Cinzel,Georgia,serif;letter-spacing:.7px;color:#d9c48f}
+@keyframes ztTriforceFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.035)}}
+@keyframes ztBootProgress{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+@media(prefers-reduced-motion:reduce){.zt-boot-triforce,.zt-boot-track span{animation:none!important}}
