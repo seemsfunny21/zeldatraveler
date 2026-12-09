@@ -224,9 +224,9 @@ test('the Chronicle contains only book controls; gameplay panels live in Mission
   const html = read('index.html');
   const chronicle = html.slice(html.indexOf('id="tab-chronicle"'), html.indexOf('id="tab-items"'));
   const missions = html.slice(html.indexOf('id="tab-missions"'), html.indexOf('id="tab-settings"'));
-  assert.match(chronicle, /id="storySceneControls"|class="story-scene-controls"/);
+  assert.match(chronicle, /class="story-scene-controls"/);
   assert.doesNotMatch(chronicle, /id="bossPanel"|id="stepGate"|id="dailyBonusPanel"|class="mission-box"/);
   for (const id of ['bossPanel', 'stepGate', 'dailyBonusPanel', 'missionTitle']) {
-    assert.ok(missions.includes(\`id="\${id}"\`), \`Gameplay panel missing from Missions: \${id}\`);
+    assert.ok(missions.includes('id="' + id + '"'), 'Gameplay panel missing from Missions: ' + id);
   }
 });
