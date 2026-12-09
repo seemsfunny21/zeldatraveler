@@ -280,7 +280,7 @@
   updateZeldaCredentialField();
   document.getElementById("chapterGateRegisterBtn").addEventListener("click",()=>openZeldaAccountSettings("register"));
   document.getElementById("chapterGateLoginBtn").addEventListener("click",()=>openZeldaAccountSettings("login"));
-  document.getElementById("chapterGateReplayBtn").addEventListener("click",replayZeldaFirstChapter);
+  document.getElementById("chapterGateReplayBtn").addEventListener("click",()=>replayZeldaFirstChapter());
   document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>window.openZeldaRegisterWizard?.());
   document.getElementById("zeldaResetProgressBtn").addEventListener("click", resetZeldaGameProgress);
