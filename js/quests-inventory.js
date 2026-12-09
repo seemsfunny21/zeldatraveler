@@ -482,6 +482,12 @@
     await initializeZeldaActivity();
     initializeWelcomeMessage();
     window.setInterval(syncZeldaCloudStateIfNewer,30*1000);
+  }).catch(error=>{
+    console.error("Zelda Traveler startup failed:",error);
+    const message=document.getElementById("ztBootMessage");
+    if(message)message.textContent="Κάποιο στοιχείο δεν φόρτωσε. Η περιπέτεια θα ανοίξει με όσα δεδομένα είναι διαθέσιμα.";
+  }).finally(()=>{
+    window.setTimeout(()=>document.body.classList.remove("zt-loading"),450);
   });
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible"){syncZeldaActivitySteps();syncZeldaCloudStateIfNewer();}
