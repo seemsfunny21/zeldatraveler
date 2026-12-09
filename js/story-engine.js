@@ -57,7 +57,23 @@
       linkMarker.hidden=false;
     }
     if(mapPositionStatus){
-      mapPositionStatus.textContent=(darkWorld?"ΣΚΟΤΕΙΝΟΣ ΚΟΣΜΟΣ":"ΦΩΤΕΙΝΟΣ ΚΟΣΜΟΣ")+" · ΘΕΣΗ LINK: "+location;
+      const chapterScenes=STORY_SCENES.filter(scene=>Number(scene.chapter)===chapter);
+      const sectionIndex=Math.max(0,Math.min(storySceneIndex,Math.max(0,chapterScenes.length-1)));
+      const locationAt=(chapterNumber,index)=>{
+        if(chapterNumber===1) return index>=5?"Sanctuary":index===0?"Link's House":"Hyrule Castle";
+        if(chapterNumber===5) return index===0?"Lost Woods":"Hyrule Castle";
+        return normalizeTravelLocation(getChapterTravelLocation(chapterNumber,index));
+      };
+      let origin="Link's House";
+      if(sectionIndex>0){
+        origin=locationAt(chapter,sectionIndex-1);
+      }else if(chapter>1){
+        const previousChapterScenes=STORY_SCENES.filter(scene=>Number(scene.chapter)===chapter-1);
+        origin=locationAt(chapter-1,Math.max(0,previousChapterScenes.length-1));
+      }
+      mapPositionStatus.textContent=origin===location
+        ? "Ο Link βρίσκεται στην τοποθεσία: "+location
+        : "Ο Link μετακινείται από "+origin+" προς "+location;
       mapPositionStatus.classList.add("visible");
     }
   }
