@@ -4336,5 +4336,182 @@ body:not(.reader-theme-night):not(.reader-theme-contrast) .parchment-panel{
  box-shadow:0 8px 20px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,235,174,.22)!important;
 }
 </style>
+
+<style id="zt-missions-unified-home-theme">
+/* Missions tab only: reuse the established Zelda Traveler gold paper, ink and forest-green controls. */
+#tab-missions{
+  color:#30210f!important;
+  font-family:'EB Garamond',Georgia,serif!important;
+}
+#tab-missions .quest-banner h2,
+#tab-missions .sidequest-group>summary,
+#tab-missions .mission-chapter>summary,
+#tab-missions .mission-section>summary,
+#tab-missions .mission-choice-list>span,
+#tab-missions .mission-section-foot,
+#tab-missions .sidequest-route>summary{
+  font-family:'Cinzel',Georgia,serif!important;
+  letter-spacing:.025em;
+}
+#tab-missions .mission-chapter,
+#tab-missions .sidequest-group{
+  background:#ead3a0!important;
+  background-image:none!important;
+  border:1.5px solid #bd9140!important;
+  border-radius:11px!important;
+  box-shadow:0 4px 11px rgba(67,43,12,.13),inset 0 1px 0 rgba(255,244,211,.55)!important;
+  color:#30210f!important;
+}
+#tab-missions .mission-chapter>summary,
+#tab-missions .sidequest-group>summary{
+  min-height:46px;
+  padding:10px 11px!important;
+  background:#ead3a0!important;
+  color:#30210f!important;
+  font:800 10px/1.35 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .mission-chapter>summary small,
+#tab-missions .sidequest-group>summary small{
+  color:#68491a!important;
+  font:700 8px/1.35 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .mission-chapter.is-locked>summary{
+  background:#d8bf89!important;
+  color:#60491f!important;
+}
+#tab-missions .mission-chapter-body{
+  padding:8px!important;
+  background:#e3c88e!important;
+  border-top:1px solid rgba(151,107,39,.32)!important;
+}
+#tab-missions .mission-section{
+  background:#ead3a0!important;
+  border:1px solid #bd9140!important;
+  border-radius:9px!important;
+  box-shadow:inset 0 1px 0 rgba(255,244,211,.45)!important;
+}
+#tab-missions .mission-section>summary{
+  min-height:39px;
+  padding:9px 10px!important;
+  background:#ead3a0!important;
+  color:#30210f!important;
+  font:700 10px/1.4 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .mission-section.is-current>summary{
+  background:#f0dfb8!important;
+  box-shadow:inset 3px 0 0 #66834a!important;
+}
+#tab-missions .mission-section.is-complete>summary{
+  background:#dce2bd!important;
+}
+#tab-missions .mission-section-content{
+  background:#ead3a0!important;
+  border-top:1px solid rgba(151,107,39,.3)!important;
+  color:#30210f!important;
+}
+#tab-missions .mission-section-story,
+#tab-missions .mission-choice-text,
+#tab-missions .sidequest-card>p,
+#tab-missions .sidequest-route>p{
+  color:#30210f!important;
+  font-family:var(--zt-reader-font,'EB Garamond',Georgia,serif)!important;
+  font-size:var(--zt-reader-size,16px)!important;
+  line-height:var(--zt-reader-line,1.65)!important;
+}
+#tab-missions .mission-section-foot,
+#tab-missions .sidequest-card-head strong{
+  color:#68491a!important;
+}
+#tab-missions .mission-section-status{color:#52783b!important}
+#tab-missions .mission-section-locked{
+  padding:11px!important;
+  background:#d8bf89!important;
+  border:1px dashed #a77a34!important;
+  border-radius:8px!important;
+  color:#60491f!important;
+  font-family:'EB Garamond',Georgia,serif!important;
+}
+#tab-missions .mission-section-locked strong{
+  display:block;
+  color:#60451d!important;
+  font:700 9px 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .mission-section-locked small{color:#684f27!important}
+#tab-missions .mission-choice-list{
+  background:#dfc58e!important;
+  border:1px solid rgba(151,107,39,.28)!important;
+  border-radius:8px!important;
+}
+#tab-missions .mission-choice-list>span{color:#68491a!important}
+#tab-missions .mission-choice-text{margin:0!important}
+#tab-missions .mission-step-reward,
+#tab-missions .sidequest-reward{color:#426b36!important;font-weight:700!important}
+#tab-missions .sidequest-card{
+  margin:0 8px 8px!important;
+  padding:10px!important;
+  background:#e3c88e!important;
+  border:1px solid #bd9140!important;
+  border-radius:9px!important;
+  color:#30210f!important;
+  box-shadow:inset 0 1px 0 rgba(255,244,211,.4)!important;
+}
+#tab-missions .sidequest-card-head strong{
+  font:700 12px 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .sidequest-card-head span,
+#tab-missions .sidequest-travel-note,
+#tab-missions .sidequest-requirements{
+  color:#68491a!important;
+  font-family:'EB Garamond',Georgia,serif!important;
+}
+#tab-missions .sidequest-route{
+  border-top:1px dashed rgba(125,87,35,.38)!important;
+}
+#tab-missions .sidequest-route>summary{color:#68491a!important}
+#tab-missions .sidequest-action{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:36px!important;
+  margin-top:8px!important;
+  padding:8px 12px!important;
+  border:1.5px solid #bd9140!important;
+  border-radius:8px!important;
+  background:linear-gradient(180deg,#315f40 0%,#173b28 100%)!important;
+  color:#fff2cc!important;
+  font:700 9px/1.25 'Cinzel',Georgia,serif!important;
+  box-shadow:0 3px 7px rgba(39,31,13,.2),inset 0 1px 0 rgba(255,255,255,.14)!important;
+}
+#tab-missions .sidequest-action:disabled{
+  opacity:.58!important;
+  filter:saturate(.55)!important;
+}
+#tab-missions .sidequest-current-location{
+  padding:8px 10px!important;
+  border:1px solid #bd9140!important;
+  border-radius:8px!important;
+  background:#ead3a0!important;
+  color:#68491a!important;
+  font:700 9px 'Cinzel',Georgia,serif!important;
+}
+#tab-missions .sidequest-empty{
+  padding:10px!important;
+  color:#60451d!important;
+  font-family:'EB Garamond',Georgia,serif!important;
+}
+#tab-missions .mission-chapter *,
+#tab-missions .sidequest-group *{
+  text-shadow:none;
+}
+@media(max-width:600px){
+  #tab-missions .mission-chapter>summary,
+  #tab-missions .sidequest-group>summary{min-height:44px;padding:9px!important}
+  #tab-missions .mission-section-story,
+  #tab-missions .sidequest-card>p,
+  #tab-missions .sidequest-route>p{font-size:var(--zt-reader-size,16px)!important}
+  #tab-missions .sidequest-card{margin:0 6px 7px!important;padding:9px!important}
+}
+</style>
+
 </body>
 </html>
