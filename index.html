@@ -1568,7 +1568,11 @@ body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!importan
 
 /* Dedicated map tab: never show the map behind Chronicle, Missions, Items or Settings. */
 .map-home-panel,.map-home-panel[hidden]{display:none!important}
-.map-home-panel.is-visible{display:block!important}
+/* Hard guard: a stale visible class must never expose the map outside its own tab. */
+.app-shell:not(.map-mode) .map-home-panel,
+.app-shell:not(.map-mode) .map-home-panel.is-visible,
+.app-shell .map-home-panel[hidden]{display:none!important}
+.app-shell.map-mode .map-home-panel.is-visible:not([hidden]){display:block!important}
 .app-shell.map-mode>main.parchment-panel{display:none!important}
 /* Inventory reference image with per-item acquisition glow. */
 .inventory-art-board{position:relative;width:100%;max-width:565px;margin:12px auto 5px;aspect-ratio:565/351;border:2px solid #b9852f;border-radius:12px;overflow:hidden;background:#050505;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,230,150,.25)}
