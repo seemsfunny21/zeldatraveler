@@ -2400,6 +2400,13 @@
       "category": "medallion",
       "location": "Medallion quest",
       "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Golden Bee",
+      "name": "Golden Bee",
+      "category": "rare_consumable",
+      "location": "Hidden cave near the Ice Rod cave",
+      "verification_status": "SNES_1991_RARE_BOTTLE_ITEM"
     }
   ]
 }
