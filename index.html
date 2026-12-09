@@ -1104,8 +1104,7 @@
       display:flex; flex:1 0 auto; flex-direction:column; min-height:0;
       min-height:max(470px,calc(100dvh - 250px - env(safe-area-inset-top))); gap:5px;
     }
-    .app-shell.map-mode > main.parchment-panel { display:none; }
-    #tab-map > .parchment-panel { display:flex; flex:1 1 auto; min-height:0; padding:6px; }
+      #tab-map > .parchment-panel { display:flex; flex:1 1 auto; min-height:0; padding:6px; }
     .map-viewport { flex:1 1 auto; min-height:330px; height:auto; aspect-ratio:auto; background:#101b13; }
     .map-viewport img.world-map-img { object-fit:contain; image-rendering:pixelated; }
     .map-position-status { flex:0 0 auto; margin:1px 0 0; padding:4px 2px; font-size:9px; }
@@ -1567,12 +1566,8 @@ body.reader-theme-night #tab-settings .reader-preview-page h4{color:#e4c47f!impo
 body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!important}
 
 /* Dedicated map tab: never show the map behind Chronicle, Missions, Items or Settings. */
-.map-home-panel,.map-home-panel[hidden]{display:none!important}
-/* Hard guard: a stale visible class must never expose the map outside its own tab. */
-.app-shell:not(.map-mode) .map-home-panel,
-.app-shell:not(.map-mode) .map-home-panel.is-visible,
-.app-shell .map-home-panel[hidden]{display:none!important}
-.app-shell.map-mode .map-home-panel.is-visible:not([hidden]){display:block!important}
+.map-home-panel{display:none!important}
+.map-home-panel.active{display:flex!important;flex-direction:column}
 .app-shell.map-mode>main.parchment-panel{display:none!important}
 /* Inventory reference image with per-item acquisition glow. */
 .inventory-art-board{position:relative;width:100%;max-width:565px;margin:12px auto 5px;aspect-ratio:565/351;border:2px solid #b9852f;border-radius:12px;overflow:hidden;background:#050505;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,230,150,.25)}
@@ -1654,8 +1649,9 @@ body.reader-underline #tab-settings .reader-preview-choice{
     </div>
   </header>
 
-  <!-- MAP TAB: shown only from the bottom navigation -->
-  <section class="map-home-panel" id="tab-map" hidden aria-hidden="true">
+  <!-- BOTTOM DYNAMIC PARCHMENT CARD -->
+  <main class="parchment-panel">
+  <div class="tab-view map-home-panel" id="tab-map">
   <!-- TOP MAP FRAME -->
   <section class="parchment-panel">
     <div class="map-viewport" id="mapViewport">
@@ -1697,10 +1693,7 @@ body.reader-underline #tab-settings .reader-preview-choice{
     </section>
   </section>
 
-  </section>
-
-  <!-- BOTTOM DYNAMIC PARCHMENT CARD -->
-  <main class="parchment-panel">
+  </div>
     <div class="tab-view active" id="tab-chronicle">
       <div class="quest-banner">
         <h2 id="questBannerText">ΚΕΦΑΛΑΙΟ 01 – Η ΔΙΑΣΩΣΗ ΤΗΣ ZELDA</h2>
@@ -3882,40 +3875,18 @@ body.reader-underline #tab-settings .reader-preview-choice{
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.tab;
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-
-      // The map is a dedicated tab: hide it completely in every other menu.
-      const shell=document.querySelector(".app-shell");
-      const mapPanel=document.getElementById("tab-map");
-      document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
-      if (target === "map") {
-        shell.classList.add("map-mode");
-        mapPanel.hidden = false;
-        mapPanel.setAttribute("aria-hidden", "false");
-        mapPanel.classList.add("is-visible");
-        mapPanel.scrollIntoView({ top: 0, behavior: "smooth", block: "start" });
-        return;
-      }
-      shell.classList.remove("map-mode");
-      mapPanel.classList.remove("is-visible");
-      mapPanel.hidden = true;
-      mapPanel.setAttribute("aria-hidden", "true");
-      if (target === "items") {
-        document.getElementById("tab-items").classList.add("active");
-      } else if (target === "missions") {
-        document.getElementById("tab-missions").classList.add("active");
-      } else if (target === "settings") {
-        document.getElementById("tab-settings").classList.add("active");
-      } else {
-        document.getElementById("tab-chronicle").classList.add("active");
-      }
-
-      // Open the selected content without leaving the map in the viewport.
-      const menuPanel=document.querySelector(".app-shell > main.parchment-panel");
-      if(menuPanel){
-        const top=menuPanel.getBoundingClientRect().top+window.scrollY-10;
-        window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      // All destinations, including the map, are ordinary tabs inside the same content panel.
+      document.querySelectorAll(".tab-view").forEach((view) => {
+        view.classList.toggle("active", view.id === "tab-" + target);
+      });
+      const selected=document.getElementById("tab-" + target);
+      if(selected){
+        const menuPanel=document.querySelector(".app-shell > main.parchment-panel");
+        if(menuPanel){
+          const top=menuPanel.getBoundingClientRect().top+window.scrollY-10;
+          window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
+        }
       }
     });
   });
