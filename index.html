@@ -59,7 +59,26 @@
   <main class="parchment-panel">
   <div class="tab-view map-home-panel" id="tab-map">
   <div class="quest-banner map-position-status" id="mapPositionStatus" role="status" aria-live="polite">Ο Link ξεκινά την περιπέτειά του από το σπίτι του.</div>
-  <!-- TOP MAP FRAME -->
+  <section class="world-travel-panel" id="worldTravelPanel">
+    <div class="world-travel-heading"><h3>ΔΙΑΔΡΟΜΕΣ ΤΗΣ HYRULE</h3><span>ΠΡΟΑΙΡΕΤΙΚΗ ΕΞΕΡΕΥΝΗΣΗ</span></div>
+    <p id="worldTravelDescription">Επίλεξε μια περιοχή για να ταξιδέψει ο Link. Τα βήματα της διαδρομής καταγράφονται ξεχωριστά και δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας.</p>
+    <div class="world-travel-controls">
+      <select id="worldTravelDestination" aria-label="Προορισμός διαδρομής">
+        <option value="Kakariko Village">Kakariko Village · Κατάστημα</option>
+        <option value="Eastern Hyrule">Eastern Hyrule · Κατάστημα φίλτρων</option>
+        <option value="Village of Outcasts">Village of Outcasts · Κατάστημα</option>
+        <option value="Dark World">Dark World · Bomb Shop</option>
+      </select>
+      <button type="button" id="worldTravelStart">ΕΝΑΡΞΗ ΔΙΑΔΡΟΜΗΣ</button>
+    </div>
+    <div class="world-travel-progress" id="worldTravelProgress" hidden></div>
+    <div class="travel-encounter-card" id="travelEncounterCard" hidden aria-live="polite">
+      <h4 id="travelEncounterTitle">ΕΧΘΡΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ</h4><p id="travelEncounterText"></p>
+      <div class="travel-encounter-actions"><button type="button" id="travelFightBtn">ΑΝΤΙΜΕΤΩΠΙΣΗ</button><button type="button" id="travelBombBtn">ΧΡΗΣΗ ΒΟΜΒΑΣ</button><button type="button" id="travelRetreatBtn">ΥΠΟΧΩΡΗΣΗ</button></div>
+      <p id="travelEncounterResult" role="status"></p>
+    </div>
+  </section>
+    <!-- TOP MAP FRAME -->
   <section class="parchment-panel">
     <div class="map-viewport" id="mapViewport">
       <img class="world-map-img" id="worldMapImage" src="./assets/zelda_map.jpg" alt="Φωτεινός χάρτης της Hyrule" data-world="light" />
@@ -448,6 +467,7 @@
 <script src="./js/equipment-system.js?v=1"></script>
 <script src="./js/daily-bonus.js?v=1"></script>
 <script src="./js/town-services.js?v=1"></script>
+<script src="./js/world-travel.js?v=1"></script>
 
 <script id="zt-register-wizard-script" src="./js/account-dialogs.js"></script>
 
