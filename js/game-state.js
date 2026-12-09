@@ -28,6 +28,12 @@
     const savedEquipment = JSON.parse(localStorage.getItem("zeldaTravelerBonusEquipmentV1") || "{}");
     if (savedEquipment && typeof savedEquipment === "object" && !Array.isArray(savedEquipment)) bonusEquipmentState = savedEquipment;
   } catch (_) { bonusEquipmentState = {}; }
+  // Per-day bonus milestones and optional Dark Path results.
+  let dailyAdventureState = {};
+  try {
+    const savedDailyAdventure = JSON.parse(localStorage.getItem("zeldaTravelerDailyAdventureV1") || "{}");
+    if (savedDailyAdventure && typeof savedDailyAdventure === "object" && !Array.isArray(savedDailyAdventure)) dailyAdventureState = savedDailyAdventure;
+  } catch (_) { dailyAdventureState = {}; }
 
   const ZELDA_GUEST_STATE_KEY = "zeldaTravelerGuestProgressV1";
   let zeldaCloudVersion = 0;
@@ -89,6 +95,7 @@
       storyChoiceSelections: JSON.parse(JSON.stringify(storyChoiceSelections)),
       battleState: JSON.parse(JSON.stringify(battleState)),
       bonusEquipmentState: JSON.parse(JSON.stringify(bonusEquipmentState)),
+      dailyAdventureState: JSON.parse(JSON.stringify(dailyAdventureState)),
       unlockedItems: [...unlockedItemNames],
       completedMissionSteps: [...completedMissionSteps],
       completedOptionalSteps: [...completedOptionalSteps],
@@ -163,6 +170,19 @@
           }]))
         : {};
       localStorage.setItem("zeldaTravelerBonusEquipmentV1", JSON.stringify(bonusEquipmentState));
+      dailyAdventureState = state.dailyAdventureState && typeof state.dailyAdventureState === "object" && !Array.isArray(state.dailyAdventureState)
+        ? Object.fromEntries(Object.entries(state.dailyAdventureState).filter(([date,day]) =>
+            /^\\d{4}-\\d{2}-\\d{2}$/.test(date) && day && typeof day === "object" && !Array.isArray(day)
+          ).map(([date,day]) => [date, {
+            earnedSteps: Math.max(0, Math.min(100000, Math.floor(Number(day.earnedSteps) || 0))),
+            goalSteps: Math.max(1, Math.min(50000, Math.floor(Number(day.goalSteps) || 5000))),
+            bonusPercent: Math.max(0, Math.min(1000, Number(day.bonusPercent) || 0)),
+            unlockedMilestones: Array.isArray(day.unlockedMilestones) ? day.unlockedMilestones.filter(x => [15,20,25,40].includes(Number(x))).map(Number) : [],
+            darkPathStatus: ["locked","available","resolved"].includes(day.darkPathStatus) ? day.darkPathStatus : "locked",
+            darkPathResult: typeof day.darkPathResult === "string" ? day.darkPathResult.slice(0,240) : ""
+          }]))
+        : {};
+      localStorage.setItem("zeldaTravelerDailyAdventureV1", JSON.stringify(dailyAdventureState));
       replaceSet(unlockedItemNames, state.unlockedItems);
       replaceSet(completedMissionSteps, state.completedMissionSteps);
       replaceSet(completedOptionalSteps, state.completedOptionalSteps);
@@ -312,6 +332,8 @@
       };
       bonusEquipmentState = {};
       localStorage.setItem("zeldaTravelerBonusEquipmentV1", "{}");
+      dailyAdventureState = {};
+      localStorage.setItem("zeldaTravelerDailyAdventureV1", "{}");
       unlockedItemNames.clear();
       completedMissionSteps.clear();
       completedOptionalSteps.clear();
