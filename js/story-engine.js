@@ -110,6 +110,9 @@
       if(!sceneId||!choiceId)return;
       const selectedScene=STORY_SCENES.find(item=>item.id===sceneId);
       const selectedOption=(selectedScene?.choices||[]).find(item=>String(item.id)===String(choiceId));
+      if(!selectedOption)return;
+      const confirmed=window.confirm('Είσαι σίγουρος ότι θέλεις να «'+selectedOption.text+'»;');
+      if(!confirmed)return;
       const needsSideQuest=!!selectedOption?.requires_side_quest||/side\s*quest/i.test(String(selectedOption?.text||""));
       storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending":choiceId;
       localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
