@@ -5260,3 +5260,14 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .story-choice-confirm-yes{background:linear-gradient(#fff0bd,#c9943b);color:#38220a}
 .story-choice-confirm-cancel{background:linear-gradient(#f9e9c5,#d8bd83);color:#49300f}
 .story-choice-confirm-actions button:focus-visible{outline:2px solid #fff8d5;outline-offset:3px}
+
+
+/* Application-only upgrade durability; canonical story items remain permanent. */
+.bonus-equipment-panel{margin:14px 0;padding:12px;border:1px solid rgba(212,175,95,.35);border-radius:14px;background:rgba(18,28,47,.72)}
+.equipment-panel-title{margin:0 0 10px;color:#e5c77d;font-size:.78rem;letter-spacing:.08em}
+.equipment-durability-card{padding:10px 0;border-top:1px solid rgba(212,175,95,.18)}
+.equipment-durability-heading,.equipment-durability-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:.82rem}
+.equipment-durability-heading span,.equipment-durability-footer span:last-child{color:#c6b98f}
+.equipment-durability-track{height:8px;margin:8px 0;border-radius:20px;background:rgba(255,255,255,.12);overflow:hidden}
+.equipment-durability-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#9a7939,#e5c77d)}
+.equipment-durability-footer{font-size:.72rem;color:#f1e8d2}
