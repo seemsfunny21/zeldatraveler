@@ -67,6 +67,13 @@
   currentAdventureLocation=route.to;
   worldTravelState.route=null;
   if(worldTravelState.recovery&&worldTravelState.recovery.destination===route.to)worldTravelState.recovery=null;
+  const npcQuest=worldTravelState.npcSideQuest;
+  if(npcQuest&&npcQuest.status==="accepted"&&npcQuest.destination===route.to){
+   npcQuest.status="completed";
+   battleState.rupees=Math.max(0,Number(battleState.rupees||0))+Number(npcQuest.reward||20);
+   if(el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link ολοκλήρωσε την αποστολή του ταξιδιώτη και έλαβε "+npcQuest.reward+" Rupees.";
+   if(typeof saveBattleState==="function")saveBattleState();
+  }
   const encounterChance=Math.max(0,Math.min(100,Number(config.encounter_chance_percent)||0));
   const shouldEncounter=Math.random()*100<encounterChance;
   if(shouldEncounter){
@@ -171,5 +178,16 @@
   if(worldTravelState.pendingEncounter)document.querySelector('.nav-btn[data-tab="map"]')?.click();
   window.ZeldaTraveler?.refreshWorldMap?.();
  }).catch(error=>{console.warn("Zelda travel system unavailable",error);if(panel)panel.hidden=true;});
- window.ZeldaWorldTravel={updateFromRows,onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";},getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),render};
+ function spawnDarkPathEncounter(){
+  if(!config||worldTravelState.pendingEncounter)return false;
+  const location=currentLocation(),dark=location==="Dark World"||location==="Village of Outcasts";
+  const candidates=config.enemies.filter(enemy=>enemy.world===(dark?"dark":"light"));
+  const enemy=candidates[Math.floor(Math.random()*candidates.length)];
+  if(!enemy)return false;
+  worldTravelState.pendingEncounter={id:enemy.id,name:enemy.name,difficulty:enemy.difficulty,world:enemy.world,origin:location,destination:location};
+  persist();render();
+  document.querySelector('.nav-btn[data-tab="map"]')?.click();
+  return true;
+ }
+ window.ZeldaWorldTravel={updateFromRows,onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";},spawnDarkPathEncounter,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),render};
 })();
