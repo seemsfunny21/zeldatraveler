@@ -171,3 +171,46 @@ test('adaptive target uses seven completed days and stays fixed until the next s
   assert.equal(ctx.api.current(), 1, 'next section adopts the updated activity average');
   assert.equal(ctx.api.target(5000), 5000);
 });
+
+
+test('Chronicle presentation removes game counters and puzzle walkthroughs while preserving battle narration', () => {
+  const vm = require('node:vm');
+  const source = read('js/story-engine.js');
+  const extract = signature => {
+    const start = source.indexOf(signature);
+    assert.notEqual(start, -1, \`Missing function: \${signature}\`);
+    const open = source.indexOf('{', start);
+    let depth = 0;
+    for (let i = open; i < source.length; i++) {
+      if (source[i] === '{') depth++;
+      if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1);
+    }
+    throw new Error(\`Unclosed function: \${signature}\`);
+  };
+  const ctx = vm.createContext({});
+  vm.runInContext(\`
+    \${extract('function cleanStoryHeading(')}
+    \${extract('function cleanStoryNarrative(')}
+    \${extract('function cleanStoryChoiceText(')}
+    globalThis.api = { heading: cleanStoryHeading, story: cleanStoryNarrative, choice: cleanStoryChoiceText };
+  \`, ctx);
+  const narrative = 'Ο Λινκ είχε τρεις καρδιές αντοχής και διένυσε εκατό βήματα προς την αίθουσα. Ο αρχηγός όρμησε πάνω του και ο Λινκ απέκρουσε το χτύπημα με την ασπίδα του. Έπειτα πάτησε τον κρυφό διακόπτη για να ανοίξει η πύλη.';
+  const cleaned = ctx.api.story(narrative);
+  assert.doesNotMatch(cleaned, /βήμ|καρδιές αντοχής|διακόπτη/i);
+  assert.match(cleaned, /αρχηγός όρμησε/i);
+  assert.match(cleaned, /απέκρουσε το χτύπημα/i);
+  assert.equal(ctx.api.heading('Ενότητα 1.2: Τα 100 Βήματα στη Βροχή προς το Κάστρο'), 'Η Βροχή προς το Κάστρο');
+  const choice = ctx.api.choice('Πήγαινε στο κάστρο και ξεκίνα την πορεία των 100 βημάτων. (Side Quest)');
+  assert.doesNotMatch(choice, /βήμ|Side Quest/i);
+});
+
+test('the Chronicle contains only book controls; gameplay panels live in Missions', () => {
+  const html = read('index.html');
+  const chronicle = html.slice(html.indexOf('id="tab-chronicle"'), html.indexOf('id="tab-items"'));
+  const missions = html.slice(html.indexOf('id="tab-missions"'), html.indexOf('id="tab-settings"'));
+  assert.match(chronicle, /id="storySceneControls"|class="story-scene-controls"/);
+  assert.doesNotMatch(chronicle, /id="bossPanel"|id="stepGate"|id="dailyBonusPanel"|class="mission-box"/);
+  for (const id of ['bossPanel', 'stepGate', 'dailyBonusPanel', 'missionTitle']) {
+    assert.ok(missions.includes(\`id="\${id}"\`), \`Gameplay panel missing from Missions: \${id}\`);
+  }
+});
