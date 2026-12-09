@@ -456,14 +456,18 @@
   function openZeldaAccountSettings(mode) {
     const settingsButton = document.querySelector('.nav-btn[data-tab="settings"]');
     if (settingsButton) settingsButton.click();
-    if (mode === "pin" || mode === "password") {
-      document.getElementById("zeldaCredentialType").value = mode;
-      updateZeldaCredentialField();
+    if (mode === "register") {
+      window.openZeldaRegisterWizard?.();
+      return;
     }
-    document.getElementById("zeldaPlayerName").focus();
-    document.getElementById("zeldaAccountStatus").textContent = mode === "register"
-      ? "Δημιούργησε δωρεάν λογαριασμό για να ξεκλειδώσεις τη συνέχεια."
-      : mode === "login"
-        ? "Συνδέσου στον λογαριασμό σου για να συνεχίσεις την πρόοδό σου."
-        : "Σύνδεση και εγγραφή λογαριασμού Zelda.";
+    if (mode === "login" || mode === "pin" || mode === "password") {
+      if (mode === "pin" || mode === "password") {
+        document.getElementById("zeldaCredentialType").value = mode;
+        updateZeldaCredentialField();
+      }
+      window.openZeldaLoginDialog?.();
+      return;
+    }
+    const status = document.getElementById("zeldaAccountStatus");
+    if (status) status.textContent = "Σύνδεση και εγγραφή λογαριασμού Zelda.";
   }
