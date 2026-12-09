@@ -8,7 +8,7 @@
  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
  const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
  const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
- const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Ice Palace","Misery Mire","Ganon's Tower"].includes(location);
+ const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower"].includes(location);
  function persist(){
   localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
   localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation||"");
