@@ -64,13 +64,12 @@
   }
   function getAdaptiveStepMultiplier() {
     const today = zeldaLocalDate();
-    // Use up to the last three completed days, never today's partial total.
-    // The rolling average prevents one unusually active/rest day from changing
-    // the difficulty too sharply.
+    // Use up to the last seven completed days, never today's partial total.
+    // A seven-day rolling average smooths out unusually active or quiet days.
     const history = (latestZeldaActivityRows || [])
       .filter(row => row && row.activity_date >= (campaignStartDate || today) && row.activity_date < today)
       .sort((a,b) => String(b.activity_date).localeCompare(String(a.activity_date)))
-      .slice(0,3);
+      .slice(0,7);
     if (!history.length) return 1;
 
     const average = history.reduce(
