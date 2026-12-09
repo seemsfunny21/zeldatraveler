@@ -141,6 +141,7 @@
     if(inventoryArt)inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0||battleState.fairies>0||battleState.bottles>0||battleState.rupees>0);
     renderInventoryArtLights();
     if(typeof renderBonusEquipmentPanel==="function")renderBonusEquipmentPanel();
+    if(window.ZeldaShops&&typeof window.ZeldaShops.render==="function")window.ZeldaShops.render();
   }
   const bossItemAliases = {
     bow:"Bow", magic_hammer:"Magic Hammer", hookshot:"Hookshot",
