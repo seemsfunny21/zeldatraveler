@@ -22,6 +22,12 @@
   const completedOptionalSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedOptionalSteps") || "[]"));
   const completedChapters = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedChapters") || "[]").map(Number));
   const completedStoryEvents = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedStoryEvents") || "[]"));
+  // Application-only equipment upgrades are separate from permanent SNES story items.
+  let bonusEquipmentState = {};
+  try {
+    const savedEquipment = JSON.parse(localStorage.getItem("zeldaTravelerBonusEquipmentV1") || "{}");
+    if (savedEquipment && typeof savedEquipment === "object" && !Array.isArray(savedEquipment)) bonusEquipmentState = savedEquipment;
+  } catch (_) { bonusEquipmentState = {}; }
 
   const ZELDA_GUEST_STATE_KEY = "zeldaTravelerGuestProgressV1";
   let zeldaCloudVersion = 0;
@@ -82,6 +88,7 @@
       currentAdventureLocation,
       storyChoiceSelections: JSON.parse(JSON.stringify(storyChoiceSelections)),
       battleState: JSON.parse(JSON.stringify(battleState)),
+      bonusEquipmentState: JSON.parse(JSON.stringify(bonusEquipmentState)),
       unlockedItems: [...unlockedItemNames],
       completedMissionSteps: [...completedMissionSteps],
       completedOptionalSteps: [...completedOptionalSteps],
@@ -141,6 +148,19 @@
         target.clear();
         if (Array.isArray(values)) values.filter(x => typeof x === "string").forEach(x => target.add(x));
       };
+      bonusEquipmentState = state.bonusEquipmentState && typeof state.bonusEquipmentState === "object" && !Array.isArray(state.bonusEquipmentState)
+        ? Object.fromEntries(Object.entries(state.bonusEquipmentState).filter(([id,item]) =>
+            typeof id === "string" && item && typeof item === "object" &&
+            Number.isFinite(Number(item.tier)) && Number(item.tier) >= 0 &&
+            Number.isFinite(Number(item.durability)) && Number(item.durability) >= 0 && Number(item.durability) <= 100
+          ).map(([id,item]) => [id, {
+            tier: Math.max(0, Math.floor(Number(item.tier))),
+            durability: Math.max(0, Math.min(100, Number(item.durability))),
+            lastGoalDate: /^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.lastGoalDate || "")) ? String(item.lastGoalDate) : "",
+            lastProcessedDate: /^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.lastProcessedDate || "")) ? String(item.lastProcessedDate) : ""
+          }]))
+        : {};
+      localStorage.setItem("zeldaTravelerBonusEquipmentV1", JSON.stringify(bonusEquipmentState));
       replaceSet(unlockedItemNames, state.unlockedItems);
       replaceSet(completedMissionSteps, state.completedMissionSteps);
       replaceSet(completedOptionalSteps, state.completedOptionalSteps);
@@ -288,6 +308,8 @@
         hearts: 3, fairies: 0, usedFairies: 0, heartPieces: 0, bottles: 0, rupees: 0,
         defeatedBosses: [], retryFromHome: false, deferred: false
       };
+      bonusEquipmentState = {};
+      localStorage.setItem("zeldaTravelerBonusEquipmentV1", "{}");
       unlockedItemNames.clear();
       completedMissionSteps.clear();
       completedOptionalSteps.clear();
