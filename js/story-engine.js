@@ -110,7 +110,7 @@
     panel.hidden=false;
     panel.innerHTML='<div class="story-choices-title">ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ</div>'+
       '<div class="story-choice-list">'+choices.map(choice=>'<button type="button" class="story-choice-btn'+(selected===choice.id?' selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">'+(selected===choice.id?'✓':'◇')+'</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+
-      '<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου οδηγεί σε προαιρετική εξερεύνηση. Ολοκλήρωσε μία σχετική Side Quest για να συνεχίσεις.':selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε πώς θα κινηθεί ο Link.')+'</span><button type="button" data-open-sidequests>ΕΞΕΡΕΥΝΗΣΗ SIDE QUESTS</button></div>';
+      '<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου ανοίγει έναν παράπλευρο δρόμο. Μπορείς να τον ακολουθήσεις και να επιστρέψεις στην ιστορία όταν ολοκληρωθεί.':selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε πώς θα κινηθεί ο Link.')+'</span><button type="button" data-open-sidequests>ΠΑΡΑΠΛΕΥΡΕΣ ΠΕΡΙΠΕΤΕΙΕΣ</button></div>';
   }
   let pendingStoryChoice=null;
   const storyChoiceDialog=document.getElementById("storyChoiceConfirmOverlay");
