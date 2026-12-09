@@ -3354,3 +3354,153 @@ button{
 
   
 /* Previous fixed-header override removed: header now occupies its own layout row. */
+
+/* Extracted settings and reading-mode styles — step 2. */
+/* Settings use the same warm parchment surface as the Chronicle. */
+#tab-settings .zelda-account-panel,#tab-settings .reader-settings-panel{
+  color:#30210f!important;background:radial-gradient(circle at 20% 12%,rgba(255,255,255,.48),transparent 58%),linear-gradient(145deg,#fff2d1 0%,#ead5a4 58%,#d1b477 100%)!important;
+  border:2px solid #c69a43!important;border-radius:13px!important;
+  box-shadow:0 5px 13px rgba(0,0,0,.24),inset 0 0 0 1px rgba(255,250,222,.72),inset 0 0 16px rgba(112,75,25,.14)!important
+}
+#tab-settings .zelda-account-panel h3,#tab-settings .reader-settings-heading h3{color:#684719!important}
+#tab-settings .zelda-account-panel p,#tab-settings .reader-settings-heading p{color:#60451d!important}
+#tab-settings .zelda-account-kicker{color:#80571d!important}
+#tab-settings .zelda-account-panel label{color:#684719!important}
+#tab-settings .zelda-account-panel input,#tab-settings .zelda-credential-select{background:#fff7e5!important;color:#30210f!important;border:1px solid #b78a43!important}
+#tab-settings .zelda-account-status{background:rgba(255,255,255,.35)!important;color:#493315!important}
+#tab-settings .zelda-account-foot{color:#684719!important}
+#tab-settings .zelda-account-emblem{background:linear-gradient(145deg,#f8e6b9,#d8b979)!important;color:#684719!important}
+#tab-settings .reader-live-indicator{background:#e2edda!important;border-color:#78956b!important;color:#315b32!important}
+#tab-settings .reader-settings-layout{display:block!important}
+#tab-settings .reader-settings-controls{display:grid!important;grid-template-columns:1fr!important;gap:9px!important}
+#tab-settings .reader-choice-group{min-width:0;padding:7px 8px;border:1px solid rgba(140,96,35,.28);border-radius:9px;background:rgba(255,255,255,.25)}
+#tab-settings .reader-choice-label{display:block;margin:0 0 6px;color:#604018;font:700 11px/1.3 'Cinzel',Georgia,serif}
+#tab-settings .reader-choice-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#tab-settings .reader-choice-buttons.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tab-settings .reader-choice-buttons.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#tab-settings .reader-choice-buttons button{min-width:0;min-height:34px;padding:6px 3px;border:1px solid #a87a32;border-radius:7px;background:linear-gradient(180deg,#fff4d8,#e6ce9b);color:#513716;font:700 9px/1.2 'Cinzel',Georgia,serif;box-shadow:inset 0 1px rgba(255,255,255,.75);cursor:pointer}
+#tab-settings .reader-choice-buttons button.selected{background:linear-gradient(180deg,#315c39,#173b25);border-color:#d5ad59;color:#fff0c8;box-shadow:0 2px 6px rgba(0,0,0,.2),inset 0 1px rgba(255,239,177,.2)}
+#tab-settings .reader-choice-buttons button:focus-visible{outline:2px solid #315c39;outline-offset:2px}
+#tab-settings .reader-setting-row{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border:1px solid rgba(140,96,35,.28);border-radius:8px;background:rgba(255,255,255,.28);color:#513716;font-size:11px}
+#tab-settings .reader-setting-row input{width:18px;height:18px;accent-color:#315c39}
+#tab-settings .reader-reset-btn{min-height:34px;color:#fff0c8}
+#tab-settings .reader-preview-wrap{display:block!important;margin-top:10px;padding:9px;border:1px solid #b78a43;border-radius:10px;background:rgba(255,255,255,.2)}
+#tab-settings .reader-preview-top{color:#684719!important;font-size:9px}
+#tab-settings .reader-preview-page{padding:13px 12px;border:1px solid #b78a43;border-radius:7px;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.55),transparent 50%),linear-gradient(180deg,#f3e0b5,#dfc18a);color:#30210f;box-shadow:0 3px 9px rgba(0,0,0,.16)}
+#tab-settings .reader-preview-chapter{color:#80571d}
+#tab-settings .reader-preview-page h4{color:#4a3214}
+#tab-settings .reader-preview-caption{color:#684719}
+#tab-settings .settings-info-copy{color:#30210f!important}
+@media(max-width:520px){
+  #tab-settings .reader-choice-buttons button{font-size:8px;min-height:36px}
+  #tab-settings .reader-preview-wrap{display:block!important}
+}
+
+/* Live reader preview must mirror the selected Chronicle typography settings. */
+body.reader-size-small #tab-settings .reader-preview-content,
+body.reader-size-small #tab-settings .reader-preview-choice{font-size:14px!important}
+body.reader-size-normal #tab-settings .reader-preview-content,
+body.reader-size-normal #tab-settings .reader-preview-choice{font-size:16px!important}
+body.reader-size-large #tab-settings .reader-preview-content,
+body.reader-size-large #tab-settings .reader-preview-choice{font-size:19px!important}
+body.reader-size-xlarge #tab-settings .reader-preview-content,
+body.reader-size-xlarge #tab-settings .reader-preview-choice{font-size:22px!important}
+body.reader-spacing-normal #tab-settings .reader-preview-content,
+body.reader-spacing-normal #tab-settings .reader-preview-choice{line-height:1.5!important}
+body.reader-spacing-relaxed #tab-settings .reader-preview-content,
+body.reader-spacing-relaxed #tab-settings .reader-preview-choice{line-height:1.8!important}
+body.reader-spacing-wide #tab-settings .reader-preview-content,
+body.reader-spacing-wide #tab-settings .reader-preview-choice{line-height:2.05!important}
+body.reader-font-sans #tab-settings .reader-preview-content,
+body.reader-font-sans #tab-settings .reader-preview-choice{font-family:Arial,Helvetica,sans-serif!important}
+body.reader-bold #tab-settings .reader-preview-content,
+body.reader-bold #tab-settings .reader-preview-choice{font-weight:700!important}
+body:not(.reader-bold) #tab-settings .reader-preview-content,
+body:not(.reader-bold) #tab-settings .reader-preview-choice{font-weight:400!important}
+
+/* Night reading mode: settings and live sample switch to a coordinated dark palette. */
+body.reader-theme-night #tab-settings .zelda-account-panel,
+body.reader-theme-night #tab-settings .reader-settings-panel{
+  color:#eee4ca!important;
+  background:radial-gradient(circle at 18% 12%,rgba(106,132,111,.16),transparent 55%),linear-gradient(145deg,#26352e 0%,#19251f 58%,#111a17 100%)!important;
+  border-color:#9c793d!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.42),inset 0 0 0 1px rgba(230,199,133,.12),inset 0 0 18px rgba(0,0,0,.24)!important;
+}
+body.reader-theme-night #tab-settings .zelda-account-panel h3,
+body.reader-theme-night #tab-settings .reader-settings-heading h3,
+body.reader-theme-night #tab-settings .reader-choice-label,
+body.reader-theme-night #tab-settings .zelda-account-panel label,
+body.reader-theme-night #tab-settings .reader-setting-row{color:#f0dfb8!important}
+body.reader-theme-night #tab-settings .zelda-account-panel p,
+body.reader-theme-night #tab-settings .reader-settings-heading p,
+body.reader-theme-night #tab-settings .zelda-account-kicker,
+body.reader-theme-night #tab-settings .zelda-account-foot,
+body.reader-theme-night #tab-settings .reader-preview-top,
+body.reader-theme-night #tab-settings .reader-preview-caption{color:#d7c49b!important}
+body.reader-theme-night #tab-settings .zelda-account-panel input,
+body.reader-theme-night #tab-settings .zelda-credential-select{background:#17221d!important;color:#f4e8cc!important;border-color:#80683e!important}
+body.reader-theme-night #tab-settings .zelda-account-status,
+body.reader-theme-night #tab-settings .reader-choice-group,
+body.reader-theme-night #tab-settings .reader-setting-row,
+body.reader-theme-night #tab-settings .reader-preview-wrap{background:rgba(0,0,0,.2)!important;border-color:rgba(204,166,96,.35)!important}
+body.reader-theme-night #tab-settings .reader-choice-buttons button{
+  background:linear-gradient(180deg,#34483c,#24352c)!important;color:#eadbb9!important;border-color:#8d7446!important;box-shadow:inset 0 1px rgba(255,255,255,.07)!important
+}
+body.reader-theme-night #tab-settings .reader-choice-buttons button.selected{
+  background:linear-gradient(180deg,#a77b32,#75521e)!important;color:#fff4d8!important;border-color:#e5c477!important
+}
+body.reader-theme-night #tab-settings .reader-choice-buttons button:focus-visible{outline-color:#e5c477}
+body.reader-theme-night #tab-settings .reader-preview-page{
+  background:radial-gradient(circle at 20% 15%,rgba(113,139,117,.13),transparent 52%),linear-gradient(180deg,#26362e,#18241e)!important;
+  color:#f0e7d2!important;border-color:#987844!important;box-shadow:0 4px 12px rgba(0,0,0,.35)!important
+}
+body.reader-theme-night #tab-settings .reader-preview-chapter,
+body.reader-theme-night #tab-settings .reader-preview-page h4{color:#e4c47f!important}
+body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!important}
+
+/* Dedicated map tab: never show the map behind Chronicle, Missions, Items or Settings. */
+/* Map is an exclusive tab: explicit non-active state always wins. */
+#tab-map, #tab-map:not(.active){display:none!important}
+#tab-map.active{display:flex!important;flex-direction:column}
+/* Inventory reference image with per-item acquisition glow. */
+.inventory-art-board{position:relative;width:100%;max-width:565px;margin:12px auto 5px;aspect-ratio:565/351;border:2px solid #b9852f;border-radius:12px;overflow:hidden;background:#050505;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,230,150,.25)}
+.inventory-art-board>img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;z-index:1;opacity:0;filter:brightness(0)}
+.inventory-art-lights{position:absolute;inset:0;z-index:2;pointer-events:none}
+.inventory-art-light{position:absolute;display:block;border-radius:50%;opacity:0;transition:opacity .25s ease,filter .25s ease;filter:blur(7px);box-shadow:0 0 5px 3px rgba(255,255,255,.05)}
+.inventory-art-light.lit{opacity:.9;filter:blur(5px);box-shadow:0 0 10px 5px rgba(255,226,113,.9),0 0 22px 9px rgba(83,235,157,.45);background:rgba(255,235,135,.13)}
+.inventory-art-item{position:absolute;display:flex;align-items:center;justify-content:center;transition:opacity .3s ease,filter .3s ease,transform .3s ease}
+.inventory-art-item svg{width:100%;height:100%;max-width:42px;max-height:42px;overflow:visible}
+.inventory-art-item.veiled{opacity:.16;filter:grayscale(1) brightness(.42) blur(2.5px)}
+.inventory-art-item.revealed{opacity:1;filter:drop-shadow(0 0 5px rgba(255,218,112,.7));transform:scale(1.04)}
+.inventory-art-legend{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 10px;color:#e8d4a9;font-size:10px}
+.inventory-legend-lit,.inventory-legend-dim{width:9px;height:9px;border-radius:50%;display:inline-block}
+.inventory-legend-lit{background:#ffe27a;box-shadow:0 0 8px #f4d45f}
+.inventory-legend-dim{margin-left:8px;background:#686868;opacity:.6}
+/* Cleaner account form: clear hierarchy, one field per row, distinct primary/secondary actions. */
+#tab-settings .zelda-account-panel{padding:14px!important}
+#tab-settings .zelda-account-heading{padding-bottom:9px;border-bottom:1px solid rgba(139,96,31,.25)}
+#tab-settings .zelda-account-heading h3{font-size:13px!important;letter-spacing:.65px!important}
+#tab-settings .zelda-account-kicker{font-size:8px!important;letter-spacing:.8px!important}
+#tab-settings .zelda-account-status{padding:9px 11px!important;border-left:3px solid #b9852f!important;border-radius:5px 9px 9px 5px!important;font-size:10px!important}
+#tab-settings .zelda-account-form{grid-template-columns:1fr!important;gap:7px!important}
+#tab-settings .zelda-account-field{padding:0!important}
+#tab-settings .zelda-account-field label{font-size:9px!important;letter-spacing:.35px!important;margin:4px 0 5px!important}
+#tab-settings .zelda-account-panel input,#tab-settings .zelda-credential-select{width:100%!important;min-height:43px!important;border-radius:8px!important;padding:10px 12px!important;font-size:13px!important;box-shadow:inset 0 1px 2px rgba(65,42,12,.08)!important}
+#tab-settings .zelda-account-panel input:focus,#tab-settings .zelda-credential-select:focus{outline:2px solid rgba(65,117,69,.28)!important;border-color:#56804b!important}
+#tab-settings .zelda-credential-hint{grid-column:1!important;margin:0 2px 2px!important;padding:6px 8px!important;border-radius:7px!important;background:rgba(255,255,255,.28)!important;color:#70552d!important;line-height:1.45!important}
+#tab-settings .zelda-account-actions{grid-template-columns:1fr!important;gap:7px!important;margin-top:3px!important}
+#tab-settings .zelda-account-panel .zelda-account-actions .demo-btn{min-height:42px!important;border-radius:8px!important;font-size:10px!important;letter-spacing:.35px!important}
+#tab-settings #zeldaRegisterBtn{background:linear-gradient(180deg,#bd913d,#8a6122)!important;border:1px solid #795018!important;color:#fff8e5!important;box-shadow:0 3px 7px rgba(76,48,13,.22)!important}
+#tab-settings #zeldaLoginBtn{background:linear-gradient(180deg,#f7edcf,#e4d2a7)!important;border:1px solid #a9874c!important;color:#4e391a!important}
+#tab-settings .zelda-account-foot{padding-top:7px;border-top:1px solid rgba(139,96,31,.2)}
+@media(max-width:520px){.inventory-art-board{margin-top:9px}#tab-settings .zelda-account-panel{padding:12px!important}}
+
+/* Underline reading preference: applies to the actual story and live preview. */
+body.reader-underline #tab-chronicle .story-copy,
+body.reader-underline #tab-settings .reader-preview-content,
+body.reader-underline #tab-settings .reader-preview-choice{
+  text-decoration-line:underline!important;
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
+  text-decoration-color:currentColor;
+}
