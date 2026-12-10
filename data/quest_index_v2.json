@@ -1780,7 +1780,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_event": "super_bomb_delivered"
         },
         {
           "id": "upgrade_shield_red",
@@ -1889,7 +1890,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_event": "super_bomb_delivered"
         }
       ]
     },
@@ -2213,7 +2215,8 @@
           "completes_event": "purple_chest_acquired",
           "completes_checklist_ids": [
             "bottle_04"
-          ]
+          ],
+          "requires_event": "dark_blacksmith_freed"
         },
         {
           "id": "quest_super_bomb",
