@@ -418,3 +418,15 @@ test('main-story completion records the chapter quest events even when mission m
   const engine=read('js/story-engine.js');
   assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.required_events\)/);
 });
+
+test('Tower of Hera awards Moon Pearl and Swamp Palace awards Hookshot only after its chest scene', () => {
+  const book=read('story/a_link_to_the_past.txt'),engine=read('js/story-engine.js'),quests=json('data/quest_index_v2.json');
+  const section43=book.slice(book.indexOf('Ενότητα 4.3:'),book.indexOf('Ενότητα 4.4:'));
+  const section83=book.slice(book.indexOf('Ενότητα 8.3:'),book.indexOf('Ενότητα 8.4:'));
+  assert.match(section43,/Μαγική Πέρλα/);
+  assert.doesNotMatch(section43,/Hookshot|Γάντζο/);
+  assert.match(section83,/Γάντζο|Hookshot/);
+  assert.ok(engine.includes('"4.3":["Moon Pearl"]'));
+  assert.ok(engine.includes('"8.3":["Hookshot"]'));
+  assert.ok(quests.main_quests.find(q=>q.chapter===4).major_items.includes('Moon Pearl'));
+});
