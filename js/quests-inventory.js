@@ -278,7 +278,7 @@
     if(!mission) return;
     grantZeldaRewards(mission.rewards||scene.rewards||[]);
     if((scene.step_stages||[]).some(stage=>String(stage.title||"").toLowerCase().includes("big key"))) grantZeldaRewards(["Big Key"]);
-    (mission.event_ids||mission.events||scene.event_ids||[]).forEach(id=>completedStoryEvents.add(id));
+    [...new Set([...(Array.isArray(mission.event_ids)?mission.event_ids:[]),...(Array.isArray(mission.events)?mission.events:[]),...(Array.isArray(scene.event_ids)?scene.event_ids:[])])].forEach(id=>completedStoryEvents.add(id));
     const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||0;
     const guaranteedHeartContainer={2:"heart_container_boss_1",3:"heart_container_boss_2",4:"heart_container_boss_3"}[chapter];
     if(guaranteedHeartContainer&&(mission.rewards||[]).some(reward=>String(reward).toLowerCase().includes("heart container"))) {
