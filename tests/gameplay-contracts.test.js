@@ -363,14 +363,14 @@ test('all 71 story sections are strictly ordered and every non-final section has
     const count=[...block.matchAll(/^\s*\d+\.\s+.+$/gm)].length;
     assert.equal(count,index===blocks.length-1?0:2,'choice count in section '+sections[index].join('.'));
   }
-  const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
   assert.doesNotMatch(chapter6,/Μαγικό Σφυρί/);
 });
 
 test('the seventh crystal frees the seventh maiden; Zelda remains in the opening sanctuary and final epilogue', () => {
   const book=read('story/a_link_to_the_past.txt');
-  const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
-  const chapter14=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
   assert.match(chapter13,/έβδομη απόγονο των σοφών/);
   assert.doesNotMatch(chapter13,/Ζέλντα/);
   assert.match(chapter14,/πριγκίπισσα Ζέλντα/);
@@ -385,10 +385,10 @@ test('the seventh crystal frees the seventh maiden; Zelda remains in the opening
 
 test('equipment does not appear before its story acquisition scene', () => {
   const book=read('story/a_link_to_the_past.txt');
-  const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
-  const chapter7=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 7:'),book.indexOf('ΚΕΦΑΛΑΙΟ 8:'));
-  const chapter8=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 8:'),book.indexOf('ΚΕΦΑΛΑΙΟ 9:'));
-  assert.doesNotMatch(book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 4:'),book.indexOf('ΚΕΦΑΛΑΙΟ 8:')),/Hookshot|Γάντζο/);
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
   assert.ok(book.includes('Ενότητα 4.3: Η Μαγική Πέρλα'));
   assert.doesNotMatch(chapter6,/Γάντζο|Μαγικό Σφυρί/);
   assert.doesNotMatch(chapter7.slice(0,chapter7.indexOf('Ενότητα 7.3:')),/Μαγικό Σφυρί/);
@@ -398,9 +398,9 @@ test('equipment does not appear before its story acquisition scene', () => {
 
 test('crystal and maiden milestones advance in the canonical order', () => {
   const book=read('story/a_link_to_the_past.txt');
-  const chapter11=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 11:'),book.indexOf('ΚΕΦΑΛΑΙΟ 12:'));
-  const chapter12=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 12:'),book.indexOf('ΚΕΦΑΛΑΙΟ 13:'));
-  const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
   assert.match(chapter11,/ο πέμπτος κρύσταλλος έσπασε/);
   assert.match(chapter11,/την πέμπτη απόγονο/);
   assert.match(chapter12,/6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
@@ -424,8 +424,8 @@ test('main-story completion records the chapter quest events even when mission m
 
 test('Tower of Hera awards Moon Pearl and Swamp Palace awards Hookshot only after its chest scene', () => {
   const book=read('story/a_link_to_the_past.txt'),engine=read('js/story-engine.js'),quests=json('data/quest_index_v2.json');
-  const section43=book.slice(book.indexOf('Ενότητα 4.3:'),book.indexOf('Ενότητα 4.4:'));
-  const section83=book.slice(book.indexOf('Ενότητα 8.3:'),book.indexOf('Ενότητα 8.4:'));
+      book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
+      book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
   assert.match(section43,/Μαγική Πέρλα/);
   assert.doesNotMatch(section43,/Hookshot|Γάντζο/);
   assert.match(section83,/Γάντζο|Hookshot/);
@@ -560,11 +560,11 @@ test('a committed story choice can be cleared without deleting side-quest progre
 test('Magic Mirror, medallions and Flute are acquired before their canonical uses without circular side-quest locks', () => {
   const book=read('story/a_link_to_the_past.txt');
   const section=(number) => {
-    const start=book.indexOf('Ενότητα '+number+':');
+      book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
     assert.notEqual(start,-1,'missing story section '+number);
     const candidates=[
-      book.indexOf('\\nΕνότητα ',start+1),
-      book.indexOf('\\nΚΕΦΑΛΑΙΟ ',start+1)
+      book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
     ].filter(index=>index>=0);
     const end=candidates.length?Math.min(...candidates):book.length;
     return book.slice(start,end);
