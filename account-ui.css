@@ -87,3 +87,6 @@
 .zt-action-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 .zt-action-confirm-actions button{min-height:42px;padding:9px 14px;border:1px solid #d7ad52;border-radius:9px;background:#0a1c13;color:#f5e8c8;font-weight:700}
 .zt-action-confirm-actions button.primary{background:linear-gradient(135deg,#d9b45e,#a77b2f);color:#1d170b}
+
+.story-choice-footer-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.story-choice-footer-actions button{white-space:nowrap}
