@@ -1427,7 +1427,7 @@
           "id": "item_shovel",
           "name": "Shovel",
           "location": "Flute Boy / Haunted Grove",
-          "details": "Πάρε το από τον Flute Boy στο Dark World πριν αναζητήσεις το Flute.",
+          "details": "Ο Flute Boy στο Haunted Grove του Φωτεινού Κόσμου σου εμπιστεύεται το Shovel για να αναζητήσεις τη χαμένη Φλογέρα.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
           "step_target": 5000,
@@ -1438,7 +1438,7 @@
             }
           ],
           "reward": "Shovel",
-          "requires_event": "agahnim_first_defeated"
+          "completes_event": "flute_boy_shovel_given"
         },
         {
           "id": "item_lantern",
@@ -1504,7 +1504,7 @@
           "id": "item_flute",
           "name": "Flute",
           "location": "Haunted Grove",
-          "details": "Με το Shovel σκάψε στο σημείο που υποδεικνύει ο Flute Boy.",
+          "details": "Χρησιμοποίησε το Shovel στο σημείο που υπέδειξε ο Flute Boy στο Haunted Grove του Φωτεινού Κόσμου. Έπειτα επέστρεψε στο αγόρι και ολοκλήρωσε την τελευταία του επιθυμία.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
           "step_target": 5000,
@@ -2195,8 +2195,8 @@
         {
           "id": "quest_flute_boy",
           "name": "Η τελευταία επιθυμία του Flute Boy",
-          "location": "Haunted Grove",
-          "details": "Αφού έχεις πάρει το Shovel από τον Flute Boy στο Dark World, επέστρεψε στο Light World και σκάψε στο σημείο που σου υπέδειξε. Γύρισε στο Haunted Grove και ολοκλήρωσε την τελευταία του επιθυμία για να αποκτήσεις τη Flute.",
+          "location": "Haunted Grove — Light World",
+          "details": "Συνάντησε τον Flute Boy στο Haunted Grove του Φωτεινού Κόσμου. Εκείνος θα σου εμπιστευτεί το Shovel. Σκάψε στο σημείο που σου υπέδειξε, βρες τη χαμένη Flute και επέστρεψε για να εκπληρώσεις την τελευταία του επιθυμία. Τέλος, παίξε τη Flute στον ανεμοδείκτη της Κακαρίκο για να ελευθερώσεις το μαγικό πουλί.",
           "requires_items": [
             "Shovel"
           ],
