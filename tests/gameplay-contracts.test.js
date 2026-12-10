@@ -363,14 +363,14 @@ test('all 71 story sections are strictly ordered and every non-final section has
     const count=[...block.matchAll(/^\s*\d+\.\s+.+$/gm)].length;
     assert.equal(count,index===blocks.length-1?0:2,'choice count in section '+sections[index].join('.'));
   }
-      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+  const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
   assert.doesNotMatch(chapter6,/Μαγικό Σφυρί/);
 });
 
 test('the seventh crystal frees the seventh maiden; Zelda remains in the opening sanctuary and final epilogue', () => {
   const book=read('story/a_link_to_the_past.txt');
-      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
-      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+  const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
+  const chapter14=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
   assert.match(chapter13,/έβδομη απόγονο των σοφών/);
   assert.doesNotMatch(chapter13,/Ζέλντα/);
   assert.match(chapter14,/πριγκίπισσα Ζέλντα/);
@@ -385,10 +385,10 @@ test('the seventh crystal frees the seventh maiden; Zelda remains in the opening
 
 test('equipment does not appear before its story acquisition scene', () => {
   const book=read('story/a_link_to_the_past.txt');
-      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
-      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
-      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
-      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+  const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
+  const chapter7=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 7:'),book.indexOf('ΚΕΦΑΛΑΙΟ 8:'));
+  const chapter8=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 8:'),book.indexOf('ΚΕΦΑΛΑΙΟ 9:'));
+  assert.doesNotMatch(book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 4:'),book.indexOf('ΚΕΦΑΛΑΙΟ 8:')),/Hookshot|Γάντζο/);
   assert.ok(book.includes('Ενότητα 4.3: Η Μαγική Πέρλα'));
   assert.doesNotMatch(chapter6,/Γάντζο|Μαγικό Σφυρί/);
   assert.doesNotMatch(chapter7.slice(0,chapter7.indexOf('Ενότητα 7.3:')),/Μαγικό Σφυρί/);
@@ -398,9 +398,9 @@ test('equipment does not appear before its story acquisition scene', () => {
 
 test('crystal and maiden milestones advance in the canonical order', () => {
   const book=read('story/a_link_to_the_past.txt');
-      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
-      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
-      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+  const chapter11=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 11:'),book.indexOf('ΚΕΦΑΛΑΙΟ 12:'));
+  const chapter12=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 12:'),book.indexOf('ΚΕΦΑΛΑΙΟ 13:'));
+  const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
   assert.match(chapter11,/ο πέμπτος κρύσταλλος έσπασε/);
   assert.match(chapter11,/την πέμπτη απόγονο/);
   assert.match(chapter12,/6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
@@ -424,8 +424,8 @@ test('main-story completion records the chapter quest events even when mission m
 
 test('Tower of Hera awards Moon Pearl and Swamp Palace awards Hookshot only after its chest scene', () => {
   const book=read('story/a_link_to_the_past.txt'),engine=read('js/story-engine.js'),quests=json('data/quest_index_v2.json');
-      book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
-      book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
+  const section43=book.slice(book.indexOf('Ενότητα 4.3:'),book.indexOf('Ενότητα 4.4:'));
+  const section83=book.slice(book.indexOf('Ενότητα 8.3:'),book.indexOf('Ενότητα 8.4:'));
   assert.match(section43,/Μαγική Πέρλα/);
   assert.doesNotMatch(section43,/Hookshot|Γάντζο/);
   assert.match(section83,/Γάντζο|Hookshot/);
@@ -566,8 +566,7 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
       book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
       book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
     ].filter(index=>index>=0);
-    const end=candidates.length?Math.min(...candidates):book.length;
-    return book.slice(start,end);
+    return book.slice(start,candidates.length?Math.min(...candidates):book.length);
   };
   assert.match(section('4.1'),/Magic Mirror/);
   assert.match(section('7.1'),/Flute Boy/);
@@ -586,7 +585,7 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
   assert.equal(shovel.reward,'Shovel');
   assert.equal(shovel.requires_event,'agahnim_first_defeated');
   const flute=item('named_side_quests','quest_flute_boy');
-  assert.equal(flute.requires_event,undefined,'Flute quest must not require its own completion event to start');
+  assert.equal(flute.requires_event,undefined);
   assert.equal(flute.completes_event,'flute_boy_event_completed');
   assert.equal(flute.reward,'Flute');
   assert.equal(item('permanent_items','item_flute').requires_event,'flute_boy_event_completed');
@@ -594,17 +593,15 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
   assert.deepEqual(item('magic_medallions','medallion_ether').requires_items,['Book of Mudora']);
 });
 
-
 test('named optional quest prerequisites are acyclic and linked bottle completion is awarded once', () => {
   const quests=json('data/quest_index_v2.json');
   const group=id=>quests.optional_checklist.find(x=>x.id===id);
   const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
-  const mushroom=item('permanent_items','item_mushroom');
-  assert.equal(mushroom.reward,'Mushroom');
-  const mushroomQuest=item('named_side_quests','quest_mushroom_trade');
-  assert.deepEqual(mushroomQuest.requires_items,['Mushroom']);
-  assert.equal(mushroomQuest.requires_event,undefined);
-  assert.equal(mushroomQuest.completes_event,'mushroom_delivered');
+  assert.equal(item('permanent_items','item_mushroom').reward,'Mushroom');
+  const mushroom=item('named_side_quests','quest_mushroom_trade');
+  assert.deepEqual(mushroom.requires_items,['Mushroom']);
+  assert.equal(mushroom.requires_event,undefined);
+  assert.equal(mushroom.completes_event,'mushroom_delivered');
   const blacksmith=item('named_side_quests','quest_blacksmith_reunion');
   assert.deepEqual(blacksmith.requires_items,["Titan's Mitt"]);
   assert.equal(blacksmith.requires_event,undefined);
@@ -612,6 +609,7 @@ test('named optional quest prerequisites are acyclic and linked bottle completio
   assert.equal(item('equipment_upgrades','upgrade_sword_tempered').requires_event,'dark_blacksmith_freed');
   const purple=item('named_side_quests','quest_purple_chest');
   assert.deepEqual(purple.requires_items,["Titan's Mitt",'Magic Mirror']);
+  assert.equal(purple.requires_event,'dark_blacksmith_freed');
   assert.equal(purple.completes_event,'purple_chest_acquired');
   assert.deepEqual(purple.completes_checklist_ids,['bottle_04']);
   assert.equal(item('bottles','bottle_04').reward,'Bottle');
@@ -622,18 +620,16 @@ test('named optional quest prerequisites are acyclic and linked bottle completio
   assert.equal(superBomb.requires_event,undefined);
   assert.equal(superBomb.completes_event,'super_bomb_delivered');
   const game=read('js/game-state.js');
-  assert.doesNotMatch(game,/mushroom_delivered:\s*["']ch01_step_17/);
+  assert.doesNotMatch(game,/mushroom_delivered:\\s*["']ch01_step_17/);
   const inventory=read('js/quests-inventory.js');
   assert.match(inventory,/completes_checklist_ids/);
-  assert.match(inventory,/sideQuestRequirementsMet\(linked\)/);
+  assert.match(inventory,/sideQuestRequirementsMet\\(linked\\)/);
 });
-
 
 test('Pyramid of Power upgrades require the delivered Super Bomb and shop chapter gates match Ice Palace and Misery Mire', () => {
   const quests=json('data/quest_index_v2.json');
   const group=id=>quests.optional_checklist.find(x=>x.id===id);
   const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
-  assert.equal(item('named_side_quests','quest_purple_chest').requires_event,'dark_blacksmith_freed');
   assert.equal(item('equipment_upgrades','upgrade_sword_golden').requires_event,'super_bomb_delivered');
   assert.equal(item('equipment_upgrades','upgrade_silver_arrows').requires_event,'super_bomb_delivered');
   const shop=json('data/shop_catalog_v1.json');
