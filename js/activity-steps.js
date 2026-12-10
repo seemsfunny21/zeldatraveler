@@ -50,6 +50,10 @@
   let zeldaAppliedByDate = {};
   let zeldaResetBaselineByDate = {};
   try { zeldaResetBaselineByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("resetBaselineByDate")) || "{}") || {}; } catch (_) { zeldaResetBaselineByDate = {}; }
+  let zeldaStoryAdvancedByDate = {};
+  try { zeldaStoryAdvancedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("storyAdvancedByDate")) || "{}") || {}; } catch (_) { zeldaStoryAdvancedByDate = {}; }
+  let zeldaSideQuestOnlyDates = {};
+  try { zeldaSideQuestOnlyDates = JSON.parse(localStorage.getItem(zeldaAppliedKey("sideQuestOnlyDates")) || "{}") || {}; } catch (_) { zeldaSideQuestOnlyDates = {}; }
   try {
     zeldaAppliedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("byDate")) || "{}") || {};
     if (!Object.keys(zeldaAppliedByDate).length) {
@@ -77,13 +81,13 @@
     // Use up to the last seven completed days, never today's partial total.
     // A seven-day rolling average smooths out unusually active or quiet days.
     const history = (latestZeldaActivityRows || [])
-      .filter(row => row && row.activity_date >= (campaignStartDate || today) && row.activity_date < today)
+      .filter(row => row && row.activity_date >= (campaignStartDate || today) && row.activity_date < today && zeldaSideQuestOnlyDates[String(row.activity_date)]!==true)
       .sort((a,b) => String(b.activity_date).localeCompare(String(a.activity_date)))
       .slice(0,7);
     if (!history.length) return 1;
 
     const average = history.reduce(
-      (sum,row) => sum + Math.max(0,Math.floor(Number(row.steps)||0)), 0
+      (sum,row) => sum + Math.max(0,Math.floor(Number(row.steps)||0)-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)])||0))), 0
     ) / history.length;
 
     // A player averaging 2,000 steps gets an 1,800-step stage so
@@ -165,6 +169,10 @@
     let walkingDaysChanged = false;
     for (const row of campaignRows) {
       const date = String(row.activity_date);
+      if(zeldaSideQuestOnlyDates[date]===true){
+        if(zeldaWalkingDates[date]===true){delete zeldaWalkingDates[date];walkingDaysChanged=true;}
+        continue;
+      }
       if (stepsEarnedSinceReset(row) >= CAMPAIGN_MIN_WALKING_DAY_STEPS && zeldaWalkingDates[date] !== true) {
         zeldaWalkingDates[date] = true;
         walkingDaysChanged = true;
