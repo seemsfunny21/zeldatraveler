@@ -450,6 +450,18 @@ test('Tower of Hera awards Moon Pearl and Swamp Palace awards Hookshot only afte
   assert.ok(quests.main_quests.find(q=>q.chapter===4).major_items.includes('Moon Pearl'));
 });
 
+test('checklist side quests persist every declared story event, including the Old Man route unlock', () => {
+  const source=read('js/quests-inventory.js');
+  const start=source.indexOf('function recordChecklistStoryEvents('),open=source.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  const vm=require('node:vm'),ctx=vm.createContext({completedStoryEvents:new Set()});
+  vm.runInContext(source.slice(start,end)+';globalThis.record=recordChecklistStoryEvents;',ctx);
+  ctx.record({event_ids:['old_man_route_completed'],completes_event:'second_event',events:['third_event']});
+  assert.deepEqual(Array.from(ctx.completedStoryEvents).sort(),['old_man_route_completed','second_event','third_event']);
+});
+
 test('the Old Man side quest grants Magic Mirror and unlocks the Dark World without blocking later return', () => {
   const quests=json('data/quest_index_v2.json'),game=read('js/game-state.js'),inventory=read('js/quests-inventory.js');
   const group=quests.optional_checklist.find(g=>g.id==='named_side_quests');
