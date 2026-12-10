@@ -706,7 +706,9 @@
       "boss_or_encounter": "Η αναμέτρηση με Agahnim — δεύτερη αναμέτρηση",
       "major_items": [
         "Silver Arrows",
-        "Triforce"
+        "Triforce",
+        "Red Mail",
+        "Golden Sword"
       ],
       "completion_condition": "Ο Agahnim ηττήθηκε για δεύτερη φορά, ο Ganon νικήθηκε με τα Silver Arrows και ο Link έφτασε στο Triforce.",
       "route_flexibility": "requires_all_seven_crystals",
