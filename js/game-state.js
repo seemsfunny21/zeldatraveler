@@ -576,6 +576,13 @@
       if(preserveGuestProgress&&guest){
         initial=guest;
       }else{
+        latestZeldaActivityRows=[];
+        latestZeldaTodaySteps=0;
+        zeldaAppliedByDate={};
+        zeldaResetBaselineByDate={};
+        zeldaWalkingDates={};
+        zeldaStoryAdvancedByDate={};
+        zeldaSideQuestOnlyDates={};
         initial=captureZeldaGameState(false);
         const today=zeldaLocalDate();
         initial.chapter=1;
@@ -601,8 +608,8 @@
         initial.completedChapters=[];
         initial.completedStoryEvents=[];
         initial.activityApplied={
-          byDate:Object.fromEntries((latestZeldaActivityRows||[]).map(row=>[String(row.activity_date),Math.max(0,Math.floor(Number(row.steps)||0))])),
-          resetBaselineByDate:{[today]:Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0))},
+          byDate:{},
+          resetBaselineByDate:{},
           storyAdvancedByDate:{}
         };
       }
