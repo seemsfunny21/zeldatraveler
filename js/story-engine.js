@@ -125,6 +125,9 @@
     closeStoryChoiceDialog();
     const needsSideQuest=!!selectedOption?.requires_side_quest||/side\\s*quest/i.test(String(selectedOption?.text||""));
     storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending":choiceId;
+    if(needsSideQuest&&activeSideQuestType&&activeSideQuestId){
+      storyChoiceSelections[sceneId]+=":"+String(activeSideQuestType)+":"+String(activeSideQuestId);
+    }
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     queueGameStateSave();
     const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
