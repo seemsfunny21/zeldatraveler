@@ -112,7 +112,7 @@
     panel.hidden=false;
     panel.innerHTML='<div class="story-choices-title">ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ</div>'+
       '<div class="story-choice-list">'+choices.map(choice=>'<button type="button" class="story-choice-btn'+(selected===choice.id?' selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">'+(selected===choice.id?'✓':'◇')+'</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+
-      '<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου ανοίγει έναν παράπλευρο δρόμο. Μπορείς να τον ακολουθήσεις και να επιστρέψεις στην ιστορία όταν ολοκληρωθεί.':selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε πώς θα κινηθεί ο Link.')+'</span><button type="button" data-open-sidequests>ΠΑΡΑΠΛΕΥΡΕΣ ΠΕΡΙΠΕΤΕΙΕΣ</button></div>';
+      '<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου ανοίγει έναν παράπλευρο δρόμο. Μπορείς να τον ακολουθήσεις και να επιστρέψεις στην ιστορία όταν ολοκληρωθεί.':selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε πώς θα κινηθεί ο Link.')+'</span><div class="story-choice-footer-actions">'+(selected?'<button type="button" data-clear-story-choice>ΑΚΥΡΩΣΗ ΕΠΙΛΟΓΗΣ</button>':'')+'<button type="button" data-open-sidequests>ΠΑΡΑΠΛΕΥΡΕΣ ΠΕΡΙΠΕΤΕΙΕΣ</button></div></div>';
   }
   let pendingStoryChoice=null;
   const storyChoiceDialog=document.getElementById("storyChoiceConfirmOverlay");
@@ -168,6 +168,26 @@
         storyChoiceDialog.hidden=false;
         document.body.style.overflow="hidden";
         document.getElementById("storyChoiceConfirmYes")?.focus();
+      }
+      return;
+    }
+    const clearChoice=event.target.closest("[data-clear-story-choice]");
+    if(clearChoice){
+      const sceneId=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex]?.id;
+      if(sceneId){
+        const previous=String(storyChoiceSelections[sceneId]||"").split(":");
+        if(previous.length>=4&&activeSideQuestType===previous[2]&&activeSideQuestId===previous[3]){
+          activeSideQuestType="";
+          activeSideQuestId="";
+          localStorage.setItem("zeldaTravelerActiveSideQuestType","");
+          localStorage.setItem("zeldaTravelerActiveSideQuestId","");
+        }
+        delete storyChoiceSelections[sceneId];
+        localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+        queueGameStateSave();
+        const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
+        renderStoryChoices(current);
+        renderStoryScene();
       }
       return;
     }
