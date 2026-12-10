@@ -304,6 +304,9 @@
       awardMissionRewards(current);
     }
     storySceneIndex++;
+    const advanceDate=zeldaLocalDate();
+    zeldaStoryAdvancedByDate[advanceDate]=true;
+    localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
     // The next section receives a fresh difficulty snapshot from the latest
     // completed-day activity average; the current section remains unchanged.
     storySceneStepMultiplier = getAdaptiveStepMultiplier();
