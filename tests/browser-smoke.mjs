@@ -44,6 +44,22 @@ try {
   const welcomeChoice = page.locator('#welcomeDontShowAgain');
   if (await welcomeChoice.isVisible()) await welcomeChoice.check();
 
+  // Exercise the first real story-reader interaction in a clean browser profile.
+  await page.waitForFunction(() => !!document.getElementById('storySceneTitle')?.textContent.trim());
+  const firstStoryTitle = await page.locator('#storySceneTitle').textContent();
+  assert.ok(firstStoryTitle.trim(), 'the first story section renders a title');
+  const firstChoices = page.locator('#storyChoicesPanel .story-choice-btn');
+  assert.equal(await firstChoices.count(), 2, 'the first story section exposes exactly two choices');
+  await firstChoices.first().click();
+  assert.equal(await page.locator('#storyChoiceConfirmOverlay').isVisible(), true, 'choosing a story option opens confirmation');
+  await page.locator('#storyChoiceConfirmYes').click();
+  const savedChoiceCount = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zeldaTravelerStoryChoices') || '{}')).length);
+  assert.equal(savedChoiceCount, 1, 'confirming a choice persists it');
+  assert.equal(await page.locator('#storyNextBtn').isDisabled(), true, 'a choice alone cannot bypass the step requirement');
+  await page.locator('#storyChoicesPanel [data-clear-story-choice]').click();
+  const clearedChoiceCount = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zeldaTravelerStoryChoices') || '{}')).length);
+  assert.equal(clearedChoiceCount, 0, 'clearing a choice removes only the choice selection');
+
   await page.locator('.nav-btn[data-tab="map"]').click();
   await page.locator('#worldTravelDestination').selectOption('Pyramid Shop');
   await page.locator('#worldTravelStart').click();
