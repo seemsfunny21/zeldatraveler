@@ -251,6 +251,7 @@ test('story item rewards follow their correct dungeon chapters', () => {
   const book=read('story/a_link_to_the_past.txt');
   const engine=read('js/story-engine.js');
   assert.match(book,/Ενότητα 7\.3: Το Μαγικό Σφυρί/);
+  assert.match(book,/Ενότητα 4\.3: Η Μαγική Πέρλα/);
   assert.match(book,/Ενότητα 8\.3: Ο Γάντζος/);
   assert.match(book,/Ενότητα 10\.3: Τα Γάντια του Τιτάνα/);
   assert.match(book,/Ενότητα 11\.3: Ο Μπλε Χιτώνας/);
@@ -384,6 +385,8 @@ test('equipment does not appear before its story acquisition scene', () => {
   const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
   const chapter7=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 7:'),book.indexOf('ΚΕΦΑΛΑΙΟ 8:'));
   const chapter8=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 8:'),book.indexOf('ΚΕΦΑΛΑΙΟ 9:'));
+  assert.doesNotMatch(book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 4:'),book.indexOf('ΚΕΦΑΛΑΙΟ 8:')),/Hookshot|Γάντζο/);
+  assert.match(book,/Ενότητα 4\\.3: Η Μαγική Πέρλα/);
   assert.doesNotMatch(chapter6,/Γάντζο|Μαγικό Σφυρί/);
   assert.doesNotMatch(chapter7.slice(0,chapter7.indexOf('Ενότητα 7.3:')),/Μαγικό Σφυρί/);
   assert.doesNotMatch(chapter7,/Γάντζο/);
