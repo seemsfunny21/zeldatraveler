@@ -389,3 +389,29 @@ test('equipment does not appear before its story acquisition scene', () => {
   assert.doesNotMatch(chapter7,/Γάντζο/);
   assert.doesNotMatch(chapter8.slice(0,chapter8.indexOf('Ενότητα 8.3:')),/Γάντζο|Hookshot/);
 });
+
+test('crystal and maiden milestones advance in the canonical order', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const chapter11=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 11:'),book.indexOf('ΚΕΦΑΛΑΙΟ 12:'));
+  const chapter12=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 12:'),book.indexOf('ΚΕΦΑΛΑΙΟ 13:'));
+  const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
+  assert.match(chapter11,/ο πέμπτος κρύσταλλος έσπασε/);
+  assert.match(chapter11,/την πέμπτη απόγονο/);
+  assert.match(chapter12,/6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
+  assert.match(chapter12,/ο έκτος κρύσταλλος έσπασε/);
+  assert.match(chapter13,/7ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
+  assert.match(chapter13,/ο έβδομος κρύσταλλος έσπασε/);
+  assert.match(chapter13,/έβδομη απόγονο των σοφών/);
+  assert.doesNotMatch(chapter13,/Ζέλντα/);
+  assert.match(chapter13,/Μπλε Χιτώνα/);
+  assert.match(chapter11,/Μπλε Χιτώνα/);
+});
+
+test('main-story completion records the chapter quest events even when mission metadata also has event arrays', () => {
+  const source=read('js/quests-inventory.js');
+  assert.match(source,/Array\.isArray\(mission\.event_ids\)/);
+  assert.match(source,/Array\.isArray\(mission\.events\)/);
+  assert.match(source,/Array\.isArray\(scene\.event_ids\)/);
+  const engine=read('js/story-engine.js');
+  assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.required_events\)/);
+});
