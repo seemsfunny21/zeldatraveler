@@ -52,6 +52,8 @@
   try { zeldaResetBaselineByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("resetBaselineByDate")) || "{}") || {}; } catch (_) { zeldaResetBaselineByDate = {}; }
   let zeldaStoryAdvancedByDate = {};
   try { zeldaStoryAdvancedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("storyAdvancedByDate")) || "{}") || {}; } catch (_) { zeldaStoryAdvancedByDate = {}; }
+  let zeldaSideQuestOnlyDates = {};
+  try { zeldaSideQuestOnlyDates = JSON.parse(localStorage.getItem(zeldaAppliedKey("sideQuestOnlyDates")) || "{}") || {}; } catch (_) { zeldaSideQuestOnlyDates = {}; }
   try {
     zeldaAppliedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("byDate")) || "{}") || {};
     if (!Object.keys(zeldaAppliedByDate).length) {
@@ -167,6 +169,10 @@
     let walkingDaysChanged = false;
     for (const row of campaignRows) {
       const date = String(row.activity_date);
+      if(zeldaSideQuestOnlyDates[date]===true){
+        if(zeldaWalkingDates[date]===true){delete zeldaWalkingDates[date];walkingDaysChanged=true;}
+        continue;
+      }
       if (stepsEarnedSinceReset(row) >= CAMPAIGN_MIN_WALKING_DAY_STEPS && zeldaWalkingDates[date] !== true) {
         zeldaWalkingDates[date] = true;
         walkingDaysChanged = true;
