@@ -37,7 +37,7 @@ test('unverified legacy map percentages are not presented as canonical coordinat
 
 test('new gameplay systems are included in versioned local and cloud state', () => {
   const game = read('js/game-state.js');
-  assert.match(game, /schemaVersion:\s*8/);
+  assert.match(game, /schemaVersion:\s*9/);
   for (const key of ['bonusEquipmentState', 'dailyAdventureState', 'worldTravelState', 'battleState']) {
     assert.ok(game.includes(key), `Missing persisted game-state key: ${key}`);
   }
@@ -329,9 +329,9 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
   const vm=require('node:vm'),ctx=vm.createContext({});
   vm.runInContext(source.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
-  const old={schemaVersion:7,chapter:13,activeQuestIndex:12,completedChapters:[1,9,10,11,12,13],completedMissionSteps:['book_ch10_sec_02','book_ch13_sec_05','ch01_step_17'],storyChoiceSelections:{book_ch10_sec_02:'2:pending',book_ch13_sec_05:'1'},battleState:{retryChapter:13}};
+  const old={schemaVersion:7,chapter:13,activeQuestIndex:12,completedChapters:[1,9,10,11,12,13],completedMissionSteps:['book_ch10_sec_02','book_ch13_sec_05','ch01_step_17'],storyChoiceSelections:{book_ch10_sec_02:'2:pending',book_ch13_sec_05:'1'},battleState:{retryChapter:13},unlockedItems:['Magic Mirror'],completedStoryEvents:[]};
   const next=ctx.migrate(old);
-  assert.equal(next.schemaVersion,8);
+  assert.equal(next.schemaVersion,9);
   assert.equal(next.chapter,14);
   assert.equal(next.activeQuestIndex,13);
   assert.deepEqual(Array.from(next.completedChapters),[1,9,11,12,13,14]);
@@ -339,7 +339,8 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   assert.equal(next.storyChoiceSelections.book_ch11_sec_02,'2:pending');
   assert.equal(next.storyChoiceSelections.book_ch14_sec_05,'1');
   assert.equal(next.battleState.retryChapter,14);
-  assert.equal(ctx.migrate(next),next,'schema 8 saves are not shifted twice');
+  assert.ok(Array.from(next.completedStoryEvents).includes('old_man_route_completed'));
+  assert.equal(ctx.migrate(next),next,'schema 9 saves are not shifted twice');
 });
 
 test('all 71 story sections are strictly ordered and every non-final section has exactly two choices', () => {
@@ -429,4 +430,16 @@ test('Tower of Hera awards Moon Pearl and Swamp Palace awards Hookshot only afte
   assert.ok(engine.includes('"4.3":["Moon Pearl"]'));
   assert.ok(engine.includes('"8.3":["Hookshot"]'));
   assert.ok(quests.main_quests.find(q=>q.chapter===4).major_items.includes('Moon Pearl'));
+});
+
+test('the Old Man side quest grants Magic Mirror and unlocks the Dark World without blocking later return', () => {
+  const quests=json('data/quest_index_v2.json'),game=read('js/game-state.js'),inventory=read('js/quests-inventory.js');
+  const group=quests.optional_checklist.find(g=>g.id==='named_side_quests');
+  const oldMan=group.items.find(x=>x.id==='quest_old_man_route');
+  assert.ok(oldMan);
+  assert.equal(oldMan.reward,'Magic Mirror');
+  assert.ok(oldMan.event_ids.includes('old_man_route_completed'));
+  assert.ok(quests.main_quests.find(q=>q.chapter===7).unlock_events.includes('old_man_route_completed'));
+  assert.match(game,/unlockEvents\.every\(eventId=>hasZeldaStoryEvent\(eventId\)\)/);
+  assert.match(inventory,/Πριν ανοίξει ο Σκοτεινός Κόσμος/);
 });
