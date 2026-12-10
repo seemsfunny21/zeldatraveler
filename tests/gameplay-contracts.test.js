@@ -280,6 +280,22 @@ test('story advancement cannot bypass steps, pending choices, bosses or recovery
   }
 });
 
+test('story advancement is limited to one main section per local date, including direct choice and side-quest returns', () => {
+  const vm=require('node:vm'),source=read('js/story-engine.js');
+  const start=source.indexOf('function getStoryAdvanceDecision('),open=source.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  const ctx=vm.createContext({});
+  vm.runInContext(source.slice(start,end)+';globalThis.decide=getStoryAdvanceDecision;',ctx);
+  const base={target:5000,progress:5000,choiceRequired:true,selectedChoice:'1',bossEncounter:false,bossDefeated:false,recovery:false,isLastScene:false};
+  assert.equal(ctx.decide({...base,alreadyAdvancedToday:false}).allowed,true);
+  const locked=ctx.decide({...base,alreadyAdvancedToday:true});
+  assert.equal(locked.allowed,false);
+  assert.equal(locked.reason,'daily_limit');
+  assert.equal(locked.consume,0);
+});
+
 test('all 140 book choices obey the same step and Side Quest gates', () => {
   const book=read('story/a_link_to_the_past.txt'),source=read('js/story-engine.js');
   const vm=require('node:vm'),start=source.indexOf('function getStoryAdvanceDecision('),open=source.indexOf('{',start);
