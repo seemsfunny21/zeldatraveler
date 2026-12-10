@@ -452,6 +452,23 @@
         });
       });
     });
+    const reminderChecklistGroups = new Set(["bottles","magic_medallions","equipment_upgrades","heart_containers","named_side_quests"]);
+    (QUEST_DATA.optional_checklist||[]).forEach(group=>{
+      if(!reminderChecklistGroups.has(group.id))return;
+      (group.items||[]).forEach(item=>{
+        if(completedOptionalSteps.has(item.id)||!sideQuestRequirementsMet(item))return;
+        if(activeSideQuestType==="checklist"&&activeSideQuestId===String(item.id))return;
+        const reward=String(item.reward||item.name||"").trim();
+        if(!reward)return;
+        candidates.push({
+          id:String(item.id),type:"checklist",title:String(item.name||item.title||"Παράπλευρη αποστολή"),
+          rewards:[reward],location:String(item.location||""),
+          category:/sword|shield|mail|upgrade|armor|boots|glove|hammer|bow|hookshot|magic/i.test(reward+" "+group.id)?"upgrade":"equipment",
+          target:getSideQuestTarget(item),
+          progress:Math.max(0,Number(sideQuestProgressById[sideQuestProgressKey("checklist",item.id)])||0)
+        });
+      });
+    });
     return {
       ready:true,
       chapter,
