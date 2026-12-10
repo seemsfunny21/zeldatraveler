@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="./style.css?v=43" />
 
   <link rel="stylesheet" href="./account-ui.css?v=42">
+  <link rel="stylesheet" href="./sidequest-reminders.css?v=1">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
@@ -488,6 +489,24 @@
   </section>
 </div>
 
+<div class="sidequest-reminder-overlay" id="sideQuestReminderOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="sideQuestReminderTitle">
+  <section class="sidequest-reminder-card">
+    <button class="sidequest-reminder-close" id="sideQuestReminderClose" type="button" aria-label="Κλείσιμο">×</button>
+    <div class="sidequest-reminder-art"><img src="./images/start.jpg" alt="Η περιπέτεια του Link στη Hyrule"></div>
+    <div class="sidequest-reminder-content">
+      <span class="sidequest-reminder-eyebrow">ΜΙΑ ΣΥΜΒΟΥΛΗ ΑΠΟ ΤΗ NAVI</span>
+      <h2 id="sideQuestReminderTitle">Ανακάλυψε όσα κρύβει η Hyrule</h2>
+      <p id="sideQuestReminderText">Κάποιες παράπλευρες αποστολές μπορούν να σου προσφέρουν χρήσιμα αντικείμενα και αναβαθμίσεις.</p>
+      <ul id="sideQuestReminderList" class="sidequest-reminder-list"></ul>
+      <p class="sidequest-reminder-note">Δεν είναι υποχρεωτικό να τις ολοκληρώσεις όλες. Η κύρια ιστορία σε περιμένει όποτε θελήσεις.</p>
+      <div class="sidequest-reminder-actions">
+        <button type="button" class="sidequest-reminder-primary" id="sideQuestReminderView">ΠΡΟΒΟΛΗ ΑΠΟΣΤΟΛΩΝ</button>
+        <button type="button" class="sidequest-reminder-secondary" id="sideQuestReminderLater">ΙΣΩΣ ΑΡΓΟΤΕΡΑ</button>
+      </div>
+    </div>
+  </section>
+</div>
+
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
 <script src="./js/activity-steps.js"></script>
 <script src="./js/story-engine.js?v=4"></script>
@@ -514,6 +533,7 @@
   </section>
 </div>
 <script id="zt-item-details-behavior" src="./js/item-details.js"></script>
+<script src="./js/sidequest-reminders.js?v=1"></script>
 
 </body>
 </html>
