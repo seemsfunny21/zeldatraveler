@@ -55,7 +55,7 @@
     if (index >= QUESTS.length) return false;
     const chapter = Number(QUESTS[index]?.chapter) || index + 1;
     // The final chapter is deliberately held until the 30th calendar day.
-    if (chapter >= 13 && getCampaignDayNumber() < 30) return false;
+    if (chapter >= 14 && getCampaignDayNumber() < 30 return false;
     for (let required = 1; required < chapter; required++) {
       if (!completedChapters.has(required)) return false;
     }
@@ -65,8 +65,8 @@
     zelda_delivered_to_sanctuary: "book_ch01_sec_06",
     desert_palace_first_section: "book_ch03_sec_01",
     master_sword_claimed: "book_ch05_sec_03",
-    turtle_rock_region_reached: "book_ch12_sec_01",
-    turtle_rock_outer_ledge_reached: "book_ch12_sec_02",
+    turtle_rock_region_reached: "book_ch13_sec_01",
+    turtle_rock_outer_ledge_reached: "book_ch13_sec_02",
     mushroom_delivered: "ch01_step_17"
   };
   function isDerivedZeldaStoryEvent(eventId) {
