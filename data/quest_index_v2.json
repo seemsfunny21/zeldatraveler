@@ -442,7 +442,7 @@
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Βρες τον δρόμο προς το Palace of Darkness, απόκτησε το Magic Hammer και νίκησε τον Helmasaur King για να ελευθερώσεις την πρώτη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch06_agahnim_tower"
       ],
       "required_events": [
         "palace_of_darkness_completed",
@@ -476,7 +476,7 @@
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Άνοιξε το floodgate ώστε να γεμίσει το Swamp Palace, βρες το Hookshot και νίκησε τον Arrghus για να ελευθερώσεις τη δεύτερη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch07_palace_of_darkness"
       ],
       "required_events": [
         "floodgate_activated",
@@ -511,7 +511,7 @@
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Εξερεύνησε τις κρυφές εισόδους του Skull Woods, απόκτησε το Fire Rod και νίκησε τον Mothula για να ελευθερώσεις την τρίτη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch08_swamp_palace"
       ],
       "required_events": [
         "fire_rod_obtained",
@@ -545,7 +545,7 @@
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Ακολούθησε την παγίδα του Blind μέσα στο Thieves' Town, αποκάλυψε την αληθινή απειλή και νίκησε τον αρχηγό για να ελευθερώσεις την τέταρτη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch09_skull_woods"
       ],
       "required_events": [
         "captive_escorted",
@@ -580,7 +580,7 @@
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Πέρασε τις παγωμένες αίθουσες του Ice Palace, απόκτησε το Blue Mail και νίκησε τον Kholdstare για να ελευθερώσεις την πέμπτη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch10_thieves_town"
       ],
       "required_events": [
         "ice_palace_completed",
@@ -614,7 +614,7 @@
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Χρησιμοποίησε το Ether Medallion για να ανοίξεις το Misery Mire, απόκτησε το Cane of Somaria και νίκησε τον Vitreous για την έκτη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch11_ice_palace"
       ],
       "required_events": [
         "ether_medallion_used",
@@ -649,7 +649,7 @@
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Χρησιμοποίησε το Quake Medallion για να ανοίξεις το Turtle Rock, απόκτησε το Mirror Shield και νίκησε τον Trinexx για την έβδομη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch12_misery_mire"
       ],
       "required_events": [
         "quake_medallion_used",
