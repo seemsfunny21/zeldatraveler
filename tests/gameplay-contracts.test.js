@@ -289,7 +289,7 @@ test('all 140 book choices obey the same step and Side Quest gates', () => {
   vm.runInContext(source.slice(start,end)+';globalThis.decide=getStoryAdvanceDecision;',ctx);
   const choices=[...book.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)];
   assert.equal(choices.length,140);
-  assert.equal(choices.filter(m=>/\(Side Quest\)/i.test(m[1])).length,15);
+  assert.equal(choices.filter(m=>/\(Side Quest\)/i.test(m[1])).length,17);
   for(const [index,match] of choices.entries()){
     const pending=/\(Side Quest\)/i.test(match[1]);
     const selected=pending?'2:pending:checklist:heart_05':'1';
