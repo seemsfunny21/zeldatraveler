@@ -560,7 +560,7 @@ test('a committed story choice can be cleared without deleting side-quest progre
 test('Magic Mirror, medallions and Flute are acquired before their canonical uses without circular side-quest locks', () => {
   const book=read('story/a_link_to_the_past.txt');
   const section=(number) => {
-      book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
+    const start=book.indexOf('Ενότητα '+number+':');
     assert.notEqual(start,-1,'missing story section '+number);
     const candidates=[
       book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
