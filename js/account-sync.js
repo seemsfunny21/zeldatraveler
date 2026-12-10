@@ -493,7 +493,9 @@
     if(storySceneSteps>=currentTarget&&choiceReady&&!currentScene.boss_encounter&&!currentScene.boss_id&&
       !(Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length)){
       const previousQuestIndex=activeQuestIndex,previousSceneIndex=storySceneIndex;
-      advanceStoryScene(false);
+      const wasApplyingPending=zeldaApplyingPendingActivitySteps;
+      if(!wasApplyingPending)zeldaApplyingPendingActivitySteps=true;
+      try{advanceStoryScene(false);}finally{if(!wasApplyingPending)zeldaApplyingPendingActivitySteps=false;}
       if(activeQuestIndex!==previousQuestIndex||storySceneIndex!==previousSceneIndex){
         const date=zeldaLocalDate();
         zeldaStoryAdvancedByDate[date]=true;
