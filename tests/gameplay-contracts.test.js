@@ -544,3 +544,12 @@ test('item detail lookup resolves numbered crystals and named pendants to canoni
   assert.match(source,/"Tempered Sword"/);
   assert.match(source,/"Bombs"/);
 });
+
+
+test('a committed story choice can be cleared without deleting side-quest progress', () => {
+  const engine=read('js/story-engine.js');
+  assert.match(engine,/data-clear-story-choice/);
+  assert.match(engine,/delete storyChoiceSelections\[sceneId\]/);
+  assert.match(engine,/sideQuestProgressById/);
+  assert.match(engine,/zeldaTravelerActiveSideQuestId/);
+});
