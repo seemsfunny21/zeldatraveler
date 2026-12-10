@@ -113,7 +113,8 @@
       completedStoryEvents: [...completedStoryEvents],
       activityApplied: {
         byDate: JSON.parse(JSON.stringify(zeldaAppliedByDate)),
-        resetBaselineByDate: JSON.parse(JSON.stringify(zeldaResetBaselineByDate))
+        resetBaselineByDate: JSON.parse(JSON.stringify(zeldaResetBaselineByDate)),
+        storyAdvancedByDate: JSON.parse(JSON.stringify(zeldaStoryAdvancedByDate))
       }
     };
   }
@@ -272,8 +273,8 @@
       localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
       localStorage.setItem("zeldaTravelerStorySceneIndex", String(storySceneIndex));
       localStorage.setItem("zeldaTravelerStorySceneSteps", String(storySceneSteps));
-      localStorage.setItem("zeldaTravelerUnlockedItems", JSON.stringify([...unlockedItemNames]));queueGameStateSave();
-      localStorage.setItem("zeldaTravelerCompletedMissionSteps", JSON.stringify([...completedMissionSteps]));queueGameStateSave();
+      localStorage.setItem("zeldaTravelerUnlockedItems", JSON.stringify([...unlockedItemNames]));
+      localStorage.setItem("zeldaTravelerCompletedMissionSteps", JSON.stringify([...completedMissionSteps]));
       localStorage.setItem("zeldaTravelerCompletedOptionalSteps", JSON.stringify([...completedOptionalSteps]));
       localStorage.setItem("zeldaTravelerCompletedChapters", JSON.stringify([...completedChapters]));
       localStorage.setItem("zeldaTravelerCompletedStoryEvents", JSON.stringify([...completedStoryEvents]));
@@ -289,6 +290,10 @@
         ? Object.fromEntries(Object.entries(applied.resetBaselineByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]))
         : {};
       localStorage.setItem(zeldaAppliedKey("resetBaselineByDate"),JSON.stringify(zeldaResetBaselineByDate));
+      zeldaStoryAdvancedByDate = applied.storyAdvancedByDate && typeof applied.storyAdvancedByDate === "object" && !Array.isArray(applied.storyAdvancedByDate)
+        ? Object.fromEntries(Object.entries(applied.storyAdvancedByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&value===true))
+        : {};
+      localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
     } finally {
       applyingZeldaCloudState = false;
     }
@@ -601,7 +606,21 @@
     sideQuestProgressById={};
     campaignStartDate=zeldaLocalDate();
     zeldaWalkingDates={};
+    const replayToday=zeldaLocalDate();
+    const replayTodaySteps=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0));
+    zeldaAppliedByDate={[replayToday]:replayTodaySteps};
+    zeldaResetBaselineByDate={[replayToday]:replayTodaySteps};
+    zeldaStoryAdvancedByDate={};
+    sideQuestTravelProgressById={};
+    currentAdventureLocation=getChapterTravelLocation(1,0);
+    storyChoiceSelections={};
+    localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
+    localStorage.setItem(zeldaAppliedKey("resetBaselineByDate"),JSON.stringify(zeldaResetBaselineByDate));
+    localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),"{}");
     localStorage.setItem(zeldaAppliedKey("walkingDays"),"{}");
+    localStorage.setItem("zeldaTravelerSideQuestTravelProgress","{}");
+    localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
+    localStorage.setItem("zeldaTravelerStoryChoices","{}");
     localStorage.setItem("zeldaTravelerActiveSideQuestId","");
     localStorage.setItem("zeldaTravelerActiveSideQuestType","");
     localStorage.setItem("zeldaTravelerSideQuestProgress","{}");
