@@ -56,6 +56,8 @@
     const chapter = Number(QUESTS[index]?.chapter) || index + 1;
     // The final chapter is deliberately held until the 30th calendar day.
     if (chapter >= 14 && getCampaignDayNumber() < 30) return false;
+    const unlockEvents=Array.isArray(QUESTS[index]?.unlock_events)?QUESTS[index].unlock_events:[];
+    if(!unlockEvents.every(eventId=>hasZeldaStoryEvent(eventId)))return false;
     for (let required = 1; required < chapter; required++) {
       if (!completedChapters.has(required)) return false;
     }
@@ -85,7 +87,7 @@
     const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
     const sceneIndex = storySceneIndex;
     return {
-      schemaVersion: 8,
+      schemaVersion: 9,
       chapter,
       activeQuestIndex,
       storySceneIndex: Math.max(0, Number(sceneIndex) || 0),
@@ -118,26 +120,34 @@
   function migrateZeldaChapterProgress(state){
     if(!state||typeof state!=="object")return state;
     const version=Number(state.schemaVersion)||0;
-    if(version>=8)return state;
-    const next={...state,schemaVersion:8};
-    const shiftChapter=value=>{
-      const number=Number(value);
-      return Number.isFinite(number)&&number>=10?number+1:value;
-    };
-    if(Number.isFinite(Number(next.chapter)))next.chapter=shiftChapter(next.chapter);
-    const oldIndex=Math.max(0,Math.floor(Number(next.activeQuestIndex)||0));
-    if(oldIndex>=9)next.activeQuestIndex=oldIndex+1;
-    if(Array.isArray(next.completedChapters)){
-      next.completedChapters=[...new Set(next.completedChapters.map(value=>Number(shiftChapter(value))).filter(Number.isFinite))];
+    if(version>=9)return state;
+    const next={...state};
+    if(version<8){
+      const shiftChapter=value=>{
+        const number=Number(value);
+        return Number.isFinite(number)&&number>=10?number+1:value;
+      };
+      if(Number.isFinite(Number(next.chapter)))next.chapter=shiftChapter(next.chapter);
+      const oldIndex=Math.max(0,Math.floor(Number(next.activeQuestIndex)||0));
+      if(oldIndex>=9)next.activeQuestIndex=oldIndex+1;
+      if(Array.isArray(next.completedChapters)){
+        next.completedChapters=[...new Set(next.completedChapters.map(value=>Number(shiftChapter(value))).filter(Number.isFinite))];
+      }
+      const shiftSceneId=value=>String(value).replace(/^book_ch(1[0-3])_/,(match,chapter)=>"book_ch"+String(Number(chapter)+1).padStart(2,"0")+"_");
+      if(Array.isArray(next.completedMissionSteps))next.completedMissionSteps=next.completedMissionSteps.map(shiftSceneId);
+      if(next.storyChoiceSelections&&typeof next.storyChoiceSelections==="object"&&!Array.isArray(next.storyChoiceSelections)){
+        next.storyChoiceSelections=Object.fromEntries(Object.entries(next.storyChoiceSelections).map(([id,value])=>[shiftSceneId(id),value]));
+      }
+      if(next.battleState&&typeof next.battleState==="object"&&Number(next.battleState.retryChapter)>=10){
+        next.battleState={...next.battleState,retryChapter:Number(next.battleState.retryChapter)+1};
+      }
     }
-    const shiftSceneId=value=>String(value).replace(/^book_ch(1[0-3])_/,(match,chapter)=>"book_ch"+String(Number(chapter)+1).padStart(2,"0")+"_");
-    if(Array.isArray(next.completedMissionSteps))next.completedMissionSteps=next.completedMissionSteps.map(shiftSceneId);
-    if(next.storyChoiceSelections&&typeof next.storyChoiceSelections==="object"&&!Array.isArray(next.storyChoiceSelections)){
-      next.storyChoiceSelections=Object.fromEntries(Object.entries(next.storyChoiceSelections).map(([id,value])=>[shiftSceneId(id),value]));
+    const unlocked=Array.isArray(next.unlockedItems)?next.unlockedItems:[];
+    if(unlocked.some(item=>String(item).toLowerCase()==="magic mirror"||String(item).toLowerCase()==="magic_mirror")){
+      const events=Array.isArray(next.completedStoryEvents)?next.completedStoryEvents:[];
+      next.completedStoryEvents=[...new Set([...events,"old_man_route_completed"])];
     }
-    if(next.battleState&&typeof next.battleState==="object"&&Number(next.battleState.retryChapter)>=10){
-      next.battleState={...next.battleState,retryChapter:Number(next.battleState.retryChapter)+1};
-    }
+    next.schemaVersion=9;
     return next;
   }
 
