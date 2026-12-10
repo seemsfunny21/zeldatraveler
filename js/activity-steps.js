@@ -50,6 +50,8 @@
   let zeldaAppliedByDate = {};
   let zeldaResetBaselineByDate = {};
   try { zeldaResetBaselineByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("resetBaselineByDate")) || "{}") || {}; } catch (_) { zeldaResetBaselineByDate = {}; }
+  let zeldaStoryAdvancedByDate = {};
+  try { zeldaStoryAdvancedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("storyAdvancedByDate")) || "{}") || {}; } catch (_) { zeldaStoryAdvancedByDate = {}; }
   try {
     zeldaAppliedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("byDate")) || "{}") || {};
     if (!Object.keys(zeldaAppliedByDate).length) {
