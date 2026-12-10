@@ -42,7 +42,7 @@
     const canonicalStoryLocation=normalizeTravelLocation(getChapterTravelLocation(chapter,storySceneIndex));
     const roamingLocation=worldTravelState?.isFreeRoam&&worldTravelState.location?normalizeTravelLocation(worldTravelState.location):"";
     if(retryAtHome){currentAdventureLocation="Link's House";localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);}
-    if(!roamingLocation&&canonicalStoryLocation&&currentAdventureLocation!==canonicalStoryLocation){
+    if(!retryAtHome&&!roamingLocation&&canonicalStoryLocation&&currentAdventureLocation!==canonicalStoryLocation){
       currentAdventureLocation=canonicalStoryLocation;
       localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
     }
