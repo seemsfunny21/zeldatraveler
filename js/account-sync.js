@@ -302,7 +302,7 @@
       if(rememberDevice)rememberZeldaPlayer(data.player?.name||name);
       document.getElementById("zeldaPlayerPin").value="";
       renderZeldaAccount(data.player);
-      await initializeZeldaCloudState();
+      await initializeZeldaCloudState(action==="registerZeldaPlayer");
       renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
       await syncZeldaActivitySteps();
     }
