@@ -289,7 +289,7 @@ test('all 140 book choices obey the same step and Side Quest gates', () => {
   vm.runInContext(source.slice(start,end)+';globalThis.decide=getStoryAdvanceDecision;',ctx);
   const choices=[...book.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)];
   assert.equal(choices.length,140);
-  assert.equal(choices.filter(m=>/\(Side Quest\)/i.test(m[1])).length,17);
+  assert.equal(choices.filter(m=>/\(Side Quest\)/i.test(m[1])).length,18);
   for(const [index,match] of choices.entries()){
     const pending=/\(Side Quest\)/i.test(match[1]);
     const selected=pending?'2:pending:checklist:heart_05':'1';
@@ -583,7 +583,8 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
   const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
   const shovel=item('permanent_items','item_shovel');
   assert.equal(shovel.reward,'Shovel');
-  assert.equal(shovel.requires_event,'agahnim_first_defeated');
+  assert.equal(shovel.requires_event,undefined);
+  assert.equal(shovel.completes_event,'flute_boy_shovel_given');
   const flute=item('named_side_quests','quest_flute_boy');
   assert.equal(flute.requires_event,undefined);
   assert.equal(flute.completes_event,'flute_boy_event_completed');
