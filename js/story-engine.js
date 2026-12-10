@@ -23,14 +23,14 @@
   function getChapterTravelLocation(chapter,sectionIndex=0){
     const n=Number(chapter)||1;
     if(n===1) return sectionIndex>=5?"Sanctuary":sectionIndex===0?"Link's House":"Hyrule Castle";
-    return ({2:"Kakariko Village",3:"Desert of Mystery",4:"Death Mountain",5:"Hyrule Castle",6:"Dark World",7:"Great Swamp",8:"Skull Woods",9:"Village of Outcasts",10:"Ice Palace",11:"Misery Mire",12:"Death Mountain",13:"Ganon's Tower"})[n]||"";
+    return ({2:"Kakariko Village",3:"Desert of Mystery",4:"Death Mountain",5:"Hyrule Castle",6:"Hyrule Castle",7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Death Mountain",14:"Ganon's Tower"})[n]||"";
   }
 
   // Switch maps at the canonical story transition into the Dark World (chapter 6).
   function updateWorldMapForProgress(){
     const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
     const darkWorldLocations=["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Ice Palace","Misery Mire","Ganon's Tower"];
-    const darkWorld=worldTravelState?.isFreeRoam?darkWorldLocations.includes(worldTravelState.location):chapter>=6;
+    const darkWorld=worldTravelState?.isFreeRoam?darkWorldLocations.includes(worldTravelState.location):chapter>=7;
     const mapImage=document.getElementById("worldMapImage");
     if(mapImage){
       const nextSrc=darkWorld?"./images/darkmap.jpg":"./assets/zelda_map.jpg";
@@ -47,7 +47,7 @@
     let location=roamingLocation||canonicalStoryLocation||normalizeTravelLocation(currentAdventureLocation);
     if(!roamingLocation&&chapter===1) location=storySceneIndex===0?"Link's House":storySceneIndex>=5?"Sanctuary":"Hyrule Castle";
     if(!roamingLocation&&chapter===5) location=storySceneIndex===0?"Lost Woods":"Hyrule Castle";
-    const chapterLocations={6:"Palace of Darkness",7:"Great Swamp",8:"Skull Woods",9:"Village of Outcasts",10:"Ice Palace",11:"Misery Mire",12:"Death Mountain",13:"Ganon's Tower"};
+    const chapterLocations={7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Death Mountain",14:"Ganon's Tower"};
     if(darkWorld && !roamingLocation && (!location || location==="Dark World")) location=chapterLocations[chapter]||"Dark World";
     const mapPoints={
       "Link's House":[55,67],"Hyrule Castle":[51,52],"Sanctuary":[59,43],
@@ -106,7 +106,7 @@
     const choices=Array.isArray(scene?.choices)?scene.choices:[];
     if(!choices.length){panel.hidden=true;panel.innerHTML="";return;}
     const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
-    const choicePending=String(storyChoiceSelections[scene.id]||"").endsWith(":pending");
+    const choicePending=String(storyChoiceSelections[scene.id]||"").includes(":pending");
     panel.hidden=false;
     panel.innerHTML='<div class="story-choices-title">ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ</div>'+
       '<div class="story-choice-list">'+choices.map(choice=>'<button type="button" class="story-choice-btn'+(selected===choice.id?' selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">'+(selected===choice.id?'✓':'◇')+'</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+
@@ -136,7 +136,7 @@
     }
     if(current?.id===sceneId){
       renderStoryChoices(current);
-      const advanced=advanceStoryScene(false,true);
+      const advanced=advanceStoryScene(false);
       if(advanced){
         applyPendingZeldaActivitySteps();
         // Start the newly revealed story section at the top of the page.
@@ -196,7 +196,7 @@
     const stepsReady=target===0||storySceneSteps>=target;
     const choiceRequired=Array.isArray(scene.choices)&&scene.choices.length>0;
     const choiceValue=String(storyChoiceSelections[scene.id]||"");
-    const choiceMade=!choiceRequired||!!choiceValue&&!choiceValue.endsWith(":pending");
+    const choiceMade=!choiceRequired||!!choiceValue&&!choiceValue.includes(":pending");
     const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady)&&choiceMade;
     if(chapterComplete&&!completedChapters.has(Number(quest.chapter))){
       completedChapters.add(Number(quest.chapter));
@@ -264,7 +264,16 @@
     document.getElementById("nextQuestBtn").disabled=!isZeldaChapterUnlocked(activeQuestIndex+1);
     renderChapterAccessGate(scene);
   }
-  function advanceStoryScene(processPending=true,confirmedChoice=false){
+  function getStoryAdvanceDecision(state){
+    const target=Math.max(0,Number(state?.target)||0),progress=Math.max(0,Number(state?.progress)||0);
+    if(state?.recovery||state?.isLastScene)return {allowed:false,consume:0,reason:"blocked"};
+    if(state?.choiceRequired&&(!state?.selectedChoice||String(state.selectedChoice).includes(":pending")))return {allowed:false,consume:0,reason:"choice"};
+    if(state?.bossEncounter&&!state?.bossDefeated)return {allowed:false,consume:0,reason:"boss"};
+    if(progress<target)return {allowed:false,consume:0,reason:"steps"};
+    return {allowed:true,consume:target,reason:"ready"};
+  }
+
+  function advanceStoryScene(processPending=true){
     if(worldTravelState?.recovery){
       const status=document.getElementById("mapPositionStatus");
       if(status)status.textContent="Ο Link πρέπει πρώτα να επιστρέψει από το σπίτι του στην προηγούμενη περιοχή. Απαιτούνται 100 βήματα διαδρομής.";
@@ -274,17 +283,16 @@
     const quest=QUESTS[activeQuestIndex];
     const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     const current=scenes[storySceneIndex];
-    if(!current || current.final_scene) return false;
+    if(!current) return false;
     const requiredChoices=Array.isArray(current.choices)?current.choices:[];
     const selectedChoice=String(storyChoiceSelections[current.id]||"");
-    if(requiredChoices.length&&(!selectedChoice||selectedChoice.endsWith(":pending"))) return false;
     const target=getSceneStepTarget(current);
-    if(current.boss_encounter){
-      const boss=(BATTLE_DATA.bosses||[]).find(b=>b.id===current.boss_id) || bossForChapter(quest.chapter,current.boss_id);
-      if(!boss || !(battleState.defeatedBosses||[]).includes(boss.id) || storySceneSteps<target) return false;
-    } else if(target>0 && storySceneSteps<target && !confirmedChoice) return false;
-    if(storySceneIndex>=scenes.length-1) return false;
-    if(target>0 && !confirmedChoice) storySceneSteps=Math.max(0,storySceneSteps-target);
+    const encounterIds=Array.isArray(current.boss_ids)&&current.boss_ids.length?current.boss_ids:(current.boss_id?[current.boss_id]:[]);
+    const defeatedBosses=battleState.defeatedBosses||[];
+    const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
+    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene:current.final_scene||storySceneIndex>=scenes.length-1});
+    if(!decision.allowed)return false;
+    if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
     if(current.id){
       completedMissionSteps.add(current.id);
       localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
@@ -567,21 +575,21 @@
     });
     const headings=lines.map((line,index)=>({line:line.trim(),index}))
       .filter(item=>/^Ενότητα\s+\d+\.\d+:/i.test(item.line));
-    const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["kholdstare"],11:["vitreous"],12:["trinexx"],13:["agahnim_2","ganon"]};
+    const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["blind"],11:["kholdstare"],12:["vitreous"],13:["trinexx"],14:["agahnim_2","ganon"]};
     const rewardsBySection={
       "1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.5":["Big Key"],"1.6":["Zelda rescued"],
       "2.3":["Bow"],"2.5":["Pendant of Courage","Heart Container"],
       "3.1":["Book of Mudora"],"3.3":["Power Glove"],"3.5":["Pendant of Power","Heart Container"],
       "4.3":["Hookshot"],"4.5":["Pendant of Wisdom","Heart Container"],
-      "5.3":["Master Sword"],"5.5":["Dark World unlocked"],"6.3":["Magic Hammer"],"6.5":["Dark World unlocked"],
-      "7.3":["Silver Arrows"],"7.5":["Crystal 1","Heart Container"],"8.3":["Blue Mail"],"8.5":["Crystal 2","Heart Container"],
-      "9.3":["Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.3":["Red Mail"],"10.5":["Crystal 4","Heart Container"],
-      "11.3":["Cane of Somaria"],"11.5":["Crystal 5","Heart Container"],"12.3":["Mirror Shield"],"12.5":["Crystal 6","Heart Container","Zelda rescued"],
-      "13.3":["Silver Arrows","Golden Sword"],"13.5":["The End"]
+      "5.3":["Master Sword"],"5.5":["Dark World unlocked"],"6.5":["Dark World unlocked"],
+      "7.3":["Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.3":["Hookshot"],"8.5":["Crystal 2","Heart Container"],
+      "9.3":["Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.3":["Titan's Mitt"],"10.5":["Crystal 4","Heart Container"],
+      "11.3":["Blue Mail"],"11.5":["Crystal 5","Heart Container"],"12.3":["Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
+      "13.3":["Mirror Shield"],"13.5":["Crystal 7","Heart Container","Zelda rescued"],"14.3":["Red Mail","Silver Arrows","Golden Sword"],"14.5":["The End"]
     };
     const chapterOneImages={1:"images/chapter-01/1.png",2:"images/chapter-01/2.png",3:"images/chapter-01/3.png",4:"images/chapter-01/6.png",5:"images/chapter-01/8.png",6:"images/chapter-01/7.png"};
     const chapters=[];
-    for(let chapter=1;chapter<=13;chapter++){
+    for(let chapter=1;chapter<=14;chapter++){
       const group=headings.filter(item=>Number(item.line.match(/^Ενότητα\s+(\d+)/)[1])===chapter);
       if(!group.length) throw new Error("Λείπουν οι ενότητες του κεφαλαίου "+chapter+" από το βιβλίο.");
       const scenes=group.map((heading,index)=>{
@@ -653,4 +661,5 @@
   window.ZeldaTraveler.getBattleState=()=>JSON.parse(JSON.stringify(battleState));
   window.ZeldaTraveler.refreshWorldMap=()=>{updateWorldMapForProgress();};
   window.ZeldaTraveler.getStorySceneProgress=()=>({sceneIndex:storySceneIndex,steps:storySceneSteps});
+  window.ZeldaTraveler.getStoryAdvanceDecision=getStoryAdvanceDecision;
   window.ZeldaTraveler.getCurrentStoryScene=()=>{const q=QUESTS[activeQuestIndex];const s=q?STORY_SCENES.filter(x=>x.chapter===q.chapter)[Math.min(storySceneIndex,Math.max(0,STORY_SCENES.filter(x=>x.chapter===q.chapter).length-1))]:null;return s?JSON.parse(JSON.stringify(s)):null;};
