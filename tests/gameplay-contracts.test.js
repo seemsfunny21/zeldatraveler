@@ -235,12 +235,12 @@ test('the 14-chapter book, quest index and boss sequence are aligned', () => {
   const book=read('story/a_link_to_the_past.txt');
   const quests=json('data/quest_index_v2.json');
   const battle=json('data/battle_system_v1.json');
-  const chapters=[...book.matchAll(/^ΚΕΦΑΛΑΙΟ\\s+(\\d+):/gm)].map(m=>Number(m[1]));
+  const chapters=[...book.matchAll(/^ΚΕΦΑΛΑΙΟ\s+(\d+):/gm)].map(m=>Number(m[1]));
   assert.deepEqual(chapters,Array.from({length:14},(_,i)=>i+1));
   assert.equal(quests.main_quests.length,14);
   assert.deepEqual(quests.main_quests.map(q=>q.chapter),Array.from({length:14},(_,i)=>i+1));
   assert.match(book,/ΚΕΦΑΛΑΙΟ 10:.*THIEVES' TOWN/i);
-  assert.match(book,/Ενότητα 10\\.5:.*Blind/i);
+  assert.match(book,/Ενότητα 10\.5:.*Blind/i);
   assert.ok(quests.main_quests.find(q=>q.chapter===10).major_items.includes("Titan's Mitt"));
   assert.equal(battle.bosses.find(b=>b.id==='blind').chapter,10);
   assert.deepEqual(quests.main_quests.slice(6,13).map(q=>q.boss_sequence?.[0]),['helmasaur_king','arrghus','mothula','blind','kholdstare','vitreous','trinexx']);
@@ -250,13 +250,13 @@ test('the 14-chapter book, quest index and boss sequence are aligned', () => {
 test('story item rewards follow their correct dungeon chapters', () => {
   const book=read('story/a_link_to_the_past.txt');
   const engine=read('js/story-engine.js');
-  assert.match(book,/Ενότητα 7\\.3: Το Μαγικό Σφυρί/);
-  assert.match(book,/Ενότητα 8\\.3: Ο Γάντζος/);
-  assert.match(book,/Ενότητα 10\\.3: Τα Γάντια του Τιτάνα/);
-  assert.match(book,/Ενότητα 11\\.3: Ο Μπλε Χιτώνας/);
-  assert.match(book,/Ενότητα 12\\.3: Το Μαγικό Μπαστούνι της Σομάρια|Ενότητα 12\\.3:/);
-  assert.match(engine,/"13\\.5":\\["Crystal 7"/);
-  assert.match(engine,/"14\\.5":\\["The End"/);
+  assert.match(book,/Ενότητα 7\.3: Το Μαγικό Σφυρί/);
+  assert.match(book,/Ενότητα 8\.3: Ο Γάντζος/);
+  assert.match(book,/Ενότητα 10\.3: Τα Γάντια του Τιτάνα/);
+  assert.match(book,/Ενότητα 11\.3: Ο Μπλε Χιτώνας/);
+  assert.match(book,/Ενότητα 12\.3: Το Μαγικό Μπαστούνι της Σομάρια|Ενότητα 12\.3:/);
+  assert.match(engine,/"13\.5":\["Crystal 7"/);
+  assert.match(engine,/"14\.5":\["The End"/);
 });
 
 test('story advancement cannot bypass steps, pending choices, bosses or recovery', () => {
@@ -284,11 +284,11 @@ test('all 140 book choices obey the same step and Side Quest gates', () => {
   for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
   const ctx=vm.createContext({});
   vm.runInContext(source.slice(start,end)+';globalThis.decide=getStoryAdvanceDecision;',ctx);
-  const choices=[...book.matchAll(/^\\s*\\d+\\.\\s*(.+?)\\s*$/gm)];
+  const choices=[...book.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)];
   assert.equal(choices.length,140);
-  assert.equal(choices.filter(m=>/\\(Side Quest\\)/i.test(m[1])).length,15);
+  assert.equal(choices.filter(m=>/\(Side Quest\)/i.test(m[1])).length,15);
   for(const [index,match] of choices.entries()){
-    const pending=/\\(Side Quest\\)/i.test(match[1]);
+    const pending=/\(Side Quest\)/i.test(match[1]);
     const selected=pending?'2:pending:checklist:heart_05':'1';
     assert.equal(ctx.decide({target:5000,progress:4999,choiceRequired:true,selectedChoice:selected,bossEncounter:false,bossDefeated:false}).allowed,false,'choice '+(index+1)+' bypassed steps');
     assert.equal(ctx.decide({target:5000,progress:5000,choiceRequired:true,selectedChoice:selected,bossEncounter:false,bossDefeated:false}).allowed,!pending,'pending choice '+(index+1)+' should wait');
@@ -305,7 +305,7 @@ test('a pending Side Quest resolves only after its exact selected mission comple
     throw new Error('Unclosed '+signature);
   };
   const vm=require('node:vm'),ctx=vm.createContext({});
-  vm.runInContext(extract('function bindPendingStoryChoiceToSideQuest(')+'\\n'+extract('function isMatchingPendingSideQuest(')+';globalThis.api={bind:bindPendingStoryChoiceToSideQuest,match:isMatchingPendingSideQuest};',ctx);
+  vm.runInContext(extract('function bindPendingStoryChoiceToSideQuest(')+'\n'+extract('function isMatchingPendingSideQuest(')+';globalThis.api={bind:bindPendingStoryChoiceToSideQuest,match:isMatchingPendingSideQuest};',ctx);
   const bound=ctx.api.bind('2:pending','checklist','heart_05');
   assert.equal(bound,'2:pending:checklist:heart_05');
   assert.equal(ctx.api.match(bound,'checklist','heart_05'),true);
@@ -315,8 +315,8 @@ test('a pending Side Quest resolves only after its exact selected mission comple
 
 test('the campaign cap and 30-day final unlock remain unchanged', () => {
   const steps=read('js/activity-steps.js'),game=read('js/game-state.js'),quest=read('js/quests-inventory.js');
-  assert.match(steps,/Math\\.min\\(360000/);
-  assert.match(game,/chapter >= 14 && getCampaignDayNumber\\(\\) < 30/);
+  assert.match(steps,/Math\.min\(360000/);
+  assert.match(game,/chapter >= 14 && getCampaignDayNumber\(\) < 30/);
   assert.match(quest,/chapter>=14/);
 });
 
