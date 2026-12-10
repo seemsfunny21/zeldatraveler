@@ -452,7 +452,7 @@
         });
       });
     });
-    const reminderChecklistGroups = new Set(["bottles","magic_medallions","equipment_upgrades","heart_containers","named_side_quests"]);
+    const reminderChecklistGroups = new Set(["magic_medallions","equipment_upgrades","heart_containers"]);
     (QUEST_DATA.optional_checklist||[]).forEach(group=>{
       if(!reminderChecklistGroups.has(group.id))return;
       (group.items||[]).forEach(item=>{
