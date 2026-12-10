@@ -45,7 +45,7 @@
 
     const bookScenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
     const bookTitle=bookScenes[0]?.chapter_title||quest.banner;
-    stepsDisplay.textContent = "—";
+    stepsDisplay.textContent = Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)).toLocaleString("el-GR");
     goalDisplay.textContent = getZeldaDisplayName();
     stageDisplay.textContent = String(quest.chapter).padStart(2, "0");
     questBannerText.textContent = bookTitle;
