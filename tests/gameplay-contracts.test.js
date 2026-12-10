@@ -550,6 +550,8 @@ test('a committed story choice can be cleared without deleting side-quest progre
   const engine=read('js/story-engine.js');
   assert.match(engine,/data-clear-story-choice/);
   assert.match(engine,/delete storyChoiceSelections\[sceneId\]/);
-  assert.match(engine,/sideQuestProgressById/);
+  const inventory=read("js/quests-inventory.js");
+  assert.match(inventory,/sideQuestProgressById\[key\]/);
+  assert.doesNotMatch(engine,/sideQuestProgressById\s*=\s*\{\}/);
   assert.match(engine,/zeldaTravelerActiveSideQuestId/);
 });
