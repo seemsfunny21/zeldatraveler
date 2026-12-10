@@ -37,7 +37,7 @@ test('unverified legacy map percentages are not presented as canonical coordinat
 
 test('new gameplay systems are included in versioned local and cloud state', () => {
   const game = read('js/game-state.js');
-  assert.match(game, /schemaVersion:\s*7/);
+  assert.match(game, /schemaVersion:\s*8/);
   for (const key of ['bonusEquipmentState', 'dailyAdventureState', 'worldTravelState', 'battleState']) {
     assert.ok(game.includes(key), `Missing persisted game-state key: ${key}`);
   }
@@ -318,4 +318,25 @@ test('the campaign cap and 30-day final unlock remain unchanged', () => {
   assert.match(steps,/Math\\.min\\(360000/);
   assert.match(game,/chapter >= 14 && getCampaignDayNumber\\(\\) < 30/);
   assert.match(quest,/chapter>=14/);
+});
+
+test('schema 7 player saves migrate chapter indices and completed story scenes without losing progress', () => {
+  const source=read('js/game-state.js');
+  const start=source.indexOf('function migrateZeldaChapterProgress('),open=source.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  const vm=require('node:vm'),ctx=vm.createContext({});
+  vm.runInContext(source.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
+  const old={schemaVersion:7,chapter:13,activeQuestIndex:12,completedChapters:[1,9,10,11,12,13],completedMissionSteps:['book_ch10_sec_02','book_ch13_sec_05','ch01_step_17'],storyChoiceSelections:{book_ch10_sec_02:'2:pending',book_ch13_sec_05:'1'},battleState:{retryChapter:13}};
+  const next=ctx.migrate(old);
+  assert.equal(next.schemaVersion,8);
+  assert.equal(next.chapter,14);
+  assert.equal(next.activeQuestIndex,13);
+  assert.deepEqual(Array.from(next.completedChapters),[1,9,11,12,13,14]);
+  assert.deepEqual(Array.from(next.completedMissionSteps),['book_ch11_sec_02','book_ch14_sec_05','ch01_step_17']);
+  assert.equal(next.storyChoiceSelections.book_ch11_sec_02,'2:pending');
+  assert.equal(next.storyChoiceSelections.book_ch14_sec_05,'1');
+  assert.equal(next.battleState.retryChapter,14);
+  assert.equal(ctx.migrate(next),next,'schema 8 saves are not shifted twice');
 });
