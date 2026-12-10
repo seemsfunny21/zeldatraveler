@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "status": "IMPLEMENTATION_BASELINE",
+  "design_principles": {
+    "primary_goal": "Encourage sustainable real-world walking through positive rewards and exploration.",
+    "story_integrity": "Permanent story progression and canonical key items are never removed by inactivity.",
+    "optional_content": "Side quests can be skipped and resumed later without consuming or losing a campaign day.",
+    "fairness": "Never erase earned story progress because of inactivity, random encounters, sync errors, or app closure.",
+    "canon": "Keep the 1991 SNES A Link to the Past story and item sequence separate from application-only game mechanics."
+  },
+  "campaign": {
+    "minimum_active_days": 30,
+    "daily_goal_source": "user_adaptive",
+    "adaptive_history_days": 7,
+    "adaptive_target_update": "gradual",
+    "daily_goal_success_prevents_decay": true,
+    "side_quests_consume_campaign_days": false,
+    "side_quest_travel_consumes_campaign_days": false,
+    "side_quest_progress_is_independent": true,
+    "resume_incomplete_side_quests": true
+  },
+  "motivation": {
+    "bonus_thresholds_percent": [
+      15,
+      20,
+      25,
+      40
+    ],
+    "bonus_rewards_are_optional": true,
+    "bonus_rewards_never_block_main_story": true,
+    "rare_upgrades_require_motivation_challenges": true,
+    "first_unlock_and_recovery_have_separate_costs": true,
+    "recovery_may_be_easier_than_first_unlock": true,
+    "bonus_step_rewards": {
+      "15": "Unlock one optional Dark Path decision",
+      "20": "Increase maximum bomb capacity by 5 up to 50",
+      "25": "Increase maximum arrow capacity by 5 up to 70",
+      "40": "Acquire or re-earn Traveler's Charm (up to tier 3); if capped, Golden Bee or 20 Rupees"
+    },
+    "reward_claims": "Each milestone reward is granted once per player per date; the daily state prevents repeated claims on sync refresh."
+  },
+  "equipment_wear": {
+    "enabled": true,
+    "visible_in_inventory": true,
+    "track_each_upgrade_independently": true,
+    "wear_starts_after_consecutive_inactive_days": 3,
+    "successful_daily_goal_pauses_wear": true,
+    "wear_is_gradual": true,
+    "zero_durability_downgrades_one_upgrade_tier": true,
+    "base_story_items_are_permanent": true,
+    "durability_percent_per_item_is_configured_in_equipment_catalog": true,
+    "exact_decay_rate": null,
+    "note": "The decay rate and per-item lifetimes must be play-tested before enabling automatic degradation in production."
+  },
+  "dark_path": {
+    "enabled": true,
+    "offer_after_daily_main_objective": true,
+    "requires_explicit_player_choice": true,
+    "uses_bonus_steps": true,
+    "possible_outcomes": [
+      "restore_lowest_durability_upgrade",
+      "find_rupees",
+      "find_rare_item",
+      "discover_optional_npc_quest",
+      "random_encounter",
+      "trap_without_reward",
+      "no_discovery"
+    ],
+    "restore_target": "lowest_durability_eligible_upgrade",
+    "successful_restore_sets_durability_percent": 100,
+    "failure_must_not_erase_daily_step_credit": true,
+    "side_path_does_not_consume_campaign_day": true,
+    "outcomes": [
+      "restore the eligible bonus upgrade with the lowest durability to 100%",
+      "20 Rupees",
+      "Golden Bee in an empty bottle; if unavailable, an empty Bottle or 20 Rupees",
+      "optional NPC delivery side quest to Kakariko",
+      "random travel enemy encounter",
+      "trap with no reward"
+    ],
+    "outcome_weights_status": "PROVISIONAL_EQUAL_WEIGHT_BALANCE_TEST",
+    "failed_outcome": "No steps, story progress, hearts or Rupees are removed by a trap."
+  },
+  "combat": {
+    "encounters_can_happen_on_verified_travel_edges": true,
+    "outcome_uses_hearts_equipment_and_enemy_difficulty": true,
+    "player_can_choose_fight_or_retreat": true,
+    "consumables_can_affect_outcome": true,
+    "death_returns_link_home": true,
+    "death_return_trip_campaign_day_cost": 1,
+    "completed_story_progress_is_preserved": true,
+    "encounters_must_not_be_unwinnable_by_design": true
+  },
+  "economy": {
+    "rupees_are_persistent_player_currency": true,
+    "shops_are_location_specific": true,
+    "shop_catalog_is_data_driven": true,
+    "consumables_can_be_purchased": true,
+    "treasures_can_be_sold_where_supported_by_canon": true,
+    "story_critical_items_are_not_shop_locked": true,
+    "shops": "SNES_1991_SHOP_CATALOG",
+    "price_source": "Official Nintendo SNES instruction manual and cross-checked SNES shop reference",
+    "features": [
+      "location-specific stock",
+      "rupee wallet",
+      "empty-bottle checks",
+      "potion use",
+      "bomb and arrow capacity",
+      "chapter-gated Super Bomb"
+    ],
+    "persistence": "battleState in local guest save and authenticated cloud snapshot",
+    "balance_note": "Canonical SNES prices retained; the application has not yet implemented a complete magic-combat meter.",
+    "shop_catalog": "data/shop_catalog_v1.json",
+    "shop_runtime": "js/town-services.js",
+    "location_aware_shops": true,
+    "empty_bottle_required_for_bottled_goods": true,
+    "magic_power_state": true,
+    "consumable_capacity": {
+      "bottles": 4,
+      "bombs": 30,
+      "arrows": 30
+    }
+  },
+  "world_map": {
+    "worlds": [
+      "light",
+      "dark"
+    ],
+    "link_marker_uses_current_story_or_travel_node": true,
+    "world_switch_uses_story_flags_and_verified_transitions": true,
+    "route_geometry_requires_verified_map_nodes_and_connections": true,
+    "real_world_steps_are_not_real_world_geolocation": true,
+    "unverified_coordinates_must_not_be_guessed": true,
+    "travel_runtime": "js/world-travel.js",
+    "route_step_cost": 2000,
+    "free_roam_destinations": [
+      "Kakariko Village",
+      "Eastern Hyrule",
+      "Village of Outcasts",
+      "Dark World"
+    ],
+    "story_progress_cost": "NONE",
+    "travel_progress": "Independent from main-story progress; accumulates across dates and persists to guest/cloud state.",
+    "verified_map_coordinates_only": true,
+    "node_data": "data/world_map_nodes_v1.json",
+    "node_loader": "js/world-map-nodes.js",
+    "travel_destinations": [
+      "Link's House",
+      "Hyrule Castle",
+      "Sanctuary",
+      "Kakariko Village",
+      "Eastern Hyrule",
+      "Desert of Mystery",
+      "Death Mountain",
+      "Lost Woods",
+      "Dark World",
+      "Palace of Darkness",
+      "Great Swamp",
+      "Skull Woods",
+      "Village of Outcasts",
+      "Ice Palace",
+      "Misery Mire",
+      "Ganon's Tower"
+    ],
+    "coordinate_status": "LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED",
+    "legacy_coordinate_note": "These positions are retained for continuity and extracted into a dedicated data file. They are not represented as independently verified SNES coordinates; replace them only after checking against a verified map image."
+  },
+  "narrative": {
+    "format": "illustrated_interactive_storybook",
+    "each_section_is_a_mission": true,
+    "choice_result_is_shown_in_story_context": true,
+    "side_quest_result_describes_actual_rewards_and_events": true,
+    "images_are_full_width_above_story_text": true,
+    "npc_requests_are_optional_side_quests": true,
+    "main_story_follows_snes_1991_canon": true
+  },
+  "persistence": {
+    "guest_local_progress": true,
+    "authenticated_cloud_progress": true,
+    "cloud_state_includes_equipment_durability": true,
+    "cloud_state_includes_economy_and_shop_inventory": true,
+    "cloud_state_includes_active_encounter_and_route": true,
+    "schema_versioned_migrations_required": true,
+    "conflict_resolution_must_not_silently_overwrite_newer_progress": true
+  },
+  "architecture": {
+    "story_content": "data/storybook_v*.json",
+    "side_quests_and_npcs": "data/side_quests_v*.json",
+    "equipment_and_durability": "data/equipment_v*.json",
+    "shops_and_prices": "data/shops_v*.json",
+    "enemies_and_encounters": "data/enemies_v*.json",
+    "combat_rules": "data/battle_system_v*.json",
+    "map_nodes_and_routes": "data/world_map_manifest_v*.json",
+    "global_game_rules": "data/gameplay_rules_v1.json",
+    "runtime_modules_are_separated_by_system": true,
+    "modules": [
+      "js/town-services.js",
+      "data/shop_catalog_v1.json",
+      "js/world-map-nodes.js",
+      "data/world_map_nodes_v1.json"
+    ]
+  },
+  "encounters": {
+    "runtime": "js/world-travel.js",
+    "catalog": "data/travel_encounters_v1.json",
+    "chance_percent": 20,
+    "chance_status": "PROVISIONAL_APPLICATION_BALANCE",
+    "combat_inputs": [
+      "current hearts",
+      "enemy difficulty",
+      "sword",
+      "shield",
+      "bow",
+      "optional bomb"
+    ],
+    "retreat": "Return to route origin without losing steps or story progress.",
+    "defeat": "Return to Link's House; preserve completed story and items; 100-step return route to the prior destination.",
+    "reward_currency_denominations": [
+      1,
+      5,
+      20
+    ],
+    "magic_cost": 20,
+    "magic_bonus_percent": 25,
+    "note": "Magic weapon attacks consume the app magic meter; cost and bonus are provisional playtest values."
+  },
+  "equipment": {
+    "wear_rate_status": "PROVISIONAL_PLAYTEST",
+    "wear_percent_per_inactive_day": 5,
+    "bonus_upgrade_catalog": "data/equipment_v1.json",
+    "application_bonus_item": "Traveler's Charm",
+    "permanent_story_items_never_decay": true
+  }
+}

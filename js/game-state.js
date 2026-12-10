@@ -22,6 +22,23 @@
   const completedOptionalSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedOptionalSteps") || "[]"));
   const completedChapters = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedChapters") || "[]").map(Number));
   const completedStoryEvents = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedStoryEvents") || "[]"));
+  // Application-only equipment upgrades are separate from permanent SNES story items.
+  let bonusEquipmentState = {};
+  try {
+    const savedEquipment = JSON.parse(localStorage.getItem("zeldaTravelerBonusEquipmentV1") || "{}");
+    if (savedEquipment && typeof savedEquipment === "object" && !Array.isArray(savedEquipment)) bonusEquipmentState = savedEquipment;
+  } catch (_) { bonusEquipmentState = {}; }
+  // Per-day bonus milestones and optional Dark Path results.
+  let dailyAdventureState = {};
+  try {
+    const savedDailyAdventure = JSON.parse(localStorage.getItem("zeldaTravelerDailyAdventureV1") || "{}");
+    if (savedDailyAdventure && typeof savedDailyAdventure === "object" && !Array.isArray(savedDailyAdventure)) dailyAdventureState = savedDailyAdventure;
+  } catch (_) { dailyAdventureState = {}; }
+  let worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
+  try {
+    const savedWorldTravel = JSON.parse(localStorage.getItem("zeldaTravelerWorldTravelV1") || "{}");
+    if (savedWorldTravel && typeof savedWorldTravel === "object" && !Array.isArray(savedWorldTravel)) worldTravelState = Object.assign(worldTravelState,savedWorldTravel);
+  } catch (_) { worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null}; }
 
   const ZELDA_GUEST_STATE_KEY = "zeldaTravelerGuestProgressV1";
   let zeldaCloudVersion = 0;
@@ -38,7 +55,9 @@
     if (index >= QUESTS.length) return false;
     const chapter = Number(QUESTS[index]?.chapter) || index + 1;
     // The final chapter is deliberately held until the 30th calendar day.
-    if (chapter >= 13 && getCampaignDayNumber() < 30) return false;
+    if (chapter >= 14 && getCampaignDayNumber() < 30) return false;
+    const unlockEvents=Array.isArray(QUESTS[index]?.unlock_events)?QUESTS[index].unlock_events:[];
+    if(!unlockEvents.every(eventId=>hasZeldaStoryEvent(eventId)))return false;
     for (let required = 1; required < chapter; required++) {
       if (!completedChapters.has(required)) return false;
     }
@@ -48,9 +67,8 @@
     zelda_delivered_to_sanctuary: "book_ch01_sec_06",
     desert_palace_first_section: "book_ch03_sec_01",
     master_sword_claimed: "book_ch05_sec_03",
-    turtle_rock_region_reached: "book_ch12_sec_01",
-    turtle_rock_outer_ledge_reached: "book_ch12_sec_02",
-    mushroom_delivered: "ch01_step_17"
+    turtle_rock_region_reached: "book_ch13_sec_01",
+    turtle_rock_outer_ledge_reached: "book_ch13_sec_02",
   };
   function isDerivedZeldaStoryEvent(eventId) {
     return Object.prototype.hasOwnProperty.call(storyEventMissionMap, eventId) || /^boss_.+_defeated$/.test(eventId);
@@ -68,11 +86,13 @@
     const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
     const sceneIndex = storySceneIndex;
     return {
-      schemaVersion: 3,
+      schemaVersion: 9,
       chapter,
       activeQuestIndex,
       storySceneIndex: Math.max(0, Number(sceneIndex) || 0),
       storySceneSteps: Math.max(0, Number(storySceneSteps) || 0),
+      storySceneStepMultiplier: Number.isFinite(Number(storySceneStepMultiplier)) && Number(storySceneStepMultiplier) > 0
+        ? Math.max(0.2, Math.min(2.4, Number(storySceneStepMultiplier))) : null,
       campaignStartDate: campaignStartDate || zeldaLocalDate(),
       walkingDates: JSON.parse(JSON.stringify(zeldaWalkingDates)),
       activeSideQuestId,
@@ -82,6 +102,9 @@
       currentAdventureLocation,
       storyChoiceSelections: JSON.parse(JSON.stringify(storyChoiceSelections)),
       battleState: JSON.parse(JSON.stringify(battleState)),
+      bonusEquipmentState: JSON.parse(JSON.stringify(bonusEquipmentState)),
+      dailyAdventureState: JSON.parse(JSON.stringify(dailyAdventureState)),
+      worldTravelState: JSON.parse(JSON.stringify(worldTravelState)),
       unlockedItems: [...unlockedItemNames],
       completedMissionSteps: [...completedMissionSteps],
       completedOptionalSteps: [...completedOptionalSteps],
@@ -89,12 +112,49 @@
       completedStoryEvents: [...completedStoryEvents],
       activityApplied: {
         byDate: JSON.parse(JSON.stringify(zeldaAppliedByDate)),
-        resetBaselineByDate: JSON.parse(JSON.stringify(zeldaResetBaselineByDate))
+        resetBaselineByDate: JSON.parse(JSON.stringify(zeldaResetBaselineByDate)),
+        storyAdvancedByDate: JSON.parse(JSON.stringify(zeldaStoryAdvancedByDate)),
+        sideQuestOnlyDates: JSON.parse(JSON.stringify(zeldaSideQuestOnlyDates))
       }
     };
   }
+  function migrateZeldaChapterProgress(state){
+    if(!state||typeof state!=="object")return state;
+    const version=Number(state.schemaVersion)||0;
+    if(version>=9)return state;
+    const next={...state};
+    if(version<8){
+      const shiftChapter=value=>{
+        const number=Number(value);
+        return Number.isFinite(number)&&number>=10?number+1:value;
+      };
+      if(Number.isFinite(Number(next.chapter)))next.chapter=shiftChapter(next.chapter);
+      const oldIndex=Math.max(0,Math.floor(Number(next.activeQuestIndex)||0));
+      if(oldIndex>=9)next.activeQuestIndex=oldIndex+1;
+      if(Array.isArray(next.completedChapters)){
+        next.completedChapters=[...new Set(next.completedChapters.map(value=>Number(shiftChapter(value))).filter(Number.isFinite))];
+      }
+      const shiftSceneId=value=>String(value).replace(/^book_ch(1[0-3])_/,(match,chapter)=>"book_ch"+String(Number(chapter)+1).padStart(2,"0")+"_");
+      if(Array.isArray(next.completedMissionSteps))next.completedMissionSteps=next.completedMissionSteps.map(shiftSceneId);
+      if(next.storyChoiceSelections&&typeof next.storyChoiceSelections==="object"&&!Array.isArray(next.storyChoiceSelections)){
+        next.storyChoiceSelections=Object.fromEntries(Object.entries(next.storyChoiceSelections).map(([id,value])=>[shiftSceneId(id),value]));
+      }
+      if(next.battleState&&typeof next.battleState==="object"&&Number(next.battleState.retryChapter)>=10){
+        next.battleState={...next.battleState,retryChapter:Number(next.battleState.retryChapter)+1};
+      }
+    }
+    const unlocked=Array.isArray(next.unlockedItems)?next.unlockedItems:[];
+    if(unlocked.some(item=>String(item).toLowerCase()==="magic mirror"||String(item).toLowerCase()==="magic_mirror")){
+      const events=Array.isArray(next.completedStoryEvents)?next.completedStoryEvents:[];
+      next.completedStoryEvents=[...new Set([...events,"old_man_route_completed"])];
+    }
+    next.schemaVersion=9;
+    return next;
+  }
+
   function writeZeldaGameState(state) {
     if (!state || typeof state !== "object") return;
+    state=migrateZeldaChapterProgress(state);
     applyingZeldaCloudState = true;
     try {
       const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
@@ -102,6 +162,10 @@
       activeQuestIndex = Math.min(QUESTS.length - 1, requestedIndex);
       storySceneIndex = Math.max(0, Math.floor(Number(state.storySceneIndex) || 0));
       storySceneSteps = Math.max(0, Math.floor(Number(state.storySceneSteps) || 0));
+      storySceneStepMultiplier = Number.isFinite(Number(state.storySceneStepMultiplier)) && Number(state.storySceneStepMultiplier) > 0
+        ? Math.max(0.2, Math.min(2.4, Number(state.storySceneStepMultiplier))) : null;
+      if (storySceneStepMultiplier === null) localStorage.removeItem("zeldaTravelerStorySceneStepMultiplier");
+      else localStorage.setItem("zeldaTravelerStorySceneStepMultiplier", String(storySceneStepMultiplier));
       campaignStartDate = /^\d{4}-\d{2}-\d{2}$/.test(String(state.campaignStartDate || "")) ? String(state.campaignStartDate) : (campaignStartDate || zeldaLocalDate());
       localStorage.setItem("zeldaTravelerCampaignStartDate", campaignStartDate);
       zeldaWalkingDates = state.walkingDates && typeof state.walkingDates === "object" && !Array.isArray(state.walkingDates)
@@ -125,11 +189,21 @@
       if (state.battleState && typeof state.battleState === "object") {
         battleState = {
           hearts: Math.max(1, Math.min(20, Number(state.battleState.hearts) || 3)),
+          maxHearts: Math.max(3, Math.min(20, Number(state.battleState.maxHearts) || Number(state.battleState.hearts) || 3)),
           fairies: Math.max(0, Math.min(4, Number(state.battleState.fairies) || 0)),
           usedFairies: Math.max(0, Number(state.battleState.usedFairies) || 0),
           heartPieces: Math.max(0, Math.min(3, Number(state.battleState.heartPieces) || 0)),
           bottles: Math.max(0, Math.min(4, Number(state.battleState.bottles) || 0)),
           rupees: Math.max(0, Number(state.battleState.rupees) || 0),
+          magicPower: Math.max(0, Math.min(100, Number(state.battleState.magicPower ?? 100))),
+          maxMagic: Math.max(1, Math.min(100, Number(state.battleState.maxMagic) || 100)),
+          potions: Object.fromEntries(["red","green","blue"].map(key=>[key,Math.max(0,Math.min(4,Number(state.battleState.potions?.[key])||0))])),
+          maxBombs: Math.max(10,Math.min(50,Number(state.battleState.maxBombs)||10)),
+          bombs: Math.max(0,Math.min(Math.max(10,Math.min(50,Number(state.battleState.maxBombs)||10)),Number(state.battleState.bombs)||0)),
+          maxArrows: Math.max(30,Math.min(70,Number(state.battleState.maxArrows)||30)),
+          arrows: Math.max(0,Math.min(Math.max(30,Math.min(70,Number(state.battleState.maxArrows)||30)),Number(state.battleState.arrows)||0)),
+          bees: Math.max(0,Math.min(4,Number(state.battleState.bees)||0)),
+          goldenBees: Math.max(0,Math.min(1,Number(state.battleState.goldenBees)||0)),
           defeatedBosses: Array.isArray(state.battleState.defeatedBosses) ? state.battleState.defeatedBosses.filter(x => typeof x === "string") : [],
           retryFromHome: !!state.battleState.retryFromHome,
           deferred: !!state.battleState.deferred,
@@ -141,6 +215,49 @@
         target.clear();
         if (Array.isArray(values)) values.filter(x => typeof x === "string").forEach(x => target.add(x));
       };
+      bonusEquipmentState = state.bonusEquipmentState && typeof state.bonusEquipmentState === "object" && !Array.isArray(state.bonusEquipmentState)
+        ? Object.fromEntries(Object.entries(state.bonusEquipmentState).filter(([id,item]) =>
+            typeof id === "string" && item && typeof item === "object" &&
+            Number.isFinite(Number(item.tier)) && Number(item.tier) >= 0 &&
+            Number.isFinite(Number(item.durability)) && Number(item.durability) >= 0 && Number(item.durability) <= 100
+          ).map(([id,item]) => [id, {
+            name: String(item.name || id).slice(0, 80),
+            tier: Math.max(0, Math.floor(Number(item.tier))),
+            durability: Math.max(0, Math.min(100, Number(item.durability))),
+            wearPercentPerInactiveDay: Number.isFinite(Number(item.wearPercentPerInactiveDay)) && Number(item.wearPercentPerInactiveDay) > 0 ? Number(item.wearPercentPerInactiveDay) : null,
+            lastGoalDate: /^\d{4}-\d{2}-\d{2}$/.test(String(item.lastGoalDate || "")) ? String(item.lastGoalDate) : "",
+            lastProcessedDate: /^\d{4}-\d{2}-\d{2}$/.test(String(item.lastProcessedDate || "")) ? String(item.lastProcessedDate) : ""
+          }]))
+        : {};
+      localStorage.setItem("zeldaTravelerBonusEquipmentV1", JSON.stringify(bonusEquipmentState));
+      dailyAdventureState = state.dailyAdventureState && typeof state.dailyAdventureState === "object" && !Array.isArray(state.dailyAdventureState)
+        ? Object.fromEntries(Object.entries(state.dailyAdventureState).filter(([date,day]) =>
+            /^\d{4}-\d{2}-\d{2}$/.test(date) && day && typeof day === "object" && !Array.isArray(day)
+          ).map(([date,day]) => [date, {
+            earnedSteps: Math.max(0, Math.min(100000, Math.floor(Number(day.earnedSteps) || 0))),
+            goalSteps: Math.max(1, Math.min(50000, Math.floor(Number(day.goalSteps) || 5000))),
+            bonusPercent: Math.max(0, Math.min(1000, Number(day.bonusPercent) || 0)),
+            unlockedMilestones: Array.isArray(day.unlockedMilestones) ? day.unlockedMilestones.filter(x => [15,20,25,40].includes(Number(x))).map(Number) : [],
+            darkPathStatus: ["locked","available","resolved"].includes(day.darkPathStatus) ? day.darkPathStatus : "locked",
+            darkPathResult: typeof day.darkPathResult === "string" ? day.darkPathResult.slice(0,240) : ""
+          }]))
+        : {};
+      localStorage.setItem("zeldaTravelerDailyAdventureV1", JSON.stringify(dailyAdventureState));
+      const travel = state.worldTravelState && typeof state.worldTravelState === "object" && !Array.isArray(state.worldTravelState) ? state.worldTravelState : {};
+      const allowedTravelLocations = ["Link's House","Hyrule Castle","Sanctuary","Kakariko Village","Eastern Hyrule","Desert of Mystery","Death Mountain","Lost Woods","Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Ice Palace","Misery Mire","Ganon's Tower","Magic Shop","Bomb Shop","Pyramid Shop"];
+      worldTravelState = {
+        isFreeRoam: !!travel.isFreeRoam,
+        location: allowedTravelLocations.includes(travel.location) ? travel.location : "",
+        route: travel.route && typeof travel.route === "object" && allowedTravelLocations.includes(travel.route.to) && allowedTravelLocations.includes(travel.route.from)
+          ? {from:travel.route.from,to:travel.route.to,required:Math.max(1,Math.min(20000,Math.floor(Number(travel.route.required)||2000))),progress:Math.max(0,Math.min(20000,Math.floor(Number(travel.route.progress)||0))),startedDate:/^\d{4}-\d{2}-\d{2}$/.test(String(travel.route.startedDate||""))?String(travel.route.startedDate):""}
+          : null,
+        lastProcessedByDate: travel.lastProcessedByDate && typeof travel.lastProcessedByDate === "object" ? Object.fromEntries(Object.entries(travel.lastProcessedByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))])) : {},
+        pendingEncounter: travel.pendingEncounter && typeof travel.pendingEncounter === "object" ? {id:String(travel.pendingEncounter.id||"").slice(0,80),name:String(travel.pendingEncounter.name||"").slice(0,80),difficulty:Math.max(1,Math.min(5,Math.floor(Number(travel.pendingEncounter.difficulty)||1))),world:travel.pendingEncounter.world==="dark"?"dark":"light",origin:String(travel.pendingEncounter.origin||"").slice(0,80),destination:String(travel.pendingEncounter.destination||"").slice(0,80)} : null,
+        encounterHistory: Array.isArray(travel.encounterHistory) ? travel.encounterHistory.slice(-100).map(x=>String(x).slice(0,120)) : [],
+        recovery: travel.recovery && typeof travel.recovery === "object" && allowedTravelLocations.includes(travel.recovery.destination) ? {destination:travel.recovery.destination,required:100,progress:Math.max(0,Math.min(100,Math.floor(Number(travel.recovery.progress)||0)))} : null,
+        npcSideQuest: travel.npcSideQuest && typeof travel.npcSideQuest === "object" && ["offered","accepted","completed"].includes(travel.npcSideQuest.status) ? {status:travel.npcSideQuest.status,destination:"Kakariko Village",reward:20,required:2000} : null
+      };
+      localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
       replaceSet(unlockedItemNames, state.unlockedItems);
       replaceSet(completedMissionSteps, state.completedMissionSteps);
       replaceSet(completedOptionalSteps, state.completedOptionalSteps);
@@ -156,8 +273,8 @@
       localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
       localStorage.setItem("zeldaTravelerStorySceneIndex", String(storySceneIndex));
       localStorage.setItem("zeldaTravelerStorySceneSteps", String(storySceneSteps));
-      localStorage.setItem("zeldaTravelerUnlockedItems", JSON.stringify([...unlockedItemNames]));queueGameStateSave();
-      localStorage.setItem("zeldaTravelerCompletedMissionSteps", JSON.stringify([...completedMissionSteps]));queueGameStateSave();
+      localStorage.setItem("zeldaTravelerUnlockedItems", JSON.stringify([...unlockedItemNames]));
+      localStorage.setItem("zeldaTravelerCompletedMissionSteps", JSON.stringify([...completedMissionSteps]));
       localStorage.setItem("zeldaTravelerCompletedOptionalSteps", JSON.stringify([...completedOptionalSteps]));
       localStorage.setItem("zeldaTravelerCompletedChapters", JSON.stringify([...completedChapters]));
       localStorage.setItem("zeldaTravelerCompletedStoryEvents", JSON.stringify([...completedStoryEvents]));
@@ -170,9 +287,17 @@
       }
       localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
       zeldaResetBaselineByDate = applied.resetBaselineByDate && typeof applied.resetBaselineByDate === "object" && !Array.isArray(applied.resetBaselineByDate)
-        ? Object.fromEntries(Object.entries(applied.resetBaselineByDate).filter(([date,value])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]))
+        ? Object.fromEntries(Object.entries(applied.resetBaselineByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]))
         : {};
       localStorage.setItem(zeldaAppliedKey("resetBaselineByDate"),JSON.stringify(zeldaResetBaselineByDate));
+      zeldaStoryAdvancedByDate = applied.storyAdvancedByDate && typeof applied.storyAdvancedByDate === "object" && !Array.isArray(applied.storyAdvancedByDate)
+        ? Object.fromEntries(Object.entries(applied.storyAdvancedByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&value===true))
+        : {};
+      localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
+      zeldaSideQuestOnlyDates = applied.sideQuestOnlyDates && typeof applied.sideQuestOnlyDates === "object" && !Array.isArray(applied.sideQuestOnlyDates)
+        ? Object.fromEntries(Object.entries(applied.sideQuestOnlyDates).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&value===true))
+        : {};
+      localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),JSON.stringify(zeldaSideQuestOnlyDates));
     } finally {
       applyingZeldaCloudState = false;
     }
@@ -212,21 +337,40 @@
       zeldaCloudVersion = Number(result.version) || zeldaCloudVersion;
       const status = document.getElementById("zeldaAccountStatus");
       if (status && !status.dataset.error) status.textContent = "Η πρόοδός σου αποθηκεύτηκε και συγχρονίζεται σε όλες τις συσκευές.";
+      return true;
     } catch (error) {
       if (error.status === 409) {
         let latest = error.payload && error.payload.state ? error.payload : null;
         if (!latest) {
           try { latest = await window.zeldaActivityRequest("zeldaGetGameState", {}, token); } catch (_) {}
         }
+        // Keep this device's unsynced progress before loading the newer cloud
+        // version. The player can explicitly recover it from the account panel.
+        const localConflictState = captureZeldaGameState(false);
+        try {
+          localStorage.setItem("zeldaTravelerConflictBackupV1", JSON.stringify({
+            capturedAt: new Date().toISOString(),
+            playerId: localStorage.getItem("zeldaTravelerActivePlayerId") || "",
+            remoteVersion: Number(latest && latest.version) || zeldaCloudVersion,
+            state: localConflictState
+          }));
+        } catch (_) {}
+        const recoveryButton = document.getElementById("zeldaRestoreConflictBtn");
+        if (recoveryButton) recoveryButton.hidden = false;
         if (latest && latest.state) {
           zeldaCloudVersion = Number(latest.version) || 0;
           writeZeldaGameState(latest.state);
           const status = document.getElementById("zeldaAccountStatus");
-          if (status) status.textContent = "Υπήρχε νεότερη πρόοδος σε άλλη συσκευή. Φορτώθηκε η πιο πρόσφατη αποθήκευση.";
+          if (status) status.textContent = "Υπήρχε νεότερη πρόοδος σε άλλη συσκευή. Φορτώθηκε η αποθήκευση cloud. Η πρόοδος αυτής της συσκευής κρατήθηκε ως αντίγραφο ανάκτησης.";
+        } else {
+          const status = document.getElementById("zeldaAccountStatus");
+          if (status) status.textContent = "Υπήρξε σύγκρουση συγχρονισμού. Η τοπική πρόοδος κρατήθηκε ως αντίγραφο ανάκτησης.";
         }
+        return false;
       } else {
         const status = document.getElementById("zeldaAccountStatus");
         if (status) { status.dataset.error = "1"; status.textContent = "Δεν αποθηκεύτηκε η πρόοδος στο cloud: " + (error.message || "Έλεγξε τη σύνδεσή σου."); }
+        return false;
       }
     } finally {
       zeldaCloudSaveBusy = false;
@@ -236,13 +380,53 @@
       }
     }
   }
+  async function restoreZeldaConflictSnapshot() {
+    const status = document.getElementById("zeldaAccountStatus");
+    let backup = null;
+    try { backup = JSON.parse(localStorage.getItem("zeldaTravelerConflictBackupV1") || "null"); } catch (_) {}
+    const activePlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "";
+    if (!backup || !backup.state || !isZeldaLoggedIn() || !backup.playerId || backup.playerId !== activePlayerId) {
+      if (status) status.textContent = "Δεν υπάρχει διαθέσιμο αντίγραφο ανάκτησης για αυτόν τον λογαριασμό. Τα αντίγραφα άλλων λογαριασμών δεν μπορούν να επαναφερθούν εδώ.";
+      return;
+    }
+    const accepted = await window.askZeldaConfirm(
+      "Να επαναφερθεί η πρόοδος που είχε αυτή η συσκευή πριν από τη σύγκρουση;\\n\\n" +
+      "Η τρέχουσα πρόοδος cloud θα αντικατασταθεί, αλλά θα κρατηθεί ξεχωριστά ως αντίγραφο ασφαλείας. Η ενέργεια δεν συγχωνεύει αυτόματα τις δύο εκδοχές."
+    );
+    if (!accepted) return;
+    try {
+      while (zeldaCloudSaveBusy) await new Promise(resolve => setTimeout(resolve, 50));
+      if (zeldaCloudSaveTimer) { clearTimeout(zeldaCloudSaveTimer); zeldaCloudSaveTimer = null; }
+      zeldaCloudSaveQueued = false;
+      localStorage.setItem("zeldaTravelerCloudBeforeConflictRestoreV1", JSON.stringify({
+        capturedAt: new Date().toISOString(),
+        playerId: activePlayerId,
+        state: captureZeldaGameState(false)
+      }));
+      writeZeldaGameState(backup.state);
+      const saved = await saveZeldaCloudStateNow();
+      if (!saved) {
+        if (status) status.textContent = "Η ανάκτηση δεν αποθηκεύτηκε ακόμη στο cloud. Το αντίγραφο τοπικής προόδου παραμένει διαθέσιμο· έλεγξε τη σύνδεση και δοκίμασε ξανά.";
+        return;
+      }
+      localStorage.removeItem("zeldaTravelerConflictBackupV1");
+      const recoveryButton = document.getElementById("zeldaRestoreConflictBtn");
+      if (recoveryButton) recoveryButton.hidden = true;
+      if (status) status.textContent = "Η τοπική πρόοδος ανάκτησης αποθηκεύτηκε στο cloud. Η προηγούμενη cloud εκδοχή διατηρήθηκε σε ξεχωριστό αντίγραφο.";
+    } catch (error) {
+      if (status) { status.dataset.error = "1"; status.textContent = "Δεν ολοκληρώθηκε η ανάκτηση: " + (error.message || "Δοκίμασε ξανά."); }
+    }
+  }
+  window.restoreZeldaConflictSnapshot = restoreZeldaConflictSnapshot;
+
   async function resetZeldaGameProgress() {
     const token = getZeldaPlayerToken();
     if (!token || !isZeldaLoggedIn()) {
-      alert("Για επαναφορά προόδου πρέπει πρώτα να συνδεθείς στον λογαριασμό Zelda.");
+      const status=document.getElementById("zeldaAccountStatus");
+      if(status)status.textContent="Για επαναφορά προόδου πρέπει πρώτα να συνδεθείς στον λογαριασμό Zelda.";
       return;
     }
-    const confirmed = window.confirm(
+    const confirmed = await window.askZeldaConfirm(
       "Να γίνει πλήρης επαναφορά της προόδου Zelda;\n\n" +
       "Θα μηδενιστούν κεφάλαια, σκηνές, αποστολές, αντικείμενα, αρχηγοί και βήματα που έχουν ήδη πιστωθεί στο παιχνίδι.\n\n" +
       "Ο λογαριασμός, η σύνδεση Activity APK και το ιστορικό βημάτων θα διατηρηθούν. Η ενέργεια δεν αναιρείται."
@@ -277,6 +461,8 @@
       activeQuestIndex = 0;
       storySceneIndex = 0;
       storySceneSteps = 0;
+      storySceneStepMultiplier = null;
+      localStorage.removeItem("zeldaTravelerStorySceneStepMultiplier");
       // A full reset must also return Link and the story choices to the opening scene.
       currentAdventureLocation = getChapterTravelLocation(1, 0);
       storyChoiceSelections = {};
@@ -285,9 +471,16 @@
       localStorage.setItem("zeldaTravelerStoryChoices", "{}");
       localStorage.setItem("zeldaTravelerSideQuestTravelProgress", "{}");
       battleState = {
-        hearts: 3, fairies: 0, usedFairies: 0, heartPieces: 0, bottles: 0, rupees: 0,
+        hearts: 3, maxHearts: 3, fairies: 0, usedFairies: 0, heartPieces: 0, bottles: 0, rupees: 0,
+        magicPower: 100, maxMagic: 100, potions: {red:0,green:0,blue:0}, bombs: 0, maxBombs: 10, arrows: 0, maxArrows: 30, bees: 0, goldenBees: 0,
         defeatedBosses: [], retryFromHome: false, deferred: false
       };
+      bonusEquipmentState = {};
+      localStorage.setItem("zeldaTravelerBonusEquipmentV1", "{}");
+      dailyAdventureState = {};
+      localStorage.setItem("zeldaTravelerDailyAdventureV1", "{}");
+      worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
+      localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
       unlockedItemNames.clear();
       completedMissionSteps.clear();
       completedOptionalSteps.clear();
@@ -317,8 +510,12 @@
       // date as seen, so reset cannot replay old steps into the new game.
       zeldaAppliedByDate=Object.fromEntries(activityRows.map(row=>[String(row.activity_date),Math.max(0,Math.floor(Number(row.steps)||0))]));
       zeldaResetBaselineByDate={...zeldaResetBaselineByDate,[today]:latestZeldaTodaySteps};
+      zeldaStoryAdvancedByDate={};
+      zeldaSideQuestOnlyDates={};
       localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
       localStorage.setItem(zeldaAppliedKey("resetBaselineByDate"),JSON.stringify(zeldaResetBaselineByDate));
+      localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),"{}");
+      localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),"{}");
       renderCampaignProgress(activityRows);
 
       renderQuest();
@@ -329,11 +526,8 @@
       // Move the viewport back to the beginning as well as resetting game state.
       window.scrollTo({ top: 0, behavior: "smooth" });
 
-      const result = await window.zeldaActivityRequest("zeldaSaveGameState", {
-        state: captureZeldaGameState(false),
-        expectedVersion: zeldaCloudVersion
-      }, token);
-      zeldaCloudVersion = Number(result.version) || zeldaCloudVersion;
+      const saved = await saveZeldaCloudStateNow();
+      if (!saved) throw new Error("Η αποθήκευση της επαναφοράς δεν επιβεβαιώθηκε. Η τοπική πρόοδος παραμένει διαθέσιμη.");
       status.dataset.error = "";
       status.textContent = "Η πρόοδος μηδενίστηκε και αποθηκεύτηκε στο cloud. Ο λογαριασμός και το ιστορικό βημάτων παραμένουν ανέπαφα.";
     } catch (error) {
@@ -365,7 +559,7 @@
     }, 650);
   }
   function queueGameStateSave() { scheduleZeldaCloudSave(); }
-  async function initializeZeldaCloudState() {
+  async function initializeZeldaCloudState(preserveGuestProgress = false) {
     const token = getZeldaPlayerToken();
     if (!token || !isZeldaLoggedIn()) return;
     const remote = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
@@ -377,7 +571,47 @@
     } else {
       let guest = null;
       try { guest = JSON.parse(localStorage.getItem(ZELDA_GUEST_STATE_KEY) || "null"); } catch (_) {}
-      const initial = guest || captureZeldaGameState(false);
+      let initial;
+      if(preserveGuestProgress&&guest){
+        initial=guest;
+      }else{
+        latestZeldaActivityRows=[];
+        latestZeldaTodaySteps=0;
+        zeldaAppliedByDate={};
+        zeldaResetBaselineByDate={};
+        zeldaWalkingDates={};
+        zeldaStoryAdvancedByDate={};
+        zeldaSideQuestOnlyDates={};
+        initial=captureZeldaGameState(false);
+        const today=zeldaLocalDate();
+        initial.chapter=1;
+        initial.activeQuestIndex=0;
+        initial.storySceneIndex=0;
+        initial.storySceneSteps=0;
+        initial.storySceneStepMultiplier=null;
+        initial.campaignStartDate=today;
+        initial.walkingDates={};
+        initial.activeSideQuestId="";
+        initial.activeSideQuestType="";
+        initial.sideQuestProgressById={};
+        initial.sideQuestTravelProgressById={};
+        initial.currentAdventureLocation=getChapterTravelLocation(1,0);
+        initial.storyChoiceSelections={};
+        initial.battleState={hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+        initial.bonusEquipmentState={};
+        initial.dailyAdventureState={};
+        initial.worldTravelState={isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
+        initial.unlockedItems=[];
+        initial.completedMissionSteps=[];
+        initial.completedOptionalSteps=[];
+        initial.completedChapters=[];
+        initial.completedStoryEvents=[];
+        initial.activityApplied={
+          byDate:{},
+          resetBaselineByDate:{},
+          storyAdvancedByDate:{}
+        };
+      }
       zeldaCloudVersion = 0;
       writeZeldaGameState(initial);
       await saveZeldaCloudStateNow();
@@ -403,7 +637,11 @@
     activeQuestIndex = 0;
     storySceneIndex = 0;
     storySceneSteps = 0;
-    battleState = {hearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+    storySceneStepMultiplier = null;
+    localStorage.removeItem("zeldaTravelerStorySceneStepMultiplier");
+    battleState = {hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+    worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
+    localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
     unlockedItemNames.clear();
     completedMissionSteps.clear();
     completedOptionalSteps.clear();
@@ -414,7 +652,23 @@
     sideQuestProgressById={};
     campaignStartDate=zeldaLocalDate();
     zeldaWalkingDates={};
+    const replayToday=zeldaLocalDate();
+    const replayTodaySteps=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0));
+    zeldaAppliedByDate={[replayToday]:replayTodaySteps};
+    zeldaResetBaselineByDate={[replayToday]:replayTodaySteps};
+    zeldaStoryAdvancedByDate={};
+    zeldaSideQuestOnlyDates={};
+    sideQuestTravelProgressById={};
+    currentAdventureLocation=getChapterTravelLocation(1,0);
+    storyChoiceSelections={};
+    localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
+    localStorage.setItem(zeldaAppliedKey("resetBaselineByDate"),JSON.stringify(zeldaResetBaselineByDate));
+    localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),"{}");
+    localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),"{}");
     localStorage.setItem(zeldaAppliedKey("walkingDays"),"{}");
+    localStorage.setItem("zeldaTravelerSideQuestTravelProgress","{}");
+    localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
+    localStorage.setItem("zeldaTravelerStoryChoices","{}");
     localStorage.setItem("zeldaTravelerActiveSideQuestId","");
     localStorage.setItem("zeldaTravelerActiveSideQuestType","");
     localStorage.setItem("zeldaTravelerSideQuestProgress","{}");

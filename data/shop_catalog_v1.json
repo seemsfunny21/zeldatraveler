@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "game": "The Legend of Zelda: A Link to the Past",
+  "edition": "SNES 1991",
+  "status": "SNES_SHOP_STOCK_AND_PRICES_SOURCE_VERIFIED",
+  "price_source": "Official Nintendo SNES instruction manual for potion prices; SNES shop reference for general shop stock/prices and Bomb Shop.",
+  "shops": [
+    {
+      "id": "kakariko",
+      "name": "Κατάστημα Kakariko",
+      "locations": [
+        "Kakariko Village"
+      ],
+      "wares": [
+        {
+          "id": "heart",
+          "name": "Καρδιά",
+          "price": 10,
+          "description": "Αναπληρώνει μία καρδιά όταν λείπει."
+        },
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 150,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "bombs_10",
+          "name": "10 Βόμβες",
+          "price": 50,
+          "description": "Προσθέτει 10 βόμβες.",
+          "bombs": 10
+        }
+      ]
+    },
+    {
+      "id": "magic",
+      "name": "Κατάστημα μαγικών φίλτρων",
+      "locations": [
+        "Magic Shop",
+        "Eastern Hyrule"
+      ],
+      "wares": [
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 120,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "green_potion",
+          "name": "Πράσινο φίλτρο",
+          "price": 60,
+          "description": "Γεμίζει τη μαγική ενέργεια. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "green"
+        },
+        {
+          "id": "blue_potion",
+          "name": "Μπλε φίλτρο",
+          "price": 160,
+          "description": "Γεμίζει καρδιές και μαγική ενέργεια. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "blue"
+        }
+      ]
+    },
+    {
+      "id": "outcasts",
+      "name": "Κατάστημα Village of Outcasts",
+      "locations": [
+        "Village of Outcasts"
+      ],
+      "wares": [
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 120,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "fighter_shield",
+          "name": "Fighter's Shield",
+          "price": 50,
+          "description": "Αγορά ασπίδας, μόνο αν δεν έχεις ήδη ισχυρότερη.",
+          "unlock": "Fighter's Shield"
+        },
+        {
+          "id": "bombs_10",
+          "name": "10 Βόμβες",
+          "price": 50,
+          "description": "Προσθέτει 10 βόμβες.",
+          "bombs": 10
+        }
+      ]
+    },
+    {
+      "id": "pyramid",
+      "name": "Απομονωμένο κατάστημα Pyramid",
+      "locations": [
+        "Pyramid Shop",
+        "Pyramid of Power"
+      ],
+      "wares": [
+        {
+          "id": "red_shield",
+          "name": "Red Shield",
+          "price": 500,
+          "description": "Αναβάθμιση ασπίδας. Δεν αγοράζεται αν έχεις Red ή Mirror Shield.",
+          "unlock": "Red Shield",
+          "requiresNot": [
+            "Red Shield",
+            "Mirror Shield"
+          ]
+        },
+        {
+          "id": "bee",
+          "name": "Μέλισσα",
+          "price": 10,
+          "description": "Αποθηκεύεται σε άδειο μπουκάλι.",
+          "bottle": true,
+          "bee": 1
+        },
+        {
+          "id": "arrows_10",
+          "name": "10 Βέλη",
+          "price": 30,
+          "description": "Προσθέτει 10 βέλη.",
+          "arrows": 10
+        }
+      ]
+    },
+    {
+      "id": "bomb",
+      "name": "Bomb Shop",
+      "locations": [
+        "Bomb Shop",
+        "Dark World"
+      ],
+      "wares": [
+        {
+          "id": "bombs_30",
+          "name": "30 Βόμβες",
+          "price": 100,
+          "description": "Προσθέτει 30 βόμβες.",
+          "bombs": 30
+        },
+        {
+          "id": "super_bomb",
+          "name": "Super Bomb",
+          "price": 100,
+          "description": "Απαιτεί ολοκλήρωση Ice Palace και Misery Mire.",
+          "unlock": "Super Bomb",
+          "requiresChapters": [
+            11,
+            12
+          ]
+        }
+      ]
+    }
+  ],
+  "capacity": {
+    "bottles": 4,
+    "baseBombs": 10,
+    "maxBombs": 50,
+    "baseArrows": 30,
+    "maxArrows": 70
+  },
+  "note": "Το stock και οι τιμές είναι στοιχεία του SNES 1991. Η εφαρμογή δεν περιλαμβάνει ακόμη πλήρες σύστημα μαγικών επιθέσεων· το Green Potion καταγράφεται και αποκαθιστά το magicPower state."
+}

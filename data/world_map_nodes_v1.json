@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "status": "LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED",
+  "coordinate_system": "Percentages of the current in-app map image, copied from the pre-existing story-engine mapPoints table.",
+  "nodes": [
+    {
+      "id": "links-house",
+      "name": "Link's House",
+      "world": "light",
+      "existing_map_point": [
+        55,
+        67
+      ]
+    },
+    {
+      "id": "hyrule-castle",
+      "name": "Hyrule Castle",
+      "world": "light",
+      "existing_map_point": [
+        51,
+        52
+      ]
+    },
+    {
+      "id": "sanctuary",
+      "name": "Sanctuary",
+      "world": "light",
+      "existing_map_point": [
+        59,
+        43
+      ]
+    },
+    {
+      "id": "kakariko-village",
+      "name": "Kakariko Village",
+      "world": "light",
+      "existing_map_point": [
+        34,
+        48
+      ]
+    },
+    {
+      "id": "eastern-hyrule",
+      "name": "Eastern Hyrule",
+      "world": "light",
+      "existing_map_point": [
+        73,
+        47
+      ]
+    },
+    {
+      "id": "desert-of-mystery",
+      "name": "Desert of Mystery",
+      "world": "light",
+      "existing_map_point": [
+        17,
+        76
+      ]
+    },
+    {
+      "id": "death-mountain",
+      "name": "Death Mountain",
+      "world": "light",
+      "existing_map_point": [
+        72,
+        19
+      ]
+    },
+    {
+      "id": "lost-woods",
+      "name": "Lost Woods",
+      "world": "light",
+      "existing_map_point": [
+        36,
+        24
+      ]
+    },
+    {
+      "id": "dark-world",
+      "name": "Dark World",
+      "world": "dark",
+      "existing_map_point": [
+        50,
+        53
+      ]
+    },
+    {
+      "id": "palace-of-darkness",
+      "name": "Palace of Darkness",
+      "world": "dark",
+      "existing_map_point": [
+        77,
+        62
+      ]
+    },
+    {
+      "id": "great-swamp",
+      "name": "Great Swamp",
+      "world": "dark",
+      "existing_map_point": [
+        43,
+        76
+      ]
+    },
+    {
+      "id": "skull-woods",
+      "name": "Skull Woods",
+      "world": "dark",
+      "existing_map_point": [
+        24,
+        29
+      ]
+    },
+    {
+      "id": "village-of-outcasts",
+      "name": "Village of Outcasts",
+      "world": "dark",
+      "existing_map_point": [
+        20,
+        53
+      ]
+    },
+    {
+      "id": "ice-palace",
+      "name": "Ice Palace",
+      "world": "dark",
+      "existing_map_point": [
+        78,
+        29
+      ]
+    },
+    {
+      "id": "misery-mire",
+      "name": "Misery Mire",
+      "world": "dark",
+      "existing_map_point": [
+        18,
+        78
+      ]
+    },
+    {
+      "id": "ganons-tower",
+      "name": "Ganon's Tower",
+      "world": "dark",
+      "existing_map_point": [
+        52,
+        48
+      ]
+    }
+  ],
+  "note": "These positions are retained for continuity and extracted into a dedicated data file. They are not represented as independently verified SNES coordinates; replace them only after checking against a verified map image."
+}

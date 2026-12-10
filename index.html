@@ -59,7 +59,39 @@
   <main class="parchment-panel">
   <div class="tab-view map-home-panel" id="tab-map">
   <div class="quest-banner map-position-status" id="mapPositionStatus" role="status" aria-live="polite">Ο Link ξεκινά την περιπέτειά του από το σπίτι του.</div>
-  <!-- TOP MAP FRAME -->
+  <section class="world-travel-panel" id="worldTravelPanel">
+    <div class="world-travel-heading"><h3>ΔΙΑΔΡΟΜΕΣ ΤΗΣ HYRULE</h3><span>ΠΡΟΑΙΡΕΤΙΚΗ ΕΞΕΡΕΥΝΗΣΗ</span></div>
+    <p id="worldTravelDescription">Επίλεξε μια περιοχή για να ταξιδέψει ο Link. Τα βήματα της διαδρομής καταγράφονται ξεχωριστά και δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας.</p>
+    <div class="world-travel-controls">
+      <select id="worldTravelDestination" aria-label="Προορισμός διαδρομής">
+        <option value="Link's House">Link's House</option>
+        <option value="Hyrule Castle">Hyrule Castle</option>
+        <option value="Sanctuary">Sanctuary</option>
+        <option value="Kakariko Village">Kakariko Village · Κατάστημα</option>
+        <option value="Eastern Hyrule">Eastern Hyrule · Κατάστημα φίλτρων</option>
+        <option value="Desert of Mystery">Desert of Mystery</option>
+        <option value="Death Mountain">Death Mountain</option>
+        <option value="Lost Woods">Lost Woods</option>
+        <option value="Dark World">Dark World · Bomb Shop</option>
+        <option value="Palace of Darkness">Palace of Darkness</option>
+        <option value="Great Swamp">Great Swamp</option>
+        <option value="Skull Woods">Skull Woods</option>
+        <option value="Village of Outcasts">Village of Outcasts · Κατάστημα</option>
+        <option value="Pyramid Shop">Pyramid Shop · Απομονωμένο κατάστημα</option>
+        <option value="Ice Palace">Ice Palace</option>
+        <option value="Misery Mire">Misery Mire</option>
+        <option value="Ganon's Tower">Ganon's Tower</option>
+      </select>
+      <button type="button" id="worldTravelStart">ΕΝΑΡΞΗ ΔΙΑΔΡΟΜΗΣ</button>
+    </div>
+    <div class="world-travel-progress" id="worldTravelProgress" hidden></div>
+    <div class="travel-encounter-card" id="travelEncounterCard" hidden aria-live="polite">
+      <h4 id="travelEncounterTitle">ΕΧΘΡΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ</h4><p id="travelEncounterText"></p>
+      <div class="travel-encounter-actions"><button type="button" id="travelFightBtn">ΑΝΤΙΜΕΤΩΠΙΣΗ</button><button type="button" id="travelBombBtn">ΧΡΗΣΗ ΒΟΜΒΑΣ</button><button type="button" id="travelArrowBtn">ΧΡΗΣΗ ΒΕΛΟΥΣ</button><button type="button" id="travelBeeBtn">ΑΠΕΛΕΥΘΕΡΩΣΗ ΜΕΛΙΣΣΑΣ</button><button type="button" id="travelGoldenBeeBtn">ΑΠΕΛΕΥΘΕΡΩΣΗ GOLDEN BEE</button><button type="button" id="travelMagicBtn">ΧΡΗΣΗ ΜΑΓΙΚΟΥ ΟΠΛΟΥ</button><button type="button" id="travelRetreatBtn">ΥΠΟΧΩΡΗΣΗ</button></div>
+      <p id="travelEncounterResult" role="status"></p>
+    </div>
+  </section>
+    <!-- TOP MAP FRAME -->
   <section class="parchment-panel">
     <div class="map-viewport" id="mapViewport">
       <img class="world-map-img" id="worldMapImage" src="./assets/zelda_map.jpg" alt="Φωτεινός χάρτης της Hyrule" data-world="light" />
@@ -147,6 +179,44 @@
         </div>
       </section>
 
+      <div class="story-scene-controls">
+        <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
+        <span id="storySceneCounter">Ενότητα 1 / 1</span>
+        <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
+      </div>
+
+
+
+      <div class="demo-controls" aria-hidden="true">
+        <button class="demo-btn" id="prevQuestBtn">ΠΡΟΗΓΟΥΜΕΝΟ</button>
+        <button class="demo-btn" id="nextQuestBtn">ΕΠΟΜΕΝΟ ΚΕΦΑΛΑΙΟ</button>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-items">
+      <div class="quest-banner">
+        <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
+      </div>
+      <div class="inv-wrapper">
+        <p class="inventory-intro">Η συλλογή του Link. Τα αντικείμενα αποκαλύπτονται καθώς τα αποκτάς στην περιπέτεια.</p>
+        <div class="inventory-art-board" id="inventoryArtBoard" aria-label="Συλλογή αντικειμένων του Link">
+          <img src="./assets/inventory_pixel.jpg" alt="Το inventory του Link με αντικείμενα, μενταγιόν, κρυστάλλους και εξοπλισμό" />
+          <div class="inventory-art-lights" id="inventoryArtLights" aria-hidden="true"></div>
+        </div>
+        
+        <div class="unlocked-strip" id="unlockedItemsStrip"></div>
+        <section id="townServicesPanel" class="town-services-panel" aria-live="polite"></section>
+        <div id="bonusEquipmentPanel" class="bonus-equipment-panel" hidden></div>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-missions">
+      <div class="quest-banner">
+        <h2>ΑΠΟΣΤΟΛΕΣ & ΠΡΟΟΔΟΣ</h2>
+      </div>
+      <p class="mission-chapter-body mission-intro-copy">
+        Οι αποστολές και οι μηχανισμοί της περιπέτειας παρακολουθούνται εδώ. Το Χρονικό παραμένει αφιερωμένο αποκλειστικά στην αφήγηση.
+      </p>
       <section class="boss-panel" id="bossPanel" hidden>
         <div class="boss-panel-head">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>
         <div class="boss-art" id="bossArt">
@@ -181,13 +251,25 @@
         <div class="step-gate-top"><span id="stepGateTitle">ΣΚΗΝΗ ΙΣΤΟΡΙΑΣ</span><span id="stepGateStatus">ΠΡΟΕΠΙΣΚΟΠΗΣΗ</span></div>
         <div class="step-gate-number"><span id="stepGateRemaining">—</span></div>
         <div class="step-gate-note" id="stepGateNote">Η αφήγηση προβάλλεται ανά σκηνή. Η πρόοδος με πραγματικά βήματα θα ενεργοποιηθεί μετά την επαλήθευση των διαδρομών.</div>
-        <div class="story-scene-controls">
-          <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
-          <span id="storySceneCounter">Σκηνή 1 / 1</span>
-          <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
+      </section>
+      <section class="daily-bonus-panel" id="dailyBonusPanel" hidden aria-live="polite">
+        <div class="daily-bonus-heading">
+          <div><span class="daily-bonus-eyebrow">ΕΠΙΠΛΕΟΝ ΠΡΟΚΛΗΣΗ</span><h3>Μονοπάτια πέρα από τον στόχο</h3></div>
+          <span class="daily-bonus-symbol" aria-hidden="true">✦</span>
+        </div>
+        <p class="daily-bonus-summary" id="dailyBonusSummary">Τα επιπλέον βήματα ξεκλειδώνουν προαιρετικά ορόσημα χωρίς να αφαιρούνται από την πρόοδο της κύριας ιστορίας.</p>
+        <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
+        <div class="dark-path-offer" id="darkPathOffer" hidden>
+          <div class="dark-path-copy"><strong>Το σκοτεινό μονοπάτι</strong><p id="darkPathDescription">Ένα κρυφό πέρασμα εμφανίστηκε πέρα από τον ημερήσιο στόχο.</p></div>
+          <button type="button" id="darkPathEnterBtn">ΑΚΟΛΟΥΘΗΣΕ ΤΟ ΜΟΝΟΠΑΤΙ</button>
+        </div>
+        <p class="dark-path-result" id="darkPathResult" hidden></p>
+        <div class="dark-path-npc-offer" id="darkPathNpcOffer" hidden>
+          <strong>Αποστολή από έναν ταξιδιώτη</strong>
+          <p id="darkPathNpcText"></p>
+          <button type="button" id="darkPathNpcAcceptBtn">ΑΠΟΔΟΧΗ ΑΠΟΣΤΟΛΗΣ</button>
         </div>
       </section>
-
       <div class="mission-box">
         <div class="excl-coin">!</div>
         <div class="mission-text">
@@ -195,35 +277,6 @@
           <span id="missionDesc">Βρες τη Zelda στο Hyrule Castle, ελευθέρωσέ την και ολοκλήρωσε τη διαφυγή προς το Sanctuary.</span>
         </div>
       </div>
-
-      <div class="demo-controls" aria-hidden="true">
-        <button class="demo-btn" id="prevQuestBtn">ΠΡΟΗΓΟΥΜΕΝΟ</button>
-        <button class="demo-btn" id="nextQuestBtn">ΕΠΟΜΕΝΟ ΚΕΦΑΛΑΙΟ</button>
-      </div>
-    </div>
-
-    <div class="tab-view" id="tab-items">
-      <div class="quest-banner">
-        <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
-      </div>
-      <div class="inv-wrapper">
-        <p class="inventory-intro">Η συλλογή του Link. Τα αντικείμενα αποκαλύπτονται καθώς τα αποκτάς στην περιπέτεια.</p>
-        <div class="inventory-art-board" id="inventoryArtBoard" aria-label="Συλλογή αντικειμένων του Link">
-          <img src="./assets/inventory_pixel.jpg" alt="Το inventory του Link με αντικείμενα, μενταγιόν, κρυστάλλους και εξοπλισμό" />
-          <div class="inventory-art-lights" id="inventoryArtLights" aria-hidden="true"></div>
-        </div>
-        
-        <div class="unlocked-strip" id="unlockedItemsStrip"></div>
-      </div>
-    </div>
-
-    <div class="tab-view" id="tab-missions">
-      <div class="quest-banner">
-        <h2>ΑΠΟΣΤΟΛΕΣ & ΠΡΟΟΔΟΣ</h2>
-      </div>
-      <p class="mission-chapter-body mission-intro-copy">
-        Οι αποστολές ξεκλειδώνουν διαδοχικά καθώς προχωράς. Η ιστορία και οι οδηγίες κάθε ενότητας εμφανίζονται μόνο όταν φτάσεις σε αυτήν.
-      </p>
       <div class="mission-list" id="mainMissionList"></div>
       <section class="side-quest-section">
         <div class="quest-banner"><h2>ΥΠΟΑΠΟΣΤΟΛΕΣ · EXTRA ΑΝΤΙΚΕΙΜΕΝΑ</h2></div>
@@ -286,6 +339,7 @@
           <p id="zeldaPlayerWelcome" class="zelda-player-welcome"></p>
           <div class="zelda-account-actions-active">
             <button type="button" class="demo-btn" id="zeldaConnectActivityBtn">Σύνδεση Activity APK</button>
+            <button type="button" class="demo-btn" id="zeldaRestoreConflictBtn" hidden>Ανάκτηση τοπικής προόδου</button>
             <button type="button" class="demo-btn" id="zeldaResetProgressBtn">Επαναφορά προόδου</button>
             <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
           </div>
@@ -423,14 +477,31 @@
   </section>
 </div>
 
+<div id="zeldaActionConfirmOverlay" class="zt-action-confirm-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="zeldaActionConfirmTitle">
+  <section class="zt-action-confirm-card">
+    <h3 id="zeldaActionConfirmTitle">ΕΠΙΒΕΒΑΙΩΣΗ ΕΝΕΡΓΕΙΑΣ</h3>
+    <p id="zeldaActionConfirmText"></p>
+    <div class="zt-action-confirm-actions">
+      <button type="button" id="zeldaActionConfirmCancel">ΑΚΥΡΩΣΗ</button>
+      <button type="button" id="zeldaActionConfirmYes" class="primary">ΣΥΝΕΧΕΙΑ</button>
+    </div>
+  </section>
+</div>
+
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
 <script src="./js/activity-steps.js"></script>
 <script src="./js/story-engine.js?v=4"></script>
 <script src="./js/account-sync.js?v=6"></script>
 <script src="./js/game-state.js"></script>
 <script src="./js/quests-inventory.js"></script>
+<script src="./js/equipment-system.js?v=1"></script>
+<script src="./js/daily-bonus.js?v=1"></script>
+<script src="./js/town-services.js?v=1"></script>
+<script src="./js/world-travel.js?v=1"></script>
+<script src="./js/world-map-nodes.js?v=1"></script>
 
-<script id="zt-register-wizard-script" src="./js/account-dialogs.js"></script>
+<script id="zt-register-wizard-script" src="./js/register-wizard.js"></script>
+<script src="./js/account-dialogs.js"></script>
 
 <div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
   <section class="item-detail-panel">

@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "status": "PLAYTEST_REQUIRED",
+  "travel_step_cost": 2000,
+  "encounter_chance_percent": 20,
+  "encounter_chance_status": "PROVISIONAL_APPLICATION_BALANCE",
+  "world_locations": [
+    "Link's House",
+    "Hyrule Castle",
+    "Sanctuary",
+    "Kakariko Village",
+    "Eastern Hyrule",
+    "Desert of Mystery",
+    "Death Mountain",
+    "Lost Woods",
+    "Dark World",
+    "Palace of Darkness",
+    "Great Swamp",
+    "Skull Woods",
+    "Village of Outcasts",
+    "Ice Palace",
+    "Misery Mire",
+    "Ganon's Tower",
+    "Pyramid Shop"
+  ],
+  "enemies": [
+    {
+      "id": "octorok",
+      "name": "Octorok",
+      "world": "light",
+      "difficulty": 1,
+      "damage": 1
+    },
+    {
+      "id": "moblin",
+      "name": "Moblin",
+      "world": "light",
+      "difficulty": 2,
+      "damage": 1
+    },
+    {
+      "id": "zora",
+      "name": "Zora",
+      "world": "light",
+      "difficulty": 2,
+      "damage": 1
+    },
+    {
+      "id": "leever",
+      "name": "Leever",
+      "world": "light",
+      "difficulty": 2,
+      "damage": 1
+    },
+    {
+      "id": "hinox",
+      "name": "Hinox",
+      "world": "dark",
+      "difficulty": 3,
+      "damage": 1
+    },
+    {
+      "id": "pikit",
+      "name": "Pikit",
+      "world": "dark",
+      "difficulty": 3,
+      "damage": 1
+    },
+    {
+      "id": "stalfos",
+      "name": "Stalfos",
+      "world": "dark",
+      "difficulty": 3,
+      "damage": 1
+    },
+    {
+      "id": "gibdo",
+      "name": "Gibdo",
+      "world": "dark",
+      "difficulty": 4,
+      "damage": 2
+    }
+  ],
+  "combat": {
+    "base_win_percent": 65,
+    "heart_advantage_points": 5,
+    "sword_bonus": 10,
+    "shield_bonus": 5,
+    "bow_bonus": 5,
+    "bomb_bonus": 20,
+    "fairy_bonus": 10,
+    "min_percent": 10,
+    "max_percent": 95,
+    "arrow_bonus": 15,
+    "bee_bonus": 20,
+    "note": "App-only combat modifiers; magic weapons consume 20 points from the app's 100-point magic meter. These values are provisional for playtesting.",
+    "magic_cost": 20,
+    "magic_bonus": 25
+  },
+  "reward_rupees": [
+    1,
+    5,
+    20
+  ],
+  "death_return_steps": 100,
+  "note": "Enemy identities and currency denominations are canonical SNES elements. Encounter frequency and the simple app combat modifiers are provisional balancing parameters and require playtesting.",
+  "notes": " Pyramid Shop is a route destination; no independently verified map coordinate is supplied."
+}

@@ -5260,3 +5260,66 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .story-choice-confirm-yes{background:linear-gradient(#fff0bd,#c9943b);color:#38220a}
 .story-choice-confirm-cancel{background:linear-gradient(#f9e9c5,#d8bd83);color:#49300f}
 .story-choice-confirm-actions button:focus-visible{outline:2px solid #fff8d5;outline-offset:3px}
+
+
+/* Application-only upgrade durability; canonical story items remain permanent. */
+.bonus-equipment-panel{margin:14px 0;padding:12px;border:1px solid rgba(212,175,95,.35);border-radius:14px;background:rgba(18,28,47,.72)}
+.equipment-panel-title{margin:0 0 10px;color:#e5c77d;font-size:.78rem;letter-spacing:.08em}
+.equipment-durability-card{padding:10px 0;border-top:1px solid rgba(212,175,95,.18)}
+.equipment-durability-heading,.equipment-durability-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:.82rem}
+.equipment-durability-heading span,.equipment-durability-footer span:last-child{color:#c6b98f}
+.equipment-durability-track{height:8px;margin:8px 0;border-radius:20px;background:rgba(255,255,255,.12);overflow:hidden}
+.equipment-durability-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#9a7939,#e5c77d)}
+.equipment-durability-footer{font-size:.72rem;color:#f1e8d2}
+
+
+/* Daily bonus milestones and the optional Dark Path. */
+.daily-bonus-panel{margin:14px 0 18px;padding:14px;border:1px solid rgba(218,180,91,.42);border-radius:16px;background:linear-gradient(145deg,rgba(18,31,43,.96),rgba(40,30,27,.94));box-shadow:0 8px 22px rgba(0,0,0,.2);color:#f5e9c9}
+.daily-bonus-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.daily-bonus-eyebrow{font-size:.66rem;letter-spacing:.14em;color:#d9b967}
+.daily-bonus-heading h3{margin:3px 0 0;font-size:1rem;color:#ffe4a0}
+.daily-bonus-symbol{font-size:1.6rem;color:#e5c77d}
+.daily-bonus-summary{margin:9px 0 12px;color:#e2d5b6;font-size:.82rem;line-height:1.5}
+.daily-bonus-milestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.daily-bonus-milestone{padding:8px 4px;text-align:center;border:1px solid rgba(226,198,135,.2);border-radius:10px;background:rgba(255,255,255,.045);font-size:.7rem;color:#c9bd9e}
+.daily-bonus-milestone strong{display:block;font-size:.92rem;color:#f5d98f}
+.daily-bonus-milestone.unlocked{border-color:rgba(124,190,126,.65);background:rgba(53,116,69,.18);color:#d8f0d2}
+.daily-bonus-milestone.unlocked strong{color:#bce6a9}
+.dark-path-offer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px;border:1px solid rgba(154,111,170,.55);border-radius:12px;background:linear-gradient(120deg,rgba(48,34,65,.72),rgba(22,27,42,.9))}
+.dark-path-copy strong{color:#e5c5f1;font-size:.88rem}
+.dark-path-copy p{margin:4px 0 0;color:#ddd0e7;font-size:.75rem;line-height:1.4}
+.dark-path-offer button{flex:0 0 auto;padding:9px 11px;border:1px solid #c8a4dc;border-radius:9px;background:linear-gradient(#624879,#3d2c50);color:#fff3ff;font-size:.68rem;font-weight:800;letter-spacing:.03em}
+.dark-path-result{margin:10px 0 0;padding:10px;border-left:3px solid #bca0d1;border-radius:6px;background:rgba(102,77,122,.18);color:#f0e2f5;font-size:.8rem;line-height:1.5}
+@media(max-width:420px){.daily-bonus-milestones{gap:4px}.daily-bonus-milestone{padding:7px 2px;font-size:.64rem}.dark-path-offer{align-items:stretch;flex-direction:column}.dark-path-offer button{width:100%}}
+
+/* Canonical shop and bottle services */
+.town-services-panel{margin:16px 0;padding:14px;border:1px solid rgba(208,170,92,.42);border-radius:16px;background:linear-gradient(145deg,rgba(17,34,26,.97),rgba(44,34,21,.96));color:#f5e8c7}
+.town-services-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.town-services-heading h3{margin:0;color:#f5d98f;font-size:1rem}
+.town-services-location{font-size:.72rem;color:#cbbd9e}
+.town-services-wallet{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 12px;color:#f3d78d;font-size:.78rem}
+.town-services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.town-service-card{padding:10px;border:1px solid rgba(221,192,132,.22);border-radius:11px;background:rgba(255,255,255,.045)}
+.town-service-card strong{display:block;color:#ffe7ad;font-size:.82rem}
+.town-service-card p{margin:5px 0;color:#d9cdb1;font-size:.72rem;line-height:1.4;min-height:2em}
+.town-service-card button,.town-service-use{width:100%;padding:8px;border:1px solid #c7a85e;border-radius:8px;background:linear-gradient(#71572c,#4b371c);color:#fff1c9;font-weight:800;font-size:.72rem}
+.town-service-card button:disabled,.town-service-use:disabled{opacity:.42;filter:grayscale(.6)}
+.town-services-message{margin:10px 0 0;min-height:1.2em;color:#d8e9c5;font-size:.76rem;line-height:1.4}
+.town-services-muted{color:#bdb29b;font-size:.76rem;line-height:1.5}
+.town-service-stock{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.town-service-stock span{padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.07);font-size:.68rem;color:#e7d8b8}
+@media(max-width:420px){.town-services-panel{padding:11px}.town-services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Hyrule routes and random travel encounters */
+.world-travel-panel{margin:0 0 16px;padding:13px;border:1px solid rgba(211,174,94,.42);border-radius:15px;background:linear-gradient(145deg,rgba(13,34,25,.96),rgba(40,34,22,.95));color:#f5e8c7}
+.world-travel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.world-travel-heading h3{margin:0;color:#f5d98f;font-size:.95rem}.world-travel-heading span{font-size:.62rem;letter-spacing:.08em;color:#c9b17c}
+.world-travel-panel>p{margin:8px 0;color:#d9cdb1;font-size:.75rem;line-height:1.45}
+.world-travel-controls{display:flex;gap:8px;align-items:stretch}.world-travel-controls select{flex:1;min-width:0;padding:9px;border:1px solid rgba(221,192,132,.35);border-radius:8px;background:#1a2a22;color:#f4e8ca;font-size:.75rem}.world-travel-controls button,.travel-encounter-actions button{padding:9px 11px;border:1px solid #c7a85e;border-radius:8px;background:linear-gradient(#71572c,#4b371c);color:#fff1c9;font-size:.68rem;font-weight:800}
+.world-travel-progress{margin-top:9px;padding:9px;border-radius:8px;background:rgba(255,255,255,.06);color:#ead9af;font-size:.75rem}
+.travel-encounter-card{margin-top:12px;padding:12px;border:1px solid rgba(190,126,76,.6);border-radius:12px;background:linear-gradient(140deg,rgba(66,35,25,.95),rgba(30,26,23,.95))}
+.travel-encounter-card h4{margin:0;color:#f2c17c}.travel-encounter-card p{color:#eadbc3;font-size:.76rem;line-height:1.45}.travel-encounter-actions{display:flex;flex-wrap:wrap;gap:7px}.travel-encounter-actions button:disabled{opacity:.4}
+#travelEncounterResult{min-height:1.2em;margin-bottom:0}
+@media(max-width:440px){.world-travel-controls{flex-direction:column}.world-travel-controls button{width:100%}.travel-encounter-actions{display:grid;grid-template-columns:1fr}}
+
+.dark-path-npc-offer{margin-top:10px;padding:10px;border:1px solid rgba(212,177,106,.45);border-radius:10px;background:rgba(70,58,30,.28);color:#f3e5c4}
+.dark-path-npc-offer strong{color:#f2d28c;font-size:.8rem}.dark-path-npc-offer p{font-size:.75rem;line-height:1.45;color:#e4d7b8}.dark-path-npc-offer button{padding:8px 10px;border:1px solid #c8a75d;border-radius:8px;background:#584321;color:#fff0c8;font-size:.7rem;font-weight:800}

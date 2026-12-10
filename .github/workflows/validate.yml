@@ -16,6 +16,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Validate JavaScript syntax and app structure
         run: |
           node --check js/activity-steps.js
@@ -23,9 +27,15 @@ jobs:
           node --check js/account-sync.js
           node --check js/game-state.js
           node --check js/quests-inventory.js
+          node --check js/equipment-system.js
+          node --check js/daily-bonus.js
+          node --check js/town-services.js
+          node --check js/world-travel.js
+          node --check js/world-map-nodes.js
           node --check js/register-wizard.js
           node --check js/account-dialogs.js
           node --check js/item-details.js
+          node --test tests/*.test.js
           node <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
@@ -41,7 +51,10 @@ jobs:
           if (/\sstyle\s*=/i.test(html)) fail('Inline style attribute found in index.html.');
 
           const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
-          if (scripts.length !== 7) fail(`Expected 7 external scripts, found ${scripts.length}.`);
+          if (scripts.length !== 13) fail(`Expected 13 external scripts, found ${scripts.length}.`);
+          for (const required of ['./js/equipment-system.js', './js/daily-bonus.js', './js/town-services.js', './js/world-travel.js', './js/world-map-nodes.js']) {
+            if (!scripts.some(src => src.split('?')[0] === required)) fail(`Missing required gameplay module: ${required}`);
+          }
           for (const src of scripts) {
             const localPath = src.split('?')[0].replace(/^\.\//, '');
             if (!fs.existsSync(localPath)) fail(`Missing script file: ${src}`);
@@ -63,3 +76,5 @@ jobs:
           if (process.exitCode) process.exit(process.exitCode);
           console.log('HTML structure, linked assets, JavaScript syntax and data JSON: OK');
           NODE
+      - name: Run browser gameplay smoke test
+        run: node tests/browser-smoke.mjs

@@ -3,7 +3,7 @@
   "game": "The Legend of Zelda: A Link to the Past",
   "edition": "SNES 1991",
   "language": "el",
-  "status": "CHAPTER_01_BOSS_NUMERIC_IMAGE_07_BEFORE_BIG_KEY",
+  "status": "14_CHAPTER_CAMPAIGN_WITH_THIEVES_TOWN",
   "rules": {
     "intro_bosses_count": 2,
     "intro_boss_base_probability": 85,
@@ -151,7 +151,7 @@
     },
     {
       "id": "blind",
-      "chapter": 9,
+      "chapter": 10,
       "name": "Blind",
       "image": "../images/bosses/blind.png",
       "heart_target": 9,
@@ -167,7 +167,7 @@
     },
     {
       "id": "kholdstare",
-      "chapter": 10,
+      "chapter": 11,
       "name": "Kholdstare",
       "image": "../images/bosses/kholdstare.png",
       "heart_target": 10,
@@ -184,7 +184,7 @@
     },
     {
       "id": "vitreous",
-      "chapter": 11,
+      "chapter": 12,
       "name": "Vitreous",
       "image": "../images/bosses/vitreous.png",
       "heart_target": 10,
@@ -200,7 +200,7 @@
     },
     {
       "id": "trinexx",
-      "chapter": 12,
+      "chapter": 13,
       "name": "Trinexx",
       "image": "../images/bosses/trinexx.png",
       "heart_target": 11,
@@ -224,7 +224,7 @@
     },
     {
       "id": "agahnim_2",
-      "chapter": 13,
+      "chapter": 14,
       "name": "Agahnim (δεύτερη αναμέτρηση)",
       "image": "../images/bosses/agahnim-2.png",
       "heart_target": 12,
@@ -240,7 +240,7 @@
     },
     {
       "id": "ganon",
-      "chapter": 13,
+      "chapter": 14,
       "name": "Ganon",
       "image": "../images/bosses/ganon.png",
       "heart_target": 14,

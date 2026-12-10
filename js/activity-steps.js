@@ -6,12 +6,22 @@
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
-  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"fairies":0,"usedFairies":0,"heartPieces":0,"bottles":0,"rupees":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
+  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"maxHearts":3,"fairies":0,"usedFairies":0,"heartPieces":0,"bottles":0,"rupees":0,"magicPower":100,"maxMagic":100,"potions":{"red":0,"green":0,"blue":0},"bombs":0,"maxBombs":10,"arrows":0,"maxArrows":30,"bees":0,"goldenBees":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
   const storySceneImage = document.getElementById("storySceneImage");
   const storySceneImg = document.getElementById("storySceneImg");
   const storySceneFallback = document.getElementById("storySceneFallback");
   const storySceneCaption = document.getElementById("storySceneCaption");
 
+  battleState.maxHearts=Math.max(3,Math.min(20,Number(battleState.maxHearts)||Number(battleState.hearts)||3));
+  battleState.maxMagic=Math.max(1,Math.min(100,Number(battleState.maxMagic)||100));
+  battleState.magicPower=Math.max(0,Math.min(battleState.maxMagic,Number(battleState.magicPower??battleState.maxMagic)));
+  battleState.potions=Object.assign({red:0,green:0,blue:0},battleState.potions||{});
+  battleState.maxBombs=Math.max(10,Math.min(50,Number(battleState.maxBombs)||10));
+  battleState.maxArrows=Math.max(30,Math.min(70,Number(battleState.maxArrows)||30));
+  battleState.bombs=Math.max(0,Math.min(battleState.maxBombs,Number(battleState.bombs)||0));
+  battleState.arrows=Math.max(0,Math.min(battleState.maxArrows,Number(battleState.arrows)||0));
+  battleState.bees=Math.max(0,Math.min(4,Number(battleState.bees)||0));
+  battleState.goldenBees=Math.max(0,Math.min(1,Number(battleState.goldenBees)||0));
   function saveBattleState(){ localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState)); queueGameStateSave(); }
   function bossForChapter(chapter, bossId){
     const bosses = BATTLE_DATA.bosses || [];
@@ -40,6 +50,10 @@
   let zeldaAppliedByDate = {};
   let zeldaResetBaselineByDate = {};
   try { zeldaResetBaselineByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("resetBaselineByDate")) || "{}") || {}; } catch (_) { zeldaResetBaselineByDate = {}; }
+  let zeldaStoryAdvancedByDate = {};
+  try { zeldaStoryAdvancedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("storyAdvancedByDate")) || "{}") || {}; } catch (_) { zeldaStoryAdvancedByDate = {}; }
+  let zeldaSideQuestOnlyDates = {};
+  try { zeldaSideQuestOnlyDates = JSON.parse(localStorage.getItem(zeldaAppliedKey("sideQuestOnlyDates")) || "{}") || {}; } catch (_) { zeldaSideQuestOnlyDates = {}; }
   try {
     zeldaAppliedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("byDate")) || "{}") || {};
     if (!Object.keys(zeldaAppliedByDate).length) {
@@ -64,17 +78,16 @@
   }
   function getAdaptiveStepMultiplier() {
     const today = zeldaLocalDate();
-    // Use up to the last three completed days, never today's partial total.
-    // The rolling average prevents one unusually active/rest day from changing
-    // the difficulty too sharply.
+    // Use up to the last seven completed days, never today's partial total.
+    // A seven-day rolling average smooths out unusually active or quiet days.
     const history = (latestZeldaActivityRows || [])
-      .filter(row => row && row.activity_date >= (campaignStartDate || today) && row.activity_date < today)
+      .filter(row => row && row.activity_date >= (campaignStartDate || today) && row.activity_date < today && zeldaSideQuestOnlyDates[String(row.activity_date)]!==true)
       .sort((a,b) => String(b.activity_date).localeCompare(String(a.activity_date)))
-      .slice(0,3);
+      .slice(0,7);
     if (!history.length) return 1;
 
     const average = history.reduce(
-      (sum,row) => sum + Math.max(0,Math.floor(Number(row.steps)||0)), 0
+      (sum,row) => sum + Math.max(0,Math.floor(Number(row.steps)||0)-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)])||0))), 0
     ) / history.length;
 
     // A player averaging 2,000 steps gets an 1,800-step stage so
@@ -95,25 +108,38 @@
       Math.min(CAMPAIGN_MAX_STAGE_STEPS, Math.round(raw / 50) * 50));
     return target / CAMPAIGN_BASE_STAGE_STEPS;
   }
-  function scaleAdaptiveStepTarget(value) {
+  // Freeze the adaptive difficulty for the lifetime of a story section. This
+  // prevents a refreshed activity history or a new calendar day from changing
+  // the required steps underneath progress already earned in that section.
+  let storySceneStepMultiplier = null;
+  function getCurrentStorySceneStepMultiplier() {
+    if (!Number.isFinite(Number(storySceneStepMultiplier)) || Number(storySceneStepMultiplier) <= 0) {
+      storySceneStepMultiplier = getAdaptiveStepMultiplier();
+      localStorage.setItem("zeldaTravelerStorySceneStepMultiplier", String(storySceneStepMultiplier));
+    }
+    return Math.max(0.2, Math.min(2.4, Number(storySceneStepMultiplier)));
+  }
+  function scaleAdaptiveStepTarget(value, multiplier = getCurrentStorySceneStepMultiplier()) {
     const base = Math.max(0,Number(value)||0);
     if (!base) return 0;
-    const scaled = Math.round(base * getAdaptiveStepMultiplier() / 50) * 50;
+    const scaled = Math.round(base * multiplier / 50) * 50;
     return Math.max(1,scaled);
   }
   function getSceneStepTarget(scene) {
     if (!scene) return 0;
+    const multiplier = getCurrentStorySceneStepMultiplier();
     if (Array.isArray(scene.step_stages) && scene.step_stages.length) {
-      return scene.step_stages.reduce((sum, stage) => sum + scaleAdaptiveStepTarget(stage.target), 0);
+      return scene.step_stages.reduce((sum, stage) => sum + scaleAdaptiveStepTarget(stage.target, multiplier), 0);
     }
-    return scaleAdaptiveStepTarget(scene.step_target);
+    return scaleAdaptiveStepTarget(scene.step_target, multiplier);
   }
   function getSceneStepStage(scene, progress) {
     const stages = Array.isArray(scene?.step_stages) ? scene.step_stages : [];
     if (!stages.length) return null;
+    const multiplier = getCurrentStorySceneStepMultiplier();
     let offset = 0;
     for (const stage of stages) {
-      const target = scaleAdaptiveStepTarget(stage.target);
+      const target = scaleAdaptiveStepTarget(stage.target, multiplier);
       if (progress < offset + target) {
         return { title: stage.title || "Επόμενο βήμα", target, progress: Math.max(0, Math.min(target, progress - offset)), remaining: Math.max(0, offset + target - progress) };
       }
@@ -143,6 +169,10 @@
     let walkingDaysChanged = false;
     for (const row of campaignRows) {
       const date = String(row.activity_date);
+      if(zeldaSideQuestOnlyDates[date]===true){
+        if(zeldaWalkingDates[date]===true){delete zeldaWalkingDates[date];walkingDaysChanged=true;}
+        continue;
+      }
       if (stepsEarnedSinceReset(row) >= CAMPAIGN_MIN_WALKING_DAY_STEPS && zeldaWalkingDates[date] !== true) {
         zeldaWalkingDates[date] = true;
         walkingDaysChanged = true;
@@ -154,6 +184,17 @@
     }
     const activeDays = getCampaignDayNumber();
     const adaptiveTarget = Math.round(CAMPAIGN_BASE_STAGE_STEPS * getAdaptiveStepMultiplier());
+    const todayRow = campaignRows.find(row => String(row.activity_date) === today);
+    const todayEarned = todayRow ? stepsEarnedSinceReset(todayRow) : Math.max(0, Math.floor(Number(latestZeldaTodaySteps)||0) - Math.max(0, Math.floor(Number(zeldaResetBaselineByDate[today])||0)));
+    if (window.ZeldaEquipment && typeof window.ZeldaEquipment.recordDailyStatus === "function") {
+      window.ZeldaEquipment.recordDailyStatus(today, todayEarned >= adaptiveTarget);
+    }
+    if (window.ZeldaDailyBonus && typeof window.ZeldaDailyBonus.update === "function") {
+      window.ZeldaDailyBonus.update(today, todayEarned, adaptiveTarget);
+    }
+    if (window.ZeldaWorldTravel && typeof window.ZeldaWorldTravel.updateFromRows === "function") {
+      window.ZeldaWorldTravel.updateFromRows(campaignRows);
+    }
     const adaptiveLabel = document.getElementById("adaptiveStepTarget");
     if (adaptiveLabel) adaptiveLabel.textContent = adaptiveTarget.toLocaleString("el-GR") + " βήματα";
     const nextChapterButton = document.getElementById("nextQuestBtn");

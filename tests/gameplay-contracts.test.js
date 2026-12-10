@@ -1,0 +1,748 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = file => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
+const json = file => JSON.parse(read(file));
+
+test('every shop can be reached from a configured travel destination', () => {
+  const travel = json('data/travel_encounters_v1.json');
+  const shops = json('data/shop_catalog_v1.json');
+  for (const shop of shops.shops) {
+    assert.ok(
+      shop.locations.some(location => travel.world_locations.includes(location)),
+      `Shop "${shop.id}" has no reachable destination`
+    );
+  }
+});
+
+test('every configured travel destination is selectable in the map UI', () => {
+  const travel = json('data/travel_encounters_v1.json');
+  const html = read('index.html');
+  const selector = html.match(/<select id="worldTravelDestination"[\s\S]*?<\/select>/);
+  assert.ok(selector, 'Travel destination selector exists');
+  for (const location of travel.world_locations) {
+    assert.ok(selector[0].includes(`value="${location}"`), `Missing destination option: ${location}`);
+  }
+});
+
+test('unverified legacy map percentages are not presented as canonical coordinates', () => {
+  const map = json('data/world_map_nodes_v1.json');
+  const story = read('js/story-engine.js');
+  assert.equal(map.status, 'LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED');
+  assert.match(story, /roamingLocation\?null/);
+  assert.match(story, /Δεν υπάρχει επαληθευμένη θέση στον χάρτη/);
+});
+
+test('new gameplay systems are included in versioned local and cloud state', () => {
+  const game = read('js/game-state.js');
+  assert.match(game, /schemaVersion:\s*9/);
+  for (const key of ['bonusEquipmentState', 'dailyAdventureState', 'worldTravelState', 'battleState']) {
+    assert.ok(game.includes(key), `Missing persisted game-state key: ${key}`);
+  }
+});
+
+test('travel and recovery rules are wired to the configured step costs', () => {
+  const travel = json('data/travel_encounters_v1.json');
+  const source = read('js/world-travel.js');
+  assert.equal(travel.travel_step_cost, 2000);
+  assert.equal(travel.death_return_steps, 100);
+  for (const fn of ['startRoute', 'finishRoute', 'updateFromRows', 'resolveEncounter']) {
+    assert.match(source, new RegExp(`function ${fn}\\s*\\(`), `Missing travel flow: ${fn}`);
+  }
+});
+
+test('all encounter actions have a visible control and event handler', () => {
+  const html = read('index.html');
+  const source = read('js/world-travel.js');
+  const controls = {
+    travelFightBtn: 'fight',
+    travelBombBtn: 'bomb',
+    travelArrowBtn: 'arrow',
+    travelBeeBtn: 'bee',
+    travelGoldenBeeBtn: 'goldenbee',
+    travelMagicBtn: 'magic',
+    travelRetreatBtn: 'retreat'
+  };
+  for (const [id, action] of Object.entries(controls)) {
+    assert.ok(html.includes(`id="${id}"`), `Missing encounter control: ${id}`);
+    assert.ok(source.includes(`resolveEncounter("${action}")`), `Missing encounter handler: ${action}`);
+  }
+});
+
+test('cloud sync conflicts preserve this device state and expose explicit recovery', () => {
+  const game = read('js/game-state.js');
+  const account = read('js/account-sync.js');
+  const html = read('index.html');
+  assert.match(game, /zeldaTravelerConflictBackupV1/);
+  assert.match(game, /const localConflictState = captureZeldaGameState\(false\)/);
+  assert.match(game, /writeZeldaGameState\(latest\.state\)/);
+  assert.match(game, /async function restoreZeldaConflictSnapshot\(\)/);
+  assert.match(game, /zeldaTravelerCloudBeforeConflictRestoreV1/);
+  assert.match(game, /backup\.playerId !== activePlayerId/);
+  assert.match(game, /playerId: localStorage\.getItem\("zeldaTravelerActivePlayerId"\)/);
+  assert.match(account, /backup\.playerId!==String\(player\.id\)/);
+  assert.match(account, /zeldaRestoreConflictBtn/);
+  assert.match(html, /id="zeldaRestoreConflictBtn" hidden/);
+});
+
+test('a sync conflict backup is retained until an explicit cloud recovery succeeds', () => {
+  const game = read('js/game-state.js');
+  const save = game.slice(game.indexOf('async function saveZeldaCloudStateNow'), game.indexOf('async function restoreZeldaConflictSnapshot'));
+  const restore = game.slice(game.indexOf('async function restoreZeldaConflictSnapshot'), game.indexOf('async function resetZeldaGameProgress'));
+  assert.match(save, /return true/);
+  assert.match(save, /return false/);
+  assert.doesNotMatch(save, /removeItem\(["']zeldaTravelerConflictBackupV1["']\)/);
+  assert.match(restore, /const saved = await saveZeldaCloudStateNow\(\)/);
+  assert.match(restore, /if \(!saved\)/);
+  assert.match(restore, /removeItem\(["']zeldaTravelerConflictBackupV1["']\)/);
+  assert.match(restore, /while \(zeldaCloudSaveBusy\)/);
+});
+
+test('conflict recovery cannot be exposed across different player accounts', () => {
+  const account = read('js/account-sync.js');
+  const game = read('js/game-state.js');
+  assert.match(account, /recoveryButton\.hidden=!player\|\|!backup\|\|!backup\.state\|\|backup\.playerId!==String\(player\.id\)/);
+  assert.match(game, /backup\.playerId !== activePlayerId/);
+});
+
+test('adaptive step target is frozen for the active story section and saved across devices', () => {
+  const activity = read('js/activity-steps.js');
+  const story = read('js/story-engine.js');
+  const game = read('js/game-state.js');
+  const chapters = read('js/quests-inventory.js');
+  assert.match(activity, /function getCurrentStorySceneStepMultiplier\(\)/);
+  assert.match(activity, /scaleAdaptiveStepTarget\(stage\.target, multiplier\)/);
+  assert.match(game, /storySceneStepMultiplier:/);
+  assert.match(game, /state\.storySceneStepMultiplier/);
+  assert.match(story, /storySceneStepMultiplier = getAdaptiveStepMultiplier\(\)/);
+  assert.match(story, /zeldaTravelerStorySceneStepMultiplier/);
+  assert.match(chapters, /storySceneStepMultiplier = getAdaptiveStepMultiplier\(\)/);
+});
+
+test('adaptive target uses seven completed days and stays fixed until the next section', () => {
+  const vm = require('node:vm');
+  const source = read('js/activity-steps.js');
+  const extract = signature => {
+    const start = source.indexOf(signature);
+    assert.notEqual(start, -1, `Missing function: ${signature}`);
+    const open = source.indexOf('{', start);
+    let depth = 0;
+    for (let i = open; i < source.length; i++) {
+      if (source[i] === '{') depth++;
+      if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1);
+    }
+    throw new Error(`Unclosed function: ${signature}`);
+  };
+  const ctx = vm.createContext({
+    latestZeldaActivityRows: [],
+    zeldaSideQuestOnlyDates: {},
+    zeldaResetBaselineByDate: {},
+    campaignStartDate: '2026-12-01',
+    zeldaLocalDate: () => '2026-12-09',
+    CAMPAIGN_BASE_STAGE_STEPS: 5000,
+    CAMPAIGN_MIN_STAGE_STEPS: 1000,
+    CAMPAIGN_MAX_STAGE_STEPS: 12000,
+    localStorage: { values: {}, setItem(k,v) { this.values[k] = v; } }
+  });
+  vm.runInContext(`
+    let storySceneStepMultiplier = null;
+    ${extract('function getAdaptiveStepMultiplier()')}
+    ${extract('function getCurrentStorySceneStepMultiplier()')}
+    ${extract('function scaleAdaptiveStepTarget(')}
+    globalThis.api = {
+      current: () => getCurrentStorySceneStepMultiplier(),
+      target: value => scaleAdaptiveStepTarget(value),
+      nextSection: () => { storySceneStepMultiplier = getAdaptiveStepMultiplier(); },
+      historyTarget: () => getAdaptiveStepMultiplier()
+    };
+  `, ctx);
+  const rows = average => Array.from({ length: 8 }, (_, i) => ({
+    activity_date: `2026-12-${String(8-i).padStart(2,'0')}`,
+    steps: average
+  }));
+  ctx.latestZeldaActivityRows = rows(2000);
+  assert.equal(ctx.api.historyTarget(), 0.36);
+  assert.equal(ctx.api.current(), 0.36);
+  assert.equal(ctx.api.target(5000), 1800);
+  ctx.latestZeldaActivityRows = rows(5000);
+  assert.equal(ctx.api.historyTarget(), 1);
+  assert.equal(ctx.api.current(), 0.36, 'active section must retain its original multiplier');
+  ctx.api.nextSection();
+  assert.equal(ctx.api.current(), 1, 'next section adopts the updated activity average');
+  assert.equal(ctx.api.target(5000), 5000);
+});
+
+
+test('Chronicle removes gameplay counters and puzzle walkthroughs across the complete story', () => {
+  const vm = require('node:vm');
+  const source = read('js/story-engine.js');
+  const extract = signature => {
+    const start = source.indexOf(signature);
+    assert.notEqual(start, -1, 'Missing function: ' + signature);
+    const open = source.indexOf('{', start);
+    let depth = 0;
+    for (let i = open; i < source.length; i++) {
+      if (source[i] === '{') depth++;
+      if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1);
+    }
+    throw new Error('Unclosed function: ' + signature);
+  };
+  const ctx = vm.createContext({});
+  const helpers = [
+    extract('function cleanStoryHeading('),
+    extract('function cleanStoryNarrative('),
+    extract('function cleanStoryChoiceText('),
+    'globalThis.api = { heading: cleanStoryHeading, story: cleanStoryNarrative, choice: cleanStoryChoiceText };'
+  ].join('\n');
+  vm.runInContext(helpers, ctx);
+
+  const book = read('story/a_link_to_the_past.txt');
+  const sections = book.split(/(?=^Ενότητα\s+\d+\.\d+:)/m).filter(part => /^Ενότητα\s+\d+\.\d+:/m.test(part));
+  assert.ok(sections.length >= 60, 'All story sections are available');
+  for (const section of sections) {
+    const parts = section.split(/\r?\n/);
+    const heading = parts.shift();
+    const cleanedHeading = ctx.api.heading(heading);
+    assert.doesNotMatch(cleanedHeading, /βήμ/i, 'Step counter leaked into title: ' + heading);
+    const body = parts.join('\n').split(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i)[0];
+    const cleaned = ctx.api.story(body);
+    assert.doesNotMatch(cleaned, /βήμ|καρδιά\s+αντοχής|καρδι(?:ές|ών)\s+αντοχής|heart\s+container/i, 'Game counters leaked into: ' + heading);
+    assert.doesNotMatch(cleaned, /(?:πάτησε|ενεργοποίησε|τοποθέτησε|σπρώξε|τράβηξε|άναψε|ρύθμισε).{0,80}(?:διακόπτη|μοχλ|γρίφ|πλάκ(?:α|ες)\s+πίεσης)/i, 'Puzzle solution leaked into: ' + heading);
+    const choiceBlock = section.split(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i)[1] || '';
+    for (const line of choiceBlock.split(/\r?\n/).filter(line => /^\s*\d+\./.test(line))) {
+      const choice = ctx.api.choice(line.replace(/^\s*\d+\.\s*/, ''));
+      assert.doesNotMatch(choice, /βήμ|καρδι(?:ές|ών)\s+αντοχής|Side Quest/i, 'Game mechanics leaked into choice: ' + line);
+    }
+  }
+
+  const battle = ctx.api.story('Ο αρχηγός όρμησε πάνω στον Link και εκείνος απέκρουσε το χτύπημα με την ασπίδα του.');
+  assert.match(battle, /απέκρουσε το χτύπημα/i, 'Real battle narration remains visible');
+  const choice = ctx.api.choice('Πήγαινε στο κάστρο και ξεκίνα την πορεία των 100 βημάτων. (Side Quest)');
+  assert.doesNotMatch(choice, /βήμ|Side Quest/i);
+});
+test('the Chronicle contains only book controls; gameplay panels live in Missions', () => {
+  const html = read('index.html');
+  const chronicle = html.slice(html.indexOf('id="tab-chronicle"'), html.indexOf('id="tab-items"'));
+  const missions = html.slice(html.indexOf('id="tab-missions"'), html.indexOf('id="tab-settings"'));
+  assert.match(chronicle, /class="story-scene-controls"/);
+  assert.doesNotMatch(chronicle, /id="bossPanel"|id="stepGate"|id="dailyBonusPanel"|class="mission-box"/);
+  for (const id of ['bossPanel', 'stepGate', 'dailyBonusPanel', 'missionTitle']) {
+    assert.ok(missions.includes('id="' + id + '"'), 'Gameplay panel missing from Missions: ' + id);
+  }
+});
+
+test('the 14-chapter book, quest index and boss sequence are aligned', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const quests=json('data/quest_index_v2.json');
+  const battle=json('data/battle_system_v1.json');
+  const chapters=[...book.matchAll(/^ΚΕΦΑΛΑΙΟ\s+(\d+):/gm)].map(m=>Number(m[1]));
+  assert.deepEqual(chapters,Array.from({length:14},(_,i)=>i+1));
+  assert.equal(quests.main_quests.length,14);
+  assert.deepEqual(quests.main_quests.map(q=>q.chapter),Array.from({length:14},(_,i)=>i+1));
+  assert.match(book,/ΚΕΦΑΛΑΙΟ 10:.*THIEVES' TOWN/i);
+  assert.match(book,/Ενότητα 10\.5:.*Blind/i);
+  assert.ok(quests.main_quests.find(q=>q.chapter===10).major_items.includes("Titan's Mitt"));
+  assert.equal(battle.bosses.find(b=>b.id==='blind').chapter,10);
+  assert.deepEqual(quests.main_quests.slice(6,13).map(q=>q.boss_sequence?.[0]),['helmasaur_king','arrghus','mothula','blind','kholdstare','vitreous','trinexx']);
+  assert.ok(book.includes('έβδομος κρύσταλλος'));
+});
+
+test('story item rewards follow their correct dungeon chapters', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const engine=read('js/story-engine.js');
+  assert.match(book,/Ενότητα 7\.3: Το Μαγικό Σφυρί/);
+  assert.match(book,/Ενότητα 4\.3: Η Μαγική Πέρλα/);
+  assert.match(book,/Ενότητα 8\.3: Ο Γάντζος/);
+  assert.match(book,/Ενότητα 10\.3: Τα Γάντια του Τιτάνα/);
+  assert.match(book,/Ενότητα 11\.3: Ο Μπλε Χιτώνας/);
+  assert.match(book,/Ενότητα 12\.3: Το Μαγικό Μπαστούνι της Σομάρια|Ενότητα 12\.3:/);
+  assert.match(engine,/"13\.5":\["Crystal 7"/);
+  assert.match(engine,/"14\.5":\["The End"/);
+});
+
+test('story advancement cannot bypass steps, pending choices, bosses or recovery', () => {
+  const vm=require('node:vm'),source=read('js/story-engine.js');
+  const start=source.indexOf('function getStoryAdvanceDecision('),open=source.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  const ctx=vm.createContext({});
+  vm.runInContext(source.slice(start,end)+';globalThis.decide=getStoryAdvanceDecision;',ctx);
+  for(const target of [0,5000]) for(const progress of [0,4999,5000])
+  for(const choiceRequired of [false,true]) for(const selectedChoice of ['', '1', '1:pending', '1:pending:checklist:heart_05'])
+  for(const bossEncounter of [false,true]) for(const bossDefeated of [false,true])
+  for(const recovery of [false,true]) for(const isLastScene of [false,true]){
+    const result=ctx.decide({target,progress,choiceRequired,selectedChoice,bossEncounter,bossDefeated,recovery,isLastScene});
+    const expected=!recovery&&!isLastScene&&(!choiceRequired||!!selectedChoice&&!selectedChoice.includes(':pending'))&&(!bossEncounter||bossDefeated)&&progress>=target;
+    assert.equal(result.allowed,expected);
+  }
+});
+
+test('all 140 book choices obey the same step and Side Quest gates', () => {
+  const book=read('story/a_link_to_the_past.txt'),source=read('js/story-engine.js');
+  const vm=require('node:vm'),start=source.indexOf('function getStoryAdvanceDecision('),open=source.indexOf('{',start);
+  let depth=0,end=-1;
+  for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  const ctx=vm.createContext({});
+  vm.runInContext(source.slice(start,end)+';globalThis.decide=getStoryAdvanceDecision;',ctx);
+  const choices=[...book.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)];
+  assert.equal(choices.length,140);
+  assert.equal(choices.filter(m=>/\(Side Quest\)/i.test(m[1])).length,18);
+  for(const [index,match] of choices.entries()){
+    const pending=/\(Side Quest\)/i.test(match[1]);
+    const selected=pending?'2:pending:checklist:heart_05':'1';
+    assert.equal(ctx.decide({target:5000,progress:4999,choiceRequired:true,selectedChoice:selected,bossEncounter:false,bossDefeated:false}).allowed,false,'choice '+(index+1)+' bypassed steps');
+    assert.equal(ctx.decide({target:5000,progress:5000,choiceRequired:true,selectedChoice:selected,bossEncounter:false,bossDefeated:false}).allowed,!pending,'pending choice '+(index+1)+' should wait');
+    assert.equal(ctx.decide({target:5000,progress:5000,choiceRequired:true,selectedChoice:'2',bossEncounter:false,bossDefeated:false}).allowed,true);
+  }
+});
+
+test('a pending Side Quest resolves only after its exact selected mission completes', () => {
+  const source=read('js/quests-inventory.js');
+  const extract=signature=>{
+    const start=source.indexOf(signature);assert.notEqual(start,-1);
+    const open=source.indexOf('{',start);let depth=0;
+    for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0)return source.slice(start,i+1);}
+    throw new Error('Unclosed '+signature);
+  };
+  const vm=require('node:vm'),ctx=vm.createContext({});
+  vm.runInContext(extract('function bindPendingStoryChoiceToSideQuest(')+'\n'+extract('function isMatchingPendingSideQuest(')+';globalThis.api={bind:bindPendingStoryChoiceToSideQuest,match:isMatchingPendingSideQuest};',ctx);
+  const bound=ctx.api.bind('2:pending','checklist','heart_05');
+  assert.equal(bound,'2:pending:checklist:heart_05');
+  assert.equal(ctx.api.match(bound,'checklist','heart_05'),true);
+  assert.equal(ctx.api.match(bound,'mission','ch01_step_10'),false);
+  assert.equal(ctx.api.match(bound,'checklist','heart_06'),false);
+});
+
+test('the campaign cap and 30-day final unlock remain unchanged', () => {
+  const steps=read('js/activity-steps.js'),game=read('js/game-state.js'),quest=read('js/quests-inventory.js');
+  assert.match(steps,/Math\.min\(360000/);
+  assert.match(game,/chapter >= 14 && getCampaignDayNumber\(\) < 30/);
+  assert.match(quest,/chapter>=14/);
+});
+
+test('schema 7 player saves migrate chapter indices and completed story scenes without losing progress', () => {
+  const source=read('js/game-state.js');
+  const start=source.indexOf('function migrateZeldaChapterProgress('),open=source.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  const vm=require('node:vm'),ctx=vm.createContext({});
+  vm.runInContext(source.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
+  const old={schemaVersion:7,chapter:13,activeQuestIndex:12,completedChapters:[1,9,10,11,12,13],completedMissionSteps:['book_ch10_sec_02','book_ch13_sec_05','ch01_step_17'],storyChoiceSelections:{book_ch10_sec_02:'2:pending',book_ch13_sec_05:'1'},battleState:{retryChapter:13},unlockedItems:['Magic Mirror'],completedStoryEvents:[]};
+  const next=ctx.migrate(old);
+  assert.equal(next.schemaVersion,9);
+  assert.equal(next.chapter,14);
+  assert.equal(next.activeQuestIndex,13);
+  assert.deepEqual(Array.from(next.completedChapters),[1,9,11,12,13,14]);
+  assert.deepEqual(Array.from(next.completedMissionSteps),['book_ch11_sec_02','book_ch14_sec_05','ch01_step_17']);
+  assert.equal(next.storyChoiceSelections.book_ch11_sec_02,'2:pending');
+  assert.equal(next.storyChoiceSelections.book_ch14_sec_05,'1');
+  assert.equal(next.battleState.retryChapter,14);
+  assert.ok(Array.from(next.completedStoryEvents).includes('old_man_route_completed'));
+  assert.equal(ctx.migrate(next),next,'schema 9 saves are not shifted twice');
+});
+
+test('all 71 story sections are strictly ordered and every non-final section has exactly two choices', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const sections=[...book.matchAll(/^Ενότητα\s+(\d+)\.(\d+):/gm)].map(m=>[Number(m[1]),Number(m[2])]);
+  const expected=[];
+  for(let chapter=1;chapter<=14;chapter++)for(let section=1;section<=(chapter===1?6:5);section++)expected.push([chapter,section]);
+  assert.deepEqual(sections,expected);
+  const lines=book.split(/\r?\n/),blocks=[];
+  for(let i=0;i<lines.length;i++){
+    if(!/^Ενότητα\s+\d+\.\d+:/.test(lines[i].trim()))continue;
+    let end=i+1;
+    while(end<lines.length&&!/^Ενότητα\s+\d+\.\d+:/.test(lines[end].trim())&&!/^ΚΕΦΑΛΑΙΟ\s+\d+:/.test(lines[end].trim()))end++;
+    blocks.push(lines.slice(i,end).join('\n'));
+  }
+  assert.equal(blocks.length,71);
+  for(const [index,block] of blocks.entries()){
+    const count=[...block.matchAll(/^\s*\d+\.\s+.+$/gm)].length;
+    assert.equal(count,index===blocks.length-1?0:2,'choice count in section '+sections[index].join('.'));
+  }
+  const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
+  assert.doesNotMatch(chapter6,/Μαγικό Σφυρί/);
+});
+
+test('the seventh crystal frees the seventh maiden; Zelda remains in the opening sanctuary and final epilogue', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
+  const chapter14=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
+  assert.match(chapter13,/έβδομη απόγονο των σοφών/);
+  assert.doesNotMatch(chapter13,/Ζέλντα/);
+  assert.match(chapter14,/πριγκίπισσα Ζέλντα/);
+  const quests=json('data/quest_index_v2.json');
+  assert.ok(quests.main_quests.find(q=>q.chapter===13).required_events.includes('maiden_7_rescued'));
+  assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Red Mail'));
+  assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Golden Sword'));
+  const engine=read('js/story-engine.js');
+  assert.match(engine,/"13\.5":\["Crystal 7","Heart Container","Seventh Maiden rescued"\]/);
+  assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.completion_events\)/);
+});
+
+test('equipment does not appear before its story acquisition scene', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
+  const chapter7=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 7:'),book.indexOf('ΚΕΦΑΛΑΙΟ 8:'));
+  const chapter8=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 8:'),book.indexOf('ΚΕΦΑΛΑΙΟ 9:'));
+  assert.doesNotMatch(book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 4:'),book.indexOf('ΚΕΦΑΛΑΙΟ 8:')),/Hookshot|Γάντζο/);
+  assert.ok(book.includes('Ενότητα 4.3: Η Μαγική Πέρλα'));
+  assert.doesNotMatch(chapter6,/Γάντζο|Μαγικό Σφυρί/);
+  assert.doesNotMatch(chapter7.slice(0,chapter7.indexOf('Ενότητα 7.3:')),/Μαγικό Σφυρί/);
+  assert.doesNotMatch(chapter7,/Γάντζο/);
+  assert.doesNotMatch(chapter8.slice(0,chapter8.indexOf('Ενότητα 8.3:')),/Γάντζο|Hookshot/);
+});
+
+test('crystal and maiden milestones advance in the canonical order', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const chapter11=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 11:'),book.indexOf('ΚΕΦΑΛΑΙΟ 12:'));
+  const chapter12=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 12:'),book.indexOf('ΚΕΦΑΛΑΙΟ 13:'));
+  const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
+  assert.match(chapter11,/ο πέμπτος κρύσταλλος έσπασε/);
+  assert.match(chapter11,/την πέμπτη απόγονο/);
+  assert.match(chapter12,/6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
+  assert.match(chapter12,/ο έκτος κρύσταλλος έσπασε/);
+  assert.match(chapter13,/7ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
+  assert.match(chapter13,/ο έβδομος κρύσταλλος έσπασε/);
+  assert.match(chapter13,/έβδομη απόγονο των σοφών/);
+  assert.doesNotMatch(chapter13,/Ζέλντα/);
+  assert.match(chapter13,/Μπλε Χιτώνα/);
+  assert.match(chapter11,/Μπλε Χιτώνα/);
+});
+
+test('main-story completion records the chapter quest events even when mission metadata also has event arrays', () => {
+  const source=read('js/quests-inventory.js');
+  assert.match(source,/Array\.isArray\(mission\.event_ids\)/);
+  assert.match(source,/Array\.isArray\(mission\.events\)/);
+  assert.match(source,/Array\.isArray\(scene\.event_ids\)/);
+  const engine=read('js/story-engine.js');
+  assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.completion_events\)/);
+});
+
+test('Tower of Hera awards Moon Pearl and Swamp Palace awards Hookshot only after its chest scene', () => {
+  const book=read('story/a_link_to_the_past.txt'),engine=read('js/story-engine.js'),quests=json('data/quest_index_v2.json');
+  const section43=book.slice(book.indexOf('Ενότητα 4.3:'),book.indexOf('Ενότητα 4.4:'));
+  const section83=book.slice(book.indexOf('Ενότητα 8.3:'),book.indexOf('Ενότητα 8.4:'));
+  assert.match(section43,/Μαγική Πέρλα/);
+  assert.doesNotMatch(section43,/Hookshot|Γάντζο/);
+  assert.match(section83,/Γάντζο|Hookshot/);
+  assert.ok(engine.includes('"4.3":["Moon Pearl"]'));
+  assert.ok(engine.includes('"8.3":["Hookshot"]'));
+  assert.ok(quests.main_quests.find(q=>q.chapter===4).major_items.includes('Moon Pearl'));
+});
+
+test('the Old Man side quest grants Magic Mirror and unlocks the Dark World without blocking later return', () => {
+  const quests=json('data/quest_index_v2.json'),game=read('js/game-state.js'),inventory=read('js/quests-inventory.js');
+  const group=quests.optional_checklist.find(g=>g.id==='named_side_quests');
+  const oldMan=group.items.find(x=>x.id==='quest_old_man_route');
+  assert.ok(oldMan);
+  assert.equal(oldMan.reward,'Magic Mirror');
+  assert.ok(oldMan.event_ids.includes('old_man_route_completed'));
+  assert.ok(quests.main_quests.find(q=>q.chapter===7).unlock_events.includes('old_man_route_completed'));
+  assert.ok(!quests.main_quests.find(q=>q.chapter===4).completion_events.includes('old_man_route_completed'));
+  assert.match(game,/unlockEvents\.every\(eventId=>hasZeldaStoryEvent\(eventId\)\)/);
+  assert.match(inventory,/Πριν ανοίξει ο Σκοτεινός Κόσμος/);
+});
+
+test('Dark World entry requires the Old Man event, while the final tower still waits until day 30', () => {
+  const source=read('js/game-state.js'),start=source.indexOf('function isZeldaChapterUnlocked('),open=source.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  const vm=require('node:vm'),ctx=vm.createContext({
+    QUESTS:Array.from({length:14},(_,i)=>({chapter:i+1,unlock_events:i===6?['old_man_route_completed']:[]})),
+    completedChapters:new Set(Array.from({length:13},(_,i)=>i+1)),
+    completedStoryEvents:new Set(),
+    getCampaignDayNumber:()=>29,
+    hasZeldaStoryEvent:id=>ctx.completedStoryEvents.has(id)
+  });
+  vm.runInContext(source.slice(start,end)+';globalThis.canUnlock=isZeldaChapterUnlocked;',ctx);
+  assert.equal(ctx.canUnlock(6),false,'Dark World must stay locked without the Magic Mirror side quest');
+  ctx.completedStoryEvents.add('old_man_route_completed');
+  assert.equal(ctx.canUnlock(6),true,'Old Man side quest unlocks Dark World entry');
+  assert.equal(ctx.canUnlock(13),false,'Ganon Tower remains locked before day 30');
+  ctx.getCampaignDayNumber=()=>30;
+  assert.equal(ctx.canUnlock(13),true,'Ganon Tower unlocks on day 30 after the prior chapters');
+});
+
+
+test('activity credit subtracts reset baselines and never advances two story sections from one date', () => {
+  const account=read('js/account-sync.js');
+  const activity=read('js/activity-steps.js');
+  const start=account.indexOf('function applyPendingZeldaActivitySteps');
+  const end=account.indexOf('function renderZeldaAccount',start);
+  const processor=account.slice(start,end);
+  assert.match(processor,/sourceTotal-baseline/);
+  assert.match(processor,/zeldaApplyingPendingActivitySteps/);
+  assert.match(processor,/zeldaStoryAdvancedByDate\[date\]===true/);
+  const loopStart=processor.indexOf('for(const row of rows)');
+  const loopEnd=processor.indexOf('\n      localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates")',loopStart);
+  assert.ok(loopStart>=0&&loopEnd>loopStart);
+  assert.doesNotMatch(processor.slice(loopStart,loopEnd),/\breturn\b/);
+  assert.match(activity,/storyAdvancedByDate/);
+  assert.match(activity,/zeldaSideQuestOnlyDates/);
+  assert.match(account,/addSteps\(amount,\{recordActivity:false\}\)/);
+});
+
+test('direct step additions are recorded and scene advances are guarded against re-entry', () => {
+  const account=read('js/account-sync.js');
+  assert.match(account,/window\.ZeldaTraveler\.addSteps=\(delta,options=\{\}\)/);
+  assert.match(account,/options\.recordActivity!==false/);
+  assert.match(account,/zeldaAppliedKey\("byDate"\)/);
+  assert.match(account,/wasApplyingPending/);
+});
+
+test('account activity ledgers are persisted and replay resets the location and choices', () => {
+  const game=read('js/game-state.js');
+  assert.match(game,/storyAdvancedByDate: JSON\.parse/);
+  assert.match(game,/sideQuestOnlyDates: JSON\.parse/);
+  assert.match(game,/zeldaAppliedKey\("storyAdvancedByDate"\)/);
+  const replay=game.slice(game.indexOf('function replayZeldaFirstChapter'),game.indexOf('function renderChapterAccessGate'));
+  assert.match(replay,/zeldaResetBaselineByDate=\{\[replayToday\]:replayTodaySteps\}/);
+  assert.match(replay,/currentAdventureLocation=getChapterTravelLocation\(1,0\)/);
+  assert.match(replay,/storyChoiceSelections=\{\}/);
+});
+
+test('boss defeat returns the map marker home and all defeated bosses leave a visible victory state', () => {
+  const engine=read('js/story-engine.js');
+  assert.match(engine,/retryAtHome=!!battleState\.retryFromHome/);
+  assert.match(engine,/currentAdventureLocation="Link's House"/);
+  assert.match(engine,/Όλες οι αναμετρήσεις αυτού του κεφαλαίου ολοκληρώθηκαν/);
+  assert.match(engine,/art\.hidden=false/);
+  assert.match(engine,/storySceneImg\.removeAttribute\("src"\)/);
+  assert.match(engine,/chapter_summary:String\(chapterQuest\?\.chapter_summary/);
+});
+
+test('future chapter side quests stay hidden and an active side quest cannot be silently replaced', () => {
+  const inventory=read('js/quests-inventory.js');
+  assert.match(inventory,/if\(!isZeldaChapterUnlocked\(questIndex\)\)return ""/);
+  assert.match(inventory,/Έχεις ήδη ενεργή προαιρετική αποστολή/);
+  assert.match(inventory,/10:"heart_container_boss_7"/);
+  assert.match(inventory,/13:"heart_container_boss_10"/);
+  assert.match(inventory,/silver_arrows:"Silver Arrows"/);
+  assert.match(inventory,/unlockedItemNames\.add\("Silver Arrows"\)/);
+});
+
+test('registration wizard is loaded from one dedicated module only', () => {
+  const html=read('index.html');
+  const wizard=read('js/register-wizard.js');
+  const dialogs=read('js/account-dialogs.js');
+  assert.ok(html.includes('src="./js/register-wizard.js"'));
+  assert.ok(html.includes('src="./js/account-dialogs.js"'));
+  assert.match(wizard,/window\.openZeldaRegisterWizard/);
+  assert.doesNotMatch(dialogs,/window\.openZeldaRegisterWizard/);
+});
+
+test('item detail lookup resolves numbered crystals and named pendants to canonical descriptions', () => {
+  const source=read('js/item-details.js');
+  assert.ok(source.includes('/^Crystal\\s+\\d+$/i.test(name)'));
+  assert.ok(source.includes('/^Pendant\\s+of\\s+/i.test(name)'));
+  assert.match(source,/"Golden Sword"/);
+  assert.match(source,/"Tempered Sword"/);
+  assert.match(source,/"Bombs"/);
+});
+
+
+test('a committed story choice can be cleared without deleting side-quest progress', () => {
+  const engine=read('js/story-engine.js');
+  assert.match(engine,/data-clear-story-choice/);
+  assert.match(engine,/delete storyChoiceSelections\[sceneId\]/);
+  const inventory=read("js/quests-inventory.js");
+  assert.match(inventory,/sideQuestProgressById\[key\]/);
+  assert.doesNotMatch(engine,/sideQuestProgressById\s*=\s*\{\}/);
+  assert.match(engine,/zeldaTravelerActiveSideQuestId/);
+});
+
+
+test('Magic Mirror, medallions and Flute are acquired before their canonical uses without circular side-quest locks', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const section=(number) => {
+    const start=book.indexOf('Ενότητα '+number+':');
+    assert.notEqual(start,-1,'missing story section '+number);
+    const candidates=[
+      book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
+      book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+    ].filter(index=>index>=0);
+    return book.slice(start,candidates.length?Math.min(...candidates):book.length);
+  };
+  assert.match(section('4.1'),/Magic Mirror/);
+  assert.match(section('7.1'),/Flute Boy/);
+  assert.match(section('7.1'),/Quake Fish/);
+  assert.match(section('12.1'),/Ether Medallion/);
+  assert.match(section('12.1'),/Book of Mudora/);
+  assert.match(section('13.1'),/Quake Medallion/);
+  assert.match(section('13.1'),/Quake Fish/);
+  assert.match(section('14.5'),/Αν ο Λινκ είχε ολοκληρώσει την προαιρετική αποστολή του Flute Boy/);
+  assert.match(section('14.5'),/Αν δεν είχε αποκτήσει τη Φλογέρα/);
+
+  const quests=json('data/quest_index_v2.json');
+  const group=id=>quests.optional_checklist.find(x=>x.id===id);
+  const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
+  const shovel=item('permanent_items','item_shovel');
+  assert.equal(shovel.reward,'Shovel');
+  assert.equal(shovel.requires_event,undefined);
+  assert.equal(shovel.completes_event,'flute_boy_shovel_given');
+  const flute=item('named_side_quests','quest_flute_boy');
+  assert.equal(flute.requires_event,undefined);
+  assert.equal(flute.completes_event,'flute_boy_event_completed');
+  assert.equal(flute.reward,'Flute');
+  assert.equal(item('permanent_items','item_flute').requires_event,'flute_boy_event_completed');
+  assert.equal(item('magic_medallions','medallion_quake').requires_event,'agahnim_first_defeated');
+  assert.deepEqual(item('magic_medallions','medallion_ether').requires_items,['Book of Mudora']);
+});
+
+test('named optional quest prerequisites are acyclic and linked bottle completion is awarded once', () => {
+  const quests=json('data/quest_index_v2.json');
+  const group=id=>quests.optional_checklist.find(x=>x.id===id);
+  const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
+  assert.equal(item('permanent_items','item_mushroom').reward,'Mushroom');
+  const mushroom=item('named_side_quests','quest_mushroom_trade');
+  assert.deepEqual(mushroom.requires_items,['Mushroom']);
+  assert.equal(mushroom.requires_event,undefined);
+  assert.equal(mushroom.completes_event,'mushroom_delivered');
+  const blacksmith=item('named_side_quests','quest_blacksmith_reunion');
+  assert.deepEqual(blacksmith.requires_items,["Titan's Mitt"]);
+  assert.equal(blacksmith.requires_event,undefined);
+  assert.equal(blacksmith.completes_event,'dark_blacksmith_freed');
+  assert.equal(item('equipment_upgrades','upgrade_sword_tempered').requires_event,'dark_blacksmith_freed');
+  const purple=item('named_side_quests','quest_purple_chest');
+  assert.deepEqual(purple.requires_items,["Titan's Mitt",'Magic Mirror']);
+  assert.equal(purple.requires_event,'dark_blacksmith_freed');
+  assert.equal(purple.completes_event,'purple_chest_acquired');
+  assert.deepEqual(purple.completes_checklist_ids,['bottle_04']);
+  assert.equal(item('bottles','bottle_04').reward,'Bottle');
+  assert.equal(item('bottles','bottle_04').requires_event,'purple_chest_acquired');
+  assert.equal(item('bottles','bottle_04').requires_items.includes('Flute'),false);
+  const superBomb=item('named_side_quests','quest_super_bomb');
+  assert.deepEqual(superBomb.requires_items,['Super Bomb']);
+  assert.equal(superBomb.requires_event,undefined);
+  assert.equal(superBomb.completes_event,'super_bomb_delivered');
+  const game=read('js/game-state.js');
+  assert.equal(game.includes('mushroom_delivered: "ch01_step_17"'),false);
+  const inventory=read('js/quests-inventory.js');
+  assert.match(inventory,/completes_checklist_ids/);
+  assert.ok(inventory.includes('sideQuestRequirementsMet(linked)'));
+});
+
+test('Pyramid of Power upgrades require the delivered Super Bomb and shop chapter gates match Ice Palace and Misery Mire', () => {
+  const quests=json('data/quest_index_v2.json');
+  const group=id=>quests.optional_checklist.find(x=>x.id===id);
+  const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
+  assert.equal(item('equipment_upgrades','upgrade_sword_golden').requires_event,'super_bomb_delivered');
+  assert.equal(item('equipment_upgrades','upgrade_silver_arrows').requires_event,'super_bomb_delivered');
+  const shop=json('data/shop_catalog_v1.json');
+  const superBomb=shop.shops.flatMap(x=>x.wares||[]).find(x=>x.id==='super_bomb');
+  assert.deepEqual(superBomb.requiresChapters,[11,12]);
+});
+
+
+test('Silver Arrows are not granted automatically; Ganon requires them and Golden Sword remains optional', () => {
+  const engine=read('js/story-engine.js');
+  assert.ok(engine.includes('"14.3":["Red Mail"]'));
+  assert.equal(engine.includes('"14.3":["Red Mail","Silver Arrows","Golden Sword"]'),false);
+  const book=read('story/a_link_to_the_past.txt');
+  const start=book.indexOf('Ενότητα 14.3:');
+  const end=book.indexOf('Ενότητα 14.4:',start);
+  const section=book.slice(start,end);
+  assert.match(section,/χωρίς αυτά δεν θα μπορούσε να καταφέρει το τελικό χτύπημα/);
+  assert.match(section,/προαιρετική αναβάθμιση/);
+  const final=book.slice(book.indexOf('Ενότητα 14.5:'));
+  assert.match(final,/το Χρυσό Σπαθί, αν είχε ολοκληρώσει την προαιρετική αναβάθμιση/);
+  const battle=json('data/battle_system_v1.json');
+  const ganon=battle.bosses.find(x=>x.id==='ganon');
+  assert.ok(ganon.helpful_items.some(x=>x.id==='silver_arrows'&&x.required===true));
+  assert.ok(ganon.helpful_items.some(x=>x.id==='sword_upgrade'&&x.required!==true));
+});
+
+
+test('main dungeons cannot unlock before their canonical required items are acquired', () => {
+  const quests=json('data/quest_index_v2.json');
+  const group=id=>quests.optional_checklist.find(x=>x.id===id);
+  const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
+  const chapter=number=>quests.main_quests.find(x=>x.chapter===number);
+  assert.ok(chapter(8).unlock_events.includes('zora_flippers_obtained'));
+  assert.equal(item('permanent_items','item_flippers').reward,"Zora's Flippers");
+  assert.equal(item('permanent_items','item_flippers').completes_event,'zora_flippers_obtained');
+  assert.ok(chapter(12).unlock_events.includes('ether_medallion_obtained'));
+  assert.equal(item('magic_medallions','medallion_ether').completes_event,'ether_medallion_obtained');
+  assert.ok(chapter(13).unlock_events.includes('quake_medallion_obtained'));
+  assert.ok(chapter(13).unlock_events.includes('ice_rod_obtained'));
+  assert.equal(item('magic_medallions','medallion_quake').completes_event,'quake_medallion_obtained');
+  assert.equal(item('permanent_items','item_ice_rod').reward,'Ice Rod');
+  assert.equal(item('permanent_items','item_ice_rod').completes_event,'ice_rod_obtained');
+  const battle=json('data/battle_system_v1.json');
+  const trinexx=battle.bosses.find(x=>x.id==='trinexx');
+  assert.ok(trinexx.helpful_items.some(x=>x.id==='fire_rod'&&x.required));
+  assert.ok(trinexx.helpful_items.some(x=>x.id==='ice_rod'&&x.required));
+  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'8.1'),/Zora's Flippers/);
+  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'13.1'),/Ice Rod/);
+});
+
+function bookSection(book,number) {
+  const start=book.indexOf('Ενότητα '+number+':');
+  assert.notEqual(start,-1);
+  const candidates=[
+    book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
+    book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+  ].filter(index=>index>=0);
+  return book.slice(start,candidates.length?Math.min(...candidates):book.length);
+}
+
+
+test('book narrative removes visible step counters, heart HUD and combat odds', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  assert.doesNotMatch(book,/βήμα|Καρδιά Αντοχής|καρδιές αντοχής|πιθανότητες του Λινκ/iu);
+  const headings=book.split(String.fromCharCode(10)).filter(line=>/^Ενότητα \d+\.\d+:/.test(line));
+  assert.equal(headings.length,71);
+  for(let i=0;i<headings.length;i++) {
+    const start=book.indexOf(headings[i]);
+    const next=i+1<headings.length?book.indexOf(headings[i+1],start+1):book.length;
+    const words=book.slice(start,next).replace(/^Ενότητα[^\n]*\n/,'').split(/\s+/).filter(Boolean);
+    assert.ok(words.length>=50,headings[i]+' should remain a substantial story section');
+  }
+});
+
+test('Flute Boy and bird side quest follows the Light World sequence', () => {
+  const quests=json('data/quest_index_v2.json');
+  const group=id=>quests.optional_checklist.find(x=>x.id===id);
+  const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
+  const shovel=item('permanent_items','item_shovel');
+  const flute=item('permanent_items','item_flute');
+  const sideQuest=item('named_side_quests','quest_flute_boy');
+  assert.equal(shovel.completes_event,'flute_boy_shovel_given');
+  assert.equal(shovel.requires_event,undefined);
+  assert.equal(flute.requires_event,'flute_boy_event_completed');
+  assert.deepEqual(sideQuest.requires_items,['Shovel']);
+  assert.match(sideQuest.location,/Light World/);
+  assert.match(sideQuest.details,/ανεμοδείκτη της Κακαρίκο/);
+  const book=read('story/a_link_to_the_past.txt');
+  assert.match(book,/Flute Boy.*Φωτεινού Κόσμου/s);
+  assert.match(book,/ανεμοδείκτη της Κακαρίκο/);
+});
+
+test('Ether, Quake and Trinexx prerequisites remain in canonical order', () => {
+  const quests=json('data/quest_index_v2.json');
+  const chapter=n=>quests.main_quests.find(x=>x.chapter===n);
+  assert.ok(chapter(12).unlock_events.includes('ether_medallion_obtained'));
+  assert.ok(chapter(13).unlock_events.includes('quake_medallion_obtained'));
+  assert.ok(chapter(13).unlock_events.includes('ice_rod_obtained'));
+  const book=read('story/a_link_to_the_past.txt');
+  assert.match(book,/σπασμένο γεφύρι δυτικά του Tower of Hera/);
+  assert.match(book,/κύκλο από πέτρες στα βορειοανατολικά/);
+  assert.match(book,/Ice Rod.*σπηλιά ανατολικά της Lake Hylia/s);
+});
+
+
+test('story has no generic next-step filler and no duplicated prerequisite passages', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  assert.doesNotMatch(book,/προχώρησε προς τον επόμενο στόχο|τα τη διαδρομή|Μια νέα Φυλαχτό|πεντηκοστό βήμα/iu);
+  const ether=(book.match(/Το Μενταγιόν του Αιθέρα δεν βρισκόταν μέσα στο παλάτι/giu)||[]).length;
+  const ice=(book.match(/Πριν πλησιάσει την είσοδο, ο Λινκ έλεγξε και τα δύο μαγικά του ραβδιά/giu)||[]).length;
+  const flippers=(book.match(/Πριν φτάσει στην πύλη, ο Λινκ είχε φροντίσει να επισκεφθεί το Zora's Domain/giu)||[]).length;
+  assert.equal(ether,1);
+  assert.equal(ice,1);
+  assert.equal(flippers,1);
+});

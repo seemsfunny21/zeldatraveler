@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_PLAYTEST",
+  "scope": "application_bonus_upgrades_only",
+  "wear_starts_after_consecutive_inactive_days": 3,
+  "wear_percent_per_inactive_day": 5,
+  "successful_daily_goal_pauses_wear": true,
+  "zero_durability_downgrades_one_tier": true,
+  "permanent_story_items_never_decay": true,
+  "upgrades": [
+    {
+      "id": "travelers_charm",
+      "name": "Traveler's Charm",
+      "category": "application_bonus_upgrade",
+      "max_tier": 3,
+      "starting_durability": 100,
+      "wear_percent_per_inactive_day": 5,
+      "effect": "Adds +5 percentage points per tier to travel-encounter win probability while durability remains above zero.",
+      "acquisition": "First +40% daily bonus milestone; re-earned through later +40% milestones to restore durability or increase tier.",
+      "verification_status": "APPLICATION_ONLY_BALANCE_TEST_REQUIRED"
+    }
+  ],
+  "note": "Traveler's Charm is an application-only bonus item, not a canonical SNES item. The 5% daily wear rate and +5 percentage-point tier effect are provisional and must be play-tested. Permanent SNES story items never decay."
+}

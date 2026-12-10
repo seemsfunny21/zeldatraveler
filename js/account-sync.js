@@ -43,63 +43,150 @@
   // Expose the request helper explicitly for all account and sync handlers.
   window.zeldaActivityRequest = zeldaActivityRequest;
 
+  window.askZeldaConfirm=function(message){
+    return new Promise(resolve=>{
+      const overlay=document.getElementById("zeldaActionConfirmOverlay");
+      const copy=document.getElementById("zeldaActionConfirmText");
+      const yes=document.getElementById("zeldaActionConfirmYes");
+      const cancel=document.getElementById("zeldaActionConfirmCancel");
+      if(!overlay||!copy||!yes||!cancel){resolve(false);return;}
+      let settled=false;
+      const finish=value=>{
+        if(settled)return;
+        settled=true;
+        overlay.hidden=true;
+        yes.onclick=null;
+        cancel.onclick=null;
+        overlay.onclick=null;
+        document.removeEventListener("keydown",onKey);
+        resolve(value);
+      };
+      const onKey=event=>{
+        if(event.key==="Escape"){event.preventDefault();finish(false);}
+      };
+      copy.textContent=String(message||"");
+      yes.onclick=()=>finish(true);
+      cancel.onclick=()=>finish(false);
+      overlay.onclick=event=>{if(event.target===overlay)finish(false);};
+      document.addEventListener("keydown",onKey);
+      overlay.hidden=false;
+      yes.focus();
+    });
+  };
+
   function zeldaLocalDate(){
     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Athens",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const part=name=>parts.find(item=>item.type===name)?.value||"00";
     return part("year")+"-"+part("month")+"-"+part("day");
   }
+  let zeldaApplyingPendingActivitySteps=false;
+  function persistZeldaActivityLedgers(){
+    localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
+    localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
+    localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),JSON.stringify(zeldaSideQuestOnlyDates));
+  }
   function applyPendingZeldaActivitySteps(){
-    if(!QUESTS.length||!STORY_SCENES.length)return;
-    if(!campaignStartDate){campaignStartDate=zeldaLocalDate();localStorage.setItem("zeldaTravelerCampaignStartDate",campaignStartDate);}
-    const today=zeldaLocalDate();
-    const rows=[...(latestZeldaActivityRows||[])].filter(row=>row&&row.activity_date>=campaignStartDate&&row.activity_date<=today).sort((a,b)=>String(a.activity_date).localeCompare(String(b.activity_date)));
-    for(const row of rows){
-      const date=String(row.activity_date),total=Math.max(0,Math.floor(Number(row.steps)||0));
-      let appliedToday=Math.max(0,Number(zeldaAppliedByDate[date])||0),remaining=Math.max(0,total-appliedToday);
-      if(!remaining)continue;
-      if(activeSideQuestId&&activeSideQuestType){
-        const sideQuest=findSideQuest(activeSideQuestType,activeSideQuestId);
-        if(!sideQuest){activeSideQuestId="";activeSideQuestType="";localStorage.setItem("zeldaTravelerActiveSideQuestId","");localStorage.setItem("zeldaTravelerActiveSideQuestType","");}
-        else{
-          const key=sideQuestProgressKey(activeSideQuestType,activeSideQuestId),plan=getSideQuestTravelPlan(sideQuest);
-          const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
-          const travelTarget=Math.max(0,Number(travel.required)||0),travelProgress=Math.max(0,Number(travel.progress)||0);
-          if(travelProgress<travelTarget){
-            const travelAmount=Math.min(remaining,travelTarget-travelProgress);
-            travel.progress=travelProgress+travelAmount;sideQuestTravelProgressById[key]=travel;
-            remaining-=travelAmount;appliedToday+=travelAmount;
-            // Side-quest travel is tracked independently; keep the main-story location unchanged.
-            localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
-            localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify({...zeldaAppliedByDate,[date]:appliedToday}));
-            queueGameStateSave();renderMissions();
-            if(!remaining)continue;
+    if(zeldaApplyingPendingActivitySteps||!QUESTS.length||!STORY_SCENES.length)return;
+    zeldaApplyingPendingActivitySteps=true;
+    try{
+      if(!campaignStartDate){campaignStartDate=zeldaLocalDate();localStorage.setItem("zeldaTravelerCampaignStartDate",campaignStartDate);}
+      const today=zeldaLocalDate();
+      const rows=[...(latestZeldaActivityRows||[])]
+        .filter(row=>row&&/^\d{4}-\d{2}-\d{2}$/.test(String(row.activity_date))&&row.activity_date>=campaignStartDate&&row.activity_date<=today)
+        .sort((a,b)=>String(a.activity_date).localeCompare(String(b.activity_date)));
+      for(const row of rows){
+        const date=String(row.activity_date);
+        const sourceTotal=Math.max(0,Math.floor(Number(row.steps)||0));
+        const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[date])||0));
+        const total=Math.max(0,sourceTotal-baseline);
+        let appliedToday=Math.min(total,Math.max(0,Math.floor(Number(zeldaAppliedByDate[date])||0)));
+        let remaining=Math.max(0,total-appliedToday);
+        if(!remaining)continue;
+
+        // A side quest owns this date's steps while active. It never advances the main story.
+        if(activeSideQuestId&&activeSideQuestType){
+          const sideQuest=findSideQuest(activeSideQuestType,activeSideQuestId);
+          if(sideQuest){
+            if(appliedToday===0)zeldaSideQuestOnlyDates[date]=true;
+            const key=sideQuestProgressKey(activeSideQuestType,activeSideQuestId);
+            const plan=getSideQuestTravelPlan(sideQuest);
+            const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
+            const travelTarget=Math.max(0,Number(travel.required)||0);
+            const travelProgress=Math.max(0,Number(travel.progress)||0);
+            if(travelProgress<travelTarget){
+              const travelAmount=Math.min(remaining,travelTarget-travelProgress);
+              travel.progress=travelProgress+travelAmount;
+              sideQuestTravelProgressById[key]=travel;
+              remaining-=travelAmount;
+              appliedToday+=travelAmount;
+              localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
+            }
+            const target=getSideQuestTarget(sideQuest);
+            const progress=Math.max(0,Number(sideQuestProgressById[key])||0);
+            const available=Math.max(0,target-progress);
+            if(remaining>0&&available>0){
+              const amount=Math.min(remaining,available);
+              sideQuestProgressById[key]=progress+amount;
+              appliedToday+=amount;
+              remaining-=amount;
+              localStorage.setItem("zeldaTravelerSideQuestProgress",JSON.stringify(sideQuestProgressById));
+            }
+            // Once the side quest reaches its target, discard that day's surplus rather
+            // than silently rolling it into the main story or a second quest.
+            const questComplete=(Number(sideQuestProgressById[key])||0)>=target &&
+              Number(sideQuestTravelProgressById[key]?.progress||0)>=travelTarget;
+            zeldaAppliedByDate[date]=questComplete?total:Math.min(total,appliedToday);
+            persistZeldaActivityLedgers();
+            queueGameStateSave();
+            renderMissions();
+            continue;
           }
-          const target=getSideQuestTarget(sideQuest),progress=Math.max(0,Number(sideQuestProgressById[key])||0),available=Math.max(0,target-progress);
-          if(!available)return;
-          const amount=Math.min(remaining,available);
-          sideQuestProgressById[key]=progress+amount;appliedToday+=amount;zeldaAppliedByDate[date]=appliedToday;
-          localStorage.setItem("zeldaTravelerSideQuestProgress",JSON.stringify(sideQuestProgressById));
-          localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
-          queueGameStateSave();renderMissions();
-          if(amount<remaining||progress+amount>=target)return;
+          activeSideQuestId="";
+          activeSideQuestType="";
+          localStorage.setItem("zeldaTravelerActiveSideQuestId","");
+          localStorage.setItem("zeldaTravelerActiveSideQuestType","");
+        }
+
+        // One activity date can unlock at most one new Chronicle section.
+        if(zeldaStoryAdvancedByDate[date]===true){
+          zeldaAppliedByDate[date]=total;
+          persistZeldaActivityLedgers();
           continue;
         }
+
+        const quest=QUESTS[activeQuestIndex];
+        if(!quest)break;
+        const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
+        const scene=scenes[storySceneIndex];
+        if(!scene||scene.final_scene){zeldaAppliedByDate[date]=total;persistZeldaActivityLedgers();continue;}
+        const target=getSceneStepTarget(scene);
+        if(!target)continue;
+        const available=Math.max(0,target-storySceneSteps);
+        if(!available){
+          // The section is already at its threshold (e.g. waiting for a choice or boss).
+          // Do not let surplus from this date leak into a later section.
+          zeldaAppliedByDate[date]=total;
+          persistZeldaActivityLedgers();
+          continue;
+        }
+        const amount=Math.min(remaining,available);
+        const previousQuestIndex=activeQuestIndex;
+        const previousSceneIndex=storySceneIndex;
+        if(!window.ZeldaTraveler.addSteps(amount,{recordActivity:false}))continue;
+        const sceneAdvanced=activeQuestIndex!==previousQuestIndex||storySceneIndex!==previousSceneIndex;
+        appliedToday+=amount;
+        if(sceneAdvanced)zeldaStoryAdvancedByDate[date]=true;
+        // If this date completed a section or hit a gate, its remaining surplus is
+        // intentionally not credited to the next section.
+        zeldaAppliedByDate[date]=(sceneAdvanced||amount<remaining||storySceneSteps>=target)
+          ?total:Math.min(total,appliedToday);
+        persistZeldaActivityLedgers();
+        queueGameStateSave();
       }
-      const quest=QUESTS[activeQuestIndex];if(!quest)return;
-      const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter),scene=scenes[storySceneIndex];
-      if(!scene||scene.final_scene)return;
-      const target=getSceneStepTarget(scene);if(!target)return;
-      const available=Math.max(0,target-storySceneSteps);if(!available)return;
-      const amount=Math.min(remaining,available);
-      const previousQuestIndex=activeQuestIndex,previousSceneIndex=storySceneIndex;
-      if(!window.ZeldaTraveler.addSteps(amount))return;
-      zeldaAppliedByDate[date]=appliedToday+amount;
-      localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
-      queueGameStateSave();
-      if(amount<remaining){
-        if(activeQuestIndex!==previousQuestIndex||storySceneIndex!==previousSceneIndex) continue;
-        return;
-      }
+      localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),JSON.stringify(zeldaSideQuestOnlyDates));
+      renderCampaignProgress(latestZeldaActivityRows);
+    }finally{
+      zeldaApplyingPendingActivitySteps=false;
     }
   }
 
@@ -107,6 +194,12 @@
     const form=document.getElementById("zeldaAccountForm"),active=document.getElementById("zeldaAccountActive"),status=document.getElementById("zeldaAccountStatus");
     if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);localStorage.setItem("zeldaTravelerActivePlayerName",String(player.name||"Παίκτης"));form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+(player.name||"Παίκτης");status.textContent="Ο λογαριασμός σου είναι ενεργός. Η πρόοδος και τα βήματά σου συνδέονται με αυτόν τον λογαριασμό.";}
     else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");localStorage.removeItem("zeldaTravelerActivePlayerName");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή. Κάνε εγγραφή ή σύνδεση για ασφαλή αποθήκευση και συγχρονισμό σε άλλες συσκευές.";}
+    const recoveryButton=document.getElementById("zeldaRestoreConflictBtn");
+    if(recoveryButton){
+      let backup=null;
+      try{backup=JSON.parse(localStorage.getItem("zeldaTravelerConflictBackupV1")||"null");}catch(_){}
+      recoveryButton.hidden=!player||!backup||!backup.state||backup.playerId!==String(player.id);
+    }
     if(goalDisplay)goalDisplay.textContent=getZeldaDisplayName();
     renderMissions();
     renderChapterAccessGate(STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter || 1))[storySceneIndex]);
@@ -165,7 +258,6 @@
       });
     });
     Object.values(controls).forEach(control=>{
-      control.addEventListener("input",save);
       control.addEventListener("change",save);
     });
     document.getElementById("readerReset").addEventListener("click",()=>{
@@ -244,7 +336,7 @@
       if(rememberDevice)rememberZeldaPlayer(data.player?.name||name);
       document.getElementById("zeldaPlayerPin").value="";
       renderZeldaAccount(data.player);
-      await initializeZeldaCloudState();
+      await initializeZeldaCloudState(action==="registerZeldaPlayer");
       renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
       await syncZeldaActivitySteps();
     }
@@ -292,6 +384,7 @@
   document.getElementById("chapterGateReplayBtn").addEventListener("click",()=>replayZeldaFirstChapter());
   document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>window.openZeldaRegisterWizard?.());
+  document.getElementById("zeldaRestoreConflictBtn").addEventListener("click",()=>window.restoreZeldaConflictSnapshot?.());
   document.getElementById("zeldaResetProgressBtn").addEventListener("click",()=>resetZeldaGameProgress());
   const zeldaLogoutButton=document.getElementById("zeldaLogoutBtn");
   zeldaLogoutButton.addEventListener("click",async()=>{
@@ -337,7 +430,7 @@
     }
   });
   document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
-    const token=getZeldaPlayerToken();if(!token){alert("Συνδέσου πρώτα στον λογαριασμό Zelda.");return;}
+    const token=getZeldaPlayerToken();if(!token){const status=document.getElementById("zeldaAccountStatus");if(status)status.textContent="Συνδέσου πρώτα στον λογαριασμό Zelda για να συνδέσεις το Activity APK.";return;}
     const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";
     try{const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");location.href="intent://zelda-connect?code="+data.pairCode+"#Intent;scheme=seemsfunnyactivity;package=gr.seemsfunny.activitybridge;S.browser_fallback_url=https%3A%2F%2Fseemsfunny21.github.io%2Factivity%2F;end";button.textContent="Άνοιγμα Activity APK...";}
     catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση Activity APK";button.disabled=false;},2500);}
@@ -381,25 +474,47 @@
     }
   }
 
-  window.ZeldaTraveler.addSteps=delta=>{
+  window.ZeldaTraveler.addSteps=(delta,options={})=>{
     const amount=Math.max(0,Math.floor(Number(delta)||0));
-    if(!amount || !STORY_SCENES.length) return false;
-    const currentChapter=QUESTS[activeQuestIndex] ? QUESTS[activeQuestIndex].chapter : 1;
-    const scenes=STORY_SCENES.filter(s=>s.chapter===currentChapter);
-    if(!scenes.length) return false;
+    if(!amount||!STORY_SCENES.length)return false;
+    const currentChapter=QUESTS[activeQuestIndex]?QUESTS[activeQuestIndex].chapter:1;
+    const scenes=STORY_SCENES.filter(scene=>scene.chapter===currentChapter);
+    if(!scenes.length)return false;
     const currentScene=scenes[storySceneIndex];
-    if(!currentScene || currentScene.final_scene) return false;
+    if(!currentScene||currentScene.final_scene)return false;
     const currentTarget=getSceneStepTarget(currentScene);
-    if(!currentTarget) return false;
-    storySceneSteps=Math.min(currentTarget,storySceneSteps+amount);
+    if(!currentTarget)return false;
+    const beforeSteps=storySceneSteps;
+    const appliedAmount=Math.min(amount,Math.max(0,currentTarget-beforeSteps));
+    if(!appliedAmount)return false;
+    storySceneSteps=Math.min(currentTarget,beforeSteps+appliedAmount);
     localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
     localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
     queueGameStateSave();
     renderStoryScene();
-    // Completing a normal story quest advances directly to the next scene.
-    // Boss encounters still require the actual battle to be won.
-    const choiceReady=!Array.isArray(currentScene.choices)||!currentScene.choices.length||!!storyChoiceSelections[currentScene.id];
-    if(storySceneSteps>=currentTarget && choiceReady && !currentScene.boss_encounter && !currentScene.boss_id && !(Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length)) advanceStoryScene(false);
+    const choiceReady=!Array.isArray(currentScene.choices)||!currentScene.choices.length||
+      (!!storyChoiceSelections[currentScene.id]&&!String(storyChoiceSelections[currentScene.id]).includes(":pending"));
+    if(storySceneSteps>=currentTarget&&choiceReady&&!currentScene.boss_encounter&&!currentScene.boss_id&&
+      !(Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length)){
+      const previousQuestIndex=activeQuestIndex,previousSceneIndex=storySceneIndex;
+      const wasApplyingPending=zeldaApplyingPendingActivitySteps;
+      if(!wasApplyingPending)zeldaApplyingPendingActivitySteps=true;
+      try{advanceStoryScene(false);}finally{if(!wasApplyingPending)zeldaApplyingPendingActivitySteps=false;}
+      if(activeQuestIndex!==previousQuestIndex||storySceneIndex!==previousSceneIndex){
+        const date=zeldaLocalDate();
+        zeldaStoryAdvancedByDate[date]=true;
+        localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
+      }
+    }
+    if(options.recordActivity!==false){
+      const date=zeldaLocalDate();
+      const previous=Math.max(0,Math.floor(Number(zeldaAppliedByDate[date])||0));
+      const row=(latestZeldaActivityRows||[]).find(item=>String(item.activity_date)===date);
+      const sourceTotal=row?Math.max(0,Math.floor(Number(row.steps)||0)-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[date])||0))):previous+appliedAmount;
+      zeldaAppliedByDate[date]=Math.min(sourceTotal,previous+appliedAmount);
+      localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
+      queueGameStateSave();
+    }
     return true;
   };
   window.ZeldaTraveler.setHearts=value=>{battleState.hearts=Math.max(1,Math.min(20,Number(value)||1));saveBattleState();renderBossPanel();};

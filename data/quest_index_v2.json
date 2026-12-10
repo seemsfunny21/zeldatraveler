@@ -1,5 +1,5 @@
 {
-  "schema_version": 4,
+  "schema_version": 6,
   "game": "The Legend of Zelda: A Link to the Past",
   "edition": "SNES 1991",
   "language": "el",
@@ -17,12 +17,12 @@
     "no_step_thresholds": false,
     "no_invented_dialogue": true,
     "no_auto_completion_from_travel": true,
-    "note": "Οι κύριες αφηγηματικές σκηνές και οι προαιρετικοί στόχοι έχουν βασική απαίτηση 5.000 βημάτων, η οποία προσαρμόζεται ανά παίκτη από τον μέσο όρο των τριών τελευταίων ημερών (περίπου 3.500–7.500). Η τελική περιπέτεια ξεκλειδώνει μετά από 30 ενεργές ημέρες με τουλάχιστον 2.000 βήματα ανά ημέρα. Η χαμένη ημέρα δεν μηδενίζει την πρόοδο.",
+    "note": "Οι κύριες αφηγηματικές σκηνές και οι προαιρετικοί στόχοι έχουν βασική απαίτηση 5.000 βημάτων, προσαρμοζόμενη από τον μέσο όρο έως επτά ολοκληρωμένων ημερών. Ο συνολικός στόχος της εκστρατείας παραμένει 360.000 βήματα. Η τελική περιπέτεια ξεκλειδώνει μετά από 30 ενεργές ημέρες με τουλάχιστον 2.000 βήματα ανά ημέρα.",
     "step_targets_source": "Base targets are defined in the runtime section parser; adaptive scaling is applied in index.html.",
     "image_numbering": "Global sequential numeric files in images/ (1.png ... 999.png); never reuse numbers.",
     "optional_content": "Προαιρετικές αποστολές με σταθερά IDs, ξεχωριστή αποθήκευση ολοκλήρωσης, περιγραφή και οδηγία. Δεν ορίζονται step distances πριν επαληθευτεί ο χάρτης.",
     "main_missions_source": "story/a_link_to_the_past.txt (loaded and parsed directly at runtime by index.html)",
-    "main_mission_rule": "One main mission per numbered book section. Always render the entire section.story text; never replace it with a summary.",
+    "main_mission_rule": "One main mission per numbered book section. The 14 numbered chapters follow the canonical story order, including Agahnim's Tower and Thieves' Town.",
     "legacy_storybook_v4": "Not used by the active game; the original /story/ book is parsed directly at runtime."
   },
   "main_quests": [
@@ -276,7 +276,18 @@
       "boss_sequence": [
         "ball_chain_trooper"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "lamp_obtained",
+        "uncle_encountered",
+        "fighter_sword_obtained",
+        "fighter_shield_obtained",
+        "boomerang_obtained",
+        "ball_chain_trooper_defeated",
+        "big_key_obtained",
+        "zelda_rescued",
+        "sanctuary_reached"
+      ]
     },
     {
       "id": "ch02_eastern_palace",
@@ -307,7 +318,11 @@
       "boss_sequence": [
         "armos_knights"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "eastern_palace_completed",
+        "pendant_of_courage_obtained"
+      ]
     },
     {
       "id": "ch03_desert_palace",
@@ -341,7 +356,12 @@
       "boss_sequence": [
         "lanmolas"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "book_of_mudora_used",
+        "desert_palace_completed",
+        "pendant_of_power_obtained"
+      ]
     },
     {
       "id": "ch04_tower_of_hera",
@@ -349,7 +369,7 @@
       "banner": "ΚΕΦΑΛΑΙΟ 04 – TOWER OF HERA",
       "target_name": "Death Mountain → Tower of Hera",
       "mission_title": "Κύρια ιστορία:",
-      "mission_description": "Ανάβαλε στο Death Mountain, βοήθησε τον ηλικιωμένο και πάρε το Magic Mirror. Έπειτα ολοκλήρωσε τον Tower of Hera και νίκησε τον Moldorm για το τρίτο Pendant.",
+      "mission_description": "Ολοκλήρωσε τον Tower of Hera και νίκησε τον Moldorm για το τρίτο Pendant. Η συνοδεία του γέροντα στο Death Mountain είναι προαιρετική παράπλευρη αποστολή που ανταμείβει με το Magic Mirror· ολοκλήρωσέ την πριν από την είσοδο στον Dark World.",
       "prerequisites": [
         "ch02_eastern_palace"
       ],
@@ -375,23 +395,26 @@
       "boss_sequence": [
         "moldorm"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "tower_of_hera_completed",
+        "pendant_of_wisdom_obtained"
+      ]
     },
     {
       "id": "ch05_master_sword_agahnim",
       "chapter": 5,
-      "banner": "ΚΕΦΑΛΑΙΟ 05 – MASTER SWORD & AGAHNIM",
-      "target_name": "Lost Woods → Hyrule Castle Tower",
+      "banner": "ΚΕΦΑΛΑΙΟ 05 – MASTER SWORD",
+      "target_name": "Lost Woods → Master Sword pedestal",
       "mission_title": "Κύρια ιστορία:",
-      "mission_description": "Απόκτησε το Master Sword στο Lost Woods, ανέβα στον Hyrule Castle Tower και νίκησε τον Agahnim. Η μάχη οδηγεί τον Link στον Dark World.",
+      "mission_description": "Βρες το Master Sword στο Lost Woods και επέστρεψε προς το Hyrule Castle, όπου αποκαλύπτεται η νέα απειλή.",
       "prerequisites": [
         "ch02_eastern_palace",
         "ch03_desert_palace",
         "ch04_tower_of_hera"
       ],
       "required_events": [
-        "master_sword_obtained",
-        "agahnim_first_defeated"
+        "master_sword_obtained"
       ],
       "locations": [
         "lost_woods",
@@ -401,24 +424,55 @@
       "major_items": [
         "Master Sword"
       ],
-      "completion_condition": "Ο Agahnim ηττήθηκε στο Hyrule Castle Tower και ο Link μεταφέρθηκε στον Dark World.",
+      "completion_condition": "Ο Link απέκτησε το Master Sword και είναι έτοιμος να επιστρέψει στο Hyrule Castle.",
       "route_flexibility": "requires_all_three_pendants",
       "missions": [],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
+      "boss_sequence": [],
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "master_sword_obtained"
+      ]
+    },
+    {
+      "id": "ch06_agahnim_tower",
+      "chapter": 6,
+      "banner": "ΚΕΦΑΛΑΙΟ 06 – ΠΥΡΓΟΣ ΤΟΥ ΑΓΚΑΧΝΙΜ",
+      "target_name": "Hyrule Castle Tower",
+      "mission_title": "Κύρια ιστορία:",
+      "mission_description": "Ανέβα στον Πύργο του Άγκαχνιμ, πέρασε από τις σκοτεινές αίθουσες και αντιμετώπισε τον μάγο που ανοίγει την πύλη προς τον Σκοτεινό Κόσμο.",
+      "prerequisites": [
+        "ch05_master_sword_agahnim"
+      ],
+      "required_events": [
+        "agahnim_first_defeated"
+      ],
+      "locations": [
+        "hyrule_castle_tower"
+      ],
+      "boss_or_encounter": "Agahnim",
+      "major_items": [],
+      "completion_condition": "Ο Agahnim ηττήθηκε στον πύργο και ο Link μεταφέρθηκε στον Dark World.",
+      "route_flexibility": "fixed_story_boss",
+      "missions": [],
+      "chapter_scope_note": "Η κύρια αναμέτρηση του Agahnim αποτελεί ξεχωριστό κεφάλαιο μετά την απόκτηση του Master Sword.",
       "boss_sequence": [
         "agahnim_1"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991.",
+      "completion_events": [
+        "agahnim_first_defeated"
+      ]
     },
     {
-      "id": "ch06_palace_of_darkness",
-      "chapter": 6,
-      "banner": "ΚΕΦΑΛΑΙΟ 06 – PALACE OF DARKNESS",
+      "id": "ch07_palace_of_darkness",
+      "chapter": 7,
+      "banner": "ΚΕΦΑΛΑΙΟ 07 – PALACE OF DARKNESS",
       "target_name": "Palace of Darkness",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Βρες τον δρόμο προς το Palace of Darkness, απόκτησε το Magic Hammer και νίκησε τον Helmasaur King για να ελευθερώσεις την πρώτη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch06_agahnim_tower"
       ],
       "required_events": [
         "palace_of_darkness_completed",
@@ -442,17 +496,26 @@
       "boss_sequence": [
         "helmasaur_king"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "unlock_events": [
+        "old_man_route_completed"
+      ],
+      "completion_events": [
+        "palace_of_darkness_completed",
+        "helmasaur_king_defeated",
+        "crystal_1_obtained",
+        "maiden_1_rescued"
+      ]
     },
     {
-      "id": "ch07_swamp_palace",
-      "chapter": 7,
-      "banner": "ΚΕΦΑΛΑΙΟ 07 – SWAMP PALACE",
+      "id": "ch08_swamp_palace",
+      "chapter": 8,
+      "banner": "ΚΕΦΑΛΑΙΟ 08 – SWAMP PALACE",
       "target_name": "Swamp Palace",
       "mission_title": "Κύρια ιστορία:",
-      "mission_description": "Άνοιξε το floodgate ώστε να γεμίσει το Swamp Palace, βρες το Hookshot και νίκησε τον Arrghus για να ελευθερώσεις τη δεύτερη Maiden.",
+      "mission_description": "Με τις Zora's Flippers που αποκτάς από τον King Zora, άνοιξε το floodgate ώστε να γεμίσει το Swamp Palace, βρες το Hookshot και νίκησε τον Arrghus για να ελευθερώσεις τη δεύτερη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch07_palace_of_darkness"
       ],
       "required_events": [
         "floodgate_activated",
@@ -477,17 +540,27 @@
       "boss_sequence": [
         "arrghus"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "floodgate_activated",
+        "swamp_palace_completed",
+        "arrghus_defeated",
+        "crystal_2_obtained",
+        "maiden_2_rescued"
+      ],
+      "unlock_events": [
+        "zora_flippers_obtained"
+      ]
     },
     {
-      "id": "ch08_skull_woods",
-      "chapter": 8,
-      "banner": "ΚΕΦΑΛΑΙΟ 08 – SKULL WOODS",
+      "id": "ch09_skull_woods",
+      "chapter": 9,
+      "banner": "ΚΕΦΑΛΑΙΟ 09 – SKULL WOODS",
       "target_name": "Skull Woods",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Εξερεύνησε τις κρυφές εισόδους του Skull Woods, απόκτησε το Fire Rod και νίκησε τον Mothula για να ελευθερώσεις την τρίτη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch08_swamp_palace"
       ],
       "required_events": [
         "fire_rod_obtained",
@@ -511,17 +584,24 @@
       "boss_sequence": [
         "mothula"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "fire_rod_obtained",
+        "skull_woods_completed",
+        "mothula_defeated",
+        "crystal_3_obtained",
+        "maiden_3_rescued"
+      ]
     },
     {
-      "id": "ch09_thieves_town",
-      "chapter": 9,
-      "banner": "ΚΕΦΑΛΑΙΟ 09 – THIEVES' TOWN",
+      "id": "ch10_thieves_town",
+      "chapter": 10,
+      "banner": "ΚΕΦΑΛΑΙΟ 10 – THIEVES' TOWN",
       "target_name": "Village of Outcasts → Thieves' Town",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Ακολούθησε την παγίδα του Blind μέσα στο Thieves' Town, αποκάλυψε την αληθινή απειλή και νίκησε τον αρχηγό για να ελευθερώσεις την τέταρτη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch09_skull_woods"
       ],
       "required_events": [
         "captive_escorted",
@@ -536,7 +616,8 @@
       ],
       "boss_or_encounter": "Η παγίδα του Blind",
       "major_items": [
-        "Crystal 4"
+        "Crystal 4",
+        "Titan's Mitt"
       ],
       "completion_condition": "Ο Blind ηττήθηκε και η τέταρτη Maiden ελευθερώθηκε με το τέταρτο Crystal.",
       "route_flexibility": "crystal_dungeon",
@@ -545,17 +626,24 @@
       "boss_sequence": [
         "blind"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "captive_escorted",
+        "thieves_town_completed",
+        "blind_defeated",
+        "crystal_4_obtained",
+        "maiden_4_rescued"
+      ]
     },
     {
-      "id": "ch10_ice_palace",
-      "chapter": 10,
-      "banner": "ΚΕΦΑΛΑΙΟ 10 – ICE PALACE",
+      "id": "ch11_ice_palace",
+      "chapter": 11,
+      "banner": "ΚΕΦΑΛΑΙΟ 11 – ICE PALACE",
       "target_name": "Ice Lake → Ice Palace",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Πέρασε τις παγωμένες αίθουσες του Ice Palace, απόκτησε το Blue Mail και νίκησε τον Kholdstare για να ελευθερώσεις την πέμπτη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch10_thieves_town"
       ],
       "required_events": [
         "ice_palace_completed",
@@ -579,17 +667,23 @@
       "boss_sequence": [
         "kholdstare"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "ice_palace_completed",
+        "kholdstare_defeated",
+        "crystal_5_obtained",
+        "maiden_5_rescued"
+      ]
     },
     {
-      "id": "ch11_misery_mire",
-      "chapter": 11,
-      "banner": "ΚΕΦΑΛΑΙΟ 11 – MISERY MIRE",
+      "id": "ch12_misery_mire",
+      "chapter": 12,
+      "banner": "ΚΕΦΑΛΑΙΟ 12 – MISERY MIRE",
       "target_name": "Misery Mire",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Χρησιμοποίησε το Ether Medallion για να ανοίξεις το Misery Mire, απόκτησε το Cane of Somaria και νίκησε τον Vitreous για την έκτη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch11_ice_palace"
       ],
       "required_events": [
         "ether_medallion_used",
@@ -614,17 +708,28 @@
       "boss_sequence": [
         "vitreous"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "ether_medallion_used",
+        "cane_of_somaria_obtained",
+        "misery_mire_completed",
+        "vitreous_defeated",
+        "crystal_6_obtained",
+        "maiden_6_rescued"
+      ],
+      "unlock_events": [
+        "ether_medallion_obtained"
+      ]
     },
     {
-      "id": "ch12_turtle_rock",
-      "chapter": 12,
-      "banner": "ΚΕΦΑΛΑΙΟ 12 – TURTLE ROCK",
+      "id": "ch13_turtle_rock",
+      "chapter": 13,
+      "banner": "ΚΕΦΑΛΑΙΟ 13 – TURTLE ROCK",
       "target_name": "Dark Death Mountain → Turtle Rock",
       "mission_title": "Κύρια ιστορία:",
-      "mission_description": "Χρησιμοποίησε το Quake Medallion για να ανοίξεις το Turtle Rock, απόκτησε το Mirror Shield και νίκησε τον Trinexx για την έβδομη Maiden.",
+      "mission_description": "Χρησιμοποίησε το Quake Medallion για να ανοίξεις το Turtle Rock. Έχε μαζί σου το Fire Rod και το Ice Rod, απόκτησε το Mirror Shield και νίκησε τον Trinexx για την έβδομη Maiden.",
       "prerequisites": [
-        "ch05_master_sword_agahnim"
+        "ch12_misery_mire"
       ],
       "required_events": [
         "quake_medallion_used",
@@ -649,12 +754,23 @@
       "boss_sequence": [
         "trinexx"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "quake_medallion_used",
+        "turtle_rock_completed",
+        "trinexx_defeated",
+        "crystal_7_obtained",
+        "maiden_7_rescued"
+      ],
+      "unlock_events": [
+        "quake_medallion_obtained",
+        "ice_rod_obtained"
+      ]
     },
     {
-      "id": "ch13_ganons_tower",
-      "chapter": 13,
-      "banner": "ΚΕΦΑΛΑΙΟ 13 – GANON'S TOWER & PYRAMID OF POWER",
+      "id": "ch14_ganons_tower",
+      "chapter": 14,
+      "banner": "ΚΕΦΑΛΑΙΟ 14 – GANON'S TOWER & PYRAMID OF POWER",
       "target_name": "Ganon's Tower → Pyramid of Power",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Με τα επτά Crystals άνοιξε το Ganon's Tower, νίκησε ξανά τον Agahnim και αντιμετώπισε τον Ganon στην Pyramid of Power με τα Silver Arrows.",
@@ -681,7 +797,9 @@
       "boss_or_encounter": "Η αναμέτρηση με Agahnim — δεύτερη αναμέτρηση",
       "major_items": [
         "Silver Arrows",
-        "Triforce"
+        "Triforce",
+        "Red Mail",
+        "Golden Sword"
       ],
       "completion_condition": "Ο Agahnim ηττήθηκε για δεύτερη φορά, ο Ganon νικήθηκε με τα Silver Arrows και ο Link έφτασε στο Triforce.",
       "route_flexibility": "requires_all_seven_crystals",
@@ -691,7 +809,14 @@
         "agahnim_2",
         "ganon"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "ganons_tower_opened",
+        "agahnim_second_defeated",
+        "ganon_defeated",
+        "silver_arrows_final_hit",
+        "triforce_reached"
+      ]
     }
   ],
   "optional_checklist": [
@@ -1189,8 +1314,7 @@
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "requires_items": [
             "Titan's Mitt",
-            "Magic Mirror",
-            "Flute"
+            "Magic Mirror"
           ],
           "step_target": 5000,
           "step_stages": [
@@ -1256,7 +1380,7 @@
           "id": "item_flippers",
           "name": "Zora's Flippers",
           "location": "Zora's Domain",
-          "details": "Αγόρασέ τα από τον King Zora.",
+          "details": "Αγόρασε τις Zora's Flippers από τον King Zora στο Zora's Domain. Είναι απαραίτητες για να διασχίσεις τα νερά και να μπεις στο Swamp Palace.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
           "step_target": 5000,
@@ -1265,7 +1389,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Zora's Flippers",
+          "completes_event": "zora_flippers_obtained"
         },
         {
           "id": "item_magic_hammer",
@@ -1301,7 +1427,7 @@
           "id": "item_shovel",
           "name": "Shovel",
           "location": "Flute Boy / Haunted Grove",
-          "details": "Πάρε το από τον Flute Boy στο Dark World πριν αναζητήσεις το Flute.",
+          "details": "Ο Flute Boy στο Haunted Grove του Φωτεινού Κόσμου σου εμπιστεύεται το Shovel για να αναζητήσεις τη χαμένη Φλογέρα.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
           "step_target": 5000,
@@ -1310,7 +1436,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Shovel",
+          "completes_event": "flute_boy_shovel_given"
         },
         {
           "id": "item_lantern",
@@ -1376,7 +1504,7 @@
           "id": "item_flute",
           "name": "Flute",
           "location": "Haunted Grove",
-          "details": "Με το Shovel σκάψε στο σημείο που υποδεικνύει ο Flute Boy.",
+          "details": "Χρησιμοποίησε το Shovel στο σημείο που υπέδειξε ο Flute Boy στο Haunted Grove του Φωτεινού Κόσμου. Έπειτα επέστρεψε στο αγόρι και ολοκλήρωσε την τελευταία του επιθυμία.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
           "step_target": 5000,
@@ -1385,7 +1513,11 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_items": [
+            "Shovel"
+          ],
+          "requires_event": "flute_boy_event_completed"
         },
         {
           "id": "item_boomerang",
@@ -1436,7 +1568,7 @@
           "id": "item_ice_rod",
           "name": "Ice Rod",
           "location": "Cave east of Lake Hylia",
-          "details": "Μπες στη σπηλιά ανατολικά της Lake Hylia και άνοιξε το σεντούκι.",
+          "details": "Μπες στη σπηλιά ανατολικά της Lake Hylia και άνοιξε το σεντούκι. Το Ice Rod είναι απαραίτητο για να αντιμετωπίσεις τη φωτιά του Trinexx στο Turtle Rock.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
           "step_target": 5000,
@@ -1445,7 +1577,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Ice Rod",
+          "completes_event": "ice_rod_obtained"
         },
         {
           "id": "item_magic_powder",
@@ -1535,7 +1669,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Mushroom"
         }
       ]
     },
@@ -1585,7 +1720,7 @@
           "id": "medallion_ether",
           "name": "Ether Medallion",
           "location": "Broken bridge west of Tower of Hera",
-          "details": "Διάβασε την επιγραφή στο σπασμένο γεφύρι δυτικά της εισόδου του Tower of Hera με το Book of Mudora.",
+          "details": "Στο σπασμένο γεφύρι δυτικά του Tower of Hera, χρησιμοποίησε το Book of Mudora για να διαβάσεις την αρχαία επιγραφή και να αποκτήσεις το Ether Medallion.",
           "requires_items": [
             "Book of Mudora"
           ],
@@ -1597,13 +1732,14 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "completes_event": "ether_medallion_obtained"
         },
         {
           "id": "medallion_quake",
           "name": "Quake Medallion",
           "location": "Northeast Dark World — circle of stones",
-          "details": "Ρίξε ένα αντικείμενο στον κύκλο από πέτρες στα βορειοανατολικά του Dark World και μίλησε στον Quake Fish.",
+          "details": "Μετά το άνοιγμα του Dark World, ρίξε ένα αντικείμενο στον κύκλο από πέτρες στα βορειοανατολικά και μίλησε στον Quake Fish για να αποκτήσεις το Quake Medallion.",
           "reward": "Quake Medallion",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
@@ -1612,7 +1748,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_event": "agahnim_first_defeated",
+          "completes_event": "quake_medallion_obtained"
         }
       ]
     },
@@ -1638,7 +1776,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_event": "dark_blacksmith_freed"
         },
         {
           "id": "upgrade_sword_golden",
@@ -1657,7 +1796,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_event": "super_bomb_delivered"
         },
         {
           "id": "upgrade_shield_red",
@@ -1766,7 +1906,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_event": "super_bomb_delivered"
         }
       ]
     },
@@ -1996,6 +2137,24 @@
       "objective": "Οι αυθεντικές ανταλλαγές, NPC events και υπηρεσίες που χρειάζονται περισσότερα από ένα βήματα.",
       "items": [
         {
+          "id": "quest_old_man_route",
+          "name": "Ο γέροντας του Death Mountain και το Magic Mirror",
+          "location": "Death Mountain",
+          "details": "Βρες τον ηλικιωμένο στο μονοπάτι του Death Mountain, συνόδευσέ τον στο σπήλαιο και βοήθησέ τον να επιστρέψει με ασφάλεια. Όταν ολοκληρωθεί η συνοδεία, θα σου εμπιστευτεί το Magic Mirror.",
+          "reward": "Magic Mirror",
+          "event_ids": [
+            "old_man_route_completed"
+          ],
+          "verification_status": "SNES_1991_CANONICAL_SIDE_QUEST",
+          "step_target": 5000,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 5000
+            }
+          ]
+        },
+        {
           "id": "quest_blacksmith_reunion",
           "name": "Οι δύο Dwarven Swordsmiths",
           "location": "Dark World Smithy",
@@ -2003,7 +2162,6 @@
           "requires_items": [
             "Titan's Mitt"
           ],
-          "requires_event": "dark_blacksmith_freed",
           "reward": "Tempered Sword access",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
@@ -2012,14 +2170,14 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "completes_event": "dark_blacksmith_freed"
         },
         {
           "id": "quest_mushroom_trade",
           "name": "Το Mushroom της μάγισσας",
           "location": "Lost Woods → Magic Shop",
-          "details": "Σήκωσε το Mushroom στο Lost Woods και παράδωσέ το στη μάγισσα έξω από το Magic Shop. Επέστρεψε αφού ολοκληρωθεί η μετατροπή.",
-          "requires_event": "mushroom_delivered",
+          "details": "Αφού έχεις βρει το Mushroom στο Lost Woods, παράδωσέ το στη μάγισσα έξω από το Magic Shop. Όταν ολοκληρωθεί η μετατροπή, θα αποκτήσεις το Magic Powder.",
           "reward": "Magic Powder",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
@@ -2028,17 +2186,20 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_items": [
+            "Mushroom"
+          ],
+          "completes_event": "mushroom_delivered"
         },
         {
           "id": "quest_flute_boy",
           "name": "Η τελευταία επιθυμία του Flute Boy",
-          "location": "Haunted Grove",
-          "details": "Στο Dark World μίλησε στον Flute Boy και πάρε το Shovel. Στο Light World σκάψε στο σημείο του Flute και επέστρεψε για να ενεργοποιήσεις τη μετακίνησή του.",
+          "location": "Haunted Grove — Light World",
+          "details": "Συνάντησε τον Flute Boy στο Haunted Grove του Φωτεινού Κόσμου. Εκείνος θα σου εμπιστευτεί το Shovel. Σκάψε στο σημείο που σου υπέδειξε, βρες τη χαμένη Flute και επέστρεψε για να εκπληρώσεις την τελευταία του επιθυμία. Τέλος, παίξε τη Flute στον ανεμοδείκτη της Κακαρίκο για να ελευθερώσεις το μαγικό πουλί.",
           "requires_items": [
             "Shovel"
           ],
-          "requires_event": "flute_boy_event_completed",
           "reward": "Flute",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
@@ -2047,15 +2208,14 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "completes_event": "flute_boy_event_completed"
         },
         {
           "id": "quest_purple_chest",
           "name": "Το Purple Locked Chest",
           "location": "Dark World Smithy → Light World south of Desert",
           "details": "Πάρε το σεντούκι που ακολουθεί τον Link και μετέφερέ το στον πρώην κλέφτη στο Light World. Αν πέσεις από ledge, το σεντούκι μένει πίσω.",
-          "requires_event": "purple_chest_acquired",
-          "reward": "Bottle",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2063,14 +2223,22 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_items": [
+            "Titan's Mitt",
+            "Magic Mirror"
+          ],
+          "completes_event": "purple_chest_acquired",
+          "completes_checklist_ids": [
+            "bottle_04"
+          ],
+          "requires_event": "dark_blacksmith_freed"
         },
         {
           "id": "quest_super_bomb",
           "name": "Το Super Bomb και η Mysterious Pond",
           "location": "Bomb Shop → Pyramid of Power",
           "details": "Αφού εμφανιστεί το Super Bomb στο Bomb Shop, αγόρασέ το και μετέφερέ το στην Pyramid of Power. Χρησιμοποίησέ το στον ραγισμένο τοίχο για να ανοίξεις την είσοδο της Mysterious Pond.",
-          "requires_event": "super_bomb_available",
           "reward": "Pyramid Fairy access",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
@@ -2079,7 +2247,11 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_items": [
+            "Super Bomb"
+          ],
+          "completes_event": "super_bomb_delivered"
         }
       ]
     },
@@ -2400,6 +2572,13 @@
       "category": "medallion",
       "location": "Medallion quest",
       "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Golden Bee",
+      "name": "Golden Bee",
+      "category": "rare_consumable",
+      "location": "Hidden cave near the Ice Rod cave",
+      "verification_status": "SNES_1991_RARE_BOTTLE_ITEM"
     }
   ]
 }
