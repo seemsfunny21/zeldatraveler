@@ -524,16 +524,16 @@ test('registration wizard is loaded from one dedicated module only', () => {
   const html=read('index.html');
   const wizard=read('js/register-wizard.js');
   const dialogs=read('js/account-dialogs.js');
-  assert.match(html,/src="\.\.\/js\/register-wizard\.js"/);
-  assert.match(html,/src="\.\.\/js\/account-dialogs\.js"/);
+  assert.ok(html.includes('src="./js/register-wizard.js"'));
+  assert.ok(html.includes('src="./js/account-dialogs.js"'));
   assert.match(wizard,/window\.openZeldaRegisterWizard/);
   assert.doesNotMatch(dialogs,/window\.openZeldaRegisterWizard/);
 });
 
 test('item detail lookup resolves numbered crystals and named pendants to canonical descriptions', () => {
   const source=read('js/item-details.js');
-  assert.match(source,/Crystal\\s\+\\\\d\+/);
-  assert.match(source,/Pendant\\s\+of\\s\+/);
+  assert.ok(source.includes('/^Crystal\\s+\\d+$/i.test(name)'));
+  assert.ok(source.includes('/^Pendant\\s+of\\s+/i.test(name)'));
   assert.match(source,/"Golden Sword"/);
   assert.match(source,/"Tempered Sword"/);
   assert.match(source,/"Bombs"/);
