@@ -387,7 +387,7 @@ test('equipment does not appear before its story acquisition scene', () => {
   const chapter7=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 7:'),book.indexOf('ΚΕΦΑΛΑΙΟ 8:'));
   const chapter8=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 8:'),book.indexOf('ΚΕΦΑΛΑΙΟ 9:'));
   assert.doesNotMatch(book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 4:'),book.indexOf('ΚΕΦΑΛΑΙΟ 8:')),/Hookshot|Γάντζο/);
-  assert.match(book,/Ενότητα 4\\.3: Η Μαγική Πέρλα/);
+  assert.ok(book.includes('Ενότητα 4.3: Η Μαγική Πέρλα'));
   assert.doesNotMatch(chapter6,/Γάντζο|Μαγικό Σφυρί/);
   assert.doesNotMatch(chapter7.slice(0,chapter7.indexOf('Ενότητα 7.3:')),/Μαγικό Σφυρί/);
   assert.doesNotMatch(chapter7,/Γάντζο/);
