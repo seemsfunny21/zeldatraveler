@@ -35,6 +35,7 @@ jobs:
           node --check js/register-wizard.js
           node --check js/account-dialogs.js
           node --check js/item-details.js
+          node --check js/sidequest-reminders.js
           node --test tests/*.test.js
           node <<'NODE'
           const fs = require('node:fs');
@@ -51,7 +52,7 @@ jobs:
           if (/\sstyle\s*=/i.test(html)) fail('Inline style attribute found in index.html.');
 
           const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
-          if (scripts.length !== 13) fail(`Expected 13 external scripts, found ${scripts.length}.`);
+          if (scripts.length !== 14) fail(`Expected 13 external scripts, found ${scripts.length}.`);
           for (const required of ['./js/equipment-system.js', './js/daily-bonus.js', './js/town-services.js', './js/world-travel.js', './js/world-map-nodes.js']) {
             if (!scripts.some(src => src.split('?')[0] === required)) fail(`Missing required gameplay module: ${required}`);
           }
