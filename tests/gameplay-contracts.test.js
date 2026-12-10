@@ -627,3 +627,16 @@ test('named optional quest prerequisites are acyclic and linked bottle completio
   assert.match(inventory,/completes_checklist_ids/);
   assert.match(inventory,/sideQuestRequirementsMet\(linked\)/);
 });
+
+
+test('Pyramid of Power upgrades require the delivered Super Bomb and shop chapter gates match Ice Palace and Misery Mire', () => {
+  const quests=json('data/quest_index_v2.json');
+  const group=id=>quests.optional_checklist.find(x=>x.id===id);
+  const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
+  assert.equal(item('named_side_quests','quest_purple_chest').requires_event,'dark_blacksmith_freed');
+  assert.equal(item('equipment_upgrades','upgrade_sword_golden').requires_event,'super_bomb_delivered');
+  assert.equal(item('equipment_upgrades','upgrade_silver_arrows').requires_event,'super_bomb_delivered');
+  const shop=json('data/shop_catalog_v1.json');
+  const superBomb=shop.shops.flatMap(x=>x.wares||[]).find(x=>x.id==='super_bomb');
+  assert.deepEqual(superBomb.requiresChapters,[11,12]);
+});
