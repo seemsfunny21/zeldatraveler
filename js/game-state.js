@@ -418,10 +418,11 @@
   async function resetZeldaGameProgress() {
     const token = getZeldaPlayerToken();
     if (!token || !isZeldaLoggedIn()) {
-      alert("Για επαναφορά προόδου πρέπει πρώτα να συνδεθείς στον λογαριασμό Zelda.");
+      const status=document.getElementById("zeldaAccountStatus");
+      if(status)status.textContent="Για επαναφορά προόδου πρέπει πρώτα να συνδεθείς στον λογαριασμό Zelda.";
       return;
     }
-    const confirmed = window.confirm(
+    const confirmed = await window.askZeldaConfirm(
       "Να γίνει πλήρης επαναφορά της προόδου Zelda;\n\n" +
       "Θα μηδενιστούν κεφάλαια, σκηνές, αποστολές, αντικείμενα, αρχηγοί και βήματα που έχουν ήδη πιστωθεί στο παιχνίδι.\n\n" +
       "Ο λογαριασμός, η σύνδεση Activity APK και το ιστορικό βημάτων θα διατηρηθούν. Η ενέργεια δεν αναιρείται."
