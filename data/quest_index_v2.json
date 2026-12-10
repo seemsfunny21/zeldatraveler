@@ -369,7 +369,7 @@
       "banner": "ΚΕΦΑΛΑΙΟ 04 – TOWER OF HERA",
       "target_name": "Death Mountain → Tower of Hera",
       "mission_title": "Κύρια ιστορία:",
-      "mission_description": "Ανάβαλε στο Death Mountain, βοήθησε τον ηλικιωμένο και πάρε το Magic Mirror. Έπειτα ολοκλήρωσε τον Tower of Hera και νίκησε τον Moldorm για το τρίτο Pendant.",
+      "mission_description": "Ολοκλήρωσε τον Tower of Hera και νίκησε τον Moldorm για το τρίτο Pendant. Η συνοδεία του γέροντα στο Death Mountain είναι προαιρετική παράπλευρη αποστολή που ανταμείβει με το Magic Mirror· ολοκλήρωσέ την πριν από την είσοδο στον Dark World.",
       "prerequisites": [
         "ch02_eastern_palace"
       ],
@@ -1425,7 +1425,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Shovel",
+          "requires_event": "agahnim_first_defeated"
         },
         {
           "id": "item_lantern",
@@ -1500,7 +1502,11 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_items": [
+            "Shovel"
+          ],
+          "requires_event": "flute_boy_event_completed"
         },
         {
           "id": "item_boomerang",
@@ -1700,7 +1706,7 @@
           "id": "medallion_ether",
           "name": "Ether Medallion",
           "location": "Broken bridge west of Tower of Hera",
-          "details": "Διάβασε την επιγραφή στο σπασμένο γεφύρι δυτικά της εισόδου του Tower of Hera με το Book of Mudora.",
+          "details": "Στο σπασμένο γεφύρι δυτικά του Tower of Hera, χρησιμοποίησε το Book of Mudora για να διαβάσεις την αρχαία επιγραφή και να αποκτήσεις το Ether Medallion.",
           "requires_items": [
             "Book of Mudora"
           ],
@@ -1718,7 +1724,7 @@
           "id": "medallion_quake",
           "name": "Quake Medallion",
           "location": "Northeast Dark World — circle of stones",
-          "details": "Ρίξε ένα αντικείμενο στον κύκλο από πέτρες στα βορειοανατολικά του Dark World και μίλησε στον Quake Fish.",
+          "details": "Μετά το άνοιγμα του Dark World, ρίξε ένα αντικείμενο στον κύκλο από πέτρες στα βορειοανατολικά και μίλησε στον Quake Fish για να αποκτήσεις το Quake Medallion.",
           "reward": "Quake Medallion",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
@@ -1727,7 +1733,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_event": "agahnim_first_defeated"
         }
       ]
     },
@@ -2167,11 +2174,10 @@
           "id": "quest_flute_boy",
           "name": "Η τελευταία επιθυμία του Flute Boy",
           "location": "Haunted Grove",
-          "details": "Στο Dark World μίλησε στον Flute Boy και πάρε το Shovel. Στο Light World σκάψε στο σημείο του Flute και επέστρεψε για να ενεργοποιήσεις τη μετακίνησή του.",
+          "details": "Αφού έχεις πάρει το Shovel από τον Flute Boy στο Dark World, επέστρεψε στο Light World και σκάψε στο σημείο που σου υπέδειξε. Γύρισε στο Haunted Grove και ολοκλήρωσε την τελευταία του επιθυμία για να αποκτήσεις τη Flute.",
           "requires_items": [
             "Shovel"
           ],
-          "requires_event": "flute_boy_event_completed",
           "reward": "Flute",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
@@ -2180,7 +2186,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "completes_event": "flute_boy_event_completed"
         },
         {
           "id": "quest_purple_chest",
