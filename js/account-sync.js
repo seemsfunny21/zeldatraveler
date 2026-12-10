@@ -43,6 +43,37 @@
   // Expose the request helper explicitly for all account and sync handlers.
   window.zeldaActivityRequest = zeldaActivityRequest;
 
+  window.askZeldaConfirm=function(message){
+    return new Promise(resolve=>{
+      const overlay=document.getElementById("zeldaActionConfirmOverlay");
+      const copy=document.getElementById("zeldaActionConfirmText");
+      const yes=document.getElementById("zeldaActionConfirmYes");
+      const cancel=document.getElementById("zeldaActionConfirmCancel");
+      if(!overlay||!copy||!yes||!cancel){resolve(false);return;}
+      let settled=false;
+      const finish=value=>{
+        if(settled)return;
+        settled=true;
+        overlay.hidden=true;
+        yes.onclick=null;
+        cancel.onclick=null;
+        overlay.onclick=null;
+        document.removeEventListener("keydown",onKey);
+        resolve(value);
+      };
+      const onKey=event=>{
+        if(event.key==="Escape"){event.preventDefault();finish(false);}
+      };
+      copy.textContent=String(message||"");
+      yes.onclick=()=>finish(true);
+      cancel.onclick=()=>finish(false);
+      overlay.onclick=event=>{if(event.target===overlay)finish(false);};
+      document.addEventListener("keydown",onKey);
+      overlay.hidden=false;
+      yes.focus();
+    });
+  };
+
   function zeldaLocalDate(){
     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Athens",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const part=name=>parts.find(item=>item.type===name)?.value||"00";
@@ -396,7 +427,7 @@
     }
   });
   document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
-    const token=getZeldaPlayerToken();if(!token){alert("Συνδέσου πρώτα στον λογαριασμό Zelda.");return;}
+    const token=getZeldaPlayerToken();if(!token){const status=document.getElementById("zeldaAccountStatus");if(status)status.textContent="Συνδέσου πρώτα στον λογαριασμό Zelda για να συνδέσεις το Activity APK.";return;}
     const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";
     try{const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");location.href="intent://zelda-connect?code="+data.pairCode+"#Intent;scheme=seemsfunnyactivity;package=gr.seemsfunny.activitybridge;S.browser_fallback_url=https%3A%2F%2Fseemsfunny21.github.io%2Factivity%2F;end";button.textContent="Άνοιγμα Activity APK...";}
     catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση Activity APK";button.disabled=false;},2500);}
