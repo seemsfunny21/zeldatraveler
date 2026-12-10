@@ -1304,8 +1304,7 @@
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "requires_items": [
             "Titan's Mitt",
-            "Magic Mirror",
-            "Flute"
+            "Magic Mirror"
           ],
           "step_target": 5000,
           "step_stages": [
@@ -1656,7 +1655,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Mushroom"
         }
       ]
     },
@@ -1760,7 +1760,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_event": "dark_blacksmith_freed"
         },
         {
           "id": "upgrade_sword_golden",
@@ -2143,7 +2144,6 @@
           "requires_items": [
             "Titan's Mitt"
           ],
-          "requires_event": "dark_blacksmith_freed",
           "reward": "Tempered Sword access",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
@@ -2152,14 +2152,14 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "completes_event": "dark_blacksmith_freed"
         },
         {
           "id": "quest_mushroom_trade",
           "name": "Το Mushroom της μάγισσας",
           "location": "Lost Woods → Magic Shop",
-          "details": "Σήκωσε το Mushroom στο Lost Woods και παράδωσέ το στη μάγισσα έξω από το Magic Shop. Επέστρεψε αφού ολοκληρωθεί η μετατροπή.",
-          "requires_event": "mushroom_delivered",
+          "details": "Αφού έχεις βρει το Mushroom στο Lost Woods, παράδωσέ το στη μάγισσα έξω από το Magic Shop. Όταν ολοκληρωθεί η μετατροπή, θα αποκτήσεις το Magic Powder.",
           "reward": "Magic Powder",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
@@ -2168,7 +2168,11 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_items": [
+            "Mushroom"
+          ],
+          "completes_event": "mushroom_delivered"
         },
         {
           "id": "quest_flute_boy",
@@ -2194,8 +2198,6 @@
           "name": "Το Purple Locked Chest",
           "location": "Dark World Smithy → Light World south of Desert",
           "details": "Πάρε το σεντούκι που ακολουθεί τον Link και μετέφερέ το στον πρώην κλέφτη στο Light World. Αν πέσεις από ledge, το σεντούκι μένει πίσω.",
-          "requires_event": "purple_chest_acquired",
-          "reward": "Bottle",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2203,6 +2205,14 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_items": [
+            "Titan's Mitt",
+            "Magic Mirror"
+          ],
+          "completes_event": "purple_chest_acquired",
+          "completes_checklist_ids": [
+            "bottle_04"
           ]
         },
         {
@@ -2210,7 +2220,6 @@
           "name": "Το Super Bomb και η Mysterious Pond",
           "location": "Bomb Shop → Pyramid of Power",
           "details": "Αφού εμφανιστεί το Super Bomb στο Bomb Shop, αγόρασέ το και μετέφερέ το στην Pyramid of Power. Χρησιμοποίησέ το στον ραγισμένο τοίχο για να ανοίξεις την είσοδο της Mysterious Pond.",
-          "requires_event": "super_bomb_available",
           "reward": "Pyramid Fairy access",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
@@ -2219,7 +2228,11 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "requires_items": [
+            "Super Bomb"
+          ],
+          "completes_event": "super_bomb_delivered"
         }
       ]
     },
