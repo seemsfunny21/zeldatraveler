@@ -694,12 +694,12 @@ function bookSection(book,number) {
 test('book narrative removes visible step counters, heart HUD and combat odds', () => {
   const book=read('story/a_link_to_the_past.txt');
   assert.doesNotMatch(book,/βήμα|Καρδιά Αντοχής|καρδιές αντοχής|πιθανότητες του Λινκ/iu);
-  const headings=book.split(String.fromCharCode(10)).filter(line=>/^Ενότητα \\d+\\.\\d+:/.test(line));
+  const headings=book.split(String.fromCharCode(10)).filter(line=>/^Ενότητα \d+\.\d+:/.test(line));
   assert.equal(headings.length,71);
   for(let i=0;i<headings.length;i++) {
     const start=book.indexOf(headings[i]);
     const next=i+1<headings.length?book.indexOf(headings[i+1],start+1):book.length;
-    const words=book.slice(start,next).replace(/^Ενότητα[^\\n]*\\n/,'').split(/\\s+/).filter(Boolean);
+    const words=book.slice(start,next).replace(/^Ενότητα[^\n]*\n/,'').split(/\s+/).filter(Boolean);
     assert.ok(words.length>=50,headings[i]+' should remain a substantial story section');
   }
 });
