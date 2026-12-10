@@ -505,8 +505,10 @@
       // date as seen, so reset cannot replay old steps into the new game.
       zeldaAppliedByDate=Object.fromEntries(activityRows.map(row=>[String(row.activity_date),Math.max(0,Math.floor(Number(row.steps)||0))]));
       zeldaResetBaselineByDate={...zeldaResetBaselineByDate,[today]:latestZeldaTodaySteps};
+      zeldaStoryAdvancedByDate={};
       localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
       localStorage.setItem(zeldaAppliedKey("resetBaselineByDate"),JSON.stringify(zeldaResetBaselineByDate));
+      localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),"{}");
       renderCampaignProgress(activityRows);
 
       renderQuest();
@@ -517,11 +519,8 @@
       // Move the viewport back to the beginning as well as resetting game state.
       window.scrollTo({ top: 0, behavior: "smooth" });
 
-      const result = await window.zeldaActivityRequest("zeldaSaveGameState", {
-        state: captureZeldaGameState(false),
-        expectedVersion: zeldaCloudVersion
-      }, token);
-      zeldaCloudVersion = Number(result.version) || zeldaCloudVersion;
+      const saved = await saveZeldaCloudStateNow();
+      if (!saved) throw new Error("Η αποθήκευση της επαναφοράς δεν επιβεβαιώθηκε. Η τοπική πρόοδος παραμένει διαθέσιμη.");
       status.dataset.error = "";
       status.textContent = "Η πρόοδος μηδενίστηκε και αποθηκεύτηκε στο cloud. Ο λογαριασμός και το ιστορικό βημάτων παραμένουν ανέπαφα.";
     } catch (error) {
