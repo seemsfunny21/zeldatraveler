@@ -276,7 +276,18 @@
       "boss_sequence": [
         "ball_chain_trooper"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "lamp_obtained",
+        "uncle_encountered",
+        "fighter_sword_obtained",
+        "fighter_shield_obtained",
+        "boomerang_obtained",
+        "ball_chain_trooper_defeated",
+        "big_key_obtained",
+        "zelda_rescued",
+        "sanctuary_reached"
+      ]
     },
     {
       "id": "ch02_eastern_palace",
@@ -307,7 +318,11 @@
       "boss_sequence": [
         "armos_knights"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "eastern_palace_completed",
+        "pendant_of_courage_obtained"
+      ]
     },
     {
       "id": "ch03_desert_palace",
@@ -341,7 +356,12 @@
       "boss_sequence": [
         "lanmolas"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "book_of_mudora_used",
+        "desert_palace_completed",
+        "pendant_of_power_obtained"
+      ]
     },
     {
       "id": "ch04_tower_of_hera",
@@ -375,7 +395,11 @@
       "boss_sequence": [
         "moldorm"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "tower_of_hera_completed",
+        "pendant_of_wisdom_obtained"
+      ]
     },
     {
       "id": "ch05_master_sword_agahnim",
@@ -405,7 +429,10 @@
       "missions": [],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
       "boss_sequence": [],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "master_sword_obtained"
+      ]
     },
     {
       "id": "ch06_agahnim_tower",
@@ -432,7 +459,10 @@
       "boss_sequence": [
         "agahnim_1"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991."
+      "canon_scope": "Κύρια ιστορία SNES 1991.",
+      "completion_events": [
+        "agahnim_first_defeated"
+      ]
     },
     {
       "id": "ch07_palace_of_darkness",
@@ -469,6 +499,12 @@
       "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
       "unlock_events": [
         "old_man_route_completed"
+      ],
+      "completion_events": [
+        "palace_of_darkness_completed",
+        "helmasaur_king_defeated",
+        "crystal_1_obtained",
+        "maiden_1_rescued"
       ]
     },
     {
@@ -504,7 +540,14 @@
       "boss_sequence": [
         "arrghus"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "floodgate_activated",
+        "swamp_palace_completed",
+        "arrghus_defeated",
+        "crystal_2_obtained",
+        "maiden_2_rescued"
+      ]
     },
     {
       "id": "ch09_skull_woods",
@@ -538,7 +581,14 @@
       "boss_sequence": [
         "mothula"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "fire_rod_obtained",
+        "skull_woods_completed",
+        "mothula_defeated",
+        "crystal_3_obtained",
+        "maiden_3_rescued"
+      ]
     },
     {
       "id": "ch10_thieves_town",
@@ -573,7 +623,14 @@
       "boss_sequence": [
         "blind"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "captive_escorted",
+        "thieves_town_completed",
+        "blind_defeated",
+        "crystal_4_obtained",
+        "maiden_4_rescued"
+      ]
     },
     {
       "id": "ch11_ice_palace",
@@ -607,7 +664,13 @@
       "boss_sequence": [
         "kholdstare"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "ice_palace_completed",
+        "kholdstare_defeated",
+        "crystal_5_obtained",
+        "maiden_5_rescued"
+      ]
     },
     {
       "id": "ch12_misery_mire",
@@ -642,7 +705,15 @@
       "boss_sequence": [
         "vitreous"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "ether_medallion_used",
+        "cane_of_somaria_obtained",
+        "misery_mire_completed",
+        "vitreous_defeated",
+        "crystal_6_obtained",
+        "maiden_6_rescued"
+      ]
     },
     {
       "id": "ch13_turtle_rock",
@@ -677,7 +748,14 @@
       "boss_sequence": [
         "trinexx"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "quake_medallion_used",
+        "turtle_rock_completed",
+        "trinexx_defeated",
+        "crystal_7_obtained",
+        "maiden_7_rescued"
+      ]
     },
     {
       "id": "ch14_ganons_tower",
@@ -721,7 +799,14 @@
         "agahnim_2",
         "ganon"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "completion_events": [
+        "ganons_tower_opened",
+        "agahnim_second_defeated",
+        "ganon_defeated",
+        "silver_arrows_final_hit",
+        "triforce_reached"
+      ]
     }
   ],
   "optional_checklist": [
