@@ -593,3 +593,37 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
   assert.equal(item('magic_medallions','medallion_quake').requires_event,'agahnim_first_defeated');
   assert.deepEqual(item('magic_medallions','medallion_ether').requires_items,['Book of Mudora']);
 });
+
+
+test('named optional quest prerequisites are acyclic and linked bottle completion is awarded once', () => {
+  const quests=json('data/quest_index_v2.json');
+  const group=id=>quests.optional_checklist.find(x=>x.id===id);
+  const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
+  const mushroom=item('permanent_items','item_mushroom');
+  assert.equal(mushroom.reward,'Mushroom');
+  const mushroomQuest=item('named_side_quests','quest_mushroom_trade');
+  assert.deepEqual(mushroomQuest.requires_items,['Mushroom']);
+  assert.equal(mushroomQuest.requires_event,undefined);
+  assert.equal(mushroomQuest.completes_event,'mushroom_delivered');
+  const blacksmith=item('named_side_quests','quest_blacksmith_reunion');
+  assert.deepEqual(blacksmith.requires_items,["Titan's Mitt"]);
+  assert.equal(blacksmith.requires_event,undefined);
+  assert.equal(blacksmith.completes_event,'dark_blacksmith_freed');
+  assert.equal(item('equipment_upgrades','upgrade_sword_tempered').requires_event,'dark_blacksmith_freed');
+  const purple=item('named_side_quests','quest_purple_chest');
+  assert.deepEqual(purple.requires_items,["Titan's Mitt",'Magic Mirror']);
+  assert.equal(purple.completes_event,'purple_chest_acquired');
+  assert.deepEqual(purple.completes_checklist_ids,['bottle_04']);
+  assert.equal(item('bottles','bottle_04').reward,'Bottle');
+  assert.equal(item('bottles','bottle_04').requires_event,'purple_chest_acquired');
+  assert.equal(item('bottles','bottle_04').requires_items.includes('Flute'),false);
+  const superBomb=item('named_side_quests','quest_super_bomb');
+  assert.deepEqual(superBomb.requires_items,['Super Bomb']);
+  assert.equal(superBomb.requires_event,undefined);
+  assert.equal(superBomb.completes_event,'super_bomb_delivered');
+  const game=read('js/game-state.js');
+  assert.doesNotMatch(game,/mushroom_delivered:\s*["']ch01_step_17/);
+  const inventory=read('js/quests-inventory.js');
+  assert.match(inventory,/completes_checklist_ids/);
+  assert.match(inventory,/sideQuestRequirementsMet\(linked\)/);
+});
