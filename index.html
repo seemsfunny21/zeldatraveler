@@ -477,6 +477,17 @@
   </section>
 </div>
 
+<div id="zeldaActionConfirmOverlay" class="zt-action-confirm-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="zeldaActionConfirmTitle">
+  <section class="zt-action-confirm-card">
+    <h3 id="zeldaActionConfirmTitle">ΕΠΙΒΕΒΑΙΩΣΗ ΕΝΕΡΓΕΙΑΣ</h3>
+    <p id="zeldaActionConfirmText"></p>
+    <div class="zt-action-confirm-actions">
+      <button type="button" id="zeldaActionConfirmCancel">ΑΚΥΡΩΣΗ</button>
+      <button type="button" id="zeldaActionConfirmYes" class="primary">ΣΥΝΕΧΕΙΑ</button>
+    </div>
+  </section>
+</div>
+
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
 <script src="./js/activity-steps.js"></script>
 <script src="./js/story-engine.js?v=4"></script>
@@ -489,7 +500,8 @@
 <script src="./js/world-travel.js?v=1"></script>
 <script src="./js/world-map-nodes.js?v=1"></script>
 
-<script id="zt-register-wizard-script" src="./js/account-dialogs.js"></script>
+<script id="zt-register-wizard-script" src="./js/register-wizard.js"></script>
+<script src="./js/account-dialogs.js"></script>
 
 <div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
   <section class="item-detail-panel">
