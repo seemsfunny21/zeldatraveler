@@ -555,3 +555,37 @@ test('a committed story choice can be cleared without deleting side-quest progre
   assert.doesNotMatch(engine,/sideQuestProgressById\s*=\s*\{\}/);
   assert.match(engine,/zeldaTravelerActiveSideQuestId/);
 });
+
+
+test('Magic Mirror, medallions and Flute are acquired before their canonical uses without circular side-quest locks', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const section=(number) => {
+    const start=book.indexOf('Ενότητα '+number+':');
+    assert.notEqual(start,-1,'missing story section '+number);
+    const next=book.slice(start+1).search(/^(?:Ενότητα\\s+\\d+\\.\\d+:|ΚΕΦΑΛΑΙΟ\\s+\\d+:)/m);
+    return book.slice(start,next<0?undefined:start+1+next);
+  };
+  assert.match(section('4.1'),/Magic Mirror/);
+  assert.match(section('7.1'),/Flute Boy/);
+  assert.match(section('7.1'),/Quake Fish/);
+  assert.match(section('12.1'),/Ether Medallion/);
+  assert.match(section('12.1'),/Book of Mudora/);
+  assert.match(section('13.1'),/Quake Medallion/);
+  assert.match(section('13.1'),/Quake Fish/);
+  assert.match(section('14.5'),/Αν ο Λινκ είχε ολοκληρώσει την προαιρετική αποστολή του Flute Boy/);
+  assert.match(section('14.5'),/Αν δεν είχε αποκτήσει τη Φλογέρα/);
+
+  const quests=json('data/quest_index_v2.json');
+  const group=id=>quests.optional_checklist.find(x=>x.id===id);
+  const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
+  const shovel=item('permanent_items','item_shovel');
+  assert.equal(shovel.reward,'Shovel');
+  assert.equal(shovel.requires_event,'agahnim_first_defeated');
+  const flute=item('named_side_quests','quest_flute_boy');
+  assert.equal(flute.requires_event,undefined,'Flute quest must not require its own completion event to start');
+  assert.equal(flute.completes_event,'flute_boy_event_completed');
+  assert.equal(flute.reward,'Flute');
+  assert.equal(item('permanent_items','item_flute').requires_event,'flute_boy_event_completed');
+  assert.equal(item('magic_medallions','medallion_quake').requires_event,'agahnim_first_defeated');
+  assert.deepEqual(item('magic_medallions','medallion_ether').requires_items,['Book of Mudora']);
+});
