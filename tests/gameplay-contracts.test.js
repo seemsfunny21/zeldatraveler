@@ -481,6 +481,7 @@ test('activity credit subtracts reset baselines and never advances two story sec
   assert.ok(loopStart>=0&&loopEnd>loopStart);
   assert.doesNotMatch(processor.slice(loopStart,loopEnd),/\breturn\b/);
   assert.match(activity,/storyAdvancedByDate/);
+  assert.match(activity,/zeldaSideQuestOnlyDates/);
   assert.match(account,/addSteps\(amount,\{recordActivity:false\}\)/);
 });
 
@@ -495,6 +496,7 @@ test('direct step additions are recorded and scene advances are guarded against 
 test('account activity ledgers are persisted and replay resets the location and choices', () => {
   const game=read('js/game-state.js');
   assert.match(game,/storyAdvancedByDate: JSON\.parse/);
+  assert.match(game,/sideQuestOnlyDates: JSON\.parse/);
   assert.match(game,/zeldaAppliedKey\("storyAdvancedByDate"\)/);
   const replay=game.slice(game.indexOf('function replayZeldaFirstChapter'),game.indexOf('function renderChapterAccessGate'));
   assert.match(replay,/zeldaResetBaselineByDate=\{\[replayToday\]:replayTodaySteps\}/);
@@ -518,6 +520,8 @@ test('future chapter side quests stay hidden and an active side quest cannot be 
   assert.match(inventory,/Έχεις ήδη ενεργή προαιρετική αποστολή/);
   assert.match(inventory,/10:"heart_container_boss_7"/);
   assert.match(inventory,/13:"heart_container_boss_10"/);
+  assert.match(inventory,/silver_arrows:"Silver Arrows"/);
+  assert.match(inventory,/unlockedItemNames\.add\("Silver Arrows"\)/);
 });
 
 test('registration wizard is loaded from one dedicated module only', () => {
