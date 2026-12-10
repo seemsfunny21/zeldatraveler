@@ -440,25 +440,45 @@
     }
   }
 
-  window.ZeldaTraveler.addSteps=delta=>{
+  window.ZeldaTraveler.addSteps=(delta,options={})=>{
     const amount=Math.max(0,Math.floor(Number(delta)||0));
-    if(!amount || !STORY_SCENES.length) return false;
-    const currentChapter=QUESTS[activeQuestIndex] ? QUESTS[activeQuestIndex].chapter : 1;
-    const scenes=STORY_SCENES.filter(s=>s.chapter===currentChapter);
-    if(!scenes.length) return false;
+    if(!amount||!STORY_SCENES.length)return false;
+    const currentChapter=QUESTS[activeQuestIndex]?QUESTS[activeQuestIndex].chapter:1;
+    const scenes=STORY_SCENES.filter(scene=>scene.chapter===currentChapter);
+    if(!scenes.length)return false;
     const currentScene=scenes[storySceneIndex];
-    if(!currentScene || currentScene.final_scene) return false;
+    if(!currentScene||currentScene.final_scene)return false;
     const currentTarget=getSceneStepTarget(currentScene);
-    if(!currentTarget) return false;
-    storySceneSteps=Math.min(currentTarget,storySceneSteps+amount);
+    if(!currentTarget)return false;
+    const beforeSteps=storySceneSteps;
+    const appliedAmount=Math.min(amount,Math.max(0,currentTarget-beforeSteps));
+    if(!appliedAmount)return false;
+    storySceneSteps=Math.min(currentTarget,beforeSteps+appliedAmount);
     localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
     localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
     queueGameStateSave();
     renderStoryScene();
-    // Completing a normal story quest advances directly to the next scene.
-    // Boss encounters still require the actual battle to be won.
-    const choiceReady=!Array.isArray(currentScene.choices)||!currentScene.choices.length||!!storyChoiceSelections[currentScene.id];
-    if(storySceneSteps>=currentTarget && choiceReady && !currentScene.boss_encounter && !currentScene.boss_id && !(Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length)) advanceStoryScene(false);
+    const choiceReady=!Array.isArray(currentScene.choices)||!currentScene.choices.length||
+      (!!storyChoiceSelections[currentScene.id]&&!String(storyChoiceSelections[currentScene.id]).includes(":pending"));
+    if(storySceneSteps>=currentTarget&&choiceReady&&!currentScene.boss_encounter&&!currentScene.boss_id&&
+      !(Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length)){
+      const previousQuestIndex=activeQuestIndex,previousSceneIndex=storySceneIndex;
+      advanceStoryScene(false);
+      if(activeQuestIndex!==previousQuestIndex||storySceneIndex!==previousSceneIndex){
+        const date=zeldaLocalDate();
+        zeldaStoryAdvancedByDate[date]=true;
+        localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
+      }
+    }
+    if(options.recordActivity!==false){
+      const date=zeldaLocalDate();
+      const previous=Math.max(0,Math.floor(Number(zeldaAppliedByDate[date])||0));
+      const row=(latestZeldaActivityRows||[]).find(item=>String(item.activity_date)===date);
+      const sourceTotal=row?Math.max(0,Math.floor(Number(row.steps)||0)-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[date])||0))):previous+appliedAmount;
+      zeldaAppliedByDate[date]=Math.min(sourceTotal,previous+appliedAmount);
+      localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
+      queueGameStateSave();
+    }
     return true;
   };
   window.ZeldaTraveler.setHearts=value=>{battleState.hearts=Math.max(1,Math.min(20,Number(value)||1));saveBattleState();renderBossPanel();};
