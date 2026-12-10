@@ -378,7 +378,7 @@ test('the seventh crystal frees the seventh maiden; Zelda remains in the opening
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Golden Sword'));
   const engine=read('js/story-engine.js');
   assert.match(engine,/"13\.5":\["Crystal 7","Heart Container","Seventh Maiden rescued"\]/);
-  assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.required_events\)/);
+  assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.completion_events\)/);
 });
 
 test('equipment does not appear before its story acquisition scene', () => {
@@ -417,7 +417,7 @@ test('main-story completion records the chapter quest events even when mission m
   assert.match(source,/Array\.isArray\(mission\.events\)/);
   assert.match(source,/Array\.isArray\(scene\.event_ids\)/);
   const engine=read('js/story-engine.js');
-  assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.required_events\)/);
+  assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.completion_events\)/);
 });
 
 test('Tower of Hera awards Moon Pearl and Swamp Palace awards Hookshot only after its chest scene', () => {
