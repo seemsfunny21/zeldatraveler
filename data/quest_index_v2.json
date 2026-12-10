@@ -1,5 +1,5 @@
 {
-  "schema_version": 5,
+  "schema_version": 6,
   "game": "The Legend of Zelda: A Link to the Past",
   "edition": "SNES 1991",
   "language": "el",
@@ -466,7 +466,10 @@
       "boss_sequence": [
         "helmasaur_king"
       ],
-      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
+      "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
+      "unlock_events": [
+        "old_man_route_completed"
+      ]
     },
     {
       "id": "ch08_swamp_palace",
@@ -2022,6 +2025,24 @@
       "name": "Αλυσίδες προαιρετικών αποστολών",
       "objective": "Οι αυθεντικές ανταλλαγές, NPC events και υπηρεσίες που χρειάζονται περισσότερα από ένα βήματα.",
       "items": [
+        {
+          "id": "quest_old_man_route",
+          "name": "Ο γέροντας του Death Mountain και το Magic Mirror",
+          "location": "Death Mountain",
+          "details": "Βρες τον ηλικιωμένο στο μονοπάτι του Death Mountain, συνόδευσέ τον στο σπήλαιο και βοήθησέ τον να επιστρέψει με ασφάλεια. Όταν ολοκληρωθεί η συνοδεία, θα σου εμπιστευτεί το Magic Mirror.",
+          "reward": "Magic Mirror",
+          "event_ids": [
+            "old_man_route_completed"
+          ],
+          "verification_status": "SNES_1991_CANONICAL_SIDE_QUEST",
+          "step_target": 5000,
+          "step_stages": [
+            {
+              "title": "Ολοκλήρωση προαιρετικού στόχου",
+              "target": 5000
+            }
+          ]
+        },
         {
           "id": "quest_blacksmith_reunion",
           "name": "Οι δύο Dwarven Swordsmiths",
