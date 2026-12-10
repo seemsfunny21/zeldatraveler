@@ -513,7 +513,7 @@
       "banner": "ΚΕΦΑΛΑΙΟ 08 – SWAMP PALACE",
       "target_name": "Swamp Palace",
       "mission_title": "Κύρια ιστορία:",
-      "mission_description": "Άνοιξε το floodgate ώστε να γεμίσει το Swamp Palace, βρες το Hookshot και νίκησε τον Arrghus για να ελευθερώσεις τη δεύτερη Maiden.",
+      "mission_description": "Με τις Zora's Flippers που αποκτάς από τον King Zora, άνοιξε το floodgate ώστε να γεμίσει το Swamp Palace, βρες το Hookshot και νίκησε τον Arrghus για να ελευθερώσεις τη δεύτερη Maiden.",
       "prerequisites": [
         "ch07_palace_of_darkness"
       ],
@@ -547,6 +547,9 @@
         "arrghus_defeated",
         "crystal_2_obtained",
         "maiden_2_rescued"
+      ],
+      "unlock_events": [
+        "zora_flippers_obtained"
       ]
     },
     {
@@ -713,6 +716,9 @@
         "vitreous_defeated",
         "crystal_6_obtained",
         "maiden_6_rescued"
+      ],
+      "unlock_events": [
+        "ether_medallion_obtained"
       ]
     },
     {
@@ -721,7 +727,7 @@
       "banner": "ΚΕΦΑΛΑΙΟ 13 – TURTLE ROCK",
       "target_name": "Dark Death Mountain → Turtle Rock",
       "mission_title": "Κύρια ιστορία:",
-      "mission_description": "Χρησιμοποίησε το Quake Medallion για να ανοίξεις το Turtle Rock, απόκτησε το Mirror Shield και νίκησε τον Trinexx για την έβδομη Maiden.",
+      "mission_description": "Χρησιμοποίησε το Quake Medallion για να ανοίξεις το Turtle Rock. Έχε μαζί σου το Fire Rod και το Ice Rod, απόκτησε το Mirror Shield και νίκησε τον Trinexx για την έβδομη Maiden.",
       "prerequisites": [
         "ch12_misery_mire"
       ],
@@ -755,6 +761,10 @@
         "trinexx_defeated",
         "crystal_7_obtained",
         "maiden_7_rescued"
+      ],
+      "unlock_events": [
+        "quake_medallion_obtained",
+        "ice_rod_obtained"
       ]
     },
     {
@@ -1370,7 +1380,7 @@
           "id": "item_flippers",
           "name": "Zora's Flippers",
           "location": "Zora's Domain",
-          "details": "Αγόρασέ τα από τον King Zora.",
+          "details": "Αγόρασε τις Zora's Flippers από τον King Zora στο Zora's Domain. Είναι απαραίτητες για να διασχίσεις τα νερά και να μπεις στο Swamp Palace.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
           "step_target": 5000,
@@ -1379,7 +1389,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Zora's Flippers",
+          "completes_event": "zora_flippers_obtained"
         },
         {
           "id": "item_magic_hammer",
@@ -1556,7 +1568,7 @@
           "id": "item_ice_rod",
           "name": "Ice Rod",
           "location": "Cave east of Lake Hylia",
-          "details": "Μπες στη σπηλιά ανατολικά της Lake Hylia και άνοιξε το σεντούκι.",
+          "details": "Μπες στη σπηλιά ανατολικά της Lake Hylia και άνοιξε το σεντούκι. Το Ice Rod είναι απαραίτητο για να αντιμετωπίσεις τη φωτιά του Trinexx στο Turtle Rock.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
           "step_target": 5000,
@@ -1565,7 +1577,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Ice Rod",
+          "completes_event": "ice_rod_obtained"
         },
         {
           "id": "item_magic_powder",
@@ -1718,7 +1732,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "completes_event": "ether_medallion_obtained"
         },
         {
           "id": "medallion_quake",
@@ -1734,7 +1749,8 @@
               "target": 5000
             }
           ],
-          "requires_event": "agahnim_first_defeated"
+          "requires_event": "agahnim_first_defeated",
+          "completes_event": "quake_medallion_obtained"
         }
       ]
     },
