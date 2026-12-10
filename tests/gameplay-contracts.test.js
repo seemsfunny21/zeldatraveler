@@ -562,8 +562,12 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
   const section=(number) => {
     const start=book.indexOf('Ενότητα '+number+':');
     assert.notEqual(start,-1,'missing story section '+number);
-    const next=book.slice(start+1).search(/^(?:Ενότητα\\s+\\d+\\.\\d+:|ΚΕΦΑΛΑΙΟ\\s+\\d+:)/m);
-    return book.slice(start,next<0?undefined:start+1+next);
+    const candidates=[
+      book.indexOf('\\nΕνότητα ',start+1),
+      book.indexOf('\\nΚΕΦΑΛΑΙΟ ',start+1)
+    ].filter(index=>index>=0);
+    const end=candidates.length?Math.min(...candidates):book.length;
+    return book.slice(start,end);
   };
   assert.match(section('4.1'),/Magic Mirror/);
   assert.match(section('7.1'),/Flute Boy/);
