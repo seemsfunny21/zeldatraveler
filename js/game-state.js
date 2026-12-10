@@ -424,7 +424,6 @@
   window.restoreZeldaConflictSnapshot = restoreZeldaConflictSnapshot;
 
   async function resetZeldaGameProgress() {
-    window.ZeldaSideQuestReminders?.reset?.();
     const token = getZeldaPlayerToken();
     if (!token || !isZeldaLoggedIn()) {
       const status=document.getElementById("zeldaAccountStatus");
@@ -437,6 +436,7 @@
       "Ο λογαριασμός, η σύνδεση Activity APK και το ιστορικό βημάτων θα διατηρηθούν. Η ενέργεια δεν αναιρείται."
     );
     if (!confirmed) return;
+    window.ZeldaSideQuestReminders?.reset?.();
 
     const button = document.getElementById("zeldaResetProgressBtn");
     const status = document.getElementById("zeldaAccountStatus");
