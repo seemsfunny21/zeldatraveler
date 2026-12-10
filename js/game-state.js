@@ -552,7 +552,7 @@
     }, 650);
   }
   function queueGameStateSave() { scheduleZeldaCloudSave(); }
-  async function initializeZeldaCloudState() {
+  async function initializeZeldaCloudState(preserveGuestProgress = false) {
     const token = getZeldaPlayerToken();
     if (!token || !isZeldaLoggedIn()) return;
     const remote = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
@@ -564,7 +564,40 @@
     } else {
       let guest = null;
       try { guest = JSON.parse(localStorage.getItem(ZELDA_GUEST_STATE_KEY) || "null"); } catch (_) {}
-      const initial = guest || captureZeldaGameState(false);
+      let initial;
+      if(preserveGuestProgress&&guest){
+        initial=guest;
+      }else{
+        initial=captureZeldaGameState(false);
+        const today=zeldaLocalDate();
+        initial.chapter=1;
+        initial.activeQuestIndex=0;
+        initial.storySceneIndex=0;
+        initial.storySceneSteps=0;
+        initial.storySceneStepMultiplier=null;
+        initial.campaignStartDate=today;
+        initial.walkingDates={};
+        initial.activeSideQuestId="";
+        initial.activeSideQuestType="";
+        initial.sideQuestProgressById={};
+        initial.sideQuestTravelProgressById={};
+        initial.currentAdventureLocation=getChapterTravelLocation(1,0);
+        initial.storyChoiceSelections={};
+        initial.battleState={hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+        initial.bonusEquipmentState={};
+        initial.dailyAdventureState={};
+        initial.worldTravelState={isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
+        initial.unlockedItems=[];
+        initial.completedMissionSteps=[];
+        initial.completedOptionalSteps=[];
+        initial.completedChapters=[];
+        initial.completedStoryEvents=[];
+        initial.activityApplied={
+          byDate:Object.fromEntries((latestZeldaActivityRows||[]).map(row=>[String(row.activity_date),Math.max(0,Math.floor(Number(row.steps)||0))])),
+          resetBaselineByDate:{[today]:Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0))},
+          storyAdvancedByDate:{}
+        };
+      }
       zeldaCloudVersion = 0;
       writeZeldaGameState(initial);
       await saveZeldaCloudStateNow();
