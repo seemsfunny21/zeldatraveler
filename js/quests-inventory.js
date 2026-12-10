@@ -300,6 +300,14 @@
     localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     queueGameStateSave();
   }
+  function recordChecklistStoryEvents(item) {
+    if (!item || typeof item !== "object") return;
+    if (item.completes_event) completedStoryEvents.add(String(item.completes_event));
+    for (const eventId of [...(Array.isArray(item.event_ids) ? item.event_ids : []), ...(Array.isArray(item.events) ? item.events : [])]) {
+      if (typeof eventId === "string" && eventId.trim()) completedStoryEvents.add(eventId);
+    }
+  }
+
   function completeActiveSideQuest() {
     if(!activeSideQuestId||!activeSideQuestType) return false;
     const type=activeSideQuestType,id=activeSideQuestId;
@@ -317,13 +325,14 @@
     } else if(type==="checklist") {
       completedOptionalSteps.add(id);
       if(item.reward) grantZeldaRewards([item.reward]);
-      if(item.completes_event) completedStoryEvents.add(item.completes_event);
+      recordChecklistStoryEvents(item);
       // A completed side quest can atomically award a linked checklist collectible.
       for(const linkedId of (item.completes_checklist_ids||[])){
         const linked=findSideQuest("checklist",String(linkedId));
         if(!linked||completedOptionalSteps.has(String(linkedId))||!sideQuestRequirementsMet(linked))continue;
         completedOptionalSteps.add(String(linkedId));
         if(linked.reward)grantZeldaRewards([linked.reward]);
+        recordChecklistStoryEvents(linked);
       }
       localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
     } else if(type==="event") {
