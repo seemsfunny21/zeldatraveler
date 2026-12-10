@@ -655,3 +655,37 @@ test('Silver Arrows are not granted automatically; Ganon requires them and Golde
   assert.ok(ganon.helpful_items.some(x=>x.id==='silver_arrows'&&x.required===true));
   assert.ok(ganon.helpful_items.some(x=>x.id==='sword_upgrade'&&x.required!==true));
 });
+
+
+test('main dungeons cannot unlock before their canonical required items are acquired', () => {
+  const quests=json('data/quest_index_v2.json');
+  const group=id=>quests.optional_checklist.find(x=>x.id===id);
+  const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
+  const chapter=number=>quests.main_quests.find(x=>x.chapter===number);
+  assert.ok(chapter(8).unlock_events.includes('zora_flippers_obtained'));
+  assert.equal(item('permanent_items','item_flippers').reward,"Zora's Flippers");
+  assert.equal(item('permanent_items','item_flippers').completes_event,'zora_flippers_obtained');
+  assert.ok(chapter(12).unlock_events.includes('ether_medallion_obtained'));
+  assert.equal(item('magic_medallions','medallion_ether').completes_event,'ether_medallion_obtained');
+  assert.ok(chapter(13).unlock_events.includes('quake_medallion_obtained'));
+  assert.ok(chapter(13).unlock_events.includes('ice_rod_obtained'));
+  assert.equal(item('magic_medallions','medallion_quake').completes_event,'quake_medallion_obtained');
+  assert.equal(item('permanent_items','item_ice_rod').reward,'Ice Rod');
+  assert.equal(item('permanent_items','item_ice_rod').completes_event,'ice_rod_obtained');
+  const battle=json('data/battle_system_v1.json');
+  const trinexx=battle.bosses.find(x=>x.id==='trinexx');
+  assert.ok(trinexx.helpful_items.some(x=>x.id==='fire_rod'&&x.required));
+  assert.ok(trinexx.helpful_items.some(x=>x.id==='ice_rod'&&x.required));
+  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'8.1'),/Zora's Flippers/);
+  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'13.1'),/Ice Rod/);
+});
+
+function bookSection(book,number) {
+  const start=book.indexOf('Ενότητα '+number+':');
+  assert.notEqual(start,-1);
+  const candidates=[
+    book.indexOf(String.fromCharCode(10)+'Ενότητα ',start+1),
+    book.indexOf(String.fromCharCode(10)+'ΚΕΦΑΛΑΙΟ ',start+1)
+  ].filter(index=>index>=0);
+  return book.slice(start,candidates.length?Math.min(...candidates):book.length);
+}
