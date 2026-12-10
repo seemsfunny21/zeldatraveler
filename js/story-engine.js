@@ -30,7 +30,8 @@
   function updateWorldMapForProgress(){
     const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
     const darkWorldLocations=["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Ice Palace","Misery Mire","Ganon's Tower"];
-    const darkWorld=worldTravelState?.isFreeRoam?darkWorldLocations.includes(worldTravelState.location):chapter>=7;
+    const retryAtHome=!!battleState.retryFromHome;
+    const darkWorld=!retryAtHome&&(worldTravelState?.isFreeRoam?darkWorldLocations.includes(worldTravelState.location):chapter>=7);
     const mapImage=document.getElementById("worldMapImage");
     if(mapImage){
       const nextSrc=darkWorld?"./images/darkmap.jpg":"./assets/zelda_map.jpg";
@@ -40,11 +41,12 @@
     }
     const canonicalStoryLocation=normalizeTravelLocation(getChapterTravelLocation(chapter,storySceneIndex));
     const roamingLocation=worldTravelState?.isFreeRoam&&worldTravelState.location?normalizeTravelLocation(worldTravelState.location):"";
-    if(!roamingLocation&&canonicalStoryLocation&&currentAdventureLocation!==canonicalStoryLocation){
+    if(retryAtHome){currentAdventureLocation="Link's House";localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);}
+    if(!retryAtHome&&!roamingLocation&&canonicalStoryLocation&&currentAdventureLocation!==canonicalStoryLocation){
       currentAdventureLocation=canonicalStoryLocation;
       localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
     }
-    let location=roamingLocation||canonicalStoryLocation||normalizeTravelLocation(currentAdventureLocation);
+    let location=retryAtHome?"Link's House":(roamingLocation||canonicalStoryLocation||normalizeTravelLocation(currentAdventureLocation));
     if(!roamingLocation&&chapter===1) location=storySceneIndex===0?"Link's House":storySceneIndex>=5?"Sanctuary":"Hyrule Castle";
     if(!roamingLocation&&chapter===5) location=storySceneIndex===0?"Lost Woods":"Hyrule Castle";
     const chapterLocations={7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Death Mountain",14:"Ganon's Tower"};
@@ -228,7 +230,7 @@
     const chapterFolder=String(scene.chapter||quest.chapter).padStart(2,"0");
     const imagePath=scene.image_file?"./"+scene.image_file.replace(/^\.\//,""):scene.image_number?"./images/chapter-"+chapterFolder+"/"+String(scene.image_number)+".png":"";
     const missingImageText=(scene.title||"Η ΕΝΟΤΗΤΑ").toLocaleUpperCase("el-GR")+" · ΕΙΚΟΝΑ ΕΚΚΡΕΜΕΙ";
-    storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent=missingImageText;storySceneImage.classList.remove("has-image");
+    storySceneImg.hidden=true;storySceneImg.removeAttribute("src");storySceneFallback.hidden=false;storySceneFallback.textContent=missingImageText;storySceneImage.classList.remove("has-image");
     if(imagePath){
       storySceneImg.onload=()=>{storySceneImg.hidden=false;storySceneFallback.hidden=true;storySceneImage.classList.add("has-image");};
       storySceneImg.onerror=()=>{storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent=missingImageText;storySceneImage.classList.remove("has-image");};
@@ -302,6 +304,9 @@
       awardMissionRewards(current);
     }
     storySceneIndex++;
+    const advanceDate=zeldaLocalDate();
+    zeldaStoryAdvancedByDate[advanceDate]=true;
+    localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
     // The next section receives a fresh difficulty snapshot from the latest
     // completed-day activity average; the current section remains unchanged.
     storySceneStepMultiplier = getAdaptiveStepMultiplier();
@@ -356,17 +361,29 @@
     const encounterIds=Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length?currentScene.boss_ids:(currentScene.boss_id?[currentScene.boss_id]:[]);
     const defeatedBossIds=battleState.defeatedBosses||[];
     const boss=encounterIds.map(id=>(BATTLE_DATA.bosses||[]).find(b=>b.id===id)).find(b=>b&&!defeatedBossIds.includes(b.id)) || (!encounterIds.length?bossForChapter(quest.chapter):null);
-    if(!boss){panel.hidden=true;return;}
+    if(!boss){
+      activeBoss=null;
+      panel.hidden=false;
+      const art=document.getElementById("bossArt");
+      const bossImg=document.getElementById("bossImage");
+      if(art){art.hidden=true;art.style.display="none";}
+      if(bossImg){bossImg.hidden=true;bossImg.removeAttribute("src");}
+      const fightButton=document.getElementById("bossFightBtn");
+      if(fightButton){fightButton.disabled=true;fightButton.textContent="ΟΛΟΚΛΗΡΩΘΗΚΕ";}
+      const message=document.getElementById("bossMessage");
+      if(message){message.textContent="ΝΙΚΗ! Όλες οι αναμετρήσεις αυτού του κεφαλαίου ολοκληρώθηκαν. Μπορείς να συνεχίσεις την ιστορία.";message.classList.add("visible");}
+      return;
+    }
     activeBoss=boss;
     panel.hidden=false;
     const bossImg=document.getElementById("bossImage");
     const art=document.getElementById("bossArt");
-    art.hidden=true;
-    art.style.display="none";
+    art.hidden=false;
+    art.style.display="";
     document.getElementById("bossArtFallback").textContent=boss.name+" · ΣΤΙΓΜΙΟΤΥΠΟ ΕΚΚΡΕΜΕΙ";
     bossImg.hidden=true;
-    bossImg.onerror=()=>{bossImg.hidden=true;art.classList.remove("has-image");};
-    bossImg.onload=()=>{bossImg.hidden=false;art.classList.add("has-image");};
+    bossImg.onerror=()=>{bossImg.hidden=true;art.hidden=false;art.style.display="";art.classList.remove("has-image");};
+    bossImg.onload=()=>{art.hidden=false;art.style.display="";bossImg.hidden=false;art.classList.add("has-image");};
     bossImg.src=boss.image.replace("../","./");
     document.getElementById("bossCurrentHearts").value=battleState.hearts;
     document.getElementById("bossFairyCount").textContent=battleState.fairies;
@@ -465,6 +482,8 @@
       // The failed encounter sends Link home. The boss approach must be earned again;
       // earlier completed quests, items and heart upgrades remain intact.
       storySceneSteps=0;
+      currentAdventureLocation="Link's House";
+      localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
       localStorage.setItem("zeldaTravelerStorySceneSteps","0");
       saveBattleState();
       queueGameStateSave();
@@ -627,7 +646,8 @@
           step_stages:[{title:"Πρόοδος ενότητας",target:5000}],
           boss_encounter:bossIds.length>0,
           chapter_end:last,
-          image_caption:cleanStoryHeading(heading.line)
+          image_caption:cleanStoryHeading(heading.line),
+          chapter_summary:String(chapterQuest?.chapter_summary||chapterQuest?.mission_description||chapterQuest?.summary||"")
         };
         if(bossIds.length){scene.boss_ids=bossIds;scene.boss_id=bossIds[0];}
         if(rewardsBySection[sectionNumber])scene.rewards=rewardsBySection[sectionNumber];
