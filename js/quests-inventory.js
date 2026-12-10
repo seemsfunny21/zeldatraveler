@@ -572,7 +572,10 @@
       Promise.resolve().then(()=>initializeZeldaActivity()).catch(error=>{
         console.error("Zelda Activity initialization failed:",error);
       });
-      window.setInterval(()=>{syncZeldaCloudStateIfNewer().catch(error=>console.warn("Zelda cloud refresh:",error));},30*1000);
+      window.setInterval(()=>{
+        if(getZeldaPlayerToken())syncZeldaActivitySteps().catch(error=>console.warn("Zelda activity refresh:",error));
+        syncZeldaCloudStateIfNewer().catch(error=>console.warn("Zelda cloud refresh:",error));
+      },30*1000);
     }catch(error){
       console.error("Zelda Traveler startup failed:",error);
       if(bootMessage)bootMessage.textContent="Κάποια δεδομένα δεν φόρτωσαν. Μπορείς να συνεχίσεις και να γίνει νέα προσπάθεια.";
