@@ -69,7 +69,6 @@
     master_sword_claimed: "book_ch05_sec_03",
     turtle_rock_region_reached: "book_ch13_sec_01",
     turtle_rock_outer_ledge_reached: "book_ch13_sec_02",
-    mushroom_delivered: "ch01_step_17"
   };
   function isDerivedZeldaStoryEvent(eventId) {
     return Object.prototype.hasOwnProperty.call(storyEventMissionMap, eventId) || /^boss_.+_defeated$/.test(eventId);
