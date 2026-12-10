@@ -465,3 +465,80 @@ test('Dark World entry requires the Old Man event, while the final tower still w
   ctx.getCampaignDayNumber=()=>30;
   assert.equal(ctx.canUnlock(13),true,'Ganon Tower unlocks on day 30 after the prior chapters');
 });
+
+
+test('activity credit subtracts reset baselines and never advances two story sections from one date', () => {
+  const account=read('js/account-sync.js');
+  const activity=read('js/activity-steps.js');
+  const start=account.indexOf('function applyPendingZeldaActivitySteps');
+  const end=account.indexOf('function renderZeldaAccount',start);
+  const processor=account.slice(start,end);
+  assert.match(processor,/sourceTotal-baseline/);
+  assert.match(processor,/zeldaApplyingPendingActivitySteps/);
+  assert.match(processor,/zeldaStoryAdvancedByDate\[date\]===true/);
+  const loopStart=processor.indexOf('for(const row of rows)');
+  const loopEnd=processor.indexOf('\n      }\n    }finally',loopStart);
+  assert.ok(loopStart>=0&&loopEnd>loopStart);
+  assert.doesNotMatch(processor.slice(loopStart,loopEnd),/\breturn\b/);
+  assert.match(activity,/storyAdvancedByDate/);
+  assert.match(activity,/zeldaSideQuestOnlyDates/);
+  assert.match(account,/addSteps\(amount,\{recordActivity:false\}\)/);
+});
+
+test('direct step additions are recorded and scene advances are guarded against re-entry', () => {
+  const account=read('js/account-sync.js');
+  assert.match(account,/window\.ZeldaTraveler\.addSteps=\(delta,options=\{\}\)/);
+  assert.match(account,/options\.recordActivity!==false/);
+  assert.match(account,/zeldaAppliedKey\("byDate"\)/);
+  assert.match(account,/wasApplyingPending/);
+});
+
+test('account activity ledgers are persisted and replay resets the location and choices', () => {
+  const game=read('js/game-state.js');
+  assert.match(game,/storyAdvancedByDate: JSON\.parse/);
+  assert.match(game,/sideQuestOnlyDates: JSON\.parse/);
+  assert.match(game,/zeldaAppliedKey\("storyAdvancedByDate"\)/);
+  const replay=game.slice(game.indexOf('function replayZeldaFirstChapter'),game.indexOf('function renderChapterAccessGate'));
+  assert.match(replay,/zeldaResetBaselineByDate=\{\[replayToday\]:replayTodaySteps\}/);
+  assert.match(replay,/currentAdventureLocation=getChapterTravelLocation\(1,0\)/);
+  assert.match(replay,/storyChoiceSelections=\{\}/);
+});
+
+test('boss defeat returns the map marker home and all defeated bosses leave a visible victory state', () => {
+  const engine=read('js/story-engine.js');
+  assert.match(engine,/retryAtHome=!!battleState\.retryFromHome/);
+  assert.match(engine,/currentAdventureLocation="Link's House"/);
+  assert.match(engine,/Όλες οι αναμετρήσεις αυτού του κεφαλαίου ολοκληρώθηκαν/);
+  assert.match(engine,/art\.hidden=false/);
+  assert.match(engine,/storySceneImg\.removeAttribute\("src"\)/);
+  assert.match(engine,/chapter_summary:String\(chapterQuest\?\.chapter_summary/);
+});
+
+test('future chapter side quests stay hidden and an active side quest cannot be silently replaced', () => {
+  const inventory=read('js/quests-inventory.js');
+  assert.match(inventory,/if\(!isZeldaChapterUnlocked\(questIndex\)\)return ""/);
+  assert.match(inventory,/Έχεις ήδη ενεργή προαιρετική αποστολή/);
+  assert.match(inventory,/10:"heart_container_boss_7"/);
+  assert.match(inventory,/13:"heart_container_boss_10"/);
+  assert.match(inventory,/silver_arrows:"Silver Arrows"/);
+  assert.match(inventory,/unlockedItemNames\.add\("Silver Arrows"\)/);
+});
+
+test('registration wizard is loaded from one dedicated module only', () => {
+  const html=read('index.html');
+  const wizard=read('js/register-wizard.js');
+  const dialogs=read('js/account-dialogs.js');
+  assert.ok(html.includes('src="./js/register-wizard.js"'));
+  assert.ok(html.includes('src="./js/account-dialogs.js"'));
+  assert.match(wizard,/window\.openZeldaRegisterWizard/);
+  assert.doesNotMatch(dialogs,/window\.openZeldaRegisterWizard/);
+});
+
+test('item detail lookup resolves numbered crystals and named pendants to canonical descriptions', () => {
+  const source=read('js/item-details.js');
+  assert.ok(source.includes('/^Crystal\\s+\\d+$/i.test(name)'));
+  assert.ok(source.includes('/^Pendant\\s+of\\s+/i.test(name)'));
+  assert.match(source,/"Golden Sword"/);
+  assert.match(source,/"Tempered Sword"/);
+  assert.match(source,/"Bombs"/);
+});
