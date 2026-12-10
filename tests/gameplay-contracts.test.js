@@ -137,6 +137,8 @@ test('adaptive target uses seven completed days and stays fixed until the next s
   };
   const ctx = vm.createContext({
     latestZeldaActivityRows: [],
+    zeldaSideQuestOnlyDates: {},
+    zeldaResetBaselineByDate: {},
     campaignStartDate: '2026-12-01',
     zeldaLocalDate: () => '2026-12-09',
     CAMPAIGN_BASE_STAGE_STEPS: 5000,
@@ -477,7 +479,7 @@ test('activity credit subtracts reset baselines and never advances two story sec
   assert.match(processor,/zeldaApplyingPendingActivitySteps/);
   assert.match(processor,/zeldaStoryAdvancedByDate\[date\]===true/);
   const loopStart=processor.indexOf('for(const row of rows)');
-  const loopEnd=processor.indexOf('\n      }\n    }finally',loopStart);
+  const loopEnd=processor.indexOf('\n      localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates")',loopStart);
   assert.ok(loopStart>=0&&loopEnd>loopStart);
   assert.doesNotMatch(processor.slice(loopStart,loopEnd),/\breturn\b/);
   assert.match(activity,/storyAdvancedByDate/);
