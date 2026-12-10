@@ -739,7 +739,7 @@ test('story has no generic next-step filler and no duplicated prerequisite passa
   const book=read('story/a_link_to_the_past.txt');
   assert.doesNotMatch(book,/προχώρησε προς τον επόμενο στόχο|τα τη διαδρομή|Μια νέα Φυλαχτό|πεντηκοστό βήμα/iu);
   const ether=(book.match(/Το Μενταγιόν του Αιθέρα δεν βρισκόταν μέσα στο παλάτι/giu)||[]).length;
-  const ice=(book.match(/Πριν πλησιάσει την είσοδο, ο Λινκ έλεγξε τα δύο μαγικά του ραβδιά/giu)||[]).length;
+  const ice=(book.match(/Πριν πλησιάσει την είσοδο, ο Λινκ έλεγξε και τα δύο μαγικά του ραβδιά/giu)||[]).length;
   const flippers=(book.match(/Πριν φτάσει στην πύλη, ο Λινκ είχε φροντίσει να επισκεφθεί το Zora's Domain/giu)||[]).length;
   assert.equal(ether,1);
   assert.equal(ice,1);
