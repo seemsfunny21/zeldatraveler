@@ -1,5 +1,5 @@
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "game": "The Legend of Zelda: A Link to the Past",
   "edition": "SNES 1991",
   "language": "el",
@@ -17,12 +17,12 @@
     "no_step_thresholds": false,
     "no_invented_dialogue": true,
     "no_auto_completion_from_travel": true,
-    "note": "Οι κύριες αφηγηματικές σκηνές και οι προαιρετικοί στόχοι έχουν βασική απαίτηση 5.000 βημάτων, η οποία προσαρμόζεται ανά παίκτη από τον μέσο όρο των τριών τελευταίων ημερών (περίπου 3.500–7.500). Η τελική περιπέτεια ξεκλειδώνει μετά από 30 ενεργές ημέρες με τουλάχιστον 2.000 βήματα ανά ημέρα. Η χαμένη ημέρα δεν μηδενίζει την πρόοδο.",
+    "note": "Οι κύριες αφηγηματικές σκηνές και οι προαιρετικοί στόχοι έχουν βασική απαίτηση 5.000 βημάτων, προσαρμοζόμενη από τον μέσο όρο έως επτά ολοκληρωμένων ημερών. Ο συνολικός στόχος της εκστρατείας παραμένει 360.000 βήματα. Η τελική περιπέτεια ξεκλειδώνει μετά από 30 ενεργές ημέρες με τουλάχιστον 2.000 βήματα ανά ημέρα.",
     "step_targets_source": "Base targets are defined in the runtime section parser; adaptive scaling is applied in index.html.",
     "image_numbering": "Global sequential numeric files in images/ (1.png ... 999.png); never reuse numbers.",
     "optional_content": "Προαιρετικές αποστολές με σταθερά IDs, ξεχωριστή αποθήκευση ολοκλήρωσης, περιγραφή και οδηγία. Δεν ορίζονται step distances πριν επαληθευτεί ο χάρτης.",
     "main_missions_source": "story/a_link_to_the_past.txt (loaded and parsed directly at runtime by index.html)",
-    "main_mission_rule": "One main mission per numbered book section. Always render the entire section.story text; never replace it with a summary.",
+    "main_mission_rule": "One main mission per numbered book section. The 14 numbered chapters follow the canonical story order, including Agahnim's Tower and Thieves' Town.",
     "legacy_storybook_v4": "Not used by the active game; the original /story/ book is parsed directly at runtime."
   },
   "main_quests": [
@@ -380,18 +380,17 @@
     {
       "id": "ch05_master_sword_agahnim",
       "chapter": 5,
-      "banner": "ΚΕΦΑΛΑΙΟ 05 – MASTER SWORD & AGAHNIM",
-      "target_name": "Lost Woods → Hyrule Castle Tower",
+      "banner": "ΚΕΦΑΛΑΙΟ 05 – MASTER SWORD",
+      "target_name": "Lost Woods → Master Sword pedestal",
       "mission_title": "Κύρια ιστορία:",
-      "mission_description": "Απόκτησε το Master Sword στο Lost Woods, ανέβα στον Hyrule Castle Tower και νίκησε τον Agahnim. Η μάχη οδηγεί τον Link στον Dark World.",
+      "mission_description": "Βρες το Master Sword στο Lost Woods και επέστρεψε προς το Hyrule Castle, όπου αποκαλύπτεται η νέα απειλή.",
       "prerequisites": [
         "ch02_eastern_palace",
         "ch03_desert_palace",
         "ch04_tower_of_hera"
       ],
       "required_events": [
-        "master_sword_obtained",
-        "agahnim_first_defeated"
+        "master_sword_obtained"
       ],
       "locations": [
         "lost_woods",
@@ -401,19 +400,44 @@
       "major_items": [
         "Master Sword"
       ],
-      "completion_condition": "Ο Agahnim ηττήθηκε στο Hyrule Castle Tower και ο Link μεταφέρθηκε στον Dark World.",
+      "completion_condition": "Ο Link απέκτησε το Master Sword και είναι έτοιμος να επιστρέψει στο Hyrule Castle.",
       "route_flexibility": "requires_all_three_pendants",
       "missions": [],
       "chapter_scope_note": "Η αφήγηση, οι βασικοί στόχοι και οι μάχες αρχηγών είναι διαθέσιμα. Οι ακριβείς διαδρομές και αποστάσεις SNES δεν έχουν ακόμη επαληθευτεί, επομένως η μετάβαση αυτών των σκηνών γίνεται χειροκίνητα και δεν πιστώνονται αυθαίρετα βήματα.",
-      "boss_sequence": [
-        "agahnim_1"
-      ],
+      "boss_sequence": [],
       "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
     },
     {
-      "id": "ch06_palace_of_darkness",
+      "id": "ch06_agahnim_tower",
       "chapter": 6,
-      "banner": "ΚΕΦΑΛΑΙΟ 06 – PALACE OF DARKNESS",
+      "banner": "ΚΕΦΑΛΑΙΟ 06 – ΠΥΡΓΟΣ ΤΟΥ ΑΓΚΑΧΝΙΜ",
+      "target_name": "Hyrule Castle Tower",
+      "mission_title": "Κύρια ιστορία:",
+      "mission_description": "Ανέβα στον Πύργο του Άγκαχνιμ, πέρασε από τις σκοτεινές αίθουσες και αντιμετώπισε τον μάγο που ανοίγει την πύλη προς τον Σκοτεινό Κόσμο.",
+      "prerequisites": [
+        "ch05_master_sword_agahnim"
+      ],
+      "required_events": [
+        "agahnim_first_defeated"
+      ],
+      "locations": [
+        "hyrule_castle_tower"
+      ],
+      "boss_or_encounter": "Agahnim",
+      "major_items": [],
+      "completion_condition": "Ο Agahnim ηττήθηκε στον πύργο και ο Link μεταφέρθηκε στον Dark World.",
+      "route_flexibility": "fixed_story_boss",
+      "missions": [],
+      "chapter_scope_note": "Η κύρια αναμέτρηση του Agahnim αποτελεί ξεχωριστό κεφάλαιο μετά την απόκτηση του Master Sword.",
+      "boss_sequence": [
+        "agahnim_1"
+      ],
+      "canon_scope": "Κύρια ιστορία SNES 1991."
+    },
+    {
+      "id": "ch07_palace_of_darkness",
+      "chapter": 7,
+      "banner": "ΚΕΦΑΛΑΙΟ 07 – PALACE OF DARKNESS",
       "target_name": "Palace of Darkness",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Βρες τον δρόμο προς το Palace of Darkness, απόκτησε το Magic Hammer και νίκησε τον Helmasaur King για να ελευθερώσεις την πρώτη Maiden.",
@@ -445,9 +469,9 @@
       "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
     },
     {
-      "id": "ch07_swamp_palace",
-      "chapter": 7,
-      "banner": "ΚΕΦΑΛΑΙΟ 07 – SWAMP PALACE",
+      "id": "ch08_swamp_palace",
+      "chapter": 8,
+      "banner": "ΚΕΦΑΛΑΙΟ 08 – SWAMP PALACE",
       "target_name": "Swamp Palace",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Άνοιξε το floodgate ώστε να γεμίσει το Swamp Palace, βρες το Hookshot και νίκησε τον Arrghus για να ελευθερώσεις τη δεύτερη Maiden.",
@@ -480,9 +504,9 @@
       "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
     },
     {
-      "id": "ch08_skull_woods",
-      "chapter": 8,
-      "banner": "ΚΕΦΑΛΑΙΟ 08 – SKULL WOODS",
+      "id": "ch09_skull_woods",
+      "chapter": 9,
+      "banner": "ΚΕΦΑΛΑΙΟ 09 – SKULL WOODS",
       "target_name": "Skull Woods",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Εξερεύνησε τις κρυφές εισόδους του Skull Woods, απόκτησε το Fire Rod και νίκησε τον Mothula για να ελευθερώσεις την τρίτη Maiden.",
@@ -514,9 +538,9 @@
       "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
     },
     {
-      "id": "ch09_thieves_town",
-      "chapter": 9,
-      "banner": "ΚΕΦΑΛΑΙΟ 09 – THIEVES' TOWN",
+      "id": "ch10_thieves_town",
+      "chapter": 10,
+      "banner": "ΚΕΦΑΛΑΙΟ 10 – THIEVES' TOWN",
       "target_name": "Village of Outcasts → Thieves' Town",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Ακολούθησε την παγίδα του Blind μέσα στο Thieves' Town, αποκάλυψε την αληθινή απειλή και νίκησε τον αρχηγό για να ελευθερώσεις την τέταρτη Maiden.",
@@ -536,7 +560,8 @@
       ],
       "boss_or_encounter": "Η παγίδα του Blind",
       "major_items": [
-        "Crystal 4"
+        "Crystal 4",
+        "Titan's Mitt"
       ],
       "completion_condition": "Ο Blind ηττήθηκε και η τέταρτη Maiden ελευθερώθηκε με το τέταρτο Crystal.",
       "route_flexibility": "crystal_dungeon",
@@ -548,9 +573,9 @@
       "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
     },
     {
-      "id": "ch10_ice_palace",
-      "chapter": 10,
-      "banner": "ΚΕΦΑΛΑΙΟ 10 – ICE PALACE",
+      "id": "ch11_ice_palace",
+      "chapter": 11,
+      "banner": "ΚΕΦΑΛΑΙΟ 11 – ICE PALACE",
       "target_name": "Ice Lake → Ice Palace",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Πέρασε τις παγωμένες αίθουσες του Ice Palace, απόκτησε το Blue Mail και νίκησε τον Kholdstare για να ελευθερώσεις την πέμπτη Maiden.",
@@ -582,9 +607,9 @@
       "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
     },
     {
-      "id": "ch11_misery_mire",
-      "chapter": 11,
-      "banner": "ΚΕΦΑΛΑΙΟ 11 – MISERY MIRE",
+      "id": "ch12_misery_mire",
+      "chapter": 12,
+      "banner": "ΚΕΦΑΛΑΙΟ 12 – MISERY MIRE",
       "target_name": "Misery Mire",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Χρησιμοποίησε το Ether Medallion για να ανοίξεις το Misery Mire, απόκτησε το Cane of Somaria και νίκησε τον Vitreous για την έκτη Maiden.",
@@ -617,9 +642,9 @@
       "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
     },
     {
-      "id": "ch12_turtle_rock",
-      "chapter": 12,
-      "banner": "ΚΕΦΑΛΑΙΟ 12 – TURTLE ROCK",
+      "id": "ch13_turtle_rock",
+      "chapter": 13,
+      "banner": "ΚΕΦΑΛΑΙΟ 13 – TURTLE ROCK",
       "target_name": "Dark Death Mountain → Turtle Rock",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Χρησιμοποίησε το Quake Medallion για να ανοίξεις το Turtle Rock, απόκτησε το Mirror Shield και νίκησε τον Trinexx για την έβδομη Maiden.",
@@ -652,9 +677,9 @@
       "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά."
     },
     {
-      "id": "ch13_ganons_tower",
-      "chapter": 13,
-      "banner": "ΚΕΦΑΛΑΙΟ 13 – GANON'S TOWER & PYRAMID OF POWER",
+      "id": "ch14_ganons_tower",
+      "chapter": 14,
+      "banner": "ΚΕΦΑΛΑΙΟ 14 – GANON'S TOWER & PYRAMID OF POWER",
       "target_name": "Ganon's Tower → Pyramid of Power",
       "mission_title": "Κύρια ιστορία:",
       "mission_description": "Με τα επτά Crystals άνοιξε το Ganon's Tower, νίκησε ξανά τον Agahnim και αντιμετώπισε τον Ganon στην Pyramid of Power με τα Silver Arrows.",
