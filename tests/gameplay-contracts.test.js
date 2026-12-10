@@ -440,6 +440,7 @@ test('the Old Man side quest grants Magic Mirror and unlocks the Dark World with
   assert.equal(oldMan.reward,'Magic Mirror');
   assert.ok(oldMan.event_ids.includes('old_man_route_completed'));
   assert.ok(quests.main_quests.find(q=>q.chapter===7).unlock_events.includes('old_man_route_completed'));
+  assert.ok(!quests.main_quests.find(q=>q.chapter===4).completion_events.includes('old_man_route_completed'));
   assert.match(game,/unlockEvents\.every\(eventId=>hasZeldaStoryEvent\(eventId\)\)/);
   assert.match(inventory,/Πριν ανοίξει ο Σκοτεινός Κόσμος/);
 });
