@@ -158,7 +158,7 @@
         if(!quest)break;
         const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
         const scene=scenes[storySceneIndex];
-        if(!scene||scene.final_scene)continue;
+        if(!scene||scene.final_scene){zeldaAppliedByDate[date]=total;persistZeldaActivityLedgers();continue;}
         const target=getSceneStepTarget(scene);
         if(!target)continue;
         const available=Math.max(0,target-storySceneSteps);
