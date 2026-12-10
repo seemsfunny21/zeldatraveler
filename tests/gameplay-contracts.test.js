@@ -37,8 +37,8 @@ test('unverified legacy map percentages are not presented as canonical coordinat
 
 test('new gameplay systems are included in versioned local and cloud state', () => {
   const game = read('js/game-state.js');
-  assert.match(game, /schemaVersion:\s*9/);
-  for (const key of ['bonusEquipmentState', 'dailyAdventureState', 'worldTravelState', 'battleState']) {
+  assert.match(game, /schemaVersion:\s*10/);
+  for (const key of ['bonusEquipmentState', 'dailyAdventureState', 'worldTravelState', 'battleState', 'sideQuestReminderState']) {
     assert.ok(game.includes(key), `Missing persisted game-state key: ${key}`);
   }
 });
@@ -349,7 +349,7 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   vm.runInContext(source.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
   const old={schemaVersion:7,chapter:13,activeQuestIndex:12,completedChapters:[1,9,10,11,12,13],completedMissionSteps:['book_ch10_sec_02','book_ch13_sec_05','ch01_step_17'],storyChoiceSelections:{book_ch10_sec_02:'2:pending',book_ch13_sec_05:'1'},battleState:{retryChapter:13},unlockedItems:['Magic Mirror'],completedStoryEvents:[]};
   const next=ctx.migrate(old);
-  assert.equal(next.schemaVersion,9);
+  assert.equal(next.schemaVersion,10);
   assert.equal(next.chapter,14);
   assert.equal(next.activeQuestIndex,13);
   assert.deepEqual(Array.from(next.completedChapters),[1,9,11,12,13,14]);
@@ -358,7 +358,7 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   assert.equal(next.storyChoiceSelections.book_ch14_sec_05,'1');
   assert.equal(next.battleState.retryChapter,14);
   assert.ok(Array.from(next.completedStoryEvents).includes('old_man_route_completed'));
-  assert.equal(ctx.migrate(next),next,'schema 9 saves are not shifted twice');
+  assert.equal(ctx.migrate(next),next,'schema 10 saves are not shifted twice');
 });
 
 test('all 71 story sections are strictly ordered and every non-final section has exactly two choices', () => {
