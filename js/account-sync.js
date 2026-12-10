@@ -254,7 +254,6 @@
       });
     });
     Object.values(controls).forEach(control=>{
-      control.addEventListener("input",save);
       control.addEventListener("change",save);
     });
     document.getElementById("readerReset").addEventListener("click",()=>{
