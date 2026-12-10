@@ -9,7 +9,7 @@
     if (!isZeldaChapterUnlocked(index)) {
       const status=document.getElementById("zeldaAccountStatus");
       const chapter=Number(QUESTS[index]?.chapter)||index+1;
-      if(status) status.textContent=chapter>=13
+      if(status) status.textContent=chapter>=14
         ? "Η τελική περιπέτεια ξεκλειδώνει μετά από 30 διαφορετικές ημέρες με τουλάχιστον 2.000 βήματα. Πρόοδος: "+getCampaignDayNumber()+"/30."
         : "Το επόμενο κεφάλαιο ξεκλειδώνει όταν ολοκληρωθεί η προηγούμενη αποστολή.";
       return false;
@@ -206,6 +206,13 @@
     else label=plan.required?'ΕΝΑΡΞΗ · ΜΕΤΑΒΑΣΗ ΜΕ ΒΗΜΑΤΑ':'ΕΝΑΡΞΗ ΑΠΟΣΤΟΛΗΣ';
     return '<button type="button" class="side-quest-action" data-sidequest-start="'+type+'" data-sidequest-id="'+escapeHtml(id)+'" '+((disabled||!requirementsMet)?'disabled':'')+'>'+label+'</button>';
   }
+  function bindPendingStoryChoiceToSideQuest(value,type,id){
+    const current=String(value||"");
+    return current.endsWith(":pending")?current+":"+String(type)+":"+String(id):current;
+  }
+  function isMatchingPendingSideQuest(value,type,id){
+    return String(value||"").endsWith(":pending:"+String(type)+":"+String(id));
+  }
   function startSideQuest(type,id) {
     const item=findSideQuest(type,id);
     if(!item||!["mission","checklist","event"].includes(type))return false;
@@ -217,6 +224,12 @@
     const existing=sideQuestTravelProgressById[key];
     sideQuestTravelProgressById[key]=existing&&existing.from===plan.from&&existing.to===plan.to?existing:{from:plan.from,to:plan.to,required:plan.required,progress:0};
     activeSideQuestId=String(id);activeSideQuestType=type;
+    const currentStoryScene=STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
+    if(currentStoryScene?.id){
+      const previousChoice=String(storyChoiceSelections[currentStoryScene.id]||"");
+      const boundChoice=bindPendingStoryChoiceToSideQuest(previousChoice,type,id);
+      if(boundChoice!==previousChoice){storyChoiceSelections[currentStoryScene.id]=boundChoice;localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));}
+    }
     localStorage.setItem("zeldaTravelerActiveSideQuestId",activeSideQuestId);
     localStorage.setItem("zeldaTravelerActiveSideQuestType",activeSideQuestType);
     localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
@@ -306,8 +319,9 @@
     // Completing a side quest resolves any pending story choice that explicitly sent Link on a detour.
     let resolvedStoryChoice=false;
     const currentStoryScene=STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
-    if(currentStoryScene?.id&&String(storyChoiceSelections[currentStoryScene.id]||"").endsWith(":pending")){
-      storyChoiceSelections[currentStoryScene.id]=String(storyChoiceSelections[currentStoryScene.id]).slice(0,-8);
+    const pendingChoice=currentStoryScene?.id?String(storyChoiceSelections[currentStoryScene.id]||""):"";
+    if(currentStoryScene?.id&&isMatchingPendingSideQuest(pendingChoice,type,id)){
+      storyChoiceSelections[currentStoryScene.id]=pendingChoice.split(":")[0];
       resolvedStoryChoice=true;
     }
     if(resolvedStoryChoice)localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
@@ -317,7 +331,7 @@
     renderBossPanel();
     if(resolvedStoryChoice){
       // A completed detour returns the player to the exact story branch that requested it.
-      advanceStoryScene(false,true);
+      advanceStoryScene(false);
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
       renderStoryScene();
       window.scrollTo({top:0,behavior:"smooth"});
@@ -471,8 +485,8 @@
       const response = await fetch(QUEST_INDEX_URL, { cache: "no-cache" });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const data = await response.json();
-      if (!Array.isArray(data.main_quests) || data.main_quests.length !== 13) {
-        throw new Error("Το quest index δεν περιέχει τα αναμενόμενα 13 κεφάλαια.");
+      if (!Array.isArray(data.main_quests) || data.main_quests.length !== 14) {
+        throw new Error("Το quest index δεν περιέχει τα αναμενόμενα 14 κεφάλαια.");
       }
       QUEST_DATA = data;
       QUESTS = data.main_quests;
