@@ -636,3 +636,22 @@ test('Pyramid of Power upgrades require the delivered Super Bomb and shop chapte
   const superBomb=shop.shops.flatMap(x=>x.wares||[]).find(x=>x.id==='super_bomb');
   assert.deepEqual(superBomb.requiresChapters,[11,12]);
 });
+
+
+test('Silver Arrows are not granted automatically; Ganon requires them and Golden Sword remains optional', () => {
+  const engine=read('js/story-engine.js');
+  assert.ok(engine.includes('"14.3":["Red Mail"]'));
+  assert.equal(engine.includes('"14.3":["Red Mail","Silver Arrows","Golden Sword"]'),false);
+  const book=read('story/a_link_to_the_past.txt');
+  const start=book.indexOf('Ενότητα 14.3:');
+  const end=book.indexOf('Ενότητα 14.4:',start);
+  const section=book.slice(start,end);
+  assert.match(section,/χωρίς αυτά δεν θα μπορούσε να καταφέρει το τελικό χτύπημα/);
+  assert.match(section,/προαιρετική αναβάθμιση/);
+  const final=book.slice(book.indexOf('Ενότητα 14.5:'));
+  assert.match(final,/το Χρυσό Σπαθί, αν είχε ολοκληρώσει την προαιρετική αναβάθμιση/);
+  const battle=json('data/battle_system_v1.json');
+  const ganon=battle.bosses.find(x=>x.id==='ganon');
+  assert.ok(ganon.helpful_items.some(x=>x.id==='silver_arrows'&&x.required===true));
+  assert.ok(ganon.helpful_items.some(x=>x.id==='sword_upgrade'&&x.required!==true));
+});
