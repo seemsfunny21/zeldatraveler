@@ -620,10 +620,10 @@ test('named optional quest prerequisites are acyclic and linked bottle completio
   assert.equal(superBomb.requires_event,undefined);
   assert.equal(superBomb.completes_event,'super_bomb_delivered');
   const game=read('js/game-state.js');
-  assert.doesNotMatch(game,/mushroom_delivered:\\s*["']ch01_step_17/);
+  assert.equal(game.includes('mushroom_delivered: "ch01_step_17"'),false);
   const inventory=read('js/quests-inventory.js');
   assert.match(inventory,/completes_checklist_ids/);
-  assert.match(inventory,/sideQuestRequirementsMet\\(linked\\)/);
+  assert.ok(inventory.includes('sideQuestRequirementsMet(linked)'));
 });
 
 test('Pyramid of Power upgrades require the delivered Super Bomb and shop chapter gates match Ice Palace and Misery Mire', () => {
