@@ -689,3 +689,47 @@ function bookSection(book,number) {
   ].filter(index=>index>=0);
   return book.slice(start,candidates.length?Math.min(...candidates):book.length);
 }
+
+
+test('book narrative removes visible step counters, heart HUD and combat odds', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  assert.doesNotMatch(book,/βήμα|Καρδιά Αντοχής|καρδιές αντοχής|πιθανότητες του Λινκ/iu);
+  const headings=book.split(String.fromCharCode(10)).filter(line=>/^Ενότητα \\d+\\.\\d+:/.test(line));
+  assert.equal(headings.length,71);
+  for(let i=0;i<headings.length;i++) {
+    const start=book.indexOf(headings[i]);
+    const next=i+1<headings.length?book.indexOf(headings[i+1],start+1):book.length;
+    const words=book.slice(start,next).replace(/^Ενότητα[^\\n]*\\n/,'').split(/\\s+/).filter(Boolean);
+    assert.ok(words.length>=50,headings[i]+' should remain a substantial story section');
+  }
+});
+
+test('Flute Boy and bird side quest follows the Light World sequence', () => {
+  const quests=json('data/quest_index_v2.json');
+  const group=id=>quests.optional_checklist.find(x=>x.id===id);
+  const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
+  const shovel=item('permanent_items','item_shovel');
+  const flute=item('permanent_items','item_flute');
+  const sideQuest=item('named_side_quests','quest_flute_boy');
+  assert.equal(shovel.completes_event,'flute_boy_shovel_given');
+  assert.equal(shovel.requires_event,undefined);
+  assert.equal(flute.requires_event,'flute_boy_event_completed');
+  assert.deepEqual(sideQuest.requires_items,['Shovel']);
+  assert.match(sideQuest.location,/Light World/);
+  assert.match(sideQuest.details,/ανεμοδείκτη της Κακαρίκο/);
+  const book=read('story/a_link_to_the_past.txt');
+  assert.match(book,/Flute Boy.*Φωτεινού Κόσμου/s);
+  assert.match(book,/ανεμοδείκτη της Κακαρίκο/);
+});
+
+test('Ether, Quake and Trinexx prerequisites remain in canonical order', () => {
+  const quests=json('data/quest_index_v2.json');
+  const chapter=n=>quests.main_quests.find(x=>x.chapter===n);
+  assert.ok(chapter(12).unlock_events.includes('ether_medallion_obtained'));
+  assert.ok(chapter(13).unlock_events.includes('quake_medallion_obtained'));
+  assert.ok(chapter(13).unlock_events.includes('ice_rod_obtained'));
+  const book=read('story/a_link_to_the_past.txt');
+  assert.match(book,/σπασμένο γεφύρι δυτικά του Tower of Hera/);
+  assert.match(book,/κύκλο από πέτρες στα βορειοανατολικά/);
+  assert.match(book,/Ice Rod.*σπηλιά ανατολικά της Lake Hylia/s);
+});
