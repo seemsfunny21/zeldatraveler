@@ -588,7 +588,7 @@
       "7.3":["Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.3":["Hookshot"],"8.5":["Crystal 2","Heart Container"],
       "9.3":["Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.3":["Titan's Mitt"],"10.5":["Crystal 4","Heart Container"],
       "11.3":["Blue Mail"],"11.5":["Crystal 5","Heart Container"],"12.3":["Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
-      "13.3":["Mirror Shield"],"13.5":["Crystal 7","Heart Container","Zelda rescued"],"14.3":["Red Mail","Silver Arrows","Golden Sword"],"14.5":["The End"]
+      "13.3":["Mirror Shield"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.3":["Red Mail","Silver Arrows","Golden Sword"],"14.5":["The End"]
     };
     const chapterOneImages={1:"images/chapter-01/1.png",2:"images/chapter-01/2.png",3:"images/chapter-01/3.png",4:"images/chapter-01/6.png",5:"images/chapter-01/8.png",6:"images/chapter-01/7.png"};
     const chapters=[];
@@ -605,6 +605,7 @@
         const match=heading.line.match(/^Ενότητα\s+(\d+)\.(\d+):/);
         const sectionNumber=match[1]+"."+match[2];
         const last=index===group.length-1;
+        const chapterQuest=QUESTS.find(item=>Number(item.chapter)===chapter);
         const bossIds=last?(bossByChapter[chapter]||[]):[];
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
@@ -620,6 +621,7 @@
           source_story:rawSectionText,
           story:cleanStoryNarrative(narrativeText),
           choices,
+          event_ids:last&&Array.isArray(chapterQuest?.required_events)?chapterQuest.required_events:[],
           objective:"",
           step_target:5000,
           step_stages:[{title:"Πρόοδος ενότητας",target:5000}],
