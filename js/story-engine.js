@@ -112,7 +112,7 @@
     panel.hidden=false;
     panel.innerHTML='<div class="story-choices-title">ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ</div>'+
       '<div class="story-choice-list">'+choices.map(choice=>'<button type="button" class="story-choice-btn'+(selected===choice.id?' selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">'+(selected===choice.id?'✓':'◇')+'</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+
-      '<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου ανοίγει έναν παράπλευρο δρόμο. Μπορείς να τον ακολουθήσεις και να επιστρέψεις στην ιστορία όταν ολοκληρωθεί.':selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε πώς θα κινηθεί ο Link.')+'</span><div class="story-choice-footer-actions">'+(selected?'<button type="button" data-clear-story-choice>ΑΚΥΡΩΣΗ ΕΠΙΛΟΓΗΣ</button>':'')+'<button type="button" data-open-sidequests>ΠΑΡΑΠΛΕΥΡΕΣ ΠΕΡΙΠΕΤΕΙΕΣ</button></div></div>';
+      '<div class="story-choice-footer"><span>'+(choicePending?'ΥΠΟΧΡΕΩΤΙΚΗ ΑΠΟΣΤΟΛΗ: Ολοκλήρωσε την παράπλευρη αποστολή για να συνεχιστεί η κύρια ιστορία. Δεν μπορείς να την παραλείψεις.':selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε πώς θα κινηθεί ο Link.')+'</span><div class="story-choice-footer-actions">'+(selected?'<button type="button" data-clear-story-choice>ΑΚΥΡΩΣΗ ΕΠΙΛΟΓΗΣ</button>':'')+'<button type="button" data-open-sidequests>ΠΑΡΑΠΛΕΥΡΕΣ ΑΠΟΣΤΟΛΕΣ</button></div></div>';
   }
   let pendingStoryChoice=null;
   const storyChoiceDialog=document.getElementById("storyChoiceConfirmOverlay");
@@ -163,7 +163,7 @@
       const title=document.getElementById("storyChoiceConfirmTitle");
       const copy=document.getElementById("storyChoiceConfirmText");
       if(title)title.textContent="Επιβεβαίωση επιλογής";
-      if(copy)copy.textContent='Είσαι σίγουρος ότι θέλεις να «'+selectedOption.text+'»;';
+      if(copy)copy.textContent=(selectedOption.requires_side_quest||/side\\s*quest/i.test(String(selectedOption.text||"")))?'Αυτή η επιλογή απαιτεί να ολοκληρώσεις ΥΠΟΧΡΕΩΤΙΚΑ την παράπλευρη αποστολή πριν συνεχιστεί η κύρια ιστορία. Δεν θα μπορείς να την παραλείψεις. Θέλεις να ακολουθήσεις αυτή τη διαδρομή;':'Είσαι σίγουρος ότι θέλεις να «'+selectedOption.text+'»;';
       if(storyChoiceDialog){
         storyChoiceDialog.hidden=false;
         document.body.style.overflow="hidden";
