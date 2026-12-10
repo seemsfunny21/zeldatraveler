@@ -83,6 +83,7 @@
   function persistZeldaActivityLedgers(){
     localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
     localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
+    localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),JSON.stringify(zeldaSideQuestOnlyDates));
   }
   function applyPendingZeldaActivitySteps(){
     if(zeldaApplyingPendingActivitySteps||!QUESTS.length||!STORY_SCENES.length)return;
@@ -106,6 +107,7 @@
         if(activeSideQuestId&&activeSideQuestType){
           const sideQuest=findSideQuest(activeSideQuestType,activeSideQuestId);
           if(sideQuest){
+            if(appliedToday===0)zeldaSideQuestOnlyDates[date]=true;
             const key=sideQuestProgressKey(activeSideQuestType,activeSideQuestId);
             const plan=getSideQuestTravelPlan(sideQuest);
             const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
@@ -181,6 +183,8 @@
         persistZeldaActivityLedgers();
         queueGameStateSave();
       }
+      localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),JSON.stringify(zeldaSideQuestOnlyDates));
+      renderCampaignProgress(latestZeldaActivityRows);
     }finally{
       zeldaApplyingPendingActivitySteps=false;
     }
