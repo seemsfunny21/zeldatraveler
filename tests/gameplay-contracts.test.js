@@ -362,3 +362,30 @@ test('all 71 story sections are strictly ordered and every non-final section has
   const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
   assert.doesNotMatch(chapter6,/Μαγικό Σφυρί/);
 });
+
+test('the seventh crystal frees the seventh maiden; Zelda remains in the opening sanctuary and final epilogue', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
+  const chapter14=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
+  assert.match(chapter13,/έβδομη απόγονο των σοφών/);
+  assert.doesNotMatch(chapter13,/Ζέλντα/);
+  assert.match(chapter14,/πριγκίπισσα Ζέλντα/);
+  const quests=json('data/quest_index_v2.json');
+  assert.ok(quests.main_quests.find(q=>q.chapter===13).required_events.includes('maiden_7_rescued'));
+  assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Red Mail'));
+  assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Golden Sword'));
+  const engine=read('js/story-engine.js');
+  assert.match(engine,/"13\.5":\["Crystal 7","Heart Container","Seventh Maiden rescued"\]/);
+  assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.required_events\)/);
+});
+
+test('equipment does not appear before its story acquisition scene', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
+  const chapter7=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 7:'),book.indexOf('ΚΕΦΑΛΑΙΟ 8:'));
+  const chapter8=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 8:'),book.indexOf('ΚΕΦΑΛΑΙΟ 9:'));
+  assert.doesNotMatch(chapter6,/Γάντζο|Μαγικό Σφυρί/);
+  assert.doesNotMatch(chapter7.slice(0,chapter7.indexOf('Ενότητα 7.3:')),/Μαγικό Σφυρί/);
+  assert.doesNotMatch(chapter7,/Γάντζο/);
+  assert.doesNotMatch(chapter8.slice(0,chapter8.indexOf('Ενότητα 8.3:')),/Γάντζο|Hookshot/);
+});
