@@ -158,7 +158,8 @@
   }
   const bossItemAliases = {
     bow:"Bow", magic_hammer:"Magic Hammer", hookshot:"Hookshot",
-    fire_rod:"Fire Rod", ice_rod:"Ice Rod"
+    fire_rod:"Fire Rod", ice_rod:"Ice Rod", silver_arrows:"Silver Arrows",
+    master_sword:"Master Sword", tempered_sword:"Tempered Sword", golden_sword:"Golden Sword"
   };
   function hasUnlockedItem(itemId) {
     const reverse=Object.entries(bossItemAliases).find(([,canonical])=>canonical===itemId)?.[0];
@@ -268,8 +269,8 @@
       if(found) unlockedItemNames.add(found.id);
       if(QUESTS.some(quest=>(quest.major_items||[]).some(item=>String(item).toLocaleLowerCase("en")===lower))) unlockedItemNames.add(reward);
       if(lower.includes("big key")) unlockedItemNames.add(reward);
-      if(lower==="silver arrows") unlockedItemNames.add("silver_arrows");
-      if(["master sword","tempered sword","golden sword"].includes(lower)) unlockedItemNames.add("sword_upgrade");
+      if(lower==="silver arrows"){unlockedItemNames.add("silver_arrows");unlockedItemNames.add("Silver Arrows");}
+      if(["master sword","tempered sword","golden sword"].includes(lower)){unlockedItemNames.add(reward);unlockedItemNames.add("sword_upgrade");}
     }
     localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
     battleState.hearts=Math.max(1,Math.min(20,Number(battleState.hearts)||3));
