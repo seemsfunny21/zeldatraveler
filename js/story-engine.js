@@ -621,7 +621,7 @@
           source_story:rawSectionText,
           story:cleanStoryNarrative(narrativeText),
           choices,
-          event_ids:last&&Array.isArray(chapterQuest?.required_events)?chapterQuest.required_events:[],
+          event_ids:last&&Array.isArray(chapterQuest?.completion_events)?chapterQuest.completion_events:[],
           objective:"",
           step_target:5000,
           step_stages:[{title:"Πρόοδος ενότητας",target:5000}],
