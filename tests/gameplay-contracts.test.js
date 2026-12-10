@@ -340,3 +340,25 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   assert.equal(next.battleState.retryChapter,14);
   assert.equal(ctx.migrate(next),next,'schema 8 saves are not shifted twice');
 });
+
+test('all 71 story sections are strictly ordered and every non-final section has exactly two choices', () => {
+  const book=read('story/a_link_to_the_past.txt');
+  const sections=[...book.matchAll(/^Ενότητα\\s+(\\d+)\\.(\\d+):/gm)].map(m=>[Number(m[1]),Number(m[2])]);
+  const expected=[];
+  for(let chapter=1;chapter<=14;chapter++)for(let section=1;section<=(chapter===1?6:5);section++)expected.push([chapter,section]);
+  assert.deepEqual(sections,expected);
+  const lines=book.split(/\\r?\\n/),blocks=[];
+  for(let i=0;i<lines.length;i++){
+    if(!/^Ενότητα\\s+\\d+\\.\\d+:/.test(lines[i].trim()))continue;
+    let end=i+1;
+    while(end<lines.length&&!/^Ενότητα\\s+\\d+\\.\\d+:/.test(lines[end].trim())&&!/^ΚΕΦΑΛΑΙΟ\\s+\\d+:/.test(lines[end].trim()))end++;
+    blocks.push(lines.slice(i,end).join('\\n'));
+  }
+  assert.equal(blocks.length,71);
+  for(const [index,block] of blocks.entries()){
+    const count=[...block.matchAll(/^\\s*\\d+\\.\\s+.+$/gm)].length;
+    assert.equal(count,index===blocks.length-1?0:2,'choice count in section '+sections[index].join('.'));
+  }
+  const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
+  assert.doesNotMatch(chapter6,/Μαγικό Σφυρί/);
+});
