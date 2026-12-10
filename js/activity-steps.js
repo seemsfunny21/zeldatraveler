@@ -81,13 +81,13 @@
     // Use up to the last seven completed days, never today's partial total.
     // A seven-day rolling average smooths out unusually active or quiet days.
     const history = (latestZeldaActivityRows || [])
-      .filter(row => row && row.activity_date >= (campaignStartDate || today) && row.activity_date < today)
+      .filter(row => row && row.activity_date >= (campaignStartDate || today) && row.activity_date < today && zeldaSideQuestOnlyDates[String(row.activity_date)]!==true)
       .sort((a,b) => String(b.activity_date).localeCompare(String(a.activity_date)))
       .slice(0,7);
     if (!history.length) return 1;
 
     const average = history.reduce(
-      (sum,row) => sum + Math.max(0,Math.floor(Number(row.steps)||0)), 0
+      (sum,row) => sum + Math.max(0,Math.floor(Number(row.steps)||0)-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)])||0))), 0
     ) / history.length;
 
     // A player averaging 2,000 steps gets an 1,800-step stage so
