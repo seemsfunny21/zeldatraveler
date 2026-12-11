@@ -5404,3 +5404,39 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 #dailyBonusPanel .story-choice-btn:hover { filter:brightness(1.13) saturate(1.08); }
 #dailyBonusPanel .story-choice-btn:focus-visible { outline:2px solid #ffe28a;outline-offset:3px; }
 @media (prefers-reduced-motion:reduce) { #dailyBonusPanel .story-choice-btn { transition:none; } }
+
+
+/* Style 01 treatment for the Chronicle-to-Missions navigation and route heading. */
+.story-choice-navigation.style-01{
+  display:block;
+  justify-content:initial;
+  text-align:left;
+  padding:13px 15px;
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:2.5px solid #c8963e !important;
+  border-radius:9px !important;
+  color:#fff6df !important;
+  box-shadow:0 5px 13px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,205,.2) !important;
+}
+.story-choice-navigation.style-01:hover{
+  filter:brightness(1.08);
+}
+.daily-bonus-heading.style-01{
+  margin:0 0 12px;
+  padding:11px 12px;
+  border-radius:9px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.daily-bonus-heading.style-01 .daily-bonus-eyebrow{
+  color:#e6cfa3;
+  font-weight:800;
+}
+.daily-bonus-heading.style-01 h3{
+  color:#fff6df;
+}
+.daily-bonus-heading.style-01 .daily-bonus-symbol{
+  color:#f0d17d;
+}
