@@ -247,7 +247,8 @@
             }
           ],
           "completes_checklist_ids": [
-            "heart_04"
+            "heart_04",
+            "minigame_race"
           ]
         },
         {
@@ -273,7 +274,8 @@
             }
           ],
           "completes_checklist_ids": [
-            "item_magic_powder"
+            "item_magic_powder",
+            "quest_mushroom_trade"
           ]
         },
         {
