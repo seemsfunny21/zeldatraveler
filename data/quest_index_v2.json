@@ -1399,7 +1399,8 @@
             }
           ],
           "available_from_chapter": 2,
-          "reward": "Pegasus Boots"
+          "reward": "Pegasus Boots",
+          "requires_event": "boss_armos_knights_defeated"
         },
         {
           "id": "item_power_glove",
@@ -1537,7 +1538,10 @@
             }
           ],
           "available_from_chapter": 2,
-          "reward": "Book of Mudora"
+          "reward": "Book of Mudora",
+          "requires_items": [
+            "Pegasus Boots"
+          ]
         },
         {
           "id": "item_magic_mirror",
@@ -2018,26 +2022,9 @@
     },
     {
       "id": "heart_containers",
-      "name": "Τα 11 Heart Containers",
+      "name": "Τα 10 Heart Containers των αρχηγών",
       "objective": "Ένα στο Sanctuary και δέκα από τους δέκα κύριους dungeon bosses. Μαζί με τα 24 Pieces of Heart φτάνουν το όριο των 20 καρδιών.",
       "items": [
-        {
-          "id": "heart_container_sanctuary",
-          "name": "Heart Container 1/11 — Sanctuary",
-          "location": "Sanctuary",
-          "details": "Άνοιξε το σεντούκι στο Sanctuary αφού ολοκληρώσεις τη διάσωση της Zelda.",
-          "requires_event": "zelda_delivered_to_sanctuary",
-          "reward": "Heart Container",
-          "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
-          "step_target": 5000,
-          "step_stages": [
-            {
-              "title": "Ολοκλήρωση προαιρετικού στόχου",
-              "target": 5000
-            }
-          ],
-          "available_from_chapter": 1
-        },
         {
           "id": "heart_container_boss_1",
           "name": "Heart Container 2/11 — Armos Knights",
