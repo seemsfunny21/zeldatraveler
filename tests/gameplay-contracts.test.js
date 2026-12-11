@@ -843,5 +843,25 @@ test('legacy visual styles are removed while functional navigation and dialogs r
   assert.ok(wizard.includes('zeldaRegisterWizard'));
   assert.ok(items.includes('itemDetailOverlay'));
   assert.ok(reminders.includes('sideQuestReminderOverlay'));
+
+test('global Style 01 theme applies the gold wood system across the whole application', () => {
+  const html=read('index.html');
+  const styles=read('style01.css');
+  assert.ok(html.includes('href="./functional.css?v=1"'));
+  assert.ok(html.includes('href="./style01.css?v=1"'));
+  assert.ok(html.indexOf('style01.css?v=1') > html.indexOf('functional.css?v=1'));
+  assert.ok(styles.includes('--style-01-background: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)'));
+  assert.ok(styles.includes('--style-01-border: #c8963e'));
+  assert.ok(styles.includes('--style-01-text: #fff6df'));
+  assert.ok(styles.includes('--style-01-muted-text: #e6cfa3'));
+  assert.ok(styles.includes('body {'));
+  assert.ok(styles.includes('.app-shell'));
+  for (const component of ['.top-header','.parchment-panel','.map-viewport','.story-scene-card','.mission-section','.inventory-item-card','.zelda-account-panel','.bottom-nav','.item-detail-panel','.account-dialog-panel','.sidequest-reminder-card']) {
+    assert.ok(styles.includes(component), 'Style 01 coverage includes '+component);
+  }
+  assert.ok(styles.includes('button, input, select, textarea'));
+  assert.ok(styles.includes('@media (max-width: 640px)'));
+  assert.ok(styles.includes('.tab-view.active') === false, 'visual theme does not override functional tab visibility');
+});
 });
 
