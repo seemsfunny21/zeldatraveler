@@ -292,7 +292,18 @@
     const quest=QUESTS[activeQuestIndex];
     const mission=(quest?.missions||[]).find(step=>step.id===scene.id)||scene;
     if(!mission) return;
-    grantZeldaRewards(mission.rewards||scene.rewards||[]);
+    const missionRewards=mission.rewards||scene.rewards||[];
+    grantZeldaRewards(missionRewards);
+    const rewardKeys=new Set(missionRewards.map(value=>String(value||"").trim().toLocaleLowerCase("en")));
+    for(const group of (QUEST_DATA.optional_checklist||[])){
+      if(group.id!=="permanent_items")continue;
+      for(const collectible of (group.items||[])){
+        const key=String(collectible.reward||"").trim().toLocaleLowerCase("en");
+        if(!key||!rewardKeys.has(key)||completedOptionalSteps.has(collectible.id))continue;
+        completedOptionalSteps.add(collectible.id);
+        recordChecklistStoryEvents(collectible);
+      }
+    }
     if((scene.step_stages||[]).some(stage=>String(stage.title||"").toLowerCase().includes("big key"))) grantZeldaRewards(["Big Key"]);
     [...new Set([...(Array.isArray(mission.event_ids)?mission.event_ids:[]),...(Array.isArray(mission.events)?mission.events:[]),...(Array.isArray(scene.event_ids)?scene.event_ids:[])])].forEach(id=>completedStoryEvents.add(id));
     const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||0;
@@ -305,6 +316,7 @@
       completedOptionalSteps.add(guaranteedHeartContainer);
       localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
     }
+    localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
     localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     queueGameStateSave();
   }
