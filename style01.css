@@ -830,3 +830,89 @@ body {
   .map-viewport { min-height: 110px; max-height: 48svh; aspect-ratio: 2.1 / 1; }
   .bottom-nav-wrap { position: sticky; }
 }
+
+
+/* STYLE 02 — parchment reading surfaces.
+   The rest of the interface remains Style 01 wood-and-gold.
+   Story and reading panels use warm aged paper with dark ink for long-form readability. */
+:root {
+  --style-02-paper: #d8bd86;
+  --style-02-paper-light: #ead7ad;
+  --style-02-paper-shadow: #b18b55;
+  --style-02-ink: #382315;
+  --style-02-muted-ink: #684a2c;
+  --style-02-line: #8b6338;
+  --style-02-gold: #9b6b2e;
+}
+.app-shell :is(
+  .story-scene-card,
+  .story-chapter-summary,
+  .story-objective-panel,
+  .story-choices-panel,
+  .reader-preview-page,
+  .zt-preview-story-page,
+  .style-02-card,
+  .style-02,
+  .style02
+) {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(255,246,216,.52), transparent 38%),
+    radial-gradient(ellipse at 88% 92%, rgba(119,78,35,.14), transparent 42%),
+    repeating-linear-gradient(0deg, rgba(91,61,31,.035) 0 1px, transparent 1px 5px),
+    linear-gradient(135deg, var(--style-02-paper-light) 0%, var(--style-02-paper) 54%, #c9a873 100%) !important;
+  border: 2px solid var(--style-02-line) !important;
+  border-radius: 9px !important;
+  color: var(--style-02-ink) !important;
+  box-shadow: 0 5px 13px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,248,224,.55), inset 0 0 22px rgba(111,73,34,.12) !important;
+}
+.app-shell :is(
+  .story-scene-card,
+  .story-chapter-summary,
+  .story-objective-panel,
+  .story-choices-panel,
+  .reader-preview-page,
+  .zt-preview-story-page,
+  .style-02-card,
+  .style-02,
+  .style02
+) :is(h1,h2,h3,h4,h5,strong,b,label,.story-scene-title,.story-objective-label,
+      .reader-choice-label,.style-02-title) {
+  color: #4a2d18 !important;
+  text-shadow: 0 1px 0 rgba(255,248,224,.35);
+}
+.app-shell :is(
+  .story-scene-card,
+  .story-chapter-summary,
+  .story-objective-panel,
+  .story-choices-panel,
+  .reader-preview-page,
+  .zt-preview-story-page,
+  .style-02-card,
+  .style-02,
+  .style02
+) :is(p,span,small,li,.story-narrative,.story-copy,.story-scene-caption,
+      .story-scene-location,.story-scene-counter,.reader-preview-caption) {
+  color: var(--style-02-muted-ink) !important;
+}
+.app-shell :is(.story-scene-card,.story-chapter-summary,.story-objective-panel,
+  .story-choices-panel,.reader-preview-page,.zt-preview-story-page,
+  .style-02-card,.style-02,.style02) :is(.story-narrative p,.story-copy p) {
+  color: var(--style-02-ink) !important;
+  line-height: 1.8;
+}
+.app-shell .story-choices-panel :is(.story-choice-btn,button) {
+  background: linear-gradient(180deg,#76502b 0%,#4a2d18 100%) !important;
+  border: 1.5px solid #9b6b2e !important;
+  color: #fff0cf !important;
+  box-shadow: 0 3px 8px rgba(58,35,16,.25), inset 0 1px 0 rgba(255,231,184,.18) !important;
+}
+.app-shell .story-choices-panel :is(.story-choice-btn,button):hover:not(:disabled) {
+  background: linear-gradient(180deg,#896238 0%,#5b3920 100%) !important;
+  border-color: #b4874b !important;
+}
+.app-shell :is(.story-scene-image,.reader-preview-page img) {
+  border-color: #8b6338 !important;
+}
+.app-shell .story-scene-card .story-scene-image {
+  background: #382315 !important;
+}
