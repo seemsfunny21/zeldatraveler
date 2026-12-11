@@ -902,3 +902,19 @@ test('CSS cleanup preserves the final mobile layout, readable story selection, a
   assert.doesNotMatch(css,/inset:env\(safe-area-inset-top\)/);
   assert.match(css,/background-clip: text;/);
 });
+
+
+test('experimental two-style visual system keeps functional stylesheets and scopes presentation by tab', () => {
+  const html=read('index.html');
+  const css=read('two-style-system.css');
+  assert.match(html,/two-style-system\.css\?v=1/);
+  assert.match(css,/#tab-map[\\s\\S]*?#tab-settings/);
+  assert.match(css,/#tab-chronicle[\\s\\S]*?var\\(--zt-paper-bg\\)/);
+  assert.match(css,/var\\(--zt-wood-bg\\)/);
+  assert.match(css,/var\\(--zt-paper-ink\\)/);
+  assert.match(css,/box-shadow:/);
+  assert.match(css,/button:disabled/);
+  assert.match(css,/input, #tab-settings select/);
+  assert.match(css,/Style 02: the Chronicle/);
+  assert.match(css,/Style 01: navigation/);
+});
