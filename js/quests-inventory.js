@@ -373,6 +373,7 @@
     } else if(type==="checklist") {
       completedOptionalSteps.add(id);
       if(item.reward) grantZeldaRewards([item.reward]);
+      if(Array.isArray(item.grants_items)&&item.grants_items.length)grantZeldaRewards(item.grants_items);
       recordChecklistStoryEvents(item);
       // A completed side quest can atomically award a linked checklist collectible.
       for(const linkedId of (item.completes_checklist_ids||[])){
