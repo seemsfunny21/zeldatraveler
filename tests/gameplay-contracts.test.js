@@ -865,3 +865,17 @@ test('global Style 01 theme applies the gold wood system across the whole applic
   assert.ok(styles.includes('.tab-view.active') === false, 'visual theme does not override functional tab visibility');
 });
 
+
+
+test('Style 01 uses fluid screen-fit sizing on narrow and short mobile viewports', () => {
+  const css = read('style01.css');
+  const html = read('index.html');
+  assert.match(html, /name="viewport" content="width=device-width, initial-scale=1\.0, viewport-fit=cover"/);
+  assert.match(css, /--zt-screen-gutter:\s*clamp\(/);
+  assert.match(css, /@media \(max-width:\s*420px\)/);
+  assert.match(css, /@media \(max-height:\s*700px\)/);
+  assert.match(css, /@media \(orientation:\s*landscape\)/);
+  assert.match(css, /overflow-x:\s*clip/);
+  assert.match(css, /min-height:\s*clamp\(145px,\s*42vw,\s*280px\)/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+});
