@@ -863,5 +863,4 @@ test('global Style 01 theme applies the gold wood system across the whole applic
   assert.ok(styles.includes('@media (max-width: 640px)'));
   assert.ok(styles.includes('.tab-view.active') === false, 'visual theme does not override functional tab visibility');
 });
-});
 
