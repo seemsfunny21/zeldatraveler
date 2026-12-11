@@ -1731,7 +1731,10 @@
             }
           ],
           "available_from_chapter": 13,
-          "reward": "Cane of Byrna"
+          "reward": "Cane of Byrna",
+          "requires_items": [
+            "Magic Mirror"
+          ]
         },
         {
           "id": "item_magic_cape",
@@ -2234,7 +2237,10 @@
               "target": 5000
             }
           ],
-          "available_from_chapter": 2
+          "available_from_chapter": 2,
+          "requires_items": [
+            "Bombs"
+          ]
         },
         {
           "id": "capacity_arrows_70",
@@ -2250,7 +2256,10 @@
               "target": 5000
             }
           ],
-          "available_from_chapter": 2
+          "available_from_chapter": 2,
+          "requires_items": [
+            "Bow"
+          ]
         }
       ]
     },
