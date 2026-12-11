@@ -48,8 +48,12 @@ try {
   await page.waitForFunction(() => !!document.getElementById('storySceneTitle')?.textContent.trim());
   const firstStoryTitle = await page.locator('#storySceneTitle').textContent();
   assert.ok(firstStoryTitle.trim(), 'the first story section renders a title');
+  assert.equal(await page.locator('#tab-chronicle #storyChoicesPanel').count(), 0, 'interactive choices are no longer embedded in the story reader');
+  assert.equal(await page.locator('#storyChoicesOpenMissions').isVisible(), true, 'the story reader points the player to missions');
+  await page.locator('#storyChoicesOpenMissions').click();
+  assert.equal(await page.locator('#tab-missions').isVisible(), true, 'the story choice link opens the missions tab');
   const firstChoices = page.locator('#storyChoicesPanel .story-choice-btn');
-  assert.equal(await firstChoices.count(), 2, 'the first story section exposes exactly two choices');
+  assert.equal(await firstChoices.count(), 2, 'the missions tab exposes exactly two story directions');
   await firstChoices.first().click();
   assert.equal(await page.locator('#storyChoiceConfirmOverlay').isVisible(), true, 'choosing a story option opens confirmation');
   await page.locator('#storyChoiceConfirmYes').click();
@@ -88,6 +92,27 @@ try {
   const markerHidden = await page.locator('#linkMarker').evaluate(node => node.hidden);
   assert.match(mapStatus, /Δεν υπάρχει επαληθευμένη θέση στον χάρτη/);
   assert.equal(markerHidden, true, 'map does not invent a marker for an unverified location');
+
+  // Extra-day steps unlock one automatic side reward at each 500-step threshold.
+  const extraMilestones = await page.evaluate(() => {
+    const date = '2099-01-01';
+    const counts = [];
+    for (const steps of [5500, 6000, 6500, 7000]) {
+      window.ZeldaDailyBonus.update(date, steps, 5000);
+      counts.push(window.ZeldaDailyBonus.getState()[date].extraStepMilestones.length);
+    }
+    return {
+      counts,
+      state: window.ZeldaDailyBonus.getState()[date],
+      progress: document.getElementById('dailyBonusExtraProgress')?.textContent,
+      cards: document.querySelectorAll('#dailyBonusMilestones .unlocked').length
+    };
+  });
+  assert.deepEqual(extraMilestones.counts, [1, 2, 3, 4], 'each additional 500 steps unlocks exactly one new reward');
+  assert.deepEqual(extraMilestones.state.extraStepMilestones, [500, 1000, 1500, 2000]);
+  assert.equal(extraMilestones.state.darkPathStatus, 'resolved', 'the first extra exploration is completed automatically');
+  assert.equal(extraMilestones.progress, '2.000 / 2.000', 'the extra-step counter caps at 2,000');
+  assert.equal(extraMilestones.cards, 4, 'all four automatic extra-step rewards are shown as unlocked');
 
   // Exercise the advisory popup without mutating actual quest progress.
   await page.evaluate(() => {
