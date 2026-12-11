@@ -5367,3 +5367,46 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 
 .daily-bonus-milestone.waiting-equipment{border-color:rgba(214,176,93,.48);background:rgba(110,80,30,.16)}
 .daily-bonus-milestone.waiting-equipment span{color:#e6c77e}
+
+
+/* Mission choice cards: match the dark Hyrule panels beneath the map. */
+#dailyBonusPanel .story-choices-panel {
+  padding:10px;
+  border:1px solid rgba(218,180,91,.38);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(13,34,25,.82),rgba(25,29,25,.9));
+  box-shadow:inset 0 1px 0 rgba(255,244,204,.08),0 5px 14px rgba(0,0,0,.2);
+}
+#dailyBonusPanel .story-choices-title {
+  color:#f3d991!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.55);
+}
+#dailyBonusPanel .story-choice-btn {
+  border:1px solid rgba(222,188,104,.72)!important;
+  border-radius:11px!important;
+  background:linear-gradient(145deg,#244936 0%,#142c20 58%,#101e1a 100%)!important;
+  color:#fff3d5!important;
+  box-shadow:inset 0 1px 0 rgba(255,247,218,.12),0 4px 10px rgba(0,0,0,.28)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+  transition:border-color .18s ease,filter .18s ease,transform .18s ease;
+}
+#dailyBonusPanel .story-choice-btn .story-choice-mark {
+  color:#f0d17b!important;
+  text-shadow:0 0 8px rgba(240,209,123,.22);
+}
+#dailyBonusPanel .story-choice-btn.selected {
+  border:2px solid #f0d17b!important;
+  background:linear-gradient(145deg,#355d3d 0%,#1b3b29 58%,#14291e 100%)!important;
+  color:#fff8e4!important;
+  box-shadow:inset 0 0 0 1px rgba(255,239,177,.18),0 0 0 1px rgba(240,209,123,.18),0 5px 14px rgba(0,0,0,.32)!important;
+}
+#dailyBonusPanel .story-choice-btn:hover {
+  filter:brightness(1.13) saturate(1.08);
+}
+#dailyBonusPanel .story-choice-btn:focus-visible {
+  outline:2px solid #ffe49a;
+  outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce) {
+  #dailyBonusPanel .story-choice-btn { transition:none; }
+}
