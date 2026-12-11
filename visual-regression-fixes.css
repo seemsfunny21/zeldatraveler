@@ -58,6 +58,9 @@
   margin: 0;
   box-sizing: border-box;
 }
+#tab-settings .zelda-account-actions-active:has(> button:nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 #tab-settings .account-entry-actions > button {
   display: flex;
   align-items: center;
