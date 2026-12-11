@@ -39,8 +39,8 @@
   if(blocked){message=blocked;render();return;}
   battleState.rupees=Math.max(0,Number(battleState.rupees||0)-ware.price);
   if(ware.potion)battleState.potions[ware.potion]=(Number(battleState.potions[ware.potion])||0)+1;
-  if(ware.bombs)battleState.bombs=Math.min(Number(battleState.maxBombs||10),(Number(battleState.bombs)||0)+ware.bombs);
-  if(ware.arrows)battleState.arrows=Math.min(Number(battleState.maxArrows||30),(Number(battleState.arrows)||0)+ware.arrows);
+  if(ware.bombs){battleState.bombs=Math.min(Number(battleState.maxBombs||10),(Number(battleState.bombs)||0)+ware.bombs);unlockedItemNames.add("Bombs");localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));window.ZeldaDailyBonus?.refreshPendingRewards?.();}
+  if(ware.arrows){battleState.arrows=Math.min(Number(battleState.maxArrows||30),(Number(battleState.arrows)||0)+ware.arrows);if(unlockedItemNames.has("Bow"))window.ZeldaDailyBonus?.refreshPendingRewards?.();}
   if(ware.bee)battleState.bees=Math.min(4,(Number(battleState.bees)||0)+ware.bee);
   if(ware.unlock)unlockedItemNames.add(ware.unlock);
   if(ware.id==="heart")battleState.hearts=Math.min(Number(battleState.maxHearts)||20,(Number(battleState.hearts)||0)+1);
