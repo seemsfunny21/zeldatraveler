@@ -223,7 +223,8 @@
     const defeatedBossIds=battleState.defeatedBosses||[];
     const encounterBoss=encounterIds.map(id=>(BATTLE_DATA.bosses||[]).find(b=>b.id===id)).find(b=>b&&!defeatedBossIds.includes(b.id))||null;
     const bossWon=encounterIds.length>0&&encounterIds.every(id=>defeatedBossIds.includes(id));
-    const target=getSceneStepTarget(scene);
+    const alreadyCompleted=completedMissionSteps.has(scene.id);
+    const target=alreadyCompleted?0:getSceneStepTarget(scene);
     const stageInfo=getSceneStepStage(scene,storySceneSteps);
     const isChapterEndScene=!!scene.chapter_end||!!scene.final_scene||storySceneIndex>=chapterScenes.length-1;
     const stepsReady=target===0||storySceneSteps>=target;
@@ -265,7 +266,7 @@
       storySceneImg.src=imagePath;
     }
     const advancedToday=!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
-    const ready=!advancedToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade;
+    const ready=!advancedToday&&!isChapterEndScene&&(alreadyCompleted||(scene.boss_encounter?bossWon:stepsReady))&&choiceMade;
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
     storySceneImage.setAttribute("tabindex",isChapterEndScene?"-1":"0");
@@ -324,14 +325,15 @@
     if(!current) return false;
     const requiredChoices=Array.isArray(current.choices)?current.choices:[];
     const selectedChoice=String(storyChoiceSelections[current.id]||"");
-    const target=getSceneStepTarget(current);
+    const alreadyCompleted=completedMissionSteps.has(current.id);
+    const target=alreadyCompleted?0:getSceneStepTarget(current);
     const encounterIds=Array.isArray(current.boss_ids)&&current.boss_ids.length?current.boss_ids:(current.boss_id?[current.boss_id]:[]);
     const defeatedBosses=battleState.defeatedBosses||[];
     const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
-    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene:current.final_scene||storySceneIndex>=scenes.length-1,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]});
+    const decision=getStoryAdvanceDecision({target,progress:alreadyCompleted?0:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!alreadyCompleted&&!!current.boss_encounter,bossDefeated:alreadyCompleted||bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene:current.final_scene||storySceneIndex>=scenes.length-1,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]});
     if(!decision.allowed)return false;
     if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
-    if(current.id){
+    if(current.id&&!alreadyCompleted){
       completedMissionSteps.add(current.id);
       localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
       awardMissionRewards(current);
@@ -632,11 +634,11 @@
       .filter(item=>/^Ενότητα\s+\d+\.\d+:/i.test(item.line));
     const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["blind"],11:["kholdstare"],12:["vitreous"],13:["trinexx"],14:["agahnim_2","ganon"]};
     const rewardsBySection={
-      "1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.5":["Big Key"],"1.6":["Zelda rescued"],
-      "2.3":["Bow"],"2.5":["Pendant of Courage","Heart Container"],
+      "1.1":["Lantern"],"1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.5":["Big Key"],"1.6":["Zelda rescued"],
+      "2.3":["Bow"],"2.5":["Pendant of Courage","Pegasus Boots","Heart Container"],
       "3.1":["Book of Mudora"],"3.3":["Power Glove"],"3.5":["Pendant of Power","Heart Container"],
       "4.3":["Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container"],
-      "5.3":["Master Sword"],"5.5":["Dark World unlocked"],"6.5":["Dark World unlocked"],
+      "5.3":["Master Sword"],"6.5":["Dark World unlocked"],
       "7.3":["Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.3":["Hookshot"],"8.5":["Crystal 2","Heart Container"],
       "9.3":["Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.3":["Titan's Mitt"],"10.5":["Crystal 4","Heart Container"],
       "11.3":["Blue Mail"],"11.5":["Crystal 5","Heart Container"],"12.3":["Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
@@ -691,8 +693,10 @@
     }
     return chapters;
   }
-  async function loadBattleAndScenes(){
+  async function loadBattleAndScenes(questDataReady){
     try{
+      if(questDataReady)await questDataReady;
+      if(!Array.isArray(QUESTS)||QUESTS.length!==14)throw new Error("Τα δεδομένα κεφαλαίων δεν έχουν φορτωθεί πριν από το βιβλίο ιστορίας.");
       const [battleResponse,storyResponse]=await Promise.all([fetch(BATTLE_DATA_URL,{cache:"no-cache"}),fetch(STORY_BOOK_URL,{cache:"no-cache"})]);
       if(!battleResponse.ok) throw new Error("battle data HTTP "+battleResponse.status);
       if(!storyResponse.ok) throw new Error("story book HTTP "+storyResponse.status);
