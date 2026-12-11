@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="565" height="426" viewBox="0 0 565 426" role="img" aria-labelledby="title desc">
+  <title id="title">Κενός πίνακας αντικειμένων Zelda</title>
+  <desc id="desc">Πίνακας συλλογής χωρίς προεμφανισμένα αντικείμενα. Τα εικονίδια εμφανίζονται όταν ο Link τα αποκτά.</desc>
+  <rect width="565" height="426" rx="10" fill="#030704"/>
+  <rect x="3" y="3" width="357" height="420" rx="9" fill="#050806" stroke="#27c94b" stroke-width="5"/>
+  <rect x="373" y="3" width="189" height="170" rx="9" fill="#050806" stroke="#e0aa17" stroke-width="5"/>
+  <rect x="373" y="184" width="189" height="239" rx="9" fill="#050806" stroke="#e0aa17" stroke-width="5"/>
+  <g fill="#f7f5eb" font-family="monospace" font-weight="900" letter-spacing="1.5">
+    <text x="20" y="22" font-size="17">ITEM</text>
+    <text x="391" y="32" font-size="16">PENDANTS</text>
+    <text x="391" y="103" font-size="16">CRYSTALS</text>
+    <text x="391" y="213" font-size="16">EQUIPMENT</text>
+  </g>
+  <g fill="none" stroke="#e0aa17" stroke-width="1.5" opacity=".8">
+    <path d="M390 39H545"/>
+    <path d="M390 110H545"/>
+    <path d="M390 220H545"/>
+    <path d="M390 302H545" stroke-dasharray="4 4"/>
+  </g>
+  <g fill="#27c94b" opacity=".2">
+    <rect x="12" y="31" width="339" height="1"/>
+  </g>
+</svg>
