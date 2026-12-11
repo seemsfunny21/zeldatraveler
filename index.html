@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#092017" />
 <title>Zelda Traveler — Step by Step... A Legendary Journey</title>
 
-<link rel="stylesheet" href="./style.css?v=45" />
+<link rel="stylesheet" href="./style.css?v=48" />
 
   <link rel="stylesheet" href="./account-ui.css?v=42">
   <link rel="stylesheet" href="./sidequest-reminders.css?v=1">
-  <link rel="stylesheet" href="./design-styles.css?v=2">
+  <link rel="stylesheet" href="./design-styles.css?v=3">
+  <link rel="stylesheet" href="./style-preview.css?v=1">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
@@ -157,7 +158,7 @@
               <p id="storyChapterSummary"></p>
             </section>
             <p id="storyLine1" class="story-narrative">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
-            <button type="button" class="story-choice-navigation" id="storyChoicesOpenMissions" hidden>Πάτησε εδώ για να επιλέξεις πώς θα συνεχίσει ο Link την ιστορία του <span aria-hidden="true">→</span></button>
+            <button type="button" class="story-choice-navigation style-01" id="storyChoicesOpenMissions" hidden>Πάτησε εδώ για να επιλέξεις πώς θα συνεχίσει ο Link την ιστορία του</button>
             <div class="story-objective-panel" id="storyObjectivePanel" hidden>
               <span class="story-objective-label">ΣΤΟΧΟΣ ΣΚΗΝΗΣ</span>
               <p id="storyLine2"></p>
@@ -255,7 +256,7 @@
         <div class="step-gate-note" id="stepGateNote">Η αφήγηση προβάλλεται ανά σκηνή. Η πρόοδος με πραγματικά βήματα θα ενεργοποιηθεί μετά την επαλήθευση των διαδρομών.</div>
       </section>
       <section class="daily-bonus-panel" id="dailyBonusPanel" hidden aria-live="polite">
-        <div class="daily-bonus-heading">
+        <div class="daily-bonus-heading style-01">
           <div><span class="daily-bonus-eyebrow">ΕΠΙΛΟΓΗ ΠΟΡΕΙΑΣ</span><h3>Πώς θα συνεχίσει ο Link;</h3></div>
           <span class="daily-bonus-symbol" aria-hidden="true">✦</span>
         </div>
@@ -264,7 +265,6 @@
           <div class="daily-bonus-extra-head"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ</strong><span id="dailyBonusExtraProgress">0 / 2.000</span></div>
           <div class="daily-bonus-extra-track"><span id="dailyBonusExtraFill"></span></div>
         </div>
-        <p class="daily-bonus-summary" id="dailyBonusSummary">Κάθε 500 επιπλέον βήματα ξεκλειδώνουν αυτόματα μία πρόσθετη αναζήτηση ή αναβάθμιση.</p>
         <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
         <p class="dark-path-result" id="darkPathResult" hidden></p>
         <div class="dark-path-npc-offer" id="darkPathNpcOffer" hidden>
@@ -424,6 +424,19 @@
         <p><strong>Προσωπικά βήματα:</strong> Κάθε λογαριασμός Zelda συνδέεται ξεχωριστά με το Activity. Η Ποδηλασία δεν απαιτείται.</p>
         <p>Η περιήγηση στα κεφάλαια εδώ αλλάζει μόνο την προβολή. Δεν καταγράφει ολοκλήρωση αποστολής.</p>
       </div>
+
+      <section class="zt-style-lab" id="ztStyleLab" hidden aria-labelledby="ztStyleLabTitle">
+        <div class="zt-style-lab-heading"><div><span class="zt-style-lab-eyebrow">ΠΡΟΣΩΠΙΚΟ ΕΡΓΑΣΤΗΡΙΟ</span><h3 id="ztStyleLabTitle">ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΕΜΦΑΝΙΣΗΣ</h3><p>Δες τα δύο πρότυπα χωρίς να αλλάζει η εμφάνιση του παιχνιδιού.</p></div><span class="zt-style-lab-lock" aria-label="Μόνο για τον λογαριασμό seemsfunny">♙</span></div>
+        <div class="zt-style-lab-tabs" role="group" aria-label="Επιλογή προτύπου"><button type="button" class="is-active" data-style-preview="style01" aria-pressed="true">STYLE 01 · ΞΥΛΟ</button><button type="button" data-style-preview="style02" aria-pressed="false">STYLE 02 · ΠΕΡΓΑΜΗΝΗ</button></div>
+        <div class="zt-style-preview-card style01" id="ztStylePreview" data-preview-style="style01" aria-live="polite">
+          <div class="zt-preview-caption" id="ztStylePreviewCaption">STYLE 01 · ΞΥΛΙΝΟ ΠΛΑΙΣΙΟ</div>
+          <div class="zt-preview-content" id="ztStylePreviewContent">
+            <div class="zt-preview-ribbon"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ</strong><span>1.000 / 2.000</span><div class="zt-preview-track"><i></i></div></div>
+            <div class="zt-preview-milestones"><div><b>500</b><strong>Μυστικό μονοπάτι</strong><small>Ξεκλειδωμένο</small></div><div><b>1.000</b><strong>Χωρητικότητα βομβών +5</strong><small>Σε αναμονή</small></div><div><b>1.500</b><strong>Χωρητικότητα βελών +5</strong><small>Κλειδωμένο</small></div><div><b>2.000</b><strong>Φυλαχτό ταξιδιώτη</strong><small>Κλειδωμένο</small></div></div>
+          </div>
+        </div>
+        <p class="zt-style-lab-note">Η προεπισκόπηση είναι δοκιμαστικό δείγμα. Δεν αλλάζει τις ρυθμίσεις ανάγνωσης, την πρόοδο ή την εμφάνιση των υπόλοιπων παικτών.</p>
+      </section>
     </div>
   </main>
 </div>
@@ -536,6 +549,7 @@
 </div>
 <script id="zt-item-details-behavior" src="./js/item-details.js"></script>
 <script src="./js/sidequest-reminders.js?v=1"></script>
+<script src="./js/style-preview.js?v=1"></script>
 
 </body>
 </html>

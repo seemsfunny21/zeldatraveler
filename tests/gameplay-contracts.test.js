@@ -781,9 +781,13 @@ test('story choices live in missions, chronology links to them, and progress cou
   const chronology=html.slice(html.indexOf('id="tab-chronicle"'),html.indexOf('id="tab-items"'));
   const missions=html.slice(html.indexOf('id="tab-missions"'),html.indexOf('id="tab-settings"'));
   assert.match(chronology,/id="storyChoicesOpenMissions"/);
+  assert.match(chronology,/class="story-choice-navigation style-01"/);
   assert.match(chronology,/Πάτησε εδώ για να επιλέξεις πώς θα συνεχίσει ο Link την ιστορία του/);
+  assert.doesNotMatch(chronology,/storyChoicesOpenMissions[^>]*>[^<]*<span[^>]*>→/);
   assert.doesNotMatch(chronology,/id="storyChoicesPanel"/);
   assert.match(missions,/id="storyChoicesPanel"/);
+  assert.match(missions,/class="daily-bonus-heading style-01"/);
+  assert.doesNotMatch(missions,/id="dailyBonusSummary"/);
   assert.match(missions,/id="dailyBonusExtraProgress"/);
   assert.match(missions,/id="dailyBonusExtraFill"/);
   assert.match(html,/id="storySceneSectionLabel"/);
@@ -820,8 +824,8 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   const html=read('index.html');
   const styles=read('design-styles.css');
   const bonus=read('js/daily-bonus.js');
-  assert.match(html,/design-styles\.css\?v=2/);
-  assert.ok(html.indexOf('design-styles.css?v=2')>html.indexOf('sidequest-reminders.css'));
+  assert.match(html,/design-styles\.css\?v=3/);
+  assert.ok(html.indexOf('design-styles.css?v=3')>html.indexOf('sidequest-reminders.css'));
   assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
   assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
   assert.match(styles,/--style-01-border: #c8963e/);
@@ -830,4 +834,71 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   assert.doesNotMatch(styles,/#41663b|#24482c|#15341f/);
   assert.match(bonus,/daily-bonus-milestone style-01/);
   assert.match(html,/daily-bonus-extra-progress style-01/);
+});
+
+test('extra-step reward card status and reward text stay readable on the wood background', () => {
+  const styles = read('design-styles.css');
+  const html = read('index.html');
+  const bonus = read('js/daily-bonus.js');
+  assert.match(html, /design-styles\.css\?v=3/);
+  assert.match(styles, /#dailyBonusMilestones \.daily-bonus-milestone\.style-01 small/);
+  assert.match(styles, /color: #fff6df !important/);
+  assert.match(styles, /color: #f0d9ad !important/);
+  assert.match(styles, /text-shadow: 0 1px 2px rgba\(0,0,0,\.9\)/);
+  assert.match(bonus, /500:"Αυτόματη εξερεύνηση · κρυφό εύρημα"/);
+  assert.match(bonus, /1000:owned\.has\("Bombs"\)/);
+  assert.match(bonus, /1500:owned\.has\("Bow"\)/);
+  assert.match(bonus, /2000:"Traveler's Charm · αναβάθμιση"/);
+});
+
+
+test('private Style Lab previews Style 01 and Style 02 only for the authenticated seemsfunny player', () => {
+  const html=read('index.html');
+  const account=read('js/account-sync.js');
+  const preview=read('js/style-preview.js');
+  const styles=read('style-preview.css');
+  const design=read('design-styles.css');
+  assert.match(html,/id="ztStyleLab" hidden/);
+  assert.match(html,/data-style-preview="style01"/);
+  assert.match(html,/data-style-preview="style02"/);
+  assert.match(html,/style-preview\.css\?v=1/);
+  assert.match(html,/js\/style-preview\.js\?v=1/);
+  assert.match(account,/window\.currentZeldaPlayerName=player\?String\(player\.name\|\|""\):""/);
+  assert.match(account,/window\.currentZeldaPlayerName\.trim\(\)\.toLowerCase\(\)==="seemsfunny"/);
+  assert.match(preview,/window\.setZeldaStylePreviewAccess=function\(allowed\)/);
+  assert.match(preview,/showStyle\(button\.dataset\.stylePreview\)/);
+  assert.match(preview,/toLowerCase\(\)==="seemsfunny"/);
+  assert.match(styles,/\.zt-style-preview-card\.style01/);
+  assert.match(styles,/\.zt-style-preview-card\.style02/);
+  assert.match(design,/STYLE 02 — the gold parchment/);
+  assert.match(design,/--style-02-paper: #e3c88e/);
+  assert.match(design,/--style-02-card: #ead3a0/);
+  assert.match(design,/\.style-02 \.style-02-choice\.is-selected/);
+  assert.doesNotMatch(styles,/#tab-chronicle|#dailyBonusPanel/);
+});
+
+
+
+test('CSS cleanup preserves the final mobile layout, readable story selection, and fixed settings palette', () => {
+  const html=read('index.html');
+  const css=read('style.css');
+  assert.match(html,/style\.css\?v=48/);
+  assert.match(css, /\.zt-boot-title\{font:900 clamp\(20px,6vw,25px\)/);
+  assert.match(css, /#tab-chronicle \.story-copy,[\s\S]*?user-select:text!important/);
+  assert.match(css,/story-choice-confirm-actions button:focus-visible\{outline:2px solid #38220a/);
+  assert.doesNotMatch(css,/TEXT-ONLY STORYBOOK MODE/);
+  assert.doesNotMatch(css,/FULL-SCREEN MOBILE FINISH/);
+  assert.match(css,/grid-template-rows:68px minmax\(0,1fr\)/);
+  assert.doesNotMatch(css,/#tab-settings \.reader-preview-wrap\{display:none\}/);
+  assert.match(css,/SETTINGS PALETTE — fixed green\/gold chrome/);
+  assert.match(css,/reader-theme-night #tab-settings \.reader-preview-page/);
+  assert.doesNotMatch(css,/Map status now shares the quest-banner component/);
+  assert.match(css,/#dailyBonusPanel \.story-choice-btn\{[\s\S]*?padding:13px 12px/);
+  const design=read('design-styles.css');
+  assert.match(design,/\.daily-bonus-milestone\.style-01[\s\S]*?background: var\(--style-01-background\) !important/);
+  assert.match(design,/daily-bonus-milestone\.style-01 strong[\s\S]*?font-size: \.68rem/);
+  assert.match(css,/\.daily-bonus-panel\{[\s\S]*?linear-gradient\(145deg,rgba\(13,34,25,\.97\)/);
+  assert.doesNotMatch(css,/-webkit-text-fill-color|-webkit-overflow-scrolling|-webkit-tap-highlight-color/);
+  assert.doesNotMatch(css,/inset:env\(safe-area-inset-top\)/);
+  assert.match(css,/background-clip: text;/);
 });

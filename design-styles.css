@@ -32,26 +32,35 @@
 /* The four 500-step reward cards mirror the map ribbon's wooden frame. */
 .daily-bonus-milestone.style-01 {
   display: grid;
-  gap: 4px;
-  padding: 11px 8px;
+  gap: 3px;
+  padding: 8px 3px;
   text-align: center;
-  font-size: .7rem;
+  font-size: .62rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  background: var(--style-01-background) !important;
+  border: 2px solid var(--style-01-border) !important;
 }
 .daily-bonus-milestone.style-01 strong {
   display: block;
   color: #fff6df !important;
   font-family: 'Cinzel',serif;
-  font-size: .78rem;
+  font-size: .68rem;
+  line-height: 1.15;
 }
 .daily-bonus-milestone.style-01 span {
   color: #fff6df !important;
-  font-weight: 900;
+  font-size: .56rem;
+  line-height: 1.2;
+  font-weight: 800;
 }
 .daily-bonus-milestone.style-01 small {
   display: block;
   margin-top: 4px;
   color: #e6cfa3 !important;
-  line-height: 1.3;
+  font-size: .56rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 .daily-bonus-milestone.style-01.unlocked,
 .daily-bonus-milestone.style-01.waiting-equipment {
@@ -74,4 +83,56 @@
 .daily-bonus-extra-progress.style-01 .daily-bonus-extra-track span {
   background: linear-gradient(90deg,#2c8a60,#72efdd);
   box-shadow: 0 0 8px rgba(114,239,221,.4);
+}
+
+/* Extra-step reward cards: keep every status/reward label readable on the wood texture. */
+#dailyBonusMilestones .daily-bonus-milestone.style-01,
+#dailyBonusMilestones .daily-bonus-milestone.style-01 strong,
+#dailyBonusMilestones .daily-bonus-milestone.style-01 span,
+#dailyBonusMilestones .daily-bonus-milestone.style-01 small {
+  background-color: transparent !important;
+  color: #fff6df !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.9);
+}
+#dailyBonusMilestones .daily-bonus-milestone.style-01 small {
+  color: #f0d9ad !important;
+  font-weight: 600;
+}
+#dailyBonusMilestones .daily-bonus-milestone.style-01.unlocked span {
+  color: #c9efb9 !important;
+}
+#dailyBonusMilestones .daily-bonus-milestone.style-01.waiting-equipment span {
+  color: #ffe09a !important;
+}
+
+
+/* STYLE 02 — the gold parchment used by the Chronicle and its two story choices. */
+:root {
+  --style-02-paper: #e3c88e;
+  --style-02-paper-deep: #dfc184;
+  --style-02-card: #ead3a0;
+  --style-02-ink: #30210f;
+  --style-02-border: #c69a43;
+  --style-02-heading: #76501a;
+}
+.style-02 {
+  background: var(--style-02-paper) !important;
+  border: 1px solid var(--style-02-border) !important;
+  border-radius: 9px !important;
+  color: var(--style-02-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 5px 13px rgba(55,34,10,.18) !important;
+}
+.style-02 .style-02-title {
+  color: var(--style-02-heading) !important;
+}
+.style-02 .style-02-card,
+.style-02 .style-02-choice {
+  background: var(--style-02-card) !important;
+  border: 1px solid rgba(131,94,37,.48) !important;
+  border-radius: 9px !important;
+  color: var(--style-02-ink) !important;
+}
+.style-02 .style-02-choice.is-selected {
+  border-color: #547d47 !important;
+  background: linear-gradient(135deg,#dce8c8,var(--style-02-card)) !important;
 }
