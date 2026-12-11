@@ -508,3 +508,72 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: auto; acc
 #ztStylePreview, #ztStylePreviewContent, #ztStylePreviewCaption {
   color: var(--style-01-text);
 }
+
+/* Map footer: restore the classic dark-wood frame with green progress meters. */
+.app-shell .stats-ribbon.combined-stats-ribbon {
+  background: linear-gradient(180deg,#3c2912 0%,#241709 58%,#170e05 100%) !important;
+  border: 2.5px solid #c8963e !important;
+  color: #fff6df !important;
+  padding: 9px 11px !important;
+  margin: 8px 0 10px !important;
+  box-shadow: 0 5px 13px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,245,205,.12) !important;
+}
+
+.app-shell .combined-stats-ribbon .campaign-progress {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(200,150,62,.3) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #f7e4b4 !important;
+  padding: 8px 2px 6px !important;
+  margin: 0 !important;
+}
+
+.app-shell .combined-stats-ribbon .campaign-progress-day {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(215,156,53,.24) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #f7e4b4 !important;
+  padding: 8px 2px 2px !important;
+  margin: 0 !important;
+}
+
+.app-shell .combined-stats-ribbon .campaign-progress-head {
+  color: #f7d889 !important;
+}
+.app-shell .combined-stats-ribbon .campaign-progress-head strong,
+.app-shell .combined-stats-ribbon .campaign-progress-day .campaign-progress-head strong {
+  color: #e7ce94 !important;
+}
+.app-shell .combined-stats-ribbon .campaign-progress-head span {
+  color: #fff8df !important;
+}
+.app-shell .combined-stats-ribbon .campaign-progress-day .campaign-progress-head span {
+  color: #fff1c8 !important;
+}
+.app-shell .combined-stats-ribbon .stat-big {
+  color: #fff !important;
+}
+
+.app-shell .combined-stats-ribbon .campaign-progress-track span {
+  background: linear-gradient(90deg,#2c8a60 0%,#72efdd 100%) !important;
+  box-shadow: 0 0 8px rgba(114,239,221,.25) !important;
+}
+.app-shell .combined-stats-ribbon .campaign-progress-day .campaign-progress-track span {
+  background: linear-gradient(90deg,#79a96c 0%,#c5dc8a 100%) !important;
+  box-shadow: 0 0 7px rgba(197,220,138,.2) !important;
+}
+
+@media (max-width: 640px) {
+  .app-shell .stats-ribbon.combined-stats-ribbon {
+    padding: 7px 8px !important;
+    margin: 6px 0 8px !important;
+  }
+  .app-shell .combined-stats-ribbon .campaign-progress,
+  .app-shell .combined-stats-ribbon .campaign-progress-day {
+    padding: 7px 1px 5px !important;
+  }
+}
