@@ -50,4 +50,11 @@
   }
 
   applySize(saved);
+
+  // The account settings reset restores every reader preference. Keep the
+  // global button/body scale in sync with that reset as well.
+  const resetButton = document.getElementById("readerReset");
+  if (resetButton) {
+    resetButton.addEventListener("click", () => applySize("normal"));
+  }
 })();
