@@ -129,8 +129,7 @@
     if(!layer)return;
     layer.innerHTML=inventoryArtSlots.map(([item,x,y,w,h])=>{
       const unlocked=hasUnlockedItem(item);
-      const rightSide=x>=70;
-      const visible=unlocked||rightSide;
+      const visible=unlocked;
       const icon=visible?getInventoryItemIcon(item):"";
       return (unlocked?'<span class="inventory-art-light lit" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"></span>':'')+
         (visible?'<span class="inventory-art-item '+(unlocked?'revealed':'veiled')+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%" title="'+escapeHtml(item)+(unlocked?' · αποκτήθηκε':' · κλειδωμένο')+'">'+icon+'</span>':'');
