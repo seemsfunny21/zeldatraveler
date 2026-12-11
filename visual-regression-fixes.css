@@ -32,3 +32,68 @@
 #tab-missions .mission-choice-btn:disabled {
   color: #d8c49b !important;
 }
+
+
+/* Restore the dark-wood palette with restrained green accents.
+   The previous global gold override made the entire interface look metallic.
+   Keep the existing wood surfaces, cream text, layout and component states. */
+:root {
+  --style-01-border: #477b58;
+  --style-01-gold: #8fc99a;
+  --style-01-gold-bright: #c5e8c9;
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(86,160,105,.13), transparent 55%),
+    linear-gradient(180deg,#263d2d 0%,#1d3024 48%,#101d16 100%) !important;
+}
+html { background: #101d16 !important; }
+.app-shell {
+  border-color: #477b58 !important;
+  background: linear-gradient(180deg,rgba(38,61,45,.90),rgba(20,35,25,.97)) !important;
+}
+.app-shell :is(
+  .parchment-panel,.emblem-plaque,.subtitle-box,.quest-banner,
+  .world-travel-panel,.travel-encounter-card,.map-viewport,.stats-ribbon,
+  .campaign-progress,.campaign-progress-day,.story-scene-card,
+  .story-chapter-summary,.story-objective-panel,.chapter-access-gate,
+  .mission-chapter,.mission-section,.boss-panel,.step-gate,
+  .daily-bonus-panel,.story-choices-panel,.inventory-art-board,
+  .inventory-item-card,.town-services-panel,.town-service-card,
+  .bonus-equipment-panel,.sidequest-card,.mission-box,
+  .zelda-account-panel,.account-intro-card,.zelda-account-active,
+  .reader-settings-panel,.reader-preview-page,.zt-style-lab,
+  .zt-style-preview-card,.welcome-card,.item-detail-panel,
+  .account-dialog-panel,.zelda-register-dialog,.zt-action-confirm-card,
+  .sidequest-reminder-card,.story-choice-confirm-panel
+) {
+  border-color: #477b58 !important;
+}
+.app-shell :is(
+  .parchment-panel,.emblem-plaque,.subtitle-box,.quest-banner,
+  .world-travel-panel,.travel-encounter-card,.map-viewport,.stats-ribbon,
+  .campaign-progress,.story-scene-card,.story-chapter-summary,
+  .story-objective-panel,.chapter-access-gate,.mission-chapter,
+  .mission-section,.boss-panel,.step-gate,.daily-bonus-panel,
+  .story-choices-panel,.inventory-art-board,.inventory-item-card,
+  .town-services-panel,.town-service-card,.bonus-equipment-panel,
+  .sidequest-card,.mission-box,.zelda-account-panel,.account-intro-card,
+  .zelda-account-active,.reader-settings-panel,.reader-preview-page,
+  .zt-style-lab,.zt-style-preview-card,.welcome-card,.item-detail-panel,
+  .account-dialog-panel,.zelda-register-dialog,.zt-action-confirm-card,
+  .sidequest-reminder-card,.story-choice-confirm-panel
+) :is(h1,h2,h3,h4,.campaign-progress-head,.mission-section-heading,
+      .sidequest-card-head,.inventory-item-name,.town-services-heading,
+      .reader-choice-label,.item-detail-heading) {
+  color: #c5e8c9 !important;
+}
+.app-shell :is(a,.logo-zelda,.stat-big,.story-scene-title,
+  .daily-bonus-eyebrow,.zt-style-lab-eyebrow) {
+  color: #c5e8c9 !important;
+}
+.app-shell :is(.stat-cell,.world-travel-progress,.travel-encounter-result,
+  .boss-message,.town-services-message,.dark-path-result,.dark-path-npc-offer,
+  .story-scene-image,.sidequest-reminder-list li,.reader-choice-group,
+  .reader-setting-row,.account-legacy-fields,.boss-prep,.boss-stat-row) {
+  border-color: rgba(71,123,88,.48) !important;
+}
