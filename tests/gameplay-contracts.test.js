@@ -846,3 +846,24 @@ test('extra-step reward card status and reward text stay readable on the wood ba
   assert.match(bonus, /1500:owned\.has\("Bow"\)/);
   assert.match(bonus, /2000:"Traveler's Charm · αναβάθμιση"/);
 });
+
+
+test('private Style Lab previews Style 01 and Style 02 only for the authenticated seemsfunny player', () => {
+  const html=read('index.html');
+  const account=read('js/account-sync.js');
+  const preview=read('js/style-preview.js');
+  const styles=read('style-preview.css');
+  assert.match(html,/id="ztStyleLab" hidden/);
+  assert.match(html,/data-style-preview="style01"/);
+  assert.match(html,/data-style-preview="style02"/);
+  assert.match(html,/style-preview\.css\?v=1/);
+  assert.match(html,/js\/style-preview\.js\?v=1/);
+  assert.match(account,/window\.currentZeldaPlayerName=player\?String\(player\.name\|\|" "\):""/);
+  assert.match(account,/window\.currentZeldaPlayerName\.trim\(\)\.toLowerCase\(\)==="seemsfunny"/);
+  assert.match(preview,/window\.setZeldaStylePreviewAccess=function\(allowed\)/);
+  assert.match(preview,/showStyle\(button\.dataset\.stylePreview\)/);
+  assert.match(preview,/toLowerCase\(\)==="seemsfunny"/);
+  assert.match(styles,/\.zt-style-preview-card\.style01/);
+  assert.match(styles,/\.zt-style-preview-card\.style02/);
+  assert.doesNotMatch(styles,/#tab-chronicle|#dailyBonusPanel/);
+});
