@@ -211,7 +211,8 @@
     const travelRemaining=Math.max(0,travelRequired-Number(travel.progress||0));
     const requirementsMet=sideQuestRequirementsMet(item);
     if(checked)return '<span class="side-quest-state">✓ ΟΛΟΚΛΗΡΩΘΗΚΕ</span>';
-    if(active&&progress>=target&&travelRemaining===0)return '<button type="button" class="side-quest-action complete" data-sidequest-complete="1">ΟΛΟΚΛΗΡΩΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ · '+progress.toLocaleString("el-GR")+' / '+target.toLocaleString("el-GR")+'</button>';
+    if(active&&progress>=target&&travelRemaining===0&&requirementsMet)return '<button type="button" class="side-quest-action complete" data-sidequest-complete="1">ΟΛΟΚΛΗΡΩΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ · '+progress.toLocaleString("el-GR")+' / '+target.toLocaleString("el-GR")+'</button>';
+    if(active&&progress>=target&&travelRemaining===0&&!requirementsMet)return '<button type="button" class="side-quest-action" disabled>ΑΠΑΙΤΟΥΝΤΑΙ ΠΡΟΫΠΟΘΕΣΕΙΣ</button>';
     let label;
     if(active&&travelRemaining>0)label='ΜΕΤΑΒΑΣΗ · '+(Number(travel.progress)||0).toLocaleString("el-GR")+' / '+travelRequired.toLocaleString("el-GR")+' ΒΗΜΑΤΑ · ΧΩΡΙΣ ΑΠΩΛΕΙΑ ΗΜΕΡΑΣ';
     else if(active)label='ΕΝΕΡΓΗ ΑΠΟΣΤΟΛΗ · '+progress.toLocaleString("el-GR")+' / '+target.toLocaleString("el-GR")+' ΒΗΜΑΤΑ';
@@ -358,6 +359,7 @@
     const type=activeSideQuestType,id=activeSideQuestId;
     const item=findSideQuest(type,id);
     if(!item) return false;
+    if(type!=="event"&&!sideQuestRequirementsMet(item))return false;
     const key=sideQuestProgressKey(type,id);
     if((Number(sideQuestProgressById[key])||0)<getSideQuestTarget(item)) return false;
     const travelState=sideQuestTravelProgressById[key];
