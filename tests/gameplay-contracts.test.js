@@ -849,8 +849,8 @@ test('global Style 01 theme applies the gold wood system across the whole applic
   const html=read('index.html');
   const styles=read('style01.css');
   assert.ok(html.includes('href="./functional.css?v=1"'));
-  assert.ok(html.includes('href="./style01.css?v=3"'));
-  assert.ok(html.indexOf('style01.css?v=3') > html.indexOf('functional.css?v=1'));
+  assert.ok(html.includes('href="./style01.css?v=4"'));
+  assert.ok(html.indexOf('style01.css?v=4') > html.indexOf('functional.css?v=1'));
   assert.ok(styles.includes('--style-01-background: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)'));
   assert.ok(styles.includes('--style-01-border: #c8963e'));
   assert.ok(styles.includes('--style-01-text: #fff6df'));
@@ -885,9 +885,9 @@ test('restores the original backup layout while retaining the current Style 01 p
   const html = read('index.html');
   const css = read('backup-layout.css');
   const theme = read('style01.css');
-  assert.ok(html.includes('href="./style01.css?v=3"'));
+  assert.ok(html.includes('href="./style01.css?v=4"'));
   assert.ok(html.includes('href="./backup-layout.css?v=1"'));
-  assert.ok(html.indexOf('style01.css?v=3') < html.indexOf('backup-layout.css?v=1'));
+  assert.ok(html.indexOf('style01.css?v=4') < html.indexOf('backup-layout.css?v=1'));
   assert.match(css, /#tab-map\.map-home-panel\s*\{/);
   assert.match(css, /#tab-chronicle \.story-scene-card\s*\{/);
   assert.match(css, /float:\s*left\s*!important/);
@@ -903,7 +903,7 @@ test('restores the original backup layout while retaining the current Style 01 p
 test('story and reading panels use parchment while the rest of the interface keeps the wood theme', () => {
   const html = read('index.html');
   const css = read('style01.css');
-  assert.ok(html.includes('href="./style01.css?v=3"'));
+  assert.ok(html.includes('href="./style01.css?v=4"'));
   for (const component of ['.story-scene-card','.story-chapter-summary','.story-objective-panel','.story-choices-panel','.reader-preview-page']) {
     assert.ok(css.includes(component), 'parchment coverage includes '+component);
   }
