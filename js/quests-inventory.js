@@ -75,8 +75,39 @@
     advanceStoryScene();
   });
 
+  // Authentic SNES inventory sprites for the canonical items available as standalone assets.
+  // Source: SNESMaps, The Legend of Zelda: A Link to the Past (SNES).
+  const canonicalItemSprites={
+    "bow":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/Bow.png",
+    "boomerang":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/Boomerang.png",
+    "big key":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/BigKey.png",
+    "bombs":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/Bomb1.png",
+    "book of mudora":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/BookOfMudora.png",
+    "ether medallion":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/EtherMedallion.png",
+    "heart container":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/HeartContainer.png",
+    "ice rod":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/IceRod.png",
+    "small keys":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/Key.png",
+    "key":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/Key.png",
+    "bottle":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/MagicBottle.png",
+    "bottle ×2":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/MagicBottle.png",
+    "magic mirror":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/MagicMirror.png",
+    "dungeon map":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/Map.png",
+    "moon pearl":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/MoonPearl.png",
+    "mushroom":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/Mushroom.png",
+    "pendant of courage":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/PendantOfCourage.png",
+    "pendant of power":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/PendantOfPower.png",
+    "pendant of wisdom":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/PendantOfWisdom.png",
+    "piece of heart ×4":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/PieceOfHeart.png",
+    "heart piece":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/PieceOfHeart.png",
+    "power glove":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/PowerGlove.png",
+    "zora's flippers":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/ZorasFlippers.png",
+    "master sword":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/MasterSword.png",
+    "pegasus boots":"https://www.snesmaps.com/maps/ZeldaALinkToThePast/sprites/items/PegasusShoes.png"
+  };
   function getInventoryItemIcon(name){
-    const value=String(name||"").toLowerCase();
+    const value=String(name||"").trim().toLowerCase();
+    const sprite=canonicalItemSprites[value];
+    if(sprite)return '<img class="canonical-item-sprite" src="'+sprite+'" alt="'+escapeHtml(name)+'" loading="lazy" decoding="async">';
     const svg=art=>'<svg viewBox="0 0 32 32" role="img" aria-hidden="true" shape-rendering="crispEdges">'+art+'</svg>';
     if(/mirror shield/.test(value))return svg('<path d="M16 2 28 8v9c0 7-5 11-12 14C9 28 4 24 4 17V8z" fill="#c6d6df" stroke="#75501e" stroke-width="2"/><path d="M16 5 25 10v7c0 5-4 9-9 12-5-3-9-7-9-12v-7z" fill="#edf5f5" stroke="#718b9b" stroke-width="1.5"/><path d="M16 7v17M8 16h16" stroke="#82a8bb" stroke-width="1.5"/><path d="m16 11 4 4-4 5-4-5z" fill="#c93639" stroke="#6b1c21" stroke-width="1.5"/><path d="m16 12 2 3-2 3-2-3z" fill="#ffdf91"/>');
     if(/shield/.test(value))return svg('<path d="M16 2 28 8v9c0 7-5 11-12 14C9 28 4 24 4 17V8z" fill="#3c7191" stroke="#573b1d" stroke-width="2"/><path d="M16 5 25 10v7c0 5-4 9-9 12-5-3-9-7-9-12v-7z" fill="#a9c5c6" stroke="#f0d18a" stroke-width="1.5"/><path d="M16 7v18M8 16h16" stroke="#426d79" stroke-width="2"/>');
@@ -125,6 +156,15 @@
   function renderInventoryArtLights(){
     const layer=document.getElementById("inventoryArtLights");
     if(!layer)return;
+    const board=document.getElementById("inventoryArtBoard");
+    const unlockedCount=inventoryArtSlots.filter(([item])=>hasUnlockedItem(item)).length;
+    const progress=unlockedCount/inventoryArtSlots.length;
+    if(board){
+      board.style.setProperty("--inventory-gray",(1-progress).toFixed(3));
+      board.style.setProperty("--inventory-brightness",(0.52+progress*0.48).toFixed(3));
+      board.style.setProperty("--inventory-saturation",(0.12+progress*0.88).toFixed(3));
+      board.setAttribute("aria-label","Η εικόνα του Link αποκτά χρώμα καθώς ξεκλειδώνεις αντικείμενα: "+unlockedCount+" από "+inventoryArtSlots.length);
+    }
     layer.innerHTML=inventoryArtSlots.map(([item,x,y,w,h])=>{
       const unlocked=hasUnlockedItem(item);
       const rightSide=x>=70;
