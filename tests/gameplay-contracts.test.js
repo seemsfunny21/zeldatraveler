@@ -893,5 +893,5 @@ test('CSS cleanup preserves the final mobile layout, readable story selection, a
   assert.match(css,/SETTINGS PALETTE — fixed green\/gold chrome/);
   assert.match(css,/reader-theme-night #tab-settings \.reader-preview-page/);
   assert.doesNotMatch(css,/Map status now shares the quest-banner component/);
-  assert.match(css,/#dailyBonusPanel \.story-choice-btn \{[\s\S]*?padding:13px 12px/);
+  assert.match(css,/#dailyBonusPanel \.story-choice-btn\{[\s\S]*?padding:13px 12px/);
 });
