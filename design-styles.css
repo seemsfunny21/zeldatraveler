@@ -5,8 +5,8 @@
   --style-01-border: #e1bf65;
   --style-01-text: #fff2c9;
   --style-01-muted-text: #e7d5a4;
-  --style-01-shadow: 0 5px 12px rgba(0,0,0,.5), inset 0 1px rgba(255,245,200,.22);
-  --style-01-radius: 10px;
+  --style-01-shadow: 0 5px 13px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,245,205,.2);
+  --style-01-radius: 11px;
 }
 
 /* STYLE 01 — exact palette and treatment copied from the map stats ribbon. */
@@ -40,20 +40,12 @@
   font-family: 'Cinzel',serif;
 }
 .daily-bonus-milestone.style-01 span {
-  color: #f5d77d !important;
+  color: #fff2c9 !important;
   font-weight: 900;
 }
 .daily-bonus-milestone.style-01 small {
   color: #e7d5a4 !important;
   line-height: 1.35;
-}
-.daily-bonus-milestone.style-01.unlocked {
-  border-color: #ffe28a !important;
-  box-shadow: 0 0 0 1px rgba(255,226,138,.2),0 5px 12px rgba(0,0,0,.5),inset 0 1px rgba(255,245,200,.22) !important;
-}
-.daily-bonus-milestone.style-01.waiting-equipment {
-  border-color: #d3aa50 !important;
-  background: linear-gradient(180deg,#4b4a2d 0%,#34351f 52%,#242817 100%) !important;
 }
 .daily-bonus-extra-progress.style-01 {
   padding: 11px 12px;
