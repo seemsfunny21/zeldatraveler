@@ -1,0 +1,135 @@
+/* Functional structure only. Visual design is intentionally absent.
+   This file preserves navigation, map anchoring, loading state and modal behavior.
+   New visual styles will be designed separately from this structural layer. */
+
+[hidden] {
+  display: none !important;
+}
+
+/* Navigation: only the selected application view is exposed. */
+.tab-view {
+  display: none;
+}
+
+.tab-view.active {
+  display: block;
+}
+
+/* First-load state remains usable while the application initializes. */
+body.zt-loading {
+  overflow: hidden;
+}
+
+body.zt-loading .app-shell {
+  visibility: hidden;
+}
+
+.zt-boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}
+
+body.zt-loading .zt-boot-screen {
+  display: flex;
+}
+
+/* Map geometry: route, compass and player marker remain anchored to the map. */
+.map-viewport {
+  position: relative;
+}
+
+.map-viewport .world-map-img,
+.map-viewport canvas.world-map-img {
+  display: block;
+  max-width: 100%;
+}
+
+.map-viewport .route-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map-viewport .compass-rose,
+.map-viewport .link-marker {
+  position: absolute;
+}
+
+.map-viewport .link-marker {
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Modal layers keep their independent open/close and stacking behavior. */
+.welcome-overlay,
+.item-detail-overlay,
+.account-dialog-overlay,
+.zt-action-confirm-overlay,
+.sidequest-reminder-overlay,
+#tab-settings .zelda-register-wizard {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 16px;
+}
+
+.welcome-overlay {
+  z-index: 2000;
+}
+
+.sidequest-reminder-overlay {
+  z-index: 9998;
+}
+
+.item-detail-overlay {
+  z-index: 9999;
+}
+
+.account-dialog-overlay,
+#tab-settings .zelda-register-wizard {
+  z-index: 10000;
+}
+
+.story-choice-confirm-overlay {
+  z-index: 10020;
+}
+
+.zt-action-confirm-overlay {
+  z-index: 10050;
+}
+
+.welcome-overlay > *,
+.item-detail-overlay > *,
+.account-dialog-overlay > *,
+.zt-action-confirm-overlay > *,
+.sidequest-reminder-overlay > *,
+#tab-settings .zelda-register-wizard > * {
+  max-height: calc(100dvh - 32px);
+  max-width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+
+/* Long dialogs remain scrollable on narrow screens and in Android WebView. */
+.item-detail-panel,
+.account-dialog-panel,
+.zelda-register-dialog,
+.zt-action-confirm-card,
+.sidequest-reminder-card {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
