@@ -483,3 +483,28 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: auto; acc
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Preview modes and older class aliases are intentionally normalized to Style 01. */
+.style01, .style-01, .style02, .style-02, .style-02-card,
+.zt-preview-story-page, .zt-preview-choice-list,
+.style-02-choice, .zt-preview-choice-list button {
+  background: var(--style-01-background) !important;
+  border-color: var(--style-01-border) !important;
+  border-radius: var(--style-01-radius) !important;
+  color: var(--style-01-text) !important;
+  box-shadow: var(--style-01-shadow) !important;
+}
+.style01 *, .style-01 *, .style02 *, .style-02 *,
+.style-02-card *, .zt-preview-story-page *,
+.zt-preview-choice-list *, .style-02-title,
+.zt-preview-story-kicker, .zt-preview-caption,
+.zt-preview-content, .zt-preview-ribbon,
+.zt-preview-track, .zt-preview-milestones {
+  color: var(--style-01-text) !important;
+}
+.style01 small, .style-01 small, .style02 small, .style-02 small,
+.zt-preview-caption { color: var(--style-01-muted-text) !important; }
+#ztStylePreview, #ztStylePreviewContent, #ztStylePreviewCaption {
+  color: var(--style-01-text);
+}
