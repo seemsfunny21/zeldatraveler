@@ -50,7 +50,7 @@
     return !!getZeldaPlayerToken() && activeZeldaPlayerId !== "legacy";
   }
   function getZeldaDisplayName(){return isZeldaLoggedIn()?(localStorage.getItem("zeldaTravelerActivePlayerName")||"Link"):(localStorage.getItem("zeldaTravelerGuestName")||"Link");}
-  function isZeldaChapterUnlocked(index) {
+  function isZeldaChapterProgressUnlocked(index) {
     if (index <= 0) return true;
     if (index >= QUESTS.length) return false;
     const chapter = Number(QUESTS[index]?.chapter) || index + 1;
@@ -62,6 +62,10 @@
       if (!completedChapters.has(required)) return false;
     }
     return true;
+  }
+  function isZeldaChapterUnlocked(index){
+    if(index>0&&!isZeldaLoggedIn())return false;
+    return isZeldaChapterProgressUnlocked(index);
   }
   const storyEventMissionMap = {
     zelda_delivered_to_sanctuary: "book_ch01_sec_06",
@@ -699,7 +703,7 @@
     const complete=completedChapters.has(chapter);
     const nextIndex=activeQuestIndex+1;
     const hasNext=nextIndex<QUESTS.length;
-    const nextUnlocked=hasNext&&isZeldaChapterUnlocked(nextIndex);
+    const nextUnlocked=hasNext&&isZeldaChapterProgressUnlocked(nextIndex);
     const showNext=isEnd&&complete&&hasNext&&nextUnlocked;
     const showFinalWait=isEnd&&complete&&chapter===13&&hasNext&&!nextUnlocked&&getCampaignDayNumber()<30;
     const loggedIn=isZeldaLoggedIn();
