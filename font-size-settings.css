@@ -1,5 +1,5 @@
 /* Global font-size preference.
-   Only typography scales; the existing wood, gold, green and parchment colors stay unchanged. */
+   Typography scales without changing the existing wood, gold, green or parchment colors. */
 :root {
   --zt-font-scale: 1;
 }
@@ -8,4 +8,18 @@ html {
 }
 body {
   font-size: calc(clamp(13px, 1.7vw, 15px) * var(--zt-font-scale));
+}
+
+/* Apply the selected size to every menu/action button, including labels nested
+   inside buttons. rem units follow the same global scale as the rest of the UI. */
+button {
+  font-size: calc(clamp(13px, 1.7vw, 15px) * var(--zt-font-scale)) !important;
+}
+button * {
+  font-size: inherit !important;
+}
+
+/* Keep the bottom navigation compact while scaling it with the same setting. */
+.bottom-nav .nav-btn {
+  font-size: 0.66rem !important;
 }
