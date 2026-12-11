@@ -894,4 +894,11 @@ test('CSS cleanup preserves the final mobile layout, readable story selection, a
   assert.match(css,/reader-theme-night #tab-settings \.reader-preview-page/);
   assert.doesNotMatch(css,/Map status now shares the quest-banner component/);
   assert.match(css,/#dailyBonusPanel \.story-choice-btn\{[\s\S]*?padding:13px 12px/);
+  const design=read('design-styles.css');
+  assert.match(design,/\.daily-bonus-milestone\.style-01[\s\S]*?background: var\(--style-01-background\) !important/);
+  assert.match(design,/daily-bonus-milestone\.style-01 strong[\s\S]*?font-size: \.68rem/);
+  assert.match(css,/\.daily-bonus-panel\{[\s\S]*?linear-gradient\(145deg,rgba\(13,34,25,\.97\)/);
+  assert.doesNotMatch(css,/-webkit-text-fill-color|-webkit-overflow-scrolling|-webkit-tap-highlight-color/);
+  assert.doesNotMatch(css,/inset:env\(safe-area-inset-top\)/);
+  assert.match(css,/background-clip: text;/);
 });
