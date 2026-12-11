@@ -11,8 +11,8 @@
       const chapter=Number(QUESTS[index]?.chapter)||index+1;
       if(status) status.textContent=chapter>=14
         ? "Η τελική περιπέτεια ξεκλειδώνει μετά από 30 διαφορετικές ημέρες με τουλάχιστον 2.000 βήματα. Πρόοδος: "+getCampaignDayNumber()+"/30."
-        : chapter===7&&!hasZeldaStoryEvent("old_man_route_completed")
-          ? "Πριν ανοίξει ο Σκοτεινός Κόσμος, ολοκλήρωσε την αποστολή του Γέροντα στο Death Mountain και απόκτησε το Magic Mirror."
+        : chapter===7&&!hasZeldaStoryEvent("agahnim_first_defeated")
+          ? "Ο Σκοτεινός Κόσμος ανοίγει μετά την ήττα του Άγκαχνιμ στον πύργο."
           : "Το επόμενο κεφάλαιο ξεκλειδώνει όταν ολοκληρωθεί η προηγούμενη αποστολή.";
       return false;
     }
@@ -186,6 +186,9 @@
     return Math.max(1,scaleAdaptiveStepTarget(item?.step_target||CAMPAIGN_BASE_STAGE_STEPS));
   }
   function sideQuestRequirementsMet(item) {
+    const currentChapter=Math.max(1,Number(QUESTS[activeQuestIndex]?.chapter)||1);
+    const availableFrom=Math.max(1,Number(item?.available_from_chapter||item?.chapter)||1);
+    if(currentChapter<availableFrom)return false;
     const missing=(item?.requires_items||[]).some(req=>!hasUnlockedItem(req));
     const any=item?.requires_any_items||[];
     const missingAny=any.length&&!any.some(req=>hasUnlockedItem(req));
@@ -261,6 +264,10 @@
         battleState.hearts=battleState.maxHearts;
       }
       if(lower.includes("bottle")) battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
+      if(lower==="bombs")battleState.bombs=Math.min(Number(battleState.maxBombs)||10,(Number(battleState.bombs)||0)+10);
+      if(lower==="arrows")battleState.arrows=Math.min(Number(battleState.maxArrows)||30,(Number(battleState.arrows)||0)+10);
+      if(lower==="maximum 50 bombs"){battleState.maxBombs=50;battleState.bombs=Math.min(50,Number(battleState.bombs)||0);}
+      if(lower==="maximum 70 arrows"){battleState.maxArrows=70;battleState.arrows=Math.min(70,Number(battleState.arrows)||0);}
       if(lower==="fairy"||lower==="fairy bottle") battleState.fairies=Math.min(4,(Number(battleState.fairies)||0)+1);
       const rupeeMatch=/rupees?\s*(\d+)/i.exec(reward);
       if(rupeeMatch) battleState.rupees=Math.max(0,(Number(battleState.rupees)||0)+Number(rupeeMatch[1]||0));
@@ -322,7 +329,14 @@
       completedMissionSteps.add(id);
       grantZeldaRewards(item.rewards||[]);
       (item.event_ids||item.events||[]).forEach(eventId=>completedStoryEvents.add(eventId));
+      for(const linkedId of (item.completes_checklist_ids||[])){
+        const linked=findSideQuest("checklist",String(linkedId));
+        if(!linked||completedOptionalSteps.has(String(linkedId)))continue;
+        completedOptionalSteps.add(String(linkedId));
+        recordChecklistStoryEvents(linked);
+      }
       localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
+      localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
     } else if(type==="checklist") {
       completedOptionalSteps.add(id);
       if(item.reward) grantZeldaRewards([item.reward]);
@@ -416,12 +430,14 @@
     }).join("");
     const checklistGroups=(QUEST_DATA.optional_checklist||[]).map(group=>{
       const items=group.items||[],done=items.filter(item=>completedOptionalSteps.has(item.id)).length;
+      const currentChapter=Math.max(1,Number(QUESTS[activeQuestIndex]?.chapter)||1);
       return '<details class="sidequest-group"><summary><span>'+escapeHtml(group.name||group.id)+'</span><small>'+done+'/'+items.length+'</small></summary>'+
         items.map(item=>{
           const complete=completedOptionalSteps.has(item.id),plan=getSideQuestTravelPlan(item);
           return '<article class="sidequest-card"><div class="sidequest-card-head"><strong>'+escapeHtml(item.name||item.title||item.id)+'</strong><span>'+escapeHtml(item.location||"")+'</span></div>'+
             '<p>'+escapeHtml(item.details||item.objective||"")+'</p>'+
             (item.requires_items?.length?'<small class="sidequest-requirements">ΑΠΑΙΤΟΥΝΤΑΙ: '+item.requires_items.map(escapeHtml).join(" · ")+'</small>':"")+
+            (Number(item.available_from_chapter||1)>currentChapter?'<small class="sidequest-requirements">ΔΙΑΘΕΣΙΜΗ ΑΠΟ ΤΟ ΚΕΦΑΛΑΙΟ '+String(item.available_from_chapter)+'</small>':"")+
             renderSideQuestAction("checklist",item,complete,!sideQuestRequirementsMet(item))+
             (plan.required?'<small class="sidequest-travel-note">Απαιτείται μία ημέρα μετακίνησης από '+escapeHtml(plan.from)+' προς '+escapeHtml(plan.to)+'.</small>':"")+
             (item.reward?'<small class="sidequest-reward">ΑΝΤΑΜΟΙΒΗ: '+escapeHtml(item.reward)+'</small>':"")+'</article>';
@@ -626,7 +642,7 @@
       // Only static game data gates the first screen. Account and Activity
       // network checks run in the background so a slow API cannot trap the user.
       await Promise.race([
-        Promise.all([loadQuestIndex(),loadBattleAndScenes()]),
+        (async()=>{const questDataReady=loadQuestIndex();await Promise.all([questDataReady,loadBattleAndScenes(questDataReady)]);})(),
         new Promise(resolve=>window.setTimeout(()=>{dataTimedOut=true;resolve();},12000))
       ]);
       if(dataTimedOut&&bootMessage){
