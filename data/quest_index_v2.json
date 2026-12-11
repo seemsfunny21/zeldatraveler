@@ -1735,7 +1735,10 @@
             }
           ],
           "available_from_chapter": 2,
-          "reward": "Magic Cape"
+          "reward": "Magic Cape",
+          "requires_items": [
+            "Pegasus Boots"
+          ]
         },
         {
           "id": "item_bug_net",
@@ -2369,11 +2372,12 @@
               "target": 5000
             }
           ],
-          "requires_items": [
-            "Super Bomb"
-          ],
+          "requires_items": [],
           "completes_event": "super_bomb_delivered",
-          "available_from_chapter": 14
+          "available_from_chapter": 14,
+          "grants_items": [
+            "Super Bomb"
+          ]
         }
       ]
     },
