@@ -816,18 +816,31 @@ test('extra-step capacity upgrades require the matching item in Link inventory',
 });
 
 
-test('extra-step reward cards use Style 01 copied from the wooden map stats ribbon', () => {
+test('legacy visual styles are removed while functional navigation and dialogs remain', () => {
   const html=read('index.html');
-  const styles=read('design-styles.css');
-  const bonus=read('js/daily-bonus.js');
-  assert.match(html,/design-styles\.css\?v=3/);
-  assert.ok(html.indexOf('design-styles.css?v=3')>html.indexOf('sidequest-reminders.css'));
-  assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
-  assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
-  assert.match(styles,/--style-01-border: #c8963e/);
-  assert.match(styles,/--style-01-text: #fff6df/);
-  assert.match(styles,/--style-01-shadow: 0 5px 13px rgba\(0,0,0,\.42\), inset 0 1px 0 rgba\(255,245,205,\.2\)/);
-  assert.doesNotMatch(styles,/#41663b|#24482c|#15341f/);
-  assert.match(bonus,/daily-bonus-milestone style-01/);
-  assert.match(html,/daily-bonus-extra-progress style-01/);
+  const functional=read('functional.css');
+  const dialogs=read('js/account-dialogs.js');
+  const wizard=read('js/register-wizard.js');
+  const items=read('js/item-details.js');
+  const reminders=read('js/sidequest-reminders.js');
+
+  assert.match(html,/functional\\.css\\?v=1/);
+  for (const legacy of ['style.css','account-ui.css','sidequest-reminders.css','design-styles.css','style-preview.css']) {
+    assert.doesNotMatch(html,new RegExp(legacy.replace('.','\\\\.')+'\\\\?v='));
+  }
+  assert.match(functional,/\\[hidden\\]\\s*\\{\\s*display:\\s*none\\s*!important/);
+  assert.match(functional,/\\.tab-view\\s*\\{\\s*display:\\s*none/);
+  assert.match(functional,/\\.tab-view\\.active\\s*\\{\\s*display:\\s*block/);
+  assert.match(functional,/\\.map-viewport\\s*\\{\\s*position:\\s*relative/);
+  for (const selector of ['.welcome-overlay','.item-detail-overlay','.account-dialog-overlay','.zt-action-confirm-overlay','.sidequest-reminder-overlay']) {
+    assert.ok(functional.includes(selector), 'functional modal layer retained: '+selector);
+  }
+  assert.match(functional,/position:\\s*fixed/);
+  assert.match(functional,/overflow-y:\\s*auto/);
+  assert.doesNotMatch(functional,/background(?:-color)?\\s*:|color\\s*:|font(?:-family|-size|-weight)?\\s*:|border(?:-radius|-[a-z]+)?\\s*:|box-shadow\\s*:/i);
+  assert.match(dialogs,/zeldaLoginWizard/);
+  assert.match(wizard,/zeldaRegisterWizard/);
+  assert.match(items,/itemDetailOverlay/);
+  assert.match(reminders,/sideQuestReminderOverlay/);
 });
+
