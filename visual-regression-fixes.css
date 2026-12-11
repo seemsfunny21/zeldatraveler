@@ -1,0 +1,34 @@
+/* Targeted visual regression fixes: keep the original palette and layout. */
+
+/* The source inventory artwork already contains every item. Hide only the
+   extra SVG overlay layer; keep the artwork, unlock state and item cards. */
+#inventoryArtLights .inventory-art-item {
+  display: none !important;
+}
+
+/* Missions: retain the outer chapter frame, but remove nested gold boxes. */
+#tab-missions .mission-section,
+#tab-missions .sidequest-card,
+#tab-missions .mission-choice-list {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+#tab-missions .mission-section {
+  background: rgba(0, 0, 0, .16) !important;
+}
+#tab-missions .sidequest-card,
+#tab-missions .mission-choice-list {
+  background: rgba(0, 0, 0, .12) !important;
+}
+
+/* Locked choices remain visibly disabled without fading the entire control. */
+#tab-missions .mission-section-locked,
+#tab-missions .mission-choice-btn:disabled,
+#tab-missions .sidequest-action:disabled {
+  opacity: 1 !important;
+}
+#tab-missions .mission-section-locked,
+#tab-missions .mission-section-locked small,
+#tab-missions .mission-choice-btn:disabled {
+  color: #d8c49b !important;
+}
