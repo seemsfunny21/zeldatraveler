@@ -164,6 +164,10 @@
     master_sword:"Master Sword", tempered_sword:"Tempered Sword", golden_sword:"Golden Sword"
   };
   function hasUnlockedItem(itemId) {
+    const normalized=String(itemId||"").trim().toLocaleLowerCase("en");
+    if(normalized==="bottle")return Number(battleState.bottles||0)>0;
+    if(normalized==="bombs")return Number(battleState.bombs||0)>0||unlockedItemNames.has("Bombs");
+    if(normalized==="arrows")return Number(battleState.arrows||0)>0||unlockedItemNames.has("Arrows");
     const reverse=Object.entries(bossItemAliases).find(([,canonical])=>canonical===itemId)?.[0];
     return unlockedItemNames.has(itemId) ||
       (!!bossItemAliases[itemId] && unlockedItemNames.has(bossItemAliases[itemId])) ||
@@ -284,9 +288,9 @@
         battleState.maxHearts=Math.min(20,battleState.maxHearts+1);
         battleState.hearts=battleState.maxHearts;
       }
-      if(lower.includes("bottle")) battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
-      if(lower==="bombs")battleState.bombs=Math.min(Number(battleState.maxBombs)||10,(Number(battleState.bombs)||0)+10);
-      if(lower==="arrows")battleState.arrows=Math.min(Number(battleState.maxArrows)||30,(Number(battleState.arrows)||0)+10);
+      if(lower.includes("bottle")){battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);unlockedItemNames.add("Bottle");}
+      if(lower==="bombs"){battleState.bombs=Math.min(Number(battleState.maxBombs)||10,(Number(battleState.bombs)||0)+10);unlockedItemNames.add("Bombs");}
+      if(lower==="arrows"){battleState.arrows=Math.min(Number(battleState.maxArrows)||30,(Number(battleState.arrows)||0)+10);unlockedItemNames.add("Arrows");}
       if(lower==="maximum 50 bombs"){battleState.maxBombs=50;battleState.bombs=Math.min(50,Number(battleState.bombs)||0);}
       if(lower==="maximum 70 arrows"){battleState.maxArrows=70;battleState.arrows=Math.min(70,Number(battleState.arrows)||0);}
       if(lower==="fairy"||lower==="fairy bottle") battleState.fairies=Math.min(4,(Number(battleState.fairies)||0)+1);
@@ -383,6 +387,13 @@
         if(linked.reward)grantZeldaRewards([linked.reward]);
         recordChecklistStoryEvents(linked);
       }
+      for(const missionId of (item.completes_mission_ids||[])){
+        const linkedMission=findSideQuest("mission",String(missionId));
+        if(!linkedMission||completedMissionSteps.has(String(missionId)))continue;
+        completedMissionSteps.add(String(missionId));
+        for(const eventId of [...(linkedMission.event_ids||[]),...(linkedMission.events||[])])completedStoryEvents.add(eventId);
+      }
+      localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
       localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
     } else if(type==="event") {
       completedStoryEvents.add(id);
@@ -456,7 +467,7 @@
         items.map(item=>{
           const done=completedMissionSteps.has(item.id),plan=getSideQuestTravelPlan(item);
           return '<article class="sidequest-card"><div class="sidequest-card-head"><strong>'+escapeHtml(item.title)+'</strong><span>'+escapeHtml(item.location||"")+'</span></div>'+
-            '<p>'+escapeHtml(item.story||"")+'</p><details class="sidequest-route"><summary>Δες οδηγίες αποστολής</summary><p>'+escapeHtml(item.route||item.completion||"")+'</p></details>'+
+            '<p>'+escapeHtml(item.story||"")+'</p>'+(item.requires_items?.length?'<small class="sidequest-requirements">ΑΠΑΙΤΟΥΝΤΑΙ: '+item.requires_items.map(escapeHtml).join(" · ")+'</small>':"")+'<details class="sidequest-route"><summary>Δες οδηγίες αποστολής</summary><p>'+escapeHtml(item.route||item.completion||"")+'</p></details>'+
             renderSideQuestAction("mission",item,done,false)+
             (plan.required?'<small class="sidequest-travel-note">Η μετάβαση από '+escapeHtml(plan.from)+' προς '+escapeHtml(plan.to)+' απαιτεί βήματα, χωρίς να καταναλώνει ημέρα της κύριας περιπέτειας.</small>':"")+
             ((item.rewards||[]).length?'<small class="sidequest-reward">ΑΝΤΑΜΟΙΒΗ: '+item.rewards.map(escapeHtml).join(" · ")+'</small>':"")+'</article>';
