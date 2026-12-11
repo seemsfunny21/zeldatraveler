@@ -876,3 +876,21 @@ test('private Style Lab previews Style 01 and Style 02 only for the authenticate
   assert.match(design,/\.style-02 \.style-02-choice\.is-selected/);
   assert.doesNotMatch(styles,/#tab-chronicle|#dailyBonusPanel/);
 });
+
+
+test('CSS cleanup preserves the final mobile layout, readable story selection, and fixed settings palette', () => {
+  const html=read('index.html');
+  const css=read('style.css');
+  assert.match(html,/style\\.css\\?v=47/);
+  assert.match(css,/\\.zt-boot-title\\{font:900 clamp\\(20px,6vw,25px\\)/);
+  assert.match(css,/#tab-chronicle \\.story-copy,[\\s\\S]*?user-select:text!important/);
+  assert.match(css,/story-choice-confirm-actions button:focus-visible\\{outline:2px solid #38220a/);
+  assert.doesNotMatch(css,/TEXT-ONLY STORYBOOK MODE/);
+  assert.doesNotMatch(css,/FULL-SCREEN MOBILE FINISH/);
+  assert.match(css,/grid-template-rows:68px minmax\\(0,1fr\\)/);
+  assert.doesNotMatch(css,/#tab-settings \\.reader-preview-wrap\\{display:none\\}/);
+  assert.match(css,/SETTINGS PALETTE — fixed green\\/gold chrome/);
+  assert.match(css,/reader-theme-night #tab-settings \\.reader-preview-page/);
+  assert.doesNotMatch(css,/Map status now shares the quest-banner component/);
+  assert.match(css,/#dailyBonusPanel \\.story-choice-btn \\{[\\s\\S]*?padding:13px 12px/);
+});
