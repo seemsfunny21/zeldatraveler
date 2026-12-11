@@ -148,11 +148,6 @@
         next.battleState={...next.battleState,retryChapter:Number(next.battleState.retryChapter)+1};
       }
     }
-    const unlocked=Array.isArray(next.unlockedItems)?next.unlockedItems:[];
-    if(unlocked.some(item=>String(item).toLowerCase()==="magic mirror"||String(item).toLowerCase()==="magic_mirror")){
-      const events=Array.isArray(next.completedStoryEvents)?next.completedStoryEvents:[];
-      next.completedStoryEvents=[...new Set([...events,"old_man_route_completed"])];
-    }
     next.schemaVersion=10;
     return next;
   }
