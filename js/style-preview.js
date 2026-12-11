@@ -14,13 +14,15 @@
     },
     style02:{
       caption:"STYLE 02 · ΧΡΥΣΗ ΠΕΡΓΑΜΗΝΗ",
-      html:'<article class="zt-preview-story-page"><div class="zt-preview-story-kicker">ΚΕΦΑΛΑΙΟ Ι · ΤΟ ΚΑΛΕΣΜΑ ΤΗΣ ZELDA</div><h4>Μια νύχτα στο Hyrule</h4><p>Η βροχή χτυπούσε απαλά τη στέγη, όταν ο Link άκουσε τη φωνή της Zelda να ζητά βοήθεια. Σηκώθηκε και ετοιμάστηκε να ακολουθήσει το κάλεσμά της.</p><div class="zt-preview-choice-list"><button type="button">Ακολούθησε το μονοπάτι προς το κάστρο</button><button type="button">Εξερεύνησε πρώτα τη γύρω περιοχή</button></div></article>'
+      html:'<article class="zt-preview-story-page style-02-card"><div class="zt-preview-story-kicker style-02-title">ΚΕΦΑΛΑΙΟ Ι · ΤΟ ΚΑΛΕΣΜΑ ΤΗΣ ZELDA</div><h4>Μια νύχτα στο Hyrule</h4><p>Η βροχή χτυπούσε απαλά τη στέγη, όταν ο Link άκουσε τη φωνή της Zelda να ζητά βοήθεια. Σηκώθηκε και ετοιμάστηκε να ακολουθήσει το κάλεσμά της.</p><div class="zt-preview-choice-list"><button type="button" class="style-02-choice">Ακολούθησε το μονοπάτι προς το κάστρο</button><button type="button" class="style-02-choice is-selected">Εξερεύνησε πρώτα τη γύρω περιοχή</button></div></article>'
     }
   };
   function showStyle(name){
     const sample=samples[name]||samples.style01;
     preview.classList.toggle("style01",name==="style01");
     preview.classList.toggle("style02",name==="style02");
+    preview.classList.toggle("style-01",name==="style01");
+    preview.classList.toggle("style-02",name==="style02");
     preview.dataset.previewStyle=name;
     caption.textContent=sample.caption;
     content.innerHTML=sample.html;
