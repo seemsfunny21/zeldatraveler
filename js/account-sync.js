@@ -190,7 +190,9 @@
     }
   }
 
-  function renderZeldaAccount(player){\n    if(typeof window.setZeldaStylePreviewAccess==="function") window.setZeldaStylePreviewAccess(!!player && String(player.name||"").trim().toLowerCase()==="seemsfunny");
+  function renderZeldaAccount(player){
+    window.currentZeldaPlayerName=player?String(player.name||""):"";
+    if(typeof window.setZeldaStylePreviewAccess==="function") window.setZeldaStylePreviewAccess(!!player && window.currentZeldaPlayerName.trim().toLowerCase()==="seemsfunny");
     const form=document.getElementById("zeldaAccountForm"),active=document.getElementById("zeldaAccountActive"),status=document.getElementById("zeldaAccountStatus");
     if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);localStorage.setItem("zeldaTravelerActivePlayerName",String(player.name||"Παίκτης"));form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+(player.name||"Παίκτης");status.textContent="Ο λογαριασμός σου είναι ενεργός. Η πρόοδος και τα βήματά σου συνδέονται με αυτόν τον λογαριασμό.";}
     else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");localStorage.removeItem("zeldaTravelerActivePlayerName");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή. Κάνε εγγραφή ή σύνδεση για ασφαλή αποθήκευση και συγχρονισμό σε άλλες συσκευές.";}
