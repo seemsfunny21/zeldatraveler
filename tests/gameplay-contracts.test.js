@@ -858,7 +858,7 @@ test('private Style Lab previews Style 01 and Style 02 only for the authenticate
   assert.match(html,/data-style-preview="style02"/);
   assert.match(html,/style-preview\.css\?v=1/);
   assert.match(html,/js\/style-preview\.js\?v=1/);
-  assert.match(account,/window\.currentZeldaPlayerName=player\?String\(player\.name\|\|" "\):""/);
+  assert.match(account,/window\\.currentZeldaPlayerName=player\\?String\\(player\\.name\\|\\|""\\):""/);
   assert.match(account,/window\.currentZeldaPlayerName\.trim\(\)\.toLowerCase\(\)==="seemsfunny"/);
   assert.match(preview,/window\.setZeldaStylePreviewAccess=function\(allowed\)/);
   assert.match(preview,/showStyle\(button\.dataset\.stylePreview\)/);
