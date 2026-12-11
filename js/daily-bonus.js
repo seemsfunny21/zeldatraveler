@@ -32,7 +32,7 @@
     const progressFill=document.getElementById("dailyBonusExtraFill");
     if(progressLabel)progressLabel.textContent=shown.toLocaleString("el-GR")+" / 2.000";
     if(progressFill)progressFill.style.width=(shown/2000*100)+"%";
-    summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν αυτόματα μία πρόσθετη αναζήτηση ή αναβάθμιση. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας.";
+    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν αυτόματα μία πρόσθετη αναζήτηση ή αναβάθμιση. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας.";
     const owned=ownedEquipmentItems();
     const rewards={
       500:"Αυτόματη εξερεύνηση · κρυφό εύρημα",

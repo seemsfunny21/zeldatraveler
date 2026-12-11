@@ -820,8 +820,8 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   const html=read('index.html');
   const styles=read('design-styles.css');
   const bonus=read('js/daily-bonus.js');
-  assert.match(html,/design-styles\.css\?v=2/);
-  assert.ok(html.indexOf('design-styles.css?v=2')>html.indexOf('sidequest-reminders.css'));
+  assert.match(html,/design-styles\.css\?v=3/);
+  assert.ok(html.indexOf('design-styles.css?v=3')>html.indexOf('sidequest-reminders.css'));
   assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
   assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
   assert.match(styles,/--style-01-border: #c8963e/);
