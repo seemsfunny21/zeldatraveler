@@ -105,6 +105,7 @@
           record.extraStepRewardsApplied.push(value);changed=true;battleChanged=true;
         }
       }
+      record.extraStepRewardsApplied.sort((a,b)=>a-b);
     }
     if(battleChanged&&typeof saveBattleState==="function")saveBattleState();
     if(changed)save();
