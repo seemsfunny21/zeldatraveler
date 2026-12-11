@@ -104,15 +104,19 @@
   }
   function renderStoryChoices(scene){
     const panel=document.getElementById("storyChoicesPanel");
-    if(!panel)return;
+    const navigation=document.getElementById("storyChoicesOpenMissions");
+    const bonusPanel=document.getElementById("dailyBonusPanel");
     const choices=Array.isArray(scene?.choices)?scene.choices:[];
+    if(navigation)navigation.hidden=!choices.length;
+    if(!panel)return;
     if(!choices.length){panel.hidden=true;panel.innerHTML="";return;}
+    if(bonusPanel)bonusPanel.hidden=false;
     const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
     const choicePending=String(storyChoiceSelections[scene.id]||"").includes(":pending");
     panel.hidden=false;
-    panel.innerHTML='<div class="story-choices-title">ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ</div>'+
+    panel.innerHTML='<div class="story-choices-title">ΔΙΑΛΕΞΕ ΤΗ ΔΙΑΔΡΟΜΗ ΤΟΥ LINK</div>'+
       '<div class="story-choice-list">'+choices.map(choice=>'<button type="button" class="story-choice-btn'+(selected===choice.id?' selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">'+(selected===choice.id?'✓':'◇')+'</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+
-      '<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου ανοίγει έναν παράπλευρο δρόμο. Μπορείς να τον ακολουθήσεις και να επιστρέψεις στην ιστορία όταν ολοκληρωθεί.':selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε πώς θα κινηθεί ο Link.')+'</span><div class="story-choice-footer-actions">'+(selected?'<button type="button" data-clear-story-choice>ΑΚΥΡΩΣΗ ΕΠΙΛΟΓΗΣ</button>':'')+'<button type="button" data-open-sidequests>ΠΑΡΑΠΛΕΥΡΕΣ ΠΕΡΙΠΕΤΕΙΕΣ</button></div></div>';
+      '<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου ανοίγει έναν παράπλευρο δρόμο. Μπορείς να τον ακολουθήσεις και να επιστρέψεις στην ιστορία όταν ολοκληρωθεί.':selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε ποια από τις δύο κατευθύνσεις θα ακολουθήσει ο Link.')+'</span><div class="story-choice-footer-actions">'+(selected?'<button type="button" data-clear-story-choice>ΑΚΥΡΩΣΗ ΕΠΙΛΟΓΗΣ</button>':'')+'<button type="button" data-open-sidequests>ΠΑΡΑΠΛΕΥΡΕΣ ΠΕΡΙΠΕΤΕΙΕΣ</button></div></div>';
   }
   let pendingStoryChoice=null;
   const storyChoiceDialog=document.getElementById("storyChoiceConfirmOverlay");
@@ -197,6 +201,10 @@
     }
   }
   document.getElementById("storyChoicesPanel")?.addEventListener("click",handleStoryChoiceClick);
+  document.getElementById("storyChoicesOpenMissions")?.addEventListener("click",()=>{
+    document.querySelector('.nav-btn[data-tab="missions"]')?.click();
+    document.getElementById("storyChoicesPanel")?.scrollIntoView({behavior:"smooth",block:"center"});
+  });
   document.getElementById("storyChoiceConfirmYes")?.addEventListener("click",commitStoryChoice);
   document.getElementById("storyChoiceConfirmCancel")?.addEventListener("click",closeStoryChoiceDialog);
   storyChoiceDialog?.addEventListener("click",event=>{if(event.target===storyChoiceDialog)closeStoryChoiceDialog();});
@@ -276,7 +284,10 @@
     document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":stepsReady?"ΕΤΟΙΜΟΣ":"ΠΡΟΟΔΟΣ"):target?(stepsReady?"ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ"):"ΧΕΙΡΟΚΙΝΗΤΑ";
     document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΟΛΕΣ ΟΙ ΑΝΑΜΕΤΡΗΣΕΙΣ ΟΛΟΚΛΗΡΩΘΗΚΑΝ":stepsReady?"ΕΤΟΙΜΟΣ ΓΙΑ ΜΑΧΗ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):target?(stepsReady?"ΟΛΟΚΛΗΡΩΘΗΚΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"ΣΥΝΕΧΙΣΕ";
     document.getElementById("stepGateNote").textContent=advancedToday?"Η σημερινή ενότητα έχει ήδη ολοκληρωθεί. Η επόμενη θα ξεκλειδώσει αύριο.":scene.boss_encounter?(bossWon?"Ολοκληρώθηκαν οι αναμετρήσεις του κεφαλαίου.":stepsReady?"Ολοκλήρωσες τα "+target.toLocaleString("el-GR")+" βήματα. Ξεκίνα την αναμέτρηση.":"Η αναμέτρηση ξεκλειδώνει μετά από "+target.toLocaleString("el-GR")+" βήματα."):target?(stepsReady?(isChapterEndScene?"Ολοκλήρωσες την τελευταία ενότητα του κεφαλαίου.":"Η ενότητα ολοκληρώθηκε. Πάτησε την εικόνα για να συνεχίσεις."):"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα."):"Η ιστορία συνεχίζεται χωρίς μη επαληθευμένη απόσταση.";
-    document.getElementById("storySceneCounter").textContent=(scene.section_label||"ΕΝΟΤΗΤΑ "+(storySceneIndex+1))+" / "+chapterScenes.length;
+    const sectionLabel=document.getElementById("storySceneSectionLabel");
+    const sectionCount=document.getElementById("storySceneSectionCount");
+    if(sectionLabel)sectionLabel.textContent="Ενότητα "+String(quest.chapter);
+    if(sectionCount)sectionCount.textContent=(storySceneIndex+1)+"/"+chapterScenes.length;
     const prevButton=document.getElementById("storyPrevBtn");
     const nextButton=document.getElementById("storyNextBtn");
     prevButton.hidden=storySceneIndex===0;
