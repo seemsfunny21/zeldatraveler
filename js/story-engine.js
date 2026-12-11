@@ -677,7 +677,6 @@
           else if(/ether|αιθέρα/.test(lower))sideQuestIds=["checklist~medallion_ether"];
           else if(/silver arrows|ασημένια βέλη/.test(lower))sideQuestIds=["checklist~quest_super_bomb","checklist~upgrade_silver_arrows"];
           else if(/golden sword|χρυσό σπαθί/.test(lower))sideQuestIds=["checklist~upgrade_sword_golden"];
-          else if(/pegasus boots|μπότες του πήγασου/.test(lower))sideQuestIds=["checklist~item_pegasus_boots"];
           else if(/μπουκάλι|bottle/.test(lower))sideQuestIds=["mission~ch01_step_14","checklist~bottle_01","checklist~bottle_02"];
           else if(/εφόδια|supplies/.test(lower))sideQuestIds=["mission~ch01_step_15"];
           else if(/κόκκαλα|bones|έρημ/.test(lower))sideQuestIds=["checklist~heart_06","checklist~heart_07"];
