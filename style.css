@@ -2980,7 +2980,6 @@ button{
   }
 
 
-  /* FULL-SCREEN MOBILE FINISH */
   
   @media (max-width:380px) {
     .app-shell { padding-right:7px; padding-left:7px; }
