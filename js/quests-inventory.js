@@ -216,11 +216,24 @@
   }
   function bindPendingStoryChoiceToSideQuest(value,type,id){
     const current=String(value||"");
+    const marker=current.indexOf(":pending");
+    if(marker<0)return current;
+    const suffix=current.slice(marker+":pending".length);
+    const allowedPart=suffix.startsWith(":")?suffix.slice(1).split(":")[0]:"";
+    if(allowedPart){
+      const allowed=allowedPart.split("|").filter(Boolean);
+      if(allowed.length&&!allowed.includes(String(type)+"~"+String(id)))return current;
+      return current+":"+String(type)+":"+String(id);
+    }
     return current.endsWith(":pending")?current+":"+String(type)+":"+String(id):current;
   }
   function isMatchingPendingSideQuest(value,type,id){
-    return String(value||"").endsWith(":pending:"+String(type)+":"+String(id));
+    const current=String(value||"");
+    const marker=current.indexOf(":pending");
+    return marker>=0&&current.endsWith(":"+String(type)+":"+String(id));
   }
+  window.ZeldaTraveler=window.ZeldaTraveler||{};
+  window.ZeldaTraveler.bindPendingStoryChoice=bindPendingStoryChoiceToSideQuest;
   function startSideQuest(type,id) {
     const item=findSideQuest(type,id);
     if(!item||!["mission","checklist","event"].includes(type))return false;
