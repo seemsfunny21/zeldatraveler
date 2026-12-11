@@ -799,3 +799,17 @@ test('extra daily exploration rewards unlock in four automatic 500-step incremen
   assert.match(bonus,/newlyUnlocked\.includes\(500\).*enterDarkPath\(date\)/s);
   assert.doesNotMatch(bonus,/const THRESHOLDS=\[15,20,25,40\]/);
 });
+
+
+test('extra-step capacity upgrades require the matching item in Link inventory', () => {
+  const bonus=read('js/daily-bonus.js');
+  const shops=read('js/town-services.js');
+  const inventory=read('js/quests-inventory.js');
+  const account=read('js/account-sync.js');
+  assert.match(bonus,/owned\.has\("Bombs"\)/);
+  assert.match(bonus,/owned\.has\("Bow"\)/);
+  assert.match(bonus,/Αναμονή εξοπλισμού/);
+  assert.match(shops,/unlockedItemNames\.add\("Bombs"\)/);
+  assert.match(inventory,/ZeldaDailyBonus\?\.refreshPendingRewards/);
+  assert.match(account,/unlockBossItem=id=>[\s\S]*?refreshPendingRewards/);
+});
