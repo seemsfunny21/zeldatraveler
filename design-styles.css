@@ -1,0 +1,65 @@
+/* Numbered visual system for Zelda Traveler.
+   Style 01 is the canonical map stats-ribbon treatment. Keep its visual tokens stable. */
+:root {
+  --style-01-background: linear-gradient(180deg,#41663b 0%,#24482c 52%,#15341f 100%);
+  --style-01-border: #e1bf65;
+  --style-01-text: #fff2c9;
+  --style-01-muted-text: #e7d5a4;
+  --style-01-shadow: 0 5px 12px rgba(0,0,0,.5), inset 0 1px rgba(255,245,200,.22);
+  --style-01-radius: 10px;
+}
+
+/* STYLE 01 — exact palette and treatment copied from the map stats ribbon. */
+.style-01 {
+  background: var(--style-01-background) !important;
+  border: 2px solid var(--style-01-border) !important;
+  border-radius: var(--style-01-radius) !important;
+  color: var(--style-01-text) !important;
+  box-shadow: var(--style-01-shadow) !important;
+}
+.style-01,
+.style-01 strong,
+.style-01 span,
+.style-01 small,
+.style-01 p {
+  color: var(--style-01-text) !important;
+}
+.style-01 small,
+.style-01 .style-01-muted {
+  color: var(--style-01-muted-text) !important;
+}
+
+/* The four 500-step reward cards use Style 01 without changing their state logic. */
+.daily-bonus-milestone.style-01 {
+  display: grid;
+  gap: 4px;
+  padding: 11px 12px;
+}
+.daily-bonus-milestone.style-01 strong {
+  color: #fff2c9 !important;
+  font-family: 'Cinzel',serif;
+}
+.daily-bonus-milestone.style-01 span {
+  color: #f5d77d !important;
+  font-weight: 900;
+}
+.daily-bonus-milestone.style-01 small {
+  color: #e7d5a4 !important;
+  line-height: 1.35;
+}
+.daily-bonus-milestone.style-01.unlocked {
+  border-color: #ffe28a !important;
+  box-shadow: 0 0 0 1px rgba(255,226,138,.2),0 5px 12px rgba(0,0,0,.5),inset 0 1px rgba(255,245,200,.22) !important;
+}
+.daily-bonus-milestone.style-01.waiting-equipment {
+  border-color: #d3aa50 !important;
+  background: linear-gradient(180deg,#4b4a2d 0%,#34351f 52%,#242817 100%) !important;
+}
+.daily-bonus-extra-progress.style-01 {
+  padding: 11px 12px;
+}
+.daily-bonus-extra-progress.style-01 .daily-bonus-extra-head,
+.daily-bonus-extra-progress.style-01 .daily-bonus-extra-head strong,
+.daily-bonus-extra-progress.style-01 .daily-bonus-extra-head span {
+  color: #fff2c9 !important;
+}
