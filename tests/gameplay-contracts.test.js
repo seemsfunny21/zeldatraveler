@@ -866,5 +866,9 @@ test('private Style Lab previews Style 01 and Style 02 only for the authenticate
   assert.match(preview,/toLowerCase\(\)==="seemsfunny"/);
   assert.match(styles,/\.zt-style-preview-card\.style01/);
   assert.match(styles,/\.zt-style-preview-card\.style02/);
+  assert.match(design,/STYLE 02 — the gold parchment/);
+  assert.match(design,/--style-02-paper: #e3c88e/);
+  assert.match(design,/--style-02-card: #ead3a0/);
+  assert.match(design,/\.style-02 \.style-02-choice\.is-selected/);
   assert.doesNotMatch(styles,/#tab-chronicle|#dailyBonusPanel/);
 });
