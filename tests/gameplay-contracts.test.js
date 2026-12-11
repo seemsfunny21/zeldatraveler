@@ -843,6 +843,7 @@ test('legacy visual styles are removed while functional navigation and dialogs r
   assert.ok(wizard.includes('zeldaRegisterWizard'));
   assert.ok(items.includes('itemDetailOverlay'));
   assert.ok(reminders.includes('sideQuestReminderOverlay'));
+});
 
 test('global Style 01 theme applies the gold wood system across the whole application', () => {
   const html=read('index.html');
