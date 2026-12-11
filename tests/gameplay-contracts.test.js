@@ -813,3 +813,16 @@ test('extra-step capacity upgrades require the matching item in Link inventory',
   assert.match(inventory,/ZeldaDailyBonus\?\.refreshPendingRewards/);
   assert.match(account,/unlockBossItem=id=>[\s\S]*?refreshPendingRewards/);
 });
+
+
+test('extra-step reward cards use the canonical numbered Style 01 loaded last', () => {
+  const html=read('index.html');
+  const styles=read('design-styles.css');
+  const bonus=read('js/daily-bonus.js');
+  assert.match(html,/design-styles\.css\?v=1/);
+  assert.ok(html.indexOf('design-styles.css?v=1')>html.indexOf('sidequest-reminders.css'));
+  assert.match(styles,/STYLE 01 — exact palette and treatment copied from the map stats ribbon/);
+  assert.match(styles,/--style-01-background: linear-gradient\(180deg,#41663b 0%,#24482c 52%,#15341f 100%\)/);
+  assert.match(bonus,/daily-bonus-milestone style-01/);
+  assert.match(html,/daily-bonus-extra-progress style-01/);
+});
