@@ -796,7 +796,7 @@ test('extra daily exploration rewards unlock in four automatic 500-step incremen
   const bonus=read('js/daily-bonus.js');
   assert.match(bonus,/EXTRA_STEP_THRESHOLDS=\[500,1000,1500,2000\]/);
   assert.match(bonus,/record\.extraStepMilestones/);
-  assert.match(bonus,/newlyUnlocked\.includes\(500\).*enterDarkPath\(date\)/s);
+  assert.match(bonus,/if\(value===500\)[\s\S]*?enterDarkPath\(date\)/);
   assert.doesNotMatch(bonus,/const THRESHOLDS=\[15,20,25,40\]/);
 });
 
