@@ -391,7 +391,7 @@
         return '<details class="mission-section'+(done?' is-complete':' is-current')+'">'+
           '<summary><span class="mission-section-heading">'+escapeHtml(scene.section_label||("Ενότητα "+(sectionIndex+1)))+(heading?' · '+escapeHtml(heading):'')+'</span><span class="mission-section-status">'+(done?'✓':isCurrent?'●':'')+'</span></summary>'+
           '<div class="mission-section-content"><p class="mission-section-story">'+escapeHtml(scene.story||"")+'</p>'+
-          reward+
+          renderChoiceButtons(scene)+reward+
           '<span class="mission-section-foot">'+(done?'ΟΛΟΚΛΗΡΩΘΗΚΕ':'ΤΡΕΧΟΥΣΑ ΑΠΟΣΤΟΛΗ')+'</span></div></details>';
       }).join(""):'<div class="mission-section-locked chapter-locked"><span>🔒</span><strong>ΤΟ ΚΕΦΑΛΑΙΟ ΔΕΝ ΕΧΕΙ ΞΕΚΛΕΙΔΩΘΕΙ</strong><small>Ολοκλήρωσε το προηγούμενο κεφάλαιο για να συνεχίσεις.</small></div>';
       const mainDone=bookScenes.filter(scene=>completedMissionSteps.has(scene.id)).length;
