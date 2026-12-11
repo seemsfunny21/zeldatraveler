@@ -75,3 +75,23 @@
   background: linear-gradient(90deg,#2c8a60,#72efdd);
   box-shadow: 0 0 8px rgba(114,239,221,.4);
 }
+
+/* Extra-step reward cards: keep every status/reward label readable on the wood texture. */
+#dailyBonusMilestones .daily-bonus-milestone.style-01,
+#dailyBonusMilestones .daily-bonus-milestone.style-01 strong,
+#dailyBonusMilestones .daily-bonus-milestone.style-01 span,
+#dailyBonusMilestones .daily-bonus-milestone.style-01 small {
+  background-color: transparent !important;
+  color: #fff6df !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.9);
+}
+#dailyBonusMilestones .daily-bonus-milestone.style-01 small {
+  color: #f0d9ad !important;
+  font-weight: 600;
+}
+#dailyBonusMilestones .daily-bonus-milestone.style-01.unlocked span {
+  color: #c9efb9 !important;
+}
+#dailyBonusMilestones .daily-bonus-milestone.style-01.waiting-equipment span {
+  color: #ffe09a !important;
+}
