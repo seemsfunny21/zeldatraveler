@@ -59,7 +59,6 @@
         "Boomerang",
         "Big Key",
         "Small Keys",
-        "Heart Container",
         "Piece of Heart ×4",
         "Bottle ×2",
         "Bug-Catching Net",
@@ -2032,7 +2031,7 @@
       "items": [
         {
           "id": "heart_container_boss_1",
-          "name": "Heart Container 2/11 — Armos Knights",
+          "name": "Heart Container 1/10 — Armos Knights",
           "location": "Eastern Palace",
           "details": "Συλλέγεται μετά τη νίκη επί του Armos Knights.",
           "requires_event": "boss_armos_knights_defeated",
@@ -2049,7 +2048,7 @@
         },
         {
           "id": "heart_container_boss_2",
-          "name": "Heart Container 3/11 — Lanmolas",
+          "name": "Heart Container 2/10 — Lanmolas",
           "location": "Desert Palace",
           "details": "Συλλέγεται μετά τη νίκη επί του Lanmolas.",
           "requires_event": "boss_lanmolas_defeated",
@@ -2066,7 +2065,7 @@
         },
         {
           "id": "heart_container_boss_3",
-          "name": "Heart Container 4/11 — Moldorm",
+          "name": "Heart Container 3/10 — Moldorm",
           "location": "Tower of Hera",
           "details": "Συλλέγεται μετά τη νίκη επί του Moldorm.",
           "requires_event": "boss_moldorm_defeated",
@@ -2083,7 +2082,7 @@
         },
         {
           "id": "heart_container_boss_4",
-          "name": "Heart Container 5/11 — Helmasaur King",
+          "name": "Heart Container 4/10 — Helmasaur King",
           "location": "Palace of Darkness",
           "details": "Συλλέγεται μετά τη νίκη επί του Helmasaur King.",
           "requires_event": "boss_helmasaur_king_defeated",
@@ -2100,7 +2099,7 @@
         },
         {
           "id": "heart_container_boss_5",
-          "name": "Heart Container 6/11 — Arrghus",
+          "name": "Heart Container 5/10 — Arrghus",
           "location": "Swamp Palace",
           "details": "Συλλέγεται μετά τη νίκη επί του Arrghus.",
           "requires_event": "boss_arrghus_defeated",
@@ -2117,7 +2116,7 @@
         },
         {
           "id": "heart_container_boss_6",
-          "name": "Heart Container 7/11 — Mothula",
+          "name": "Heart Container 6/10 — Mothula",
           "location": "Skull Woods",
           "details": "Συλλέγεται μετά τη νίκη επί του Mothula.",
           "requires_event": "boss_mothula_defeated",
@@ -2134,7 +2133,7 @@
         },
         {
           "id": "heart_container_boss_7",
-          "name": "Heart Container 8/11 — Blind",
+          "name": "Heart Container 7/10 — Blind",
           "location": "Thieves' Town",
           "details": "Συλλέγεται μετά τη νίκη επί του Blind.",
           "requires_event": "boss_blind_defeated",
@@ -2151,7 +2150,7 @@
         },
         {
           "id": "heart_container_boss_8",
-          "name": "Heart Container 9/11 — Kholdstare",
+          "name": "Heart Container 8/10 — Kholdstare",
           "location": "Ice Palace",
           "details": "Συλλέγεται μετά τη νίκη επί του Kholdstare.",
           "requires_event": "boss_kholdstare_defeated",
@@ -2168,7 +2167,7 @@
         },
         {
           "id": "heart_container_boss_9",
-          "name": "Heart Container 10/11 — Vitreous",
+          "name": "Heart Container 9/10 — Vitreous",
           "location": "Misery Mire",
           "details": "Συλλέγεται μετά τη νίκη επί του Vitreous.",
           "requires_event": "boss_vitreous_defeated",
@@ -2185,7 +2184,7 @@
         },
         {
           "id": "heart_container_boss_10",
-          "name": "Heart Container 11/11 — Trinexx",
+          "name": "Heart Container 10/10 — Trinexx",
           "location": "Turtle Rock",
           "details": "Συλλέγεται μετά τη νίκη επί του Trinexx.",
           "requires_event": "boss_trinexx_defeated",
@@ -2266,6 +2265,9 @@
           "available_from_chapter": 4,
           "completes_checklist_ids": [
             "item_magic_mirror"
+          ],
+          "requires_items": [
+            "Power Glove"
           ]
         },
         {
