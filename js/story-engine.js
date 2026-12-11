@@ -129,9 +129,10 @@
     if(!pendingStoryChoice)return;
     const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
     closeStoryChoiceDialog();
-    const needsSideQuest=!!selectedOption?.requires_side_quest||/side\\s*quest/i.test(String(selectedOption?.text||""));
     const allowedSideQuestIds=Array.isArray(selectedOption?.side_quest_ids)?selectedOption.side_quest_ids:[];
-    storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending"+(allowedSideQuestIds.length?":"+allowedSideQuestIds.join("|"):""):choiceId;
+    const pendingSideQuestIds=allowedSideQuestIds.filter(key=>!window.ZeldaTraveler?.isSideQuestCompleted?.(key));
+    const needsSideQuest=!!selectedOption?.requires_side_quest&&pendingSideQuestIds.length>0;
+    storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending:"+pendingSideQuestIds.join("|"):choiceId;
     if(needsSideQuest&&activeSideQuestType&&activeSideQuestId){
       const bound=window.ZeldaTraveler?.bindPendingStoryChoice?.(storyChoiceSelections[sceneId],activeSideQuestType,activeSideQuestId);
       if(bound)storyChoiceSelections[sceneId]=bound;
@@ -684,7 +685,7 @@
           else if(/βάλτου|swamp/.test(lower))sideQuestIds=["checklist~heart_05"];
           else if(/παγωμένες όχθες|ice lake/.test(lower))sideQuestIds=["checklist~heart_13"];
           else if(/κρανία|skulls/.test(lower))sideQuestIds=["checklist~heart_17"];
-          return {id:String(choiceIndex+1),text:choiceText,requires_side_quest:/\(Side Quest\)/i.test(rawChoice),side_quest_ids:sideQuestIds};
+          return {id:String(choiceIndex+1),text:choiceText,requires_side_quest:/\(Side Quest\)/i.test(rawChoice)&&sideQuestIds.length>0,side_quest_ids:sideQuestIds};
         });
         const narrativeText=choiceMatch?rawSectionText.slice(0,choiceMatch.index).trim():rawSectionText;
         const scene={
