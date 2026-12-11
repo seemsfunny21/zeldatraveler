@@ -46,7 +46,7 @@
       const waiting=reached&&!applied&&((value===1000&&!owned.has("Bombs"))||(value===1500&&!owned.has("Bow")));
       const completed=value===500?record.darkPathStatus==="resolved":applied;
       const status=completed?"Ολοκληρώθηκε":waiting?"Αναμονή εξοπλισμού":reached?"Διαθέσιμο":"Κλειδωμένο";
-      return '<div class="daily-bonus-milestone'+(completed?' unlocked':'')+(waiting?' waiting-equipment':'')+'"><strong>'+value.toLocaleString("el-GR")+' βήματα</strong><span>'+status+'</span><small>'+rewards[value]+'</small></div>';
+      return '<div class="daily-bonus-milestone style-01'+(completed?' unlocked':'')+(waiting?' waiting-equipment':'')+'"><strong>'+value.toLocaleString("el-GR")+' βήματα</strong><span>'+status+'</span><small>'+rewards[value]+'</small></div>';
     }).join("");
     if(offer)offer.hidden=true;
     if(record.darkPathStatus==="resolved"){
