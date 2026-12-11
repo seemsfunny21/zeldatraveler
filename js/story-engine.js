@@ -673,7 +673,6 @@
           const rawChoice=match[1],choiceText=cleanStoryChoiceText(rawChoice),lower=rawChoice.toLocaleLowerCase("el");
           let sideQuestIds=[];
           if(/γέρο|old man|magic mirror|μαγικό κάτοπτρο/.test(lower))sideQuestIds=["checklist~quest_old_man_route"];
-          else if(/flute boy|φλογέρα/.test(lower))sideQuestIds=["checklist~quest_flute_boy"];
           else if(/quake fish|quake medallion|σεισμού/.test(lower))sideQuestIds=["checklist~medallion_quake"];
           else if(/ether|αιθέρα/.test(lower))sideQuestIds=["checklist~medallion_ether"];
           else if(/silver arrows|ασημένια βέλη/.test(lower))sideQuestIds=["checklist~quest_super_bomb","checklist~upgrade_silver_arrows"];
@@ -684,7 +683,6 @@
           else if(/κόκκαλα|bones|έρημ/.test(lower))sideQuestIds=["checklist~heart_06","checklist~heart_07"];
           else if(/βάλτου|swamp/.test(lower))sideQuestIds=["checklist~heart_05"];
           else if(/παγωμένες όχθες|ice lake/.test(lower))sideQuestIds=["checklist~heart_13"];
-          else if(/κρανία|skulls/.test(lower))sideQuestIds=["checklist~heart_17"];
           return {id:String(choiceIndex+1),text:choiceText,requires_side_quest:/\(Side Quest\)/i.test(rawChoice)&&sideQuestIds.length>0,side_quest_ids:sideQuestIds};
         });
         const narrativeText=choiceMatch?rawSectionText.slice(0,choiceMatch.index).trim():rawSectionText;
