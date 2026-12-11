@@ -12,7 +12,9 @@ body {
 
 /* Apply the selected size to every menu/action button, including labels nested
    inside buttons. rem units follow the same global scale as the rest of the UI. */
-button,
+button {
+  font-size: calc(clamp(13px, 1.7vw, 15px) * var(--zt-font-scale)) !important;
+}
 button * {
   font-size: inherit !important;
 }
