@@ -849,8 +849,8 @@ test('global Style 01 theme applies the gold wood system across the whole applic
   const html=read('index.html');
   const styles=read('style01.css');
   assert.ok(html.includes('href="./functional.css?v=1"'));
-  assert.ok(html.includes('href="./style01.css?v=1"'));
-  assert.ok(html.indexOf('style01.css?v=1') > html.indexOf('functional.css?v=1'));
+  assert.ok(html.includes('href="./style01.css?v=2"'));
+  assert.ok(html.indexOf('style01.css?v=2') > html.indexOf('functional.css?v=1'));
   assert.ok(styles.includes('--style-01-background: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)'));
   assert.ok(styles.includes('--style-01-border: #c8963e'));
   assert.ok(styles.includes('--style-01-text: #fff6df'));
@@ -878,4 +878,23 @@ test('Style 01 uses fluid screen-fit sizing on narrow and short mobile viewports
   assert.match(css, /overflow-x:\s*clip/);
   assert.match(css, /min-height:\s*clamp\(145px,\s*42vw,\s*280px\)/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
+});
+
+
+test('restores the original backup layout while retaining the current Style 01 palette', () => {
+  const html = read('index.html');
+  const css = read('backup-layout.css');
+  const theme = read('style01.css');
+  assert.ok(html.includes('href="./style01.css?v=2"'));
+  assert.ok(html.includes('href="./backup-layout.css?v=1"'));
+  assert.ok(html.indexOf('style01.css?v=2') < html.indexOf('backup-layout.css?v=1'));
+  assert.match(css, /#tab-map\.map-home-panel\s*\{/);
+  assert.match(css, /#tab-chronicle \.story-scene-card\s*\{/);
+  assert.match(css, /float:\s*left\s*!important/);
+  assert.match(css, /aspect-ratio:\s*1\.1\s*\/\s*1/);
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+  assert.ok(theme.includes('--style-01-background: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)'));
+  assert.ok(theme.includes('--style-01-border: #c8963e'));
+  assert.ok(theme.includes('--style-01-text: #fff6df'));
+  assert.doesNotMatch(css, /(?:^|[;{\s])(?:color|background(?:-color|-image)?|box-shadow)\s*:/m);
 });
