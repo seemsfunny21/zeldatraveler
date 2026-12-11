@@ -5369,44 +5369,38 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .daily-bonus-milestone.waiting-equipment span{color:#e6c77e}
 
 
-/* Mission choice cards: match the dark Hyrule panels beneath the map. */
+
+/* Mission choice cards — use the same palette as the map's stats ribbon. */
 #dailyBonusPanel .story-choices-panel {
   padding:10px;
-  border:1px solid rgba(218,180,91,.38);
-  border-radius:13px;
-  background:linear-gradient(145deg,rgba(13,34,25,.82),rgba(25,29,25,.9));
-  box-shadow:inset 0 1px 0 rgba(255,244,204,.08),0 5px 14px rgba(0,0,0,.2);
+  border:1px solid rgba(218,180,91,.42);
+  border-radius:12px;
+  background:linear-gradient(145deg,rgba(13,34,25,.96),rgba(40,34,22,.95));
+  box-shadow:0 6px 16px rgba(0,0,0,.28),inset 0 1px rgba(255,245,200,.08);
 }
 #dailyBonusPanel .story-choices-title {
-  color:#f3d991!important;
-  text-shadow:0 1px 2px rgba(0,0,0,.55);
+  color:#f5d98f!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.6);
 }
 #dailyBonusPanel .story-choice-btn {
-  border:1px solid rgba(222,188,104,.72)!important;
-  border-radius:11px!important;
-  background:linear-gradient(145deg,#244936 0%,#142c20 58%,#101e1a 100%)!important;
-  color:#fff3d5!important;
-  box-shadow:inset 0 1px 0 rgba(255,247,218,.12),0 4px 10px rgba(0,0,0,.28)!important;
-  text-shadow:0 1px 2px rgba(0,0,0,.45);
-  transition:border-color .18s ease,filter .18s ease,transform .18s ease;
+  border:2px solid #d3aa50!important;
+  border-radius:10px!important;
+  background:linear-gradient(180deg,#41663b 0%,#24482c 52%,#15341f 100%)!important;
+  color:#fff2c9!important;
+  box-shadow:0 4px 10px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,200,.18)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.55);
+  transition:filter .18s ease,box-shadow .18s ease,border-color .18s ease;
 }
 #dailyBonusPanel .story-choice-btn .story-choice-mark {
-  color:#f0d17b!important;
-  text-shadow:0 0 8px rgba(240,209,123,.22);
+  color:#f5d77d!important;
+  text-shadow:0 0 7px rgba(245,215,125,.28);
 }
 #dailyBonusPanel .story-choice-btn.selected {
-  border:2px solid #f0d17b!important;
-  background:linear-gradient(145deg,#355d3d 0%,#1b3b29 58%,#14291e 100%)!important;
-  color:#fff8e4!important;
-  box-shadow:inset 0 0 0 1px rgba(255,239,177,.18),0 0 0 1px rgba(240,209,123,.18),0 5px 14px rgba(0,0,0,.32)!important;
+  border-color:#ffe28a!important;
+  background:linear-gradient(180deg,#527746 0%,#315b35 48%,#183b24 100%)!important;
+  color:#fff9df!important;
+  box-shadow:0 0 0 1px rgba(255,226,138,.24),0 0 13px rgba(188,220,123,.22),inset 0 1px 0 rgba(255,245,200,.22)!important;
 }
-#dailyBonusPanel .story-choice-btn:hover {
-  filter:brightness(1.13) saturate(1.08);
-}
-#dailyBonusPanel .story-choice-btn:focus-visible {
-  outline:2px solid #ffe49a;
-  outline-offset:3px;
-}
-@media (prefers-reduced-motion:reduce) {
-  #dailyBonusPanel .story-choice-btn { transition:none; }
-}
+#dailyBonusPanel .story-choice-btn:hover { filter:brightness(1.13) saturate(1.08); }
+#dailyBonusPanel .story-choice-btn:focus-visible { outline:2px solid #ffe28a;outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { #dailyBonusPanel .story-choice-btn { transition:none; } }
