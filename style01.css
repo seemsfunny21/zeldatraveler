@@ -717,3 +717,116 @@ body {
   .sidequest-current-location,.inventory-item-state,.town-services-stock,
   .account-dialog-lead,.reader-preview-caption,.zt-style-lab-note,
   .settings-info-copy,.settings-info-compact) { color: #e6cfa3 !important; }
+
+
+/* RESPONSIVE FIT — fluid sizing instead of scaling the whole interface.
+   Keeps controls readable while reducing oversized spacing on compact phones. */
+:root {
+  --zt-screen-gutter: clamp(5px, 1.8vw, 12px);
+  --zt-panel-gap: clamp(6px, 1.7vw, 12px);
+  --zt-panel-padding: clamp(7px, 1.8vw, 13px);
+  --zt-control-height: clamp(36px, 5.2vh, 42px);
+}
+html, body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+body {
+  padding: var(--zt-screen-gutter) var(--zt-screen-gutter)
+    calc(clamp(76px, 10vh, 92px) + env(safe-area-inset-bottom));
+  font-size: clamp(13px, 1.7vw, 15px);
+  line-height: 1.45;
+}
+.app-shell {
+  width: min(100%, 980px);
+  min-width: 0;
+  padding: var(--zt-panel-padding);
+}
+.app-shell :is(section, article, .parchment-panel, .mission-chapter,
+  .mission-section, .mission-box, .sidequest-card, .inventory-item-card,
+  .town-service-card, .story-scene-card, .story-chapter-summary,
+  .story-objective-panel, .chapter-access-gate, .boss-panel,
+  .step-gate, .daily-bonus-panel, .story-choices-panel,
+  .world-travel-panel, .travel-encounter-card, .stats-ribbon,
+  .campaign-progress, .zelda-account-panel, .reader-settings-panel,
+  .zt-style-lab) {
+  min-width: 0;
+  max-width: 100%;
+}
+.app-shell :is(button, input, select, textarea) {
+  max-width: 100%;
+  min-height: var(--zt-control-height);
+}
+.app-shell :is(p, h1, h2, h3, h4, label, strong, span, small) {
+  overflow-wrap: anywhere;
+}
+.map-viewport {
+  min-height: clamp(145px, 42vw, 280px);
+  max-height: min(56svh, 440px);
+  aspect-ratio: 1.1 / 1;
+}
+.map-viewport img.world-map-img,
+.map-viewport canvas.world-map-img {
+  min-height: 0;
+}
+.bottom-nav-wrap {
+  padding-bottom: max(5px, env(safe-area-inset-bottom));
+}
+.bottom-nav {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-width: 0;
+}
+.nav-btn {
+  min-width: 0;
+  min-height: clamp(40px, 6vh, 48px);
+  padding: 4px 1px;
+  font-size: clamp(.55rem, 2.2vw, .68rem);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  body {
+    padding: 5px 5px calc(72px + env(safe-area-inset-bottom));
+    font-size: 13px;
+  }
+  .app-shell { padding: 6px; border-width: 1px; border-radius: 9px; }
+  .top-header { gap: 5px; margin-bottom: 6px; }
+  .emblem-plaque, .subtitle-box {
+    min-height: 68px;
+    padding: 6px;
+  }
+  .subtitle-box { padding-right: 30px; }
+  .fairy-orb { width: 25px; right: 4px; }
+  .parchment-panel,
+  .app-shell :is(.quest-banner,.world-travel-panel,.travel-encounter-card,
+    .stats-ribbon,.campaign-progress,.story-scene-card,.story-chapter-summary,
+    .story-objective-panel,.chapter-access-gate,.boss-panel,.step-gate,
+    .daily-bonus-panel,.story-choices-panel,.town-services-panel,
+    .bonus-equipment-panel,.zelda-account-panel,.reader-settings-panel,
+    .zt-style-lab) { padding: 7px; margin-bottom: 7px; }
+  .tab-view > :is(section,.quest-banner) { margin-bottom: 7px; }
+  .map-viewport { min-height: 138px; max-height: 42svh; }
+  .stats-main-row { gap: 4px; }
+  .stat-cell { padding: 5px 2px; }
+  .stat-big { font-size: clamp(1rem, 4.3vw, 1.3rem); }
+  .inventory-item-grid, .town-services-grid,
+  .daily-bonus-milestones { gap: 5px; }
+  .app-shell :is(button,.nav-btn) { padding-inline: 5px; }
+  .bottom-nav-wrap { margin-top: 7px; }
+  .bottom-nav { gap: 2px; padding: 3px; }
+  .nav-btn { min-height: 39px; font-size: .55rem; }
+  .nav-icon { font-size: .9rem; }
+}
+@media (max-height: 700px) and (max-width: 900px) {
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .emblem-plaque, .subtitle-box { min-height: 62px; }
+  .map-viewport { min-height: 125px; max-height: 38svh; }
+  .bottom-nav-wrap { margin-top: 6px; }
+  .nav-btn { min-height: 37px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .top-header { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map-viewport { min-height: 110px; max-height: 48svh; aspect-ratio: 2.1 / 1; }
+  .bottom-nav-wrap { position: sticky; }
+}
