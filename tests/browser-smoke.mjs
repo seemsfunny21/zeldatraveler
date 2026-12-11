@@ -48,6 +48,8 @@ try {
   await page.waitForFunction(() => !!document.getElementById('storySceneTitle')?.textContent.trim());
   const firstStoryTitle = await page.locator('#storySceneTitle').textContent();
   assert.ok(firstStoryTitle.trim(), 'the first story section renders a title');
+  await page.waitForFunction(() => document.querySelectorAll('#dailyBonusMilestones .daily-bonus-milestone').length === 4, { timeout: 10000 });
+  assert.equal(await page.locator('#dailyBonusExtraProgress').textContent(), '0 / 2.000', 'the extra-step counter starts at zero');
   assert.equal(await page.locator('#tab-chronicle #storyChoicesPanel').count(), 0, 'interactive choices are no longer embedded in the story reader');
   assert.equal(await page.locator('#storyChoicesOpenMissions').isVisible(), true, 'the story reader points the player to missions');
   await page.locator('#storyChoicesOpenMissions').click();
