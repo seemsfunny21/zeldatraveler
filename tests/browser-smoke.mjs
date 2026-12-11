@@ -117,6 +117,7 @@ try {
     const afterBombs = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
     window.ZeldaTraveler.unlockBossItem('Bow');
     const afterBow = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
+    window.ZeldaDailyBonus.update(date, 7000, 5000);
     return {
       counts, pending, battlePending, waitingCards,
       afterBombs: afterBombs.maxBombs,
