@@ -774,3 +774,28 @@ test('story has no generic next-step filler and no duplicated prerequisite passa
   assert.equal(ice,1);
   assert.equal(flippers,1);
 });
+
+
+test('story choices live in missions, chronology links to them, and progress counter is split across two lines', () => {
+  const html=read('index.html');
+  const chronology=html.slice(html.indexOf('id="tab-chronicle"'),html.indexOf('id="tab-items"'));
+  const missions=html.slice(html.indexOf('id="tab-missions"'),html.indexOf('id="tab-settings"'));
+  assert.match(chronology,/id="storyChoicesOpenMissions"/);
+  assert.doesNotMatch(chronology,/id="storyChoicesPanel"/);
+  assert.match(missions,/id="storyChoicesPanel"/);
+  assert.match(missions,/id="dailyBonusExtraProgress"/);
+  assert.match(missions,/id="dailyBonusExtraFill"/);
+  assert.match(html,/id="storySceneSectionLabel"/);
+  assert.match(html,/id="storySceneSectionCount"/);
+  const engine=read('js/story-engine.js');
+  assert.match(engine,/storyChoicesOpenMissions/);
+  assert.match(engine,/sectionLabel\.textContent="Ενότητα "\+String\(quest\.chapter\)/);
+});
+
+test('extra daily exploration rewards unlock in four automatic 500-step increments', () => {
+  const bonus=read('js/daily-bonus.js');
+  assert.match(bonus,/EXTRA_STEP_THRESHOLDS=\[500,1000,1500,2000\]/);
+  assert.match(bonus,/record\.extraStepMilestones/);
+  assert.match(bonus,/newlyUnlocked\.includes\(500\).*enterDarkPath\(date\)/s);
+  assert.doesNotMatch(bonus,/const THRESHOLDS=\[15,20,25,40\]/);
+});
