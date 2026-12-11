@@ -139,6 +139,9 @@
           ],
           "completes_checklist_ids": [
             "heart_02"
+          ],
+          "requires_items": [
+            "Bombs"
           ]
         },
         {
@@ -164,6 +167,9 @@
           ],
           "completes_checklist_ids": [
             "heart_03"
+          ],
+          "requires_items": [
+            "Bombs"
           ]
         },
         {
@@ -220,6 +226,9 @@
           ],
           "completes_checklist_ids": [
             "item_bug_net"
+          ],
+          "requires_items": [
+            "Bottle"
           ]
         },
         {
@@ -246,6 +255,9 @@
           "completes_checklist_ids": [
             "heart_04",
             "minigame_race"
+          ],
+          "requires_items": [
+            "Bombs"
           ]
         },
         {
@@ -261,7 +273,8 @@
           ],
           "event_ids": [
             "mushroom_traded",
-            "magic_powder_obtained"
+            "magic_powder_obtained",
+            "mushroom_delivered"
           ],
           "step_target": 5000,
           "step_stages": [
@@ -273,6 +286,9 @@
           "completes_checklist_ids": [
             "item_magic_powder",
             "quest_mushroom_trade"
+          ],
+          "requires_items": [
+            "Mushroom"
           ]
         },
         {
@@ -2309,6 +2325,9 @@
           "available_from_chapter": 1,
           "completes_checklist_ids": [
             "item_magic_powder"
+          ],
+          "completes_mission_ids": [
+            "ch01_step_17"
           ]
         },
         {
