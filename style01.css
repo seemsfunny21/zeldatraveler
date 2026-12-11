@@ -830,3 +830,89 @@ body {
   .map-viewport { min-height: 110px; max-height: 48svh; aspect-ratio: 2.1 / 1; }
   .bottom-nav-wrap { position: sticky; }
 }
+
+
+/* MAP PAGE LAYOUT — map first, then progress, then optional travel controls.
+   Grid placement corrects the old DOM order without changing JS hooks or IDs. */
+#tab-map.active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "position"
+    "worldmap"
+    "progress"
+    "travel";
+  align-content: start;
+  gap: var(--zt-panel-gap);
+}
+#tab-map > .map-position-status { grid-area: position; margin: 0; }
+#tab-map > .parchment-panel { grid-area: worldmap; min-width: 0; margin: 0; }
+#tab-map > .combined-stats-ribbon { grid-area: progress; min-width: 0; margin: 0; }
+#tab-map > #worldTravelPanel { grid-area: travel; min-width: 0; margin: 0; }
+#tab-map > .parchment-panel .map-viewport {
+  width: 100%;
+  min-height: clamp(150px, 34vw, 280px);
+  max-height: min(44svh, 380px);
+  aspect-ratio: 16 / 9;
+}
+#tab-map > .parchment-panel .map-viewport img.world-map-img,
+#tab-map > .parchment-panel .map-viewport canvas.world-map-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#tab-map .combined-stats-ribbon {
+  display: grid;
+  gap: 8px;
+}
+#tab-map .campaign-progress { margin: 0; }
+#tab-map .stats-main-row { grid-template-columns: repeat(3, minmax(0,1fr)); }
+#tab-map .world-travel-panel p { margin: 6px 0 9px; line-height: 1.4; }
+
+/* Compact vertical rhythm on content-heavy screens; never truncate story text. */
+.app-shell .tab-view.active > :is(section,.quest-banner,.parchment-panel) {
+  margin-block-end: var(--zt-panel-gap);
+}
+.app-shell .tab-view.active :is(.mission-chapter,.mission-section,
+  .mission-box,.sidequest-card,.inventory-item-card,.town-service-card) {
+  margin-block-end: 7px;
+  padding: clamp(7px, 1.5vw, 10px);
+}
+.app-shell .tab-view.active :is(h2,h3,h4) {
+  margin-block: .45em;
+}
+.app-shell .tab-view.active p {
+  margin-block: .45em .65em;
+  line-height: 1.48;
+}
+.app-shell .story-scene-image img,
+.app-shell #storySceneImage img,
+.app-shell #storySceneImg {
+  max-height: clamp(145px, 34svh, 270px);
+}
+.app-shell .story-scene-card,
+.app-shell .story-chapter-summary,
+.app-shell .story-objective-panel,
+.app-shell .chapter-access-gate,
+.app-shell .story-choices-panel {
+  padding: clamp(8px, 1.6vw, 11px);
+}
+@media (max-width: 420px) {
+  #tab-map > .parchment-panel .map-viewport {
+    min-height: 145px;
+    max-height: 34svh;
+    aspect-ratio: 16 / 10;
+  }
+  #tab-map .stats-main-row { gap: 3px; }
+  #tab-map .stat-cell { padding: 5px 2px; }
+}
+@media (max-height: 700px) and (max-width: 900px) {
+  #tab-map > .parchment-panel .map-viewport {
+    min-height: 118px;
+    max-height: 32svh;
+  }
+  .app-shell .story-scene-image img,
+  .app-shell #storySceneImg {
+    max-height: 26svh;
+  }
+}
