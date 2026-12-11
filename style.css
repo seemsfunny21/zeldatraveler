@@ -5323,3 +5323,44 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 
 .dark-path-npc-offer{margin-top:10px;padding:10px;border:1px solid rgba(212,177,106,.45);border-radius:10px;background:rgba(70,58,30,.28);color:#f3e5c4}
 .dark-path-npc-offer strong{color:#f2d28c;font-size:.8rem}.dark-path-npc-offer p{font-size:.75rem;line-height:1.45;color:#e4d7b8}.dark-path-npc-offer button{padding:8px 10px;border:1px solid #c8a75d;border-radius:8px;background:#584321;color:#fff0c8;font-size:.7rem;font-weight:800}
+
+
+/* Mission-first story choices and a clear two-line chapter counter. */
+.story-choice-navigation{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  margin:12px 0 4px;padding:13px 15px;border:1px solid #c6a45c;border-radius:12px;
+  background:linear-gradient(135deg,#254c35,#112c1e);color:#fff0c4;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 14px rgba(0,0,0,.18);
+  text-align:left;font:800 12px/1.45 'Cinzel',serif;cursor:pointer;
+}
+.story-choice-navigation span{flex:0 0 auto;color:#f0d17d;font-size:1.25rem}
+.story-choice-navigation[hidden]{display:none!important}
+.story-scene-controls .story-scene-counter{
+  display:grid;justify-items:center;align-content:center;gap:3px;min-width:76px;
+  text-align:center;line-height:1.1;white-space:normal;
+}
+.story-scene-counter span{display:block;color:#79551e;font:800 10px 'Cinzel',serif;letter-spacing:.04em}
+.story-scene-counter strong{display:block;color:#4a3517;font:900 14px 'Cinzel',serif}
+#dailyBonusPanel .story-choices-panel{margin:12px 0 14px;padding:0;border:0;background:transparent;box-shadow:none}
+#dailyBonusPanel .story-choices-title{color:#f3d991;font-size:.72rem}
+#dailyBonusPanel .story-choice-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#dailyBonusPanel .story-choice-btn{
+  min-height:100%;padding:13px 12px;border:1px solid rgba(230,198,125,.52);
+  border-radius:12px;background:linear-gradient(145deg,rgba(255,247,221,.98),rgba(224,203,157,.94));
+  box-shadow:0 4px 12px rgba(0,0,0,.18);font-size:15px;line-height:1.4;
+}
+#dailyBonusPanel .story-choice-btn.selected{border:2px solid #9dc77e;background:linear-gradient(145deg,#e4f0d4,#c5dda9)}
+#dailyBonusPanel .story-choice-mark{color:#80601f}
+.daily-bonus-extra-progress{margin:12px 0 10px;padding:11px 12px;border:1px solid rgba(218,180,91,.3);border-radius:11px;background:rgba(0,0,0,.2)}
+.daily-bonus-extra-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#f4dfaa;font-size:.72rem}
+.daily-bonus-extra-head strong{font-family:'Cinzel',serif;letter-spacing:.04em}
+.daily-bonus-extra-head span{font-weight:900;font-variant-numeric:tabular-nums}
+.daily-bonus-extra-track{height:8px;margin-top:8px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.12)}
+.daily-bonus-extra-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#78a85a,#e5c77d);transition:width .25s ease}
+.daily-bonus-milestone strong{font-size:.78rem}
+.daily-bonus-milestone small{display:block;margin-top:4px;line-height:1.3}
+@media(max-width:600px){
+  #dailyBonusPanel .story-choice-list{grid-template-columns:1fr}
+  #dailyBonusPanel .story-choice-btn{min-height:0}
+  .story-scene-controls .story-scene-counter{min-width:64px}
+}
