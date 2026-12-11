@@ -266,7 +266,7 @@
       storySceneImg.src=imagePath;
     }
     const advancedToday=!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
-    const ready=!advancedToday&&!isChapterEndScene&&(alreadyCompleted||(scene.boss_encounter?bossWon:stepsReady))&&choiceMade;
+    const ready=(!advancedToday||alreadyCompleted)&&!isChapterEndScene&&(alreadyCompleted||(scene.boss_encounter?bossWon:stepsReady))&&choiceMade;
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
     storySceneImage.setAttribute("tabindex",isChapterEndScene?"-1":"0");
@@ -330,7 +330,7 @@
     const encounterIds=Array.isArray(current.boss_ids)&&current.boss_ids.length?current.boss_ids:(current.boss_id?[current.boss_id]:[]);
     const defeatedBosses=battleState.defeatedBosses||[];
     const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
-    const decision=getStoryAdvanceDecision({target,progress:alreadyCompleted?0:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!alreadyCompleted&&!!current.boss_encounter,bossDefeated:alreadyCompleted||bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene:current.final_scene||storySceneIndex>=scenes.length-1,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]});
+    const decision=getStoryAdvanceDecision({target,progress:alreadyCompleted?0:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!alreadyCompleted&&!!current.boss_encounter,bossDefeated:alreadyCompleted||bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene:current.final_scene||storySceneIndex>=scenes.length-1,alreadyAdvancedToday:!alreadyCompleted&&!!zeldaStoryAdvancedByDate[zeldaLocalDate()]});
     if(!decision.allowed)return false;
     if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
     if(current.id&&!alreadyCompleted){
@@ -339,13 +339,15 @@
       awardMissionRewards(current);
     }
     storySceneIndex++;
-    const advanceDate=zeldaLocalDate();
-    zeldaStoryAdvancedByDate[advanceDate]=true;
-    localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
-    // The next section receives a fresh difficulty snapshot from the latest
-    // completed-day activity average; the current section remains unchanged.
-    storySceneStepMultiplier = getAdaptiveStepMultiplier();
-    localStorage.setItem("zeldaTravelerStorySceneStepMultiplier", String(storySceneStepMultiplier));
+    if(!alreadyCompleted){
+      const advanceDate=zeldaLocalDate();
+      zeldaStoryAdvancedByDate[advanceDate]=true;
+      localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
+      // The next section receives a fresh difficulty snapshot from the latest
+      // completed-day activity average; the current section remains unchanged.
+      storySceneStepMultiplier = getAdaptiveStepMultiplier();
+      localStorage.setItem("zeldaTravelerStorySceneStepMultiplier", String(storySceneStepMultiplier));
+    }
     worldTravelState.isFreeRoam=false;
     worldTravelState.location="";
     worldTravelState.route=null;
@@ -635,14 +637,14 @@
     const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["blind"],11:["kholdstare"],12:["vitreous"],13:["trinexx"],14:["agahnim_2","ganon"]};
     const rewardsBySection={
       "1.1":["Lantern"],"1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.5":["Big Key"],"1.6":["Zelda rescued"],
-      "2.3":["Bow"],"2.5":["Pendant of Courage","Pegasus Boots","Heart Container"],
-      "3.1":["Book of Mudora"],"3.3":["Power Glove"],"3.5":["Pendant of Power","Heart Container"],
-      "4.3":["Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container"],
-      "5.3":["Master Sword"],"6.5":["Dark World unlocked"],
-      "7.3":["Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.3":["Hookshot"],"8.5":["Crystal 2","Heart Container"],
-      "9.3":["Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.3":["Titan's Mitt"],"10.5":["Crystal 4","Heart Container"],
-      "11.3":["Blue Mail"],"11.5":["Crystal 5","Heart Container"],"12.3":["Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
-      "13.3":["Mirror Shield"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.3":["Red Mail"],"14.5":["The End"]
+      "2.3":["Bow"],"2.4":["Eastern Palace Big Key"],"2.5":["Pendant of Courage","Pegasus Boots","Heart Container"],
+      "3.1":["Book of Mudora"],"3.3":["Power Glove"],"3.4":["Desert Palace Big Key"],"3.5":["Pendant of Power","Heart Container"],
+      "4.3":["Moon Pearl"],"4.4":["Tower of Hera Big Key"],"4.5":["Pendant of Wisdom","Heart Container"],
+      "5.3":["Master Sword"],"6.4":["Agahnim's Tower Big Key"],"6.5":["Dark World unlocked"],
+      "7.3":["Magic Hammer"],"7.4":["Palace of Darkness Big Key"],"7.5":["Crystal 1","Heart Container"],"8.3":["Hookshot"],"8.4":["Swamp Palace Big Key"],"8.5":["Crystal 2","Heart Container"],
+      "9.3":["Fire Rod"],"9.4":["Skull Woods Big Key"],"9.5":["Crystal 3","Heart Container"],"10.3":["Titan's Mitt"],"10.4":["Thieves' Town Big Key"],"10.5":["Crystal 4","Heart Container"],
+      "11.3":["Blue Mail"],"11.4":["Ice Palace Big Key"],"11.5":["Crystal 5","Heart Container"],"12.3":["Cane of Somaria"],"12.4":["Misery Mire Big Key"],"12.5":["Crystal 6","Heart Container"],
+      "13.3":["Mirror Shield"],"13.4":["Turtle Rock Big Key"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.3":["Red Mail"],"14.4":["Ganon's Tower Big Key"],"14.5":["The End"]
     };
     const chapterOneImages={1:"images/chapter-01/1.png",2:"images/chapter-01/2.png",3:"images/chapter-01/3.png",4:"images/chapter-01/6.png",5:"images/chapter-01/8.png",6:"images/chapter-01/7.png"};
     const chapters=[];
