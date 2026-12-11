@@ -5437,3 +5437,11 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 @media(prefers-reduced-motion:reduce){
   #tab-items .inventory-art-board>img{transition:none}
 }
+#tab-items .inventory-art-credit{
+  margin:4px auto 10px;
+  max-width:565px;
+  color:#b9a77d;
+  font-size:.62rem;
+  line-height:1.35;
+  text-align:center;
+}
