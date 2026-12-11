@@ -95,26 +95,48 @@ try {
   assert.match(mapStatus, /Δεν υπάρχει επαληθευμένη θέση στον χάρτη/);
   assert.equal(markerHidden, true, 'map does not invent a marker for an unverified location');
 
-  // Extra-day steps unlock one automatic side reward at each 500-step threshold.
+  // Extra-day rewards that upgrade equipment stay pending until Link owns that item.
   const extraMilestones = await page.evaluate(() => {
     const date = '2099-01-01';
+    const owned = JSON.parse(localStorage.getItem('zeldaTravelerUnlockedItems') || '[]')
+      .filter(item => item !== 'Bombs' && item !== 'Bow');
+    localStorage.setItem('zeldaTravelerUnlockedItems', JSON.stringify(owned));
+    const battle = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
+    battle.maxBombs = 10;
+    battle.maxArrows = 30;
+    localStorage.setItem('zeldaTravelerBattleState', JSON.stringify(battle));
     const counts = [];
     for (const steps of [5500, 6000, 6500, 7000]) {
       window.ZeldaDailyBonus.update(date, steps, 5000);
       counts.push(window.ZeldaDailyBonus.getState()[date].extraStepMilestones.length);
     }
+    const pending = window.ZeldaDailyBonus.getState()[date];
+    const battlePending = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
+    const waitingCards = document.querySelectorAll('#dailyBonusMilestones .waiting-equipment').length;
+    window.ZeldaTraveler.unlockBossItem('Bombs');
+    const afterBombs = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
+    window.ZeldaTraveler.unlockBossItem('Bow');
+    const afterBow = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
     return {
-      counts,
-      state: window.ZeldaDailyBonus.getState()[date],
+      counts, pending, battlePending, waitingCards,
+      afterBombs: afterBombs.maxBombs,
+      afterBow: afterBow.maxArrows,
+      final: window.ZeldaDailyBonus.getState()[date],
       progress: document.getElementById('dailyBonusExtraProgress')?.textContent,
       cards: document.querySelectorAll('#dailyBonusMilestones .unlocked').length
     };
   });
-  assert.deepEqual(extraMilestones.counts, [1, 2, 3, 4], 'each additional 500 steps unlocks exactly one new reward');
-  assert.deepEqual(extraMilestones.state.extraStepMilestones, [500, 1000, 1500, 2000]);
-  assert.equal(extraMilestones.state.darkPathStatus, 'resolved', 'the first extra exploration is completed automatically');
+  assert.deepEqual(extraMilestones.counts, [1, 2, 3, 4], 'each additional 500 steps reaches one milestone');
+  assert.deepEqual(extraMilestones.pending.extraStepMilestones, [500, 1000, 1500, 2000]);
+  assert.equal(extraMilestones.pending.darkPathStatus, 'resolved', 'the first extra exploration is completed automatically');
+  assert.equal(extraMilestones.battlePending.maxBombs, 10, 'bomb capacity does not upgrade before Bombs are in inventory');
+  assert.equal(extraMilestones.battlePending.maxArrows, 30, 'arrow capacity does not upgrade before Bow is in inventory');
+  assert.equal(extraMilestones.waitingCards, 2, 'bomb and arrow upgrades visibly wait for the required equipment');
+  assert.equal(extraMilestones.afterBombs, 15, 'buying Bombs applies the pending +5 bomb capacity exactly once');
+  assert.equal(extraMilestones.afterBow, 35, 'obtaining Bow applies the pending +5 arrow capacity exactly once');
+  assert.deepEqual(extraMilestones.final.extraStepRewardsApplied, [500, 1000, 1500, 2000]);
   assert.equal(extraMilestones.progress, '2.000 / 2.000', 'the extra-step counter caps at 2,000');
-  assert.equal(extraMilestones.cards, 4, 'all four automatic extra-step rewards are shown as unlocked');
+  assert.equal(extraMilestones.cards, 4, 'all four extra-step rewards show as completed after prerequisites');
 
   // Exercise the advisory popup without mutating actual quest progress.
   await page.evaluate(() => {
