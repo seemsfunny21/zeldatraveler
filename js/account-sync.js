@@ -519,4 +519,4 @@
   };
   window.ZeldaTraveler.setHearts=value=>{battleState.hearts=Math.max(1,Math.min(20,Number(value)||1));saveBattleState();renderBossPanel();};
   window.ZeldaTraveler.addFairy=()=>{battleState.fairies=Math.min(4,battleState.fairies+1);saveBattleState();renderInventory();renderBossPanel();};
-  window.ZeldaTraveler.unlockBossItem=id=>{unlockedItemNames.add(id);localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));queueGameStateSave();renderInventory();renderBossPanel();};
+  window.ZeldaTraveler.unlockBossItem=id=>{unlockedItemNames.add(id);localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));queueGameStateSave();window.ZeldaDailyBonus?.refreshPendingRewards?.();renderInventory();renderBossPanel();};

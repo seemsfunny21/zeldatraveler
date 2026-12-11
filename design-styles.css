@@ -1,0 +1,77 @@
+/* Numbered visual system for Zelda Traveler.
+   Style 01 is copied from #tab-map .combined-stats-ribbon and its campaign progress blocks. */
+:root {
+  --style-01-background: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%);
+  --style-01-border: #c8963e;
+  --style-01-text: #fff6df;
+  --style-01-muted-text: #e6cfa3;
+  --style-01-shadow: 0 5px 13px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,245,205,.2);
+  --style-01-radius: 9px;
+}
+
+/* STYLE 01 — the real wooden map ribbon, not the earlier green draft. */
+.style-01 {
+  background: var(--style-01-background) !important;
+  border: 2.5px solid var(--style-01-border) !important;
+  border-radius: var(--style-01-radius) !important;
+  color: var(--style-01-text) !important;
+  box-shadow: var(--style-01-shadow) !important;
+}
+.style-01,
+.style-01 strong,
+.style-01 span,
+.style-01 small,
+.style-01 p {
+  color: var(--style-01-text) !important;
+}
+.style-01 small,
+.style-01 .style-01-muted {
+  color: var(--style-01-muted-text) !important;
+}
+
+/* The four 500-step reward cards mirror the map ribbon's wooden frame. */
+.daily-bonus-milestone.style-01 {
+  display: grid;
+  gap: 4px;
+  padding: 11px 8px;
+  text-align: center;
+  font-size: .7rem;
+}
+.daily-bonus-milestone.style-01 strong {
+  display: block;
+  color: #fff6df !important;
+  font-family: 'Cinzel',serif;
+  font-size: .78rem;
+}
+.daily-bonus-milestone.style-01 span {
+  color: #fff6df !important;
+  font-weight: 900;
+}
+.daily-bonus-milestone.style-01 small {
+  display: block;
+  margin-top: 4px;
+  color: #e6cfa3 !important;
+  line-height: 1.3;
+}
+.daily-bonus-milestone.style-01.unlocked,
+.daily-bonus-milestone.style-01.waiting-equipment {
+  background: var(--style-01-background) !important;
+  border-color: var(--style-01-border) !important;
+}
+.daily-bonus-extra-progress.style-01 {
+  margin: 12px 0 10px;
+  padding: 11px 12px;
+}
+.daily-bonus-extra-progress.style-01 .daily-bonus-extra-head,
+.daily-bonus-extra-progress.style-01 .daily-bonus-extra-head strong,
+.daily-bonus-extra-progress.style-01 .daily-bonus-extra-head span {
+  color: #fff6df !important;
+}
+.daily-bonus-extra-progress.style-01 .daily-bonus-extra-track {
+  border: 1px solid rgba(200,150,62,.45);
+  background: rgba(0,0,0,.28);
+}
+.daily-bonus-extra-progress.style-01 .daily-bonus-extra-track span {
+  background: linear-gradient(90deg,#2c8a60,#72efdd);
+  box-shadow: 0 0 8px rgba(114,239,221,.4);
+}

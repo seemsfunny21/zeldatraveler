@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#092017" />
 <title>Zelda Traveler — Step by Step... A Legendary Journey</title>
 
-<link rel="stylesheet" href="./style.css?v=43" />
+<link rel="stylesheet" href="./style.css?v=45" />
 
   <link rel="stylesheet" href="./account-ui.css?v=42">
+  <link rel="stylesheet" href="./sidequest-reminders.css?v=1">
+  <link rel="stylesheet" href="./design-styles.css?v=2">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
@@ -155,7 +157,7 @@
               <p id="storyChapterSummary"></p>
             </section>
             <p id="storyLine1" class="story-narrative">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
-            <section class="story-choices-panel" id="storyChoicesPanel" hidden aria-label="Επιλογές για τον Link"></section>
+            <button type="button" class="story-choice-navigation" id="storyChoicesOpenMissions" hidden>Πάτησε εδώ για να επιλέξεις πώς θα συνεχίσει ο Link την ιστορία του <span aria-hidden="true">→</span></button>
             <div class="story-objective-panel" id="storyObjectivePanel" hidden>
               <span class="story-objective-label">ΣΤΟΧΟΣ ΣΚΗΝΗΣ</span>
               <p id="storyLine2"></p>
@@ -181,7 +183,7 @@
 
       <div class="story-scene-controls">
         <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
-        <span id="storySceneCounter">Ενότητα 1 / 1</span>
+        <span id="storySceneCounter" class="story-scene-counter"><span id="storySceneSectionLabel">Ενότητα 1</span><strong id="storySceneSectionCount">1/1</strong></span>
         <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
       </div>
 
@@ -254,15 +256,16 @@
       </section>
       <section class="daily-bonus-panel" id="dailyBonusPanel" hidden aria-live="polite">
         <div class="daily-bonus-heading">
-          <div><span class="daily-bonus-eyebrow">ΕΠΙΠΛΕΟΝ ΠΡΟΚΛΗΣΗ</span><h3>Μονοπάτια πέρα από τον στόχο</h3></div>
+          <div><span class="daily-bonus-eyebrow">ΕΠΙΛΟΓΗ ΠΟΡΕΙΑΣ</span><h3>Πώς θα συνεχίσει ο Link;</h3></div>
           <span class="daily-bonus-symbol" aria-hidden="true">✦</span>
         </div>
-        <p class="daily-bonus-summary" id="dailyBonusSummary">Τα επιπλέον βήματα ξεκλειδώνουν προαιρετικά ορόσημα χωρίς να αφαιρούνται από την πρόοδο της κύριας ιστορίας.</p>
-        <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
-        <div class="dark-path-offer" id="darkPathOffer" hidden>
-          <div class="dark-path-copy"><strong>Το σκοτεινό μονοπάτι</strong><p id="darkPathDescription">Ένα κρυφό πέρασμα εμφανίστηκε πέρα από τον ημερήσιο στόχο.</p></div>
-          <button type="button" id="darkPathEnterBtn">ΑΚΟΛΟΥΘΗΣΕ ΤΟ ΜΟΝΟΠΑΤΙ</button>
+        <section class="story-choices-panel" id="storyChoicesPanel" hidden aria-label="Επιλογές για τον Link"></section>
+        <div class="daily-bonus-extra-progress style-01">
+          <div class="daily-bonus-extra-head"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ</strong><span id="dailyBonusExtraProgress">0 / 2.000</span></div>
+          <div class="daily-bonus-extra-track"><span id="dailyBonusExtraFill"></span></div>
         </div>
+        <p class="daily-bonus-summary" id="dailyBonusSummary">Κάθε 500 επιπλέον βήματα ξεκλειδώνουν αυτόματα μία πρόσθετη αναζήτηση ή αναβάθμιση.</p>
+        <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
         <p class="dark-path-result" id="darkPathResult" hidden></p>
         <div class="dark-path-npc-offer" id="darkPathNpcOffer" hidden>
           <strong>Αποστολή από έναν ταξιδιώτη</strong>
@@ -488,6 +491,24 @@
   </section>
 </div>
 
+<div class="sidequest-reminder-overlay" id="sideQuestReminderOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="sideQuestReminderTitle">
+  <section class="sidequest-reminder-card">
+    <button class="sidequest-reminder-close" id="sideQuestReminderClose" type="button" aria-label="Κλείσιμο">×</button>
+    <div class="sidequest-reminder-art"><img src="./images/start.jpg" alt="Η περιπέτεια του Link στη Hyrule"></div>
+    <div class="sidequest-reminder-content">
+      <span class="sidequest-reminder-eyebrow">ΜΙΑ ΣΥΜΒΟΥΛΗ ΑΠΟ ΤΗ NAVI</span>
+      <h2 id="sideQuestReminderTitle">Ανακάλυψε όσα κρύβει η Hyrule</h2>
+      <p id="sideQuestReminderText">Κάποιες παράπλευρες αποστολές μπορούν να σου προσφέρουν χρήσιμα αντικείμενα και αναβαθμίσεις.</p>
+      <ul id="sideQuestReminderList" class="sidequest-reminder-list"></ul>
+      <p class="sidequest-reminder-note">Δεν είναι υποχρεωτικό να τις ολοκληρώσεις όλες. Η κύρια ιστορία σε περιμένει όποτε θελήσεις.</p>
+      <div class="sidequest-reminder-actions">
+        <button type="button" class="sidequest-reminder-primary" id="sideQuestReminderView">ΠΡΟΒΟΛΗ ΑΠΟΣΤΟΛΩΝ</button>
+        <button type="button" class="sidequest-reminder-secondary" id="sideQuestReminderLater">ΙΣΩΣ ΑΡΓΟΤΕΡΑ</button>
+      </div>
+    </div>
+  </section>
+</div>
+
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
 <script src="./js/activity-steps.js"></script>
 <script src="./js/story-engine.js?v=4"></script>
@@ -514,6 +535,7 @@
   </section>
 </div>
 <script id="zt-item-details-behavior" src="./js/item-details.js"></script>
+<script src="./js/sidequest-reminders.js?v=1"></script>
 
 </body>
 </html>

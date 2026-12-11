@@ -37,8 +37,8 @@ test('unverified legacy map percentages are not presented as canonical coordinat
 
 test('new gameplay systems are included in versioned local and cloud state', () => {
   const game = read('js/game-state.js');
-  assert.match(game, /schemaVersion:\s*9/);
-  for (const key of ['bonusEquipmentState', 'dailyAdventureState', 'worldTravelState', 'battleState']) {
+  assert.match(game, /schemaVersion:\s*10/);
+  for (const key of ['bonusEquipmentState', 'dailyAdventureState', 'worldTravelState', 'battleState', 'sideQuestReminderState']) {
     assert.ok(game.includes(key), `Missing persisted game-state key: ${key}`);
   }
 });
@@ -349,7 +349,7 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   vm.runInContext(source.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
   const old={schemaVersion:7,chapter:13,activeQuestIndex:12,completedChapters:[1,9,10,11,12,13],completedMissionSteps:['book_ch10_sec_02','book_ch13_sec_05','ch01_step_17'],storyChoiceSelections:{book_ch10_sec_02:'2:pending',book_ch13_sec_05:'1'},battleState:{retryChapter:13},unlockedItems:['Magic Mirror'],completedStoryEvents:[]};
   const next=ctx.migrate(old);
-  assert.equal(next.schemaVersion,9);
+  assert.equal(next.schemaVersion,10);
   assert.equal(next.chapter,14);
   assert.equal(next.activeQuestIndex,13);
   assert.deepEqual(Array.from(next.completedChapters),[1,9,11,12,13,14]);
@@ -358,7 +358,7 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   assert.equal(next.storyChoiceSelections.book_ch14_sec_05,'1');
   assert.equal(next.battleState.retryChapter,14);
   assert.ok(Array.from(next.completedStoryEvents).includes('old_man_route_completed'));
-  assert.equal(ctx.migrate(next),next,'schema 9 saves are not shifted twice');
+  assert.equal(ctx.migrate(next),next,'schema 10 saves are not shifted twice');
 });
 
 test('all 71 story sections are strictly ordered and every non-final section has exactly two choices', () => {
@@ -773,4 +773,61 @@ test('story has no generic next-step filler and no duplicated prerequisite passa
   assert.equal(ether,1);
   assert.equal(ice,1);
   assert.equal(flippers,1);
+});
+
+
+test('story choices live in missions, chronology links to them, and progress counter is split across two lines', () => {
+  const html=read('index.html');
+  const chronology=html.slice(html.indexOf('id="tab-chronicle"'),html.indexOf('id="tab-items"'));
+  const missions=html.slice(html.indexOf('id="tab-missions"'),html.indexOf('id="tab-settings"'));
+  assert.match(chronology,/id="storyChoicesOpenMissions"/);
+  assert.match(chronology,/Πάτησε εδώ για να επιλέξεις πώς θα συνεχίσει ο Link την ιστορία του/);
+  assert.doesNotMatch(chronology,/id="storyChoicesPanel"/);
+  assert.match(missions,/id="storyChoicesPanel"/);
+  assert.match(missions,/id="dailyBonusExtraProgress"/);
+  assert.match(missions,/id="dailyBonusExtraFill"/);
+  assert.match(html,/id="storySceneSectionLabel"/);
+  assert.match(html,/id="storySceneSectionCount"/);
+  const engine=read('js/story-engine.js');
+  assert.match(engine,/storyChoicesOpenMissions/);
+  assert.match(engine,/sectionLabel\.textContent="Ενότητα "\+String\(quest\.chapter\)/);
+});
+
+test('extra daily exploration rewards unlock in four automatic 500-step increments', () => {
+  const bonus=read('js/daily-bonus.js');
+  assert.match(bonus,/EXTRA_STEP_THRESHOLDS=\[500,1000,1500,2000\]/);
+  assert.match(bonus,/record\.extraStepMilestones/);
+  assert.match(bonus,/if\(value===500\)[\s\S]*?enterDarkPath\(date\)/);
+  assert.doesNotMatch(bonus,/const THRESHOLDS=\[15,20,25,40\]/);
+});
+
+
+test('extra-step capacity upgrades require the matching item in Link inventory', () => {
+  const bonus=read('js/daily-bonus.js');
+  const shops=read('js/town-services.js');
+  const inventory=read('js/quests-inventory.js');
+  const account=read('js/account-sync.js');
+  assert.match(bonus,/owned\.has\("Bombs"\)/);
+  assert.match(bonus,/owned\.has\("Bow"\)/);
+  assert.match(bonus,/Αναμονή εξοπλισμού/);
+  assert.match(shops,/unlockedItemNames\.add\("Bombs"\)/);
+  assert.match(inventory,/ZeldaDailyBonus\?\.refreshPendingRewards/);
+  assert.match(account,/unlockBossItem=id=>[\s\S]*?refreshPendingRewards/);
+});
+
+
+test('extra-step reward cards use Style 01 copied from the wooden map stats ribbon', () => {
+  const html=read('index.html');
+  const styles=read('design-styles.css');
+  const bonus=read('js/daily-bonus.js');
+  assert.match(html,/design-styles\.css\?v=2/);
+  assert.ok(html.indexOf('design-styles.css?v=2')>html.indexOf('sidequest-reminders.css'));
+  assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
+  assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
+  assert.match(styles,/--style-01-border: #c8963e/);
+  assert.match(styles,/--style-01-text: #fff6df/);
+  assert.match(styles,/--style-01-shadow: 0 5px 13px rgba\(0,0,0,\.42\), inset 0 1px 0 rgba\(255,245,205,\.2\)/);
+  assert.doesNotMatch(styles,/#41663b|#24482c|#15341f/);
+  assert.match(bonus,/daily-bonus-milestone style-01/);
+  assert.match(html,/daily-bonus-extra-progress style-01/);
 });

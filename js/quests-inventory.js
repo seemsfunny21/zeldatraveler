@@ -273,6 +273,7 @@
       if(["master sword","tempered sword","golden sword"].includes(lower)){unlockedItemNames.add(reward);unlockedItemNames.add("sword_upgrade");}
     }
     localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
+    window.ZeldaDailyBonus?.refreshPendingRewards?.();
     battleState.hearts=Math.max(1,Math.min(20,Number(battleState.hearts)||3));
     battleState.heartPieces=Math.max(0,Math.min(3,Number(battleState.heartPieces)||0));
     battleState.bottles=Math.max(0,Math.min(4,Number(battleState.bottles)||0));
@@ -427,7 +428,56 @@
         }).join("")+'</details>';
     }).join("");
     sideMissionList.innerHTML='<div class="sidequest-current-location">ΤΡΕΧΟΥΣΑ ΠΕΡΙΟΧΗ LINK · '+escapeHtml(getCurrentAdventureLocation()||"Άγνωστη περιοχή")+'</div>'+(optionalMissionGroups+checklistGroups||'<p class="sidequest-empty">Δεν υπάρχουν διαθέσιμες προαιρετικές αποστολές.</p>');
+    window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
   }
+
+  // Read-only bridge for advisory UI. It never starts quests or changes game progress.
+  window.ZeldaTraveler = window.ZeldaTraveler || {};
+  window.ZeldaTraveler.getSideQuestReminderContext = function() {
+    if(!Array.isArray(QUESTS)||!QUESTS.length||!QUEST_DATA)return {ready:false};
+    const chapter=Math.max(1,Number(QUESTS[activeQuestIndex]?.chapter)||1);
+    const candidates=[];
+    QUESTS.forEach((quest,index)=>{
+      if(Number(quest.chapter)>chapter||!isZeldaChapterUnlocked(index))return;
+      (quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>{
+        if(completedMissionSteps.has(item.id)||!sideQuestRequirementsMet(item))return;
+        if(activeSideQuestType==="mission"&&activeSideQuestId===String(item.id))return;
+        const rewards=Array.isArray(item.rewards)?item.rewards.filter(Boolean):[];
+        if(!rewards.length)return;
+        candidates.push({
+          id:String(item.id),type:"mission",title:String(item.title||"Παράπλευρη αποστολή"),
+          rewards:rewards.map(String),location:String(item.location||""),
+          category:/sword|shield|mail|upgrade|armor|boots|glove|hammer|bow|hookshot/i.test(rewards.join(" "))?"upgrade":"equipment",
+          target:getSideQuestTarget(item),
+          progress:Math.max(0,Number(sideQuestProgressById[sideQuestProgressKey("mission",item.id)])||0)
+        });
+      });
+    });
+    const reminderChecklistGroups = new Set(["magic_medallions","equipment_upgrades","heart_containers"]);
+    (QUEST_DATA.optional_checklist||[]).forEach(group=>{
+      if(!reminderChecklistGroups.has(group.id))return;
+      (group.items||[]).forEach(item=>{
+        if(completedOptionalSteps.has(item.id)||!sideQuestRequirementsMet(item))return;
+        if(activeSideQuestType==="checklist"&&activeSideQuestId===String(item.id))return;
+        const reward=String(item.reward||item.name||"").trim();
+        if(!reward)return;
+        candidates.push({
+          id:String(item.id),type:"checklist",title:String(item.name||item.title||"Παράπλευρη αποστολή"),
+          rewards:[reward],location:String(item.location||""),
+          category:/sword|shield|mail|upgrade|armor|boots|glove|hammer|bow|hookshot|magic/i.test(reward+" "+group.id)?"upgrade":"equipment",
+          target:getSideQuestTarget(item),
+          progress:Math.max(0,Number(sideQuestProgressById[sideQuestProgressKey("checklist",item.id)])||0)
+        });
+      });
+    });
+    return {
+      ready:true,
+      chapter,
+      storyReady:chapter>1||completedChapters.has(1),
+      activeSideQuest:!!activeSideQuestId,
+      pending:candidates
+    };
+  };
   function handleSideQuestActionClick(event) {
     const complete=event.target.closest("[data-sidequest-complete]");
     if(complete){event.preventDefault();completeActiveSideQuest();return;}

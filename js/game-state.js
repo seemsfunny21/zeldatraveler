@@ -86,7 +86,8 @@
     const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
     const sceneIndex = storySceneIndex;
     return {
-      schemaVersion: 9,
+      schemaVersion: 10,
+      sideQuestReminderState: window.ZeldaSideQuestReminders?.getState?.() || null,
       chapter,
       activeQuestIndex,
       storySceneIndex: Math.max(0, Number(sceneIndex) || 0),
@@ -121,7 +122,7 @@
   function migrateZeldaChapterProgress(state){
     if(!state||typeof state!=="object")return state;
     const version=Number(state.schemaVersion)||0;
-    if(version>=9)return state;
+    if(version>=10)return state;
     const next={...state};
     if(version<8){
       const shiftChapter=value=>{
@@ -148,7 +149,7 @@
       const events=Array.isArray(next.completedStoryEvents)?next.completedStoryEvents:[];
       next.completedStoryEvents=[...new Set([...events,"old_man_route_completed"])];
     }
-    next.schemaVersion=9;
+    next.schemaVersion=10;
     return next;
   }
 
@@ -173,6 +174,7 @@
         : {};
       localStorage.setItem(zeldaAppliedKey("walkingDays"), JSON.stringify(zeldaWalkingDates));
       activeSideQuestId = typeof state.activeSideQuestId === "string" ? state.activeSideQuestId : "";
+      window.ZeldaSideQuestReminders?.setState?.(state.sideQuestReminderState || {});
       activeSideQuestType = typeof state.activeSideQuestType === "string" ? state.activeSideQuestType : "";
       sideQuestProgressById = state.sideQuestProgressById && typeof state.sideQuestProgressById === "object" && !Array.isArray(state.sideQuestProgressById)
         ? Object.fromEntries(Object.entries(state.sideQuestProgressById).filter(([key,value]) => typeof key === "string" && Number.isFinite(Number(value))).map(([key,value]) => [key,Math.max(0,Math.min(100000,Math.floor(Number(value))))]))
@@ -307,6 +309,8 @@
     renderStoryScene();
     renderBossPanel();
   }
+  window.addEventListener("zelda:reminder-state-changed", () => { if (!applyingZeldaCloudState) queueGameStateSave(); });
+
   function storeZeldaGuestProgress() {
     if (isZeldaLoggedIn() || applyingZeldaCloudState) return;
     const state = captureZeldaGameState(true);
@@ -432,6 +436,7 @@
       "Ο λογαριασμός, η σύνδεση Activity APK και το ιστορικό βημάτων θα διατηρηθούν. Η ενέργεια δεν αναιρείται."
     );
     if (!confirmed) return;
+    window.ZeldaSideQuestReminders?.reset?.();
 
     const button = document.getElementById("zeldaResetProgressBtn");
     const status = document.getElementById("zeldaAccountStatus");

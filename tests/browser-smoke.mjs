@@ -48,8 +48,14 @@ try {
   await page.waitForFunction(() => !!document.getElementById('storySceneTitle')?.textContent.trim());
   const firstStoryTitle = await page.locator('#storySceneTitle').textContent();
   assert.ok(firstStoryTitle.trim(), 'the first story section renders a title');
+  await page.waitForFunction(() => document.querySelectorAll('#dailyBonusMilestones .daily-bonus-milestone').length === 4, { timeout: 10000 });
+  assert.equal(await page.locator('#dailyBonusExtraProgress').textContent(), '0 / 2.000', 'the extra-step counter starts at zero');
+  assert.equal(await page.locator('#tab-chronicle #storyChoicesPanel').count(), 0, 'interactive choices are no longer embedded in the story reader');
+  assert.equal(await page.locator('#storyChoicesOpenMissions').isVisible(), true, 'the story reader points the player to missions');
+  await page.locator('#storyChoicesOpenMissions').click();
+  assert.equal(await page.locator('#tab-missions').isVisible(), true, 'the story choice link opens the missions tab');
   const firstChoices = page.locator('#storyChoicesPanel .story-choice-btn');
-  assert.equal(await firstChoices.count(), 2, 'the first story section exposes exactly two choices');
+  assert.equal(await firstChoices.count(), 2, 'the missions tab exposes exactly two story directions');
   await firstChoices.first().click();
   assert.equal(await page.locator('#storyChoiceConfirmOverlay').isVisible(), true, 'choosing a story option opens confirmation');
   await page.locator('#storyChoiceConfirmYes').click();
@@ -88,6 +94,70 @@ try {
   const markerHidden = await page.locator('#linkMarker').evaluate(node => node.hidden);
   assert.match(mapStatus, /Δεν υπάρχει επαληθευμένη θέση στον χάρτη/);
   assert.equal(markerHidden, true, 'map does not invent a marker for an unverified location');
+
+  // Extra-day rewards that upgrade equipment stay pending until Link owns that item.
+  const extraMilestones = await page.evaluate(() => {
+    const date = '2099-01-01';
+    const owned = JSON.parse(localStorage.getItem('zeldaTravelerUnlockedItems') || '[]')
+      .filter(item => item !== 'Bombs' && item !== 'Bow');
+    localStorage.setItem('zeldaTravelerUnlockedItems', JSON.stringify(owned));
+    const battle = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
+    battle.maxBombs = 10;
+    battle.maxArrows = 30;
+    localStorage.setItem('zeldaTravelerBattleState', JSON.stringify(battle));
+    const counts = [];
+    for (const steps of [5500, 6000, 6500, 7000]) {
+      window.ZeldaDailyBonus.update(date, steps, 5000);
+      counts.push(window.ZeldaDailyBonus.getState()[date].extraStepMilestones.length);
+    }
+    const pending = window.ZeldaDailyBonus.getState()[date];
+    const battlePending = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
+    const waitingCards = document.querySelectorAll('#dailyBonusMilestones .waiting-equipment').length;
+    window.ZeldaTraveler.unlockBossItem('Bombs');
+    const afterBombs = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
+    window.ZeldaTraveler.unlockBossItem('Bow');
+    const afterBow = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
+    window.ZeldaDailyBonus.update(date, 7000, 5000);
+    return {
+      counts, pending, battlePending, waitingCards,
+      afterBombs: afterBombs.maxBombs,
+      afterBow: afterBow.maxArrows,
+      final: window.ZeldaDailyBonus.getState()[date],
+      progress: document.getElementById('dailyBonusExtraProgress')?.textContent,
+      cards: document.querySelectorAll('#dailyBonusMilestones .unlocked').length
+    };
+  });
+  assert.deepEqual(extraMilestones.counts, [1, 2, 3, 4], 'each additional 500 steps reaches one milestone');
+  assert.deepEqual(extraMilestones.pending.extraStepMilestones, [500, 1000, 1500, 2000]);
+  assert.equal(extraMilestones.pending.darkPathStatus, 'resolved', 'the first extra exploration is completed automatically');
+  assert.equal(extraMilestones.battlePending.maxBombs, 10, 'bomb capacity does not upgrade before Bombs are in inventory');
+  assert.equal(extraMilestones.battlePending.maxArrows, 30, 'arrow capacity does not upgrade before Bow is in inventory');
+  assert.equal(extraMilestones.waitingCards, 2, 'bomb and arrow upgrades visibly wait for the required equipment');
+  assert.equal(extraMilestones.afterBombs, 15, 'buying Bombs applies the pending +5 bomb capacity exactly once');
+  assert.equal(extraMilestones.afterBow, 35, 'obtaining Bow applies the pending +5 arrow capacity exactly once');
+  assert.deepEqual(extraMilestones.final.extraStepRewardsApplied, [500, 1000, 1500, 2000]);
+  assert.equal(extraMilestones.progress, '2.000 / 2.000', 'the extra-step counter caps at 2,000');
+  assert.equal(extraMilestones.cards, 4, 'all four extra-step rewards show as completed after prerequisites');
+
+  // Exercise the advisory popup without mutating actual quest progress.
+  await page.evaluate(() => {
+    window.ZeldaTraveler.getSideQuestReminderContext = () => ({
+      ready: true,
+      storyReady: true,
+      activeSideQuest: false,
+      pending: [
+        { id: 'reminder-a', title: 'Piece of Heart', rewards: ['Piece of Heart'] },
+        { id: 'reminder-b', title: 'Bottle', rewards: ['Bottle'] }
+      ]
+    });
+    window.ZeldaSideQuestReminders.refresh();
+  });
+  assert.equal(await page.locator('#sideQuestReminderOverlay').isVisible(), true, 'eligible side quests open the reminder dialog');
+  assert.equal(await page.locator('#sideQuestReminderList li').count(), 2, 'reminder lists the available reward-bearing side quests');
+  await page.locator('#sideQuestReminderLater').click();
+  assert.equal(await page.locator('#sideQuestReminderOverlay').isVisible(), false, 'later closes the reminder');
+  const reminderState = await page.evaluate(() => window.ZeldaSideQuestReminders.getState());
+  assert.ok(Date.parse(reminderState.nextEligibleAt) > Date.now(), 'later stores a future reminder date');
 
   assert.deepEqual(pageErrors, [], `browser runtime errors: ${pageErrors.join('; ')}`);
   console.log('Browser smoke test: route creation, persistence, completion, shop access and honest map marker all passed.');
