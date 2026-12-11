@@ -172,5 +172,7 @@
   }
   if(npcAcceptButton)npcAcceptButton.addEventListener("click",acceptNpcQuest);
   if(enterButton)enterButton.addEventListener("click",enterDarkPath);
+  const initialDate=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+  render(initialDate,dayRecord(initialDate));
   window.ZeldaDailyBonus={update,getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
 })();
