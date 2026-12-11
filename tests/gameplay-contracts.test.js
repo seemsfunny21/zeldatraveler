@@ -882,7 +882,7 @@ test('private Style Lab previews Style 01 and Style 02 only for the authenticate
 test('CSS cleanup preserves the final mobile layout, readable story selection, and fixed settings palette', () => {
   const html=read('index.html');
   const css=read('style.css');
-  assert.match(html,/style\.css\?v=47/);
+  assert.match(html,/style\.css\?v=48/);
   assert.match(css, /\.zt-boot-title\{font:900 clamp\(20px,6vw,25px\)/);
   assert.match(css, /#tab-chronicle \.story-copy,[\s\S]*?user-select:text!important/);
   assert.match(css,/story-choice-confirm-actions button:focus-visible\{outline:2px solid #38220a/);
