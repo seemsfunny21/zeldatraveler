@@ -853,6 +853,7 @@ test('private Style Lab previews Style 01 and Style 02 only for the authenticate
   const account=read('js/account-sync.js');
   const preview=read('js/style-preview.js');
   const styles=read('style-preview.css');
+  const design=read('design-styles.css');
   assert.match(html,/id="ztStyleLab" hidden/);
   assert.match(html,/data-style-preview="style01"/);
   assert.match(html,/data-style-preview="style02"/);
