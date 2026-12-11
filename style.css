@@ -5364,3 +5364,6 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   #dailyBonusPanel .story-choice-btn{min-height:0}
   .story-scene-controls .story-scene-counter{min-width:64px}
 }
+
+.daily-bonus-milestone.waiting-equipment{border-color:rgba(214,176,93,.48);background:rgba(110,80,30,.16)}
+.daily-bonus-milestone.waiting-equipment span{color:#e6c77e}
