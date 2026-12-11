@@ -95,3 +95,35 @@
 #dailyBonusMilestones .daily-bonus-milestone.style-01.waiting-equipment span {
   color: #ffe09a !important;
 }
+
+
+/* STYLE 02 — the gold parchment used by the Chronicle and its two story choices. */
+:root {
+  --style-02-paper: #e3c88e;
+  --style-02-paper-deep: #dfc184;
+  --style-02-card: #ead3a0;
+  --style-02-ink: #30210f;
+  --style-02-border: #c69a43;
+  --style-02-heading: #76501a;
+}
+.style-02 {
+  background: var(--style-02-paper) !important;
+  border: 1px solid var(--style-02-border) !important;
+  border-radius: 9px !important;
+  color: var(--style-02-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 5px 13px rgba(55,34,10,.18) !important;
+}
+.style-02 .style-02-title {
+  color: var(--style-02-heading) !important;
+}
+.style-02 .style-02-card,
+.style-02 .style-02-choice {
+  background: var(--style-02-card) !important;
+  border: 1px solid rgba(131,94,37,.48) !important;
+  border-radius: 9px !important;
+  color: var(--style-02-ink) !important;
+}
+.style-02 .style-02-choice.is-selected {
+  border-color: #547d47 !important;
+  background: linear-gradient(135deg,#dce8c8,var(--style-02-card)) !important;
+}
