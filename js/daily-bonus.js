@@ -1,7 +1,7 @@
 (function(){
   "use strict";
   const KEY="zeldaTravelerDailyAdventureV1";
-  const THRESHOLDS=[15,20,25,40];
+  const EXTRA_STEP_THRESHOLDS=[500,1000,1500,2000];
   const panel=document.getElementById("dailyBonusPanel");
   const milestones=document.getElementById("dailyBonusMilestones");
   const summary=document.getElementById("dailyBonusSummary");
@@ -17,30 +17,40 @@
     if(typeof queueGameStateSave==="function")queueGameStateSave();
   }
   function dayRecord(date){
-    if(!dailyAdventureState[date])dailyAdventureState[date]={earnedSteps:0,goalSteps:5000,bonusPercent:0,unlockedMilestones:[],darkPathStatus:"locked",darkPathResult:""};
-    return dailyAdventureState[date];
+    if(!dailyAdventureState[date])dailyAdventureState[date]={earnedSteps:0,goalSteps:5000,bonusPercent:0,unlockedMilestones:[],extraStepMilestones:[],darkPathStatus:"locked",darkPathResult:""};
+    const record=dailyAdventureState[date];
+    if(!Array.isArray(record.extraStepMilestones))record.extraStepMilestones=[];
+    return record;
   }
   function render(date,record){
     if(!panel||!milestones)return;
     panel.hidden=false;
     const extra=Math.max(0,record.earnedSteps-record.goalSteps);
-    summary.textContent="Σήμερα: "+record.earnedSteps.toLocaleString("el-GR")+" / "+record.goalSteps.toLocaleString("el-GR")+" βήματα στόχου · "+extra.toLocaleString("el-GR")+" επιπλέον βήματα. Τα βήματα δεν αφαιρούνται ποτέ από την κύρια πρόοδο.";
-    milestones.innerHTML=THRESHOLDS.map(value=>{
-      const unlocked=record.unlockedMilestones.includes(value);
-      const reward=({15:"Σκοτεινό μονοπάτι",20:"Χωρητικότητα βομβών +5",25:"Χωρητικότητα βελών +5",40:"Traveler's Charm · έως βαθμίδα 3"})[value];
-      return '<div class="daily-bonus-milestone'+(unlocked?' unlocked':'')+'"><strong>+'+value+'%</strong><span>'+(unlocked?'Ξεκλειδώθηκε':'Ορόσημο')+'</span><small>'+reward+'</small></div>';
+    const shown=Math.min(2000,extra);
+    const progressLabel=document.getElementById("dailyBonusExtraProgress");
+    const progressFill=document.getElementById("dailyBonusExtraFill");
+    if(progressLabel)progressLabel.textContent=shown.toLocaleString("el-GR")+" / 2.000";
+    if(progressFill)progressFill.style.width=(shown/2000*100)+"%";
+    summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν αυτόματα μία πρόσθετη αναζήτηση ή αναβάθμιση. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας.";
+    const rewards={
+      500:"Αυτόματη εξερεύνηση · κρυφό εύρημα",
+      1000:"Χωρητικότητα βομβών +5",
+      1500:"Χωρητικότητα βελών +5",
+      2000:"Traveler's Charm · αναβάθμιση"
+    };
+    milestones.innerHTML=EXTRA_STEP_THRESHOLDS.map(value=>{
+      const unlocked=record.extraStepMilestones.includes(value);
+      return '<div class="daily-bonus-milestone'+(unlocked?' unlocked':'')+'"><strong>'+value.toLocaleString("el-GR")+' βήματα</strong><span>'+(unlocked?'Ολοκληρώθηκε':'Κλειδωμένο')+'</span><small>'+rewards[value]+'</small></div>';
     }).join("");
-    const available=record.darkPathStatus==="available";
-    offer.hidden=!available;
+    if(offer)offer.hidden=true;
     if(record.darkPathStatus==="resolved"){
-      offer.hidden=true;
       resultLine.hidden=false;
       resultLine.textContent=record.darkPathResult;
     }else{
       resultLine.hidden=true;
       resultLine.textContent="";
     }
-    if(enterButton)enterButton.disabled=!available;
+    if(enterButton)enterButton.disabled=true;
     const npcQuest=worldTravelState?.npcSideQuest;
     if(npcOffer){
       npcOffer.hidden=!(npcQuest&&["offered","accepted"].includes(npcQuest.status));
@@ -57,18 +67,18 @@
     const nextEarned=Math.max(record.earnedSteps,earned);
     if(nextEarned!==record.earnedSteps){record.earnedSteps=nextEarned;changed=true;}
     if(record.goalSteps!==goal){record.goalSteps=goal;changed=true;}
-    const nextBonus=Math.max(0,Math.round((record.earnedSteps/goal-1)*100));
-    if(record.bonusPercent!==nextBonus){record.bonusPercent=nextBonus;changed=true;}
-    const newlyUnlocked=THRESHOLDS.filter(value=>record.bonusPercent>=value&&!record.unlockedMilestones.includes(value));
-    const unlocked=THRESHOLDS.filter(value=>record.bonusPercent>=value);
-    const nextMilestones=[...new Set([...record.unlockedMilestones,...unlocked])];
-    if(nextMilestones.length!==record.unlockedMilestones.length){record.unlockedMilestones=nextMilestones;changed=true;}
+    const extraSteps=Math.max(0,record.earnedSteps-record.goalSteps);
+    const newlyUnlocked=EXTRA_STEP_THRESHOLDS.filter(value=>extraSteps>=value&&!record.extraStepMilestones.includes(value));
+    const nextMilestones=[...new Set([...record.extraStepMilestones,...EXTRA_STEP_THRESHOLDS.filter(value=>extraSteps>=value)])];
+    if(nextMilestones.length!==record.extraStepMilestones.length){record.extraStepMilestones=nextMilestones;changed=true;}
     for(const milestone of newlyUnlocked){
-      if(milestone===20){
+      if(milestone===500){
+        if(record.darkPathStatus==="locked")record.darkPathStatus="available";
+      }else if(milestone===1000){
         battleState.maxBombs=Math.min(50,(Number(battleState.maxBombs)||10)+5);
-      }else if(milestone===25){
+      }else if(milestone===1500){
         battleState.maxArrows=Math.min(70,(Number(battleState.maxArrows)||30)+5);
-      }else if(milestone===40){
+      }else if(milestone===2000){
         const charm=bonusEquipmentState.travelers_charm;
         if(!charm||Number(charm.tier||0)<=0){
           window.ZeldaEquipment?.registerUpgrade("travelers_charm",{name:"Traveler's Charm",tier:1,durability:100,wearPercentPerInactiveDay:5,lastGoalDate:date,lastProcessedDate:date});
@@ -84,13 +94,13 @@
       }
       changed=true;
     }
-    if(newlyUnlocked.length&&typeof saveBattleState==="function")saveBattleState();
-    if(record.bonusPercent>=15&&record.darkPathStatus==="locked"){record.darkPathStatus="available";changed=true;}
+    if(newlyUnlocked.some(value=>value>=1000)&&typeof saveBattleState==="function")saveBattleState();
     if(changed)save();
+    if(newlyUnlocked.includes(500)&&record.darkPathStatus==="available")enterDarkPath(date);
     render(date,record);
   }
-  function enterDarkPath(){
-    const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+  function enterDarkPath(dateOverride){
+    const date=validDate(dateOverride)?dateOverride:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10));
     const record=dailyAdventureState[date];
     if(!record||record.darkPathStatus!=="available")return;
     const restored=window.ZeldaEquipment&&typeof window.ZeldaEquipment.restoreLowestDurability==="function"
