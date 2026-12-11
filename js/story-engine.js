@@ -130,9 +130,11 @@
     const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
     closeStoryChoiceDialog();
     const needsSideQuest=!!selectedOption?.requires_side_quest||/side\\s*quest/i.test(String(selectedOption?.text||""));
-    storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending":choiceId;
+    const allowedSideQuestIds=Array.isArray(selectedOption?.side_quest_ids)?selectedOption.side_quest_ids:[];
+    storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending"+(allowedSideQuestIds.length?":"+allowedSideQuestIds.join("|"):""):choiceId;
     if(needsSideQuest&&activeSideQuestType&&activeSideQuestId){
-      storyChoiceSelections[sceneId]+=":"+String(activeSideQuestType)+":"+String(activeSideQuestId);
+      const bound=window.ZeldaTraveler?.bindPendingStoryChoice?.(storyChoiceSelections[sceneId],activeSideQuestType,activeSideQuestId);
+      if(bound)storyChoiceSelections[sceneId]=bound;
     }
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     queueGameStateSave();
@@ -666,7 +668,24 @@
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
-        const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),text:cleanStoryChoiceText(match[1]),requires_side_quest:/\(Side Quest\)/i.test(match[1])}));
+        const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>{
+          const rawChoice=match[1],choiceText=cleanStoryChoiceText(rawChoice),lower=rawChoice.toLocaleLowerCase("el");
+          let sideQuestIds=[];
+          if(/γέρο|old man|magic mirror|μαγικό κάτοπτρο/.test(lower))sideQuestIds=["checklist~quest_old_man_route"];
+          else if(/flute boy|φλογέρα/.test(lower))sideQuestIds=["checklist~quest_flute_boy"];
+          else if(/quake fish|quake medallion|σεισμού/.test(lower))sideQuestIds=["checklist~medallion_quake"];
+          else if(/ether|αιθέρα/.test(lower))sideQuestIds=["checklist~medallion_ether"];
+          else if(/silver arrows|ασημένια βέλη/.test(lower))sideQuestIds=["checklist~quest_super_bomb","checklist~upgrade_silver_arrows"];
+          else if(/golden sword|χρυσό σπαθί/.test(lower))sideQuestIds=["checklist~upgrade_sword_golden"];
+          else if(/pegasus boots|μπότες του πήγασου/.test(lower))sideQuestIds=["checklist~item_pegasus_boots"];
+          else if(/μπουκάλι|bottle/.test(lower))sideQuestIds=["mission~ch01_step_14","checklist~bottle_01","checklist~bottle_02"];
+          else if(/εφόδια|supplies/.test(lower))sideQuestIds=["mission~ch01_step_15"];
+          else if(/κόκκαλα|bones|έρημ/.test(lower))sideQuestIds=["checklist~heart_06","checklist~heart_07"];
+          else if(/βάλτου|swamp/.test(lower))sideQuestIds=["checklist~heart_05"];
+          else if(/παγωμένες όχθες|ice lake/.test(lower))sideQuestIds=["checklist~heart_13"];
+          else if(/κρανία|skulls/.test(lower))sideQuestIds=["checklist~heart_17"];
+          return {id:String(choiceIndex+1),text:choiceText,requires_side_quest:/\(Side Quest\)/i.test(rawChoice),side_quest_ids:sideQuestIds};
+        });
         const narrativeText=choiceMatch?rawSectionText.slice(0,choiceMatch.index).trim():rawSectionText;
         const scene={
           id:"book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(index+1).padStart(2,"0"),
