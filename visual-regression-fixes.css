@@ -1,12 +1,7 @@
 /* Targeted visual regression fixes: keep the original palette and layout. */
 
-/* The source inventory artwork already contains every item. Hide only the
-   extra SVG overlay layer; keep the artwork, unlock state and item cards. */
-#inventoryArtLights .inventory-art-item {
-  display: none !important;
-}
-
-
+/* The inventory board is intentionally blank; unlocked SVG item icons are
+   rendered by the game state layer. Locked items have no visible artwork. */
 /* SETTINGS: symmetric controls and consistent hit areas. */
 #tab-settings .reader-choice-buttons {
   display: grid !important;
