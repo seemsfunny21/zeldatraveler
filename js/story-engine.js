@@ -639,7 +639,7 @@
       .filter(item=>/^Ενότητα\s+\d+\.\d+:/i.test(item.line));
     const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["blind"],11:["kholdstare"],12:["vitreous"],13:["trinexx"],14:["agahnim_2","ganon"]};
     const rewardsBySection={
-      "1.1":["Lantern"],"1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.5":["Big Key"],"1.6":["Zelda rescued"],
+      "1.1":["Lantern"],"1.3":["Fighter's Sword","Fighter's Shield","Dungeon Map","Small Keys"],"1.4":["Boomerang"],"1.5":["Big Key"],"1.6":["Zelda rescued"],
       "2.3":["Bow"],"2.4":["Eastern Palace Big Key"],"2.5":["Pendant of Courage","Pegasus Boots","Heart Container"],
       "3.1":["Book of Mudora"],"3.3":["Power Glove"],"3.4":["Desert Palace Big Key"],"3.5":["Pendant of Power","Heart Container"],
       "4.3":["Moon Pearl"],"4.4":["Tower of Hera Big Key"],"4.5":["Pendant of Wisdom","Heart Container"],
@@ -647,7 +647,7 @@
       "7.3":["Magic Hammer"],"7.4":["Palace of Darkness Big Key"],"7.5":["Crystal 1","Heart Container"],"8.3":["Hookshot"],"8.4":["Swamp Palace Big Key"],"8.5":["Crystal 2","Heart Container"],
       "9.3":["Fire Rod"],"9.4":["Skull Woods Big Key"],"9.5":["Crystal 3","Heart Container"],"10.3":["Titan's Mitt"],"10.4":["Thieves' Town Big Key"],"10.5":["Crystal 4","Heart Container"],
       "11.3":["Blue Mail"],"11.4":["Ice Palace Big Key"],"11.5":["Crystal 5","Heart Container"],"12.3":["Cane of Somaria"],"12.4":["Misery Mire Big Key"],"12.5":["Crystal 6","Heart Container"],
-      "13.3":["Mirror Shield"],"13.4":["Turtle Rock Big Key"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.3":["Red Mail"],"14.4":["Ganon's Tower Big Key"],"14.5":["The End"]
+      "13.3":["Mirror Shield"],"13.4":["Turtle Rock Big Key"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.3":["Red Mail"],"14.4":["Ganon's Tower Big Key"],"14.5":["The End","Triforce"]
     };
     const chapterOneImages={1:"images/chapter-01/1.png",2:"images/chapter-01/2.png",3:"images/chapter-01/3.png",4:"images/chapter-01/6.png",5:"images/chapter-01/8.png",6:"images/chapter-01/7.png"};
     const chapters=[];
