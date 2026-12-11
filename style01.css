@@ -508,3 +508,325 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: auto; acc
 #ztStylePreview, #ztStylePreviewContent, #ztStylePreviewCaption {
   color: var(--style-01-text);
 }
+
+/* Map footer: restore the classic dark-wood frame with green progress meters. */
+.app-shell .stats-ribbon.combined-stats-ribbon {
+  background: linear-gradient(180deg,#3c2912 0%,#241709 58%,#170e05 100%) !important;
+  border: 2.5px solid #c8963e !important;
+  color: #fff6df !important;
+  padding: 9px 11px !important;
+  margin: 8px 0 10px !important;
+  box-shadow: 0 5px 13px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,245,205,.12) !important;
+}
+
+.app-shell .combined-stats-ribbon .campaign-progress {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(200,150,62,.3) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #f7e4b4 !important;
+  padding: 8px 2px 6px !important;
+  margin: 0 !important;
+}
+
+.app-shell .combined-stats-ribbon .campaign-progress-day {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(215,156,53,.24) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #f7e4b4 !important;
+  padding: 8px 2px 2px !important;
+  margin: 0 !important;
+}
+
+.app-shell .combined-stats-ribbon .campaign-progress-head {
+  color: #f7d889 !important;
+}
+.app-shell .combined-stats-ribbon .campaign-progress-head strong,
+.app-shell .combined-stats-ribbon .campaign-progress-day .campaign-progress-head strong {
+  color: #e7ce94 !important;
+}
+.app-shell .combined-stats-ribbon .campaign-progress-head span {
+  color: #fff8df !important;
+}
+.app-shell .combined-stats-ribbon .campaign-progress-day .campaign-progress-head span {
+  color: #fff1c8 !important;
+}
+.app-shell .combined-stats-ribbon .stat-big {
+  color: #fff !important;
+}
+
+.app-shell .combined-stats-ribbon .campaign-progress-track span {
+  background: linear-gradient(90deg,#2c8a60 0%,#72efdd 100%) !important;
+  box-shadow: 0 0 8px rgba(114,239,221,.25) !important;
+}
+.app-shell .combined-stats-ribbon .campaign-progress-day .campaign-progress-track span {
+  background: linear-gradient(90deg,#79a96c 0%,#c5dc8a 100%) !important;
+  box-shadow: 0 0 7px rgba(197,220,138,.2) !important;
+}
+
+@media (max-width: 640px) {
+  .app-shell .stats-ribbon.combined-stats-ribbon {
+    padding: 7px 8px !important;
+    margin: 6px 0 8px !important;
+  }
+  .app-shell .combined-stats-ribbon .campaign-progress,
+  .app-shell .combined-stats-ribbon .campaign-progress-day {
+    padding: 7px 1px 5px !important;
+  }
+}
+
+/* UNIFIED PALETTE — gold page backdrop, dark-brown panels, cream text, green progress. */
+:root {
+  --style-01-background: linear-gradient(180deg,#3c2912 0%,#241709 58%,#170e05 100%);
+  --style-01-border: #c8963e;
+  --style-01-text: #fff6df;
+  --style-01-muted-text: #e6cfa3;
+  --style-01-shadow: 0 5px 13px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,245,205,.12);
+  --style-01-gold: #f7d889;
+  --style-01-gold-bright: #ffe4a0;
+  --style-01-deep: #170e05;
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(239,190,92,.24), transparent 55%),
+    linear-gradient(180deg,#6a4928 0%,#4b311b 46%,#2b1a0e 100%) !important;
+}
+.app-shell {
+  background: linear-gradient(180deg,rgba(91,61,32,.88),rgba(55,34,17,.96)) !important;
+  border-color: #d3a34d !important;
+}
+/* All major cards and panels share the same dark-brown surface. */
+.app-shell :is(
+  .parchment-panel,.emblem-plaque,.subtitle-box,.quest-banner,
+  .world-travel-panel,.travel-encounter-card,.map-viewport,.stats-ribbon,
+  .campaign-progress,.campaign-progress-day,.story-scene-card,
+  .story-chapter-summary,.story-objective-panel,.chapter-access-gate,
+  .mission-chapter,.mission-section,.boss-panel,.step-gate,
+  .daily-bonus-panel,.story-choices-panel,.inventory-art-board,
+  .inventory-item-card,.town-services-panel,.town-service-card,
+  .bonus-equipment-panel,.sidequest-card,.mission-box,
+  .zelda-account-panel,.account-intro-card,.zelda-account-active,
+  .reader-settings-panel,.reader-preview-page,.zt-style-lab,
+  .zt-style-preview-card,.welcome-card,.item-detail-panel,
+  .account-dialog-panel,.zelda-register-dialog,.zt-action-confirm-card,
+  .sidequest-reminder-card,.story-choice-confirm-panel
+) {
+  background: linear-gradient(180deg,#3c2912 0%,#241709 58%,#170e05 100%) !important;
+  border-color: #c8963e !important;
+  color: #fff6df !important;
+  box-shadow: 0 5px 13px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,245,205,.12) !important;
+}
+.app-shell :is(
+  .parchment-panel,.emblem-plaque,.subtitle-box,.quest-banner,
+  .world-travel-panel,.travel-encounter-card,.story-scene-card,
+  .story-chapter-summary,.story-objective-panel,.chapter-access-gate,
+  .mission-chapter,.mission-section,.boss-panel,.step-gate,
+  .daily-bonus-panel,.story-choices-panel,.inventory-art-board,
+  .inventory-item-card,.town-services-panel,.town-service-card,
+  .bonus-equipment-panel,.sidequest-card,.mission-box,
+  .zelda-account-panel,.account-intro-card,.zelda-account-active,
+  .reader-settings-panel,.reader-preview-page,.zt-style-lab,
+  .zt-style-preview-card,.welcome-card,.item-detail-panel,
+  .account-dialog-panel,.zelda-register-dialog,.zt-action-confirm-card,
+  .sidequest-reminder-card,.story-choice-confirm-panel
+) :is(h1,h2,h3,h4,.campaign-progress-head,.mission-section-heading,
+      .sidequest-card-head,.inventory-item-name,.town-services-heading,
+      .reader-choice-label,.item-detail-heading) {
+  color: #f7d889 !important;
+}
+.app-shell :is(
+  .parchment-panel,.emblem-plaque,.subtitle-box,.quest-banner,
+  .world-travel-panel,.travel-encounter-card,.story-scene-card,
+  .story-chapter-summary,.story-objective-panel,.chapter-access-gate,
+  .mission-chapter,.mission-section,.boss-panel,.step-gate,
+  .daily-bonus-panel,.story-choices-panel,.inventory-art-board,
+  .inventory-item-card,.town-services-panel,.town-service-card,
+  .bonus-equipment-panel,.sidequest-card,.mission-box,
+  .zelda-account-panel,.account-intro-card,.zelda-account-active,
+  .reader-settings-panel,.reader-preview-page,.zt-style-lab,
+  .zt-style-preview-card,.welcome-card,.item-detail-panel,
+  .account-dialog-panel,.zelda-register-dialog,.zt-action-confirm-card,
+  .sidequest-reminder-card,.story-choice-confirm-panel
+) :is(p,span,label,strong,small,li) { color: #fff6df; }
+
+/* Nested information tiles are a subtle inset brown, not a second theme. */
+.app-shell :is(.stat-cell,.world-travel-progress,.travel-encounter-result,
+  .boss-message,.town-services-message,.dark-path-result,.dark-path-npc-offer,
+  .story-scene-image,.sidequest-reminder-list li,.reader-choice-group,
+  .reader-setting-row,.account-legacy-fields,.boss-prep,.boss-stat-row) {
+  background: rgba(0,0,0,.22) !important;
+  border-color: rgba(200,150,62,.48) !important;
+  color: #fff1c8 !important;
+}
+.app-shell :is(.campaign-progress-head,.daily-bonus-heading,
+  .daily-bonus-extra-head,.boss-panel-head,.zelda-account-heading,
+  .reader-settings-heading) { color: #f7d889 !important; }
+.app-shell :is(.stat-big,.campaign-progress-head span,
+  .campaign-progress-day .campaign-progress-head span,
+  .boss-probability-value,.step-gate-number) { color: #fff !important; }
+
+/* Green/turquoise progress bars throughout the app. */
+.app-shell :is(.campaign-progress-track span,.daily-bonus-extra-track span,
+  .boss-probability-fill,.zt-boot-track span) {
+  background: linear-gradient(90deg,#2c8a60 0%,#72efdd 100%) !important;
+  box-shadow: 0 0 8px rgba(114,239,221,.25) !important;
+}
+.app-shell .campaign-progress-day .campaign-progress-track span,
+.app-shell .daily-bonus-milestone-progress span {
+  background: linear-gradient(90deg,#79a96c 0%,#c5dc8a 100%) !important;
+}
+
+/* Controls, choice cards and navigation share the same dark wood and gold. */
+.app-shell :is(button,.nav-btn,.story-choice-btn,.side-quest-action,
+  .town-service-use,.boss-action-btn,.account-action-primary,
+  .account-action-secondary,.zelda-wizard-primary,.zelda-wizard-secondary,
+  .account-dialog-primary,.account-dialog-secondary,
+  .story-choice-confirm-yes,.story-choice-confirm-cancel,
+  .sidequest-reminder-primary,.sidequest-reminder-secondary,
+  .zt-preview-choice-list button) {
+  background: linear-gradient(180deg,#3c2912 0%,#241709 100%) !important;
+  border-color: #c8963e !important;
+  color: #fff6df !important;
+}
+.app-shell :is(button.primary,.primary,.account-action-primary,
+  .account-dialog-primary,.zelda-wizard-primary,
+  .story-choice-confirm-yes,.sidequest-reminder-primary) {
+  background: linear-gradient(180deg,#4b6d45 0%,#263d35 100%) !important;
+  border-color: #c8963e !important;
+  color: #fff6df !important;
+}
+.app-shell :is(input,select,textarea) {
+  background: linear-gradient(180deg,#2b1a0e 0%,#170e05 100%) !important;
+  border-color: #c8963e !important;
+  color: #fff6df !important;
+}
+.app-shell .bottom-nav-wrap {
+  background: linear-gradient(180deg,rgba(75,49,27,.94),#2b1a0e) !important;
+}
+.app-shell .nav-btn.active,.app-shell .nav-btn[aria-current="page"] {
+  background: linear-gradient(180deg,#4b6d45 0%,#263d35 100%) !important;
+  border-color: #ffe4a0 !important;
+  color: #fff6df !important;
+}
+.app-shell :is(.story-scene-caption,.story-scene-location,.story-scene-counter,
+  .mission-section-content,.mission-section-story,.mission-intro-copy,
+  .sidequest-route,.sidequest-travel-note,.sidequest-requirements,
+  .sidequest-current-location,.inventory-item-state,.town-services-stock,
+  .account-dialog-lead,.reader-preview-caption,.zt-style-lab-note,
+  .settings-info-copy,.settings-info-compact) { color: #e6cfa3 !important; }
+
+
+/* RESPONSIVE FIT — fluid sizing instead of scaling the whole interface.
+   Keeps controls readable while reducing oversized spacing on compact phones. */
+:root {
+  --zt-screen-gutter: clamp(5px, 1.8vw, 12px);
+  --zt-panel-gap: clamp(6px, 1.7vw, 12px);
+  --zt-panel-padding: clamp(7px, 1.8vw, 13px);
+  --zt-control-height: clamp(36px, 5.2vh, 42px);
+}
+html, body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+body {
+  padding: var(--zt-screen-gutter) var(--zt-screen-gutter)
+    calc(clamp(76px, 10vh, 92px) + env(safe-area-inset-bottom));
+  font-size: clamp(13px, 1.7vw, 15px);
+  line-height: 1.45;
+}
+.app-shell {
+  width: min(100%, 980px);
+  min-width: 0;
+  padding: var(--zt-panel-padding);
+}
+.app-shell :is(section, article, .parchment-panel, .mission-chapter,
+  .mission-section, .mission-box, .sidequest-card, .inventory-item-card,
+  .town-service-card, .story-scene-card, .story-chapter-summary,
+  .story-objective-panel, .chapter-access-gate, .boss-panel,
+  .step-gate, .daily-bonus-panel, .story-choices-panel,
+  .world-travel-panel, .travel-encounter-card, .stats-ribbon,
+  .campaign-progress, .zelda-account-panel, .reader-settings-panel,
+  .zt-style-lab) {
+  min-width: 0;
+  max-width: 100%;
+}
+.app-shell :is(button, input, select, textarea) {
+  max-width: 100%;
+  min-height: var(--zt-control-height);
+}
+.app-shell :is(p, h1, h2, h3, h4, label, strong, span, small) {
+  overflow-wrap: anywhere;
+}
+.map-viewport {
+  min-height: clamp(145px, 42vw, 280px);
+  max-height: min(56svh, 440px);
+  aspect-ratio: 1.1 / 1;
+}
+.map-viewport img.world-map-img,
+.map-viewport canvas.world-map-img {
+  min-height: 0;
+}
+.bottom-nav-wrap {
+  padding-bottom: max(5px, env(safe-area-inset-bottom));
+}
+.bottom-nav {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-width: 0;
+}
+.nav-btn {
+  min-width: 0;
+  min-height: clamp(40px, 6vh, 48px);
+  padding: 4px 1px;
+  font-size: clamp(.55rem, 2.2vw, .68rem);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  body {
+    padding: 5px 5px calc(72px + env(safe-area-inset-bottom));
+    font-size: 13px;
+  }
+  .app-shell { padding: 6px; border-width: 1px; border-radius: 9px; }
+  .top-header { gap: 5px; margin-bottom: 6px; }
+  .emblem-plaque, .subtitle-box {
+    min-height: 68px;
+    padding: 6px;
+  }
+  .subtitle-box { padding-right: 30px; }
+  .fairy-orb { width: 25px; right: 4px; }
+  .parchment-panel,
+  .app-shell :is(.quest-banner,.world-travel-panel,.travel-encounter-card,
+    .stats-ribbon,.campaign-progress,.story-scene-card,.story-chapter-summary,
+    .story-objective-panel,.chapter-access-gate,.boss-panel,.step-gate,
+    .daily-bonus-panel,.story-choices-panel,.town-services-panel,
+    .bonus-equipment-panel,.zelda-account-panel,.reader-settings-panel,
+    .zt-style-lab) { padding: 7px; margin-bottom: 7px; }
+  .tab-view > :is(section,.quest-banner) { margin-bottom: 7px; }
+  .map-viewport { min-height: 138px; max-height: 42svh; }
+  .stats-main-row { gap: 4px; }
+  .stat-cell { padding: 5px 2px; }
+  .stat-big { font-size: clamp(1rem, 4.3vw, 1.3rem); }
+  .inventory-item-grid, .town-services-grid,
+  .daily-bonus-milestones { gap: 5px; }
+  .app-shell :is(button,.nav-btn) { padding-inline: 5px; }
+  .bottom-nav-wrap { margin-top: 7px; }
+  .bottom-nav { gap: 2px; padding: 3px; }
+  .nav-btn { min-height: 39px; font-size: .55rem; }
+  .nav-icon { font-size: .9rem; }
+}
+@media (max-height: 700px) and (max-width: 900px) {
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .emblem-plaque, .subtitle-box { min-height: 62px; }
+  .map-viewport { min-height: 125px; max-height: 38svh; }
+  .bottom-nav-wrap { margin-top: 6px; }
+  .nav-btn { min-height: 37px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .top-header { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map-viewport { min-height: 110px; max-height: 48svh; aspect-ratio: 2.1 / 1; }
+  .bottom-nav-wrap { position: sticky; }
+}
