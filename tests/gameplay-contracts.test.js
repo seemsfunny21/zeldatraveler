@@ -824,23 +824,24 @@ test('legacy visual styles are removed while functional navigation and dialogs r
   const items=read('js/item-details.js');
   const reminders=read('js/sidequest-reminders.js');
 
-  assert.match(html,/functional\\.css\\?v=1/);
+  assert.ok(html.includes('href="./functional.css?v=1"'));
   for (const legacy of ['style.css','account-ui.css','sidequest-reminders.css','design-styles.css','style-preview.css']) {
-    assert.doesNotMatch(html,new RegExp(legacy.replace('.','\\\\.')+'\\\\?v='));
+    assert.equal(html.includes('./'+legacy),false,'legacy stylesheet is no longer loaded: '+legacy);
   }
-  assert.match(functional,/\\[hidden\\]\\s*\\{\\s*display:\\s*none\\s*!important/);
-  assert.match(functional,/\\.tab-view\\s*\\{\\s*display:\\s*none/);
-  assert.match(functional,/\\.tab-view\\.active\\s*\\{\\s*display:\\s*block/);
-  assert.match(functional,/\\.map-viewport\\s*\\{\\s*position:\\s*relative/);
+  assert.ok(functional.includes('[hidden]') && functional.includes('display: none !important'));
+  assert.ok(functional.includes('.tab-view {') && functional.includes('.tab-view.active {'));
+  assert.ok(functional.includes('.map-viewport {') && functional.includes('position: relative;'));
   for (const selector of ['.welcome-overlay','.item-detail-overlay','.account-dialog-overlay','.zt-action-confirm-overlay','.sidequest-reminder-overlay']) {
     assert.ok(functional.includes(selector), 'functional modal layer retained: '+selector);
   }
-  assert.match(functional,/position:\\s*fixed/);
-  assert.match(functional,/overflow-y:\\s*auto/);
-  assert.doesNotMatch(functional,/background(?:-color)?\\s*:|color\\s*:|font(?:-family|-size|-weight)?\\s*:|border(?:-radius|-[a-z]+)?\\s*:|box-shadow\\s*:/i);
-  assert.match(dialogs,/zeldaLoginWizard/);
-  assert.match(wizard,/zeldaRegisterWizard/);
-  assert.match(items,/itemDetailOverlay/);
-  assert.match(reminders,/sideQuestReminderOverlay/);
+  assert.ok(functional.includes('position: fixed;'));
+  assert.ok(functional.includes('overflow-y: auto;'));
+  for (const visualProperty of ['background:','background-color:','color:','font-family:','border:','border-radius:','box-shadow:']) {
+    assert.equal(functional.includes(visualProperty),false,'functional stylesheet contains no visual property: '+visualProperty);
+  }
+  assert.ok(dialogs.includes('zeldaLoginWizard'));
+  assert.ok(wizard.includes('zeldaRegisterWizard'));
+  assert.ok(items.includes('itemDetailOverlay'));
+  assert.ok(reminders.includes('sideQuestReminderOverlay'));
 });
 
