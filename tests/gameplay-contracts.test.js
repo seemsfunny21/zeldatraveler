@@ -879,3 +879,18 @@ test('Style 01 uses fluid screen-fit sizing on narrow and short mobile viewports
   assert.match(css, /min-height:\s*clamp\(145px,\s*42vw,\s*280px\)/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
 });
+
+
+test('map page places the map first, progress second and optional travel controls last', () => {
+  const html = read('index.html');
+  const css = read('style01.css');
+  const map = html.slice(html.indexOf('id="tab-map"'), html.indexOf('id="tab-chronicle"'));
+  assert.ok(map.indexOf('id="mapPositionStatus"') < map.indexOf('id="worldTravelPanel"'));
+  assert.ok(map.indexOf('id="worldTravelPanel"') < map.indexOf('id="mapViewport"'));
+  assert.ok(map.indexOf('id="mapViewport"') < map.indexOf('class="stats-ribbon combined-stats-ribbon"'));
+  assert.match(css, /#tab-map\.active\s*\{[\s\S]*?grid-template-areas:[\s\S]*?"position"[\s\S]*?"worldmap"[\s\S]*?"progress"[\s\S]*?"travel"/);
+  assert.match(css, /#tab-map > \.parchment-panel\s*\{\s*grid-area:\s*worldmap/);
+  assert.match(css, /aspect-ratio:\s*16\s*\/\s*9/);
+  assert.match(css, /max-height:\s*clamp\(145px, 34svh, 270px\)/);
+  assert.match(html, /style01\.css\?v=2/);
+});
