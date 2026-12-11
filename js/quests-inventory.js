@@ -234,6 +234,12 @@
   }
   window.ZeldaTraveler=window.ZeldaTraveler||{};
   window.ZeldaTraveler.bindPendingStoryChoice=bindPendingStoryChoiceToSideQuest;
+  window.ZeldaTraveler.isSideQuestCompleted=function(key){
+    const parts=String(key||"").split("~");
+    if(parts.length!==2)return false;
+    const [type,id]=parts;
+    return type==="mission"?completedMissionSteps.has(id):type==="checklist"?completedOptionalSteps.has(id):type==="event"?completedStoryEvents.has(id):false;
+  };
   function startSideQuest(type,id) {
     const item=findSideQuest(type,id);
     if(!item||!["mission","checklist","event"].includes(type))return false;
