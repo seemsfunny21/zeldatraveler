@@ -156,7 +156,7 @@
               <p id="storyChapterSummary"></p>
             </section>
             <p id="storyLine1" class="story-narrative">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
-            <section class="story-choices-panel" id="storyChoicesPanel" hidden aria-label="Επιλογές για τον Link"></section>
+            <button type="button" class="story-choice-navigation" id="storyChoicesOpenMissions" hidden>Πάτησε εδώ για να επιλέξεις πώς θα συνεχίσει ο Link τον δρόμο του <span aria-hidden="true">→</span></button>
             <div class="story-objective-panel" id="storyObjectivePanel" hidden>
               <span class="story-objective-label">ΣΤΟΧΟΣ ΣΚΗΝΗΣ</span>
               <p id="storyLine2"></p>
@@ -182,7 +182,7 @@
 
       <div class="story-scene-controls">
         <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
-        <span id="storySceneCounter">Ενότητα 1 / 1</span>
+        <span id="storySceneCounter" class="story-scene-counter"><span id="storySceneSectionLabel">Ενότητα 1</span><strong id="storySceneSectionCount">1/1</strong></span>
         <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
       </div>
 
@@ -255,15 +255,16 @@
       </section>
       <section class="daily-bonus-panel" id="dailyBonusPanel" hidden aria-live="polite">
         <div class="daily-bonus-heading">
-          <div><span class="daily-bonus-eyebrow">ΕΠΙΠΛΕΟΝ ΠΡΟΚΛΗΣΗ</span><h3>Μονοπάτια πέρα από τον στόχο</h3></div>
+          <div><span class="daily-bonus-eyebrow">ΕΠΙΛΟΓΗ ΠΟΡΕΙΑΣ</span><h3>Πώς θα συνεχίσει ο Link;</h3></div>
           <span class="daily-bonus-symbol" aria-hidden="true">✦</span>
         </div>
-        <p class="daily-bonus-summary" id="dailyBonusSummary">Τα επιπλέον βήματα ξεκλειδώνουν προαιρετικά ορόσημα χωρίς να αφαιρούνται από την πρόοδο της κύριας ιστορίας.</p>
-        <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
-        <div class="dark-path-offer" id="darkPathOffer" hidden>
-          <div class="dark-path-copy"><strong>Το σκοτεινό μονοπάτι</strong><p id="darkPathDescription">Ένα κρυφό πέρασμα εμφανίστηκε πέρα από τον ημερήσιο στόχο.</p></div>
-          <button type="button" id="darkPathEnterBtn">ΑΚΟΛΟΥΘΗΣΕ ΤΟ ΜΟΝΟΠΑΤΙ</button>
+        <section class="story-choices-panel" id="storyChoicesPanel" hidden aria-label="Επιλογές για τον Link"></section>
+        <div class="daily-bonus-extra-progress">
+          <div class="daily-bonus-extra-head"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ</strong><span id="dailyBonusExtraProgress">0 / 2.000</span></div>
+          <div class="daily-bonus-extra-track"><span id="dailyBonusExtraFill"></span></div>
         </div>
+        <p class="daily-bonus-summary" id="dailyBonusSummary">Κάθε 500 επιπλέον βήματα ξεκλειδώνουν αυτόματα μία πρόσθετη αναζήτηση ή αναβάθμιση.</p>
+        <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
         <p class="dark-path-result" id="darkPathResult" hidden></p>
         <div class="dark-path-npc-offer" id="darkPathNpcOffer" hidden>
           <strong>Αποστολή από έναν ταξιδιώτη</strong>
