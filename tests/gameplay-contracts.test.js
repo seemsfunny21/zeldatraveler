@@ -831,3 +831,18 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   assert.match(bonus,/daily-bonus-milestone style-01/);
   assert.match(html,/daily-bonus-extra-progress style-01/);
 });
+
+test('extra-step reward card status and reward text stay readable on the wood background', () => {
+  const styles = read('design-styles.css');
+  const html = read('index.html');
+  const bonus = read('js/daily-bonus.js');
+  assert.match(html, /design-styles\.css\?v=3/);
+  assert.match(styles, /#dailyBonusMilestones \.daily-bonus-milestone\.style-01 small/);
+  assert.match(styles, /color: #fff6df !important/);
+  assert.match(styles, /color: #f0d9ad !important/);
+  assert.match(styles, /text-shadow: 0 1px 2px rgba\(0,0,0,\.9\)/);
+  assert.match(bonus, /500:"Αυτόματη εξερεύνηση · κρυφό εύρημα"/);
+  assert.match(bonus, /1000:owned\.has\("Bombs"\)/);
+  assert.match(bonus, /1500:owned\.has\("Bow"\)/);
+  assert.match(bonus, /2000:"Traveler's Charm · αναβάθμιση"/);
+});
