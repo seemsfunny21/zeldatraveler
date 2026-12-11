@@ -1,0 +1,5666 @@
+/* Restored layout rules extracted from backup/pre-css-cleanup-2026-12-11.
+   Color, background, shadow and typography-color declarations are intentionally omitted.
+   The current Style 01 theme remains the sole source of the color palette. */
+
+/* style.css — backup layout */
+.map-viewport {
+  border-radius:10px;
+}
+@media (max-width:600px) {
+.emblem-plaque,.subtitle-box {
+  min-height:98px;
+}
+.map-viewport {
+  border-width:2px;
+}
+.nav-btn {
+  min-height:64px;
+}
+}
+.app-shell {
+  border-radius: 18px !important;
+}
+.top-header {
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+}
+.parchment-panel {
+  border-radius: 13px !important;
+}
+.map-viewport {
+  border-radius: 7px !important;
+}
+.stats-ribbon {
+  border-radius: 10px !important;
+}
+.quest-banner, .tab-view .quest-banner {
+  border-radius: 8px !important;
+}
+.story-scene-card {
+  border-radius: 10px !important;
+}
+.mission-box {
+  border-radius: 10px !important;
+}
+.demo-btn, .boss-action-btn, .story-scene-controls button {
+  border-radius:9px !important;
+}
+@media (max-width:600px) {
+.app-shell {
+  border-width:2px !important;
+  padding:8px 9px 14px !important;
+}
+.emblem-plaque,.subtitle-box {
+  min-height:92px !important;
+}
+.stats-ribbon {
+  padding:8px 7px !important;
+}
+.nav-btn {
+  min-height:62px !important;
+}
+}
+.app-shell {
+  width:min(100%,460px);
+  border-radius:17px;
+}
+.top-header {
+  align-items:stretch;
+}
+.emblem-plaque,.subtitle-box {
+  min-width:0;
+}
+.parchment-panel {
+  overflow:hidden;
+}
+.story-copy {
+  overflow-wrap:anywhere;
+}
+@media (max-width:600px) {
+body {
+  padding:6px 6px calc(82px + env(safe-area-inset-bottom));
+}
+.app-shell {
+  max-width:480px;
+  padding:7px 8px 12px;
+  border-radius:15px;
+}
+.top-header {
+  gap:6px;
+  margin-bottom:7px;
+}
+.emblem-plaque {
+  padding:5px 7px 7px;
+}
+.subtitle-box {
+  padding:7px 25px 7px 7px;
+}
+.logo-zelda {
+  font-size:clamp(25px,7vw,30px);
+}
+.logo-traveler {
+  font-size:11px;
+  letter-spacing:2px;
+}
+.map-viewport {
+  aspect-ratio:1.08 / 1;
+}
+.stats-ribbon {
+  margin:6px 0;
+  padding:6px 7px;
+}
+.quest-split {
+  grid-template-columns:minmax(112px,36%) minmax(0,1fr);
+  gap:8px;
+}
+.scene-frame {
+  min-height:132px;
+}
+.story-copy {
+  font-size:11.5px;
+  line-height:1.42;
+}
+.mission-box {
+  gap:7px;
+  padding:6px 8px;
+}
+.bottom-nav-wrap {
+  padding:5px 7px calc(6px + env(safe-area-inset-bottom));
+}
+.bottom-nav {
+  gap:4px;
+}
+.nav-btn {
+  min-height:59px;
+  padding:5px 2px;
+  border-radius:8px;
+}
+.nav-icon {
+  width:21px;
+  height:21px;
+}
+.nav-btn span {
+  font-size:8px;
+}
+}
+@media (max-width:360px) {
+.app-shell {
+  padding-inline:6px;
+}
+.quest-split {
+  grid-template-columns:104px minmax(0,1fr);
+  gap:7px;
+}
+.story-copy {
+  font-size:10.5px;
+}
+.nav-btn span {
+  font-size:7px;
+}
+}
+.app-shell::before {
+  position:absolute;
+  inset:0;
+  z-index:0;
+  border-radius:inherit;
+}
+.top-header,.stats-ribbon,.parchment-panel,.tab-view,.bottom-nav-wrap {
+  position:relative;
+}
+.top-header {
+  gap:8px;
+}
+.emblem-plaque,.subtitle-box {
+  border-radius:12px;
+}
+.logo-zelda {
+  letter-spacing:1.4px;
+}
+.parchment-panel {
+  border-radius:14px;
+}
+.stats-ribbon {
+  border-radius:11px;
+}
+.quest-banner {
+  position:relative;
+  overflow:hidden;
+}
+.story-scene-card,.mission-chapter,.boss-panel,.boss-account-panel,.zelda-account-panel,.chapter-access-gate {
+  border-radius:12px;
+}
+.nav-btn.active {
+  position:relative;
+}
+.nav-btn.active::before {
+  position:absolute;
+  top:3px;
+  left:22%;
+  right:22%;
+  height:2px;
+  border-radius:2px;
+}
+@media (max-width:600px) {
+.top-header {
+  gap:6px;
+}
+.parchment-panel {
+  padding:6px;
+}
+.quest-banner {
+  margin-bottom:7px;
+}
+.story-scene-card,.boss-panel {
+  margin-top:9px;
+}
+.nav-btn {
+  min-height:60px;
+}
+}
+.side-quest {
+  margin:8px 0;
+  overflow:hidden;
+  border-radius:12px;
+}
+.side-quest summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px;
+}
+.side-quest summary::-webkit-details-marker {
+  display:none;
+}
+.side-quest summary::after {
+  font-size:17px;
+  margin-left:3px;
+}
+.side-quest > p {
+  margin:0;
+  padding:0 12px 9px;
+  font-size:.82rem;
+  line-height:1.45;
+}
+.side-quest-progress {
+  height:3px;
+  margin:0 12px 9px;
+  overflow:hidden;
+  border-radius:9px;
+}
+.side-quest-progress span {
+  display:block;
+  height:100%;
+  border-radius:inherit;
+}
+.optional-checklist-items {
+  display:grid;
+  gap:6px;
+  padding:0 9px 10px;
+}
+.optional-check-item {
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:9px;
+  border-radius:9px;
+}
+.optional-check-item input {
+  flex:0 0 auto;
+  margin-top:3px;
+}
+.optional-check-item > span {
+  display:grid;
+  gap:3px;
+  min-width:0;
+}
+.optional-check-item strong {
+  font-size:.83rem;
+  line-height:1.35;
+}
+.optional-check-location {
+  font-size:.72rem;
+}
+.optional-check-details {
+  font-size:.77rem;
+  line-height:1.45;
+}
+.optional-check-reward {
+  font-size:.7rem;
+  letter-spacing:.035em;
+}
+.optional-check-requirements {
+  font-size:.68rem;
+  letter-spacing:.025em;
+  line-height:1.35;
+}
+.optional-check-note {
+  font-size:.68rem;
+  line-height:1.35;
+}
+.optional-check-item input {
+  width:17px;
+  height:17px;
+}
+.optional-check-item > span {
+  gap:4px;
+}
+.side-quest summary strong {
+  min-width:0;
+  font-size:.84rem;
+  line-height:1.3;
+}
+.side-quest summary .mission-item-tag {
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+@media (max-width:600px) {
+.optional-checklist-items {
+  gap:5px;
+  padding-inline:7px;
+}
+.optional-check-item {
+  padding:8px;
+  gap:8px;
+}
+.optional-check-item strong {
+  font-size:.79rem;
+}
+.optional-check-details {
+  font-size:.73rem;
+}
+}
+.optional-overview {
+  margin:8px 0 12px;
+  padding:11px 12px 9px;
+  border-radius:12px;
+}
+.optional-overview > div:first-child {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:.75rem;
+}
+.optional-overview > div:first-child span {
+  white-space:nowrap;
+}
+.optional-overview .side-quest-progress {
+  margin:8px 0 6px;
+}
+.optional-overview > small {
+  font-size:.68rem;
+}
+.inventory-check-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  margin-top:9px;
+}
+.inventory-check-item {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  padding:7px 8px;
+  border-radius:8px;
+  font-size:.73rem;
+  line-height:1.25;
+}
+.inventory-check-item input {
+  flex:0 0 auto;
+  width:16px;
+  height:16px;
+  margin:0;
+}
+.inventory-check-item span {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.event-confirm-btn {
+  display:inline-flex;
+  margin:5px 0 2px;
+  padding:5px 8px;
+  border-radius:8px;
+  font-size:.72rem;
+}
+.optional-check-event {
+  font-size:.66rem;
+  line-height:1.35;
+}
+@media (max-width:360px) {
+.inventory-check-grid {
+  grid-template-columns:1fr;
+}
+}
+.story-scene-card {
+  margin:10px 0 12px!important;
+  border-radius:0!important;
+  overflow:visible!important;
+}
+.story-scene-image {
+  width:100%!important;
+  aspect-ratio:auto!important;
+  min-height:58px!important;
+  height:auto!important;
+  border-radius:10px!important;
+  padding:15px 12px!important;
+  letter-spacing:.7px!important;
+}
+.story-scene-image img {
+  display:none!important;
+}
+.story-scene-caption {
+  display:none!important;
+}
+.app-shell {
+  border-radius:18px !important;
+}
+.emblem-plaque {
+  border-radius:10px !important;
+}
+.subtitle-box {
+  border-radius:9px !important;
+}
+.parchment-panel {
+  border-radius:14px !important;
+}
+.quest-banner,.tab-view .quest-banner {
+  border-radius:999px !important;
+}
+.quest-banner h2,.tab-view .quest-banner h2 {
+  letter-spacing:.45px;
+}
+.story-copy {
+  display:block !important;
+  font-size:18px !important;
+  line-height:1.62 !important;
+  text-align:justify;
+}
+.story-copy p + p {
+  margin-top:12px !important;
+}
+.story-copy p:first-of-type::first-letter {
+  float:left;
+  padding:2px 6px 0 0;
+  font-size:2.1em;
+  line-height:.82;
+}
+.quest-split.story-only {
+  display:block !important;
+}
+.quest-split.story-only::after {
+  display:table;
+  clear:both;
+}
+#tab-chronicle .story-scene-card {
+  float:left !important;
+  width:42% !important;
+  max-width:210px;
+  margin:3px 14px 8px 0 !important;
+  border-radius:10px !important;
+  overflow:hidden !important;
+}
+#tab-chronicle .story-scene-image {
+  width:100% !important;
+  min-height:170px !important;
+  height:auto !important;
+  aspect-ratio:3 / 4 !important;
+  padding:0 !important;
+  border-radius:0 !important;
+}
+#tab-chronicle .story-scene-image img {
+  display:block !important;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+#tab-chronicle .story-scene-image img[hidden] {
+  display:none !important;
+}
+#tab-chronicle .story-scene-image #storySceneFallback {
+  display:block;
+  padding:12px;
+}
+#tab-chronicle .story-scene-caption {
+  display:none !important;
+}
+.story-scene-controls button {
+  border-radius:8px !important;
+}
+.nav-btn {
+  border-radius:12px !important;
+}
+@media (max-width:600px) {
+.story-copy {
+  font-size:clamp(16px,4.7vw,18px) !important;
+  line-height:1.58 !important;
+}
+#tab-chronicle .story-scene-card {
+  width:42% !important;
+  margin-right:11px !important;
+}
+#tab-chronicle .story-scene-image {
+  min-height:155px !important;
+}
+.nav-btn {
+  min-height:62px !important;
+}
+}
+@media (max-width:380px) {
+#tab-chronicle .story-scene-card {
+  width:40% !important;
+  margin-right:9px !important;
+}
+#tab-chronicle .story-scene-image {
+  min-height:135px !important;
+}
+.story-copy {
+  font-size:16px !important;
+  line-height:1.52 !important;
+}
+}
+.campaign-progress {
+  margin: 0 0 8px;
+  padding: 9px 11px 8px;
+  border-radius: 10px;
+}
+.campaign-progress-head,.campaign-progress-foot {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.campaign-progress-head {
+  letter-spacing:.3px;
+}
+.campaign-progress-head span {
+  font-size:11px;
+}
+.campaign-progress-track,.side-quest-progress {
+  height:8px;
+  margin-top:7px;
+  overflow:hidden;
+  border-radius:20px;
+}
+.campaign-progress-track span,.side-quest-progress span {
+  display:block;
+  height:100%;
+  width:0;
+  border-radius:inherit;
+}
+.campaign-progress-foot {
+  margin-top:5px;
+}
+.side-quest-action {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:30px;
+  margin-top:7px;
+  padding:5px 10px;
+  border-radius:7px;
+}
+.side-quest-state {
+  display:block;
+  margin-top:5px;
+}
+.mission-step-state {
+  flex:0 0 22px;
+  width:22px;
+  height:22px;
+  display:grid;
+  border-radius:50%;
+}
+.boss-required-warning {
+  margin:7px 0;
+  padding:7px 9px;
+  border-radius:7px;
+}
+@media (max-width:600px) {
+.campaign-progress {
+  margin-bottom:7px;
+}
+.campaign-progress-head {
+  font-size:9px;
+}
+}
+#tab-map.map-home-panel {
+  display:block !important;
+  width:100%;
+  margin:0 0 9px;
+}
+#tab-map.map-home-panel > .parchment-panel {
+  display:block;
+  width:100%;
+  min-height:0;
+  padding:7px;
+}
+#tab-map.map-home-panel .map-viewport {
+  width:100%;
+  aspect-ratio:1.1 / 1;
+  min-height:0;
+  height:auto;
+}
+#tab-map.map-home-panel .map-viewport img.world-map-img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+#tab-map.map-home-panel .stats-ribbon {
+  margin-top:7px;
+}
+#tab-map.map-home-panel .campaign-progress {
+  margin-bottom:0;
+}
+#tab-map.map-home-panel .map-position-status {
+  margin:6px auto;
+}
+#tab-chronicle .quest-split.story-only {
+  display:block !important;
+}
+#tab-chronicle .quest-split.story-only::after {
+  display:table;
+  clear:both;
+}
+#tab-chronicle .story-scene-card {
+  float:left !important;
+  width:42% !important;
+  max-width:210px;
+  margin:3px 14px 8px 0 !important;
+}
+#tab-chronicle .story-scene-image {
+  display:flex !important;
+  width:100% !important;
+  min-height:170px !important;
+  height:auto !important;
+  aspect-ratio:3 / 4 !important;
+  padding:0 !important;
+}
+#tab-chronicle .story-scene-image img {
+  display:block !important;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+#tab-chronicle .story-scene-image img[hidden] {
+  display:none !important;
+}
+#tab-chronicle .story-copy {
+  display:block !important;
+  width:auto;
+  min-width:0;
+  overflow-wrap:break-word;
+  font-size:clamp(16px,2.1vw,19px) !important;
+  line-height:1.72 !important;
+  padding:2px 3px 4px !important;
+}
+#tab-chronicle .story-copy p + p {
+  margin-top:14px;
+}
+#tab-chronicle .story-scene-caption {
+  display:none !important;
+}
+@media (max-width:600px) {
+#tab-map.map-home-panel .map-viewport {
+  aspect-ratio:1 / 1;
+}
+#tab-chronicle .story-scene-card {
+  width:40% !important;
+  max-width:175px;
+  margin:3px 10px 7px 0 !important;
+}
+#tab-chronicle .story-scene-image {
+  min-height:145px !important;
+}
+#tab-chronicle .story-copy {
+  font-size:clamp(15px,4.2vw,17px) !important;
+  line-height:1.7 !important;
+}
+}
+@media (max-width:380px) {
+#tab-chronicle .story-scene-card {
+  width:39% !important;
+  margin-right:8px !important;
+}
+#tab-chronicle .story-scene-image {
+  min-height:125px !important;
+}
+#tab-chronicle .story-copy {
+  font-size:15px !important;
+  line-height:1.65 !important;
+}
+}
+.story-narrative {
+  white-space: pre-line;
+  margin: 0;
+  line-height: 1.85;
+}
+.story-objective-panel {
+  clear: both;
+  margin-top: 16px;
+  padding: 13px 15px;
+  border-radius: 9px;
+}
+.story-objective-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: .72rem;
+  letter-spacing: .12em;
+}
+#storyLine2 {
+  margin: 0;
+  line-height: 1.6;
+}
+#storyCompletionLine {
+  display: block;
+  margin-top: 7px;
+  font-size: .82rem;
+  line-height: 1.55;
+}
+.story-objective-panel[hidden], #storyCompletionLine[hidden] {
+  display: none !important;
+}
+.story-chapter-summary {
+  clear: both;
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border-radius: 9px;
+}
+.story-chapter-summary span {
+  display: block;
+  margin-bottom: 5px;
+  font-size: .68rem;
+  letter-spacing: .13em;
+}
+.story-chapter-summary p {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.story-chapter-summary[hidden] {
+  display: none !important;
+}
+.story-scene-title {
+  margin: 0 0 3px;
+  font-size: clamp(1.05rem, 2.4vw, 1.28rem);
+  line-height: 1.3;
+}
+.story-scene-location {
+  margin: 0 0 12px;
+  font-size: .68rem;
+  letter-spacing: .1em;
+}
+.story-scene-location[hidden] {
+  display: none !important;
+}
+.combined-stats-ribbon {
+  display:block!important;
+  padding:8px 10px 9px!important;
+  margin:7px 0!important;
+}
+.stats-main-row {
+  display:grid;
+  grid-template-columns:1.15fr 1fr .65fr;
+  align-items:center;
+  gap:6px;
+}
+.combined-stats-ribbon .stat-cell {
+  min-width:0;
+  gap:6px;
+}
+.combined-stats-ribbon .stat-big {
+  font-size:clamp(11px,3vw,14px);
+  overflow-wrap:anywhere;
+}
+.combined-stats-ribbon .campaign-progress {
+  margin:8px 0 0!important;
+  padding:7px 9px 6px!important;
+  border-radius:8px!important;
+}
+.combined-stats-ribbon .campaign-progress-head {
+  font-size:9px;
+}
+.combined-stats-ribbon .campaign-progress-track {
+  height:6px;
+  margin-top:5px;
+}
+.combined-stats-ribbon .campaign-progress-foot {
+  font-size:9px;
+  flex-wrap:wrap;
+}
+#tab-chronicle .step-gate-top,
+#tab-chronicle .step-gate-number,
+#tab-chronicle .step-gate-note {
+  display:none!important;
+}
+#tab-chronicle .step-gate {
+  margin-top:10px!important;
+  padding:7px 8px!important;
+}
+#tab-chronicle .mission-box {
+  display:none!important;
+}
+#chapterAccessGate[hidden] {
+  display:none!important;
+}
+.bottom-nav-wrap {
+  position:fixed!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  z-index:1000!important;
+  width:100%!important;
+  padding:6px 10px max(8px,env(safe-area-inset-bottom))!important;
+}
+body {
+  padding-bottom:calc(94px + env(safe-area-inset-bottom))!important;
+}
+@media(max-width:600px) {
+body {
+  padding-bottom:calc(100px + env(safe-area-inset-bottom))!important;
+}
+.bottom-nav-wrap {
+  padding-bottom:max(8px,env(safe-area-inset-bottom))!important;
+}
+.nav-btn {
+  min-height:60px!important;
+}
+}
+#tab-missions .mission-chapter {
+  margin:7px 0;
+  border-radius:11px!important;
+  overflow:hidden;
+}
+#tab-missions .mission-chapter>summary {
+  min-height:48px;
+  padding:10px 11px!important;
+  gap:8px;
+}
+#tab-missions .mission-chapter>summary>span {
+  min-width:0;
+  line-height:1.35;
+}
+#tab-missions .mission-chapter>summary>small {
+  flex:0 0 auto;
+  max-width:104px;
+  text-align:right;
+  line-height:1.35;
+}
+.mission-section-list {
+  display:grid;
+  gap:6px;
+}
+.mission-section {
+  border-radius:8px;
+  overflow:hidden;
+}
+.mission-section>summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:9px 10px;
+  line-height:1.4;
+}
+.mission-section>summary::-webkit-details-marker {
+  display:none;
+}
+.mission-section-heading {
+  min-width:0;
+}
+.mission-section-status {
+  font-size:15px;
+}
+.mission-section-content {
+  padding:10px 11px 11px;
+}
+.mission-section-story {
+  white-space:pre-line;
+  text-align:justify;
+}
+.mission-section-foot {
+  display:block;
+  margin-top:8px;
+}
+.mission-choice-list {
+  display:grid;
+  gap:5px;
+  margin-top:10px;
+  padding:8px;
+  border-radius:8px;
+}
+.mission-choice-btn {
+  border-radius:7px;
+  padding:7px 8px;
+  text-align:left;
+}
+.story-choices-panel {
+  clear:both;
+  margin:14px 0 4px;
+  padding:12px;
+  border-radius:11px;
+}
+.story-choices-panel[hidden] {
+  display:none!important;
+}
+.story-choices-title {
+  margin-bottom:8px;
+  letter-spacing:.08em;
+}
+.story-choice-list {
+  display:grid;
+  gap:7px;
+}
+.story-choice-btn {
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  width:100%;
+  padding:9px 10px;
+  border-radius:9px;
+  text-align:left;
+}
+.story-choice-mark {
+  flex:0 0 18px;
+}
+.story-choice-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:9px;
+}
+.story-choice-footer button {
+  padding:7px 9px;
+  border-radius:7px;
+}
+#sideMissionList {
+  display:grid;
+  gap:7px;
+}
+.sidequest-group {
+  overflow:hidden;
+  border-radius:10px;
+}
+.sidequest-group>summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:11px 12px;
+}
+.sidequest-group>summary::-webkit-details-marker {
+  display:none;
+}
+.sidequest-card {
+  margin:0 8px 8px;
+  padding:10px;
+  border-radius:8px;
+}
+.sidequest-card-head {
+  display:grid;
+  gap:2px;
+}
+.sidequest-card>p {
+  margin:7px 0;
+}
+.sidequest-route {
+  margin-top:5px;
+  padding-top:5px;
+}
+.sidequest-route>p {
+  margin-top:6px;
+}
+.sidequest-travel-note,.sidequest-reward,.sidequest-requirements {
+  display:block;
+  margin-top:6px;
+}
+.sidequest-action {
+  max-width:100%;
+  font-size:9px!important;
+  line-height:1.35!important;
+}
+.sidequest-empty {
+  padding:10px;
+}
+.inventory-intro {
+  margin:5px 2px 9px;
+  text-align:center;
+}
+.inventory-item-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  margin-top:8px;
+}
+.inventory-item-card {
+  min-width:0;
+  min-height:92px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  padding:8px 5px;
+  border-radius:10px;
+  text-align:center;
+}
+.inventory-item-art {
+  display:grid;
+  width:42px;
+  height:42px;
+  border-radius:10px;
+  font-size:26px;
+  line-height:1;
+}
+.inventory-item-name {
+  overflow-wrap:anywhere;
+}
+@media(max-width:380px) {
+.inventory-item-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+}
+.welcome-overlay {
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  display:grid;
+  padding:18px;
+}
+.welcome-overlay[hidden] {
+  display:none!important;
+}
+.welcome-card {
+  width:min(100%,390px);
+  padding:0;
+  overflow:hidden;
+  border-radius:12px;
+  text-align:center;
+}
+.welcome-note {
+  margin:12px 0;
+}
+.welcome-dismiss {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  margin:9px 0 13px;
+}
+.welcome-start-btn {
+  width:100%;
+  min-height:44px;
+  border-radius:9px;
+}
+.inventory-item-art svg {
+  display:block;
+  width:35px;
+  height:35px;
+}
+#tab-chronicle .story-objective-panel {
+  display:none!important;
+}
+#mapPositionStatus:not(.visible) {
+  display:none!important;
+}
+#mapPositionStatus.visible {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#tab-items .unlocked-strip {
+  display:block!important;
+  width:100%;
+}
+.inventory-item-grid {
+  width:100%;
+}
+.mission-choice-text {
+  margin:0;
+  padding:5px 7px;
+  border-radius:6px;
+}
+.combined-stats-ribbon .campaign-progress {
+  margin:8px 0 0!important;
+  padding:7px 0 0!important;
+  border-radius:0!important;
+}
+.sidequest-current-location {
+  padding:8px 10px;
+  border-radius:8px;
+  letter-spacing:.04em;
+  text-align:center;
+}
+#mapViewport .link-marker:not([hidden]) {
+  display:flex!important;
+  flex-direction:column;
+  align-items:center;
+  z-index:12!important;
+}
+#mapViewport .link-sprite-dot {
+  position:relative;
+  width:28px!important;
+  height:28px!important;
+  border-radius:50%!important;
+}
+#mapViewport .link-sprite-dot::after {
+  position:absolute;
+  inset:-7px;
+  border-radius:50%;
+}
+#activitySyncStatus:empty {
+  display:none!important;
+}
+.welcome-card {
+  padding:0 0 17px!important;
+  overflow:hidden;
+}
+.welcome-start-art {
+  display:block;
+  width:100%;
+  max-height:min(46vh,390px);
+  object-fit:contain;
+  object-position:center top;
+}
+.welcome-intro-black {
+  margin:0;
+  padding:12px 16px 9px;
+}
+.welcome-intro-black .welcome-note {
+  margin:0 0 8px;
+}
+.welcome-intro-black .welcome-dismiss {
+  margin:5px 0 0;
+}
+.combined-stats-ribbon {
+  margin:5px 0 7px!important;
+  padding:5px 8px 6px!important;
+  border-width:1.5px!important;
+  border-radius:9px!important;
+}
+.combined-stats-ribbon .stats-main-row {
+  gap:4px;
+}
+.combined-stats-ribbon .stat-cell {
+  gap:4px;
+}
+.combined-stats-ribbon .stat-cell svg {
+  width:18px!important;
+  height:17px!important;
+  flex:0 0 18px;
+}
+.combined-stats-ribbon .stat-big {
+  font-size:11px!important;
+  line-height:1.05;
+}
+.combined-stats-ribbon .stat-sub {
+  font-size:8px!important;
+  line-height:1.1;
+}
+.combined-stats-ribbon .campaign-progress {
+  margin:5px 0 0!important;
+  padding:5px 0 0!important;
+}
+.combined-stats-ribbon .campaign-progress-head {
+  font-size:8px!important;
+  line-height:1.2;
+}
+.combined-stats-ribbon .campaign-progress-track {
+  height:4px!important;
+  margin-top:4px!important;
+}
+.combined-stats-ribbon .campaign-progress-foot {
+  margin-top:3px!important;
+  font-size:7px!important;
+  line-height:1.15;
+}
+#tab-chronicle .step-gate {
+  margin:7px 0 9px!important;
+  padding:0!important;
+}
+#tab-chronicle .step-gate-top,
+#tab-chronicle .step-gate-number,
+#tab-chronicle .step-gate-note {
+  display:none!important;
+}
+#tab-chronicle .story-scene-controls {
+  min-height:34px;
+  margin:0!important;
+  padding:0!important;
+  gap:6px!important;
+}
+#tab-chronicle .story-scene-controls button {
+  min-height:30px!important;
+  padding:5px 9px!important;
+  font-size:9px!important;
+}
+.bottom-nav-wrap {
+  padding:4px 10px max(5px,env(safe-area-inset-bottom))!important;
+}
+.bottom-nav {
+  gap:5px!important;
+}
+.nav-btn {
+  min-height:46px!important;
+  padding:4px 2px 3px!important;
+  gap:2px!important;
+  border-width:1.5px!important;
+  border-radius:10px!important;
+}
+.nav-icon {
+  width:19px!important;
+  height:19px!important;
+}
+.nav-btn span {
+  font-size:8px!important;
+  line-height:1.1;
+}
+body {
+  padding-bottom:calc(70px + env(safe-area-inset-bottom))!important;
+}
+@media(max-width:600px) {
+body {
+  padding-bottom:calc(74px + env(safe-area-inset-bottom))!important;
+}
+.bottom-nav-wrap {
+  padding-bottom:max(5px,env(safe-area-inset-bottom))!important;
+}
+.nav-btn {
+  min-height:46px!important;
+}
+}
+.story-choices-title {
+  letter-spacing:.04em;
+}
+.story-choice-btn {
+  font-size:16px;
+  line-height:1.48;
+  padding:9px 11px;
+}
+.story-choice-footer {
+  font-size:10px;
+}
+.reader-settings-panel {
+  margin:12px 0;
+  padding:13px;
+  border-radius:12px;
+}
+.reader-settings-panel h3 {
+  margin:0 0 6px;
+  text-align:center;
+  letter-spacing:.045em;
+}
+.reader-settings-panel>p {
+  margin:0 0 11px;
+  text-align:center;
+}
+.reader-setting-row,.reader-setting-field {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:7px 0;
+  padding:9px 10px;
+  border-radius:8px;
+}
+.reader-setting-row input {
+  width:20px;
+  height:20px;
+  flex:0 0 20px;
+}
+.reader-setting-field {
+  flex-direction:column;
+  align-items:stretch;
+  gap:5px;
+}
+.reader-setting-field select {
+  width:100%;
+  min-height:38px;
+  padding:7px 9px;
+  border-radius:7px;
+}
+.reader-reset-btn {
+  width:100%;
+  margin-top:7px;
+}
+.reader-size-small #tab-chronicle .story-narrative,
+.reader-size-small #tab-chronicle .story-choice-btn,
+.reader-size-small #tab-chronicle .story-chapter-summary p {
+  font-size:14px!important;
+}
+.reader-size-normal #tab-chronicle .story-narrative,
+.reader-size-normal #tab-chronicle .story-choice-btn,
+.reader-size-normal #tab-chronicle .story-chapter-summary p {
+  font-size:16px!important;
+}
+.reader-size-large #tab-chronicle .story-narrative,
+.reader-size-large #tab-chronicle .story-choice-btn,
+.reader-size-large #tab-chronicle .story-chapter-summary p {
+  font-size:19px!important;
+}
+.reader-size-xlarge #tab-chronicle .story-narrative,
+.reader-size-xlarge #tab-chronicle .story-choice-btn,
+.reader-size-xlarge #tab-chronicle .story-chapter-summary p {
+  font-size:22px!important;
+}
+.reader-spacing-normal #tab-chronicle .story-narrative,
+.reader-spacing-normal #tab-chronicle .story-choice-btn {
+  line-height:1.5!important;
+}
+.reader-spacing-relaxed #tab-chronicle .story-narrative,
+.reader-spacing-relaxed #tab-chronicle .story-choice-btn {
+  line-height:1.8!important;
+}
+.reader-spacing-wide #tab-chronicle .story-narrative,
+.reader-spacing-wide #tab-chronicle .story-choice-btn {
+  line-height:2.05!important;
+}
+.reader-theme-night #tab-chronicle .story-copy {
+  padding:15px!important;
+  border-radius:12px;
+}
+.reader-theme-contrast #tab-chronicle .story-copy {
+  padding:15px!important;
+  border-radius:10px;
+}
+@media(max-width:420px) {
+.reader-settings-panel {
+  padding:10px;
+}
+.reader-setting-row,.reader-setting-field {
+  font-size:13px;
+}
+}
+.bottom-nav-wrap {
+  padding:5px 10px max(8px,env(safe-area-inset-bottom))!important;
+}
+.bottom-nav {
+  gap:5px!important;
+}
+.nav-btn {
+  min-height:60px!important;
+  padding:7px 4px 6px!important;
+  gap:4px!important;
+  border-width:2px!important;
+  border-radius:11px!important;
+}
+.nav-icon {
+  width:23px!important;
+  height:23px!important;
+}
+.nav-btn span {
+  font-size:9px!important;
+  line-height:1.2!important;
+}
+@media(max-width:600px) {
+.nav-btn {
+  min-height:60px!important;
+  padding:7px 3px 6px!important;
+}
+.nav-icon {
+  width:22px!important;
+  height:22px!important;
+}
+.nav-btn span {
+  font-size:8px!important;
+}
+}
+.campaign-progress-day {
+  margin:7px 0 2px;
+  padding-top:6px;
+}
+.campaign-progress-day .campaign-progress-head {
+  margin-bottom:4px;
+}
+.campaign-progress-day .campaign-progress-head strong {
+  font-size:9px;
+  letter-spacing:.035em;
+}
+.campaign-progress-day .campaign-progress-head span {
+  font-size:10px;
+}
+.campaign-progress-day .campaign-progress-track {
+  height:5px;
+  overflow:hidden;
+  border-radius:8px;
+}
+.campaign-progress-day .campaign-progress-track span {
+  display:block;
+  width:0;
+  height:100%;
+  border-radius:inherit;
+}
+#tab-chronicle .story-scene-controls {
+  min-height:42px!important;
+  gap:8px!important;
+}
+#tab-chronicle .story-scene-controls button {
+  min-height:40px!important;
+  padding:8px 13px!important;
+  font-size:12px!important;
+  line-height:1.25!important;
+  border-width:2px!important;
+}
+.reader-settings-panel {
+  padding:10px;
+  margin:9px 0 12px;
+  border-radius:12px;
+}
+.reader-settings-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:9px;
+}
+.reader-settings-heading h3 {
+  margin:0;
+  text-align:left;
+  font-size:11px;
+}
+.reader-settings-heading p {
+  margin:3px 0 0;
+  text-align:left;
+}
+.reader-live-indicator {
+  flex:0 0 auto;
+  padding:4px 7px;
+  border-radius:20px;
+  letter-spacing:.1em;
+}
+.reader-settings-layout {
+  display:grid;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  gap:9px;
+  align-items:start;
+}
+.reader-settings-controls {
+  display:grid;
+  gap:5px;
+  min-width:0;
+}
+.reader-settings-controls .reader-setting-row,.reader-settings-controls .reader-setting-field {
+  margin:0;
+  padding:6px 7px;
+  gap:6px;
+  border-radius:7px;
+}
+.reader-settings-controls .reader-setting-row {
+  min-height:34px;
+}
+.reader-settings-controls .reader-setting-row input {
+  width:17px;
+  height:17px;
+  flex:0 0 17px;
+}
+.reader-settings-controls .reader-setting-field {
+  align-items:stretch;
+  gap:3px;
+}
+.reader-settings-controls .reader-setting-field select {
+  min-height:29px;
+  padding:4px 6px;
+  font-size:11px;
+}
+.reader-settings-controls .reader-reset-btn {
+  min-height:32px;
+  margin:1px 0 0;
+  padding:6px;
+  font-size:9px;
+}
+.reader-preview-wrap {
+  min-width:0;
+  padding:7px;
+  border-radius:9px;
+}
+.reader-preview-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:0 2px 6px;
+  letter-spacing:.04em;
+}
+.reader-preview-page {
+  padding:10px 9px;
+  border-radius:6px;
+}
+.reader-preview-chapter {
+  margin-bottom:6px;
+  letter-spacing:.05em;
+}
+.reader-preview-page h4 {
+  margin:0 0 6px;
+}
+.reader-preview-content {
+  text-align:justify;
+}
+.reader-preview-rule {
+  text-align:center;
+  margin:7px 0;
+  font-size:9px;
+}
+.reader-preview-choice {
+  padding-top:5px;
+}
+.reader-preview-caption {
+  margin-top:5px;
+  text-align:center;
+}
+.reader-size-small .reader-preview-content {
+  font-size:12px;
+}
+.reader-size-normal .reader-preview-content {
+  font-size:14px;
+}
+.reader-size-large .reader-preview-content {
+  font-size:17px;
+}
+.reader-size-xlarge .reader-preview-content {
+  font-size:20px;
+}
+.reader-spacing-normal .reader-preview-content {
+  line-height:1.5;
+}
+.reader-spacing-relaxed .reader-preview-content {
+  line-height:1.8;
+}
+.reader-spacing-wide .reader-preview-content {
+  line-height:2.05;
+}
+.zelda-account-panel {
+  padding:11px;
+  margin:8px 0 10px;
+  border-radius:13px;
+}
+.zelda-account-heading {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding-bottom:8px;
+}
+.zelda-account-emblem {
+  display:grid;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  font-size:19px;
+}
+.zelda-account-heading h3 {
+  margin:0;
+  text-align:left;
+  letter-spacing:.06em;
+}
+.zelda-account-kicker {
+  display:block;
+  margin-top:3px;
+  letter-spacing:.035em;
+}
+.zelda-account-panel .zelda-account-status {
+  margin:8px 1px;
+}
+.zelda-account-form {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+.zelda-account-field {
+  min-width:0;
+}
+.zelda-account-panel .zelda-account-field label {
+  margin:0 0 4px;
+  letter-spacing:.04em;
+}
+.zelda-account-panel .zelda-account-field input,.zelda-account-panel .zelda-account-field select {
+  width:100%;
+  min-height:35px;
+  padding:6px 8px;
+  border-radius:7px;
+}
+.zelda-account-panel .zelda-account-secret {
+  grid-column:1/-1;
+}
+.zelda-account-panel .zelda-credential-hint {
+  grid-column:1/-1;
+  margin:0;
+}
+.zelda-account-panel .zelda-account-actions {
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin:0;
+}
+.zelda-account-panel .zelda-account-actions .demo-btn {
+  min-height:37px;
+  padding:7px;
+  font-size:9px;
+}
+.zelda-account-active {
+  display:grid;
+  gap:8px;
+}
+.zelda-player-welcome {
+  padding:9px 10px!important;
+  border-radius:8px;
+}
+.zelda-account-actions-active {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+.zelda-account-actions-active .demo-btn {
+  min-height:38px;
+  padding:7px;
+  font-size:9px;
+}
+.zelda-account-actions-active #zeldaConnectActivityBtn {
+  grid-column:1/-1;
+}
+.zelda-account-foot {
+  margin-top:9px;
+  padding-top:7px;
+  text-align:center;
+}
+@media(max-width:370px) {
+.reader-settings-layout {
+  grid-template-columns:1fr;
+}
+.reader-preview-page {
+  padding:12px;
+}
+.reader-preview-content {
+  font-size:15px;
+}
+.zelda-account-form {
+  grid-template-columns:1fr;
+}
+.zelda-account-panel .zelda-account-secret,.zelda-account-panel .zelda-credential-hint,.zelda-account-panel .zelda-account-actions {
+  grid-column:1;
+}
+}
+#zeldaAccountActive[hidden] {
+  display:none!important;
+}
+@media (max-width:600px) {
+html, body {
+  width:100%;
+  height:100%;
+  min-height:0;
+  overflow:hidden !important;
+}
+body {
+  margin:0 !important;
+  padding:0 !important;
+  min-height:0 !important;
+  height:100dvh !important;
+  overflow:hidden !important;
+}
+.app-shell {
+  display:flex !important;
+  flex-direction:column !important;
+  width:100% !important;
+  max-width:none !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:calc(4px + env(safe-area-inset-top)) 8px calc(82px + env(safe-area-inset-bottom)) !important;
+  border-radius:0 !important;
+  overflow:hidden !important;
+}
+.top-header {
+  position:relative !important;
+  inset:auto !important;
+  flex:0 0 66px !important;
+  width:100% !important;
+  min-height:66px !important;
+  height:66px !important;
+  margin:0 0 7px !important;
+  padding:0 !important;
+  gap:7px !important;
+  z-index:5 !important;
+}
+.top-header .emblem-plaque,
+  .top-header .subtitle-box {
+  min-height:0 !important;
+  height:64px !important;
+  padding-top:4px !important;
+  padding-bottom:4px !important;
+}
+.top-header .emblem-plaque {
+  flex:0 0 44% !important;
+  justify-content:center !important;
+}
+.top-header .triforce-mini {
+  width:23px !important;
+  height:18px !important;
+  margin:-5px auto -2px !important;
+}
+.top-header .logo-zelda {
+  font-size:23px !important;
+  line-height:.9 !important;
+}
+.top-header .logo-traveler {
+  font-size:9px !important;
+  letter-spacing:1.8px !important;
+}
+.top-header .subtitle-box {
+  flex:1 1 auto !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding-left:5px !important;
+  padding-right:25px !important;
+}
+.top-header .subtitle-box p {
+  font-size:8.5px !important;
+  line-height:1.3 !important;
+}
+.top-header .subtitle-box p strong {
+  font-size:9px !important;
+}
+.top-header .fairy-orb {
+  width:34px !important;
+  height:34px !important;
+  right:-5px !important;
+  top:-8px !important;
+}
+.app-shell > main.parchment-panel {
+  display:block !important;
+  flex:1 1 0 !important;
+  width:100% !important;
+  min-height:0 !important;
+  height:auto !important;
+  margin:0 0 4px !important;
+  padding:6px !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+}
+.app-shell > main.parchment-panel > .tab-view.active {
+  min-height:0 !important;
+}
+.app-shell > main.parchment-panel > #tab-map.active {
+  min-height:0 !important;
+}
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 8px 8px 86px;
+}
+.app-shell {
+  width: 100%;
+  max-width: 460px;
+  border-radius: 22px;
+  padding: 8px 10px 14px;
+  position: relative;
+  overflow: hidden;
+}
+.leaf {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  z-index: 6;
+}
+.leaf.tl {
+  top: 2px;
+  left: 2px;
+}
+.leaf.tr {
+  top: 44px;
+  right: 2px;
+}
+.leaf.ml {
+  top: 470px;
+  left: 2px;
+}
+.leaf.mr {
+  top: 470px;
+  right: 2px;
+}
+.leaf.bl {
+  bottom: 16px;
+  left: 2px;
+}
+.leaf.br {
+  bottom: 16px;
+  right: 2px;
+}
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 5px 0 7px;
+}
+.emblem-plaque {
+  flex: 1.15;
+  border-radius: 14px;
+  padding: 4px 10px 6px;
+  text-align: center;
+}
+.triforce-mini {
+  width: 34px;
+  height: 28px;
+  margin: -10px auto -4px;
+  display: block;
+}
+.logo-zelda {
+  font-size: 30px;
+  line-height: 0.95;
+  letter-spacing: 1px;
+}
+.logo-traveler {
+  font-size: 12.5px;
+  letter-spacing: 2.5px;
+  margin-top: 1px;
+}
+.subtitle-box {
+  flex: 1;
+  border-radius: 12px;
+  padding: 9px 31px 9px 8px;
+  text-align: center;
+  position: relative;
+  overflow: visible;
+}
+.subtitle-box p {
+  font-size: 10.5px;
+  line-height: 1.48;
+  letter-spacing: .45px;
+}
+.subtitle-box p strong {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: .8px;
+}
+.fairy-orb {
+  position: absolute;
+  right: -9px;
+  top: -13px;
+  width: 49px;
+  height: 49px;
+  overflow: visible;
+}
+.parchment-panel {
+  border-radius: 14px;
+  padding: 7px;
+  position: relative;
+}
+.map-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.1 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.map-viewport img.world-map-img,
+  .map-viewport canvas.world-map-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.compass-rose {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 46px;
+  height: 46px;
+  z-index: 4;
+}
+.route-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+}
+.link-marker {
+  position: absolute;
+  z-index: 5;
+  text-align: center;
+}
+.marker-arrow {
+  width: 0;
+  height: 0;
+  margin: 0 auto 2px;
+}
+.link-sprite-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+.stats-ribbon {
+  margin: 7px 0;
+  border-radius: 12px;
+  padding: 6px 10px;
+  display: grid;
+  grid-template-columns: 1.3fr 0.9fr 0.8fr;
+  align-items: center;
+}
+.stat-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.stat-cell.center {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 0 4px;
+}
+.stat-cell.right {
+  justify-content: flex-end;
+}
+.stat-big {
+  font-size: 14px;
+  line-height: 1.05;
+}
+.stat-sub {
+  font-size: 10px;
+  line-height: 1.1;
+}
+.quest-banner {
+  border-radius: 9px;
+  padding: 5px 10px;
+  text-align: center;
+  margin-bottom: 8px;
+  position: relative;
+}
+.quest-banner::before,
+  .quest-banner::after {
+  position: absolute;
+  top: 50%;
+  font-size: 10px;
+}
+.quest-banner::before {
+  left: 7px;
+}
+.quest-banner::after {
+  right: 7px;
+}
+.quest-banner h2 {
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+.quest-split {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 9px;
+  align-items: stretch;
+}
+.quest-split.story-only {
+  display:block;
+}
+.scene-frame {
+  position: relative;
+  border-radius: 9px;
+  overflow: hidden;
+  min-height: 146px;
+}
+.scene-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tap-badge {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  right: 5px;
+  border-radius: 6px;
+  font-size: 9px;
+  text-align: center;
+  padding: 3px 2px;
+  display: none;
+}
+.scene-frame.ready-tap .tap-badge {
+  display: block;
+}
+.story-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 1.38;
+  padding-right: 2px;
+}
+.story-copy p + p {
+  margin-top: 6px;
+}
+.divider-ornament {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-top: 4px;
+}
+.mission-box {
+  margin-top: 8px;
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.excl-coin {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+}
+.mission-text {
+  font-size: 11.5px;
+  line-height: 1.32;
+}
+.mission-text strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 1px;
+}
+.demo-controls {
+  margin-top: 7px;
+  display: flex;
+  gap: 6px;
+}
+.demo-btn {
+  flex: 1;
+  border-radius: 8px;
+  font-size: 11px;
+  padding: 7px 6px;
+}
+.tab-view {
+  display: none;
+}
+.tab-view.active {
+  display: block;
+}
+.inv-wrapper {
+  text-align: center;
+}
+.inv-image-box {
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.inv-image-box img {
+  width: 100%;
+  display: block;
+}
+.unlocked-strip {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.item-pill {
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 11px;
+}
+.item-pill.locked {
+  border-style: dashed;
+}
+.bottom-nav-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  padding: 6px 10px 8px;
+  z-index: 50;
+}
+.bottom-nav {
+  width: 100%;
+  max-width: 440px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.nav-btn {
+  border-radius: 13px;
+  padding: 6px 3px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.nav-btn span {
+  font-size: 9px;
+  letter-spacing: 0.2px;
+}
+.nav-icon {
+  width: 23px;
+  height: 23px;
+}
+.mission-list {
+  display: grid;
+  gap: 8px;
+}
+.mission-chapter {
+  border-radius: 9px;
+  overflow: hidden;
+}
+.mission-chapter summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 10px;
+  font-size: 11px;
+}
+.mission-chapter summary::-webkit-details-marker {
+  display: none;
+}
+.mission-chapter summary::after {
+  font-size: 17px;
+  flex: 0 0 auto;
+}
+.mission-chapter-body {
+  padding: 9px 11px 11px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.mission-chapter-body p + p {
+  margin-top: 7px;
+}
+.mission-kicker {
+  display: block;
+  margin: 0 0 3px;
+  font-size: 9px;
+  letter-spacing: .35px;
+}
+.mission-item-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-top:8px;
+}
+.mission-item-tag {
+  border-radius:14px;
+  padding:3px 8px;
+  font-size:10px;
+}
+.mission-step-list {
+  display:grid;
+  gap:9px;
+  margin-top:10px;
+}
+.mission-section.is-locked {
+  border-radius:9px;
+  margin:7px 0;
+}
+.mission-section-locked {
+  display:grid;
+  grid-template-columns:24px 1fr;
+  gap:3px 8px;
+  align-items:center;
+  padding:12px;
+}
+.mission-section-locked span {
+  grid-row:span 2;
+  font-size:18px;
+}
+.mission-section-locked strong {
+  font-size:10px;
+  letter-spacing:.3px;
+}
+.mission-section-locked small {
+  font-size:10px;
+  line-height:1.4;
+}
+.mission-section-locked.chapter-locked {
+  margin:0;
+  padding:16px 10px;
+  text-align:center;
+}
+.mission-section-locked.chapter-locked span {
+  display:block;
+  font-size:24px;
+}
+.mission-section-locked.chapter-locked strong,.mission-section-locked.chapter-locked small {
+  display:block;
+}
+.zelda-activity-link {
+  display:block;
+  margin-top:10px;
+  text-align:center;
+}
+.mission-step {
+  padding:11px 12px;
+  border-radius:9px;
+}
+.mission-step-head {
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+}
+.mission-step-head input {
+  width:19px;
+  height:19px;
+  flex:0 0 19px;
+  margin:2px 0 0;
+}
+.mission-step-title {
+  font-size:13px;
+  line-height:1.45;
+}
+.mission-step-location {
+  margin-top:2px;
+  font-size:10px;
+  letter-spacing:.25px;
+}
+.mission-step-story {
+  margin:8px 0 0;
+  font-size:13px;
+  line-height:1.7;
+}
+.mission-step-route {
+  margin:7px 0 0;
+  font-size:12px;
+  line-height:1.65;
+}
+.mission-step-reward {
+  margin-top:7px;
+  font-size:10px;
+}
+.mission-progress {
+  margin:9px 0 12px;
+  padding:9px 10px;
+  border-radius:8px;
+}
+.mission-progress-label {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:11px;
+}
+.mission-progress-track {
+  height:7px;
+  margin-top:7px;
+  border-radius:8px;
+  overflow:hidden;
+}
+.mission-progress-fill {
+  height:100%;
+  width:0;
+}
+.mission-step-group-title {
+  margin:14px 0 5px;
+  font-size:11px;
+  letter-spacing:.5px;
+}
+.side-quest-section {
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.side-quest {
+  padding: 9px 10px;
+  margin-top: 7px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.side-quest strong {
+  display:block;
+  margin-bottom:3px;
+}
+.inventory-art {
+  position: relative;
+}
+.item-pill {
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 11px;
+}
+.item-pill.locked {
+  border-style: dashed;
+}
+.map-position-status {
+  margin-top: 7px;
+  text-align: center;
+  letter-spacing: .25px;
+}
+.link-marker[hidden] {
+  display:none !important;
+}
+@media (max-width: 600px) {
+html {
+  min-height: 100%;
+}
+body {
+  display: block;
+  width: 100%;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0;
+  margin: 0;
+  overflow-x: hidden;
+}
+.app-shell {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: max(8px, env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));
+  border-radius: 0;
+  overflow: clip;
+}
+.leaf {
+  width: 30px;
+  height: 30px;
+}
+.leaf.tl {
+  top: 4px;
+  left: 3px;
+}
+.leaf.tr {
+  top: 4px;
+  right: 3px;
+}
+.leaf.ml, .leaf.mr {
+  display: none;
+}
+.leaf.bl, .leaf.br {
+  bottom: 6px;
+}
+.top-header {
+  gap: 8px;
+  margin: 2px 0 10px;
+  align-items: stretch;
+}
+.emblem-plaque {
+  flex: 0 0 44%;
+  min-width: 0;
+  border-width: 2px;
+  border-radius: 12px;
+  padding: 5px 6px 7px;
+}
+.triforce-mini {
+  width: 28px;
+  height: 23px;
+  margin: -7px auto -3px;
+}
+.logo-zelda {
+  font-size: clamp(25px, 8vw, 34px);
+}
+.logo-traveler {
+  font-size: clamp(10px, 3vw, 12px);
+  letter-spacing: 2px;
+}
+.subtitle-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 8px 22px 8px 8px;
+}
+.subtitle-box p {
+  font-size: clamp(9px, 2.8vw, 11px);
+}
+.fairy-orb {
+  width: 38px;
+  height: 38px;
+  right: -4px;
+  top: -7px;
+}
+.parchment-panel {
+  width: 100%;
+  border-width: 2px;
+  border-radius: 13px;
+  padding: 8px;
+}
+#tab-chronicle .quest-banner,
+    #tab-items .quest-banner,
+    #tab-settings .quest-banner {
+  margin-bottom: 10px;
+  padding: 8px 22px;
+  border-radius: 9px;
+}
+.quest-banner h2 {
+  font-size: clamp(11px, 3.2vw, 14px);
+  line-height: 1.35;
+}
+.quest-split.story-only {
+  display:block;
+}
+.quest-split.story-only .story-copy {
+  display:block;
+  width:100%;
+  font-size: clamp(13px, 3.7vw, 15px);
+  line-height:1.58;
+  padding:3px 2px;
+}
+.quest-split.story-only .divider-ornament {
+  margin-top:12px;
+}
+.scene-frame {
+  min-height: 0;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  align-self: stretch;
+}
+.scene-frame img {
+  object-fit: cover;
+}
+.story-copy {
+  min-width: 0;
+  font-size: clamp(12px, 3.45vw, 14px);
+  line-height: 1.48;
+  padding: 2px 1px 0 0;
+  overflow-wrap: anywhere;
+}
+.story-copy p + p {
+  margin-top: 9px;
+}
+.divider-ornament {
+  margin-top: 8px;
+  font-size: 10px;
+}
+.mission-box {
+  margin-top: 10px;
+  padding: 9px;
+  gap: 9px;
+  align-items: flex-start;
+}
+.excl-coin {
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+}
+.mission-text {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.mission-text strong {
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.demo-controls {
+  margin-top: 10px;
+  gap: 8px;
+}
+.demo-btn {
+  min-height: 44px;
+  padding: 9px 5px;
+  font-size: clamp(9px, 2.7vw, 11px);
+  line-height: 1.25;
+}
+.map-viewport {
+  aspect-ratio: 1 / 1;
+  border-radius: 7px;
+}
+.compass-rose {
+  width: 40px;
+  height: 40px;
+}
+.stats-ribbon {
+  margin: 9px 0 0;
+  padding: 8px 7px;
+  grid-template-columns: 1.2fr 1fr 0.7fr;
+  gap: 4px;
+}
+.stat-cell {
+  gap: 4px;
+  min-width: 0;
+}
+.stat-cell svg {
+  flex: 0 0 auto;
+  max-width: 20px;
+}
+.stat-big {
+  font-size: clamp(11px, 3.3vw, 14px);
+}
+.stat-sub {
+  font-size: clamp(8px, 2.35vw, 10px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.inv-image-box {
+  margin-top: 4px;
+}
+.inv-image-box img {
+  width: 100%;
+  height: auto;
+}
+.unlocked-strip {
+  gap: 7px;
+  margin-top: 10px;
+}
+.item-pill {
+  font-size: 11px;
+  padding: 6px 10px;
+}
+#tab-settings .story-copy {
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.bottom-nav-wrap {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 7px 10px calc(8px + env(safe-area-inset-bottom));
+}
+.bottom-nav {
+  width: 100%;
+  max-width: none;
+  gap: 7px;
+}
+.nav-btn {
+  min-width: 0;
+  min-height: 58px;
+  border-radius: 12px;
+  padding: 6px 2px;
+  gap: 3px;
+}
+.nav-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+}
+.nav-btn span {
+  font-size: clamp(8px, 2.45vw, 10px);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+}
+@media (max-width: 360px) {
+.app-shell {
+  padding-left: 9px;
+  padding-right: 9px;
+}
+.quest-split.story-only .story-copy {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.mission-box {
+  padding: 8px 7px;
+}
+.bottom-nav {
+  gap: 4px;
+}
+.nav-btn {
+  min-height: 56px;
+  padding-left:1px;
+  padding-right:1px;
+}
+.nav-btn span {
+  font-size: 7.5px;
+}
+}
+@media (max-height: 680px) and (max-width: 600px) {
+.top-header {
+  margin-bottom: 7px;
+}
+.emblem-plaque {
+  padding-top: 3px;
+  padding-bottom: 5px;
+}
+.triforce-mini {
+  width: 24px;
+  height: 20px;
+}
+.logo-zelda {
+  font-size: 25px;
+}
+.parchment-panel {
+  padding: 7px;
+}
+.quest-split.story-only .story-copy {
+  line-height: 1.45;
+}
+.mission-box {
+  margin-top: 7px;
+}
+}
+@media (max-width: 600px) {
+html, body {
+  width:100%;
+  min-height:100%;
+}
+body {
+  min-height:100dvh;
+}
+.app-shell {
+  display:flex;
+  flex-direction:column;
+  min-height:100dvh;
+  padding-top:max(7px,env(safe-area-inset-top));
+  padding-right:10px;
+  padding-left:10px;
+  padding-bottom:calc(86px + env(safe-area-inset-bottom));
+  overflow:visible;
+}
+.top-header {
+  flex:0 0 auto;
+  margin-bottom:8px;
+}
+.emblem-plaque, .subtitle-box {
+  min-height:104px;
+}
+.emblem-plaque {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.parchment-panel {
+  border-width:2px;
+}
+.app-shell:not(.map-mode) > main.parchment-panel {
+  flex:1 0 auto;
+  min-height:max(390px,calc(100dvh - 250px - env(safe-area-inset-top)));
+  margin-bottom:4px;
+}
+.app-shell:not(.map-mode) > main.parchment-panel > .tab-view.active {
+  min-height:100%;
+}
+#tab-map.active {
+  display:flex;
+  flex:1 0 auto;
+  flex-direction:column;
+  min-height:0;
+  min-height:max(470px,calc(100dvh - 250px - env(safe-area-inset-top)));
+  gap:5px;
+}
+#tab-map > .parchment-panel {
+  display:flex;
+  flex:1 1 auto;
+  min-height:0;
+  padding:6px;
+}
+.map-viewport {
+  flex:1 1 auto;
+  min-height:330px;
+  height:auto;
+  aspect-ratio:auto;
+}
+.map-viewport img.world-map-img {
+  object-fit:contain;
+}
+.map-position-status {
+  flex:0 0 auto;
+  margin:1px 0 0;
+  padding:4px 2px;
+  font-size:9px;
+}
+.stats-ribbon {
+  flex:0 0 auto;
+  margin:2px 0 0;
+  padding:7px 8px;
+  grid-template-columns:1.15fr 1fr .65fr;
+}
+.stat-cell {
+  gap:5px;
+  min-width:0;
+}
+.stat-big {
+  font-size:clamp(11px,3.2vw,14px);
+}
+.stat-sub {
+  font-size:9px;
+  line-height:1.25;
+}
+.stat-cell.center {
+  min-width:0;
+}
+.stat-cell.right {
+  justify-content:center;
+  text-align:center;
+}
+.quest-banner {
+  margin-bottom:9px;
+}
+#tab-chronicle .story-copy {
+  font-size:clamp(13px,3.7vw,15px);
+  line-height:1.55;
+}
+#tab-chronicle .mission-box, #tab-chronicle .demo-controls {
+  margin-top:12px;
+}
+#tab-items .inv-image-box {
+  margin-top:4px;
+}
+#tab-items .map-position-status {
+  font-size:10px;
+  line-height:1.45;
+}
+#tab-items .unlocked-strip {
+  padding-bottom:5px;
+}
+#tab-missions > p {
+  font-size:11px;
+  line-height:1.4;
+}
+.mission-chapter summary {
+  padding:12px 10px;
+  font-size:10.5px;
+  line-height:1.4;
+}
+.bottom-nav-wrap {
+  padding:5px 8px calc(7px + env(safe-area-inset-bottom));
+}
+.bottom-nav {
+  max-width:none;
+  gap:5px;
+}
+.nav-btn {
+  min-height:66px;
+  padding:5px 2px 4px;
+  border-radius:12px;
+  border-width:1.5px;
+  gap:2px;
+}
+.nav-icon {
+  width:22px;
+  height:22px;
+}
+.nav-btn span {
+  font-size:clamp(7px,2.25vw,9px);
+  letter-spacing:0;
+  white-space:nowrap;
+}
+}
+@media (max-width:380px) {
+.app-shell {
+  padding-right:7px;
+  padding-left:7px;
+}
+.top-header {
+  gap:6px;
+}
+.emblem-plaque {
+  flex-basis:43%;
+}
+.nav-btn span {
+  font-size:7px;
+}
+.stats-ribbon {
+  grid-template-columns:1.05fr 1fr .58fr;
+}
+}
+@media (max-height:720px) and (max-width:600px) {
+.emblem-plaque, .subtitle-box {
+  min-height:82px;
+}
+.app-shell:not(.map-mode) > main.parchment-panel,
+    #tab-map.active {
+  min-height:max(360px,calc(100dvh - 205px - env(safe-area-inset-top)));
+}
+.map-viewport {
+  min-height:250px;
+}
+}
+.story-copy {
+  font-size:18px;
+  line-height:1.82;
+  letter-spacing:.08px;
+}
+.story-copy p + p {
+  margin-top:18px;
+}
+.divider-ornament {
+  margin-top:20px;
+  font-size:13px;
+  letter-spacing:5px;
+}
+.mission-box {
+  padding:13px 14px;
+  gap:13px;
+  border-radius:13px;
+}
+.mission-text {
+  font-size:15px;
+  line-height:1.65;
+}
+.mission-text strong {
+  font-size:15px;
+  margin-bottom:4px;
+}
+.excl-coin {
+  width:38px;
+  height:38px;
+  font-size:21px;
+}
+.mission-chapter summary {
+  font-size:13px;
+  line-height:1.5;
+  padding:14px 13px;
+}
+.mission-chapter-body {
+  font-size:15px;
+  line-height:1.7;
+  padding:13px 14px 15px;
+}
+.mission-chapter-body p + p {
+  margin-top:12px;
+}
+.mission-kicker {
+  font-size:10px;
+  margin-bottom:5px;
+  letter-spacing:.5px;
+}
+.mission-item-tag {
+  font-size:12px;
+  padding:5px 10px;
+}
+.side-quest {
+  font-size:14px;
+  line-height:1.65;
+  padding:12px 13px;
+}
+.side-quest strong {
+  margin-bottom:5px;
+}
+#tab-missions > p {
+  font-size:14px;
+  line-height:1.65;
+}
+@media (max-width:600px) {
+#tab-chronicle .story-copy {
+  font-size:clamp(17px,4.7vw,19px);
+  line-height:1.85;
+  letter-spacing:.06px;
+  padding:7px 5px 2px;
+}
+#tab-chronicle .story-copy p + p {
+  margin-top:20px;
+}
+#tab-chronicle .divider-ornament {
+  margin-top:22px;
+  font-size:14px;
+}
+#tab-chronicle .mission-box {
+  padding:13px 12px;
+  gap:11px;
+}
+#tab-chronicle .mission-text {
+  font-size:15px;
+  line-height:1.7;
+}
+#tab-chronicle .mission-text strong {
+  font-size:15px;
+}
+#tab-chronicle .demo-btn {
+  font-size:12px;
+  padding:11px 8px;
+}
+#tab-missions > p {
+  font-size:14px;
+  line-height:1.7;
+}
+.mission-chapter summary {
+  font-size:12px;
+  padding:14px 11px;
+}
+.mission-chapter-body {
+  font-size:15px;
+  line-height:1.75;
+  padding:13px 12px 15px;
+}
+.mission-kicker {
+  font-size:10px;
+}
+.mission-item-tag {
+  font-size:12px;
+  padding:5px 9px;
+}
+.side-quest {
+  font-size:14px;
+  line-height:1.7;
+}
+#tab-settings .story-copy {
+  font-size:15px;
+  line-height:1.75;
+}
+}
+@media (max-width:360px) {
+#tab-chronicle .story-copy {
+  font-size:17px;
+  line-height:1.78;
+}
+#tab-chronicle .mission-text {
+  font-size:14px;
+}
+}
+.story-scene-card {
+  margin:10px 0 12px;
+  border-radius:0;
+  overflow:visible;
+}
+.story-scene-image {
+  aspect-ratio:auto;
+  min-height:58px;
+  border-radius:10px;
+  padding:15px 12px;
+  letter-spacing:.7px;
+}
+.story-scene-image img {
+  display:none!important;
+}
+.story-scene-caption {
+  display:none;
+}
+.story-scene-card {
+  margin:12px 0 10px;
+  border-radius:12px;
+  overflow:hidden;
+}
+.story-scene-image {
+  width:100%;
+  aspect-ratio:16/9;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  text-align:center;
+  padding:18px;
+  letter-spacing:.4px;
+}
+.story-scene-image img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.story-scene-image.has-image {
+  padding:0;
+}
+.story-scene-caption {
+  padding:9px 11px;
+  text-align:center;
+}
+.step-gate {
+  margin:9px 0 13px;
+  padding:12px;
+  border-radius:10px;
+}
+.step-gate-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.step-gate-number {
+  margin:7px 0 2px;
+}
+.step-gate-note {
+  font-size:10px;
+  line-height:1.5;
+}
+.boss-panel {
+  margin-top:14px;
+  border-radius:13px;
+  overflow:hidden;
+}
+.boss-panel-head {
+  padding:12px 12px 8px;
+  text-align:center;
+  letter-spacing:1px;
+}
+.boss-art {
+  height:170px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  text-align:center;
+}
+.boss-art img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.boss-art img[hidden] {
+  display:none;
+}
+.boss-art-fallback {
+  padding:15px;
+  max-width:90%;
+}
+.boss-art.has-image .boss-art-fallback {
+  display:none;
+}
+.boss-probability {
+  padding:12px 14px 14px;
+  text-align:center;
+}
+.boss-probability-track {
+  height:10px;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:9px;
+}
+.boss-probability-fill {
+  height:100%;
+  width:0;
+}
+.boss-details {
+  padding:12px;
+  font-size:12px;
+  line-height:1.55;
+}
+.boss-stat-row {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  padding:5px 0;
+}
+.boss-prep {
+  margin-top:10px;
+  padding:10px;
+  border-radius:9px;
+}
+.boss-prep h3 {
+  margin-bottom:8px;
+}
+.boss-check {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin:7px 0;
+  font-size:11px;
+}
+.boss-check input {
+  width:17px;
+  height:17px;
+}
+.boss-heart-control,.boss-fairy-control {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:9px 0;
+}
+.boss-heart-control input {
+  width:65px;
+  padding:6px;
+  border-radius:6px;
+  text-align:center;
+}
+.boss-fairy-actions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.boss-mini-btn {
+  border-radius:7px;
+  padding:5px 10px;
+}
+.boss-action-row {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:12px;
+}
+.boss-action-btn {
+  border-radius:8px;
+  padding:10px 7px;
+}
+.boss-message {
+  display:none;
+  margin-top:10px;
+  padding:10px;
+  border-radius:8px;
+  font-size:11px;
+  line-height:1.55;
+}
+.boss-message.visible {
+  display:block;
+}
+.boss-caveat {
+  margin-top:8px;
+  font-size:9px;
+  line-height:1.45;
+}
+@media(max-width:600px) {
+.boss-art {
+  height:155px;
+}
+.boss-probability-value {
+  font-size:33px;
+}
+.boss-details {
+  font-size:12px;
+}
+.story-scene-image {
+  aspect-ratio:16/9;
+}
+}
+.tab-view {
+  font-size: 15px;
+  line-height: 1.65;
+}
+#tab-items .map-position-status,
+  #tab-settings .map-position-status {
+  font-size: 11px;
+  line-height: 1.55;
+  letter-spacing: .2px;
+}
+#tab-items .inv-image-box {
+  border-radius: 10px;
+}
+#tab-items .unlocked-strip {
+  gap: 7px;
+}
+#tab-settings .story-copy {
+  font-size: 17px;
+  line-height: 1.8;
+}
+#tab-settings .story-copy p + p {
+  margin-top: 16px;
+}
+#tab-map .map-position-status {
+  display: block;
+  margin: 7px auto;
+  padding: 7px 10px;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 8px;
+  text-align: center;
+}
+@media (max-width: 600px) {
+.tab-view {
+  font-size: 15px;
+  line-height: 1.65;
+}
+#tab-items .map-position-status,
+    #tab-settings .map-position-status,
+    #tab-map .map-position-status {
+  font-size: 10px;
+}
+#tab-settings .story-copy {
+  font-size: 16px;
+  line-height: 1.8;
+}
+}
+#storyLine1, #storyLine2 {
+  white-space: pre-line;
+}
+.story-scene-controls {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:12px;
+}
+.story-scene-controls button {
+  border-radius:8px;
+  padding:8px 12px;
+  font-size:.78rem;
+}
+#storySceneCounter {
+  font-size:.76rem;
+  white-space:nowrap;
+}
+.side-quest {
+  border-radius:10px;
+  padding:10px 12px;
+  margin:9px 0;
+}
+.side-quest summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.side-quest p {
+  margin:8px 0;
+}
+.optional-checklist-items {
+  display:grid;
+  gap:7px;
+}
+.optional-check-item {
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:7px 8px;
+  border-radius:7px;
+}
+.optional-check-item input {
+  margin-top:3px;
+}
+.optional-check-item span {
+  display:grid;
+  gap:2px;
+}
+.optional-check-item small {
+  font-size:.75rem;
+}
+.zelda-account-panel {
+  margin:8px 0 12px;
+  padding:12px;
+  border-radius:11px;
+}
+.zelda-account-panel h3 {
+  font-size:12px;
+  letter-spacing:.6px;
+  text-align:center;
+  margin-bottom:8px;
+}
+.zelda-account-panel p {
+  font-size:11px;
+  line-height:1.45;
+  margin:5px 0 9px;
+}
+.zelda-account-panel label {
+  display:block;
+  margin:8px 0 4px;
+}
+.zelda-account-panel input {
+  display:block;
+  width:100%;
+  border-radius:7px;
+  padding:10px 11px;
+}
+.zelda-credential-select {
+  display:block;
+  width:100%;
+  border-radius:7px;
+  padding:10px 11px;
+  margin:4px 0 8px;
+}
+.zelda-credential-hint {
+  font-size:11px;
+  margin:4px 0 8px;
+}
+.zelda-account-actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin-top:10px;
+}
+.zelda-account-panel .demo-btn {
+  min-height:40px;
+  font-size:10px;
+}
+#zeldaAccountActive {
+  display:grid;
+  gap:7px;
+}
+#zeldaAccountActive .demo-btn {
+  width:100%;
+}
+.chapter-access-gate {
+  margin:12px 0 16px;
+  padding:15px;
+  border-radius:12px;
+  text-align:center;
+}
+.chapter-access-gate h3 {
+  margin-bottom:7px;
+}
+.chapter-access-gate p {
+  font-size:12px;
+  line-height:1.55;
+  margin:5px 0 11px;
+}
+.chapter-access-actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.chapter-access-gate button {
+  min-height:42px;
+  border-radius:8px;
+  padding:8px;
+}
+.mission-locked {
+  border-radius:10px;
+  padding:12px;
+  margin:8px 0;
+  font-size:11px;
+}
+.mission-locked strong {
+  display:block;
+  margin-bottom:5px;
+}
+#tab-settings {
+  padding-bottom:8px;
+}
+#tab-settings>.quest-banner {
+  margin-bottom:9px;
+}
+#tab-settings .zelda-account-panel,
+  #tab-settings .reader-settings-panel {
+  margin:8px 0;
+  padding:11px;
+  border-radius:13px;
+}
+#tab-settings .zelda-account-heading {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-bottom:7px;
+}
+#tab-settings .zelda-account-emblem {
+  display:grid;
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  border-radius:10px;
+}
+#tab-settings .zelda-account-panel h3,#tab-settings .reader-settings-heading h3 {
+  margin:0;
+  text-align:left;
+  font-size:12px;
+  letter-spacing:.45px;
+}
+#tab-settings .zelda-account-kicker {
+  display:block;
+  margin-top:2px;
+  letter-spacing:.5px;
+}
+#tab-settings .zelda-account-status {
+  margin:6px 0 9px;
+  padding:8px 9px;
+  border-radius:8px;
+  font-size:10px;
+  line-height:1.45;
+}
+#tab-settings .zelda-account-form {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:2px 9px;
+}
+#tab-settings .zelda-account-field {
+  min-width:0;
+}
+#tab-settings .zelda-account-field label {
+  margin:5px 0 3px;
+  font-size:9px;
+}
+#tab-settings .zelda-account-panel input,#tab-settings .zelda-credential-select {
+  padding:8px 9px;
+  font-size:12px;
+  min-height:37px;
+}
+#tab-settings .zelda-credential-hint {
+  grid-column:1/-1;
+  margin:5px 0;
+  font-size:9px;
+}
+#tab-settings .zelda-account-actions {
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin-top:7px;
+}
+#tab-settings .zelda-account-panel .demo-btn {
+  min-height:35px;
+  padding:7px 8px;
+  font-size:9px;
+}
+#tab-settings #zeldaAccountActive {
+  gap:6px;
+}
+#tab-settings .zelda-account-actions-active {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+#tab-settings #zeldaResetProgressBtn {
+  grid-column:1/-1;
+}
+#tab-settings .zelda-activity-link {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  margin-top:8px;
+  padding:7px 9px;
+  font-size:9px;
+  text-align:center;
+}
+#tab-settings .zelda-account-foot {
+  margin-top:7px;
+  font-size:9px;
+  text-align:center;
+}
+#tab-settings .reader-settings-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+#tab-settings .reader-settings-heading p {
+  margin:3px 0 0;
+  font-size:9px;
+  line-height:1.35;
+}
+#tab-settings .reader-live-indicator {
+  padding:3px 7px;
+  border-radius:20px;
+  font-size:8px;
+  letter-spacing:.7px;
+}
+#tab-settings .reader-settings-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:10px;
+  align-items:start;
+}
+#tab-settings .reader-settings-controls {
+  display:grid;
+  gap:6px;
+}
+#tab-settings .reader-setting-row,#tab-settings .reader-setting-field {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:0;
+  padding:7px 8px;
+  border-radius:8px;
+  font-size:10px;
+}
+#tab-settings .reader-setting-field select {
+  max-width:58%;
+  min-width:0;
+  padding:5px 6px;
+  border-radius:6px;
+  font-size:10px;
+}
+#tab-settings .reader-setting-row input {
+  width:17px;
+  height:17px;
+}
+#tab-settings .reader-reset-btn {
+  min-height:32px;
+  padding:6px 8px;
+  font-size:9px;
+}
+#tab-settings .reader-preview-wrap {
+  min-width:0;
+  padding:8px;
+  border-radius:9px;
+}
+#tab-settings .reader-preview-top,#tab-settings .reader-preview-caption {
+  font-size:8px;
+}
+#tab-settings .reader-preview-page {
+  padding:9px;
+  min-height:0;
+}
+#tab-settings .reader-preview-chapter {
+  font-size:8px;
+}
+#tab-settings .reader-preview-page h4 {
+  font-size:12px;
+  margin:5px 0;
+}
+#tab-settings .reader-preview-content,#tab-settings .reader-preview-choice {
+  font-size:9px;
+  line-height:1.45;
+}
+#tab-settings .settings-info-copy {
+  margin:7px 2px;
+  padding:8px 10px!important;
+  border-radius:0 8px 8px 0;
+  font-size:10px!important;
+  line-height:1.5!important;
+}
+#tab-settings .settings-info-copy p {
+  margin:3px 0!important;
+}
+@media(max-width:520px) {
+#tab-settings .reader-settings-layout {
+  grid-template-columns:1fr;
+}
+#tab-settings .reader-preview-wrap {
+  display:none;
+}
+#tab-settings .zelda-account-form {
+  grid-template-columns:1fr 1fr;
+}
+#tab-settings .reader-setting-field select {
+  max-width:60%;
+}
+}
+#tab-settings .zelda-account-panel,#tab-settings .reader-settings-panel {
+  border-radius:13px!important;
+}
+#tab-settings .reader-settings-layout {
+  display:block!important;
+}
+#tab-settings .reader-settings-controls {
+  display:grid!important;
+  grid-template-columns:1fr!important;
+  gap:9px!important;
+}
+#tab-settings .reader-choice-group {
+  min-width:0;
+  padding:7px 8px;
+  border-radius:9px;
+}
+#tab-settings .reader-choice-label {
+  display:block;
+  margin:0 0 6px;
+}
+#tab-settings .reader-choice-buttons {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+}
+#tab-settings .reader-choice-buttons.three {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#tab-settings .reader-choice-buttons.two {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#tab-settings .reader-choice-buttons button {
+  min-width:0;
+  min-height:34px;
+  padding:6px 3px;
+  border-radius:7px;
+}
+#tab-settings .reader-setting-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:7px 9px;
+  border-radius:8px;
+  font-size:11px;
+}
+#tab-settings .reader-setting-row input {
+  width:18px;
+  height:18px;
+}
+#tab-settings .reader-reset-btn {
+  min-height:34px;
+}
+#tab-settings .reader-preview-wrap {
+  display:block!important;
+  margin-top:10px;
+  padding:9px;
+  border-radius:10px;
+}
+#tab-settings .reader-preview-top {
+  font-size:9px;
+}
+#tab-settings .reader-preview-page {
+  padding:13px 12px;
+  border-radius:7px;
+}
+@media(max-width:520px) {
+#tab-settings .reader-choice-buttons button {
+  font-size:8px;
+  min-height:36px;
+}
+#tab-settings .reader-preview-wrap {
+  display:block!important;
+}
+}
+body.reader-size-small #tab-settings .reader-preview-content,
+body.reader-size-small #tab-settings .reader-preview-choice {
+  font-size:14px!important;
+}
+body.reader-size-normal #tab-settings .reader-preview-content,
+body.reader-size-normal #tab-settings .reader-preview-choice {
+  font-size:16px!important;
+}
+body.reader-size-large #tab-settings .reader-preview-content,
+body.reader-size-large #tab-settings .reader-preview-choice {
+  font-size:19px!important;
+}
+body.reader-size-xlarge #tab-settings .reader-preview-content,
+body.reader-size-xlarge #tab-settings .reader-preview-choice {
+  font-size:22px!important;
+}
+body.reader-spacing-normal #tab-settings .reader-preview-content,
+body.reader-spacing-normal #tab-settings .reader-preview-choice {
+  line-height:1.5!important;
+}
+body.reader-spacing-relaxed #tab-settings .reader-preview-content,
+body.reader-spacing-relaxed #tab-settings .reader-preview-choice {
+  line-height:1.8!important;
+}
+body.reader-spacing-wide #tab-settings .reader-preview-content,
+body.reader-spacing-wide #tab-settings .reader-preview-choice {
+  line-height:2.05!important;
+}
+#tab-map, #tab-map:not(.active) {
+  display:none!important;
+}
+#tab-map.active {
+  display:flex!important;
+  flex-direction:column;
+}
+.inventory-art-board {
+  position:relative;
+  width:100%;
+  max-width:565px;
+  margin:12px auto 5px;
+  aspect-ratio:565/351;
+  border-radius:12px;
+  overflow:hidden;
+}
+.inventory-art-board>img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  position:absolute;
+  inset:0;
+  z-index:1;
+}
+.inventory-art-lights {
+  position:absolute;
+  inset:0;
+  z-index:2;
+}
+.inventory-art-light {
+  position:absolute;
+  display:block;
+  border-radius:50%;
+}
+.inventory-art-item {
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.inventory-art-item svg {
+  width:100%;
+  height:100%;
+  max-width:42px;
+  max-height:42px;
+  overflow:visible;
+}
+.inventory-art-legend {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  margin:6px 0 10px;
+  font-size:10px;
+}
+.inventory-legend-lit,.inventory-legend-dim {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  display:inline-block;
+}
+.inventory-legend-dim {
+  margin-left:8px;
+}
+#tab-settings .zelda-account-panel {
+  padding:14px!important;
+}
+#tab-settings .zelda-account-heading {
+  padding-bottom:9px;
+}
+#tab-settings .zelda-account-heading h3 {
+  font-size:13px!important;
+  letter-spacing:.65px!important;
+}
+#tab-settings .zelda-account-kicker {
+  font-size:8px!important;
+  letter-spacing:.8px!important;
+}
+#tab-settings .zelda-account-status {
+  padding:9px 11px!important;
+  border-radius:5px 9px 9px 5px!important;
+  font-size:10px!important;
+}
+#tab-settings .zelda-account-form {
+  grid-template-columns:1fr!important;
+  gap:7px!important;
+}
+#tab-settings .zelda-account-field {
+  padding:0!important;
+}
+#tab-settings .zelda-account-field label {
+  font-size:9px!important;
+  letter-spacing:.35px!important;
+  margin:4px 0 5px!important;
+}
+#tab-settings .zelda-account-panel input,#tab-settings .zelda-credential-select {
+  width:100%!important;
+  min-height:43px!important;
+  border-radius:8px!important;
+  padding:10px 12px!important;
+  font-size:13px!important;
+}
+#tab-settings .zelda-credential-hint {
+  grid-column:1!important;
+  margin:0 2px 2px!important;
+  padding:6px 8px!important;
+  border-radius:7px!important;
+  line-height:1.45!important;
+}
+#tab-settings .zelda-account-actions {
+  grid-template-columns:1fr!important;
+  gap:7px!important;
+  margin-top:3px!important;
+}
+#tab-settings .zelda-account-panel .zelda-account-actions .demo-btn {
+  min-height:42px!important;
+  border-radius:8px!important;
+  font-size:10px!important;
+  letter-spacing:.35px!important;
+}
+#tab-settings .zelda-account-foot {
+  padding-top:7px;
+}
+@media(max-width:520px) {
+.inventory-art-board {
+  margin-top:9px;
+}
+#tab-settings .zelda-account-panel {
+  padding:12px!important;
+}
+}
+@media (max-width:600px) {
+html, body {
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+}
+body {
+  height:100dvh !important;
+}
+.app-shell {
+  display:flex !important;
+  flex-direction:column !important;
+  width:100% !important;
+  max-width:none !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:calc(4px + env(safe-area-inset-top)) 8px calc(82px + env(safe-area-inset-bottom)) !important;
+  overflow:hidden !important;
+}
+.app-shell > .top-header,
+  .top-header {
+  position:relative !important;
+  inset:auto !important;
+  flex:0 0 66px !important;
+  height:66px !important;
+  min-height:66px !important;
+  width:100% !important;
+  margin:0 0 7px !important;
+  padding:0 !important;
+  z-index:2 !important;
+}
+.top-header .emblem-plaque,
+  .top-header .subtitle-box {
+  height:64px !important;
+  min-height:64px !important;
+  padding-top:4px !important;
+  padding-bottom:4px !important;
+}
+.top-header .emblem-plaque {
+  flex:0 0 44% !important;
+}
+.top-header .triforce-mini {
+  width:23px !important;
+  height:18px !important;
+  margin:-5px auto -2px !important;
+}
+.top-header .logo-zelda {
+  font-size:23px !important;
+  line-height:.9 !important;
+}
+.top-header .logo-traveler {
+  font-size:9px !important;
+  letter-spacing:1.8px !important;
+}
+.top-header .subtitle-box {
+  flex:1 1 auto !important;
+  padding-left:5px !important;
+  padding-right:25px !important;
+}
+.top-header .subtitle-box p {
+  font-size:8.5px !important;
+  line-height:1.3 !important;
+}
+.top-header .subtitle-box p strong {
+  font-size:9px !important;
+}
+.top-header .fairy-orb {
+  width:34px !important;
+  height:34px !important;
+  right:-5px !important;
+  top:-8px !important;
+}
+.app-shell > main.parchment-panel {
+  display:block !important;
+  position:relative !important;
+  flex:1 1 0% !important;
+  width:100% !important;
+  min-height:0 !important;
+  height:0 !important;
+  margin:0 0 4px !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+}
+.app-shell > main.parchment-panel > .tab-view,
+  .app-shell > main.parchment-panel > .tab-view.active,
+  .app-shell > main.parchment-panel > #tab-map.active {
+  min-height:0 !important;
+  height:auto !important;
+}
+}
+@media (max-width:600px) {
+html, body {
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+}
+body {
+  height:100dvh !important;
+}
+.app-shell {
+  position:fixed !important;
+  inset:env(safe-area-inset-top) 0 calc(78px + env(safe-area-inset-bottom)) 0 !important;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  grid-template-rows:68px minmax(0,1fr) !important;
+  gap:0 !important;
+  width:100% !important;
+  max-width:none !important;
+  height:auto !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:4px 8px 4px !important;
+  overflow:hidden !important;
+  box-sizing:border-box !important;
+  border-radius:0 !important;
+}
+.app-shell > .top-header {
+  position:relative !important;
+  inset:auto !important;
+  grid-row:1 !important;
+  grid-column:1 !important;
+  display:flex !important;
+  align-self:stretch !important;
+  justify-self:stretch !important;
+  flex:none !important;
+  width:100% !important;
+  height:64px !important;
+  min-height:64px !important;
+  max-height:64px !important;
+  margin:0 0 4px !important;
+  padding:0 !important;
+  gap:7px !important;
+  z-index:2 !important;
+}
+.top-header .emblem-plaque,
+  .top-header .subtitle-box {
+  height:62px !important;
+  min-height:62px !important;
+  max-height:62px !important;
+  padding-top:3px !important;
+  padding-bottom:3px !important;
+  box-sizing:border-box !important;
+}
+.top-header .emblem-plaque {
+  flex:0 0 44% !important;
+}
+.top-header .triforce-mini {
+  width:22px !important;
+  height:17px !important;
+  margin:-5px auto -2px !important;
+}
+.top-header .logo-zelda {
+  font-size:22px !important;
+  line-height:.9 !important;
+}
+.top-header .logo-traveler {
+  font-size:8px !important;
+  letter-spacing:1.6px !important;
+}
+.top-header .subtitle-box {
+  flex:1 1 auto !important;
+  padding-left:5px !important;
+  padding-right:24px !important;
+}
+.top-header .subtitle-box p {
+  font-size:8px !important;
+  line-height:1.25 !important;
+}
+.top-header .subtitle-box p strong {
+  font-size:8.5px !important;
+}
+.top-header .fairy-orb {
+  width:32px !important;
+  height:32px !important;
+  right:-5px !important;
+  top:-7px !important;
+}
+.app-shell > main.parchment-panel {
+  position:relative !important;
+  grid-row:2 !important;
+  grid-column:1 !important;
+  display:block !important;
+  align-self:stretch !important;
+  justify-self:stretch !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  max-height:100% !important;
+  margin:0 !important;
+  padding:7px !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  box-sizing:border-box !important;
+}
+.app-shell > main.parchment-panel > .tab-view,
+  .app-shell > main.parchment-panel > .tab-view.active,
+  .app-shell > main.parchment-panel > #tab-map.active {
+  min-height:0 !important;
+  height:auto !important;
+}
+.bottom-nav-wrap {
+  position:fixed !important;
+  left:0 !important;
+  right:0 !important;
+  bottom:0 !important;
+  z-index:100 !important;
+}
+}
+main.parchment-panel .tab-view :is(
+  p,li,label,.story-copy,.story-narrative,.story-choice-btn,
+  .story-scene-caption,.story-scene-location,.story-chapter-summary p,
+  .story-objective-panel,.mission-text,.mission-chapter-body,
+  .mission-step,.mission-description,.inventory-intro,
+  .zelda-account-panel p,.zelda-account-panel label,
+  .reader-settings-panel p,.reader-setting-row,.reader-setting-field,
+  .settings-info-copy
+) {
+  font-size:var(--zt-reader-size)!important;
+  line-height:var(--zt-reader-line)!important;
+}
+#tab-missions .quest-banner h2,
+#tab-missions .sidequest-group>summary,
+#tab-missions .mission-chapter>summary,
+#tab-missions .mission-section>summary,
+#tab-missions .mission-choice-list>span,
+#tab-missions .mission-section-foot,
+#tab-missions .sidequest-route>summary {
+  letter-spacing:.025em;
+}
+#tab-missions .mission-chapter,
+#tab-missions .sidequest-group {
+  border-radius:11px!important;
+}
+#tab-missions .mission-chapter>summary,
+#tab-missions .sidequest-group>summary {
+  min-height:46px;
+  padding:10px 11px!important;
+}
+#tab-missions .mission-chapter-body {
+  padding:8px!important;
+}
+#tab-missions .mission-section {
+  border-radius:9px!important;
+}
+#tab-missions .mission-section>summary {
+  min-height:39px;
+  padding:9px 10px!important;
+}
+#tab-missions .mission-section-story,
+#tab-missions .mission-choice-text,
+#tab-missions .sidequest-card>p,
+#tab-missions .sidequest-route>p {
+  font-size:var(--zt-reader-size,16px)!important;
+  line-height:var(--zt-reader-line,1.65)!important;
+}
+#tab-missions .mission-section-locked {
+  padding:11px!important;
+  border-radius:8px!important;
+}
+#tab-missions .mission-section-locked strong {
+  display:block;
+}
+#tab-missions .mission-choice-list {
+  border-radius:8px!important;
+}
+#tab-missions .mission-choice-text {
+  margin:0!important;
+}
+#tab-missions .sidequest-card {
+  margin:0 8px 8px!important;
+  padding:10px!important;
+  border-radius:9px!important;
+}
+#tab-missions .sidequest-action {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:36px!important;
+  margin-top:8px!important;
+  padding:8px 12px!important;
+  border-radius:8px!important;
+}
+#tab-missions .sidequest-current-location {
+  padding:8px 10px!important;
+  border-radius:8px!important;
+}
+#tab-missions .sidequest-empty {
+  padding:10px!important;
+}
+@media(max-width:600px) {
+#tab-missions .mission-chapter>summary,
+  #tab-missions .sidequest-group>summary {
+  min-height:44px;
+  padding:9px!important;
+}
+#tab-missions .mission-section-story,
+  #tab-missions .sidequest-card>p,
+  #tab-missions .sidequest-route>p {
+  font-size:var(--zt-reader-size,16px)!important;
+}
+#tab-missions .sidequest-card {
+  margin:0 6px 7px!important;
+  padding:9px!important;
+}
+}
+#tab-missions :is(
+  p,li,label,summary,button,small,strong,em,span,h1,h2,h3,h4,a,
+  input,select,textarea
+) {
+  font-size:var(--zt-reader-size)!important;
+  line-height:var(--zt-reader-line)!important;
+}
+#tab-missions>p.mission-chapter-body {
+  margin:0 0 12px!important;
+  padding:0 5px 10px!important;
+}
+#tab-missions .mission-section-story {
+  margin:0!important;
+  padding:12px 12px 10px!important;
+}
+#tab-missions .mission-section-locked small {
+  display:block;
+}
+#tab-missions .mission-choice-list {
+  padding:10px 12px!important;
+}
+#tab-missions .mission-choice-list>span {
+  display:block;
+  margin-bottom:6px;
+}
+#tab-missions .mission-choice-text {
+  margin:4px 0!important;
+}
+#tab-settings {
+  padding:0 2px 18px!important;
+  gap:12px;
+}
+#tab-settings>.quest-banner {
+  margin:2px 0 12px!important;
+  position:relative;
+  overflow:hidden;
+}
+#tab-settings>.quest-banner:after {
+  display:block;
+  margin:-1px 0 5px;
+  letter-spacing:5px;
+  text-align:center;
+}
+#tab-settings .zelda-account-panel {
+  position:relative;
+  overflow:hidden;
+  margin:0 0 12px!important;
+  padding:15px 13px 12px!important;
+  border-radius:15px!important;
+}
+#tab-settings .zelda-account-panel:before,
+#tab-settings .reader-settings-panel:before {
+  position:absolute;
+  top:0;
+  left:14px;
+  right:14px;
+  height:2px;
+  border-radius:0 0 4px 4px;
+}
+#tab-settings .zelda-account-heading {
+  padding:0 0 10px!important;
+  margin-bottom:9px!important;
+}
+#tab-settings .zelda-account-emblem {
+  width:40px!important;
+  height:40px!important;
+  flex-basis:40px!important;
+  border-radius:12px!important;
+}
+#tab-settings .zelda-account-panel h3 {
+  letter-spacing:.8px!important;
+}
+#tab-settings .zelda-account-status {
+  padding:10px 11px!important;
+  border-radius:7px 10px 10px 7px!important;
+}
+#tab-settings .zelda-account-panel .demo-btn,
+#tab-settings .zelda-activity-link {
+  border-radius:9px!important;
+  letter-spacing:.3px!important;
+}
+#tab-settings .zelda-account-foot {
+  padding-top:9px!important;
+}
+#tab-settings .reader-settings-panel {
+  position:relative;
+  overflow:hidden;
+  margin:0 0 12px!important;
+  padding:15px 12px 12px!important;
+  border-radius:15px!important;
+}
+#tab-settings .reader-settings-heading {
+  padding:0 0 10px!important;
+  margin:0 0 10px!important;
+}
+#tab-settings .reader-settings-heading h3 {
+  font-size:13px!important;
+  letter-spacing:.55px!important;
+}
+#tab-settings .reader-settings-controls {
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:9px!important;
+}
+#tab-settings .reader-choice-group {
+  min-width:0!important;
+  padding:9px!important;
+  border-radius:10px!important;
+}
+#tab-settings .reader-choice-label {
+  min-height:26px;
+  display:flex!important;
+  align-items:center;
+  margin:0 0 7px!important;
+  letter-spacing:.2px;
+}
+#tab-settings .reader-choice-buttons {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:5px!important;
+}
+#tab-settings .reader-choice-buttons button {
+  min-width:0!important;
+  min-height:35px!important;
+  padding:6px 5px!important;
+  border-radius:8px!important;
+}
+#tab-settings .reader-setting-row {
+  min-height:42px!important;
+  padding:8px 10px!important;
+  border-radius:9px!important;
+}
+#tab-settings .reader-setting-row input {
+  width:19px!important;
+  height:19px!important;
+}
+#tab-settings .reader-reset-btn {
+  min-height:39px!important;
+  border-radius:9px!important;
+}
+#tab-settings .reader-preview-wrap {
+  margin-top:12px!important;
+  padding:10px!important;
+  border-radius:11px!important;
+}
+#tab-settings .reader-preview-top {
+  letter-spacing:.65px;
+}
+#tab-settings .reader-preview-page {
+  padding:13px!important;
+  border-radius:8px!important;
+}
+#tab-settings .reader-preview-chapter {
+  letter-spacing:.5px;
+}
+#tab-settings .reader-preview-content,
+#tab-settings .reader-preview-choice {
+  font-size:var(--zt-reader-size)!important;
+  line-height:var(--zt-reader-line)!important;
+}
+#tab-settings .reader-preview-caption {
+  margin-top:7px!important;
+  text-align:center;
+}
+#tab-settings .settings-info-copy {
+  margin:0 0 12px!important;
+  padding:12px 13px!important;
+  border-radius:10px!important;
+}
+#tab-settings .settings-info-copy p {
+  margin:5px 0!important;
+}
+@media(max-width:520px) {
+#tab-settings .reader-settings-controls {
+  grid-template-columns:1fr!important;
+}
+#tab-settings .reader-choice-group {
+  padding:9px 10px!important;
+}
+#tab-settings .reader-choice-label {
+  min-height:0!important;
+}
+#tab-settings .reader-choice-buttons button {
+  min-height:38px!important;
+  font-size:10px!important;
+}
+#tab-settings .reader-preview-wrap {
+  display:block!important;
+}
+#tab-settings .reader-preview-page {
+  padding:11px!important;
+}
+}
+@media(min-width:521px) {
+#tab-settings .reader-settings-controls {
+  grid-template-columns:1fr 1fr!important;
+}
+#tab-settings .reader-preview-wrap {
+  max-width:100%!important;
+}
+}
+#tab-settings .zelda-register-wizard[hidden],
+#tab-settings .zelda-wizard-step[hidden] {
+  display:none!important;
+}
+#tab-settings .zelda-register-wizard {
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+#tab-settings .zelda-register-dialog {
+  width:min(100%,430px);
+  max-height:min(88dvh,680px);
+  overflow:auto;
+  padding:17px;
+  border-radius:17px;
+}
+#tab-settings .zelda-wizard-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  letter-spacing:1px;
+}
+#tab-settings .zelda-wizard-top button {
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  font-size:22px;
+}
+#tab-settings .zelda-wizard-progress {
+  height:5px;
+  margin:12px 0 18px;
+  border-radius:9px;
+  overflow:hidden;
+}
+#tab-settings .zelda-wizard-progress span {
+  display:block;
+  width:50%;
+  height:100%;
+  border-radius:9px;
+}
+#tab-settings .zelda-wizard-step h3 {
+  margin:0 0 7px;
+  text-align:left;
+}
+#tab-settings .zelda-wizard-step p {
+  font-size:13px;
+  line-height:1.5;
+  margin:6px 0 13px;
+}
+#tab-settings .zelda-wizard-step label {
+  display:block;
+  margin:12px 0 5px;
+  letter-spacing:.5px;
+}
+#tab-settings .zelda-wizard-step input,
+#tab-settings .zelda-wizard-step select {
+  display:block;
+  width:100%;
+  min-height:49px;
+  padding:12px;
+  border-radius:10px;
+}
+#tab-settings .zelda-wizard-step small {
+  display:block;
+  margin:6px 2px;
+  font-size:11px;
+  line-height:1.45;
+}
+#tab-settings .zelda-wizard-error {
+  min-height:18px;
+}
+#tab-settings .zelda-wizard-primary,
+#tab-settings .zelda-wizard-secondary {
+  min-height:46px;
+  padding:10px 13px;
+  border-radius:10px;
+  letter-spacing:.25px;
+}
+#tab-settings .zelda-wizard-primary {
+  width:100%;
+  margin-top:8px;
+}
+#tab-settings .zelda-wizard-actions {
+  display:grid;
+  grid-template-columns:.75fr 1.5fr;
+  gap:8px;
+  margin-top:8px;
+}
+@media(max-width:520px) {
+#tab-settings .zelda-register-dialog {
+  padding:15px;
+  border-radius:15px;
+}
+#tab-settings .zelda-wizard-step h3 {
+  font-size:17px;
+}
+}
+#tab-items .inventory-item-card.locked {
+  border-style:dashed!important;
+}
+#tab-settings .reader-setting-field select {
+  min-width:0;
+  max-width:62%;
+  border-radius:7px;
+  padding:6px 8px;
+}
+.inventory-item-card {
+  position:relative;
+}
+.item-detail-overlay {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+.item-detail-overlay[hidden] {
+  display:none;
+}
+.item-detail-panel {
+  position:relative;
+  width:min(100%,430px);
+  max-height:min(82dvh,680px);
+  overflow:auto;
+  border-radius:17px;
+  padding:17px;
+}
+.item-detail-close {
+  position:absolute;
+  right:9px;
+  top:8px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  font-size:23px;
+  line-height:1;
+}
+.item-detail-heading {
+  text-align:center;
+  padding:2px 38px 13px;
+}
+.item-detail-layout {
+  display:grid;
+  grid-template-columns:104px minmax(0,1fr);
+  gap:14px;
+  align-items:start;
+}
+.item-detail-art {
+  min-height:112px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:12px;
+}
+.item-detail-art svg {
+  width:76px;
+  height:76px;
+}
+.item-detail-copy p+p {
+  margin-top:8px;
+}
+.item-detail-meta {
+  margin-top:12px;
+  padding-top:9px;
+  letter-spacing:.2px;
+}
+.item-detail-state {
+  display:inline-block;
+  margin-top:10px;
+  padding:5px 9px;
+  border-radius:20px;
+}
+@media(max-width:380px) {
+.item-detail-overlay {
+  padding:10px;
+}
+.item-detail-panel {
+  padding:14px;
+}
+.item-detail-layout {
+  grid-template-columns:82px minmax(0,1fr);
+  gap:10px;
+}
+.item-detail-art {
+  min-height:90px;
+}
+.item-detail-art svg {
+  width:64px;
+  height:64px;
+}
+.item-detail-copy {
+  font-size:12px;
+}
+}
+#tab-settings .zelda-register-dialog button,
+#tab-settings .zelda-wizard-primary,
+#tab-settings .zelda-wizard-secondary,
+#tab-settings #zeldaWizardClose {
+  border-radius:10px!important;
+}
+#tab-settings #zeldaWizardClose {
+  width:32px!important;
+  height:32px!important;
+  padding:0!important;
+  border-radius:50%!important;
+}
+body #tab-settings .zelda-account-panel .zelda-credential-hint {
+  border-radius:8px!important;
+  padding:8px 10px!important;
+}
+.chapter-gate-replay-btn {
+  grid-column: 1 / -1;
+}
+.demo-controls {
+  display: none;
+}
+.mission-intro-copy {
+  margin-bottom: 9px;
+  padding: 0 2px;
+}
+.story-copy.settings-info-compact {
+  padding: 6px 4px;
+}
+.link-marker {
+  left: 55%;
+  top: 67%;
+}
+body.zt-loading {
+  overflow:hidden!important;
+}
+.zt-boot-screen {
+  position:fixed;
+  inset:0;
+  z-index:20000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+body.zt-loading .zt-boot-screen {
+  display:flex;
+}
+.zt-boot-card {
+  width:min(100%,360px);
+  padding:30px 22px 26px;
+  text-align:center;
+  border-radius:22px;
+}
+.zt-boot-triforce {
+  position:relative;
+  width:94px;
+  height:82px;
+  margin:0 auto 22px;
+}
+.zt-boot-triforce i {
+  position:absolute;
+  width:0;
+  height:0;
+}
+.zt-boot-triforce i:nth-child(1) {
+  left:23px;
+  top:0;
+}
+.zt-boot-triforce i:nth-child(2) {
+  left:0;
+  top:40px;
+}
+.zt-boot-triforce i:nth-child(3) {
+  right:0;
+  top:40px;
+}
+.zt-boot-title {
+  letter-spacing:2px;
+}
+.zt-boot-title span {
+  display:block;
+  margin-top:3px;
+  font-size:11px;
+  letter-spacing:5px;
+}
+.zt-boot-card p {
+  margin:18px 0 16px;
+}
+.zt-boot-track {
+  height:5px;
+  overflow:hidden;
+  border-radius:8px;
+}
+.zt-boot-track span {
+  display:block;
+  width:36%;
+  height:100%;
+  border-radius:8px;
+}
+.zt-boot-card small {
+  display:block;
+  margin-top:13px;
+  letter-spacing:.7px;
+}
+#tab-chronicle > .quest-banner,
+#tab-items > .quest-banner,
+#tab-missions > .quest-banner,
+#tab-settings > .quest-banner,
+#tab-map > .map-position-status {
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:58px!important;
+  padding:10px 14px!important;
+  margin:2px 0 12px!important;
+  text-align:center!important;
+}
+#tab-chronicle > .quest-banner h2,
+#tab-items > .quest-banner h2,
+#tab-missions > .quest-banner h2,
+#tab-settings > .quest-banner h2 {
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  font-size:clamp(11px,3vw,13px)!important;
+  line-height:1.35!important;
+  letter-spacing:.035em!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+#tab-map > .map-position-status {
+  font-size:clamp(11px,3vw,13px)!important;
+  line-height:1.35!important;
+  letter-spacing:.035em!important;
+  text-align:center!important;
+}
+#tab-chronicle > .quest-banner:after,
+#tab-items > .quest-banner:after,
+#tab-missions > .quest-banner:after,
+#tab-settings > .quest-banner:after {
+  display:none!important;
+}
+#tab-settings .zelda-account-panel,
+#tab-settings .reader-settings-panel {
+  border-radius:14px!important;
+}
+#tab-settings .reader-choice-group {
+  border-radius:10px!important;
+}
+#tab-settings .reader-preview-page {
+  border-radius:10px!important;
+}
+@media(max-width:520px) {
+#tab-chronicle > .quest-banner,
+  #tab-items > .quest-banner,
+  #tab-missions > .quest-banner,
+  #tab-settings > .quest-banner,
+  #tab-map .map-position-status {
+  min-height:54px!important;
+  padding:9px 10px!important;
+}
+}
+html body #tab-settings .zelda-account-panel,
+html body #tab-settings .reader-settings-panel {
+  border-radius:13px!important;
+}
+html body #tab-settings .reader-choice-group,
+html body #tab-settings .reader-setting-row,
+html body #tab-settings .reader-setting-field,
+html body #tab-settings .reader-preview-wrap,
+html body #tab-settings .reader-preview-page,
+html body #tab-settings .zelda-account-status,
+html body #tab-settings .account-intro-card,
+html body #tab-settings .zelda-credential-hint {
+  border-radius:9px!important;
+}
+html body #tab-settings .zelda-account-panel .account-entry-actions button {
+  border-radius:11px!important;
+}
+html body #tab-settings .zelda-account-panel,
+html body #tab-settings .reader-settings-panel {
+  border-radius:13px!important;
+}
+html body #tab-settings .reader-choice-group,
+html body #tab-settings .reader-setting-row,
+html body #tab-settings .reader-setting-field,
+html body #tab-settings .reader-preview-wrap,
+html body #tab-settings .settings-info-copy,
+html body #tab-settings .zelda-account-status,
+html body #tab-settings .account-intro-card,
+html body #tab-settings .zelda-credential-hint {
+  border-radius:9px!important;
+}
+html body #tab-settings .reader-choice-buttons button {
+  min-height:34px;
+  border-radius:8px!important;
+}
+html body #tab-settings .zelda-credential-hint {
+  padding:8px 10px!important;
+}
+.story-choice-confirm-overlay {
+  z-index:10020;
+}
+.story-choice-confirm-panel {
+  width:min(100%,390px);
+  text-align:center;
+  padding:20px 18px 18px;
+}
+.story-choice-confirm-emblem {
+  width:48px;
+  height:48px;
+  margin:2px auto 12px;
+  display:grid;
+  border-radius:50%;
+}
+.story-choice-confirm-copy {
+  font-size:14px;
+  line-height:1.65;
+  text-align:center;
+}
+.story-choice-confirm-copy p {
+  margin:0;
+}
+.story-choice-confirm-actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:18px;
+}
+.story-choice-confirm-actions button {
+  min-height:43px;
+  border-radius:10px;
+  letter-spacing:.5px;
+}
+.bonus-equipment-panel {
+  margin:14px 0;
+  padding:12px;
+  border-radius:14px;
+}
+.equipment-panel-title {
+  margin:0 0 10px;
+  font-size:.78rem;
+  letter-spacing:.08em;
+}
+.equipment-durability-card {
+  padding:10px 0;
+}
+.equipment-durability-heading,.equipment-durability-footer {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  font-size:.82rem;
+}
+.equipment-durability-track {
+  height:8px;
+  margin:8px 0;
+  border-radius:20px;
+  overflow:hidden;
+}
+.equipment-durability-track span {
+  display:block;
+  height:100%;
+  border-radius:20px;
+}
+.equipment-durability-footer {
+  font-size:.72rem;
+}
+.daily-bonus-panel {
+  margin:14px 0 18px;
+  padding:14px;
+  border-radius:16px;
+}
+.daily-bonus-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.daily-bonus-eyebrow {
+  font-size:.66rem;
+  letter-spacing:.14em;
+}
+.daily-bonus-heading h3 {
+  margin:3px 0 0;
+  font-size:1rem;
+}
+.daily-bonus-symbol {
+  font-size:1.6rem;
+}
+.daily-bonus-summary {
+  margin:9px 0 12px;
+  font-size:.82rem;
+  line-height:1.5;
+}
+.daily-bonus-milestones {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+}
+.daily-bonus-milestone {
+  padding:8px 4px;
+  text-align:center;
+  border-radius:10px;
+  font-size:.7rem;
+}
+.daily-bonus-milestone strong {
+  display:block;
+  font-size:.92rem;
+}
+.dark-path-offer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:12px;
+  padding:12px;
+  border-radius:12px;
+}
+.dark-path-copy strong {
+  font-size:.88rem;
+}
+.dark-path-copy p {
+  margin:4px 0 0;
+  font-size:.75rem;
+  line-height:1.4;
+}
+.dark-path-offer button {
+  flex:0 0 auto;
+  padding:9px 11px;
+  border-radius:9px;
+  font-size:.68rem;
+  letter-spacing:.03em;
+}
+.dark-path-result {
+  margin:10px 0 0;
+  padding:10px;
+  border-radius:6px;
+  font-size:.8rem;
+  line-height:1.5;
+}
+@media(max-width:420px) {
+.daily-bonus-milestones {
+  gap:4px;
+}
+.daily-bonus-milestone {
+  padding:7px 2px;
+  font-size:.64rem;
+}
+.dark-path-offer {
+  align-items:stretch;
+  flex-direction:column;
+}
+.dark-path-offer button {
+  width:100%;
+}
+}
+.town-services-panel {
+  margin:16px 0;
+  padding:14px;
+  border-radius:16px;
+}
+.town-services-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:8px;
+}
+.town-services-heading h3 {
+  margin:0;
+  font-size:1rem;
+}
+.town-services-location {
+  font-size:.72rem;
+}
+.town-services-wallet {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:8px 0 12px;
+  font-size:.78rem;
+}
+.town-services-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:8px;
+}
+.town-service-card {
+  padding:10px;
+  border-radius:11px;
+}
+.town-service-card strong {
+  display:block;
+  font-size:.82rem;
+}
+.town-service-card p {
+  margin:5px 0;
+  font-size:.72rem;
+  line-height:1.4;
+  min-height:2em;
+}
+.town-service-card button,.town-service-use {
+  width:100%;
+  padding:8px;
+  border-radius:8px;
+  font-size:.72rem;
+}
+.town-services-message {
+  margin:10px 0 0;
+  min-height:1.2em;
+  font-size:.76rem;
+  line-height:1.4;
+}
+.town-services-muted {
+  font-size:.76rem;
+  line-height:1.5;
+}
+.town-service-stock {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:8px;
+}
+.town-service-stock span {
+  padding:4px 7px;
+  border-radius:7px;
+  font-size:.68rem;
+}
+@media(max-width:420px) {
+.town-services-panel {
+  padding:11px;
+}
+.town-services-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+}
+.world-travel-panel {
+  margin:0 0 16px;
+  padding:13px;
+  border-radius:15px;
+}
+.world-travel-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.world-travel-heading h3 {
+  margin:0;
+  font-size:.95rem;
+}
+.world-travel-heading span {
+  font-size:.62rem;
+  letter-spacing:.08em;
+}
+.world-travel-panel>p {
+  margin:8px 0;
+  font-size:.75rem;
+  line-height:1.45;
+}
+.world-travel-controls {
+  display:flex;
+  gap:8px;
+  align-items:stretch;
+}
+.world-travel-controls select {
+  flex:1;
+  min-width:0;
+  padding:9px;
+  border-radius:8px;
+  font-size:.75rem;
+}
+.world-travel-controls button,.travel-encounter-actions button {
+  padding:9px 11px;
+  border-radius:8px;
+  font-size:.68rem;
+}
+.world-travel-progress {
+  margin-top:9px;
+  padding:9px;
+  border-radius:8px;
+  font-size:.75rem;
+}
+.travel-encounter-card {
+  margin-top:12px;
+  padding:12px;
+  border-radius:12px;
+}
+.travel-encounter-card h4 {
+  margin:0;
+}
+.travel-encounter-card p {
+  font-size:.76rem;
+  line-height:1.45;
+}
+.travel-encounter-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+#travelEncounterResult {
+  min-height:1.2em;
+  margin-bottom:0;
+}
+@media(max-width:440px) {
+.world-travel-controls {
+  flex-direction:column;
+}
+.world-travel-controls button {
+  width:100%;
+}
+.travel-encounter-actions {
+  display:grid;
+  grid-template-columns:1fr;
+}
+}
+.dark-path-npc-offer {
+  margin-top:10px;
+  padding:10px;
+  border-radius:10px;
+}
+.dark-path-npc-offer strong {
+  font-size:.8rem;
+}
+.dark-path-npc-offer p {
+  font-size:.75rem;
+  line-height:1.45;
+}
+.dark-path-npc-offer button {
+  padding:8px 10px;
+  border-radius:8px;
+  font-size:.7rem;
+}
+.story-choice-navigation {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  margin:12px 0 4px;
+  padding:13px 15px;
+  border-radius:12px;
+  text-align:left;
+}
+.story-choice-navigation span {
+  flex:0 0 auto;
+  font-size:1.25rem;
+}
+.story-choice-navigation[hidden] {
+  display:none!important;
+}
+.story-scene-controls .story-scene-counter {
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  gap:3px;
+  min-width:76px;
+  text-align:center;
+  line-height:1.1;
+  white-space:normal;
+}
+.story-scene-counter span {
+  display:block;
+  letter-spacing:.04em;
+}
+.story-scene-counter strong {
+  display:block;
+}
+#dailyBonusPanel .story-choices-panel {
+  margin:12px 0 14px;
+  padding:0;
+}
+#dailyBonusPanel .story-choices-title {
+  font-size:.72rem;
+}
+#dailyBonusPanel .story-choice-list {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+#dailyBonusPanel .story-choice-btn {
+  min-height:100%;
+  padding:13px 12px;
+  border-radius:12px;
+  font-size:15px;
+  line-height:1.4;
+}
+.daily-bonus-extra-progress {
+  margin:12px 0 10px;
+  padding:11px 12px;
+  border-radius:11px;
+}
+.daily-bonus-extra-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-size:.72rem;
+}
+.daily-bonus-extra-head strong {
+  letter-spacing:.04em;
+}
+.daily-bonus-extra-track {
+  height:8px;
+  margin-top:8px;
+  overflow:hidden;
+  border-radius:99px;
+}
+.daily-bonus-extra-track span {
+  display:block;
+  width:0;
+  height:100%;
+  border-radius:inherit;
+}
+.daily-bonus-milestone strong {
+  font-size:.78rem;
+}
+.daily-bonus-milestone small {
+  display:block;
+  margin-top:4px;
+  line-height:1.3;
+}
+@media(max-width:600px) {
+#dailyBonusPanel .story-choice-list {
+  grid-template-columns:1fr;
+}
+#dailyBonusPanel .story-choice-btn {
+  min-height:0;
+}
+.story-scene-controls .story-scene-counter {
+  min-width:64px;
+}
+}
+#dailyBonusPanel .story-choices-panel {
+  padding:10px;
+  border-radius:12px;
+}
+#dailyBonusPanel .story-choice-btn {
+  border-radius:10px!important;
+}
+.story-choice-navigation.style-01 {
+  display:block;
+  justify-content:initial;
+  text-align:left;
+  padding:13px 15px;
+  border-radius:9px !important;
+}
+.daily-bonus-heading.style-01 {
+  margin:0 0 12px;
+  padding:11px 12px;
+  border-radius:9px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+/* account-ui.css — backup layout */
+#tab-settings .zelda-account-panel {
+  padding:13px!important;
+  border-radius:15px!important;
+}
+#tab-settings .zelda-account-status {
+  padding:9px 10px!important;
+  border-radius:9px!important;
+}
+#tab-settings .account-intro-card {
+  display:flex;
+  gap:10px;
+  margin:9px 0 11px;
+  padding:11px;
+  border-radius:11px;
+}
+#tab-settings .account-intro-mark {
+  display:grid;
+  flex:0 0 32px;
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  font-size:18px;
+}
+#tab-settings .account-intro-card strong {
+  display:block;
+}
+#tab-settings .account-intro-card p {
+  margin:4px 0 0;
+}
+#tab-settings .account-entry-actions {
+  display:grid;
+  gap:8px;
+}
+#tab-settings .account-entry-actions button {
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr) 18px;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  min-height:59px;
+  padding:9px 11px;
+  text-align:left;
+  border-radius:11px;
+}
+#tab-settings .account-entry-actions button>span:first-child {
+  display:grid;
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  font-size:19px;
+}
+#tab-settings .account-entry-actions button strong {
+  display:block;
+}
+#tab-settings .account-entry-actions button small {
+  display:block;
+  margin-top:3px;
+}
+#tab-settings .account-entry-actions button>b {
+  text-align:right;
+}
+#tab-settings .account-legacy-fields {
+  display:none!important;
+}
+#tab-settings .zelda-register-wizard,.account-dialog-overlay {
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:14px;
+}
+#tab-settings .zelda-register-wizard[hidden],.account-dialog-overlay[hidden] {
+  display:none!important;
+}
+#tab-settings .zelda-register-dialog,.account-dialog-panel {
+  position:relative;
+  width:min(100%,430px);
+  max-height:min(88dvh,700px);
+  overflow:auto;
+  padding:19px 17px 16px;
+  border-radius:17px;
+}
+#tab-settings .zelda-wizard-step h3,.account-dialog-panel h3 {
+  margin:4px 0 8px;
+  text-align:center;
+}
+#tab-settings .zelda-wizard-step p,.account-dialog-lead {
+  text-align:center;
+}
+#tab-settings .zelda-wizard-step label,.account-dialog-panel label {
+  display:block;
+  margin:12px 0 5px;
+}
+#tab-settings .zelda-wizard-step input,#tab-settings .zelda-wizard-step select,.account-dialog-panel input,.account-dialog-panel select {
+  display:block;
+  width:100%;
+  min-height:46px;
+  padding:10px 12px;
+  border-radius:9px;
+}
+#tab-settings .zelda-wizard-primary,.account-dialog-primary,#tab-settings .zelda-register-dialog button:not(#zeldaWizardClose) {
+  min-height:45px;
+  padding:10px 13px;
+  border-radius:10px;
+}
+#tab-settings .zelda-wizard-primary {
+  width:100%;
+  margin-top:8px;
+}
+#tab-settings .zelda-wizard-secondary,.account-dialog-secondary {
+  min-height:43px;
+  padding:9px;
+  border-radius:10px;
+}
+#tab-settings .zelda-wizard-actions {
+  display:grid;
+  grid-template-columns:.75fr 1.5fr;
+  gap:8px;
+  margin-top:8px;
+}
+#tab-settings .zelda-wizard-error,.account-dialog-error {
+  min-height:18px;
+}
+.account-dialog-panel {
+  display:grid;
+  gap:7px;
+}
+.account-dialog-emblem {
+  display:grid;
+  width:42px;
+  height:42px;
+  margin:0 auto 2px;
+  border-radius:12px;
+  font-size:23px;
+}
+.account-dialog-eyebrow {
+  text-align:center;
+  letter-spacing:1.1px;
+}
+.account-dialog-panel h3 {
+  margin:0 0 2px;
+}
+.account-dialog-lead {
+  margin:0 0 5px;
+}
+.account-dialog-panel label {
+  margin:6px 0 0;
+}
+.account-dialog-error {
+  margin:0;
+}
+.account-dialog-primary,.account-dialog-secondary {
+  width:100%;
+}
+.account-dialog-foot {
+  margin:3px 0 0;
+  text-align:center;
+}
+.account-dialog-close {
+  position:absolute;
+  right:9px;
+  top:8px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  font-size:23px;
+  line-height:1;
+}
+.account-remember-panel {
+  gap:10px;
+  text-align:center;
+}
+@media(max-width:380px) {
+.account-dialog-panel {
+  padding:17px 14px 14px;
+}
+.account-dialog-panel h3 {
+  font-size:15px;
+}
+}
+.account-login-triforce svg {
+  display:block;
+  width:34px;
+  height:29px;
+}
+#zeldaAccountForm[hidden] {
+  display:none!important;
+}
+.zt-action-confirm-overlay {
+  position:fixed;
+  inset:0;
+  z-index:10050;
+  display:grid;
+  padding:18px;
+}
+.zt-action-confirm-overlay[hidden] {
+  display:none!important;
+}
+.zt-action-confirm-card {
+  width:min(100%,440px);
+  padding:20px;
+  border-radius:16px;
+}
+.zt-action-confirm-card h3 {
+  margin:0 0 12px;
+  text-align:center;
+}
+.zt-action-confirm-card p {
+  white-space:pre-line;
+  line-height:1.55;
+}
+.zt-action-confirm-actions {
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:18px;
+}
+.zt-action-confirm-actions button {
+  min-height:42px;
+  padding:9px 14px;
+  border-radius:9px;
+}
+.story-choice-footer-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.story-choice-footer-actions button {
+  white-space:nowrap;
+}
+
+/* sidequest-reminders.css — backup layout */
+.sidequest-reminder-overlay {
+  position:fixed;
+  inset:0;
+  z-index:1200;
+  display:grid;
+  padding:16px;
+}
+.sidequest-reminder-overlay[hidden] {
+  display:none;
+}
+.sidequest-reminder-card {
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+  width:min(760px,100%);
+  max-height:min(88dvh,780px);
+  overflow:auto;
+  border-radius:20px;
+}
+.sidequest-reminder-art {
+  min-height:100%;
+  display:flex;
+  align-items:stretch;
+}
+.sidequest-reminder-art img {
+  width:100%;
+  height:100%;
+  min-height:280px;
+  object-fit:cover;
+}
+.sidequest-reminder-content {
+  padding:clamp(20px,4vw,32px);
+  align-self:center;
+}
+.sidequest-reminder-close {
+  position:absolute;
+  right:10px;
+  top:8px;
+  z-index:2;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  font-size:25px;
+  line-height:1;
+}
+.sidequest-reminder-eyebrow {
+  display:block;
+  margin:0 38px 9px 0;
+  font-size:.68rem;
+  letter-spacing:.14em;
+}
+.sidequest-reminder-content h2 {
+  margin:0 28px 12px 0;
+  font-size:clamp(1.25rem,3vw,1.8rem);
+  line-height:1.2;
+}
+.sidequest-reminder-content p {
+  font-size:.9rem;
+  line-height:1.6;
+}
+.sidequest-reminder-list {
+  display:grid;
+  gap:7px;
+  margin:14px 0;
+  padding:0;
+}
+.sidequest-reminder-list li {
+  padding:9px 11px;
+  border-radius:9px;
+  font-size:.82rem;
+}
+.sidequest-reminder-list li::before {
+  margin-right:8px;
+}
+.sidequest-reminder-content .sidequest-reminder-note {
+  padding:10px 12px;
+  font-size:.78rem;
+}
+.sidequest-reminder-actions {
+  display:grid;
+  gap:9px;
+  margin-top:18px;
+}
+.sidequest-reminder-actions button {
+  min-height:44px;
+  padding:11px 15px;
+  border-radius:10px;
+  font-size:.76rem;
+  letter-spacing:.04em;
+}
+@media(max-width:600px) {
+.sidequest-reminder-overlay {
+  padding:12px;
+}
+.sidequest-reminder-card {
+  grid-template-columns:1fr;
+  max-height:90dvh;
+  border-radius:16px;
+}
+.sidequest-reminder-art {
+  max-height:150px;
+  min-height:120px;
+}
+.sidequest-reminder-art img {
+  min-height:120px;
+  max-height:150px;
+  object-position:center 42%;
+}
+.sidequest-reminder-content {
+  padding:19px 18px 20px;
+}
+.sidequest-reminder-content p {
+  font-size:.84rem;
+}
+.sidequest-reminder-list {
+  margin:10px 0;
+}
+.sidequest-reminder-list li {
+  padding:8px 10px;
+}
+}
+
+/* design-styles.css — backup layout */
+.style-01 {
+  border-radius: var(--style-01-radius) !important;
+}
+.daily-bonus-milestone.style-01 {
+  display: grid;
+  gap: 4px;
+  padding: 11px 8px;
+  text-align: center;
+  font-size: .7rem;
+}
+.daily-bonus-milestone.style-01 strong {
+  display: block;
+  font-size: .78rem;
+}
+.daily-bonus-milestone.style-01 small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.3;
+}
+.daily-bonus-extra-progress.style-01 {
+  margin: 12px 0 10px;
+  padding: 11px 12px;
+}
+.style-02 {
+  border-radius: 9px !important;
+}
+.style-02 .style-02-card,
+.style-02 .style-02-choice {
+  border-radius: 9px !important;
+}
+
+/* style-preview.css — backup layout */
+.zt-style-lab {
+  margin:18px 0 8px;
+  padding:14px;
+  border-radius:15px;
+}
+.zt-style-lab[hidden] {
+  display:none!important;
+}
+.zt-style-lab-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.zt-style-lab-eyebrow {
+  letter-spacing:.14em;
+}
+.zt-style-lab-heading h3 {
+  margin:4px 0;
+}
+.zt-style-lab-heading p {
+  margin:0;
+  font-size:12px;
+  line-height:1.45;
+}
+.zt-style-lab-lock {
+  display:grid;
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  font-size:20px;
+}
+.zt-style-lab-tabs {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:14px 0 10px;
+}
+.zt-style-lab-tabs button {
+  min-height:42px;
+  padding:8px;
+  border-radius:9px;
+}
+.zt-style-preview-card {
+  padding:12px;
+  border-radius:12px;
+  min-height:220px;
+}
+.zt-preview-caption {
+  margin-bottom:10px;
+  letter-spacing:.1em;
+}
+.zt-preview-ribbon {
+  padding:12px;
+  border-radius:9px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+  align-items:center;
+}
+.zt-preview-ribbon strong {
+  letter-spacing:.04em;
+}
+.zt-preview-ribbon>span {
+  font-size:11px;
+}
+.zt-preview-track {
+  grid-column:1/-1;
+  height:8px;
+  overflow:hidden;
+  border-radius:20px;
+}
+.zt-preview-track i {
+  display:block;
+  width:50%;
+  height:100%;
+  border-radius:inherit;
+}
+.zt-preview-milestones {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-top:9px;
+}
+.zt-preview-milestones>div {
+  display:grid;
+  gap:4px;
+  align-content:start;
+  padding:9px 7px;
+  text-align:center;
+  border-radius:8px;
+}
+.zt-preview-milestones strong {
+  font-size:11px;
+  line-height:1.3;
+}
+.zt-preview-milestones small {
+  font-size:10px;
+  line-height:1.3;
+}
+.zt-preview-story-page {
+  padding:13px;
+  border-radius:9px;
+}
+.zt-preview-story-kicker {
+  letter-spacing:.08em;
+}
+.zt-preview-story-page h4 {
+  margin:7px 0 5px;
+}
+.zt-preview-story-page p {
+  margin:0;
+}
+.zt-preview-choice-list {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:10px;
+}
+.zt-preview-choice-list button {
+  min-height:58px;
+  padding:9px;
+  border-radius:9px;
+  text-align:left;
+}
+.zt-style-lab-note {
+  margin:9px 2px 0;
+  font-size:11px;
+  line-height:1.45;
+}
+@media(max-width:420px) {
+.zt-style-lab {
+  padding:11px;
+}
+.zt-style-preview-card {
+  padding:9px;
+}
+.zt-preview-choice-list {
+  grid-template-columns:1fr;
+}
+}
+
+/* Keep native hidden states and tab/dialog behavior reliable. */
+[hidden] { display: none !important; }
