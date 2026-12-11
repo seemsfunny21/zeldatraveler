@@ -273,6 +273,7 @@
       if(["master sword","tempered sword","golden sword"].includes(lower)){unlockedItemNames.add(reward);unlockedItemNames.add("sword_upgrade");}
     }
     localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
+    window.ZeldaDailyBonus?.refreshPendingRewards?.();
     battleState.hearts=Math.max(1,Math.min(20,Number(battleState.hearts)||3));
     battleState.heartPieces=Math.max(0,Math.min(3,Number(battleState.heartPieces)||0));
     battleState.bottles=Math.max(0,Math.min(4,Number(battleState.bottles)||0));
