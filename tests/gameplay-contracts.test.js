@@ -831,3 +831,24 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   assert.match(bonus,/daily-bonus-milestone style-01/);
   assert.match(html,/daily-bonus-extra-progress style-01/);
 });
+
+
+test('Link inventory art gains color with progress and item cards use authentic SNES sprites', () => {
+  const html = read('index.html');
+  const inventory = read('js/quests-inventory.js');
+  const css = read('style.css');
+  const items = html.slice(html.indexOf('id="tab-items"'), html.indexOf('id="tab-missions"'));
+  assert.match(items, /Η εικόνα του Link ξεκινά ξεθωριασμένη/);
+  assert.match(items, /inventory_pixel\.jpg/);
+  assert.match(items, /inventory-art-credit/);
+  assert.match(inventory, /const canonicalItemSprites=/);
+  for (const sprite of ['Bow.png','Boomerang.png','BigKey.png','MasterSword.png','MagicMirror.png','Mushroom.png','PegasusShoes.png']) {
+    assert.ok(inventory.includes(sprite), 'Missing authentic SNES sprite: ' + sprite);
+  }
+  assert.match(inventory, /board\.style\.setProperty\("--inventory-gray"/);
+  assert.match(inventory, /board\.style\.setProperty\("--inventory-saturation"/);
+  assert.match(inventory, /getInventoryItemIcon\(label\)/);
+  assert.match(css, /grayscale\(var\(--inventory-gray,1\)\)/);
+  assert.match(css, /\.inventory-item-art img/);
+  assert.match(css, /image-rendering:pixelated/);
+});
