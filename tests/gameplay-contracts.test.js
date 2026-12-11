@@ -781,6 +781,7 @@ test('story choices live in missions, chronology links to them, and progress cou
   const chronology=html.slice(html.indexOf('id="tab-chronicle"'),html.indexOf('id="tab-items"'));
   const missions=html.slice(html.indexOf('id="tab-missions"'),html.indexOf('id="tab-settings"'));
   assert.match(chronology,/id="storyChoicesOpenMissions"/);
+  assert.match(chronology,/Πάτησε εδώ για να επιλέξεις πώς θα συνεχίσει ο Link την ιστορία του/);
   assert.doesNotMatch(chronology,/id="storyChoicesPanel"/);
   assert.match(missions,/id="storyChoicesPanel"/);
   assert.match(missions,/id="dailyBonusExtraProgress"/);
