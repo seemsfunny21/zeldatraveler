@@ -849,8 +849,8 @@ test('global Style 01 theme applies the gold wood system across the whole applic
   const html=read('index.html');
   const styles=read('style01.css');
   assert.ok(html.includes('href="./functional.css?v=1"'));
-  assert.ok(html.includes('href="./style01.css?v=1"'));
-  assert.ok(html.indexOf('style01.css?v=1') > html.indexOf('functional.css?v=1'));
+  assert.ok(html.includes('href="./style01.css?v=2"'));
+  assert.ok(html.indexOf('style01.css?v=2') > html.indexOf('functional.css?v=1'));
   assert.ok(styles.includes('--style-01-background: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)'));
   assert.ok(styles.includes('--style-01-border: #c8963e'));
   assert.ok(styles.includes('--style-01-text: #fff6df'));
@@ -881,16 +881,20 @@ test('Style 01 uses fluid screen-fit sizing on narrow and short mobile viewports
 });
 
 
-test('map page places the map first, progress second and optional travel controls last', () => {
+test('restores the original backup layout while retaining the current Style 01 palette', () => {
   const html = read('index.html');
-  const css = read('style01.css');
-  const map = html.slice(html.indexOf('id="tab-map"'), html.indexOf('id="tab-chronicle"'));
-  assert.ok(map.indexOf('id="mapPositionStatus"') < map.indexOf('id="worldTravelPanel"'));
-  assert.ok(map.indexOf('id="worldTravelPanel"') < map.indexOf('id="mapViewport"'));
-  assert.ok(map.indexOf('id="mapViewport"') < map.indexOf('class="stats-ribbon combined-stats-ribbon"'));
-  assert.match(css, /#tab-map\.active\s*\{[\s\S]*?grid-template-areas:[\s\S]*?"position"[\s\S]*?"worldmap"[\s\S]*?"progress"[\s\S]*?"travel"/);
-  assert.match(css, /#tab-map > \.parchment-panel\s*\{\s*grid-area:\s*worldmap/);
-  assert.match(css, /aspect-ratio:\s*16\s*\/\s*9/);
-  assert.match(css, /max-height:\s*clamp\(145px, 34svh, 270px\)/);
-  assert.match(html, /style01\.css\?v=2/);
+  const css = read('backup-layout.css');
+  const theme = read('style01.css');
+  assert.ok(html.includes('href="./style01.css?v=2"'));
+  assert.ok(html.includes('href="./backup-layout.css?v=1"'));
+  assert.ok(html.indexOf('style01.css?v=2') < html.indexOf('backup-layout.css?v=1'));
+  assert.match(css, /#tab-map\.map-home-panel\s*\{/);
+  assert.match(css, /#tab-chronicle \.story-scene-card\s*\{/);
+  assert.match(css, /float:\s*left\s*!important/);
+  assert.match(css, /aspect-ratio:\s*1\.1\s*\/\s*1/);
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+  assert.ok(theme.includes('--style-01-background: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)'));
+  assert.ok(theme.includes('--style-01-border: #c8963e'));
+  assert.ok(theme.includes('--style-01-text: #fff6df'));
+  assert.doesNotMatch(css, /(?:^|[;{\s])(?:color|background(?:-color|-image)?|box-shadow)\s*:/m);
 });
