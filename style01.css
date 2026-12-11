@@ -1,0 +1,485 @@
+/* STYLE 01 — global golden wood visual system.
+   The same wooden/gold treatment is applied throughout the application.
+   Functional visibility and navigation rules remain in functional.css. */
+
+:root {
+  --style-01-background: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%);
+  --style-01-border: #c8963e;
+  --style-01-text: #fff6df;
+  --style-01-muted-text: #e6cfa3;
+  --style-01-shadow: 0 5px 13px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,245,205,.2);
+  --style-01-radius: 9px;
+  --style-01-gold: #e5bd69;
+  --style-01-gold-bright: #ffe4a0;
+  --style-01-deep: #211307;
+  --style-01-inset: rgba(0,0,0,.24);
+}
+
+* { box-sizing: border-box; }
+
+html {
+  min-height: 100%;
+  background: #2b1a0e;
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(239,190,92,.18), transparent 55%),
+    linear-gradient(180deg,#4b311b 0%,#2b1a0e 48%,#1d1108 100%);
+  background-attachment: fixed;
+  color: var(--style-01-text);
+  font-family: Georgia, "Noto Serif", serif;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, a:focus-visible {
+  outline: 3px solid var(--style-01-gold-bright);
+  outline-offset: 3px;
+}
+
+a { color: var(--style-01-gold-bright); }
+p { color: var(--style-01-muted-text); }
+h1, h2, h3, h4, h5, strong, b { color: var(--style-01-text); }
+small, .stat-sub, .settings-info-copy, .settings-info-compact {
+  color: var(--style-01-muted-text);
+}
+
+.app-shell {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  padding: 10px;
+  border: 2px solid rgba(200,150,62,.72);
+  border-radius: 14px;
+  background: linear-gradient(180deg,rgba(75,49,27,.82),rgba(35,21,10,.94));
+  box-shadow: 0 12px 34px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,245,205,.14);
+  overflow: clip;
+}
+
+.leaf { opacity: .22; pointer-events: none; }
+
+/* Shared Style 01 panel: wood, gold frame, warm readable text. */
+.style-01,
+.app-shell :is(
+  .parchment-panel,
+  .emblem-plaque,
+  .subtitle-box,
+  .quest-banner,
+  .world-travel-panel,
+  .travel-encounter-card,
+  .map-viewport,
+  .stats-ribbon,
+  .campaign-progress,
+  .story-scene-card,
+  .story-chapter-summary,
+  .story-objective-panel,
+  .chapter-access-gate,
+  .mission-chapter,
+  .mission-section,
+  .boss-panel,
+  .step-gate,
+  .daily-bonus-panel,
+  .story-choices-panel,
+  .inventory-art-board,
+  .inventory-item-card,
+  .town-services-panel,
+  .town-service-card,
+  .bonus-equipment-panel,
+  .sidequest-card,
+  .mission-box,
+  .zelda-account-panel,
+  .account-intro-card,
+  .zelda-account-active,
+  .reader-settings-panel,
+  .reader-preview-page,
+  .zt-style-lab,
+  .zt-style-preview-card,
+  .welcome-card,
+  .item-detail-panel,
+  .account-dialog-panel,
+  .zelda-register-dialog,
+  .zt-action-confirm-card,
+  .sidequest-reminder-card
+) {
+  background: var(--style-01-background);
+  border: 2px solid var(--style-01-border);
+  border-radius: var(--style-01-radius);
+  color: var(--style-01-text);
+  box-shadow: var(--style-01-shadow);
+}
+
+.style-01,
+.style-01 :is(strong,span,small,p,h1,h2,h3,h4,label) {
+  color: var(--style-01-text);
+}
+.style-01 :is(small,.style-01-muted,.muted) {
+  color: var(--style-01-muted-text);
+}
+
+/* Header and title. */
+.top-header {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.emblem-plaque, .subtitle-box {
+  min-width: 0;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+}
+.triforce-mini { width: 42px; height: 36px; }
+.logo-zelda {
+  color: var(--style-01-gold-bright);
+  font-family: Georgia,serif;
+  font-size: clamp(1.25rem,5vw,2rem);
+  font-weight: 900;
+  letter-spacing: .16em;
+  line-height: 1.05;
+  text-shadow: 0 2px 4px #160c04;
+}
+.logo-traveler {
+  color: var(--style-01-muted-text);
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .28em;
+}
+.subtitle-box { position: relative; padding-right: 42px; }
+.subtitle-box p { margin: 0; color: var(--style-01-muted-text); font-size: .8rem; }
+.subtitle-box strong { color: var(--style-01-gold-bright); }
+.fairy-orb { position: absolute; right: 7px; top: 50%; width: 34px; transform: translateY(-50%); }
+
+/* Main page and sections. */
+.parchment-panel { padding: 12px; margin: 0 0 12px; }
+.tab-view { color: var(--style-01-text); }
+.tab-view > :is(section,.quest-banner) { margin: 0 0 12px; }
+.tab-view h2, .tab-view h3, .tab-view h4 {
+  color: var(--style-01-gold-bright);
+  line-height: 1.25;
+}
+.tab-view p { line-height: 1.62; }
+.quest-banner, .world-travel-panel, .travel-encounter-card,
+.stats-ribbon, .campaign-progress, .story-scene-card,
+.story-chapter-summary, .story-objective-panel, .chapter-access-gate,
+.boss-panel, .step-gate, .daily-bonus-panel, .story-choices-panel,
+.town-services-panel, .bonus-equipment-panel, .zelda-account-panel,
+.reader-settings-panel, .zt-style-lab {
+  padding: 13px;
+  margin: 0 0 12px;
+}
+.world-travel-heading, .campaign-progress-head, .daily-bonus-heading,
+.daily-bonus-extra-head, .boss-panel-head, .zelda-account-heading,
+.reader-settings-heading, .zt-style-lab-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.world-travel-heading h3, .boss-panel-head h3 { margin: 0; }
+.world-travel-heading span, .daily-bonus-eyebrow,
+.zt-style-lab-eyebrow, .account-dialog-eyebrow {
+  color: var(--style-01-gold);
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+.world-travel-controls { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+.world-travel-progress, .travel-encounter-result, .boss-message,
+.town-services-message, .dark-path-result, .dark-path-npc-offer {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid rgba(200,150,62,.55);
+  border-radius: 8px;
+  background: rgba(0,0,0,.22);
+  color: var(--style-01-text);
+}
+
+/* Map and player progress. */
+.map-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  aspect-ratio: 1.1 / 1;
+  overflow: hidden;
+  padding: 5px;
+  background: linear-gradient(180deg,#3b2818,#211408);
+}
+.map-viewport img.world-map-img,
+.map-viewport canvas.world-map-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.map-viewport .route-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.map-viewport .compass-rose { position: absolute; top: 7px; right: 7px; width: 42px; height: 42px; z-index: 4; }
+.map-viewport .link-marker { position: absolute; z-index: 5; transform: translate(-50%,-50%); pointer-events: none; }
+.link-sprite-dot { border: 2px solid var(--style-01-gold-bright); box-shadow: 0 0 12px rgba(255,224,102,.8); }
+.stats-main-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.stat-cell { min-width: 0; padding: 8px 5px; text-align: center; border: 1px solid rgba(200,150,62,.45); border-radius: 7px; background: rgba(0,0,0,.16); }
+.stat-big { color: var(--style-01-gold-bright); font-size: clamp(1.15rem,4vw,1.65rem); font-weight: 900; }
+.campaign-progress-track, .daily-bonus-extra-track, .boss-probability-track {
+  overflow: hidden;
+  height: 11px;
+  border: 1px solid rgba(200,150,62,.65);
+  border-radius: 99px;
+  background: rgba(0,0,0,.4);
+}
+.campaign-progress-track span, .daily-bonus-extra-track span, .boss-probability-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg,#a87526,#ffe19a);
+  box-shadow: 0 0 9px rgba(255,207,105,.42);
+}
+
+/* Story reader: keep the book content calm and easy to follow. */
+.story-scene-card { overflow: hidden; }
+.story-scene-image { overflow: hidden; border: 1px solid rgba(200,150,62,.65); border-radius: 7px; background: #1d1108; }
+.story-scene-image img, #storySceneImage, #storySceneImg {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+.story-scene-caption, .story-scene-location, .story-scene-counter { color: var(--style-01-muted-text); }
+.story-scene-title { color: var(--style-01-gold-bright); }
+.story-narrative, .story-copy { color: var(--style-01-text); line-height: 1.85; }
+.story-narrative p, .story-copy p { color: var(--style-01-text); }
+.story-objective-panel { border-left-width: 5px; }
+.story-objective-label { color: var(--style-01-gold); font-weight: 900; letter-spacing: .08em; }
+.divider-ornament { color: var(--style-01-gold); text-align: center; }
+.story-choice-list, .mission-choice-list { display: grid; gap: 8px; }
+.story-choice-btn, .mission-choice-list button { width: 100%; text-align: left; }
+
+/* Missions, side quests, inventory and rewards. */
+.mission-chapter, .mission-section, .mission-box, .sidequest-card,
+.inventory-item-card, .town-service-card {
+  padding: 11px;
+  margin: 0 0 10px;
+}
+.mission-section-heading, .sidequest-card-head, .inventory-item-name,
+.town-services-heading { color: var(--style-01-gold-bright); font-weight: 900; }
+.mission-section-content, .mission-section-story, .mission-intro-copy,
+.sidequest-route, .sidequest-travel-note, .sidequest-requirements,
+.sidequest-current-location { color: var(--style-01-muted-text); }
+.mission-section-locked, .is-locked, .chapter-locked { opacity: .72; }
+.mission-section-status, .mission-section-foot, .sidequest-reward,
+.mission-step-reward, .item-pill, .side-quest-state {
+  color: var(--style-01-gold-bright);
+}
+.mission-list, .side-quest-section, .sidequest-group { display: grid; gap: 9px; }
+.inventory-item-grid, .town-services-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.inventory-item-art { display: grid; place-items: center; min-height: 64px; }
+.inventory-item-art img { max-width: 100%; max-height: 70px; object-fit: contain; }
+.inventory-item-state, .town-services-stock { color: var(--style-01-muted-text); font-size: .78rem; }
+.daily-bonus-milestones { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.daily-bonus-milestone.style-01 { display: grid; gap: 4px; padding: 11px 8px; text-align: center; font-size: .7rem; }
+.daily-bonus-milestone.style-01 strong { color: var(--style-01-text); font-size: .8rem; }
+.daily-bonus-milestone.style-01 small { color: var(--style-01-muted-text); line-height: 1.3; }
+.daily-bonus-extra-progress.style-01 { margin: 12px 0 10px; padding: 11px 12px; }
+.daily-bonus-extra-progress.style-01 .daily-bonus-extra-head { color: var(--style-01-text); }
+.daily-bonus-extra-progress.style-01 .daily-bonus-extra-track span { background: linear-gradient(90deg,#b77e2d,#ffe4a0); }
+
+/* Account, profile, reader preferences and style lab. */
+.account-intro-card, .zelda-account-active, .reader-preview-page,
+.zt-style-preview-card { padding: 12px; margin: 10px 0; }
+.zelda-account-status, .zelda-player-welcome, .zelda-account-foot,
+.account-dialog-lead, .reader-preview-caption, .zt-style-lab-note {
+  color: var(--style-01-muted-text);
+}
+.account-entry-actions, .zelda-account-actions-active, .boss-action-row,
+.story-scene-controls, .chapter-access-actions, .reader-choice-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.reader-choice-group, .reader-setting-row { padding: 8px 0; border-bottom: 1px solid rgba(200,150,62,.3); }
+.reader-choice-label { color: var(--style-01-gold-bright); font-weight: 800; }
+.zt-style-lab-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+.zt-style-lab-tabs button.is-active { outline: 2px solid var(--style-01-gold-bright); }
+.zt-preview-ribbon, .zt-preview-track, .zt-preview-milestones,
+.zt-preview-story-page, .style-02-card { background: var(--style-01-background); border: 2px solid var(--style-01-border); border-radius: var(--style-01-radius); color: var(--style-01-text); padding: 10px; }
+
+/* All buttons use the same Style 01 wood-and-gold treatment. */
+button, .nav-btn, .story-choice-btn, .side-quest-action,
+.town-service-use, .boss-action-btn, .account-action-primary,
+.account-action-secondary, .zelda-wizard-primary, .zelda-wizard-secondary,
+.account-dialog-primary, .account-dialog-secondary, .item-detail-close,
+.story-choice-confirm-yes, .story-choice-confirm-cancel,
+.sidequest-reminder-primary, .sidequest-reminder-secondary,
+.sidequest-reminder-close, .zt-preview-choice-list button {
+  min-height: 40px;
+  padding: 9px 13px;
+  border: 2px solid var(--style-01-border);
+  border-radius: 8px;
+  background: var(--style-01-background);
+  color: var(--style-01-text);
+  box-shadow: 0 3px 8px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,245,205,.16);
+  font-weight: 800;
+  cursor: pointer;
+}
+button:hover:not(:disabled), .nav-btn:hover:not(:disabled) {
+  border-color: var(--style-01-gold-bright);
+  background: linear-gradient(180deg,#654322 0%,#382311 100%);
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .48; cursor: not-allowed; }
+button.primary, .primary, .account-action-primary, .account-dialog-primary,
+.zelda-wizard-primary, .story-choice-confirm-yes, .sidequest-reminder-primary {
+  border-color: #e3b95f;
+  color: #fff3d2;
+  background: linear-gradient(180deg,#795329 0%,#4a2d14 100%);
+}
+button.secondary, .secondary, .secondary-btn, .account-action-secondary,
+.account-dialog-secondary, .zelda-wizard-secondary, .story-choice-confirm-cancel,
+.sidequest-reminder-secondary { background: linear-gradient(180deg,#3e2918 0%,#28180c 100%); }
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1.5px solid var(--style-01-border);
+  border-radius: 8px;
+  background: linear-gradient(180deg,#2c1b0e,#1e1208);
+  color: var(--style-01-text);
+  accent-color: var(--style-01-gold);
+}
+input::placeholder, textarea::placeholder { color: #c5aa7a; opacity: .85; }
+select option { background: #2b1a0e; color: var(--style-01-text); }
+input[type="checkbox"], input[type="radio"] { width: auto; min-height: auto; accent-color: var(--style-01-gold); }
+
+/* Every popup keeps its existing open/close mechanics, now in Style 01. */
+.welcome-overlay, .item-detail-overlay, .account-dialog-overlay,
+.zt-action-confirm-overlay, .sidequest-reminder-overlay,
+#tab-settings .zelda-register-wizard {
+  background: rgba(18,10,4,.86);
+  backdrop-filter: blur(5px);
+}
+.welcome-card, .item-detail-panel, .account-dialog-panel,
+.zelda-register-dialog, .zt-action-confirm-card, .sidequest-reminder-card {
+  width: min(100%,680px);
+  padding: 16px;
+  color: var(--style-01-text);
+}
+.account-dialog-close, .sidequest-reminder-close, .item-detail-close {
+  color: var(--style-01-gold-bright);
+}
+.item-detail-heading, .account-dialog-panel h2, .zt-action-confirm-card h3,
+.sidequest-reminder-content h2, .zelda-register-dialog h3 {
+  color: var(--style-01-gold-bright);
+}
+.story-choice-confirm-overlay { background: rgba(18,10,4,.88); }
+.story-choice-confirm-panel { border-color: var(--style-01-border); }
+.story-choice-confirm-copy, .item-detail-copy { color: var(--style-01-muted-text); }
+.sidequest-reminder-art { background: #211408; }
+.sidequest-reminder-art img { object-fit: cover; }
+.sidequest-reminder-list li { padding: 9px 11px; border: 1px solid rgba(200,150,62,.45); border-radius: 8px; background: rgba(0,0,0,.18); color: var(--style-01-text); }
+.sidequest-reminder-note { border-left: 3px solid var(--style-01-gold); }
+
+/* Bottom navigation is also Style 01, with a clear active state. */
+.bottom-nav-wrap {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  margin: 12px -2px 0;
+  padding: 7px 0 max(7px,env(safe-area-inset-bottom));
+  background: linear-gradient(180deg,rgba(43,26,14,.9),#211307);
+}
+.bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 5px;
+  padding: 6px;
+  border: 2px solid var(--style-01-border);
+  border-radius: 10px;
+  background: var(--style-01-background);
+  box-shadow: var(--style-01-shadow);
+}
+.nav-btn {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 2px;
+  font-size: .66rem;
+  line-height: 1.15;
+  text-align: center;
+}
+.nav-btn.active, .nav-btn[aria-current="page"] {
+  border-color: var(--style-01-gold-bright);
+  background: linear-gradient(180deg,#78532b,#4b311b);
+  color: #fff6df;
+}
+.nav-icon { font-size: 1.1rem; }
+
+/* Loading screen follows the same gold system without changing its behavior. */
+.zt-boot-screen {
+  background: radial-gradient(ellipse at 50% 35%,#654523 0%,#3b2615 45%,#1b1007 100%);
+  color: var(--style-01-text);
+}
+.zt-boot-card {
+  width: min(92vw,420px);
+  padding: 24px;
+  border: 2px solid var(--style-01-border);
+  border-radius: 12px;
+  background: var(--style-01-background);
+  box-shadow: var(--style-01-shadow);
+  text-align: center;
+}
+.zt-boot-title { color: var(--style-01-gold-bright); font-weight: 900; letter-spacing: .18em; }
+.zt-boot-title span { color: var(--style-01-muted-text); }
+.zt-boot-track { height: 7px; overflow: hidden; border-radius: 99px; background: rgba(0,0,0,.4); }
+.zt-boot-track span { display: block; width: 55%; height: 100%; background: linear-gradient(90deg,#a87526,#ffe4a0); }
+
+/* Small screens: compact panels, legible controls, no horizontal overflow. */
+@media (max-width: 640px) {
+  body { padding: 7px 7px calc(86px + env(safe-area-inset-bottom)); font-size: 14px; }
+  .app-shell { padding: 7px; border-radius: 11px; }
+  .top-header { gap: 7px; margin-bottom: 8px; }
+  .emblem-plaque, .subtitle-box { min-height: 82px; padding: 7px; }
+  .parchment-panel { padding: 9px; }
+  .world-travel-panel, .travel-encounter-card, .stats-ribbon,
+  .campaign-progress, .story-scene-card, .story-chapter-summary,
+  .story-objective-panel, .chapter-access-gate, .boss-panel,
+  .step-gate, .daily-bonus-panel, .story-choices-panel,
+  .town-services-panel, .bonus-equipment-panel, .zelda-account-panel,
+  .reader-settings-panel, .zt-style-lab { padding: 10px; }
+  .world-travel-controls { grid-template-columns: 1fr; }
+  .stats-main-row { gap: 5px; }
+  .stat-cell { padding: 6px 3px; }
+  .inventory-item-grid, .town-services-grid { gap: 7px; }
+  .bottom-nav { gap: 3px; padding: 4px; }
+  .nav-btn { min-height: 45px; font-size: .6rem; }
+  .nav-icon { font-size: 1rem; }
+  .welcome-card, .item-detail-panel, .account-dialog-panel,
+  .zelda-register-dialog, .zt-action-confirm-card, .sidequest-reminder-card {
+    padding: 12px;
+    max-height: calc(100dvh - 24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
