@@ -58,7 +58,7 @@
   margin: 0;
   box-sizing: border-box;
 }
-#tab-settings .zelda-account-actions-active:has(> button:nth-child(3):last-child) {
+#tab-settings .zelda-account-actions-active:has(> button:nth-child(2)[hidden]) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 #tab-settings .account-entry-actions > button {
@@ -147,6 +147,9 @@ body.reader-theme-contrast #tab-settings .reader-preview-page :is(h1,h2,h3,h4,p,
   color: #fff !important;
 }
 @media (max-width: 560px) {
+  #tab-settings .zelda-account-actions-active:has(> button:nth-child(2)[hidden]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   #tab-settings .reader-choice-buttons:not(.two):not(.three) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
