@@ -89,6 +89,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "heart_01"
           ]
         },
         {
@@ -111,6 +114,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "item_mushroom"
           ]
         },
         {
@@ -133,6 +139,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "heart_02"
           ]
         },
         {
@@ -155,6 +164,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "heart_03"
           ]
         },
         {
@@ -179,6 +191,10 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "bottle_01",
+            "bottle_02"
           ]
         },
         {
@@ -204,6 +220,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "item_bug_net"
           ]
         },
         {
@@ -226,6 +245,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "heart_04"
           ]
         },
         {
@@ -249,6 +271,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "item_magic_powder"
           ]
         },
         {
@@ -498,7 +523,7 @@
       ],
       "canon_scope": "Κύρια ιστορία SNES 1991. Τα προαιρετικά collectibles και οι ακριβείς room-by-room διαδρομές παραμένουν χωριστά.",
       "unlock_events": [
-        "old_man_route_completed"
+        "agahnim_first_defeated"
       ],
       "completion_events": [
         "palace_of_darkness_completed",
@@ -838,7 +863,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1
         },
         {
           "id": "heart_02",
@@ -856,7 +882,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1
         },
         {
           "id": "heart_03",
@@ -874,7 +901,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1
         },
         {
           "id": "heart_04",
@@ -892,7 +920,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1
         },
         {
           "id": "heart_05",
@@ -907,7 +936,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 8
         },
         {
           "id": "heart_06",
@@ -923,7 +953,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 3
         },
         {
           "id": "heart_07",
@@ -941,7 +972,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 3
         },
         {
           "id": "heart_08",
@@ -959,7 +991,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 4
         },
         {
           "id": "heart_09",
@@ -977,7 +1010,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 2
         },
         {
           "id": "heart_10",
@@ -992,7 +1026,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 4
         },
         {
           "id": "heart_11",
@@ -1010,7 +1045,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 7
         },
         {
           "id": "heart_12",
@@ -1025,7 +1061,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 7
         },
         {
           "id": "heart_13",
@@ -1043,7 +1080,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 7
         },
         {
           "id": "heart_14",
@@ -1062,7 +1100,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 5
         },
         {
           "id": "heart_15",
@@ -1080,7 +1119,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 7
         },
         {
           "id": "heart_16",
@@ -1095,7 +1135,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 10
         },
         {
           "id": "heart_17",
@@ -1115,7 +1156,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 7
         },
         {
           "id": "heart_18",
@@ -1133,7 +1175,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 7
         },
         {
           "id": "heart_19",
@@ -1148,7 +1191,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 10
         },
         {
           "id": "heart_20",
@@ -1167,7 +1211,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 10
         },
         {
           "id": "heart_21",
@@ -1182,7 +1227,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 12
         },
         {
           "id": "heart_22",
@@ -1201,7 +1247,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 12
         },
         {
           "id": "heart_23",
@@ -1224,7 +1271,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 13
         },
         {
           "id": "heart_24",
@@ -1244,7 +1292,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 13
         }
       ]
     },
@@ -1266,7 +1315,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1
         },
         {
           "id": "bottle_02",
@@ -1281,7 +1331,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1
         },
         {
           "id": "bottle_03",
@@ -1302,7 +1353,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 3
         },
         {
           "id": "bottle_04",
@@ -1322,7 +1374,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 10
         }
       ]
     },
@@ -1344,7 +1397,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 2,
+          "reward": "Pegasus Boots"
         },
         {
           "id": "item_power_glove",
@@ -1359,7 +1414,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 3,
+          "reward": "Power Glove"
         },
         {
           "id": "item_titans_mitt",
@@ -1374,7 +1431,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 10,
+          "reward": "Titan's Mitt"
         },
         {
           "id": "item_flippers",
@@ -1391,7 +1450,8 @@
             }
           ],
           "reward": "Zora's Flippers",
-          "completes_event": "zora_flippers_obtained"
+          "completes_event": "zora_flippers_obtained",
+          "available_from_chapter": 4
         },
         {
           "id": "item_magic_hammer",
@@ -1406,7 +1466,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 7,
+          "reward": "Magic Hammer"
         },
         {
           "id": "item_hookshot",
@@ -1421,7 +1483,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 8,
+          "reward": "Hookshot"
         },
         {
           "id": "item_shovel",
@@ -1438,7 +1502,8 @@
             }
           ],
           "reward": "Shovel",
-          "completes_event": "flute_boy_shovel_given"
+          "completes_event": "flute_boy_shovel_given",
+          "available_from_chapter": 1
         },
         {
           "id": "item_lantern",
@@ -1453,7 +1518,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1,
+          "reward": "Lantern"
         },
         {
           "id": "item_book_mudora",
@@ -1468,7 +1535,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 2,
+          "reward": "Book of Mudora"
         },
         {
           "id": "item_magic_mirror",
@@ -1483,7 +1552,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 4,
+          "reward": "Magic Mirror"
         },
         {
           "id": "item_moon_pearl",
@@ -1498,7 +1569,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 4,
+          "reward": "Moon Pearl"
         },
         {
           "id": "item_flute",
@@ -1517,7 +1590,9 @@
           "requires_items": [
             "Shovel"
           ],
-          "requires_event": "flute_boy_event_completed"
+          "requires_event": "flute_boy_event_completed",
+          "available_from_chapter": 7,
+          "reward": "Flute"
         },
         {
           "id": "item_boomerang",
@@ -1532,7 +1607,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1,
+          "reward": "Boomerang"
         },
         {
           "id": "item_bow",
@@ -1547,7 +1624,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 2,
+          "reward": "Bow"
         },
         {
           "id": "item_fire_rod",
@@ -1562,7 +1641,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 9,
+          "reward": "Fire Rod"
         },
         {
           "id": "item_ice_rod",
@@ -1579,7 +1660,8 @@
             }
           ],
           "reward": "Ice Rod",
-          "completes_event": "ice_rod_obtained"
+          "completes_event": "ice_rod_obtained",
+          "available_from_chapter": 4
         },
         {
           "id": "item_magic_powder",
@@ -1594,7 +1676,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1,
+          "reward": "Magic Powder"
         },
         {
           "id": "item_cane_somaria",
@@ -1609,7 +1693,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 12,
+          "reward": "Cane of Somaria"
         },
         {
           "id": "item_cane_byrna",
@@ -1624,7 +1710,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 13,
+          "reward": "Cane of Byrna"
         },
         {
           "id": "item_magic_cape",
@@ -1639,7 +1727,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 2,
+          "reward": "Magic Cape"
         },
         {
           "id": "item_bug_net",
@@ -1654,7 +1744,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1,
+          "reward": "Bug-Catching Net"
         },
         {
           "id": "item_mushroom",
@@ -1670,7 +1762,8 @@
               "target": 5000
             }
           ],
-          "reward": "Mushroom"
+          "reward": "Mushroom",
+          "available_from_chapter": 1
         }
       ]
     },
@@ -1695,7 +1788,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 4
         },
         {
           "id": "medallion_bombos",
@@ -1714,7 +1808,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 7
         },
         {
           "id": "medallion_ether",
@@ -1733,7 +1828,8 @@
               "target": 5000
             }
           ],
-          "completes_event": "ether_medallion_obtained"
+          "completes_event": "ether_medallion_obtained",
+          "available_from_chapter": 4
         },
         {
           "id": "medallion_quake",
@@ -1750,7 +1846,8 @@
             }
           ],
           "requires_event": "agahnim_first_defeated",
-          "completes_event": "quake_medallion_obtained"
+          "completes_event": "quake_medallion_obtained",
+          "available_from_chapter": 7
         }
       ]
     },
@@ -1777,7 +1874,8 @@
               "target": 5000
             }
           ],
-          "requires_event": "dark_blacksmith_freed"
+          "requires_event": "dark_blacksmith_freed",
+          "available_from_chapter": 10
         },
         {
           "id": "upgrade_sword_golden",
@@ -1797,7 +1895,8 @@
               "target": 5000
             }
           ],
-          "requires_event": "super_bomb_delivered"
+          "requires_event": "super_bomb_delivered",
+          "available_from_chapter": 14
         },
         {
           "id": "upgrade_shield_red",
@@ -1815,7 +1914,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 4
         },
         {
           "id": "upgrade_shield_mirror",
@@ -1833,7 +1933,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 13
         },
         {
           "id": "upgrade_mail_blue",
@@ -1851,7 +1952,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 11
         },
         {
           "id": "upgrade_mail_red",
@@ -1869,7 +1971,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 14
         },
         {
           "id": "upgrade_boomerang_magic",
@@ -1887,7 +1990,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 4
         },
         {
           "id": "upgrade_silver_arrows",
@@ -1907,7 +2011,8 @@
               "target": 5000
             }
           ],
-          "requires_event": "super_bomb_delivered"
+          "requires_event": "super_bomb_delivered",
+          "available_from_chapter": 14
         }
       ]
     },
@@ -1930,7 +2035,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1
         },
         {
           "id": "heart_container_boss_1",
@@ -1946,7 +2052,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 2
         },
         {
           "id": "heart_container_boss_2",
@@ -1962,7 +2069,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 3
         },
         {
           "id": "heart_container_boss_3",
@@ -1978,7 +2086,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 4
         },
         {
           "id": "heart_container_boss_4",
@@ -1994,7 +2103,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 7
         },
         {
           "id": "heart_container_boss_5",
@@ -2010,7 +2120,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 8
         },
         {
           "id": "heart_container_boss_6",
@@ -2026,7 +2137,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 9
         },
         {
           "id": "heart_container_boss_7",
@@ -2042,7 +2154,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 10
         },
         {
           "id": "heart_container_boss_8",
@@ -2058,7 +2171,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 11
         },
         {
           "id": "heart_container_boss_9",
@@ -2074,7 +2188,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 12
         },
         {
           "id": "heart_container_boss_10",
@@ -2090,7 +2205,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 13
         }
       ]
     },
@@ -2112,7 +2228,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 2
         },
         {
           "id": "capacity_arrows_70",
@@ -2127,7 +2244,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 2
         }
       ]
     },
@@ -2152,6 +2270,10 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "available_from_chapter": 4,
+          "completes_checklist_ids": [
+            "item_magic_mirror"
           ]
         },
         {
@@ -2171,7 +2293,8 @@
               "target": 5000
             }
           ],
-          "completes_event": "dark_blacksmith_freed"
+          "completes_event": "dark_blacksmith_freed",
+          "available_from_chapter": 10
         },
         {
           "id": "quest_mushroom_trade",
@@ -2190,7 +2313,11 @@
           "requires_items": [
             "Mushroom"
           ],
-          "completes_event": "mushroom_delivered"
+          "completes_event": "mushroom_delivered",
+          "available_from_chapter": 1,
+          "completes_checklist_ids": [
+            "item_magic_powder"
+          ]
         },
         {
           "id": "quest_flute_boy",
@@ -2209,7 +2336,11 @@
               "target": 5000
             }
           ],
-          "completes_event": "flute_boy_event_completed"
+          "completes_event": "flute_boy_event_completed",
+          "available_from_chapter": 7,
+          "completes_checklist_ids": [
+            "item_flute"
+          ]
         },
         {
           "id": "quest_purple_chest",
@@ -2232,7 +2363,8 @@
           "completes_checklist_ids": [
             "bottle_04"
           ],
-          "requires_event": "dark_blacksmith_freed"
+          "requires_event": "dark_blacksmith_freed",
+          "available_from_chapter": 10
         },
         {
           "id": "quest_super_bomb",
@@ -2251,7 +2383,8 @@
           "requires_items": [
             "Super Bomb"
           ],
-          "completes_event": "super_bomb_delivered"
+          "completes_event": "super_bomb_delivered",
+          "available_from_chapter": 14
         }
       ]
     },
@@ -2276,7 +2409,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 1
         },
         {
           "id": "minigame_digging",
@@ -2291,7 +2425,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 10
         },
         {
           "id": "minigame_chest",
@@ -2306,7 +2441,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "available_from_chapter": 10
         }
       ]
     }
