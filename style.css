@@ -3295,36 +3295,22 @@ button{
   
 /* Previous fixed-header override removed: header now occupies its own layout row. */
 
-/* Settings use the same warm parchment surface as the Chronicle. */
-#tab-settings .zelda-account-panel h3,#tab-settings .reader-settings-heading h3{color:#684719!important}
-#tab-settings .zelda-account-panel p,#tab-settings .reader-settings-heading p{color:#60451d!important}
-#tab-settings .zelda-account-kicker{color:#80571d!important}
-#tab-settings .zelda-account-panel label{color:#684719!important}
-#tab-settings .zelda-account-panel input,#tab-settings .zelda-credential-select{background:#fff7e5!important;color:#30210f!important;border:1px solid #b78a43!important}
-#tab-settings .zelda-account-status{background:rgba(255,255,255,.35)!important;color:#493315!important}
-#tab-settings .zelda-account-foot{color:#684719!important}
-#tab-settings .zelda-account-emblem{background:linear-gradient(145deg,#f8e6b9,#d8b979)!important;color:#684719!important}
-#tab-settings .reader-live-indicator{background:#e2edda!important;border-color:#78956b!important;color:#315b32!important}
+/* Settings layout only. Colors and control surfaces come from the fixed green/gold palette below. */
 #tab-settings .reader-settings-layout{display:block!important}
 #tab-settings .reader-settings-controls{display:grid!important;grid-template-columns:1fr!important;gap:9px!important}
-#tab-settings .reader-choice-group{min-width:0;padding:7px 8px;border:1px solid rgba(140,96,35,.28);border-radius:9px;background:rgba(255,255,255,.25)}
-#tab-settings .reader-choice-label{display:block;margin:0 0 6px;color:#604018;font:700 11px/1.3 'Cinzel',Georgia,serif}
+#tab-settings .reader-choice-group{min-width:0;padding:7px 8px;border-radius:9px}
+#tab-settings .reader-choice-label{display:block;margin:0 0 6px;font:700 11px/1.3 'Cinzel',Georgia,serif}
 #tab-settings .reader-choice-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 #tab-settings .reader-choice-buttons.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 #tab-settings .reader-choice-buttons.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-#tab-settings .reader-choice-buttons button{min-width:0;min-height:34px;padding:6px 3px;border:1px solid #a87a32;border-radius:7px;background:linear-gradient(180deg,#fff4d8,#e6ce9b);color:#513716;font:700 9px/1.2 'Cinzel',Georgia,serif;box-shadow:inset 0 1px rgba(255,255,255,.75);cursor:pointer}
-#tab-settings .reader-choice-buttons button.selected{background:linear-gradient(180deg,#315c39,#173b25);border-color:#d5ad59;color:#fff0c8;box-shadow:0 2px 6px rgba(0,0,0,.2),inset 0 1px rgba(255,239,177,.2)}
-#tab-settings .reader-choice-buttons button:focus-visible{outline:2px solid #315c39;outline-offset:2px}
-#tab-settings .reader-setting-row{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border:1px solid rgba(140,96,35,.28);border-radius:8px;background:rgba(255,255,255,.28);color:#513716;font-size:11px}
-#tab-settings .reader-setting-row input{width:18px;height:18px;accent-color:#315c39}
-#tab-settings .reader-reset-btn{min-height:34px;color:#fff0c8}
-#tab-settings .reader-preview-wrap{display:block!important;margin-top:10px;padding:9px;border:1px solid #b78a43;border-radius:10px;background:rgba(255,255,255,.2)}
-#tab-settings .reader-preview-top{color:#684719!important;font-size:9px}
-#tab-settings .reader-preview-page{padding:13px 12px;border:1px solid #b78a43;border-radius:7px;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.55),transparent 50%),linear-gradient(180deg,#f3e0b5,#dfc18a);color:#30210f;box-shadow:0 3px 9px rgba(0,0,0,.16)}
-#tab-settings .reader-preview-chapter{color:#80571d}
-#tab-settings .reader-preview-page h4{color:#4a3214}
-#tab-settings .reader-preview-caption{color:#684719}
-#tab-settings .settings-info-copy{color:#30210f!important}
+#tab-settings .reader-choice-buttons button{min-width:0;min-height:34px;padding:6px 3px;font:700 9px/1.2 'Cinzel',Georgia,serif;cursor:pointer}
+#tab-settings .reader-choice-buttons button:focus-visible{outline-offset:2px}
+#tab-settings .reader-setting-row{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border-radius:8px;font-size:11px}
+#tab-settings .reader-setting-row input{width:18px;height:18px}
+#tab-settings .reader-reset-btn{min-height:34px}
+#tab-settings .reader-preview-wrap{display:block!important;margin-top:10px;padding:9px;border-radius:10px}
+#tab-settings .reader-preview-top{font-size:9px}
+#tab-settings .reader-preview-page{padding:13px 12px;border-radius:7px}
 @media(max-width:520px){
   #tab-settings .reader-choice-buttons button{font-size:8px;min-height:36px}
   #tab-settings .reader-preview-wrap{display:block!important}
@@ -3352,45 +3338,13 @@ body.reader-bold #tab-settings .reader-preview-choice{font-weight:700!important}
 body:not(.reader-bold) #tab-settings .reader-preview-content,
 body:not(.reader-bold) #tab-settings .reader-preview-choice{font-weight:400!important}
 
-/* Night reading mode: settings and live sample switch to a coordinated dark palette. */
-body.reader-theme-night #tab-settings .zelda-account-panel,
-body.reader-theme-night #tab-settings .reader-settings-panel{
-  color:#eee4ca!important;
-  background:radial-gradient(circle at 18% 12%,rgba(106,132,111,.16),transparent 55%),linear-gradient(145deg,#26352e 0%,#19251f 58%,#111a17 100%)!important;
-  border-color:#9c793d!important;
-  box-shadow:0 6px 16px rgba(0,0,0,.42),inset 0 0 0 1px rgba(230,199,133,.12),inset 0 0 18px rgba(0,0,0,.24)!important;
-}
-body.reader-theme-night #tab-settings .zelda-account-panel h3,
-body.reader-theme-night #tab-settings .reader-settings-heading h3,
-body.reader-theme-night #tab-settings .reader-choice-label,
-body.reader-theme-night #tab-settings .zelda-account-panel label,
-body.reader-theme-night #tab-settings .reader-setting-row{color:#f0dfb8!important}
-body.reader-theme-night #tab-settings .zelda-account-panel p,
-body.reader-theme-night #tab-settings .reader-settings-heading p,
-body.reader-theme-night #tab-settings .zelda-account-kicker,
-body.reader-theme-night #tab-settings .zelda-account-foot,
-body.reader-theme-night #tab-settings .reader-preview-top,
-body.reader-theme-night #tab-settings .reader-preview-caption{color:#d7c49b!important}
-body.reader-theme-night #tab-settings .zelda-account-panel input,
-body.reader-theme-night #tab-settings .zelda-credential-select{background:#17221d!important;color:#f4e8cc!important;border-color:#80683e!important}
-body.reader-theme-night #tab-settings .zelda-account-status,
-body.reader-theme-night #tab-settings .reader-choice-group,
-body.reader-theme-night #tab-settings .reader-setting-row,
-body.reader-theme-night #tab-settings .reader-preview-wrap{background:rgba(0,0,0,.2)!important;border-color:rgba(204,166,96,.35)!important}
-body.reader-theme-night #tab-settings .reader-choice-buttons button{
-  background:linear-gradient(180deg,#34483c,#24352c)!important;color:#eadbb9!important;border-color:#8d7446!important;box-shadow:inset 0 1px rgba(255,255,255,.07)!important
-}
-body.reader-theme-night #tab-settings .reader-choice-buttons button.selected{
-  background:linear-gradient(180deg,#a77b32,#75521e)!important;color:#fff4d8!important;border-color:#e5c477!important
-}
-body.reader-theme-night #tab-settings .reader-choice-buttons button:focus-visible{outline-color:#e5c477}
+/* Night reader theme changes only the sample page in Settings. */
 body.reader-theme-night #tab-settings .reader-preview-page{
   background:radial-gradient(circle at 20% 15%,rgba(113,139,117,.13),transparent 52%),linear-gradient(180deg,#26362e,#18241e)!important;
   color:#f0e7d2!important;border-color:#987844!important;box-shadow:0 4px 12px rgba(0,0,0,.35)!important
 }
 body.reader-theme-night #tab-settings .reader-preview-chapter,
 body.reader-theme-night #tab-settings .reader-preview-page h4{color:#e4c47f!important}
-body.reader-theme-night #tab-settings .settings-info-copy{color:#e8ddc6!important}
 
 /* Dedicated map tab: never show the map behind Chronicle, Missions, Items or Settings. */
 /* Map is an exclusive tab: explicit non-active state always wins. */
@@ -3694,9 +3648,7 @@ body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-
 body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-narrative,
 body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-chapter-summary,
 body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-chronicle .story-scene-card,
-body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-missions .mission-chapter,
 body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-missions .mission-box,
-body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-missions .side-quest,
 body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-items .inv-wrapper,
 body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-settings .zelda-account-panel,
 body:not(.reader-theme-night):not(.reader-theme-contrast) #tab-settings .reader-settings-panel,
@@ -3750,18 +3702,12 @@ body:not(.reader-theme-night):not(.reader-theme-contrast) .parchment-panel{
 #tab-missions .sidequest-group>summary{
   min-height:46px;
   padding:10px 11px!important;
-  background:#ead3a0!important;
-  color:#30210f!important;
   font:800 10px/1.35 'Cinzel',Georgia,serif!important;
 }
 #tab-missions .mission-chapter>summary small,
 #tab-missions .sidequest-group>summary small{
   color:#68491a!important;
   font:700 8px/1.35 'Cinzel',Georgia,serif!important;
-}
-#tab-missions .mission-chapter.is-locked>summary{
-  background:#d8bf89!important;
-  color:#60491f!important;
 }
 #tab-missions .mission-chapter-body{
   padding:8px!important;
