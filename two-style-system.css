@@ -1,0 +1,176 @@
+/* Two-style visual system — experimental layer.
+   This file changes presentation only. The existing stylesheets remain responsible
+   for layout, responsive behavior, component sizing, and interaction states. */
+:root {
+  --zt-wood-bg: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%);
+  --zt-wood-border: #c8963e;
+  --zt-wood-text: #fff6df;
+  --zt-wood-muted: #e6cfa3;
+  --zt-wood-accent: #f0d17d;
+  --zt-paper-bg: #e3c88e;
+  --zt-paper-card: #ead3a0;
+  --zt-paper-ink: #30210f;
+  --zt-paper-border: #c69a43;
+  --zt-paper-heading: #76501a;
+}
+
+/* Shared application shell: one quiet dark backdrop, no competing gradients. */
+html, body, .app-shell {
+  background: #101a16 !important;
+  color: var(--zt-wood-text);
+}
+.app-shell {
+  background-image: radial-gradient(ellipse at 50% 0%,rgba(75,105,66,.18),transparent 58%) !important;
+}
+.top-header, .emblem-plaque, .subtitle-box {
+  background: var(--zt-wood-bg) !important;
+  border-color: var(--zt-wood-border) !important;
+  color: var(--zt-wood-text) !important;
+}
+
+/* Style 01: navigation, map, inventory, missions, account/settings and dialogs. */
+#tab-map, #tab-items, #tab-missions, #tab-settings {
+  color: var(--zt-wood-text);
+}
+#tab-map .parchment-panel,
+#tab-map .quest-banner,
+#tab-map .world-travel-panel,
+#tab-map .travel-encounter-card,
+#tab-map .stats-ribbon,
+#tab-map .combined-stats-ribbon,
+#tab-map .campaign-progress,
+#tab-items .parchment-panel,
+#tab-items .inventory-intro,
+#tab-items .town-services-panel,
+#tab-items .bonus-equipment-panel,
+#tab-missions .parchment-panel,
+#tab-missions .mission-box,
+#tab-missions .side-quest-section,
+#tab-missions .boss-panel,
+#tab-missions .step-gate,
+#tab-missions .daily-bonus-panel,
+#tab-settings .zelda-account-panel,
+#tab-settings .reader-settings-panel,
+.account-dialog-panel,
+.zelda-register-dialog,
+#ztStyleLab {
+  background: var(--zt-wood-bg) !important;
+  background-image: var(--zt-wood-bg) !important;
+  border: 1.5px solid var(--zt-wood-border) !important;
+  color: var(--zt-wood-text) !important;
+  box-shadow: 0 5px 13px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,245,205,.12) !important;
+}
+#tab-map .parchment-panel *,
+#tab-map .quest-banner *,
+#tab-map .world-travel-panel *,
+#tab-map .travel-encounter-card *,
+#tab-map .stats-ribbon *,
+#tab-map .combined-stats-ribbon *,
+#tab-map .campaign-progress *,
+#tab-items .parchment-panel *,
+#tab-items .inventory-intro *,
+#tab-items .town-services-panel *,
+#tab-items .bonus-equipment-panel *,
+#tab-missions .parchment-panel *,
+#tab-missions .mission-box *,
+#tab-missions .side-quest-section *,
+#tab-missions .boss-panel *,
+#tab-missions .step-gate *,
+#tab-missions .daily-bonus-panel *,
+#tab-settings .zelda-account-panel *,
+#tab-settings .reader-settings-panel *,
+.account-dialog-panel *,
+.zelda-register-dialog *,
+#ztStyleLab * {
+  color: var(--zt-wood-text);
+}
+#tab-map .muted, #tab-items .muted, #tab-missions .muted,
+#tab-settings .muted, #tab-map small, #tab-items small,
+#tab-missions small, #tab-settings small {
+  color: var(--zt-wood-muted) !important;
+}
+#tab-map button, #tab-items button, #tab-missions button,
+#tab-settings button, .account-dialog-panel button,
+.zelda-register-dialog button, #ztStyleLab button {
+  background: linear-gradient(180deg,#684724,#3a2615) !important;
+  border: 1px solid var(--zt-wood-border) !important;
+  color: var(--zt-wood-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255,245,205,.12) !important;
+}
+#tab-map button:disabled, #tab-items button:disabled,
+#tab-missions button:disabled, #tab-settings button:disabled {
+  opacity: .48;
+}
+#tab-map input, #tab-map select, #tab-map textarea,
+#tab-items input, #tab-items select, #tab-items textarea,
+#tab-missions input, #tab-missions select, #tab-missions textarea,
+#tab-settings input, #tab-settings select, #tab-settings textarea,
+.account-dialog-panel input, .zelda-register-dialog input {
+  background: #211a12 !important;
+  border-color: #9c7437 !important;
+  color: var(--zt-wood-text) !important;
+}
+#tab-map input::placeholder, #tab-items input::placeholder,
+#tab-missions input::placeholder, #tab-settings input::placeholder {
+  color: #bda77f !important;
+}
+
+/* Style 02: the Chronicle becomes one consistent readable storybook. */
+#tab-chronicle {
+  background: #17130d !important;
+  color: var(--zt-paper-ink) !important;
+}
+#tab-chronicle .parchment-panel,
+#tab-chronicle .story-scene-card,
+#tab-chronicle .story-chapter-summary,
+#tab-chronicle .story-narrative,
+#tab-chronicle .story-copy,
+#tab-chronicle .story-objective-panel,
+#tab-chronicle .story-choices-panel,
+#tab-chronicle .story-choice-navigation,
+#tab-chronicle .chapter-access-gate {
+  background: var(--zt-paper-bg) !important;
+  background-image: none !important;
+  border-color: var(--zt-paper-border) !important;
+  color: var(--zt-paper-ink) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.25) !important;
+}
+#tab-chronicle .story-scene-card *,
+#tab-chronicle .story-chapter-summary *,
+#tab-chronicle .story-narrative *,
+#tab-chronicle .story-copy *,
+#tab-chronicle .story-objective-panel *,
+#tab-chronicle .story-choices-panel *,
+#tab-chronicle .story-choice-navigation *,
+#tab-chronicle .chapter-access-gate * {
+  color: var(--zt-paper-ink) !important;
+}
+#tab-chronicle h1, #tab-chronicle h2, #tab-chronicle h3,
+#tab-chronicle .story-scene-title {
+  color: var(--zt-paper-heading) !important;
+}
+#tab-chronicle button, #tab-chronicle .story-choice-btn {
+  background: linear-gradient(180deg,#f1dfb8,#d6b978) !important;
+  border: 1px solid #9c7437 !important;
+  color: var(--zt-paper-ink) !important;
+}
+#tab-chronicle button:disabled {
+  opacity: .5;
+}
+#tab-chronicle .story-scene-image,
+#tab-chronicle img, #tab-chronicle svg {
+  background-color: transparent !important;
+}
+
+/* Keep the preview lab honest: it demonstrates both systems without changing
+   the actual reader preference or the player's saved progress. */
+#ztStyleLab .style-01 {
+  background: var(--zt-wood-bg) !important;
+  border-color: var(--zt-wood-border) !important;
+  color: var(--zt-wood-text) !important;
+}
+#ztStyleLab .style-02 {
+  background: var(--zt-paper-bg) !important;
+  border-color: var(--zt-paper-border) !important;
+  color: var(--zt-paper-ink) !important;
+}
