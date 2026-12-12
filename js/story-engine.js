@@ -144,8 +144,6 @@
       const advanced=advanceStoryScene(false);
       if(advanced){
         applyPendingZeldaActivitySteps();
-        // Refresh the mission list so the chosen section replaces its two options with the selected route.
-        renderMissions();
         // Keep the reader at the selected section when the choice was made in Missions.
         if(!missionsActive){
           window.scrollTo({top:0,behavior:"smooth"});
@@ -153,6 +151,8 @@
           document.body.scrollTop=0;
         }
       }else renderStoryScene();
+      // Refresh even when step requirements keep Link in this section.
+      renderMissions();
     }else renderMissions();
   }
   function handleStoryChoiceClick(event){
