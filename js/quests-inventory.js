@@ -370,13 +370,18 @@
   }
   function renderMissions() {
     if(!QUESTS.length||!STORY_SCENES.length)return;
-    const renderChoiceButtons=scene=>{
+    const preserveMissionsScroll=!!document.getElementById("tab-missions")?.classList.contains("active");
+    const savedMissionsScrollY=window.scrollY;
+    const renderChoiceButtons=(scene,isCurrent)=>{
       if(!Array.isArray(scene.choices)||!scene.choices.length)return "";
       const selectedId=String(storyChoiceSelections[scene.id]||"").split(":")[0];
-      if(!selectedId)return "";
       const selectedChoice=scene.choices.find(choice=>String(choice.id)===selectedId);
-      if(!selectedChoice)return "";
-      return '<div class="mission-choice-list style-01 selected-route"><span>Η ΔΙΑΔΡΟΜΗ ΠΟΥ ΕΠΕΛΕΞΕΣ</span><p class="mission-choice-text selected-route-text">✓ '+escapeHtml(selectedChoice.text)+'</p></div>';
+      const rewardMarkup=(scene.rewards||[]).length?'<small class="mission-choice-reward">ΑΝΤΑΜΟΙΒΗ: '+scene.rewards.map(escapeHtml).join(" · ")+'</small>':"";
+      if(selectedChoice){
+        return '<div class="mission-choice-list style-01 selected-route"><span>Η ΔΙΑΔΡΟΜΗ ΠΟΥ ΕΠΕΛΕΞΕΣ</span><p class="mission-choice-text selected-route-text">✓ '+escapeHtml(selectedChoice.text)+'</p>'+rewardMarkup+'<div class="mission-choice-actions"><button type="button" data-clear-story-choice data-story-scene="'+escapeHtml(scene.id)+'">ΑΚΥΡΩΣΗ ΕΠΙΛΟΓΗΣ</button></div></div>';
+      }
+      if(!isCurrent)return "";
+      return '<div class="mission-choice-list style-01 available-routes"><span>ΔΙΑΛΕΞΕ ΤΗ ΔΙΑΔΡΟΜΗ ΤΟΥ LINK</span><div class="mission-choice-options">'+scene.choices.map(choice=>'<button type="button" class="story-choice-btn mission-choice-option" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">◇</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+rewardMarkup+'</div>';
     };
     mainMissionList.innerHTML=QUESTS.map((quest,index)=>{
       const bookScenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
@@ -392,11 +397,12 @@
           return '<div class="mission-section is-locked" aria-disabled="true"><div class="mission-section-locked"><span>🔒</span><strong>ΕΝΟΤΗΤΑ '+String(sectionIndex+1).padStart(2,"0")+' · ΚΛΕΙΔΩΜΕΝΗ</strong><small>Ολοκλήρωσε την προηγούμενη αποστολή για να αποκαλυφθεί.</small></div></div>';
         }
         const reward=(scene.rewards||[]).length?'<div class="mission-step-reward">ΑΝΤΑΜΟΙΒΗ: '+scene.rewards.map(escapeHtml).join(" · ")+'</div>':"";
+        const sectionReward=Array.isArray(scene.choices)&&scene.choices.length?"":reward;
         const heading=String(scene.title||"").replace(/^\s*βήματα?\s*[:·—-]?\s*/i,"").replace(/\s*[·—-]?\s*\d[\d.,]*\s*βήματα?\s*$/i,"").trim();
         return '<details class="mission-section'+(done?' is-complete':' is-current')+'">'+
           '<summary><span class="mission-section-heading">'+escapeHtml(scene.section_label||("Ενότητα "+(sectionIndex+1)))+(heading?' · '+escapeHtml(heading):'')+'</span><span class="mission-section-status">'+(done?'✓':isCurrent?'●':'')+'</span></summary>'+
           '<div class="mission-section-content"><p class="mission-section-story">'+escapeHtml(scene.story||"")+'</p>'+
-          renderChoiceButtons(scene)+reward+
+          renderChoiceButtons(scene,isCurrent)+sectionReward+
           '<span class="mission-section-foot">'+(done?'ΟΛΟΚΛΗΡΩΘΗΚΕ':'ΤΡΕΧΟΥΣΑ ΑΠΟΣΤΟΛΗ')+'</span></div></details>';
       }).join(""):'<div class="mission-section-locked chapter-locked"><span>🔒</span><strong>ΤΟ ΚΕΦΑΛΑΙΟ ΔΕΝ ΕΧΕΙ ΞΕΚΛΕΙΔΩΘΕΙ</strong><small>Ολοκλήρωσε το προηγούμενο κεφάλαιο για να συνεχίσεις.</small></div>';
       const mainDone=bookScenes.filter(scene=>completedMissionSteps.has(scene.id)).length;
@@ -433,6 +439,15 @@
     }).join("");
     sideMissionList.innerHTML='<div class="sidequest-current-location">ΤΡΕΧΟΥΣΑ ΠΕΡΙΟΧΗ LINK · '+escapeHtml(getCurrentAdventureLocation()||"Άγνωστη περιοχή")+'</div>'+(optionalMissionGroups+checklistGroups||'<p class="sidequest-empty">Δεν υπάρχουν διαθέσιμες προαιρετικές αποστολές.</p>');
     window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
+    if(preserveMissionsScroll){
+      requestAnimationFrame(()=>{
+        const root=document.documentElement;
+        const previousBehavior=root.style.scrollBehavior;
+        root.style.scrollBehavior="auto";
+        window.scrollTo(0,savedMissionsScrollY);
+        root.style.scrollBehavior=previousBehavior;
+      });
+    }
   }
 
   // Read-only bridge for advisory UI. It never starts quests or changes game progress.
