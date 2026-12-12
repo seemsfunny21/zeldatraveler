@@ -851,7 +851,9 @@ test('the Hyrule travel and equipment headings use Style 01', () => {
   const equipment = read('js/equipment-system.js');
   const css = read('style.css');
   assert.match(html, /class="world-travel-heading style-01"/);
-  assert.match(equipment, /equipment-panel-title style-01/);
+  assert.match(html, /id="bonusEquipmentPanel" class="bonus-equipment-panel style-01"/);
+  assert.match(equipment, /class="equipment-panel-title"/);
+  assert.doesNotMatch(equipment, /equipment-panel-title style-01/);
   assert.match(css, /world-travel-heading\.style-01/);
-  assert.match(css, /equipment-panel-title\.style-01/);
+  assert.match(read('style-preview.css'), /\.bonus-equipment-panel\.style-01/);
 });
