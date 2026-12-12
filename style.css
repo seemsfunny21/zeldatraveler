@@ -6323,3 +6323,25 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
     transform:translate(-50%,-50%)!important;
   }
 }
+
+
+/* Ganon stands just outside the right edge of the existing Link running frame.
+   Keep the track size and Link animation/timing untouched. */
+.zt-boot-card .zt-boot-track{
+  overflow:visible!important;
+}
+.zt-boot-card .zt-boot-track .zt-boot-ganon{
+  position:absolute!important;
+  z-index:3!important;
+  display:block!important;
+  right:-50px!important;
+  top:50%!important;
+  width:58px!important;
+  height:60px!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  transform:translateY(-50%)!important;
+  pointer-events:none!important;
+}
