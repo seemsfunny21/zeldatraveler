@@ -2,7 +2,7 @@
  "use strict";
  const panel=document.getElementById("worldTravelPanel");
  const destinationList=document.getElementById("worldTravelDestinations");
- const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterText","travelEncounterResult","travelFightBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelRetreatBtn"];
+ const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterText","travelEncounterResult","travelEncounterActions","travelEncounterContinueBtn","travelFightBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelRetreatBtn"];
  const el=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
  let config=null;
  let busy=false;
@@ -86,7 +86,7 @@
   if(el.travelEncounterCard){
    el.travelEncounterCard.hidden=!pending;
    if(pending){
-    el.travelEncounterTitle.textContent="ΕΧΘΡΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
+    el.travelEncounterTitle.textContent="ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
     el.travelEncounterText.textContent="Ο Link συνάντησε "+pending.name+" στη διαδρομή από "+pending.origin+" προς "+pending.destination+". Δυσκολία "+pending.difficulty+"/5. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα τη σπάνια Golden Bee ή μαγικό όπλο για πλεονέκτημα ή να υποχωρήσει.";
     el.travelBombBtn.disabled=Number(battleState.bombs||0)<1;
     el.travelArrowBtn.disabled=Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow");
@@ -94,8 +94,11 @@
     el.travelGoldenBeeBtn.disabled=Number(battleState.goldenBees||0)<1;
     const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
     el.travelMagicBtn.disabled=!magicAvailable||Number(battleState.magicPower||0)<Number(config.combat.magic_cost||20);
-    el.travelFightBtn.disabled=false;
-    el.travelRetreatBtn.disabled=false;
+    el.travelFightBtn.disabled=!!pending.resolved;
+    el.travelRetreatBtn.disabled=!!pending.resolved;
+    if(el.travelEncounterActions)el.travelEncounterActions.hidden=!!pending.resolved;
+    if(el.travelEncounterContinueBtn)el.travelEncounterContinueBtn.hidden=!pending.resolved;
+    if(el.travelEncounterResult)el.travelEncounterResult.textContent=pending.result||"";
    }
   }
  }
@@ -177,11 +180,12 @@
   if(!enemy||!config)return;
   if(action==="retreat"){
    const origin=enemy.origin;
-   worldTravelState.pendingEncounter=null;
    worldTravelState.isFreeRoam=true;
    worldTravelState.location=origin;
    currentAdventureLocation=origin;
-   if(el.travelEncounterResult)el.travelEncounterResult.textContent="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
+   enemy.resolved=true;
+   enemy.result="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
+   if(el.travelEncounterResult)el.travelEncounterResult.textContent=enemy.result;
    persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return;
   }
   let chance=Number(config.combat.base_win_percent)||65;
@@ -240,7 +244,8 @@
   }
   worldTravelState.encounterHistory.push(today()+":"+enemy.id+":"+action+":"+(won?"win":"loss"));
   worldTravelState.encounterHistory=worldTravelState.encounterHistory.slice(-100);
-  worldTravelState.pendingEncounter=null;
+  enemy.resolved=true;
+  enemy.result=message?.textContent||"";
   persist();
   if(typeof saveBattleState==="function")saveBattleState();
   window.ZeldaTraveler?.refreshWorldMap?.();
@@ -256,6 +261,7 @@
  });
  if(el.worldTravelStart)el.worldTravelStart.addEventListener("click",startRoute);
  if(el.travelFightBtn)el.travelFightBtn.addEventListener("click",()=>resolveEncounter("fight"));
+ if(el.travelEncounterContinueBtn)el.travelEncounterContinueBtn.addEventListener("click",()=>{if(worldTravelState.pendingEncounter?.resolved){worldTravelState.pendingEncounter=null;if(el.travelEncounterResult)el.travelEncounterResult.textContent="";persist();render();}});
  if(el.travelBombBtn)el.travelBombBtn.addEventListener("click",()=>resolveEncounter("bomb"));
  if(el.travelArrowBtn)el.travelArrowBtn.addEventListener("click",()=>resolveEncounter("arrow"));
  if(el.travelBeeBtn)el.travelBeeBtn.addEventListener("click",()=>resolveEncounter("bee"));
