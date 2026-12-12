@@ -10,9 +10,18 @@
   return Math.max(0,(Number(battleState.bottles)||0)-filled);
  }
  function locationNow(){return String(currentAdventureLocation||getCurrentAdventureLocation?.()||"").trim();}
- function shopsForLocation(){
+ function currentWorld(){
   const location=locationNow();
-  return (shopData?.shops||[]).filter(shop=>shop.locations.includes(location));
+  const chapter=Number(QUESTS?.[activeQuestIndex]?.chapter)||1;
+  const darkLocations=["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Pyramid of Power","Ice Palace","Ice Lake","Lake of Ill Omen","Skeleton Forest","Bomb Shop"];
+  if(location==="Death Mountain")return chapter>=7?"dark":"light";
+  if(darkLocations.includes(location))return "dark";
+  const mapWorld=document.getElementById("worldMapImage")?.dataset.world;
+  return mapWorld==="dark"?"dark":"light";
+ }
+ function shopsForLocation(){
+  const location=locationNow(),world=currentWorld();
+  return (shopData?.shops||[]).filter(shop=>shop.world===world&&shop.locations.includes(location));
  }
  function canBuy(ware){
   if(Number(battleState.rupees||0)<ware.price)return "Δεν έχεις αρκετά Rupees.";
@@ -68,14 +77,14 @@
    ["Βέλη",Number(battleState.arrows||0)+" / "+Number(battleState.maxArrows||30)]
   ];
   const potionsHtml=[["red","Κόκκινο",potions.red],["green","Πράσινο",potions.green],["blue","Μπλε",potions.blue]].filter(x=>Number(x[2])>0).map(([id,label,count])=>'<button class="town-service-use" type="button" data-use-potion="'+id+'">Χρήση '+label+' φίλτρου × '+count+'</button>').join("");
-  panel.innerHTML='<div class="town-services-heading"><div><h3>Καταστήματα & προμήθειες</h3><span class="town-services-location">Τοποθεσία Link: '+esc(locationNow()||"Δεν έχει οριστεί")+'</span></div><strong>🪙 '+Number(battleState.rupees||0)+'</strong></div>'+
+  panel.innerHTML='<div class="town-services-heading"><div><h3>Καταστήματα & προμήθειες</h3><span class="town-services-location">Τοποθεσία Link: '+esc(locationNow()||"Δεν έχει οριστεί")+' · '+(currentWorld()==="dark"?"Σκοτεινός Κόσμος":"Φωτεινός Κόσμος")+'</span></div><strong>🪙 '+Number(battleState.rupees||0)+'</strong></div>'+
    '<div class="town-services-wallet">'+stocks.map(([name,value])=>'<span>'+name+': '+value+'</span>').join("")+'</div>'+
-   (shops.length?shops.map(shop=>'<section class="town-shop-section"><h4>'+esc(shop.name)+'</h4><div class="town-services-grid">'+shop.wares.map(ware=>{const reason=canBuy(ware);return '<article class="town-service-card"><strong>'+esc(ware.name)+'</strong><p>'+esc(ware.description)+'</p><button type="button" data-buy-shop="'+esc(shop.id)+'" data-buy-ware="'+esc(ware.id)+'" '+(reason?'disabled':'')+'>'+ware.price+' Rupees'+(reason?' · Μη διαθέσιμο':' · ΑΓΟΡΑ')+'</button></article>';}).join("")+'</div></section>').join(""):'<p class="town-services-muted town-no-shop">Δεν υπάρχει κατάστημα σε αυτή την περιοχή. Οι έμποροι θα εμφανιστούν εδώ μόλις ο Link φτάσει σε περιοχή με διαθέσιμες προμήθειες.</p>')+
+   (shops.length?shops.map(shop=>'<section class="town-shop-section" data-shop-world="'+esc(shop.world)+'"><h4>'+esc(shop.name)+'</h4><div class="town-services-grid">'+shop.wares.map(ware=>{const reason=canBuy(ware);return '<article class="town-service-card"><strong>'+esc(ware.name)+'</strong><p>'+esc(ware.description)+'</p><button type="button" data-buy-shop="'+esc(shop.id)+'" data-buy-ware="'+esc(ware.id)+'" '+(reason?'disabled':'')+'>'+ware.price+' Rupees'+(reason?' · Μη διαθέσιμο':' · ΑΓΟΡΑ')+'</button></article>';}).join("")+'</div></section>').join(""):'<p class="town-services-muted town-no-shop">Δεν υπάρχει κατάστημα σε αυτή την περιοχή. Οι έμποροι θα εμφανιστούν εδώ μόλις ο Link φτάσει σε περιοχή με διαθέσιμες προμήθειες.</p>')+
    (potionsHtml?'<h4>Περιεχόμενο μπουκαλιών</h4><div class="town-service-stock">'+potionsHtml+'</div>':'')+
    '<p class="town-services-message" role="status">'+esc(message)+'</p>';
   panel.querySelectorAll("[data-buy-ware]").forEach(button=>button.addEventListener("click",()=>buy(button.dataset.buyShop,button.dataset.buyWare)));
   panel.querySelectorAll("[data-use-potion]").forEach(button=>button.addEventListener("click",()=>usePotion(button.dataset.usePotion)));
  }
- fetch("./data/shop_catalog_v1.json").then(r=>{if(!r.ok)throw new Error("shop catalog");return r.json();}).then(data=>{shopData=data;render();}).catch(error=>{console.warn("Zelda shops unavailable",error);if(panel)panel.innerHTML='<p class="town-services-muted">Τα καταστήματα δεν φόρτωσαν. Δοκίμασε ξανά αργότερα.</p>';});
+ fetch("./data/shop_catalog_v1.json?v=2").then(r=>{if(!r.ok)throw new Error("shop catalog");return r.json();}).then(data=>{shopData=data;render();}).catch(error=>{console.warn("Zelda shops unavailable",error);if(panel)panel.innerHTML='<p class="town-services-muted">Τα καταστήματα δεν φόρτωσαν. Δοκίμασε ξανά αργότερα.</p>';});
  window.ZeldaShops={render,getEmptyBottles:emptyBottles,getState:()=>({rupees:battleState.rupees,bottles:battleState.bottles,potions:{...(battleState.potions||{})},bombs:battleState.bombs,arrows:battleState.arrows,magicPower:battleState.magicPower,goldenBees:battleState.goldenBees})};
 })();
