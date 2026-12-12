@@ -896,4 +896,8 @@ test('every visible Missions title and content panel receives complete Style 01 
   assert.match(html, /daily-bonus-extra-progress style-01/);
   assert.match(styles, /#tab-missions \.mission-chapter > summary[\s\S]*?background:var\(--style-01-background\) !important/);
   assert.match(styles, /#tab-missions \.mission-section > summary[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(styles, /FINAL OVERRIDE — Style 01 for every numbered section/);
+  assert.match(styles, /#tab-missions \.mission-chapter \.mission-section > summary[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(styles, /#tab-missions \.mission-chapter \.mission-section \.mission-section-content[\s\S]*?background:linear-gradient\(180deg,rgba\(20,12,7/);
+
 });
