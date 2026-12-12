@@ -78,6 +78,8 @@ try {
   await page.evaluate(() => localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([1, 2, 3, 4, 5, 6])));
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  const sideQuestLater = page.locator('#sideQuestReminderLater');
+  if (await sideQuestLater.isVisible()) await sideQuestLater.click();
   await page.locator('.nav-btn[data-tab="map"]').click();
   await page.waitForFunction(() => !document.querySelector('[data-world-destination="Pyramid Shop"]')?.disabled);
   await page.locator('[data-world-destination="Pyramid Shop"]').click();
