@@ -5931,3 +5931,10 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 }
 #tab-items .inventory-item-card.locked:disabled{opacity:1!important;cursor:default!important}
 #tab-items .inventory-item-card.locked .inventory-item-name{color:#8e7a58!important}
+
+
+/* INVENTORY BLACKBOARD — render only acquired pixel icons; never mask the source image. */
+#tab-items .inventory-art-board.inventory-art-blackboard{background:#030303!important;}
+#tab-items .inventory-art-board.inventory-art-blackboard>img{display:none!important;}
+#tab-items .inventory-art-board .inventory-art-lights{position:absolute!important;inset:0!important;z-index:2!important;background:#030303!important;}
+#tab-items .inventory-art-board .inventory-art-revealed{position:absolute!important;display:block!important;max-width:none!important;max-height:none!important;object-fit:contain!important;image-rendering:pixelated!important;filter:none!important;opacity:1!important;transform:none!important;}
