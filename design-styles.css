@@ -806,3 +806,65 @@ html body #tab-chronicle.tab-view .chapter-access-gate button {
   box-shadow:0 5px 13px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,205,.2) !important;
 }
 html body #tab-chronicle.tab-view #storySceneCounter { color:#e6cfa3 !important; }
+
+
+/* STYLE 01 — Map: shops and supplies use the same walnut-and-gold surface. */
+#townServicesPanel.town-services-panel.style-01 {
+  background: var(--style-01-background) !important;
+  border: 2.5px solid var(--style-01-border) !important;
+  border-radius: var(--style-01-radius) !important;
+  color: var(--style-01-text) !important;
+  box-shadow: var(--style-01-shadow) !important;
+}
+#townServicesPanel.town-services-panel.style-01 .town-services-heading h3,
+#townServicesPanel.town-services-panel.style-01 .town-services-heading strong,
+#townServicesPanel.town-services-panel.style-01 .town-services-wallet,
+#townServicesPanel.town-services-panel.style-01 .town-services-wallet span,
+#townServicesPanel.town-services-panel.style-01 .town-services-location,
+#townServicesPanel.town-services-panel.style-01 .town-services-muted,
+#townServicesPanel.town-services-panel.style-01 .town-services-message,
+#townServicesPanel.town-services-panel.style-01 .town-service-stock span,
+#townServicesPanel.town-services-panel.style-01 .town-no-shop {
+  color: var(--style-01-text) !important;
+}
+#townServicesPanel.town-services-panel.style-01 .town-shop-section {
+  margin-top: 12px;
+  padding: 11px;
+  border: 1.5px solid rgba(200,150,62,.72);
+  border-radius: 9px;
+  background: linear-gradient(180deg,rgba(75,49,27,.82),rgba(43,26,14,.92)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,245,205,.12);
+}
+#townServicesPanel.town-services-panel.style-01 .town-shop-section h4,
+#townServicesPanel.town-services-panel.style-01 > h4 {
+  color: var(--style-01-muted-text) !important;
+}
+#townServicesPanel.town-services-panel.style-01 .town-service-card {
+  border: 1.5px solid rgba(200,150,62,.68) !important;
+  border-radius: 8px !important;
+  background: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  color: var(--style-01-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255,245,205,.12) !important;
+}
+#townServicesPanel.town-services-panel.style-01 .town-service-card strong,
+#townServicesPanel.town-services-panel.style-01 .town-service-card p {
+  color: var(--style-01-text) !important;
+}
+#townServicesPanel.town-services-panel.style-01 .town-service-card button,
+#townServicesPanel.town-services-panel.style-01 .town-service-use {
+  border: 1.5px solid var(--style-01-border) !important;
+  background: linear-gradient(180deg,#684522 0%,#3b2613 100%) !important;
+  color: var(--style-01-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255,245,205,.16) !important;
+}
+#townServicesPanel.town-services-panel.style-01 .town-service-card button:disabled,
+#townServicesPanel.town-services-panel.style-01 .town-service-use:disabled {
+  color: var(--style-01-muted-text) !important;
+  opacity: .72 !important;
+}
+#townServicesPanel.town-services-panel.style-01 .town-service-stock span,
+#townServicesPanel.town-services-panel.style-01 .town-no-shop {
+  border: 1px solid rgba(200,150,62,.48) !important;
+  border-radius: 7px;
+  background: rgba(0,0,0,.2) !important;
+}
