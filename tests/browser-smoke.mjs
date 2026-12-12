@@ -87,9 +87,32 @@ try {
   assert.equal(await page.locator('[data-world-destination="Death Mountain"]').isDisabled(), true, 'Death Mountain remains locked in the opening chapter');
   assert.equal(await page.locator('[data-world-destination="Pyramid Shop"]').isDisabled(), true, 'Dark World shops remain locked in the opening chapter');
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Φωτεινός χάρτης', 'the map toggle names the active Light World map');
+  await page.waitForFunction(() => {
+    const image = document.getElementById('worldMapImage');
+    return !!image && image.complete && image.naturalWidth > 0;
+  });
+  const lightMapFrame = await page.locator('#worldMapImage').evaluate(node => {
+    const rect = node.getBoundingClientRect();
+    return { width: Math.round(rect.width), height: Math.round(rect.height) };
+  });
   await page.locator('#worldMapToggle').click();
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
+  await page.waitForFunction(() => {
+    const image = document.getElementById('worldMapImage');
+    return !!image && image.complete && image.naturalWidth > 0;
+  });
+  const darkMapFrame = await page.locator('#worldMapImage').evaluate(node => {
+    const rect = node.getBoundingClientRect();
+    return { width: Math.round(rect.width), height: Math.round(rect.height) };
+  });
+  assert.deepEqual(darkMapFrame, lightMapFrame, 'Light and Dark World images occupy the exact same map frame');
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Σκοτεινός χάρτης', 'the map toggle switches to the Dark World map');
+  const equipmentStyle = await page.locator('#bonusEquipmentPanel').evaluate(node => ({
+    hasStyle01: node.classList.contains('style-01'),
+    background: getComputedStyle(node).backgroundImage
+  }));
+  assert.equal(equipmentStyle.hasStyle01, true, 'the full equipment-upgrade panel uses Style 01');
+  assert.match(equipmentStyle.background, /linear-gradient/, 'the full equipment-upgrade panel uses the Style 01 wood background');
   await page.locator('#worldMapToggle').click();
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'light');
 

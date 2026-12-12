@@ -19,7 +19,7 @@
  }
  function shopsForLocation(){
   const location=locationNow(),world=currentWorld();
-  return (shopData?.shops||[]).filter(shop=>shop.locations.includes(location)).filter(shop=>shop.world===world);
+  return (shopData?.shops||[]).filter(shop=>shop.locations.includes(location)).filter(shop=>shop.world===world).filter(shop=>Array.isArray(shop.wares)&&shop.wares.length>0);
  }
  function canBuy(ware){
   if(Number(battleState.rupees||0)<ware.price)return "Δεν έχεις αρκετά Rupees.";
@@ -77,7 +77,7 @@
   const potionsHtml=[["red","Κόκκινο",potions.red],["green","Πράσινο",potions.green],["blue","Μπλε",potions.blue]].filter(x=>Number(x[2])>0).map(([id,label,count])=>'<button class="town-service-use" type="button" data-use-potion="'+id+'">Χρήση '+label+' φίλτρου × '+count+'</button>').join("");
   panel.innerHTML='<div class="town-services-heading"><div><h3>Καταστήματα & προμήθειες</h3><span class="town-services-location">Τοποθεσία Link: '+esc(locationNow()||"Δεν έχει οριστεί")+' · '+(currentWorld()==="dark"?"Σκοτεινός Κόσμος":"Φωτεινός Κόσμος")+'</span></div><strong>🪙 '+Number(battleState.rupees||0)+'</strong></div>'+
    '<div class="town-services-wallet">'+stocks.map(([name,value])=>'<span>'+name+': '+value+'</span>').join("")+'</div>'+
-   (shops.length?shops.map(shop=>'<section class="town-shop-section" data-shop-world="'+esc(shop.world)+'"><h4>'+esc(shop.name)+'</h4><div class="town-services-grid">'+shop.wares.map(ware=>{const reason=canBuy(ware);return '<article class="town-service-card"><strong>'+esc(ware.name)+'</strong><p>'+esc(ware.description)+'</p><button type="button" data-buy-shop="'+esc(shop.id)+'" data-buy-ware="'+esc(ware.id)+'" '+(reason?'disabled':'')+'>'+ware.price+' Rupees'+(reason?' · Μη διαθέσιμο':' · ΑΓΟΡΑ')+'</button></article>';}).join("")+'</div></section>').join(""):'<p class="town-services-muted town-no-shop">Δεν υπάρχει κατάστημα σε αυτή την περιοχή. Οι έμποροι θα εμφανιστούν εδώ μόλις ο Link φτάσει σε περιοχή με διαθέσιμες προμήθειες.</p>')+
+   (shops.length?shops.map(shop=>'<section class="town-shop-section" data-shop-world="'+esc(shop.world)+'"><h4>'+esc(shop.name)+'</h4><div class="town-services-grid">'+shop.wares.map(ware=>{const reason=canBuy(ware);return '<article class="town-service-card"><strong>'+esc(ware.name)+'</strong><p>'+esc(ware.description)+'</p><button type="button" data-buy-shop="'+esc(shop.id)+'" data-buy-ware="'+esc(ware.id)+'" '+(reason?'disabled':'')+'>'+ware.price+' Rupees'+(reason?' · Μη διαθέσιμο':' · ΑΓΟΡΑ')+'</button></article>';}).join("")+'</div></section>').join(""):'<p class="town-services-muted town-no-shop">Δεν υπάρχει κάποιο κατάστημα σε αυτή την περιοχή.</p>')+
    (potionsHtml?'<h4>Περιεχόμενο μπουκαλιών</h4><div class="town-service-stock">'+potionsHtml+'</div>':'')+
    '<p class="town-services-message" role="status">'+esc(message)+'</p>';
   panel.querySelectorAll("[data-buy-ware]").forEach(button=>button.addEventListener("click",()=>buy(button.dataset.buyShop,button.dataset.buyWare)));

@@ -39,3 +39,67 @@
 .zt-preview-choice-list button:last-child{border-color:#547d47;background:linear-gradient(135deg,#dce8c8,#ead3a0)}
 .zt-style-lab-note{margin:9px 2px 0;color:#cdbf9e;font-size:11px;line-height:1.45}
 @media(max-width:420px){.zt-style-lab{padding:11px}.zt-style-preview-card{padding:9px}.zt-preview-choice-list{grid-template-columns:1fr}}
+
+
+/* Stable map frame: both worlds use the exact same viewport and image bounds. */
+#tab-map.map-home-panel .map-viewport {
+  width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  flex:0 0 auto !important;
+  aspect-ratio:1.1 / 1 !important;
+}
+#tab-map.map-home-panel .map-viewport img.world-map-img {
+  display:block;
+  width:100% !important;
+  height:100% !important;
+  object-fit:fill !important;
+  object-position:center;
+}
+@media(max-width:600px) {
+  #tab-map.map-home-panel .map-viewport {
+    aspect-ratio:1.1 / 1 !important;
+    min-height:0 !important;
+    height:auto !important;
+  }
+}
+
+/* The complete equipment-upgrade panel follows Style 01, not only its heading. */
+.bonus-equipment-panel.style-01 {
+  background:var(--style-01-background) !important;
+  border:2.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+.bonus-equipment-panel.style-01 .equipment-panel-title {
+  margin:0 0 8px;
+  padding:0 0 8px;
+  border-bottom:1px solid rgba(200,150,62,.42);
+  color:var(--style-01-text) !important;
+  font-family:'Cinzel',Georgia,serif;
+  font-size:.82rem;
+  letter-spacing:.07em;
+  text-align:center;
+}
+.bonus-equipment-panel.style-01 .equipment-durability-card {
+  background:transparent !important;
+  border-top:1px solid rgba(230,207,163,.22);
+  color:var(--style-01-text) !important;
+}
+.bonus-equipment-panel.style-01 .equipment-durability-heading,
+.bonus-equipment-panel.style-01 .equipment-durability-heading strong,
+.bonus-equipment-panel.style-01 .equipment-durability-heading span,
+.bonus-equipment-panel.style-01 .equipment-durability-footer,
+.bonus-equipment-panel.style-01 .equipment-durability-footer span {
+  color:var(--style-01-text) !important;
+}
+.bonus-equipment-panel.style-01 .equipment-durability-heading span,
+.bonus-equipment-panel.style-01 .equipment-durability-footer span:last-child {
+  color:var(--style-01-muted-text) !important;
+}
+.bonus-equipment-panel.style-01 .equipment-durability-track {
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(200,150,62,.38);
+}
