@@ -6029,3 +6029,63 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .town-shop-section+.town-shop-section{margin-top:13px;padding-top:10px;border-top:1px solid rgba(221,192,132,.2)}
 .town-no-shop{margin:4px 0;padding:7px 9px;border-left:2px solid rgba(200,150,62,.5);background:rgba(0,0,0,.12)}
 @media(max-width:420px){.world-destination-grid{gap:6px}.world-destination-card{padding:8px;min-height:52px}.world-destination-card strong{font-size:.71rem}.world-travel-controls button{width:100%;min-width:0}}
+
+
+/* Region anchors: small, tappable map references that respect story unlocks. */
+.world-map-anchors {
+  position:absolute;
+  inset:0;
+  z-index:8;
+  pointer-events:none;
+}
+.world-map-anchor {
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  max-width:92px;
+  padding:2px 3px;
+  border:0;
+  border-radius:5px;
+  background:rgba(4,18,11,.74);
+  color:#fff0bd;
+  font:700 8px/1.1 'Cinzel',serif;
+  text-shadow:0 1px 2px #000;
+  transform:translate(-50%,-50%);
+  pointer-events:auto;
+  cursor:pointer;
+  white-space:nowrap;
+  box-shadow:0 1px 5px rgba(0,0,0,.65);
+}
+.world-map-anchor-gem {
+  width:9px;
+  height:9px;
+  display:block;
+  transform:rotate(45deg);
+  border:1px solid #fff0b0;
+  border-radius:2px;
+  background:linear-gradient(135deg,#fff1a7,#c48b2b 55%,#6b4212);
+  box-shadow:0 0 5px rgba(255,215,100,.7);
+}
+.world-map-anchor.is-crystal .world-map-anchor-gem {
+  background:linear-gradient(135deg,#f5ffff,#75d6ed 55%,#3166a8);
+  border-color:#e8ffff;
+  box-shadow:0 0 7px rgba(112,220,255,.95);
+}
+.world-map-anchor.is-selected {
+  background:rgba(99,66,15,.92);
+  outline:1px solid #ffe18a;
+}
+.world-map-anchor.is-current {
+  background:rgba(21,83,42,.94);
+  outline:1px solid #b5f2a5;
+}
+.world-map-anchor:focus-visible {
+  outline:2px solid #fff0a8;
+  outline-offset:2px;
+}
+@media (max-width:480px) {
+  .world-map-anchor { font-size:7px; max-width:76px; gap:1px; }
+  .world-map-anchor-gem { width:8px; height:8px; }
+}
