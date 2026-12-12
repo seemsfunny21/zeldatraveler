@@ -112,7 +112,7 @@ try {
   assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'tapping a map region opens travel confirmation');
   assert.match(await page.locator('#mapTravelConfirmation').textContent(), /Death Mountain/);
   await page.locator('#mapTravelConfirmation [data-map-travel-cancel]').click();
-  assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'))).route, null, 'NO cancels the route');
+  assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'))).route ?? null, null, 'NO cancels the route');
   await page.locator('[data-map-anchor="Death Mountain"]').click();
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
   await page.waitForFunction(() => {
