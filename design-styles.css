@@ -520,3 +520,39 @@
 #tab-missions .mission-chapter .mission-section .mission-section-locked small {
   color:var(--style-01-muted-text) !important;
 }
+
+/* DAILY EXTRA STEPS — exact shared Style 01 palette.
+   Override the older parchment/gold mission skin with the same walnut gradient and gold frame. */
+#tab-missions #dailyBonusPanel .daily-bonus-extra-progress.style-01,
+#tab-missions #dailyBonusPanel .daily-bonus-milestone,
+#tab-missions #dailyBonusPanel .daily-bonus-milestone.unlocked,
+#tab-missions #dailyBonusPanel .daily-bonus-milestone.waiting-equipment,
+#tab-missions #dailyBonusPanel .dark-path-result,
+#tab-missions #dailyBonusPanel .dark-path-npc-offer {
+  background:var(--style-01-background) !important;
+  background-image:var(--style-01-background) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+#tab-missions #dailyBonusPanel .daily-bonus-extra-head,
+#tab-missions #dailyBonusPanel .daily-bonus-extra-head strong,
+#tab-missions #dailyBonusPanel .daily-bonus-extra-head span,
+#tab-missions #dailyBonusPanel .daily-bonus-milestone strong,
+#tab-missions #dailyBonusPanel .daily-bonus-milestone span,
+#tab-missions #dailyBonusPanel .daily-bonus-milestone small,
+#tab-missions #dailyBonusPanel .dark-path-result,
+#tab-missions #dailyBonusPanel .dark-path-npc-offer,
+#tab-missions #dailyBonusPanel .dark-path-npc-offer strong,
+#tab-missions #dailyBonusPanel .dark-path-npc-offer p {
+  color:var(--style-01-text) !important;
+}
+#tab-missions #dailyBonusPanel .daily-bonus-extra-track {
+  border:1px solid rgba(200,150,62,.45) !important;
+  background:rgba(0,0,0,.28) !important;
+}
+#tab-missions #dailyBonusPanel .daily-bonus-extra-track span {
+  background:linear-gradient(90deg,#78a85a,#e5c77d) !important;
+  box-shadow:none !important;
+}

@@ -624,8 +624,6 @@
       questBannerText.textContent = "ΑΔΥΝΑΤΗ Η ΦΟΡΤΩΣΗ ΤΩΝ QUESTS";
       storyLine1.textContent = "Δεν ήταν δυνατή η ανάγνωση του data/quest_index_v2.json.";
       storyLine2.textContent = "Έλεγξε ότι το αρχείο έχει ανέβει στο ίδιο GitHub Pages branch.";
-      missionTitle.textContent = "Σφάλμα φόρτωσης:";
-      missionDesc.textContent = error.message;
       console.error(error);
     }
   }
