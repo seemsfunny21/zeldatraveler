@@ -136,13 +136,16 @@
   }
   function inventoryAssetUrl(item){return "./assets/"+item.asset;}
   function renderInventoryArtLights(){
+    const board=document.getElementById("inventoryArtBoard");
     const layer=document.getElementById("inventoryArtLights");
-    if(!layer)return;
-    layer.innerHTML=inventoryArtSlots.map(item=>{
-      const unlocked=inventoryItemUnlocked(item);
+    if(!board||!layer)return;
+    // The board is a clean black canvas. Only acquired pixel-art items are rendered;
+    // locked slots create no DOM element and therefore cannot cover or misalign artwork.
+    board.classList.add("inventory-art-blackboard");
+    layer.innerHTML=inventoryArtSlots.filter(inventoryItemUnlocked).map(item=>{
       const left=(item.x/565*100).toFixed(4),top=(item.y/347*100).toFixed(4);
       const width=(item.w/565*100).toFixed(4),height=(item.h/347*100).toFixed(4);
-      return '<span class="inventory-art-slot '+(unlocked?'unlocked':'locked')+'" style="left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%">'+(unlocked?'<img src="'+inventoryAssetUrl(item)+'" alt="">':'')+'</span>';
+      return '<img class="inventory-art-revealed" src="'+inventoryAssetUrl(item)+'" alt="" aria-hidden="true" style="left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%">';
     }).join("");
   }
   function renderInventory(){
