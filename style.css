@@ -5765,3 +5765,9 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   #tab-missions #dailyBonusPanel .daily-bonus-milestone span{font-size:10px!important}
   #tab-missions #dailyBonusPanel .daily-bonus-milestone small{font-size:13px!important}
 }
+
+
+/* Show the selected route as a full-width Style 01 card in Missions. */
+#tab-missions #dailyBonusPanel .story-choice-list.single-choice{
+  grid-template-columns:minmax(0,1fr)!important;
+}
