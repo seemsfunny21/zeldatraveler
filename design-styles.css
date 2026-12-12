@@ -949,3 +949,21 @@ html body #tab-map #dailyBonusPanel.style-01 .daily-bonus-milestone.style-01 {
 #tab-missions .sidequest-category-frame > .sidequest-card .sidequest-requirements {
   color:var(--style-01-muted-text) !important;
 }
+
+
+/* SIDE QUEST SPACING — reveal the page background between category frames.
+   The outer section previously had its own Style 01 wood surface, so the 9px
+   margin between category frames was filled by that same wood and looked seamless.
+   Keep the heading and inner layout, but make only the wrapper transparent. */
+#tab-missions .side-quest-section {
+  background:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+#tab-missions .side-quest-section .sidequest-category-frame {
+  margin-bottom:10px !important;
+}
+#tab-missions .side-quest-section .sidequest-category-frame:last-child {
+  margin-bottom:0 !important;
+}
