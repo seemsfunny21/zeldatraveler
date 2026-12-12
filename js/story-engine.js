@@ -151,6 +151,8 @@
           document.body.scrollTop=0;
         }
       }else renderStoryScene();
+      // Refresh even when step requirements keep Link in this section.
+      renderMissions();
     }else renderMissions();
   }
   function handleStoryChoiceClick(event){

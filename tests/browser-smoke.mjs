@@ -54,17 +54,22 @@ try {
   assert.equal(await page.locator('#storyChoicesOpenMissions').isVisible(), true, 'the story reader points the player to missions');
   await page.locator('#storyChoicesOpenMissions').click();
   assert.equal(await page.locator('#tab-missions').isVisible(), true, 'the story choice link opens the missions tab');
-  const firstChoices = page.locator('#storyChoicesPanel .story-choice-btn');
-  assert.equal(await firstChoices.count(), 2, 'the missions tab exposes exactly two story directions');
+  const currentMissionSection = page.locator('#mainMissionList .mission-section.is-current');
+  await currentMissionSection.locator('summary').click();
+  const firstChoices = currentMissionSection.locator('.story-choice-btn');
+  assert.equal(await firstChoices.count(), 2, 'the current mission section exposes exactly two story directions');
+  const selectedSceneId = await firstChoices.first().getAttribute('data-story-scene');
+  assert.ok(selectedSceneId, 'story direction is linked to its exact story section');
+  const selectedMissionSection = page.locator('#mission-section-' + selectedSceneId);
   await firstChoices.first().click();
   assert.equal(await page.locator('#storyChoiceConfirmOverlay').isVisible(), true, 'choosing a story option opens confirmation');
   await page.locator('#storyChoiceConfirmYes').click();
   const savedChoiceCount = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zeldaTravelerStoryChoices') || '{}')).length);
   assert.equal(savedChoiceCount, 1, 'confirming a choice persists it');
   assert.equal(await page.locator('#storyNextBtn').isDisabled(), true, 'a choice alone cannot bypass the step requirement');
-  await page.locator('#storyChoicesPanel [data-clear-story-choice]').click();
-  const clearedChoiceCount = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zeldaTravelerStoryChoices') || '{}')).length);
-  assert.equal(clearedChoiceCount, 0, 'clearing a choice removes only the choice selection');
+  assert.equal(await selectedMissionSection.locator('.story-choice-btn').count(), 0, 'the two route options are hidden in the section whose choice was confirmed');
+  assert.equal(await selectedMissionSection.locator('.selected-route').count(), 1, 'the selected route is shown on its own in that same section');
+  assert.equal(await selectedMissionSection.locator('[data-clear-story-choice]').count(), 0, 'the mission UI does not add an unrequested change-selection button');
 
   await page.locator('.nav-btn[data-tab="map"]').click();
   await page.locator('#worldTravelDestination').selectOption('Pyramid Shop');
