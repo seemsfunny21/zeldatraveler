@@ -10,8 +10,6 @@
   const questBannerText = document.getElementById("questBannerText");
   const storyLine1 = document.getElementById("storyLine1");
   const storyLine2 = document.getElementById("storyLine2");
-  const missionTitle = document.getElementById("missionTitle");
-  const missionDesc = document.getElementById("missionDesc");
   const unlockedItemsStrip = document.getElementById("unlockedItemsStrip");
   const inventoryArt = document.getElementById("inventoryArt");
   const mainMissionList = document.getElementById("mainMissionList");
