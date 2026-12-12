@@ -58,7 +58,7 @@
   if(!card)return;
   const id=card.dataset.itemId||card.querySelector(".inventory-item-name")?.textContent?.trim()||"";
   const name=card.querySelector(".inventory-item-name")?.textContent?.trim()||id;
-  const descriptionKey=descriptions[id]?id:descriptions[name]?name:/^Crystal\s+\d+$/i.test(name)?"Crystal":/^Pendant\s+of\s+/i.test(name)?"Pendant":id;
+  const descriptionKey=card.dataset.itemDescriptionKey||(descriptions[id]?id:descriptions[name]?name:/^Crystal\s+\d+$/i.test(name)?"Crystal":/^Pendant\s+of\s+/i.test(name)?"Pendant":id);
   const data=descriptions[descriptionKey]||fallback;
   document.getElementById("itemDetailTitle").textContent=data[0]||name;
   document.getElementById("itemDetailArt").innerHTML=card.querySelector(".inventory-item-art")?.innerHTML||"";
