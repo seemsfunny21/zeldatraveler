@@ -40,6 +40,15 @@ try {
 
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  const shopCatalog = await page.evaluate(async () => {
+    const response = await fetch('./data/shop_catalog_v1.json?v=2');
+    return response.json();
+  });
+  assert.equal(shopCatalog.shops.length, 11, 'the SNES shop catalog contains all 11 fixed shops');
+  assert.equal(shopCatalog.shops.filter(shop => shop.world === 'light').length, 4, 'four shops belong to the Light World');
+  assert.equal(shopCatalog.shops.filter(shop => shop.world === 'dark').length, 7, 'seven shops belong to the Dark World');
+  assert.equal(new Set(shopCatalog.shops.map(shop => shop.id)).size, 11, 'shop identifiers are unique');
+
   await page.waitForFunction(() => !document.body.classList.contains('zt-loading'), { timeout: 15000 });
   const welcomeChoice = page.locator('#welcomeDontShowAgain');
   if (await welcomeChoice.isVisible()) await welcomeChoice.check();

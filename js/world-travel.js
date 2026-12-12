@@ -9,7 +9,7 @@
  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
  const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
  const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
- const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower"].includes(location);
+ const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Pyramid of Power","Ice Palace","Ice Lake","Lake of Ill Omen","Skeleton Forest","Misery Mire","Ganon's Tower"].includes(location);
  const currentChapter=()=>{const index=typeof activeQuestIndex!=="undefined"?activeQuestIndex:0;return typeof QUESTS!=="undefined"&&QUESTS[index]?Number(QUESTS[index].chapter)||1:1;};
  function destinationUnlocked(destination){
   const rule=config?.world_location_unlocks?.[destination]||{chapter:1};
@@ -262,7 +262,7 @@
  if(el.travelGoldenBeeBtn)el.travelGoldenBeeBtn.addEventListener("click",()=>resolveEncounter("goldenbee"));
  if(el.travelMagicBtn)el.travelMagicBtn.addEventListener("click",()=>resolveEncounter("magic"));
  if(el.travelRetreatBtn)el.travelRetreatBtn.addEventListener("click",()=>resolveEncounter("retreat"));
- fetch("./data/travel_encounters_v1.json").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
+ fetch("./data/travel_encounters_v1.json?v=2").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
   config=data;
   render();
   if(worldTravelState.pendingEncounter)document.querySelector('.nav-btn[data-tab="map"]')?.click();
