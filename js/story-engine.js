@@ -173,28 +173,6 @@
       }
       return;
     }
-    const clearChoice=event.target.closest("[data-clear-story-choice]");
-    if(clearChoice){
-      const currentSceneId=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex]?.id;
-      const sceneId=clearChoice.dataset.storyScene||currentSceneId;
-      if(sceneId){
-        const previous=String(storyChoiceSelections[sceneId]||"").split(":");
-        if(previous.length>=4&&activeSideQuestType===previous[2]&&activeSideQuestId===previous[3]){
-          activeSideQuestType="";
-          activeSideQuestId="";
-          localStorage.setItem("zeldaTravelerActiveSideQuestType","");
-          localStorage.setItem("zeldaTravelerActiveSideQuestId","");
-        }
-        delete storyChoiceSelections[sceneId];
-        localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
-        queueGameStateSave();
-        const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
-        renderStoryChoices(current);
-        renderStoryScene();
-        renderMissions();
-      }
-      return;
-    }
     if(event.target.closest("[data-open-sidequests]")){
       document.querySelector('.nav-btn[data-tab="missions"]')?.click();
       document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
