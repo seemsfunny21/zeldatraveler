@@ -6343,7 +6343,7 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 }
 .zt-boot-card .zt-boot-track .zt-boot-runner{
   z-index:3!important;
-  animation:ztBootRunnerInsideFrame 3s linear 1 forwards!important;
+  animation:ztBootRunnerInsideFrame 2.7s linear 1 forwards!important;
 }
 @keyframes ztBootRunnerInsideFrame{
   0%{left:0;transform:translateY(-50%)}
