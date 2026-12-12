@@ -664,3 +664,18 @@ html body:not(#zt-settings-symmetry-guard) #tab-settings .reader-choice-buttons 
   html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid{gap:7px}
   html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid :is(button,.zelda-activity-link){min-height:64px;padding:7px 5px;font-size:9px}
 }
+
+
+/* Reader preview: one visible frame only. The wrapper is structural; the page is the frame. */
+html body:not(#zt-reader-preview-single-frame-guard) #tab-settings .reader-preview-wrap {
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+html body:not(#zt-reader-preview-single-frame-guard) #tab-settings .reader-preview-page {
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+}
