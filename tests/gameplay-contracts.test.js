@@ -826,7 +826,7 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   const styles=read('design-styles.css');
   const bonus=read('js/daily-bonus.js');
   assert.match(html,/design-styles\.css\?v=4/);
-  assert.ok(html.indexOf('design-styles.css?v=4')>html.indexOf('sidequest-reminders.css'));
+  assert.ok(html.indexOf('design-styles.css?v=5')>html.indexOf('sidequest-reminders.css'));
   assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
   assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
   assert.match(styles,/--style-01-border: #c8963e/);
@@ -856,4 +856,17 @@ test('the Hyrule travel and equipment headings use Style 01', () => {
   assert.doesNotMatch(equipment, /equipment-panel-title style-01/);
   assert.match(css, /world-travel-heading\.style-01/);
   assert.match(read('style-preview.css'), /\.bonus-equipment-panel\.style-01/);
+});
+
+
+test('all Missions progress and quest cards use the Style 01 palette', () => {
+  const styles=read('design-styles.css');
+  for (const selector of [
+    '.step-gate','.mission-box','.mission-chapter','.mission-section',
+    '.mission-progress','.daily-bonus-extra-progress','.daily-bonus-milestone',
+    '.sidequest-group','.sidequest-card','.dark-path-npc-offer','.boss-panel'
+  ]) {
+    assert.ok(styles.includes(selector), 'Missing Style 01 mission panel selector: '+selector);
+  }
+  assert.match(styles, /#tab-missions[\\s\\S]*?background:var\\(--style-01-background\\) !important/);
 });
