@@ -6336,8 +6336,8 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   display:block!important;
   right:0!important;
   top:50%!important;
-  width:58px!important;
-  height:60px!important;
+  width:auto!important;
+  height:68px!important;
   max-width:none!important;
   max-height:none!important;
   object-fit:contain!important;
