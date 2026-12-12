@@ -364,3 +364,105 @@
   background:rgba(0,0,0,.18) !important;
   border:1px solid rgba(200,150,62,.55) !important;
 }
+
+
+/* FINAL SETTINGS STYLE 01 CASCADE FIX
+   This block intentionally uses a higher scoped specificity than legacy theme rules
+   in style.css and account-ui.css. It changes presentation only; no behavior or markup. */
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-panel,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-settings-panel,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-choice-group,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-row,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-field,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-preview-wrap,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-preview-page,
+html body:not(#zt-style01-specificity-guard) #tab-settings .settings-info-copy,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-status,
+html body:not(#zt-style01-specificity-guard) #tab-settings .account-intro-card,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-credential-hint {
+  background:var(--style-01-background) !important;
+  border-color:var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-panel,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-settings-panel,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-choice-group,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-row,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-field,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-preview-wrap,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-preview-page,
+html body:not(#zt-style01-specificity-guard) #tab-settings .settings-info-copy,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-status,
+html body:not(#zt-style01-specificity-guard) #tab-settings .account-intro-card,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-credential-hint {
+  border-radius:var(--style-01-radius) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(h3,strong,.reader-choice-label,.reader-preview-chapter,.reader-preview-page h4,.reader-preview-top,.reader-preview-caption,.zelda-account-kicker),
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(p,small,label,.reader-setting-row,.reader-setting-field,.reader-preview-content,.reader-preview-choice,.settings-info-copy,.zelda-account-status,.zelda-account-foot,.zelda-credential-hint) {
+  color:var(--style-01-text) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(.zelda-account-kicker,.reader-settings-heading p,.reader-preview-caption,.zt-style-lab-note) {
+  color:var(--style-01-muted-text) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(button,.account-entry-actions button,.zelda-account-actions-active button,.reader-choice-buttons button,.reader-reset-btn,.zelda-activity-link),
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(#zeldaRegisterBtn,#zeldaLoginBtn,#zeldaResetProgressBtn) {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  border-radius:9px !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings .account-entry-actions button :is(strong,small,b,span),
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-actions-active button,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-activity-link {
+  color:var(--style-01-text) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-choice-buttons button.selected,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-choice-buttons button[aria-pressed="true"],
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-choice-buttons button.is-active {
+  background:linear-gradient(180deg,#80602c 0%,#4b311b 100%) !important;
+  border-color:#f0d17b !important;
+  color:#fff6df !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(input:not([type="checkbox"]),select,textarea),
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-field select,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-panel input,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-panel select {
+  background:linear-gradient(180deg,#3b2818 0%,#21160d 100%) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+  accent-color:#d6ad55 !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings input::placeholder,
+html body:not(#zt-style01-specificity-guard) #tab-settings textarea::placeholder {
+  color:var(--style-01-muted-text) !important;
+  opacity:1 !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-row input[type="checkbox"] {
+  accent-color:#d6ad55 !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(button,input,select,textarea):focus-visible {
+  outline:2px solid #f0d17b !important;
+  outline-offset:2px !important;
+}
+html body:not(#zt-style01-specificity-guard) .account-dialog-panel,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-register-dialog {
+  background:linear-gradient(180deg,#4b311b 0%,#21160d 100%) !important;
+  border:2px solid var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+html body:not(#zt-style01-specificity-guard) :is(.account-dialog-panel,.zelda-register-dialog) :is(h3,p,label,small,.account-dialog-eyebrow,.account-dialog-lead,.account-dialog-foot,.zelda-wizard-top,.zelda-wizard-step) {
+  color:var(--style-01-text) !important;
+}
+html body:not(#zt-style01-specificity-guard) :is(.account-dialog-panel,.zelda-register-dialog) :is(input,select,textarea) {
+  background:linear-gradient(180deg,#3b2818 0%,#21160d 100%) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+}
+html body:not(#zt-style01-specificity-guard) :is(.account-dialog-panel,.zelda-register-dialog) button {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+}
