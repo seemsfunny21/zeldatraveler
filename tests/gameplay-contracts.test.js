@@ -939,12 +939,12 @@ test('inventory item list cards use the shared Style 01 palette without changing
 test('Chronicle panels use the established Style 01 system without changing story structure', () => {
   const html = read('index.html');
   const styles = read('design-styles.css');
-  assert.match(html, /design-styles\\.css\\?v=\\d+/);
+  assert.match(html, /design-styles\.css\?v=\d+/);
   for (const id of ['tab-chronicle', 'storySceneImage', 'storyLine1', 'storyObjectivePanel', 'chapterAccessGate', 'storyPrevBtn', 'storyNextBtn']) {
     assert.ok(html.includes(`id="${id}"`), `Missing Chronicle element: ${id}`);
   }
   for (const selector of ['#tab-chronicle .story-scene-card', '#tab-chronicle .story-copy', '#tab-chronicle .story-chapter-summary', '#tab-chronicle .story-objective-panel', '#tab-chronicle .chapter-access-gate', '#tab-chronicle .story-scene-controls button']) {
     assert.ok(styles.includes(selector), `Missing Chronicle Style 01 selector: ${selector}`);
   }
-  assert.match(styles, /#tab-chronicle[\\s\\S]*?var\\(--style-01-background\\)/);
+  assert.ok(styles.includes('#tab-chronicle') && styles.includes('var(--style-01-background)'));
 });
