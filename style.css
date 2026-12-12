@@ -5427,3 +5427,43 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 #tab-map > .map-position-status {
   color:#fff6df !important;
 }
+
+
+/* FIX 02 — Match both side ornaments on all five main tab headers. */
+#tab-chronicle > .quest-banner::before,
+#tab-chronicle > .quest-banner::after,
+#tab-missions > .quest-banner::before,
+#tab-missions > .quest-banner::after,
+#tab-items > .quest-banner::before,
+#tab-items > .quest-banner::after,
+#tab-map > .map-position-status::before,
+#tab-map > .map-position-status::after,
+#tab-settings > .quest-banner::before,
+#tab-settings > .quest-banner::after {
+  content:"✦" !important;
+  display:block !important;
+  position:absolute !important;
+  top:50% !important;
+  left:auto !important;
+  right:auto !important;
+  transform:translateY(-50%) !important;
+  color:#f5d77d !important;
+  font-size:13px !important;
+  line-height:1 !important;
+  text-shadow:0 0 7px rgba(245,215,125,.42) !important;
+  pointer-events:none !important;
+}
+#tab-chronicle > .quest-banner::before,
+#tab-missions > .quest-banner::before,
+#tab-items > .quest-banner::before,
+#tab-map > .map-position-status::before,
+#tab-settings > .quest-banner::before {
+  left:9px !important;
+}
+#tab-chronicle > .quest-banner::after,
+#tab-missions > .quest-banner::after,
+#tab-items > .quest-banner::after,
+#tab-map > .map-position-status::after,
+#tab-settings > .quest-banner::after {
+  right:9px !important;
+}
