@@ -553,7 +553,7 @@
   window.ZeldaTraveler.listSideQuestsAt = function(location){
     const normalize=value=>String(value||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");
     const target=normalize(location),items=[];
-    const aliases={"villageofoutcasts":["thievestown","thieves"],"ganonstower":["pyramidofpower"],"greatswamp":["swamp"],"deathmountain":["darkdeathmountain"]};
+    const aliases={"villageofoutcasts":["thievestown","thieves"],"ganonstower":["pyramidofpower"],"deathmountain":["darkdeathmountain"]};
     const matchesLocation=value=>{
       const candidate=normalize(value);
       if(!target||!candidate)return false;
