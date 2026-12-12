@@ -21,7 +21,11 @@
     "Ice Palace",
     "Misery Mire",
     "Ganon's Tower",
-    "Pyramid Shop"
+    "Pyramid Shop",
+    "Lake Hylia",
+    "Skeleton Forest",
+    "Lake of Ill Omen",
+    "Ice Lake"
   ],
   "enemies": [
     {
@@ -156,6 +160,18 @@
     },
     "Ganon's Tower": {
       "chapter": 14
+    },
+    "Lake Hylia": {
+      "chapter": 2
+    },
+    "Skeleton Forest": {
+      "chapter": 9
+    },
+    "Lake of Ill Omen": {
+      "chapter": 10
+    },
+    "Ice Lake": {
+      "chapter": 11
     }
   },
   "unlock_rules_note": "A destination becomes available when its story chapter is reached. Sanctuary is available after chapter 1 is completed. These are application progression gates, not changes to canonical story content."
