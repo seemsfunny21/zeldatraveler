@@ -53,6 +53,39 @@ try {
   const welcomeChoice = page.locator('#welcomeDontShowAgain');
   if (await welcomeChoice.isVisible()) await welcomeChoice.check();
 
+  // Audit all 44 inventory artwork files and the item details reported as reversed.
+  const inventoryAuditPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await inventoryAuditPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await inventoryAuditPage.waitForFunction(() => !!window.ZeldaTraveler?.unlockItem && document.querySelectorAll('.inventory-item-card').length === 44, { timeout: 15000 });
+  const inventoryAssets = await inventoryAuditPage.locator('.inventory-item-card').evaluateAll(cards => cards.map(card => card.dataset.itemAsset));
+  assert.equal(inventoryAssets.length, 44, 'all 44 inventory slots have an artwork mapping');
+  const loadedInventoryAssets = await inventoryAuditPage.evaluate(async assets => Promise.all(assets.map(src => new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve({ src, loaded: true });
+    img.onerror = () => resolve({ src, loaded: false });
+    img.src = './assets/' + src;
+  }))), inventoryAssets);
+  assert.ok(loadedInventoryAssets.every(item => item.loaded), 'all 44 inventory image assets load successfully');
+  for (const key of ["Fighter's Sword", "Fighter's Shield", "Golden Bee", "Super Bomb"]) {
+    assert.equal(await inventoryAuditPage.evaluate(itemKey => window.ZeldaTraveler.unlockItem(itemKey), key), true, key + ' can be unlocked for its detail audit');
+  }
+  const swordCard = inventoryAuditPage.locator('.inventory-item-card').filter({ hasText: /^Sword/ });
+  const shieldCard = inventoryAuditPage.locator('.inventory-item-card').filter({ hasText: /^Shield/ });
+  assert.equal(await swordCard.locator('img').getAttribute('src'), './assets/40_shield.png', 'the sword slot uses the sword artwork');
+  assert.equal(await shieldCard.locator('img').getAttribute('src'), './assets/39_sword.png', 'the shield slot uses the shield artwork');
+  for (const [key, expectedTitle, expectedText] of [
+    ["Fighter's Sword", 'Σπαθί του Μαχητή', 'πρώτο σπαθί'],
+    ["Fighter's Shield", 'Ασπίδα του Μαχητή', 'βασική ασπίδα'],
+    ['Golden Bee', 'Χρυσή Μέλισσα', 'σπάνια μέλισσα'],
+    ['Super Bomb', 'Υπερβόμβα', 'ισχυρή βόμβα']
+  ]) {
+    await inventoryAuditPage.locator('.inventory-item-card').evaluateAll((cards, itemKey) => cards.find(card => card.dataset.itemKey === itemKey)?.click(), key);
+    assert.equal((await inventoryAuditPage.locator('#itemDetailTitle').textContent()).trim(), expectedTitle, key + ' opens its own item title');
+    assert.ok((await inventoryAuditPage.locator('#itemDetailDescription').textContent()).includes(expectedText), key + ' opens its own description');
+    await inventoryAuditPage.locator('#itemDetailClose').click();
+  }
+  await inventoryAuditPage.close();
+
   // Exercise the first real story-reader interaction in a clean browser profile.
   await page.waitForFunction(() => !!document.getElementById('storySceneTitle')?.textContent.trim());
   const firstStoryTitle = await page.locator('#storySceneTitle').textContent();
@@ -60,12 +93,20 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('#dailyBonusMilestones .daily-bonus-milestone').length === 4, { timeout: 10000 });
   assert.equal(await page.locator('#dailyBonusExtraProgress').textContent(), '0 / 2.000', 'the extra-step counter starts at zero');
   assert.equal(await page.locator('#tab-map #dailyBonusPanel').count(), 1, 'the daily extra-step rewards are shown on the Map');
+  const dailyBonusStyle = await page.locator('#dailyBonusPanel').evaluate(node => ({
+    classApplied: node.classList.contains('style-01'),
+    background: getComputedStyle(node).backgroundImage
+  }));
+  assert.equal(dailyBonusStyle.classApplied, true, 'the Map daily rewards wrapper carries the Style 01 class');
+  assert.match(dailyBonusStyle.background, /linear-gradient/, 'the Map daily rewards wrapper uses the Style 01 wood background');
   await page.evaluate(() => {
     storySceneSteps = 5000;
     renderStoryScene();
   });
   const firstChoices = page.locator('#tab-chronicle #storyChoicesPanel .story-choice-btn');
   await firstChoices.first().waitFor({ state: 'visible' });
+  const chronicleChoiceStyle = await firstChoices.first().evaluate(node => getComputedStyle(node).backgroundImage);
+  assert.match(chronicleChoiceStyle, /linear-gradient/, 'Chronicle action buttons use the Style 01 wood background');
   assert.equal(await firstChoices.count(), 2, 'the Chronicle exposes exactly two story directions when the section is ready');
   assert.equal(await page.locator('#storyNextBtn').isDisabled(), true, 'the next-section control cannot bypass the two story choices');
   const firstStoryIndex = await page.evaluate(() => storySceneIndex);
@@ -98,6 +139,8 @@ try {
   assert.equal(await page.locator('[data-world-destination="Death Mountain"]').isDisabled(), true, 'Death Mountain remains locked in the opening chapter');
   assert.equal(await page.locator('[data-world-destination="Pyramid Shop"]').isDisabled(), true, 'Dark World shops remain locked in the opening chapter');
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Φωτεινός χάρτης', 'the map toggle names the active Light World map');
+  const mapHintColor = await page.locator('#worldTravelPanel .map-explorer-hint').evaluate(node => getComputedStyle(node).color);
+  assert.equal(mapHintColor, 'rgb(230, 207, 163)', 'map guidance text remains readable on the dark panel');
   await page.waitForFunction(() => {
     const image = document.getElementById('worldMapImage');
     return !!image && image.complete && image.naturalWidth > 0;

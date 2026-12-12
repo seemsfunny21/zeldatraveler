@@ -105,18 +105,18 @@
     {id:"Power Glove",label:"Power Glove",asset:"26_power_glove.png",x:79,y:254,w:37,h:42,tokens:["Power Glove","Titan's Mitt"]},
     {id:"Zora's Flippers",label:"Zora's Flippers",asset:"27_zoras_flippers.png",x:137,y:254,w:37,h:42,tokens:["Zora's Flippers"]},
     {id:"Moon Pearl",label:"Moon Pearl",asset:"28_moon_pearl.png",x:195,y:254,w:37,h:42,tokens:["Moon Pearl"]},
-    {id:"Pendant of Courage",label:"Pendant of Courage",asset:"29_pendant_of_courage_green.png",x:398,y:50,w:30,h:35,tokens:["Pendant of Courage"]},
-    {id:"Pendant of Power",label:"Pendant of Power",asset:"30_pendant_of_power_blue.png",x:457,y:50,w:30,h:35,tokens:["Pendant of Power"]},
-    {id:"Pendant of Wisdom",label:"Pendant of Wisdom",asset:"31_pendant_of_wisdom_red.png",x:516,y:50,w:30,h:35,tokens:["Pendant of Wisdom"]},
-    {id:"Crystal 1",label:"Crystal 1",asset:"32_crystal_1.png",x:401,y:116,w:17,h:26,tokens:["Crystal 1"]},
-    {id:"Crystal 2",label:"Crystal 2",asset:"33_crystal_2.png",x:425,y:111,w:17,h:26,tokens:["Crystal 2"]},
-    {id:"Crystal 3",label:"Crystal 3",asset:"34_crystal_3.png",x:449,y:111,w:17,h:26,tokens:["Crystal 3"]},
-    {id:"Crystal 4",label:"Crystal 4",asset:"35_crystal_4.png",x:473,y:111,w:17,h:26,tokens:["Crystal 4"]},
-    {id:"Crystal 5",label:"Crystal 5",asset:"36_crystal_5.png",x:497,y:111,w:17,h:26,tokens:["Crystal 5"]},
-    {id:"Crystal 6",label:"Crystal 6",asset:"37_crystal_6.png",x:521,y:111,w:17,h:26,tokens:["Crystal 6"]},
-    {id:"Crystal 7",label:"Crystal 7",asset:"38_crystal_7.png",x:545,y:111,w:17,h:26,tokens:["Crystal 7"]},
-    {id:"Fighter's Sword",label:"Sword",asset:"39_sword.png",x:393,y:219,w:37,h:42,tokens:["Fighter's Sword","Master Sword","Tempered Sword","Golden Sword"]},
-    {id:"Fighter's Shield",label:"Shield",asset:"40_shield.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Mirror Shield"]},
+    {id:"Pendant of Courage",label:"Pendant of Courage",detailKey:"Pendant",asset:"29_pendant_of_courage_green.png",x:398,y:50,w:30,h:35,tokens:["Pendant of Courage"]},
+    {id:"Pendant of Power",label:"Pendant of Power",detailKey:"Pendant",asset:"30_pendant_of_power_blue.png",x:457,y:50,w:30,h:35,tokens:["Pendant of Power"]},
+    {id:"Pendant of Wisdom",label:"Pendant of Wisdom",detailKey:"Pendant",asset:"31_pendant_of_wisdom_red.png",x:516,y:50,w:30,h:35,tokens:["Pendant of Wisdom"]},
+    {id:"Crystal 1",label:"Crystal 1",detailKey:"Crystal",asset:"32_crystal_1.png",x:401,y:116,w:17,h:26,tokens:["Crystal 1"]},
+    {id:"Crystal 2",label:"Crystal 2",detailKey:"Crystal",asset:"33_crystal_2.png",x:425,y:111,w:17,h:26,tokens:["Crystal 2"]},
+    {id:"Crystal 3",label:"Crystal 3",detailKey:"Crystal",asset:"34_crystal_3.png",x:449,y:111,w:17,h:26,tokens:["Crystal 3"]},
+    {id:"Crystal 4",label:"Crystal 4",detailKey:"Crystal",asset:"35_crystal_4.png",x:473,y:111,w:17,h:26,tokens:["Crystal 4"]},
+    {id:"Crystal 5",label:"Crystal 5",detailKey:"Crystal",asset:"36_crystal_5.png",x:497,y:111,w:17,h:26,tokens:["Crystal 5"]},
+    {id:"Crystal 6",label:"Crystal 6",detailKey:"Crystal",asset:"37_crystal_6.png",x:521,y:111,w:17,h:26,tokens:["Crystal 6"]},
+    {id:"Crystal 7",label:"Crystal 7",detailKey:"Crystal",asset:"38_crystal_7.png",x:545,y:111,w:17,h:26,tokens:["Crystal 7"]},
+    {id:"Fighter's Sword",label:"Sword",asset:"40_shield.png",x:393,y:219,w:37,h:42,tokens:["Fighter's Sword","Master Sword","Tempered Sword","Golden Sword"]},
+    {id:"Fighter's Shield",label:"Shield",asset:"39_sword.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Mirror Shield"]},
     {id:"Blue Mail",label:"Tunic",asset:"41_tunic.png",x:509,y:211,w:37,h:42,tokens:["Blue Mail","Red Mail"]},
     {id:"Mushroom",label:"Mushroom",asset:"42_mushroom.png",x:393,y:281,w:37,h:42,tokens:["Mushroom"]},
     {id:"Golden Bee",label:"Golden Bee",asset:"43_bee_or_bird_cage.png",x:451,y:278,w:37,h:42,tokens:["Golden Bee","Good Bee","Bee","Bird's Cage"]},
@@ -135,6 +135,15 @@
     return item.tokens.some(token=>hasUnlockedItem(token));
   }
   function inventoryAssetUrl(item){return "./assets/"+item.asset;}
+  function inventoryDetailKey(item){
+    if(item.id==="Fighter's Sword"){
+      for(const key of ["Golden Sword","Tempered Sword","Master Sword"])if(unlockedItemNames.has(key))return key;
+    }
+    if(item.id==="Fighter's Shield"&&unlockedItemNames.has("Mirror Shield"))return "Mirror Shield";
+    if(item.id==="Power Glove"&&unlockedItemNames.has("Titan's Mitt"))return "Titan's Mitt";
+    if(item.id==="Blue Mail"&&unlockedItemNames.has("Red Mail"))return "Red Mail";
+    return item.detailKey||item.id;
+  }
   function renderInventoryArtLights(){
     const board=document.getElementById("inventoryArtBoard");
     const layer=document.getElementById("inventoryArtLights");
@@ -158,10 +167,10 @@
     const allItems=inventoryArtSlots;
     unlockedItemsStrip.innerHTML='<div class="inventory-item-grid">'+allItems.map(item=>{
       const unlocked=inventoryItemUnlocked(item);
-      const detailKey=item.detailKey||item.id;
+      const detailKey=inventoryDetailKey(item);
       const icon=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+inventoryAssetUrl(item)+'" alt=""></span>':'<span class="inventory-item-art inventory-item-art-hidden" aria-hidden="true"></span>';
       const label=unlocked?escapeHtml(item.label):"Άγνωστο αντικείμενο";
-      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(item.label)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+icon+'<span class="inventory-item-name">'+label+'</span><span class="inventory-item-state">'+(unlocked?'ΑΠΟΚΤΗΘΗΚΕ':'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
+      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(item.label)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+icon+'<span class="inventory-item-name">'+label+'</span><span class="inventory-item-state">'+(unlocked?'ΑΠΟΚΤΗΘΗΚΕ':'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
     }).join("")+'</div>';
     if(inventoryArt)inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0||battleState.fairies>0||battleState.bottles>0||battleState.rupees>0);
     renderInventoryArtLights();
