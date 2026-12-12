@@ -123,25 +123,25 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
   const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
-  assert.equal(restored.route?.to, 'Death Mountain', 'unfinished route survives page reload');
+  assert.equal(restored.route?.to, 'Skeleton Forest', 'unfinished route survives page reload');
 
   await page.evaluate(() => {
     const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1'));
     window.ZeldaWorldTravel.updateFromRows([{ activity_date: state.route.startedDate, steps: 2000 }]);
   });
   const arrived = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
-  assert.equal(arrived.location, 'Death Mountain', 'route completion moves Link to the selected map region');
+  assert.equal(arrived.location, 'Skeleton Forest', 'route completion moves Link to the selected map region');
   assert.equal(arrived.route, null, 'completed route is cleared');
   const afterTravelReminderLater = page.locator('#sideQuestReminderLater');
   if (await afterTravelReminderLater.isVisible()) await afterTravelReminderLater.click();
   await page.evaluate(() => window.ZeldaSideQuestReminders?.setState({ nextEligibleAt: new Date(Date.now() + 86400000).toISOString() }));
 
   await page.locator('.nav-btn[data-tab="items"]').click();
-  await page.waitForFunction(() => document.getElementById('townServicesPanel')?.textContent.includes('Κατάστημα Death Mountain (Dark World)'));
+  await page.waitForFunction(() => document.getElementById('townServicesPanel')?.textContent.includes('Κατάστημα Skeleton Forest (Dark World)'));
   await page.locator('.nav-btn[data-tab="map"]').click();
   const mapStatus = await page.locator('#mapPositionStatus').textContent();
   const markerHidden = await page.locator('#linkMarker').evaluate(node => node.hidden);
-  assert.match(mapStatus, /Death Mountain/);
+  assert.match(mapStatus, /Skeleton Forest/);
   assert.equal(markerHidden, false, 'the map marker follows the selected region anchor');
 
   // Extra-day rewards that upgrade equipment stay pending until Link owns that item.
