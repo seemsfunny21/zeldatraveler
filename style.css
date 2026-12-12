@@ -5686,3 +5686,82 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   margin:0!important;
   text-align:center!important;
 }
+
+
+/* FIX 05 — Style 01 for the Side Adventures action and a readable vertical milestone list. */
+#tab-missions #dailyBonusPanel .story-choice-footer-actions button{
+  border:1.5px solid #c8963e!important;
+  border-radius:9px!important;
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)!important;
+  color:#fff6df!important;
+  box-shadow:0 4px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,245,205,.16)!important;
+  font-family:'Cinzel',Georgia,serif!important;
+  font-weight:800!important;
+}
+#tab-missions #dailyBonusPanel .story-choice-footer-actions button:hover{
+  border-color:#f0cb70!important;
+  filter:brightness(1.12)!important;
+}
+#tab-missions #dailyBonusPanel .daily-bonus-milestones{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:7px!important;
+}
+#tab-missions #dailyBonusPanel .daily-bonus-milestone{
+  display:grid!important;
+  grid-template-columns:minmax(82px,.85fr) minmax(92px,.9fr) minmax(0,2fr)!important;
+  align-items:center!important;
+  column-gap:10px!important;
+  row-gap:0!important;
+  min-height:48px!important;
+  padding:8px 11px!important;
+  border:1.5px solid #c8963e!important;
+  border-radius:9px!important;
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)!important;
+  color:#e8d8b8!important;
+  text-align:left!important;
+  box-shadow:0 4px 10px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,245,205,.12)!important;
+}
+#tab-missions #dailyBonusPanel .daily-bonus-milestone strong{
+  display:block!important;
+  margin:0!important;
+  color:#f5d77d!important;
+  font:800 13px/1.25 'Cinzel',Georgia,serif!important;
+  white-space:nowrap!important;
+}
+#tab-missions #dailyBonusPanel .daily-bonus-milestone span{
+  display:block!important;
+  margin:0!important;
+  color:#fff0c8!important;
+  font:700 12px/1.3 'Cinzel',Georgia,serif!important;
+  text-align:center!important;
+}
+#tab-missions #dailyBonusPanel .daily-bonus-milestone small{
+  display:block!important;
+  margin:0!important;
+  color:#e7d5b1!important;
+  font:14px/1.3 'EB Garamond',Georgia,serif!important;
+  text-align:left!important;
+}
+#tab-missions #dailyBonusPanel .daily-bonus-milestone.unlocked{
+  border-color:#e0bd69!important;
+  background:linear-gradient(180deg,#59401f 0%,#332315 100%)!important;
+}
+#tab-missions #dailyBonusPanel .daily-bonus-milestone.unlocked strong,
+#tab-missions #dailyBonusPanel .daily-bonus-milestone.unlocked span{
+  color:#ffe49a!important;
+}
+#tab-missions #dailyBonusPanel .daily-bonus-milestone.waiting-equipment{
+  border-color:#c8963e!important;
+  background:linear-gradient(180deg,#42301b 0%,#26190f 100%)!important;
+}
+@media(max-width:420px){
+  #tab-missions #dailyBonusPanel .daily-bonus-milestone{
+    grid-template-columns:minmax(76px,.8fr) minmax(84px,.85fr) minmax(0,2fr)!important;
+    column-gap:7px!important;
+    padding:8px!important;
+  }
+  #tab-missions #dailyBonusPanel .daily-bonus-milestone strong{font-size:11px!important}
+  #tab-missions #dailyBonusPanel .daily-bonus-milestone span{font-size:10px!important}
+  #tab-missions #dailyBonusPanel .daily-bonus-milestone small{font-size:13px!important}
+}
