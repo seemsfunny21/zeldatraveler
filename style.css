@@ -6228,3 +6228,31 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .travel-encounter-card h4 *{
   color:#f6d58e!important;
 }
+
+
+/* Map shop & supplies: force readable contrast for every status/message block. */
+#townServicesPanel .town-services-muted,
+#townServicesPanel .town-no-shop,
+#townServicesPanel .town-services-message,
+#townServicesPanel .town-service-card p,
+#townServicesPanel .town-services-location,
+#townServicesPanel .town-services-wallet,
+#townServicesPanel .town-service-stock span {
+  color:#f3e8cf !important;
+}
+#townServicesPanel .town-no-shop {
+  background:rgba(255,255,255,.09) !important;
+  border-left-color:#d6ad61 !important;
+  border-radius:7px;
+  padding:9px 11px !important;
+}
+#townServicesPanel .town-services-heading h3,
+#townServicesPanel .town-service-card strong {
+  color:#ffe6a8 !important;
+}
+#townServicesPanel .town-service-card button:disabled,
+#townServicesPanel .town-service-use:disabled {
+  color:#fff4d8 !important;
+  opacity:.82 !important;
+  filter:none !important;
+}
