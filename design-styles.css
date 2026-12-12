@@ -113,3 +113,181 @@
   background: linear-gradient(90deg,#8b5e22,#ffe69a,#c8963e) !important;
   box-shadow: 0 0 12px rgba(244,212,119,.55) !important;
 }
+
+/* MISSIONS — apply the established Style 01 wood-and-gold system to every card.
+   Scoped to this tab only; all IDs, content, progress logic and event handlers stay unchanged. */
+#tab-missions :is(
+  .step-gate,
+  .daily-bonus-extra-progress,
+  .daily-bonus-milestone,
+  .mission-box,
+  .mission-chapter,
+  .mission-section,
+  .mission-section-locked,
+  .mission-progress,
+  .mission-choice-list,
+  .story-choices-panel,
+  .sidequest-group,
+  .sidequest-card,
+  .side-quest,
+  .optional-overview,
+  .optional-check-item,
+  .dark-path-result,
+  .dark-path-npc-offer,
+  .boss-panel
+) {
+  background:var(--style-01-background) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+#tab-missions .mission-box,
+#tab-missions .step-gate,
+#tab-missions .daily-bonus-extra-progress,
+#tab-missions .mission-progress,
+#tab-missions .story-choices-panel,
+#tab-missions .boss-panel {
+  border-width:2.5px !important;
+}
+#tab-missions :is(
+  .mission-chapter,
+  .mission-section,
+  .sidequest-group,
+  .sidequest-card,
+  .side-quest,
+  .optional-check-item,
+  .daily-bonus-milestone
+) {
+  overflow:hidden;
+}
+#tab-missions :is(
+  .step-gate,
+  .mission-box,
+  .mission-chapter,
+  .mission-section,
+  .mission-section-locked,
+  .mission-progress,
+  .mission-choice-list,
+  .story-choices-panel,
+  .sidequest-group,
+  .sidequest-card,
+  .side-quest,
+  .optional-overview,
+  .optional-check-item,
+  .dark-path-result,
+  .dark-path-npc-offer,
+  .boss-panel
+) :is(h2,h3,h4,strong,span,p,small,label,summary,div) {
+  color:var(--style-01-text) !important;
+}
+#tab-missions :is(
+  .mission-section-foot,
+  .mission-step-location,
+  .mission-step-reward,
+  .mission-kicker,
+  .sidequest-card-head span,
+  .sidequest-route>summary,
+  .sidequest-travel-note,
+  .sidequest-reward,
+  .sidequest-requirements,
+  .mission-choice-reward,
+  .mission-choice-list>span,
+  .optional-check-location,
+  .optional-check-details,
+  .optional-check-note,
+  .mission-progress-label,
+  .mission-progress small,
+  .boss-probability-label,
+  .boss-caveat
+) {
+  color:var(--style-01-muted-text) !important;
+}
+#tab-missions .mission-chapter>summary,
+#tab-missions .sidequest-group>summary,
+#tab-missions .mission-section>summary {
+  background:rgba(0,0,0,.18) !important;
+  color:var(--style-01-text) !important;
+  border-color:rgba(200,150,62,.45) !important;
+}
+#tab-missions .mission-chapter-body,
+#tab-missions .mission-section-content,
+#tab-missions .mission-step,
+#tab-missions .sidequest-card,
+#tab-missions .mission-choice-text,
+#tab-missions .mission-choice-btn,
+#tab-missions .optional-check-item,
+#tab-missions .boss-details,
+#tab-missions .boss-prep,
+#tab-missions .boss-probability {
+  background:rgba(0,0,0,.16) !important;
+  border-color:rgba(200,150,62,.48) !important;
+  color:var(--style-01-text) !important;
+}
+#tab-missions .mission-section.is-locked,
+#tab-missions .mission-chapter.is-locked .mission-chapter-body {
+  background:rgba(0,0,0,.24) !important;
+  border-color:rgba(200,150,62,.35) !important;
+}
+#tab-missions :is(.mission-section-status,.mission-step-state,.side-quest-state) {
+  color:#f0d17b !important;
+}
+#tab-missions :is(.mission-progress-track,.side-quest-progress,.boss-probability-track) {
+  background:rgba(0,0,0,.32) !important;
+  border:1px solid rgba(200,150,62,.48) !important;
+}
+#tab-missions :is(.mission-progress-fill,.side-quest-progress span) {
+  background:linear-gradient(90deg,#2c8a60,#72efdd) !important;
+}
+#tab-missions :is(button,.side-quest-action,.boss-mini-btn,.boss-action-btn,.story-choice-btn,.mission-choice-btn) {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  border-radius:8px !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+#tab-missions :is(button,.side-quest-action,.boss-mini-btn,.boss-action-btn,.story-choice-btn,.mission-choice-btn):disabled {
+  opacity:.48;
+  filter:saturate(.55);
+}
+#tab-missions .mission-step.is-complete,
+#tab-missions .mission-section.is-complete {
+  border-color:#c8963e !important;
+  background:linear-gradient(180deg,#3b321c 0%,#261b0e 100%) !important;
+}
+#tab-missions .mission-step.is-complete .mission-step-state {
+  background:linear-gradient(180deg,#735229,#3a2614) !important;
+  border-color:var(--style-01-border) !important;
+  color:#fff6df !important;
+}
+#tab-missions .mission-step-reward,
+#tab-missions .sidequest-reward {
+  color:#f0d17b !important;
+}
+#tab-missions .boss-art {
+  border-color:var(--style-01-border) !important;
+}
+#tab-missions .boss-stat-row {
+  border-color:rgba(200,150,62,.35) !important;
+}
+#tab-missions .mission-section-list,
+#tab-missions .mission-chapter-body {
+  background:transparent !important;
+}
+#tab-missions .sidequest-current-location {
+  margin:7px 0;
+  padding:9px 10px;
+  border:1.5px solid var(--style-01-border);
+  border-radius:var(--style-01-radius);
+  background:var(--style-01-background);
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow);
+}
+#tab-missions .sidequest-empty {
+  padding:10px;
+  border:1.5px solid var(--style-01-border);
+  border-radius:var(--style-01-radius);
+  background:var(--style-01-background);
+  color:var(--style-01-muted-text) !important;
+}
+
