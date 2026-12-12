@@ -64,9 +64,9 @@ try {
   const savedChoiceCount = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zeldaTravelerStoryChoices') || '{}')).length);
   assert.equal(savedChoiceCount, 1, 'confirming a choice persists it');
   assert.equal(await page.locator('#storyNextBtn').isDisabled(), true, 'a choice alone cannot bypass the step requirement');
-  await page.locator('#mainMissionList [data-clear-story-choice]').click();
-  const clearedChoiceCount = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zeldaTravelerStoryChoices') || '{}')).length);
-  assert.equal(clearedChoiceCount, 0, 'clearing a choice removes only the choice selection');
+  assert.equal(await currentMissionSection.locator('.story-choice-btn').count(), 0, 'the two route options are hidden after a choice is confirmed');
+  assert.equal(await currentMissionSection.locator('.selected-route').count(), 1, 'the selected route is shown on its own');
+  assert.equal(await currentMissionSection.locator('[data-clear-story-choice]').count(), 0, 'the mission UI does not add an unrequested change-selection button');
 
   await page.locator('.nav-btn[data-tab="map"]').click();
   await page.locator('#worldTravelDestination').selectOption('Pyramid Shop');
