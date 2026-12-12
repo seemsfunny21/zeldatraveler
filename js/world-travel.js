@@ -180,7 +180,6 @@
   if(!enemy||!config)return;
   if(action==="retreat"){
    const origin=enemy.origin;
-   worldTravelState.pendingEncounter=null;
    worldTravelState.isFreeRoam=true;
    worldTravelState.location=origin;
    currentAdventureLocation=origin;
