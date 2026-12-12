@@ -701,6 +701,8 @@
         bootMessage.textContent="Η φόρτωση καθυστερεί. Ανοίγουμε την περιπέτεια και συνεχίζουμε στο παρασκήνιο…";
       }
       initializeWelcomeMessage();
+      window.__ztWelcomeReady = true;
+      document.dispatchEvent(new Event("ztWelcomeReady"));
       Promise.resolve().then(()=>initializeZeldaPlayer()).catch(error=>{
         console.error("Zelda account initialization failed:",error);
       });
