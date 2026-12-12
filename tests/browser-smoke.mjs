@@ -209,7 +209,8 @@ try {
   await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Death Mountain"]'));
   assert.equal(await page.locator('[data-map-anchor="Pyramid Shop"]').count(), 0, 'locations without verified map anchors are not invented');
   await page.locator('[data-map-anchor="Death Mountain"]').click();
-  assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'the Dark World map pin opens confirmation');
+  assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'the Dark World map pin opens the location explorer');
+  await page.locator('#mapTravelConfirmation [data-map-location-choice]:not(:disabled)').first().click();
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Death Mountain');
   await page.evaluate(() => {
