@@ -466,3 +466,112 @@ html body:not(#zt-style01-specificity-guard) :is(.account-dialog-panel,.zelda-re
   border:1.5px solid var(--style-01-border) !important;
   color:var(--style-01-text) !important;
 }
+
+
+/* SETTINGS BUTTON SYMMETRY — geometry only; preserve all IDs and handlers. */
+html body:not(#zt-settings-button-guard) #tab-settings button:not(.account-dialog-close):not(#zeldaWizardClose) {
+  box-sizing:border-box;
+  min-width:0;
+  line-height:1.25;
+}
+html body:not(#zt-settings-button-guard) #tab-settings .account-entry-actions {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:9px;
+}
+html body:not(#zt-settings-button-guard) #tab-settings .account-entry-actions > button {
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr) 18px;
+  align-items:center;
+  width:100%;
+  min-height:64px;
+  padding:10px 12px;
+  text-align:left;
+}
+html body:not(#zt-settings-button-guard) #tab-settings .zelda-account-actions-active {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:9px;
+}
+html body:not(#zt-settings-button-guard) #tab-settings .zelda-account-actions-active > button,
+html body:not(#zt-settings-button-guard) #tab-settings .zelda-activity-link,
+html body:not(#zt-settings-button-guard) #tab-settings .reader-reset-btn {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:44px;
+  padding:10px 12px;
+  text-align:center;
+}
+html body:not(#zt-settings-button-guard) #tab-settings .reader-choice-buttons {
+  display:grid;
+  width:100%;
+  gap:8px;
+  align-items:stretch;
+}
+html body:not(#zt-settings-button-guard) #tab-settings [data-reader-group="size"] .reader-choice-buttons,
+html body:not(#zt-settings-button-guard) #tab-settings [data-reader-group="font"] .reader-choice-buttons {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+html body:not(#zt-settings-button-guard) #tab-settings [data-reader-group="theme"] .reader-choice-buttons,
+html body:not(#zt-settings-button-guard) #tab-settings [data-reader-group="spacing"] .reader-choice-buttons {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+html body:not(#zt-settings-button-guard) #tab-settings .reader-choice-buttons > button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  height:100%;
+  padding:8px 6px;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+html body:not(#zt-settings-button-guard) #tab-settings .zelda-wizard-actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:9px;
+}
+html body:not(#zt-settings-button-guard) #tab-settings .zelda-wizard-actions > button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  padding:9px 7px;
+  text-align:center;
+}
+html body:not(#zt-settings-button-guard) #tab-settings .zelda-wizard-primary,
+html body:not(#zt-settings-button-guard) #tab-settings .account-dialog-primary,
+html body:not(#zt-settings-button-guard) #tab-settings .account-dialog-secondary {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:46px;
+  padding:10px 12px;
+  text-align:center;
+}
+html body:not(#zt-settings-button-guard) #tab-settings .zelda-wizard-top #zeldaWizardClose,
+html body:not(#zt-settings-button-guard) #tab-settings .account-dialog-close {
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  min-width:36px;
+  min-height:36px;
+  padding:0;
+  border-radius:50% !important;
+}
+@media(max-width:380px) {
+  html body:not(#zt-settings-button-guard) #tab-settings [data-reader-group="theme"] .reader-choice-buttons,
+  html body:not(#zt-settings-button-guard) #tab-settings [data-reader-group="spacing"] .reader-choice-buttons {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
