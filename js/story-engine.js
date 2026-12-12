@@ -118,9 +118,9 @@
     panel.hidden=!canChoose;
     if(!canChoose){panel.innerHTML="";return;}
     const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
-    panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div><div class="story-choice-options">'+choices.map(choice=>{
+    panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div><div class="story-choice-options story-choice-list">'+choices.map(choice=>{
       const active=selected===String(choice.id);
-      return '<button type="button" class="story-choice-btn story-choice-option'+(active?' is-selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+(active?'disabled':'')+'><span class="story-choice-mark">◇</span><span>'+escapeHtml(choice.text)+'</span></button>';
+      return '<button type="button" class="story-choice-btn story-choice-option'+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+(active?'disabled':'')+'><span class="story-choice-mark">◇</span><span>'+escapeHtml(choice.text)+'</span></button>';
     }).join("")+'</div>';
   }
   let pendingStoryChoice=null;
