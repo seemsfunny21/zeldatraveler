@@ -91,33 +91,45 @@ try {
     const image = document.getElementById('worldMapImage');
     return !!image && image.complete && image.naturalWidth > 0;
   });
-  const lightMapFrame = await page.locator('#worldMapImage').evaluate(node => {
+  const lightMapFrame = await page.locator('#mapViewport').evaluate(node => {
     const rect = node.getBoundingClientRect();
     return { width: Math.round(rect.width), height: Math.round(rect.height) };
   });
+  const lightMapFit = await page.locator('#worldMapImage').evaluate(node => getComputedStyle(node).objectFit);
+  assert.equal(lightMapFit, 'cover', 'the Light World artwork preserves its proportions inside the shared frame');
   await page.locator('#worldMapToggle').click();
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
   await page.waitForFunction(() => {
     const image = document.getElementById('worldMapImage');
     return !!image && image.complete && image.naturalWidth > 0;
   });
-  const darkMapFrame = await page.locator('#worldMapImage').evaluate(node => {
+  const darkMapFrame = await page.locator('#mapViewport').evaluate(node => {
     const rect = node.getBoundingClientRect();
     return { width: Math.round(rect.width), height: Math.round(rect.height) };
   });
-  assert.deepEqual(darkMapFrame, lightMapFrame, 'Light and Dark World images occupy the exact same map frame');
+  const darkMapStyle = await page.locator('#worldMapImage').evaluate(node => ({
+    objectFit: getComputedStyle(node).objectFit,
+    transform: getComputedStyle(node).transform
+  }));
+  assert.deepEqual(darkMapFrame, lightMapFrame, 'Light and Dark World artwork shares the exact same viewport');
+  assert.equal(darkMapStyle.objectFit, 'cover', 'the Dark World artwork preserves its proportions instead of stretching');
+  assert.notEqual(darkMapStyle.transform, 'none', 'the Dark World outer margin is normalized to match the Light World map scale');
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Σκοτεινός χάρτης', 'the map toggle switches to the Dark World map');
   await page.evaluate(() => window.ZeldaEquipment.registerUpgrade('style-smoke', { name: "Traveler's Chart", tier: 1 }));
   const equipmentStyle = await page.locator('#bonusEquipmentPanel').evaluate(node => ({
     hasStyle01: node.classList.contains('style-01'),
     background: getComputedStyle(node).backgroundImage,
     titleHasNestedFrame: node.querySelector('.equipment-panel-title')?.classList.contains('style-01'),
-    contentBackground: getComputedStyle(node.querySelector('.equipment-durability-card')).backgroundColor
+    contentBackground: getComputedStyle(node.querySelector('.equipment-durability-card')).backgroundColor,
+    titleBottomBorder: getComputedStyle(node.querySelector('.equipment-panel-title')).borderBottomWidth,
+    cardTopBorder: getComputedStyle(node.querySelector('.equipment-durability-card')).borderTopWidth
   }));
   assert.equal(equipmentStyle.hasStyle01, true, 'the full equipment-upgrade panel uses Style 01');
   assert.match(equipmentStyle.background, /linear-gradient/, 'the full equipment-upgrade panel uses the Style 01 wood background');
   assert.equal(equipmentStyle.titleHasNestedFrame, false, 'the equipment title does not create a second nested frame');
   assert.equal(equipmentStyle.contentBackground, 'rgba(0, 0, 0, 0)', 'equipment details inherit the unified Style 01 panel background');
+  assert.equal(equipmentStyle.titleBottomBorder, '0px', 'the equipment heading has no extra gold separator');
+  assert.equal(equipmentStyle.cardTopBorder, '0px', 'the equipment durability card has no second separator');
   await page.locator('#worldMapToggle').click();
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'light');
 
