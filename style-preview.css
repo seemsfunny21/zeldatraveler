@@ -635,6 +635,7 @@ html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-
 }
 html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-active[hidden]{display:none!important}
 html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-player-welcome{grid-column:1/-1}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid [hidden]{display:none!important}
 html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid :is(button,.zelda-activity-link){
   display:flex;
   align-items:center;
