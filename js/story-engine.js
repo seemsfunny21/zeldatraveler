@@ -203,8 +203,11 @@
   document.getElementById("storyChoicesPanel")?.addEventListener("click",handleStoryChoiceClick);
   document.getElementById("mainMissionList")?.addEventListener("click",handleStoryChoiceClick);
   document.getElementById("storyChoicesOpenMissions")?.addEventListener("click",()=>{
+    const currentScene=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
     document.querySelector('.nav-btn[data-tab="missions"]')?.click();
-    document.getElementById("storyChoicesPanel")?.scrollIntoView({behavior:"smooth",block:"center"});
+    if(currentScene?.id){
+      requestAnimationFrame(()=>document.getElementById("mission-section-"+currentScene.id)?.scrollIntoView({behavior:"smooth",block:"center"}));
+    }
   });
   document.getElementById("storyChoiceConfirmYes")?.addEventListener("click",commitStoryChoice);
   document.getElementById("storyChoiceConfirmCancel")?.addEventListener("click",closeStoryChoiceDialog);
