@@ -5931,3 +5931,52 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 }
 #tab-items .inventory-item-card.locked:disabled{opacity:1!important;cursor:default!important}
 #tab-items .inventory-item-card.locked .inventory-item-name{color:#8e7a58!important}
+
+
+/* INVENTORY PIXEL REVEAL — pure black canvas; no hidden source-art image or masks. */
+#tab-items .inventory-art-board.inventory-pixel-reveal{
+  position:relative!important;
+  background:#000!important;
+  overflow:hidden!important;
+}
+#tab-items .inventory-art-board.inventory-pixel-reveal>img{
+  display:none!important;
+}
+#tab-items .inventory-art-board.inventory-pixel-reveal .inventory-art-lights{
+  position:absolute!important;
+  inset:0!important;
+  z-index:4!important;
+  pointer-events:none!important;
+}
+#tab-items .inventory-art-board.inventory-pixel-reveal .inventory-art-slot{
+  position:absolute!important;
+  display:block!important;
+  overflow:hidden!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+#tab-items .inventory-art-board.inventory-pixel-reveal .inventory-art-slot>img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  image-rendering:pixelated!important;
+}
+
+
+/* FINAL INVENTORY CANVAS OVERRIDE — the source JPEG must never be rendered. */
+#tab-items #inventoryArtBoard{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  max-width:565px!important;
+  aspect-ratio:565/347!important;
+  background:#000!important;
+  overflow:hidden!important;
+}
+#tab-items #inventoryArtBoard>img{display:none!important;visibility:hidden!important;opacity:0!important}
+#tab-items #inventoryArtLights{position:absolute!important;inset:0!important;z-index:5!important;pointer-events:none!important}
+#tab-items #inventoryArtLights .inventory-art-slot{background:transparent!important;border:0!important;box-shadow:none!important}
+#tab-items #inventoryArtLights .inventory-art-slot>img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;image-rendering:pixelated!important}
