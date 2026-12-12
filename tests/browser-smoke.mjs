@@ -67,6 +67,7 @@ try {
   const firstChoices = page.locator('#tab-chronicle #storyChoicesPanel .story-choice-btn');
   await firstChoices.first().waitFor({ state: 'visible' });
   assert.equal(await firstChoices.count(), 2, 'the Chronicle exposes exactly two story directions when the section is ready');
+  assert.equal(await page.locator('#storyNextBtn').isDisabled(), true, 'the next-section control cannot bypass the two story choices');
   const firstStoryIndex = await page.evaluate(() => storySceneIndex);
   await firstChoices.first().click();
   await page.waitForFunction(index => storySceneIndex === index + 1, firstStoryIndex);
