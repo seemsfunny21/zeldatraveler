@@ -912,8 +912,8 @@ test('every visible Missions title and content panel receives complete Style 01 
 test('remaining Missions parent backgrounds use the shared Style 01 wood palette', () => {
   const html=read('index.html');
   const styles=read('design-styles.css');
-  assert.match(html,/design-styles\\.css\\?v=10/);
-  assert.match(styles,/#tab-missions #dailyBonusPanel,[\\s\\S]*?#tab-missions \.side-quest-section[\\s\\S]*?background:var\\(--style-01-background\\) !important/);
-  assert.match(styles,/#tab-missions \.mission-chapter \.mission-chapter-body/);
-  assert.match(styles,/#tab-missions \.side-quest-section[\\s\\S]*?border:2px solid var\\(--style-01-border\\) !important/);
+  assert.match(html, /design-styles\\.css\\?v=10/);
+  assert.match(styles, /#tab-missions #dailyBonusPanel,[\\s\\S]*?#tab-missions \\.side-quest-section[\\s\\S]*?background:var\\(--style-01-background\\) !important/);
+  assert.match(styles, /#tab-missions \\.mission-chapter \\.mission-chapter-body/);
+  assert.match(styles, /#tab-missions \\.side-quest-section[\\s\\S]*?border:2px solid var\\(--style-01-border\\) !important/);
 });
