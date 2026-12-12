@@ -917,3 +917,18 @@ test('remaining Missions parent backgrounds use the shared Style 01 wood palette
   assert.match(styles, /#tab-missions \.mission-chapter \.mission-chapter-body/);
   assert.match(styles, /#tab-missions \.side-quest-section[\s\S]*?border:2px solid var\(--style-01-border\) !important/);
 });
+
+
+test('inventory item list cards use the shared Style 01 palette without changing the pixel artwork', () => {
+  const html=read('index.html');
+  const styles=read('design-styles.css');
+  const inventory=read('js/quests-inventory.js');
+  assert.match(html,/design-styles\\.css\\?v=11/);
+  assert.match(html,/id="tab-items"/);
+  assert.match(inventory,/class="inventory-item-card '\+\(unlocked\?'unlocked':'locked'\)/);
+  assert.match(styles,/#tab-items \.inventory-item-card,[\\s\\S]*?#tab-items \.inventory-item-card\.unlocked[\\s\\S]*?background:var\\(--style-01-background\\) !important/);
+  assert.match(styles,/#tab-items \.inventory-item-card \.inventory-item-name[\\s\\S]*?color:var\\(--style-01-text\\) !important/);
+  assert.match(styles,/#tab-items \.inventory-item-card \.inventory-item-state[\\s\\S]*?color:var\\(--style-01-muted-text\\) !important/);
+  assert.match(styles,/INVENTORY ITEM LIST — apply the shared Style 01 walnut-and-gold card treatment/);
+  assert.match(styles,/#tab-items #inventoryArtBoard/);
+});
