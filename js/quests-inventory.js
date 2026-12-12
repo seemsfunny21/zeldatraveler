@@ -553,12 +553,19 @@
   window.ZeldaTraveler.listSideQuestsAt = function(location){
     const normalize=value=>String(value||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");
     const target=normalize(location),items=[];
+    const aliases={"villageofoutcasts":["thievestown","thieves"],"ganonstower":["pyramidofpower"],"greatswamp":["swamp"],"deathmountain":["darkdeathmountain"]};
+    const matchesLocation=value=>{
+      const candidate=normalize(value);
+      if(!target||!candidate)return false;
+      if(candidate===target||candidate.startsWith(target)||candidate.includes(target))return true;
+      return (aliases[target]||[]).some(alias=>candidate.includes(alias));
+    };
     (QUESTS||[]).forEach(quest=>(quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>{
-      if(normalize(item.location)!==target)return;
+      if(!matchesLocation(item.location))return;
       items.push({type:"mission",id:String(item.id),title:item.title||"Υποαποστολή",description:item.story||item.objective||"",reward:(item.rewards||[]).join(" · "),completed:completedMissionSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)});
     }));
     (QUEST_DATA.optional_checklist||[]).forEach(group=>(group.items||[]).forEach(item=>{
-      if(normalize(item.location)!==target)return;
+      if(!matchesLocation(item.location))return;
       items.push({type:"checklist",id:String(item.id),title:item.name||item.title||item.id,description:item.details||item.objective||"",reward:item.reward||"",completed:completedOptionalSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)});
     }));
     return items;
