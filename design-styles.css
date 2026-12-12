@@ -556,3 +556,31 @@
   background:linear-gradient(90deg,#78a85a,#e5c77d) !important;
   box-shadow:none !important;
 }
+
+/* BACKGROUND CONSISTENCY — remove the remaining pale parchment surfaces in Missions.
+   These are the three parent surfaces visible in the 2026-12-12 screenshots:
+   daily bonus wrapper, expanded chapter body, and the optional side-quest section.
+   Keep the existing content and interactions unchanged. */
+#tab-missions #dailyBonusPanel,
+#tab-missions .mission-chapter .mission-chapter-body,
+#tab-missions .mission-chapter.is-locked .mission-chapter-body,
+#tab-missions .side-quest-section {
+  background:var(--style-01-background) !important;
+  background-image:var(--style-01-background) !important;
+  border-color:var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+#tab-missions #dailyBonusPanel {
+  border:2px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+}
+#tab-missions .mission-chapter .mission-chapter-body,
+#tab-missions .mission-chapter.is-locked .mission-chapter-body {
+  border-top:1px solid rgba(200,150,62,.48) !important;
+}
+#tab-missions .side-quest-section {
+  padding:12px !important;
+  border:2px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+}
