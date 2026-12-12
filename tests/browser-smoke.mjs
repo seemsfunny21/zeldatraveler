@@ -53,6 +53,40 @@ try {
   const welcomeChoice = page.locator('#welcomeDontShowAgain');
   if (await welcomeChoice.isVisible()) await welcomeChoice.check();
 
+  // Audit the complete 44-slot inventory in an isolated browser context.
+  const inventoryAuditPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await inventoryAuditPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await inventoryAuditPage.waitForFunction(() => !!window.ZeldaTraveler?.unlockItem && document.querySelectorAll('.inventory-item-card').length === 44, { timeout: 15000 });
+  const inventoryKeys = await inventoryAuditPage.locator('.inventory-item-card').evaluateAll(cards => cards.map(card => card.dataset.itemKey));
+  assert.equal(inventoryKeys.length, 44, 'all 44 inventory slots are rendered');
+  await inventoryAuditPage.evaluate(keys => {
+    localStorage.setItem('zeldaTravelerUnlockedItems', JSON.stringify([...new Set([...keys, 'Bottle', 'Bottle 2', 'Bottle 3', 'Bottle 4', 'Bottle ×2'])]));
+  }, inventoryKeys);
+  await inventoryAuditPage.reload({ waitUntil: 'domcontentloaded' });
+  await inventoryAuditPage.waitForFunction(() => [...document.querySelectorAll('.inventory-item-card img')].length === 44, { timeout: 15000 });
+  const inventoryAudit = await inventoryAuditPage.locator('.inventory-item-card').evaluateAll(cards => cards.map(card => ({
+    key: card.dataset.itemKey,
+    detailKey: card.dataset.itemDescriptionKey,
+    src: card.querySelector('img')?.getAttribute('src'),
+    loaded: !!card.querySelector('img')?.complete && card.querySelector('img')?.naturalWidth > 0
+  })));
+  assert.equal(inventoryAudit.length, 44, 'all inventory cards have a visible item image');
+  assert.ok(inventoryAudit.every(item => item.loaded), 'all 44 inventory image assets load successfully');
+  assert.equal(inventoryAudit.find(item => item.key === "Fighter's Sword")?.src, './assets/40_shield.png', 'the sword slot uses the sword artwork');
+  assert.equal(inventoryAudit.find(item => item.key === "Fighter's Shield")?.src, './assets/39_sword.png', 'the shield slot uses the shield artwork');
+  for (const [key, expectedTitle, expectedText] of [
+    ["Fighter's Sword", 'Σπαθί του Μαχητή', 'πρώτο σπαθί'],
+    ["Fighter's Shield", 'Ασπίδα του Μαχητή', 'βασική ασπίδα'],
+    ['Golden Bee', 'Χρυσή Μέλισσα', 'σπάνια μέλισσα'],
+    ['Super Bomb', 'Υπερβόμβα', 'ισχυρή βόμβα']
+  ]) {
+    await inventoryAuditPage.locator('.inventory-item-card').evaluateAll((cards, itemKey) => cards.find(card => card.dataset.itemKey === itemKey)?.click(), key);
+    assert.equal((await inventoryAuditPage.locator('#itemDetailTitle').textContent()).trim(), expectedTitle, key + ' opens its own item title');
+    assert.ok((await inventoryAuditPage.locator('#itemDetailDescription').textContent()).includes(expectedText), key + ' opens its own description');
+    await inventoryAuditPage.locator('#itemDetailClose').click();
+  }
+  await inventoryAuditPage.close();
+
   // Exercise the first real story-reader interaction in a clean browser profile.
   await page.waitForFunction(() => !!document.getElementById('storySceneTitle')?.textContent.trim());
   const firstStoryTitle = await page.locator('#storySceneTitle').textContent();
