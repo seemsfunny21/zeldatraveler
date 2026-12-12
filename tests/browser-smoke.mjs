@@ -167,6 +167,7 @@ try {
 
   // Exercise the advisory popup without mutating actual quest progress.
   await page.evaluate(() => {
+    window.ZeldaSideQuestReminders.setState({});
     window.ZeldaTraveler.getSideQuestReminderContext = () => ({
       ready: true,
       storyReady: true,
