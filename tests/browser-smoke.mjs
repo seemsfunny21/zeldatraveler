@@ -83,6 +83,8 @@ try {
     activeQuestIndex = chapterSevenIndex;
     window.ZeldaWorldTravel.render();
   });
+  const progressionReminderLater = page.locator('#sideQuestReminderLater');
+  if (await progressionReminderLater.isVisible()) await progressionReminderLater.click();
   await page.locator('.nav-btn[data-tab="map"]').click();
   await page.waitForFunction(() => !document.querySelector('[data-world-destination="Pyramid Shop"]')?.disabled);
   await page.locator('[data-world-destination="Pyramid Shop"]').click();
