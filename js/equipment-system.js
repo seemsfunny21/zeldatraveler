@@ -53,7 +53,7 @@
     const entries=Object.entries(bonusEquipmentState||{}).filter(([,item])=>item&&Number(item.tier)>0);
     if(!entries.length){panel.hidden=true;panel.innerHTML="";return;}
     panel.hidden=false;
-    panel.innerHTML='<h3 class="equipment-panel-title style-01">ΑΝΑΒΑΘΜΙΣΕΙΣ ΕΞΟΠΛΙΣΜΟΥ</h3>'+entries.map(([id,item])=>{
+    panel.innerHTML='<h3 class="equipment-panel-title">ΑΝΑΒΑΘΜΙΣΕΙΣ ΕΞΟΠΛΙΣΜΟΥ</h3>'+entries.map(([id,item])=>{
       const durability=Math.max(0,Math.min(100,Number(item.durability)||0));
       const rate=Number(item.wearPercentPerInactiveDay);
       const wearReady=Number.isFinite(rate)&&rate>0;
