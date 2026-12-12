@@ -29,9 +29,9 @@
   // Switch maps at the canonical story transition into the Dark World (chapter 7).
   function updateWorldMapForProgress(){
     const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
-    const darkWorldLocations=["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Ice Palace","Misery Mire","Ganon's Tower"];
+    const darkWorldLocations=["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower"];
     const retryAtHome=!!battleState.retryFromHome;
-    const darkWorld=!retryAtHome&&(worldTravelState?.isFreeRoam?darkWorldLocations.includes(worldTravelState.location):chapter>=7);
+    const darkWorld=!retryAtHome&&(worldTravelState?.isFreeRoam?(darkWorldLocations.includes(worldTravelState.location)||(worldTravelState.location==="Death Mountain"&&chapter>=7)):chapter>=7);
     const mapImage=document.getElementById("worldMapImage");
     if(mapImage){
       const nextSrc=darkWorld?"./images/darkmap.jpg":"./assets/zelda_map.jpg";
