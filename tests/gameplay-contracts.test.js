@@ -825,8 +825,8 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   const html=read('index.html');
   const styles=read('design-styles.css');
   const bonus=read('js/daily-bonus.js');
-  assert.match(html,/design-styles\.css\?v=6/);
-  assert.ok(html.indexOf('design-styles.css?v=6')>html.indexOf('sidequest-reminders.css'));
+  assert.match(html,/design-styles\.css\?v=7/);
+  assert.ok(html.indexOf('design-styles.css?v=7')>html.indexOf('sidequest-reminders.css'));
   assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
   assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
   assert.match(styles,/--style-01-border: #c8963e/);
@@ -896,4 +896,8 @@ test('every visible Missions title and content panel receives complete Style 01 
   assert.match(html, /daily-bonus-extra-progress style-01/);
   assert.match(styles, /#tab-missions \.mission-chapter > summary[\s\S]*?background:var\(--style-01-background\) !important/);
   assert.match(styles, /#tab-missions \.mission-section > summary[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(styles, /FINAL OVERRIDE — Style 01 for every numbered section/);
+  assert.match(styles, /#tab-missions \.mission-chapter \.mission-section > summary[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(styles, /#tab-missions \.mission-chapter \.mission-section \.mission-section-content[\s\S]*?background:linear-gradient\(180deg,rgba\(20,12,7/);
+
 });
