@@ -6323,3 +6323,36 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
     transform:translate(-50%,-50%)!important;
   }
 }
+
+
+/* BOOT ENCOUNTER: Link runs toward Ganon, who fills the frame height at the right edge. */
+.zt-boot-card .zt-boot-track .zt-boot-ganon{
+  position:absolute!important;
+  z-index:2!important;
+  right:0!important;
+  top:50%!important;
+  display:block!important;
+  width:80px!important;
+  height:68px!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  transform:translateY(-50%)!important;
+  pointer-events:none!important;
+}
+.zt-boot-card .zt-boot-track .zt-boot-runner{
+  z-index:3!important;
+  animation:ztBootRunnerInsideFrame 3s linear 1 forwards!important;
+}
+@keyframes ztBootRunnerInsideFrame{
+  0%{left:0;transform:translateY(-50%)}
+  100%{left:calc(100% - 166px);transform:translateY(-50%)}
+}
+@media(prefers-reduced-motion:reduce){
+  .zt-boot-card .zt-boot-track .zt-boot-runner{
+    animation:none!important;
+    left:0!important;
+    transform:translateY(-50%)!important;
+  }
+}
