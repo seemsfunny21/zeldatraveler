@@ -664,7 +664,7 @@
         if(event.animationName==="ztBootRunnerInsideFrame")openChronicleAfterGanon();
       });
       if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
-        window.setTimeout(openChronicleAfterGanon,3000);
+        window.setTimeout(openChronicleAfterGanon,2700);
       }
     }
     const bootStartedAt=performance.now();
