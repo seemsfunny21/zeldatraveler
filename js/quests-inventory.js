@@ -589,14 +589,7 @@
           view.setAttribute("aria-hidden", isSelected ? "false" : "true");
         }
       });
-      const selected=document.getElementById("tab-" + target);
-      if(selected){
-        const menuPanel=document.querySelector(".app-shell > main.parchment-panel");
-        if(menuPanel){
-          const top=menuPanel.getBoundingClientRect().top+window.scrollY-10;
-          window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
-        }
-      }
+      // Tab navigation only switches views; it must not move the page or inner scroll panel.
     });
   });
 
