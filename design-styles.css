@@ -868,3 +868,50 @@ html body #tab-chronicle.tab-view #storySceneCounter { color:#e6cfa3 !important;
   border-radius: 7px;
   background: rgba(0,0,0,.2) !important;
 }
+
+
+/* STYLE 01 — Chronicle action choices use the same walnut surface as the rest of the game. */
+html body #tab-chronicle .story-choices-panel.style-01 {
+  background:var(--style-01-background)!important;
+  border:2.5px solid var(--style-01-border)!important;
+  border-radius:var(--style-01-radius)!important;
+  color:var(--style-01-text)!important;
+  box-shadow:var(--style-01-shadow)!important;
+}
+html body #tab-chronicle .story-choices-panel.style-01 .story-choice-prompt { color:#f0d17b!important; }
+html body #tab-chronicle .story-choices-panel.style-01 .story-choice-btn {
+  background:var(--style-01-background)!important;
+  border:1.5px solid var(--style-01-border)!important;
+  border-radius:8px!important;
+  color:var(--style-01-text)!important;
+  box-shadow:var(--style-01-shadow)!important;
+}
+html body #tab-chronicle .story-choices-panel.style-01 .story-choice-btn .story-choice-mark { color:#f0d17b!important; }
+html body #tab-chronicle .story-choices-panel.style-01 .story-choice-btn.selected {
+  background:linear-gradient(180deg,#3b7048 0%,#214b30 100%)!important;
+  border:2px solid var(--style-01-border)!important;
+  color:#fff6df!important;
+}
+html body #tab-chronicle .story-choices-panel.style-01 .story-choice-btn:disabled { opacity:1!important; }
+
+/* MAP — readable location guidance and the same Style 01 frame around daily rewards. */
+html body #tab-map #worldTravelPanel .map-explorer-hint,
+html body #tab-map #worldTravelPanel #worldTravelDescription {
+  color:var(--style-01-muted-text)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.7)!important;
+}
+html body #tab-map #dailyBonusPanel.style-01 {
+  margin:12px 0 16px!important;
+  padding:12px!important;
+  background:var(--style-01-background)!important;
+  border:2.5px solid var(--style-01-border)!important;
+  border-radius:var(--style-01-radius)!important;
+  color:var(--style-01-text)!important;
+  box-shadow:var(--style-01-shadow)!important;
+}
+html body #tab-map #dailyBonusPanel.style-01 :is(.daily-bonus-extra-head,.daily-bonus-extra-head strong,.daily-bonus-extra-head span,.dark-path-result,.dark-path-npc-offer,.dark-path-npc-offer strong,.dark-path-npc-offer p) { color:var(--style-01-text)!important; }
+html body #tab-map #dailyBonusPanel.style-01 .daily-bonus-milestone.style-01 {
+  background:var(--style-01-background)!important;
+  border:1.5px solid var(--style-01-border)!important;
+  color:var(--style-01-text)!important;
+}
