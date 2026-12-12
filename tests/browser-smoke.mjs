@@ -107,12 +107,17 @@ try {
   });
   assert.deepEqual(darkMapFrame, lightMapFrame, 'Light and Dark World images occupy the exact same map frame');
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Σκοτεινός χάρτης', 'the map toggle switches to the Dark World map');
+  await page.evaluate(() => window.ZeldaEquipment.registerUpgrade('style-smoke', { name: "Traveler's Chart", tier: 1 }));
   const equipmentStyle = await page.locator('#bonusEquipmentPanel').evaluate(node => ({
     hasStyle01: node.classList.contains('style-01'),
-    background: getComputedStyle(node).backgroundImage
+    background: getComputedStyle(node).backgroundImage,
+    titleHasNestedFrame: node.querySelector('.equipment-panel-title')?.classList.contains('style-01'),
+    contentBackground: getComputedStyle(node.querySelector('.equipment-durability-card')).backgroundColor
   }));
   assert.equal(equipmentStyle.hasStyle01, true, 'the full equipment-upgrade panel uses Style 01');
   assert.match(equipmentStyle.background, /linear-gradient/, 'the full equipment-upgrade panel uses the Style 01 wood background');
+  assert.equal(equipmentStyle.titleHasNestedFrame, false, 'the equipment title does not create a second nested frame');
+  assert.equal(equipmentStyle.contentBackground, 'rgba(0, 0, 0, 0)', 'equipment details inherit the unified Style 01 panel background');
   await page.locator('#worldMapToggle').click();
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'light');
 
