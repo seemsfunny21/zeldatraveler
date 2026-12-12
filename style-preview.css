@@ -41,7 +41,9 @@
 @media(max-width:420px){.zt-style-lab{padding:11px}.zt-style-preview-card{padding:9px}.zt-preview-choice-list{grid-template-columns:1fr}}
 
 
-/* Stable map frame: both worlds use the exact same viewport and image bounds. */
+/* Identical map viewport with artwork normalized to the same visible scale.
+   The Dark World source is square and has a wider outer margin; crop that margin
+   instead of stretching its pixels to the Light World aspect ratio. */
 #tab-map.map-home-panel .map-viewport {
   width:100% !important;
   height:auto !important;
@@ -49,13 +51,27 @@
   max-height:none !important;
   flex:0 0 auto !important;
   aspect-ratio:1.1 / 1 !important;
+  overflow:hidden !important;
 }
 #tab-map.map-home-panel .map-viewport img.world-map-img {
   display:block;
   width:100% !important;
   height:100% !important;
-  object-fit:fill !important;
+  object-fit:cover !important;
   object-position:center;
+  transform-origin:center center;
+}
+#tab-map.map-home-panel #worldMapImage[data-world="dark"] {
+  transform:scale(1.1);
+}
+/* Keep map routes and the Link marker registered to the cropped Dark World art. */
+#tab-map.map-home-panel #worldMapImage[data-world="dark"] ~ .route-svg {
+  transform:scale(1.1,1.21);
+  transform-origin:center center;
+}
+#tab-map.map-home-panel #worldMapImage[data-world="dark"] ~ .link-marker {
+  left:55.5% !important;
+  top:70.6% !important;
 }
 @media(max-width:600px) {
   #tab-map.map-home-panel .map-viewport {
@@ -65,7 +81,7 @@
   }
 }
 
-/* The complete equipment-upgrade panel follows Style 01, not only its heading. */
+/* One uninterrupted Style 01 panel: remove the two inner separator rules. */
 .bonus-equipment-panel.style-01 {
   background:var(--style-01-background) !important;
   border:2.5px solid var(--style-01-border) !important;
@@ -76,7 +92,7 @@
 .bonus-equipment-panel.style-01 .equipment-panel-title {
   margin:0 0 8px;
   padding:0 0 8px;
-  border-bottom:1px solid rgba(200,150,62,.42);
+  border-bottom:0 !important;
   color:var(--style-01-text) !important;
   font-family:'Cinzel',Georgia,serif;
   font-size:.82rem;
@@ -85,7 +101,7 @@
 }
 .bonus-equipment-panel.style-01 .equipment-durability-card {
   background:transparent !important;
-  border-top:1px solid rgba(230,207,163,.22);
+  border-top:0 !important;
   color:var(--style-01-text) !important;
 }
 .bonus-equipment-panel.style-01 .equipment-durability-heading,
