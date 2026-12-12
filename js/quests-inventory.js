@@ -75,91 +75,85 @@
     advanceStoryScene();
   });
 
-  function getInventoryItemIcon(name){
-    const value=String(name||"").toLowerCase();
-    const svg=art=>'<svg viewBox="0 0 32 32" role="img" aria-hidden="true" shape-rendering="crispEdges">'+art+'</svg>';
-    if(/mirror shield/.test(value))return svg('<path d="M16 2 28 8v9c0 7-5 11-12 14C9 28 4 24 4 17V8z" fill="#c6d6df" stroke="#75501e" stroke-width="2"/><path d="M16 5 25 10v7c0 5-4 9-9 12-5-3-9-7-9-12v-7z" fill="#edf5f5" stroke="#718b9b" stroke-width="1.5"/><path d="M16 7v17M8 16h16" stroke="#82a8bb" stroke-width="1.5"/><path d="m16 11 4 4-4 5-4-5z" fill="#c93639" stroke="#6b1c21" stroke-width="1.5"/><path d="m16 12 2 3-2 3-2-3z" fill="#ffdf91"/>');
-    if(/shield/.test(value))return svg('<path d="M16 2 28 8v9c0 7-5 11-12 14C9 28 4 24 4 17V8z" fill="#3c7191" stroke="#573b1d" stroke-width="2"/><path d="M16 5 25 10v7c0 5-4 9-9 12-5-3-9-7-9-12v-7z" fill="#a9c5c6" stroke="#f0d18a" stroke-width="1.5"/><path d="M16 7v18M8 16h16" stroke="#426d79" stroke-width="2"/>');
-    if(/sword|blade/.test(value))return svg('<path d="m17 2 5 5-10 15-5-5z" fill="#dce8e7" stroke="#5b6d70" stroke-width="1.5"/><path d="m7 16 9 9-3 3-9-9z" fill="#b88737" stroke="#563813" stroke-width="1.5"/><path d="m4 25 4-4 4 4-4 4z" fill="#6a4120" stroke="#39220e"/>');
-    if(/bow|arrow/.test(value))return svg('<path d="M7 3c18 4 18 22 0 26" fill="none" stroke="#8c5425" stroke-width="3"/><path d="M7 3 25 16 7 29" fill="none" stroke="#e0c58a" stroke-width="1.5"/><path d="M7 16h21m-5-4 5 4-5 4" stroke="#6e4824" stroke-width="2" fill="none"/>');
-    if(/hookshot/.test(value))return svg('<path d="M5 6h12v5H9v8h8v5H5z" fill="#9aaab0" stroke="#4d5960" stroke-width="2"/><path d="M17 8h6v4h-6m0 4h9v4h-9" fill="none" stroke="#c49a4e" stroke-width="2"/><path d="m23 13 5 3-5 3" fill="none" stroke="#6e4c22" stroke-width="2"/>');
-    if(/boomerang/.test(value))return svg('<path d="M4 5c10-2 17 2 24 11-10-2-17 1-24 11 2-9 2-14 0-22z" fill="#e1c276" stroke="#74471e" stroke-width="2"/><path d="M8 9c6 0 10 2 14 6" fill="none" stroke="#fff0bd" stroke-width="2"/>');
-    if(/bomb/.test(value))return svg('<circle cx="16" cy="18" r="10" fill="#303b43" stroke="#141b22" stroke-width="2"/><path d="M16 8V4h6" stroke="#9b6829" stroke-width="3" fill="none"/><path d="m22 3 2-2m1 5 4-1" stroke="#f3cb5f" stroke-width="2"/><circle cx="12" cy="14" r="2" fill="#87949b"/>');
-    if(/bottle/.test(value))return svg('<path d="M12 3h8v5l3 4v15H9V12l3-4z" fill="#82c5c2" stroke="#41645d" stroke-width="2"/><path d="M11 17h10v8H11z" fill="#d7f0d4"/><path d="M13 3h6v4h-6z" fill="#c48b37" stroke="#62421d"/>');
-    if(/boots|pegasus/.test(value))return svg('<path d="M10 3h9v13l7 5v6H5v-6l5-4z" fill="#76502e" stroke="#38220f" stroke-width="2"/><path d="M10 18h10l6 4v3H7v-4z" fill="#c99a4e"/><path d="M12 6h5v8h-5z" fill="#d9c18a"/>');
-    if(/glove|mitt/.test(value))return svg('<path d="M8 28 5 16q0-3 3-3l2 5V6q0-3 3-3t3 3v9-11q0-3 3-3t3 3v12-7q0-3 3-3t3 3v13q0 6-7 6z" fill="#d9bd79" stroke="#76501f" stroke-width="2"/>');
-    if(/flipper/.test(value))return svg('<path d="M8 4h10v10l8 7q4 5-2 7H8q-5-2-3-7l3-7z" fill="#68a8b8" stroke="#315b6c" stroke-width="2"/><path d="M9 8h7v8l-7 6z" fill="#c1e3df"/>');
-    if(/book/.test(value))return svg('<path d="M4 6q7-3 12 2 5-5 12-2v20q-7-3-12 2-5-5-12-2z" fill="#9b4a32" stroke="#52251b" stroke-width="2"/><path d="M16 8v18" stroke="#e6c47b" stroke-width="2"/><path d="m16 11 3 3-3 3-3-3z" fill="#f3d16f"/>');
-    if(/lantern|lamp/.test(value))return svg('<path d="M11 4h10v4l4 4v13H7V12l4-4z" fill="#a86e28" stroke="#5c3714" stroke-width="2"/><path d="M11 12h10v10H11z" fill="#ffe17b" stroke="#8c5a1b"/><path d="M16 1v3m-7 22h14" stroke="#67431d" stroke-width="2"/>');
-    if(/flute/.test(value))return svg('<path d="M5 23 23 5l4 4L9 27z" fill="#d4b36c" stroke="#704a20" stroke-width="2"/><path d="m11 20 3 3m2-8 3 3m2-8 3 3" stroke="#775022" stroke-width="2"/>');
-    if(/mushroom/.test(value))return svg('<path d="M5 15Q6 4 16 4t11 11z" fill="#c94b42" stroke="#753026" stroke-width="2"/><path d="M13 15h7v10q-3 4-7 0z" fill="#e6d3a2" stroke="#86683c" stroke-width="1.5"/><circle cx="11" cy="11" r="2" fill="#fff0c8"/><circle cx="21" cy="9" r="2" fill="#fff0c8"/>');
-    if(/blue mail/.test(value))return svg('<path d="M11 4 16 7l5-3 7 7-5 5-2-3v15H11V13l-2 3-5-5z" fill="#347bb5" stroke="#173d6a" stroke-width="2"/><path d="M16 8v19" stroke="#bfe7f3" stroke-width="2"/>');
-    if(/red mail/.test(value))return svg('<path d="M11 4 16 7l5-3 7 7-5 5-2-3v15H11V13l-2 3-5-5z" fill="#b94b3f" stroke="#6e2525" stroke-width="2"/><path d="M16 8v19" stroke="#f4c27a" stroke-width="2"/>');
-    if(/magic mirror/.test(value))return svg('<circle cx="15" cy="14" r="10" fill="#8dc8d0" stroke="#5d4623" stroke-width="2"/><circle cx="15" cy="14" r="6" fill="#e2f5ef" stroke="#b18b48"/><path d="m22 22 7 7-3 2-7-7" fill="#a16b31" stroke="#573817" stroke-width="1.5"/>');
-    if(/shovel/.test(value))return svg('<path d="m17 4 4 3-11 15-4-3z" fill="#9a672e" stroke="#563816" stroke-width="2"/><path d="m5 19 8 6-5 5-5-3z" fill="#a9b5b4" stroke="#586365" stroke-width="2"/>');
-    if(/cape|mail|tunic|armor/.test(value))return svg('<path d="M11 4 16 7l5-3 7 7-5 5-2-3v15H11V13l-2 3-5-5z" fill="#477c4b" stroke="#284b2e" stroke-width="2"/><path d="M16 8v19" stroke="#e3c36f" stroke-width="2"/>');
-    if(/medallion/.test(value))return svg('<circle cx="16" cy="16" r="12" fill="#d2a544" stroke="#68471b" stroke-width="2"/><path d="m16 6 3 8 7 2-7 3-3 7-3-7-7-3 7-2z" fill="#79a8a2" stroke="#36544c" stroke-width="1.5"/>');
-    if(/hammer/.test(value))return svg('<path d="m7 9 7-6 10 10-6 6z" fill="#aab8b8" stroke="#4d5b5c" stroke-width="2"/><path d="m16 16-9 13-4-3 9-13z" fill="#9a672b" stroke="#573916" stroke-width="2"/>');
-    if(/rod|cane|magic powder/.test(value))return svg('<path d="m10 28 11-22 4 2-11 22z" fill="#8b55a5" stroke="#47265f" stroke-width="2"/><path d="m18 7 3-5 5 1 1 5-5 3z" fill="#f1d36d" stroke="#78501e" stroke-width="1.5"/>');
-    if(/key/.test(value))return svg('<circle cx="11" cy="11" r="6" fill="none" stroke="#b48a3d" stroke-width="4"/><path d="M15 15 28 28m-5-5 3-3m-7 1 3-3" stroke="#9c702e" stroke-width="4" fill="none"/>');
-    if(/map/.test(value))return svg('<path d="m3 7 8-3 10 3 8-3v21l-8 3-10-3-8 3z" fill="#e5d19b" stroke="#72501f" stroke-width="2"/><path d="M11 4v21m10-18v21" stroke="#9b7840" stroke-width="1.5"/><path d="m14 18 3-6 3 6-3 3z" fill="#b34336"/>');
-    if(/crystal|pendant/.test(value))return svg('<path d="m16 2 11 9-11 19L5 11z" fill="#69c7d0" stroke="#315e72" stroke-width="2"/><path d="m16 2 1 23 10-14M5 11l12 14" stroke="#d7f5e9" stroke-width="1.5" fill="none"/>');
-    if(/heart/.test(value))return svg('<path d="M16 28 4 16C-1 7 9 2 16 10 23 2 33 7 28 16z" fill="#d64c4c" stroke="#7d2428" stroke-width="2"/><path d="M8 11q2-4 5-1" stroke="#ffd1c2" stroke-width="2" fill="none"/>');
-    if(/net/.test(value))return svg('<path d="M7 4h18v13H7z" fill="none" stroke="#815c2d" stroke-width="2"/><path d="M7 4 25 17M25 4 7 17M16 17v11" stroke="#b28b4d" stroke-width="1.5"/>');
-    if(/rupee/.test(value))return svg('<path d="m16 2 11 14-11 14L5 16z" fill="#4abf86" stroke="#24634d" stroke-width="2"/><path d="m16 5 7 11-7 11-7-11z" fill="#9ce6b8"/>');
-    if(/fairy/.test(value))return svg('<path d="M15 15Q2 1 3 14q4 6 12 3m2-2Q30 1 29 14q-4 6-12 3m-1 0q-8 13 0 13 8 0 1-13" fill="#a6e5f1" stroke="#4d9cb2" stroke-width="1.5"/><circle cx="16" cy="15" r="4" fill="#fff2a1"/>');
-    if(/triforce/.test(value))return svg('<path d="m16 3 7 12H9zM8 17l-6 11h13zM24 17l-7 11h13z" fill="#efc54d" stroke="#795019" stroke-width="1.5"/>');
-    return svg('<path d="m16 2 4 9 10 5-10 5-4 9-4-9-10-5 10-5z" fill="#e7c56e" stroke="#795019" stroke-width="2"/>');
-  }
+  // Canonical 44-slot inventory. The same PNG is used in the board and the item list.
   const inventoryArtSlots=[
-    ["Bow",7,16,10,15],["Boomerang",17,16,10,15],["Hookshot",27,16,10,15],["Bombs",37,16,10,15],["Mushroom",47,16,10,15],["Bottle",57,16,10,15],
-    ["Fire Rod",7,34,10,15],["Ice Rod",17,34,10,15],["Bombos Medallion",27,34,10,15],["Ether Medallion",37,34,10,15],["Quake Medallion",47,34,10,15],
-    ["Lantern",7,52,10,15],["Book of Mudora",17,52,10,15],["Shovel",27,52,10,15],["Bug-Catching Net",37,52,10,15],["Magic Powder",47,52,10,15],
-    ["Pegasus Boots",14,70,12,16],["Magic Hammer",27,70,12,16],["Flute",39,70,12,16],["Magic Cape",51,70,12,16],
-    ["Pendant of Courage",74,17,9,16],["Pendant of Power",84,17,9,16],["Pendant of Wisdom",94,17,9,16],
-    ["Crystal 1",73,38,5,12],["Crystal 2",80,38,5,12],["Crystal 3",87,38,5,12],["Crystal 4",94,38,5,12],
-    ["Crystal 5",76,44,5,12],["Crystal 6",84,44,5,12],["Crystal 7",92,44,5,12],
-    ["Master Sword",73,70,10,17],["Fighter's Shield",83,70,10,17],["Blue Mail",93,70,10,17],
-    ["Silver Arrows",73,88,10,17],["Mirror Shield",83,88,10,17],["Red Mail",93,88,10,17]
+    {id:"Bow",label:"Bow",asset:"01_bow.png",x:21,y:18,w:37,h:42,tokens:["Bow"]},
+    {id:"Boomerang",label:"Boomerang",asset:"02_boomerang.png",x:79,y:18,w:37,h:42,tokens:["Boomerang"]},
+    {id:"Hookshot",label:"Hookshot",asset:"03_hookshot.png",x:137,y:18,w:37,h:42,tokens:["Hookshot"]},
+    {id:"Bombs",label:"Bombs",asset:"04_bombs.png",x:195,y:18,w:37,h:42,tokens:["Bombs"]},
+    {id:"Magic Powder",label:"Magic Powder",asset:"05_magic_powder.png",x:254,y:18,w:37,h:42,tokens:["Magic Powder"]},
+    {id:"Bottle 1",label:"Bottle",detailKey:"Bottle ×2",asset:"06_bottle_1.png",x:312,y:18,w:37,h:42,bottleIndex:1,tokens:["Bottle","Bottle ×2"]},
+    {id:"Fire Rod",label:"Fire Rod",asset:"07_fire_rod.png",x:21,y:77,w:37,h:42,tokens:["Fire Rod"]},
+    {id:"Ice Rod",label:"Ice Rod",asset:"08_ice_rod.png",x:79,y:77,w:37,h:42,tokens:["Ice Rod"]},
+    {id:"Bombos Medallion",label:"Bombos Medallion",asset:"09_bombos_medallion.png",x:137,y:77,w:37,h:42,tokens:["Bombos Medallion"]},
+    {id:"Ether Medallion",label:"Ether Medallion",asset:"10_ether_medallion.png",x:195,y:77,w:37,h:42,tokens:["Ether Medallion"]},
+    {id:"Quake Medallion",label:"Quake Medallion",asset:"11_quake_medallion.png",x:254,y:77,w:37,h:42,tokens:["Quake Medallion"]},
+    {id:"Bottle 2",label:"Bottle",detailKey:"Bottle ×2",asset:"12_bottle_2.png",x:312,y:77,w:37,h:42,bottleIndex:2,tokens:["Bottle 2","Bottle ×2"]},
+    {id:"Lantern",label:"Lamp",asset:"13_lantern.png",x:21,y:136,w:37,h:42,tokens:["Lantern","Lamp"]},
+    {id:"Magic Hammer",label:"Magic Hammer",asset:"14_magic_hammer.png",x:79,y:136,w:37,h:42,tokens:["Magic Hammer"]},
+    {id:"Flute",label:"Flute",asset:"15_flute.png",x:137,y:136,w:37,h:42,tokens:["Flute"]},
+    {id:"Bug-Catching Net",label:"Bug-Catching Net",asset:"16_bug_catching_net.png",x:195,y:136,w:37,h:42,tokens:["Bug-Catching Net"]},
+    {id:"Book of Mudora",label:"Book of Mudora",asset:"17_book_of_mudora.png",x:254,y:136,w:37,h:42,tokens:["Book of Mudora"]},
+    {id:"Bottle 3",label:"Bottle",detailKey:"Bottle ×2",asset:"18_bottle_3.png",x:312,y:136,w:37,h:42,bottleIndex:3,tokens:["Bottle 3"]},
+    {id:"Shovel",label:"Shovel",asset:"19_shovel.png",x:21,y:195,w:37,h:42,tokens:["Shovel"]},
+    {id:"Cane of Somaria",label:"Cane of Somaria",asset:"20_cane_of_somaria.png",x:79,y:195,w:37,h:42,tokens:["Cane of Somaria"]},
+    {id:"Cane of Byrna",label:"Cane of Byrna",asset:"21_cane_of_byrna.png",x:137,y:195,w:37,h:42,tokens:["Cane of Byrna"]},
+    {id:"Magic Cape",label:"Magic Cape",asset:"22_magic_cape.png",x:195,y:195,w:37,h:42,tokens:["Magic Cape"]},
+    {id:"Magic Mirror",label:"Magic Mirror",asset:"23_magic_mirror.png",x:254,y:195,w:37,h:42,tokens:["Magic Mirror"]},
+    {id:"Bottle 4",label:"Bottle",detailKey:"Bottle ×2",asset:"24_bottle_4.png",x:312,y:195,w:37,h:42,bottleIndex:4,tokens:["Bottle 4"]},
+    {id:"Pegasus Boots",label:"Pegasus Boots",asset:"25_pegasus_boots.png",x:21,y:254,w:37,h:42,tokens:["Pegasus Boots"]},
+    {id:"Power Glove",label:"Power Glove",asset:"26_power_glove.png",x:79,y:254,w:37,h:42,tokens:["Power Glove","Titan's Mitt"]},
+    {id:"Zora's Flippers",label:"Zora's Flippers",asset:"27_zoras_flippers.png",x:137,y:254,w:37,h:42,tokens:["Zora's Flippers"]},
+    {id:"Moon Pearl",label:"Moon Pearl",asset:"28_moon_pearl.png",x:195,y:254,w:37,h:42,tokens:["Moon Pearl"]},
+    {id:"Pendant of Courage",label:"Pendant of Courage",asset:"29_pendant_of_courage_green.png",x:398,y:36,w:30,h:35,tokens:["Pendant of Courage"]},
+    {id:"Pendant of Power",label:"Pendant of Power",asset:"30_pendant_of_power_blue.png",x:457,y:36,w:30,h:35,tokens:["Pendant of Power"]},
+    {id:"Pendant of Wisdom",label:"Pendant of Wisdom",asset:"31_pendant_of_wisdom_red.png",x:516,y:36,w:30,h:35,tokens:["Pendant of Wisdom"]},
+    {id:"Crystal 1",label:"Crystal 1",asset:"32_crystal_1.png",x:401,y:111,w:17,h:26,tokens:["Crystal 1"]},
+    {id:"Crystal 2",label:"Crystal 2",asset:"33_crystal_2.png",x:425,y:111,w:17,h:26,tokens:["Crystal 2"]},
+    {id:"Crystal 3",label:"Crystal 3",asset:"34_crystal_3.png",x:449,y:111,w:17,h:26,tokens:["Crystal 3"]},
+    {id:"Crystal 4",label:"Crystal 4",asset:"35_crystal_4.png",x:473,y:111,w:17,h:26,tokens:["Crystal 4"]},
+    {id:"Crystal 5",label:"Crystal 5",asset:"36_crystal_5.png",x:497,y:111,w:17,h:26,tokens:["Crystal 5"]},
+    {id:"Crystal 6",label:"Crystal 6",asset:"37_crystal_6.png",x:521,y:111,w:17,h:26,tokens:["Crystal 6"]},
+    {id:"Crystal 7",label:"Crystal 7",asset:"38_crystal_7.png",x:545,y:111,w:17,h:26,tokens:["Crystal 7"]},
+    {id:"Fighter's Sword",label:"Sword",asset:"39_sword.png",x:393,y:211,w:37,h:42,tokens:["Fighter's Sword","Master Sword","Tempered Sword","Golden Sword"]},
+    {id:"Fighter's Shield",label:"Shield",asset:"40_shield.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Mirror Shield"]},
+    {id:"Blue Mail",label:"Tunic",asset:"41_tunic.png",x:509,y:211,w:37,h:42,tokens:["Blue Mail","Red Mail"]},
+    {id:"Mushroom",label:"Mushroom",asset:"42_mushroom.png",x:393,y:278,w:37,h:42,tokens:["Mushroom"]},
+    {id:"Golden Bee",label:"Golden Bee",asset:"43_bee_or_bird_cage.png",x:451,y:278,w:37,h:42,tokens:["Golden Bee","Good Bee","Bee","Bird's Cage"]},
+    {id:"Super Bomb",label:"Super Bomb",asset:"44_super_bomb.png",x:509,y:278,w:37,h:42,tokens:["Super Bomb"]}
   ];
-  function getInventoryArtSlot(name){
-    const value=String(name||"").toLowerCase().replace(/[_-]+/g," ").trim();
-    const aliases={"bow":"Bow","boomerang":"Boomerang","hookshot":"Hookshot","bomb":"Bombs","bombs":"Bombs","mushroom":"Mushroom","bottle":"Bottle","fire rod":"Fire Rod","ice rod":"Ice Rod","bombos medallion":"Bombos Medallion","ether medallion":"Ether Medallion","quake medallion":"Quake Medallion","lantern":"Lantern","lamp":"Lantern","book of mudora":"Book of Mudora","shovel":"Shovel","bug catching net":"Bug-Catching Net","bug-catching net":"Bug-Catching Net","net":"Bug-Catching Net","magic powder":"Magic Powder","pegasus boots":"Pegasus Boots","boots":"Pegasus Boots","magic hammer":"Magic Hammer","hammer":"Magic Hammer","flute":"Flute","magic cape":"Magic Cape","pendant of courage":"Pendant of Courage","pendant of power":"Pendant of Power","pendant of wisdom":"Pendant of Wisdom","master sword":"Master Sword","fighter's shield":"Fighter's Shield","shield":"Fighter's Shield","blue mail":"Blue Mail","red mail":"Red Mail","silver arrows":"Silver Arrows","mirror shield":"Mirror Shield"};
-    const canonical=aliases[value]||name;
-    const slot=inventoryArtSlots.find(entry=>entry[0].toLowerCase()===String(canonical).toLowerCase());
-    if(!slot)return null;
-    const [item,x,y,w,h]=slot;
-    return [item,x,y,Math.min(w,100-x),Math.min(h,100-y)];
+  function inventoryNormalize(value){return String(value||"").toLocaleLowerCase("en").replace(/[\\s_-]+/g,"");}
+  function inventoryItemUnlocked(item){
+    if(item.bottleIndex){
+      const count=Math.max(Number(battleState.bottles)||0,unlockedItemNames.has("Bottle ×2")?2:0);
+      return count>=item.bottleIndex||item.tokens.some(token=>unlockedItemNames.has(token));
+    }
+    if(item.id==="Bombs"&&Number(battleState.bombs)>0)return true;
+    if(item.id==="Golden Bee"&&Number(battleState.goldenBees)>0)return true;
+    const tokens=new Set(item.tokens.map(inventoryNormalize));
+    for(const unlocked of unlockedItemNames)if(tokens.has(inventoryNormalize(unlocked)))return true;
+    return item.tokens.some(token=>hasUnlockedItem(token));
   }
-  function inventorySpriteStyle(slot){
-    if(!slot)return "";
-    const [,x,y,w,h]=slot;
-    const px=x/Math.max(1,100-w)*100, py=y/Math.max(1,100-h)*100;
-    return ' style="background-image:url(./assets/inventory_pixel.jpg);background-size:'+((10000/w).toFixed(2))+'% '+((10000/h).toFixed(2))+'%;background-position:'+px.toFixed(2)+'% '+py.toFixed(2)+'%"';
-  }
+  function inventoryAssetUrl(item){return "./assets/"+item.asset;}
   function renderInventoryArtLights(){
     const layer=document.getElementById("inventoryArtLights");
     if(!layer)return;
-    layer.innerHTML=inventoryArtSlots.map(([item,x,y,w,h])=>{
-      const unlocked=hasUnlockedItem(item);
-      const width=Math.min(w,100-x),height=Math.min(h,100-y);
-      return unlocked
-        ? '<span class="inventory-art-light lit" style="left:'+x+'%;top:'+y+'%;width:'+width+'%;height:'+height+'%"></span>'
-        : '<span class="inventory-art-mask" style="left:'+x+'%;top:'+y+'%;width:'+width+'%;height:'+height+'%" title="'+escapeHtml(item)+' · κλειδωμένο"></span>';
+    layer.innerHTML=inventoryArtSlots.map(item=>{
+      const unlocked=inventoryItemUnlocked(item);
+      const left=(item.x/565*100).toFixed(4),top=(item.y/347*100).toFixed(4);
+      const width=(item.w/565*100).toFixed(4),height=(item.h/347*100).toFixed(4);
+      return '<span class="inventory-art-slot '+(unlocked?'unlocked':'locked')+'" style="left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%">'+(unlocked?'<img src="'+inventoryAssetUrl(item)+'" alt="">':'')+'</span>';
     }).join("");
   }
   function renderInventory(){
     if(!QUESTS.length)return;
-    const battleItems=(BATTLE_DATA.bosses||[]).flatMap(boss=>boss.helpful_items||[]);
-    const catalog=Array.isArray(QUEST_DATA.inventory_catalog)?QUEST_DATA.inventory_catalog:[];
-    const questItems=QUESTS.flatMap(quest=>quest.major_items||[]);
-    const itemLabels=new Map([...catalog.map(item=>[item.id,item.name]),...questItems.map(item=>[item,item]),...battleItems.filter(item=>!bossItemAliases[item.id]).map(item=>[item.id,item.name])]);
-    const allItems=inventoryArtSlots.map(([item])=>item);
+    const allItems=inventoryArtSlots;
     unlockedItemsStrip.innerHTML='<div class="inventory-item-grid">'+allItems.map(item=>{
-      const unlocked=hasUnlockedItem(item),label=itemLabels.get(item)||item;
-      const slot=getInventoryArtSlot(label)||getInventoryArtSlot(item);
-      const art=unlocked&&slot?'<span class="inventory-item-art inventory-item-art-sprite" aria-hidden="true"'+inventorySpriteStyle(slot)+'></span>':unlocked?'<span class="inventory-item-art" aria-hidden="true">'+getInventoryItemIcon(label)+'</span>':'<span class="inventory-item-art inventory-item-art-hidden" aria-hidden="true"></span>';
-      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-id="'+escapeHtml(item)+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(label)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'">'+art+'<span class="inventory-item-name">'+(unlocked?escapeHtml(label):'Άγνωστο αντικείμενο')+'</span><span class="inventory-item-state">'+(unlocked?'ΑΠΟΚΤΗΘΗΚΕ':'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
+      const unlocked=inventoryItemUnlocked(item);
+      const detailKey=item.detailKey||item.id;
+      const icon=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+inventoryAssetUrl(item)+'" alt=""></span>':'<span class="inventory-item-art inventory-item-art-hidden" aria-hidden="true"></span>';
+      const label=unlocked?escapeHtml(item.label):"Άγνωστο αντικείμενο";
+      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(item.label)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+icon+'<span class="inventory-item-name">'+label+'</span><span class="inventory-item-state">'+(unlocked?'ΑΠΟΚΤΗΘΗΚΕ':'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
     }).join("")+'</div>';
     if(battleState.fairies>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧚 Fairy × '+battleState.fairies+'</span>';
     if(battleState.bottles>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧴 Bottle × '+battleState.bottles+'</span>';
@@ -543,7 +537,7 @@
     const catalogMatch=catalog.find(item=>normalize(item.id)===requested||normalize(item.name)===requested);
     const questItems=QUESTS.flatMap(quest=>quest.major_items||[]);
     const bossItems=(BATTLE_DATA.bosses||[]).flatMap(boss=>boss.helpful_items||[]);
-    const known=[...questItems,...bossItems.flatMap(item=>[item.id,item.name]),...catalog.flatMap(item=>[item.id,item.name])];
+    const known=[...questItems,...bossItems.flatMap(item=>[item.id,item.name]),...catalog.flatMap(item=>[item.id,item.name]),...inventoryArtSlots.flatMap(item=>[item.id,item.label,...(item.tokens||[])])];
     const matched=known.find(value=>normalize(value)===requested);
     if(!matched&&!catalogMatch)return false;
     const canonical=catalogMatch?.id||matched||itemName;
