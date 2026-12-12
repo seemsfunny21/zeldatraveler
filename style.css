@@ -6398,3 +6398,34 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 
 .story-choice-prompt{margin:0 0 8px;color:#e8c879;font:900 11px Cinzel,serif;letter-spacing:.08em;text-align:center}
 #tab-chronicle .story-choices-panel{margin-top:12px}
+
+
+/* First-visit explanations for the five existing main navigation tabs. */
+.zt-first-visit-overlay{
+  position:fixed;inset:0;z-index:12000;display:grid;place-items:center;
+  padding:18px;background:rgba(2,8,7,.82);backdrop-filter:blur(6px);
+}
+.zt-first-visit-overlay[hidden]{display:none!important}
+.zt-first-visit-card{
+  width:min(100%,390px);padding:22px 20px 18px;text-align:center;
+  border:2px solid #dcb65d;border-radius:15px;
+  background:radial-gradient(circle at 50% 0%,rgba(255,230,165,.16),transparent 46%),linear-gradient(145deg,#173b2d,#0b241b 58%,#071710);
+  color:#f6e8c5;box-shadow:0 18px 55px #000c,0 0 24px rgba(215,169,74,.18),inset 0 0 0 2px rgba(255,239,190,.06);
+}
+.zt-first-visit-emblem{
+  display:grid;place-items:center;width:42px;height:42px;margin:0 auto 9px;
+  border:1px solid #dcb65d;border-radius:50%;color:#f4d47e;font-size:23px;
+  background:radial-gradient(circle,#73551f,#2a2818);
+}
+.zt-first-visit-kicker{display:block;color:#e3c36f;font:800 9px Cinzel,serif;letter-spacing:1.4px}
+.zt-first-visit-card h2{margin:8px 0 10px;color:#ffe5a0;font:900 19px Cinzel,serif;text-shadow:0 2px 8px #000}
+.zt-first-visit-card p{margin:0 0 17px;color:#f1e4c9;font:15px/1.6 'EB Garamond',Georgia,serif}
+.zt-first-visit-close{
+  width:100%;min-height:44px;border:1px solid #f0d17b;border-radius:9px;
+  background:linear-gradient(180deg,#c99b49,#936322);color:#fff4d7;
+  font:900 10px Cinzel,serif;letter-spacing:.5px;cursor:pointer;
+  box-shadow:inset 0 1px rgba(255,255,255,.25),0 3px 8px #0005;
+}
+.zt-first-visit-close:focus-visible{outline:2px solid #fff1bd;outline-offset:3px}
+@media(max-width:380px){.zt-first-visit-card{padding:18px 15px 15px}.zt-first-visit-card h2{font-size:17px}.zt-first-visit-card p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.zt-first-visit-overlay{backdrop-filter:none}}
