@@ -5931,3 +5931,36 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 }
 #tab-items .inventory-item-card.locked:disabled{opacity:1!important;cursor:default!important}
 #tab-items .inventory-item-card.locked .inventory-item-name{color:#8e7a58!important}
+
+
+/* INVENTORY PIXEL REVEAL — pure black canvas; no hidden source-art image or masks. */
+#tab-items .inventory-art-board.inventory-pixel-reveal{
+  position:relative!important;
+  background:#000!important;
+  overflow:hidden!important;
+}
+#tab-items .inventory-art-board.inventory-pixel-reveal>img{
+  display:none!important;
+}
+#tab-items .inventory-art-board.inventory-pixel-reveal .inventory-art-lights{
+  position:absolute!important;
+  inset:0!important;
+  z-index:4!important;
+  pointer-events:none!important;
+}
+#tab-items .inventory-art-board.inventory-pixel-reveal .inventory-art-slot{
+  position:absolute!important;
+  display:block!important;
+  overflow:hidden!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+#tab-items .inventory-art-board.inventory-pixel-reveal .inventory-art-slot>img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  image-rendering:pixelated!important;
+}
