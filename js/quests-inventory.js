@@ -555,6 +555,20 @@
   // Game/progress integration contract: call this only after the actual game confirms an item pickup.
   window.ZeldaTraveler = window.ZeldaTraveler || {};
   window.ZeldaTraveler.unlockItem = unlockItem;
+  window.ZeldaTraveler.startSideQuest = startSideQuest;
+  window.ZeldaTraveler.listSideQuestsAt = function(location){
+    const normalize=value=>String(value||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");
+    const target=normalize(location),items=[];
+    (QUESTS||[]).forEach(quest=>(quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>{
+      if(normalize(item.location)!==target)return;
+      items.push({type:"mission",id:String(item.id),title:item.title||"Υποαποστολή",description:item.story||item.objective||"",reward:(item.rewards||[]).join(" · "),completed:completedMissionSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)});
+    }));
+    (QUEST_DATA.optional_checklist||[]).forEach(group=>(group.items||[]).forEach(item=>{
+      if(normalize(item.location)!==target)return;
+      items.push({type:"checklist",id:String(item.id),title:item.name||item.title||item.id,description:item.details||item.objective||"",reward:item.reward||"",completed:completedOptionalSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)});
+    }));
+    return items;
+  };
   window.addEventListener("zelda:item-unlocked", event => {
     if (event.detail && typeof event.detail.name === "string") unlockItem(event.detail.name);
   });
