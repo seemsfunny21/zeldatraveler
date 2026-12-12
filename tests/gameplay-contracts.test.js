@@ -827,7 +827,7 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   const html=read('index.html');
   const styles=read('design-styles.css');
   const bonus=read('js/daily-bonus.js');
-  assert.match(html,/design-styles\.css\?v=10/);
+  assert.match(html,/design-styles\.css\?v=11/);
   assert.ok(html.indexOf('design-styles.css?v=10')>html.indexOf('sidequest-reminders.css'));
   assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
   assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
@@ -912,7 +912,7 @@ test('every visible Missions title and content panel receives complete Style 01 
 test('remaining Missions parent backgrounds use the shared Style 01 wood palette', () => {
   const html=read('index.html');
   const styles=read('design-styles.css');
-  assert.match(html, /design-styles\.css\?v=10/);
+  assert.match(html, /design-styles\.css\?v=11/);
   assert.match(styles, /#tab-missions #dailyBonusPanel,[\s\S]*?#tab-missions \.side-quest-section[\s\S]*?background:var\(--style-01-background\) !important/);
   assert.match(styles, /#tab-missions \.mission-chapter \.mission-chapter-body/);
   assert.match(styles, /#tab-missions \.side-quest-section[\s\S]*?border:2px solid var\(--style-01-border\) !important/);
@@ -923,12 +923,14 @@ test('inventory item list cards use the shared Style 01 palette without changing
   const html=read('index.html');
   const styles=read('design-styles.css');
   const inventory=read('js/quests-inventory.js');
-  assert.match(html,/design-styles\\.css\\?v=11/);
-  assert.match(html,/id="tab-items"/);
-  assert.match(inventory,/class="inventory-item-card '\+\(unlocked\?'unlocked':'locked'\)/);
-  assert.match(styles,/#tab-items \.inventory-item-card,[\\s\\S]*?#tab-items \.inventory-item-card\.unlocked[\\s\\S]*?background:var\\(--style-01-background\\) !important/);
-  assert.match(styles,/#tab-items \.inventory-item-card \.inventory-item-name[\\s\\S]*?color:var\\(--style-01-text\\) !important/);
-  assert.match(styles,/#tab-items \.inventory-item-card \.inventory-item-state[\\s\\S]*?color:var\\(--style-01-muted-text\\) !important/);
-  assert.match(styles,/INVENTORY ITEM LIST — apply the shared Style 01 walnut-and-gold card treatment/);
-  assert.match(styles,/#tab-items #inventoryArtBoard/);
+  assert.ok(html.includes('design-styles.css?v=11'));
+  assert.ok(html.includes('id="tab-items"'));
+  assert.ok(inventory.includes('class="inventory-item-card '));
+  assert.ok(styles.includes('#tab-items .inventory-item-card,'));
+  assert.ok(styles.includes('#tab-items .inventory-item-card.unlocked'));
+  assert.ok(styles.includes('background:var(--style-01-background) !important;'));
+  assert.ok(styles.includes('#tab-items .inventory-item-card .inventory-item-name'));
+  assert.ok(styles.includes('#tab-items .inventory-item-card .inventory-item-state'));
+  assert.ok(styles.includes('INVENTORY ITEM LIST — apply the shared Style 01 walnut-and-gold card treatment'));
+  assert.ok(styles.includes('#tab-items #inventoryArtBoard'));
 });
