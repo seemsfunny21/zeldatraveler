@@ -825,7 +825,7 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   const html=read('index.html');
   const styles=read('design-styles.css');
   const bonus=read('js/daily-bonus.js');
-  assert.match(html,/design-styles\.css\?v=4/);
+  assert.match(html,/design-styles\.css\?v=5/);
   assert.ok(html.indexOf('design-styles.css?v=5')>html.indexOf('sidequest-reminders.css'));
   assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
   assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
@@ -868,5 +868,5 @@ test('all Missions progress and quest cards use the Style 01 palette', () => {
   ]) {
     assert.ok(styles.includes(selector), 'Missing Style 01 mission panel selector: '+selector);
   }
-  assert.match(styles, /#tab-missions[\\s\\S]*?background:var\\(--style-01-background\\) !important/);
+  assert.match(styles, /#tab-missions[\s\S]*?background:var\(--style-01-background\) !important/);
 });
