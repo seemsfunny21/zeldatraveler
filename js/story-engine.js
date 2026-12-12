@@ -133,7 +133,6 @@
   function commitStoryChoice(){
     if(!pendingStoryChoice)return;
     const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
-    const missionsActive=!!document.getElementById("tab-missions")?.classList.contains("active");
     closeStoryChoiceDialog();
     storyChoiceSelections[sceneId]=choiceId;
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
@@ -144,12 +143,6 @@
       const advanced=advanceStoryScene(false);
       if(advanced){
         applyPendingZeldaActivitySteps();
-        // Keep the reader at the selected section when the choice was made in Missions.
-        if(!missionsActive){
-          window.scrollTo({top:0,behavior:"smooth"});
-          document.documentElement.scrollTop=0;
-          document.body.scrollTop=0;
-        }
       }else renderStoryScene();
       // Refresh even when step requirements keep Link in this section.
       renderMissions();
