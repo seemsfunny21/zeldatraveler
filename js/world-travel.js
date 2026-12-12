@@ -10,14 +10,15 @@
  const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
  const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
  const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower"].includes(location);
- const currentChapter=()=>typeof QUESTS!=="undefined"&&QUESTS[typeof activeQuestIndex!=="undefined"?activeQuestIndex:0]?Number(QUESTS[activeQuestIndex].chapter)||1:1;
+ const currentChapter=()=>{const index=typeof activeQuestIndex!=="undefined"?activeQuestIndex:0;return typeof QUESTS!=="undefined"&&QUESTS[index]?Number(QUESTS[index].chapter)||1:1;};
  function destinationUnlocked(destination){
   const rule=config?.world_location_unlocks?.[destination]||{chapter:1};
   if(rule.completedChapter){
    const required=Number(rule.completedChapter)||1;
    return (typeof completedChapters!=="undefined"&&completedChapters.has(required))||currentChapter()>required;
   }
-  return currentChapter()>=(Number(rule.chapter)||1);
+  const required=Number(rule.chapter)||1;
+  return currentChapter()>=required||(required>1&&typeof completedChapters!=="undefined"&&completedChapters.has(required-1));
  }
  const escapeText=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  function renderDestinationChoices(location,route,pending){
