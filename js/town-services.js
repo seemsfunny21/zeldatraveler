@@ -12,9 +12,7 @@
  function locationNow(){return String(currentAdventureLocation||getCurrentAdventureLocation?.()||"").trim();}
  function currentWorld(){
   const location=locationNow();
-  const chapter=Number(QUESTS?.[activeQuestIndex]?.chapter)||1;
   const darkLocations=["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Pyramid of Power","Ice Palace","Ice Lake","Lake of Ill Omen","Skeleton Forest","Bomb Shop"];
-  if(location==="Death Mountain")return chapter>=7?"dark":"light";
   if(darkLocations.includes(location))return "dark";
   const mapWorld=document.getElementById("worldMapImage")?.dataset.world;
   return mapWorld==="dark"?"dark":"light";
