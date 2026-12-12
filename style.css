@@ -6294,7 +6294,7 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .zt-boot-card .zt-boot-track .zt-boot-runner{
   position:absolute!important;
   z-index:2!important;
-  left:0!important;
+  left:0;
   top:50%!important;
   width:86px!important;
   height:68px!important;
