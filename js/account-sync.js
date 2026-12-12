@@ -448,20 +448,14 @@
       latestZeldaActivityRows=activityRows;
       const row=activityRows.find(item=>item.activity_date===today);
       latestZeldaTodaySteps=Math.max(0,Math.floor(Number(row&&row.steps)||0));
+      // The 30-second poll updates only the dedicated step-counter panel.
+      // It must not re-render missions, story, bosses, campaign widgets, or
+      // apply pending game progress, because those operations can change layout
+      // while the player is reading and move the active scroll container.
       renderTodayStepProgress();
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
-      renderCampaignProgress(activityRows);
-      // Re-render all active objectives after recalculating the player's
-      // difficulty from completed days, so lowered/raised targets take effect
-      // immediately without losing already-earned progress.
-      // Render missions first so its scroll-preservation logic captures the
-      // player's actual reading position before story rendering can alter layout.
-      renderMissions();
-      renderStoryScene();
-      renderBossPanel();
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent="Λογαριασμός Zelda · "+new Date().toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"});
-      applyPendingZeldaActivitySteps();
     }catch(error){
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent=error.message||"Αποτυχία λήψης βημάτων από Activity";
