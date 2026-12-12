@@ -373,6 +373,7 @@
     const preserveMissionsScroll=!!document.getElementById("tab-missions")?.classList.contains("active");
     // On mobile the page scrolls inside the parchment panel, not window.
     const missionsScrollContainer=document.querySelector(".app-shell > main.parchment-panel");
+    const missionsUsesInnerScroll=!!missionsScrollContainer&&missionsScrollContainer.scrollHeight>missionsScrollContainer.clientHeight;
     const savedMissionsScrollY=window.scrollY;
     const savedMissionsContainerScrollTop=missionsScrollContainer?.scrollTop||0;
     const renderChoiceButtons=(scene,isCurrent)=>{
@@ -444,12 +445,17 @@
     window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
     if(preserveMissionsScroll){
       requestAnimationFrame(()=>{
-        const root=document.documentElement;
-        const previousBehavior=root.style.scrollBehavior;
-        root.style.scrollBehavior="auto";
-        window.scrollTo(0,savedMissionsScrollY);
-        if(missionsScrollContainer)missionsScrollContainer.scrollTop=savedMissionsContainerScrollTop;
-        root.style.scrollBehavior=previousBehavior;
+        if(missionsUsesInnerScroll&&missionsScrollContainer){
+          // Mobile: restore only the actual scrolling panel; do not touch window.
+          missionsScrollContainer.scrollTop=savedMissionsContainerScrollTop;
+        }else{
+          // Desktop: the document/window is the scrolling surface.
+          const root=document.documentElement;
+          const previousBehavior=root.style.scrollBehavior;
+          root.style.scrollBehavior="auto";
+          window.scrollTo(0,savedMissionsScrollY);
+          root.style.scrollBehavior=previousBehavior;
+        }
       });
     }
   }
