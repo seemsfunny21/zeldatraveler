@@ -135,6 +135,10 @@
     </section>
   </section>
 
+  <!-- Link status, shops and equipment belong to the Map tab, below both progress bars. -->
+  <section id="townServicesPanel" class="town-services-panel" aria-live="polite"></section>
+  <div id="bonusEquipmentPanel" class="bonus-equipment-panel" hidden></div>
+
   </div>
     <div class="tab-view active" id="tab-chronicle">
       <div class="quest-banner">
@@ -201,14 +205,10 @@
         <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
       </div>
       <div class="inv-wrapper">
-        <p class="inventory-intro">Η συλλογή του Link. Τα αντικείμενα αποκαλύπτονται καθώς τα αποκτάς στην περιπέτεια.</p>
         <div class="inventory-art-board" id="inventoryArtBoard" aria-label="Συλλογή αντικειμένων του Link">
-                    <div class="inventory-art-lights" id="inventoryArtLights" aria-hidden="true"></div>
+          <div class="inventory-art-lights" id="inventoryArtLights" aria-hidden="true"></div>
         </div>
-        
         <div class="unlocked-strip" id="unlockedItemsStrip"></div>
-        <section id="townServicesPanel" class="town-services-panel" aria-live="polite"></section>
-        <div id="bonusEquipmentPanel" class="bonus-equipment-panel" hidden></div>
       </div>
     </div>
 
@@ -519,7 +519,7 @@
 <script src="./js/story-engine.js?v=8"></script>
 <script src="./js/account-sync.js?v=9"></script>
 <script src="./js/game-state.js"></script>
-<script src="./js/quests-inventory.js?v=10"></script>
+<script src="./js/quests-inventory.js?v=11"></script>
 <script src="./js/equipment-system.js?v=1"></script>
 <script src="./js/daily-bonus.js?v=1"></script>
 <script src="./js/town-services.js?v=1"></script>
