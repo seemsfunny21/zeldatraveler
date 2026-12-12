@@ -115,8 +115,8 @@
     {id:"Crystal 5",label:"Crystal 5",asset:"36_crystal_5.png",x:497,y:111,w:17,h:26,tokens:["Crystal 5"]},
     {id:"Crystal 6",label:"Crystal 6",asset:"37_crystal_6.png",x:521,y:111,w:17,h:26,tokens:["Crystal 6"]},
     {id:"Crystal 7",label:"Crystal 7",asset:"38_crystal_7.png",x:545,y:111,w:17,h:26,tokens:["Crystal 7"]},
-    {id:"Fighter's Sword",label:"Sword",asset:"39_sword.png",x:393,y:219,w:37,h:42,tokens:["Fighter's Sword","Master Sword","Tempered Sword","Golden Sword"]},
-    {id:"Fighter's Shield",label:"Shield",asset:"40_shield.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Mirror Shield"]},
+    {id:"Fighter's Sword",label:"Sword",asset:"40_shield.png",x:393,y:219,w:37,h:42,tokens:["Fighter's Sword","Master Sword","Tempered Sword","Golden Sword"]},
+    {id:"Fighter's Shield",label:"Shield",asset:"39_sword.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Mirror Shield"]},
     {id:"Blue Mail",label:"Tunic",asset:"41_tunic.png",x:509,y:211,w:37,h:42,tokens:["Blue Mail","Red Mail"]},
     {id:"Mushroom",label:"Mushroom",asset:"42_mushroom.png",x:393,y:281,w:37,h:42,tokens:["Mushroom"]},
     {id:"Golden Bee",label:"Golden Bee",asset:"43_bee_or_bird_cage.png",x:451,y:278,w:37,h:42,tokens:["Golden Bee","Good Bee","Bee","Bird's Cage"]},
@@ -161,7 +161,7 @@
       const detailKey=item.detailKey||item.id;
       const icon=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+inventoryAssetUrl(item)+'" alt=""></span>':'<span class="inventory-item-art inventory-item-art-hidden" aria-hidden="true"></span>';
       const label=unlocked?escapeHtml(item.label):"Άγνωστο αντικείμενο";
-      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(item.label)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+icon+'<span class="inventory-item-name">'+label+'</span><span class="inventory-item-state">'+(unlocked?'ΑΠΟΚΤΗΘΗΚΕ':'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
+      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(item.label)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+icon+'<span class="inventory-item-name">'+label+'</span><span class="inventory-item-state">'+(unlocked?'ΑΠΟΚΤΗΘΗΚΕ':'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
     }).join("")+'</div>';
     if(inventoryArt)inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0||battleState.fairies>0||battleState.bottles>0||battleState.rupees>0);
     renderInventoryArtLights();
