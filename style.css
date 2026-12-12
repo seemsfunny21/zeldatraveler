@@ -6160,7 +6160,7 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 
 
 /* Map navigation: a single Style 01 toggle replaces the old destination catalogue. */
-.world-travel-heading.map-world-toggle-wrap{
+.world-travel-heading.style-01{
   display:block;
   margin:0 0 10px;
   padding:0;
