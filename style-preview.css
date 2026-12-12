@@ -119,3 +119,248 @@
   background:rgba(0,0,0,.28);
   border:1px solid rgba(200,150,62,.38);
 }
+
+
+/* SETTINGS — unify every panel, inset frame, control and button in Style 01.
+   Keep the existing IDs and data attributes untouched so all settings behavior remains intact. */
+#tab-settings .zelda-account-panel,
+#tab-settings .reader-settings-panel,
+#tab-settings .settings-info-copy,
+#tab-settings .zt-style-lab,
+#tab-settings .reader-preview-wrap,
+#tab-settings .reader-preview-page,
+#tab-settings .account-intro-card,
+#tab-settings .zelda-account-status,
+#tab-settings .reader-choice-group,
+#tab-settings .reader-setting-row,
+#tab-settings .zt-style-preview-card,
+#tab-settings .zt-preview-ribbon,
+#tab-settings .zt-preview-milestones > div {
+  background:var(--style-01-background) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+#tab-settings .zelda-account-panel,
+#tab-settings .reader-settings-panel,
+#tab-settings .settings-info-copy,
+#tab-settings .zt-style-lab {
+  padding:13px !important;
+}
+#tab-settings .zelda-account-heading,
+#tab-settings .reader-settings-heading,
+#tab-settings .zt-style-lab-heading {
+  border-color:rgba(200,150,62,.55) !important;
+}
+#tab-settings .zelda-account-heading h3,
+#tab-settings .reader-settings-heading h3,
+#tab-settings .zt-style-lab-heading h3,
+#tab-settings .zt-style-lab-heading .zt-style-lab-eyebrow,
+#tab-settings .reader-settings-heading p,
+#tab-settings .zelda-account-kicker,
+#tab-settings .zelda-account-status,
+#tab-settings .account-intro-card strong,
+#tab-settings .account-intro-card p,
+#tab-settings .settings-info-copy p,
+#tab-settings .settings-info-copy strong,
+#tab-settings .reader-choice-label,
+#tab-settings .reader-setting-row,
+#tab-settings .reader-preview-top,
+#tab-settings .reader-preview-chapter,
+#tab-settings .reader-preview-page h4,
+#tab-settings .reader-preview-content,
+#tab-settings .reader-preview-choice,
+#tab-settings .reader-preview-caption,
+#tab-settings .zt-style-lab-note {
+  color:var(--style-01-text) !important;
+}
+#tab-settings .zelda-account-heading h3,
+#tab-settings .reader-settings-heading h3,
+#tab-settings .zt-style-lab-heading h3,
+#tab-settings .reader-preview-chapter,
+#tab-settings .reader-preview-page h4,
+#tab-settings .reader-preview-top {
+  font-family:'Cinzel',Georgia,serif !important;
+}
+#tab-settings .zelda-account-kicker,
+#tab-settings .reader-settings-heading p,
+#tab-settings .account-intro-card p,
+#tab-settings .settings-info-copy p,
+#tab-settings .reader-preview-caption,
+#tab-settings .zt-style-lab-note {
+  color:var(--style-01-muted-text) !important;
+}
+#tab-settings .account-intro-mark,
+#tab-settings .zelda-account-emblem,
+#tab-settings .zt-style-lab-lock,
+#tab-settings .reader-live-indicator {
+  background:linear-gradient(145deg,#735229,#3a2614) !important;
+  border:1px solid var(--style-01-border) !important;
+  color:#fff0bd !important;
+  box-shadow:inset 0 1px rgba(255,245,205,.18),0 3px 8px rgba(0,0,0,.35) !important;
+}
+
+/* Every visible settings button shares the same wood-and-gold treatment. */
+#tab-settings button,
+#tab-settings .account-dialog-panel button,
+#tab-settings .zelda-register-dialog button,
+#tab-settings .reader-choice-buttons button,
+#tab-settings .account-entry-actions button,
+#tab-settings .zelda-account-actions-active button,
+#tab-settings .zelda-activity-link {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  border-radius:9px !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+#tab-settings button:hover,
+#tab-settings .zelda-activity-link:hover {
+  border-color:#f0d17b !important;
+  filter:brightness(1.12);
+}
+#tab-settings button:focus-visible,
+#tab-settings .zelda-activity-link:focus-visible {
+  outline:2px solid #f0d17b !important;
+  outline-offset:2px;
+}
+#tab-settings button:disabled {
+  opacity:.48;
+  filter:saturate(.55);
+  cursor:not-allowed;
+}
+#tab-settings .account-entry-actions button {
+  text-align:left;
+}
+#tab-settings .account-entry-actions button strong,
+#tab-settings .account-entry-actions button small,
+#tab-settings .account-entry-actions button>b,
+#tab-settings .account-entry-actions button>span:first-child {
+  color:var(--style-01-text) !important;
+}
+#tab-settings .zelda-account-actions-active {
+  display:grid;
+  gap:8px;
+}
+#tab-settings .zelda-account-actions-active button,
+#tab-settings .zelda-activity-link {
+  min-height:42px;
+  padding:9px 12px;
+}
+#tab-settings .reader-choice-buttons button {
+  min-height:38px;
+  padding:7px 9px;
+  font:700 10px 'Cinzel',Georgia,serif !important;
+}
+#tab-settings .reader-choice-buttons button[aria-pressed="true"],
+#tab-settings .reader-choice-buttons button.is-active,
+#tab-settings .zt-style-lab-tabs button.is-active {
+  background:linear-gradient(180deg,#80602c 0%,#4b311b 100%) !important;
+  border-color:#f0d17b !important;
+  color:#fff6df !important;
+  box-shadow:inset 0 0 0 1px rgba(255,240,185,.2),0 0 0 1px rgba(240,209,123,.22) !important;
+}
+#tab-settings .reader-reset-btn {
+  width:100%;
+  min-height:42px;
+  margin-top:8px;
+}
+
+/* Inputs, selectors and toggles are styled consistently without changing their values or handlers. */
+#tab-settings input:not([type="checkbox"]),
+#tab-settings select,
+#tab-settings textarea {
+  background:linear-gradient(180deg,#3b2818 0%,#21160d 100%) !important;
+  border:1.5px solid rgba(200,150,62,.85) !important;
+  border-radius:8px !important;
+  color:var(--style-01-text) !important;
+  accent-color:#d6ad55;
+  box-shadow:inset 0 1px 5px rgba(0,0,0,.38) !important;
+}
+#tab-settings input::placeholder,
+#tab-settings textarea::placeholder {
+  color:var(--style-01-muted-text) !important;
+  opacity:.8;
+}
+#tab-settings input:focus,
+#tab-settings select:focus,
+#tab-settings textarea:focus {
+  outline:2px solid rgba(240,209,123,.55) !important;
+  outline-offset:1px;
+}
+#tab-settings input[type="checkbox"] {
+  accent-color:#c8963e;
+}
+#tab-settings .reader-setting-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 11px;
+}
+#tab-settings .reader-setting-row input {
+  flex:0 0 auto;
+}
+
+/* Registration/login dialogs use the same Style 01 wood rather than parchment or green. */
+#tab-settings .zelda-register-dialog,
+#tab-settings .account-dialog-panel {
+  background:var(--style-01-background) !important;
+  border:2.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow),0 18px 55px rgba(0,0,0,.72) !important;
+}
+#tab-settings .zelda-wizard-top,
+#tab-settings .zelda-wizard-progress {
+  border-color:rgba(200,150,62,.55) !important;
+}
+#tab-settings .zelda-wizard-top,
+#tab-settings .zelda-wizard-top span,
+#tab-settings .zelda-wizard-step h3,
+#tab-settings .zelda-wizard-step p,
+#tab-settings .zelda-wizard-step label,
+#tab-settings .zelda-wizard-step small,
+#tab-settings .account-dialog-eyebrow,
+#tab-settings .account-dialog-panel h3,
+#tab-settings .account-dialog-lead,
+#tab-settings .account-dialog-panel label,
+#tab-settings .account-dialog-foot,
+#tab-settings .zelda-wizard-error,
+#tab-settings .account-dialog-error {
+  color:var(--style-01-text) !important;
+}
+#tab-settings .zelda-wizard-step small,
+#tab-settings .account-dialog-foot {
+  color:var(--style-01-muted-text) !important;
+}
+#tab-settings .account-dialog-emblem,
+#tab-settings .account-login-triforce {
+  background:linear-gradient(145deg,#735229,#3a2614) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  color:#fff0bd !important;
+}
+#tab-settings .zelda-register-wizard,
+#tab-settings .account-dialog-overlay {
+  background:rgba(0,0,0,.82) !important;
+  backdrop-filter:blur(5px);
+}
+
+/* Preview content remains a preview, but no longer introduces a competing palette. */
+#tab-settings .zt-style-preview-card.style01,
+#tab-settings .zt-style-preview-card.style02 {
+  background:var(--style-01-background) !important;
+  border:2.5px solid var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+}
+#tab-settings .zt-style-preview-card *,
+#tab-settings .zt-preview-story-page,
+#tab-settings .zt-preview-story-page h4,
+#tab-settings .zt-preview-story-page p {
+  color:var(--style-01-text) !important;
+}
+#tab-settings .zt-preview-story-page {
+  background:rgba(0,0,0,.18) !important;
+  border:1px solid rgba(200,150,62,.55) !important;
+}
