@@ -105,13 +105,16 @@
   function renderStoryChoices(scene){
     const panel=document.getElementById("storyChoicesPanel");
     const navigation=document.getElementById("storyChoicesOpenMissions");
-    const bonusPanel=document.getElementById("dailyBonusPanel");
     const choices=Array.isArray(scene?.choices)?scene.choices:[];
-    if(navigation)navigation.hidden=!choices.length;
-    if(bonusPanel&&choices.length)bonusPanel.hidden=false;
-    // Route choices are rendered inside their own chapter section in Missions.
-    // Keep this legacy panel hidden to avoid showing a second, unrelated set of choices.
-    if(panel){panel.hidden=true;panel.innerHTML="";}
+    if(navigation)navigation.hidden=true;
+    if(!panel)return;
+    panel.hidden=!choices.length;
+    if(!choices.length){panel.innerHTML="";return;}
+    const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
+    panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div><div class="story-choice-options">'+choices.slice(0,2).map(choice=>{
+      const active=selected===String(choice.id);
+      return '<button type="button" class="story-choice-btn story-choice-option'+(active?' is-selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+(active?'disabled':'')+'><span class="story-choice-mark">◇</span><span>'+escapeHtml(choice.text)+'</span></button>';
+    }).join("")+'</div>';
   }
   let pendingStoryChoice=null;
   const storyChoiceDialog=document.getElementById("storyChoiceConfirmOverlay");
@@ -164,15 +167,7 @@
       const selectedOption=(selectedScene?.choices||[]).find(item=>String(item.id)===String(choiceId));
       if(!selectedOption)return;
       pendingStoryChoice={sceneId,choiceId,selectedScene,selectedOption};
-      const title=document.getElementById("storyChoiceConfirmTitle");
-      const copy=document.getElementById("storyChoiceConfirmText");
-      if(title)title.textContent="Επιβεβαίωση επιλογής";
-      if(copy)copy.textContent='Είσαι σίγουρος ότι θέλεις να «'+selectedOption.text+'»;';
-      if(storyChoiceDialog){
-        storyChoiceDialog.hidden=false;
-        document.body.style.overflow="hidden";
-        document.getElementById("storyChoiceConfirmYes")?.focus();
-      }
+      commitStoryChoice();
       return;
     }
     if(event.target.closest("[data-open-sidequests]")){
@@ -364,6 +359,11 @@
     renderInventory();
     renderBossPanel();
     if(processPending) applyPendingZeldaActivitySteps();
+    requestAnimationFrame(()=>{
+      const panel=document.querySelector(".app-shell > main.parchment-panel");
+      if(panel&&panel.scrollHeight>panel.clientHeight)panel.scrollTo({top:0,behavior:"smooth"});
+      else window.scrollTo({top:0,behavior:"smooth"});
+    });
     return true;
   }
   storySceneImage.addEventListener("click",advanceStoryScene);
