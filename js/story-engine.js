@@ -116,7 +116,7 @@
     panel.hidden=false;
     panel.innerHTML='<div class="story-choices-title">ΔΙΑΛΕΞΕ ΤΗ ΔΙΑΔΡΟΜΗ ΤΟΥ LINK</div>'+
       '<div class="story-choice-list">'+choices.map(choice=>'<button type="button" class="story-choice-btn'+(selected===choice.id?' selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">'+(selected===choice.id?'✓':'◇')+'</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+
-      '<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου ανοίγει έναν παράπλευρο δρόμο. Μπορείς να τον ακολουθήσεις και να επιστρέψεις στην ιστορία όταν ολοκληρωθεί.':selected?'Η επιλογή σου αποθηκεύτηκε.':'Διάλεξε ποια από τις δύο κατευθύνσεις θα ακολουθήσει ο Link.')+'</span><div class="story-choice-footer-actions">'+(selected?'<button type="button" data-clear-story-choice>ΑΚΥΡΩΣΗ ΕΠΙΛΟΓΗΣ</button>':'')+'<button type="button" data-open-sidequests>ΠΑΡΑΠΛΕΥΡΕΣ ΠΕΡΙΠΕΤΕΙΕΣ</button></div></div>';
+      ((choicePending||selected)?'<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου ανοίγει έναν παράπλευρο δρόμο. Μπορείς να τον ακολουθήσεις και να επιστρέψεις στην ιστορία όταν ολοκληρωθεί.':'Η επιλογή σου αποθηκεύτηκε.')+'</span><div class="story-choice-footer-actions">'+(selected?'<button type="button" data-clear-story-choice>ΑΚΥΡΩΣΗ ΕΠΙΛΟΓΗΣ</button>':'')+'</div></div>':'');
   }
   let pendingStoryChoice=null;
   const storyChoiceDialog=document.getElementById("storyChoiceConfirmOverlay");
