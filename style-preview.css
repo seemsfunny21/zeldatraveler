@@ -617,3 +617,44 @@ html body:not(#zt-settings-symmetry-guard) #tab-settings .account-dialog-close {
     font-size:10px;
   }
 }
+
+/* PLAYER ACTIONS: five equally sized account / Activity controls. */
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:9px;
+  width:100%;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-active{
+  display:contents!important;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-active[hidden]{display:none!important}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid :is(button,.zelda-activity-link){
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:68px;
+  height:100%;
+  margin:0;
+  padding:9px 7px;
+  text-align:center;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings #zeldaConnectActivityBtn{grid-column:auto!important}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid .zelda-activity-link{font-size:10px;text-decoration:none}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .reader-choice-buttons button.reader-reset-btn{
+  width:100%;
+  min-height:42px;
+  height:100%;
+  margin:0;
+  padding:7px 5px;
+}
+@media(max-width:420px){
+  html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid{gap:7px}
+  html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid :is(button,.zelda-activity-link){min-height:64px;padding:7px 5px;font-size:9px}
+}
