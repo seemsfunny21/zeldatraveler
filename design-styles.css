@@ -291,3 +291,119 @@
   color:var(--style-01-muted-text) !important;
 }
 
+
+
+/* STYLE 01 completion pass — visible title bars and inner mission labels.
+   These explicit selectors cover the actual rendered DOM, including details summaries. */
+#tab-missions .mission-box,
+#tab-missions .daily-bonus-extra-progress,
+#tab-missions .daily-bonus-milestone,
+#tab-missions .mission-chapter,
+#tab-missions .mission-section,
+#tab-missions .mission-section-locked,
+#tab-missions .mission-progress,
+#tab-missions .step-gate,
+#tab-missions .mission-choice-list,
+#tab-missions .story-choices-panel,
+#tab-missions .sidequest-current-location,
+#tab-missions .sidequest-empty {
+  background:var(--style-01-background) !important;
+  border:2px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+#tab-missions .mission-box {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 15px !important;
+}
+#tab-missions .mission-box .mission-text,
+#tab-missions .mission-box .mission-text strong,
+#tab-missions .mission-box .mission-text span {
+  color:var(--style-01-text) !important;
+}
+#tab-missions .mission-box .mission-text strong {
+  display:block;
+  margin-bottom:5px;
+  color:#f0d17b !important;
+  font-family:'Cinzel',serif;
+  letter-spacing:.04em;
+}
+#tab-missions .mission-box .mission-text span {
+  line-height:1.55;
+}
+#tab-missions .mission-chapter > summary,
+#tab-missions .mission-section > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 14px !important;
+  background:var(--style-01-background) !important;
+  border:0 !important;
+  border-bottom:1px solid rgba(200,150,62,.55) !important;
+  color:var(--style-01-text) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.7);
+}
+#tab-missions .mission-chapter > summary > span,
+#tab-missions .mission-chapter > summary > small,
+#tab-missions .mission-section > summary .mission-section-heading,
+#tab-missions .mission-section > summary .mission-section-status {
+  color:var(--style-01-text) !important;
+  font-weight:800;
+}
+#tab-missions .mission-chapter > summary > small,
+#tab-missions .mission-section > summary .mission-section-status {
+  color:#f0d17b !important;
+}
+#tab-missions .mission-chapter-body,
+#tab-missions .mission-section-list,
+#tab-missions .mission-section-content {
+  background:rgba(20,12,7,.42) !important;
+  color:var(--style-01-text) !important;
+}
+#tab-missions .mission-section-content {
+  padding:13px !important;
+  border-top:1px solid rgba(200,150,62,.35) !important;
+}
+#tab-missions .mission-section-story,
+#tab-missions .mission-section-foot,
+#tab-missions .mission-section-locked strong,
+#tab-missions .mission-section-locked small {
+  color:var(--style-01-text) !important;
+}
+#tab-missions .mission-section-locked {
+  padding:13px !important;
+}
+#tab-missions .daily-bonus-extra-head {
+  padding:0 0 9px !important;
+  color:var(--style-01-text) !important;
+}
+#tab-missions .daily-bonus-extra-head strong,
+#tab-missions .daily-bonus-extra-head span {
+  color:var(--style-01-text) !important;
+  font-family:'Cinzel',serif;
+}
+#tab-missions .daily-bonus-milestones {
+  display:grid;
+  gap:8px;
+}
+#tab-missions .daily-bonus-milestone {
+  padding:11px 10px !important;
+  background:var(--style-01-background) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+}
+#tab-missions .daily-bonus-milestone strong,
+#tab-missions .daily-bonus-milestone span {
+  color:var(--style-01-text) !important;
+}
+#tab-missions .daily-bonus-milestone small {
+  color:var(--style-01-muted-text) !important;
+}
+#tab-missions .mission-chapter.is-locked > summary,
+#tab-missions .mission-section.is-locked > summary {
+  background:linear-gradient(180deg,#382718 0%,#21150d 100%) !important;
+}
