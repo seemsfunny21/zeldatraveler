@@ -5404,3 +5404,26 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 #dailyBonusPanel .story-choice-btn:hover { filter:brightness(1.13) saturate(1.08); }
 #dailyBonusPanel .story-choice-btn:focus-visible { outline:2px solid #ffe28a;outline-offset:3px; }
 @media (prefers-reduced-motion:reduce) { #dailyBonusPanel .story-choice-btn { transition:none; } }
+
+
+/* FIX 01 — Apply the Style 01 leather-and-gold treatment only to the five main tab headers. */
+#tab-chronicle > .quest-banner,
+#tab-missions > .quest-banner,
+#tab-items > .quest-banner,
+#tab-map > .map-position-status,
+#tab-settings > .quest-banner {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:2.5px solid #c8963e !important;
+  border-radius:9px !important;
+  color:#fff6df !important;
+  box-shadow:0 5px 13px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,205,.2) !important;
+}
+#tab-chronicle > .quest-banner h2,
+#tab-missions > .quest-banner h2,
+#tab-items > .quest-banner h2,
+#tab-settings > .quest-banner h2 {
+  color:#fff6df !important;
+}
+#tab-map > .map-position-status {
+  color:#fff6df !important;
+}
