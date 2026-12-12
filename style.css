@@ -6460,3 +6460,22 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 }
 .zt-first-visit-close.style-01:hover { filter:brightness(1.13)!important; }
 .zt-first-visit-close.style-01:active { transform:translateY(1px)!important; }
+
+
+/* First-visit popup reading size matches the Chronicle story typography. */
+.zt-first-visit-card.style-01 p {
+  font-size:clamp(16px,2.1vw,19px)!important;
+  line-height:1.72!important;
+}
+@media (max-width:600px) {
+  .zt-first-visit-card.style-01 p {
+    font-size:clamp(15px,4.2vw,17px)!important;
+    line-height:1.7!important;
+  }
+}
+@media (max-width:380px) {
+  .zt-first-visit-card.style-01 p {
+    font-size:15px!important;
+    line-height:1.65!important;
+  }
+}
