@@ -293,8 +293,9 @@
     if(sectionCount)sectionCount.textContent=(storySceneIndex+1)+"/"+chapterScenes.length;
     const prevButton=document.getElementById("storyPrevBtn");
     const nextButton=document.getElementById("storyNextBtn");
-    prevButton.hidden=storySceneIndex===0;
-    nextButton.hidden=isChapterEndScene;
+    // The two story decisions replace manual Previous/Next navigation.
+    prevButton.hidden=true;
+    nextButton.hidden=true;
     nextButton.disabled=!ready||!!worldTravelState?.recovery;
     if(worldTravelState?.recovery){
       document.getElementById("stepGateNote").textContent="Ο Link επέστρεψε στο σπίτι του. Πριν συνεχίσει την ιστορία, πρέπει να ολοκληρώσει διαδρομή 100 βημάτων προς "+worldTravelState.recovery.destination+".";
