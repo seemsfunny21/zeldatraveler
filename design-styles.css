@@ -741,3 +741,17 @@ html body #tab-chronicle.tab-view .chapter-access-gate button {
   color:#fff6df !important;
   box-shadow:0 5px 13px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,205,.2) !important;
 }
+
+
+/* CHRONICLE — remove the accidental outer frame around the two inner Style 01 cards.
+   The scene and story cards retain their walnut surface and gold border; only the
+   enclosing layout wrapper becomes transparent so the cards are not double-framed. */
+html body #tab-chronicle.tab-view .quest-split.story-only {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  padding:0 !important;
+}
