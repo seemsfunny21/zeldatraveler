@@ -116,8 +116,8 @@
     {id:"Crystal 6",label:"Crystal 6",detailKey:"Crystal",asset:"37_crystal_6.png",x:521,y:111,w:17,h:26,tokens:["Crystal 6"]},
     {id:"Crystal 7",label:"Crystal 7",detailKey:"Crystal",asset:"38_crystal_7.png",x:545,y:111,w:17,h:26,tokens:["Crystal 7"]},
     {id:"Fighter's Sword",label:"Sword",asset:"40_shield.png",x:393,y:219,w:37,h:42,tokens:["Fighter's Sword","Master Sword","Tempered Sword","Golden Sword"]},
-    {id:"Fighter's Shield",label:"Shield",asset:"39_sword.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Mirror Shield"]},
-    {id:"Blue Mail",label:"Tunic",asset:"41_tunic.png",x:509,y:211,w:37,h:42,tokens:["Blue Mail","Red Mail"]},
+    {id:"Fighter's Shield",label:"Shield",asset:"41_tunic.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Mirror Shield"]},
+    {id:"Blue Mail",label:"Tunic",asset:"39_sword.png",x:509,y:211,w:37,h:42,tokens:["Blue Mail","Red Mail"]},
     {id:"Mushroom",label:"Mushroom",asset:"42_mushroom.png",x:393,y:281,w:37,h:42,tokens:["Mushroom"]},
     {id:"Golden Bee",label:"Golden Bee",asset:"43_bee_or_bird_cage.png",x:451,y:278,w:37,h:42,tokens:["Golden Bee","Good Bee","Bee","Bird's Cage"]},
     {id:"Super Bomb",label:"Super Bomb",asset:"44_super_bomb.png",x:509,y:278,w:37,h:42,tokens:["Super Bomb"]}
@@ -237,9 +237,17 @@
   function isMatchingPendingSideQuest(value,type,id){
     return String(value||"").endsWith(":pending:"+String(type)+":"+String(id));
   }
+  function sideQuestChapterAvailable(type,id) {
+    if(type!=="mission")return true;
+    const owner=(QUESTS||[]).find(quest=>(quest.missions||[]).some(step=>step.id===String(id)&&step.kind==="optional"));
+    if(!owner)return false;
+    const active=Number(QUESTS[activeQuestIndex]?.chapter)||1;
+    return (Number(owner.chapter)||1)<=active;
+  }
   function startSideQuest(type,id) {
     const item=findSideQuest(type,id);
     if(!item||!["mission","checklist","event"].includes(type))return false;
+    if(!sideQuestChapterAvailable(type,id))return false;
     if(type==="mission"&&completedMissionSteps.has(id))return false;
     if(type==="checklist"&&completedOptionalSteps.has(id))return false;
     if(type==="event"&&completedStoryEvents.has(id))return false;
@@ -569,8 +577,11 @@
       if(candidate===target||candidate.startsWith(target)||candidate.includes(target))return true;
       return (aliases[target]||[]).some(alias=>candidate.includes(alias));
     };
+    const activeChapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
     (QUESTS||[]).forEach(quest=>(quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>{
       if(!matchesLocation(item.location))return;
+      const chapterAvailable=(Number(quest.chapter)||1)<=activeChapter;
+      if(!chapterAvailable)return;
       items.push({type:"mission",id:String(item.id),title:item.title||"Υποαποστολή",description:item.story||item.objective||"",reward:(item.rewards||[]).join(" · "),completed:completedMissionSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)});
     }));
     (QUEST_DATA.optional_checklist||[]).forEach(group=>(group.items||[]).forEach(item=>{
