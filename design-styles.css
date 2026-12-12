@@ -584,3 +584,53 @@
   border:2px solid var(--style-01-border) !important;
   border-radius:var(--style-01-radius) !important;
 }
+
+
+/* INVENTORY ITEM LIST — apply the shared Style 01 walnut-and-gold card treatment.
+   Keep the pixel-reveal artwork above unchanged; this styles only the item cards below it. */
+#tab-items .inventory-item-card,
+#tab-items .inventory-item-card.locked,
+#tab-items .inventory-item-card.unlocked {
+  background:var(--style-01-background) !important;
+  background-image:var(--style-01-background) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+  opacity:1 !important;
+  filter:none !important;
+}
+#tab-items .inventory-item-card.unlocked {
+  border-color:#e0b65f !important;
+  box-shadow:var(--style-01-shadow),inset 0 0 0 1px rgba(240,209,123,.16) !important;
+}
+#tab-items .inventory-item-card:disabled {
+  cursor:default !important;
+}
+#tab-items .inventory-item-card .inventory-item-art {
+  background:rgba(0,0,0,.28) !important;
+  border:1px solid rgba(200,150,62,.58) !important;
+  border-radius:7px !important;
+  color:var(--style-01-text) !important;
+  filter:none !important;
+}
+#tab-items .inventory-item-card .inventory-item-art img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  image-rendering:pixelated;
+}
+#tab-items .inventory-item-card .inventory-item-name {
+  color:var(--style-01-text) !important;
+}
+#tab-items .inventory-item-card .inventory-item-state {
+  color:var(--style-01-muted-text) !important;
+}
+#tab-items .inventory-item-card.unlocked .inventory-item-state {
+  color:#f0d17b !important;
+}
+#tab-items .inventory-item-card:focus-visible {
+  outline:2px solid #f0d17b !important;
+  outline-offset:2px;
+}
