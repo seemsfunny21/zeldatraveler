@@ -35,6 +35,26 @@
   list(){return JSON.parse(JSON.stringify(data?.nodes||[]));},
   render:renderAnchors
  };
+ function openTravelConfirmation(destination){
+  let dialog=document.getElementById("mapTravelConfirmation");
+  if(!dialog){
+   dialog=document.createElement("dialog");
+   dialog.id="mapTravelConfirmation";
+   dialog.className="map-travel-confirmation";
+   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΟΧΙ</button><button type="button" data-map-travel-confirm>ΝΑΙ, ΠΑΜΕ</button></div></div>';
+   document.body.appendChild(dialog);
+   dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+   dialog.querySelector("[data-map-travel-cancel]").addEventListener("click",()=>dialog.close());
+   dialog.querySelector("[data-map-travel-confirm]").addEventListener("click",()=>{
+    dialog.close();
+    window.ZeldaWorldTravel?.startRouteTo?.(dialog.dataset.destination);
+   });
+  }
+  dialog.dataset.destination=destination;
+  dialog.querySelector(".map-travel-confirmation__title").textContent=destination;
+  dialog.querySelector(".map-travel-confirmation__text").textContent='Είσαι σίγουρος ότι θέλεις να πας στην περιοχή "'+destination+'";';
+  if(!dialog.open)dialog.showModal();
+ }
  document.addEventListener("click",event=>{
   const anchor=event.target.closest("[data-map-anchor]");
   if(!anchor)return;
@@ -42,6 +62,7 @@
   if(!card||card.disabled)return;
   card.click();
   renderAnchors();
+  openTravelConfirmation(anchor.dataset.mapAnchor);
  });
  const list=document.getElementById("worldTravelDestinations");
  if(list)new MutationObserver(renderAnchors).observe(list,{childList:true,subtree:true,attributes:true,attributeFilter:["class","disabled"]});
