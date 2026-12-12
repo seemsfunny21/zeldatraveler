@@ -90,17 +90,27 @@
       popup.show("chronicle");
     };
 
-    const welcome = document.getElementById("welcomeOverlay");
-    if (welcome && !welcome.hidden) {
-      const observer = new MutationObserver(() => {
-        if (welcome.hidden) {
-          observer.disconnect();
-          showInitialChronicle();
-        }
-      });
-      observer.observe(welcome, { attributes: true, attributeFilter: ["hidden"] });
+    const waitForWelcome = () => {
+      const welcome = document.getElementById("welcomeOverlay");
+      if (welcome && !welcome.hidden) {
+        const observer = new MutationObserver(() => {
+          if (welcome.hidden) {
+            observer.disconnect();
+            showInitialChronicle();
+          }
+        });
+        observer.observe(welcome, { attributes: true, attributeFilter: ["hidden"] });
+      } else {
+        showInitialChronicle();
+      }
+    };
+
+    // The existing welcome overlay is initialized asynchronously after game data loads.
+    // Wait for that initialization before showing the Chronicle guide above it.
+    if (window.__ztWelcomeReady) {
+      waitForWelcome();
     } else {
-      showInitialChronicle();
+      document.addEventListener("ztWelcomeReady", waitForWelcome, { once: true });
     }
   }
 
