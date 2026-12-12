@@ -88,8 +88,8 @@ try {
     for (const chapter of [1, 2, 3, 4, 5, 6, 7, 8]) completedChapters.add(chapter);
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
     const chapterNineIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 9);
-    if (chapterSevenIndex < 0) throw new Error('Chapter 9 is missing from the quest data');
-    activeQuestIndex = chapterSevenIndex;
+    if (chapterNineIndex < 0) throw new Error('Chapter 9 is missing from the quest data');
+    activeQuestIndex = chapterNineIndex;
     window.ZeldaWorldTravel.render();
     window.ZeldaTraveler.refreshWorldMap();
   });
