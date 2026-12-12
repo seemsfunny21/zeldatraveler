@@ -6361,3 +6361,6 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .town-shop-section.map-shop-highlight{outline:2px solid #e8c46b;outline-offset:4px;border-radius:12px}
 
 .map-explorer-hint{margin:8px 0 12px;color:#e3d2ad;text-align:center;font-size:.9rem;line-height:1.45}
+
+.story-choice-prompt{margin:0 0 8px;color:#e8c879;font:900 11px Cinzel,serif;letter-spacing:.08em;text-align:center}
+#tab-chronicle .story-choices-panel{margin-top:12px}
