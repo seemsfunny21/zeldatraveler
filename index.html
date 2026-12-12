@@ -315,16 +315,18 @@
             </section>
           </div>
         </div>
-        <div id="zeldaAccountActive" class="zelda-account-active" hidden>
-          <p id="zeldaPlayerWelcome" class="zelda-player-welcome"></p>
-          <div class="zelda-account-actions-active">
-            <button type="button" class="demo-btn" id="zeldaConnectActivityBtn">Σύνδεση Activity APK</button>
-            <button type="button" class="demo-btn" id="zeldaRestoreConflictBtn" hidden>Ανάκτηση τοπικής προόδου</button>
-            <button type="button" class="demo-btn" id="zeldaResetProgressBtn">Επαναφορά προόδου</button>
-            <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
+        <div class="zelda-account-actions-grid">
+          <div id="zeldaAccountActive" class="zelda-account-active" hidden>
+            <p id="zeldaPlayerWelcome" class="zelda-player-welcome"></p>
+            <div class="zelda-account-actions-active">
+              <button type="button" class="demo-btn" id="zeldaConnectActivityBtn">Σύνδεση Activity APK</button>
+              <button type="button" class="demo-btn" id="zeldaRestoreConflictBtn" hidden>Ανάκτηση τοπικής προόδου</button>
+              <button type="button" class="demo-btn" id="zeldaResetProgressBtn">Επαναφορά προόδου</button>
+              <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
+            </div>
           </div>
+          <a class="demo-btn zelda-activity-link" href="https://seemsfunny21.github.io/activity/" target="_blank" rel="noopener">↗ ΑΝΟΙΓΜΑ ACTIVITY · ΒΗΜΑΤΑ & ΔΡΑΣΤΗΡΙΟΤΗΤΑ</a>
         </div>
-        <a class="demo-btn zelda-activity-link" href="https://seemsfunny21.github.io/activity/" target="_blank" rel="noopener">↗ ΑΝΟΙΓΜΑ ACTIVITY · ΒΗΜΑΤΑ & ΔΡΑΣΤΗΡΙΟΤΗΤΑ</a>
         <div class="zelda-account-foot"><span>✦</span> Η πρόοδος του Link ακολουθεί τον λογαριασμό σου.</div>
       </section>
 
@@ -352,37 +354,47 @@
               <button type="button" data-reader-target="readerTextSize" data-value="large">Μεγάλο</button>
               <button type="button" data-reader-target="readerTextSize" data-value="xlarge">Πολύ μεγάλο</button>
             </div>
-            <select id="readerTextSize" hidden aria-hidden="true" tabindex="-1"><option value="small">Μικρό</option><option value="normal" selected>Μεσαίο</option><option value="large">Μεγάλο</option><option value="xlarge">Πολύ μεγάλο</option></select>
+            <select id="readerTextSize" hidden aria-hidden="true" tabindex="-1"><option value="small" selected>Μικρό</option><option value="normal">Μεσαίο</option><option value="large">Μεγάλο</option><option value="xlarge">Πολύ μεγάλο</option></select>
           </div>
           <div class="reader-choice-group" data-reader-group="font">
             <div class="reader-choice-label">Γραμματοσειρά</div>
             <div class="reader-choice-buttons two" role="group" aria-label="Γραμματοσειρά">
-              <button type="button" data-reader-target="readerFont" data-value="serif">Κλασική</button>
               <button type="button" data-reader-target="readerFont" data-value="sans">Απλή</button>
+              <button type="button" data-reader-target="readerFont" data-value="serif">Κλασική</button>
             </div>
-            <select id="readerFont" hidden aria-hidden="true" tabindex="-1"><option value="serif" selected>Κλασική</option><option value="sans">Απλή</option></select>
+            <select id="readerFont" hidden aria-hidden="true" tabindex="-1"><option value="sans" selected>Απλή</option><option value="serif">Κλασική</option></select>
           </div>
           <div class="reader-choice-group" data-reader-group="theme">
             <div class="reader-choice-label">Φόντο ανάγνωσης</div>
             <div class="reader-choice-buttons three" role="group" aria-label="Φόντο ανάγνωσης">
               <button type="button" data-reader-target="readerTheme" data-value="parchment">Περγαμηνή</button>
               <button type="button" data-reader-target="readerTheme" data-value="night">Νυχτερινό</button>
-              <button type="button" data-reader-target="readerTheme" data-value="contrast">Αντίθεση</button>
+              
             </div>
-            <select id="readerTheme" hidden aria-hidden="true" tabindex="-1"><option value="parchment" selected>Περγαμηνή</option><option value="night">Νυχτερινό</option><option value="contrast">Αντίθεση</option></select>
+            <select id="readerTheme" hidden aria-hidden="true" tabindex="-1"><option value="parchment" selected>Περγαμηνή</option><option value="night">Νυχτερινό</option></select>
           </div>
           <div class="reader-choice-group" data-reader-group="spacing">
             <div class="reader-choice-label">Απόσταση γραμμών</div>
-            <div class="reader-choice-buttons three" role="group" aria-label="Απόσταση γραμμών">
+            <div class="reader-choice-buttons" role="group" aria-label="Απόσταση γραμμών">
               <button type="button" data-reader-target="readerSpacing" data-value="normal">Κανονική</button>
               <button type="button" data-reader-target="readerSpacing" data-value="relaxed">Άνετη</button>
               <button type="button" data-reader-target="readerSpacing" data-value="wide">Μεγάλη</button>
+              <button type="button" data-reader-target="readerSpacing" data-value="airy">Ευρύχωρη</button>
             </div>
-            <select id="readerSpacing" hidden aria-hidden="true" tabindex="-1"><option value="normal">Κανονική</option><option value="relaxed" selected>Άνετη</option><option value="wide">Μεγάλη</option></select>
+            <select id="readerSpacing" hidden aria-hidden="true" tabindex="-1"><option value="normal" selected>Κανονική</option><option value="relaxed">Άνετη</option><option value="wide">Μεγάλη</option><option value="airy">Ευρύχωρη</option></select>
           </div>
-          <label class="reader-setting-row"><span>Έντονα γράμματα</span><input id="readerBold" type="checkbox" checked></label>
-          <label class="reader-setting-row"><span>Υπογραμμισμένα γράμματα</span><input id="readerUnderline" type="checkbox"></label>
-          <button type="button" class="demo-btn reader-reset-btn" id="readerReset">Επαναφορά εμφάνισης</button>
+          <div class="reader-choice-group" data-reader-group="writing">
+            <div class="reader-choice-label">Επιλογή γραφής</div>
+            <div class="reader-choice-buttons" role="group" aria-label="Επιλογή γραφής">
+              <button type="button" data-reader-toggle="readerBold" aria-pressed="false">Έντονα</button>
+              <button type="button" data-reader-toggle="readerItalic" aria-pressed="false">Πλάγια</button>
+              <button type="button" data-reader-toggle="readerUnderline" aria-pressed="false">Υπογραμμισμένα</button>
+              <button type="button" class="reader-reset-btn" id="readerReset">Επαναφορά εμφάνισης</button>
+            </div>
+            <input id="readerBold" type="checkbox" hidden>
+            <input id="readerItalic" type="checkbox" hidden>
+            <input id="readerUnderline" type="checkbox" hidden>
+          </div>
         </div>
         <div class="reader-preview-wrap">
           <div class="reader-preview-top"><span>ΖΩΝΤΑΝΗ ΠΡΟΕΠΙΣΚΟΠΗΣΗ</span><span>✧</span></div>
