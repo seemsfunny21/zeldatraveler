@@ -441,7 +441,7 @@
       if(!isZeldaChapterUnlocked(questIndex))return "";
       const items=(quest.missions||[]).filter(item=>item.kind==="optional");
       if(!items.length)return "";
-      return '<details class="sidequest-group"><summary><span>ΚΕΦΑΛΑΙΟ '+String(quest.chapter).padStart(2,"0")+' · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ</span><small>'+items.filter(item=>completedMissionSteps.has(item.id)).length+'/'+items.length+'</small></summary>'+
+      return '<details class="sidequest-category-frame"><summary><span>ΚΕΦΑΛΑΙΟ '+String(quest.chapter).padStart(2,"0")+' · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ</span><small>'+items.filter(item=>completedMissionSteps.has(item.id)).length+'/'+items.length+'</small></summary>'+
         items.map(item=>{
           const done=completedMissionSteps.has(item.id),plan=getSideQuestTravelPlan(item);
           return '<article class="sidequest-card"><div class="sidequest-card-head"><strong>'+escapeHtml(item.title)+'</strong><span>'+escapeHtml(item.location||"")+'</span></div>'+
@@ -453,7 +453,7 @@
     }).join("");
     const checklistGroups=(QUEST_DATA.optional_checklist||[]).map(group=>{
       const items=group.items||[],done=items.filter(item=>completedOptionalSteps.has(item.id)).length;
-      return '<details class="sidequest-group"><summary><span>'+escapeHtml(group.name||group.id)+'</span><small>'+done+'/'+items.length+'</small></summary>'+
+      return '<details class="sidequest-category-frame"><summary><span>'+escapeHtml(group.name||group.id)+'</span><small>'+done+'/'+items.length+'</small></summary>'+
         items.map(item=>{
           const complete=completedOptionalSteps.has(item.id),plan=getSideQuestTravelPlan(item);
           return '<article class="sidequest-card"><div class="sidequest-card-head"><strong>'+escapeHtml(item.name||item.title||item.id)+'</strong><span>'+escapeHtml(item.location||"")+'</span></div>'+
