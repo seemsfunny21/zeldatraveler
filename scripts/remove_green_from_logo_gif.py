@@ -90,3 +90,5 @@ frames[0].save(
 print(f"Processed {len(frames)} frames at {frames[0].size[0]}x{frames[0].size[1]}")
 
 # Keep this script deterministic so repeated runs produce the same transparent sprite.
+
+# Re-run with serialized workflow after the initial parallel attempts.
