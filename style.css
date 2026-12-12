@@ -6359,3 +6359,5 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .map-location-choice:disabled{opacity:.55;cursor:not-allowed}
 .map-location-empty,.map-location-feedback{color:#e8d8b7;font-size:.9em}
 .town-shop-section.map-shop-highlight{outline:2px solid #e8c46b;outline-offset:4px;border-radius:12px}
+
+.map-explorer-hint{margin:8px 0 12px;color:#e3d2ad;text-align:center;font-size:.9rem;line-height:1.45}
