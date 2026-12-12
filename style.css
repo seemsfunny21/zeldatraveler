@@ -6201,3 +6201,28 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   opacity:.82 !important;
   filter:none !important;
 }
+
+
+/* Startup logo: original transparent walking Link GIF runs along the gold loading line. */
+.zt-boot-track{position:relative!important;overflow:visible!important;isolation:isolate}
+.zt-boot-track>span{position:relative;z-index:1}
+.zt-boot-track .zt-boot-runner{
+  position:absolute;
+  z-index:2;
+  left:0;
+  top:50%;
+  display:block;
+  width:30px;
+  height:24px;
+  max-width:none;
+  object-fit:contain;
+  image-rendering:pixelated;
+  pointer-events:none;
+  transform:translate(-100%,-50%);
+  animation:ztBootRunnerAcross 3s linear infinite;
+}
+@keyframes ztBootRunnerAcross{
+  0%{left:0;transform:translate(-100%,-50%)}
+  100%{left:100%;transform:translate(0,-50%)}
+}
+@media(prefers-reduced-motion:reduce){.zt-boot-track .zt-boot-runner{animation:none!important;left:50%;transform:translate(-50%,-50%)!important}}
