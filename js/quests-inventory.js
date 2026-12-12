@@ -89,7 +89,7 @@
     {id:"Ether Medallion",label:"Ether Medallion",asset:"10_ether_medallion.png",x:195,y:77,w:37,h:42,tokens:["Ether Medallion"]},
     {id:"Quake Medallion",label:"Quake Medallion",asset:"11_quake_medallion.png",x:254,y:77,w:37,h:42,tokens:["Quake Medallion"]},
     {id:"Bottle 2",label:"Bottle",detailKey:"Bottle ×2",asset:"12_bottle_2.png",x:312,y:77,w:37,h:42,bottleIndex:2,tokens:["Bottle 2","Bottle ×2"]},
-    {id:"Lantern",label:"Lamp",asset:"13_lantern.png",x:21,y:140,w:37,h:42,tokens:["Lantern","Lamp"]},
+    {id:"Lantern",label:"Lamp",detailKey:"Lamp",asset:"13_lantern.png",x:21,y:140,w:37,h:42,tokens:["Lantern","Lamp"]},
     {id:"Magic Hammer",label:"Magic Hammer",asset:"14_magic_hammer.png",x:79,y:136,w:37,h:42,tokens:["Magic Hammer"]},
     {id:"Flute",label:"Flute",asset:"15_flute.png",x:137,y:136,w:37,h:42,tokens:["Flute"]},
     {id:"Bug-Catching Net",label:"Bug-Catching Net",asset:"16_bug_catching_net.png",x:195,y:136,w:37,h:42,tokens:["Bug-Catching Net"]},
