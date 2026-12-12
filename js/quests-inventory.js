@@ -400,7 +400,7 @@
       const selectedChoice=scene.choices.find(choice=>String(choice.id)===selectedId);
       const rewardMarkup=(scene.rewards||[]).length?'<small class="mission-choice-reward">ΑΝΤΑΜΟΙΒΗ: '+scene.rewards.map(escapeHtml).join(" · ")+'</small>':"";
       if(selectedChoice){
-        return '<div class="mission-choice-list style-01 selected-route"><span>Η ΔΙΑΔΡΟΜΗ ΠΟΥ ΕΠΕΛΕΞΕΣ</span><p class="mission-choice-text selected-route-text">✓ '+escapeHtml(selectedChoice.text)+'</p><button type="button" class="story-choice-clear-btn" data-clear-story-choice="'+escapeHtml(scene.id)+'" data-story-scene="'+escapeHtml(scene.id)+'">ΑΛΛΑΓΗ ΕΠΙΛΟΓΗΣ</button>'+rewardMarkup+'</div>';
+        return '<div class="mission-choice-list style-01 selected-route"><span>Η ΔΙΑΔΡΟΜΗ ΠΟΥ ΕΠΕΛΕΞΕΣ</span><p class="mission-choice-text selected-route-text">✓ '+escapeHtml(selectedChoice.text)+'</p>'+rewardMarkup+'</div>';
       }
       if(!isCurrent)return "";
       return '<div class="mission-choice-list style-01 available-routes"><span>ΔΙΑΛΕΞΕ ΤΗ ΔΙΑΔΡΟΜΗ ΤΟΥ LINK</span><div class="mission-choice-options">'+scene.choices.map(choice=>'<button type="button" class="story-choice-btn mission-choice-option" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">◇</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+rewardMarkup+'</div>';
