@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "game": "The Legend of Zelda: A Link to the Past",
+  "edition": "SNES 1991",
+  "category": "Shop",
+  "mapgenie_map": "https://mapgenie.io/zelda-a-link-to-the-past/maps/world",
+  "status": "SHOP_IDENTITIES_CURATED_COORDINATES_PENDING",
+  "selection_policy": "Use the SNES 1991 game. Exclude the Street Merchant because it is a roaming NPC/trade interaction rather than a fixed shop pin. Exclude the separate Village of Outcasts Bee/Fairy shop because it is GBA-only. Include the Lake of Ill Omen shop, which was missing from the supplied list.",
+  "coordinate_policy": "No screen or pixel coordinates are included until each MapGenie Shop marker is individually verified. Do not position pins by estimating from overview screenshots.",
+  "sources": [
+    "https://zelda.mtwildwood.net/a-link-to-the-past/shops/",
+    "https://gamefaqs.gamespot.com/snes/588436-the-legend-of-zelda-a-link-to-the-past/faqs/77032/shop-index"
+  ],
+  "shops": [
+    {
+      "id": "shop-light-kakariko",
+      "canonical_name": "Kakariko Village Shop",
+      "display_name": "Κατάστημα Kakariko",
+      "world": "light",
+      "region": "Kakariko Village",
+      "stock_profile": "general-light",
+      "verification_status": "SNES_SHOP_IDENTITY_VERIFIED_COORDINATES_PENDING"
+    },
+    {
+      "id": "shop-light-lake-hylia",
+      "canonical_name": "Lake Hylia Shop",
+      "display_name": "Κατάστημα Lake Hylia",
+      "world": "light",
+      "region": "Lake Hylia",
+      "stock_profile": "general-light",
+      "verification_status": "SNES_SHOP_IDENTITY_VERIFIED_COORDINATES_PENDING"
+    },
+    {
+      "id": "shop-light-death-mountain",
+      "canonical_name": "Death Mountain Item Shop (Secret Store)",
+      "display_name": "Μυστικό κατάστημα Death Mountain",
+      "world": "light",
+      "region": "Death Mountain",
+      "stock_profile": "general-light",
+      "verification_status": "SNES_SHOP_IDENTITY_VERIFIED_COORDINATES_PENDING",
+      "notes": "The shop is inside the eastern of the twin cave entrances in the southeastern part of Death Mountain."
+    },
+    {
+      "id": "shop-light-potion",
+      "canonical_name": "Potion Shop",
+      "display_name": "Κατάστημα μαγικών φίλτρων",
+      "world": "light",
+      "region": "Magic Shop / Zora River area",
+      "stock_profile": "potions",
+      "verification_status": "SNES_SHOP_IDENTITY_VERIFIED_COORDINATES_PENDING",
+      "notes": "Witch's hut / Potion Shop. The Mushroom-to-Magic-Powder exchange is a related quest interaction, not a separate shop."
+    },
+    {
+      "id": "shop-dark-skeleton-forest",
+      "canonical_name": "Skeleton Forest Shop",
+      "display_name": "Κατάστημα Skeleton Forest",
+      "world": "dark",
+      "region": "Skeleton Forest",
+      "stock_profile": "general-dark",
+      "verification_status": "SNES_SHOP_IDENTITY_VERIFIED_COORDINATES_PENDING"
+    },
+    {
+      "id": "shop-dark-death-mountain",
+      "canonical_name": "Death Mountain (Dark World) Shop",
+      "display_name": "Κατάστημα Death Mountain (Dark World)",
+      "world": "dark",
+      "region": "Death Mountain",
+      "stock_profile": "general-light",
+      "verification_status": "SNES_SHOP_IDENTITY_VERIFIED_COORDINATES_PENDING",
+      "notes": "Corresponds to the eastern of the twin cave entrances on Dark World Death Mountain."
+    },
+    {
+      "id": "shop-dark-lake-of-ill-omen",
+      "canonical_name": "Lake of Ill Omen Shop",
+      "display_name": "Κατάστημα Lake of Ill Omen",
+      "world": "dark",
+      "region": "Lake of Ill Omen",
+      "stock_profile": "general-dark",
+      "verification_status": "SNES_SHOP_IDENTITY_VERIFIED_COORDINATES_PENDING",
+      "notes": "Located in the Dark World counterpart of the Light World Magic Shop area."
+    },
+    {
+      "id": "shop-dark-village-of-outcasts",
+      "canonical_name": "Village of Outcasts Shop",
+      "display_name": "Κατάστημα Village of Outcasts",
+      "world": "dark",
+      "region": "Village of Outcasts",
+      "stock_profile": "general-dark",
+      "verification_status": "SNES_SHOP_IDENTITY_VERIFIED_COORDINATES_PENDING",
+      "notes": "The ordinary item shop in the village; access requires using the Hammer on the stakes."
+    },
+    {
+      "id": "shop-dark-pyramid",
+      "canonical_name": "Pyramid Shop",
+      "display_name": "Ειδικό κατάστημα Pyramid",
+      "world": "dark",
+      "region": "Pyramid of Power",
+      "stock_profile": "pyramid-specialty",
+      "verification_status": "SNES_SHOP_IDENTITY_VERIFIED_COORDINATES_PENDING",
+      "notes": "The specialty shop west of the Pyramid of Power. Its SNES stock differs from the GBA version."
+    },
+    {
+      "id": "shop-dark-ice-lake",
+      "canonical_name": "Ice Lake Shop",
+      "display_name": "Κατάστημα Ice Lake",
+      "world": "dark",
+      "region": "Ice Lake",
+      "stock_profile": "general-dark",
+      "verification_status": "SNES_SHOP_IDENTITY_VERIFIED_COORDINATES_PENDING",
+      "notes": "On the northwestern shore of Ice Lake, in the counterpart area of the Light World fortune-teller location."
+    },
+    {
+      "id": "shop-dark-bomb",
+      "canonical_name": "Bomb Shop",
+      "display_name": "Κατάστημα βομβών",
+      "world": "dark",
+      "region": "Bomb Shop / Link's House counterpart",
+      "stock_profile": "bomb-shop",
+      "verification_status": "SNES_SHOP_IDENTITY_VERIFIED_COORDINATES_PENDING",
+      "notes": "Sells the Super Bomb when the relevant story conditions are met."
+    }
+  ],
+  "stock_profiles": {
+    "general-light": [
+      "Medicine of Life / Red Potion",
+      "Heart",
+      "10 Bombs"
+    ],
+    "potions": [
+      "Medicine of Life / Red Potion",
+      "Medicine of Magic / Green Potion",
+      "Medicine of Life and Magic / Blue Potion"
+    ],
+    "general-dark": [
+      "Medicine of Life / Red Potion",
+      "Fighter's Shield",
+      "10 Bombs"
+    ],
+    "pyramid-specialty": [
+      "Red Shield",
+      "Bee",
+      "10 Arrows"
+    ],
+    "bomb-shop": [
+      "30 Bombs",
+      "Super Bomb"
+    ]
+  },
+  "totals": {
+    "light": 4,
+    "dark": 7,
+    "all": 11
+  }
+}
