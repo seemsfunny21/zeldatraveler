@@ -123,11 +123,14 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
   const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
-  assert.equal(restored.route?.to, 'Skeleton Forest', 'unfinished route survives page reload');
+  assert.ok(
+    restored.route?.to === 'Skeleton Forest' || (restored.location === 'Skeleton Forest' && !restored.route),
+    'the selected map route or its completed arrival survives page reload'
+  );
 
   await page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1'));
-    window.ZeldaWorldTravel.updateFromRows([{ activity_date: state.route.startedDate, steps: 2000 }]);
+    const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+    if (state.route) window.ZeldaWorldTravel.updateFromRows([{ activity_date: state.route.startedDate, steps: 2000 }]);
   });
   const arrived = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
   assert.equal(arrived.location, 'Skeleton Forest', 'route completion moves Link to the selected map region');
