@@ -86,6 +86,16 @@ try {
     assert.ok((await inventoryAuditPage.locator('#itemDetailDescription').textContent()).includes(expectedText), key + ' opens its own description');
     await inventoryAuditPage.locator('#itemDetailClose').click();
   }
+  // Capacity upgrades must not appear before the matching base equipment is owned.
+  const bombUpgradeBeforeBombs = await inventoryAuditPage.evaluate(() =>
+    window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_bombs_50')
+  );
+  assert.equal(bombUpgradeBeforeBombs?.locked, true, 'bomb-capacity upgrade is locked until Bombs are acquired');
+  assert.equal(await inventoryAuditPage.evaluate(() => window.ZeldaTraveler.unlockItem('Bombs')), true, 'Bombs can be unlocked for the prerequisite audit');
+  const bombUpgradeAfterBombs = await inventoryAuditPage.evaluate(() =>
+    window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_bombs_50')
+  );
+  assert.equal(bombUpgradeAfterBombs?.locked, false, 'bomb-capacity upgrade becomes available after Bombs are acquired');
   // A capacity upgrade that consumes arrows must stay unavailable until Bow is owned.
   const arrowUpgradeBeforeBow = await inventoryAuditPage.evaluate(() =>
     window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_arrows_70')
