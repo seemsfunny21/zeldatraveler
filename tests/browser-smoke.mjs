@@ -85,10 +85,10 @@ try {
   assert.equal(await page.locator('[data-world-destination="Death Mountain"]').isDisabled(), true, 'Death Mountain remains locked in the opening chapter');
   assert.equal(await page.locator('[data-world-destination="Pyramid Shop"]').isDisabled(), true, 'Dark World shops remain locked in the opening chapter');
   await page.evaluate(() => {
-    for (const chapter of [1, 2, 3, 4, 5, 6]) completedChapters.add(chapter);
+    for (const chapter of [1, 2, 3, 4, 5, 6, 7, 8]) completedChapters.add(chapter);
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
-    const chapterSevenIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 7);
-    if (chapterSevenIndex < 0) throw new Error('Chapter 7 is missing from the quest data');
+    const chapterNineIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 9);
+    if (chapterSevenIndex < 0) throw new Error('Chapter 9 is missing from the quest data');
     activeQuestIndex = chapterSevenIndex;
     window.ZeldaWorldTravel.render();
     window.ZeldaTraveler.refreshWorldMap();
@@ -104,20 +104,20 @@ try {
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Φωτεινός χάρτης', 'the map toggle switches to the Light World map');
   await page.locator('#worldMapToggle').click();
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
-  await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Death Mountain"]'));
+  await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Skeleton Forest"]'));
   assert.equal(await page.locator('#worldTravelDestinations').isVisible(), false, 'the destination catalogue stays hidden above the map');
   assert.equal(await page.locator('.world-travel-controls').isVisible(), false, 'the manual route controls stay hidden');
   assert.equal(await page.locator('[data-map-anchor="Pyramid Shop"]').count(), 0, 'locations without verified map anchors are not invented');
-  await page.locator('[data-map-anchor="Death Mountain"]').click();
+  await page.locator('[data-map-anchor="Skeleton Forest"]').click();
   assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'tapping a map region opens travel confirmation');
-  assert.match(await page.locator('#mapTravelConfirmation').textContent(), /Death Mountain/);
+  assert.match(await page.locator('#mapTravelConfirmation').textContent(), /Skeleton Forest/);
   await page.locator('#mapTravelConfirmation [data-map-travel-cancel]').click();
   assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'))).route ?? null, null, 'NO cancels the route');
-  await page.locator('[data-map-anchor="Death Mountain"]').click();
+  await page.locator('[data-map-anchor="Skeleton Forest"]').click();
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
   await page.waitForFunction(() => {
     const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-    return state.route?.to === 'Death Mountain';
+    return state.route?.to === 'Skeleton Forest';
   });
 
   await page.reload({ waitUntil: 'domcontentloaded' });
