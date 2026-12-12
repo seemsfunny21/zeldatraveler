@@ -104,5 +104,59 @@
   ],
   "death_return_steps": 100,
   "note": "Enemy identities and currency denominations are canonical SNES elements. Encounter frequency and the simple app combat modifiers are provisional balancing parameters and require playtesting.",
-  "notes": " Pyramid Shop is a route destination; no independently verified map coordinate is supplied."
+  "notes": " Pyramid Shop is a route destination; no independently verified map coordinate is supplied.",
+  "world_location_unlocks": {
+    "Link's House": {
+      "chapter": 1
+    },
+    "Hyrule Castle": {
+      "chapter": 1
+    },
+    "Sanctuary": {
+      "completedChapter": 1
+    },
+    "Kakariko Village": {
+      "chapter": 2
+    },
+    "Eastern Hyrule": {
+      "chapter": 2
+    },
+    "Desert of Mystery": {
+      "chapter": 3
+    },
+    "Death Mountain": {
+      "chapter": 4
+    },
+    "Lost Woods": {
+      "chapter": 5
+    },
+    "Dark World": {
+      "chapter": 7
+    },
+    "Palace of Darkness": {
+      "chapter": 7
+    },
+    "Great Swamp": {
+      "chapter": 8
+    },
+    "Skull Woods": {
+      "chapter": 9
+    },
+    "Village of Outcasts": {
+      "chapter": 10
+    },
+    "Pyramid Shop": {
+      "chapter": 7
+    },
+    "Ice Palace": {
+      "chapter": 11
+    },
+    "Misery Mire": {
+      "chapter": 12
+    },
+    "Ganon's Tower": {
+      "chapter": 14
+    }
+  },
+  "unlock_rules_note": "A destination becomes available when its story chapter is reached. Sanctuary is available after chapter 1 is completed. These are application progression gates, not changes to canonical story content."
 }

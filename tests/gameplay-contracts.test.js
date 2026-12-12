@@ -17,14 +17,19 @@ test('every shop can be reached from a configured travel destination', () => {
   }
 });
 
-test('every configured travel destination is selectable in the map UI', () => {
+test('travel destinations are rendered as cards and gated by story progression', () => {
   const travel = json('data/travel_encounters_v1.json');
   const html = read('index.html');
-  const selector = html.match(/<select id="worldTravelDestination"[\s\S]*?<\/select>/);
-  assert.ok(selector, 'Travel destination selector exists');
+  const source = read('js/world-travel.js');
+  assert.match(html, /id="worldTravelDestinations"/);
+  assert.match(html, /id="worldTravelDestination"[^>]*hidden/);
   for (const location of travel.world_locations) {
-    assert.ok(selector[0].includes(`value="${location}"`), `Missing destination option: ${location}`);
+    assert.ok(Object.hasOwn(travel.world_location_unlocks, location), `Missing progression rule: ${location}`);
   }
+  assert.match(source, /function destinationUnlocked\(destination\)/);
+  assert.match(source, /data-world-destination/);
+  assert.match(source, /if\(!destinationUnlocked\(destination\)\)/);
+  assert.equal(travel.world_location_unlocks['Death Mountain'].chapter, 4, 'Death Mountain is not available at the start of the adventure');
 });
 
 test('unverified legacy map percentages are not presented as canonical coordinates', () => {
@@ -830,4 +835,23 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   assert.doesNotMatch(styles,/#41663b|#24482c|#15341f/);
   assert.match(bonus,/daily-bonus-milestone style-01/);
   assert.match(html,/daily-bonus-extra-progress style-01/);
+});
+
+test('regional shop rendering supports every shop at the current location', () => {
+  const source = read('js/town-services.js');
+  assert.match(source, /function shopsForLocation\(\)/);
+  assert.match(source, /filter\(shop=>shop\.locations\.includes\(location\)\)/);
+  assert.match(source, /shops\.map\(shop=>/);
+  assert.match(source, /data-buy-shop=/);
+  assert.match(source, /buy\(button\.dataset\.buyShop,button\.dataset\.buyWare\)/);
+});
+
+test('the Hyrule travel and equipment headings use Style 01', () => {
+  const html = read('index.html');
+  const equipment = read('js/equipment-system.js');
+  const css = read('style.css');
+  assert.match(html, /class="world-travel-heading style-01"/);
+  assert.match(equipment, /equipment-panel-title style-01/);
+  assert.match(css, /world-travel-heading\.style-01/);
+  assert.match(css, /equipment-panel-title\.style-01/);
 });

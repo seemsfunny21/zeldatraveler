@@ -72,7 +72,23 @@ try {
   assert.equal(await selectedMissionSection.locator('[data-clear-story-choice]').count(), 0, 'the mission UI does not add an unrequested change-selection button');
 
   await page.locator('.nav-btn[data-tab="map"]').click();
-  await page.locator('#worldTravelDestination').selectOption('Pyramid Shop');
+  await page.waitForFunction(() => !!document.querySelector('[data-world-destination="Death Mountain"]'), { timeout: 10000 });
+  assert.equal(await page.locator('[data-world-destination="Death Mountain"]').isDisabled(), true, 'Death Mountain remains locked in the opening chapter');
+  assert.equal(await page.locator('[data-world-destination="Pyramid Shop"]').isDisabled(), true, 'Dark World shops remain locked in the opening chapter');
+  await page.evaluate(() => {
+    for (const chapter of [1, 2, 3, 4, 5, 6]) completedChapters.add(chapter);
+    localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
+    const chapterSevenIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 7);
+    if (chapterSevenIndex < 0) throw new Error('Chapter 7 is missing from the quest data');
+    activeQuestIndex = chapterSevenIndex;
+    window.ZeldaWorldTravel.render();
+  });
+  const progressionReminderLater = page.locator('#sideQuestReminderLater');
+  if (await progressionReminderLater.isVisible()) await progressionReminderLater.click();
+  await page.evaluate(() => window.ZeldaSideQuestReminders?.setState({ nextEligibleAt: new Date(Date.now() + 86400000).toISOString() }));
+  await page.locator('.nav-btn[data-tab="map"]').click();
+  await page.waitForFunction(() => !document.querySelector('[data-world-destination="Pyramid Shop"]')?.disabled);
+  await page.locator('[data-world-destination="Pyramid Shop"]').click();
   await page.locator('#worldTravelStart').click();
   await page.waitForFunction(() => {
     const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
@@ -91,6 +107,9 @@ try {
   const arrived = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
   assert.equal(arrived.location, 'Pyramid Shop', 'route completion moves Link to the selected shop');
   assert.equal(arrived.route, null, 'completed route is cleared');
+  const afterTravelReminderLater = page.locator('#sideQuestReminderLater');
+  if (await afterTravelReminderLater.isVisible()) await afterTravelReminderLater.click();
+  await page.evaluate(() => window.ZeldaSideQuestReminders?.setState({ nextEligibleAt: new Date(Date.now() + 86400000).toISOString() }));
 
   await page.locator('.nav-btn[data-tab="items"]').click();
   await page.waitForFunction(() => document.getElementById('townServicesPanel')?.textContent.includes('Απομονωμένο κατάστημα Pyramid'));
@@ -146,6 +165,7 @@ try {
 
   // Exercise the advisory popup without mutating actual quest progress.
   await page.evaluate(() => {
+    window.ZeldaSideQuestReminders.setState({});
     window.ZeldaTraveler.getSideQuestReminderContext = () => ({
       ready: true,
       storyReady: true,
