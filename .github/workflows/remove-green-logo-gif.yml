@@ -7,6 +7,9 @@ on:
     paths:
       - "scripts/remove_green_from_logo_gif.py"
       - ".github/workflows/remove-green-logo-gif.yml"
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: write
