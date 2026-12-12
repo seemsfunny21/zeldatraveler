@@ -469,3 +469,54 @@
 #tab-missions .mission-chapter .mission-section .mission-section-locked small {
   color:var(--style-01-text) !important;
 }
+
+
+/* EXACT STYLE 01 MATCH — numbered mission sections use the identical wood gradient,
+   gold frame and typography as the established Style 01 cards. Keep this final so
+   legacy current/complete/locked parchment rules cannot recolor sections 1.1–1.6. */
+#tab-missions .mission-chapter .mission-section,
+#tab-missions details.mission-section,
+#tab-missions .mission-section.is-locked {
+  background:var(--style-01-background) !important;
+  border:2.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+#tab-missions .mission-chapter .mission-section > summary,
+#tab-missions .mission-chapter .mission-section.is-current > summary,
+#tab-missions .mission-chapter .mission-section.is-complete > summary,
+#tab-missions .mission-chapter .mission-section.is-locked > summary {
+  background:var(--style-01-background) !important;
+  color:var(--style-01-text) !important;
+  border:0 !important;
+  border-bottom:1px solid rgba(200,150,62,.58) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.7) !important;
+}
+#tab-missions .mission-chapter .mission-section > summary .mission-section-heading {
+  color:var(--style-01-text) !important;
+}
+#tab-missions .mission-chapter .mission-section > summary .mission-section-status {
+  color:#f0d17b !important;
+}
+#tab-missions .mission-chapter .mission-section .mission-section-content,
+#tab-missions .mission-chapter .mission-section > .mission-section-content,
+#tab-missions .mission-chapter .mission-section .mission-section-locked,
+#tab-missions .mission-chapter .mission-section.is-locked .mission-section-locked {
+  background:var(--style-01-background) !important;
+  color:var(--style-01-text) !important;
+  border-color:rgba(200,150,62,.48) !important;
+  box-shadow:none !important;
+}
+#tab-missions .mission-chapter .mission-section .mission-section-story,
+#tab-missions .mission-chapter .mission-section .mission-section-content p,
+#tab-missions .mission-chapter .mission-section .mission-section-content span,
+#tab-missions .mission-chapter .mission-section .mission-section-content strong,
+#tab-missions .mission-chapter .mission-section .mission-section-locked strong {
+  color:var(--style-01-text) !important;
+}
+#tab-missions .mission-chapter .mission-section .mission-section-foot,
+#tab-missions .mission-chapter .mission-section .mission-section-content small,
+#tab-missions .mission-chapter .mission-section .mission-section-locked small {
+  color:var(--style-01-muted-text) !important;
+}
