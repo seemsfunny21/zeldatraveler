@@ -932,5 +932,5 @@ test('inventory item list cards use the shared Style 01 palette without changing
   assert.ok(styles.includes('#tab-items .inventory-item-card .inventory-item-name'));
   assert.ok(styles.includes('#tab-items .inventory-item-card .inventory-item-state'));
   assert.ok(styles.includes('INVENTORY ITEM LIST — apply the shared Style 01 walnut-and-gold card treatment'));
-  assert.ok(styles.includes('#tab-items #inventoryArtBoard'));
+  assert.ok(!styles.includes('#tab-items #inventoryArtBoard'), 'the pixel-reveal artwork must remain untouched by the inventory card styling');
 });
