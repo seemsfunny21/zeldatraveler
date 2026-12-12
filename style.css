@@ -6347,12 +6347,12 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 }
 @keyframes ztBootRunnerInsideFrame{
   0%{left:0;transform:translateY(-50%)}
-  100%{left:calc(100% - 125px);transform:translateY(-50%)}
+  100%{left:calc(100% - 103px);transform:translateY(-50%)}
 }
 @media(prefers-reduced-motion:reduce){
   .zt-boot-card .zt-boot-track .zt-boot-runner{
     animation:none!important;
-    left:calc(100% - 125px)!important;
+    left:calc(100% - 103px)!important;
     transform:translateY(-50%)!important;
   }
 }
