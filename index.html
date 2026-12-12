@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./account-ui.css?v=42">
   <link rel="stylesheet" href="./sidequest-reminders.css?v=1">
   <link rel="stylesheet" href="./design-styles.css?v=3">
-  <link rel="stylesheet" href="./style-preview.css?v=5">
+  <link rel="stylesheet" href="./style-preview.css?v=6">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
@@ -74,8 +74,9 @@
     </div>
     <div class="world-travel-progress" id="worldTravelProgress" hidden></div>
     <div class="travel-encounter-card" id="travelEncounterCard" hidden aria-live="polite">
-      <h4 id="travelEncounterTitle">ΕΧΘΡΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ</h4><p id="travelEncounterText"></p>
-      <div class="travel-encounter-actions"><button type="button" id="travelFightBtn">ΑΝΤΙΜΕΤΩΠΙΣΗ</button><button type="button" id="travelBombBtn">ΧΡΗΣΗ ΒΟΜΒΑΣ</button><button type="button" id="travelArrowBtn">ΧΡΗΣΗ ΒΕΛΟΥΣ</button><button type="button" id="travelBeeBtn">ΑΠΕΛΕΥΘΕΡΩΣΗ ΜΕΛΙΣΣΑΣ</button><button type="button" id="travelGoldenBeeBtn">ΑΠΕΛΕΥΘΕΡΩΣΗ GOLDEN BEE</button><button type="button" id="travelMagicBtn">ΧΡΗΣΗ ΜΑΓΙΚΟΥ ΟΠΛΟΥ</button><button type="button" id="travelRetreatBtn">ΥΠΟΧΩΡΗΣΗ</button></div>
+      <h4 id="travelEncounterTitle">ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ</h4><p id="travelEncounterText"></p>
+      <div class="travel-encounter-actions" id="travelEncounterActions"><button type="button" id="travelFightBtn">ΕΠΙΘΕΣΗ</button><button type="button" id="travelBombBtn">ΧΡΗΣΗ ΒΟΜΒΑΣ</button><button type="button" id="travelArrowBtn">ΧΡΗΣΗ ΒΕΛΟΥΣ</button><button type="button" id="travelBeeBtn">ΑΠΕΛΕΥΘΕΡΩΣΗ ΜΕΛΙΣΣΑΣ</button><button type="button" id="travelGoldenBeeBtn">ΑΠΕΛΕΥΘΕΡΩΣΗ GOLDEN BEE</button><button type="button" id="travelMagicBtn">ΧΡΗΣΗ ΜΑΓΙΚΟΥ ΟΠΛΟΥ</button><button type="button" id="travelRetreatBtn">ΥΠΟΧΩΡΗΣΗ</button></div>
+      <button type="button" id="travelEncounterContinueBtn" hidden>ΣΥΝΕΧΕΙΑ</button>
       <p id="travelEncounterResult" role="status"></p>
     </div>
   </section>
@@ -397,7 +398,6 @@
           </div>
         </div>
         <div class="reader-preview-wrap">
-          <div class="reader-preview-top"><span></span><span>✧</span></div>
           <article class="reader-preview-page">
             <h4>Μια νύχτα στο Hyrule</h4>
             <p class="reader-preview-content">Η βροχή χτυπούσε απαλά τη στέγη του μικρού σπιτιού, όταν ο Link άνοιξε τα μάτια του. Έξω, οι αστραπές φώτιζαν για μια στιγμή τα βουνά και τα δέντρα. Τότε, μια αχνή φωνή ακούστηκε μέσα στη νύχτα, σαν να ερχόταν από πολύ μακριά. Η Zelda ζητούσε βοήθεια και ο Link κατάλαβε πως αυτή δεν θα ήταν μια συνηθισμένη νύχτα.</p>
@@ -512,7 +512,7 @@
 <script src="./js/equipment-system.js?v=3"></script>
 <script src="./js/daily-bonus.js?v=1"></script>
 <script src="./js/town-services.js?v=4"></script>
-<script src="./js/world-travel.js?v=3"></script>
+<script src="./js/world-travel.js?v=4"></script>
 <script src="./js/world-map-nodes.js?v=5"></script>
 
 <script id="zt-register-wizard-script" src="./js/register-wizard.js"></script>
