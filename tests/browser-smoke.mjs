@@ -72,7 +72,14 @@ try {
   assert.equal(await selectedMissionSection.locator('[data-clear-story-choice]').count(), 0, 'the mission UI does not add an unrequested change-selection button');
 
   await page.locator('.nav-btn[data-tab="map"]').click();
-  await page.locator('#worldTravelDestination').selectOption('Pyramid Shop');
+  assert.equal(await page.locator('[data-world-destination="Death Mountain"]').isDisabled(), true, 'Death Mountain remains locked in the opening chapter');
+  assert.equal(await page.locator('[data-world-destination="Pyramid Shop"]').isDisabled(), true, 'Dark World shops remain locked in the opening chapter');
+  await page.evaluate(() => localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([1, 2, 3, 4, 5, 6])));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  await page.locator('.nav-btn[data-tab="map"]').click();
+  await page.waitForFunction(() => !document.querySelector('[data-world-destination="Pyramid Shop"]')?.disabled);
+  await page.locator('[data-world-destination="Pyramid Shop"]').click();
   await page.locator('#worldTravelStart').click();
   await page.waitForFunction(() => {
     const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
