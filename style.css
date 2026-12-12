@@ -6345,3 +6345,17 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   transform:translateY(-50%)!important;
   pointer-events:none!important;
 }
+
+
+/* Guided map location picker */
+.map-location-options{display:grid;gap:10px;max-height:min(48vh,420px);overflow:auto;margin:14px 0;padding:2px}
+.map-location-choice{display:block;width:100%;text-align:left;padding:12px 14px;border:1px solid rgba(218,180,92,.42);border-radius:12px;background:rgba(28,20,13,.82);color:#f5e7c4;font:inherit;cursor:pointer}
+.map-location-choice strong,.map-location-choice span,.map-location-choice small{display:block}
+.map-location-choice span,.map-location-choice small{margin-top:6px;color:#d9c9a5;font-size:.88em}
+.map-location-choice ul{margin:8px 0 0;padding-left:18px;color:#e8d8b7;font-size:.86em}
+.map-location-choice li{margin:5px 0}
+.map-location-choice li span{display:inline;color:#f0c66c;font-weight:700}
+.map-location-choice.is-selected{border-color:#f0c66c;box-shadow:0 0 0 1px rgba(240,198,108,.38),0 0 16px rgba(210,160,65,.16)}
+.map-location-choice:disabled{opacity:.55;cursor:not-allowed}
+.map-location-empty,.map-location-feedback{color:#e8d8b7;font-size:.9em}
+.town-shop-section.map-shop-highlight{outline:2px solid #e8c46b;outline-offset:4px;border-radius:12px}
