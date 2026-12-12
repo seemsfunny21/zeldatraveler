@@ -59,26 +59,36 @@ try {
   assert.ok(firstStoryTitle.trim(), 'the first story section renders a title');
   await page.waitForFunction(() => document.querySelectorAll('#dailyBonusMilestones .daily-bonus-milestone').length === 4, { timeout: 10000 });
   assert.equal(await page.locator('#dailyBonusExtraProgress').textContent(), '0 / 2.000', 'the extra-step counter starts at zero');
-  assert.equal(await page.locator('#tab-chronicle #storyChoicesPanel').count(), 0, 'interactive choices are no longer embedded in the story reader');
-  assert.equal(await page.locator('#storyChoicesOpenMissions').isVisible(), true, 'the story reader points the player to missions');
-  await page.locator('#storyChoicesOpenMissions').click();
-  assert.equal(await page.locator('#tab-missions').isVisible(), true, 'the story choice link opens the missions tab');
-  const currentMissionSection = page.locator('#mainMissionList .mission-section.is-current');
-  await currentMissionSection.locator('summary').click();
-  const firstChoices = currentMissionSection.locator('.story-choice-btn');
-  assert.equal(await firstChoices.count(), 2, 'the current mission section exposes exactly two story directions');
-  const selectedSceneId = await firstChoices.first().getAttribute('data-story-scene');
-  assert.ok(selectedSceneId, 'story direction is linked to its exact story section');
-  const selectedMissionSection = page.locator('#mission-section-' + selectedSceneId);
+  assert.equal(await page.locator('#tab-map #dailyBonusPanel').count(), 1, 'the daily extra-step rewards are shown on the Map');
+  await page.evaluate(() => {
+    storySceneSteps = 5000;
+    renderStoryScene();
+  });
+  const firstChoices = page.locator('#tab-chronicle #storyChoicesPanel .story-choice-btn');
+  await firstChoices.first().waitFor({ state: 'visible' });
+  assert.equal(await firstChoices.count(), 2, 'the Chronicle exposes exactly two story directions when the section is ready');
+  const firstStoryIndex = await page.evaluate(() => storySceneIndex);
   await firstChoices.first().click();
-  assert.equal(await page.locator('#storyChoiceConfirmOverlay').isVisible(), true, 'choosing a story option opens confirmation');
-  await page.locator('#storyChoiceConfirmYes').click();
+  await page.waitForFunction(index => storySceneIndex === index + 1, firstStoryIndex);
   const savedChoiceCount = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zeldaTravelerStoryChoices') || '{}')).length);
-  assert.equal(savedChoiceCount, 1, 'confirming a choice persists it');
-  assert.equal(await page.locator('#storyNextBtn').isDisabled(), true, 'a choice alone cannot bypass the step requirement');
-  assert.equal(await selectedMissionSection.locator('.story-choice-btn').count(), 0, 'the two route options are hidden in the section whose choice was confirmed');
-  assert.equal(await selectedMissionSection.locator('.selected-route').count(), 1, 'the selected route is shown on its own in that same section');
-  assert.equal(await selectedMissionSection.locator('[data-clear-story-choice]').count(), 0, 'the mission UI does not add an unrequested change-selection button');
+  assert.equal(savedChoiceCount, 1, 'one tap records the selected story direction');
+  assert.equal(await page.locator('#storyChoiceConfirmOverlay').isVisible(), false, 'the choice does not require a second confirmation tap');
+  assert.notEqual((await page.locator('#storySceneTitle').textContent()).trim(), firstStoryTitle.trim(), 'choosing an action automatically opens the next story section');
+  await page.evaluate(() => {
+    storySceneIndex = 0;
+    storySceneSteps = 0;
+    storyChoiceSelections = {};
+    currentAdventureLocation = "Link's House";
+    worldTravelState.isFreeRoam = false;
+    worldTravelState.location = "";
+    worldTravelState.route = null;
+    localStorage.setItem('zeldaTravelerStorySceneIndex', '0');
+    localStorage.setItem('zeldaTravelerStorySceneSteps', '0');
+    localStorage.setItem('zeldaTravelerStoryChoices', '{}');
+    localStorage.setItem('zeldaTravelerCurrentLocation', "Link's House");
+    localStorage.setItem('zeldaTravelerWorldTravelV1', JSON.stringify(worldTravelState));
+    renderStoryScene();
+  });
 
   await page.locator('.nav-btn[data-tab="map"]').click();
   await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Hyrule Castle"]'));
@@ -134,7 +144,7 @@ try {
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'light');
 
   await page.locator('[data-map-anchor="Hyrule Castle"]').click();
-  assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'tapping a map region opens travel confirmation');
+  assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'tapping a map region opens the guided location explorer');
   assert.match(await page.locator('#mapTravelConfirmation').textContent(), /Hyrule Castle/);
   await page.locator('#mapTravelConfirmation [data-map-travel-cancel]').click();
   assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'))).route ?? null, null, 'NO cancels the route');
