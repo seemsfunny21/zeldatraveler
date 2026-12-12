@@ -72,9 +72,9 @@ try {
   const swordCard = inventoryAuditPage.locator('.inventory-item-card').filter({ hasText: /^Sword/ });
   const shieldCard = inventoryAuditPage.locator('.inventory-item-card').filter({ hasText: /^Shield/ });
   assert.equal(await swordCard.locator('img').getAttribute('src'), './assets/40_shield.png', 'the sword slot uses the sword artwork');
-  assert.equal(await shieldCard.locator('img').getAttribute('src'), './assets/41_tunic.png', 'the shield slot uses the shield artwork');
+  assert.equal(await shieldCard.locator('img').getAttribute('src'), './assets/39_sword.png', 'the shield slot uses the shield artwork');
   const tunicCard = inventoryAuditPage.locator('.inventory-item-card').filter({ hasText: /^Tunic/ });
-  assert.equal(await tunicCard.locator('img').getAttribute('src'), './assets/39_sword.png', 'the green tunic slot uses the green tunic artwork');
+  assert.equal(await tunicCard.locator('img').getAttribute('src'), './assets/41_tunic.png', 'the green tunic slot uses the green tunic artwork');
   for (const [key, expectedTitle, expectedText] of [
     ["Fighter's Sword", 'Σπαθί του Μαχητή', 'πρώτο σπαθί'],
     ["Fighter's Shield", 'Ασπίδα του Μαχητή', 'βασική ασπίδα'],
@@ -198,7 +198,7 @@ try {
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
   const villageExplorerText = await page.locator('#mapTravelConfirmation').textContent();
   assert.match(villageExplorerText, /Κατάστημα/, 'the location explorer lists shops at Kakariko');
-  assert.match(villageExplorerText, /ΥΠΟΑΠΟΣΤΟΛΕΣ/, 'the location explorer groups optional side quests at Kakariko');
+  assert.match(villageExplorerText, /ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ/, 'the location explorer groups optional side quests at Kakariko');
   const mapDialogBox = await page.locator('#mapTravelConfirmation').boundingBox();
   assert.ok(Math.abs((mapDialogBox.y + mapDialogBox.height / 2) - 422) < 18, 'the map location dialog is centered in the mobile viewport');
   await page.locator('#mapTravelConfirmation [data-map-travel-cancel]').click();
