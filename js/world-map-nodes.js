@@ -5,6 +5,7 @@
  const image=()=>document.getElementById("worldMapImage");
  const mapToggle=()=>document.getElementById("worldMapToggle");
  const destinationCard=name=>Array.from(document.querySelectorAll("#worldTravelDestinations [data-world-destination]")).find(node=>node.dataset.worldDestination===name);
+ const escapeText=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
  function activeWorld(){return image()?.dataset.world==="dark"?"dark":"light";}
  function syncMapToggle(){
   const button=mapToggle();
@@ -76,6 +77,7 @@
      dialog.querySelectorAll("[data-map-location-choice]").forEach(node=>node.classList.toggle("is-selected",node===option));
      dialog.dataset.selectionType=option.dataset.type||"explore";
      dialog.dataset.selectionId=option.dataset.id||"";
+     dialog.dataset.sidequestType=option.dataset.sidequestType||"";
      const move=dialog.querySelector("[data-map-travel-confirm]");
      if(move)move.disabled=false;
      return;
