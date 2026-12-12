@@ -825,8 +825,8 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   const html=read('index.html');
   const styles=read('design-styles.css');
   const bonus=read('js/daily-bonus.js');
-  assert.match(html,/design-styles\.css\?v=5/);
-  assert.ok(html.indexOf('design-styles.css?v=5')>html.indexOf('sidequest-reminders.css'));
+  assert.match(html,/design-styles\.css\?v=6/);
+  assert.ok(html.indexOf('design-styles.css?v=6')>html.indexOf('sidequest-reminders.css'));
   assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
   assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
   assert.match(styles,/--style-01-border: #c8963e/);
@@ -869,4 +869,31 @@ test('all Missions progress and quest cards use the Style 01 palette', () => {
     assert.ok(styles.includes(selector), 'Missing Style 01 mission panel selector: '+selector);
   }
   assert.match(styles, /#tab-missions[\s\S]*?background:var\(--style-01-background\) !important/);
+});
+
+
+test('every visible Missions title and content panel receives complete Style 01 treatment', () => {
+  const html = read('index.html');
+  const styles = read('design-styles.css');
+  const quests = read('js/quests-inventory.js');
+  const bonus = read('js/daily-bonus.js');
+  for (const selector of [
+    '#tab-missions .mission-box',
+    '#tab-missions .mission-box .mission-text strong',
+    '#tab-missions .daily-bonus-extra-head',
+    '#tab-missions .daily-bonus-milestone',
+    '#tab-missions .mission-chapter > summary',
+    '#tab-missions .mission-section > summary',
+    '#tab-missions .mission-section-content',
+    '#tab-missions .mission-section-locked'
+  ]) {
+    assert.ok(styles.includes(selector), 'Missing complete Style 01 selector: '+selector);
+  }
+  assert.match(quests, /class="mission-chapter/);
+  assert.match(quests, /class="mission-section/);
+  assert.match(quests, /mission-section-heading/);
+  assert.match(bonus, /daily-bonus-milestone style-01/);
+  assert.match(html, /daily-bonus-extra-progress style-01/);
+  assert.match(styles, /#tab-missions \.mission-chapter > summary[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(styles, /#tab-missions \.mission-section > summary[\s\S]*?background:var\(--style-01-background\) !important/);
 });
