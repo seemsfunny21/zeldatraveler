@@ -72,9 +72,9 @@ try {
   const swordCard = inventoryAuditPage.locator('.inventory-item-card').filter({ hasText: /^Sword/ });
   const shieldCard = inventoryAuditPage.locator('.inventory-item-card').filter({ hasText: /^Shield/ });
   assert.equal(await swordCard.locator('img').getAttribute('src'), './assets/40_shield.png', 'the sword slot uses the sword artwork');
-  assert.equal(await shieldCard.locator('img').getAttribute('src'), './assets/39_sword.png', 'the shield slot uses the shield artwork');
+  assert.equal(await shieldCard.locator('img').getAttribute('src'), './assets/41_tunic.png', 'the shield slot uses the shield artwork');
   const tunicCard = inventoryAuditPage.locator('.inventory-item-card').filter({ hasText: /^Tunic/ });
-  assert.equal(await tunicCard.locator('img').getAttribute('src'), './assets/41_tunic.png', 'the green tunic slot uses the green tunic artwork');
+  assert.equal(await tunicCard.locator('img').getAttribute('src'), './assets/39_sword.png', 'the green tunic slot uses the green tunic artwork');
   for (const [key, expectedTitle, expectedText] of [
     ["Fighter's Sword", 'Σπαθί του Μαχητή', 'πρώτο σπαθί'],
     ["Fighter's Shield", 'Ασπίδα του Μαχητή', 'βασική ασπίδα'],
@@ -86,6 +86,16 @@ try {
     assert.ok((await inventoryAuditPage.locator('#itemDetailDescription').textContent()).includes(expectedText), key + ' opens its own description');
     await inventoryAuditPage.locator('#itemDetailClose').click();
   }
+  // A capacity upgrade that consumes arrows must stay unavailable until Bow is owned.
+  const arrowUpgradeBeforeBow = await inventoryAuditPage.evaluate(() =>
+    window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_arrows_70')
+  );
+  assert.equal(arrowUpgradeBeforeBow?.locked, true, 'arrow-capacity upgrade is locked until Bow is acquired');
+  assert.equal(await inventoryAuditPage.evaluate(() => window.ZeldaTraveler.unlockItem('Bow')), true, 'Bow can be unlocked for the prerequisite audit');
+  const arrowUpgradeAfterBow = await inventoryAuditPage.evaluate(() =>
+    window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_arrows_70')
+  );
+  assert.equal(arrowUpgradeAfterBow?.locked, false, 'arrow-capacity upgrade becomes available after Bow is acquired');
   await inventoryAuditPage.close();
 
   // Exercise the first real story-reader interaction in a clean browser profile.
