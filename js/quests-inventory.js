@@ -135,7 +135,7 @@
     if(!slot)return "";
     const [,x,y,w,h]=slot;
     const px=x/Math.max(1,100-w)*100, py=y/Math.max(1,100-h)*100;
-    return ' style="background-image:url(./assets/inventory_pixel.jpg);background-size:'+((56500/w).toFixed(2))+'% '+((35100/h).toFixed(2))+'%;background-position:'+px.toFixed(2)+'% '+py.toFixed(2)+'%"';
+    return ' style="background-image:url(./assets/inventory_pixel.jpg);background-size:'+((10000/w).toFixed(2))+'% '+((10000/h).toFixed(2))+'%;background-position:'+px.toFixed(2)+'% '+py.toFixed(2)+'%"';
   }
   function renderInventoryArtLights(){
     const layer=document.getElementById("inventoryArtLights");
