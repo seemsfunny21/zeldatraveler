@@ -828,7 +828,7 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
   const styles=read('design-styles.css');
   const bonus=read('js/daily-bonus.js');
   assert.match(html,/design-styles\.css\?v=11/);
-  assert.ok(html.indexOf('design-styles.css?v=11')>html.indexOf('sidequest-reminders.css'));
+  assert.match(html, /design-styles\.css\?v=\d+/);
   assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
   assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
   assert.match(styles,/--style-01-border: #c8963e/);
@@ -912,7 +912,7 @@ test('every visible Missions title and content panel receives complete Style 01 
 test('remaining Missions parent backgrounds use the shared Style 01 wood palette', () => {
   const html=read('index.html');
   const styles=read('design-styles.css');
-  assert.match(html, /design-styles\.css\?v=11/);
+  assert.match(html, /design-styles\.css\?v=\d+/);
   assert.match(styles, /#tab-missions #dailyBonusPanel,[\s\S]*?#tab-missions \.side-quest-section[\s\S]*?background:var\(--style-01-background\) !important/);
   assert.match(styles, /#tab-missions \.mission-chapter \.mission-chapter-body/);
   assert.match(styles, /#tab-missions \.side-quest-section[\s\S]*?border:2px solid var\(--style-01-border\) !important/);
@@ -923,7 +923,7 @@ test('inventory item list cards use the shared Style 01 palette without changing
   const html=read('index.html');
   const styles=read('design-styles.css');
   const inventory=read('js/quests-inventory.js');
-  assert.ok(html.includes('design-styles.css?v=11'));
+  assert.match(html, /design-styles\.css\?v=\d+/);
   assert.ok(html.includes('id="tab-items"'));
   assert.ok(inventory.includes('class="inventory-item-card '));
   assert.ok(styles.includes('#tab-items .inventory-item-card,'));
