@@ -5797,3 +5797,67 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   color:#f3e2b6!important;
   font:600 15px/1.45 'EB Garamond',Georgia,serif!important;
 }
+
+
+/* Missions route choices: keep options in their own section and place the reward inside the same Style 01 card. */
+#tab-missions #storyChoicesPanel{display:none!important}
+#tab-missions .mission-choice-list{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:8px!important;
+}
+#tab-missions .mission-choice-list>span{
+  display:block!important;
+  color:#f0d48a!important;
+  font:800 12px/1.35 'Cinzel',Georgia,serif!important;
+  text-align:center!important;
+  letter-spacing:.04em!important;
+}
+#tab-missions .mission-choice-options{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:7px!important;
+}
+#tab-missions .mission-choice-options .story-choice-btn{
+  display:flex!important;
+  align-items:center!important;
+  gap:9px!important;
+  width:100%!important;
+  min-height:44px!important;
+  padding:10px 12px!important;
+  border:1.5px solid #c8963e!important;
+  border-radius:9px!important;
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)!important;
+  color:#fff6df!important;
+  font:700 14px/1.35 'EB Garamond',Georgia,serif!important;
+  text-align:left!important;
+  box-shadow:0 4px 10px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,245,205,.14)!important;
+}
+#tab-missions .mission-choice-options .story-choice-btn .story-choice-mark{
+  flex:0 0 auto!important;
+  color:#f5d77d!important;
+}
+#tab-missions .mission-choice-reward{
+  display:block!important;
+  width:100%!important;
+  margin:2px 0 0!important;
+  padding-top:8px!important;
+  border-top:1px solid rgba(200,150,62,.55)!important;
+  color:#ffe49a!important;
+  font:700 13px/1.4 'Cinzel',Georgia,serif!important;
+  text-align:center!important;
+}
+#tab-missions .mission-choice-actions{
+  display:flex!important;
+  justify-content:center!important;
+  width:100%!important;
+  margin-top:2px!important;
+}
+#tab-missions .mission-choice-actions button{
+  padding:7px 12px!important;
+  border:1px solid #c8963e!important;
+  border-radius:7px!important;
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)!important;
+  color:#fff0c8!important;
+  font:700 11px/1.3 'Cinzel',Georgia,serif!important;
+}
