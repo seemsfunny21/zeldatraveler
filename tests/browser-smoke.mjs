@@ -144,6 +144,12 @@ try {
   await page.locator('#worldMapToggle').click();
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'light');
 
+  await page.evaluate(() => {
+    completedChapters.add(1);
+    localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
+    window.ZeldaWorldTravel.render();
+  });
+  await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({ state: 'visible' });
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
   const villageExplorerText = await page.locator('#mapTravelConfirmation').textContent();
   assert.match(villageExplorerText, /Κατάστημα/, 'the location explorer lists shops at Kakariko');
