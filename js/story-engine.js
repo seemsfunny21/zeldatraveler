@@ -214,6 +214,12 @@
     if(!chapterScenes.length) return;
     storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
     const scene=chapterScenes[storySceneIndex];
+    if(scene&&(!Array.isArray(scene.choices)||!scene.choices.length)){
+      scene.choices=[
+        {id:"main-route",text:"Ο Link ακολουθεί την κύρια αποστολή."},
+        {id:"careful-exploration",text:"Ο Link εξερευνά προσεκτικά την περιοχή."}
+      ];
+    }
     updateWorldMapForProgress();
     const encounterIds=Array.isArray(scene.boss_ids)&&scene.boss_ids.length?scene.boss_ids:(scene.boss_id?[scene.boss_id]:[]);
     const defeatedBossIds=battleState.defeatedBosses||[];
