@@ -1647,6 +1647,8 @@ button{
 .reader-spacing-relaxed #tab-chronicle .story-choice-btn{line-height:1.8!important}
 .reader-spacing-wide #tab-chronicle .story-narrative,
 .reader-spacing-wide #tab-chronicle .story-choice-btn{line-height:2.05!important}
+.reader-spacing-airy #tab-chronicle .story-narrative,
+.reader-spacing-airy #tab-chronicle .story-choice-btn{line-height:2.25!important}
 .reader-theme-night #tab-chronicle .story-copy{
   padding:15px!important;
   border:1px solid rgba(219,185,112,.25);
@@ -1749,6 +1751,7 @@ button{
 .reader-spacing-normal .reader-preview-content{line-height:1.5}
 .reader-spacing-relaxed .reader-preview-content{line-height:1.8}
 .reader-spacing-wide .reader-preview-content{line-height:2.05}
+.reader-spacing-airy .reader-preview-content{line-height:2.25}
 .reader-theme-night .reader-preview-page{background:linear-gradient(145deg,#182321,#101918);border-color:#657c6e;color:#f1ead8}
 .reader-theme-night .reader-preview-page h4,.reader-theme-night .reader-preview-content,.reader-theme-night .reader-preview-choice,.reader-theme-night .reader-preview-chapter{color:#f1ead8}
 .reader-theme-night .reader-preview-choice{border-color:rgba(219,185,112,.25)}
@@ -6196,3 +6199,12 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 #worldTravelDestinations[hidden],
 #worldTravelDescription[hidden],
 #worldTravelPanel .world-travel-controls[hidden]{display:none!important}
+
+/* Reader writing controls: italic is an independent, persistent preference. */
+.reader-italic #tab-chronicle .story-copy,
+.reader-italic #tab-chronicle .story-copy p,
+.reader-italic #tab-chronicle .story-choices-panel,
+.reader-italic #tab-chronicle .story-choice-btn,
+.reader-italic #tab-settings .reader-preview-content,
+.reader-italic #tab-settings .reader-preview-choice{font-style:italic!important}
+.reader-spacing-airy #tab-settings .reader-preview-content{line-height:2.25!important}
