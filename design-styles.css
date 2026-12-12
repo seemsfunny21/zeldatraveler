@@ -741,3 +741,37 @@ html body #tab-chronicle.tab-view .chapter-access-gate button {
   color:#fff6df !important;
   box-shadow:0 5px 13px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,205,.2) !important;
 }
+
+
+/* CHRONICLE — single continuous Style 01 frame.
+   The story layout wrapper is the sole card; inner story sections remain unboxed
+   so the legacy gold panels do not appear nested inside a second frame. */
+html body #tab-chronicle.tab-view .quest-split.story-only,
+html body #tab-chronicle.tab-view > .quest-banner {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:2.5px solid #c8963e !important;
+  border-radius:9px !important;
+  box-shadow:0 5px 13px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,205,.2) !important;
+}
+html body #tab-chronicle.tab-view .story-scene-card,
+html body #tab-chronicle.tab-view .story-copy,
+html body #tab-chronicle.tab-view .story-chapter-summary,
+html body #tab-chronicle.tab-view .story-objective-panel {
+  background:transparent !important;
+  background-color:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+html body #tab-chronicle.tab-view .story-scene-card,
+html body #tab-chronicle.tab-view .story-copy {
+  padding:8px !important;
+}
+html body #tab-chronicle.tab-view .story-chapter-summary,
+html body #tab-chronicle.tab-view .story-objective-panel {
+  padding:6px 0 !important;
+}
+html body #tab-chronicle.tab-view .story-scene-image {
+  border:1.5px solid #c8963e !important;
+  border-radius:6px !important;
+}
