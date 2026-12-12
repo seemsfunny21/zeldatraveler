@@ -6226,3 +6226,28 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   100%{left:100%;transform:translate(0,-50%)}
 }
 @media(prefers-reduced-motion:reduce){.zt-boot-track .zt-boot-runner{animation:none!important;left:50%;transform:translate(-50%,-50%)!important}}
+
+
+/* FINAL BOOT LOGO: remove the gold loading line and enlarge the running Link sprite. */
+.zt-boot-track{
+  height:42px!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.zt-boot-track>span{display:none!important}
+.zt-boot-track .zt-boot-runner{
+  width:48px!important;
+  height:38px!important;
+  top:50%!important;
+  animation:ztBootRunnerAcross 3s linear infinite!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .zt-boot-track .zt-boot-runner{
+    animation:none!important;
+    left:50%!important;
+    transform:translate(-50%,-50%)!important;
+  }
+}
