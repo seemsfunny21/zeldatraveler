@@ -5861,3 +5861,14 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   color:#fff0c8!important;
   font:700 11px/1.3 'Cinzel',Georgia,serif!important;
 }
+
+
+/* INVENTORY PIXEL — reveal the real source-art objects only after acquisition. */
+#tab-items .inventory-art-board{background:#050505!important}
+#tab-items .inventory-art-board>img{opacity:1!important;filter:none!important;object-fit:fill!important}
+#tab-items .inventory-art-lights{z-index:3}
+#tab-items .inventory-art-mask{position:absolute;display:block;background:#030303;border:1px solid rgba(201,150,62,.12);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.8)}
+#tab-items .inventory-art-light{z-index:2;pointer-events:none}
+#tab-items .inventory-item-art-sprite{background-repeat:no-repeat!important;background-color:#080705!important;image-rendering:pixelated}
+#tab-items .inventory-item-art-hidden{background:#030303!important;border:1px solid rgba(201,150,62,.25)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7)!important}
+#tab-items .inventory-item-card.locked .inventory-item-name{color:#8e7a58!important;filter:none!important}
