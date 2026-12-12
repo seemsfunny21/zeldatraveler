@@ -5922,7 +5922,7 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   width:100%!important;
   max-width:565px!important;
   aspect-ratio:565/347!important;
-  background:#000!important;
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)!important;
   overflow:hidden!important;
 }
 #tab-items #inventoryArtBoard>img{display:none!important;visibility:hidden!important;opacity:0!important}
