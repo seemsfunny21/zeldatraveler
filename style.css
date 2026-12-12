@@ -6228,9 +6228,11 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 @media(prefers-reduced-motion:reduce){.zt-boot-track .zt-boot-runner{animation:none!important;left:50%;transform:translate(-50%,-50%)!important}}
 
 
-/* FINAL BOOT LOGO: remove the gold loading line and enlarge the running Link sprite. */
+/* FINAL BOOT LOGO: keep the card compact while Link fills the frame height. */
 .zt-boot-track{
-  height:42px!important;
+  width:100%!important;
+  height:70px!important;
+  margin:-32.5px 0!important;
   overflow:visible!important;
   border:0!important;
   border-radius:0!important;
@@ -6239,10 +6241,16 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 }
 .zt-boot-track>span{display:none!important}
 .zt-boot-track .zt-boot-runner{
-  width:48px!important;
-  height:38px!important;
+  width:86px!important;
+  height:70px!important;
+  max-width:none!important;
+  max-height:none!important;
   top:50%!important;
   animation:ztBootRunnerAcross 3s linear infinite!important;
+}
+@keyframes ztBootRunnerAcross{
+  0%{left:0;transform:translate(0,-50%)}
+  100%{left:100%;transform:translate(-100%,-50%)}
 }
 @media(prefers-reduced-motion:reduce){
   .zt-boot-track .zt-boot-runner{
