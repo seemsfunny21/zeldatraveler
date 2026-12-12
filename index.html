@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#092017" />
 <title>Zelda Traveler — Step by Step... A Legendary Journey</title>
 
-<link rel="stylesheet" href="./style.css?v=61" />
+<link rel="stylesheet" href="./style.css?v=62" />
 
   <link rel="stylesheet" href="./account-ui.css?v=42">
   <link rel="stylesheet" href="./sidequest-reminders.css?v=1">
@@ -16,7 +16,22 @@
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
   <div class="zt-boot-card">
-    <div class="zt-boot-triforce" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="zt-boot-triforce" aria-hidden="true">
+      <svg viewBox="0 0 120 132" role="presentation" focusable="false">
+        <defs>
+          <linearGradient id="ztCrestGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".48" stop-color="#e4b94f"/><stop offset="1" stop-color="#98651f"/></linearGradient>
+          <linearGradient id="ztCrestGem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe995"/><stop offset="1" stop-color="#bd8529"/></linearGradient>
+        </defs>
+        <path d="M60 5 108 23v39c0 29-19 50-48 64C31 112 12 91 12 62V23Z" fill="#17100a" stroke="url(#ztCrestGold)" stroke-width="3"/>
+        <path d="M60 13 100 28v34c0 24-15 42-40 54C35 104 20 86 20 62V28Z" fill="none" stroke="#8b642c" stroke-width="1.2"/>
+        <path d="M60 23 43 51h34Z" fill="url(#ztCrestGem)" stroke="#fff0b0" stroke-width="1.2"/>
+        <path d="M43 53 26 82h34Z" fill="#dcae43" stroke="#fff0b0" stroke-width="1.2"/>
+        <path d="M77 53 60 82h34Z" fill="#c48b2d" stroke="#fff0b0" stroke-width="1.2"/>
+        <path d="M60 28v49" stroke="#fff4c9" stroke-opacity=".45" stroke-width="1"/>
+        <path d="m60 87 5 8-5 8-5-8Z" fill="#fff0b0"/>
+        <circle cx="60" cy="65" r="48" fill="none" stroke="#e7c56e" stroke-opacity=".22" stroke-width="1"/>
+      </svg>
+    </div>
     <div class="zt-boot-title">ZELDA <span>TRAVELER</span></div>
     <p id="ztBootMessage">Η Hyrule ετοιμάζεται για την περιπέτειά σου…</p>
     <div class="zt-boot-track"><span></span></div>
