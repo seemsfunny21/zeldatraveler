@@ -58,15 +58,18 @@ try {
   await currentMissionSection.locator('summary').click();
   const firstChoices = currentMissionSection.locator('.story-choice-btn');
   assert.equal(await firstChoices.count(), 2, 'the current mission section exposes exactly two story directions');
+  const selectedSceneId = await firstChoices.first().getAttribute('data-story-scene');
+  assert.ok(selectedSceneId, 'story direction is linked to its exact story section');
+  const selectedMissionSection = page.locator('#mission-section-' + selectedSceneId);
   await firstChoices.first().click();
   assert.equal(await page.locator('#storyChoiceConfirmOverlay').isVisible(), true, 'choosing a story option opens confirmation');
   await page.locator('#storyChoiceConfirmYes').click();
   const savedChoiceCount = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zeldaTravelerStoryChoices') || '{}')).length);
   assert.equal(savedChoiceCount, 1, 'confirming a choice persists it');
   assert.equal(await page.locator('#storyNextBtn').isDisabled(), true, 'a choice alone cannot bypass the step requirement');
-  assert.equal(await currentMissionSection.locator('.story-choice-btn').count(), 0, 'the two route options are hidden after a choice is confirmed');
-  assert.equal(await currentMissionSection.locator('.selected-route').count(), 1, 'the selected route is shown on its own');
-  assert.equal(await currentMissionSection.locator('[data-clear-story-choice]').count(), 0, 'the mission UI does not add an unrequested change-selection button');
+  assert.equal(await selectedMissionSection.locator('.story-choice-btn').count(), 0, 'the two route options are hidden in the section whose choice was confirmed');
+  assert.equal(await selectedMissionSection.locator('.selected-route').count(), 1, 'the selected route is shown on its own in that same section');
+  assert.equal(await selectedMissionSection.locator('[data-clear-story-choice]').count(), 0, 'the mission UI does not add an unrequested change-selection button');
 
   await page.locator('.nav-btn[data-tab="map"]').click();
   await page.locator('#worldTravelDestination').selectOption('Pyramid Shop');
