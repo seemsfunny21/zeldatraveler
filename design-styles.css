@@ -127,8 +127,7 @@
   .mission-progress,
   .mission-choice-list,
   .story-choices-panel,
-  .sidequest-group,
-  .sidequest-card,
+  .sidequest-category-frame,
   .side-quest,
   .optional-overview,
   .optional-check-item,
@@ -153,8 +152,7 @@
 #tab-missions :is(
   .mission-chapter,
   .mission-section,
-  .sidequest-group,
-  .sidequest-card,
+  .sidequest-category-frame,
   .side-quest,
   .optional-check-item,
   .daily-bonus-milestone
@@ -170,8 +168,7 @@
   .mission-progress,
   .mission-choice-list,
   .story-choices-panel,
-  .sidequest-group,
-  .sidequest-card,
+  .sidequest-category-frame,
   .side-quest,
   .optional-overview,
   .optional-check-item,
@@ -204,7 +201,7 @@
   color:var(--style-01-muted-text) !important;
 }
 #tab-missions .mission-chapter>summary,
-#tab-missions .sidequest-group>summary,
+#tab-missions .sidequest-category-frame>summary,
 #tab-missions .mission-section>summary {
   background:rgba(0,0,0,.18) !important;
   color:var(--style-01-text) !important;
@@ -914,4 +911,40 @@ html body #tab-map #dailyBonusPanel.style-01 .daily-bonus-milestone.style-01 {
   background:var(--style-01-background)!important;
   border:1.5px solid var(--style-01-border)!important;
   color:var(--style-01-text)!important;
+}
+
+
+/* SIDE QUESTS — one independent Style 01 frame per category.
+   Individual entries remain inside the category frame without nested gold cards. */
+#tab-missions .sidequest-category-frame {
+  display:block;
+  margin:0 0 9px;
+  padding:0;
+  border:2.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  background:var(--style-01-background) !important;
+  box-shadow:var(--style-01-shadow) !important;
+  overflow:hidden;
+}
+#tab-missions .sidequest-category-frame > summary {
+  padding:12px 13px;
+  color:var(--style-01-text) !important;
+}
+#tab-missions .sidequest-category-frame > .sidequest-card {
+  margin:0 10px;
+  padding:10px 3px;
+  border:0;
+  border-top:1px solid rgba(200,150,62,.32);
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:var(--style-01-text) !important;
+}
+#tab-missions .sidequest-category-frame > .sidequest-card :is(strong,p,span,small) {
+  color:var(--style-01-text) !important;
+}
+#tab-missions .sidequest-category-frame > .sidequest-card .sidequest-card-head span,
+#tab-missions .sidequest-category-frame > .sidequest-card .sidequest-travel-note,
+#tab-missions .sidequest-category-frame > .sidequest-card .sidequest-requirements {
+  color:var(--style-01-muted-text) !important;
 }
