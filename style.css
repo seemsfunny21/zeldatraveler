@@ -5771,3 +5771,6 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 #tab-missions #dailyBonusPanel .story-choice-list.single-choice{
   grid-template-columns:minmax(0,1fr)!important;
 }
+
+#tab-missions #dailyBonusPanel .story-choice-list.single-choice .story-choice-btn{cursor:default!important}
+#tab-missions #dailyBonusPanel .story-choice-list.single-choice .story-choice-btn:hover{filter:none!important}
