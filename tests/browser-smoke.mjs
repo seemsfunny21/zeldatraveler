@@ -139,6 +139,8 @@ try {
   );
   await page.evaluate(() => {
     const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+    // Keep this deterministic: a random encounter after arrival disables every map destination.
+    Math.random = () => 0.99;
     if (state.route) {
       const date = state.route.startedDate;
       const baseline = Number(state.lastProcessedByDate?.[date] || 0);
