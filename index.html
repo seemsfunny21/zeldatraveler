@@ -136,6 +136,21 @@
     </section>
   </section>
 
+      <section class="daily-bonus-panel" id="dailyBonusPanel" hidden aria-live="polite">
+        <div class="daily-bonus-extra-progress style-01">
+          <div class="daily-bonus-extra-head"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ</strong><span id="dailyBonusExtraProgress">0 / 2.000</span></div>
+          <div class="daily-bonus-extra-track"><span id="dailyBonusExtraFill"></span></div>
+        </div>
+        <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
+        <p class="dark-path-result" id="darkPathResult" hidden></p>
+        <div class="dark-path-npc-offer" id="darkPathNpcOffer" hidden>
+          <strong>Αποστολή από έναν ταξιδιώτη</strong>
+          <p id="darkPathNpcText"></p>
+          <button type="button" id="darkPathNpcAcceptBtn">ΑΠΟΔΟΧΗ ΑΠΟΣΤΟΛΗΣ</button>
+        </div>
+      </section>
+
+
   <!-- Link status, shops and equipment belong to the Map tab, below both progress bars. -->
   <section id="townServicesPanel" class="town-services-panel style-01" aria-live="polite"></section>
   <div id="bonusEquipmentPanel" class="bonus-equipment-panel style-01" hidden></div>
@@ -163,7 +178,8 @@
               <p id="storyChapterSummary"></p>
             </section>
             <p id="storyLine1" class="story-narrative">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
-            <button type="button" class="story-choice-navigation style-01" id="storyChoicesOpenMissions" hidden>Πάτησε εδώ για να επιλέξεις πώς θα συνεχίσει ο Link την ιστορία του</button>
+            <section class="story-choices-panel style-01" id="storyChoicesPanel" hidden aria-label="Επιλογές για τον Link"></section>
+
             <div class="story-objective-panel" id="storyObjectivePanel" hidden>
               <span class="story-objective-label">ΣΤΟΧΟΣ ΣΚΗΝΗΣ</span>
               <p id="storyLine2"></p>
@@ -252,21 +268,6 @@
         <div class="step-gate-number"><span id="stepGateRemaining">—</span></div>
         <div class="step-gate-note" id="stepGateNote">Η αφήγηση προβάλλεται ανά σκηνή. Η πρόοδος με πραγματικά βήματα θα ενεργοποιηθεί μετά την επαλήθευση των διαδρομών.</div>
       </section>
-      <section class="daily-bonus-panel" id="dailyBonusPanel" hidden aria-live="polite">
-        <section class="story-choices-panel" id="storyChoicesPanel" hidden aria-label="Επιλογές για τον Link"></section>
-        <div class="daily-bonus-extra-progress style-01">
-          <div class="daily-bonus-extra-head"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ</strong><span id="dailyBonusExtraProgress">0 / 2.000</span></div>
-          <div class="daily-bonus-extra-track"><span id="dailyBonusExtraFill"></span></div>
-        </div>
-        <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
-        <p class="dark-path-result" id="darkPathResult" hidden></p>
-        <div class="dark-path-npc-offer" id="darkPathNpcOffer" hidden>
-          <strong>Αποστολή από έναν ταξιδιώτη</strong>
-          <p id="darkPathNpcText"></p>
-          <button type="button" id="darkPathNpcAcceptBtn">ΑΠΟΔΟΧΗ ΑΠΟΣΤΟΛΗΣ</button>
-        </div>
-      </section>
-
       <div class="mission-list" id="mainMissionList"></div>
       <section class="side-quest-section">
         <div class="quest-banner"><h2>ΥΠΟΑΠΟΣΤΟΛΕΣ · EXTRA ΑΝΤΙΚΕΙΜΕΝΑ</h2></div>
