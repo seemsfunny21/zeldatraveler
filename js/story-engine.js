@@ -108,16 +108,10 @@
     const bonusPanel=document.getElementById("dailyBonusPanel");
     const choices=Array.isArray(scene?.choices)?scene.choices:[];
     if(navigation)navigation.hidden=!choices.length;
-    if(!panel)return;
-    if(!choices.length){panel.hidden=true;panel.innerHTML="";return;}
-    if(bonusPanel)bonusPanel.hidden=false;
-    const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
-    const choicePending=String(storyChoiceSelections[scene.id]||"").includes(":pending");
-    panel.hidden=false;
-    const visibleChoices=selected?choices.filter(choice=>choice.id===selected):choices;
-    panel.innerHTML='<div class="story-choices-title">'+(selected?'Η ΔΙΑΔΡΟΜΗ ΠΟΥ ΕΠΕΛΕΞΕΣ':'ΔΙΑΛΕΞΕ ΤΗ ΔΙΑΔΡΟΜΗ ΤΟΥ LINK')+'</div>'+
-      '<div class="story-choice-list'+(selected?' single-choice':'')+'">'+visibleChoices.map(choice=>selected?'<div class="story-choice-btn selected" aria-current="true"><span class="story-choice-mark">✓</span><span>'+escapeHtml(choice.text)+'</span></div>':'<button type="button" class="story-choice-btn" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">◇</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+
-      ((choicePending||selected)?'<div class="story-choice-footer"><span>'+(choicePending?'Η επιλογή σου ανοίγει έναν παράπλευρο δρόμο. Μπορείς να τον ακολουθήσεις και να επιστρέψεις στην ιστορία όταν ολοκληρωθεί.':'Η επιλογή σου αποθηκεύτηκε.')+'</span><div class="story-choice-footer-actions">'+(selected?'<button type="button" data-clear-story-choice>ΑΚΥΡΩΣΗ ΕΠΙΛΟΓΗΣ</button>':'')+'</div></div>':'');
+    if(bonusPanel&&choices.length)bonusPanel.hidden=false;
+    // Route choices are rendered inside their own chapter section in Missions.
+    // Keep this legacy panel hidden to avoid showing a second, unrelated set of choices.
+    if(panel){panel.hidden=true;panel.innerHTML="";}
   }
   let pendingStoryChoice=null;
   const storyChoiceDialog=document.getElementById("storyChoiceConfirmOverlay");
@@ -129,6 +123,7 @@
   function commitStoryChoice(){
     if(!pendingStoryChoice)return;
     const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
+    const missionsActive=!!document.getElementById("tab-missions")?.classList.contains("active");
     closeStoryChoiceDialog();
     const needsSideQuest=!!selectedOption?.requires_side_quest||/side\\s*quest/i.test(String(selectedOption?.text||""));
     storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending":choiceId;
@@ -149,10 +144,12 @@
       const advanced=advanceStoryScene(false);
       if(advanced){
         applyPendingZeldaActivitySteps();
-        // Start the newly revealed story section at the top of the page.
-        window.scrollTo({top:0,behavior:"smooth"});
-        document.documentElement.scrollTop=0;
-        document.body.scrollTop=0;
+        // Keep the reader at the selected section when the choice was made in Missions.
+        if(!missionsActive){
+          window.scrollTo({top:0,behavior:"smooth"});
+          document.documentElement.scrollTop=0;
+          document.body.scrollTop=0;
+        }
       }else renderStoryScene();
     }else renderMissions();
   }
@@ -178,7 +175,8 @@
     }
     const clearChoice=event.target.closest("[data-clear-story-choice]");
     if(clearChoice){
-      const sceneId=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex]?.id;
+      const currentSceneId=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex]?.id;
+      const sceneId=clearChoice.dataset.storyScene||currentSceneId;
       if(sceneId){
         const previous=String(storyChoiceSelections[sceneId]||"").split(":");
         if(previous.length>=4&&activeSideQuestType===previous[2]&&activeSideQuestId===previous[3]){
@@ -193,6 +191,7 @@
         const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
         renderStoryChoices(current);
         renderStoryScene();
+        renderMissions();
       }
       return;
     }
@@ -202,6 +201,7 @@
     }
   }
   document.getElementById("storyChoicesPanel")?.addEventListener("click",handleStoryChoiceClick);
+  document.getElementById("mainMissionList")?.addEventListener("click",handleStoryChoiceClick);
   document.getElementById("storyChoicesOpenMissions")?.addEventListener("click",()=>{
     document.querySelector('.nav-btn[data-tab="missions"]')?.click();
     document.getElementById("storyChoicesPanel")?.scrollIntoView({behavior:"smooth",block:"center"});
