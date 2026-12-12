@@ -122,7 +122,7 @@
     {id:"Golden Bee",label:"Golden Bee",asset:"43_bee_or_bird_cage.png",x:451,y:278,w:37,h:42,tokens:["Golden Bee","Good Bee","Bee","Bird's Cage"]},
     {id:"Super Bomb",label:"Super Bomb",asset:"44_super_bomb.png",x:509,y:278,w:37,h:42,tokens:["Super Bomb"]}
   ];
-  function inventoryNormalize(value){return String(value||"").toLocaleLowerCase("en").replace(/[\\s_-]+/g,"");}
+  function inventoryNormalize(value){return String(value||"").toLocaleLowerCase("en").replace(/[\s_-]+/g,"");}
   function inventoryItemUnlocked(item){
     if(item.bottleIndex){
       const count=Math.max(Number(battleState.bottles)||0,unlockedItemNames.has("Bottle ×2")?2:0);
