@@ -122,11 +122,11 @@ try {
   assert.equal(lightArrival.route ?? null, null, 'the completed Light World route is cleared');
 
   await page.evaluate(() => {
-    for (const chapter of [1, 2, 3, 4, 5, 6, 7, 8]) completedChapters.add(chapter);
+    for (const chapter of [1, 2, 3, 4, 5, 6]) completedChapters.add(chapter);
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
-    const chapterNineIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 9);
-    if (chapterNineIndex < 0) throw new Error('Chapter 9 is missing from the quest data');
-    activeQuestIndex = chapterNineIndex;
+    const chapterSevenIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 7);
+    if (chapterSevenIndex < 0) throw new Error('Chapter 7 is missing from the quest data');
+    activeQuestIndex = chapterSevenIndex;
     Math.random = () => 0.99;
     window.ZeldaWorldTravel.render();
     window.ZeldaTraveler.refreshWorldMap();
@@ -139,12 +139,12 @@ try {
     await page.locator('#worldMapToggle').click();
   }
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
-  await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Skeleton Forest"]'));
+  await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Death Mountain"]'));
   assert.equal(await page.locator('[data-map-anchor="Pyramid Shop"]').count(), 0, 'locations without verified map anchors are not invented');
-  await page.locator('[data-map-anchor="Skeleton Forest"]').click();
+  await page.locator('[data-map-anchor="Death Mountain"]').click();
   assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'the Dark World map pin opens confirmation');
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Skeleton Forest');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Death Mountain');
   await page.evaluate(() => {
     const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
     const date = state.route.startedDate;
@@ -152,14 +152,14 @@ try {
     window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: baseline + 2000 }]);
   });
   const darkArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
-  assert.equal(darkArrival.location, 'Skeleton Forest', 'the Dark World map route reaches Skeleton Forest');
+  assert.equal(darkArrival.location, 'Death Mountain', 'the Dark World map route reaches Death Mountain');
   assert.equal(darkArrival.route ?? null, null, 'the completed Dark World route is cleared');
   await page.locator('.nav-btn[data-tab="items"]').click();
-  await page.waitForFunction(() => document.getElementById('townServicesPanel')?.textContent.includes('Κατάστημα Skeleton Forest (Dark World)'));
+  await page.waitForFunction(() => document.getElementById('townServicesPanel')?.textContent.includes('Κατάστημα Death Mountain (Dark World)'));
   await page.locator('.nav-btn[data-tab="map"]').click();
   const mapStatus = await page.locator('#mapPositionStatus').textContent();
   const markerHidden = await page.locator('#linkMarker').evaluate(node => node.hidden);
-  assert.match(mapStatus, /Skeleton Forest/);
+  assert.match(mapStatus, /Death Mountain/);
   assert.equal(markerHidden, false, 'the map marker follows the selected region anchor');
 
   // Extra-day rewards that upgrade equipment stay pending until Link owns that item.
