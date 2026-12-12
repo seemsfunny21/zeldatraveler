@@ -685,3 +685,59 @@
 #tab-chronicle .chapter-access-gate button:disabled {
   opacity:.55;
 }
+
+
+/* CHRONICLE STYLE 01 — final visual enforcement.
+   The Chronicle uses a legacy storybook layout; explicitly skin its actual visible
+   story container and panels so no parchment/transparent legacy surface remains.
+   Images, dimensions, text, progression and controls' behavior are untouched. */
+html body #tab-chronicle.tab-view > .quest-banner,
+html body #tab-chronicle.tab-view .quest-split.story-only,
+html body #tab-chronicle.tab-view .story-scene-card,
+html body #tab-chronicle.tab-view .story-copy,
+html body #tab-chronicle.tab-view .story-chapter-summary,
+html body #tab-chronicle.tab-view .story-objective-panel,
+html body #tab-chronicle.tab-view .chapter-access-gate {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  background-color:#2b1a0e !important;
+  border:2.5px solid #c8963e !important;
+  border-radius:9px !important;
+  color:#fff6df !important;
+  box-shadow:0 5px 13px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,205,.2) !important;
+}
+html body #tab-chronicle.tab-view .quest-split.story-only {
+  padding:10px !important;
+}
+html body #tab-chronicle.tab-view .story-scene-card {
+  padding:6px !important;
+  overflow:hidden !important;
+}
+html body #tab-chronicle.tab-view .story-copy {
+  padding:12px !important;
+  overflow-wrap:anywhere !important;
+}
+html body #tab-chronicle.tab-view .story-copy :is(h2,h3,p,strong,span,small),
+html body #tab-chronicle.tab-view .story-chapter-summary :is(span,p),
+html body #tab-chronicle.tab-view .story-objective-panel :is(span,p,small),
+html body #tab-chronicle.tab-view .chapter-access-gate :is(h3,p) {
+  color:#fff6df !important;
+}
+html body #tab-chronicle.tab-view .story-copy small,
+html body #tab-chronicle.tab-view .story-scene-location,
+html body #tab-chronicle.tab-view .story-scene-caption,
+html body #tab-chronicle.tab-view .chapter-access-gate p {
+  color:#e6cfa3 !important;
+}
+html body #tab-chronicle.tab-view .story-scene-image {
+  border:1.5px solid #c8963e !important;
+  border-radius:6px !important;
+}
+html body #tab-chronicle.tab-view .story-scene-controls button,
+html body #tab-chronicle.tab-view .story-choice-navigation,
+html body #tab-chronicle.tab-view .chapter-access-gate button {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:1.5px solid #c8963e !important;
+  border-radius:8px !important;
+  color:#fff6df !important;
+  box-shadow:0 5px 13px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,205,.2) !important;
+}
