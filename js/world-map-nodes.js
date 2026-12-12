@@ -1,13 +1,56 @@
 (function(){
  "use strict";
- fetch("./data/world_map_nodes_v1.json").then(response=>{if(!response.ok)throw new Error("world map nodes");return response.json();}).then(data=>{
-  const byName=new Map((data.nodes||[]).map(node=>[node.name,node]));
-  window.ZeldaWorldMapNodes={
-   status:data.status,
-   getPoint(name){const node=byName.get(String(name||""));return Array.isArray(node?.existing_map_point)?node.existing_map_point:null;},
-   getNode(name){const node=byName.get(String(name||""));return node?JSON.parse(JSON.stringify(node)):null;},
-   list(){return JSON.parse(JSON.stringify(data.nodes||[]));}
-  };
+ let data=null;
+ const viewport=()=>document.getElementById("mapViewport");
+ const image=()=>document.getElementById("worldMapImage");
+ const destinationCard=name=>Array.from(document.querySelectorAll("#worldTravelDestinations [data-world-destination]")).find(node=>node.dataset.worldDestination===name);
+ function activeWorld(){return image()?.dataset.world==="dark"?"dark":"light";}
+ function renderAnchors(){
+  const root=viewport();
+  if(!root||!data)return;
+  let layer=document.getElementById("worldMapAnchors");
+  if(!layer){
+   layer=document.createElement("div");
+   layer.id="worldMapAnchors";
+   layer.className="world-map-anchors";
+   layer.setAttribute("aria-label","Περιοχές του χάρτη");
+   root.appendChild(layer);
+  }
+  const world=activeWorld();
+  const current=String(document.getElementById("mapPositionStatus")?.textContent||"");
+  const nodes=(data.nodes||[]).filter(node=>node.world===world&&destinationCard(node.name));
+  layer.innerHTML=nodes.map(node=>{
+   const card=destinationCard(node.name);
+   if(!card||card.disabled)return "";
+   const [x,y]=node.point;
+   const selected=card.classList.contains("is-selected");
+   const here=card.classList.contains("is-current")||current.includes("τοποθεσία: "+node.name);
+   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+'" data-map-anchor="'+node.name.replace(/"/g,"&quot;")+'" style="left:'+x+'%;top:'+y+'%" aria-label="Επιλογή περιοχής '+node.label+'" title="'+node.label+'"><span class="world-map-anchor-gem" aria-hidden="true"></span><span class="world-map-anchor-label">'+node.label+'</span></button>';
+  }).join("");
+ }
+ window.ZeldaWorldMapNodes={
+  status:"LOADING",
+  getPoint(name){const node=(data?.nodes||[]).find(item=>item.name===String(name||"")&&item.world===activeWorld());return node?node.point.slice():null;},
+  getNode(name){const node=(data?.nodes||[]).find(item=>item.name===String(name||"")&&item.world===activeWorld());return node?JSON.parse(JSON.stringify(node)):null;},
+  list(){return JSON.parse(JSON.stringify(data?.nodes||[]));},
+  render:renderAnchors
+ };
+ document.addEventListener("click",event=>{
+  const anchor=event.target.closest("[data-map-anchor]");
+  if(!anchor)return;
+  const card=destinationCard(anchor.dataset.mapAnchor);
+  if(!card||card.disabled)return;
+  card.click();
+  renderAnchors();
+ });
+ const list=document.getElementById("worldTravelDestinations");
+ if(list)new MutationObserver(renderAnchors).observe(list,{childList:true,subtree:true,attributes:true,attributeFilter:["class","disabled"]});
+ const mapImage=image();
+ if(mapImage)new MutationObserver(renderAnchors).observe(mapImage,{attributes:true,attributeFilter:["data-world"]});
+ fetch("./data/world_map_nodes_v1.json?v=2").then(response=>{if(!response.ok)throw new Error("world map anchors");return response.json();}).then(value=>{
+  data=value;
+  window.ZeldaWorldMapNodes.status=data.status;
+  renderAnchors();
   window.ZeldaTraveler?.refreshWorldMap?.();
- }).catch(error=>console.warn("Zelda map node data unavailable; using legacy map points",error));
+ }).catch(error=>console.warn("Zelda map anchor data unavailable",error));
 })();
