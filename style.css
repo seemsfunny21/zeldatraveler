@@ -6157,3 +6157,42 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   .map-travel-confirmation__panel { padding:19px 15px 16px; }
   .map-travel-confirmation__title { font-size:18px; }
 }
+
+
+/* Map navigation: a single Style 01 toggle replaces the old destination catalogue. */
+.world-travel-heading.map-world-toggle-wrap{
+  display:block;
+  margin:0 0 10px;
+  padding:0;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.world-map-toggle.style-01{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:46px;
+  padding:10px 14px;
+  font-family:'Cinzel',Georgia,serif;
+  font-size:.88rem;
+  font-weight:800;
+  letter-spacing:.045em;
+  text-align:center;
+  text-transform:none;
+  cursor:pointer;
+  transition:filter .16s ease,transform .16s ease,border-color .16s ease;
+}
+.world-map-toggle.style-01::after{
+  content:"⇄";
+  margin-left:12px;
+  color:#f5d77d;
+  font-size:1.05rem;
+}
+.world-map-toggle.style-01:hover{filter:brightness(1.12)}
+.world-map-toggle.style-01:active{transform:translateY(1px)}
+.world-map-toggle.style-01:focus-visible{outline:2px solid #fff0a8;outline-offset:3px}
+#worldTravelDestinations[hidden],
+#worldTravelDescription[hidden],
+#worldTravelPanel .world-travel-controls[hidden]{display:none!important}

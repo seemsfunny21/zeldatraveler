@@ -3,8 +3,28 @@
  let data=null;
  const viewport=()=>document.getElementById("mapViewport");
  const image=()=>document.getElementById("worldMapImage");
+ const mapToggle=()=>document.getElementById("worldMapToggle");
  const destinationCard=name=>Array.from(document.querySelectorAll("#worldTravelDestinations [data-world-destination]")).find(node=>node.dataset.worldDestination===name);
  function activeWorld(){return image()?.dataset.world==="dark"?"dark":"light";}
+ function syncMapToggle(){
+  const button=mapToggle();
+  if(!button)return;
+  const world=activeWorld();
+  button.dataset.world=world;
+  button.setAttribute("aria-pressed",world==="dark"?"true":"false");
+  button.textContent=world==="dark"?"Σκοτεινός χάρτης":"Φωτεινός χάρτης";
+  button.setAttribute("aria-label","Εμφανίζεται ο "+(world==="dark"?"Σκοτεινός":"Φωτεινός")+" χάρτης. Πάτησε για εναλλαγή.");
+ }
+ function setActiveWorld(world){
+  const img=image();
+  if(!img)return;
+  const dark=world==="dark";
+  img.src=dark?"./images/darkmap.jpg":"./assets/zelda_map.jpg";
+  img.dataset.world=dark?"dark":"light";
+  img.alt=dark?"Σκοτεινός χάρτης της Hyrule":"Φωτεινός χάρτης της Hyrule";
+  syncMapToggle();
+  renderAnchors();
+ }
  function renderAnchors(){
   const root=viewport();
   if(!root||!data)return;
@@ -41,7 +61,7 @@
    dialog=document.createElement("dialog");
    dialog.id="mapTravelConfirmation";
    dialog.className="map-travel-confirmation";
-   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΟΧΙ</button><button type="button" data-map-travel-confirm>ΝΑΙ, ΠΑΜΕ</button></div></div>';
+   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΟΧΙ</button><button type="button" data-map-travel-confirm>ΝΑΙ</button></div></div>';
    document.body.appendChild(dialog);
    dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
    dialog.querySelector("[data-map-travel-cancel]").addEventListener("click",()=>dialog.close());
@@ -56,6 +76,8 @@
   if(!dialog.open)dialog.showModal();
  }
  document.addEventListener("click",event=>{
+  const toggle=event.target.closest("#worldMapToggle");
+  if(toggle){setActiveWorld(activeWorld()==="dark"?"light":"dark");return;}
   const anchor=event.target.closest("[data-map-anchor]");
   if(!anchor)return;
   const card=destinationCard(anchor.dataset.mapAnchor);
@@ -67,7 +89,8 @@
  const list=document.getElementById("worldTravelDestinations");
  if(list)new MutationObserver(renderAnchors).observe(list,{childList:true,subtree:true,attributes:true,attributeFilter:["class","disabled"]});
  const mapImage=image();
- if(mapImage)new MutationObserver(renderAnchors).observe(mapImage,{attributes:true,attributeFilter:["data-world"]});
+ if(mapImage)new MutationObserver(()=>{syncMapToggle();renderAnchors();}).observe(mapImage,{attributes:true,attributeFilter:["data-world","src"]});
+ syncMapToggle();
  fetch("./data/world_map_nodes_v1.json?v=2").then(response=>{if(!response.ok)throw new Error("world map anchors");return response.json();}).then(value=>{
   data=value;
   window.ZeldaWorldMapNodes.status=data.status;

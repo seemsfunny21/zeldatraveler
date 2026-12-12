@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#092017" />
 <title>Zelda Traveler — Step by Step... A Legendary Journey</title>
 
-<link rel="stylesheet" href="./style.css?v=54" />
+<link rel="stylesheet" href="./style.css?v=55" />
 
   <link rel="stylesheet" href="./account-ui.css?v=42">
   <link rel="stylesheet" href="./sidequest-reminders.css?v=1">
@@ -63,10 +63,12 @@
   <div class="tab-view map-home-panel" id="tab-map">
   <div class="quest-banner map-position-status" id="mapPositionStatus" role="status" aria-live="polite">Ο Link ξεκινά την περιπέτειά του από το σπίτι του.</div>
   <section class="world-travel-panel" id="worldTravelPanel">
-    <div class="world-travel-heading style-01"><h3>ΔΙΑΔΡΟΜΕΣ ΤΗΣ HYRULE</h3><span>ΠΡΟΑΙΡΕΤΙΚΗ ΕΞΕΡΕΥΝΗΣΗ</span></div>
-    <p id="worldTravelDescription">Επίλεξε μια περιοχή που έχει ξεκλειδώσει ο Link μέσα από την πρόοδό του στην ιστορία.</p>
-    <div id="worldTravelDestinations" class="world-travel-destinations" aria-label="Διαθέσιμες περιοχές της Hyrule"></div>
-    <div class="world-travel-controls">
+    <div class="world-travel-heading map-world-toggle-wrap">
+      <button type="button" id="worldMapToggle" class="world-map-toggle style-01" data-world="light" aria-pressed="false" aria-label="Εναλλαγή χάρτη">Φωτεινός χάρτης</button>
+    </div>
+    <p id="worldTravelDescription" hidden>Επίλεξε μια περιοχή που έχει ξεκλειδώσει ο Link μέσα από την πρόοδό του στην ιστορία.</p>
+    <div id="worldTravelDestinations" class="world-travel-destinations" aria-label="Διαθέσιμες περιοχές της Hyrule" hidden></div>
+    <div class="world-travel-controls" hidden>
       <select id="worldTravelDestination" aria-label="Προορισμός διαδρομής" hidden></select>
       <button type="button" id="worldTravelStart">ΕΝΑΡΞΗ ΔΙΑΔΡΟΜΗΣ</button>
     </div>
@@ -507,7 +509,7 @@
 <script src="./js/daily-bonus.js?v=1"></script>
 <script src="./js/town-services.js?v=3"></script>
 <script src="./js/world-travel.js?v=3"></script>
-<script src="./js/world-map-nodes.js?v=3"></script>
+<script src="./js/world-map-nodes.js?v=4"></script>
 
 <script id="zt-register-wizard-script" src="./js/register-wizard.js"></script>
 <script src="./js/account-dialogs.js"></script>
