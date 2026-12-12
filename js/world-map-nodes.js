@@ -126,10 +126,9 @@
   dialog.dataset.sidequestType="";
   dialog.querySelector(".map-travel-confirmation__title").textContent=destination;
   dialog.querySelector(".map-location-options").innerHTML=options.join("");
-  const first=dialog.querySelector("[data-map-location-choice]:not(:disabled)");
-  if(first){first.classList.add("is-selected");dialog.dataset.selectionType=first.dataset.type||"explore";dialog.dataset.selectionId=first.dataset.id||"";dialog.dataset.sidequestType=first.dataset.sidequestType||"";}
-  dialog.querySelector(".map-location-feedback").textContent="";
-  dialog.querySelector("[data-map-travel-confirm]").disabled=!first;
+  dialog.querySelectorAll("[data-map-location-choice]").forEach(option=>option.classList.remove("is-selected"));
+  dialog.querySelector(".map-location-feedback").textContent="Επίλεξε πρώτα ένα κατάστημα ή μία υποαποστολή.";
+  dialog.querySelector("[data-map-travel-confirm]").disabled=true;
   if(!dialog.open)dialog.showModal();
  }
  document.addEventListener("click",event=>{
