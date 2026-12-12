@@ -233,9 +233,11 @@ test('the Chronicle contains only book controls; gameplay panels live in Mission
   const missions = html.slice(html.indexOf('id="tab-missions"'), html.indexOf('id="tab-settings"'));
   assert.match(chronicle, /class="story-scene-controls"/);
   assert.doesNotMatch(chronicle, /id="bossPanel"|id="stepGate"|id="dailyBonusPanel"|class="mission-box"/);
-  for (const id of ['bossPanel', 'stepGate', 'dailyBonusPanel', 'missionTitle']) {
+  for (const id of ['bossPanel', 'stepGate', 'dailyBonusPanel', 'mainMissionList']) {
     assert.ok(missions.includes('id="' + id + '"'), 'Gameplay panel missing from Missions: ' + id);
   }
+  assert.doesNotMatch(missions, /class="mission-box"|id="missionTitle"|id="missionDesc"/,
+    'The redundant main goal card is removed; the quest list remains the main objective display.');
 });
 
 test('the 14-chapter book, quest index and boss sequence are aligned', () => {
@@ -862,7 +864,7 @@ test('the Hyrule travel and equipment headings use Style 01', () => {
 test('all Missions progress and quest cards use the Style 01 palette', () => {
   const styles=read('design-styles.css');
   for (const selector of [
-    '.step-gate','.mission-box','.mission-chapter','.mission-section',
+    '.step-gate','.mission-chapter','.mission-section',
     '.mission-progress','.daily-bonus-extra-progress','.daily-bonus-milestone',
     '.sidequest-group','.sidequest-card','.dark-path-npc-offer','.boss-panel'
   ]) {
@@ -878,8 +880,7 @@ test('every visible Missions title and content panel receives complete Style 01 
   const quests = read('js/quests-inventory.js');
   const bonus = read('js/daily-bonus.js');
   for (const selector of [
-    '#tab-missions .mission-box',
-    '#tab-missions .mission-box .mission-text strong',
+    '#tab-missions #dailyBonusPanel .daily-bonus-extra-progress.style-01',
     '#tab-missions .daily-bonus-extra-head',
     '#tab-missions .daily-bonus-milestone',
     '#tab-missions .mission-chapter > summary',
@@ -894,6 +895,9 @@ test('every visible Missions title and content panel receives complete Style 01 
   assert.match(quests, /mission-section-heading/);
   assert.match(bonus, /daily-bonus-milestone style-01/);
   assert.match(html, /daily-bonus-extra-progress style-01/);
+  assert.doesNotMatch(html, /class="mission-box"|id="missionTitle"/);
+  assert.match(styles, /DAILY EXTRA STEPS — exact shared Style 01 palette/);
+  assert.match(styles, /#tab-missions #dailyBonusPanel \.daily-bonus-extra-progress\.style-01[\s\S]*?background:var\(--style-01-background\) !important/);
   assert.match(styles, /#tab-missions \.mission-chapter > summary[\s\S]*?background:var\(--style-01-background\) !important/);
   assert.match(styles, /#tab-missions \.mission-section > summary[\s\S]*?background:var\(--style-01-background\) !important/);
   assert.match(styles, /FINAL OVERRIDE — Style 01 for every numbered section/);
