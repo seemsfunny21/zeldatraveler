@@ -144,6 +144,12 @@ try {
   await page.locator('#worldMapToggle').click();
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'light');
 
+  await page.locator('[data-map-anchor="Kakariko Village"]').click();
+  const villageExplorerText = await page.locator('#mapTravelConfirmation').textContent();
+  assert.match(villageExplorerText, /Κατάστημα/, 'the location explorer lists shops at Kakariko');
+  assert.match(villageExplorerText, /Υποαποστολή/, 'the location explorer lists side quests at Kakariko');
+  await page.locator('#mapTravelConfirmation [data-map-travel-cancel]').click();
+
   await page.locator('[data-map-anchor="Hyrule Castle"]').click();
   assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'tapping a map region opens the guided location explorer');
   assert.match(await page.locator('#mapTravelConfirmation').textContent(), /Hyrule Castle/);
