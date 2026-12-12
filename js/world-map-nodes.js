@@ -66,7 +66,7 @@
    dialog=document.createElement("dialog");
    dialog.id="mapTravelConfirmation";
    dialog.className="map-travel-confirmation map-location-explorer";
-   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text">Διάλεξε ένα κατάστημα ή μία υποαποστολή για αυτή την τοποθεσία.</p><div class="map-location-options"></div><p class="map-location-feedback" role="status"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΑΚΥΡΩΣΗ</button><button type="button" data-map-travel-confirm disabled>ΜΕΤΑΚΙΝΗΣΗ</button></div></div>';
+   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text">Διάλεξε τι θέλεις να κάνεις εδώ: αγόρασε προμήθειες ή ξεκίνα μια προαιρετική αποστολή. Η μετακίνηση γίνεται αφού επιλέξεις.</p><div class="map-location-options"></div><p class="map-location-feedback" role="status"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΑΚΥΡΩΣΗ</button><button type="button" data-map-travel-confirm disabled>ΜΕΤΑΚΙΝΗΣΗ</button></div></div>';
    document.body.appendChild(dialog);
    dialog.addEventListener("click",event=>{
     if(event.target===dialog){dialog.close();return;}
@@ -112,15 +112,23 @@
   const shops=window.ZeldaShops?.getForLocation?.(destination,world)||[];
   const sidequests=window.ZeldaTraveler?.listSideQuestsAt?.(destination)||[];
   const options=[];
-  shops.forEach(shop=>{
-   const wares=shop.wares.map(ware=>'<li><strong>'+escapeText(ware.name)+'</strong> · '+escapeText(ware.description)+' <span>'+Number(ware.price).toLocaleString("el-GR")+' Rupees</span></li>').join("");
-   options.push('<button type="button" class="map-location-choice" data-map-location-choice data-type="shop" data-id="'+escapeText(shop.id)+'"><strong>Κατάστημα · '+escapeText(shop.name)+'</strong><ul>'+wares+'</ul></button>');
-  });
-  sidequests.forEach(item=>{
-   options.push('<button type="button" class="map-location-choice" data-map-location-choice data-type="sidequest" data-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" '+(item.completed||item.locked?'disabled':'')+'><strong>Υποαποστολή · '+escapeText(item.title)+'</strong><span>'+escapeText(item.description)+'</span>'+(item.reward?'<small>Ανταμοιβή: '+escapeText(item.reward)+'</small>':'')+(item.completed?'<small>Ολοκληρώθηκε</small>':item.locked?'<small>Απαιτούνται πρώτα επιπλέον αντικείμενα ή πρόοδος</small>':'')+'</button>');
-  });
+  if(shops.length){
+   options.push('<section class="map-location-group map-location-group--shops"><h4>ΜΑΓΑΖΙΑ & ΠΡΟΜΗΘΕΙΕΣ</h4><p>Αγόρασε αντικείμενα που βοηθούν στην εξερεύνηση και στις μάχες.</p>');
+   shops.forEach(shop=>{
+    const wares=shop.wares.map(ware=>'<li><strong>'+escapeText(ware.name)+'</strong><span class="map-location-ware-description">'+escapeText(ware.description)+'</span><small>'+Number(ware.price).toLocaleString("el-GR")+' Rupees</small></li>').join("");
+    options.push('<button type="button" class="map-location-choice map-location-choice--shop" data-map-location-choice data-type="shop" data-id="'+escapeText(shop.id)+'"><strong>'+escapeText(shop.name)+'</strong><ul>'+wares+'</ul><small class="map-location-action-hint">Επίλεξε για να δεις το κατάστημα και να κάνεις αγορά.</small></button>');
+   });
+   options.push('</section>');
+  }
+  if(sidequests.length){
+   options.push('<section class="map-location-group map-location-group--quests"><h4>ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ</h4><p>Μικρές περιπέτειες έξω από την κύρια ιστορία, με ξεχωριστή ανταμοιβή.</p>');
+   sidequests.forEach(item=>{
+    options.push('<button type="button" class="map-location-choice map-location-choice--quest" data-map-location-choice data-type="sidequest" data-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" '+(item.completed||item.locked?'disabled':'')+'><strong>'+escapeText(item.title)+'</strong><span>'+escapeText(item.description)+'</span>'+(item.reward?'<small>Κερδίζεις: '+escapeText(item.reward)+'</small>':'')+(item.completed?'<small>Ολοκληρώθηκε</small>':item.locked?'<small>Θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα.</small>':'<small class="map-location-action-hint">Επίλεξε για να ξεκινήσεις.</small>')+'</button>');
+   });
+   options.push('</section>');
+  }
   const hasAvailableAction=shops.length>0||sidequests.some(item=>!item.completed&&!item.locked);
-  if(!hasAvailableAction)options.push('<p class="map-location-empty">Δεν υπάρχει διαθέσιμο κατάστημα ή υποαποστολή σε αυτή την τοποθεσία. Μπορείς να την εξερευνήσεις και να συνεχίσεις.</p><button type="button" class="map-location-choice" data-map-location-choice data-type="explore" data-id="explore"><strong>Εξερεύνηση τοποθεσίας</strong></button>');
+  if(!hasAvailableAction)options.push('<p class="map-location-empty">Δεν υπάρχει διαθέσιμο κατάστημα ή υποαποστολή σε αυτή την τοποθεσία. Μπορείς να την εξερευνήσεις και να συνεχίσεις.</p><button type="button" class="map-location-choice" data-map-location-choice data-type="explore" data-id="explore"><strong>Εξερεύνηση τοποθεσίας</strong><small>Συνέχισε τη διαδρομή σου χωρίς να ξεκινήσεις προαιρετική δραστηριότητα.</small></button>');
   dialog.dataset.destination=destination;
   dialog.dataset.selectionType="";
   dialog.dataset.selectionId="";

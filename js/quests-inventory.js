@@ -237,9 +237,17 @@
   function isMatchingPendingSideQuest(value,type,id){
     return String(value||"").endsWith(":pending:"+String(type)+":"+String(id));
   }
+  function sideQuestChapterAvailable(type,id) {
+    if(type!=="mission")return true;
+    const owner=(QUESTS||[]).find(quest=>(quest.missions||[]).some(step=>step.id===String(id)&&step.kind==="optional"));
+    if(!owner)return false;
+    const active=Number(QUESTS[activeQuestIndex]?.chapter)||1;
+    return (Number(owner.chapter)||1)<=active;
+  }
   function startSideQuest(type,id) {
     const item=findSideQuest(type,id);
     if(!item||!["mission","checklist","event"].includes(type))return false;
+    if(!sideQuestChapterAvailable(type,id))return false;
     if(type==="mission"&&completedMissionSteps.has(id))return false;
     if(type==="checklist"&&completedOptionalSteps.has(id))return false;
     if(type==="event"&&completedStoryEvents.has(id))return false;
@@ -569,8 +577,11 @@
       if(candidate===target||candidate.startsWith(target)||candidate.includes(target))return true;
       return (aliases[target]||[]).some(alias=>candidate.includes(alias));
     };
+    const activeChapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
     (QUESTS||[]).forEach(quest=>(quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>{
       if(!matchesLocation(item.location))return;
+      const chapterAvailable=(Number(quest.chapter)||1)<=activeChapter;
+      if(!chapterAvailable)return;
       items.push({type:"mission",id:String(item.id),title:item.title||"Υποαποστολή",description:item.story||item.objective||"",reward:(item.rewards||[]).join(" · "),completed:completedMissionSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)});
     }));
     (QUEST_DATA.optional_checklist||[]).forEach(group=>(group.items||[]).forEach(item=>{
