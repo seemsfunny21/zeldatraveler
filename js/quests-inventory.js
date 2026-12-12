@@ -122,16 +122,30 @@
     ["Master Sword",73,70,10,17],["Fighter's Shield",83,70,10,17],["Blue Mail",93,70,10,17],
     ["Silver Arrows",73,88,10,17],["Mirror Shield",83,88,10,17],["Red Mail",93,88,10,17]
   ];
+  function getInventoryArtSlot(name){
+    const value=String(name||"").toLowerCase().replace(/[_-]+/g," ").trim();
+    const aliases={"bow":"Bow","boomerang":"Boomerang","hookshot":"Hookshot","bomb":"Bombs","bombs":"Bombs","mushroom":"Mushroom","bottle":"Bottle","fire rod":"Fire Rod","ice rod":"Ice Rod","bombos medallion":"Bombos Medallion","ether medallion":"Ether Medallion","quake medallion":"Quake Medallion","lantern":"Lantern","lamp":"Lantern","book of mudora":"Book of Mudora","shovel":"Shovel","bug catching net":"Bug-Catching Net","bug-catching net":"Bug-Catching Net","net":"Bug-Catching Net","magic powder":"Magic Powder","pegasus boots":"Pegasus Boots","boots":"Pegasus Boots","magic hammer":"Magic Hammer","hammer":"Magic Hammer","flute":"Flute","magic cape":"Magic Cape","pendant of courage":"Pendant of Courage","pendant of power":"Pendant of Power","pendant of wisdom":"Pendant of Wisdom","master sword":"Master Sword","fighter's shield":"Fighter's Shield","shield":"Fighter's Shield","blue mail":"Blue Mail","red mail":"Red Mail","silver arrows":"Silver Arrows","mirror shield":"Mirror Shield"};
+    const canonical=aliases[value]||name;
+    const slot=inventoryArtSlots.find(entry=>entry[0].toLowerCase()===String(canonical).toLowerCase());
+    if(!slot)return null;
+    const [item,x,y,w,h]=slot;
+    return [item,x,y,Math.min(w,100-x),Math.min(h,100-y)];
+  }
+  function inventorySpriteStyle(slot){
+    if(!slot)return "";
+    const [,x,y,w,h]=slot;
+    const px=x/Math.max(1,100-w)*100, py=y/Math.max(1,100-h)*100;
+    return ' style="background-image:url(./assets/inventory_pixel.jpg);background-size:'+((56500/w).toFixed(2))+'% '+((35100/h).toFixed(2))+'%;background-position:'+px.toFixed(2)+'% '+py.toFixed(2)+'%"';
+  }
   function renderInventoryArtLights(){
     const layer=document.getElementById("inventoryArtLights");
     if(!layer)return;
     layer.innerHTML=inventoryArtSlots.map(([item,x,y,w,h])=>{
       const unlocked=hasUnlockedItem(item);
-      const rightSide=x>=70;
-      const visible=unlocked||rightSide;
-      const icon=visible?getInventoryItemIcon(item):"";
-      return (unlocked?'<span class="inventory-art-light lit" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"></span>':'')+
-        (visible?'<span class="inventory-art-item '+(unlocked?'revealed':'veiled')+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%" title="'+escapeHtml(item)+(unlocked?' · αποκτήθηκε':' · κλειδωμένο')+'">'+icon+'</span>':'');
+      const width=Math.min(w,100-x),height=Math.min(h,100-y);
+      return unlocked
+        ? '<span class="inventory-art-light lit" style="left:'+x+'%;top:'+y+'%;width:'+width+'%;height:'+height+'%"></span>'
+        : '<span class="inventory-art-mask" style="left:'+x+'%;top:'+y+'%;width:'+width+'%;height:'+height+'%" title="'+escapeHtml(item)+' · κλειδωμένο"></span>';
     }).join("");
   }
   function renderInventory(){
@@ -143,7 +157,9 @@
     const allItems=[...new Set([...catalog.map(item=>item.id),...questItems,...battleItems.filter(item=>!bossItemAliases[item.id]).map(item=>item.id)])];
     unlockedItemsStrip.innerHTML='<div class="inventory-item-grid">'+allItems.map(item=>{
       const unlocked=hasUnlockedItem(item),label=itemLabels.get(item)||item;
-      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-id="'+escapeHtml(item)+'" aria-label="Πληροφορίες: '+escapeHtml(label)+(unlocked?' · αποκτήθηκε':' · κλειδωμένο')+'"><span class="inventory-item-art" aria-hidden="true">'+getInventoryItemIcon(label)+'</span><span class="inventory-item-name">'+escapeHtml(label)+'</span><span class="inventory-item-state">'+(unlocked?'ΑΠΟΚΤΗΘΗΚΕ':'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
+      const slot=getInventoryArtSlot(label)||getInventoryArtSlot(item);
+      const art=unlocked&&slot?'<span class="inventory-item-art inventory-item-art-sprite" aria-hidden="true"'+inventorySpriteStyle(slot)+'></span>':unlocked?'<span class="inventory-item-art" aria-hidden="true">'+getInventoryItemIcon(label)+'</span>':'<span class="inventory-item-art inventory-item-art-hidden" aria-hidden="true"></span>';
+      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-id="'+escapeHtml(item)+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(label)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'">'+art+'<span class="inventory-item-name">'+(unlocked?escapeHtml(label):'Άγνωστο αντικείμενο')+'</span><span class="inventory-item-state">'+(unlocked?'ΑΠΟΚΤΗΘΗΚΕ':'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
     }).join("")+'</div>';
     if(battleState.fairies>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧚 Fairy × '+battleState.fairies+'</span>';
     if(battleState.bottles>0)unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧴 Bottle × '+battleState.bottles+'</span>';
