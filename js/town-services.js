@@ -19,7 +19,7 @@
  }
  function shopsForLocation(){
   const location=locationNow(),world=currentWorld();
-  return (shopData?.shops||[]).filter(shop=>shop.locations.includes(location)&&shop.world===world);
+  return (shopData?.shops||[]).filter(shop=>shop.locations.includes(location)).filter(shop=>shop.world===world);
  }
  function canBuy(ware){
   if(Number(battleState.rupees||0)<ware.price)return "Δεν έχεις αρκετά Rupees.";
