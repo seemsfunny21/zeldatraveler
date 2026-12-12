@@ -399,7 +399,7 @@
         const reward=(scene.rewards||[]).length?'<div class="mission-step-reward">ΑΝΤΑΜΟΙΒΗ: '+scene.rewards.map(escapeHtml).join(" · ")+'</div>':"";
         const sectionReward=Array.isArray(scene.choices)&&scene.choices.length?"":reward;
         const heading=String(scene.title||"").replace(/^\s*βήματα?\s*[:·—-]?\s*/i,"").replace(/\s*[·—-]?\s*\d[\d.,]*\s*βήματα?\s*$/i,"").trim();
-        return '<details class="mission-section'+(done?' is-complete':' is-current')+'">'+
+        return '<details id="mission-section-'+escapeHtml(scene.id)+'" class="mission-section'+(done?' is-complete':' is-current')+'">'+
           '<summary><span class="mission-section-heading">'+escapeHtml(scene.section_label||("Ενότητα "+(sectionIndex+1)))+(heading?' · '+escapeHtml(heading):'')+'</span><span class="mission-section-status">'+(done?'✓':isCurrent?'●':'')+'</span></summary>'+
           '<div class="mission-section-content"><p class="mission-section-story">'+escapeHtml(scene.story||"")+'</p>'+
           renderChoiceButtons(scene,isCurrent)+sectionReward+
