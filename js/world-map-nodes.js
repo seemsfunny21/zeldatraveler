@@ -119,7 +119,8 @@
   sidequests.forEach(item=>{
    options.push('<button type="button" class="map-location-choice" data-map-location-choice data-type="sidequest" data-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" '+(item.completed||item.locked?'disabled':'')+'><strong>Υποαποστολή · '+escapeText(item.title)+'</strong><span>'+escapeText(item.description)+'</span>'+(item.reward?'<small>Ανταμοιβή: '+escapeText(item.reward)+'</small>':'')+(item.completed?'<small>Ολοκληρώθηκε</small>':item.locked?'<small>Απαιτούνται πρώτα επιπλέον αντικείμενα ή πρόοδος</small>':'')+'</button>');
   });
-  if(!options.length)options.push('<p class="map-location-empty">Δεν υπάρχει διαθέσιμο κατάστημα ή υποαποστολή σε αυτή την τοποθεσία. Μπορείς να την εξερευνήσεις και να συνεχίσεις.</p><button type="button" class="map-location-choice is-selected" data-map-location-choice data-type="explore" data-id="explore"><strong>Εξερεύνηση τοποθεσίας</strong></button>');
+  const hasAvailableAction=shops.length>0||sidequests.some(item=>!item.completed&&!item.locked);
+  if(!hasAvailableAction)options.push('<p class="map-location-empty">Δεν υπάρχει διαθέσιμο κατάστημα ή υποαποστολή σε αυτή την τοποθεσία. Μπορείς να την εξερευνήσεις και να συνεχίσεις.</p><button type="button" class="map-location-choice" data-map-location-choice data-type="explore" data-id="explore"><strong>Εξερεύνηση τοποθεσίας</strong></button>');
   dialog.dataset.destination=destination;
   dialog.dataset.selectionType="";
   dialog.dataset.selectionId="";
