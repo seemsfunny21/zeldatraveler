@@ -81,52 +81,86 @@ try {
   assert.equal(await selectedMissionSection.locator('[data-clear-story-choice]').count(), 0, 'the mission UI does not add an unrequested change-selection button');
 
   await page.locator('.nav-btn[data-tab="map"]').click();
-  await page.waitForFunction(() => !!document.querySelector('[data-world-destination="Death Mountain"]'), { timeout: 10000 });
+  await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Hyrule Castle"]'));
+  assert.equal(await page.locator('#worldTravelDestinations').isVisible(), false, 'the destination catalogue stays hidden above the map');
+  assert.equal(await page.locator('.world-travel-controls').isVisible(), false, 'the manual route controls stay hidden');
   assert.equal(await page.locator('[data-world-destination="Death Mountain"]').isDisabled(), true, 'Death Mountain remains locked in the opening chapter');
   assert.equal(await page.locator('[data-world-destination="Pyramid Shop"]').isDisabled(), true, 'Dark World shops remain locked in the opening chapter');
+  assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Φωτεινός χάρτης', 'the map toggle names the active Light World map');
+  await page.locator('#worldMapToggle').click();
+  await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
+  assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Σκοτεινός χάρτης', 'the map toggle switches to the Dark World map');
+  await page.locator('#worldMapToggle').click();
+  await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'light');
+
+  await page.locator('[data-map-anchor="Hyrule Castle"]').click();
+  assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'tapping a map region opens travel confirmation');
+  assert.match(await page.locator('#mapTravelConfirmation').textContent(), /Hyrule Castle/);
+  await page.locator('#mapTravelConfirmation [data-map-travel-cancel]').click();
+  assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'))).route ?? null, null, 'NO cancels the route');
+  await page.locator('[data-map-anchor="Hyrule Castle"]').click();
+  await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Hyrule Castle');
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
+  assert.ok(
+    restored.route?.to === 'Hyrule Castle' || (restored.location === 'Hyrule Castle' && !restored.route),
+    'the selected map route or its completed arrival survives page reload'
+  );
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+    if (state.route) {
+      const date = state.route.startedDate;
+      const baseline = Number(state.lastProcessedByDate?.[date] || 0);
+      window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: baseline + 2000 }]);
+    }
+  });
+  const lightArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
+  assert.equal(lightArrival.location, 'Hyrule Castle', 'the Light World map route reaches Hyrule Castle');
+  assert.equal(lightArrival.route ?? null, null, 'the completed Light World route is cleared');
+
   await page.evaluate(() => {
     for (const chapter of [1, 2, 3, 4, 5, 6]) completedChapters.add(chapter);
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
     const chapterSevenIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 7);
     if (chapterSevenIndex < 0) throw new Error('Chapter 7 is missing from the quest data');
     activeQuestIndex = chapterSevenIndex;
+    Math.random = () => 0.99;
     window.ZeldaWorldTravel.render();
+    window.ZeldaTraveler.refreshWorldMap();
   });
   const progressionReminderLater = page.locator('#sideQuestReminderLater');
   if (await progressionReminderLater.isVisible()) await progressionReminderLater.click();
   await page.evaluate(() => window.ZeldaSideQuestReminders?.setState({ nextEligibleAt: new Date(Date.now() + 86400000).toISOString() }));
   await page.locator('.nav-btn[data-tab="map"]').click();
-  await page.waitForFunction(() => !document.querySelector('[data-world-destination="Pyramid Shop"]')?.disabled);
-  await page.locator('[data-world-destination="Pyramid Shop"]').click();
-  await page.locator('#worldTravelStart').click();
-  await page.waitForFunction(() => {
-    const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-    return state.route?.to === 'Pyramid Shop';
-  });
-
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
-  const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
-  assert.equal(restored.route?.to, 'Pyramid Shop', 'unfinished route survives page reload');
-
+  if (await page.locator('#worldMapImage').getAttribute('data-world') !== 'dark') {
+    await page.locator('#worldMapToggle').click();
+  }
+  await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
+  await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Death Mountain"]'));
+  assert.equal(await page.locator('[data-map-anchor="Pyramid Shop"]').count(), 0, 'locations without verified map anchors are not invented');
+  await page.locator('[data-map-anchor="Death Mountain"]').click();
+  assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'the Dark World map pin opens confirmation');
+  await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Death Mountain');
   await page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1'));
-    window.ZeldaWorldTravel.updateFromRows([{ activity_date: state.route.startedDate, steps: 2000 }]);
+    const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+    const date = state.route.startedDate;
+    const baseline = Number(state.lastProcessedByDate?.[date] || 0);
+    window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: baseline + 2000 }]);
   });
-  const arrived = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
-  assert.equal(arrived.location, 'Pyramid Shop', 'route completion moves Link to the selected shop');
-  assert.equal(arrived.route, null, 'completed route is cleared');
-  const afterTravelReminderLater = page.locator('#sideQuestReminderLater');
-  if (await afterTravelReminderLater.isVisible()) await afterTravelReminderLater.click();
-  await page.evaluate(() => window.ZeldaSideQuestReminders?.setState({ nextEligibleAt: new Date(Date.now() + 86400000).toISOString() }));
-
+  const darkArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
+  assert.equal(darkArrival.location, 'Death Mountain', 'the Dark World map route reaches Death Mountain');
+  assert.equal(darkArrival.route ?? null, null, 'the completed Dark World route is cleared');
   await page.locator('.nav-btn[data-tab="items"]').click();
-  await page.waitForFunction(() => document.getElementById('townServicesPanel')?.textContent.includes('Απομονωμένο κατάστημα Pyramid'));
+  await page.waitForFunction(() => document.getElementById('townServicesPanel')?.textContent.includes('Κατάστημα Death Mountain (Dark World)'));
   await page.locator('.nav-btn[data-tab="map"]').click();
   const mapStatus = await page.locator('#mapPositionStatus').textContent();
   const markerHidden = await page.locator('#linkMarker').evaluate(node => node.hidden);
-  assert.match(mapStatus, /Δεν υπάρχει επαληθευμένη θέση στον χάρτη/);
-  assert.equal(markerHidden, true, 'map does not invent a marker for an unverified location');
+  assert.match(mapStatus, /Death Mountain/);
+  assert.equal(markerHidden, false, 'the map marker follows the selected region anchor');
 
   // Extra-day rewards that upgrade equipment stay pending until Link owns that item.
   const extraMilestones = await page.evaluate(() => {
