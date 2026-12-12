@@ -94,12 +94,20 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('#dailyBonusMilestones .daily-bonus-milestone').length === 4, { timeout: 10000 });
   assert.equal(await page.locator('#dailyBonusExtraProgress').textContent(), '0 / 2.000', 'the extra-step counter starts at zero');
   assert.equal(await page.locator('#tab-map #dailyBonusPanel').count(), 1, 'the daily extra-step rewards are shown on the Map');
+  const dailyBonusStyle = await page.locator('#dailyBonusPanel').evaluate(node => ({
+    classApplied: node.classList.contains('style-01'),
+    background: getComputedStyle(node).backgroundImage
+  }));
+  assert.equal(dailyBonusStyle.classApplied, true, 'the Map daily rewards wrapper carries the Style 01 class');
+  assert.match(dailyBonusStyle.background, /linear-gradient/, 'the Map daily rewards wrapper uses the Style 01 wood background');
   await page.evaluate(() => {
     storySceneSteps = 5000;
     renderStoryScene();
   });
   const firstChoices = page.locator('#tab-chronicle #storyChoicesPanel .story-choice-btn');
   await firstChoices.first().waitFor({ state: 'visible' });
+  const chronicleChoiceStyle = await firstChoices.first().evaluate(node => getComputedStyle(node).backgroundImage);
+  assert.match(chronicleChoiceStyle, /linear-gradient/, 'Chronicle action buttons use the Style 01 wood background');
   assert.equal(await firstChoices.count(), 2, 'the Chronicle exposes exactly two story directions when the section is ready');
   assert.equal(await page.locator('#storyNextBtn').isDisabled(), true, 'the next-section control cannot bypass the two story choices');
   const firstStoryIndex = await page.evaluate(() => storySceneIndex);
@@ -132,6 +140,8 @@ try {
   assert.equal(await page.locator('[data-world-destination="Death Mountain"]').isDisabled(), true, 'Death Mountain remains locked in the opening chapter');
   assert.equal(await page.locator('[data-world-destination="Pyramid Shop"]').isDisabled(), true, 'Dark World shops remain locked in the opening chapter');
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Φωτεινός χάρτης', 'the map toggle names the active Light World map');
+  const mapHintColor = await page.locator('#worldTravelPanel .map-explorer-hint').evaluate(node => getComputedStyle(node).color);
+  assert.equal(mapHintColor, 'rgb(230, 207, 163)', 'map guidance text remains readable on the dark panel');
   await page.waitForFunction(() => {
     const image = document.getElementById('worldMapImage');
     return !!image && image.complete && image.naturalWidth > 0;
