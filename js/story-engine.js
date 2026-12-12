@@ -145,7 +145,7 @@
       if(advanced){
         applyPendingZeldaActivitySteps();
         // Refresh the mission list so the chosen section replaces its two options with the selected route.
-        if(missionsActive)renderMissions();
+        renderMissions();
         // Keep the reader at the selected section when the choice was made in Missions.
         if(!missionsActive){
           window.scrollTo({top:0,behavior:"smooth"});
