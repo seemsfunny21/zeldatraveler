@@ -42,7 +42,11 @@
   layer.innerHTML=nodes.map(node=>{
    const card=destinationCard(node.name);
    if(!card||card.disabled)return "";
-   const [x,y]=node.point;
+   const [rawX,rawY]=node.point;
+   // The Dark World image is square and is cropped/zoomed to match the Light World frame.
+   // Keep region anchors registered to that same visible artwork.
+   const x=world==="dark"?rawX*1.1-5:rawX;
+   const y=world==="dark"?rawY*1.21-10.5:rawY;
    const selected=card.classList.contains("is-selected");
    const here=card.classList.contains("is-current")||current.includes("τοποθεσία: "+node.name);
    return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+'" data-map-anchor="'+node.name.replace(/"/g,"&quot;")+'" style="left:'+x+'%;top:'+y+'%" aria-label="Επιλογή περιοχής '+node.label+'" title="'+node.label+'"><span class="world-map-anchor-gem" aria-hidden="true"></span><span class="world-map-anchor-label">'+node.label+'</span></button>';
