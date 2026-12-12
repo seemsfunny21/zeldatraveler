@@ -371,7 +371,10 @@
   function renderMissions() {
     if(!QUESTS.length||!STORY_SCENES.length)return;
     const preserveMissionsScroll=!!document.getElementById("tab-missions")?.classList.contains("active");
+    // On mobile the page scrolls inside the parchment panel, not window.
+    const missionsScrollContainer=document.querySelector(".app-shell > main.parchment-panel");
     const savedMissionsScrollY=window.scrollY;
+    const savedMissionsContainerScrollTop=missionsScrollContainer?.scrollTop||0;
     const renderChoiceButtons=(scene,isCurrent)=>{
       if(!Array.isArray(scene.choices)||!scene.choices.length)return "";
       const selectedId=String(storyChoiceSelections[scene.id]||"").split(":")[0];
@@ -445,6 +448,7 @@
         const previousBehavior=root.style.scrollBehavior;
         root.style.scrollBehavior="auto";
         window.scrollTo(0,savedMissionsScrollY);
+        if(missionsScrollContainer)missionsScrollContainer.scrollTop=savedMissionsContainerScrollTop;
         root.style.scrollBehavior=previousBehavior;
       });
     }
