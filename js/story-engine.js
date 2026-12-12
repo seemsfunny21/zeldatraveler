@@ -102,16 +102,26 @@
     const to=normalizeTravelLocation(item?.location||"");
     return {from,to,required:from&&to&&from!==to?SIDEQUEST_TRAVEL_STEPS:0};
   }
-  function renderStoryChoices(scene){
+  function renderStoryChoices(scene,canChoose=true){
     const panel=document.getElementById("storyChoicesPanel");
     const navigation=document.getElementById("storyChoicesOpenMissions");
-    const bonusPanel=document.getElementById("dailyBonusPanel");
-    const choices=Array.isArray(scene?.choices)?scene.choices:[];
-    if(navigation)navigation.hidden=!choices.length;
-    if(bonusPanel&&choices.length)bonusPanel.hidden=false;
-    // Route choices are rendered inside their own chapter section in Missions.
-    // Keep this legacy panel hidden to avoid showing a second, unrelated set of choices.
-    if(panel){panel.hidden=true;panel.innerHTML="";}
+    if(navigation)navigation.hidden=true;
+    if(!scene)return;
+    if(!Array.isArray(scene.choices)||!scene.choices.length){
+      scene.choices=[
+        {id:"main-route",text:"Ο Link ακολουθεί την κύρια αποστολή."},
+        {id:"careful-exploration",text:"Ο Link εξερευνά προσεκτικά την περιοχή."}
+      ];
+    }
+    const choices=scene.choices.slice(0,2);
+    if(!panel)return;
+    panel.hidden=!canChoose;
+    if(!canChoose){panel.innerHTML="";return;}
+    const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
+    panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div><div class="story-choice-options story-choice-list">'+choices.map(choice=>{
+      const active=selected===String(choice.id);
+      return '<button type="button" class="story-choice-btn story-choice-option'+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+(active?'disabled':'')+'><span class="story-choice-mark">◇</span><span>'+escapeHtml(choice.text)+'</span></button>';
+    }).join("")+'</div>';
   }
   let pendingStoryChoice=null;
   const storyChoiceDialog=document.getElementById("storyChoiceConfirmOverlay");
@@ -123,33 +133,16 @@
   function commitStoryChoice(){
     if(!pendingStoryChoice)return;
     const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
-    const missionsActive=!!document.getElementById("tab-missions")?.classList.contains("active");
     closeStoryChoiceDialog();
-    const needsSideQuest=!!selectedOption?.requires_side_quest||/side\\s*quest/i.test(String(selectedOption?.text||""));
-    storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending":choiceId;
-    if(needsSideQuest&&activeSideQuestType&&activeSideQuestId){
-      storyChoiceSelections[sceneId]+=":"+String(activeSideQuestType)+":"+String(activeSideQuestId);
-    }
+    storyChoiceSelections[sceneId]=choiceId;
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     queueGameStateSave();
     const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
-    if(needsSideQuest){
-      renderStoryChoices(current||selectedScene);
-      document.querySelector('.nav-btn[data-tab="missions"]')?.click();
-      document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
-      return;
-    }
     if(current?.id===sceneId){
       renderStoryChoices(current);
       const advanced=advanceStoryScene(false);
       if(advanced){
         applyPendingZeldaActivitySteps();
-        // Keep the reader at the selected section when the choice was made in Missions.
-        if(!missionsActive){
-          window.scrollTo({top:0,behavior:"smooth"});
-          document.documentElement.scrollTop=0;
-          document.body.scrollTop=0;
-        }
       }else renderStoryScene();
       // Refresh even when step requirements keep Link in this section.
       renderMissions();
@@ -164,15 +157,7 @@
       const selectedOption=(selectedScene?.choices||[]).find(item=>String(item.id)===String(choiceId));
       if(!selectedOption)return;
       pendingStoryChoice={sceneId,choiceId,selectedScene,selectedOption};
-      const title=document.getElementById("storyChoiceConfirmTitle");
-      const copy=document.getElementById("storyChoiceConfirmText");
-      if(title)title.textContent="Επιβεβαίωση επιλογής";
-      if(copy)copy.textContent='Είσαι σίγουρος ότι θέλεις να «'+selectedOption.text+'»;';
-      if(storyChoiceDialog){
-        storyChoiceDialog.hidden=false;
-        document.body.style.overflow="hidden";
-        document.getElementById("storyChoiceConfirmYes")?.focus();
-      }
+      commitStoryChoice();
       return;
     }
     if(event.target.closest("[data-open-sidequests]")){
@@ -222,6 +207,12 @@
     if(!chapterScenes.length) return;
     storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
     const scene=chapterScenes[storySceneIndex];
+    if(scene&&(!Array.isArray(scene.choices)||!scene.choices.length)){
+      scene.choices=[
+        {id:"main-route",text:"Ο Link ακολουθεί την κύρια αποστολή."},
+        {id:"careful-exploration",text:"Ο Link εξερευνά προσεκτικά την περιοχή."}
+      ];
+    }
     updateWorldMapForProgress();
     const encounterIds=Array.isArray(scene.boss_ids)&&scene.boss_ids.length?scene.boss_ids:(scene.boss_id?[scene.boss_id]:[]);
     const defeatedBossIds=battleState.defeatedBosses||[];
@@ -249,7 +240,6 @@
     if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
     storyLine1.textContent=scene.story||scene.title||"";
-    renderStoryChoices(scene);
     storyLine2.textContent="";
     storyLine2.hidden=true;
     const objectivePanel=document.getElementById("storyObjectivePanel");
@@ -269,6 +259,8 @@
       storySceneImg.src=imagePath;
     }
     const advancedToday=!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
+    const canChoose=!advancedToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&!worldTravelState?.recovery;
+    renderStoryChoices(scene,canChoose);
     const ready=!advancedToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade;
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
@@ -294,8 +286,9 @@
     if(sectionCount)sectionCount.textContent=(storySceneIndex+1)+"/"+chapterScenes.length;
     const prevButton=document.getElementById("storyPrevBtn");
     const nextButton=document.getElementById("storyNextBtn");
-    prevButton.hidden=storySceneIndex===0;
-    nextButton.hidden=isChapterEndScene;
+    // The two story decisions replace manual Previous/Next navigation.
+    prevButton.hidden=true;
+    nextButton.hidden=true;
     nextButton.disabled=!ready||!!worldTravelState?.recovery;
     if(worldTravelState?.recovery){
       document.getElementById("stepGateNote").textContent="Ο Link επέστρεψε στο σπίτι του. Πριν συνεχίσει την ιστορία, πρέπει να ολοκληρώσει διαδρομή 100 βημάτων προς "+worldTravelState.recovery.destination+".";
@@ -364,6 +357,11 @@
     renderInventory();
     renderBossPanel();
     if(processPending) applyPendingZeldaActivitySteps();
+    requestAnimationFrame(()=>{
+      const panel=document.querySelector(".app-shell > main.parchment-panel");
+      if(panel&&panel.scrollHeight>panel.clientHeight)panel.scrollTo({top:0,behavior:"smooth"});
+      else window.scrollTo({top:0,behavior:"smooth"});
+    });
     return true;
   }
   storySceneImage.addEventListener("click",advanceStoryScene);

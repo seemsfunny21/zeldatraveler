@@ -227,17 +227,21 @@ test('Chronicle removes gameplay counters and puzzle walkthroughs across the com
   const choice = ctx.api.choice('Πήγαινε στο κάστρο και ξεκίνα την πορεία των 100 βημάτων. (Side Quest)');
   assert.doesNotMatch(choice, /βήμ|Side Quest/i);
 });
-test('the Chronicle contains only book controls; gameplay panels live in Missions', () => {
+test('the Chronicle is the guided story reader and the Map owns daily exploration rewards', () => {
   const html = read('index.html');
   const chronicle = html.slice(html.indexOf('id="tab-chronicle"'), html.indexOf('id="tab-items"'));
+  const map = html.slice(html.indexOf('id="tab-map"'), html.indexOf('id="tab-chronicle"'));
   const missions = html.slice(html.indexOf('id="tab-missions"'), html.indexOf('id="tab-settings"'));
   assert.match(chronicle, /class="story-scene-controls"/);
+  assert.match(chronicle, /id="storyChoicesPanel"/);
   assert.doesNotMatch(chronicle, /id="bossPanel"|id="stepGate"|id="dailyBonusPanel"|class="mission-box"/);
-  for (const id of ['bossPanel', 'stepGate', 'dailyBonusPanel', 'mainMissionList']) {
+  for (const id of ['bossPanel', 'stepGate', 'mainMissionList']) {
     assert.ok(missions.includes('id="' + id + '"'), 'Gameplay panel missing from Missions: ' + id);
   }
-  assert.doesNotMatch(missions, /class="mission-box"|id="missionTitle"|id="missionDesc"/,
-    'The redundant main goal card is removed; the quest list remains the main objective display.');
+  assert.match(map, /id="dailyBonusPanel"/);
+  assert.match(map, /id="dailyBonusExtraProgress"/);
+  assert.doesNotMatch(missions, /id="dailyBonusPanel"/);
+  assert.doesNotMatch(missions, /class="mission-box"|id="missionTitle"|id="missionDesc"/);
 });
 
 test('the 14-chapter book, quest index and boss sequence are aligned', () => {
@@ -783,20 +787,21 @@ test('story has no generic next-step filler and no duplicated prerequisite passa
 });
 
 
-test('story choices live in missions, chronology links to them, and progress counter is split across two lines', () => {
+test('story decisions appear directly in the Chronicle and extra-step rewards appear on the Map', () => {
   const html=read('index.html');
   const chronology=html.slice(html.indexOf('id="tab-chronicle"'),html.indexOf('id="tab-items"'));
+  const map=html.slice(html.indexOf('id="tab-map"'),html.indexOf('id="tab-chronicle"'));
   const missions=html.slice(html.indexOf('id="tab-missions"'),html.indexOf('id="tab-settings"'));
-  assert.match(chronology,/id="storyChoicesOpenMissions"/);
-  assert.match(chronology,/Πάτησε εδώ για να επιλέξεις πώς θα συνεχίσει ο Link την ιστορία του/);
-  assert.doesNotMatch(chronology,/id="storyChoicesPanel"/);
-  assert.match(missions,/id="storyChoicesPanel"/);
-  assert.match(missions,/id="dailyBonusExtraProgress"/);
-  assert.match(missions,/id="dailyBonusExtraFill"/);
+  assert.match(chronology,/id="storyChoicesPanel"/);
+  assert.doesNotMatch(chronology,/id="storyChoicesOpenMissions"/);
+  assert.doesNotMatch(missions,/id="storyChoicesPanel"/);
+  assert.match(map,/id="dailyBonusExtraProgress"/);
+  assert.match(map,/id="dailyBonusExtraFill"/);
+  assert.doesNotMatch(missions,/id="dailyBonusExtraProgress"/);
   assert.match(html,/id="storySceneSectionLabel"/);
   assert.match(html,/id="storySceneSectionCount"/);
   const engine=read('js/story-engine.js');
-  assert.match(engine,/storyChoicesOpenMissions/);
+  assert.match(engine,/story-choice-prompt/);
   assert.match(engine,/sectionLabel\.textContent="Ενότητα "\+String\(quest\.chapter\)/);
 });
 

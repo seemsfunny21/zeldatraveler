@@ -388,16 +388,10 @@
     const missionsUsesInnerScroll=!!missionsScrollContainer&&missionsScrollContainer.scrollHeight>missionsScrollContainer.clientHeight;
     const savedMissionsScrollY=window.scrollY;
     const savedMissionsContainerScrollTop=missionsScrollContainer?.scrollTop||0;
-    const renderChoiceButtons=(scene,isCurrent)=>{
-      if(!Array.isArray(scene.choices)||!scene.choices.length)return "";
+    const renderChoiceButtons=(scene)=>{
       const selectedId=String(storyChoiceSelections[scene.id]||"").split(":")[0];
-      const selectedChoice=scene.choices.find(choice=>String(choice.id)===selectedId);
-      const rewardMarkup=(scene.rewards||[]).length?'<small class="mission-choice-reward">ΑΝΤΑΜΟΙΒΗ: '+scene.rewards.map(escapeHtml).join(" · ")+'</small>':"";
-      if(selectedChoice){
-        return '<div class="mission-choice-list style-01 selected-route"><span>Η ΔΙΑΔΡΟΜΗ ΠΟΥ ΕΠΕΛΕΞΕΣ</span><p class="mission-choice-text selected-route-text">✓ '+escapeHtml(selectedChoice.text)+'</p>'+rewardMarkup+'</div>';
-      }
-      if(!isCurrent)return "";
-      return '<div class="mission-choice-list style-01 available-routes"><span>ΔΙΑΛΕΞΕ ΤΗ ΔΙΑΔΡΟΜΗ ΤΟΥ LINK</span><div class="mission-choice-options">'+scene.choices.map(choice=>'<button type="button" class="story-choice-btn mission-choice-option" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'"><span class="story-choice-mark">◇</span><span>'+escapeHtml(choice.text)+'</span></button>').join("")+'</div>'+rewardMarkup+'</div>';
+      const selectedChoice=(scene.choices||[]).find(choice=>String(choice.id)===selectedId);
+      return selectedChoice?'<div class="mission-choice-list style-01 selected-route"><span>Η ΕΠΙΛΟΓΗ ΤΟΥ LINK</span><p class="mission-choice-text selected-route-text">✓ '+escapeHtml(selectedChoice.text)+'</p></div>':"";
     };
     mainMissionList.innerHTML=QUESTS.map((quest,index)=>{
       const bookScenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
@@ -408,7 +402,7 @@
       const sections=chapterUnlocked?bookScenes.map((scene,sectionIndex)=>{
         const done=completedMissionSteps.has(scene.id);
         const isCurrent=index===activeQuestIndex&&activeScene?.id===scene.id;
-        const sectionUnlocked=done||isCurrent;
+        const sectionUnlocked=chapterUnlocked;
         if(!sectionUnlocked){
           return '<div class="mission-section is-locked" aria-disabled="true"><div class="mission-section-locked"><span>🔒</span><strong>ΕΝΟΤΗΤΑ '+String(sectionIndex+1).padStart(2,"0")+' · ΚΛΕΙΔΩΜΕΝΗ</strong><small>Ολοκλήρωσε την προηγούμενη αποστολή για να αποκαλυφθεί.</small></div></div>';
         }
@@ -418,8 +412,8 @@
         return '<details id="mission-section-'+escapeHtml(scene.id)+'" class="mission-section'+(done?' is-complete':' is-current')+'">'+
           '<summary><span class="mission-section-heading">'+escapeHtml(scene.section_label||("Ενότητα "+(sectionIndex+1)))+(heading?' · '+escapeHtml(heading):'')+'</span><span class="mission-section-status">'+(done?'✓':isCurrent?'●':'')+'</span></summary>'+
           '<div class="mission-section-content"><p class="mission-section-story">'+escapeHtml(scene.story||"")+'</p>'+
-          renderChoiceButtons(scene,isCurrent)+sectionReward+
-          '<span class="mission-section-foot">'+(done?'ΟΛΟΚΛΗΡΩΘΗΚΕ':'ΤΡΕΧΟΥΣΑ ΑΠΟΣΤΟΛΗ')+'</span></div></details>';
+          renderChoiceButtons(scene)+sectionReward+
+          '<span class="mission-section-foot">'+(done?'ΟΛΟΚΛΗΡΩΘΗΚΕ':isCurrent?'ΤΡΕΧΟΥΣΑ ΑΠΟΣΤΟΛΗ':'ΔΕΝ ΕΧΕΙ ΟΛΟΚΛΗΡΩΘΕΙ')+'</span></div></details>';
       }).join(""):'<div class="mission-section-locked chapter-locked"><span>🔒</span><strong>ΤΟ ΚΕΦΑΛΑΙΟ ΔΕΝ ΕΧΕΙ ΞΕΚΛΕΙΔΩΘΕΙ</strong><small>Ολοκλήρωσε το προηγούμενο κεφάλαιο για να συνεχίσεις.</small></div>';
       const mainDone=bookScenes.filter(scene=>completedMissionSteps.has(scene.id)).length;
       return '<details class="mission-chapter'+(chapterUnlocked?' is-unlocked':' is-locked')+'"'+(index===activeQuestIndex?' open':'')+'>'+
@@ -555,6 +549,27 @@
   // Game/progress integration contract: call this only after the actual game confirms an item pickup.
   window.ZeldaTraveler = window.ZeldaTraveler || {};
   window.ZeldaTraveler.unlockItem = unlockItem;
+  window.ZeldaTraveler.startSideQuest = startSideQuest;
+  window.ZeldaTraveler.listSideQuestsAt = function(location){
+    const normalize=value=>String(value||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");
+    const target=normalize(location),items=[];
+    const aliases={"villageofoutcasts":["thievestown","thieves"],"ganonstower":["pyramidofpower"],"deathmountain":["darkdeathmountain"]};
+    const matchesLocation=value=>{
+      const candidate=normalize(value);
+      if(!target||!candidate)return false;
+      if(candidate===target||candidate.startsWith(target)||candidate.includes(target))return true;
+      return (aliases[target]||[]).some(alias=>candidate.includes(alias));
+    };
+    (QUESTS||[]).forEach(quest=>(quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>{
+      if(!matchesLocation(item.location))return;
+      items.push({type:"mission",id:String(item.id),title:item.title||"Υποαποστολή",description:item.story||item.objective||"",reward:(item.rewards||[]).join(" · "),completed:completedMissionSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)});
+    }));
+    (QUEST_DATA.optional_checklist||[]).forEach(group=>(group.items||[]).forEach(item=>{
+      if(!matchesLocation(item.location))return;
+      items.push({type:"checklist",id:String(item.id),title:item.name||item.title||item.id,description:item.details||item.objective||"",reward:item.reward||"",completed:completedOptionalSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)});
+    }));
+    return items;
+  };
   window.addEventListener("zelda:item-unlocked", event => {
     if (event.detail && typeof event.detail.name === "string") unlockItem(event.detail.name);
   });

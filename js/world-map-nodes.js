@@ -5,6 +5,7 @@
  const image=()=>document.getElementById("worldMapImage");
  const mapToggle=()=>document.getElementById("worldMapToggle");
  const destinationCard=name=>Array.from(document.querySelectorAll("#worldTravelDestinations [data-world-destination]")).find(node=>node.dataset.worldDestination===name);
+ const escapeText=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
  function activeWorld(){return image()?.dataset.world==="dark"?"dark":"light";}
  function syncMapToggle(){
   const button=mapToggle();
@@ -64,19 +65,71 @@
   if(!dialog){
    dialog=document.createElement("dialog");
    dialog.id="mapTravelConfirmation";
-   dialog.className="map-travel-confirmation";
-   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΟΧΙ</button><button type="button" data-map-travel-confirm>ΝΑΙ</button></div></div>';
+   dialog.className="map-travel-confirmation map-location-explorer";
+   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text">Διάλεξε ένα κατάστημα ή μία υποαποστολή για αυτή την τοποθεσία.</p><div class="map-location-options"></div><p class="map-location-feedback" role="status"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΑΚΥΡΩΣΗ</button><button type="button" data-map-travel-confirm disabled>ΜΕΤΑΚΙΝΗΣΗ</button></div></div>';
    document.body.appendChild(dialog);
-   dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
-   dialog.querySelector("[data-map-travel-cancel]").addEventListener("click",()=>dialog.close());
-   dialog.querySelector("[data-map-travel-confirm]").addEventListener("click",()=>{
-    dialog.close();
-    window.ZeldaWorldTravel?.startRouteTo?.(dialog.dataset.destination);
+   dialog.addEventListener("click",event=>{
+    if(event.target===dialog){dialog.close();return;}
+    const cancel=event.target.closest("[data-map-travel-cancel]");
+    if(cancel){dialog.close();return;}
+    const option=event.target.closest("[data-map-location-choice]");
+    if(option){
+     dialog.querySelectorAll("[data-map-location-choice]").forEach(node=>node.classList.toggle("is-selected",node===option));
+     dialog.dataset.selectionType=option.dataset.type||"explore";
+     dialog.dataset.selectionId=option.dataset.id||"";
+     dialog.dataset.sidequestType=option.dataset.sidequestType||"";
+     const move=dialog.querySelector("[data-map-travel-confirm]");
+     if(move)move.disabled=false;
+     return;
+    }
+    const move=event.target.closest("[data-map-travel-confirm]");
+    if(move){
+     const type=dialog.dataset.selectionType||"explore",id=dialog.dataset.selectionId||"",target=dialog.dataset.destination||"";
+     const feedback=dialog.querySelector(".map-location-feedback");
+     if(type==="sidequest"&& !window.ZeldaTraveler?.startSideQuest?.(dialog.dataset.sidequestType||"checklist",id)){
+      if(feedback)feedback.textContent="Δεν ήταν δυνατή η έναρξη της υποαποστολής. Έλεγξε αν έχεις ήδη ενεργή αποστολή ή αν σου λείπει κάποιο αντικείμενο.";
+      return;
+     }
+     dialog.close();
+     const current=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
+     if(current===target){
+      if(type==="shop"){
+       document.querySelectorAll(".town-shop-section").forEach(section=>section.classList.toggle("map-shop-highlight",section.dataset.shopId===id));
+       document.getElementById("townServicesPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+      }else if(type==="sidequest"){
+       document.querySelector('.nav-btn[data-tab="missions"]')?.click();
+       document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
+      }
+      return;
+     }
+     const started=window.ZeldaWorldTravel?.startRouteTo?.(target);
+     if(!started&&feedback)feedback.textContent="Δεν ήταν δυνατή η έναρξη της μετακίνησης. Έλεγξε αν η περιοχή είναι ξεκλειδωμένη.";
+    }
    });
   }
+  const node=window.ZeldaWorldMapNodes?.getNode?.(destination);
+  const world=node?.world||(image()?.dataset.world==="dark"?"dark":"light");
+  const shops=window.ZeldaShops?.getForLocation?.(destination,world)||[];
+  const sidequests=window.ZeldaTraveler?.listSideQuestsAt?.(destination)||[];
+  const options=[];
+  shops.forEach(shop=>{
+   const wares=shop.wares.map(ware=>'<li><strong>'+escapeText(ware.name)+'</strong> · '+escapeText(ware.description)+' <span>'+Number(ware.price).toLocaleString("el-GR")+' Rupees</span></li>').join("");
+   options.push('<button type="button" class="map-location-choice" data-map-location-choice data-type="shop" data-id="'+escapeText(shop.id)+'"><strong>Κατάστημα · '+escapeText(shop.name)+'</strong><ul>'+wares+'</ul></button>');
+  });
+  sidequests.forEach(item=>{
+   options.push('<button type="button" class="map-location-choice" data-map-location-choice data-type="sidequest" data-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" '+(item.completed||item.locked?'disabled':'')+'><strong>Υποαποστολή · '+escapeText(item.title)+'</strong><span>'+escapeText(item.description)+'</span>'+(item.reward?'<small>Ανταμοιβή: '+escapeText(item.reward)+'</small>':'')+(item.completed?'<small>Ολοκληρώθηκε</small>':item.locked?'<small>Απαιτούνται πρώτα επιπλέον αντικείμενα ή πρόοδος</small>':'')+'</button>');
+  });
+  const hasAvailableAction=shops.length>0||sidequests.some(item=>!item.completed&&!item.locked);
+  if(!hasAvailableAction)options.push('<p class="map-location-empty">Δεν υπάρχει διαθέσιμο κατάστημα ή υποαποστολή σε αυτή την τοποθεσία. Μπορείς να την εξερευνήσεις και να συνεχίσεις.</p><button type="button" class="map-location-choice" data-map-location-choice data-type="explore" data-id="explore"><strong>Εξερεύνηση τοποθεσίας</strong></button>');
   dialog.dataset.destination=destination;
+  dialog.dataset.selectionType="";
+  dialog.dataset.selectionId="";
+  dialog.dataset.sidequestType="";
   dialog.querySelector(".map-travel-confirmation__title").textContent=destination;
-  dialog.querySelector(".map-travel-confirmation__text").textContent='Είσαι σίγουρος ότι θέλεις να πας στην περιοχή "'+destination+'";';
+  dialog.querySelector(".map-location-options").innerHTML=options.join("");
+  dialog.querySelectorAll("[data-map-location-choice]").forEach(option=>option.classList.remove("is-selected"));
+  dialog.querySelector(".map-location-feedback").textContent="Επίλεξε πρώτα ένα κατάστημα ή μία υποαποστολή.";
+  dialog.querySelector("[data-map-travel-confirm]").disabled=true;
   if(!dialog.open)dialog.showModal();
  }
  document.addEventListener("click",event=>{
