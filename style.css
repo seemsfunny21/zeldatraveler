@@ -6325,14 +6325,14 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 }
 
 
-/* BOOT ENCOUNTER: Link runs toward Ganon, who fills the frame height at the right edge. */
+/* BOOT ENCOUNTER: reserve the final 10% of the track for Ganon; Link reaches its left edge. */
 .zt-boot-card .zt-boot-track .zt-boot-ganon{
   position:absolute!important;
   z-index:2!important;
   right:0!important;
   top:50%!important;
   display:block!important;
-  width:80px!important;
+  width:10%!important;
   height:68px!important;
   max-width:none!important;
   max-height:none!important;
@@ -6343,16 +6343,17 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 }
 .zt-boot-card .zt-boot-track .zt-boot-runner{
   z-index:3!important;
+  object-fit:fill!important;
   animation:ztBootRunnerInsideFrame 2.7s linear 1 forwards!important;
 }
 @keyframes ztBootRunnerInsideFrame{
   0%{left:0;transform:translateY(-50%)}
-  100%{left:calc(100% - 166px);transform:translateY(-50%)}
+  100%{left:calc(90% - 86px);transform:translateY(-50%)}
 }
 @media(prefers-reduced-motion:reduce){
   .zt-boot-card .zt-boot-track .zt-boot-runner{
     animation:none!important;
-    left:calc(100% - 166px)!important;
+    left:calc(90% - 86px)!important;
     transform:translateY(-50%)!important;
   }
 }
