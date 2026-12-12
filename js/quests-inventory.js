@@ -652,6 +652,21 @@
     });
   }
   (async()=>{
+    const bootRunner=document.querySelector(".zt-boot-card .zt-boot-runner");
+    let bootChronicleOpened=false;
+    const openChronicleAfterGanon=()=>{
+      if(bootChronicleOpened)return;
+      bootChronicleOpened=true;
+      document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
+    };
+    if(bootRunner){
+      bootRunner.addEventListener("animationend",event=>{
+        if(event.animationName==="ztBootRunnerInsideFrame")openChronicleAfterGanon();
+      });
+      if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){
+        window.setTimeout(openChronicleAfterGanon,3000);
+      }
+    }
     const bootStartedAt=performance.now();
     const bootMessage=document.getElementById("ztBootMessage");
     let dataTimedOut=false;
@@ -682,7 +697,7 @@
     }finally{
       // Keep the opening screen visible for at least three seconds.
       // If the game data takes longer, the existing loading gate keeps it up.
-      const minimumVisibleMs=3000;
+      const minimumVisibleMs=3400;
       const elapsedMs=performance.now()-bootStartedAt;
       window.setTimeout(
         ()=>document.body.classList.remove("zt-loading"),
