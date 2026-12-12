@@ -5774,3 +5774,26 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 
 #tab-missions #dailyBonusPanel .story-choice-list.single-choice .story-choice-btn{cursor:default!important}
 #tab-missions #dailyBonusPanel .story-choice-list.single-choice .story-choice-btn:hover{filter:none!important}
+
+
+/* Missions: show the chosen story route only, in the dark Style 01 treatment. */
+#tab-missions .mission-choice-list.selected-route{
+  margin-top:10px!important;
+  padding:10px 12px!important;
+  border:1px solid #bd9140!important;
+  border-radius:9px!important;
+  background:linear-gradient(145deg,#24190f 0%,#100d0a 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,224,151,.12),0 3px 8px rgba(0,0,0,.2)!important;
+}
+#tab-missions .mission-choice-list.selected-route>span{
+  color:#e7c36e!important;
+  font:700 10px 'Cinzel',Georgia,serif!important;
+  letter-spacing:.06em;
+}
+#tab-missions .mission-choice-list.selected-route .mission-choice-text{
+  margin:5px 0 0!important;
+  padding:0!important;
+  background:transparent!important;
+  color:#f3e2b6!important;
+  font:600 15px/1.45 'EB Garamond',Georgia,serif!important;
+}
