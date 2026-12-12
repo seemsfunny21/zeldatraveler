@@ -454,8 +454,6 @@
       // while the player is reading and move the active scroll container.
       renderTodayStepProgress();
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
-      const status=document.getElementById("activitySyncStatus");
-      if(status) status.textContent="Λογαριασμός Zelda · "+new Date().toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"});
     }catch(error){
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent=error.message||"Αποτυχία λήψης βημάτων από Activity";
