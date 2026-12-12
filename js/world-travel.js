@@ -1,6 +1,7 @@
 (function(){
  "use strict";
  const panel=document.getElementById("worldTravelPanel");
+ const destinationList=document.getElementById("worldTravelDestinations");
  const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterText","travelEncounterResult","travelFightBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelRetreatBtn"];
  const el=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
  let config=null;
@@ -9,6 +10,40 @@
  const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
  const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
  const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower"].includes(location);
+ const currentChapter=()=>typeof QUESTS!=="undefined"&&QUESTS[typeof activeQuestIndex!=="undefined"?activeQuestIndex:0]?Number(QUESTS[activeQuestIndex].chapter)||1:1;
+ function destinationUnlocked(destination){
+  const rule=config?.world_location_unlocks?.[destination]||{chapter:1};
+  if(rule.completedChapter){
+   const required=Number(rule.completedChapter)||1;
+   return (typeof completedChapters!=="undefined"&&completedChapters.has(required))||currentChapter()>required;
+  }
+  return currentChapter()>=(Number(rule.chapter)||1);
+ }
+ const escapeText=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+ function renderDestinationChoices(location,route,pending){
+  if(!destinationList||!el.worldTravelDestination)return;
+  const destinations=Array.isArray(config.world_locations)?config.world_locations:[];
+  el.worldTravelDestination.innerHTML=destinations.map(name=>'<option value="'+escapeText(name)+'">'+escapeText(name)+'</option>').join("");
+  const recovery=worldTravelState.recovery&&!route?worldTravelState.recovery:null;
+  if(recovery)el.worldTravelDestination.value=recovery.destination;
+  else if(route)el.worldTravelDestination.value=route.to;
+  else if(!destinations.includes(el.worldTravelDestination.value)||!destinationUnlocked(el.worldTravelDestination.value))el.worldTravelDestination.value=location;
+  const selected=el.worldTravelDestination.value;
+  const groups=[
+   {title:"☀️ ΦΩΤΕΙΝΟΣ ΚΟΣΜΟΣ",items:destinations.filter(name=>!isDarkLocation(name))},
+   {title:"🌙 ΣΚΟΤΕΙΝΟΣ ΚΟΣΜΟΣ",items:destinations.filter(name=>isDarkLocation(name))}
+  ];
+  destinationList.innerHTML=groups.map(group=>{
+   const cards=group.items.map(name=>{
+    const unlocked=destinationUnlocked(name),active=selected===name,here=location===name;
+    const rule=config.world_location_unlocks?.[name]||{};
+    const gate=rule.completedChapter?"Μετά το κεφάλαιο "+String(rule.completedChapter).padStart(2,"0"):"Κεφάλαιο "+String(rule.chapter||1).padStart(2,"0");
+    const status=!unlocked?"🔒 "+gate:here?"ΤΡΕΧΟΥΣΑ ΤΟΠΟΘΕΣΙΑ":active?"ΕΠΙΛΕΓΜΕΝΗ":"ΔΙΑΘΕΣΙΜΗ";
+    return '<button type="button" class="world-destination-card'+(active?' is-selected':'')+(here?' is-current':'')+'" data-world-destination="'+escapeText(name)+'" aria-pressed="'+(active?'true':'false')+'" '+(!unlocked||!!route||!!pending||!!recovery?'disabled':'')+'><strong>'+escapeText(name)+'</strong><span>'+status+'</span></button>';
+   }).join("");
+   return '<section class="world-destination-group"><h4>'+group.title+'</h4><div class="world-destination-grid">'+cards+'</div></section>';
+  }).join("");
+ }
  function persist(){
   localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
   localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation||"");
@@ -24,7 +59,8 @@
   const route=worldTravelState.route;
   const pending=worldTravelState.pendingEncounter;
   const location=currentLocation();
-  if(el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται: "+(location||"Άγνωστη περιοχή")+". Η εξερεύνηση είναι προαιρετική και τα βήματα διαδρομής δεν αφαιρούνται από την κύρια ιστορία.";
+  renderDestinationChoices(location,route,pending);
+  if(el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται: "+(location||"Άγνωστη περιοχή")+". Επίλεξε μια ξεκλειδωμένη περιοχή για προαιρετική εξερεύνηση. Τα βήματα της διαδρομής δεν αφαιρούνται από την κύρια ιστορία.";
   if(el.worldTravelDestination){
    if(worldTravelState.recovery&&!route){
     el.worldTravelDestination.value=worldTravelState.recovery.destination;
@@ -36,7 +72,8 @@
   }
   if(worldTravelState.recovery&&!route&&el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται στο σπίτι του. Για να επιστρέψει στο "+worldTravelState.recovery.destination+" χρειάζεται να ολοκληρώσει διαδρομή 100 βημάτων. Η πρόοδος της ιστορίας διατηρείται." ;
   if(el.worldTravelStart){
-   el.worldTravelStart.disabled=!!route||!!pending||busy;
+   const selected=String(el.worldTravelDestination?.value||"");
+   el.worldTravelStart.disabled=!!route||!!pending||busy||!selected||!destinationUnlocked(selected)||(!worldTravelState.recovery&&selected===location);
    el.worldTravelStart.textContent=route?"ΔΙΑΔΡΟΜΗ ΣΕ ΕΞΕΛΙΞΗ":worldTravelState.recovery?"ΕΠΙΣΤΡΟΦΗ ΣΤΗΝ ΠΕΡΙΟΧΗ":"ΕΝΑΡΞΗ ΔΙΑΔΡΟΜΗΣ";
   }
   if(el.worldTravelProgress){
@@ -63,6 +100,7 @@
   if(!config||worldTravelState.route||worldTravelState.pendingEncounter)return;
   const destination=String(el.worldTravelDestination?.value||"");
   if(!config.world_locations.includes(destination))return;
+  if(!destinationUnlocked(destination)){if(el.worldTravelDescription)el.worldTravelDescription.textContent="Η περιοχή "+destination+" δεν έχει ξεκλειδώσει ακόμη. Συνέχισε την κύρια ιστορία για να αποκτήσεις πρόσβαση.";return;}
   const from=currentLocation();
   if(!from||from===destination){if(el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται ήδη σε αυτή την περιοχή.";return;}
   const rows=Array.isArray(latestZeldaActivityRows)?latestZeldaActivityRows:[];
@@ -207,6 +245,12 @@
   if(typeof renderInventory==="function")renderInventory();
   render();
  }
+ if(destinationList)destinationList.addEventListener("click",event=>{
+  const button=event.target.closest("[data-world-destination]");
+  if(!button||button.disabled)return;
+  if(el.worldTravelDestination)el.worldTravelDestination.value=button.dataset.worldDestination;
+  render();
+ });
  if(el.worldTravelStart)el.worldTravelStart.addEventListener("click",startRoute);
  if(el.travelFightBtn)el.travelFightBtn.addEventListener("click",()=>resolveEncounter("fight"));
  if(el.travelBombBtn)el.travelBombBtn.addEventListener("click",()=>resolveEncounter("bomb"));
