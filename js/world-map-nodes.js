@@ -47,9 +47,10 @@
    dialog.querySelector("[data-map-travel-cancel]").addEventListener("click",()=>dialog.close());
    dialog.querySelector("[data-map-travel-confirm]").addEventListener("click",()=>{
     dialog.close();
-    document.getElementById("worldTravelStart")?.click();
+    window.ZeldaWorldTravel?.startRouteTo?.(dialog.dataset.destination);
    });
   }
+  dialog.dataset.destination=destination;
   dialog.querySelector(".map-travel-confirmation__title").textContent=destination;
   dialog.querySelector(".map-travel-confirmation__text").textContent='Είσαι σίγουρος ότι θέλεις να πας στην περιοχή "'+destination+'";';
   if(!dialog.open)dialog.showModal();
