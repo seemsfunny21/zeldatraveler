@@ -372,7 +372,11 @@
     if(!QUESTS.length||!STORY_SCENES.length)return;
     const renderChoiceButtons=scene=>{
       if(!Array.isArray(scene.choices)||!scene.choices.length)return "";
-      return '<div class="mission-choice-list"><span>ΕΠΙΛΟΓΕΣ ΤΟΥ ΒΙΒΛΙΟΥ</span>'+scene.choices.map(choice=>'<p class="mission-choice-text">◇ '+escapeHtml(choice.text)+'</p>').join("")+'</div>';
+      const selectedId=String(storyChoiceSelections[scene.id]||"").split(":")[0];
+      if(!selectedId)return "";
+      const selectedChoice=scene.choices.find(choice=>String(choice.id)===selectedId);
+      if(!selectedChoice)return "";
+      return '<div class="mission-choice-list style-01 selected-route"><span>Η ΔΙΑΔΡΟΜΗ ΠΟΥ ΕΠΕΛΕΞΕΣ</span><p class="mission-choice-text selected-route-text">✓ '+escapeHtml(selectedChoice.text)+'</p></div>';
     };
     mainMissionList.innerHTML=QUESTS.map((quest,index)=>{
       const bookScenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
