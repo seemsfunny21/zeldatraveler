@@ -157,6 +157,8 @@ try {
   });
 
   await page.locator('.nav-btn[data-tab="map"]').click();
+  const mapFirstVisitClose = page.locator('.zt-first-visit-close');
+  if (await mapFirstVisitClose.isVisible()) await mapFirstVisitClose.click();
   await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Hyrule Castle"]'));
   assert.equal(await page.locator('#worldTravelDestinations').isVisible(), false, 'the destination catalogue stays hidden above the map');
   assert.equal(await page.locator('.world-travel-controls').isVisible(), false, 'the manual route controls stay hidden');
@@ -292,6 +294,8 @@ try {
   assert.equal(darkArrival.location, 'Death Mountain', 'the Dark World map route reaches Death Mountain');
   assert.equal(darkArrival.route ?? null, null, 'the completed Dark World route is cleared');
   await page.locator('.nav-btn[data-tab="items"]').click();
+  const itemsFirstVisitClose = page.locator('.zt-first-visit-close');
+  if (await itemsFirstVisitClose.isVisible()) await itemsFirstVisitClose.click();
   await page.waitForFunction(() => document.getElementById('townServicesPanel')?.textContent.includes('Κατάστημα Death Mountain (Dark World)'));
   await page.locator('.nav-btn[data-tab="map"]').click();
   const mapStatus = await page.locator('#mapPositionStatus').textContent();
