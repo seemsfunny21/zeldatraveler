@@ -682,7 +682,7 @@
     }finally{
       // Keep the opening screen visible for at least three seconds.
       // If the game data takes longer, the existing loading gate keeps it up.
-      const minimumVisibleMs=3000;
+      const minimumVisibleMs=2700;
       const elapsedMs=performance.now()-bootStartedAt;
       window.setTimeout(
         ()=>document.body.classList.remove("zt-loading"),
