@@ -6008,3 +6008,24 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   object-fit:contain!important;
   image-rendering:pixelated!important;
 }
+
+
+/* Map polish: Style 01 wooden headers and compact, progression-gated destination cards. */
+.world-travel-heading.style-01{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;margin:-1px -1px 10px}
+.world-travel-heading.style-01 h3{margin:0;color:#fff6df!important;font-size:.9rem;letter-spacing:.04em}
+.world-travel-heading.style-01 span{color:#e6cfa3!important;font-size:.62rem;letter-spacing:.06em;text-align:right}
+.world-destination-group{margin:10px 0}
+.world-destination-group h4{margin:0 0 7px;color:#e6cfa3;font-size:.68rem;letter-spacing:.08em}
+.world-destination-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.world-destination-card{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;min-width:0;min-height:54px;padding:9px 10px;border:1px solid rgba(200,150,62,.42);border-radius:9px;background:rgba(15,13,10,.5);color:#fff2d1;text-align:left;cursor:pointer}
+.world-destination-card strong{font-size:.76rem;line-height:1.2}
+.world-destination-card span{font-size:.6rem;letter-spacing:.04em;color:#e6cfa3}
+.world-destination-card.is-selected{border-color:#f0c65d;background:linear-gradient(180deg,rgba(111,75,27,.7),rgba(52,34,16,.82));box-shadow:inset 0 0 0 1px rgba(255,221,133,.18)}
+.world-destination-card.is-current{border-color:rgba(122,196,144,.65)}
+.world-destination-card:disabled{opacity:.55;cursor:not-allowed;filter:saturate(.55)}
+.world-travel-controls{justify-content:flex-end}
+.world-travel-controls button{min-width:180px}
+.equipment-panel-title.style-01{display:block;margin:0 0 10px;padding:9px 11px;text-align:center;font-size:.82rem;letter-spacing:.07em}
+.town-shop-section+.town-shop-section{margin-top:13px;padding-top:10px;border-top:1px solid rgba(221,192,132,.2)}
+.town-no-shop{margin:4px 0;padding:7px 9px;border-left:2px solid rgba(200,150,62,.5);background:rgba(0,0,0,.12)}
+@media(max-width:420px){.world-destination-grid{gap:6px}.world-destination-card{padding:8px;min-height:52px}.world-destination-card strong{font-size:.71rem}.world-travel-controls button{width:100%;min-width:0}}
