@@ -144,10 +144,13 @@
     board.classList.add("inventory-pixel-reveal");
     const sourceImage=board.querySelector(":scope > img");
     if(sourceImage)sourceImage.setAttribute("aria-hidden","true");
-    layer.innerHTML=inventoryArtSlots.filter(inventoryItemUnlocked).map(item=>{
+    // Keep every original slot visible as a frame; reveal only the acquired PNG.
+    layer.innerHTML=inventoryArtSlots.map(item=>{
+      const unlocked=inventoryItemUnlocked(item);
       const left=(item.x/565*100).toFixed(4),top=(item.y/347*100).toFixed(4);
       const width=(item.w/565*100).toFixed(4),height=(item.h/347*100).toFixed(4);
-      return '<span class="inventory-art-slot unlocked" style="left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%"><img src="'+inventoryAssetUrl(item)+'" alt=""></span>';
+      const image=unlocked?'<img src="'+inventoryAssetUrl(item)+'" alt="">':'';
+      return '<span class="inventory-art-slot '+(unlocked?'unlocked':'locked')+'" style="left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%">'+image+'</span>';
     }).join("");
   }
   function renderInventory(){
