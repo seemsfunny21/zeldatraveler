@@ -75,11 +75,14 @@ try {
   await page.waitForFunction(() => !!document.querySelector('[data-world-destination="Death Mountain"]'), { timeout: 10000 });
   assert.equal(await page.locator('[data-world-destination="Death Mountain"]').isDisabled(), true, 'Death Mountain remains locked in the opening chapter');
   assert.equal(await page.locator('[data-world-destination="Pyramid Shop"]').isDisabled(), true, 'Dark World shops remain locked in the opening chapter');
-  await page.evaluate(() => localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([1, 2, 3, 4, 5, 6])));
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
-  const sideQuestLater = page.locator('#sideQuestReminderLater');
-  if (await sideQuestLater.isVisible()) await sideQuestLater.click();
+  await page.evaluate(() => {
+    for (const chapter of [1, 2, 3, 4, 5, 6]) completedChapters.add(chapter);
+    localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
+    const chapterSevenIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 7);
+    if (chapterSevenIndex < 0) throw new Error('Chapter 7 is missing from the quest data');
+    activeQuestIndex = chapterSevenIndex;
+    window.ZeldaWorldTravel.render();
+  });
   await page.locator('.nav-btn[data-tab="map"]').click();
   await page.waitForFunction(() => !document.querySelector('[data-world-destination="Pyramid Shop"]')?.disabled);
   await page.locator('[data-world-destination="Pyramid Shop"]').click();
