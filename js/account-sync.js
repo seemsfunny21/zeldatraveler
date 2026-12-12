@@ -205,24 +205,35 @@
     renderChapterAccessGate(STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter || 1))[storySceneIndex]);
   }
   const READER_PREFS_KEY="zeldaTravelerReaderPreferencesV1";
-  const defaultReaderPrefs={bold:true,size:"normal",font:"serif",theme:"parchment",spacing:"relaxed"};
+  const defaultReaderPrefs={bold:false,italic:false,underline:false,size:"small",font:"sans",theme:"parchment",spacing:"normal"};
   function readReaderPrefs(){
-    try{return {...defaultReaderPrefs,...JSON.parse(localStorage.getItem(READER_PREFS_KEY)||"{}")};}
-    catch(_){return {...defaultReaderPrefs};}
+    try{
+      const stored=JSON.parse(localStorage.getItem(READER_PREFS_KEY)||"null");
+      if(!stored)return {...defaultReaderPrefs};
+      const legacyDefault=stored.size==="normal"&&stored.font==="serif"&&stored.theme==="parchment"&&stored.spacing==="relaxed"&&stored.bold===true&&!stored.italic&&!stored.underline;
+      const prefs={...defaultReaderPrefs,...(legacyDefault?{}:stored)};
+      if(!["small","normal","large","xlarge"].includes(prefs.size))prefs.size=defaultReaderPrefs.size;
+      if(!["sans","serif"].includes(prefs.font))prefs.font=defaultReaderPrefs.font;
+      if(!["parchment","night"].includes(prefs.theme))prefs.theme=defaultReaderPrefs.theme;
+      if(!["normal","relaxed","wide","airy"].includes(prefs.spacing))prefs.spacing=defaultReaderPrefs.spacing;
+      return prefs;
+    }catch(_){return {...defaultReaderPrefs};}
   }
   function applyReaderPrefs(prefs=readReaderPrefs()){
     const body=document.body;
     body.classList.toggle("reader-bold",!!prefs.bold);
+    body.classList.toggle("reader-italic",!!prefs.italic);
     body.classList.toggle("reader-underline",!!prefs.underline);
     ["small","normal","large","xlarge"].forEach(value=>body.classList.toggle("reader-size-"+value,prefs.size===value));
     body.classList.toggle("reader-font-sans",prefs.font==="sans");
-    ["parchment","night","contrast"].forEach(value=>body.classList.toggle("reader-theme-"+value,prefs.theme===value));
-    ["normal","relaxed","wide"].forEach(value=>body.classList.toggle("reader-spacing-"+value,prefs.spacing===value));
+    ["parchment","night"].forEach(value=>body.classList.toggle("reader-theme-"+value,prefs.theme===value));
+    ["normal","relaxed","wide","airy"].forEach(value=>body.classList.toggle("reader-spacing-"+value,prefs.spacing===value));
   }
   function initializeReaderPreferences(){
     const prefs=readReaderPrefs();
     const controls={
       bold:document.getElementById("readerBold"),
+      italic:document.getElementById("readerItalic"),
       underline:document.getElementById("readerUnderline"),
       size:document.getElementById("readerTextSize"),
       font:document.getElementById("readerFont"),
@@ -230,6 +241,7 @@
       spacing:document.getElementById("readerSpacing")
     };
     controls.bold.checked=!!prefs.bold;
+    controls.italic.checked=!!prefs.italic;
     controls.underline.checked=!!prefs.underline;
     controls.size.value=prefs.size;
     controls.font.value=prefs.font;
@@ -237,13 +249,19 @@
     controls.spacing.value=prefs.spacing;
     const syncChoiceButtons=()=>{
       document.querySelectorAll("[data-reader-target]").forEach(button=>{
-        const active=controls[({readerTextSize:"size",readerFont:"font",readerTheme:"theme",readerSpacing:"spacing"})[button.dataset.readerTarget]]?.value===button.dataset.value;
+        const map={readerTextSize:"size",readerFont:"font",readerTheme:"theme",readerSpacing:"spacing"};
+        const active=controls[map[button.dataset.readerTarget]]?.value===button.dataset.value;
         button.classList.toggle("selected",!!active);
+        button.setAttribute("aria-pressed",active?"true":"false");
+      });
+      document.querySelectorAll("[data-reader-toggle]").forEach(button=>{
+        const active=!!controls[button.dataset.readerToggle]?.checked;
+        button.classList.toggle("selected",active);
         button.setAttribute("aria-pressed",active?"true":"false");
       });
     };
     const save=()=>{
-      const next={bold:controls.bold.checked,underline:controls.underline.checked,size:controls.size.value,font:controls.font.value,theme:controls.theme.value,spacing:controls.spacing.value};
+      const next={bold:controls.bold.checked,italic:controls.italic.checked,underline:controls.underline.checked,size:controls.size.value,font:controls.font.value,theme:controls.theme.value,spacing:controls.spacing.value};
       localStorage.setItem(READER_PREFS_KEY,JSON.stringify(next));
       applyReaderPrefs(next);
       syncChoiceButtons();
@@ -257,17 +275,21 @@
         save();
       });
     });
-    Object.values(controls).forEach(control=>{
-      control.addEventListener("change",save);
+    document.querySelectorAll("[data-reader-toggle]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const control=controls[button.dataset.readerToggle];
+        if(!control)return;
+        control.checked=!control.checked;
+        save();
+      });
     });
+    Object.values(controls).forEach(control=>control.addEventListener("change",save));
     document.getElementById("readerReset").addEventListener("click",()=>{
       localStorage.removeItem(READER_PREFS_KEY);
-      controls.bold.checked=defaultReaderPrefs.bold;
-      controls.underline.checked=defaultReaderPrefs.underline;
-      controls.size.value=defaultReaderPrefs.size;
-      controls.font.value=defaultReaderPrefs.font;
-      controls.theme.value=defaultReaderPrefs.theme;
-      controls.spacing.value=defaultReaderPrefs.spacing;
+      Object.keys(controls).forEach(key=>{
+        controls[key].value=defaultReaderPrefs[key]??controls[key].value;
+        if(["bold","italic","underline"].includes(key))controls[key].checked=defaultReaderPrefs[key];
+      });
       applyReaderPrefs(defaultReaderPrefs);
       syncChoiceButtons();
     });
