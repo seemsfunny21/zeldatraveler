@@ -454,8 +454,10 @@
       // Re-render all active objectives after recalculating the player's
       // difficulty from completed days, so lowered/raised targets take effect
       // immediately without losing already-earned progress.
-      renderStoryScene();
+      // Render missions first so its scroll-preservation logic captures the
+      // player's actual reading position before story rendering can alter layout.
       renderMissions();
+      renderStoryScene();
       renderBossPanel();
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent="Λογαριασμός Zelda · "+new Date().toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"});
