@@ -102,16 +102,23 @@
     const to=normalizeTravelLocation(item?.location||"");
     return {from,to,required:from&&to&&from!==to?SIDEQUEST_TRAVEL_STEPS:0};
   }
-  function renderStoryChoices(scene){
+  function renderStoryChoices(scene,canChoose=true){
     const panel=document.getElementById("storyChoicesPanel");
     const navigation=document.getElementById("storyChoicesOpenMissions");
-    const choices=Array.isArray(scene?.choices)?scene.choices:[];
     if(navigation)navigation.hidden=true;
+    if(!scene)return;
+    if(!Array.isArray(scene.choices)||!scene.choices.length){
+      scene.choices=[
+        {id:"main-route",text:"Ο Link ακολουθεί την κύρια αποστολή."},
+        {id:"careful-exploration",text:"Ο Link εξερευνά προσεκτικά την περιοχή."}
+      ];
+    }
+    const choices=scene.choices.slice(0,2);
     if(!panel)return;
-    panel.hidden=!choices.length;
-    if(!choices.length){panel.innerHTML="";return;}
+    panel.hidden=!canChoose;
+    if(!canChoose){panel.innerHTML="";return;}
     const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
-    panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div><div class="story-choice-options">'+choices.slice(0,2).map(choice=>{
+    panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div><div class="story-choice-options">'+choices.map(choice=>{
       const active=selected===String(choice.id);
       return '<button type="button" class="story-choice-btn story-choice-option'+(active?' is-selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+(active?'disabled':'')+'><span class="story-choice-mark">◇</span><span>'+escapeHtml(choice.text)+'</span></button>';
     }).join("")+'</div>';
@@ -128,20 +135,10 @@
     const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
     const missionsActive=!!document.getElementById("tab-missions")?.classList.contains("active");
     closeStoryChoiceDialog();
-    const needsSideQuest=!!selectedOption?.requires_side_quest||/side\\s*quest/i.test(String(selectedOption?.text||""));
-    storyChoiceSelections[sceneId]=needsSideQuest?choiceId+":pending":choiceId;
-    if(needsSideQuest&&activeSideQuestType&&activeSideQuestId){
-      storyChoiceSelections[sceneId]+=":"+String(activeSideQuestType)+":"+String(activeSideQuestId);
-    }
+    storyChoiceSelections[sceneId]=choiceId;
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     queueGameStateSave();
     const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
-    if(needsSideQuest){
-      renderStoryChoices(current||selectedScene);
-      document.querySelector('.nav-btn[data-tab="missions"]')?.click();
-      document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
-      return;
-    }
     if(current?.id===sceneId){
       renderStoryChoices(current);
       const advanced=advanceStoryScene(false);
@@ -244,7 +241,6 @@
     if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
     storyLine1.textContent=scene.story||scene.title||"";
-    renderStoryChoices(scene);
     storyLine2.textContent="";
     storyLine2.hidden=true;
     const objectivePanel=document.getElementById("storyObjectivePanel");
@@ -264,6 +260,8 @@
       storySceneImg.src=imagePath;
     }
     const advancedToday=!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
+    const canChoose=!advancedToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&!worldTravelState?.recovery;
+    renderStoryChoices(scene,canChoose);
     const ready=!advancedToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade;
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
