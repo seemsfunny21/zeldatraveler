@@ -154,7 +154,7 @@
     const catalog=Array.isArray(QUEST_DATA.inventory_catalog)?QUEST_DATA.inventory_catalog:[];
     const questItems=QUESTS.flatMap(quest=>quest.major_items||[]);
     const itemLabels=new Map([...catalog.map(item=>[item.id,item.name]),...questItems.map(item=>[item,item]),...battleItems.filter(item=>!bossItemAliases[item.id]).map(item=>[item.id,item.name])]);
-    const allItems=[...new Set([...catalog.map(item=>item.id),...questItems,...battleItems.filter(item=>!bossItemAliases[item.id]).map(item=>item.id)])];
+    const allItems=inventoryArtSlots.map(([item])=>item);
     unlockedItemsStrip.innerHTML='<div class="inventory-item-grid">'+allItems.map(item=>{
       const unlocked=hasUnlockedItem(item),label=itemLabels.get(item)||item;
       const slot=getInventoryArtSlot(label)||getInventoryArtSlot(item);
