@@ -24,11 +24,13 @@
  function renderDestinationChoices(location,route,pending){
   if(!destinationList||!el.worldTravelDestination)return;
   const destinations=Array.isArray(config.world_locations)?config.world_locations:[];
+  const previousSelection=el.worldTravelDestination.value;
   el.worldTravelDestination.innerHTML=destinations.map(name=>'<option value="'+escapeText(name)+'">'+escapeText(name)+'</option>').join("");
   const recovery=worldTravelState.recovery&&!route?worldTravelState.recovery:null;
   if(recovery)el.worldTravelDestination.value=recovery.destination;
   else if(route)el.worldTravelDestination.value=route.to;
-  else if(!destinations.includes(el.worldTravelDestination.value)||!destinationUnlocked(el.worldTravelDestination.value))el.worldTravelDestination.value=location;
+  else if(destinations.includes(previousSelection)&&destinationUnlocked(previousSelection))el.worldTravelDestination.value=previousSelection;
+  else el.worldTravelDestination.value=location;
   const selected=el.worldTravelDestination.value;
   const groups=[
    {title:"☀️ ΦΩΤΕΙΝΟΣ ΚΟΣΜΟΣ",items:destinations.filter(name=>!isDarkLocation(name))},
