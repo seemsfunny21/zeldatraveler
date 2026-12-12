@@ -626,10 +626,15 @@ html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-
   gap:9px;
   width:100%;
 }
+html body:not(#zt-settings-symmetry-guard) #tab-settings #zeldaAccountActive{
+  display:contents!important;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings #zeldaAccountActive[hidden]{display:none!important}
 html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-active{
   display:contents!important;
 }
 html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-active[hidden]{display:none!important}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-player-welcome{grid-column:1/-1}
 html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid :is(button,.zelda-activity-link){
   display:flex;
   align-items:center;
