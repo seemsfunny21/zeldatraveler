@@ -6208,3 +6208,23 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 .reader-italic #tab-settings .reader-preview-content,
 .reader-italic #tab-settings .reader-preview-choice{font-style:italic!important}
 .reader-spacing-airy #tab-settings .reader-preview-content{line-height:2.25!important}
+
+
+/* Keep travel encounter copy readable over the dark Moblin encounter panel. */
+.travel-encounter-card,
+.travel-encounter-card p,
+.travel-encounter-card #travelEncounterText,
+.travel-encounter-card #travelEncounterResult,
+.travel-encounter-card p *,
+.travel-encounter-card span,
+.travel-encounter-card small,
+.travel-encounter-card strong,
+.travel-encounter-card em,
+.travel-encounter-card b,
+.travel-encounter-card li{
+  color:#f4e8d0!important;
+}
+.travel-encounter-card h4,
+.travel-encounter-card h4 *{
+  color:#f6d58e!important;
+}
