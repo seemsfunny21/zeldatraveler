@@ -150,6 +150,8 @@ try {
   await page.locator('#mapTravelConfirmation [data-map-travel-cancel]').click();
   assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'))).route ?? null, null, 'NO cancels the route');
   await page.locator('[data-map-anchor="Hyrule Castle"]').click();
+  await page.locator('#mapTravelConfirmation [data-map-location-choice]:not(:disabled)').first().click();
+  assert.equal(await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').isDisabled(), false, 'a location action must be selected before moving');
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Hyrule Castle');
 
