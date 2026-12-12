@@ -81,10 +81,11 @@ try {
     const chapterSevenIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 7);
     if (chapterSevenIndex < 0) throw new Error('Chapter 7 is missing from the quest data');
     activeQuestIndex = chapterSevenIndex;
+    window.ZeldaSideQuestReminders?.setState({ nextEligibleAt: new Date(Date.now() + 86400000).toISOString() });
+    const reminder = document.getElementById('sideQuestReminderOverlay');
+    if (reminder) reminder.hidden = true;
     window.ZeldaWorldTravel.render();
   });
-  const progressionReminderLater = page.locator('#sideQuestReminderLater');
-  if (await progressionReminderLater.isVisible()) await progressionReminderLater.click();
   await page.locator('.nav-btn[data-tab="map"]').click();
   await page.waitForFunction(() => !document.querySelector('[data-world-destination="Pyramid Shop"]')?.disabled);
   await page.locator('[data-world-destination="Pyramid Shop"]').click();
@@ -106,6 +107,11 @@ try {
   const arrived = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
   assert.equal(arrived.location, 'Pyramid Shop', 'route completion moves Link to the selected shop');
   assert.equal(arrived.route, null, 'completed route is cleared');
+  await page.evaluate(() => {
+    window.ZeldaSideQuestReminders?.setState({ nextEligibleAt: new Date(Date.now() + 86400000).toISOString() });
+    const reminder = document.getElementById('sideQuestReminderOverlay');
+    if (reminder) reminder.hidden = true;
+  });
 
   await page.locator('.nav-btn[data-tab="items"]').click();
   await page.waitForFunction(() => document.getElementById('townServicesPanel')?.textContent.includes('Απομονωμένο κατάστημα Pyramid'));
