@@ -52,6 +52,8 @@ try {
   await page.waitForFunction(() => !document.body.classList.contains('zt-loading'), { timeout: 15000 });
   const welcomeChoice = page.locator('#welcomeDontShowAgain');
   if (await welcomeChoice.isVisible()) await welcomeChoice.check();
+  const firstVisitGuideClose = page.locator('.zt-first-visit-close');
+  if (await firstVisitGuideClose.isVisible()) await firstVisitGuideClose.click();
 
   // Audit all 44 inventory artwork files and the item details reported as reversed.
   const inventoryAuditPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
