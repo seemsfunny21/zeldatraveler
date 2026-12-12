@@ -192,6 +192,26 @@
   storyChoiceDialog?.addEventListener("click",event=>{if(event.target===storyChoiceDialog)closeStoryChoiceDialog();});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&storyChoiceDialog&&!storyChoiceDialog.hidden)closeStoryChoiceDialog();});
 
+  // A committed story choice can be cleared independently of side-quest progress.
+  document.addEventListener("click",event=>{
+    const clearButton=event.target.closest("[data-clear-story-choice]");
+    if(!clearButton)return;
+    const sceneId=String(clearButton.dataset.clearStoryChoice||clearButton.dataset.storyScene||"").trim();
+    if(!sceneId||!Object.prototype.hasOwnProperty.call(storyChoiceSelections,sceneId))return;
+    event.preventDefault();
+    delete storyChoiceSelections[sceneId];
+    localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+    // Keep sideQuestProgressById and zeldaTravelerActiveSideQuestId untouched.
+    queueGameStateSave();
+    const currentScene=STORY_SCENES.find(scene=>scene.id===sceneId);
+    if(currentScene){
+      renderMissions();
+      const activeChapter=Number(QUESTS[activeQuestIndex]?.chapter);
+      if(Number(currentScene.chapter)===activeChapter)renderStoryScene();
+    }
+  });
+
+
 
   function renderStoryScene(){
     if(!QUESTS.length || !STORY_SCENES.length) return;
