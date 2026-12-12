@@ -116,8 +116,8 @@
     {id:"Crystal 6",label:"Crystal 6",detailKey:"Crystal",asset:"37_crystal_6.png",x:521,y:111,w:17,h:26,tokens:["Crystal 6"]},
     {id:"Crystal 7",label:"Crystal 7",detailKey:"Crystal",asset:"38_crystal_7.png",x:545,y:111,w:17,h:26,tokens:["Crystal 7"]},
     {id:"Fighter's Sword",label:"Sword",asset:"40_shield.png",x:393,y:219,w:37,h:42,tokens:["Fighter's Sword","Master Sword","Tempered Sword","Golden Sword"]},
-    {id:"Fighter's Shield",label:"Shield",asset:"41_tunic.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Mirror Shield"]},
-    {id:"Blue Mail",label:"Tunic",asset:"39_sword.png",x:509,y:211,w:37,h:42,tokens:["Blue Mail","Red Mail"]},
+    {id:"Fighter's Shield",label:"Shield",asset:"39_sword.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Mirror Shield"]},
+    {id:"Blue Mail",label:"Tunic",asset:"41_tunic.png",x:509,y:211,w:37,h:42,tokens:["Blue Mail","Red Mail"]},
     {id:"Mushroom",label:"Mushroom",asset:"42_mushroom.png",x:393,y:281,w:37,h:42,tokens:["Mushroom"]},
     {id:"Golden Bee",label:"Golden Bee",asset:"43_bee_or_bird_cage.png",x:451,y:278,w:37,h:42,tokens:["Golden Bee","Good Bee","Bee","Bird's Cage"]},
     {id:"Super Bomb",label:"Super Bomb",asset:"44_super_bomb.png",x:509,y:278,w:37,h:42,tokens:["Super Bomb"]}
