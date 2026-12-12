@@ -2117,6 +2117,9 @@
         {
           "id": "capacity_arrows_70",
           "name": "Arrow capacity — 70",
+          "requires_items": [
+            "Bow"
+          ],
           "location": "Pond of Happiness",
           "details": "Χρησιμοποίησε το Pond of Happiness μέχρι η μέγιστη χωρητικότητα Arrows να φτάσει τα 70. Οι ενδιάμεσες αυξήσεις και οι τιμές δεν κωδικοποιούνται πριν επαληθευτούν.",
           "reward": "Maximum 70 Arrows",
