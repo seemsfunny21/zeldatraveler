@@ -436,6 +436,17 @@
       const missionEvents=[...(Array.isArray(item.event_ids)?item.event_ids:[]),...(Array.isArray(item.events)?item.events:[])];
       if(typeof item.completes_event==="string")missionEvents.push(item.completes_event);
       [...new Set(missionEvents.filter(eventId=>typeof eventId==="string").map(eventId=>eventId.trim()).filter(eventId=>eventId&&eventId.length<=180))].forEach(eventId=>completedStoryEvents.add(eventId));
+      // Story choices can be alternate entry points for the same canonical checklist quest.
+      // Mark the linked checklist complete without granting its reward a second time.
+      let linkedChecklistCompleted=false;
+      for(const linkedId of (item.completes_checklist_ids||[])){
+        const linked=findSideQuest("checklist",String(linkedId));
+        if(!linked||completedOptionalSteps.has(String(linkedId)))continue;
+        completedOptionalSteps.add(String(linkedId));
+        recordChecklistStoryEvents(linked);
+        linkedChecklistCompleted=true;
+      }
+      if(linkedChecklistCompleted)localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
       localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
     } else if(type==="checklist") {
       completedOptionalSteps.add(id);
