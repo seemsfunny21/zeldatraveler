@@ -176,6 +176,82 @@ progression βρίσκεται στο `GAMEPLAY_FIX_BACKLOG.md`.
 - [x] Cache-busting ενιαίο `20261213-spec-phase3` σε όλα τα assets
       (Android WebView).
 
+### Spec Φάση 4 — αποθήκευση/ποιότητα (backup `zeldabackup-phase3` = `487f60a`)
+- [x] Offline λειτουργία (SPEC §16.4): service worker `sw.js` με
+      versioned cache `zelda-traveler-20261213-spec-phase4`· precache
+      όλου του shell (index, 6 CSS, 15 JS, 5 runtime JSON, story txt,
+      χάρτες, intro GIFs, manifest)· navigation network-first με cached
+      shell fallback, assets cache-first· activate διαγράφει παλιές
+      Zelda caches ώστε ενημέρωση έκδοσης να μην ανακατεύει παλιά/νέα
+      scripts· POST/cross-origin (Supabase) δεν παρεμβαίνονται ποτέ.
+      Registration guarded (`serviceWorker` + secure context) για
+      Android WebView/παλιούς browsers. `manifest.webmanifest` προστέθηκε.
+- [x] Μόνιμη τοπική πρόοδος: corrupt/wrong-type guest save δεν κάνει
+      πλέον reset ούτε overwrite — κρατιέται raw αντίγραφο
+      `...CorruptBackupV1` μία φορά και ισχύει η per-key τοπική πρόοδος.
+      Restore διορθώθηκε: τα `completedChapters` (αριθμοί) σβήνονταν από
+      string-only replaceSet· hearts/rupees/usedFairies/defeatedBosses
+      clamp+dedup στο restore· ledgers (daily, bonus pool, death days,
+      story advanced, walking days) και incentive state διατηρούνται σε
+      migration schema 12. Γραφές localStorage quota-safe: γεμάτο/
+      μη διαθέσιμο storage δεν κρασάρει gameplay.
+- [x] Χωρίς διπλομέτρηση: idempotent ledgers Φάσεων 1/2/incentive
+      επαληθευμένα με tests· διπλό πάτημα επιλογής/μονοπατιού δεν δίνει
+      διπλό reward (pending guard + disabled κουμπί + resolved status).
+- [x] Ποιότητα εικόνων: lazy loading + async decoding σε χάρτη, σκηνή
+      ιστορίας, boss και welcome artwork· intro GIFs μένουν eager.
+      Legacy CSS (~2.218 `!important`) ΔΕΝ καθαρίστηκε μαζικά χωρίς
+      visual regression κάλυψη — παραμένει εύρημα, όχι επικίνδυνη
+      αφαίρεση (SPEC §18.4/§18.5).
+- [x] Σκοτεινό μονοπάτι χειροκίνητο (απόφαση χρήστη 2026-12-13:
+      «Να πατάω εγώ για να μπω στο σκοτεινό μονοπάτι», μετά από ερώτηση
+      «Το μπουκάλι πως αποκτήθηκε αφού δεν έκανα κάτι»): στο +500
+      επιπλέον βήματα το μονοπάτι γίνεται μόνο available·
+      applyReachedRewards/backfill τελευταίας εβδομάδας ΔΕΝ καλούν
+      enterDarkPath, άρα κανένα μπουκάλι/reward σιωπηλά στο άνοιγμα/
+      sync. Προστέθηκε το κουμπί εισόδου που έλειπε από το HTML
+      (`darkPathOffer`/`darkPathEnterBtn`, CSS υπήρχε)· roll/reward
+      (μπουκάλι, Golden Bee, rupees, NPC, εχθρός, παγίδα, αποκατάσταση)
+      μόνο στο πάτημα, αποτέλεσμα ορατό με ημερομηνία για παλαιότερη
+      ημέρα. Ήδη resolved ημέρες/μπουκάλια δεν αλλάζουν. Κείμενο
+      milestone: «Σκοτεινό μονοπάτι · πάτα για είσοδο» αντί
+      «Αυτόματη εξερεύνηση». Πιστότητα ALttP (αρχή χρήστη 2026-12-13
+      «θέλουμε το παιχνίδι να είναι πιστό στο πραγματικό παιχνίδι»): το
+      τυχαίο μπουκάλι αφαιρέθηκε από τα rewards του μονοπατιού — τα 4
+      Bottles αποκτώνται μόνο canonical (έμπορος Kakariko, σεντούκι
+      tavern, άνθρωπος κάτω από γέφυρα, purple chest)· Golden Bee μόνο
+      σε ήδη υπάρχον άδειο canonical μπουκάλι, αλλιώς 20 Rupees. Ήδη
+      αποκτημένο μπουκάλι δεν αφαιρείται αναδρομικά. Αμφίσημα για
+      απόφαση χρήστη: χωρητικότητες βομβών/βελών +5 από daily bonus
+      (με προαπαιτούμενα Bombs/Bow, αλλά canonical πηγή είναι Pond of
+      Happiness) και Traveler's Charm (μη-canonical bonus αντικείμενο,
+      δεν παρακάμπτει canonical gating).
+- [x] Cache-busting ενιαίο `20261213-spec-phase4` (WebView + SW cache).
+
+### Τελική αποδοχή SPEC §20 — 19/22 (αξιολόγηση Φάσης 4)
+Ιστορία 2/3: [x] πλήρης αφήγηση αρχή→τέλος (71 ενότητες, τέλος)·
+[x] έλεγχος διακλαδώσεων (3 διαδρομές simulations)· [ ] συνέχειας/
+συνοχής — 26 σύντομες ενότητες, διπλές ραφές, items χωρίς σκηνή
+απόκτησης (editorial αποφάσεις χρήστη παρακάτω).
+Gameplay 6/6: [x] 360.000 βήματα/≥30 ημέρες· [x] μάχες/bosses·
+[x] χάρτης/fog/δύο κόσμοι· [x] αντικείμενα/αναβαθμίσεις με
+προαπαιτούμενα· [x] καταστήματα/οικονομία· [x] κύριες/παράπλευρες/
+κρυφές αποστολές.
+Εμφάνιση 4/4: [x] ενιαίο style01· [x] εικόνες/ονομασίες (44 inventory
+assets audit στο smoke)· [x] κουμπιά/ρυθμίσεις· [x] απλή εμπειρία
+νέου παίκτη.
+Τεχνικά 3/5: [ ] Health Connect χωρίς διπλομέτρηση — client ledgers
+idempotent, αλλά background sync του Activity APK είναι no-op και
+server audit ανοιχτό (εκτός web scope)· [x] μόνιμη αποθήκευση·
+[x] offline (SW)· [ ] έλεγχος Android/κινητών σε πραγματική συσκευή/
+WebView (mobile+desktop smoke πράσινο, fog/intro playtest εκκρεμεί)·
+[x] ασφαλή backups (backup branch πριν κάθε φάση).
+Δοκιμές 4/4: [x] τρεις διαδρομές τερματισμού· [x] έλεγχος
+αντικειμένων· [x] έλεγχος αποστολών· [x] επανεκκίνηση/επαναφορά
+(corrupt/migration/idempotency tests + reload smoke).
+Σύνολο: **19/22**. Δεν δηλώνεται 22/22 όσο εκκρεμούν editorial
+συνοχή, Health Connect background/server και playtest συσκευής.
+
 ## Εκκρεμότητες / αποφάσεις χρήστη
 
 - [ ] Story: 26 σύντομες ενότητες #151 (1.5, 1.6, 2.3, 2.4, 3.3, 3.4,
@@ -223,11 +299,15 @@ progression βρίσκεται στο `GAMEPLAY_FIX_BACKLOG.md`.
 - [ ] Hardcoded `Europe/Athens` για ημερομηνία παιχνιδιού (SPEC §16.2
       θέλει ελληνική τοπική ημερομηνία — σήμερα συμπίπτει, αλλά είναι
       hardcoded).
-- [ ] Τελική αποδοχή SPEC §20: 0/22· οι τρεις πλήρεις διαδρομές ως
-      παίκτης (όχι μόνο γράφημα) εκκρεμούν.
+- [ ] Τελική αποδοχή SPEC §20: 19/22 (βλ. αξιολόγηση Φάσης 4
+      παραπάνω)· εκκρεμούν editorial συνοχή, Health Connect
+      background/server audit, playtest πραγματικής συσκευής/WebView.
 - [x] Κίνητρο συνέπειας: έκλεισε με απόφαση χρήστη 2026-12-13
       «θέλουμε να μετράει την τελευταία εβδομάδα» — το streak μετρά
       αναδρομικά από το ιστορικό βημάτων τελευταίας εβδομάδας (βλ.
       Φάση 2 παραπάνω).
-- [ ] Fog of war ακτίνα αποκάλυψης: playtest σε κινητό/WebView αν η
-      ομίχλη κρύβει υπερβολικά ή λίγο.
+- [ ] Fog of war ακτίνα αποκάλυψης + intro: playtest σε κινητό/WebView
+      αν η ομίχλη κρύβει υπερβολικά ή λίγο.
+- [ ] PR #117: κλείσιμο ως superseded από Phase 3 intro ευθυγράμμιση
+      (απόφαση χρήστη)· legacy CSS !important καθαρισμός μόνο με
+      visual regression κάλυψη.

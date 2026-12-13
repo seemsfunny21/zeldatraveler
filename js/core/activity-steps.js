@@ -6,6 +6,17 @@
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
+  // Quota/private-mode safe writes: a full or unavailable localStorage must
+  // never crash gameplay mid-action (SPEC §3.6/§3.7). The in-memory state
+  // stays authoritative for the session and the next successful write
+  // persists it; reads below already fall back without deleting saves.
+  try {
+    const originalSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = (key, value) => {
+      try { originalSetItem(key, value); }
+      catch (_) { /* storage full/unavailable: keep playing, retry next save */ }
+    };
+  } catch (_) { /* localStorage itself unavailable */ }
   // Safe localStorage JSON readers shared by the classic scripts loaded after
   // this one. Corrupt or wrong-type values fall back without deleting the
   // stored value, so existing saves are never wiped by a parse failure.

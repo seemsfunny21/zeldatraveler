@@ -857,11 +857,13 @@ test('story decisions appear directly in the Chronicle and extra-step rewards ap
   assert.match(engine,/sectionLabel\.textContent="Ενότητα "\+String\(quest\.chapter\)/);
 });
 
-test('extra daily exploration rewards unlock in four automatic 500-step increments', () => {
+test('extra daily exploration rewards unlock in four 500-step increments, dark path manual', () => {
   const bonus=read('js/features/daily-bonus.js');
   assert.match(bonus,/EXTRA_STEP_THRESHOLDS=\[500,1000,1500,2000\]/);
   assert.match(bonus,/record\.extraStepMilestones/);
-  assert.match(bonus,/if\(value===500\)[\s\S]*?enterDarkPath\(date\)/);
+  assert.doesNotMatch(bonus,/if\(value===500\)[\s\S]{0,400}?enterDarkPath\(date\)/);
+  assert.match(bonus,/darkPathStatus="available"/);
+  assert.match(bonus,/πάτα για είσοδο/);
   assert.doesNotMatch(bonus,/const THRESHOLDS=\[15,20,25,40\]/);
 });
 
