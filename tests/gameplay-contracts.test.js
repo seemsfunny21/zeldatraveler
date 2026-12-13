@@ -830,7 +830,7 @@ test('extra-step capacity upgrades require the matching item in Link inventory',
 
 test('extra-step reward cards use Style 01 copied from the wooden map stats ribbon', () => {
   const html=read('index.html');
-  const styles=read('design-styles.css');
+  const styles=read('css/theme/design-styles.css');
   const bonus=read('js/daily-bonus.js');
   assert.match(html, /design-styles\.css\?v=\d+/);
   assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
@@ -855,18 +855,18 @@ test('regional shop rendering supports every shop at the current location', () =
 test('the Hyrule travel and equipment headings use Style 01', () => {
   const html = read('index.html');
   const equipment = read('js/equipment-system.js');
-  const css = read('style.css');
+  const css = read('css/core/style.css');
   assert.match(html, /class="world-travel-heading style-01"/);
   assert.match(html, /id="bonusEquipmentPanel" class="bonus-equipment-panel style-01"/);
   assert.match(equipment, /class="equipment-panel-title"/);
   assert.doesNotMatch(equipment, /equipment-panel-title style-01/);
   assert.match(css, /world-travel-heading\.style-01/);
-  assert.match(read('style-preview.css'), /\.bonus-equipment-panel\.style-01/);
+  assert.match(read('css/previews/style-preview.css'), /\.bonus-equipment-panel\.style-01/);
 });
 
 
 test('all Missions progress and quest cards use the Style 01 palette', () => {
-  const styles=read('design-styles.css');
+  const styles=read('css/theme/design-styles.css');
   for (const selector of [
     '.step-gate','.mission-chapter','.mission-section',
     '.mission-progress','.daily-bonus-extra-progress','.daily-bonus-milestone',
@@ -880,7 +880,7 @@ test('all Missions progress and quest cards use the Style 01 palette', () => {
 
 test('every visible Missions title and content panel receives complete Style 01 treatment', () => {
   const html = read('index.html');
-  const styles = read('design-styles.css');
+  const styles = read('css/theme/design-styles.css');
   const quests = read('js/quests-inventory.js');
   const bonus = read('js/daily-bonus.js');
   for (const selector of [
@@ -915,7 +915,7 @@ test('every visible Missions title and content panel receives complete Style 01 
 
 test('remaining Missions parent backgrounds use the shared Style 01 wood palette', () => {
   const html=read('index.html');
-  const styles=read('design-styles.css');
+  const styles=read('css/theme/design-styles.css');
   assert.match(html, /design-styles\.css\?v=\d+/);
   assert.match(styles, /#tab-missions #dailyBonusPanel,[\s\S]*?#tab-missions \.side-quest-section[\s\S]*?background:var\(--style-01-background\) !important/);
   assert.match(styles, /#tab-missions \.mission-chapter \.mission-chapter-body/);
@@ -925,7 +925,7 @@ test('remaining Missions parent backgrounds use the shared Style 01 wood palette
 
 test('inventory item list cards use the shared Style 01 palette without changing the pixel artwork', () => {
   const html=read('index.html');
-  const styles=read('design-styles.css');
+  const styles=read('css/theme/design-styles.css');
   const inventory=read('js/quests-inventory.js');
   assert.match(html, /design-styles\.css\?v=\d+/);
   assert.ok(html.includes('id="tab-items"'));
@@ -942,7 +942,7 @@ test('inventory item list cards use the shared Style 01 palette without changing
 
 test('Chronicle panels use the established Style 01 system without changing story structure', () => {
   const html = read('index.html');
-  const styles = read('design-styles.css');
+  const styles = read('css/theme/design-styles.css');
   assert.match(html, /design-styles\.css\?v=\d+/);
   for (const id of ['tab-chronicle', 'storySceneImage', 'storyLine1', 'storyObjectivePanel', 'chapterAccessGate', 'storyPrevBtn', 'storyNextBtn']) {
     assert.ok(html.includes(`id="${id}"`), `Missing Chronicle element: ${id}`);

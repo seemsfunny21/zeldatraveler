@@ -1,28 +1,26 @@
 # Zelda Traveler data files
 
-This directory contains structured game data and historical revisions. Do not delete a version only because it is not referenced by the current JavaScript.
+This directory contains structured runtime data and reference/audit datasets.
 
-## Files used by the current application
+## Files loaded by the current application
 
-- `quest_index_v2.json` — active quest index loaded through `QUEST_INDEX_URL` in `js/activity-steps.js`.
-- `battle_system_v1.json` — active battle rules and boss data loaded through `BATTLE_DATA_URL`.
-- `../story/a_link_to_the_past.txt` — active story source loaded through `STORY_BOOK_URL`; `js/story-engine.js` parses its chapter sections into the scenes used by the game.
+- `quest_index_v2.json` — active chapter and quest index loaded by `js/activity-steps.js`.
+- `battle_system_v1.json` — active battle and boss rules loaded by `js/activity-steps.js`.
+- `shop_catalog_v1.json` — shop inventory loaded by `js/town-services.js`.
+- `travel_encounters_v1.json` — travel encounter rules loaded by `js/world-travel.js`.
+- `world_map_nodes_v1.json` — map location nodes loaded by `js/world-map-nodes.js`.
 
-## Retained historical / audit data
+The main story text is stored separately in `story/a_link_to_the_past.txt` and parsed by `js/story-engine.js`.
 
-The following files are present in the repository but are not directly loaded by the current JavaScript entry points listed above:
+## Retained reference and audit data
 
-- `quest_index_v1.json`
-- `dungeon_audit_v1.json`
-- `story_scenes_v1.json`
-- `storybook_v1.json`
-- `storybook_v2.json`
-- `storybook_v3.json`
-- `storybook_v4.json`
-- `world_map_manifest_v1.json`
+- `dungeon_audit_v1.json` — dungeon/location audit baseline.
+- `equipment_v1.json` — equipment reference data.
+- `gameplay_rules_v1.json` — gameplay rules reference.
+- `world_map_manifest_v1.json` — world-map audit/manifest data.
 
-They are retained as historical content, audits, or future migration references. Their exact status and whether any external workflow depends on them has not yet been established. Keep them until a dedicated content audit confirms they can be archived or removed.
+These files are retained intentionally. Do not delete or relocate them based only on the absence of a direct runtime fetch; review their purpose and any external references first.
 
 ## Maintenance rule
 
-When changing quest, battle, or story data, update the active file named above and verify the loading code that consumes it. Keep historical versions untouched unless a deliberate migration/archive task is approved.
+When changing runtime data, update the active file named above and verify its loading code and browser behavior. Keep reference/audit datasets intact unless a dedicated review approves a change.
