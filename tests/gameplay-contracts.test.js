@@ -981,3 +981,101 @@ test('existing reader preferences migrate once to bold enabled and later user ch
   assert.match(account,/BOLD_DEFAULT_MIGRATION_KEY\s*=\s*"zeldaTravelerReaderBoldDefaultV1"/);
   assert.match(account,/if \(localStorage\.getItem\(BOLD_DEFAULT_MIGRATION_KEY\) !== "1"\)[\s\S]*?prefs\.bold = true;[\s\S]*?localStorage\.setItem\(STORAGE_KEY, JSON\.stringify\(prefs\)\);[\s\S]*?localStorage\.setItem\(BOLD_DEFAULT_MIGRATION_KEY, "1"\)/);
 });
+
+
+test('chapter-end choices appear after the boss or step gate and then complete the chapter', () => {
+  const vm=require('node:vm'),source=read('js/core/story-engine.js');
+  const extract=signature=>{
+    const start=source.indexOf(signature);assert.notEqual(start,-1,'Missing '+signature);
+    const open=source.indexOf('{',start);let depth=0;
+    for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0)return source.slice(start,i+1);}
+    throw new Error('Unclosed '+signature);
+  };
+  const ctx=vm.createContext({});
+  vm.runInContext([
+    extract('function isStoryChapterCompletionReady('),
+    extract('function canChooseStoryScene('),
+    'globalThis.api={complete:isStoryChapterCompletionReady,choose:canChooseStoryScene};'
+  ].join('\n'),ctx);
+  const state={isChapterEndScene:true,bossEncounter:true,bossDefeated:false,stepsReady:true,choiceRequired:true,choiceMade:false};
+  assert.equal(ctx.api.choose(state),false,'A chapter-end choice must wait until the boss is defeated');
+  assert.equal(ctx.api.complete(state),false);
+  state.bossDefeated=true;
+  assert.equal(ctx.api.choose(state),true,'The final-section choices must appear after the boss is defeated');
+  assert.equal(ctx.api.complete(state),false,'The chapter waits for the selected choice');
+  state.choiceMade=true;
+  assert.equal(ctx.api.complete(state),true);
+  assert.equal(ctx.api.choose({...state,alreadyAdvancedToday:true}),false);
+});
+
+test('side-quest choices create a pending detour only when their matching quest is unlocked', () => {
+  const story=read('js/core/story-engine.js'),inventory=read('js/inventory/quests-inventory.js');
+  assert.match(story,/selectedOption\?\.requires_side_quest/);
+  assert.match(story,/String\(choiceId\)\+":pending"/);
+  assert.match(story,/hasAvailableSideQuestForStoryChoice\?\./);
+  assert.match(inventory,/function hasAvailableSideQuestForStoryChoice\(/);
+  assert.match(inventory,/function isSideQuestAllowedForPendingStoryChoice\(/);
+  assert.match(inventory,/pendingStoryChoice\.includes\(":pending"\)/);
+});
+
+test('every checklist location maps to a real travel destination', () => {
+  const vm=require('node:vm'),source=read('js/core/story-engine.js');
+  const extract=signature=>{
+    const start=source.indexOf(signature);assert.notEqual(start,-1);
+    const open=source.indexOf('{',start);let depth=0;
+    for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0)return source.slice(start,i+1);}
+    throw new Error('Unclosed '+signature);
+  };
+  const ctx=vm.createContext({});
+  vm.runInContext(extract('function normalizeTravelLocation(')+';globalThis.normalize=normalizeTravelLocation;',ctx);
+  const quests=json('data/runtime/quest_index_v2.json'),travel=json('data/runtime/travel_encounters_v1.json');
+  for(const group of quests.optional_checklist)for(const item of group.items||[]){
+    if(!item.location)continue;
+    const destination=ctx.normalize(item.location);
+    assert.ok(travel.world_locations.includes(destination),item.id+' maps to missing destination '+destination);
+    assert.ok(Object.hasOwn(travel.world_location_unlocks,destination),'Missing unlock rule for '+destination);
+  }
+  assert.equal(travel.world_location_unlocks['Turtle Rock'].chapter,13);
+});
+
+test('side quests enforce both event and location prerequisites', () => {
+  const vm=require('node:vm'),source=read('js/inventory/quests-inventory.js');
+  const start=source.indexOf('function sideQuestRequirementsMet('),open=source.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  const ctx=vm.createContext({
+    hasUnlockedItem:()=>true,
+    hasZeldaStoryEvent:event=>event==='ready_event',
+    window:{ZeldaTraveler:{isSideQuestLocationUnlocked:()=>true}}
+  });
+  vm.runInContext(source.slice(start,end)+';globalThis.check=sideQuestRequirementsMet;',ctx);
+  assert.equal(ctx.check({location:'Death Mountain',event:'missing_event'}),false,'The legacy event field must be enforced');
+  assert.equal(ctx.check({location:'Death Mountain',requires_event:'missing_event'}),false);
+  assert.equal(ctx.check({location:'Death Mountain',requires_event:'ready_event'}),true);
+  ctx.window.ZeldaTraveler.isSideQuestLocationUnlocked=()=>false;
+  assert.equal(ctx.check({location:'Turtle Rock'}),false,'A locked destination must disable its side quest');
+});
+
+test('every permanent inventory item has a reward or a linked canonical side quest', () => {
+  const quests=json('data/runtime/quest_index_v2.json');
+  const permanent=quests.optional_checklist.find(group=>group.id==='permanent_items').items;
+  const named=quests.optional_checklist.find(group=>group.id==='named_side_quests').items;
+  const linked=new Set(named.flatMap(item=>item.completes_checklist_ids||[]));
+  for(const item of permanent){
+    assert.ok(item.reward||linked.has(item.id),item.name+' has no acquisition reward or linked quest');
+  }
+  assert.equal(named.find(item=>item.id==='quest_super_bomb').requires_items?.includes('Super Bomb')||false,false,'The Super Bomb quest must be startable before buying the bomb');
+  assert.deepEqual(named.find(item=>item.id==='quest_super_bomb').completion_requires_items,['Super Bomb']);
+});
+
+test('dungeon Big Keys and equipment capacity upgrades have working reward paths', () => {
+  const story=read('js/core/story-engine.js'),inventory=read('js/inventory/quests-inventory.js'),game=read('js/core/game-state.js'),travel=read('js/world/world-travel.js');
+  for(const key of ['Ice Palace Big Key','Turtle Rock Big Key',"Ganon's Tower Big Key"])assert.ok(story.includes(key),'Missing story reward '+key);
+  assert.match(inventory,/lower==="maximum 50 bombs"\)battleState\.maxBombs=50/);
+  assert.match(inventory,/lower==="maximum 70 arrows"\)battleState\.maxArrows=70/);
+  assert.match(inventory,/lower==="half magic"\)battleState\.halfMagic=true/);
+  assert.match(game,/halfMagic:\s*!!state\.battleState\.halfMagic/);
+  assert.match(travel,/battleState\.halfMagic\?0\.5:1/);
+  assert.match(inventory,/completion_requires_items/);
+});
