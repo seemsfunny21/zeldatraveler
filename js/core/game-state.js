@@ -162,7 +162,6 @@
     const eventBackfills=[
       ["lamp_obtained",["Lamp","Lantern"],["item_lantern"]],
       ["half_magic_obtained",["Half Magic"],["mad_batter"]],
-      ["book_of_mudora_used",["Book of Mudora"],["item_book_mudora"]],
       ["fighter_sword_obtained",["Fighter's Sword"],[]],
       ["fighter_shield_obtained",["Fighter's Shield"],[]],
       ["boomerang_obtained",["Boomerang"],[]],
@@ -205,6 +204,9 @@
     for(const [eventId,itemNames,checklistIds] of eventBackfills){
       if(itemNames.some(name=>unlockedKeys.has(String(name).toLowerCase().replace(/[^a-z0-9]/g,"")))||checklistIds.some(id=>completedOptional.has(id)))events.add(eventId);
     }
+    const completedScenes=new Set(Array.isArray(next.completedMissionSteps)?next.completedMissionSteps.map(String):[]);
+    const completedChapters=new Set(Array.isArray(next.completedChapters)?next.completedChapters.map(Number):[]);
+    if(completedScenes.has("book_ch03_sec_01")||[...completedChapters].some(chapter=>chapter>=3))events.add("book_of_mudora_used");
     next.completedStoryEvents=[...events];
     next.schemaVersion=12;
     return next;
