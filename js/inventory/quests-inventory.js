@@ -216,16 +216,12 @@
     return !missing&&!missingAny&&eventReady&&locationReady;
   }
   const storyChoiceSideQuestMap={
-    book_ch02_sec_01:{"2":["bottle_01","bottle_02"]},
     book_ch02_sec_05:{"2":["item_pegasus_boots"]},
     book_ch03_sec_01:{"2":["heart_06"]},
-    book_ch03_sec_05:{"2":["bottle_01","item_bug_net"]},
     book_ch04_sec_01:{"2":["quest_old_man_route"]},
     book_ch05_sec_01:{"2":["item_shovel"]},
-    book_ch05_sec_04:{"2":["bottle_01","item_bug_net"]},
     book_ch07_sec_01:{"2":["medallion_quake"]},
     book_ch08_sec_01:{"2":["heart_05"]},
-    book_ch09_sec_01:{"2":["item_fire_rod"]},
     book_ch11_sec_01:{"2":["heart_13"]},
     book_ch12_sec_01:{"2":["medallion_ether"]},
     book_ch13_sec_01:{"2":["medallion_quake"]},
