@@ -1739,9 +1739,10 @@
           "id": "medallion_ether",
           "name": "Ether Medallion",
           "location": "Broken bridge west of Tower of Hera",
-          "details": "Στο σπασμένο γεφύρι δυτικά του Tower of Hera, χρησιμοποίησε το Book of Mudora για να διαβάσεις την αρχαία επιγραφή και να αποκτήσεις το Ether Medallion.",
+          "details": "Στο σπασμένο γεφύρι δυτικά του Tower of Hera, χρησιμοποίησε το Book of Mudora μαζί με το Master Sword για να διαβάσεις την αρχαία επιγραφή και να αποκτήσεις το Ether Medallion.",
           "requires_items": [
-            "Book of Mudora"
+            "Book of Mudora",
+            "Master Sword"
           ],
           "reward": "Ether Medallion",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
