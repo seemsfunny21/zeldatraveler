@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const reminders = require('../js/sidequest-reminders.js');
+const reminders = require('../js/features/sidequest-reminders.js');
 
 const pending = [
   { id: 'heart-1', title: 'Piece of Heart', rewards: ['Piece of Heart'] },

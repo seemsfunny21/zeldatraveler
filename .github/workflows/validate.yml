@@ -22,21 +22,21 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Validate JavaScript syntax and app structure
         run: |
-          node --check js/activity-steps.js
-          node --check js/story-engine.js
-          node --check js/account-sync.js
-          node --check js/game-state.js
-          node --check js/quests-inventory.js
-          node --check js/equipment-system.js
-          node --check js/daily-bonus.js
-          node --check js/town-services.js
-          node --check js/world-travel.js
-          node --check js/world-map-nodes.js
-          node --check js/register-wizard.js
-          node --check js/account-dialogs.js
-          node --check js/item-details.js
-          node --check js/sidequest-reminders.js
-          node --check js/style-preview.js
+          node --check js/core/activity-steps.js
+          node --check js/core/story-engine.js
+          node --check js/account/account-sync.js
+          node --check js/core/game-state.js
+          node --check js/inventory/quests-inventory.js
+          node --check js/inventory/equipment-system.js
+          node --check js/features/daily-bonus.js
+          node --check js/world/town-services.js
+          node --check js/world/world-travel.js
+          node --check js/world/world-map-nodes.js
+          node --check js/account/register-wizard.js
+          node --check js/account/account-dialogs.js
+          node --check js/inventory/item-details.js
+          node --check js/features/sidequest-reminders.js
+          node --check js/interface/style-preview.js
           node --test tests/*.test.js
           node <<'NODE'
           const fs = require('node:fs');
@@ -54,7 +54,7 @@ jobs:
 
           const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
           if (scripts.length !== 15) fail(`Expected 15 external scripts, found ${scripts.length}.`);
-          for (const required of ['./js/equipment-system.js', './js/daily-bonus.js', './js/town-services.js', './js/world-travel.js', './js/world-map-nodes.js', './js/sidequest-reminders.js', './js/style-preview.js']) {
+          for (const required of ['./js/inventory/equipment-system.js', './js/features/daily-bonus.js', './js/world/town-services.js', './js/world/world-travel.js', './js/world/world-map-nodes.js', './js/features/sidequest-reminders.js', './js/interface/style-preview.js']) {
             if (!scripts.some(src => src.split('?')[0] === required)) fail(`Missing required gameplay module: ${required}`);
           }
           for (const src of scripts) {

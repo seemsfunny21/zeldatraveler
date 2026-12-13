@@ -1,29 +1,38 @@
-# Zelda Traveler JavaScript structure
+# Zelda Traveler JavaScript modules
 
-The application logic is split by responsibility so future changes can usually stay in one focused file.
+The JavaScript files are grouped by responsibility. The application still loads them as classic scripts from the root `index.html`.
 
-## Files
+## Folder layout
 
-- `activity-steps.js` — step tracking, daily progress, campaign pace and step targets.
-- `story-engine.js` — story scenes, choices, world-map location, battles and boss logic.
-- `account-sync.js` — player account UI, saved players, reader preferences and Activity synchronization.
-- `game-state.js` — player progress, chapter access, local/cloud state, reset and save coordination.
-- `quests-inventory.js` — chapter navigation, quests, side quests, rewards, inventory and item unlocking.
-- `register-wizard.js` — registration wizard interactions.
-- `item-details.js` — item detail overlay and its interactions.
+- `core/` — activity progression, story engine and game-state coordination.
+- `account/` — account synchronization, registration and account dialogs.
+- `inventory/` — quest/inventory rendering, equipment and item details.
+- `world/` — shops, travel and world-map nodes.
+- `features/` — daily bonuses and side-quest reminders.
+- `interface/` — style preview behavior.
 
-## Important loading rule
+## Required script loading order
 
-The seven script tags are classic scripts and must remain in the order listed above (the last two are the registration wizard and item details). The first five files were extracted from the former monolithic `app.js` without changing their source text or order. They intentionally share the same page-level JavaScript scope, so do not add `type="module"`, `defer`, or reorder them without first refactoring their shared state and function interfaces.
+The following order in `index.html` is intentional and must remain unchanged:
 
-## Where to make future changes
+1. `core/activity-steps.js`
+2. `core/story-engine.js`
+3. `account/account-sync.js`
+4. `core/game-state.js`
+5. `inventory/quests-inventory.js`
+6. `inventory/equipment-system.js`
+7. `features/daily-bonus.js`
+8. `world/town-services.js`
+9. `world/world-travel.js`
+10. `world/world-map-nodes.js`
+11. `account/register-wizard.js`
+12. `account/account-dialogs.js`
+13. `inventory/item-details.js`
+14. `features/sidequest-reminders.js`
+15. `interface/style-preview.js`
 
-- Step targets, walking days or campaign progress: `activity-steps.js`
-- Story text rendering, scene flow, choices, map or bosses: `story-engine.js`
-- Login, saved player names, preferences or watch/Activity sync: `account-sync.js`
-- Save/load, cloud progress, reset or chapter unlock state: `game-state.js`
-- Main/side quests, rewards or inventory: `quests-inventory.js`
-- Registration form behavior: `register-wizard.js`
-- Item detail popup: `item-details.js`
+These files share the page-level JavaScript scope. Do not add `type="module"`, `defer`, or reorder them without a separate refactor of their shared state and function interfaces.
 
-Keep story/quest content and other structured datasets in the existing `data/` and `story/` files rather than hardcoding them into the UI scripts.
+## Maintenance
+
+Keep each file in its responsibility folder and update all script paths, tests and workflow checks when moving a module. Preserve the existing loading order and run the complete browser gameplay smoke test after changes.

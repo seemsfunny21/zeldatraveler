@@ -4,13 +4,13 @@ This directory contains structured runtime data and reference/audit datasets.
 
 ## Files loaded by the current application
 
-- `quest_index_v2.json` — active chapter and quest index loaded by `js/activity-steps.js`.
-- `battle_system_v1.json` — active battle and boss rules loaded by `js/activity-steps.js`.
-- `shop_catalog_v1.json` — shop inventory loaded by `js/town-services.js`.
-- `travel_encounters_v1.json` — travel encounter rules loaded by `js/world-travel.js`.
-- `world_map_nodes_v1.json` — map location nodes loaded by `js/world-map-nodes.js`.
+- `quest_index_v2.json` — active chapter and quest index loaded by `js/core/activity-steps.js`.
+- `battle_system_v1.json` — active battle and boss rules loaded by `js/core/activity-steps.js`.
+- `shop_catalog_v1.json` — shop inventory loaded by `js/world/town-services.js`.
+- `travel_encounters_v1.json` — travel encounter rules loaded by `js/world/world-travel.js`.
+- `world_map_nodes_v1.json` — map location nodes loaded by `js/world/world-map-nodes.js`.
 
-The main story text is stored separately in `story/a_link_to_the_past.txt` and parsed by `js/story-engine.js`.
+The main story text is stored separately in `story/a_link_to_the_past.txt` and parsed by `js/core/story-engine.js`.
 
 ## Retained reference and audit data
 
