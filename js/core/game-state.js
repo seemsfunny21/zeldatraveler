@@ -188,7 +188,6 @@
       ["ice_palace_big_key_obtained",["Ice Palace Big Key"],[]],
       ["turtle_rock_big_key_obtained",["Turtle Rock Big Key"],[]],
       ["ganons_tower_big_key_obtained",["Ganon's Tower Big Key"],[]],
-      ["old_man_route_completed",["Magic Mirror"],["quest_old_man_route"]],
       ["magic_mirror_obtained",["Magic Mirror"],["quest_old_man_route"]],
       ["zora_flippers_obtained",["Zora's Flippers","Zora Flippers"],["item_flippers"]],
       ["ether_medallion_obtained",["Ether Medallion"],["medallion_ether"]],
@@ -196,15 +195,17 @@
       ["ice_rod_obtained",["Ice Rod"],["item_ice_rod"]],
       ["shovel_obtained",["Shovel"],["item_shovel"]],
       ["flute_obtained",["Flute"],["quest_flute_boy"]],
-      ["flute_boy_shovel_given",["Shovel"],["item_shovel"]],
-      ["flute_boy_event_completed",["Flute"],["quest_flute_boy"]],
       ["super_bomb_delivered",[],["quest_super_bomb"]],
       ["dark_blacksmith_freed",[],["quest_blacksmith_reunion"]]
     ];
+    const completedScenes=new Set(Array.isArray(next.completedMissionSteps)?next.completedMissionSteps.map(String):[]);
     for(const [eventId,itemNames,checklistIds] of eventBackfills){
       if(itemNames.some(name=>unlockedKeys.has(String(name).toLowerCase().replace(/[^a-z0-9]/g,"")))||checklistIds.some(id=>completedOptional.has(id)))events.add(eventId);
     }
-    const completedScenes=new Set(Array.isArray(next.completedMissionSteps)?next.completedMissionSteps.map(String):[]);
+    // Quest-completion events require completion evidence, never item ownership alone.
+    if(completedOptional.has("quest_old_man_route")||completedScenes.includes("story_sidequest_4_1_2"))events.add("old_man_route_completed");
+    if(completedOptional.has("item_shovel")||completedScenes.includes("story_sidequest_5_1_2"))events.add("flute_boy_shovel_given");
+    if(completedOptional.has("quest_flute_boy")||completedScenes.includes("story_sidequest_5_1_2"))events.add("flute_boy_event_completed");
     const completedChapters=new Set(Array.isArray(next.completedChapters)?next.completedChapters.map(Number):[]);
     if(completedScenes.has("book_ch03_sec_01")||[...completedChapters].some(chapter=>chapter>=3))events.add("book_of_mudora_used");
     next.completedStoryEvents=[...events];
