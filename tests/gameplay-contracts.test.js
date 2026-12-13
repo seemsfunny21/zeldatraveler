@@ -1013,8 +1013,13 @@ test('side-quest story choices create linked optional missions and wait for thei
   assert.match(story, /choice\.side_quest_id="story_sidequest_"/);
   assert.match(story, /selectedOption\?\.requires_side_quest/);
   assert.match(story, /startSideQuest\("mission",sideQuestId\)/);
-  assert.match(quests, /isMatchingPendingSideQuest\(pendingChoice,type,id\)/);
+  assert.match(quests, /STORY_SCENES\.find\(scene=>isMatchingPendingSideQuest\(storyChoiceSelections\[scene\.id\],type,id\)\)/);
+  assert.match(quests, /activeQuestIndex=returnQuestIndex/);
   assert.match(quests, /if\(resolvedStoryChoice\)\{[\s\S]*?advanceStoryScene\(false\)/);
+  assert.match(story, /event_id:"story_choice_"\+sectionNumber\.replace\("\.","_"\)/);
+  assert.match(story, /completedStoryEvents\.add\(String\(selectedOption\.event_id/);
+  assert.match(story, /completedStoryEvents\.delete\(String\(previousOption\.event_id\)\)/);
+  assert.match(quests, /completedStoryEvents\.add\(String\(selectedOption\?\.event_id/);
 });
 
 test('optional missions respect their destination unlock rules', () => {
