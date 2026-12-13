@@ -1646,7 +1646,7 @@ test('late-game mandatory boss equipment is obtainable before each corresponding
   assert.fail(name+' object is not closed');
  };
  const rewards=extractObject(engine,'rewardsBySection');
- assert.ok(rewards['9.3'].includes('Fire Rod'),'Fire Rod is awarded before Kholdstare and Trinexx');
+ assert.ok(rewards['9.4'].includes('Fire Rod'),'Fire Rod is awarded after the Skull Woods Big Key and before Kholdstare and Trinexx');
  assert.ok(rewards['11.4'].includes('Ice Palace Big Key'),'Ice Palace Big Key is awarded before Kholdstare');
  assert.ok(rewards['13.4'].includes('Turtle Rock Big Key'),'Turtle Rock Big Key is awarded before Trinexx');
  assert.ok(rewards['14.4'].includes("Ganon's Tower Big Key"),"Ganon's Tower Big Key is awarded before Agahnim's second fight");
