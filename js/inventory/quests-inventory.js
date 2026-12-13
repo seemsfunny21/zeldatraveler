@@ -190,6 +190,7 @@
   const permanentItemProgressEvents=Object.freeze({
     lamp:["lamp_obtained"],
     bookofmudora:["book_of_mudora_used"],
+    halfmagic:["half_magic_obtained"],
     fightersword:["fighter_sword_obtained"],
     fightersshield:["fighter_shield_obtained"],
     boomerang:["boomerang_obtained"],
@@ -348,6 +349,10 @@
       const reward=String(raw||"").trim();
       if(!reward) continue;
       const lower=reward.toLocaleLowerCase("en");
+      const bombCapacity=/^maximum\\s+(\\d+)\\s+bombs?$/i.exec(reward);
+      const arrowCapacity=/^maximum\\s+(\\d+)\\s+arrows?$/i.exec(reward);
+      if(bombCapacity)battleState.maxBombs=Math.max(10,Math.min(50,Number(bombCapacity[1])||10));
+      if(arrowCapacity)battleState.maxArrows=Math.max(30,Math.min(70,Number(arrowCapacity[1])||30));
       if(lower.includes("piece of heart")) {
         battleState.heartPieces=Math.max(0,Number(battleState.heartPieces)||0)+1;
         if(battleState.heartPieces>=4) {
