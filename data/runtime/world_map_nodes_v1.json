@@ -3,7 +3,7 @@
   "status": "LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED",
   "coordinate_system": "Percentages of the complete square in-app map images (0–100). Anchors are aligned to visible geographic regions in the existing Light World and Dark World artwork; they are regional map anchors, not door-level coordinates.",
   "sources": {
-    "light_world_image": "assets/zelda_map.jpg",
+    "light_world_image": "assets/maps/zelda_map.jpg",
     "dark_world_image": "images/darkmap.jpg",
     "game_reference": "SNES A Link to the Past region and dungeon names"
   },
