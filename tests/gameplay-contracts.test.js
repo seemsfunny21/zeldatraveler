@@ -1517,3 +1517,10 @@ test('checklist equipment rewards are granted only after prerequisites and trave
  assert.match(complete,/if\\(Number\\(travelState\\.progress\\|\\|0\\)<Number\\(travelState\\.required/);
  assert.match(complete,/if\\(item\\.reward\\) grantZeldaRewards\\(\\[item\\.reward\\]\\)/);
 });
+
+
+test('Silver Arrows upgrade is visible in the Bow inventory slot',()=>{
+ const inventory=read('js/inventory/quests-inventory.js');
+ assert.match(inventory,/tokens:\\["Bow","Silver Arrows"\\]/);
+ assert.match(inventory,/if\\(item\\.id==="Bow"&&unlockedItemNames\\.has\\("Silver Arrows"\\)\\)return "Silver Arrows"/);
+});
