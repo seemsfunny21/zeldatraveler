@@ -77,7 +77,7 @@
 
   // Canonical 44-slot inventory. The same PNG is used in the board and the item list.
   const inventoryArtSlots=[
-    {id:"Bow",label:"Bow",asset:"01_bow.png",x:21,y:22,w:37,h:42,tokens:["Bow"]},
+    {id:"Bow",label:"Bow",asset:"01_bow.png",x:21,y:22,w:37,h:42,tokens:["Bow","Silver Arrows"]},
     {id:"Boomerang",label:"Boomerang",asset:"02_boomerang.png",x:79,y:18,w:37,h:42,tokens:["Boomerang","Magical Boomerang"]},
     {id:"Hookshot",label:"Hookshot",asset:"03_hookshot.png",x:137,y:18,w:37,h:42,tokens:["Hookshot"]},
     {id:"Bombs",label:"Bombs",asset:"04_bombs.png",x:195,y:18,w:37,h:42,tokens:["Bombs"]},
@@ -139,6 +139,7 @@
     if(item.id==="Fighter's Sword"){
       for(const key of ["Golden Sword","Tempered Sword","Master Sword"])if(unlockedItemNames.has(key))return key;
     }
+    if(item.id==="Bow"&&unlockedItemNames.has("Silver Arrows"))return "Silver Arrows";
     if(item.id==="Fighter's Shield"&&unlockedItemNames.has("Mirror Shield"))return "Mirror Shield";
     if(item.id==="Fighter's Shield"&&unlockedItemNames.has("Red Shield"))return "Red Shield";
     if(item.id==="Boomerang"&&unlockedItemNames.has("Magical Boomerang"))return "Magical Boomerang";
