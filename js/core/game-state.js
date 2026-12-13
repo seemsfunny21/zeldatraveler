@@ -194,6 +194,8 @@
       ["ether_medallion_obtained",["Ether Medallion"],["medallion_ether"]],
       ["quake_medallion_obtained",["Quake Medallion"],["medallion_quake"]],
       ["ice_rod_obtained",["Ice Rod"],["item_ice_rod"]],
+      ["shovel_obtained",["Shovel"],["item_shovel"]],
+      ["flute_obtained",["Flute"],["quest_flute_boy"]],
       ["flute_boy_shovel_given",["Shovel"],["item_shovel"]],
       ["flute_boy_event_completed",["Flute"],["quest_flute_boy"]],
       ["super_bomb_delivered",[],["quest_super_bomb"]],
