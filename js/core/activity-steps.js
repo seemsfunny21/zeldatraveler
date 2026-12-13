@@ -6,7 +6,22 @@
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
   let activeBoss = null;
-  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"maxHearts":3,"fairies":0,"usedFairies":0,"heartPieces":0,"bottles":0,"rupees":0,"magicPower":100,"maxMagic":100,"potions":{"red":0,"green":0,"blue":0},"bombs":0,"maxBombs":10,"arrows":0,"maxArrows":30,"bees":0,"goldenBees":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
+  // Safe localStorage JSON readers shared by the classic scripts loaded after
+  // this one. Corrupt or wrong-type values fall back without deleting the
+  // stored value, so existing saves are never wiped by a parse failure.
+  function readStoredJson(key,fallback){
+    try{
+      const raw=localStorage.getItem(key);
+      if(raw===null)return fallback;
+      const value=JSON.parse(raw);
+      if(Array.isArray(fallback))return Array.isArray(value)?value:fallback;
+      return value&&typeof value==="object"&&!Array.isArray(value)?value:fallback;
+    }catch(_){return fallback;}
+  }
+  function readStoredObject(key){return readStoredJson(key,{});}
+  function readStoredArray(key){return readStoredJson(key,[]);}
+  const defaultBattleState={hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+  let battleState=Object.assign({},defaultBattleState,readStoredObject("zeldaTravelerBattleState"));
   const storySceneImage = document.getElementById("storySceneImage");
   const storySceneImg = document.getElementById("storySceneImg");
   const storySceneFallback = document.getElementById("storySceneFallback");
@@ -15,7 +30,8 @@
   battleState.maxHearts=Math.max(3,Math.min(20,Number(battleState.maxHearts)||Number(battleState.hearts)||3));
   battleState.maxMagic=Math.max(1,Math.min(100,Number(battleState.maxMagic)||100));
   battleState.magicPower=Math.max(0,Math.min(battleState.maxMagic,Number(battleState.magicPower??battleState.maxMagic)));
-  battleState.potions=Object.assign({red:0,green:0,blue:0},battleState.potions||{});
+  battleState.potions=Object.assign({red:0,green:0,blue:0},battleState.potions&&typeof battleState.potions==="object"&&!Array.isArray(battleState.potions)?battleState.potions:{});
+  if(!Array.isArray(battleState.defeatedBosses))battleState.defeatedBosses=[];
   battleState.maxBombs=Math.max(10,Math.min(50,Number(battleState.maxBombs)||10));
   battleState.maxArrows=Math.max(30,Math.min(70,Number(battleState.maxArrows)||30));
   battleState.bombs=Math.max(0,Math.min(battleState.maxBombs,Number(battleState.bombs)||0));
@@ -36,26 +52,26 @@
   let activeSideQuestType = localStorage.getItem("zeldaTravelerActiveSideQuestType") || "";
   let sideQuestProgressById = {};
   let sideQuestTravelProgressById = {};
-  try { sideQuestTravelProgressById = JSON.parse(localStorage.getItem("zeldaTravelerSideQuestTravelProgress") || "{}") || {}; } catch (_) { sideQuestTravelProgressById = {}; }
+  sideQuestTravelProgressById = readStoredObject("zeldaTravelerSideQuestTravelProgress");
   let currentAdventureLocation = localStorage.getItem("zeldaTravelerCurrentLocation") || "";
   let storyChoiceSelections = {};
-  try { storyChoiceSelections = JSON.parse(localStorage.getItem("zeldaTravelerStoryChoices") || "{}") || {}; } catch (_) { storyChoiceSelections = {}; }
-  try { sideQuestProgressById = JSON.parse(localStorage.getItem("zeldaTravelerSideQuestProgress") || "{}") || {}; } catch (_) { sideQuestProgressById = {}; }
+  storyChoiceSelections = readStoredObject("zeldaTravelerStoryChoices");
+  sideQuestProgressById = readStoredObject("zeldaTravelerSideQuestProgress");
   let activeZeldaPlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "legacy";
   const zeldaAppliedKey = suffix => "zeldaTravelerActivityApplied:" + activeZeldaPlayerId + ":" + suffix;
   const CAMPAIGN_MIN_WALKING_DAY_STEPS = 2000;
   let zeldaWalkingDates = {};
-  try { zeldaWalkingDates = JSON.parse(localStorage.getItem(zeldaAppliedKey("walkingDays")) || "{}") || {}; } catch (_) { zeldaWalkingDates = {}; }
+  zeldaWalkingDates = readStoredObject(zeldaAppliedKey("walkingDays"));
   let latestZeldaActivityRows = [];
   let zeldaAppliedByDate = {};
   let zeldaResetBaselineByDate = {};
-  try { zeldaResetBaselineByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("resetBaselineByDate")) || "{}") || {}; } catch (_) { zeldaResetBaselineByDate = {}; }
+  zeldaResetBaselineByDate = readStoredObject(zeldaAppliedKey("resetBaselineByDate"));
   let zeldaStoryAdvancedByDate = {};
-  try { zeldaStoryAdvancedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("storyAdvancedByDate")) || "{}") || {}; } catch (_) { zeldaStoryAdvancedByDate = {}; }
+  zeldaStoryAdvancedByDate = readStoredObject(zeldaAppliedKey("storyAdvancedByDate"));
   let zeldaSideQuestOnlyDates = {};
-  try { zeldaSideQuestOnlyDates = JSON.parse(localStorage.getItem(zeldaAppliedKey("sideQuestOnlyDates")) || "{}") || {}; } catch (_) { zeldaSideQuestOnlyDates = {}; }
+  zeldaSideQuestOnlyDates = readStoredObject(zeldaAppliedKey("sideQuestOnlyDates"));
   try {
-    zeldaAppliedByDate = JSON.parse(localStorage.getItem(zeldaAppliedKey("byDate")) || "{}") || {};
+    zeldaAppliedByDate = readStoredObject(zeldaAppliedKey("byDate"));
     if (!Object.keys(zeldaAppliedByDate).length) {
       const legacyDay=localStorage.getItem(zeldaAppliedKey("day"))||"";
       const legacySteps=Math.max(0,Number(localStorage.getItem(zeldaAppliedKey("steps"))||0));
