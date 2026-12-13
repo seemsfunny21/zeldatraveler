@@ -371,7 +371,11 @@
         battleState.hearts=battleState.maxHearts;
       }
       if(lower.includes("bottle")) battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
-      if(lower==="fairy"||lower==="fairy bottle") battleState.fairies=Math.min(4,(Number(battleState.fairies)||0)+1);
+      if(lower==="fairy"||lower==="fairy bottle"){
+        const filled=(Number(battleState.fairies)||0)+(Number(battleState.bees)||0)+(Number(battleState.goldenBees)||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0);
+        if((Number(battleState.bottles)||0)>filled)battleState.fairies=Math.min(4,(Number(battleState.fairies)||0)+1);
+        else battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
+      }
       const rupeeMatch=/rupees?\s*(\d+)/i.exec(reward);
       if(rupeeMatch) battleState.rupees=Math.max(0,(Number(battleState.rupees)||0)+Number(rupeeMatch[1]||0));
       const catalog=(QUEST_DATA.inventory_catalog||[]);
@@ -586,10 +590,10 @@
         }).join("")+'</details>';
     }).join("");
     const checklistGroups=(QUEST_DATA.optional_checklist||[]).map(group=>{
-      const items=group.items||[],done=items.filter(item=>completedOptionalSteps.has(item.id)).length;
+      const items=group.items||[],done=items.filter(item=>completedOptionalSteps.has(item.id)||((item.requires_missing_items||[]).some(r=>hasUnlockedItem(r)))).length;
       return '<details class="sidequest-category-frame"><summary><span>'+escapeHtml(group.name||group.id)+'</span><small>'+done+'/'+items.length+'</small></summary>'+
         items.map(item=>{
-          const complete=completedOptionalSteps.has(item.id),plan=getSideQuestTravelPlan(item);
+          const complete=completedOptionalSteps.has(item.id)||((item.requires_missing_items||[]).some(r=>hasUnlockedItem(r))),plan=getSideQuestTravelPlan(item);
           return '<article class="sidequest-card"><div class="sidequest-card-head"><strong>'+escapeHtml(item.name||item.title||item.id)+'</strong><span>'+escapeHtml(item.location||"")+'</span></div>'+
             '<p>'+escapeHtml(item.details||item.objective||"")+'</p>'+
             (item.requires_items?.length?'<small class="sidequest-requirements">ΑΠΑΙΤΟΥΝΤΑΙ: '+item.requires_items.map(escapeHtml).join(" · ")+'</small>':"")+

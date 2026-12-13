@@ -457,6 +457,11 @@
         if(item.penalty>0 && !hasUnlockedItem(item.id)) chance-=item.penalty;
       });
     }
+    // P1: sword/mail/shield/cape tiers have mechanical battle value.
+    if(hasUnlockedItem("Golden Sword"))chance+=6;else if(hasUnlockedItem("Tempered Sword"))chance+=4;else if(hasUnlockedItem("Master Sword"))chance+=2;
+    if(hasUnlockedItem("Red Mail"))chance+=4;else if(hasUnlockedItem("Blue Mail"))chance+=2;
+    if(hasUnlockedItem("Mirror Shield"))chance+=2;else if(hasUnlockedItem("Red Shield"))chance+=1;
+    if(hasUnlockedItem("Magic Cape"))chance+=2;
     if(useFairy && battleState.fairies>0) chance+=(rules.fairy_bonus_points_each||5);
     return Math.max(rules.minimum_probability||10,Math.min(rules.maximum_probability||95,Math.round(chance)));
   }
@@ -739,30 +744,30 @@
     const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["blind"],11:["kholdstare"],12:["vitreous"],13:["trinexx"],14:["agahnim_2","ganon"]};
     const rewardsBySection={
       "1.1":["Lamp"],"1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.6":["Big Key","Zelda rescued"],
-      "2.4":["Big Key","Bow"],"2.5":["Pendant of Courage","Heart Container"],
-      "3.1":["Book of Mudora"],"3.4":["Big Key","Power Glove"],"3.5":["Pendant of Power","Heart Container"],
-      "4.4":["Big Key","Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container"],
+      "2.4":["Big Key","Bow"],"2.5":["Pendant of Courage","Heart Container","Rupees 100"],
+      "3.1":["Book of Mudora"],"3.4":["Big Key","Power Glove"],"3.5":["Pendant of Power","Heart Container","Rupees 100"],
+      "4.4":["Big Key","Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container","Rupees 100"],
       "5.3":["Master Sword"],"5.5":["Dark World unlocked"],"6.5":["Dark World unlocked"],
-      "7.4":["Big Key","Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.4":["Big Key","Hookshot"],"8.5":["Crystal 2","Heart Container"],
-      "9.4":["Big Key","Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.4":["Big Key","Titan's Mitt"],"10.5":["Crystal 4","Heart Container"],
-      "11.4":["Ice Palace Big Key","Blue Mail"],"11.5":["Crystal 5","Heart Container"],"12.4":["Big Key","Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
-      "13.4":["Turtle Rock Big Key","Mirror Shield"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.4":["Ganon's Tower Big Key","Red Mail"],"14.5":["The End"]
+      "7.4":["Big Key","Magic Hammer"],"7.5":["Crystal 1","Heart Container","Rupees 100"],"8.4":["Big Key","Hookshot"],"8.5":["Crystal 2","Heart Container","Rupees 100"],
+      "9.4":["Big Key","Fire Rod"],"9.5":["Crystal 3","Heart Container","Rupees 100"],"10.4":["Big Key","Titan's Mitt"],"10.5":["Crystal 4","Heart Container","Rupees 100"],
+      "11.4":["Ice Palace Big Key","Blue Mail"],"11.5":["Crystal 5","Heart Container","Rupees 100"],"12.4":["Big Key","Cane of Somaria"],"12.5":["Crystal 6","Heart Container","Rupees 100"],
+      "13.4":["Turtle Rock Big Key","Mirror Shield"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued","Rupees 100"],"14.4":["Ganon's Tower Big Key","Red Mail"],"14.5":["Rupees 100","The End"]
     };
     const sideQuestDefinitions={
-      "1.2:2":{location:"Hyrule Castle",rewards:[]},
+      "1.2:2":{location:"Hyrule Castle",rewards:["Rupees 50"]},
       "1.6:2":{location:"Kakariko Village",rewards:["Fairy"]},
       "2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]},
       "2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]},
-      "3.1:2":{location:"Desert of Mystery",rewards:[]},
+      "3.1:2":{location:"Desert of Mystery",rewards:["Rupees 50"]},
       "3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
       "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Magic Mirror"]},
       "7.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]},
       "5.4:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
-      "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]},
-      "8.1:2":{location:"Great Swamp",rewards:[]},
-      "10.1:2":{location:"Village of Outcasts",rewards:[]},
-      "9.1:2":{location:"Skull Woods",rewards:[]},
-      "11.1:2":{location:"Ice Lake",rewards:[]},
+      "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:["Rupees 50"]},
+      "8.1:2":{location:"Great Swamp",rewards:["Rupees 50"]},
+      "10.1:2":{location:"Village of Outcasts",rewards:["Rupees 50"]},
+      "9.1:2":{location:"Skull Woods",rewards:["Rupees 50"]},
+      "11.1:2":{location:"Ice Lake",rewards:["Rupees 50"]},
       "12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"],requires_missing_items:["Ether Medallion"],event_ids:["ether_medallion_obtained"],completes_checklist_ids:["medallion_ether"],rewards:["Ether Medallion"]},
       "13.1:2":{location:"Dark World",requires_event:"agahnim_first_defeated",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],completes_checklist_ids:["medallion_quake"],rewards:["Quake Medallion"]},
       "14.3:1":{location:"Dark World",requires_items:["Bow","Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],completes_checklist_ids:["upgrade_silver_arrows"],rewards:["Silver Arrows"]},

@@ -109,3 +109,21 @@ test('audit P0 fixes: heart pieces raise maxHearts, titles clean, Bombos needs M
  const seg=raw.slice(raw.indexOf('"medallion_bombos"'),raw.indexOf('"medallion_bombos"')+600);
  assert.ok(seg.includes('Master Sword'));
 });
+
+test('P0 economy: guaranteed income covers mandatory purchases', () => {
+  const engine = read('js/core/story-engine.js');
+  const bossIncome = (engine.match(/Rupees 100/g) || []).length * 100;
+  const sideIncome = (engine.match(/Rupees 50/g) || []).length * 50;
+  assert.ok(bossIncome >= 1000, 'boss/dungeon rupee income ' + bossIncome);
+  assert.ok(bossIncome + sideIncome >= 100 + 500 + 100, 'covers mandatory+canonical');
+});
+
+test('P1 tiers, fairy bottle, cape gating, checklist derivative', () => {
+  const engine = read('js/core/story-engine.js');
+  for (const n of ['Golden Sword"))chance+=6','Red Mail"))chance+=4','Mirror Shield"))chance+=2','Magic Cape"))chance+=2']) assert.ok(engine.includes(n), n);
+  const inv = read('js/inventory/quests-inventory.js');
+  assert.match(inv, />filled\)battleState\.fairies/);
+  const quest = JSON.parse(read('data/runtime/quest_index_v2.json'));
+  const cape = quest.optional_checklist.flatMap(g=>g.items||[]).find(i=>i.id==='item_magic_cape');
+  assert.deepEqual(cape.requires_items, ["Titan's Mitt","Pegasus Boots"]);
+});

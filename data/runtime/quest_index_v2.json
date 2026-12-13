@@ -1677,7 +1677,7 @@
           "id": "item_magic_cape",
           "name": "Magic Cape",
           "location": "Graveyard",
-          "details": "Άνοιξε τον μεγάλο τάφο με Pegasus Boots και μπες στο κρυφό πέρασμα.",
+          "details": "Σήκωσε τον μεγάλο τάφο με τα Titan's Mitt, άνοιξέ τον με Pegasus Boots και μπες στο κρυφό πέρασμα.",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "note": "Μόνιμο αντικείμενο καταλόγου 100% — η απόκτηση ελέγχεται και από την κύρια πρόοδο.",
           "step_target": 2000,
@@ -1688,6 +1688,7 @@
             }
           ],
           "requires_items": [
+            "Titan's Mitt",
             "Pegasus Boots"
           ],
           "reward": "Magic Cape",
