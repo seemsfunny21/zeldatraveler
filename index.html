@@ -13,13 +13,13 @@
 <meta property="og:description" content="Μια ελληνική περιπέτεια βημάτων και ιστορίας: περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
 <meta property="og:image" content="./images/start.jpg" />
 
-<link rel="stylesheet" href="./css/core/style.css?v=20261213-menu-sample" />
+<link rel="stylesheet" href="./css/core/style.css?v=20261213-map-real" />
 
-  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-menu-sample">
-  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-menu-sample">
-  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-menu-sample">
-  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-menu-sample">
-  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-menu-sample">
+  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-map-real">
+  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-map-real">
+  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-map-real">
+  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-map-real">
+  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-map-real">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
@@ -84,12 +84,14 @@
   <!-- BOTTOM DYNAMIC PARCHMENT CARD -->
   <main class="parchment-panel">
   <div class="tab-view map-home-panel" id="tab-map">
-  <div class="quest-banner map-position-status" id="mapPositionStatus" role="status" aria-live="polite">Ο Link ξεκινά την περιπέτειά του από το σπίτι του.</div>
+  <div class="map-position-status" id="mapPositionStatus" role="status" aria-live="polite" hidden>Ο Link ξεκινά την περιπέτειά του από το σπίτι του.</div>
+  <div class="real-map-head">
+    <span class="real-map-hearts20" id="mapHearts20" aria-label="Καρδιές Link"></span>
+    <span class="real-map-rupees" id="mapRupees">🪙 0</span>
+  </div>
+  <div class="real-map-collectibles" id="mapCollectibles" aria-label="Συλλεκτικά Link"></div>
+  <button type="button" id="worldMapToggle" class="real-map-title style-01" data-world="light" aria-pressed="false" aria-label="Εναλλαγή χάρτη">Φωτεινός χάρτης</button>
   <section class="world-travel-panel" id="worldTravelPanel">
-    <div class="world-travel-heading style-01">
-      <button type="button" id="worldMapToggle" class="world-map-toggle style-01" data-world="light" aria-pressed="false" aria-label="Εναλλαγή χάρτη">Φωτεινός χάρτης</button>
-    </div>
-    <p class="map-explorer-hint">Πάτησε μια τοποθεσία στον χάρτη για να δεις τα καταστήματα και τις διαθέσιμες υποαποστολές της.</p>
     <p id="worldTravelDescription" hidden>Επίλεξε μια περιοχή που έχει ξεκλειδώσει ο Link μέσα από την πρόοδό του στην ιστορία.</p>
     <div id="worldTravelDestinations" class="world-travel-destinations" aria-label="Διαθέσιμες περιοχές της Hyrule" hidden></div>
     <div class="world-travel-controls" hidden>
@@ -115,7 +117,6 @@
       <p id="travelEncounterResult" role="status"></p>
     </dialog>
   </section>
-    <!-- TOP MAP FRAME -->
   <section class="parchment-panel">
     <div class="map-viewport" id="mapViewport">
       <img class="world-map-img" id="worldMapImage" loading="lazy" decoding="async" src="./assets/maps/zelda_map_hd.svg" alt="Φωτεινός χάρτης της Hyrule" data-world="light" />
@@ -137,46 +138,49 @@
       </div>
     </div>
   </section>
-
-  <!-- COMBINED MAP STATUS + CAMPAIGN PROGRESS -->
-  <section class="stats-ribbon combined-stats-ribbon">
-    <div class="stats-main-row">
-      <div class="stat-cell"><svg width="24" height="24" viewBox="0 0 32 32"><path d="M5,22 L27,22 L27,25 L5,25 Z" fill="#d9c39e"/><path d="M6,22 L8,11 L15,11 L19,16 L26,18 L27,22 Z" fill="#9c6b3b" stroke="#3b230d" stroke-width="1.5"/></svg><div><div class="stat-big" id="stepsDisplay">—</div><div class="stat-sub">Βήματα σήμερα</div><div class="stat-sub" id="activitySyncStatus">Αναμονή σύνδεσης Activity</div></div></div>
-      <div class="stat-cell center"><svg width="24" height="20" viewBox="0 0 60 50"><polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#663e06" stroke-width="2"/><polygon points="17,25 4,47 30,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/><polygon points="43,25 30,47 56,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/></svg><div><div class="stat-sub">Παίκτης</div><div class="stat-big" id="goalDisplay">Link</div></div></div>
-      <div class="stat-cell right"><div><div class="stat-sub">Κεφάλαιο</div><div class="stat-big" id="stageDisplay">01</div></div></div>
+  <div class="real-map-two-boxes">
+    <button type="button" id="mapShopsBtn" aria-expanded="false">🏪 Καταστήματα</button>
+    <button type="button" id="mapDarkBtn" aria-expanded="false">🌑 Σκοτεινό μονοπάτι</button>
+  </div>
+  <section id="townServicesPanel" class="town-services-panel style-01" aria-live="polite" hidden></section>
+  <section class="real-map-panel" id="mapDarkPanel" hidden aria-live="polite">
+    <strong>Σκοτεινό μονοπάτι</strong>
+    <p>Πού πας: στα βάθη του Lost Woods, εκεί που το φως δεν φτάνει.<br>Τι θα συναντήσεις: Moblin και κρυμμένες παγίδες.<br>Τι θα κερδίσεις: rupees και σπάνιες προμήθειες.</p>
+    <small>Ξεκλειδώνει στα +500 έξτρα βήματα· μπαίνεις μόνο όταν πατήσεις εσύ.</small>
+    <div class="dark-path-offer" id="darkPathOffer" hidden>
+      <div class="dark-path-copy"><strong>Σκοτεινό μονοπάτι</strong><p id="darkPathOfferText">Έφτασες τα 500 επιπλέον βήματα. Μπες όταν θέλεις εσύ.</p></div>
+      <button type="button" id="darkPathEnterBtn">ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ</button>
     </div>
-    <section class="campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
-      <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span id="campaignStepsTotal">0 / 360.000</span></div>
-      <div class="campaign-progress-track"><span id="campaignProgressFill"></span></div>
-      <div class="campaign-progress-day">
-        <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ</strong><span id="todayStepsTotal">0 / 5.000</span></div>
-        <div class="campaign-progress-track"><span id="todayStepsProgressFill"></span></div>
-      </div>
-      <div class="campaign-progress-foot"><span id="campaignDayLabel">Ημέρες περιπέτειας: 0 / 30</span><span>Μία ενεργή ημέρα από 2.000 βήματα</span></div>
-    </section>
+    <p class="dark-path-result" id="darkPathResult" hidden></p>
+    <div class="dark-path-npc-offer" id="darkPathNpcOffer" hidden>
+      <strong>Αποστολή από έναν ταξιδιώτη</strong>
+      <p id="darkPathNpcText"></p>
+      <button type="button" id="darkPathNpcAcceptBtn">ΑΠΟΔΟΧΗ ΑΠΟΣΤΟΛΗΣ</button>
+    </div>
   </section>
-
-      <section class="daily-bonus-panel style-01" id="dailyBonusPanel" hidden aria-live="polite">
-        <div class="daily-bonus-extra-progress style-01">
-          <div class="daily-bonus-extra-head"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ</strong><span id="dailyBonusExtraProgress">0 / 2.000</span></div>
-          <div class="daily-bonus-extra-track"><span id="dailyBonusExtraFill"></span></div>
-        </div>
-        <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
-        <div class="dark-path-offer" id="darkPathOffer" hidden>
-          <div class="dark-path-copy"><strong>Σκοτεινό μονοπάτι</strong><p id="darkPathOfferText">Έφτασες τα 500 επιπλέον βήματα. Μπες όταν θέλεις εσύ.</p></div>
-          <button type="button" id="darkPathEnterBtn">ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ</button>
-        </div>
-        <p class="dark-path-result" id="darkPathResult" hidden></p>
-        <div class="dark-path-npc-offer" id="darkPathNpcOffer" hidden>
-          <strong>Αποστολή από έναν ταξιδιώτη</strong>
-          <p id="darkPathNpcText"></p>
-          <button type="button" id="darkPathNpcAcceptBtn">ΑΠΟΔΟΧΗ ΑΠΟΣΤΟΛΗΣ</button>
-        </div>
-      </section>
-
-
-  <!-- Link status, shops and equipment belong to the Map tab, below both progress bars. -->
-  <section id="townServicesPanel" class="town-services-panel style-01" aria-live="polite"></section>
+  <section class="real-map-progress-frame campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
+    <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span id="campaignStepsTotal">0 / 360.000</span></div>
+    <div class="campaign-progress-track"><span id="campaignProgressFill"></span></div>
+    <div class="campaign-progress-foot"><span id="campaignDayLabel">Ημέρες περιπέτειας: 0 / 30</span><span>Κεφάλαιο <span id="stageDisplay">01</span></span></div>
+  </section>
+  <section class="real-map-progress-frame campaign-progress" aria-label="Πρόοδος ημέρας">
+    <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ</strong><span id="todayStepsTotal">0 / 5.000</span></div>
+    <div class="campaign-progress-track"><span id="todayStepsProgressFill"></span></div>
+    <div class="campaign-progress-foot"><span><span id="stepsDisplay">—</span> βήματα σήμερα</span><span id="activitySyncStatus">Αναμονή σύνδεσης Activity</span></div>
+    <span id="goalDisplay" hidden>Link</span>
+  </section>
+  <section class="daily-bonus-panel style-01" id="dailyBonusPanel" hidden aria-live="polite">
+    <div class="daily-bonus-extra-progress style-01">
+      <div class="daily-bonus-extra-head"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ</strong><span id="dailyBonusExtraProgress">0 / 2.000</span></div>
+      <div class="daily-bonus-extra-track"><span id="dailyBonusExtraFill"></span></div>
+    </div>
+    <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
+  </section>
+  <dialog class="real-map-reward-dialog style-01" id="dailyRewardDialog" aria-labelledby="dailyRewardTitle">
+    <strong id="dailyRewardTitle">🎁 Αμοιβή έξτρα βημάτων</strong>
+    <p id="dailyRewardText"></p>
+    <button type="button" id="dailyRewardCloseBtn">ΝΑΙ</button>
+  </dialog>
   <div id="bonusEquipmentPanel" class="bonus-equipment-panel style-01" hidden></div>
 
   </div>
@@ -1030,19 +1034,19 @@
 </div>
 
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
-<script src="./js/core/activity-steps.js?v=20261213-menu-sample"></script>
-<script src="./js/core/story-engine.js?v=20261213-menu-sample"></script>
-<script src="./js/account/account-sync.js?v=20261213-menu-sample"></script>
-<script src="./js/core/game-state.js?v=20261213-menu-sample"></script>
-<script src="./js/inventory/quests-inventory.js?v=20261213-menu-sample"></script>
-<script src="./js/inventory/equipment-system.js?v=20261213-menu-sample"></script>
-<script src="./js/features/daily-bonus.js?v=20261213-menu-sample"></script>
-<script src="./js/world/town-services.js?v=20261213-menu-sample"></script>
-<script src="./js/world/world-travel.js?v=20261213-menu-sample"></script>
-<script src="./js/world/world-map-nodes.js?v=20261213-menu-sample"></script>
+<script src="./js/core/activity-steps.js?v=20261213-map-real"></script>
+<script src="./js/core/story-engine.js?v=20261213-map-real"></script>
+<script src="./js/account/account-sync.js?v=20261213-map-real"></script>
+<script src="./js/core/game-state.js?v=20261213-map-real"></script>
+<script src="./js/inventory/quests-inventory.js?v=20261213-map-real"></script>
+<script src="./js/inventory/equipment-system.js?v=20261213-map-real"></script>
+<script src="./js/features/daily-bonus.js?v=20261213-map-real"></script>
+<script src="./js/world/town-services.js?v=20261213-map-real"></script>
+<script src="./js/world/world-travel.js?v=20261213-map-real"></script>
+<script src="./js/world/world-map-nodes.js?v=20261213-map-real"></script>
 
-<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-menu-sample"></script>
-<script src="./js/account/account-dialogs.js?v=20261213-menu-sample"></script>
+<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-map-real"></script>
+<script src="./js/account/account-dialogs.js?v=20261213-map-real"></script>
 
 <div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
   <section class="item-detail-panel">
@@ -1054,9 +1058,9 @@
     </div>
   </section>
 </div>
-<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-menu-sample"></script>
-<script src="./js/features/sidequest-reminders.js?v=20261213-menu-sample"></script>
-<script src="./js/interface/style-preview.js?v=20261213-menu-sample"></script>
+<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-map-real"></script>
+<script src="./js/features/sidequest-reminders.js?v=20261213-map-real"></script>
+<script src="./js/interface/style-preview.js?v=20261213-map-real"></script>
 
   <dialog class="enemy-popup boss-popup style-01" id="bossEncounterPopup" aria-labelledby="bossPopupTitle">
     <button type="button" class="enemy-popup-close" id="bossPopupCloseBtn" aria-label="Κλείσιμο, προετοιμασία">×</button>
