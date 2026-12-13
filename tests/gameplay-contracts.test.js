@@ -1189,3 +1189,9 @@ test('cloud side-quest travel progress is validated before restore',()=>{
  assert.match(state,/Number\.isFinite\(Number\(value\.progress\)\)/);
  assert.match(state,/Math\.min\(100000,Math\.floor\(Number\(value\.required\)\)\)/);
 });
+
+test('cloud restore clears incomplete or unsupported active side quest references',()=>{
+ const state=read('js/core/game-state.js');
+ assert.match(state,/\["mission","checklist","event"\]\.includes\(state\.activeSideQuestType\)/);
+ assert.match(state,/if\(!activeSideQuestId\|\|!activeSideQuestType\)\{activeSideQuestId="";activeSideQuestType="";\}/);
+});
