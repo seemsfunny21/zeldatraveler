@@ -1660,8 +1660,8 @@ test('every story section containing only optional Side Quest choices has a norm
   const heading=section.match(/^Ενότητα\\s+(\\d+\\.\\d+):/);
   const choiceBlock=section.split(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i)[1]||'';
   const choices=[...choiceBlock.matchAll(/^\\s*\\d+\\.\\s*(.+?)\\s*$/gm)].map(match=>match[1]);
-  if(choices.length&&choices.every(choice=>/\\(Side Quest\\)/i.test(choice))){
-   assert.ok(choices.some(choice=>!/\\(Side Quest\\)/i.test(choice)),heading[1]+' must allow the main story to continue');
+  if(choices.length){
+   assert.ok(choices.some(choice=>!/\\(Side Quest\\)/i.test(choice)),heading[1]+' must offer at least one main-story choice');
   }
  }
 });
