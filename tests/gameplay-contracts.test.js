@@ -1047,7 +1047,7 @@ test('required progression items are obtained through their intended optional br
   const quests = read('js/inventory/quests-inventory.js');
   assert.match(story, /choiceText\.includes\("μπότες του πήγασου"\)\?\["Pegasus Boots"\]/);
   assert.match(story, /choiceText\.includes\("μαγικό κάτοπτρο"\)\?\["Magic Mirror"\]/);
-  assert.match(story, /choiceText\.includes\("φλογέρα"\).*?\["Shovel","Flute"\]/);
+  assert.match(story, /choiceText\.includes\("φλογέρα"\)[\s\S]*?\["Shovel","Flute"\]/);
   assert.match(story, /story_sidequest_zora_flippers/);
   assert.match(quests, /"magic mirror":\["old_man_route_completed"\]/);
 });
