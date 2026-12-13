@@ -306,7 +306,7 @@
     if(imagePath){
       storySceneImg.onload=()=>{storySceneImg.hidden=false;storySceneFallback.hidden=true;storySceneImage.classList.add("has-image");};
       storySceneImg.onerror=()=>{storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent=missingImageText;storySceneImage.classList.remove("has-image");};
-      storySceneImg.src=imagePath;
+      storySceneImg.loading="lazy";storySceneImg.decoding="async";storySceneImg.alt=scene.image_caption||scene.title||"";storySceneImg.src=imagePath;
     }
     const advancedToday=!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
     const deathLostToday=isDeathLostDay(zeldaLocalDate());
@@ -795,7 +795,6 @@
       "13.5":{source_section:"13.4",outcomes:{"1":"Ο Link προχώρησε προς την αίθουσα του Αρχηγού του Βράχου της Χελώνας.","2":"Ο Link έλεγξε τα Fairies και τον εξοπλισμό του πριν από την τελική αναμέτρηση."}},
       "14.3":{source_section:"14.2",outcomes:{"1":"Ο Link ανέβηκε τη σκάλα του Πύργου του Γκάνον.","2":"Ο Link ερεύνησε τα πλαϊνά δωμάτια για θεραπευτικά φυλαχτά ή βέλη πριν συνεχίσει."}}
     };
-    const chapterOneImages={1:"images/chapter-01/1.png",2:"images/chapter-01/2.png",3:"images/chapter-01/3.png",4:"images/chapter-01/6.png",5:"images/chapter-01/8.png",6:"images/chapter-01/7.png"};
     const chapters=[];
     for(let chapter=1;chapter<=14;chapter++){
       const group=headings.filter(item=>Number(item.line.match(/^Ενότητα\s+(\d+)/)[1])===chapter);
@@ -870,7 +869,7 @@
         if(bossIds.length){scene.boss_ids=bossIds;scene.boss_id=bossIds[0];}
         if(sectionNumber==="3.1")scene.event_ids=[...new Set([...(scene.event_ids||[]),"book_of_mudora_used"])];
         if(rewardsBySection[sectionNumber])scene.rewards=rewardsBySection[sectionNumber];
-        if(chapter===1&&chapterOneImages[index+1])scene.image_file=chapterOneImages[index+1];
+        scene.image_file="images/scenes/chapter-"+String(chapter).padStart(2,"0")+"/section-"+String(index+1).padStart(2,"0")+".svg";
         return scene;
       });
       if(chapter===8&&chapterQuest){
