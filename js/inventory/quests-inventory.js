@@ -315,7 +315,7 @@
       if(found) unlockedItemNames.add(found.id);
       if(QUESTS.some(quest=>(quest.major_items||[]).some(item=>normalizeReward(item)===rewardKey))) unlockedItemNames.add(reward);
       if(rewardKey.includes("bigkey")) unlockedItemNames.add(reward);
-      const itemEvents={"pegasus boots":["pegasus_boots_obtained"],"zora's flippers":["zora_flippers_obtained"],"shovel":["shovel_obtained"],"flute":["flute_obtained"],"magic mirror":["magic_mirror_obtained","old_man_route_completed"],"ether medallion":["ether_medallion_obtained"],"quake medallion":["quake_medallion_obtained"],"silver arrows":["silver_arrows_obtained"],"golden sword":["golden_sword_obtained"],"ice palace big key":["ice_palace_big_key_obtained"],"turtle rock big key":["turtle_rock_big_key_obtained"],"ganon's tower big key":["ganons_tower_big_key_obtained"]};
+      const itemEvents={"fighter's sword":["fighter_sword_obtained"],"fighter's shield":["fighter_shield_obtained"],"boomerang":["boomerang_obtained"],"big key":["big_key_obtained"],"zelda rescued":["zelda_rescued"],"sanctuary reached":["sanctuary_reached"],"dark world unlocked":["dark_world_unlocked"],"pegasus boots":["pegasus_boots_obtained"],"zora's flippers":["zora_flippers_obtained"],"shovel":["shovel_obtained"],"flute":["flute_obtained"],"magic mirror":["magic_mirror_obtained","old_man_route_completed"],"ether medallion":["ether_medallion_obtained"],"quake medallion":["quake_medallion_obtained"],"silver arrows":["silver_arrows_obtained"],"golden sword":["golden_sword_obtained"],"ice palace big key":["ice_palace_big_key_obtained"],"turtle rock big key":["turtle_rock_big_key_obtained"],"ganon's tower big key":["ganons_tower_big_key_obtained"]};
       (itemEvents[lower]||[]).forEach(eventId=>completedStoryEvents.add(eventId));
       if(lower==="silver arrows"){unlockedItemNames.add("silver_arrows");unlockedItemNames.add("Silver Arrows");}
       if(["master sword","tempered sword","golden sword"].includes(lower)){unlockedItemNames.add(reward);unlockedItemNames.add("sword_upgrade");}
@@ -335,8 +335,7 @@
     const mission=(quest?.missions||[]).find(step=>step.id===scene.id)||scene;
     if(!mission) return;
     grantZeldaRewards(Array.isArray(mission.rewards)&&mission.rewards.length?mission.rewards:(scene.rewards||[]));
-    if((scene.step_stages||[]).some(stage=>String(stage.title||"").toLowerCase().includes("big key"))) grantZeldaRewards(["Big Key"]);
-    [...new Set([...(Array.isArray(mission.event_ids)?mission.event_ids:[]),...(Array.isArray(mission.events)?mission.events:[]),...(Array.isArray(scene.event_ids)?scene.event_ids:[])])].forEach(id=>completedStoryEvents.add(id));
+    [...new Set([...(Array.isArray(mission.event_ids)?mission.event_ids:[]),...(Array.isArray(mission.events)?mission.events:[]),...(Array.isArray(scene.event_ids)?scene.event_ids:[])])].filter(id=>typeof id==="string"&&id.trim()).forEach(id=>completedStoryEvents.add(id));
     const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||0;
     const guaranteedHeartContainer={
       2:"heart_container_boss_1",3:"heart_container_boss_2",4:"heart_container_boss_3",
