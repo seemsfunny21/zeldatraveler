@@ -2437,6 +2437,13 @@
       "verification_status": "SNES_1991_ITEM_CATALOG"
     },
     {
+      "id": "Fighter's Sword",
+      "name": "Fighter's Sword",
+      "category": "permanent",
+      "location": "Hyrule Castle",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
       "id": "Boomerang",
       "name": "Boomerang",
       "category": "permanent",
@@ -2523,15 +2530,15 @@
     {
       "id": "Master Sword",
       "name": "Master Sword",
-      "category": "consumable_or_dungeon_key",
-      "location": "Σχετικό event / dungeon",
+      "category": "progression_item",
+      "location": "Lost Woods — Pedestal of the Master Sword",
       "verification_status": "SNES_1991_ITEM_CATALOG"
     },
     {
       "id": "Fighter's Shield",
       "name": "Fighter's Shield",
-      "category": "consumable_or_dungeon_key",
-      "location": "Σχετικό event / dungeon",
+      "category": "permanent",
+      "location": "Hyrule Castle",
       "verification_status": "SNES_1991_ITEM_CATALOG"
     },
     {
@@ -2566,7 +2573,35 @@
       "id": "Tempered Sword",
       "name": "Tempered Sword",
       "category": "progression_item",
-      "location": "Story / side-quest event",
+      "location": "Blacksmiths — sword tempering",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Golden Sword",
+      "name": "Golden Sword",
+      "category": "progression_item",
+      "location": "Mysterious Pond — Pyramid of Power",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Red Shield",
+      "name": "Red Shield",
+      "category": "progression_item",
+      "location": "Waterfall of Wishing",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Mirror Shield",
+      "name": "Mirror Shield",
+      "category": "progression_item",
+      "location": "Turtle Rock",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Magical Boomerang",
+      "name": "Magical Boomerang",
+      "category": "progression_item",
+      "location": "Waterfall of Wishing",
       "verification_status": "SNES_1991_ITEM_CATALOG"
     },
     {
