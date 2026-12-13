@@ -1076,7 +1076,7 @@ test('side-quest story choices create linked optional missions and wait for thei
   assert.match(story, /startSideQuest\("mission",sideQuestId\)/);
   assert.match(quests, /const pendingStoryScene=STORY_SCENES\.find\(scene=>\{\s*const value=String\(storyChoiceSelections\[scene\.id\]\|\|""\);/);
   assert.match(quests, /activeQuestIndex=returnQuestIndex/);
-  assert.match(quests, /if\(resolvedStoryChoice\)\{[\s\S]*?advanceStoryScene\(false\)/);
+  assert.match(quests, /if\(resolvedStoryChoice\)\{[\s\S]*?advanceStoryScene\(false/);
   assert.match(story, /event_id:"story_choice_"\+sectionNumber\.replace\("\.","_"\)/);
   assert.match(story, /const choiceEventId=String\(liveChoice\.event_id\|\|/);
   assert.match(story, /completedStoryEvents\.add\(choiceEventId\)/);
@@ -1141,9 +1141,9 @@ test('all story side-quest choices use explicit locations, rewards and item prer
     '"2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]}',
     '"3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]}',
     '"4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Magic Mirror"]}',
-    '"5.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]}',
+    '"7.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]}',
     '"6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]}',
-    '"7.1:2":{location:"Dark World",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],completes_checklist_ids:["medallion_quake"],rewards:["Quake Medallion"]}',
+    '"10.1:2":{location:"Village of Outcasts",rewards:[]}',
     '"12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"]',
     '"13.1:2":{location:"Dark World",requires_event:"agahnim_first_defeated",requires_missing_items:["Quake Medallion"]',
     '"14.3:1":{location:"Dark World",requires_items:["Bow","Super Bomb"]',
@@ -1444,7 +1444,7 @@ test('story choice commit uses the live option and rejects stale or cross-chapte
 
 test('story choice rollback and clearing remove only the matching choice event',()=>{
  const story=read('js/core/story-engine.js');
- assert.match(story,/if\(storyChoiceSelections\[sceneId\]===choiceId\+":pending"\)delete storyChoiceSelections\[sceneId\]/);
+ assert.match(story,/if\(String\(storyChoiceSelections\[sceneId\]\|\|""\)\.startsWith\(choiceId\+":pending"\)\)delete storyChoiceSelections\[sceneId\]/);
  assert.match(story,/previousOption\?\.event_id\|\|\("story_choice_"\+sceneId\+"_"\+previousChoiceId\)/);
 });
 
@@ -1473,7 +1473,7 @@ test('chapter completion requires a real non-pending choice when options exist',
 test('starting a side quest only binds the exact pending choice that references it',()=>{
  const quests=read('js/inventory/quests-inventory.js');
  assert.match(quests,/const pendingChoiceId=previousChoice\.split\(":"\)\[0\]/);
- assert.match(quests,/const exactPendingChoice=previousChoice===pendingChoiceId\+":pending"/);
+ assert.match(quests,/const exactPendingChoice=previousChoice===pendingChoiceId\+":pending"\|\|previousChoice\.startsWith\(pendingChoiceId\+":pending:"\)/);
  assert.match(quests,/pendingChoice\?\.requires_side_quest===true&&String\(pendingChoice\.side_quest_id\|\|""\)===String\(id\)/);
  assert.match(quests,/if\(exactPendingChoice&&exactSideQuest\)/);
 });
@@ -1790,15 +1790,14 @@ test('story side quests and checklist routes cannot grant duplicate unique progr
  assert.deepEqual(definitions['1.6:2'].rewards,['Fairy'],'Kakariko detour must not create an extra bottle');
  assert.ok(definitions['4.1:2'].requires_missing_items.includes('Magic Mirror'));
  assert.ok(definitions['4.1:2'].event_ids.includes('old_man_route_completed'));
- assert.ok(definitions['5.1:2'].requires_missing_items.includes('Flute'));
- assert.ok(definitions['5.1:2'].requires_missing_items.includes('Shovel'));
- assert.ok(definitions['5.1:2'].event_ids.includes('flute_boy_shovel_given'));
- assert.ok(definitions['5.1:2'].event_ids.includes('flute_boy_event_completed'));
- assert.ok(definitions['7.1:2'].requires_missing_items.includes('Quake Medallion'));
- assert.ok(definitions['7.1:2'].event_ids.includes('quake_medallion_obtained'));
+ assert.ok(definitions['7.1:2'].requires_missing_items.includes('Flute'));
+ assert.ok(definitions['7.1:2'].requires_missing_items.includes('Shovel'));
+ assert.ok(definitions['7.1:2'].event_ids.includes('flute_boy_shovel_given'));
+ assert.ok(definitions['7.1:2'].event_ids.includes('flute_boy_event_completed'));
+ 
  assert.ok(definitions['12.1:2'].event_ids.includes('ether_medallion_obtained'));
  assert.ok(definitions['13.1:2'].event_ids.includes('quake_medallion_obtained'));
- assert.deepEqual(definitions['7.1:2'].completes_checklist_ids,['medallion_quake']);
+ assert.deepEqual(definitions['7.1:2'].completes_checklist_ids,['item_shovel','quest_flute_boy']);
  assert.deepEqual(definitions['12.1:2'].completes_checklist_ids,['medallion_ether']);
  assert.deepEqual(definitions['13.1:2'].completes_checklist_ids,['medallion_quake']);
  assert.deepEqual(definitions['14.3:1'].completes_checklist_ids,['upgrade_silver_arrows']);
@@ -1880,8 +1879,8 @@ test('story choice selections and their events survive local/cloud save capture 
 test('a pending Side Quest choice remains pending across save restore and is not promoted to a committed choice',()=>{
   const story=read('js/core/story-engine.js');
   const game=read('js/core/game-state.js');
-  assert.match(story,/storyChoiceSelections\[sceneId\]\s*=\s*choiceId\+":pending"/);
-  assert.match(story,/if\(storyChoiceSelections\[sceneId\]===choiceId\+":pending"\)delete storyChoiceSelections\[sceneId\]/);
+  assert.match(story,/storyChoiceSelections\[sceneId\]=choiceId\+":pending:"/);
+  assert.match(story,/if\(String\(storyChoiceSelections\[sceneId\]\|\|""\)\.startsWith\(choiceId\+":pending"\)\)delete storyChoiceSelections\[sceneId\]/);
   assert.match(story,/const choiceMade=!choiceRequired\|\|\(validChoice&&!choiceValue\.includes\(":pending"\)\)/);
   assert.match(game,/typeof value==="string"&&value\.length<=240/);
   assert.match(game,/storyChoiceSelections\s*=\s*state\.storyChoiceSelections[\s\S]*?localStorage\.setItem\("zeldaTravelerStoryChoices",\s*JSON\.stringify\(storyChoiceSelections\)\)/);
@@ -2052,7 +2051,7 @@ test('all 18 Side Quest mission IDs bind and resolve only their own pending stor
   assert.match(complete,/activeQuestIndex=returnQuestIndex/);
   assert.match(complete,/storySceneIndex=returnSceneIndex/);
   assert.match(complete,/storyChoiceSelections\[pendingStoryScene\.id\]=selectedChoiceId/);
-  assert.match(complete,/advanceStoryScene\(false\)/);
+  assert.match(complete,/advanceStoryScene\(false/);
 });
 
 test('active Side Quest, travel progress and pending story branch are all included in save/restore',()=>{

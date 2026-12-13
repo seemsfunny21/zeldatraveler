@@ -305,6 +305,8 @@
             goalSteps: Math.max(1, Math.min(50000, Math.floor(Number(day.goalSteps) || 5000))),
             bonusPercent: Math.max(0, Math.min(1000, Number(day.bonusPercent) || 0)),
             unlockedMilestones: Array.isArray(day.unlockedMilestones) ? day.unlockedMilestones.filter(x => [15,20,25,40].includes(Number(x))).map(Number) : [],
+            extraStepMilestones: Array.isArray(day.extraStepMilestones) ? [...new Set(day.extraStepMilestones.filter(x => [500,1000,1500,2000].includes(Number(x))).map(Number))] : [],
+            extraStepRewardsApplied: Array.isArray(day.extraStepRewardsApplied) ? [...new Set(day.extraStepRewardsApplied.filter(x => [500,1000,1500,2000].includes(Number(x))).map(Number))] : [],
             darkPathStatus: ["locked","available","resolved"].includes(day.darkPathStatus) ? day.darkPathStatus : "locked",
             darkPathResult: typeof day.darkPathResult === "string" ? day.darkPathResult.slice(0,240) : ""
           }]))

@@ -281,13 +281,13 @@
     const safeType=["mission","checklist","event"].includes(type)?type:"";
     const safeId=String(id||"").trim();
     if(!safeType||!safeId||safeId.length>180)return current;
-    return current.endsWith(":pending")?current+":"+safeType+":"+safeId:current;
+    const dated=current.match(/^(.*:pending):(\d{4}-\d{2}-\d{2})$/);return dated?dated[1]+":"+safeType+":"+safeId+":"+dated[2]:current.endsWith(":pending")?current+":"+safeType+":"+safeId:current;
   }
   function isMatchingPendingSideQuest(value,type,id){
     if(!["mission","checklist","event"].includes(type))return false;
     const safeId=String(id||"").trim();
     if(!safeId||safeId.length>180)return false;
-    return String(value||"").endsWith(":pending:"+type+":"+safeId);
+    const v=String(value||"");return v.endsWith(":pending:"+type+":"+safeId)||new RegExp(":pending:"+type+":"+safeId.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+":\\d{4}-\\d{2}-\\d{2}$").test(v);
   }
   function sideQuestChapterAvailable(type,id) {
     if(type==="event")return true;
@@ -329,7 +329,7 @@
       const previousChoice=String(storyChoiceSelections[currentStoryScene.id]||"");
       const pendingChoiceId=previousChoice.split(":")[0];
       const pendingChoice=(currentStoryScene.choices||[]).find(choice=>String(choice.id)===pendingChoiceId);
-      const exactPendingChoice=previousChoice===pendingChoiceId+":pending";
+      const exactPendingChoice=previousChoice===pendingChoiceId+":pending"||previousChoice.startsWith(pendingChoiceId+":pending:");
       const exactSideQuest=pendingChoice?.requires_side_quest===true&&String(pendingChoice.side_quest_id||"")===String(id);
       if(exactPendingChoice&&exactSideQuest){
         const boundChoice=bindPendingStoryChoiceToSideQuest(previousChoice,type,id);
@@ -498,6 +498,8 @@
         const selectedOption=(pendingStoryScene.choices||[]).find(choice=>String(choice.id)===selectedChoiceId);
         const resolvedEventId=String(selectedOption?.event_id||("story_choice_"+pendingStoryScene.id+"_"+selectedChoiceId)).trim();
         if(resolvedEventId&&resolvedEventId.length<=180)completedStoryEvents.add(resolvedEventId);
+        const pendingDateMatch=String(storyChoiceSelections[pendingStoryScene.id]).match(/(\d{4}-\d{2}-\d{2})$/);
+        window.__zeldaDetourSkipDailyMark=!!pendingDateMatch&&pendingDateMatch[1]<(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10));
         storyChoiceSelections[pendingStoryScene.id]=selectedChoiceId;
         localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
         resolvedStoryChoice=true;
@@ -510,7 +512,10 @@
     renderBossPanel();
     if(resolvedStoryChoice){
       // A completed detour returns the player to the exact story branch that requested it.
-      advanceStoryScene(false);
+      // User rule: detour costs extra steps only, never a day. If the choice
+      // was made on an earlier date, advancing now must not consume today.
+      advanceStoryScene(false,{skipDailyMark:window.__zeldaDetourSkipDailyMark===true});
+      window.__zeldaDetourSkipDailyMark=false;
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
       renderStoryScene();
       window.scrollTo({top:0,behavior:"smooth"});
@@ -562,11 +567,11 @@
       if(!isZeldaChapterUnlocked(questIndex))return "";
       const items=(quest.missions||[]).filter(item=>item.kind==="optional");
       if(!items.length)return "";
-      return '<details class="sidequest-category-frame"><summary><span>ΚΕΦΑΛΑΙΟ '+String(quest.chapter).padStart(2,"0")+' · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ</span><small>'+items.filter(item=>completedMissionSteps.has(item.id)).length+'/'+items.length+'</small></summary>'+
+      return '<details class="sidequest-category-frame"'+(items.some(item=>activeSideQuestId===item.id)?' open':'')+'><summary><span>ΚΕΦΑΛΑΙΟ '+String(quest.chapter).padStart(2,"0")+' · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ</span><small>'+items.filter(item=>completedMissionSteps.has(item.id)).length+'/'+items.length+'</small></summary>'+
         items.map(item=>{
           const done=completedMissionSteps.has(item.id),plan=getSideQuestTravelPlan(item);
           return '<article class="sidequest-card"><div class="sidequest-card-head"><strong>'+escapeHtml(item.title)+'</strong><span>'+escapeHtml(item.location||"")+'</span></div>'+
-            '<p>'+escapeHtml(item.story||"")+'</p><details class="sidequest-route"><summary>Δες οδηγίες αποστολής</summary><p>'+escapeHtml(item.route||item.completion||"")+'</p></details>'+
+            '<p>'+escapeHtml(item.story||"")+'</p><p>'+escapeHtml(item.route||"")+'</p>'+((item.requires_items||[]).length?'<small class="sidequest-requirements">ΑΠΑΙΤΟΥΝΤΑΙ: '+item.requires_items.map(escapeHtml).join(" · ")+'</small>':'')+'<small class="sidequest-cost">ΚΟΣΤΟΣ: ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ</small>'+
             renderSideQuestAction("mission",item,done,false)+
             (plan.required?'<small class="sidequest-travel-note">Η μετάβαση από '+escapeHtml(plan.from)+' προς '+escapeHtml(plan.to)+' απαιτεί βήματα, χωρίς να καταναλώνει ημέρα της κύριας περιπέτειας.</small>':"")+
             ((item.rewards||[]).length?'<small class="sidequest-reward">ΑΝΤΑΜΟΙΒΗ: '+item.rewards.map(escapeHtml).join(" · ")+'</small>':"")+'</article>';
@@ -581,7 +586,7 @@
             '<p>'+escapeHtml(item.details||item.objective||"")+'</p>'+
             (item.requires_items?.length?'<small class="sidequest-requirements">ΑΠΑΙΤΟΥΝΤΑΙ: '+item.requires_items.map(escapeHtml).join(" · ")+'</small>':"")+
             renderSideQuestAction("checklist",item,complete,!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("checklist",String(item.id)))+
-            (plan.required?'<small class="sidequest-travel-note">Απαιτείται μία ημέρα μετακίνησης από '+escapeHtml(plan.from)+' προς '+escapeHtml(plan.to)+'.</small>':"")+
+            (plan.required?'<small class="sidequest-travel-note">Η μετάβαση απαιτεί επιπλέον βήματα, χωρίς απώλεια ημέρας, από '+escapeHtml(plan.from)+' προς '+escapeHtml(plan.to)+'.</small>':"")+
             (item.reward?'<small class="sidequest-reward">ΑΝΤΑΜΟΙΒΗ: '+escapeHtml(item.reward)+'</small>':"")+'</article>';
         }).join("")+'</details>';
     }).join("");

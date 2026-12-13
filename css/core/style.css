@@ -1237,6 +1237,10 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
   box-shadow:0 0 0 1px rgba(79,125,67,.12);
 }
 .story-choice-mark{flex:0 0 18px;color:#88601f;font-weight:900}
+.story-choice-btn.is-default{border-color:#547d47;background:linear-gradient(135deg,rgba(188,220,157,.85),rgba(255,250,227,.9));box-shadow:0 0 0 2px rgba(79,125,67,.25)}
+.story-choice-tradeoff{display:block;margin-top:4px;font:800 10px 'Cinzel',serif;letter-spacing:.04em;color:#5b4a1f}
+#bossGateCta{margin-top:10px;padding:10px;border:1px solid rgba(131,94,37,.5);border-radius:9px;background:rgba(255,252,239,.8);color:#30200e}
+#bossGateCtaBtn{padding:8px 12px;border:1px solid #a87a31;border-radius:7px;background:linear-gradient(180deg,#315f48,#173b2b);color:#fff5d8;font:800 11px 'Cinzel',serif;cursor:pointer}
 .story-choice-footer{
   display:flex;
   align-items:center;
