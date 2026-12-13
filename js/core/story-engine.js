@@ -656,11 +656,11 @@
     const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["blind"],11:["kholdstare"],12:["vitreous"],13:["trinexx"],14:["agahnim_2","ganon"]};
     const rewardsBySection={
       "1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.6":["Big Key","Zelda rescued"],
-      "2.1":["Pegasus Boots"],"2.3":["Bow"],"2.5":["Pendant of Courage","Heart Container"],
+      "2.3":["Bow"],"2.5":["Pendant of Courage","Heart Container"],
       "3.1":["Book of Mudora"],"3.3":["Power Glove"],"3.5":["Pendant of Power","Heart Container"],
       "4.3":["Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container"],
       "5.3":["Master Sword"],"5.5":["Dark World unlocked"],"6.5":["Dark World unlocked"],
-      "7.3":["Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.1":["Zora's Flippers"],"8.3":["Hookshot"],"8.5":["Crystal 2","Heart Container"],
+      "7.3":["Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.3":["Hookshot"],"8.5":["Crystal 2","Heart Container"],
       "9.3":["Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.3":["Titan's Mitt"],"10.5":["Crystal 4","Heart Container"],
       "11.3":["Blue Mail"],"11.4":["Ice Palace Big Key"],"11.5":["Crystal 5","Heart Container"],"12.3":["Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
       "13.3":["Mirror Shield"],"13.4":["Turtle Rock Big Key"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.3":["Silver Arrows","Red Mail"],"14.4":["Ganon's Tower Big Key"],"14.5":["The End"]
@@ -691,8 +691,20 @@
           if(chapterQuest){
             chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
             if(!chapterQuest.missions.some(mission=>mission.id===choice.side_quest_id)){
-              const sideRewards=sectionNumber==="5.1"?["Shovel","Flute"]:sectionNumber==="14.3"?["Golden Sword"]:[];
-              const sideLocation=chapter===5?"Lost Woods":chapter===14?"Pyramid Shop":chapter===1?"Kakariko Village":(chapterQuest.target_name||"");
+              const choiceText=String(choice.text||"").toLocaleLowerCase("el-GR");
+              const sideRewards=choiceText.includes("μπότες του πήγασου")?["Pegasus Boots"]
+                :choiceText.includes("μαγικό κάτοπτρο")?["Magic Mirror"]
+                :choiceText.includes("φλογέρα")||choiceText.includes("flute boy")?["Shovel","Flute"]
+                :choiceText.includes("μένταγιόν του αιθέρα")?["Ether Medallion"]
+                :choiceText.includes("μένταγιόν του σεισμού")||choiceText.includes("quake fish")?["Quake Medallion"]
+                :choiceText.includes("ασημένια βέλη")||choiceText.includes("super bomb")?["Super Bomb","Silver Arrows"]
+                :choiceText.includes("χρυσό σπαθί")?["Golden Sword"]
+                :choiceText.includes("μπουκάλι")&&choiceText.includes("fairy")?["Bottle","Fairy"]
+                :choiceText.includes("fairies")?["Fairy"]
+                :choiceText.includes("φυλαχτά")?["Piece of Heart"]
+                :[];
+              const sideLocations={1:"Kakariko Village",2:"Eastern Hyrule",3:"Desert of Mystery",4:"Death Mountain",5:"Lost Woods",6:"Hyrule Castle",7:"Dark World",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Lake",12:"Misery Mire",13:"Death Mountain",14:"Pyramid Shop"};
+              const sideLocation=sideLocations[chapter]||"Link's House";
               chapterQuest.missions.push({id:choice.side_quest_id,kind:"optional",title:choice.text,location:sideLocation,story:"Ο Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.",route:choice.text,completion:"Η προαιρετική διαδρομή ολοκληρώθηκε.",rewards:sideRewards,step_target:5000,event_ids:[]});
             }
           }
@@ -721,6 +733,10 @@
         if(chapter===1&&chapterOneImages[index+1])scene.image_file=chapterOneImages[index+1];
         return scene;
       });
+      if(chapter===7&&chapterQuest){
+        chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
+        if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_zora_flippers"))chapterQuest.missions.push({id:"story_sidequest_zora_flippers",kind:"optional",title:"Το Zora\u2019s Domain και οι Zora\u2019s Flippers",location:"Zora's Domain",story:"Ο Link επισκέπτεται τον King Zora και αποκτά τα πτερύγια που του επιτρέπουν να διασχίζει τα βαθιά νερά.",route:"Ταξίδεψε στο Zora\u2019s Domain, βρες τον King Zora και προμηθεύσου τα Zora\u2019s Flippers.",completion:"Τα Zora\u2019s Flippers προστέθηκαν στο inventory.",rewards:["Zora's Flippers"],step_target:5000,event_ids:["zora_flippers_obtained"]});
+      }
       chapters.push({chapter,title:chapterTitles[chapter]||("ΚΕΦΑΛΑΙΟ "+chapter),scenes});
     }
     return chapters;
