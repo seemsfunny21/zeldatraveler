@@ -13,6 +13,7 @@
  const currentChapter=()=>{const index=typeof activeQuestIndex!=="undefined"?activeQuestIndex:0;return typeof QUESTS!=="undefined"&&QUESTS[index]?Number(QUESTS[index].chapter)||1:1;};
  function destinationUnlocked(destination){
   const rule=config?.world_location_unlocks?.[destination]||{chapter:1};
+  if(rule.requiresEvent&&(typeof hasZeldaStoryEvent!=="function"||!hasZeldaStoryEvent(rule.requiresEvent)))return false;
   if(rule.completedChapter){
    const required=Number(rule.completedChapter)||1;
    return (typeof completedChapters!=="undefined"&&completedChapters.has(required))||currentChapter()>required;
