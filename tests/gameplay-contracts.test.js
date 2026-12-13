@@ -1041,6 +1041,7 @@ test('the final Triforce completion is persisted as a story event and campaign f
   const game = read('js/core/game-state.js');
   assert.match(story, /completedStoryEvents\.add\("triforce_reached"\)/);
   assert.match(story, /zeldaTravelerCampaignCompletedV1/);
+  assert.match(story, /localStorage\.setItem\("zeldaTravelerCampaignCompletedV1","true"\);\s*queueGameStateSave\(\);/);
   assert.match(game, /completedStoryEvents:\s*\[\.\.\.completedStoryEvents\]/);
   assert.match(game, /campaignCompleted: localStorage\.getItem\("zeldaTravelerCampaignCompletedV1"\) === "true" \|\| completedStoryEvents\.has\("triforce_reached"\)/);
   assert.match(game, /state\.campaignCompleted===true\|\|completedStoryEvents\.has\("triforce_reached"\)/);
