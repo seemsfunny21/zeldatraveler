@@ -1,23 +1,29 @@
   const SIDEQUEST_TRAVEL_STEPS=2000;
   function normalizeTravelLocation(location){
     const value=String(location||"").toLocaleLowerCase("el-GR");
-    if(/lost woods/.test(value)) return "Lost Woods";
-    if(/kakariko/.test(value)) return "Kakariko Village";
+    if(/pyramid of power|pyramid shop|bomb shop/.test(value)) return "Pyramid Shop";
+    if(/ganon/.test(value)) return "Ganon's Tower";
+    if(/ice lake/.test(value)) return "Ice Lake";
+    if(/ice palace/.test(value)) return "Ice Palace";
+    if(/swamp of evil|misery mire/.test(value)) return "Misery Mire";
+    if(/dark world[^,]*death mountain|dark death mountain|dark world graveyard|dark world smithy|dark world plateau|northeast dark world|dark world/.test(value)) return "Dark World";
+    if(/death mountain|tower of hera/.test(value)) return "Death Mountain";
+    if(/lost woods|lumberjack/.test(value)) return "Lost Woods";
+    if(/kakariko|blacksmith|well south/.test(value)) return "Kakariko Village";
     if(/magic shop/.test(value)) return "Magic Shop";
-    if(/death mountain|dark death mountain/.test(value)) return "Death Mountain";
-    if(/desert/.test(value)) return "Desert of Mystery";
-    if(/eastern/.test(value)) return "Eastern Hyrule";
+    if(/haunted grove|flute boy/.test(value)) return "Haunted Grove";
+    if(/waterfall of wishing|zora/.test(value)) return "Zora's Domain";
+    if(/cave east of lake hylia|lake hylia|pond of happiness/.test(value)) return "Lake Hylia";
+    if(/eastern palace|eastern/.test(value)) return "Eastern Hyrule";
+    if(/desert palace|desert/.test(value)) return "Desert of Mystery";
     if(/hyrule castle|castle/.test(value)) return "Hyrule Castle";
     if(/sanctuary/.test(value)) return "Sanctuary";
-    if(/link.?s house|σπίτι/.test(value)) return "Link's House";
-    if(/dark world/.test(value)) return "Dark World";
-    if(/ice lake|ice palace/.test(value)) return "Ice Palace";
-    if(/swamp/.test(value)) return "Great Swamp";
+    if(/link.?s house|opening|σπίτι/.test(value)) return "Link's House";
+    if(/great swamp|swamp palace|swamp/.test(value)) return "Great Swamp";
     if(/village of outcasts|thieves/.test(value)) return "Village of Outcasts";
     if(/skull woods/.test(value)) return "Skull Woods";
-    if(/misery mire/.test(value)) return "Misery Mire";
-    if(/turtle rock/.test(value)) return "Turtle Rock";
-    if(/ganon|pyramid of power/.test(value)) return "Ganon's Tower";
+    if(/turtle rock/.test(value)) return "Death Mountain";
+    if(/graveyard/.test(value)) return "Graveyard";
     return String(location||"").trim().split(/[→/—-]/)[0].trim();
   }
   function getChapterTravelLocation(chapter,sectionIndex=0){
@@ -133,6 +139,9 @@
   function commitStoryChoice(){
     if(!pendingStoryChoice)return;
     const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
+    const liveScene=STORY_SCENES.find(scene=>scene.id===sceneId);
+    const liveChoice=(liveScene?.choices||[]).find(choice=>String(choice.id)===String(choiceId));
+    if(!liveScene||!liveChoice){closeStoryChoiceDialog();return;}
     closeStoryChoiceDialog();
     if(selectedOption?.requires_side_quest){
       const sideQuestId=String(selectedOption.side_quest_id||"");
@@ -174,7 +183,13 @@
       const selectedOption=(selectedScene?.choices||[]).find(item=>String(item.id)===String(choiceId));
       if(!selectedOption)return;
       pendingStoryChoice={sceneId,choiceId,selectedScene,selectedOption};
-      commitStoryChoice();
+      const confirmText=document.getElementById("storyChoiceConfirmText");
+      if(confirmText)confirmText.textContent=selectedOption.text;
+      if(storyChoiceDialog){
+        storyChoiceDialog.hidden=false;
+        document.body.style.overflow="hidden";
+        document.getElementById("storyChoiceConfirmYes")?.focus();
+      }else commitStoryChoice();
       return;
     }
     if(event.target.closest("[data-open-sidequests]")){
@@ -673,6 +688,26 @@
       "11.3":["Blue Mail"],"11.4":["Ice Palace Big Key"],"11.5":["Crystal 5","Heart Container"],"12.3":["Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
       "13.3":["Mirror Shield"],"13.4":["Turtle Rock Big Key"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.3":["Red Mail"],"14.4":["Ganon's Tower Big Key"],"14.5":["The End"]
     };
+    const sideQuestDefinitions={
+      "1.2:2":{location:"Hyrule Castle",rewards:[]},
+      "1.6:2":{location:"Kakariko Village",rewards:["Bottle","Fairy"]},
+      "2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]},
+      "2.5:2":{location:"Kakariko Village",rewards:["Pegasus Boots"]},
+      "3.1:2":{location:"Desert of Mystery",rewards:[]},
+      "3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
+      "4.1:2":{location:"Death Mountain",rewards:["Magic Mirror"]},
+      "5.1:2":{location:"Haunted Grove",rewards:["Shovel","Flute"]},
+      "5.4:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
+      "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],rewards:[]},
+      "7.1:2":{location:"Dark World",rewards:["Quake Medallion"]},
+      "8.1:2":{location:"Great Swamp",rewards:[]},
+      "9.1:2":{location:"Skull Woods",rewards:[]},
+      "11.1:2":{location:"Ice Lake",rewards:[]},
+      "12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"],requires_missing_items:["Ether Medallion"],rewards:["Ether Medallion"]},
+      "13.1:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_missing_items:["Quake Medallion"],rewards:["Quake Medallion"]},
+      "14.3:1":{location:"Dark World",requires_items:["Super Bomb"],requires_missing_items:["Silver Arrows"],rewards:["Silver Arrows"]},
+      "14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"],requires_missing_items:["Golden Sword"],rewards:["Golden Sword"]}
+    };
     const chapterOneImages={1:"images/chapter-01/1.png",2:"images/chapter-01/2.png",3:"images/chapter-01/3.png",4:"images/chapter-01/6.png",5:"images/chapter-01/8.png",6:"images/chapter-01/7.png"};
     const chapters=[];
     for(let chapter=1;chapter<=14;chapter++){
@@ -699,22 +734,18 @@
           if(chapterQuest){
             chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
             if(!chapterQuest.missions.some(mission=>mission.id===choice.side_quest_id)){
-              const choiceText=String(choice.text||"").toLocaleLowerCase("el-GR");
-              const sideRewards=choiceText.includes("μπότες του πήγασου")?["Pegasus Boots"]
-                :choiceText.includes("μαγικό κάτοπτρο")?["Magic Mirror"]
-                :choiceText.includes("φλογέρα")||choiceText.includes("flute boy")?["Shovel","Flute"]
-                :choiceText.includes("μένταγιόν του αιθέρα")?["Ether Medallion"]
-                :choiceText.includes("μένταγιόν του σεισμού")||choiceText.includes("quake fish")?["Quake Medallion"]
-                :choiceText.includes("ασημένια βέλη")?["Silver Arrows"]
-                :choiceText.includes("super bomb")?["Super Bomb"]
-                :choiceText.includes("χρυσό σπαθί")?["Golden Sword"]
-                :choiceText.includes("μπουκάλι")&&choiceText.includes("fairy")?["Bottle","Fairy"]
-                :choiceText.includes("fairies")?["Fairy"]
-                :choiceText.includes("φυλαχτά")?["Piece of Heart"]
-                :[];
-              const sideLocations={1:"Kakariko Village",2:"Eastern Hyrule",3:"Desert of Mystery",4:"Death Mountain",5:"Lost Woods",6:"Hyrule Castle",7:"Dark World",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Lake",12:"Misery Mire",13:"Death Mountain",14:"Pyramid Shop"};
-              const sideLocation=sideLocations[chapter]||"Link's House";
-              chapterQuest.missions.push({id:choice.side_quest_id,kind:"optional",title:choice.text,location:sideLocation,story:"Ο Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.",route:choice.text,completion:"Η προαιρετική διαδρομή ολοκληρώθηκε.",rewards:sideRewards,step_target:5000,event_ids:[]});
+              const definition=sideQuestDefinitions[sectionNumber+":"+choice.id]||{location:({1:"Hyrule Castle",2:"Eastern Hyrule",3:"Desert of Mystery",4:"Death Mountain",5:"Lost Woods",6:"Hyrule Castle",7:"Dark World",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Lake",12:"Misery Mire",13:"Death Mountain",14:"Ganon's Tower"})[chapter]||"Link's House",rewards:[]};
+              chapterQuest.missions.push({
+                id:choice.side_quest_id,kind:"optional",title:choice.text,
+                location:definition.location,
+                story:"Ο Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.",
+                route:choice.text,completion:"Η προαιρετική διαδρομή ολοκληρώθηκε.",
+                rewards:[...(definition.rewards||[])],
+                requires_items:[...(definition.requires_items||[])],
+                requires_missing_items:[...(definition.requires_missing_items||[])],
+                requires_event:definition.requires_event||"",
+                step_target:5000,event_ids:[...(definition.event_ids||[])]
+              });
             }
           }
         });
