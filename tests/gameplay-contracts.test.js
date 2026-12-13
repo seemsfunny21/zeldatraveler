@@ -1101,10 +1101,10 @@ test('all story side-quest choices use explicit locations, rewards and item prer
     '"5.1:2":{location:"Haunted Grove",rewards:["Shovel","Flute"]}',
     '"6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]}',
     '"7.1:2":{location:"Dark World",rewards:["Quake Medallion"]}',
-    '"12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"]}',
-    '"13.1:2":{location:"Dark World",requires_items:["Magic Mirror"]}',
-    '"14.3:1":{location:"Dark World",requires_items:["Super Bomb"]}',
-    '"14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"]}'
+    '"12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"]',
+    '"13.1:2":{location:"Dark World",requires_items:["Magic Mirror"]',
+    '"14.3:1":{location:"Dark World",requires_items:["Super Bomb"]',
+    '"14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"]'
   ];
   for(const entry of expected)assert.ok(story.includes(entry),`Missing explicit side-quest rule: ${entry}`);
   assert.ok(story.includes('sideQuestDefinitions[sectionNumber+":"+choice.source_number]'));
