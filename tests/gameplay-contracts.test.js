@@ -1665,3 +1665,15 @@ test('every story section containing only optional Side Quest choices has a norm
   }
  }
 });
+
+test('Zora Flippers can be acquired before chapter 8 requires them',()=>{
+ const quests=json('data/runtime/quest_index_v2.json');
+ const travel=json('data/runtime/travel_encounters_v1.json');
+ const chapter8=quests.main_quests.find(quest=>quest.chapter===8);
+ const flippers=quests.optional_checklist.find(group=>group.id==='permanent_items').items.find(item=>item.id==='item_flippers');
+ assert.ok(chapter8.unlock_events.includes('zora_flippers_obtained'),'chapter 8 remains gated by the Flippers event');
+ assert.equal(flippers.reward,"Zora's Flippers");
+ assert.equal(flippers.completes_event,'zora_flippers_obtained');
+ assert.equal(flippers.location,"Zora's Domain");
+ assert.ok(travel.world_location_unlocks["Zora's Domain"].chapter<8,'Zora\'s Domain must be reachable before chapter 8');
+});
