@@ -385,7 +385,7 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   assert.equal(next.storyChoiceSelections.book_ch11_sec_02,'2:pending');
   assert.equal(next.storyChoiceSelections.book_ch14_sec_05,'1');
   assert.equal(next.battleState.retryChapter,14);
-  for(const eventId of ['lamp_obtained','book_of_mudora_used','power_glove_obtained','moon_pearl_obtained','magic_hammer_obtained','titans_mitt_obtained','hookshot_obtained','pegasus_boots_obtained','magic_mirror_obtained','old_man_route_completed','zora_flippers_obtained','ether_medallion_obtained','quake_medallion_obtained','ice_rod_obtained','fire_rod_obtained','cane_of_somaria_obtained','master_sword_obtained','silver_arrows_obtained','ice_palace_big_key_obtained','turtle_rock_big_key_obtained','ganons_tower_big_key_obtained','half_magic_obtained','shovel_obtained','flute_obtained','flute_boy_shovel_given','flute_boy_event_completed','super_bomb_delivered','dark_blacksmith_freed','bow_obtained','master_sword_claimed']) {
+  for(const eventId of ['lamp_obtained','book_of_mudora_used','power_glove_obtained','moon_pearl_obtained','magic_hammer_obtained','titans_mitt_obtained','hookshot_obtained','pegasus_boots_obtained','magic_mirror_obtained','zora_flippers_obtained','ether_medallion_obtained','quake_medallion_obtained','ice_rod_obtained','fire_rod_obtained','cane_of_somaria_obtained','master_sword_obtained','silver_arrows_obtained','ice_palace_big_key_obtained','turtle_rock_big_key_obtained','ganons_tower_big_key_obtained','half_magic_obtained','shovel_obtained','flute_obtained','super_bomb_delivered','dark_blacksmith_freed','bow_obtained','master_sword_claimed']) {
     assert.ok(Array.from(next.completedStoryEvents).includes(eventId),'legacy item should backfill '+eventId);
   }
   assert.equal(ctx.migrate(next),next,'schema 12 saves are not shifted twice');
@@ -1180,7 +1180,10 @@ test('permanent late-game rewards write their story event flags',()=>{
   const quests=read('js/inventory/quests-inventory.js');
   assert.match(quests,/"silver arrows":\["silver_arrows_obtained"\]/);
   assert.match(quests,/"golden sword":\["golden_sword_obtained"\]/);
-  assert.match(quests,/"magic mirror":\["magic_mirror_obtained","old_man_route_completed"\]/);
+  assert.match(quests,/"magic mirror":\["magic_mirror_obtained"\]/);
+  assert.doesNotMatch(quests,/magicmirror:\[[^\]]*old_man_route_completed/);
+  assert.doesNotMatch(quests,/shovel:\[[^\]]*flute_boy_shovel_given/);
+  assert.doesNotMatch(quests,/flute:\[[^\]]*flute_boy_event_completed/);
   assert.match(quests,/"flute":\["flute_obtained"\]/);
 });
 
@@ -2073,4 +2076,23 @@ test('Pegasus Boots Side Quest is unavailable once the permanent item is already
   assert.match(definition,/rewards:\["Pegasus Boots"\]/);
   const inventory=read('js/inventory/quests-inventory.js');
   assert.match(inventory,/pegasusboots:\["pegasus_boots_obtained"\]/);
+});
+
+
+test('Old Man and Flute Boy completion events require completed quest evidence, not item possession',()=>{
+  const game=read('js/core/game-state.js');
+  const start=game.indexOf('function migrateZeldaChapterProgress('),open=game.indexOf('{',start);
+  let depth=0,end=-1;
+  for(let i=open;i<game.length;i++){if(game[i]==='{')depth++;if(game[i]==='}'&&--depth===0){end=i+1;break;}}
+  const vm=require('node:vm'),ctx=vm.createContext({});
+  vm.runInContext(game.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
+  const possessed={schemaVersion:7,unlockedItems:['Magic Mirror','Shovel','Flute'],completedOptionalSteps:[],completedMissionSteps:[],completedStoryEvents:[]};
+  const possessionOnly=ctx.migrate(possessed);
+  for(const id of ['old_man_route_completed','flute_boy_shovel_given','flute_boy_event_completed']) assert.equal(Array.from(possessionOnly.completedStoryEvents).includes(id),false,id+' must not be inferred from inventory');
+  const completed={schemaVersion:7,unlockedItems:['Magic Mirror','Shovel','Flute'],completedOptionalSteps:['quest_old_man_route','item_shovel','quest_flute_boy'],completedMissionSteps:[],completedStoryEvents:[]};
+  const questCompletion=ctx.migrate(completed);
+  for(const id of ['old_man_route_completed','flute_boy_shovel_given','flute_boy_event_completed']) assert.ok(Array.from(questCompletion.completedStoryEvents).includes(id),id+' must backfill from completed quest evidence');
+  const storyCompletion={schemaVersion:7,unlockedItems:[],completedOptionalSteps:[],completedMissionSteps:['story_sidequest_4_1_2','story_sidequest_5_1_2'],completedStoryEvents:[]};
+  const storyEvents=ctx.migrate(storyCompletion).completedStoryEvents;
+  for(const id of ['old_man_route_completed','flute_boy_shovel_given','flute_boy_event_completed']) assert.ok(Array.from(storyEvents).includes(id),id+' must backfill from completed story Side Quest');
 });
