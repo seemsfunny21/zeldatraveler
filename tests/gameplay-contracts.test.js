@@ -990,7 +990,7 @@ test('chapter one grants its Big Key only after the Ball and Chain Trooper victo
   assert.doesNotMatch(story, /"1\\.5":\\["Big Key"\\]/);
   const boss = book.indexOf('ο Λινκ το σήκωσε, νικώντας πρώτα τον τελευταίο φύλακα');
   assert.ok(boss > book.indexOf('Ενότητα 1.6:'), 'the key pickup follows the boss encounter');
-  assert.ok(book.indexOf('Ο τελευταίος και ισχυρότερος δεσμοφύλακας') > book.indexOf('Ενότητα 1.6:'));
+  assert.ok(book.indexOf('τελευταίος και ισχυρότερος δεσμοφύλακας') > book.indexOf('Ενότητα 1.6:'));
 });
 
 test('the three late-game Big Keys and four missing permanent items have acquisition rewards', () => {
@@ -1039,4 +1039,15 @@ test('the final Triforce completion is persisted as a story event and campaign f
   assert.match(story, /completedStoryEvents\\.add\\("triforce_reached"\\)/);
   assert.match(story, /zeldaTravelerCampaignCompletedV1/);
   assert.match(game, /completedStoryEvents:\\s*\\[\\.\\.\\.completedStoryEvents\\]/);
+});
+
+
+test('required progression items are obtained through their intended optional branches', () => {
+  const story = read('js/core/story-engine.js');
+  const quests = read('js/inventory/quests-inventory.js');
+  assert.match(story, /choiceText\.includes\("μπότες του πήγασου"\)\?\["Pegasus Boots"\]/);
+  assert.match(story, /choiceText\.includes\("μαγικό κάτοπτρο"\)\?\["Magic Mirror"\]/);
+  assert.match(story, /choiceText\.includes\("φλογέρα"\).*?\["Shovel","Flute"\]/);
+  assert.match(story, /story_sidequest_zora_flippers/);
+  assert.match(quests, /"magic mirror":\["old_man_route_completed"\]/);
 });
