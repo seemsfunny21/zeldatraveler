@@ -13,13 +13,13 @@
 <meta property="og:description" content="Μια ελληνική περιπέτεια βημάτων και ιστορίας: περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
 <meta property="og:image" content="./images/start.jpg" />
 
-<link rel="stylesheet" href="./css/core/style.css?v=20261213-battle-distinct" />
+<link rel="stylesheet" href="./css/core/style.css?v=20261213-menu-sample" />
 
-  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-battle-distinct">
-  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-battle-distinct">
-  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-battle-distinct">
-  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-battle-distinct">
-  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-battle-distinct">
+  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-menu-sample">
+  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-menu-sample">
+  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-menu-sample">
+  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-menu-sample">
+  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-menu-sample">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
@@ -798,6 +798,81 @@
           </div>
           <p class="admin-window-note">Πέντε σταθερές ενότητες, πάντα με αυτή τη σειρά: Χρονικό, Χάρτης, Αντικείμενα, Αποστολές, Ρυθμίσεις.</p>
         </article>
+
+        <article class="admin-window" data-admin-window="menu-sample">
+          <h4 class="admin-window-label">15 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ</h4>
+          <p class="menu-sample-banner">ΔΕΙΓΜΑ ΜΟΝΟ — δεν αλλάζει το πραγματικό παιχνίδι ή την πρόοδό σου. Χρονικό, Αντικείμενα και Αποστολές μένουν όπως είναι· αλλάζουν μόνο Χάρτης (πιο compact) και Ρυθμίσεις (πιο όμορφες). Πάτα τα κάτω κουμπιά και δες κάθε οθόνη.</p>
+          <div class="admin-window-frame menu-sample-frame">
+            <div class="menu-sample-status" aria-label="Μπάρα κατάστασης δείγματος">
+              <span class="battle-hearts" aria-label="Καρδιές"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span></span>
+              <span class="menu-sample-rupees">🪙 320</span>
+              <span class="menu-sample-day"><small>ΗΜΕΡΑ 3.250 / 5.000</small><span class="menu-sample-track"><span class="menu-sample-fill"></span></span></span>
+            </div>
+
+            <section class="menu-sample-screen is-active" data-menu-sample-screen="chronicle" aria-label="Δείγμα Χρονικού">
+              <h5>ΧΡΟΝΙΚΟ</h5><p class="menu-sample-tag">ΜΕΝΕΙ ΟΠΩΣ ΕΙΝΑΙ · ΜΟΝΟ ΑΦΗΓΗΣΗ</p>
+              <p class="menu-sample-story">Η βροχή είχε σταματήσει όταν ο Link έφτασε στις πύλες του κάστρου. Από τον πύργο ακουγόταν ακόμη η φωνή της Zelda, αδύναμη αλλά καθαρή: «Βιάσου… ο Agahnim ετοιμάζει το τελετουργικό». Οι φρουροί κοιτούσαν αλλού. Η στιγμή ήταν τώρα.</p>
+              <button type="button" class="menu-sample-choice is-selected" data-menu-sample-choice aria-pressed="true"><span>◆</span><span>Ο Link μπαίνει κρυφά στο κάστρο.<small>ΠΡΟΤΕΙΝΟΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ</small></span></button>
+              <button type="button" class="menu-sample-choice" data-menu-sample-choice aria-pressed="false"><span>◇</span><span>Πρώτα ψάχνει προμήθειες στο χωριό.<small>ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ</small></span></button>
+            </section>
+
+            <section class="menu-sample-screen" data-menu-sample-screen="map" aria-label="Δείγμα Χάρτη" hidden>
+              <h5>ΧΑΡΤΗΣ</h5><p class="menu-sample-tag is-change">ΑΛΛΑΖΕΙ · ΠΙΟ COMPACT</p>
+              <div class="menu-sample-map">
+                <img id="menuSampleMapImg" loading="lazy" decoding="async" src="./assets/maps/zelda_map_hd.svg" alt="Φωτεινός χάρτης της Hyrule">
+                <span class="menu-sample-location">📍 Kakariko Village · Φωτεινός Κόσμος</span><span class="menu-sample-marker" aria-hidden="true"><img src="./gifs/linkrunningtransparent.gif" alt="" loading="lazy"></span>
+              </div>
+              <p class="menu-sample-compact-progress">Περιπέτεια 84.500 / 360.000 · Ημέρα 9 / 30 · Κεφάλαιο 03</p><button type="button" class="menu-sample-main-btn" data-menu-sample-map-toggle aria-pressed="false">Φως / Σκοτάδι</button>
+            </section>
+
+            <section class="menu-sample-screen" data-menu-sample-screen="items" aria-label="Δείγμα Αντικειμένων" hidden>
+              <h5>ΑΝΤΙΚΕΙΜΕΝΑ</h5><p class="menu-sample-tag">ΜΕΝΟΥΝ ΟΠΩΣ ΕΙΝΑΙ</p>
+              <div class="menu-sample-item-grid">
+                <button type="button" data-menu-sample-item="Master Sword: το θρυλικό σπαθί από το Lost Woods. Βοηθά πραγματικά στις μάχες."><img loading="lazy" src="./images/items/master-sword.svg" alt=""><span>Master Sword</span></button>
+                <button type="button" data-menu-sample-item="Hookshot: πιάνεται σε ξύλο και τραβά τον Link πάνω από κενά και νερό."><img loading="lazy" src="./images/items/hookshot.svg" alt=""><span>Hookshot</span></button>
+                <button type="button" data-menu-sample-item="Βόμβες ×6: ανοίγουν ραγισμένους τοίχους και βοηθούν στις μάχες."><img loading="lazy" src="./images/items/bombs.svg" alt=""><span>Βόμβες ×6</span></button>
+                <button type="button" data-menu-sample-item="Τόξο: χρειάζεται βέλη. Δυνατό στις μάχες από μακριά."><img loading="lazy" src="./images/items/bow.svg" alt=""><span>Τόξο</span></button>
+                <button type="button" data-menu-sample-item="Μπουκάλι ×2: κρατά Fairy ή φίλτρο για δύσκολη στιγμή."><img loading="lazy" src="./images/items/bottle.svg" alt=""><span>Μπουκάλι ×2</span></button>
+                <button type="button" data-menu-sample-item="Moon Pearl: κρατά τον Link άνθρωπο στον Σκοτεινό Κόσμο."><img loading="lazy" src="./images/items/moon-pearl.svg" alt=""><span>Moon Pearl</span></button>
+              </div>
+              <p class="menu-sample-item-note" data-menu-sample-item-note>Πάτα ένα αντικείμενο για επεξήγηση.</p>
+            </section>
+
+            <section class="menu-sample-screen" data-menu-sample-screen="missions" aria-label="Δείγμα Αποστολών" hidden>
+              <h5>ΑΠΟΣΤΟΛΕΣ</h5><p class="menu-sample-tag">ΜΕΝΟΥΝ ΟΠΩΣ ΕΙΝΑΙ · ΚΑΙ ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ</p>
+              <div class="menu-sample-mission is-main">
+                <small>ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ</small>
+                <strong>Σώσε τη Zelda από το κάστρο</strong>
+                <span>Κεφάλαιο 03 · επόμενη σκηνή στο Χρονικό</span>
+              </div>
+              <div class="menu-sample-mission"><small>ΠΡΟΑΙΡΕΤΙΚΗ</small><strong>Εξερεύνηση στο Kakariko</strong><span>Έως 2.000 βήματα · ανταμοιβή rupees</span></div>
+              <div class="menu-sample-mission"><small>ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ</small><strong>Κεφάλαιο 01 · Η βροχερή νύχτα ✓</strong><span>Πάτα για να ξαναδιαβάσεις όποτε θέλεις</span></div>
+              <div class="menu-sample-mission"><small>ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ</small><strong>Κεφάλαιο 02 · Το κάστρο ✓</strong><span>Πάτα για να ξαναδιαβάσεις όποτε θέλεις</span></div>
+              <div class="menu-sample-mission"><small>BONUS ΗΜΕΡΑΣ</small><strong>1.000 βήματα ξεκλειδωμένα</strong><span>Παραλαμβάνεται μόνο με πάτημα ΠΑΡΑΛΑΒΗ</span></div>
+            </section>
+
+            <section class="menu-sample-screen" data-menu-sample-screen="settings" aria-label="Δείγμα Ρυθμίσεων" hidden>
+              <h5>ΡΥΘΜΙΣΕΙΣ</h5><p class="menu-sample-tag is-change">ΑΛΛΑΖΟΥΝ · ΠΙΟ ΟΜΟΡΦΕΣ</p>
+              <p class="menu-sample-group">ΑΝΑΓΝΩΣΗ</p>
+              <button type="button" class="menu-sample-row" data-menu-sample-row="Εμφάνιση ανάγνωσης: γραμματοσειρά, μέγεθος και φόντο με live preview."><span>📖 Εμφάνιση ανάγνωσης</span><b>›</b></button>
+              <p class="menu-sample-group">ΠΑΙΧΝΙΔΙ</p>
+              <button type="button" class="menu-sample-row" data-menu-sample-row="Αντίγραφο προόδου: εξαγωγή και εισαγωγή, με backup πριν την εισαγωγή."><span>💾 Αντίγραφο προόδου</span><b>›</b></button>
+              <button type="button" class="menu-sample-row" data-menu-sample-row="Βήματα και συγχρονισμός: Health Connect και αυτόματος συγχρονισμός κάθε 6 ώρες."><span>👣 Βήματα &amp; συγχρονισμός</span><b>›</b></button>
+              <p class="menu-sample-group">ΛΟΓΑΡΙΑΣΜΟΣ</p>
+              <button type="button" class="menu-sample-row" data-menu-sample-row="Λογαριασμός: σύνδεση και συγχρονισμός προόδου."><span>♟ Λογαριασμός</span><b>›</b></button>
+              <button type="button" class="menu-sample-row is-admin" data-menu-sample-row="ΑΔΜΙΝ: επίδειξη όλων των παραθύρων, τέρμα κάτω όπως τώρα."><span>ΑΔΜΙΝ</span><b>›</b></button>
+            </section>
+
+            <nav class="menu-sample-nav" aria-label="Δείγμα κάτω μενού">
+              <button type="button" class="menu-sample-nav-btn is-active" data-menu-sample-tab="chronicle" aria-pressed="true"><span class="menu-sample-icon" aria-hidden="true">📖</span><span>Χρονικό</span></button>
+              <button type="button" class="menu-sample-nav-btn" data-menu-sample-tab="map" aria-pressed="false"><span class="menu-sample-icon" aria-hidden="true">🗺️</span><span>Χάρτης</span></button>
+              <button type="button" class="menu-sample-nav-btn" data-menu-sample-tab="items" aria-pressed="false"><span class="menu-sample-icon" aria-hidden="true">🎒</span><span>Αντικείμενα</span></button>
+              <button type="button" class="menu-sample-nav-btn" data-menu-sample-tab="missions" aria-pressed="false"><span class="menu-sample-icon" aria-hidden="true">📜</span><span>Αποστολές</span></button>
+              <button type="button" class="menu-sample-nav-btn" data-menu-sample-tab="settings" aria-pressed="false"><span class="menu-sample-icon" aria-hidden="true">⚙️</span><span>Ρυθμίσεις</span></button>
+            </nav>
+          </div>
+          <p class="admin-window-note">Χρονικό (μόνο αφήγηση), Αντικείμενα και Αποστολές (με προηγούμενα κεφάλαια) μένουν όπως είναι. Αλλάζουν μόνο ο Χάρτης, πιο compact, και οι Ρυθμίσεις, πιο όμορφες και ομαδοποιημένες. Κάτω μενού και μπάρα κατάστασης είναι πλαίσιο δείγματος για τη συνολική εικόνα. Αν σου αρέσει, το περνάμε στο παιχνίδι· αν όχι, φεύγει εύκολα.</p>
+        </article>
       </section>
     </div>
   </main>
@@ -885,19 +960,19 @@
 </div>
 
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
-<script src="./js/core/activity-steps.js?v=20261213-battle-distinct"></script>
-<script src="./js/core/story-engine.js?v=20261213-battle-distinct"></script>
-<script src="./js/account/account-sync.js?v=20261213-battle-distinct"></script>
-<script src="./js/core/game-state.js?v=20261213-battle-distinct"></script>
-<script src="./js/inventory/quests-inventory.js?v=20261213-battle-distinct"></script>
-<script src="./js/inventory/equipment-system.js?v=20261213-battle-distinct"></script>
-<script src="./js/features/daily-bonus.js?v=20261213-battle-distinct"></script>
-<script src="./js/world/town-services.js?v=20261213-battle-distinct"></script>
-<script src="./js/world/world-travel.js?v=20261213-battle-distinct"></script>
-<script src="./js/world/world-map-nodes.js?v=20261213-battle-distinct"></script>
+<script src="./js/core/activity-steps.js?v=20261213-menu-sample"></script>
+<script src="./js/core/story-engine.js?v=20261213-menu-sample"></script>
+<script src="./js/account/account-sync.js?v=20261213-menu-sample"></script>
+<script src="./js/core/game-state.js?v=20261213-menu-sample"></script>
+<script src="./js/inventory/quests-inventory.js?v=20261213-menu-sample"></script>
+<script src="./js/inventory/equipment-system.js?v=20261213-menu-sample"></script>
+<script src="./js/features/daily-bonus.js?v=20261213-menu-sample"></script>
+<script src="./js/world/town-services.js?v=20261213-menu-sample"></script>
+<script src="./js/world/world-travel.js?v=20261213-menu-sample"></script>
+<script src="./js/world/world-map-nodes.js?v=20261213-menu-sample"></script>
 
-<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-battle-distinct"></script>
-<script src="./js/account/account-dialogs.js?v=20261213-battle-distinct"></script>
+<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-menu-sample"></script>
+<script src="./js/account/account-dialogs.js?v=20261213-menu-sample"></script>
 
 <div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
   <section class="item-detail-panel">
@@ -909,9 +984,9 @@
     </div>
   </section>
 </div>
-<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-battle-distinct"></script>
-<script src="./js/features/sidequest-reminders.js?v=20261213-battle-distinct"></script>
-<script src="./js/interface/style-preview.js?v=20261213-battle-distinct"></script>
+<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-menu-sample"></script>
+<script src="./js/features/sidequest-reminders.js?v=20261213-menu-sample"></script>
+<script src="./js/interface/style-preview.js?v=20261213-menu-sample"></script>
 
   <dialog class="enemy-popup boss-popup style-01" id="bossEncounterPopup" aria-labelledby="bossPopupTitle">
     <button type="button" class="enemy-popup-close" id="bossPopupCloseBtn" aria-label="Κλείσιμο, προετοιμασία">×</button>

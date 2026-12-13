@@ -173,6 +173,59 @@
     }
     if (actions[key]) say(actions[key]);
   });
+  /* Δείγμα νέου μενού: μόνο επίδειξη μέσα στο ΑΔΜΙΝ, καμία επαφή με save/πραγματικό μενού. */
+  var demoDarkSampleMap = false;
+  panel.addEventListener('click', function (event) {
+    var tab = event.target.closest('[data-menu-sample-tab]');
+    if (tab) {
+      var name = tab.getAttribute('data-menu-sample-tab');
+      panel.querySelectorAll('[data-menu-sample-tab]').forEach(function (btn) {
+        var active = btn === tab;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      panel.querySelectorAll('[data-menu-sample-screen]').forEach(function (screen) {
+        var show = screen.getAttribute('data-menu-sample-screen') === name;
+        screen.hidden = !show;
+        screen.classList.toggle('is-active', show);
+      });
+      say('Δείγμα νέου μενού: ' + tab.textContent.trim() + '. Το ενεργό κουμπί είναι φωτεινό χρυσό, τα άλλα αχνά. Τίποτα δεν άλλαξε στο πραγματικό παιχνίδι.');
+      return;
+    }
+    var choice = event.target.closest('[data-menu-sample-choice]');
+    if (choice) {
+      panel.querySelectorAll('[data-menu-sample-choice]').forEach(function (btn) {
+        var selected = btn === choice;
+        btn.classList.toggle('is-selected', selected);
+        btn.setAttribute('aria-pressed', String(selected));
+      });
+      say('Δείγμα Χρονικού: η επιλεγμένη επιλογή φωτίζει. Στο πραγματικό παιχνίδι επιβεβαιώνεις εσύ με ΝΑΙ.');
+      return;
+    }
+    var mapToggle = event.target.closest('[data-menu-sample-map-toggle]');
+    if (mapToggle) {
+      demoDarkSampleMap = !demoDarkSampleMap;
+      var sampleMap = document.getElementById('menuSampleMapImg');
+      if (sampleMap) {
+        sampleMap.src = demoDarkSampleMap ? './images/darkmap_hd.svg' : './assets/maps/zelda_map_hd.svg';
+        sampleMap.alt = demoDarkSampleMap ? 'Σκοτεινός χάρτης της Hyrule' : 'Φωτεινός χάρτης της Hyrule';
+      }
+      mapToggle.setAttribute('aria-pressed', String(demoDarkSampleMap));
+      say(demoDarkSampleMap ? 'Δείγμα Χάρτη: Σκοτεινός Κόσμος, με ένα μόνο κουμπί Φως / Σκοτάδι.' : 'Δείγμα Χάρτη: Φωτεινός Κόσμος, με ένα μόνο κουμπί Φως / Σκοτάδι.');
+      return;
+    }
+    var item = event.target.closest('[data-menu-sample-item]');
+    if (item) {
+      panel.querySelectorAll('[data-menu-sample-item]').forEach(function (btn) {
+        btn.classList.toggle('is-selected', btn === item);
+      });
+      var note = panel.querySelector('[data-menu-sample-item-note]');
+      if (note) note.textContent = item.getAttribute('data-menu-sample-item');
+      return;
+    }
+    var row = event.target.closest('[data-menu-sample-row]');
+    if (row) say('Δείγμα Ρυθμίσεων: ' + row.getAttribute('data-menu-sample-row'));
+  });
   panel.addEventListener('change', function (event) {
     var box = event.target.closest('[data-admin-demo-check]');
     if (!box) return;

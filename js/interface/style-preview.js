@@ -228,9 +228,9 @@
 (function () {
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/components/admin-demo.css?v=20261213-battle-distinct';
+  link.href = './css/components/admin-demo.css?v=20261213-menu-sample';
   document.head.appendChild(link);
   var script = document.createElement('script');
-  script.src = './js/interface/admin-demo.js?v=20261213-battle-distinct';
+  script.src = './js/interface/admin-demo.js?v=20261213-menu-sample';
   document.body.appendChild(script);
 })();
