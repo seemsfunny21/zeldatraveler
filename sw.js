@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261213-map-real';
+const CACHE_VERSION = '20261213-map-real2';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -76,7 +76,7 @@ self.addEventListener('fetch', event => {
     // Network-first for the page itself so updates land promptly, with the
     // precached shell as the offline fallback.
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then(response => {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));

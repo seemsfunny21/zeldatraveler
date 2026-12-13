@@ -11,7 +11,7 @@ const exists = file => fs.existsSync(path.join(root, file));
 test('SPEC §16.4 offline: service worker precaches the full shell under the unified version', () => {
   const sw = read('sw.js');
   const html = read('index.html');
-  assert.match(sw, /CACHE_VERSION = '20261213-map-real'/);
+  assert.match(sw, /CACHE_VERSION = '20261213-map-real2'/);
   assert.match(sw, /zelda-traveler-/);
   // Every css/js asset referenced by index.html is in the precache list.
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"?]+)/g)].map(m => m[1]);
@@ -43,7 +43,7 @@ test('offline registration is guarded for WebView and manifest is valid', () => 
   const html = read('index.html');
   const firstScript = read('js/core/activity-steps.js');
   assert.match(firstScript, /"serviceWorker" in navigator && window\.isSecureContext/);
-  assert.match(firstScript, /navigator\.serviceWorker\.register\("\.\/sw\.js"\)\.catch/);
+  assert.match(firstScript, /navigator\.serviceWorker\.register\("\.\/sw\.js", \{ updateViaCache: "none" \}\)/);
   assert.doesNotMatch(html, /<script(?!\b[^>]*\bsrc=)/, 'CI forbids inline scripts');
   assert.match(html, /<link rel="manifest" href="\.\/manifest\.webmanifest" \/>/);
   const manifest = JSON.parse(read('manifest.webmanifest'));
