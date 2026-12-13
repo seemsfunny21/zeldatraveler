@@ -375,9 +375,9 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
   const vm=require('node:vm'),ctx=vm.createContext({});
   vm.runInContext(source.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
-  const old={schemaVersion:7,chapter:13,activeQuestIndex:12,completedChapters:[1,9,10,11,12,13],completedMissionSteps:['book_ch10_sec_02','book_ch13_sec_05','ch01_step_17'],storyChoiceSelections:{book_ch10_sec_02:'2:pending',book_ch13_sec_05:'1'},battleState:{retryChapter:13},unlockedItems:['Lamp','Book of Mudora','Power Glove','Moon Pearl','Magic Hammer',"Titan's Mitt",'Hookshot','Pegasus Boots','Magic Mirror',"Zora's Flippers",'Ether Medallion','Quake Medallion','Ice Rod','Fire Rod','Cane of Somaria','Silver Arrows','Ice Palace Big Key','Turtle Rock Big Key',"Ganon's Tower Big Key",'Shovel','Flute',"Fighter's Sword","Fighter's Shield",'Boomerang','Bow','Master Sword','Tempered Sword','Golden Sword','Red Shield','Mirror Shield','Blue Mail','Red Mail','Magical Boomerang','Big Key'],completedOptionalSteps:['quest_super_bomb','quest_blacksmith_reunion'],completedStoryEvents:[]};
+  const old={schemaVersion:7,chapter:13,activeQuestIndex:12,completedChapters:[1,9,10,11,12,13],completedMissionSteps:['book_ch10_sec_02','book_ch13_sec_05','ch01_step_17'],storyChoiceSelections:{book_ch10_sec_02:'2:pending',book_ch13_sec_05:'1'},battleState:{retryChapter:13},unlockedItems:['Lamp','Book of Mudora','Power Glove','Moon Pearl','Magic Hammer',"Titan's Mitt",'Hookshot','Pegasus Boots','Magic Mirror',"Zora's Flippers",'Ether Medallion','Quake Medallion','Ice Rod','Fire Rod','Cane of Somaria','Silver Arrows','Ice Palace Big Key','Turtle Rock Big Key',"Ganon's Tower Big Key",'Shovel','Flute',"Fighter's Sword","Fighter's Shield",'Boomerang','Bow','Master Sword','Tempered Sword','Golden Sword','Red Shield','Mirror Shield','Blue Mail','Red Mail','Magical Boomerang','Half Magic','Big Key'],completedOptionalSteps:['quest_super_bomb','quest_blacksmith_reunion'],completedStoryEvents:[]};
   const next=ctx.migrate(old);
-  assert.equal(next.schemaVersion,11);
+  assert.equal(next.schemaVersion,12);
   assert.equal(next.chapter,14);
   assert.equal(next.activeQuestIndex,13);
   assert.deepEqual(Array.from(next.completedChapters),[1,9,11,12,13,14]);
@@ -385,10 +385,10 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   assert.equal(next.storyChoiceSelections.book_ch11_sec_02,'2:pending');
   assert.equal(next.storyChoiceSelections.book_ch14_sec_05,'1');
   assert.equal(next.battleState.retryChapter,14);
-  for(const eventId of ['lamp_obtained','book_of_mudora_used','power_glove_obtained','moon_pearl_obtained','magic_hammer_obtained','titans_mitt_obtained','hookshot_obtained','pegasus_boots_obtained','magic_mirror_obtained','old_man_route_completed','zora_flippers_obtained','ether_medallion_obtained','quake_medallion_obtained','ice_rod_obtained','fire_rod_obtained','cane_of_somaria_obtained','master_sword_obtained','silver_arrows_obtained','ice_palace_big_key_obtained','turtle_rock_big_key_obtained','ganons_tower_big_key_obtained','shovel_obtained','flute_obtained','flute_boy_shovel_given','flute_boy_event_completed','super_bomb_delivered','dark_blacksmith_freed','bow_obtained','master_sword_claimed']) {
+  for(const eventId of ['lamp_obtained','book_of_mudora_used','power_glove_obtained','moon_pearl_obtained','magic_hammer_obtained','titans_mitt_obtained','hookshot_obtained','pegasus_boots_obtained','magic_mirror_obtained','old_man_route_completed','zora_flippers_obtained','ether_medallion_obtained','quake_medallion_obtained','ice_rod_obtained','fire_rod_obtained','cane_of_somaria_obtained','master_sword_obtained','silver_arrows_obtained','ice_palace_big_key_obtained','turtle_rock_big_key_obtained','ganons_tower_big_key_obtained','half_magic_obtained','shovel_obtained','flute_obtained','flute_boy_shovel_given','flute_boy_event_completed','super_bomb_delivered','dark_blacksmith_freed','bow_obtained','master_sword_claimed']) {
     assert.ok(Array.from(next.completedStoryEvents).includes(eventId),'legacy item should backfill '+eventId);
   }
-  assert.equal(ctx.migrate(next),next,'schema 11 saves are not shifted twice');
+  assert.equal(ctx.migrate(next),next,'schema 12 saves are not shifted twice');
 });
 
 test('all 71 story sections are strictly ordered and every non-final section has exactly two choices', () => {
@@ -1791,4 +1791,50 @@ test('the chapter 8 fallback Flippers mission is hidden as already acquired afte
  assert.match(engine,/story_sidequest_zora_flippers[\s\S]{0,800}requires_missing_items:\["Zora's Flippers"\]/);
  const inventory=read('js/inventory/quests-inventory.js');
  assert.match(inventory,/if\(rewardAlreadyOwned\)return '<span class="side-quest-state">✓ Η ΑΝΑΒΑΘΜΙΣΗ ΕΧΕΙ ΗΔΗ ΑΠΟΚΤΗΘΕΙ<\/span>'/);
+});
+
+test('capacity upgrade rewards update the persisted maximum bomb and arrow counts',()=>{
+ const vm=require('node:vm');
+ const source=read('js/inventory/quests-inventory.js');
+ const extract=signature=>{
+  const start=source.indexOf(signature);
+  assert.notEqual(start,-1,'Missing function: '+signature);
+  const open=source.indexOf('{',start);
+  let depth=0;
+  for(let i=open;i<source.length;i++){
+   if(source[i]==='{')depth++;
+   if(source[i]==='}'&&--depth===0)return source.slice(start,i+1);
+  }
+  throw new Error('Unclosed function: '+signature);
+ };
+ const ctx=vm.createContext({
+  battleState:{hearts:3,maxHearts:3,heartPieces:0,bottles:0,fairies:0,rupees:0,maxBombs:10,bombs:7,maxArrows:30,arrows:18},
+  QUEST_DATA:{inventory_catalog:[]},QUESTS:[],unlockedItemNames:new Set(),completedStoryEvents:new Set(),
+  getZeldaItemProgressEvents:()=>[],localStorage:{setItem(){}},window:{ZeldaDailyBonus:{refreshPendingRewards(){}}},queueGameStateSave(){}
+ });
+ vm.runInContext(extract('function grantZeldaRewards(')+';globalThis.award=grantZeldaRewards;',ctx);
+ ctx.award(['Maximum 50 Bombs','Maximum 70 Arrows']);
+ assert.equal(ctx.battleState.maxBombs,50);
+ assert.equal(ctx.battleState.maxArrows,70);
+ assert.equal(ctx.battleState.bombs,7,'capacity upgrade must not refill the bomb inventory');
+ assert.equal(ctx.battleState.arrows,18,'capacity upgrade must not refill the arrow inventory');
+});
+
+test('one-time checklist rewards cannot be collected again through alternate routes',()=>{
+ const quests=json('data/runtime/quest_index_v2.json');
+ const item=(group,id)=>quests.optional_checklist.find(x=>x.id===group).items.find(x=>x.id===id);
+ for(const [group,id,reward] of [
+  ['permanent_items','item_flippers',"Zora's Flippers"],
+  ['permanent_items','item_ice_rod','Ice Rod'],
+  ['equipment_upgrades','upgrade_sword_tempered','Tempered Sword'],
+  ['equipment_upgrades','upgrade_shield_red','Red Shield'],
+  ['equipment_upgrades','upgrade_boomerang_magic','Magical Boomerang'],
+  ['magic_medallions','medallion_bombos','Bombos Medallion'],
+  ['named_side_quests','quest_mushroom_trade','Magic Powder'],
+  ['magic_medallions','mad_batter','Half Magic']
+ ])assert.ok(item(group,id).requires_missing_items?.includes(reward),id+' must not duplicate '+reward);
+ const halfMagic=quests.inventory_catalog.find(x=>x.id==='Half Magic');
+ assert.equal(halfMagic?.category,'progression_item');
+ const inventory=read('js/inventory/quests-inventory.js');
+ assert.match(inventory,/halfmagic:\["half_magic_obtained"\]/);
 });
