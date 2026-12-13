@@ -718,8 +718,8 @@
       "2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]},
       "3.1:2":{location:"Desert of Mystery",rewards:[]},
       "3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
-      "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],rewards:["Magic Mirror"]},
-      "5.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],rewards:["Shovel","Flute"]},
+      "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Magic Mirror"]},
+      "5.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]},
       "5.4:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
       "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]},
       "7.1:2":{location:"Dark World",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],rewards:["Quake Medallion"]},
@@ -836,6 +836,7 @@
                 requires_items:[...(definition.requires_items||[])],
                 requires_missing_items:[...(definition.requires_missing_items||[])],
                 requires_event:definition.requires_event||"",
+                completes_checklist_ids:[...(definition.completes_checklist_ids||[])],
                 step_target:5000,event_ids:[...(definition.event_ids||[])]
               });
             }
