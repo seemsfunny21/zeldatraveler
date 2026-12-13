@@ -436,3 +436,13 @@
 - Ελέγχθηκε ότι save/restore περιλαμβάνει ενεργή Side Quest, πρόοδο αποστολής, πρόοδο ταξιδιού και pending story branch.
 
 **Κατάσταση:** το στατικό/contract μέρος της CHOICE-SQ-01 καλύφθηκε με tests. Η εργασία παραμένει ανοικτή μέχρι να εκτελεστούν τα tests και να γίνει πραγματικό browser playthrough και των 18 διαδρομών με ακύρωση, reload στη μέση και επιβεβαίωση επιστροφής. Δεν δηλώνεται πλήρης end-to-end επαλήθευση.
+
+
+## Αναλυτικό εύρημα ITEM-EVENT-01 — Ασυμφωνία schemaVersion στο νέο save payload
+
+- Κατά τον έλεγχο του `js/core/game-state.js` εντοπίστηκε ότι το `captureZeldaGameState()` δημιουργούσε νέο payload με `schemaVersion: 10`, ενώ η `migrateZeldaChapterProgress()` έχει ήδη ως τρέχον στόχο το schema 12 και παρακάμπτει μόνο payloads με έκδοση 12 ή νεότερη.
+- Αυτό σήμαινε ότι κάθε νέο snapshot (τοπικό/guest/cloud) παρουσιαζόταν ξανά ως παλαιό schema και περνούσε από τη migration/backfill διαδρομή κατά την επαναφορά του, παρότι είχε ήδη τη νεότερη δομή.
+- Διορθώθηκε το `captureZeldaGameState()` ώστε να γράφει `schemaVersion: 12`.
+- Προστέθηκε regression test που ελέγχει ότι τα νέα snapshots δηλώνονται ως schema 12 και ότι η migration κάνει early return για schema 12.
+- **Επαλήθευση σε αυτή την παρτίδα:** ελέγχθηκε η ακριβής αλλαγή κώδικα και το test προστέθηκε. Δεν εκτελέστηκε `node --test` ούτε browser/cloud round-trip· η πλήρης εκτέλεση παραμένει στο CI-01/SAVE-02.
+- **Κατάσταση:** η συγκεκριμένη ασυμφωνία κώδικα διορθώθηκε· το συνολικό ITEM-EVENT-01 παραμένει ανοικτό για καθολικό cross-check όλων των item/event mappings.
