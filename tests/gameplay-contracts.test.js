@@ -1032,6 +1032,8 @@ test('chapter-end scenes can complete without an impossible final story choice',
   const story = read('js/core/story-engine.js');
   assert.match(story, /const choiceMade=isChapterEndScene\|\|!choiceRequired/);
   assert.match(story, /const canChoose=!advancedToday&&!isChapterEndScene/);
+  assert.match(story, /const isLastScene=!!current\.final_scene\|\|storySceneIndex>=scenes\.length-1/);
+  assert.match(story, /choiceRequired:requiredChoices\.length>0&&!isLastScene/);
 });
 
 test('the final Triforce completion is persisted as a story event and campaign flag', () => {
