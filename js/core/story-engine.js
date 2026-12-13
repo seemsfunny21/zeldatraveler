@@ -728,13 +728,13 @@
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
-        const choices=[...choiceBlock.matchAll(/^\s*(\d+)\.\s*(.+?)\s*$/gm)].map(match=>({id:String(match[1]),event_id:"story_choice_"+sectionNumber.replace(".","_")+"_"+String(match[1]),text:cleanStoryChoiceText(match[2]),requires_side_quest:/\(Side Quest\)/i.test(match[2])}));
+        const choices=[...choiceBlock.matchAll(/^\s*(\d+)\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),source_number:String(match[1]),event_id:"story_choice_"+sectionNumber.replace(".","_")+"_"+String(choiceIndex+1),text:cleanStoryChoiceText(match[2]),requires_side_quest:/\(Side Quest\)/i.test(match[2])}));
         choices.filter(choice=>choice.requires_side_quest).forEach(choice=>{
           choice.side_quest_id="story_sidequest_"+sectionNumber.replace(".","_")+"_"+choice.id;
           if(chapterQuest){
             chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
             if(!chapterQuest.missions.some(mission=>mission.id===choice.side_quest_id)){
-              const definition=sideQuestDefinitions[sectionNumber+":"+choice.id]||{location:({1:"Hyrule Castle",2:"Eastern Hyrule",3:"Desert of Mystery",4:"Death Mountain",5:"Lost Woods",6:"Hyrule Castle",7:"Dark World",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Lake",12:"Misery Mire",13:"Death Mountain",14:"Ganon's Tower"})[chapter]||"Link's House",rewards:[]};
+              const definition=sideQuestDefinitions[sectionNumber+":"+choice.source_number]||{location:({1:"Hyrule Castle",2:"Eastern Hyrule",3:"Desert of Mystery",4:"Death Mountain",5:"Lost Woods",6:"Hyrule Castle",7:"Dark World",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Lake",12:"Misery Mire",13:"Death Mountain",14:"Ganon's Tower"})[chapter]||"Link's House",rewards:[]};
               chapterQuest.missions.push({
                 id:choice.side_quest_id,kind:"optional",title:choice.text,
                 location:definition.location,
