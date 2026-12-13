@@ -1837,6 +1837,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Mirror Shield"
           ]
         },
         {
@@ -1855,6 +1858,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Blue Mail"
           ]
         },
         {
@@ -1873,6 +1879,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Red Mail"
           ]
         },
         {
