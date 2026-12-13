@@ -1555,3 +1555,15 @@ test('every story choice marked Side Quest has an explicit progression definitio
  for(const key of required)assert.ok(definitions[key]&&definitions[key].location,key+' has no explicit side quest definition');
  assert.ok(engine.includes('if(!definition||!String(definition.location||"").trim())throw new Error'));
 });
+
+
+test('ordinary story choices produce distinct follow-up narrative in the next scene',()=>{
+ const story=read('js/core/story-engine.js');
+ const followups=story.slice(story.indexOf('const choiceFollowupsBySection='),story.indexOf('const chapterOneImages='));
+ assert.match(followups,/"1\.2":\{source_section:"1\.1"/);
+ assert.match(followups,/"1":"Ο Link άφησε αμέσως το σπίτι πίσω του/);
+ assert.match(followups,/"2":"Ο Link ολοκλήρωσε πρώτα την έρευνα στο σπίτι/);
+ assert.match(story,/previousScene&&previousScene\.id===scene\.choice_followup_source_id/);
+ assert.match(story,/scene\.choice_followups\?\.\[previousChoiceId\]/);
+ assert.match(story,/storyLine2\.hidden=!choiceFollowup/);
+});
