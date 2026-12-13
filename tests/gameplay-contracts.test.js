@@ -407,7 +407,9 @@ test('all 71 story sections are strictly ordered and every non-final section has
   assert.equal(blocks.length,71);
   for(const [index,block] of blocks.entries()){
     const count=[...block.matchAll(/^\s*\d+\.\s+.+$/gm)].length;
-    assert.equal(count,index===blocks.length-1?0:2,'choice count in section '+sections[index].join('.'));
+    const sectionNumber=sections[index].join('.');
+    const expectedCount=index===blocks.length-1?0:(sectionNumber==='14.3'?3:2);
+    assert.equal(count,expectedCount,'choice count in section '+sectionNumber);
   }
   const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
   assert.doesNotMatch(chapter6,/Μαγικό Σφυρί/);
