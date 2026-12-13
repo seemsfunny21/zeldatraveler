@@ -83,7 +83,7 @@
   panel.querySelectorAll("[data-buy-ware]").forEach(button=>button.addEventListener("click",()=>buy(button.dataset.buyShop,button.dataset.buyWare)));
   panel.querySelectorAll("[data-use-potion]").forEach(button=>button.addEventListener("click",()=>usePotion(button.dataset.usePotion)));
  }
- fetch("./data/runtime/shop_catalog_v1.json?v=2").then(r=>{if(!r.ok)throw new Error("shop catalog");return r.json();}).then(data=>{shopData=data;render();}).catch(error=>{console.warn("Zelda shops unavailable",error);if(panel)panel.innerHTML='<p class="town-services-muted">Τα καταστήματα δεν φόρτωσαν. Δοκίμασε ξανά αργότερα.</p>';});
+ fetch("./data/runtime/shop_catalog_v1.json?v=3").then(r=>{if(!r.ok)throw new Error("shop catalog");return r.json();}).then(data=>{shopData=data;render();}).catch(error=>{console.warn("Zelda shops unavailable",error);if(panel)panel.innerHTML='<p class="town-services-muted">Τα καταστήματα δεν φόρτωσαν. Δοκίμασε ξανά αργότερα.</p>';});
 window.ZeldaShops={render,getEmptyBottles:emptyBottles,getForLocation(location,world){
     const name=String(location||locationNow()).trim(),realm=world||currentWorld();
     return (shopData?.shops||[]).filter(shop=>shop.world===realm&&shop.locations.includes(name)).map(shop=>({id:shop.id,name:shop.name,wares:shop.wares.map(ware=>({id:ware.id,name:ware.name,price:ware.price,description:ware.description}))}));
