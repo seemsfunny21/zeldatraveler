@@ -6590,3 +6590,11 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
 .travel-encounter-actions button.is-selected{outline:3px solid #ffe9a8;box-shadow:0 0 18px 4px rgba(255,210,90,.85);filter:brightness(1.35)}
 .battle-item-img{width:34px;height:34px;object-fit:contain;vertical-align:middle;margin-right:6px}
 .travel-encounter-actions button small{display:block;font-size:11px;opacity:.9;margin-top:2px}
+
+/* Interactive Zelda shop HD card. */
+.shop-ware-card{cursor:pointer;border:2px solid rgba(201,162,75,.55);border-radius:14px;padding:14px;background:linear-gradient(160deg,#17301f,#0a1a10);transition:box-shadow .2s,filter .2s}
+.shop-ware-card.is-selected{outline:3px solid #ffe9a8;box-shadow:0 0 22px 5px rgba(255,210,90,.85);filter:brightness(1.25)}
+.shop-ware-img{width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 8px}
+.shop-ware-price{color:#ffe9a8;font-weight:800;font-size:17px}
+.shop-ware-reason{color:#ffb59a;font-weight:700}
+.shop-select-hint{color:#c9a24b;font-size:13px}
