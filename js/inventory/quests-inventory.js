@@ -245,7 +245,7 @@
     if((Number(owner.chapter)||1)>active)return false;
     const mission=(owner.missions||[]).find(step=>step.id===String(id));
     const location=String(mission?.location||"").trim();
-    if(location&&typeof window.ZeldaWorldTravel?.isLocationUnlocked==="function"&&!window.ZeldaWorldTravel.isLocationUnlocked(location))return false;
+    if(location&&(typeof window.ZeldaWorldTravel?.isLocationUnlocked!=="function"||!window.ZeldaWorldTravel.isLocationUnlocked(location)))return false;
     return true;
   }
   function startSideQuest(type,id) {
@@ -352,8 +352,9 @@
     if(!item) return false;
     const key=sideQuestProgressKey(type,id);
     if((Number(sideQuestProgressById[key])||0)<getSideQuestTarget(item)) return false;
-    const travelState=sideQuestTravelProgressById[key];
-    if(travelState&&Number(travelState.progress||0)<Number(travelState.required||0))return false;
+    const plan=getSideQuestTravelPlan(item);
+    const travelState=sideQuestTravelProgressById[key]||{required:plan.required,progress:0};
+    if(Number(travelState.progress||0)<Number(travelState.required??plan.required??0))return false;
     if(type==="mission") {
       completedMissionSteps.add(id);
       grantZeldaRewards(item.rewards||[]);
@@ -383,11 +384,15 @@
     localStorage.setItem("zeldaTravelerActiveSideQuestType","");
     // Completing a side quest resolves any pending story choice that explicitly sent Link on a detour.
     let resolvedStoryChoice=false;
-    const currentStoryScene=STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
-    const pendingChoice=currentStoryScene?.id?String(storyChoiceSelections[currentStoryScene.id]||""):"";
-    if(currentStoryScene?.id&&isMatchingPendingSideQuest(pendingChoice,type,id)){
-      storyChoiceSelections[currentStoryScene.id]=pendingChoice.split(":")[0];
-      resolvedStoryChoice=true;
+    const pendingStoryScene=STORY_SCENES.find(scene=>isMatchingPendingSideQuest(storyChoiceSelections[scene.id],type,id));
+    if(pendingStoryScene){
+      const returnQuestIndex=QUESTS.findIndex(quest=>Number(quest.chapter)===Number(pendingStoryScene.chapter));
+      if(returnQuestIndex>=0){
+        activeQuestIndex=returnQuestIndex;
+        storySceneIndex=STORY_SCENES.filter(scene=>scene.chapter===Number(pendingStoryScene.chapter)).findIndex(scene=>scene.id===pendingStoryScene.id);
+        storyChoiceSelections[pendingStoryScene.id]=String(storyChoiceSelections[pendingStoryScene.id]).split(":")[0];
+        resolvedStoryChoice=true;
+      }
     }
     if(resolvedStoryChoice)localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     queueGameStateSave();
@@ -589,7 +594,7 @@
       if(!matchesLocation(item.location))return;
       const chapterAvailable=(Number(quest.chapter)||1)<=activeChapter;
       if(!chapterAvailable)return;
-      items.push({type:"mission",id:String(item.id),title:item.title||"Υποαποστολή",description:item.story||item.objective||"",reward:(item.rewards||[]).join(" · "),completed:completedMissionSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)});
+      items.push({type:"mission",id:String(item.id),title:item.title||"Υποαποστολή",description:item.story||item.objective||"",reward:(item.rewards||[]).join(" · "),completed:completedMissionSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("mission",String(item.id))});
     }));
     (QUEST_DATA.optional_checklist||[]).forEach(group=>(group.items||[]).forEach(item=>{
       if(!matchesLocation(item.location))return;
