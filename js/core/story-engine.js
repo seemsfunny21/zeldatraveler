@@ -715,7 +715,7 @@
       "1.2:2":{location:"Hyrule Castle",rewards:[]},
       "1.6:2":{location:"Kakariko Village",rewards:["Fairy"]},
       "2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]},
-      "2.5:2":{location:"Kakariko Village",rewards:["Pegasus Boots"]},
+      "2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]},
       "3.1:2":{location:"Desert of Mystery",rewards:[]},
       "3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
       "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],rewards:["Magic Mirror"]},
