@@ -188,7 +188,9 @@ try {
   assert.equal(await page.locator('.world-travel-controls').isVisible(), false, 'the manual route controls stay hidden');
   assert.equal(await page.locator('[data-world-destination="Death Mountain"]').isDisabled(), true, 'Death Mountain remains locked in the opening chapter');
   assert.equal(await page.locator('[data-world-destination="Pyramid Shop"]').isDisabled(), true, 'Dark World shops remain locked in the opening chapter');
-  assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Φωτεινός χάρτης', 'the map toggle names the active Light World map');
+  assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Φωτεινός χάρτης 🔒', 'the Dark World map stays locked in the opening chapter (SPEC §4 fog of war)');
+  assert.equal(await page.locator('#worldMapToggle').isDisabled(), true, 'the locked Dark World map cannot be opened early');
+  assert.ok(await page.locator('#worldMapFog .world-map-fog-cell').count() > 0, 'unrevealed map areas stay under fog of war');
   const mapHintColor = await page.locator('#worldTravelPanel .map-explorer-hint').evaluate(node => getComputedStyle(node).color);
   assert.equal(mapHintColor, 'rgb(230, 207, 163)', 'map guidance text remains readable on the dark panel');
   await page.waitForFunction(() => {
@@ -201,6 +203,16 @@ try {
   });
   const lightMapFit = await page.locator('#worldMapImage').evaluate(node => getComputedStyle(node).objectFit);
   assert.equal(lightMapFit, 'cover', 'the Light World artwork preserves its proportions inside the shared frame');
+  // Simulate late-game progression so a Dark World destination unlocks and
+  // the Dark World map toggle becomes available for the frame comparison.
+  await page.evaluate(() => {
+    for (let chapter = 1; chapter <= 14; chapter++) completedChapters.add(chapter);
+    localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
+    window.ZeldaWorldTravel.render();
+    const image = document.getElementById('worldMapImage');
+    image.dataset.world = 'light';
+  });
+  await page.waitForFunction(() => !document.getElementById('worldMapToggle').disabled, { timeout: 10000 });
   await page.locator('#worldMapToggle').click();
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
   await page.waitForFunction(() => {
