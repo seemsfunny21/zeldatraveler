@@ -97,12 +97,12 @@ test('no script parses localStorage JSON directly anymore', () => {
   }
 });
 
-test('index.html uses one cache-busting version and keeps the 15-script load order', () => {
+test('index.html uses one cache-busting version and keeps the 16-script load order', () => {
   const html = read('index.html');
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"]+)"/g)].map(m => m[1]);
   assert.ok(refs.length >= 21, 'all local css/js references found');
   const versions = new Set(refs.map(ref => (ref.split('?v=')[1] || '')));
-  assert.deepEqual([...versions], ['20261213-spec-phase4']);
+  assert.deepEqual([...versions], ['20261213-three-themes']);
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].split('?')[0]);
   assert.deepEqual(scripts, [
     './js/core/activity-steps.js',
@@ -119,6 +119,7 @@ test('index.html uses one cache-busting version and keeps the 15-script load ord
     './js/account/account-dialogs.js',
     './js/inventory/item-details.js',
     './js/features/sidequest-reminders.js',
-    './js/interface/style-preview.js'
+    './js/interface/style-preview.js',
+    './js/interface/theme-switcher.js'
   ]);
 });

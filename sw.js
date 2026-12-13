@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261213-spec-phase4';
+const CACHE_VERSION = '20261213-three-themes';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -16,6 +16,7 @@ const SHELL = [
   './css/theme/design-styles.css' + V,
   './css/previews/style-preview.css' + V,
   './css/theme/style-01-system.css' + V,
+  './css/theme/three-themes.css' + V,
   './js/core/activity-steps.js' + V,
   './js/core/story-engine.js' + V,
   './js/account/account-sync.js' + V,
@@ -31,6 +32,7 @@ const SHELL = [
   './js/inventory/item-details.js' + V,
   './js/features/sidequest-reminders.js' + V,
   './js/interface/style-preview.js' + V,
+  './js/interface/theme-switcher.js' + V,
   './data/runtime/battle_system_v1.json',
   './data/runtime/quest_index_v2.json',
   './data/runtime/shop_catalog_v1.json',
