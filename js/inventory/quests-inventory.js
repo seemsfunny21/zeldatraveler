@@ -182,14 +182,27 @@
     fire_rod:"Fire Rod", ice_rod:"Ice Rod", silver_arrows:"Silver Arrows",
     master_sword:"Master Sword", tempered_sword:"Tempered Sword", golden_sword:"Golden Sword"
   };
+  const normalizeZeldaItemId=value=>String(value||"").toLocaleLowerCase("en").replace(/[^a-z0-9]/g,"");
+  const permanentItemProgressEvents=Object.freeze({
+    fightersword:["fighter_sword_obtained"],
+    fightersshield:["fighter_shield_obtained"],
+    boomerang:["boomerang_obtained"],
+    bow:["bow_obtained"],
+    bigkey:["big_key_obtained"],
+    icepalacebigkey:["ice_palace_big_key_obtained"],
+    turtlerockbigkey:["turtle_rock_big_key_obtained"],
+    ganonstowerbigkey:["ganons_tower_big_key_obtained"]
+  });
+  function getZeldaItemProgressEvents(itemName){
+    return permanentItemProgressEvents[normalizeZeldaItemId(itemName)]||[];
+  }
   function hasUnlockedItem(itemId) {
-    const key=String(itemId||"").toLocaleLowerCase("en").replace(/[^a-z0-9]/g,"");
+    const key=normalizeZeldaItemId(itemId);
     if(key==="bottle"&&Number(battleState.bottles||0)>0)return true;
-    const matches=value=>String(value||"").toLocaleLowerCase("en").replace(/[^a-z0-9]/g,"")===key;
-    const reverse=Object.entries(bossItemAliases).find(([,canonical])=>matches(canonical))?.[0];
+    const matches=value=>normalizeZeldaItemId(value)===key;
+    const alias=Object.entries(bossItemAliases).find(([name,canonical])=>matches(name)||matches(canonical));
     return [...unlockedItemNames].some(matches) ||
-      (!!bossItemAliases[itemId] && unlockedItemNames.has(bossItemAliases[itemId])) ||
-      (!!reverse && unlockedItemNames.has(reverse));
+      (!!alias&&(unlockedItemNames.has(alias[0])||[...unlockedItemNames].some(matches)));
   }
   function sideQuestProgressKey(type,id) { return String(type)+":"+String(id); }
   function findSideQuest(type,id) {
@@ -329,8 +342,8 @@
       if(found) unlockedItemNames.add(found.id);
       if(QUESTS.some(quest=>(quest.major_items||[]).some(item=>normalizeReward(item)===rewardKey))) unlockedItemNames.add(reward);
       if(rewardKey.includes("bigkey")) unlockedItemNames.add(reward);
-      const itemEvents={"fighter's sword":["fighter_sword_obtained"],"fighter's shield":["fighter_shield_obtained"],"boomerang":["boomerang_obtained"],"bow":["bow_obtained"],"big key":["big_key_obtained"],"zelda rescued":["zelda_rescued"],"sanctuary reached":["sanctuary_reached"],"dark world unlocked":["dark_world_unlocked"],"pegasus boots":["pegasus_boots_obtained"],"zora's flippers":["zora_flippers_obtained"],"shovel":["shovel_obtained"],"flute":["flute_obtained"],"magic mirror":["magic_mirror_obtained","old_man_route_completed"],"ether medallion":["ether_medallion_obtained"],"quake medallion":["quake_medallion_obtained"],"silver arrows":["silver_arrows_obtained"],"golden sword":["golden_sword_obtained"],"ice palace big key":["ice_palace_big_key_obtained"],"turtle rock big key":["turtle_rock_big_key_obtained"],"ganon's tower big key":["ganons_tower_big_key_obtained"]};
-      (itemEvents[lower]||[]).forEach(eventId=>completedStoryEvents.add(eventId));
+      const storyEvents={"zelda rescued":["zelda_rescued"],"sanctuary reached":["sanctuary_reached"],"dark world unlocked":["dark_world_unlocked"],"pegasus boots":["pegasus_boots_obtained"],"zora's flippers":["zora_flippers_obtained"],"shovel":["shovel_obtained"],"flute":["flute_obtained"],"magic mirror":["magic_mirror_obtained","old_man_route_completed"],"ether medallion":["ether_medallion_obtained"],"quake medallion":["quake_medallion_obtained"],"silver arrows":["silver_arrows_obtained"],"golden sword":["golden_sword_obtained"]};
+      [...getZeldaItemProgressEvents(reward),...(storyEvents[lower]||[])].forEach(eventId=>completedStoryEvents.add(eventId));
       if(lower==="silver arrows"){unlockedItemNames.add("silver_arrows");unlockedItemNames.add("Silver Arrows");}
       if(["master sword","tempered sword","golden sword"].includes(lower)){unlockedItemNames.add(reward);unlockedItemNames.add("sword_upgrade");}
     }
@@ -599,21 +612,23 @@
   
 
   function unlockItem(itemName) {
-    const normalize=value=>String(value||"").trim().toLocaleLowerCase("en").replace(/[\s_-]+/g,"");
-    const requested=normalize(itemName);
+    const requested=normalizeZeldaItemId(itemName);
     if(!requested)return false;
     const catalog=Array.isArray(QUEST_DATA.inventory_catalog)?QUEST_DATA.inventory_catalog:[];
-    const catalogMatch=catalog.find(item=>normalize(item.id)===requested||normalize(item.name)===requested);
+    const catalogMatch=catalog.find(item=>normalizeZeldaItemId(item.id)===requested||normalizeZeldaItemId(item.name)===requested);
     const questItems=QUESTS.flatMap(quest=>quest.major_items||[]);
     const bossItems=(BATTLE_DATA.bosses||[]).flatMap(boss=>boss.helpful_items||[]);
     const known=[...questItems,...bossItems.flatMap(item=>[item.id,item.name]),...catalog.flatMap(item=>[item.id,item.name]),...inventoryArtSlots.flatMap(item=>[item.id,item.label,...(item.tokens||[])])];
-    const matched=known.find(value=>normalize(value)===requested);
+    const matched=known.find(value=>normalizeZeldaItemId(value)===requested);
     if(!matched&&!catalogMatch)return false;
-    const canonical=catalogMatch?.id||matched||itemName;
+    const canonical=catalogMatch?.id||matched||String(itemName).trim();
     unlockedItemNames.add(String(canonical));
-    const alias=Object.entries(bossItemAliases).find(([key,value])=>normalize(key)===requested||normalize(value)===requested);
+    const alias=Object.entries(bossItemAliases).find(([key,value])=>normalizeZeldaItemId(key)===requested||normalizeZeldaItemId(value)===requested);
     if(alias)unlockedItemNames.add(catalogMatch?.id||alias[1]);
+    const itemEvents=getZeldaItemProgressEvents(canonical);
+    itemEvents.forEach(eventId=>completedStoryEvents.add(eventId));
     localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
+    if(itemEvents.length)localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     queueGameStateSave();
     renderInventory();
     return true;
