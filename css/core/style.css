@@ -4637,14 +4637,15 @@ body.reader-theme-contrast #tab-settings .reader-choice-buttons button:not(.sele
 .item-detail-close{position:absolute;right:9px;top:8px;width:34px;height:34px;border:1px solid #80551c;border-radius:50%;background:linear-gradient(#fff0bd,#c9943b);color:#38220a;font-size:23px;font-weight:900;line-height:1;cursor:pointer}
 .item-detail-heading{font:900 15px Cinzel,serif;text-align:center;padding:2px 38px 13px;color:#422b0b;text-shadow:0 1px #fff0c1}
 .item-detail-layout{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:start}
-.item-detail-art{min-height:112px;display:flex;align-items:center;justify-content:center;border:1.5px solid #a97829;border-radius:12px;background:radial-gradient(circle,#ffe9a8 0%,#dfb85f 70%,#bd8730 100%);box-shadow:inset 0 0 14px #8a5a1833,0 3px 8px #69400b44}
-.item-detail-art svg{width:76px;height:76px;filter:drop-shadow(0 3px 2px #68420b66)}
+.item-detail-art{height:112px;min-height:112px;max-height:112px;overflow:hidden;padding:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1.5px solid #a97829;border-radius:12px;background:radial-gradient(circle,#ffe9a8 0%,#dfb85f 70%,#bd8730 100%);box-shadow:inset 0 0 14px #8a5a1833,0 3px 8px #69400b44}
+.item-detail-art svg{width:76px;height:76px;max-width:100%;max-height:100%;filter:drop-shadow(0 3px 2px #68420b66)}
+.item-detail-art img{display:block;width:auto;height:auto;max-width:min(92px,100%);max-height:92px;object-fit:contain;border-radius:8px;filter:drop-shadow(0 3px 2px #68420b66)}
 .item-detail-copy{font:500 13px/1.55 'Noto Serif',serif;color:#33210d}
 .item-detail-copy p+p{margin-top:8px}
 .item-detail-meta{margin-top:12px;padding-top:9px;border-top:1px solid #93652277;font:700 10px/1.5 Cinzel,serif;color:#684513;letter-spacing:.2px}
 .item-detail-state{display:inline-block;margin-top:10px;padding:5px 9px;border:1px solid #95651e;border-radius:20px;background:#f4d98e;color:#53370e;font:800 9px Cinzel,serif}
 .item-detail-state.unlocked{background:linear-gradient(#d5f0ad,#82bd62);border-color:#477b31;color:#214619}
-@media(max-width:380px){.item-detail-overlay{padding:10px}.item-detail-panel{padding:14px}.item-detail-layout{grid-template-columns:82px minmax(0,1fr);gap:10px}.item-detail-art{min-height:90px}.item-detail-art svg{width:64px;height:64px}.item-detail-copy{font-size:12px}}
+@media(max-width:380px){.item-detail-overlay{padding:10px}.item-detail-panel{padding:14px}.item-detail-layout{grid-template-columns:82px minmax(0,1fr);gap:10px}.item-detail-art{height:90px;min-height:90px;max-height:90px;padding:6px}.item-detail-art svg{width:64px;height:64px}.item-detail-art img{max-width:min(74px,100%);max-height:74px}.item-detail-copy{font-size:12px}}
 
 /* Registration/login fields: use the same warm gold parchment as the settings page. */
 #tab-settings .zelda-account-panel input,
