@@ -10,7 +10,7 @@ test('menu sample exists only as ADMIN window 15 with clear sample banner', () =
   assert.match(panel, /data-admin-window="menu-sample"/);
   assert.match(panel, /15 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
   assert.match(panel, /ΔΕΙΓΜΑ ΜΟΝΟ — δεν αλλάζει το πραγματικό παιχνίδι/);
-  assert.match(panel, /Χρονικό, Αντικείμενα και Αποστολές μένουν όπως είναι· αλλάζουν μόνο Χάρτης/);
+  assert.match(panel, /Χρονικό και Αντικείμενα μένουν όπως είναι/);
   // Sample lives inside the ADMIN panel, after the navigation window.
   assert.ok(panel.indexOf('data-admin-window="navigation"') < panel.indexOf('data-admin-window="menu-sample"'));
 });
@@ -68,8 +68,17 @@ test('sample status bar and one-main-thing screens', () => {
   assert.match(sample, /menu-sample-row is-admin/);
   // User clarification: only Map (compact) and Settings (prettier) change.
   assert.match(sample, /ΜΕΝΕΙ ΟΠΩΣ ΕΙΝΑΙ · ΜΟΝΟ ΑΦΗΓΗΣΗ/);
-  assert.match(sample, /ΜΕΝΟΥΝ ΟΠΩΣ ΕΙΝΑΙ · ΚΑΙ ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ/);
   assert.match(sample, /ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ/);
+  // Side quests are information cards only: no action buttons in Missions sample.
+  const missions = sample.slice(sample.indexOf('data-menu-sample-screen="missions"'), sample.indexOf('data-menu-sample-screen="settings"'));
+  assert.match(missions, /ΚΑΡΤΕΣ ΠΛΗΡΟΦΟΡΙΑΣ/);
+  for (const status of ['ΟΛΟΚΛΗΡΩΜΕΝΗ', 'ΔΙΑΘΕΣΙΜΗ', 'ΚΛΕΙΔΩΜΕΝΗ']) assert.ok(missions.includes(status), status);
+  assert.match(missions, /Τι είναι:/);
+  assert.match(missions, /Πού:/);
+  assert.match(missions, /Κέρδος:/);
+  assert.doesNotMatch(missions, /<button/);
+  assert.match(missions, /Οι ενέργειες γίνονται αλλού: επιλογή στο Χρονικό/);
+  assert.match(missions, /Καταστήματα, Σκοτεινό μονοπάτι και έξτρα βήματα στον Χάρτη/);
   assert.match(sample, /ΑΛΛΑΖΕΙ · ΠΙΟ COMPACT/);
   assert.doesNotMatch(sample, /menu-sample-location/);
   assert.match(sample, /ΑΛΛΑΖΟΥΝ · ΠΙΟ ΟΜΟΡΦΕΣ/);
