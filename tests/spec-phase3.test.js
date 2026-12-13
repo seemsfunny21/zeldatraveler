@@ -10,7 +10,8 @@ test('SPEC §11 five sections keep their fixed order', () => {
   const html = read('index.html');
   const tabs = [...html.matchAll(/class="nav-btn[^"]*" data-tab="([a-z]+)"/g)].map(m => m[1]);
   assert.deepEqual(tabs, ['chronicle', 'map', 'items', 'missions', 'settings']);
-  const labels = [...html.matchAll(/<span>(ΧΡΟΝΙΚΟ|ΧΑΡΤΗΣ|ΑΝΤΙΚΕΙΜΕΝΑ|ΑΠΟΣΤΟΛΕΣ|ΡΥΘΜΙΣΕΙΣ)<\/span>/g)].map(m => m[1]);
+  const navHtml = html.slice(html.indexOf('bottom-nav-wrap'));
+  const labels = [...navHtml.matchAll(/<span>(ΧΡΟΝΙΚΟ|ΧΑΡΤΗΣ|ΑΝΤΙΚΕΙΜΕΝΑ|ΑΠΟΣΤΟΛΕΣ|ΡΥΘΜΙΣΕΙΣ)<\/span>/g)].map(m => m[1]);
   assert.deepEqual(labels, ['ΧΡΟΝΙΚΟ', 'ΧΑΡΤΗΣ', 'ΑΝΤΙΚΕΙΜΕΝΑ', 'ΑΠΟΣΤΟΛΕΣ', 'ΡΥΘΜΙΣΕΙΣ']);
 });
 
@@ -114,5 +115,5 @@ test('Phase 3 cache-busting is unified for WebView delivery', () => {
   const html = read('index.html');
   const versions = [...html.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
-  assert.deepEqual([...new Set(versions)], ['20261213-admin-demo']);
+  assert.deepEqual([...new Set(versions)], ['20261213-admin-exact']);
 });
