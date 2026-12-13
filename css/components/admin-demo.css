@@ -172,3 +172,4 @@ body.admin-popup-open{overflow:hidden}
   .admin-battle-bottom{grid-template-columns:1fr!important}
 }
 @media (prefers-reduced-motion:reduce){.admin-faithful-battle *{transition:none!important}}
+.admin-fill.w72{width:72%}.admin-fill.w90{width:90%}.admin-fill.w85{width:85%}.admin-fill.w82{width:82%}
