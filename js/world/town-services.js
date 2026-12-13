@@ -95,7 +95,7 @@
    const items=[
     '<span><img loading="lazy" src="./images/items/arrows.svg" alt="">Βέλη <b>'+Number(battleState.arrows||0)+'/'+Number(battleState.maxArrows||30)+'</b></span>',
     '<span><img loading="lazy" src="./images/items/bombs.svg" alt="">Βόμβες <b>'+Number(battleState.bombs||0)+'/'+Number(battleState.maxBombs||10)+'</b></span>',
-    '<span><img loading="lazy" src="./images/items/magic-powder.svg" alt="">Μαγεία <b>'+Number(battleState.magicPower??100)+'/'+Number(battleState.maxMagic||100)+'</b></span>',
+    '<span>✨ Μαγεία <b>'+Number(battleState.magicPower??100)+'/'+Number(battleState.maxMagic||100)+'</b></span>',
     '<span><img loading="lazy" src="./images/items/bottle.svg" alt="">Μπουκάλια <b>'+Number(battleState.bottles||0)+'/4</b></span>',
     '<span><img loading="lazy" src="./images/items/fairy.svg" alt="">Fairies <b>'+Number(battleState.fairies||0)+'</b></span>'
    ];
