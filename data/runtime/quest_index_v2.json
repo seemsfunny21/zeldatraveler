@@ -89,6 +89,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "heart_01"
           ]
         },
         {
@@ -111,6 +114,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "item_mushroom"
           ]
         },
         {
@@ -133,6 +139,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "heart_02"
           ]
         },
         {
@@ -155,6 +164,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "heart_03"
           ]
         },
         {
@@ -179,6 +191,10 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "bottle_01",
+            "bottle_02"
           ]
         },
         {
@@ -226,6 +242,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "heart_04"
           ]
         },
         {
@@ -249,6 +268,9 @@
               "title": "Ολοκλήρωση προαιρετικής αποστολής",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "quest_mushroom_trade"
           ]
         },
         {
@@ -301,7 +323,8 @@
       ],
       "required_events": [
         "eastern_palace_completed",
-        "pendant_of_courage_obtained"
+        "pendant_of_courage_obtained",
+        "bow_obtained"
       ],
       "locations": [
         "eastern_palace"
@@ -649,7 +672,8 @@
         "ice_palace_completed",
         "kholdstare_defeated",
         "crystal_5_obtained",
-        "maiden_5_rescued"
+        "maiden_5_rescued",
+        "ice_palace_big_key_obtained"
       ],
       "locations": [
         "ice_lake",
@@ -736,7 +760,8 @@
         "turtle_rock_completed",
         "trinexx_defeated",
         "crystal_7_obtained",
-        "maiden_7_rescued"
+        "maiden_7_rescued",
+        "turtle_rock_big_key_obtained"
       ],
       "locations": [
         "dark_death_mountain",
@@ -788,7 +813,8 @@
         "agahnim_second_defeated",
         "ganon_defeated",
         "silver_arrows_final_hit",
-        "triforce_reached"
+        "triforce_reached",
+        "ganons_tower_big_key_obtained"
       ],
       "locations": [
         "ganons_tower",
@@ -882,7 +908,8 @@
           "location": "Kakariko Village",
           "details": "Άνοιξε με Bomb τη δυτική έξοδο του νοτιοδυτικού σπιτιού και τερμάτισε τον αγώνα μέσα σε 15 δευτερόλεπτα.",
           "requires_items": [
-            "Bombs"
+            "Bombs",
+            "Pegasus Boots"
           ],
           "reward": "Piece of Heart",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
@@ -1391,7 +1418,10 @@
             }
           ],
           "reward": "Zora's Flippers",
-          "completes_event": "zora_flippers_obtained"
+          "completes_event": "zora_flippers_obtained",
+          "requires_missing_items": [
+            "Zora's Flippers"
+          ]
         },
         {
           "id": "item_magic_hammer",
@@ -1438,7 +1468,10 @@
             }
           ],
           "reward": "Shovel",
-          "completes_event": "flute_boy_shovel_given"
+          "completes_event": "flute_boy_shovel_given",
+          "requires_missing_items": [
+            "Shovel"
+          ]
         },
         {
           "id": "item_lantern",
@@ -1579,7 +1612,13 @@
             }
           ],
           "reward": "Ice Rod",
-          "completes_event": "ice_rod_obtained"
+          "completes_event": "ice_rod_obtained",
+          "requires_missing_items": [
+            "Ice Rod"
+          ],
+          "requires_items": [
+            "Bombs"
+          ]
         },
         {
           "id": "item_magic_powder",
@@ -1624,6 +1663,14 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_items": [
+            "Magic Hammer",
+            "Magic Cape"
+          ],
+          "reward": "Cane of Byrna",
+          "requires_missing_items": [
+            "Cane of Byrna"
           ]
         },
         {
@@ -1639,6 +1686,13 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_items": [
+            "Pegasus Boots"
+          ],
+          "reward": "Magic Cape",
+          "requires_missing_items": [
+            "Magic Cape"
           ]
         },
         {
@@ -1685,7 +1739,8 @@
           "location": "Well south of the Blacksmith",
           "details": "Ρίξε Magic Powder στον βωμό μέσα στο πηγάδι για να μειωθεί στο μισό η κατανάλωση μαγείας.",
           "requires_items": [
-            "Magic Powder"
+            "Magic Powder",
+            "Magic Hammer"
           ],
           "reward": "Half Magic",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
@@ -1695,6 +1750,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Half Magic"
           ]
         },
         {
@@ -1714,15 +1772,19 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Bombos Medallion"
           ]
         },
         {
           "id": "medallion_ether",
           "name": "Ether Medallion",
           "location": "Broken bridge west of Tower of Hera",
-          "details": "Στο σπασμένο γεφύρι δυτικά του Tower of Hera, χρησιμοποίησε το Book of Mudora για να διαβάσεις την αρχαία επιγραφή και να αποκτήσεις το Ether Medallion.",
+          "details": "Στο σπασμένο γεφύρι δυτικά του Tower of Hera, χρησιμοποίησε το Book of Mudora μαζί με το Master Sword για να διαβάσεις την αρχαία επιγραφή και να αποκτήσεις το Ether Medallion.",
           "requires_items": [
-            "Book of Mudora"
+            "Book of Mudora",
+            "Master Sword"
           ],
           "reward": "Ether Medallion",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
@@ -1733,7 +1795,10 @@
               "target": 5000
             }
           ],
-          "completes_event": "ether_medallion_obtained"
+          "completes_event": "ether_medallion_obtained",
+          "requires_missing_items": [
+            "Ether Medallion"
+          ]
         },
         {
           "id": "medallion_quake",
@@ -1750,7 +1815,10 @@
             }
           ],
           "requires_event": "agahnim_first_defeated",
-          "completes_event": "quake_medallion_obtained"
+          "completes_event": "quake_medallion_obtained",
+          "requires_missing_items": [
+            "Quake Medallion"
+          ]
         }
       ]
     },
@@ -1777,7 +1845,10 @@
               "target": 5000
             }
           ],
-          "requires_event": "dark_blacksmith_freed"
+          "requires_event": "dark_blacksmith_freed",
+          "requires_missing_items": [
+            "Tempered Sword"
+          ]
         },
         {
           "id": "upgrade_sword_golden",
@@ -1797,7 +1868,10 @@
               "target": 5000
             }
           ],
-          "requires_event": "super_bomb_delivered"
+          "requires_event": "super_bomb_delivered",
+          "requires_missing_items": [
+            "Golden Sword"
+          ]
         },
         {
           "id": "upgrade_shield_red",
@@ -1805,7 +1879,8 @@
           "location": "Waterfall of Wishing",
           "details": "Πρόσφερε το Fighter's Shield στη νεράιδα της Waterfall of Wishing.",
           "requires_items": [
-            "Fighter's Shield"
+            "Fighter's Shield",
+            "Zora's Flippers"
           ],
           "reward": "Red Shield",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
@@ -1815,6 +1890,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Red Shield"
           ]
         },
         {
@@ -1833,6 +1911,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Mirror Shield"
           ]
         },
         {
@@ -1851,6 +1932,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Blue Mail"
           ]
         },
         {
@@ -1869,6 +1953,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Red Mail"
           ]
         },
         {
@@ -1877,7 +1964,8 @@
           "location": "Waterfall of Wishing",
           "details": "Πρόσφερε το Boomerang στη νεράιδα της Waterfall of Wishing.",
           "requires_items": [
-            "Boomerang"
+            "Boomerang",
+            "Zora's Flippers"
           ],
           "reward": "Magical Boomerang",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
@@ -1887,6 +1975,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Magical Boomerang"
           ]
         },
         {
@@ -1907,7 +1998,10 @@
               "target": 5000
             }
           ],
-          "requires_event": "super_bomb_delivered"
+          "requires_event": "super_bomb_delivered",
+          "requires_missing_items": [
+            "Silver Arrows"
+          ]
         }
       ]
     },
@@ -1938,7 +2032,6 @@
           "location": "Eastern Palace",
           "details": "Συλλέγεται μετά τη νίκη επί του Armos Knights.",
           "requires_event": "boss_armos_knights_defeated",
-          "reward": "Heart Container",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -1954,7 +2047,6 @@
           "location": "Desert Palace",
           "details": "Συλλέγεται μετά τη νίκη επί του Lanmolas.",
           "requires_event": "boss_lanmolas_defeated",
-          "reward": "Heart Container",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -1970,7 +2062,6 @@
           "location": "Tower of Hera",
           "details": "Συλλέγεται μετά τη νίκη επί του Moldorm.",
           "requires_event": "boss_moldorm_defeated",
-          "reward": "Heart Container",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -1986,7 +2077,6 @@
           "location": "Palace of Darkness",
           "details": "Συλλέγεται μετά τη νίκη επί του Helmasaur King.",
           "requires_event": "boss_helmasaur_king_defeated",
-          "reward": "Heart Container",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2002,7 +2092,6 @@
           "location": "Swamp Palace",
           "details": "Συλλέγεται μετά τη νίκη επί του Arrghus.",
           "requires_event": "boss_arrghus_defeated",
-          "reward": "Heart Container",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2018,7 +2107,6 @@
           "location": "Skull Woods",
           "details": "Συλλέγεται μετά τη νίκη επί του Mothula.",
           "requires_event": "boss_mothula_defeated",
-          "reward": "Heart Container",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2034,7 +2122,6 @@
           "location": "Thieves' Town",
           "details": "Συλλέγεται μετά τη νίκη επί του Blind.",
           "requires_event": "boss_blind_defeated",
-          "reward": "Heart Container",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2050,7 +2137,6 @@
           "location": "Ice Palace",
           "details": "Συλλέγεται μετά τη νίκη επί του Kholdstare.",
           "requires_event": "boss_kholdstare_defeated",
-          "reward": "Heart Container",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2066,7 +2152,6 @@
           "location": "Misery Mire",
           "details": "Συλλέγεται μετά τη νίκη επί του Vitreous.",
           "requires_event": "boss_vitreous_defeated",
-          "reward": "Heart Container",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2082,7 +2167,6 @@
           "location": "Turtle Rock",
           "details": "Συλλέγεται μετά τη νίκη επί του Trinexx.",
           "requires_event": "boss_trinexx_defeated",
-          "reward": "Heart Container",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2103,7 +2187,8 @@
           "id": "capacity_bombs_50",
           "name": "Bomb capacity — 50",
           "requires_items": [
-            "Bombs"
+            "Bombs",
+            "Zora's Flippers"
           ],
           "location": "Pond of Happiness",
           "details": "Χρησιμοποίησε το Pond of Happiness μέχρι η μέγιστη χωρητικότητα Bombs να φτάσει τα 50. Οι ενδιάμεσες αυξήσεις και οι τιμές δεν κωδικοποιούνται πριν επαληθευτούν.",
@@ -2121,7 +2206,8 @@
           "id": "capacity_arrows_70",
           "name": "Arrow capacity — 70",
           "requires_items": [
-            "Bow"
+            "Bow",
+            "Zora's Flippers"
           ],
           "location": "Pond of Happiness",
           "details": "Χρησιμοποίησε το Pond of Happiness μέχρι η μέγιστη χωρητικότητα Arrows να φτάσει τα 70. Οι ενδιάμεσες αυξήσεις και οι τιμές δεν κωδικοποιούνται πριν επαληθευτούν.",
@@ -2158,6 +2244,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Magic Mirror"
           ]
         },
         {
@@ -2196,7 +2285,10 @@
           "requires_items": [
             "Mushroom"
           ],
-          "completes_event": "mushroom_delivered"
+          "completes_event": "mushroom_delivered",
+          "requires_missing_items": [
+            "Magic Powder"
+          ]
         },
         {
           "id": "quest_flute_boy",
@@ -2215,7 +2307,10 @@
               "target": 5000
             }
           ],
-          "completes_event": "flute_boy_event_completed"
+          "completes_event": "flute_boy_event_completed",
+          "requires_missing_items": [
+            "Flute"
+          ]
         },
         {
           "id": "quest_purple_chest",
@@ -2272,9 +2367,9 @@
           "location": "Kakariko Village",
           "details": "Μπες από τη δυτική έξοδο του νοτιοδυτικού σπιτιού και ολοκλήρωσε τη διαδρομή σε λιγότερο από 15 δευτερόλεπτα.",
           "requires_items": [
-            "Bombs"
+            "Bombs",
+            "Pegasus Boots"
           ],
-          "reward": "Piece of Heart",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2282,6 +2377,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "heart_04"
           ]
         },
         {
@@ -2289,7 +2387,6 @@
           "name": "Digging Game",
           "location": "Village of Outcasts",
           "details": "Πλήρωσε 80 Rupees ανά γύρο και σκάψε για το τυχαίο Piece of Heart.",
-          "reward": "Piece of Heart",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2297,6 +2394,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "heart_16"
           ]
         },
         {
@@ -2304,7 +2404,6 @@
           "name": "Treasure Chest Game",
           "location": "Village of Outcasts",
           "details": "Άνοιγε τα σεντούκια του παιχνιδιού μέχρι να κερδίσεις το Piece of Heart.",
-          "reward": "Piece of Heart",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",
           "step_target": 5000,
           "step_stages": [
@@ -2312,6 +2411,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "heart_19"
           ]
         }
       ]
@@ -2433,6 +2535,13 @@
       "verification_status": "SNES_1991_ITEM_CATALOG"
     },
     {
+      "id": "Fighter's Sword",
+      "name": "Fighter's Sword",
+      "category": "permanent",
+      "location": "Hyrule Castle",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
       "id": "Boomerang",
       "name": "Boomerang",
       "category": "permanent",
@@ -2519,15 +2628,15 @@
     {
       "id": "Master Sword",
       "name": "Master Sword",
-      "category": "consumable_or_dungeon_key",
-      "location": "Σχετικό event / dungeon",
+      "category": "progression_item",
+      "location": "Lost Woods — Pedestal of the Master Sword",
       "verification_status": "SNES_1991_ITEM_CATALOG"
     },
     {
       "id": "Fighter's Shield",
       "name": "Fighter's Shield",
-      "category": "consumable_or_dungeon_key",
-      "location": "Σχετικό event / dungeon",
+      "category": "permanent",
+      "location": "Hyrule Castle",
       "verification_status": "SNES_1991_ITEM_CATALOG"
     },
     {
@@ -2562,7 +2671,35 @@
       "id": "Tempered Sword",
       "name": "Tempered Sword",
       "category": "progression_item",
-      "location": "Story / side-quest event",
+      "location": "Blacksmiths — sword tempering",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Golden Sword",
+      "name": "Golden Sword",
+      "category": "progression_item",
+      "location": "Mysterious Pond — Pyramid of Power",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Red Shield",
+      "name": "Red Shield",
+      "category": "progression_item",
+      "location": "Waterfall of Wishing",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Mirror Shield",
+      "name": "Mirror Shield",
+      "category": "progression_item",
+      "location": "Turtle Rock",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Magical Boomerang",
+      "name": "Magical Boomerang",
+      "category": "progression_item",
+      "location": "Waterfall of Wishing",
       "verification_status": "SNES_1991_ITEM_CATALOG"
     },
     {
@@ -2585,6 +2722,34 @@
       "category": "rare_consumable",
       "location": "Hidden cave near the Ice Rod cave",
       "verification_status": "SNES_1991_RARE_BOTTLE_ITEM"
+    },
+    {
+      "id": "Blue Mail",
+      "name": "Blue Mail",
+      "category": "progression_item",
+      "location": "Ice Palace — Big Chest",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Red Mail",
+      "name": "Red Mail",
+      "category": "progression_item",
+      "location": "Ganon's Tower — Big Chest",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Silver Arrows",
+      "name": "Silver Arrows",
+      "category": "progression_item",
+      "location": "Mysterious Pond — Pyramid of Power",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Half Magic",
+      "name": "Half Magic",
+      "category": "progression_item",
+      "location": "Well south of the Blacksmith",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
     }
   ]
 }

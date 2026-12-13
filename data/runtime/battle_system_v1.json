@@ -179,6 +179,13 @@
           "penalty": 0,
           "role": "Χρήσιμο όπλο για την παγωμένη πανοπλία",
           "required": true
+        },
+        {
+          "id": "Ice Palace Big Key",
+          "name": "Big Key του Ice Palace",
+          "penalty": 0,
+          "role": "Απαραίτητο για την πρόσβαση στην αίθουσα του αρχηγού",
+          "required": true
         }
       ]
     },
@@ -219,6 +226,13 @@
           "penalty": 10,
           "role": "Απαραίτητο για τον αυθεντικό μηχανισμό του αρχηγού",
           "required": true
+        },
+        {
+          "id": "Turtle Rock Big Key",
+          "name": "Big Key του Turtle Rock",
+          "penalty": 0,
+          "role": "Απαραίτητο για την πρόσβαση στην αίθουσα του αρχηγού",
+          "required": true
         }
       ]
     },
@@ -235,6 +249,13 @@
           "name": "Αναβάθμιση σπαθιού",
           "penalty": 5,
           "role": "Προαιρετική ενίσχυση"
+        },
+        {
+          "id": "Ganon's Tower Big Key",
+          "name": "Big Key του Ganon's Tower",
+          "penalty": 0,
+          "role": "Απαραίτητο για την πρόσβαση στην κορυφή του πύργου",
+          "required": true
         }
       ]
     },

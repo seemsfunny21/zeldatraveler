@@ -36,7 +36,9 @@ try {
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const pageErrors = [];
+  const consoleErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
 
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
@@ -88,6 +90,13 @@ try {
     assert.ok((await inventoryAuditPage.locator('#itemDetailDescription').textContent()).includes(expectedText), key + ' opens its own description');
     await inventoryAuditPage.locator('#itemDetailClose').click();
   }
+  // Simulate chapter 1 completion so Lake Hylia is region-unlocked; this audit isolates item prerequisites.
+  await inventoryAuditPage.evaluate(() => {
+    completedChapters.add(1);
+    localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
+  });
+  // Pond of Happiness is reached by swimming: Flippers are a prerequisite too.
+  assert.equal(await inventoryAuditPage.evaluate(() => window.ZeldaTraveler.unlockItem("Zora's Flippers")), true, 'Flippers can be unlocked for the prerequisite audit');
   // Capacity upgrades must not appear before the matching base equipment is owned.
   const bombUpgradeBeforeBombs = await inventoryAuditPage.evaluate(() =>
     window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_bombs_50')
@@ -111,7 +120,22 @@ try {
   await inventoryAuditPage.close();
 
   // Exercise the first real story-reader interaction in a clean browser profile.
-  await page.waitForFunction(() => !!document.getElementById('storySceneTitle')?.textContent.trim());
+  try {
+    await page.waitForFunction(() => !!document.getElementById('storySceneTitle')?.textContent.trim(), { timeout: 30000 });
+  } catch (error) {
+    const runtime = await page.evaluate(() => ({
+      questCount: typeof QUESTS === 'undefined' ? 'undefined' : QUESTS.length,
+      sceneCount: typeof STORY_SCENES === 'undefined' ? 'undefined' : STORY_SCENES.length,
+      activeQuestIndex: typeof activeQuestIndex === 'undefined' ? 'undefined' : activeQuestIndex,
+      title: document.getElementById('storySceneTitle')?.textContent || '',
+      battleUrl: typeof BATTLE_DATA_URL === 'undefined' ? 'undefined' : BATTLE_DATA_URL,
+      storyUrl: typeof STORY_BOOK_URL === 'undefined' ? 'undefined' : STORY_BOOK_URL,
+      questUrl: typeof QUEST_INDEX_URL === 'undefined' ? 'undefined' : QUEST_INDEX_URL
+    }));
+    throw new Error('First story section did not render. Runtime: ' + JSON.stringify(runtime) +
+      '; pageErrors: ' + JSON.stringify(pageErrors) + '; consoleErrors: ' + JSON.stringify(consoleErrors) +
+      '; original: ' + error.message);
+  }
   const firstStoryTitle = await page.locator('#storySceneTitle').textContent();
   assert.ok(firstStoryTitle.trim(), 'the first story section renders a title');
   await page.waitForFunction(() => document.querySelectorAll('#dailyBonusMilestones .daily-bonus-milestone').length === 4, { timeout: 10000 });
@@ -236,7 +260,20 @@ try {
   await page.locator('#mapTravelConfirmation [data-map-location-choice]:not(:disabled)').first().click();
   assert.equal(await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').isDisabled(), false, 'a location action must be selected before moving');
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Hyrule Castle');
+  try {
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Hyrule Castle', { timeout: 10000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      currentAdventureLocation: typeof currentAdventureLocation === 'undefined' ? 'undefined' : currentAdventureLocation,
+      storedCurrentLocation: localStorage.getItem('zeldaTravelerCurrentLocation'),
+      worldTravelState: JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'),
+      selectedDestination: document.getElementById('worldTravelDestination')?.value || '',
+      destinationUnlocked: window.ZeldaWorldTravel?.isLocationUnlocked?.('Hyrule Castle'),
+      dialog: (() => { const node=document.getElementById('mapTravelConfirmation'); return node ? {open:node.open,destination:node.dataset.destination,selectionType:node.dataset.selectionType,selectionId:node.dataset.selectionId} : null; })(),
+      description: document.getElementById('worldTravelDescription')?.textContent || ''
+    }));
+    throw new Error('Hyrule Castle route did not start. Runtime: ' + JSON.stringify(diagnostic) + '; pageErrors: ' + JSON.stringify(pageErrors) + '; consoleErrors: ' + JSON.stringify(consoleErrors) + '; original: ' + error.message);
+  }
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
