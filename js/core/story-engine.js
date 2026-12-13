@@ -322,7 +322,8 @@
     return isEnd&&encounterReady&&choiceReady;
   }
   function canChooseStoryScene(state){
-    if(state?.recovery||state?.alreadyAdvancedToday)return false;
+    if(state?.recovery)return false;
+    if(state?.alreadyAdvancedToday&&!state?.isChapterEndScene)return false;
     return !state?.isChapterEndScene||(state?.bossEncounter?!!state?.bossDefeated:!!state?.stepsReady);
   }
   function getStoryAdvanceDecision(state){
