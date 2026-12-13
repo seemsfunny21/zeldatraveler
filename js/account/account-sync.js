@@ -451,7 +451,7 @@
 
   const STORAGE_KEY = "zeldaTravelerReaderPreferencesV1";
   const DEFAULTS = {
-    bold: false,
+    bold: true,
     italic: false,
     underline: false,
     size: "small",
