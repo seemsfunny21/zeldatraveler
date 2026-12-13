@@ -188,6 +188,8 @@
   };
   const normalizeZeldaItemId=value=>String(value||"").toLocaleLowerCase("en").replace(/[^a-z0-9]/g,"");
   const permanentItemProgressEvents=Object.freeze({
+    lamp:["lamp_obtained"],
+    bookofmudora:["book_of_mudora_used"],
     fightersword:["fighter_sword_obtained"],
     fightersshield:["fighter_shield_obtained"],
     boomerang:["boomerang_obtained"],
@@ -196,6 +198,15 @@
     icerod:["ice_rod_obtained"],
     bow:["bow_obtained"],
     mastersword:["master_sword_claimed","master_sword_obtained"],
+    powerglove:["power_glove_obtained"],
+    moonpearl:["moon_pearl_obtained"],
+    magichammer:["magic_hammer_obtained"],
+    titansmitt:["titans_mitt_obtained"],
+    hookshot:["hookshot_obtained"],
+    pegasusboots:["pegasus_boots_obtained"],
+    magicmirror:["magic_mirror_obtained","old_man_route_completed"],
+    shovel:["shovel_obtained","flute_boy_shovel_given"],
+    flute:["flute_obtained","flute_boy_event_completed"],
     temperedsword:["tempered_sword_obtained"],
     goldensword:["golden_sword_obtained"],
     redshield:["red_shield_obtained"],
