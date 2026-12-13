@@ -7,14 +7,57 @@
  const destinationCard=name=>Array.from(document.querySelectorAll("#worldTravelDestinations [data-world-destination]")).find(node=>node.dataset.worldDestination===name);
  const escapeText=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
  function activeWorld(){return image()?.dataset.world==="dark"?"dark":"light";}
+ // SPEC §4: fog of war. A region is revealed only when story progression has
+ // unlocked it; the Dark World map itself stays locked until a Dark World
+ // destination unlocks, so neither map can preview gated areas early.
+ const DARK_DESTINATIONS=["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Turtle Rock","Ganon's Tower","Skeleton Forest","Lake of Ill Omen","Ice Lake"];
+ function nodeUnlocked(node){
+  if(window.ZeldaWorldTravel&&typeof window.ZeldaWorldTravel.isLocationUnlocked==="function")return window.ZeldaWorldTravel.isLocationUnlocked(node.name);
+  const card=destinationCard(node.name);
+  return !!card&&!card.disabled;
+ }
+ function darkWorldUnlocked(){
+  if(activeWorld()==="dark"&&DARK_DESTINATIONS.some(name=>String(localStorage.getItem("zeldaTravelerCurrentLocation")||"")===name))return true;
+  return DARK_DESTINATIONS.some(name=>window.ZeldaWorldTravel?.isLocationUnlocked?.(name));
+ }
+ function fogCellOpacity(distance){
+  const d=Number(distance);
+  if(!Number.isFinite(d))return 0.88;
+  if(d<=12)return 0;
+  if(d>=26)return 0.88;
+  return Math.round((d-12)/14*0.88*100)/100;
+ }
+ function renderFog(points){
+  const root=viewport();
+  if(!root)return;
+  let fog=document.getElementById("worldMapFog");
+  if(!fog){
+   fog=document.createElement("div");
+   fog.id="worldMapFog";
+   fog.className="world-map-fog";
+   fog.setAttribute("aria-hidden","true");
+   root.appendChild(fog);
+  }
+  const cols=10,rows=8;
+  let html="";
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+   const cx=(col+0.5)*100/cols,cy=(row+0.5)*100/rows;
+   const nearest=points.length?Math.min(...points.map(([x,y])=>Math.hypot(cx-x,(cy-y)*0.82))):Infinity;
+   const opacity=fogCellOpacity(nearest);
+   if(opacity>0)html+='<span class="world-map-fog-cell" style="left:'+(col*100/cols)+'%;top:'+(row*100/rows)+'%;opacity:'+opacity+'"></span>';
+  }
+  fog.innerHTML=html;
+ }
  function syncMapToggle(){
   const button=mapToggle();
   if(!button)return;
   const world=activeWorld();
+  const darkLocked=!darkWorldUnlocked();
   button.dataset.world=world;
+  button.disabled=darkLocked&&world!=="dark";
   button.setAttribute("aria-pressed",world==="dark"?"true":"false");
-  button.textContent=world==="dark"?"Σκοτεινός χάρτης":"Φωτεινός χάρτης";
-  button.setAttribute("aria-label","Εμφανίζεται ο "+(world==="dark"?"Σκοτεινός":"Φωτεινός")+" χάρτης. Πάτησε για εναλλαγή.");
+  button.textContent=world==="dark"?"Σκοτεινός χάρτης":darkLocked?"Φωτεινός χάρτης 🔒":"Φωτεινός χάρτης";
+  button.setAttribute("aria-label",darkLocked&&world!=="dark"?"Ο Σκοτεινός χάρτης θα ξεκλειδώσει όταν η ιστορία οδηγήσει τον Link στον Σκοτεινό Κόσμο.":"Εμφανίζεται ο "+(world==="dark"?"Σκοτεινός":"Φωτεινός")+" χάρτης. Πάτησε για εναλλαγή.");
  }
  function setActiveWorld(world){
   const img=image();
@@ -39,10 +82,15 @@
   }
   const world=activeWorld();
   const current=String(document.getElementById("mapPositionStatus")?.textContent||"");
-  const nodes=(data.nodes||[]).filter(node=>node.world===world&&destinationCard(node.name));
+  const nodes=(data.nodes||[]).filter(node=>node.world===world&&destinationCard(node.name)&&nodeUnlocked(node));
+  renderFog(nodes.map(node=>{
+   const [rawX,rawY]=node.point;
+   return world==="dark"?[rawX*1.1-5,rawY*1.21-10.5]:[rawX,rawY];
+  }));
+  syncMapToggle();
   layer.innerHTML=nodes.map(node=>{
    const card=destinationCard(node.name);
-   if(!card||card.disabled)return "";
+   if(!card)return "";
    const [rawX,rawY]=node.point;
    // The Dark World image is square and is cropped/zoomed to match the Light World frame.
    // Keep region anchors registered to that same visible artwork.
@@ -58,6 +106,7 @@
   getPoint(name){const node=(data?.nodes||[]).find(item=>item.name===String(name||"")&&item.world===activeWorld());return node?node.point.slice():null;},
   getNode(name){const node=(data?.nodes||[]).find(item=>item.name===String(name||"")&&item.world===activeWorld());return node?JSON.parse(JSON.stringify(node)):null;},
   list(){return JSON.parse(JSON.stringify(data?.nodes||[]));},
+  fogCellOpacity,darkWorldUnlocked,
   render:renderAnchors
  };
  function openTravelConfirmation(destination){
@@ -142,7 +191,7 @@
  }
  document.addEventListener("click",event=>{
   const toggle=event.target.closest("#worldMapToggle");
-  if(toggle){setActiveWorld(activeWorld()==="dark"?"light":"dark");return;}
+  if(toggle){if(activeWorld()!=="dark"&&!darkWorldUnlocked())return;setActiveWorld(activeWorld()==="dark"?"light":"dark");return;}
   const anchor=event.target.closest("[data-map-anchor]");
   if(!anchor)return;
   const card=destinationCard(anchor.dataset.mapAnchor);
@@ -156,7 +205,7 @@
  const mapImage=image();
  if(mapImage)new MutationObserver(()=>{syncMapToggle();renderAnchors();}).observe(mapImage,{attributes:true,attributeFilter:["data-world","src"]});
  syncMapToggle();
- fetch("./data/runtime/world_map_nodes_v1.json?v=2").then(response=>{if(!response.ok)throw new Error("world map anchors");return response.json();}).then(value=>{
+ fetch("./data/runtime/world_map_nodes_v1.json?v=3").then(response=>{if(!response.ok)throw new Error("world map anchors");return response.json();}).then(value=>{
   data=value;
   window.ZeldaWorldMapNodes.status=data.status;
   renderAnchors();

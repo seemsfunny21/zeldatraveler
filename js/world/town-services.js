@@ -22,7 +22,13 @@
   return (shopData?.shops||[]).filter(shop=>shop.locations.includes(location)).filter(shop=>shop.world===world).filter(shop=>Array.isArray(shop.wares)&&shop.wares.length>0);
  }
  function canBuy(ware){
-  if(Number(battleState.rupees||0)<ware.price)return "Δεν έχεις αρκετά Rupees.";
+  const price=Math.floor(Number(ware.price));
+  if(!Number.isFinite(price)||price<=0)return "Μη έγκυρη τιμή.";
+  if(Math.floor(Number(battleState.rupees||0))<price)return "Δεν έχεις αρκετά Rupees.";
+  // SPEC §7: no item/upgrade before its prerequisites (arrows need the Bow,
+  // Red Shield needs Fighter's Shield, Super Bomb needs Bombs).
+  if(ware.arrows&&!unlockedItemNames.has("Bow"))return "Χρειάζεσαι πρώτα το Τόξο.";
+  if(ware.requiresItems?.some(item=>!unlockedItemNames.has(item)))return "Λείπει απαραίτητο αντικείμενο: "+ware.requiresItems.filter(item=>!unlockedItemNames.has(item)).join(", ")+".";
   if(ware.bottle&&emptyBottles()<1)return "Χρειάζεσαι άδειο μπουκάλι.";
   if(ware.bombs&&Number(battleState.bombs||0)+ware.bombs>Number(battleState.maxBombs||10))return "Δεν υπάρχει αρκετός χώρος για τις βόμβες.";
   if(ware.arrows&&Number(battleState.arrows||0)+ware.arrows>Number(battleState.maxArrows||30))return "Έχεις φτάσει το όριο των βελών.";
@@ -39,20 +45,26 @@
   else{localStorage.setItem("zeldaTravelerBattleState",JSON.stringify(battleState));queueGameStateSave?.();}
   if(typeof renderInventory==="function")renderInventory();
  }
+ let buying=false;
  function buy(shopId,wareId){
+  if(buying)return;
   const shop=shopsForLocation().find(item=>item.id===shopId),ware=shop?.wares.find(item=>item.id===wareId);
   if(!ware)return;
   const blocked=canBuy(ware);
   if(blocked){message=blocked;render();return;}
-  battleState.rupees=Math.max(0,Number(battleState.rupees||0)-ware.price);
+  buying=true;
+  try{
+  const price=Math.floor(Number(ware.price));
+  battleState.rupees=Math.max(0,Math.floor(Number(battleState.rupees||0))-price);
   if(ware.potion)battleState.potions[ware.potion]=(Number(battleState.potions[ware.potion])||0)+1;
   if(ware.bombs){battleState.bombs=Math.min(Number(battleState.maxBombs||10),(Number(battleState.bombs)||0)+ware.bombs);unlockedItemNames.add("Bombs");localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));window.ZeldaDailyBonus?.refreshPendingRewards?.();}
   if(ware.arrows){battleState.arrows=Math.min(Number(battleState.maxArrows||30),(Number(battleState.arrows)||0)+ware.arrows);if(unlockedItemNames.has("Bow"))window.ZeldaDailyBonus?.refreshPendingRewards?.();}
   if(ware.bee)battleState.bees=Math.min(4,(Number(battleState.bees)||0)+ware.bee);
-  if(ware.unlock)unlockedItemNames.add(ware.unlock);
+  if(ware.unlock){unlockedItemNames.add(ware.unlock);localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));}
   if(ware.id==="heart")battleState.hearts=Math.min(Number(battleState.maxHearts)||20,(Number(battleState.hearts)||0)+1);
-  message="Αγοράστηκε: "+ware.name+". Αφαιρέθηκαν "+ware.price+" Rupees.";
+  message="Αγοράστηκε: "+ware.name+". Αφαιρέθηκαν "+price+" Rupees.";
   save();render();
+  }finally{buying=false;}
  }
  function usePotion(type){
   const qty=Number(battleState.potions?.[type]||0);
@@ -83,7 +95,7 @@
   panel.querySelectorAll("[data-buy-ware]").forEach(button=>button.addEventListener("click",()=>buy(button.dataset.buyShop,button.dataset.buyWare)));
   panel.querySelectorAll("[data-use-potion]").forEach(button=>button.addEventListener("click",()=>usePotion(button.dataset.usePotion)));
  }
- fetch("./data/runtime/shop_catalog_v1.json?v=3").then(r=>{if(!r.ok)throw new Error("shop catalog");return r.json();}).then(data=>{shopData=data;render();}).catch(error=>{console.warn("Zelda shops unavailable",error);if(panel)panel.innerHTML='<p class="town-services-muted">Τα καταστήματα δεν φόρτωσαν. Δοκίμασε ξανά αργότερα.</p>';});
+ fetch("./data/runtime/shop_catalog_v1.json?v=4").then(r=>{if(!r.ok)throw new Error("shop catalog");return r.json();}).then(data=>{shopData=data;render();}).catch(error=>{console.warn("Zelda shops unavailable",error);if(panel)panel.innerHTML='<p class="town-services-muted">Τα καταστήματα δεν φόρτωσαν. Δοκίμασε ξανά αργότερα.</p>';});
 window.ZeldaShops={render,getEmptyBottles:emptyBottles,getForLocation(location,world){
     const name=String(location||locationNow()).trim(),realm=world||currentWorld();
     return (shopData?.shops||[]).filter(shop=>shop.world===realm&&shop.locations.includes(name)).map(shop=>({id:shop.id,name:shop.name,wares:shop.wares.map(ware=>({id:ware.id,name:ware.name,price:ware.price,description:ware.description}))}));

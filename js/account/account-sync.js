@@ -100,31 +100,38 @@
       // story section first and only the surplus explores the side quest,
       // unless the player explicitly bound this section's pending choice to
       // that side quest (then the detour is the chosen route forward).
-      const allocateToSideQuest=(sideQuest,remaining)=>{
+      const allocateToSideQuest=(sideQuest,remaining,date)=>{
         const key=sideQuestProgressKey(activeSideQuestType,activeSideQuestId);
         const plan=getSideQuestTravelPlan(sideQuest);
         const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
         const travelTarget=Math.max(0,Number(travel.required)||0);
-        let consumed=0;
-        if(Number(travel.progress||0)<travelTarget&&remaining>0){
-          const travelAmount=Math.min(remaining,travelTarget-Number(travel.progress||0));
+        // SPEC §9 consistency incentive: exploration credit only. Real steps
+        // are consumed once (ceil of credit used); the bonus never inflates
+        // the main story or the 360,000 real-step campaign total.
+        const percent=Math.max(0,Math.min(30,Number(window.ZeldaDailyBonus?.getIncentivePercent?.(date))||0));
+        const realRemaining=Math.max(0,Math.floor(Number(remaining)||0));
+        let pool=realRemaining+Math.floor(realRemaining*percent/100);
+        let creditUsed=0;
+        if(Number(travel.progress||0)<travelTarget&&pool>0){
+          const travelAmount=Math.min(pool,travelTarget-Number(travel.progress||0));
           travel.progress=Number(travel.progress||0)+travelAmount;
           sideQuestTravelProgressById[key]=travel;
-          remaining-=travelAmount;consumed+=travelAmount;
+          pool-=travelAmount;creditUsed+=travelAmount;
           localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
         }
         const target=getSideQuestTarget(sideQuest,travelTarget);
         const progress=Math.max(0,Number(sideQuestProgressById[key])||0);
         const available=Math.max(0,target-progress);
-        if(remaining>0&&available>0){
-          const amount=Math.min(remaining,available);
+        if(pool>0&&available>0){
+          const amount=Math.min(pool,available);
           sideQuestProgressById[key]=progress+amount;
-          consumed+=amount;remaining-=amount;
+          creditUsed+=amount;pool-=amount;
           localStorage.setItem("zeldaTravelerSideQuestProgress",JSON.stringify(sideQuestProgressById));
         }
+        const consumed=Math.min(realRemaining,Math.ceil(creditUsed/(1+percent/100)));
         const complete=(Number(sideQuestProgressById[key])||0)>=target &&
           Number(sideQuestTravelProgressById[key]?.progress||0)>=travelTarget;
-        return {consumed,remaining,complete};
+        return {consumed,remaining:realRemaining-consumed,complete};
       };
       for(const row of rows){
         const date=String(row.activity_date);
@@ -163,7 +170,7 @@
           // today, waiting at a gate, final scene, or the chosen detour):
           // they become optional exploration instead of being discarded.
           if(appliedToday===0&&zeldaStoryAdvancedByDate[date]!==true)zeldaSideQuestOnlyDates[date]=true;
-          const result=allocateToSideQuest(sideQuest,remaining);
+          const result=allocateToSideQuest(sideQuest,remaining,date);
           appliedToday+=result.consumed;remaining=result.remaining;
           zeldaAppliedByDate[date]=result.complete?total:Math.min(total,appliedToday);
           persistZeldaActivityLedgers();queueGameStateSave();renderMissions();
@@ -188,7 +195,7 @@
         // (it still counts in the campaign total and daily bonus).
         let sideComplete=false;
         if(sideQuest&&remaining>0){
-          const result=allocateToSideQuest(sideQuest,remaining);
+          const result=allocateToSideQuest(sideQuest,remaining,date);
           appliedToday+=result.consumed;remaining=result.remaining;sideComplete=result.complete;
           renderMissions();
         }

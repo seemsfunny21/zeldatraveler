@@ -515,18 +515,15 @@
     } else {
       message.classList.remove("visible");
     }
-    document.getElementById("bossFairyMinus").disabled=battleState.fairies<=0;
-    document.getElementById("bossFairyPlus").disabled=battleState.fairies>=4;
+    document.getElementById("bossFairyMinus").disabled=true;
+    document.getElementById("bossFairyPlus").disabled=true;
   }
   function refreshBossChance(){
     if(activeBoss) renderBossPanel();
   }
 
-  document.getElementById("bossCurrentHearts").addEventListener("change",e=>{
-    battleState.hearts=Math.max(1,Math.min(20,Number(e.target.value)||1));saveBattleState();renderBossPanel();
-  });
-  document.getElementById("bossFairyPlus").addEventListener("click",()=>{battleState.fairies=Math.min(4,battleState.fairies+1);saveBattleState();renderBossPanel();});
-  document.getElementById("bossFairyMinus").addEventListener("click",()=>{battleState.fairies=Math.max(0,battleState.fairies-1);saveBattleState();renderBossPanel();});
+  // Hearts and fairies are earned in the adventure; the boss panel only
+  // displays them (no free +/- editing that would bypass progression).
   document.getElementById("bossUseFairy").addEventListener("change",renderBossPanel);
   // Boss equipment is read-only here. Items are earned through completed story or side quests.
   document.getElementById("bossPrepareBtn").addEventListener("click",()=>{

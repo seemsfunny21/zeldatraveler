@@ -159,7 +159,12 @@
           "name": "Fighter's Shield",
           "price": 50,
           "description": "Αγορά ασπίδας, μόνο αν δεν έχεις ήδη ασπίδα ίσης ή ανώτερης βαθμίδας.",
-          "unlock": "Fighter's Shield"
+          "unlock": "Fighter's Shield",
+          "requiresNot": [
+            "Fighter's Shield",
+            "Red Shield",
+            "Mirror Shield"
+          ]
         },
         {
           "id": "bombs_10",
@@ -224,7 +229,12 @@
           "name": "Fighter's Shield",
           "price": 50,
           "description": "Αγορά ασπίδας, μόνο αν δεν έχεις ήδη ασπίδα ίσης ή ανώτερης βαθμίδας.",
-          "unlock": "Fighter's Shield"
+          "unlock": "Fighter's Shield",
+          "requiresNot": [
+            "Fighter's Shield",
+            "Red Shield",
+            "Mirror Shield"
+          ]
         },
         {
           "id": "bombs_10",
@@ -257,7 +267,12 @@
           "name": "Fighter's Shield",
           "price": 50,
           "description": "Αγορά ασπίδας, μόνο αν δεν έχεις ήδη ασπίδα ίσης ή ανώτερης βαθμίδας.",
-          "unlock": "Fighter's Shield"
+          "unlock": "Fighter's Shield",
+          "requiresNot": [
+            "Fighter's Shield",
+            "Red Shield",
+            "Mirror Shield"
+          ]
         },
         {
           "id": "bombs_10",
@@ -287,6 +302,9 @@
           "requiresNot": [
             "Red Shield",
             "Mirror Shield"
+          ],
+          "requiresItems": [
+            "Fighter's Shield"
           ]
         },
         {
@@ -328,7 +346,12 @@
           "name": "Fighter's Shield",
           "price": 50,
           "description": "Αγορά ασπίδας, μόνο αν δεν έχεις ήδη ασπίδα ίσης ή ανώτερης βαθμίδας.",
-          "unlock": "Fighter's Shield"
+          "unlock": "Fighter's Shield",
+          "requiresNot": [
+            "Fighter's Shield",
+            "Red Shield",
+            "Mirror Shield"
+          ]
         },
         {
           "id": "bombs_10",
@@ -366,6 +389,9 @@
           "requiresChapters": [
             11,
             12
+          ],
+          "requiresItems": [
+            "Bombs"
           ]
         }
       ]
