@@ -13,8 +13,8 @@ test('real map follows approved sample layout exactly, in order',()=>{
   assert.match(map,/🏪 Καταστήματα/);
   assert.doesNotMatch(map,/id="mapDarkBtn"/);
   assert.match(map,/<dialog id="townServicesPanel"[^>]*style-01/);
-  assert.match(map,/real-map-hud style-01/);
-  assert.equal((map.match(/real-map-progress-frame campaign-progress style-01/g)||[]).length,2);
+  assert.doesNotMatch(map,/real-map-hud/);
+  assert.equal((map.match(/real-map-progress-frame campaign-progress"/g)||[]).length,2);
   assert.match(map,/ΕΞΤΡΑ ΒΗΜΑΤΑ/);
   assert.doesNotMatch(map,/μετακινείται από|Πάτησε μια τοποθεσία|map-explorer-hint/);
 });
@@ -55,13 +55,13 @@ test('only map changed: other sections and ADMIN sample remain',()=>{
   assert.match(html,/id="tab-items"/);
   assert.match(html,/id="tab-missions"/);
   assert.match(html,/id="tab-settings"/);
-  assert.match(html,/20261213-hud-shop/);
+  assert.match(html,/20261213-hud-revert/);
   assert.doesNotMatch(html,/20261213-menu-sample/);
 });
 
 test('updates reach the phone: no HTTP-cache stale shell',()=>{
   const sw=read('sw.js');
-  assert.match(sw,/CACHE_VERSION = '20261213-hud-shop'/);
+  assert.match(sw,/CACHE_VERSION = '20261213-hud-revert'/);
   assert.match(sw,/fetch\(request, \{ cache: 'no-store' \}\)/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);

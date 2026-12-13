@@ -13,13 +13,13 @@
 <meta property="og:description" content="Μια ελληνική περιπέτεια βημάτων και ιστορίας: περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
 <meta property="og:image" content="./images/start.jpg" />
 
-<link rel="stylesheet" href="./css/core/style.css?v=20261213-hud-shop" />
+<link rel="stylesheet" href="./css/core/style.css?v=20261213-hud-revert" />
 
-  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-hud-shop">
-  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-hud-shop">
-  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-hud-shop">
-  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-hud-shop">
-  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-hud-shop">
+  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-hud-revert">
+  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-hud-revert">
+  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-hud-revert">
+  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-hud-revert">
+  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-hud-revert">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
@@ -85,13 +85,11 @@
   <main class="parchment-panel">
   <div class="tab-view map-home-panel" id="tab-map">
   <div class="map-position-status" id="mapPositionStatus" role="status" aria-live="polite" hidden>Ο Link ξεκινά την περιπέτειά του από το σπίτι του.</div>
-  <section class="real-map-hud style-01" aria-label="Καρδιές και προμήθειες Link">
-    <div class="real-map-head">
-      <span class="real-map-hearts20" id="mapHearts20" aria-label="Καρδιές Link"></span>
-      <span class="real-map-rupees" id="mapRupees">🪙 0</span>
-    </div>
-    <div class="real-map-collectibles" id="mapCollectibles" aria-label="Συλλεκτικά Link"></div>
-  </section>
+  <div class="real-map-head">
+    <span class="real-map-hearts20" id="mapHearts20" aria-label="Καρδιές Link"></span>
+    <span class="real-map-rupees" id="mapRupees">🪙 0</span>
+  </div>
+  <div class="real-map-collectibles" id="mapCollectibles" aria-label="Συλλεκτικά Link"></div>
   <button type="button" id="worldMapToggle" class="real-map-title style-01" data-world="light" aria-pressed="false" aria-label="Εναλλαγή χάρτη">Φωτεινός χάρτης</button>
   <section class="world-travel-panel" id="worldTravelPanel">
     <p id="worldTravelDescription" hidden>Επίλεξε μια περιοχή που έχει ξεκλειδώσει ο Link μέσα από την πρόοδό του στην ιστορία.</p>
@@ -140,17 +138,17 @@
       </div>
     </div>
   </section>
-  <button type="button" id="mapShopsBtn" class="real-map-shops-btn style-01" aria-haspopup="dialog">🏪 Καταστήματα</button>
+  <button type="button" id="mapShopsBtn" class="real-map-shops-btn" aria-haspopup="dialog">🏪 Καταστήματα</button>
   <dialog id="townServicesPanel" class="town-services-panel town-services-dialog style-01" aria-live="polite" aria-label="Καταστήματα περιοχής">
     <button type="button" class="town-services-close" id="townServicesCloseBtn" aria-label="Κλείσιμο καταστημάτων">×</button>
     <div id="townServicesContent"></div>
   </dialog>
-  <section class="real-map-progress-frame campaign-progress style-01" aria-label="Συνολική πρόοδος περιπέτειας">
+  <section class="real-map-progress-frame campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
     <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span id="campaignStepsTotal">0 / 360.000</span></div>
     <div class="campaign-progress-track"><span id="campaignProgressFill"></span></div>
     <div class="campaign-progress-foot"><span id="campaignDayLabel">Ημέρες περιπέτειας: 0 / 30</span><span>Κεφάλαιο <span id="stageDisplay">01</span></span></div>
   </section>
-  <section class="real-map-progress-frame campaign-progress style-01" aria-label="Πρόοδος ημέρας">
+  <section class="real-map-progress-frame campaign-progress" aria-label="Πρόοδος ημέρας">
     <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ</strong><span id="todayStepsTotal">0 / 5.000</span></div>
     <div class="campaign-progress-track"><span id="todayStepsProgressFill"></span></div>
     <div class="campaign-progress-foot"><span><span id="stepsDisplay">—</span> βήματα σήμερα</span><span id="activitySyncStatus">Αναμονή σύνδεσης Activity</span></div>
@@ -162,12 +160,12 @@
       <div class="daily-bonus-extra-track"><span id="dailyBonusExtraFill"></span></div>
     </div>
     <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
-    <div class="dark-path-offer style-01" id="darkPathOffer" hidden>
+    <div class="dark-path-offer" id="darkPathOffer" hidden>
       <div class="dark-path-copy"><strong>🌑 Σκοτεινό μονοπάτι</strong><p id="darkPathOfferText">Έφτασες τα 500 επιπλέον βήματα. Μπες όταν θέλεις εσύ.</p><small>Ξεκλειδώνει στα +500 έξτρα βήματα· μπαίνεις μόνο όταν πατήσεις εσύ.</small></div>
       <button type="button" id="darkPathEnterBtn">ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ</button>
     </div>
     <p class="dark-path-result" id="darkPathResult" hidden></p>
-    <div class="dark-path-npc-offer style-01" id="darkPathNpcOffer" hidden>
+    <div class="dark-path-npc-offer" id="darkPathNpcOffer" hidden>
       <strong>Αποστολή από έναν ταξιδιώτη</strong>
       <p id="darkPathNpcText"></p>
       <button type="button" id="darkPathNpcAcceptBtn">ΑΠΟΔΟΧΗ ΑΠΟΣΤΟΛΗΣ</button>
@@ -682,7 +680,8 @@
           <h4 class="admin-window-label">10 · ΧΑΡΤΗΣ · FOG OF WAR ΚΑΙ ΠΡΟΟΔΟΣ</h4>
           <div class="admin-window-frame">
             <div class="quest-banner map-position-status">Ο Link βρίσκεται: Kakariko Village</div>
-            <section class="real-map-hud style-01" aria-label="Καρδιές και προμήθειες Link (δείγμα)">
+            <p class="admin-note">Πρόταση HUD — μόνο δείγμα ΑΔΜΙΝ, όχι στο πραγματικό παιχνίδι.</p>
+            <section class="real-map-hud style-01" aria-label="Καρδιές και προμήθειες Link (πρόταση δείγματος)">
               <div class="real-map-head"><span class="real-map-hearts20" aria-label="Καρδιές: 7 από 20"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span></span><span class="real-map-rupees">🪙 320</span></div>
               <div class="real-map-collectibles"><span><img loading="lazy" src="./images/items/arrows.svg" alt="">Βέλη <b>18/30</b></span><span><img loading="lazy" src="./images/items/bombs.svg" alt="">Βόμβες <b>6/20</b></span><span><img loading="lazy" src="./images/items/magic-powder.svg" alt="">Μαγεία <b>80/100</b></span><span><img loading="lazy" src="./images/items/bottle.svg" alt="">Μπουκάλια <b>2/4</b></span><span><img loading="lazy" src="./images/items/fairy.svg" alt="">Fairies <b>1</b></span></div>
             </section>
@@ -693,7 +692,7 @@
               <div class="link-marker admin-link-marker" aria-label="Η θέση του Link στον χάρτη"><img class="world-map-link-marker link-marker-sprite" src="./gifs/linkrunningtransparent.gif" alt="" aria-hidden="true" loading="lazy"></div>
             </div>
             <button type="button" class="real-map-shops-btn style-01" data-admin-demo="map-shops">🏪 Καταστήματα</button>
-            <section class="campaign-progress style-01" aria-label="Συνολική πρόοδος περιπέτειας">
+            <section class="campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
               <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span>84.500 / 360.000</span></div>
               <div class="campaign-progress-track"><span class="admin-fill-23"></span></div>
               <div class="campaign-progress-day">
@@ -847,16 +846,16 @@
                 <p>Κατάστημα Kakariko — φίλτρα, βόμβες, βέλη<br>Κατάστημα χωριού — ασπίδες και προμήθειες</p>
                 <small>Ανοίγει pop-up με το μαγαζί της περιοχής για αγορά. Αν δεν υπάρχει μαγαζί εκεί που βρίσκεσαι, θα γράφει: «Στην περιοχή δεν υπάρχει κάποιο κατάστημα».</small>
               </div>
-              <div class="menu-sample-progress-frame style-01">
+              <div class="menu-sample-progress-frame">
                 <div class="menu-sample-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span>84.500 / 360.000</span></div>
                 <span class="menu-sample-track"><span class="menu-sample-fill menu-sample-fill-23"></span></span>
                 <small>Ημέρες περιπέτειας: 9 / 30 · Κεφάλαιο 03</small>
               </div>
-              <div class="menu-sample-progress-frame style-01">
+              <div class="menu-sample-progress-frame">
                 <div class="menu-sample-progress-head"><strong>ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ</strong><span>3.250 / 5.000</span></div>
                 <span class="menu-sample-track"><span class="menu-sample-fill"></span></span>
               </div>
-              <div class="menu-sample-progress-frame style-01">
+              <div class="menu-sample-progress-frame">
                 <div class="menu-sample-progress-head"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ</strong><span>1.250 / 2.000</span></div>
                 <div class="menu-sample-rewards">
                   <span class="is-won"><b>500</b>Σκοτεινό μονοπάτι ✓</span>
@@ -871,7 +870,7 @@
                   <small>Δείγμα παραθύρου: η αμοιβή δίνεται αυτόματα και το παράθυρο σε ενημερώνει τι βρήκες/κέρδισες.</small>
                 </div>
               </div>
-              <div class="menu-sample-progress-frame style-01">
+              <div class="menu-sample-progress-frame">
                 <div class="menu-sample-progress-head"><strong>ΑΝΑΒΑΘΜΙΣΕΙΣ ΕΞΟΠΛΙΣΜΟΥ</strong></div>
                 <p class="menu-sample-upgrades">Σπαθί: Master Sword · Ασπίδα: Red Shield · Πανοπλία: Blue Mail<br>Βόμβες 6 · Βέλη 18 · Μαγεία 80/100</p>
               </div>
@@ -1028,19 +1027,19 @@
 </div>
 
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
-<script src="./js/core/activity-steps.js?v=20261213-hud-shop"></script>
-<script src="./js/core/story-engine.js?v=20261213-hud-shop"></script>
-<script src="./js/account/account-sync.js?v=20261213-hud-shop"></script>
-<script src="./js/core/game-state.js?v=20261213-hud-shop"></script>
-<script src="./js/inventory/quests-inventory.js?v=20261213-hud-shop"></script>
-<script src="./js/inventory/equipment-system.js?v=20261213-hud-shop"></script>
-<script src="./js/features/daily-bonus.js?v=20261213-hud-shop"></script>
-<script src="./js/world/town-services.js?v=20261213-hud-shop"></script>
-<script src="./js/world/world-travel.js?v=20261213-hud-shop"></script>
-<script src="./js/world/world-map-nodes.js?v=20261213-hud-shop"></script>
+<script src="./js/core/activity-steps.js?v=20261213-hud-revert"></script>
+<script src="./js/core/story-engine.js?v=20261213-hud-revert"></script>
+<script src="./js/account/account-sync.js?v=20261213-hud-revert"></script>
+<script src="./js/core/game-state.js?v=20261213-hud-revert"></script>
+<script src="./js/inventory/quests-inventory.js?v=20261213-hud-revert"></script>
+<script src="./js/inventory/equipment-system.js?v=20261213-hud-revert"></script>
+<script src="./js/features/daily-bonus.js?v=20261213-hud-revert"></script>
+<script src="./js/world/town-services.js?v=20261213-hud-revert"></script>
+<script src="./js/world/world-travel.js?v=20261213-hud-revert"></script>
+<script src="./js/world/world-map-nodes.js?v=20261213-hud-revert"></script>
 
-<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-hud-shop"></script>
-<script src="./js/account/account-dialogs.js?v=20261213-hud-shop"></script>
+<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-hud-revert"></script>
+<script src="./js/account/account-dialogs.js?v=20261213-hud-revert"></script>
 
 <div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
   <section class="item-detail-panel">
@@ -1052,9 +1051,9 @@
     </div>
   </section>
 </div>
-<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-hud-shop"></script>
-<script src="./js/features/sidequest-reminders.js?v=20261213-hud-shop"></script>
-<script src="./js/interface/style-preview.js?v=20261213-hud-shop"></script>
+<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-hud-revert"></script>
+<script src="./js/features/sidequest-reminders.js?v=20261213-hud-revert"></script>
+<script src="./js/interface/style-preview.js?v=20261213-hud-revert"></script>
 
   <dialog class="enemy-popup boss-popup style-01" id="bossEncounterPopup" aria-labelledby="bossPopupTitle">
     <button type="button" class="enemy-popup-close" id="bossPopupCloseBtn" aria-label="Κλείσιμο, προετοιμασία">×</button>

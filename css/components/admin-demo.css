@@ -123,3 +123,9 @@ body.admin-popup-open{overflow:hidden}
 .menu-sample-mission.is-available small{color:#ffd859}
 .menu-sample-mission.is-locked{opacity:.55;filter:grayscale(.5)}
 .menu-sample-actions-note{margin:0;padding:12px;border:1px dashed #c9a227;border-radius:10px;background:#08170e;line-height:1.55;color:#e8d9ae}
+
+/* Alternative HUD proposal — ADMIN sample only, not the real game. */
+.admin-window-frame .real-map-hud{display:flex;flex-direction:column;gap:10px;width:100%;box-sizing:border-box;padding:13px 14px}
+.admin-window-frame .real-map-hearts20{grid-template-columns:repeat(10,auto);gap:2px 3px;font-size:23px;line-height:1.1}
+.admin-window-frame .real-map-collectibles span{padding:7px 12px;font-size:14px}
+.admin-window-frame .real-map-collectibles img{width:23px;height:23px}
