@@ -2041,3 +2041,12 @@ test('active Side Quest, travel progress and pending story branch are all includ
   assert.match(restore,/sideQuestTravelProgressById\\s*=\\s*state\\.sideQuestTravelProgressById/);
   assert.match(restore,/storyChoiceSelections\\s*=\\s*state\\.storyChoiceSelections/);
 });
+
+
+test('newly captured game states use the current schema 12 and skip legacy migration',()=>{
+  const game=read('js/core/game-state.js');
+  const capture=game.slice(game.indexOf('function captureZeldaGameState'),game.indexOf('function migrateZeldaChapterProgress'));
+  assert.match(capture,/schemaVersion:\\s*12/);
+  const migration=game.slice(game.indexOf('function migrateZeldaChapterProgress'),game.indexOf('function writeZeldaGameState'));
+  assert.match(migration,/if\\(version>=12\\)return state/);
+});
