@@ -1882,3 +1882,22 @@ test('Ether, Quake and Silver Arrows story choices match their canonical checkli
   assert.equal(silver.requires_event,'super_bomb_delivered');
   assert.match(story,/"14\.3:1":\{location:"Dark World",requires_items:\["Bow","Super Bomb"\],requires_event:"super_bomb_delivered"/);
 });
+
+test('Ice Lake Side Quest does not promise an unconfigured reward and keeps the existing heart collectible separate',()=>{
+  const story=read('story/a_link_to_the_past.txt');
+  const engine=read('js/core/story-engine.js');
+  const data=json('data/runtime/quest_index_v2.json');
+  function findById(node,id){
+    if(!node||typeof node!=='object')return null;
+    if(Array.isArray(node)){for(const value of node){const found=findById(value,id);if(found)return found;}return null;}
+    if(node.id===id)return node;
+    for(const value of Object.values(node)){const found=findById(value,id);if(found)return found;}
+    return null;
+  }
+  const heart=findById(data,'heart_13');
+  assert.match(story,/Ερεύνησε τις παγωμένες όχθες του νησιού πριν από την είσοδο στο παλάτι \(Side Quest\)/);
+  assert.doesNotMatch(story,/Ερεύνησε τις παγωμένες όχθες του νησιού για κρυμμένες ρουπίες ή αντικείμενα/);
+  assert.match(engine,/"11\.1:2":\{location:"Ice Lake",rewards:\[\]\}/);
+  assert.equal(heart.reward,'Piece of Heart');
+  assert.deepEqual(heart.requires_items,['Magic Mirror']);
+});
