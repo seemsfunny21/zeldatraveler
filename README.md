@@ -40,12 +40,11 @@ and pull request to `main` (`.github/workflows/validate.yml`).
 
 ## Fan project disclaimer
 
-This is an unofficial, non-commercial fan project. It is not affiliated
-with, endorsed by, or connected to Nintendo. *The Legend of Zelda* and
-*A Link to the Past* are trademarks of Nintendo. No license has been chosen
-for this repository yet; until the owner decides, all rights are reserved.
-Game artwork, names and maps evoke Nintendo properties and are included for
-personal, non-commercial fan use only — do not redistribute commercially.
-License options for the owner to consider for original code/text only:
-MIT (permissive) or CC BY-NC-SA 4.0 (non-commercial share-alike); neither
-would license Nintendo assets.
+This is an unofficial fan project for personal, non-commercial use by a
+small private group of 5-8 people only. It is not affiliated with, endorsed
+by, or connected to Nintendo. *The Legend of Zelda* and *A Link to the Past*
+are trademarks of Nintendo; all Zelda/Nintendo names, artwork, maps and
+other third-party assets remain the rights of their respective owners and
+are not licensed by this repository. No commercial distribution is allowed.
+For the owner's original code and text, all rights are reserved (see
+`LICENSE`); no permission is granted for wider use or redistribution.
