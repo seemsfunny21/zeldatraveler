@@ -134,6 +134,21 @@
     if(!pendingStoryChoice)return;
     const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
     closeStoryChoiceDialog();
+    if(selectedOption?.requires_side_quest){
+      const sideQuestId=String(selectedOption.side_quest_id||"");
+      if(!sideQuestId||typeof window.ZeldaTraveler?.startSideQuest!=="function")return;
+      storyChoiceSelections[sceneId]=choiceId+":pending";
+      localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+      queueGameStateSave();
+      if(!window.ZeldaTraveler.startSideQuest("mission",sideQuestId)){
+        storyChoiceSelections[sceneId]="";
+        delete storyChoiceSelections[sceneId];
+        localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+        queueGameStateSave();
+        renderStoryScene();
+      }
+      return;
+    }
     storyChoiceSelections[sceneId]=choiceId;
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     queueGameStateSave();
@@ -224,9 +239,15 @@
     const stepsReady=target===0||storySceneSteps>=target;
     const choiceRequired=Array.isArray(scene.choices)&&scene.choices.length>0;
     const choiceValue=String(storyChoiceSelections[scene.id]||"");
-    const choiceMade=!choiceRequired||!!choiceValue&&!choiceValue.includes(":pending");
+    const choiceMade=isChapterEndScene||!choiceRequired||!!choiceValue&&!choiceValue.includes(":pending");
     const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady)&&choiceMade;
     if(chapterComplete&&!completedChapters.has(Number(quest.chapter))){
+      if(Number(quest.chapter)===14){
+        completedStoryEvents.add("silver_arrows_final_hit");
+        completedStoryEvents.add("triforce_reached");
+        localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+        localStorage.setItem("zeldaTravelerCampaignCompletedV1","true");
+      }
       completedChapters.add(Number(quest.chapter));
       completedMissionSteps.add(scene.id);
       awardMissionRewards(scene);
@@ -634,15 +655,15 @@
       .filter(item=>/^Ενότητα\s+\d+\.\d+:/i.test(item.line));
     const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["blind"],11:["kholdstare"],12:["vitreous"],13:["trinexx"],14:["agahnim_2","ganon"]};
     const rewardsBySection={
-      "1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.5":["Big Key"],"1.6":["Zelda rescued"],
-      "2.3":["Bow"],"2.5":["Pendant of Courage","Heart Container"],
+      "1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.6":["Big Key","Zelda rescued"],
+      "2.1":["Pegasus Boots"],"2.3":["Bow"],"2.5":["Pendant of Courage","Heart Container"],
       "3.1":["Book of Mudora"],"3.3":["Power Glove"],"3.5":["Pendant of Power","Heart Container"],
       "4.3":["Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container"],
       "5.3":["Master Sword"],"5.5":["Dark World unlocked"],"6.5":["Dark World unlocked"],
-      "7.3":["Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.3":["Hookshot"],"8.5":["Crystal 2","Heart Container"],
+      "7.3":["Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.1":["Zora's Flippers"],"8.3":["Hookshot"],"8.5":["Crystal 2","Heart Container"],
       "9.3":["Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.3":["Titan's Mitt"],"10.5":["Crystal 4","Heart Container"],
-      "11.3":["Blue Mail"],"11.5":["Crystal 5","Heart Container"],"12.3":["Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
-      "13.3":["Mirror Shield"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.3":["Red Mail"],"14.5":["The End"]
+      "11.3":["Blue Mail"],"11.4":["Ice Palace Big Key"],"11.5":["Crystal 5","Heart Container"],"12.3":["Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
+      "13.3":["Mirror Shield"],"13.4":["Turtle Rock Big Key"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.3":["Silver Arrows","Red Mail"],"14.4":["Ganon's Tower Big Key"],"14.5":["The End"]
     };
     const chapterOneImages={1:"images/chapter-01/1.png",2:"images/chapter-01/2.png",3:"images/chapter-01/3.png",4:"images/chapter-01/6.png",5:"images/chapter-01/8.png",6:"images/chapter-01/7.png"};
     const chapters=[];
@@ -665,6 +686,16 @@
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
         const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),text:cleanStoryChoiceText(match[1]),requires_side_quest:/\(Side Quest\)/i.test(match[1])}));
+        choices.filter(choice=>choice.requires_side_quest).forEach(choice=>{
+          choice.side_quest_id="story_sidequest_"+sectionNumber.replace(".","_")+"_"+choice.id;
+          if(chapterQuest){
+            chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
+            if(!chapterQuest.missions.some(mission=>mission.id===choice.side_quest_id)){
+              const sideRewards=sectionNumber==="5.1"?["Shovel","Flute"]:sectionNumber==="14.3"?["Golden Sword"]:[];
+              chapterQuest.missions.push({id:choice.side_quest_id,kind:"optional",title:choice.text,location:chapter===5?"Lost Woods":chapter===14?"Pyramid Shop":(chapterQuest.target_name||""),story:"Ο Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.",route:choice.text,completion:"Η προαιρετική διαδρομή ολοκληρώθηκε.",rewards:sideRewards,step_target:5000,event_ids:[]});
+            }
+          }
+        });
         const narrativeText=choiceMatch?rawSectionText.slice(0,choiceMatch.index).trim():rawSectionText;
         const scene={
           id:"book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(index+1).padStart(2,"0"),
