@@ -970,7 +970,7 @@ test('reader formatting buttons map their data attributes to the correct prefere
 
 test('reader bold formatting is enabled by default and reset', () => {
   const account=read('js/account/account-sync.js');
-  assert.match(account,/const DEFAULTS = \\{[\\s\\S]*?bold: true,/);
-  assert.match(account,/controls\\[key\\]\\.checked = DEFAULTS\\[key\\]/);
-  assert.match(account,/applyPreferences\\(DEFAULTS\\)/);
+  assert.match(account,/const DEFAULTS = \{[\s\S]*?bold: true,/);
+  assert.match(account,/controls\[key\]\.checked = DEFAULTS\[key\]/);
+  assert.match(account,/applyPreferences\(DEFAULTS\)/);
 });
