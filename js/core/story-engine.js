@@ -728,7 +728,7 @@
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
-        const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),event_id:"story_choice_"+sectionNumber.replace(".","_")+"_"+String(choiceIndex+1),text:cleanStoryChoiceText(match[1]),requires_side_quest:/\(Side Quest\)/i.test(match[1])}));
+        const choices=[...choiceBlock.matchAll(/^\s*(\d+)\.\s*(.+?)\s*$/gm)].map(match=>({id:String(match[1]),event_id:"story_choice_"+sectionNumber.replace(".","_")+"_"+String(match[1]),text:cleanStoryChoiceText(match[2]),requires_side_quest:/\(Side Quest\)/i.test(match[2])}));
         choices.filter(choice=>choice.requires_side_quest).forEach(choice=>{
           choice.side_quest_id="story_sidequest_"+sectionNumber.replace(".","_")+"_"+choice.id;
           if(chapterQuest){
