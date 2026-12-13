@@ -6479,3 +6479,24 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
     line-height:1.65!important;
   }
 }
+
+/* Reader writing controls: enforce typography on story text and the live sample.
+   These high-specificity rules prevent later Style 01 typography resets from
+   masking the user's bold, italic, and underline preferences. */
+html body.reader-bold #tab-chronicle .story-copy,
+html body.reader-bold #tab-chronicle .story-copy :is(p,span,button,small,strong,em),
+html body.reader-bold #tab-settings .reader-preview-page :is(.reader-preview-content,.reader-preview-choice){
+  font-weight:800!important;
+}
+html body.reader-italic #tab-chronicle .story-copy,
+html body.reader-italic #tab-chronicle .story-copy :is(p,span,button,small,strong,em),
+html body.reader-italic #tab-settings .reader-preview-page :is(.reader-preview-content,.reader-preview-choice){
+  font-style:italic!important;
+}
+html body.reader-underline #tab-chronicle .story-copy,
+html body.reader-underline #tab-chronicle .story-copy :is(p,span,button,small,strong,em),
+html body.reader-underline #tab-settings .reader-preview-page :is(.reader-preview-content,.reader-preview-choice){
+  text-decoration-line:underline!important;
+  text-decoration-thickness:1px!important;
+  text-underline-offset:3px!important;
+}
