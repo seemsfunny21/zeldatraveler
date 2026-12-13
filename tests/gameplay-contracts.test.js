@@ -1605,3 +1605,37 @@ test('chapter 11 correctly identifies the fifth crystal palace and transitions t
  assert.match(book,/Βγες από το Παλάτι του Πάγου και ξεκίνα το Κεφάλαιο 12: Ο Βάλτος της Δυστυχίας \(6ο Κρυστάλλινο Παλάτι\)/);
  assert.match(book,/ΚΕΦΑΛΑΙΟ 12: Ο ΒΑΛΤΟΣ ΤΗΣ ΔΥΣΤΥΧΙΑΣ \(6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ\)/);
 });
+
+test('late-game mandatory boss equipment is obtainable before each corresponding encounter',()=>{
+ const engine=read('js/core/story-engine.js');
+ const extractObject=(source,name)=>{
+  const start=source.indexOf('const '+name+'=');
+  assert.notEqual(start,-1,name+' exists');
+  const open=source.indexOf('{',start);
+  let depth=0;
+  for(let i=open;i<source.length;i++){
+   if(source[i]==='{')depth++;
+   else if(source[i]==='}'&&--depth===0)return Function('return ('+source.slice(open,i+1)+')')();
+  }
+  assert.fail(name+' object is not closed');
+ };
+ const rewards=extractObject(engine,'rewardsBySection');
+ assert.ok(rewards['9.3'].includes('Fire Rod'),'Fire Rod is awarded before Kholdstare and Trinexx');
+ assert.ok(rewards['11.4'].includes('Ice Palace Big Key'),'Ice Palace Big Key is awarded before Kholdstare');
+ assert.ok(rewards['13.4'].includes('Turtle Rock Big Key'),'Turtle Rock Big Key is awarded before Trinexx');
+ assert.ok(rewards['14.4'].includes("Ganon's Tower Big Key"),"Ganon's Tower Big Key is awarded before Agahnim's second fight");
+ const quests=json('data/runtime/quest_index_v2.json');
+ const group=id=>quests.optional_checklist.find(x=>x.id===id);
+ const iceRod=group('permanent_items').items.find(x=>x.id==='item_ice_rod');
+ assert.equal(iceRod.reward,'Ice Rod');
+ assert.equal(iceRod.completes_event,'ice_rod_obtained');
+ assert.ok(quests.main_quests.find(x=>x.chapter===13).unlock_events.includes('ice_rod_obtained'));
+ const battle=json('data/runtime/battle_system_v1.json');
+ const boss=id=>battle.bosses.find(x=>x.id===id);
+ assert.ok(boss('kholdstare').helpful_items.some(x=>x.id==='fire_rod'&&x.required));
+ assert.ok(boss('kholdstare').helpful_items.some(x=>x.id==='Ice Palace Big Key'&&x.required));
+ assert.ok(boss('trinexx').helpful_items.some(x=>x.id==='ice_rod'&&x.required));
+ assert.ok(boss('trinexx').helpful_items.some(x=>x.id==='Turtle Rock Big Key'&&x.required));
+ assert.ok(boss('agahnim_2').helpful_items.some(x=>x.id==="Ganon's Tower Big Key"&&x.required));
+ assert.ok(boss('ganon').helpful_items.some(x=>x.id==='silver_arrows'&&x.required));
+});
