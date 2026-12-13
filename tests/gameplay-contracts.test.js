@@ -1079,3 +1079,48 @@ test('dungeon Big Keys and equipment capacity upgrades have working reward paths
   assert.match(travel,/battleState\.halfMagic\?0\.5:1/);
   assert.match(inventory,/completion_requires_items/);
 });
+
+
+test('dungeon Big Keys are obtained before the matching Big Chest equipment', () => {
+  const book=read('story/a_link_to_the_past.txt'),engine=read('js/core/story-engine.js');
+  assert.match(book,/Ενότητα 11\.3: Η Αναζήτηση του Μεγάλου Κλειδιού/);
+  assert.match(book,/Ενότητα 11\.4: Ο Μπλε Χιτώνας/);
+  assert.match(book,/Ενότητα 13\.3: Η Αναζήτηση του Μεγάλου Κλειδιού/);
+  assert.match(book,/Ενότητα 13\.4: Η Ανακάλυψη: Η Ασπίδα του Καθρέφτη/);
+  assert.match(book,/Ενότητα 14\.3: Τα Ασημένια Βέλη και το Χρυσό Σπαθί/);
+  assert.match(book,/Ενότητα 14\.4: Το Μεγάλο Κλειδί και ο Κόκκινος Χιτώνας/);
+  assert.match(engine,/"11\.3":\["Ice Palace Big Key"\]/);
+  assert.match(engine,/"11\.4":\["Blue Mail"\]/);
+  assert.match(engine,/"13\.3":\["Turtle Rock Big Key"\]/);
+  assert.match(engine,/"13\.4":\["Mirror Shield"\]/);
+  assert.match(engine,/"14\.4":\["Ganon's Tower Big Key","Red Mail"\]/);
+  assert.doesNotMatch(engine,/"14\.3":\["Red Mail"\]/);
+});
+
+test('story detour chains do not return to the main plot before their required rewards', () => {
+  const source=read('js/inventory/quests-inventory.js');
+  assert.match(source,/book_ch05_sec_01:\{"2":\["item_shovel","quest_flute_boy"\]\}/);
+  assert.match(source,/book_ch14_sec_03:\{"1":\["quest_super_bomb","upgrade_silver_arrows"\]/);
+  assert.match(source,/function bindPendingStoryChoiceToSideQuest\([\s\S]*?parts\[1\]==="pending"/);
+  assert.match(source,/chain\.every\(targetId=>completedOptionalSteps\.has\(targetId\)\)/);
+  assert.match(source,/completion_requires_items/);
+});
+
+test('travel destinations inherit the full story unlock gate, including required events', () => {
+  const vm=require('node:vm'),source=read('js/world/world-travel.js');
+  const start=source.indexOf('function destinationUnlocked('),open=source.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  const ctx=vm.createContext({
+    config:{world_locations:['Great Swamp'],world_location_unlocks:{'Great Swamp':{chapter:8}}},
+    QUESTS:Array.from({length:14},(_,i)=>({chapter:i+1})),
+    currentChapter:()=>7,
+    isZeldaChapterUnlocked:index=>index===7&&ctxState.chapterEightUnlocked,
+    ctxState:{chapterEightUnlocked:false}
+  });
+  vm.runInContext(source.slice(start,end)+';globalThis.check=destinationUnlocked;',ctx);
+  assert.equal(ctx.check('Great Swamp'),false,'The Swamp stays locked while the chapter event is missing');
+  ctx.ctxState.chapterEightUnlocked=true;
+  assert.equal(ctx.check('Great Swamp'),true,'The Swamp unlocks after the full chapter gate passes');
+});
