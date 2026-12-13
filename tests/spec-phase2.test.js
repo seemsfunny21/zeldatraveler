@@ -1,0 +1,147 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const readJson = file => JSON.parse(read(file));
+
+function extract(source, signature) {
+  const start = source.indexOf(signature);
+  assert.notEqual(start, -1, 'Missing: ' + signature);
+  const open = source.indexOf('{', start);
+  let depth = 0;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === '{') depth++;
+    if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1);
+  }
+  throw new Error('Unclosed: ' + signature);
+}
+
+test('SPEC §4 fog of war clears only around unlocked regions', () => {
+  const source = read('js/world/world-map-nodes.js');
+  const ctx = vm.createContext({});
+  vm.runInContext(extract(source, 'function fogCellOpacity(') + '\nglobalThis.fog = fogCellOpacity;', ctx);
+  assert.equal(ctx.fog(0), 0, 'unlocked region centre is fully revealed');
+  assert.equal(ctx.fog(12), 0);
+  assert.ok(ctx.fog(19) > 0 && ctx.fog(19) < 0.88, 'edge of revealed area fades into fog');
+  assert.equal(ctx.fog(26), 0.88, 'locked far areas stay fogged');
+  assert.equal(ctx.fog(Infinity), 0.88, 'nothing unlocked yet: whole map fogged');
+  assert.match(source, /node\.world===world&&destinationCard\(node\.name\)&&nodeUnlocked\(node\)/,
+    'anchors and fog reveal use progression unlocks, not mere card presence');
+  assert.match(source, /renderFog\(nodes\.map/, 'fog is rendered from the unlocked node set');
+});
+
+test('SPEC §4 Dark World map stays locked until a Dark World destination unlocks', () => {
+  const source = read('js/world/world-map-nodes.js');
+  assert.match(source, /function darkWorldUnlocked\(\)/);
+  assert.match(source, /DARK_DESTINATIONS\.some\(name=>window\.ZeldaWorldTravel\?\.isLocationUnlocked\?\.\(name\)\)/);
+  assert.match(source, /if\(activeWorld\(\)!=="dark"&&!darkWorldUnlocked\(\)\)return;/,
+    'toggle cannot preview the Dark World early');
+  assert.match(source, /button\.disabled=darkLocked&&world!=="dark";/);
+});
+
+test('SPEC §9 consistency incentives are +15/+20/+30% and decay with inactivity', () => {
+  const source = read('js/features/daily-bonus.js');
+  const ctx = vm.createContext({});
+  vm.runInContext([
+    'const validDate=value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||""));',
+    extract(source, 'function incentivePercentForStreak('),
+    extract(source, 'function incentiveStreak('),
+    extract(source, 'function incentivePercent('),
+    'globalThis.api = { incentivePercentForStreak, incentiveStreak, incentivePercent };'
+  ].join('\n'), ctx);
+  const met = days => Object.fromEntries(days.map(d => [d, { earnedSteps: 6000, goalSteps: 5000 }]));
+  const week = ['2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-07'];
+  assert.equal(ctx.api.incentivePercent(met(week.slice(0, 2)), '2026-12-02'), 0);
+  assert.equal(ctx.api.incentivePercent(met(week.slice(0, 3)), '2026-12-03'), 15);
+  assert.equal(ctx.api.incentivePercent(met(week.slice(0, 5)), '2026-12-05'), 20);
+  assert.equal(ctx.api.incentivePercent(met(week), '2026-12-07'), 30);
+  // Inactive days decay a 7-day streak by one each, not to zero.
+  assert.equal(ctx.api.incentiveStreak(met(week), '2026-12-09'), 6);
+  assert.equal(ctx.api.incentiveStreak(met(week), '2026-12-10'), 5);
+  assert.equal(ctx.api.incentivePercent(met(week), '2026-12-10'), 20);
+  // Today not met yet does not decay the streak before the day ends.
+  assert.equal(ctx.api.incentivePercent(met(week), '2026-12-08'), 30);
+  // A missed goal day counts as inactive.
+  const missed = { ...met(week.slice(0, 3)), '2026-12-04': { earnedSteps: 100, goalSteps: 5000 } };
+  assert.equal(ctx.api.incentiveStreak(missed, '2026-12-05'), 2);
+});
+
+test('SPEC §9 incentive credit never inflates real steps or the main story', () => {
+  const sync = read('js/account/account-sync.js');
+  assert.match(sync, /let pool=realRemaining\+Math\.floor\(realRemaining\*percent\/100\);/);
+  assert.match(sync, /const consumed=Math\.min\(realRemaining,Math\.ceil\(creditUsed\/\(1\+percent\/100\)\)\);/,
+    'real steps consumed once; bonus is exploration credit only');
+  const travel = read('js/world/world-travel.js');
+  assert.match(travel, /route\.progress=Math\.min\(route\.required,route\.progress\+delta\+Math\.floor\(delta\*percent\/100\)\);/);
+  assert.match(travel, /worldTravelState\.lastProcessedByDate\[date\]=Math\.max\(previous,earned\);/,
+    'route ledger still tracks real steps, so reloads cannot double-count');
+  const activity = read('js/core/activity-steps.js');
+  assert.match(activity, /const CAMPAIGN_TOTAL_STEPS = 360000;/, 'campaign total stays real steps');
+});
+
+test('SPEC §7/§8 shop purchases check balance and item prerequisites', () => {
+  const catalog = readJson('data/runtime/shop_catalog_v1.json');
+  const wares = catalog.shops.flatMap(shop => shop.wares.map(ware => ({ shop: shop.id, ...ware })));
+  for (const ware of wares) assert.ok(Number.isInteger(ware.price) && ware.price > 0, ware.id + ' has a positive price');
+  const redShield = wares.find(w => w.id === 'red_shield');
+  assert.deepEqual(redShield.requiresItems, ["Fighter's Shield"], 'Red Shield upgrade requires Fighter\'s Shield');
+  const superBomb = wares.find(w => w.id === 'super_bomb');
+  assert.deepEqual(superBomb.requiresItems, ['Bombs']);
+  assert.deepEqual(superBomb.requiresChapters, [11, 12]);
+  for (const shield of wares.filter(w => w.id === 'fighter_shield')) {
+    assert.deepEqual(shield.requiresNot, ["Fighter's Shield", 'Red Shield', 'Mirror Shield'],
+      'cannot buy a lower shield tier after a higher one');
+  }
+  const town = read('js/world/town-services.js');
+  assert.match(town, /if\(ware\.arrows&&!unlockedItemNames\.has\("Bow"\)\)return "Χρειάζεσαι πρώτα το Τόξο\.";/,
+    'arrows cannot be bought before the Bow');
+  assert.match(town, /ware\.requiresItems\?\.some\(item=>!unlockedItemNames\.has\(item\)\)/);
+  assert.match(town, /if\(Math\.floor\(Number\(battleState\.rupees\|\|0\)\)<price\)return "Δεν έχεις αρκετά Rupees\.";/);
+  assert.match(town, /battleState\.rupees=Math\.max\(0,Math\.floor\(Number\(battleState\.rupees\|\|0\)\)-price\);/,
+    'balance never goes negative');
+});
+
+test('SPEC §8 unique shop purchases are idempotent and persist across reload', () => {
+  const town = read('js/world/town-services.js');
+  assert.match(town, /if\(ware\.unlock&&unlockedItemNames\.has\(ware\.unlock\)\)return "Το αντικείμενο βρίσκεται ήδη στο Inventory\.";/,
+    'second purchase of a unique item is blocked, so no double charge/item');
+  assert.match(town, /let buying=false;/);
+  assert.match(town, /if\(buying\)return;/, 're-entrant double click cannot buy twice');
+  assert.match(town, /if\(ware\.unlock\)\{unlockedItemNames\.add\(ware\.unlock\);localStorage\.setItem\("zeldaTravelerUnlockedItems"/,
+    'purchased unlock is written to local storage immediately');
+});
+
+test('SPEC §6 boss hearts/fairies are earned, not freely editable', () => {
+  const index = read('index.html');
+  assert.match(index, /id="bossCurrentHearts"[^>]*readonly/);
+  assert.match(index, /id="bossFairyPlus" type="button" disabled/);
+  assert.match(index, /id="bossFairyMinus" type="button" disabled/);
+  const story = read('js/core/story-engine.js');
+  assert.doesNotMatch(story, /battleState\.fairies=Math\.min\(4,battleState\.fairies\+1\)/,
+    'no free fairy increment remains');
+  assert.doesNotMatch(story, /bossCurrentHearts"\)\.addEventListener\("change"/,
+    'hearts cannot be typed in before a boss fight');
+  // Death consequences from Phase 1 still apply to bosses and travel.
+  assert.match(story, /const deathLostDate=registerDeathDayLoss\(\);/);
+  assert.match(read('js/world/world-travel.js'), /registerDeathDayLoss/);
+});
+
+test('Half Magic halves travel magic cost only after it is earned', () => {
+  const travel = read('js/world/world-travel.js');
+  const ctx = vm.createContext({ config: { combat: { magic_cost: 20 } }, unlockedItemNames: new Set() });
+  vm.runInContext(extract(travel, 'function magicCost()') + '\nglobalThis.cost = magicCost;', ctx);
+  assert.equal(ctx.cost(), 20);
+  ctx.unlockedItemNames.add('Half Magic');
+  assert.equal(ctx.cost(), 10);
+});
+
+test('Phase 2 cache-busting is unified for WebView delivery', () => {
+  const index = read('index.html');
+  const versions = [...index.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
+  assert.ok(versions.length >= 21);
+  assert.deepEqual([...new Set(versions)], ['20261213-spec-phase2']);
+});

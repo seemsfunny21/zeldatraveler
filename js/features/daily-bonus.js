@@ -12,6 +12,38 @@
   const npcText=document.getElementById("darkPathNpcText");
   const npcAcceptButton=document.getElementById("darkPathNpcAcceptBtn");
   const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
+  // SPEC §9: temporary consistency incentives +15/+20/+30%. Meeting the
+  // daily goal builds a streak (3 days -> +15%, 5 -> +20%, 7 -> +30%);
+  // each inactive day decays the streak by one instead of wiping it, and
+  // today never decays before it ends. The bonus only adds exploration
+  // credit (side quests / travel routes); real steps, the main story and
+  // the 360,000-step campaign total are never inflated.
+  function incentivePercentForStreak(streak){
+    const days=Math.max(0,Math.floor(Number(streak)||0));
+    if(days>=7)return 30;
+    if(days>=5)return 20;
+    if(days>=3)return 15;
+    return 0;
+  }
+  function incentiveStreak(records,today){
+    if(!validDate(today))return 0;
+    const met=date=>{const record=(records||{})[date];return !!record&&Number(record.goalSteps)>0&&Number(record.earnedSteps)>=Number(record.goalSteps);};
+    const dates=Object.keys(records||{}).filter(validDate).sort();
+    if(!dates.length)return 0;
+    let streak=0;
+    const cursor=new Date(dates[0]+"T12:00:00Z");
+    const end=new Date(today+"T12:00:00Z");
+    while(cursor<=end){
+      const date=cursor.toISOString().slice(0,10);
+      if(met(date))streak++;
+      else if(date<today)streak=Math.max(0,streak-1);
+      cursor.setUTCDate(cursor.getUTCDate()+1);
+    }
+    return streak;
+  }
+  function incentivePercent(records,today){
+    return incentivePercentForStreak(incentiveStreak(records,today));
+  }
   function save(){
     localStorage.setItem(KEY,JSON.stringify(dailyAdventureState||{}));
     if(typeof queueGameStateSave==="function")queueGameStateSave();
@@ -32,7 +64,7 @@
     const progressFill=document.getElementById("dailyBonusExtraFill");
     if(progressLabel)progressLabel.textContent=shown.toLocaleString("el-GR")+" / 2.000";
     if(progressFill)progressFill.style.width=(shown/2000*100)+"%";
-    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν αυτόματα μία πρόσθετη αναζήτηση ή αναβάθμιση. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας.";
+    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν αυτόματα μία πρόσθετη αναζήτηση ή αναβάθμιση. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας."+(Number(record.bonusPercent)>0?" Κίνητρο συνέπειας: +"+Number(record.bonusPercent)+"% πρόοδος εξερεύνησης σε παράπλευρες αποστολές και διαδρομές.":"");
     const owned=ownedEquipmentItems();
     const rewards={
       500:"Αυτόματη εξερεύνηση · κρυφό εύρημα",
@@ -124,6 +156,8 @@
     const nextMilestones=[...new Set([...record.extraStepMilestones,...EXTRA_STEP_THRESHOLDS.filter(value=>extraSteps>=value)])];
     if(nextMilestones.length!==record.extraStepMilestones.length){record.extraStepMilestones=nextMilestones;changed=true;}
     if(newlyUnlocked.length)changed=true;
+    const percent=incentivePercent(dailyAdventureState,date);
+    if(record.bonusPercent!==percent){record.bonusPercent=percent;changed=true;}
     if(changed)save();
     applyReachedRewards();
     render(date,record);
@@ -203,5 +237,5 @@
   if(enterButton)enterButton.addEventListener("click",enterDarkPath);
   const initialDate=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
   render(initialDate,dayRecord(initialDate));
-  window.ZeldaDailyBonus={update,refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
+  window.ZeldaDailyBonus={update,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
 })();

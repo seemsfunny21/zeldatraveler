@@ -11,6 +11,12 @@
  const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
  const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Pyramid of Power","Ice Palace","Ice Lake","Lake of Ill Omen","Skeleton Forest","Misery Mire","Turtle Rock","Ganon's Tower"].includes(location);
  const currentChapter=()=>{const index=typeof activeQuestIndex!=="undefined"?activeQuestIndex:0;return typeof QUESTS!=="undefined"&&QUESTS[index]?Number(QUESTS[index].chapter)||1:1;};
+ // Half Magic (Mad Batter) halves magic costs once earned.
+ function magicCost(){
+  const base=Math.max(1,Number(config?.combat?.magic_cost)||20);
+  const owned=typeof unlockedItemNames!=="undefined"&&unlockedItemNames.has("Half Magic");
+  return owned?Math.ceil(base/2):base;
+ }
  function destinationUnlocked(destination){
   const rule=config?.world_location_unlocks?.[destination]||{chapter:1};
   if(rule.requiresEvent&&(typeof hasZeldaStoryEvent!=="function"||!hasZeldaStoryEvent(rule.requiresEvent)))return false;
@@ -94,7 +100,7 @@
     el.travelBeeBtn.disabled=Number(battleState.bees||0)<1;
     el.travelGoldenBeeBtn.disabled=Number(battleState.goldenBees||0)<1;
     const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
-    el.travelMagicBtn.disabled=!magicAvailable||Number(battleState.magicPower||0)<Number(config.combat.magic_cost||20);
+    el.travelMagicBtn.disabled=!magicAvailable||Number(battleState.magicPower||0)<magicCost();
     el.travelFightBtn.disabled=!!pending.resolved;
     el.travelRetreatBtn.disabled=!!pending.resolved;
     if(el.travelEncounterActions)el.travelEncounterActions.hidden=!!pending.resolved;
@@ -166,7 +172,10 @@
     const previous=Number(worldTravelState.lastProcessedByDate?.[date]??0);
     const delta=Math.max(0,earned-previous);
     if(delta>0){
-     route.progress=Math.min(route.required,route.progress+delta);
+     // SPEC §9 incentive adds exploration credit; lastProcessedByDate still
+     // tracks real steps only, so reloads never double-count.
+     const percent=Math.max(0,Math.min(30,Number(window.ZeldaDailyBonus?.getIncentivePercent?.(date))||0));
+     route.progress=Math.min(route.required,route.progress+delta+Math.floor(delta*percent/100));
      changed=true;
     }
     worldTravelState.lastProcessedByDate[date]=Math.max(previous,earned);
@@ -218,7 +227,7 @@
    chance=100;
   }else if(action==="magic"){
    const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
-   const cost=Math.max(1,Number(config.combat.magic_cost)||20);
+   const cost=magicCost();
    if(!magicAvailable||Number(battleState.magicPower||0)<cost)return;
    battleState.magicPower=Math.max(0,Number(battleState.magicPower||0)-cost);
    chance+=Number(config.combat.magic_bonus)||25;
@@ -270,7 +279,7 @@
  if(el.travelGoldenBeeBtn)el.travelGoldenBeeBtn.addEventListener("click",()=>resolveEncounter("goldenbee"));
  if(el.travelMagicBtn)el.travelMagicBtn.addEventListener("click",()=>resolveEncounter("magic"));
  if(el.travelRetreatBtn)el.travelRetreatBtn.addEventListener("click",()=>resolveEncounter("retreat"));
- fetch("./data/runtime/travel_encounters_v1.json?v=3").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
+ fetch("./data/runtime/travel_encounters_v1.json?v=4").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
   config=data;
   render();
   window.dispatchEvent(new Event("zelda:travel-config-ready"));
