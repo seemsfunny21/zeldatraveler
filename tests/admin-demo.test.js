@@ -52,7 +52,7 @@ test('admin shows exact user windows with example data everywhere', () => {
     assert.match(panel, new RegExp(`data-admin-window="${w}"`), w);
   }
   // Battle windows carry real information, not just a mention of it.
-  for (const text of ['Πιθανότητα νίκης: <strong data-admin-battle-chance="85">85%</strong>','heart-empty','Fairies σε μπουκάλια: <strong>1</strong>','🪙 320','Βόμβες 6 · Βέλη 18 · Μαγεία 80/100','Πιθανότητα νίκης: <strong data-admin-battle-chance="82">82%</strong>','Master Sword · Red Shield · Blue Mail · Silver Arrows','88%','ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ','1.250 / 2.000','ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ','ΚΟΣΤΟΣ: ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ','ΕΠΙΒΕΒΑΙΩΣΗ ΑΓΟΡΑΣ · 100 Rupees','84.500 / 360.000','3.250 / 5.000','zelda_map_hd.svg','images/items/master-sword.svg','ΑΝΤΙΓΡΑΦΟ ΠΡΟΟΔΟΥ','ΕΜΦΑΝΙΣΗ &amp; ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ','ΜΙΑ ΣΥΜΒΟΥΛΗ ΑΠΟ ΤΗ NAVI','Η Hyrule ετοιμάζεται για την περιπέτεια...']) {
+  for (const text of ['ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ: <strong data-admin-battle-chance="85">85%</strong>','heart-empty','Fairies σε μπουκάλια: <strong>1</strong>','🪙 320','Βόμβες 6 · Βέλη 18 · Μαγεία 80/100','ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ: <strong data-admin-battle-chance="82">82%</strong>','Master Sword · Red Shield · Blue Mail · Silver Arrows','88%','ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ','1.250 / 2.000','ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ','ΚΟΣΤΟΣ: ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ','ΕΠΙΒΕΒΑΙΩΣΗ ΑΓΟΡΑΣ · 100 Rupees','84.500 / 360.000','3.250 / 5.000','zelda_map_hd.svg','images/items/master-sword.svg','ΑΝΤΙΓΡΑΦΟ ΠΡΟΟΔΟΥ','ΕΜΦΑΝΙΣΗ &amp; ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ','ΜΙΑ ΣΥΜΒΟΥΛΗ ΑΠΟ ΤΗ NAVI','Η Hyrule ετοιμάζεται για την περιπέτεια...']) {
     assert.ok(panel.includes(text), text);
   }
   for (const key of ['intro','choice-yes','choice-cancel','battle-bomb','battle-arrow','battle-bee','battle-magic','battle-retreat','boss-attack','shop-potion','map-toggle','item-locked','save-import','popup-later']) {
@@ -86,4 +86,16 @@ test('admin windows open as full-screen popups at real phone size', () => {
   assert.match(css, /\.admin-popup-overlay\{position:fixed;inset:0/);
   assert.match(css, /100dvh/);
   assert.match(css, /orientation:landscape/);
+});
+
+test('ADMIN enemy/boss battles use faithful mockup design, real battle untouched', () => {
+  const html = read('index.html');
+  const css = read('css/components/admin-demo.css');
+  assert.equal((html.match(/admin-faithful-battle/g) || []).length, 2);
+  for (const text of ['ΜΑΧΗ —', 'ΝΥΧΤΑ ΤΗΣ HYRULE', 'admin-battle-cards', 'ΠΛΗΡΟΦΟΡΙΕΣ',
+    'ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ:', 'ΥΓΕΙΑ:', 'admin-battle-bottom', 'admin-equip',
+    'ΕΤΟΙΜΟ — ΠΑΤΗΣΤΕ ΓΙΑ ΕΠΙΘΕΣΗ', 'data-admin-chance-bar'])
+    assert.ok(html.includes(text), text);
+  assert.match(css, /\.admin-battle-cards\{display:grid!important;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.2fr\) minmax\(0,\.95fr\)/);
+  assert.match(css, /\.admin-battle-bottom\{display:grid!important/);
 });
