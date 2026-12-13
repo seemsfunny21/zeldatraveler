@@ -66,7 +66,7 @@ jobs:
           if (stylesheets.length === 0) fail('No linked stylesheet was found in index.html.');
           for (const href of stylesheets) {
             const localPath = href.split('?')[0].replace(/^\.\//, '');
-            if (!fs.existsSync(localPath)) fail(\`Missing stylesheet file: \${href}\`);
+            if (!fs.existsSync(localPath)) fail('Missing stylesheet file: ' + href);
           }
 
           const collectJsonFiles = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
