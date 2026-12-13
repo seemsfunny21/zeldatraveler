@@ -126,8 +126,10 @@
     panel.hidden=!canChoose;
     if(!canChoose){panel.innerHTML="";return;}
     const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
+    const defaultChoice=choices.find(choice=>choice.requires_side_quest!==true)||choices[0];
     panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div><div class="story-choice-options story-choice-list">'+choices.map(choice=>{
       const active=selected===String(choice.id);
+      const isDefault=choice===defaultChoice;
       // Playthrough finding (Phase 4): a side-quest choice whose
       // prerequisites are missing (e.g. Silver Arrows without Super Bomb
       // delivered) looked clickable but silently did nothing. Disable it
@@ -137,8 +139,11 @@
         const mission=findSideQuest("mission",String(choice.side_quest_id||""));
         unavailable=!mission||!sideQuestRequirementsMet(mission)||(typeof sideQuestChapterAvailable==="function"&&!sideQuestChapterAvailable("mission",String(choice.side_quest_id||"")));
       }
+      const mission=choice.requires_side_quest===true&&typeof findSideQuest==="function"?findSideQuest("mission",String(choice.side_quest_id||"")):null;
+      const rewardText=mission&&(mission.rewards||[]).length?" · Κέρδος: "+mission.rewards.join(", "):mission?" · Κέρδος: εξερεύνηση "+String(mission.location||""):"";
+      const tradeoff=isDefault?"ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ":choice.requires_side_quest===true?"ΠΑΡΑΚΑΜΨΗ · ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ"+rewardText:"ΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ";
       const label=choice.text+(unavailable?" (λείπουν προαπαιτούμενα — δες τις Αποστολές)":"");
-      return '<button type="button" class="story-choice-btn story-choice-option'+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+((active||unavailable)?'disabled':'')+'><span class="story-choice-mark">◇</span><span>'+escapeHtml(label)+'</span></button>';
+      return '<button type="button" aria-pressed="'+(isDefault?'true':'false')+'" class="story-choice-btn story-choice-option'+(isDefault?' is-default preselected':'')+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+((active||unavailable)?'disabled':'')+'><span class="story-choice-mark">'+(isDefault?'◆':'◇')+'</span><span>'+escapeHtml(label)+'<small class="story-choice-tradeoff">'+escapeHtml(tradeoff)+'</small></span></button>';
     }).join("")+'</div>';
   }
   let pendingStoryChoice=null;
@@ -162,11 +167,11 @@
     if(liveChoice.requires_side_quest===true){
       const sideQuestId=String(liveChoice.side_quest_id||"").trim();
       if(!sideQuestId||sideQuestId.length>180||typeof window.ZeldaTraveler?.startSideQuest!=="function")return;
-      storyChoiceSelections[sceneId]=choiceId+":pending";
+      storyChoiceSelections[sceneId]=choiceId+":pending:"+(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10));
       localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
       queueGameStateSave();
       if(!window.ZeldaTraveler.startSideQuest("mission",sideQuestId)){
-        if(storyChoiceSelections[sceneId]===choiceId+":pending")delete storyChoiceSelections[sceneId];
+        if(String(storyChoiceSelections[sceneId]||"").startsWith(choiceId+":pending"))delete storyChoiceSelections[sceneId];
         localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
         queueGameStateSave();
         renderStoryScene();
@@ -208,6 +213,7 @@
     }
   }
   document.getElementById("storyChoicesPanel")?.addEventListener("click",handleStoryChoiceClick);
+  document.getElementById("bossGateCtaBtn")?.addEventListener("click",()=>document.querySelector('.nav-btn[data-tab="missions"]')?.click());
   document.getElementById("mainMissionList")?.addEventListener("click",handleStoryChoiceClick);
   document.getElementById("storyChoicesOpenMissions")?.addEventListener("click",()=>{
     const currentScene=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
@@ -350,6 +356,13 @@
     if(worldTravelState?.recovery){
       document.getElementById("stepGateNote").textContent="Ο Link επέστρεψε στο σπίτι του. Πριν συνεχίσει την ιστορία, πρέπει να ολοκληρώσει διαδρομή 100 βημάτων προς "+worldTravelState.recovery.destination+".";
     }
+    const bossCta=document.getElementById("bossGateCta");
+    if(bossCta){
+      const showBossCta=!!scene.boss_encounter&&!bossWon;
+      bossCta.hidden=!showBossCta;
+      const bossCtaText=document.getElementById("bossGateCtaText");
+      if(bossCtaText&&showBossCta)bossCtaText.textContent=stepsReady?"Είσαι έτοιμος για την αναμέτρηση. Η μάχη βρίσκεται στις Αποστολές.":"Η αναμέτρηση ξεκλειδώνει μετά τα βήματα προσέγγισης. Δες εξοπλισμό και μάχη στις Αποστολές.";
+    }
     renderBossPanel();
     renderChapterAccessGate(scene);
   }
@@ -364,7 +377,7 @@
     return {allowed:true,consume:target,reason:"ready"};
   }
 
-  function advanceStoryScene(processPending=true){
+  function advanceStoryScene(processPending=true,options={}){
     if(worldTravelState?.recovery){
       const status=document.getElementById("mapPositionStatus");
       if(status)status.textContent="Ο Link πρέπει πρώτα να επιστρέψει από το σπίτι του στην προηγούμενη περιοχή. Απαιτούνται 100 βήματα διαδρομής.";
@@ -385,7 +398,7 @@
     const encounterIds=Array.isArray(current.boss_ids)&&current.boss_ids.length?current.boss_ids:(current.boss_id?[current.boss_id]:[]);
     const defeatedBosses=battleState.defeatedBosses||[];
     const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
-    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()],deathLostDay:isDeathLostDay(zeldaLocalDate())});
+    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!options.skipDailyMark&&!!zeldaStoryAdvancedByDate[zeldaLocalDate()],deathLostDay:isDeathLostDay(zeldaLocalDate())});
     if(!decision.allowed)return false;
     if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
     if(current.id){
@@ -396,7 +409,7 @@
     }
     storySceneIndex++;
     const advanceDate=zeldaLocalDate();
-    zeldaStoryAdvancedByDate[advanceDate]=true;
+    if(!options.skipDailyMark)zeldaStoryAdvancedByDate[advanceDate]=true;
     localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
     // The next section receives a fresh difficulty snapshot from the latest
     // completed-day activity average; the current section remains unchanged.
@@ -725,11 +738,11 @@
       "3.1:2":{location:"Desert of Mystery",rewards:[]},
       "3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
       "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Magic Mirror"]},
-      "5.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]},
+      "7.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]},
       "5.4:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
       "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]},
-      "7.1:2":{location:"Dark World",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],completes_checklist_ids:["medallion_quake"],rewards:["Quake Medallion"]},
       "8.1:2":{location:"Great Swamp",rewards:[]},
+      "10.1:2":{location:"Village of Outcasts",rewards:[]},
       "9.1:2":{location:"Skull Woods",rewards:[]},
       "11.1:2":{location:"Ice Lake",rewards:[]},
       "12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"],requires_missing_items:["Ether Medallion"],event_ids:["ether_medallion_obtained"],completes_checklist_ids:["medallion_ether"],rewards:["Ether Medallion"]},

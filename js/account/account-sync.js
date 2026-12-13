@@ -176,10 +176,10 @@
         const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
         const scene=scenes[storySceneIndex];
         const selectedChoice=scene?String(storyChoiceSelections[scene.id]||""):"";
-        const pendingSideQuestChoice=!!sideQuest&&selectedChoice.endsWith(":pending")&&
+        const pendingSideQuestChoice=!!sideQuest&&selectedChoice.includes(":pending")&&
           (scene.choices||[]).some(choice=>choice.requires_side_quest===true&&
             String(choice.side_quest_id)===String(activeSideQuestId)&&
-            selectedChoice===String(choice.id)+":pending");
+            selectedChoice.startsWith(String(choice.id)+":pending"));
         const sceneTarget=scene&&!scene.final_scene?getSceneStepTarget(scene):0;
         const sceneAvailable=Math.max(0,sceneTarget-storySceneSteps);
         const mainCanUseSteps=!!scene&&!scene.final_scene&&sceneTarget>0&&sceneAvailable>0&&

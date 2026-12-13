@@ -374,13 +374,18 @@ try {
     const battlePending = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
     const waitingCards = document.querySelectorAll('#dailyBonusMilestones .waiting-equipment').length;
     window.ZeldaTraveler.unlockBossItem('Bombs');
+    const beforeClaimBombs = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}').maxBombs;
+    window.ZeldaDailyBonus.claimMilestone(date, 1000);
+    window.ZeldaDailyBonus.claimMilestone(date, 1000);
     const afterBombs = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
     window.ZeldaTraveler.unlockBossItem('Bow');
+    window.ZeldaDailyBonus.claimMilestone(date, 1500);
+    window.ZeldaDailyBonus.claimMilestone(date, 2000);
     const afterBow = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
     window.ZeldaDailyBonus.update(date, 7000, 5000);
     return {
       counts, pending, battlePending, waitingCards,
-      afterBombs: afterBombs.maxBombs,
+      beforeClaimBombs, afterBombs: afterBombs.maxBombs,
       afterBow: afterBow.maxArrows,
       final: window.ZeldaDailyBonus.getState()[date],
       progress: document.getElementById('dailyBonusExtraProgress')?.textContent,
@@ -408,12 +413,13 @@ try {
   assert.equal(extraMilestones.battlePending.maxBombs, 10, 'bomb capacity does not upgrade before Bombs are in inventory');
   assert.equal(extraMilestones.battlePending.maxArrows, 30, 'arrow capacity does not upgrade before Bow is in inventory');
   assert.equal(extraMilestones.waitingCards, 2, 'bomb and arrow upgrades visibly wait for the required equipment');
-  assert.equal(extraMilestones.afterBombs, 15, 'buying Bombs applies the pending +5 bomb capacity exactly once');
+  assert.equal(extraMilestones.beforeClaimBombs, 10, 'no silent capacity grant before manual claim');
+  assert.equal(extraMilestones.afterBombs, 15, 'manual claim applies +5 bomb capacity exactly once');
   assert.equal(extraMilestones.afterBow, 35, 'obtaining Bow applies the pending +5 arrow capacity exactly once');
-  assert.deepEqual(extraMilestones.final.extraStepRewardsApplied, [1000, 1500, 2000], 'the 500 dark-path reward is not applied before the player presses enter');
+  assert.deepEqual(extraMilestones.final.extraStepRewardsApplied, [1000, 1500, 2000], 'manual claims apply 1000/1500/2000, 500 waits for dark-path press');
   assert.ok(darkPathPress.stateAfterFirst.extraStepRewardsApplied.includes(500), 'pressing enter applies the 500 milestone exactly once');
   assert.equal(extraMilestones.progress, '2.000 / 2.000', 'the extra-step counter caps at 2,000');
-  assert.equal(extraMilestones.cards, 3, 'before the press only the three automatic rewards show completed');
+  assert.equal(extraMilestones.cards, 3, 'claimed rewards show completed, dark path waits for press');
   assert.equal(darkPathPress.resultVisible, true, 'the dark path result is visible after pressing enter');
   assert.ok(darkPathPress.resultText.length > 0, 'the result text explains what was found');
 

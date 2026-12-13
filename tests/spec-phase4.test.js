@@ -11,7 +11,7 @@ const exists = file => fs.existsSync(path.join(root, file));
 test('SPEC §16.4 offline: service worker precaches the full shell under the unified version', () => {
   const sw = read('sw.js');
   const html = read('index.html');
-  assert.match(sw, /CACHE_VERSION = '20261213-revert-themes'/);
+  assert.match(sw, /CACHE_VERSION = '20261213-story-expansion'/);
   assert.match(sw, /zelda-traveler-/);
   // Every css/js asset referenced by index.html is in the precache list.
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"?]+)/g)].map(m => m[1]);
@@ -119,7 +119,7 @@ test('dark path is manual: +500 available without reward, press resolves once', 
 
 test('acceptance score is recorded honestly in FINDINGS, not 22/22', () => {
   const findings = read('docs/FINDINGS.md');
-  assert.match(findings, /19\/22/);
+  assert.match(findings, /20\/22/);
   assert.doesNotMatch(findings, /22\/22 ολοκληρ/);
 });
 
