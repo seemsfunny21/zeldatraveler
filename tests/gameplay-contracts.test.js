@@ -1216,7 +1216,8 @@ test('Big Key rewards are granted only by explicit named story rewards',()=>{
 });
 test('mission completion ignores malformed story event identifiers',()=>{
  const quests=read('js/inventory/quests-inventory.js');
- assert.match(quests,/\)\]\.filter\(id=>typeof id==="string"&&id\.trim\(\)\)\.forEach\(id=>completedStoryEvents\.add\(id\)\)/);
+ assert.match(quests,/completionEvents=\[/);
+ assert.match(quests,/filter\(id=>typeof id==="string"&&id\.trim\(\)\)\.forEach\(id=>completedStoryEvents\.add\(id\.trim\(\)\)\)/);
 });
 
 test('revisiting a completed story scene cannot grant its rewards twice',()=>{
