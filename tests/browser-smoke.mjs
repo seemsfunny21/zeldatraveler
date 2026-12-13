@@ -36,7 +36,9 @@ try {
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const pageErrors = [];
+  const consoleErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
 
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
@@ -111,7 +113,22 @@ try {
   await inventoryAuditPage.close();
 
   // Exercise the first real story-reader interaction in a clean browser profile.
-  await page.waitForFunction(() => !!document.getElementById('storySceneTitle')?.textContent.trim());
+  try {
+    await page.waitForFunction(() => !!document.getElementById('storySceneTitle')?.textContent.trim(), { timeout: 30000 });
+  } catch (error) {
+    const runtime = await page.evaluate(() => ({
+      questCount: typeof QUESTS === 'undefined' ? 'undefined' : QUESTS.length,
+      sceneCount: typeof STORY_SCENES === 'undefined' ? 'undefined' : STORY_SCENES.length,
+      activeQuestIndex: typeof activeQuestIndex === 'undefined' ? 'undefined' : activeQuestIndex,
+      title: document.getElementById('storySceneTitle')?.textContent || '',
+      battleUrl: typeof BATTLE_DATA_URL === 'undefined' ? 'undefined' : BATTLE_DATA_URL,
+      storyUrl: typeof STORY_BOOK_URL === 'undefined' ? 'undefined' : STORY_BOOK_URL,
+      questUrl: typeof QUEST_INDEX_URL === 'undefined' ? 'undefined' : QUEST_INDEX_URL
+    }));
+    throw new Error('First story section did not render. Runtime: ' + JSON.stringify(runtime) +
+      '; pageErrors: ' + JSON.stringify(pageErrors) + '; consoleErrors: ' + JSON.stringify(consoleErrors) +
+      '; original: ' + error.message);
+  }
   const firstStoryTitle = await page.locator('#storySceneTitle').textContent();
   assert.ok(firstStoryTitle.trim(), 'the first story section renders a title');
   await page.waitForFunction(() => document.querySelectorAll('#dailyBonusMilestones .daily-bonus-milestone').length === 4, { timeout: 10000 });
