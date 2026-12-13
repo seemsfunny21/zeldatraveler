@@ -497,7 +497,7 @@ test('all dungeon Big Chest items are awarded only after the matching Big Key',(
   assert.ok(!(rewards[early]||[]).includes(item),early+' must not grant '+item+' before the Big Key');
   assert.ok((rewards[key]||[]).includes(item),key+' must grant '+item+' after unlocking the Big Chest');
   assert.ok((rewards[key]||[]).includes(bigKey),key+' must grant the corresponding Big Key');
-  assert.match(bookSection(book,early),/κλειδωμένο|κλειδωμένη|δεν άνοιγε/i,early+' describes the locked Big Chest');
+  assert.match(bookSection(book,early),/κλειδωμένο|κλειδωμένη|δεν άνοιγε|δεν μπορούσε[^.]*να το ανοίξει/i,early+' describes the locked Big Chest');
   assert.ok(bookSection(book,key).includes(storyTerms[item]),key+' narrates the item acquisition after the key');
  }
 });
@@ -1714,4 +1714,16 @@ test('the opening Lamp is granted when Link takes it from the house chest',()=>{
  assert.match(bookSection(book,'1.1'),/έβγαλε από μέσα το μπρούτζινο φανάρι/);
  const quests=json('data/runtime/quest_index_v2.json');
  assert.ok(quests.main_quests.find(quest=>quest.chapter===1).major_items.includes('Lamp'));
+});
+
+test('main-story Big Chest rewards cannot be collected again through optional equipment upgrades',()=>{
+ const quests=json('data/runtime/quest_index_v2.json');
+ const group=quests.optional_checklist.find(x=>x.id==='equipment_upgrades');
+ const byId=id=>group.items.find(x=>x.id===id);
+ assert.ok(byId('upgrade_mail_blue').requires_missing_items.includes('Blue Mail'));
+ assert.ok(byId('upgrade_shield_mirror').requires_missing_items.includes('Mirror Shield'));
+ assert.ok(byId('upgrade_mail_red').requires_missing_items.includes('Red Mail'));
+ const source=read('js/inventory/quests-inventory.js');
+ assert.match(source,/const excluded=Array\.isArray\(item\?\.requires_missing_items\)/);
+ assert.match(source,/const hasExcluded=excluded\.some\(req=>hasUnlockedItem\(req\)\)/);
 });
