@@ -133,7 +133,7 @@
   function migrateZeldaChapterProgress(state){
     if(!state||typeof state!=="object")return state;
     const version=Number(state.schemaVersion)||0;
-    if(version>=11)return state;
+    if(version>=12)return state;
     const next={...state};
     if(version<8){
       const shiftChapter=value=>{
@@ -161,6 +161,7 @@
     const events=new Set(Array.isArray(next.completedStoryEvents)?next.completedStoryEvents:[]);
     const eventBackfills=[
       ["lamp_obtained",["Lamp","Lantern"],["item_lantern"]],
+      ["half_magic_obtained",["Half Magic"],["mad_batter"]],
       ["book_of_mudora_used",["Book of Mudora"],["item_book_mudora"]],
       ["fighter_sword_obtained",["Fighter's Sword"],[]],
       ["fighter_shield_obtained",["Fighter's Shield"],[]],
@@ -205,7 +206,7 @@
       if(itemNames.some(name=>unlockedKeys.has(String(name).toLowerCase().replace(/[^a-z0-9]/g,"")))||checklistIds.some(id=>completedOptional.has(id)))events.add(eventId);
     }
     next.completedStoryEvents=[...events];
-    next.schemaVersion=11;
+    next.schemaVersion=12;
     return next;
   }
 
