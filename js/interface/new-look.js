@@ -31,7 +31,11 @@
       '<section class="nl-screen is-active" data-nl-screen="chronicle">' +
         '<figure class="nl-hero"><img src="./images/scenes/chapter-01/section-01.svg" alt="Η βροχερή νύχτα στη Hyrule"><figcaption>ΚΕΦΑΛΑΙΟ 01 · Η ΒΡΟΧΕΡΗ ΝΥΧΤΑ</figcaption></figure>' +
         '<article class="nl-card"><div class="nl-eyebrow">ΧΡΟΝΙΚΟ · ΕΝΟΤΗΤΑ 1.1</div><h2 class="nl-h">Η φωνή μέσα στη βροχή</h2>' +
-        '<p class="nl-story" data-nl-story>Η βροχή χτυπούσε τη στέγη όταν μια αχνή φωνή έφτασε από μακριά: η Zelda ζητούσε βοήθεια από το κάστρο. Ο Link πήρε το σπαθί του θείου του και βγήκε στη νύχτα. Κάθε βήμα τον έφερνε πιο κοντά στην αλήθεια — και η αυγή θα έβρισκε τη Hyrule αλλαγμένη…</p>' +
+        '<div class="nl-story" data-nl-story>' +
+        '<p>Η βροχή χτυπούσε τη στέγη σαν χίλια μικρά τύμπανα, όταν μια αχνή φωνή έφτασε από μακριά, μέσα από τον ύπνο του. Ήταν η Zelda. Η φωνή της έτρεμε, μα δεν ήταν φόβος αυτό που ακουγόταν — ήταν βιασύνη. «Link… με κρατούν στο κάστρο. Ο θείος σου έφυγε ήδη. Σε παρακαλώ, βιάσου».</p>' +
+        '<p>Ο Link πετάχτηκε όρθιος. Το σπίτι ήταν άδειο, η εστία σβηστή και το κρεβάτι του θείου του στρωμένο, σαν να μην είχε κοιμηθεί ποτέ εκείνη τη νύχτα. Έξω, ο άνεμος λύγιζε τα δέντρα και η βροχή έπεφτε πλάγια, παγωμένη. Κάπου μακριά, πίσω από τα σύννεφα, οι πύργοι του κάστρου της Hyrule έστεκαν σκοτεινοί — χωρίς ούτε ένα φως στα παράθυρα.</p>' +
+        '<p>Στο τραπέζι τον περίμενε ένα σημείωμα, γραμμένο βιαστικά: «Μην βγεις από το σπίτι. Θα γυρίσω πριν ξημερώσει». Ο Link το διάβασε δύο φορές. Μετά κοίταξε την πόρτα, άκουσε ξανά στη μνήμη του τη φωνή της Zelda, και κατάλαβε πως εκείνη τη νύχτα κανείς δεν θα έμενε σπίτι. Όχι όσο κάποιος ζητούσε βοήθεια.</p>' +
+        '<p>Πήρε τη λάμπα από το ράφι και την άναψε. Η φλόγα χόρεψε, ζωγραφίζοντας σκιές στους τοίχους. Κάθε βήμα προς την πόρτα έμοιαζε βαρύτερο από το προηγούμενο, μα και πιο σίγουρο. Η Hyrule κοιμόταν ανήσυχη εκείνη τη νύχτα, και κάπου μέσα στη βροχή, μια περιπέτεια που θα άλλαζε τα πάντα είχε ήδη ξεκινήσει — με τον Link να ανοίγει την πόρτα και να βγαίνει στη νύχτα…</p></div>' +
         '<button type="button" class="nl-choice is-selected" data-nl-choice="main" aria-pressed="true"><span>◆</span><span>Ο Link ακολουθεί την κύρια αποστολή προς το κάστρο.<small>ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ</small></span></button>' +
         '<button type="button" class="nl-choice" data-nl-choice="side" aria-pressed="false"><span>◇</span><span>Πρώτα εξερευνά την περιοχή γύρω από το σπίτι.<small>ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ · ΚΕΡΔΟΣ: ΕΞΕΡΕΥΝΗΣΗ ΚΑΙ ΠΡΟΜΗΘΕΙΕΣ</small></span></button>' +
         '<button type="button" class="nl-btn" data-nl="confirm-choice">ΕΠΙΒΕΒΑΙΩΣΗ ΕΠΙΛΟΓΗΣ</button>' +
@@ -132,27 +136,37 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.hidden = true; }, 3400);
   }
-  function sheet(html) {
-    root.querySelector('[data-nl-sheet-card]').innerHTML = html;
+  function sheet(html, cls) {
+    var card = root.querySelector('[data-nl-sheet-card]');
+    card.className = 'nl-sheet-card' + (cls ? ' ' + cls : '');
+    card.innerHTML = html;
     root.querySelector('[data-nl-sheet]').hidden = false;
   }
-  function closeSheet() { root.querySelector('[data-nl-sheet]').hidden = true; }
+  function closeSheet() {
+    root.querySelector('[data-nl-sheet]').hidden = true;
+    root.querySelector('[data-nl-sheet-card]').className = 'nl-sheet-card';
+  }
   function battleSheet(boss) {
     state.chance = boss ? 82 : 85;
-    sheet('<div class="nl-eyebrow">' + (boss ? 'ΑΡΧΗΓΟΣ' : 'ΕΧΘΡΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ') + ' · ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>' +
+    sheet('<p class="nl-rotate-prompt">↻ Γύρισε το κινητό οριζόντια για τη μάχη</p>' +
+      '<div class="nl-battle-landscape">' +
+      '<div class="nl-battle-foe"><div class="nl-eyebrow">' + (boss ? 'ΑΡΧΗΓΟΣ' : 'ΕΧΘΡΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ') + '</div>' +
       '<h2 class="nl-h">' + (boss ? 'Agahnim' : 'Moblin') + '</h2>' +
-      '<div class="nl-battle"><img class="nl-foe" src="./images/' + (boss ? 'bosses/agahnim_1' : 'enemies/moblin') + '.svg" alt="">' +
-      '<div><div class="nl-vs">VS</div><div class="nl-chance" data-nl-chance>' + state.chance + '%</div><small>πιθανότητα νίκης</small></div>' +
-      '<div><div data-nl-battle-hearts></div><img class="nl-link" src="./gifs/linkrunningtransparent.gif" alt="Link"><strong>LINK</strong></div></div>' +
-      '<p class="nl-note">Fairies σε μπουκάλια: ' + (boss ? 2 : 1) + ' · Rupees: ' + state.rupees + ' · Βόμβες 6 · Βέλη 18 · Μαγεία 80/100<br>Πάτα αντικείμενα μάχης: φωτίζονται και η πιθανότητα αλλάζει αμέσως.</p>' +
-      '<div class="nl-tray">' +
+      '<img class="nl-foe" src="./images/' + (boss ? 'bosses/agahnim_1' : 'enemies/moblin') + '.svg" alt="' + (boss ? 'Agahnim' : 'Moblin') + '"></div>' +
+      '<div class="nl-battle-info"><div class="nl-eyebrow">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>' +
+      '<div class="nl-vs">VS</div><div class="nl-chance" data-nl-chance>' + state.chance + '%</div><small>πιθανότητα νίκης</small>' +
+      '<p class="nl-note">Fairies σε μπουκάλια: ' + (boss ? 2 : 1) + ' · Rupees: ' + state.rupees + '<br>Βόμβες 6 · Βέλη 18 · Μαγεία 80/100<br>Πάτα αντικείμενα μάχης κάτω από τον Link: φωτίζονται και η πιθανότητα αλλάζει αμέσως.</p>' +
+      '<button type="button" class="nl-btn" data-nl="attack">⚔ ΕΠΙΘΕΣΗ (Έτοιμος!)</button>' +
+      '<button type="button" class="nl-btn ghost" data-nl="retreat">ΥΠΟΧΩΡΗΣΗ / ΠΡΟΕΤΟΙΜΑΣΙΑ</button></div>' +
+      '<div class="nl-battle-link"><div data-nl-battle-hearts></div>' +
+      '<img class="nl-link" src="./gifs/linkrunningtransparent.gif" alt="Link"><strong>LINK</strong>' +
+      '<div class="nl-tray nl-battle-items">' +
       '<button type="button" data-nl-weapon="10" aria-pressed="false">🪃 Boomerang +10%</button>' +
       '<button type="button" data-nl-weapon="15" aria-pressed="false">🏹 Τόξο +15%</button>' +
       '<button type="button" data-nl-weapon="20" aria-pressed="false">💣 Βόμβα +20%</button>' +
       '<button type="button" data-nl-weapon="20" aria-pressed="false">🐝 Golden Bee +20%</button>' +
-      '<button type="button" data-nl-weapon="5" aria-pressed="false">🧚 Fairy +5%</button></div>' +
-      '<button type="button" class="nl-btn" data-nl="attack">⚔ ΕΠΙΘΕΣΗ (Έτοιμος!)</button>' +
-      '<button type="button" class="nl-btn ghost" data-nl="retreat">ΥΠΟΧΩΡΗΣΗ / ΠΡΟΕΤΟΙΜΑΣΙΑ</button>');
+      '<button type="button" data-nl-weapon="5" aria-pressed="false">🧚 Fairy +5%</button></div></div>' +
+      '</div>', 'nl-battle-sheet');
     var h = '';
     for (var i = 0; i < state.maxHearts; i++) h += '<span class="nl-heart' + (i < state.hearts ? '' : ' off') + '" style="color:' + (i < state.hearts ? '#ff5d73' : '#3a3f4a') + '">♥</span>';
     root.querySelector('[data-nl-battle-hearts]').innerHTML = h;
