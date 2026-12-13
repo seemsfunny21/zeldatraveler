@@ -1352,7 +1352,10 @@ test('permanent weapons and three dungeon Big Keys have distinct acquisition eve
   const inventory = read('js/inventory/quests-inventory.js');
   const quests = json('data/runtime/quest_index_v2.json');
   const chapter = number => quests.main_quests.find(item => item.chapter === number);
-  const eventMapping = inventory.slice(inventory.indexOf('const itemEvents='), inventory.indexOf('};', inventory.indexOf('const itemEvents=')) + 2);
+  const eventStart=inventory.indexOf('const permanentItemProgressEvents='),eventOpen=inventory.indexOf('{',eventStart);
+  let eventDepth=0,eventEnd=-1;
+  for(let i=eventOpen;i<inventory.length;i++){if(inventory[i]==='{')eventDepth++;else if(inventory[i]==='}'&&--eventDepth===0){eventEnd=i+1;break;}}
+  const eventMap=Function('return ('+inventory.slice(eventOpen,eventEnd)+')')();
   const rewardStart=story.indexOf('const rewardsBySection='),rewardOpen=story.indexOf('{',rewardStart);
   let rewardDepth=0,rewardEnd=-1;
   for(let i=rewardOpen;i<story.length;i++){if(story[i]==='{')rewardDepth++;else if(story[i]==='}'&&--rewardDepth===0){rewardEnd=i+1;break;}}
@@ -1368,29 +1371,28 @@ test('permanent weapons and three dungeon Big Keys have distinct acquisition eve
   }
 
   for (const [item, event] of [
-    ["fighter's sword", 'fighter_sword_obtained'],
-    ["fighter's shield", 'fighter_shield_obtained'],
+    ['fightersword', 'fighter_sword_obtained'],
+    ['fightersshield', 'fighter_shield_obtained'],
     ['boomerang', 'boomerang_obtained'],
     ['bow', 'bow_obtained']
   ]) {
-    assert.ok(eventMapping.includes(`"${item}":["${event}"]`), `${item} must record ${event}`);
+    assert.ok(eventMap[item]?.includes(event), `${item} must record ${event}`);
   }
   assert.ok(chapter(1).required_events.includes('fighter_sword_obtained'));
   assert.ok(chapter(1).required_events.includes('fighter_shield_obtained'));
   assert.ok(chapter(1).required_events.includes('boomerang_obtained'));
   assert.ok(chapter(2).required_events.includes('bow_obtained'));
 
-  for (const [chapterNumber, section, item, event] of [
-    [11, '11.4', 'Ice Palace Big Key', 'ice_palace_big_key_obtained'],
-    [13, '13.4', 'Turtle Rock Big Key', 'turtle_rock_big_key_obtained'],
-    [14, '14.4', "Ganon's Tower Big Key", 'ganons_tower_big_key_obtained']
+  for (const [chapterNumber, section, item, event, eventKey] of [
+    [11, '11.4', 'Ice Palace Big Key', 'ice_palace_big_key_obtained','icepalacebigkey'],
+    [13, '13.4', 'Turtle Rock Big Key', 'turtle_rock_big_key_obtained','turtlerockbigkey'],
+    [14, '14.4', "Ganon's Tower Big Key", 'ganons_tower_big_key_obtained','ganonstowerbigkey']
   ]) {
     assert.ok((rewards[section]||[]).includes(item), `${item} must be granted at its own dungeon section`);
-    assert.ok(eventMapping.includes(`"${item.toLocaleLowerCase('en')}":["${event}"]`), `${item} must use a dedicated event`);
+    assert.ok(eventMap[eventKey]?.includes(event), `${item} must use a dedicated event`);
     assert.ok(chapter(chapterNumber).required_events.includes(event), `${item} must be declared in chapter ${chapterNumber}`);
   }
 });
-
 
 test('story choice commit uses the live option and rejects stale or cross-chapter clicks',()=>{
  const story=read('js/core/story-engine.js');
