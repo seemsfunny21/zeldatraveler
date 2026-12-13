@@ -271,6 +271,7 @@
  fetch("./data/runtime/travel_encounters_v1.json?v=2").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
   config=data;
   render();
+  window.dispatchEvent(new Event("zelda:travel-config-ready"));
   if(worldTravelState.pendingEncounter)document.querySelector('.nav-btn[data-tab="map"]')?.click();
   window.ZeldaTraveler?.refreshWorldMap?.();
  }).catch(error=>{console.warn("Zelda travel system unavailable",error);if(panel)panel.hidden=true;});
