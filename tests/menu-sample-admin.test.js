@@ -1,0 +1,68 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
+
+test('menu sample exists only as ADMIN window 15 with clear sample banner', () => {
+  const html = read('index.html');
+  const panel = html.slice(html.indexOf('id="adminDemoPanel"'), html.indexOf('</main>'));
+  assert.match(panel, /data-admin-window="menu-sample"/);
+  assert.match(panel, /15 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
+  assert.match(panel, /ΔΕΙΓΜΑ ΜΟΝΟ — δεν αλλάζει το πραγματικό παιχνίδι/);
+  assert.match(panel, /Χρονικό, Αντικείμενα και Αποστολές μένουν όπως είναι· αλλάζουν μόνο Χάρτης/);
+  // Sample lives inside the ADMIN panel, after the navigation window.
+  assert.ok(panel.indexOf('data-admin-window="navigation"') < panel.indexOf('data-admin-window="menu-sample"'));
+});
+
+test('sample bottom menu: 5 sections in spec order, icon + one word, active gold', () => {
+  const html = read('index.html');
+  const sample = html.slice(html.indexOf('data-admin-window="menu-sample"'), html.indexOf('</main>'));
+  const tabs = [...sample.matchAll(/data-menu-sample-tab="(\w+)"/g)].map(m => m[1]);
+  assert.deepEqual(tabs, ['chronicle', 'map', 'items', 'missions', 'settings']);
+  for (const label of ['Χρονικό', 'Χάρτης', 'Αντικείμενα', 'Αποστολές', 'Ρυθμίσεις']) {
+    assert.ok(sample.includes(`<span>${label}</span>`), label);
+  }
+  assert.match(sample, /menu-sample-nav-btn is-active" data-menu-sample-tab="chronicle" aria-pressed="true"/);
+  const screens = [...sample.matchAll(/data-menu-sample-screen="(\w+)"/g)].map(m => m[1]);
+  assert.deepEqual(screens, ['chronicle', 'map', 'items', 'missions', 'settings']);
+  const css = read('css/components/admin-demo.css');
+  assert.match(css, /\.menu-sample-nav-btn\{[^}]*opacity:\.45/);
+  assert.match(css, /\.menu-sample-nav-btn\.is-active\{[^}]*color:#ffd859[^}]*box-shadow/);
+});
+
+test('sample status bar and one-main-thing screens', () => {
+  const html = read('index.html');
+  const sample = html.slice(html.indexOf('data-admin-window="menu-sample"'), html.indexOf('</main>'));
+  assert.match(sample, /menu-sample-status/);
+  assert.match(sample, /heart-empty/);
+  assert.match(sample, /🪙 320/);
+  assert.match(sample, /ΗΜΕΡΑ 3\.250 \/ 5\.000/);
+  assert.match(sample, /menu-sample-choice is-selected" data-menu-sample-choice aria-pressed="true"/);
+  assert.match(sample, /data-menu-sample-map-toggle/);
+  assert.match(sample, /Φως \/ Σκοτάδι/);
+  assert.equal([...sample.matchAll(/data-menu-sample-item=/g)].length, 6);
+  assert.match(sample, /ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ/);
+  assert.match(sample, /menu-sample-row is-admin/);
+  // User clarification: only Map (compact) and Settings (prettier) change.
+  assert.match(sample, /ΜΕΝΕΙ ΟΠΩΣ ΕΙΝΑΙ · ΜΟΝΟ ΑΦΗΓΗΣΗ/);
+  assert.match(sample, /ΜΕΝΟΥΝ ΟΠΩΣ ΕΙΝΑΙ · ΚΑΙ ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ/);
+  assert.match(sample, /ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ/);
+  assert.match(sample, /ΑΛΛΑΖΕΙ · ΠΙΟ COMPACT/);
+  assert.match(sample, /menu-sample-location/);
+  assert.match(sample, /ΑΛΛΑΖΟΥΝ · ΠΙΟ ΟΜΟΡΦΕΣ/);
+  for (const group of ['ΑΝΑΓΝΩΣΗ', 'ΠΑΙΧΝΙΔΙ', 'ΛΟΓΑΡΙΑΣΜΟΣ']) assert.ok(sample.includes(group), group);
+});
+
+test('sample interaction is demo-only and real game menu is unchanged', () => {
+  const js = read('js/interface/admin-demo.js');
+  assert.match(js, /data-menu-sample-tab/);
+  assert.match(js, /Τίποτα δεν άλλαξε στο πραγματικό παιχνίδι/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|setItem|fetch\(/);
+  const html = read('index.html');
+  // Real bottom navigation keeps its five data-tab buttons in spec order.
+  const realNav = html.slice(html.indexOf('PINNED BOTTOM NAVIGATION'));
+  const realTabs = [...realNav.matchAll(/class="nav-btn[^"]*" data-tab="(\w+)"/g)].map(m => m[1]);
+  assert.deepEqual(realTabs.slice(0, 5), ['chronicle', 'map', 'items', 'missions', 'settings']);
+  assert.doesNotMatch(realNav, /data-menu-sample/);
+});
