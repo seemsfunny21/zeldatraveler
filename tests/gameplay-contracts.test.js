@@ -1771,3 +1771,10 @@ test('story side quests and checklist routes cannot grant duplicate unique progr
  assert.ok(item('magic_medallions','medallion_quake').requires_missing_items.includes('Quake Medallion'));
  assert.ok(item('magic_medallions','medallion_ether').requires_missing_items.includes('Ether Medallion'));
 });
+
+test('the chapter 8 fallback Flippers mission is hidden as already acquired after the early checklist route',()=>{
+ const engine=read('js/core/story-engine.js');
+ assert.match(engine,/story_sidequest_zora_flippers[\s\S]{0,800}requires_missing_items:\["Zora's Flippers"\]/);
+ const inventory=read('js/inventory/quests-inventory.js');
+ assert.match(inventory,/if\(rewardAlreadyOwned\)return '<span class="side-quest-state">✓ Η ΑΝΑΒΑΘΜΙΣΗ ΕΧΕΙ ΗΔΗ ΑΠΟΚΤΗΘΕΙ<\/span>'/);
+});
