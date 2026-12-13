@@ -1901,3 +1901,23 @@ test('Ice Lake Side Quest does not promise an unconfigured reward and keeps the 
   assert.equal(heart.reward,'Piece of Heart');
   assert.deepEqual(heart.requires_items,['Magic Mirror']);
 });
+
+test('the final Pyramid and Ganon route does not require optional Flute or Magic Mirror',()=>{
+  const quests=json('data/runtime/quest_index_v2.json');
+  const travel=json('data/runtime/travel_encounters_v1.json');
+  const world=read('js/world/world-travel.js');
+  const finalQuest=quests.main_quests.find(item=>Number(item.chapter)===14);
+  assert.ok(finalQuest);
+  assert.deepEqual(finalQuest.prerequisites,[
+    'crystal_1_obtained','crystal_2_obtained','crystal_3_obtained',
+    'crystal_4_obtained','crystal_5_obtained','crystal_6_obtained','crystal_7_obtained'
+  ]);
+  assert.equal(finalQuest.required_events.includes('flute_obtained'),false);
+  assert.equal(finalQuest.required_events.includes('magic_mirror_obtained'),false);
+  assert.equal(travel.world_location_unlocks["Ganon's Tower"].chapter,14);
+  assert.equal(travel.world_location_unlocks["Ganon's Tower"].requiresEvent,undefined);
+  assert.equal(travel.world_location_unlocks["Pyramid Shop"].chapter,7);
+  assert.equal(travel.world_location_unlocks["Pyramid Shop"].requiresEvent,undefined);
+  assert.match(world,/"mysterious pond — pyramid of power":"Pyramid Shop"/);
+  assert.match(world,/"mysterious pond - pyramid of power":"Pyramid Shop"/);
+});
