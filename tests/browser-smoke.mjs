@@ -416,16 +416,17 @@ try {
   assert.equal(extraMilestones.battlePending.maxBombs, 10, 'bomb capacity does not upgrade before Bombs are in inventory');
   assert.equal(extraMilestones.battlePending.maxArrows, 30, 'arrow capacity does not upgrade before Bow is in inventory');
   assert.equal(extraMilestones.waitingCards, 2, 'bomb and arrow upgrades visibly wait for the required equipment');
-  assert.equal(extraMilestones.beforeClaimBombs, 10, 'no silent capacity grant before manual claim');
-  assert.equal(extraMilestones.afterBombs, 15, 'manual claim applies +5 bomb capacity exactly once');
+  assert.equal(extraMilestones.beforeClaimBombs, 15, 'obtaining Bombs auto-grants the pending +5 capacity with a reward window');
+  assert.equal(extraMilestones.afterBombs, 15, 'auto grant applies +5 bomb capacity exactly once, repeat claim is a no-op');
   assert.equal(extraMilestones.afterBow, 35, 'obtaining Bow applies the pending +5 arrow capacity exactly once');
-  assert.deepEqual(extraMilestones.final.extraStepRewardsApplied, [1000, 1500, 2000], 'manual claims apply 1000/1500/2000, 500 waits for dark-path press');
+  assert.deepEqual(extraMilestones.final.extraStepRewardsApplied, [1000, 1500, 2000], 'auto rewards apply 1000/1500/2000 once, 500 waits for dark-path press');
   assert.ok(darkPathPress.stateAfterFirst.extraStepRewardsApplied.includes(500), 'pressing enter applies the 500 milestone exactly once');
   assert.equal(extraMilestones.progress, '2.000 / 2.000', 'the extra-step counter caps at 2,000');
-  assert.equal(extraMilestones.cards, 3, 'claimed rewards show completed, dark path waits for press');
+  assert.equal(extraMilestones.cards, 3, 'auto-granted rewards show completed, dark path waits for press');
   assert.equal(darkPathPress.resultVisible, true, 'the dark path result is visible after pressing enter');
   assert.ok(darkPathPress.resultText.length > 0, 'the result text explains what was found');
 
+  await page.evaluate(() => { for (let i = 0; i < 10; i++) document.getElementById('dailyRewardCloseBtn')?.click(); });
   // Exercise the advisory popup without mutating actual quest progress.
   await page.evaluate(() => {
     window.ZeldaSideQuestReminders.setState({});
