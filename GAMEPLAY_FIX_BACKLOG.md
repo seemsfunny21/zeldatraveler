@@ -473,3 +473,14 @@
 - **6.1, 7.2, 8.2, 9.2 και 10.5:** οι περιγραφές αναφέρουν γενικά κρυμμένες προμήθειες, ρουπίες, μυστικά περάσματα ή βοήθεια σε κατοίκους, χωρίς τεκμηριωμένο μοναδικό reward, ποσό ή mission ID. Δεν επινοήθηκαν ανταμοιβές ή flags.
 - **8.1:2 και 9.1:2:** παραμένουν προαιρετικές Side Quests χωρίς συγκεκριμένο reward ID· δεν προστέθηκαν τεχνητές ανταμοιβές.
 - **Κατάσταση:** ολοκληρώθηκε η στατική αντιπαραβολή των καταγεγραμμένων υποσχέσεων και διορθώθηκε ο διπλός τρόπος προσφοράς των Pegasus Boots. Η runtime επιβεβαίωση των Side Quests παραμένει στο CHOICE-SQ-01/RUNTIME-01.
+
+
+## RUNTIME-03 — Διαχωρισμός απόκτησης αντικειμένου από ολοκλήρωση Old Man / Flute Boy
+
+- Εντοπίστηκε σημασιολογική σύγχυση στα event mappings: η απλή απόκτηση Magic Mirror ενεργοποιούσε και το `old_man_route_completed`, η απόκτηση Shovel ενεργοποιούσε και το `flute_boy_shovel_given`, ενώ η απόκτηση Flute ενεργοποιούσε και το `flute_boy_event_completed`.
+- Τα τρία events περιγράφουν ολοκλήρωση συγκεκριμένων ενεργειών/αποστολών, όχι απλή κατοχή αντικειμένου. Αυτό μπορούσε να επιτρέψει σε εναλλακτική πηγή αντικειμένου ή σε legacy save να παρακάμψει το πραγματικό quest.
+- Τα `permanentItemProgressEvents` και το `grantZeldaRewards` καταγράφουν πλέον μόνο acquisition events για Magic Mirror, Shovel και Flute.
+- Η migration schema 12 δεν συμπεραίνει πλέον route-completion events από την κατοχή των τριών αντικειμένων. Κάνει backfill μόνο από τις σχετικές ολοκληρωμένες checklist αποστολές (`quest_old_man_route`, `item_shovel`, `quest_flute_boy`) ή από τις αντίστοιχες ολοκληρωμένες story Side Quests (`story_sidequest_4_1_2`, `story_sidequest_5_1_2`).
+- Προστέθηκε regression test με possession-only save, ολοκληρωμένες checklist αποστολές και ολοκληρωμένες story Side Quests.
+- Δεν άλλαξαν οι ανταμοιβές, το UI ή το scrolling.
+- **Επαλήθευση:** syntax/static contract check μετά τις αλλαγές· πλήρες `node --test` και browser playthrough παραμένουν στο CI-01/CHOICE-SQ-01.
