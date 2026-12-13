@@ -95,6 +95,14 @@
       const rows=[...(latestZeldaActivityRows||[])]
         .filter(row=>row&&/^\d{4}-\d{2}-\d{2}$/.test(String(row.activity_date))&&row.activity_date>=campaignStartDate&&row.activity_date<=today)
         .sort((a,b)=>String(a.activity_date).localeCompare(String(b.activity_date)));
+      // Backfill the last week of step history before allocating, so the
+      // consistency incentive also counts days the app was not opened.
+      if(window.ZeldaDailyBonus&&typeof window.ZeldaDailyBonus.syncHistory==="function"){
+        window.ZeldaDailyBonus.syncHistory(rows.map(row=>({
+          date:String(row.activity_date),
+          earnedSteps:Math.max(0,Math.floor(Number(row.steps)||0)-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)])||0)))
+        })),today,getDailyStepGoal());
+      }
       // SPEC §5: an optional side quest never blocks the main story and an
       // unfinished one never costs a day. Steps therefore feed the current
       // story section first and only the surplus explores the side quest,

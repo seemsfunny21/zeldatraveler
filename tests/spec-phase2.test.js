@@ -59,15 +59,63 @@ test('SPEC §9 consistency incentives are +15/+20/+30% and decay with inactivity
   assert.equal(ctx.api.incentivePercent(met(week.slice(0, 3)), '2026-12-03'), 15);
   assert.equal(ctx.api.incentivePercent(met(week.slice(0, 5)), '2026-12-05'), 20);
   assert.equal(ctx.api.incentivePercent(met(week), '2026-12-07'), 30);
-  // Inactive days decay a 7-day streak by one each, not to zero.
+  // Last-week window: goal days older than seven calendar days no longer
+  // count, so inactivity decays the incentive as days fall out of the week.
   assert.equal(ctx.api.incentiveStreak(met(week), '2026-12-09'), 6);
   assert.equal(ctx.api.incentiveStreak(met(week), '2026-12-10'), 5);
   assert.equal(ctx.api.incentivePercent(met(week), '2026-12-10'), 20);
-  // Today not met yet does not decay the streak before the day ends.
+  assert.equal(ctx.api.incentivePercent(met(week), '2026-12-12'), 15);
+  assert.equal(ctx.api.incentivePercent(met(week), '2026-12-15'), 0);
+  // Today not met yet does not decay the streak before the day ends: the
+  // window is the last seven completed days.
   assert.equal(ctx.api.incentivePercent(met(week), '2026-12-08'), 30);
-  // A missed goal day counts as inactive.
+  // The eighth day back never counts.
+  const old = met(['2026-11-30', '2026-12-01', '2026-12-02']);
+  assert.equal(ctx.api.incentiveStreak(old, '2026-12-08'), 2);
+  assert.equal(ctx.api.incentivePercent(old, '2026-12-08'), 0);
+  // A missed goal day inside the week simply does not add to the streak.
   const missed = { ...met(week.slice(0, 3)), '2026-12-04': { earnedSteps: 100, goalSteps: 5000 } };
-  assert.equal(ctx.api.incentiveStreak(missed, '2026-12-05'), 2);
+  assert.equal(ctx.api.incentiveStreak(missed, '2026-12-05'), 3);
+});
+
+test('SPEC §9 streak counts last-week step history without app-open days', () => {
+  const source = read('js/features/daily-bonus.js');
+  const ctx = vm.createContext({});
+  vm.runInContext([
+    'let dailyAdventureState = {};',
+    'const validDate=value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||""));',
+    'const save=()=>{};',
+    extract(source, 'function incentivePercentForStreak('),
+    extract(source, 'function incentiveStreak('),
+    extract(source, 'function incentivePercent('),
+    extract(source, 'function dayRecord('),
+    extract(source, 'function syncHistory('),
+    'globalThis.api = { syncHistory, incentivePercent, state: () => dailyAdventureState };'
+  ].join('\n'), ctx);
+  // Seven goal days walked but the app was never opened: history sync alone
+  // must build the full +30% streak.
+  const rows = ['2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-07']
+    .map(date => ({ date, earnedSteps: 6000 }));
+  assert.equal(ctx.api.syncHistory(rows, '2026-12-07', 5000), true);
+  assert.equal(ctx.api.incentivePercent(ctx.api.state(), '2026-12-07'), 30);
+  // Re-syncing the same history is idempotent: no change, same streak.
+  assert.equal(ctx.api.syncHistory(rows, '2026-12-07', 5000), false);
+  assert.equal(ctx.api.incentivePercent(ctx.api.state(), '2026-12-07'), 30);
+  // A lower re-sync never lowers a recorded day; a higher total updates it.
+  assert.equal(ctx.api.syncHistory([{ date: '2026-12-07', earnedSteps: 100 }], '2026-12-07', 5000), false);
+  assert.equal(ctx.api.state()['2026-12-07'].earnedSteps, 6000);
+  // Rows older than the last week are ignored entirely.
+  assert.equal(ctx.api.syncHistory([{ date: '2026-11-20', earnedSteps: 9000 }], '2026-12-07', 5000), false);
+  assert.equal(ctx.api.state()['2026-11-20'], undefined);
+  // A goal recorded on the day itself wins over the current adaptive goal.
+  ctx.api.state()['2026-12-06'].goalSteps = 8000;
+  ctx.api.syncHistory([{ date: '2026-12-06', earnedSteps: 6500 }], '2026-12-07', 5000);
+  assert.equal(ctx.api.state()['2026-12-06'].goalSteps, 8000);
+  assert.equal(ctx.api.incentivePercent(ctx.api.state(), '2026-12-07'), 20,
+    'six goal days in the week after the recorded-goal day drops out');
+  // Both allocation paths backfill history before reading the percent.
+  assert.match(read('js/core/activity-steps.js'), /ZeldaDailyBonus\.syncHistory\(/);
+  assert.match(read('js/account/account-sync.js'), /ZeldaDailyBonus\.syncHistory\(/);
 });
 
 test('SPEC §9 incentive credit never inflates real steps or the main story', () => {
@@ -143,5 +191,5 @@ test('Phase 2 cache-busting is unified for WebView delivery', () => {
   const index = read('index.html');
   const versions = [...index.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
-  assert.deepEqual([...new Set(versions)], ['20261213-spec-phase2']);
+  assert.deepEqual([...new Set(versions)], ['20261213-incentive-week']);
 });

@@ -264,6 +264,13 @@
     if (window.ZeldaEquipment && typeof window.ZeldaEquipment.recordDailyStatus === "function") {
       window.ZeldaEquipment.recordDailyStatus(today, todayEarned >= adaptiveTarget);
     }
+    if (window.ZeldaDailyBonus && typeof window.ZeldaDailyBonus.syncHistory === "function") {
+      // Last-week consistency streak counts synced step history, including
+      // days the app was never opened (user decision 2026-12-13).
+      window.ZeldaDailyBonus.syncHistory(
+        campaignRows.map(row => ({ date: String(row.activity_date), earnedSteps: stepsEarnedSinceReset(row) })),
+        today, adaptiveTarget);
+    }
     if (window.ZeldaDailyBonus && typeof window.ZeldaDailyBonus.update === "function") {
       window.ZeldaDailyBonus.update(today, todayEarned, adaptiveTarget);
     }
