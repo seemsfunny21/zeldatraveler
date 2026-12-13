@@ -13,33 +13,39 @@
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', 'Νέα εμφάνιση — προεπισκόπηση');
   root.innerHTML =
-    '<div class="nl-stars"></div><div class="nl-aurora"></div>' +
+    '<div class="nl-stars"></div><div class="nl-aurora"></div><div class="nl-aurora nl-aurora-b"></div><div class="nl-hills"></div>' +
     '<div class="nl-phone">' +
-      '<header class="nl-top"><div class="nl-crest" aria-hidden="true">▲</div>' +
-        '<div class="nl-title"><strong>ZELDA TRAVELER</strong><small>ΝΥΧΤΑ ΤΗΣ HYRULE · ΝΕΑ ΕΜΦΑΝΙΣΗ</small></div>' +
-        '<button type="button" class="nl-close" data-nl="close">✕ ΚΛΕΙΣΙΜΟ</button></header>' +
-      '<div class="nl-hud" aria-label="Κατάσταση">' +
-        '<span class="nl-chip" data-nl-hearts></span>' +
-        '<span class="nl-chip"><img src="./images/items/blue-rupee.svg" alt=""> <b data-nl-rupees>320</b></span>' +
-        '<span class="nl-chip"><img src="./images/items/arrows.svg" alt=""> Βέλη 18</span>' +
-        '<span class="nl-chip"><img src="./images/items/bombs.svg" alt=""> Βόμβες 6</span>' +
-        '<span class="nl-chip">✦ Μαγεία 80/100</span>' +
-        '<span class="nl-chip">👣 3.250 / 5.000 σήμερα</span></div>' +
+      '<header class="nl-top"><button type="button" class="nl-close" data-nl="close" aria-label="Κλείσιμο προεπισκόπησης">‹</button>' +
+        '<div class="nl-title"><strong>✦ ΖΕΛΔΑ: ΚΙΝΗΤΟ ΧΡΟΝΙΚΟ ✦</strong><small>ΝΥΧΤΑ ΤΗΣ HYRULE · ΝΕΑ ΕΜΦΑΝΙΣΗ</small></div>' +
+        '<span class="nl-top-icons" aria-hidden="true">⚙ ❚❚</span></header>' +
       '<main class="nl-main">' +
 
       /* ΧΡΟΝΙΚΟ */
       '<section class="nl-screen is-active" data-nl-screen="chronicle">' +
+        '<div class="nl-banner"><span class="nl-banner-corner tl"></span><span class="nl-banner-corner tr"></span>' +
+        '<h1>ΚΕΦΑΛΑΙΟ 01 — ΝΥΧΤΑ ΤΗΣ HYRULE</h1>' +
+        '<div class="nl-banner-sub"><span>Η βροχερή νύχτα · Νύχτα · Αυρόρα</span>' +
+        '<span class="nl-daychip">ΗΜΕΡΑ 9 / 30<small>Πρόοδος 23%</small><span class="nl-track mini"><span class="nl-fill" style="width:23%"></span></span></span></div></div>' +
         '<figure class="nl-hero"><img src="./images/scenes/chapter-01/section-01.svg" alt="Η βροχερή νύχτα στη Hyrule"><figcaption>ΚΕΦΑΛΑΙΟ 01 · Η ΒΡΟΧΕΡΗ ΝΥΧΤΑ</figcaption></figure>' +
-        '<article class="nl-card"><div class="nl-eyebrow">ΧΡΟΝΙΚΟ · ΕΝΟΤΗΤΑ 1.1</div><h2 class="nl-h">Η φωνή μέσα στη βροχή</h2>' +
+        '<article class="nl-card nl-narration"><div class="nl-plaque">ΑΦΗΓΗΣΗ</div><div class="nl-eyebrow">ΧΡΟΝΙΚΟ · ΕΝΟΤΗΤΑ 1.1</div><h2 class="nl-h">Η φωνή μέσα στη βροχή</h2>' +
+        '<div class="nl-story-wrap"><span class="nl-story-icon" aria-hidden="true">✦☾</span>' +
         '<div class="nl-story" data-nl-story>' +
         '<p>Η βροχή χτυπούσε τη στέγη σαν χίλια μικρά τύμπανα, όταν μια αχνή φωνή έφτασε από μακριά, μέσα από τον ύπνο του. Ήταν η Zelda. Η φωνή της έτρεμε, μα δεν ήταν φόβος αυτό που ακουγόταν — ήταν βιασύνη. «Link… με κρατούν στο κάστρο. Ο θείος σου έφυγε ήδη. Σε παρακαλώ, βιάσου».</p>' +
         '<p>Ο Link πετάχτηκε όρθιος. Το σπίτι ήταν άδειο, η εστία σβηστή και το κρεβάτι του θείου του στρωμένο, σαν να μην είχε κοιμηθεί ποτέ εκείνη τη νύχτα. Έξω, ο άνεμος λύγιζε τα δέντρα και η βροχή έπεφτε πλάγια, παγωμένη. Κάπου μακριά, πίσω από τα σύννεφα, οι πύργοι του κάστρου της Hyrule έστεκαν σκοτεινοί — χωρίς ούτε ένα φως στα παράθυρα.</p>' +
         '<p>Στο τραπέζι τον περίμενε ένα σημείωμα, γραμμένο βιαστικά: «Μην βγεις από το σπίτι. Θα γυρίσω πριν ξημερώσει». Ο Link το διάβασε δύο φορές. Μετά κοίταξε την πόρτα, άκουσε ξανά στη μνήμη του τη φωνή της Zelda, και κατάλαβε πως εκείνη τη νύχτα κανείς δεν θα έμενε σπίτι. Όχι όσο κάποιος ζητούσε βοήθεια.</p>' +
         '<p>Πήρε τη λάμπα από το ράφι και την άναψε. Η φλόγα χόρεψε, ζωγραφίζοντας σκιές στους τοίχους. Κάθε βήμα προς την πόρτα έμοιαζε βαρύτερο από το προηγούμενο, μα και πιο σίγουρο. Η Hyrule κοιμόταν ανήσυχη εκείνη τη νύχτα, και κάπου μέσα στη βροχή, μια περιπέτεια που θα άλλαζε τα πάντα είχε ήδη ξεκινήσει — με τον Link να ανοίγει την πόρτα και να βγαίνει στη νύχτα…</p></div>' +
-        '<button type="button" class="nl-choice is-selected" data-nl-choice="main" aria-pressed="true"><span>◆</span><span>Ο Link ακολουθεί την κύρια αποστολή προς το κάστρο.<small>ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ</small></span></button>' +
-        '<button type="button" class="nl-choice" data-nl-choice="side" aria-pressed="false"><span>◇</span><span>Πρώτα εξερευνά την περιοχή γύρω από το σπίτι.<small>ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ · ΚΕΡΔΟΣ: ΕΞΕΡΕΥΝΗΣΗ ΚΑΙ ΠΡΟΜΗΘΕΙΕΣ</small></span></button>' +
+        '</div><div class="nl-divider"><span>◆</span></div>' +
+        '<p class="nl-goal">✦ Στόχος: Φτάσε στο κάστρο της Hyrule</p></article>' +
+        '<h3 class="nl-section-title">ΕΠΙΛΟΓΗ ΠΡΟΟΔΟΥ:</h3>' +
+        '<button type="button" class="nl-choice is-selected" data-nl-choice="main" aria-pressed="true"><span class="nl-choice-icon" aria-hidden="true">🏮</span><span>A) Ο Link ακολουθεί την κύρια αποστολή προς το κάστρο.<small>ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ</small></span></button>' +
+        '<button type="button" class="nl-choice" data-nl-choice="side" aria-pressed="false"><span class="nl-choice-icon" aria-hidden="true">⛺</span><span>B) Πρώτα εξερευνά την περιοχή γύρω από το σπίτι.<small>ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ · ΚΕΡΔΟΣ: ΕΞΕΡΕΥΝΗΣΗ ΚΑΙ ΠΡΟΜΗΘΕΙΕΣ</small></span></button>' +
         '<button type="button" class="nl-btn" data-nl="confirm-choice">ΕΠΙΒΕΒΑΙΩΣΗ ΕΠΙΛΟΓΗΣ</button>' +
-        '<button type="button" class="nl-btn ghost" data-nl="battle">⚔ ΔΕΣ ΤΗ ΜΑΧΗ ΣΤΟ ΜΟΝΟΠΑΤΙ</button></article>' +
+        '<button type="button" class="nl-btn ghost" data-nl="battle">⚔ ΔΕΣ ΤΗ ΜΑΧΗ ΣΤΟ ΜΟΝΟΠΑΤΙ</button>' +
+        '<div class="nl-stats">' +
+          '<div class="nl-stat"><span data-nl-hearts></span><small>Καρδιές</small></div>' +
+          '<div class="nl-stat"><span><img src="./images/items/blue-rupee.svg" alt=""> <b data-nl-rupees>320</b></span><small>ΡΟΥΠΙΕΣ</small></div>' +
+          '<div class="nl-stat"><span>✦ 3.250</span><small>ΒΗΜΑΤΑ ΣΗΜΕΡΑ</small></div></div>' +
+        '<div class="nl-supplies"><span><img src="./images/items/arrows.svg" alt=""> Βέλη 18</span><span><img src="./images/items/bombs.svg" alt=""> Βόμβες 6</span><span>✦ Μαγεία 80/100</span></div>' +
         '<article class="nl-card"><div class="nl-row"><strong>Πρόοδος ημέρας</strong><span>3.250 / 5.000</span></div>' +
         '<div class="nl-track"><div class="nl-fill" style="width:65%"></div></div>' +
         '<p class="nl-note">Κίνητρο συνέπειας (τελευταία εβδομάδα): +20% εξερεύνηση. Κανένα βήμα δεν χάνεται, κανένα δεν μετριέται δύο φορές.</p></article>' +
@@ -47,11 +53,21 @@
 
       /* ΧΑΡΤΗΣ */
       '<section class="nl-screen" data-nl-screen="map">' +
+        '<div class="nl-banner"><h1>✦ ΧΑΡΤΗΣ ΤΗΣ HYRULE — ΝΥΧΤΑ ΤΗΣ HYRULE</h1>' +
+        '<div class="nl-banner-sub"><span>Ομίχλη Πολέμου · Νύχτα με Βόρειο Σέλας</span></div></div>' +
+        '<div class="nl-mapstage">' +
+        '<div class="nl-mapwrap"><img data-nl-map-img src="./assets/maps/zelda_map_hd.svg" alt="Χάρτης της Hyrule"><div class="nl-fog"></div><img class="nl-marker" src="./gifs/linkrunningtransparent.gif" alt="">' +
+        '<span class="nl-map-place p1">Πεδιάδα της Hyrule</span><span class="nl-map-place p2">Χωριό Kakariko</span>' +
+        '<span class="nl-map-you">Link · Τρέχουσα Θέση</span></div>' +
+        '<div class="nl-map-cards">' +
+          '<button type="button" class="nl-map-card" data-nl="shops"><span class="nl-map-card-icon" aria-hidden="true">🏪</span><strong>ΚΑΤΑΣΤΗΜΑΤΑ ΠΕΡΙΟΧΗΣ</strong><small>Προμήθειες · μαγαζί περιοχής</small></button>' +
+          '<div class="nl-map-card"><span class="nl-map-card-icon" aria-hidden="true">🎁</span><strong>BONUS ΠΡΟΟΔΟΣ</strong>' +
+          '<span class="nl-track mini"><span class="nl-fill" style="width:62%"></span></span><small>Έξτρα βήματα 1.250 / 2.000</small></div>' +
+          '<button type="button" class="nl-map-card" data-nl="goto-missions"><span class="nl-map-card-icon" aria-hidden="true">🧭</span><strong>ΑΠΟΣΤΟΛΕΣ</strong><small>Κύρια · side quests · boss</small></button>' +
+        '</div></div>' +
         '<div class="nl-card"><div class="nl-eyebrow">ΧΑΡΤΗΣ</div><h2 class="nl-h" data-nl-map-title>Φωτεινός χάρτης</h2>' +
-        '<div class="nl-mapwrap"><img data-nl-map-img src="./assets/maps/zelda_map_hd.svg" alt="Χάρτης της Hyrule"><div class="nl-fog"></div><img class="nl-marker" src="./gifs/linkrunningtransparent.gif" alt=""></div>' +
         '<p class="nl-note">Ομίχλη πολέμου: φαίνεται μόνο όπου έχει πάει ο Link. Ο Σκοτεινός Κόσμος ξεκλειδώνει στην ώρα του.</p>' +
-        '<button type="button" class="nl-btn ghost" data-nl="map-toggle">ΕΝΑΛΛΑΓΗ ΦΩΤΕΙΝΟΥ / ΣΚΟΤΕΙΝΟΥ ΧΑΡΤΗ</button>' +
-        '<button type="button" class="nl-btn" data-nl="shops">🏪 ΚΑΤΑΣΤΗΜΑΤΑ ΠΕΡΙΟΧΗΣ</button></div>' +
+        '<button type="button" class="nl-btn ghost" data-nl="map-toggle">ΕΝΑΛΛΑΓΗ ΦΩΤΕΙΝΟΥ / ΣΚΟΤΕΙΝΟΥ ΧΑΡΤΗ</button></div>' +
         '<div class="nl-card"><div class="nl-row"><strong>Πρόοδος περιπέτειας</strong><span>84.500 / 360.000</span></div>' +
         '<div class="nl-track"><div class="nl-fill" style="width:23%"></div></div><p class="nl-note">Ημέρες περιπέτειας: 9 / 30 · Κεφάλαιο 03</p>' +
         '<div class="nl-row"><strong>Έξτρα βήματα ημέρας</strong><span>1.250 / 2.000</span></div>' +
@@ -149,24 +165,37 @@
   function battleSheet(boss) {
     state.chance = boss ? 82 : 85;
     sheet('<p class="nl-rotate-prompt">↻ Γύρισε το κινητό οριζόντια για τη μάχη</p>' +
+      '<div class="nl-battle-top"><span class="nl-triforce" aria-hidden="true">▲</span>' +
+      '<strong>ΜΑΧΗ —<br>ΝΥΧΤΑ ΤΗΣ HYRULE</strong><span class="nl-battle-rupees">◆ ' + state.rupees + '</span></div>' +
       '<div class="nl-battle-landscape">' +
-      '<div class="nl-battle-foe"><div class="nl-eyebrow">' + (boss ? 'ΑΡΧΗΓΟΣ' : 'ΕΧΘΡΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ') + '</div>' +
-      '<h2 class="nl-h">' + (boss ? 'Agahnim' : 'Moblin') + '</h2>' +
-      '<img class="nl-foe" src="./images/' + (boss ? 'bosses/agahnim_1' : 'enemies/moblin') + '.svg" alt="' + (boss ? 'Agahnim' : 'Moblin') + '"></div>' +
-      '<div class="nl-battle-info"><div class="nl-eyebrow">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>' +
-      '<div class="nl-vs">VS</div><div class="nl-chance" data-nl-chance>' + state.chance + '%</div><small>πιθανότητα νίκης</small>' +
-      '<p class="nl-note">Fairies σε μπουκάλια: ' + (boss ? 2 : 1) + ' · Rupees: ' + state.rupees + '<br>Βόμβες 6 · Βέλη 18 · Μαγεία 80/100<br>Πάτα αντικείμενα μάχης κάτω από τον Link: φωτίζονται και η πιθανότητα αλλάζει αμέσως.</p>' +
-      '<button type="button" class="nl-btn" data-nl="attack">⚔ ΕΠΙΘΕΣΗ (Έτοιμος!)</button>' +
-      '<button type="button" class="nl-btn ghost" data-nl="retreat">ΥΠΟΧΩΡΗΣΗ / ΠΡΟΕΤΟΙΜΑΣΙΑ</button></div>' +
-      '<div class="nl-battle-link"><div data-nl-battle-hearts></div>' +
-      '<img class="nl-link" src="./gifs/linkrunningtransparent.gif" alt="Link"><strong>LINK</strong>' +
+      '<div class="nl-battle-card nl-battle-foe"><h2 class="nl-battle-name">ΕΧΘΡΟΣ</h2>' +
+      '<img class="nl-foe" src="./images/' + (boss ? 'bosses/agahnim_1' : 'enemies/moblin') + '.svg" alt="' + (boss ? 'Agahnim' : 'Moblin') + '">' +
+      '<div class="nl-foe-hp"><span>ΥΓΕΙΑ: ' + (boss ? '900 / 1000' : '720 / 1000') + '</span><span class="nl-track hp"><span class="nl-fill hp" style="width:' + (boss ? 90 : 72) + '%"></span></span><b>' + (boss ? 90 : 72) + '%</b></div>' +
+      '<p class="nl-note">ΕΠΙΠΕΔΟ ' + (boss ? '20 · ' : '12 · ') + (boss ? 'Agahnim, Αρχηγός' : 'Σκοτεινός Moblin') + '</p>' +
+      '<span class="nl-status-chip">ΚΑΤΑΣΤΑΣΗ: ΕΤΟΙΜΟΣ</span></div>' +
+      '<div class="nl-battle-card nl-battle-info"><h2 class="nl-battle-name">ΠΛΗΡΟΦΟΡΙΕΣ</h2>' +
+      '<div class="nl-eyebrow">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>' +
+      '<p class="nl-chance-line">◎ ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ: <span class="nl-chance" data-nl-chance>' + state.chance + '%</span></p>' +
+      '<span class="nl-track"><span class="nl-fill" data-nl-chance-bar style="width:' + state.chance + '%"></span></span>' +
+      '<p class="nl-note">⚡ ΣΤΡΑΤΗΓΙΚΟ ΠΛΕΟΝΕΚΤΗΜΑ: πάτα αντικείμενα μάχης κάτω από τον Link — φωτίζονται και η πιθανότητα αλλάζει αμέσως.<br>' +
+      'Fairies σε μπουκάλια: ' + (boss ? 2 : 1) + ' · Rupees: ' + state.rupees + '<br>Βόμβες 6 · Βέλη 18 · Μαγεία 80/100</p>' +
+      '<div class="nl-battle-badges"><span>🛡 ΑΜΥΝΑ +15</span><span>🔥 ΑΔΥΝΑΜΙΑ ΦΩΤΙΑ</span><span>✦ ΠΕΔΙΟ ΑΥΡΟΡΑ ΕΝΕΡΓΟ</span></div></div>' +
+      '<div class="nl-battle-card nl-battle-link"><h2 class="nl-battle-name">LINK</h2>' +
+      '<img class="nl-link" src="./gifs/linkrunningtransparent.gif" alt="Link">' +
+      '<div data-nl-battle-hearts></div><small class="nl-hearts-label">ΚΑΡΔΙΕΣ</small>' +
+      '<div class="nl-eyebrow">ΑΝΤΙΚΕΙΜΕΝΑ</div>' +
       '<div class="nl-tray nl-battle-items">' +
       '<button type="button" data-nl-weapon="10" aria-pressed="false">🪃 Boomerang +10%</button>' +
       '<button type="button" data-nl-weapon="15" aria-pressed="false">🏹 Τόξο +15%</button>' +
       '<button type="button" data-nl-weapon="20" aria-pressed="false">💣 Βόμβα +20%</button>' +
       '<button type="button" data-nl-weapon="20" aria-pressed="false">🐝 Golden Bee +20%</button>' +
       '<button type="button" data-nl-weapon="5" aria-pressed="false">🧚 Fairy +5%</button></div></div>' +
-      '</div>', 'nl-battle-sheet');
+      '</div>' +
+      '<div class="nl-battle-bottom">' +
+      '<div class="nl-equip"><span>⚔<small>MASTER SWORD</small></span><span>🛡<small>RED SHIELD</small></span><span>✦<small>BLUE MAIL</small></span></div>' +
+      '<div class="nl-attack-wrap"><button type="button" class="nl-btn nl-attack" data-nl="attack">⚔ ΕΠΙΘΕΣΗ (Έτοιμος!)</button>' +
+      '<small>ΕΤΟΙΜΟ — ΠΑΤΗΣΤΕ ΓΙΑ ΕΠΙΘΕΣΗ</small>' +
+      '<button type="button" class="nl-btn ghost nl-retreat" data-nl="retreat">ΥΠΟΧΩΡΗΣΗ / ΠΡΟΕΤΟΙΜΑΣΙΑ</button></div></div>', 'nl-battle-sheet');
     var h = '';
     for (var i = 0; i < state.maxHearts; i++) h += '<span class="nl-heart' + (i < state.hearts ? '' : ' off') + '" style="color:' + (i < state.hearts ? '#ff5d73' : '#3a3f4a') + '">♥</span>';
     root.querySelector('[data-nl-battle-hearts]').innerHTML = h;
@@ -208,6 +237,8 @@
       var total = state.chance;
       root.querySelectorAll('[data-nl-weapon].is-selected').forEach(function (b) { total += Number(b.getAttribute('data-nl-weapon')); });
       root.querySelector('[data-nl-chance]').textContent = Math.min(99, total) + '%';
+      var bar = root.querySelector('[data-nl-chance-bar]');
+      if (bar) bar.style.width = Math.min(99, total) + '%';
       return;
     }
     var buy = event.target.closest('[data-nl-buy]');
@@ -238,6 +269,7 @@
     else if (key === 'boss') battleSheet(true);
     else if (key === 'attack') { closeSheet(); toast('✦ ΝΙΚΗ! Κέρδισες 50 rupees και προμήθειες (προεπισκόπηση).'); state.rupees += 50; hearts(); }
     else if (key === 'retreat' || key === 'prep') { closeSheet(); toast('Προετοιμασία: κάνε έξτρα βήματα και γύρνα δυνατότερος. Καμία ποινή.'); }
+    else if (key === 'goto-missions') root.querySelector('[data-nl-tab="missions"]').click();
     else if (key === 'shops') shopSheet();
     else if (key === 'no-shop') sheet('<div class="nl-eyebrow">ΚΑΤΑΣΤΗΜΑΤΑ</div><h2 class="nl-h">Στην περιοχή δεν υπάρχει κάποιο κατάστημα</h2><p class="nl-note">Όταν φτάσεις σε χωριό ή πόλη, εδώ θα ανοίγει το μαγαζί της περιοχής για αγορά.</p><button type="button" class="nl-btn" data-nl="sheet-close">ΚΛΕΙΣΙΜΟ</button>');
     else if (key === 'map-toggle') {

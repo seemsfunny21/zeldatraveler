@@ -46,10 +46,10 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   assert.match(css, /\.nl-root\{/);
   assert.match(css, /prefers-reduced-motion/);
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/new-look\.css\?v=20261213-new-look-rotation/);
-  assert.match(loader, /js\/interface\/new-look\.js\?v=20261213-new-look-rotation/);
+  assert.match(loader, /css\/components\/new-look\.css\?v=20261213-new-look-faithful/);
+  assert.match(loader, /js\/interface\/new-look\.js\?v=20261213-new-look-faithful/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261213-new-look-rotation'/);
+  assert.match(sw, /CACHE_VERSION = '20261213-new-look-faithful'/);
   assert.match(sw, /new-look\.css/);
   assert.match(sw, /new-look\.js/);
 });
@@ -63,11 +63,12 @@ test('new look battle is in rotation: landscape enemy | info | Link, portrait ro
   const info = js.indexOf('nl-battle-info');
   const link = js.indexOf('nl-battle-link');
   assert.ok(foe > -1 && info > foe && link > info, 'enemy left, info middle, Link right');
-  assert.ok(js.indexOf('data-nl-battle-hearts') > link, 'hearts above Link');
+  assert.ok(js.indexOf('data-nl-battle-hearts') > js.indexOf('alt="Link"'), 'hearts under Link like mockup');
   assert.ok(js.indexOf('nl-battle-items') > js.indexOf('alt="Link"'), 'battle items below Link');
   assert.match(css, /@media \(orientation:landscape\)\{[\s\S]*?\.nl-battle-sheet/);
   assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.nl-rotate-prompt\{display:block\}/);
   assert.match(css, /\.nl-battle-landscape\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.15fr\) minmax\(0,\.85fr\)/);
+  assert.match(css, /\.nl-battle-landscape\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.2fr\) minmax\(0,\.95fr\)/);
 });
 
 test('new look story: large narration, comfortable reading, choices at the end', () => {
@@ -83,4 +84,21 @@ test('new look story: large narration, comfortable reading, choices at the end',
   assert.match(css, /\.nl-story\{[^}]*line-height:1\.85/);
   assert.match(css, /\.nl-story p\{margin:0 0 1\.05em\}/);
   assert.match(css, /\.nl-main\{flex:1;overflow-y:auto/);
+});
+
+test('new look is faithful to user mockups: banner, plaque, map side cards, battle cards, gold pill nav', () => {
+  const js = read('js/interface/new-look.js');
+  const css = read('css/components/new-look.css');
+  for (const text of [
+    'ΚΕΦΑΛΑΙΟ 01 — ΝΥΧΤΑ ΤΗΣ HYRULE', 'nl-plaque">ΑΦΗΓΗΣΗ', 'ΕΠΙΛΟΓΗ ΠΡΟΟΔΟΥ:',
+    'nl-choice-icon', 'nl-stats', 'ΧΑΡΤΗΣ ΤΗΣ HYRULE — ΝΥΧΤΑ ΤΗΣ HYRULE',
+    'Ομίχλη Πολέμου · Νύχτα με Βόρειο Σέλας', 'nl-map-cards', 'BONUS ΠΡΟΟΔΟΣ',
+    'ΜΑΧΗ —', 'nl-battle-card nl-battle-foe', 'ΠΛΗΡΟΦΟΡΙΕΣ', 'ΥΓΕΙΑ:',
+    'ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ:', 'nl-battle-bottom', 'nl-equip', 'ΕΤΟΙΜΟ — ΠΑΤΗΣΤΕ ΓΙΑ ΕΠΙΘΕΣΗ'
+  ]) assert.ok(js.includes(text), text);
+  assert.match(css, /\.nl-nav\{[^}]*border-radius:999px[^}]*linear-gradient\(180deg,#ffeeb8/);
+  assert.match(css, /\.nl-aurora-b\{/);
+  assert.match(css, /\.nl-map-cards\{position:absolute;top:\.7rem;right:\.7rem/);
+  assert.match(css, /\.nl-battle-bottom\{display:grid/);
+  assert.match(css, /\.nl-plaque\{position:absolute/);
 });
