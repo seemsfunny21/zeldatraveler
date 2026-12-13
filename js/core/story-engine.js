@@ -342,11 +342,12 @@
     if(!current) return false;
     const requiredChoices=Array.isArray(current.choices)?current.choices:[];
     const selectedChoice=String(storyChoiceSelections[current.id]||"");
+    const isLastScene=!!current.final_scene||storySceneIndex>=scenes.length-1;
     const target=getSceneStepTarget(current);
     const encounterIds=Array.isArray(current.boss_ids)&&current.boss_ids.length?current.boss_ids:(current.boss_id?[current.boss_id]:[]);
     const defeatedBosses=battleState.defeatedBosses||[];
     const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
-    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene:current.final_scene||storySceneIndex>=scenes.length-1,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]});
+    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0&&!isLastScene,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]});
     if(!decision.allowed)return false;
     if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
     if(current.id){
