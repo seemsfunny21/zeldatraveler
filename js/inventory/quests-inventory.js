@@ -428,8 +428,8 @@
       (item.event_ids||item.events||[]).forEach(eventId=>completedStoryEvents.add(eventId));
       localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
     } else if(type==="checklist") {
-      completedOptionalSteps.add(id);
       if(item.reward) grantZeldaRewards([item.reward]);
+      completedOptionalSteps.add(id);
       recordChecklistStoryEvents(item);
       // A completed side quest can atomically award a linked checklist collectible.
       for(const linkedId of (item.completes_checklist_ids||[])){
