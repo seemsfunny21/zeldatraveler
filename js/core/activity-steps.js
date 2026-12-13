@@ -19,7 +19,7 @@
   function readStoredDateMap(key,booleanValues=false) {
     const value=readStoredObject(key);
     return Object.fromEntries(Object.entries(value).filter(([date,item])=>
-      /^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&(booleanValues?item===true:Number.isFinite(Number(item))&&Number(item)>=0)
+      /^\d{4}-\d{2}-\d{2}$/.test(date)&&(booleanValues?item===true:Number.isFinite(Number(item))&&Number(item)>=0)
     ).map(([date,item])=>[date,booleanValues?true:Math.min(100000,Math.floor(Number(item)))]));
   }
   const defaultBattleState={hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
