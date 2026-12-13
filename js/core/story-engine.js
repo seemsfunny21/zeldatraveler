@@ -241,13 +241,13 @@
     const choiceValue=String(storyChoiceSelections[scene.id]||"");
     const choiceMade=isChapterEndScene||!choiceRequired||!!choiceValue&&!choiceValue.includes(":pending");
     const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady)&&choiceMade;
+    if(chapterComplete&&Number(quest.chapter)===14){
+      completedStoryEvents.add("silver_arrows_final_hit");
+      completedStoryEvents.add("triforce_reached");
+      localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+      localStorage.setItem("zeldaTravelerCampaignCompletedV1","true");
+    }
     if(chapterComplete&&!completedChapters.has(Number(quest.chapter))){
-      if(Number(quest.chapter)===14){
-        completedStoryEvents.add("silver_arrows_final_hit");
-        completedStoryEvents.add("triforce_reached");
-        localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
-        localStorage.setItem("zeldaTravelerCampaignCompletedV1","true");
-      }
       completedChapters.add(Number(quest.chapter));
       completedMissionSteps.add(scene.id);
       awardMissionRewards(scene);
