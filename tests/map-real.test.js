@@ -23,6 +23,7 @@ test('no hearts/collectibles HUD on top of real map; shop popup remains',()=>{
   const town=read('js/world/town-services.js');
   assert.doesNotMatch(map,/mapHearts20|mapCollectibles|real-map-head/);
   assert.doesNotMatch(town,/renderMapStatus/);
+  const beforeMap=map.slice(0,map.indexOf('id="worldTravelPanel"'));assert.doesNotMatch(beforeMap,/♥|hearts|collectibles/i);
   assert.match(town,/Στην περιοχή δεν υπάρχει κάποιο κατάστημα/);
   assert.match(town,/function openShop/);
   assert.match(town,/showModal/);
@@ -53,13 +54,13 @@ test('only map changed: other sections and ADMIN sample remain',()=>{
   assert.match(html,/id="tab-items"/);
   assert.match(html,/id="tab-missions"/);
   assert.match(html,/id="tab-settings"/);
-  assert.match(html,/20261213-map-restore-v2/);
+  assert.match(html,/20261213-battle-map-v3/);
   assert.doesNotMatch(html,/20261213-menu-sample/);
 });
 
 test('updates reach the phone: no HTTP-cache stale shell',()=>{
   const sw=read('sw.js');
-  assert.match(sw,/CACHE_VERSION = '20261213-map-restore-v2'/);
+  assert.match(sw,/CACHE_VERSION = '20261213-battle-map-v3'/);
   assert.match(sw,/fetch\(request, \{ cache: 'no-store' \}\)/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
