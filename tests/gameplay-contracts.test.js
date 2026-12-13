@@ -1061,19 +1061,69 @@ test('the final Triforce completion is persisted as a story event and campaign f
 });
 
 
-test('required progression items are obtained through their intended optional branches', () => {
-  const story = read('js/core/story-engine.js');
-  const quests = read('js/inventory/quests-inventory.js');
-  assert.match(story, /choiceText\.includes\("μπότες του πήγασου"\)\?\["Pegasus Boots"\]/);
-  assert.match(story, /choiceText\.includes\("μαγικό κάτοπτρο"\)\?\["Magic Mirror"\]/);
-  assert.match(story, /choiceText\.includes\("φλογέρα"\)[\s\S]*?\["Shovel","Flute"\]/);
-  assert.match(story, /story_sidequest_zora_flippers/);
-  assert.match(story, /if\(chapter===8&&chapterQuest\)\{[\s\S]*?story_sidequest_zora_flippers/);
-  assert.match(story, /choiceText\.includes\("ασημένια βέλη"\)\?\["Silver Arrows"\][\s\S]*?choiceText\.includes\("super bomb"\)\?\["Super Bomb"\]/);
-  assert.match(quests, /"magic mirror":\["magic_mirror_obtained","old_man_route_completed"\]/);
-  assert.match(quests, /typeof window\.ZeldaWorldTravel\?\.isLocationUnlocked!=="function"\|\|!window\.ZeldaWorldTravel\.isLocationUnlocked\(location\)/);
-  assert.match(quests, /const pendingStoryScene=STORY_SCENES\.find\(scene=>isMatchingPendingSideQuest/);
-  assert.match(quests, /activeQuestIndex=returnQuestIndex/);
-  assert.match(quests, /Number\(travelState\.progress\|\|0\)<Number\(travelState\.required\?\?plan\.required\?\?0\)/);
-  assert.match(quests, /locked:!sideQuestRequirementsMet\(item\)\|\|!sideQuestChapterAvailable\("mission",String\(item\.id\)\)/);
+test('all story side-quest choices use explicit locations, rewards and item prerequisites',()=>{
+  const story=read('js/core/story-engine.js');
+  const expected=[
+    '"1.2:2":{location:"Hyrule Castle"',
+    '"1.6:2":{location:"Kakariko Village",rewards:["Bottle","Fairy"]}',
+    '"2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"]}',
+    '"2.5:2":{location:"Kakariko Village",rewards:["Pegasus Boots"]}',
+    '"3.5:2":{location:"Kakariko Village",requires_items:["Bottle"]}',
+    '"4.1:2":{location:"Death Mountain",rewards:["Magic Mirror"]}',
+    '"5.1:2":{location:"Haunted Grove",rewards:["Shovel","Flute"]}',
+    '"6.5:2":{location:"Dark World",requires_items:["Magic Mirror"]}',
+    '"7.1:2":{location:"Dark World",rewards:["Quake Medallion"]}',
+    '"12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"]}',
+    '"13.1:2":{location:"Dark World",requires_items:["Magic Mirror"]}',
+    '"14.3:1":{location:"Dark World",requires_items:["Super Bomb"]}',
+    '"14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"]}'
+  ];
+  for(const entry of expected)assert.ok(story.includes(entry),`Missing explicit side-quest rule: ${entry}`);
+  assert.match(story,/sideQuestDefinitions\[sectionNumber\+":"\+choice\.id\]/);
+  assert.doesNotMatch(story,/choiceText\.includes\("μπότες του πήγασου"\)/);
 });
+
+test('story choices require explicit confirmation before committing',()=>{
+  const story=read('js/core/story-engine.js');
+  assert.match(story,/storyChoiceConfirmText/);
+  assert.match(story,/storyChoiceDialog\.hidden=false/);
+  assert.match(story,/storyChoiceConfirmYes/);
+  assert.match(story,/if\(!liveScene\|\|!liveChoice\)\{closeStoryChoiceDialog\(\);return;\}/);
+  assert.doesNotMatch(story,/pendingStoryChoice=\{sceneId,choiceId,selectedScene,selectedOption\};\s*commitStoryChoice\(\);/);
+});
+
+test('side-quest prerequisites support bottles, missing items and region-locked checklist targets',()=>{
+  const quests=read('js/inventory/quests-inventory.js');
+  assert.match(quests,/key==="bottle"&&Number\(battleState\.bottles\|\|0\)>0/);
+  assert.match(quests,/requires_missing_items/);
+  assert.match(quests,/type==="checklist"/);
+  assert.match(quests,/normalizeTravelLocation\(location\)/);
+  assert.match(quests,/isLocationUnlocked\(canonical\)/);
+  assert.match(quests,/zelda:travel-config-ready/);
+});
+
+test('travel aliases map named regions to their actual unlocked destinations',()=>{
+  const story=read('js/core/story-engine.js');
+  for(const pattern of [
+    /pyramid of power\|pyramid shop\|bomb shop/,
+    /ice lake/,
+    /swamp of evil\|misery mire/,
+    /dark world\[\^,\]\*death mountain/,
+    /lumberjack/,
+    /waterfall of wishing\|zora/,
+    /cave east of lake hylia\|lake hylia\|pond of happiness/,
+    /eastern palace/,
+    /desert palace/,
+    /turtle rock/,
+    /haunted grove\|flute boy/
+  ])assert.match(story,pattern);
+});
+
+test('permanent late-game rewards write their story event flags',()=>{
+  const quests=read('js/inventory/quests-inventory.js');
+  assert.match(quests,/"silver arrows":\["silver_arrows_obtained"\]/);
+  assert.match(quests,/"golden sword":\["golden_sword_obtained"\]/);
+  assert.match(quests,/"magic mirror":\["magic_mirror_obtained","old_man_route_completed"\]/);
+  assert.match(quests,/"flute":\["flute_obtained"\]/);
+});
+
