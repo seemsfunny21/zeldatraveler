@@ -2050,3 +2050,17 @@ test('newly captured game states use the current schema 12 and skip legacy migra
   const migration=game.slice(game.indexOf('function migrateZeldaChapterProgress'),game.indexOf('function writeZeldaGameState'));
   assert.match(migration,/if\\(version>=12\\)return state/);
 });
+
+
+test('Book of Mudora acquisition does not count as using it; section 3.1 records the use event',()=>{
+  const inventory=read('js/inventory/quests-inventory.js');
+  const mapping=inventory.slice(inventory.indexOf('const permanentItemProgressEvents'),inventory.indexOf('function getZeldaItemProgressEvents'));
+  assert.doesNotMatch(mapping,/bookofmudora/);
+  const engine=read('js/core/story-engine.js');
+  const parser=engine.slice(engine.indexOf('const scene={'),engine.indexOf('const choiceFollowup=choiceFollowupsBySection'));
+  assert.ok(engine.includes('if(sectionNumber==="3.1")scene.event_ids=[...new Set([...(scene.event_ids||[]),"book_of_mudora_used"])];'));
+  const game=read('js/core/game-state.js');
+  const migration=game.slice(game.indexOf('function migrateZeldaChapterProgress'),game.indexOf('function writeZeldaGameState'));
+  assert.doesNotMatch(migration,/\["book_of_mudora_used",\["Book of Mudora"\]/);
+  assert.match(migration,/completedScenes\.has\("book_ch03_sec_01"\).*book_of_mudora_used/s);
+});
