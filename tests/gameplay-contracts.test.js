@@ -1413,3 +1413,23 @@ test('mission and checklist completion events are trimmed, deduplicated and boun
  assert.match(quests,/new Set\(missionEvents\.filter\(eventId=>typeof eventId==="string"\)/);
  assert.match(quests,/new Set\(eventIds\.filter\(eventId=>typeof eventId==="string"\)/);
 });
+
+
+test('Ice Palace, Turtle Rock and Ganon Tower boss rooms require their own Big Keys',()=>{
+ const battle=json('data/runtime/battle_system_v1.json');
+ const required=(id,key)=>battle.bosses.find(boss=>boss.id===id)?.helpful_items?.some(item=>item.id===key&&item.required===true);
+ assert.equal(required('kholdstare','Ice Palace Big Key'),true);
+ assert.equal(required('trinexx','Turtle Rock Big Key'),true);
+ assert.equal(required('agahnim_2',"Ganon's Tower Big Key"),true);
+});
+
+test('boss fight click revalidates the live chapter, scene, boss, defeat and recovery state',()=>{
+ const story=read('js/core/story-engine.js');
+ const handler=story.slice(story.indexOf('document.getElementById("bossFightBtn").addEventListener("click"'),story.indexOf('document.getElementById("bossFightBtn").addEventListener("click"')+2200);
+ assert.match(handler,/if\(!quest\)\{renderBossPanel\(\);return;\}/);
+ assert.match(handler,/Number\(currentScene\.chapter\)!==Number\(foughtBoss\.chapter\)/);
+ assert.match(handler,/currentScene\.boss_encounter!==true/);
+ assert.match(handler,/if\(!sceneBossIds\.includes\(foughtBoss\.id\)/);
+ assert.match(handler,/battleState\.defeatedBosses\.includes\(foughtBoss\.id\)/);
+ assert.match(handler,/\|\|worldTravelState\?\.recovery/);
+});
