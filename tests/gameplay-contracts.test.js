@@ -1156,3 +1156,37 @@ test('every main chapter starts in a configured travel destination', () => {
   }
   assert.equal(ctx.api.origin(13,0),'Turtle Rock');
 });
+
+
+test('equipment upgrade rewards become owned items and update gameplay capacity', () => {
+  const vm=require('node:vm'),source=read('js/inventory/quests-inventory.js');
+  const extract=signature=>{
+    const start=source.indexOf(signature);assert.notEqual(start,-1);
+    const open=source.indexOf('{',start);let depth=0;
+    for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0)return source.slice(start,i+1);}
+    throw new Error('Unclosed '+signature);
+  };
+  const names=['Blue Mail','Mirror Shield','Red Mail','Red Shield','Magical Boomerang','Silver Arrows','Golden Sword','Half Magic','Maximum 50 Bombs','Maximum 70 Arrows'];
+  const ctx=vm.createContext({
+    QUEST_DATA:{inventory_catalog:[],optional_checklist:[{id:'equipment_upgrades',items:names.map((reward,index)=>({id:'upgrade_'+index,reward}))}]},
+    QUESTS:[],completedOptionalSteps:new Set(),completedStoryEvents:new Set(),unlockedItemNames:new Set(),
+    inventoryArtSlots:[
+      {id:"Fighter's Shield",label:'Shield',tokens:["Fighter's Shield","Mirror Shield"]},
+      {id:'Blue Mail',label:'Tunic',tokens:['Blue Mail','Red Mail']},
+      {id:"Fighter's Sword",label:'Sword',tokens:['Golden Sword']}
+    ],
+    battleState:{hearts:3,heartPieces:0,bottles:0,rupees:0,goldenBees:0,maxBombs:10,maxArrows:30,halfMagic:false},
+    localStorage:{setItem(){}},window:{ZeldaDailyBonus:{refreshPendingRewards(){}}},
+    queueGameStateSave(){},recordChecklistStoryEvents(){},findSideQuest(){return null;}
+  });
+  vm.runInContext([
+    extract('function isZeldaRewardAlreadyClaimed('),
+    extract('function grantZeldaRewards('),
+    'globalThis.grant=grantZeldaRewards;'
+  ].join('\n'),ctx);
+  ctx.grant(names);
+  for(const name of names)assert.ok(ctx.unlockedItemNames.has(name),'Reward is not registered as owned: '+name);
+  assert.equal(ctx.battleState.maxBombs,50);
+  assert.equal(ctx.battleState.maxArrows,70);
+  assert.equal(ctx.battleState.halfMagic,true);
+});
