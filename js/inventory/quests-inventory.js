@@ -390,7 +390,11 @@
       if(returnQuestIndex>=0){
         activeQuestIndex=returnQuestIndex;
         storySceneIndex=STORY_SCENES.filter(scene=>scene.chapter===Number(pendingStoryScene.chapter)).findIndex(scene=>scene.id===pendingStoryScene.id);
-        storyChoiceSelections[pendingStoryScene.id]=String(storyChoiceSelections[pendingStoryScene.id]).split(":")[0];
+        const selectedChoiceId=String(storyChoiceSelections[pendingStoryScene.id]).split(":")[0];
+        const selectedOption=(pendingStoryScene.choices||[]).find(choice=>String(choice.id)===selectedChoiceId);
+        completedStoryEvents.add(String(selectedOption?.event_id||("story_choice_"+pendingStoryScene.id+"_"+selectedChoiceId)));
+        storyChoiceSelections[pendingStoryScene.id]=selectedChoiceId;
+        localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
         resolvedStoryChoice=true;
       }
     }
