@@ -1677,3 +1677,15 @@ test('Zora Flippers can be acquired before chapter 8 requires them',()=>{
  assert.equal(flippers.location,"Zora's Domain");
  assert.ok(travel.world_location_unlocks["Zora's Domain"].chapter<8,'Zora\'s Domain must be reachable before chapter 8');
 });
+
+test('the opening Lamp is granted when Link takes it from the house chest',()=>{
+ const engine=read('js/core/story-engine.js');
+ const start=engine.indexOf('const rewardsBySection=');
+ assert.ok(start>=0);
+ const map=engine.slice(start,engine.indexOf('const sideQuestDefinitions=',start));
+ assert.match(map,/"1\\.1":\\["Lamp"\\]/);
+ const book=read('story/a_link_to_the_past.txt');
+ assert.match(bookSection(book,'1.1'),/έβγαλε από μέσα το μπρούτζινο φανάρι/);
+ const quests=json('data/runtime/quest_index_v2.json');
+ assert.ok(quests.main_quests.find(quest=>quest.chapter===1).major_items.includes('Lamp'));
+});
