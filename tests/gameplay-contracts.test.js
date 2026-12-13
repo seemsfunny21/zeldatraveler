@@ -2106,8 +2106,8 @@ test('story Old Man and Flute Boy detours complete their matching checklist entr
   const end=inventory.indexOf('function handleSideQuestActionClick',start);
   const completion=inventory.slice(start,end);
   const missionBranch=completion.slice(0,completion.indexOf('} else if(type==="checklist")'));
-  assert.match(missionBranch,/for\\(const linkedId of \\(item\\.completes_checklist_ids\\|\\|\\[\\]\\)\\)/);
-  assert.match(missionBranch,/completedOptionalSteps\\.add\\(String\\(linkedId\\)\\)/);
-  assert.match(missionBranch,/recordChecklistStoryEvents\\(linked\\)/);
-  assert.doesNotMatch(missionBranch,/grantZeldaRewards\\(\\[linked\\.reward\\]\\)/);
+  assert.match(missionBranch,/for\(const linkedId of \(item\.completes_checklist_ids\|\|\[\]\)\)/);
+  assert.match(missionBranch,/completedOptionalSteps\.add\(String\(linkedId\)\)/);
+  assert.match(missionBranch,/recordChecklistStoryEvents\(linked\)/);
+  assert.doesNotMatch(missionBranch,/grantZeldaRewards\(\[linked\.reward\]\)/);
 });
