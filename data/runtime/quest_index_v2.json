@@ -1395,7 +1395,10 @@
             }
           ],
           "reward": "Zora's Flippers",
-          "completes_event": "zora_flippers_obtained"
+          "completes_event": "zora_flippers_obtained",
+          "requires_missing_items": [
+            "Zora's Flippers"
+          ]
         },
         {
           "id": "item_magic_hammer",
@@ -1586,7 +1589,10 @@
             }
           ],
           "reward": "Ice Rod",
-          "completes_event": "ice_rod_obtained"
+          "completes_event": "ice_rod_obtained",
+          "requires_missing_items": [
+            "Ice Rod"
+          ]
         },
         {
           "id": "item_magic_powder",
@@ -1702,6 +1708,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Half Magic"
           ]
         },
         {
@@ -1721,6 +1730,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Bombos Medallion"
           ]
         },
         {
@@ -1790,7 +1802,10 @@
               "target": 5000
             }
           ],
-          "requires_event": "dark_blacksmith_freed"
+          "requires_event": "dark_blacksmith_freed",
+          "requires_missing_items": [
+            "Tempered Sword"
+          ]
         },
         {
           "id": "upgrade_sword_golden",
@@ -1831,6 +1846,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Red Shield"
           ]
         },
         {
@@ -1912,6 +1930,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Magical Boomerang"
           ]
         },
         {
@@ -2227,7 +2248,10 @@
           "requires_items": [
             "Mushroom"
           ],
-          "completes_event": "mushroom_delivered"
+          "completes_event": "mushroom_delivered",
+          "requires_missing_items": [
+            "Magic Powder"
+          ]
         },
         {
           "id": "quest_flute_boy",
@@ -2674,6 +2698,13 @@
       "name": "Silver Arrows",
       "category": "progression_item",
       "location": "Mysterious Pond — Pyramid of Power",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Half Magic",
+      "name": "Half Magic",
+      "category": "progression_item",
+      "location": "Well south of the Blacksmith",
       "verification_status": "SNES_1991_ITEM_CATALOG"
     }
   ]
