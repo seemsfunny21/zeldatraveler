@@ -871,6 +871,7 @@
           scene.choice_followup_source_id=sourceSceneId;
         }
         if(bossIds.length){scene.boss_ids=bossIds;scene.boss_id=bossIds[0];}
+        if(sectionNumber==="3.1")scene.event_ids=[...new Set([...(scene.event_ids||[]),"book_of_mudora_used"])];
         if(rewardsBySection[sectionNumber])scene.rewards=rewardsBySection[sectionNumber];
         if(chapter===1&&chapterOneImages[index+1])scene.image_file=chapterOneImages[index+1];
         return scene;
