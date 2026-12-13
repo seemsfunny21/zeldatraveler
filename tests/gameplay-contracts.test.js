@@ -1107,7 +1107,7 @@ test('all story side-quest choices use explicit locations, rewards and item prer
     '"14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"]}'
   ];
   for(const entry of expected)assert.ok(story.includes(entry),`Missing explicit side-quest rule: ${entry}`);
-  assert.match(story,/sideQuestDefinitions\\[sectionNumber\\+":"\\+choice\\.source_number\\]/);
+  assert.ok(story.includes('sideQuestDefinitions[sectionNumber+":"+choice.source_number]'));
   assert.doesNotMatch(story,/choiceText\.includes\("μπότες του πήγασου"\)/);
 });
 
