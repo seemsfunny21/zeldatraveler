@@ -47,6 +47,12 @@
   let zeldaCloudSaveBusy = false;
   let zeldaCloudSaveQueued = false;
   let applyingZeldaCloudState = false;
+  // Playthrough finding (Phase 4): boot renders (loadQuestIndex ->
+  // renderQuest -> applyPending...) can queue a guest save before the
+  // saved progress is restored, overwriting activeQuestIndex with the
+  // initial 0 and sending the player back to chapter 1 on reload.
+  // Never store guest progress until the initial restore has run.
+  let zeldaGuestRestorePending = true;
   function isZeldaLoggedIn() {
     return !!getZeldaPlayerToken() && activeZeldaPlayerId !== "legacy";
   }
@@ -249,13 +255,13 @@
       localStorage.setItem("zeldaTravelerStoryChoices", JSON.stringify(storyChoiceSelections));
       if (state.battleState && typeof state.battleState === "object") {
         battleState = {
-          hearts: Math.max(1, Math.min(20, Number(state.battleState.hearts) || 3)),
+          hearts: Math.max(1, Math.min(Math.max(3, Math.min(20, Number(state.battleState.maxHearts) || Number(state.battleState.hearts) || 3)), Number(state.battleState.hearts) || 3)),
           maxHearts: Math.max(3, Math.min(20, Number(state.battleState.maxHearts) || Number(state.battleState.hearts) || 3)),
           fairies: Math.max(0, Math.min(4, Number(state.battleState.fairies) || 0)),
-          usedFairies: Math.max(0, Number(state.battleState.usedFairies) || 0),
+          usedFairies: Math.max(0, Math.min(1000, Number(state.battleState.usedFairies) || 0)),
           heartPieces: Math.max(0, Math.min(3, Number(state.battleState.heartPieces) || 0)),
           bottles: Math.max(0, Math.min(4, Number(state.battleState.bottles) || 0)),
-          rupees: Math.max(0, Number(state.battleState.rupees) || 0),
+          rupees: Math.max(0, Math.min(1000000, Number(state.battleState.rupees) || 0)),
           magicPower: Math.max(0, Math.min(100, Number(state.battleState.magicPower ?? 100))),
           maxMagic: Math.max(1, Math.min(100, Number(state.battleState.maxMagic) || 100)),
           potions: Object.fromEntries(["red","green","blue"].map(key=>[key,Math.max(0,Math.min(4,Number(state.battleState.potions?.[key])||0))])),
@@ -265,7 +271,7 @@
           arrows: Math.max(0,Math.min(Math.max(30,Math.min(70,Number(state.battleState.maxArrows)||30)),Number(state.battleState.arrows)||0)),
           bees: Math.max(0,Math.min(4,Number(state.battleState.bees)||0)),
           goldenBees: Math.max(0,Math.min(1,Number(state.battleState.goldenBees)||0)),
-          defeatedBosses: Array.isArray(state.battleState.defeatedBosses) ? state.battleState.defeatedBosses.filter(x => typeof x === "string") : [],
+          defeatedBosses: Array.isArray(state.battleState.defeatedBosses) ? [...new Set(state.battleState.defeatedBosses.filter(x => typeof x === "string" && x.trim() && x.length <= 120).map(x => x.trim()))] : [],
           retryFromHome: !!state.battleState.retryFromHome,
           deferred: !!state.battleState.deferred,
           ...(state.battleState.retryBossId ? {retryBossId:String(state.battleState.retryBossId)} : {}),
@@ -322,7 +328,8 @@
       replaceSet(unlockedItemNames, state.unlockedItems);
       replaceSet(completedMissionSteps, state.completedMissionSteps);
       replaceSet(completedOptionalSteps, state.completedOptionalSteps);
-      replaceSet(completedChapters, state.completedChapters);
+      completedChapters.clear();
+      if (Array.isArray(state.completedChapters)) state.completedChapters.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 14).forEach(n => completedChapters.add(n));
       replaceSet(completedStoryEvents, state.completedStoryEvents);
       if(state.campaignCompleted===true||completedStoryEvents.has("triforce_reached")) localStorage.setItem("zeldaTravelerCampaignCompletedV1","true");
       else localStorage.removeItem("zeldaTravelerCampaignCompletedV1");
@@ -381,14 +388,23 @@
   window.addEventListener("zelda:reminder-state-changed", () => { if (!applyingZeldaCloudState) queueGameStateSave(); });
 
   function storeZeldaGuestProgress() {
-    if (isZeldaLoggedIn() || applyingZeldaCloudState) return;
+    if (isZeldaLoggedIn() || applyingZeldaCloudState || zeldaGuestRestorePending) return;
     const state = captureZeldaGameState(true);
     localStorage.setItem(ZELDA_GUEST_STATE_KEY, JSON.stringify(state));
   }
   function restoreZeldaGuestProgress() {
+    zeldaGuestRestorePending = false;
     let state = null;
     state = readStoredJson(ZELDA_GUEST_STATE_KEY,null);
     if (state) writeZeldaGameState(state);
+    else if (localStorage.getItem(ZELDA_GUEST_STATE_KEY) !== null) {
+      // Corrupt/wrong-type guest save (SPEC §3.6/§3.7): keep a raw backup
+      // copy once and fall back to the per-key local progress already in
+      // memory/localStorage instead of resetting and overwriting the save.
+      if (localStorage.getItem(ZELDA_GUEST_STATE_KEY + "CorruptBackupV1") === null) {
+        localStorage.setItem(ZELDA_GUEST_STATE_KEY + "CorruptBackupV1", localStorage.getItem(ZELDA_GUEST_STATE_KEY));
+      }
+    }
     else {
       activeQuestIndex = 0;
       storeZeldaGuestProgress();

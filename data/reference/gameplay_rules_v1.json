@@ -73,7 +73,7 @@
     "outcomes": [
       "restore the eligible bonus upgrade with the lowest durability to 100%",
       "20 Rupees",
-      "Golden Bee in an empty bottle; if unavailable, an empty Bottle or 20 Rupees",
+      "Golden Bee only in an already-owned empty canonical bottle; otherwise 20 Rupees (Bottles are canonical acquisitions only)",
       "optional NPC delivery side quest to Kakariko",
       "random travel enemy encounter",
       "trap with no reward"

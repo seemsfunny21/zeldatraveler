@@ -15,7 +15,10 @@ const mime = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
-  '.svg': 'image/svg+xml'
+  '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json',
+  '.txt': 'text/plain; charset=utf-8',
+  '.gif': 'image/gif'
 };
 
 const server = http.createServer((req, res) => {
@@ -386,15 +389,33 @@ try {
   });
   assert.deepEqual(extraMilestones.counts, [1, 2, 3, 4], 'each additional 500 steps reaches one milestone');
   assert.deepEqual(extraMilestones.pending.extraStepMilestones, [500, 1000, 1500, 2000]);
-  assert.equal(extraMilestones.pending.darkPathStatus, 'resolved', 'the first extra exploration is completed automatically');
+  assert.equal(extraMilestones.pending.darkPathStatus, 'available', 'the dark path waits for the player press, never auto-resolves');
+  const darkPathPress = await page.evaluate(() => {
+    const before = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
+    window.ZeldaDailyBonus.enterDarkPath('2099-01-01');
+    const afterFirst = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
+    const stateAfterFirst = window.ZeldaDailyBonus.getState()['2099-01-01'];
+    window.ZeldaDailyBonus.enterDarkPath('2099-01-01');
+    const afterSecond = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
+    return { before, afterFirst, afterSecond, stateAfterFirst,
+      resultVisible: !document.getElementById('darkPathResult').hidden,
+      resultText: document.getElementById('darkPathResult').textContent,
+      cardsAfterPress: document.querySelectorAll('#dailyBonusMilestones .unlocked').length };
+  });
+  assert.equal(darkPathPress.stateAfterFirst.darkPathStatus, 'resolved', 'pressing enter resolves the dark path once');
+  assert.ok(darkPathPress.stateAfterFirst.darkPathResult, 'the dark path result is recorded');
+  assert.deepEqual(darkPathPress.afterSecond, darkPathPress.afterFirst, 'a second press grants no double reward');
   assert.equal(extraMilestones.battlePending.maxBombs, 10, 'bomb capacity does not upgrade before Bombs are in inventory');
   assert.equal(extraMilestones.battlePending.maxArrows, 30, 'arrow capacity does not upgrade before Bow is in inventory');
   assert.equal(extraMilestones.waitingCards, 2, 'bomb and arrow upgrades visibly wait for the required equipment');
   assert.equal(extraMilestones.afterBombs, 15, 'buying Bombs applies the pending +5 bomb capacity exactly once');
   assert.equal(extraMilestones.afterBow, 35, 'obtaining Bow applies the pending +5 arrow capacity exactly once');
-  assert.deepEqual(extraMilestones.final.extraStepRewardsApplied, [500, 1000, 1500, 2000]);
+  assert.deepEqual(extraMilestones.final.extraStepRewardsApplied, [1000, 1500, 2000], 'the 500 dark-path reward is not applied before the player presses enter');
+  assert.ok(darkPathPress.stateAfterFirst.extraStepRewardsApplied.includes(500), 'pressing enter applies the 500 milestone exactly once');
   assert.equal(extraMilestones.progress, '2.000 / 2.000', 'the extra-step counter caps at 2,000');
-  assert.equal(extraMilestones.cards, 4, 'all four extra-step rewards show as completed after prerequisites');
+  assert.equal(extraMilestones.cards, 3, 'before the press only the three automatic rewards show completed');
+  assert.equal(darkPathPress.resultVisible, true, 'the dark path result is visible after pressing enter');
+  assert.ok(darkPathPress.resultText.length > 0, 'the result text explains what was found');
 
   // Exercise the advisory popup without mutating actual quest progress.
   await page.evaluate(() => {
@@ -416,6 +437,26 @@ try {
   assert.equal(await page.locator('#sideQuestReminderOverlay').isVisible(), false, 'later closes the reminder');
   const reminderState = await page.evaluate(() => window.ZeldaSideQuestReminders.getState());
   assert.ok(Date.parse(reminderState.nextEligibleAt) > Date.now(), 'later stores a future reminder date');
+
+  // SPEC §16.4 offline: after the service worker controls the page, a
+  // reload with the network off must still open the game from cache.
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, { timeout: 15000 });
+  await page.context().setOffline(true);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  const offlineTitle = await page.locator('#storySceneTitle').textContent();
+  assert.ok(offlineTitle.trim(), 'the game opens offline from the service-worker cache');
+  await page.context().setOffline(false);
+
+  // Desktop viewport: the five sections stay present and ordered.
+  const desktop = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await desktop.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  const desktopTabs = await desktop.locator('.nav-btn[data-tab]').evaluateAll(nodes => nodes.map(node => node.dataset.tab));
+  assert.deepEqual(desktopTabs.slice(0, 5), ['chronicle', 'map', 'items', 'missions', 'settings'], 'desktop keeps the five sections in order');
+  await desktop.close();
 
   assert.deepEqual(pageErrors, [], `browser runtime errors: ${pageErrors.join('; ')}`);
   console.log('Browser smoke test: route creation, persistence, completion, shop access and honest map marker all passed.');

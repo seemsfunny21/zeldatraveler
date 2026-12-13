@@ -128,7 +128,17 @@
     const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
     panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div><div class="story-choice-options story-choice-list">'+choices.map(choice=>{
       const active=selected===String(choice.id);
-      return '<button type="button" class="story-choice-btn story-choice-option'+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+(active?'disabled':'')+'><span class="story-choice-mark">◇</span><span>'+escapeHtml(choice.text)+'</span></button>';
+      // Playthrough finding (Phase 4): a side-quest choice whose
+      // prerequisites are missing (e.g. Silver Arrows without Super Bomb
+      // delivered) looked clickable but silently did nothing. Disable it
+      // with the reason visible; other choices stay available.
+      let unavailable=false;
+      if(choice.requires_side_quest===true&&typeof findSideQuest==="function"&&typeof sideQuestRequirementsMet==="function"){
+        const mission=findSideQuest("mission",String(choice.side_quest_id||""));
+        unavailable=!mission||!sideQuestRequirementsMet(mission)||(typeof sideQuestChapterAvailable==="function"&&!sideQuestChapterAvailable("mission",String(choice.side_quest_id||"")));
+      }
+      const label=choice.text+(unavailable?" (λείπουν προαπαιτούμενα — δες τις Αποστολές)":"");
+      return '<button type="button" class="story-choice-btn story-choice-option'+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+((active||unavailable)?'disabled':'')+'><span class="story-choice-mark">◇</span><span>'+escapeHtml(label)+'</span></button>';
     }).join("")+'</div>';
   }
   let pendingStoryChoice=null;
