@@ -1859,3 +1859,26 @@ test('a pending Side Quest choice remains pending across save restore and is not
   assert.match(game,/typeof value==="string"&&value\.length<=240/);
   assert.match(game,/storyChoiceSelections\s*=\s*state\.storyChoiceSelections[\s\S]*?localStorage\.setItem\("zeldaTravelerStoryChoices",\s*JSON\.stringify\(storyChoiceSelections\)\)/);
 });
+
+test('Ether, Quake and Silver Arrows story choices match their canonical checklist prerequisites',()=>{
+  const story=read('js/core/story-engine.js');
+  const data=json('data/runtime/quest_index_v2.json');
+  function findById(node,id){
+    if(!node||typeof node!=='object')return null;
+    if(Array.isArray(node)){for(const value of node){const found=findById(value,id);if(found)return found;}return null;}
+    if(node.id===id)return node;
+    for(const value of Object.values(node)){const found=findById(value,id);if(found)return found;}
+    return null;
+  }
+  const ether=findById(data,'medallion_ether');
+  const quake=findById(data,'medallion_quake');
+  const silver=findById(data,'upgrade_silver_arrows');
+  assert.deepEqual(ether.requires_items,['Book of Mudora','Master Sword']);
+  assert.match(story,/"12\.1:2":\{location:"Death Mountain",requires_items:\["Book of Mudora","Master Sword"\]/);
+  assert.equal(quake.requires_event,'agahnim_first_defeated');
+  assert.match(story,/"13\.1:2":\{location:"Dark World",requires_event:"agahnim_first_defeated"/);
+  assert.doesNotMatch(story,/"13\.1:2":\{[^}]*requires_items:\["Magic Mirror"\]/);
+  assert.deepEqual(silver.requires_items,['Bow','Super Bomb']);
+  assert.equal(silver.requires_event,'super_bomb_delivered');
+  assert.match(story,/"14\.3:1":\{location:"Dark World",requires_items:\["Bow","Super Bomb"\],requires_event:"super_bomb_delivered"/);
+});
