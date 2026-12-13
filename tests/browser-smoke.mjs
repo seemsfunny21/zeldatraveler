@@ -95,6 +95,8 @@ try {
     completedChapters.add(1);
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
   });
+  // Pond of Happiness is reached by swimming: Flippers are a prerequisite too.
+  assert.equal(await inventoryAuditPage.evaluate(() => window.ZeldaTraveler.unlockItem("Zora's Flippers")), true, 'Flippers can be unlocked for the prerequisite audit');
   // Capacity upgrades must not appear before the matching base equipment is owned.
   const bombUpgradeBeforeBombs = await inventoryAuditPage.evaluate(() =>
     window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_bombs_50')

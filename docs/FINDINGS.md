@@ -46,6 +46,15 @@ progression βρίσκεται στο `GAMEPLAY_FIX_BACKLOG.md`.
 - [x] Πέντε ενότητες σταθερή σειρά Χρονικό/Χάρτης/Αντικείμενα/Αποστολές/
       Ρυθμίσεις — επιβεβαιωμένο στο `index.html`.
 - [x] Επιβεβαίωση επιλογής ιστορίας με «ΝΑΙ»/«ΑΚΥΡΩΣΗ».
+- [x] Android WebView συμβατότητα (native app ανοίγει το web ως WebView):
+      viewport `width=device-width, initial-scale=1.0, viewport-fit=cover`
+      χωρίς αποκλεισμό zoom, αποθήκευση μόνο localStorage/sessionStorage
+      (190 σημεία, safe parsing), καμία desktop-only API εξάρτηση (χωρίς
+      Notification/geolocation/serviceWorker/alert/confirm), ενιαίο
+      cache-busting `?v=20261213-phase-b` σε 21 assets ώστε το WebView να
+      παίρνει τη νέα έκδοση. Κίνδυνος: αν το native WebView δεν έχει
+      ενεργό DOM storage, το localStorage δεν θα αποθηκεύει — επαλήθευση
+      στο native layer (εκτός Phase B, PR #2 δεν πειράχτηκε).
 
 ## Εκκρεμότητες / αποφάσεις χρήστη
 
