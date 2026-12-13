@@ -1,11 +1,11 @@
 # Zelda Traveler — ιστορικές σημειώσεις πρωτοτύπου μάχης και σκηνών
 
-> **Ιστορικό αρχείο:** Περιγράφει παλαιότερο πρωτότυπο και δεν αποτελεί περιγραφή της σημερινής έκδοσης. Το `data/story_scenes_v1.json` έχει αφαιρεθεί. Η ενεργή λίστα κεφαλαίων/αποστολών βρίσκεται στο `data/quest_index_v2.json` και το βασικό αφηγηματικό κείμενο στο `story/a_link_to_the_past.txt`.
+> **Ιστορικό αρχείο:** Περιγράφει παλαιότερο πρωτότυπο και δεν αποτελεί περιγραφή της σημερινής έκδοσης. Το `data/story_scenes_v1.json` έχει αφαιρεθεί. Η ενεργή λίστα κεφαλαίων/αποστολών βρίσκεται στο `data/runtime/quest_index_v2.json` και το βασικό αφηγηματικό κείμενο στο `story/a_link_to_the_past.txt`.
 
 ## Ιστορικό πρωτότυπο
 - The chronicle layout has a fixed story → screenshot → step gate structure.
 - Το αρχικό πρωτότυπο χρησιμοποιούσε το `data/story_scenes_v1.json`· το αρχείο αυτό έχει διαγραφεί και δεν πρέπει να αναδημιουργηθεί ως εξάρτηση.
-- Boss encounter cards are data-driven from `data/battle_system_v1.json`.
+- Boss encounter cards are data-driven from `data/runtime/battle_system_v1.json`.
 - The first two boss victories share a common baseline probability for all players.
 - After the introductory phase, probability is reduced for missing hearts and configured optional support items.
 - A bottled Fairy can be selected before battle for +5 percentage points; it is consumed only when selected.

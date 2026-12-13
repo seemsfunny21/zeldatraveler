@@ -7,8 +7,8 @@ const read = file => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 const json = file => JSON.parse(read(file));
 
 test('every shop can be reached from a configured travel destination', () => {
-  const travel = json('data/travel_encounters_v1.json');
-  const shops = json('data/shop_catalog_v1.json');
+  const travel = json('data/runtime/travel_encounters_v1.json');
+  const shops = json('data/runtime/shop_catalog_v1.json');
   for (const shop of shops.shops) {
     assert.ok(
       shop.locations.some(location => travel.world_locations.includes(location)),
@@ -18,7 +18,7 @@ test('every shop can be reached from a configured travel destination', () => {
 });
 
 test('travel destinations are rendered as cards and gated by story progression', () => {
-  const travel = json('data/travel_encounters_v1.json');
+  const travel = json('data/runtime/travel_encounters_v1.json');
   const html = read('index.html');
   const source = read('js/world/world-travel.js');
   assert.match(html, /id="worldTravelDestinations"/);
@@ -33,7 +33,7 @@ test('travel destinations are rendered as cards and gated by story progression',
 });
 
 test('unverified legacy map percentages are not presented as canonical coordinates', () => {
-  const map = json('data/world_map_nodes_v1.json');
+  const map = json('data/runtime/world_map_nodes_v1.json');
   const story = read('js/core/story-engine.js');
   assert.equal(map.status, 'LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED');
   assert.match(story, /roamingLocation\?null/);
@@ -49,7 +49,7 @@ test('new gameplay systems are included in versioned local and cloud state', () 
 });
 
 test('travel and recovery rules are wired to the configured step costs', () => {
-  const travel = json('data/travel_encounters_v1.json');
+  const travel = json('data/runtime/travel_encounters_v1.json');
   const source = read('js/world/world-travel.js');
   assert.equal(travel.travel_step_cost, 2000);
   assert.equal(travel.death_return_steps, 100);
@@ -246,8 +246,8 @@ test('the Chronicle is the guided story reader and the Map owns daily exploratio
 
 test('the 14-chapter book, quest index and boss sequence are aligned', () => {
   const book=read('story/a_link_to_the_past.txt');
-  const quests=json('data/quest_index_v2.json');
-  const battle=json('data/battle_system_v1.json');
+  const quests=json('data/runtime/quest_index_v2.json');
+  const battle=json('data/runtime/battle_system_v1.json');
   const chapters=[...book.matchAll(/^ΚΕΦΑΛΑΙΟ\s+(\d+):/gm)].map(m=>Number(m[1]));
   assert.deepEqual(chapters,Array.from({length:14},(_,i)=>i+1));
   assert.equal(quests.main_quests.length,14);
@@ -401,7 +401,7 @@ test('the seventh crystal frees the seventh maiden; Zelda remains in the opening
   assert.match(chapter13,/έβδομη απόγονο των σοφών/);
   assert.doesNotMatch(chapter13,/Ζέλντα/);
   assert.match(chapter14,/πριγκίπισσα Ζέλντα/);
-  const quests=json('data/quest_index_v2.json');
+  const quests=json('data/runtime/quest_index_v2.json');
   assert.ok(quests.main_quests.find(q=>q.chapter===13).required_events.includes('maiden_7_rescued'));
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Red Mail'));
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Golden Sword'));
@@ -450,7 +450,7 @@ test('main-story completion records the chapter quest events even when mission m
 });
 
 test('Tower of Hera awards Moon Pearl and Swamp Palace awards Hookshot only after its chest scene', () => {
-  const book=read('story/a_link_to_the_past.txt'),engine=read('js/core/story-engine.js'),quests=json('data/quest_index_v2.json');
+  const book=read('story/a_link_to_the_past.txt'),engine=read('js/core/story-engine.js'),quests=json('data/runtime/quest_index_v2.json');
   const section43=book.slice(book.indexOf('Ενότητα 4.3:'),book.indexOf('Ενότητα 4.4:'));
   const section83=book.slice(book.indexOf('Ενότητα 8.3:'),book.indexOf('Ενότητα 8.4:'));
   assert.match(section43,/Μαγική Πέρλα/);
@@ -474,7 +474,7 @@ test('checklist side quests persist every declared story event, including the Ol
 });
 
 test('the Old Man side quest grants Magic Mirror and unlocks the Dark World without blocking later return', () => {
-  const quests=json('data/quest_index_v2.json'),game=read('js/core/game-state.js'),inventory=read('js/inventory/quests-inventory.js');
+  const quests=json('data/runtime/quest_index_v2.json'),game=read('js/core/game-state.js'),inventory=read('js/inventory/quests-inventory.js');
   const group=quests.optional_checklist.find(g=>g.id==='named_side_quests');
   const oldMan=group.items.find(x=>x.id==='quest_old_man_route');
   assert.ok(oldMan);
@@ -617,7 +617,7 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
   assert.match(section('14.5'),/Αν ο Λινκ είχε ολοκληρώσει την προαιρετική αποστολή του Flute Boy/);
   assert.match(section('14.5'),/Αν δεν είχε αποκτήσει τη Φλογέρα/);
 
-  const quests=json('data/quest_index_v2.json');
+  const quests=json('data/runtime/quest_index_v2.json');
   const group=id=>quests.optional_checklist.find(x=>x.id===id);
   const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
   const shovel=item('permanent_items','item_shovel');
@@ -634,7 +634,7 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
 });
 
 test('named optional quest prerequisites are acyclic and linked bottle completion is awarded once', () => {
-  const quests=json('data/quest_index_v2.json');
+  const quests=json('data/runtime/quest_index_v2.json');
   const group=id=>quests.optional_checklist.find(x=>x.id===id);
   const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
   assert.equal(item('permanent_items','item_mushroom').reward,'Mushroom');
@@ -667,12 +667,12 @@ test('named optional quest prerequisites are acyclic and linked bottle completio
 });
 
 test('Pyramid of Power upgrades require the delivered Super Bomb and shop chapter gates match Ice Palace and Misery Mire', () => {
-  const quests=json('data/quest_index_v2.json');
+  const quests=json('data/runtime/quest_index_v2.json');
   const group=id=>quests.optional_checklist.find(x=>x.id===id);
   const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
   assert.equal(item('equipment_upgrades','upgrade_sword_golden').requires_event,'super_bomb_delivered');
   assert.equal(item('equipment_upgrades','upgrade_silver_arrows').requires_event,'super_bomb_delivered');
-  const shop=json('data/shop_catalog_v1.json');
+  const shop=json('data/runtime/shop_catalog_v1.json');
   const superBomb=shop.shops.flatMap(x=>x.wares||[]).find(x=>x.id==='super_bomb');
   assert.deepEqual(superBomb.requiresChapters,[11,12]);
 });
@@ -690,7 +690,7 @@ test('Silver Arrows are not granted automatically; Ganon requires them and Golde
   assert.match(section,/προαιρετική αναβάθμιση/);
   const final=book.slice(book.indexOf('Ενότητα 14.5:'));
   assert.match(final,/το Χρυσό Σπαθί, αν είχε ολοκληρώσει την προαιρετική αναβάθμιση/);
-  const battle=json('data/battle_system_v1.json');
+  const battle=json('data/runtime/battle_system_v1.json');
   const ganon=battle.bosses.find(x=>x.id==='ganon');
   assert.ok(ganon.helpful_items.some(x=>x.id==='silver_arrows'&&x.required===true));
   assert.ok(ganon.helpful_items.some(x=>x.id==='sword_upgrade'&&x.required!==true));
@@ -698,7 +698,7 @@ test('Silver Arrows are not granted automatically; Ganon requires them and Golde
 
 
 test('main dungeons cannot unlock before their canonical required items are acquired', () => {
-  const quests=json('data/quest_index_v2.json');
+  const quests=json('data/runtime/quest_index_v2.json');
   const group=id=>quests.optional_checklist.find(x=>x.id===id);
   const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
   const chapter=number=>quests.main_quests.find(x=>x.chapter===number);
@@ -712,7 +712,7 @@ test('main dungeons cannot unlock before their canonical required items are acqu
   assert.equal(item('magic_medallions','medallion_quake').completes_event,'quake_medallion_obtained');
   assert.equal(item('permanent_items','item_ice_rod').reward,'Ice Rod');
   assert.equal(item('permanent_items','item_ice_rod').completes_event,'ice_rod_obtained');
-  const battle=json('data/battle_system_v1.json');
+  const battle=json('data/runtime/battle_system_v1.json');
   const trinexx=battle.bosses.find(x=>x.id==='trinexx');
   assert.ok(trinexx.helpful_items.some(x=>x.id==='fire_rod'&&x.required));
   assert.ok(trinexx.helpful_items.some(x=>x.id==='ice_rod'&&x.required));
@@ -745,7 +745,7 @@ test('book narrative removes visible step counters, heart HUD and combat odds', 
 });
 
 test('Flute Boy and bird side quest follows the Light World sequence', () => {
-  const quests=json('data/quest_index_v2.json');
+  const quests=json('data/runtime/quest_index_v2.json');
   const group=id=>quests.optional_checklist.find(x=>x.id===id);
   const item=(groupId,id)=>group(groupId).items.find(x=>x.id===id);
   const shovel=item('permanent_items','item_shovel');
@@ -763,7 +763,7 @@ test('Flute Boy and bird side quest follows the Light World sequence', () => {
 });
 
 test('Ether, Quake and Trinexx prerequisites remain in canonical order', () => {
-  const quests=json('data/quest_index_v2.json');
+  const quests=json('data/runtime/quest_index_v2.json');
   const chapter=n=>quests.main_quests.find(x=>x.chapter===n);
   assert.ok(chapter(12).unlock_events.includes('ether_medallion_obtained'));
   assert.ok(chapter(13).unlock_events.includes('quake_medallion_obtained'));

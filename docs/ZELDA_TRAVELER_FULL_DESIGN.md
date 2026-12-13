@@ -583,7 +583,7 @@ The app may show independently written summaries and paraphrases. It must not re
 
 ## 9. Dungeon data schema — implementation contract
 
-The initial source-count index is stored in `data/dungeon_audit_v1.json`. It records the 14 location map sets and their listed floors, chest totals and Small Key totals. Its calculated floor sum (58) conflicts with the 57-floor summary on Hyrule Atlas; this remains explicitly unresolved. The index is an audit baseline, not completed room data. The 8 × 8 world-grid contract is tracked separately in `data/world_map_manifest_v1.json`.
+The initial source-count index is stored in `data/reference/dungeon_audit_v1.json`. It records the 14 location map sets and their listed floors, chest totals and Small Key totals. Its calculated floor sum (58) conflicts with the 57-floor summary on Hyrule Atlas; this remains explicitly unresolved. The index is an audit baseline, not completed room data. The 8 × 8 world-grid contract is tracked separately in `data/reference/world_map_manifest_v1.json`.
 
 
 Each dungeon should be represented as structured, testable data. Suggested fields below describe the source game's structure; they do not authorize invented content.
@@ -713,7 +713,7 @@ The following specialist references were consulted to establish the SNES scope, 
 
 ## 15. Quest index implementation
 
-The current HTML interface reads its 13 main-story chapter cards from `data/quest_index_v2.json`. This file is a canonical story/objective baseline aligned to the fields displayed by `index.html`; it is not a complete room-by-room walkthrough or a verified save-state engine.
+The current HTML interface reads its 13 main-story chapter cards from `data/runtime/quest_index_v2.json`. This file is a canonical story/objective baseline aligned to the fields displayed by `index.html`; it is not a complete room-by-room walkthrough or a verified save-state engine.
 
 The index also records five named optional checklist highlights. These remain marked for further audit and do not define the complete set of optional content.
 

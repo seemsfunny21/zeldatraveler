@@ -41,7 +41,7 @@ try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
   const shopCatalog = await page.evaluate(async () => {
-    const response = await fetch('./data/shop_catalog_v1.json?v=2');
+    const response = await fetch('./data/runtime/shop_catalog_v1.json?v=2');
     return response.json();
   });
   assert.equal(shopCatalog.shops.length, 11, 'the SNES shop catalog contains all 11 fixed shops');
