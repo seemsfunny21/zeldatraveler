@@ -96,7 +96,7 @@
     const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
     const sceneIndex = storySceneIndex;
     return {
-      schemaVersion: 10,
+      schemaVersion: 12,
       sideQuestReminderState: window.ZeldaSideQuestReminders?.getState?.() || null,
       chapter,
       activeQuestIndex,
