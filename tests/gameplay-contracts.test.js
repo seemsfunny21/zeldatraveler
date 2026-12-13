@@ -1042,6 +1042,9 @@ test('the final Triforce completion is persisted as a story event and campaign f
   assert.match(story, /completedStoryEvents\.add\("triforce_reached"\)/);
   assert.match(story, /zeldaTravelerCampaignCompletedV1/);
   assert.match(game, /completedStoryEvents:\s*\[\.\.\.completedStoryEvents\]/);
+  assert.match(game, /campaignCompleted: localStorage\.getItem\("zeldaTravelerCampaignCompletedV1"\) === "true" \|\| completedStoryEvents\.has\("triforce_reached"\)/);
+  assert.match(game, /state\.campaignCompleted===true\|\|completedStoryEvents\.has\("triforce_reached"\)/);
+  assert.match(game, /localStorage\.removeItem\("zeldaTravelerCampaignCompletedV1"\)/);
 });
 
 
