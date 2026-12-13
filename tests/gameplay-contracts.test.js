@@ -1168,3 +1168,24 @@ test('gameplay progression guards normalize regions, checklist gates, rewards an
   assert.ok(quests.includes('sideQuestChapterAvailable("mission",String(item.id))'));
   assert.ok(quests.includes('Array.isArray(mission.rewards)&&mission.rewards.length?mission.rewards'));
 });
+
+test('Pond of Happiness maps to its canonical unlocked world region',()=>{
+ const travel=read('js/world/world-travel.js');
+ assert.match(travel,/"pond of happiness":"Lake Hylia"/);
+ assert.match(travel,/"mysterious pond — pyramid of power":"Pyramid Shop"/);
+});
+test('linked checklist rewards cannot bypass location or chapter gates',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ assert.match(quests,/sideQuestRequirementsMet\(linked\)\|\|!sideQuestChapterAvailable\("checklist",String\(linkedId\)\)/);
+});
+test('mission event flags ignore malformed non-array event data',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ assert.match(quests,/Array\.isArray\(item\.event_ids\)\?item\.event_ids:\[\]/);
+ assert.match(quests,/typeof eventId==="string"&&eventId\.trim\(\)/);
+});
+test('cloud side-quest travel progress is validated before restore',()=>{
+ const state=read('js/core/game-state.js');
+ assert.match(state,/!Array\.isArray\(state\.sideQuestTravelProgressById\)/);
+ assert.match(state,/Number\.isFinite\(Number\(value\.progress\)\)/);
+ assert.match(state,/Math\.min\(100000,Math\.floor\(Number\(value\.required\)\)\)/);
+});
