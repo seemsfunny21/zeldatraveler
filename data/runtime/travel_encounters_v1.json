@@ -124,7 +124,7 @@
       "completedChapter": 1
     },
     "Kakariko Village": {
-      "chapter": 2
+      "chapter": 1
     },
     "Eastern Hyrule": {
       "chapter": 2
@@ -139,7 +139,8 @@
       "chapter": 5
     },
     "Dark World": {
-      "chapter": 7
+      "chapter": 6,
+      "requiresEvent": "agahnim_first_defeated"
     },
     "Palace of Darkness": {
       "chapter": 7
