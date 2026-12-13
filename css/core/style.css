@@ -6599,3 +6599,34 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
 .shop-ware-price{color:#ffe9a8;font-weight:800;font-size:17px}
 .shop-ware-reason{color:#ffb59a;font-weight:700}
 .shop-select-hint{color:#c9a24b;font-size:13px}
+
+/* Horizontal battle card (user correction 2026-12-13): enemy left, info
+   center, Link right with hearts above his head and usable items dimmed
+   below his image; selecting an item lights it up. The three columns stay
+   horizontal even in portrait (with a rotate prompt), never stacked. */
+.enemy-popup{width:min(96vw,860px)}
+.battle-card-body.battle-landscape,.boss-battle-landscape{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
+.battle-main-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.battle-main-actions button{flex:1 1 auto;padding:10px 12px;border:1px solid #c7a85e;border-radius:8px;background:linear-gradient(#71572c,#4b371c);color:#fff1c9;font-size:.78rem;font-weight:800;cursor:pointer}
+.battle-main-actions button:disabled{opacity:.4}
+.battle-item-tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.battle-item-tray .battle-item-btn{padding:8px 6px;border:1px solid #c7a85e;border-radius:8px;background:linear-gradient(#71572c,#4b371c);color:#fff1c9;font-size:.66rem;font-weight:800;cursor:pointer;opacity:.45;filter:saturate(.35) brightness(.75);transition:opacity .15s,filter .15s,box-shadow .15s}
+.battle-item-tray .battle-item-btn small{display:block;font-size:10px;font-weight:600;opacity:.9;margin-top:2px}
+.battle-item-tray .battle-item-btn .battle-item-img{display:block;margin:0 auto 3px}
+.battle-item-tray .battle-item-btn.is-selected{opacity:1;filter:brightness(1.35) saturate(1.2);outline:3px solid #ffe9a8;box-shadow:0 0 18px 4px rgba(255,210,90,.85)}
+.battle-item-tray .battle-item-btn:disabled{opacity:.25;cursor:default}
+.boss-battle-landscape .boss-art{height:100%;min-height:220px;border-radius:12px}
+.boss-battle-info{min-width:0}
+@media (orientation:portrait){
+  .battle-rotate-prompt{display:block}
+  .battle-card-body.battle-landscape,.boss-battle-landscape{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.85fr);gap:8px}
+  .battle-card-body.battle-landscape img.battle-enemy-img{min-height:0;max-height:34dvh}
+  .battle-card-info p{font-size:12px;line-height:1.4;margin:4px 0}
+  .battle-card-name{font-size:17px!important}
+  .battle-hearts{font-size:15px;letter-spacing:1px}
+  .battle-link-img{width:min(100%,84px)}
+  .battle-item-tray{grid-template-columns:minmax(0,1fr);gap:5px}
+  .battle-item-tray .battle-item-btn{font-size:.6rem;padding:6px 4px}
+  .boss-battle-landscape .boss-art{min-height:150px}
+  .boss-probability-value{font-size:26px}
+}
