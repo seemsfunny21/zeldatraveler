@@ -692,7 +692,8 @@
             chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
             if(!chapterQuest.missions.some(mission=>mission.id===choice.side_quest_id)){
               const sideRewards=sectionNumber==="5.1"?["Shovel","Flute"]:sectionNumber==="14.3"?["Golden Sword"]:[];
-              chapterQuest.missions.push({id:choice.side_quest_id,kind:"optional",title:choice.text,location:chapter===5?"Lost Woods":chapter===14?"Pyramid Shop":(chapterQuest.target_name||""),story:"Ο Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.",route:choice.text,completion:"Η προαιρετική διαδρομή ολοκληρώθηκε.",rewards:sideRewards,step_target:5000,event_ids:[]});
+              const sideLocation=chapter===5?"Lost Woods":chapter===14?"Pyramid Shop":chapter===1?"Kakariko Village":(chapterQuest.target_name||"");
+              chapterQuest.missions.push({id:choice.side_quest_id,kind:"optional",title:choice.text,location:sideLocation,story:"Ο Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.",route:choice.text,completion:"Η προαιρετική διαδρομή ολοκληρώθηκε.",rewards:sideRewards,step_target:5000,event_ids:[]});
             }
           }
         });
