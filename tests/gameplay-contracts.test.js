@@ -1838,3 +1838,24 @@ test('one-time checklist rewards cannot be collected again through alternate rou
  const inventory=read('js/inventory/quests-inventory.js');
  assert.match(inventory,/halfmagic:\["half_magic_obtained"\]/);
 });
+
+test('story choice selections and their events survive local/cloud save capture and restore',()=>{
+  const game=read('js/core/game-state.js');
+  const capture=game.slice(game.indexOf('function captureZeldaGameState'),game.indexOf('function migrateZeldaChapterProgress'));
+  const restore=game.slice(game.indexOf('function writeZeldaGameState'),game.indexOf('function resetZeldaGameProgress'));
+  assert.match(capture,/storyChoiceSelections:\s*JSON\.parse\(JSON\.stringify\(storyChoiceSelections\)\)/);
+  assert.match(capture,/completedStoryEvents:\s*\[\.\.\.completedStoryEvents\]/);
+  assert.match(restore,/storyChoiceSelections\s*=\s*state\.storyChoiceSelections[\s\S]*?localStorage\.setItem\("zeldaTravelerStoryChoices",\s*JSON\.stringify\(storyChoiceSelections\)\)/);
+  assert.match(restore,/replaceSet\(completedStoryEvents,\s*state\.completedStoryEvents\)/);
+  assert.match(restore,/localStorage\.setItem\("zeldaTravelerCompletedStoryEvents",\s*JSON\.stringify\(\[\.\.\.completedStoryEvents\]\)\)/);
+});
+
+test('a pending Side Quest choice remains pending across save restore and is not promoted to a committed choice',()=>{
+  const story=read('js/core/story-engine.js');
+  const game=read('js/core/game-state.js');
+  assert.match(story,/storyChoiceSelections\[sceneId\]\s*=\s*choiceId\+":pending"/);
+  assert.match(story,/if\(storyChoiceSelections\[sceneId\]===choiceId\+":pending"\)delete storyChoiceSelections\[sceneId\]/);
+  assert.match(story,/const choiceMade=!choiceRequired\|\|\(validChoice&&!choiceValue\.includes\(":pending"\)\)/);
+  assert.match(game,/typeof value==="string"&&value\.length<=240/);
+  assert.match(game,/storyChoiceSelections\s*=\s*state\.storyChoiceSelections[\s\S]*?localStorage\.setItem\("zeldaTravelerStoryChoices",\s*JSON\.stringify\(storyChoiceSelections\)\)/);
+});
