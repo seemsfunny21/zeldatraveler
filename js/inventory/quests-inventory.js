@@ -108,13 +108,14 @@
     {id:"Crystal 7",label:"Crystal 7",detailKey:"Crystal",asset:"38_crystal_7.png",x:545,y:111,w:17,h:26,tokens:["Crystal 7"]},
     {id:"Fighter's Sword",label:"Sword",asset:"40_sword.png",x:393,y:219,w:37,h:42,tokens:["Fighter's Sword","Master Sword","Tempered Sword","Golden Sword"]},
     {id:"Fighter's Shield",label:"Shield",asset:"41_shield.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Red Shield","Mirror Shield"]},
-    {id:"Blue Mail",label:"Tunic",asset:"39_green_tunic.png",x:509,y:211,w:37,h:42,tokens:["Blue Mail","Red Mail"]},
+    {id:"Green Tunic",label:"Tunic",asset:"39_green_tunic.png",x:509,y:211,w:37,h:42,tokens:["Green Tunic","Blue Mail","Red Mail"]},
     {id:"Mushroom",label:"Mushroom",asset:"42_mushroom.png",x:393,y:281,w:37,h:42,tokens:["Mushroom"]},
     {id:"Golden Bee",label:"Golden Bee",asset:"43_bee_or_bird_cage.png",x:451,y:278,w:37,h:42,tokens:["Golden Bee","Good Bee","Bee","Bird's Cage"]},
     {id:"Super Bomb",label:"Super Bomb",asset:"44_super_bomb.png",x:509,y:278,w:37,h:42,tokens:["Super Bomb"]}
   ];
   function inventoryNormalize(value){return String(value||"").toLocaleLowerCase("en").replace(/[\s_-]+/g,"");}
   function inventoryItemUnlocked(item){
+    if(item.id==="Green Tunic")return true; // αρχικός εξοπλισμός από την αρχή
     if(item.bottleIndex){
       const count=Math.max(Number(battleState.bottles)||0,unlockedItemNames.has("Bottle ×2")?2:0);
       return count>=item.bottleIndex||item.tokens.some(token=>unlockedItemNames.has(token));
@@ -136,7 +137,8 @@
     if(item.id==="Boomerang"&&unlockedItemNames.has("Magical Boomerang"))return "Magical Boomerang";
     if(item.id==="Bow"&&unlockedItemNames.has("Silver Arrows"))return "Silver Arrows";
     if(item.id==="Power Glove"&&unlockedItemNames.has("Titan's Mitt"))return "Titan's Mitt";
-    if(item.id==="Blue Mail"&&unlockedItemNames.has("Red Mail"))return "Red Mail";
+    if(item.id==="Green Tunic"&&unlockedItemNames.has("Red Mail"))return "Red Mail";
+    if(item.id==="Green Tunic"&&unlockedItemNames.has("Blue Mail"))return "Blue Mail";
     return item.detailKey||item.id;
   }
   function renderInventoryArtLights(){

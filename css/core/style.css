@@ -6532,3 +6532,6 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
 .world-map-fog{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;border-radius:inherit}
 .world-map-fog-cell{position:absolute;width:10.5%;height:13%;background:radial-gradient(ellipse at center,rgba(2,10,8,.96) 55%,rgba(2,10,8,.55) 100%)}
 .world-map-toggle:disabled{opacity:.55;cursor:not-allowed}
+
+.daily-bonus-claim-btn{margin-top:6px;padding:7px 10px;border:1px solid #a87a31;border-radius:7px;background:linear-gradient(180deg,#315f48,#173b2b);color:#fff5d8;font:800 10px Cinzel,serif;cursor:pointer}
+#travelEncounterImage{display:block;width:min(100%,360px);aspect-ratio:1;object-fit:cover;margin:10px auto;border:2px solid #c9a227;border-radius:12px}

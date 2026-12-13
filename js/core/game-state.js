@@ -700,7 +700,7 @@
         initial.bonusEquipmentState={};
         initial.dailyAdventureState={};
         initial.worldTravelState={isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
-        initial.unlockedItems=[];
+        initial.unlockedItems=["Green Tunic"];
         initial.completedMissionSteps=[];
         initial.completedOptionalSteps=[];
         initial.completedChapters=[];

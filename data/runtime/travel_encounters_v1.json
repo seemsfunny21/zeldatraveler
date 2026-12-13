@@ -38,56 +38,64 @@
       "name": "Octorok",
       "world": "light",
       "difficulty": 1,
-      "damage": 1
+      "damage": 1,
+      "image": "images/enemies/octorok.svg"
     },
     {
       "id": "moblin",
       "name": "Moblin",
       "world": "light",
       "difficulty": 2,
-      "damage": 1
+      "damage": 1,
+      "image": "images/enemies/moblin.svg"
     },
     {
       "id": "zora",
       "name": "Zora",
       "world": "light",
       "difficulty": 2,
-      "damage": 1
+      "damage": 1,
+      "image": "images/enemies/zora.svg"
     },
     {
       "id": "leever",
       "name": "Leever",
       "world": "light",
       "difficulty": 2,
-      "damage": 1
+      "damage": 1,
+      "image": "images/enemies/leever.svg"
     },
     {
       "id": "hinox",
       "name": "Hinox",
       "world": "dark",
       "difficulty": 3,
-      "damage": 1
+      "damage": 1,
+      "image": "images/enemies/hinox.svg"
     },
     {
       "id": "pikit",
       "name": "Pikit",
       "world": "dark",
       "difficulty": 3,
-      "damage": 1
+      "damage": 1,
+      "image": "images/enemies/pikit.svg"
     },
     {
       "id": "stalfos",
       "name": "Stalfos",
       "world": "dark",
       "difficulty": 3,
-      "damage": 1
+      "damage": 1,
+      "image": "images/enemies/stalfos.svg"
     },
     {
       "id": "gibdo",
       "name": "Gibdo",
       "world": "dark",
       "difficulty": 4,
-      "damage": 2
+      "damage": 2,
+      "image": "images/enemies/gibdo.svg"
     }
   ],
   "combat": {

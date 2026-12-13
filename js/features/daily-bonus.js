@@ -104,12 +104,14 @@
       2000:"Traveler's Charm · αναβάθμιση"
     };
     milestones.innerHTML=EXTRA_STEP_THRESHOLDS.map(value=>{
-      const reached=record.extraStepMilestones.includes(value);
-      const applied=(record.extraStepRewardsApplied||[]).includes(value);
+      const claimableDate=Object.entries(dailyAdventureState||{}).filter(([day,item])=>validDate(day)&&day<=date&&item&&Array.isArray(item.extraStepMilestones)&&item.extraStepMilestones.includes(value)&&!(item.extraStepRewardsApplied||[]).includes(value)).map(([day])=>day).sort()[0]||"";
+      const reached=record.extraStepMilestones.includes(value)||!!claimableDate;
+      const applied=(record.extraStepRewardsApplied||[]).includes(value)&&!claimableDate;
       const waiting=reached&&!applied&&((value===1000&&!owned.has("Bombs"))||(value===1500&&!owned.has("Bow")));
-      const completed=value===500?record.darkPathStatus==="resolved":applied;
-      const status=completed?"Ολοκληρώθηκε":waiting?"Αναμονή εξοπλισμού":reached?"Διαθέσιμο":"Κλειδωμένο";
-      return '<div class="daily-bonus-milestone style-01'+(completed?' unlocked':'')+(waiting?' waiting-equipment':'')+'"><strong>'+value.toLocaleString("el-GR")+' βήματα</strong><span>'+status+'</span><small>'+rewards[value]+'</small></div>';
+      const completed=value===500?record.darkPathStatus==="resolved"&&!claimableDate:applied;
+      const status=completed?"Ολοκληρώθηκε":waiting?"Αναμονή εξοπλισμού":reached?"Διαθέσιμο για παραλαβή":"Κλειδωμένο";
+      const claim=value>500&&claimableDate&&!waiting?'<button type="button" class="daily-bonus-claim-btn" data-claim-milestone="'+value+'" data-claim-date="'+claimableDate+'">ΠΑΡΑΛΑΒΗ</button>':"";
+      return '<div class="daily-bonus-milestone style-01'+(completed?' unlocked':'')+(waiting?' waiting-equipment':'')+'"><strong>'+value.toLocaleString("el-GR")+' βήματα</strong><span>'+status+'</span><small>'+rewards[value]+'</small>'+claim+'</div>';
     }).join("");
     // User decision 2026-12-13: «Να πατάω εγώ για να μπω στο σκοτεινό
     // μονοπάτι». Reaching +500 only makes the path available; the roll and
@@ -136,7 +138,7 @@
         .sort((a,b)=>b[0].localeCompare(a[0]))[0];
       if(recent){resultDate=recent[0];resultRecord=recent[1];}
     }
-    if(resultLine&&resultRecord.darkPathStatus==="resolved"&&resultRecord.darkPathResult){
+    if(resultLine&&resultRecord.darkPathResult&&(resultRecord.darkPathStatus==="resolved"||(resultRecord.extraStepRewardsApplied||[]).some(v=>v>500))){
       resultLine.hidden=false;
       resultLine.textContent=(resultDate===date?"":"Σκοτεινό μονοπάτι "+resultDate+": ")+resultRecord.darkPathResult;
     }else if(resultLine){
@@ -155,48 +157,66 @@
     return new Set(Array.isArray(values)?values.map(value=>String(value)) : []);
   }
   function applyReachedRewards(){
-    let changed=false,battleChanged=false;
-    const owned=ownedEquipmentItems();
+    // User rule (2026-12-13, Golden Bee report): milestones/backfill only
+    // unlock rewards. Nothing is granted silently; the player presses
+    // ΠΑΡΑΛΑΒΗ (or dark-path entry at +500) for each reward.
+    let changed=false;
     for(const [date,record] of Object.entries(dailyAdventureState||{})){
       if(!validDate(date)||!record||!Array.isArray(record.extraStepMilestones))continue;
       if(!Array.isArray(record.extraStepRewardsApplied))record.extraStepRewardsApplied=[];
-      for(const value of record.extraStepMilestones){
-        if(record.extraStepRewardsApplied.includes(value))continue;
-        if(value===500){
-          // Manual entry only (user decision 2026-12-13): +500 makes the
-          // dark path available; applyReachedRewards/backfill must never
-          // roll or grant the reward without the player's press.
-          if(record.darkPathStatus==="locked"){record.darkPathStatus="available";changed=true;}
-          if(record.darkPathStatus==="resolved"){record.extraStepRewardsApplied.push(value);changed=true;}
-          continue;
-        }
-        if(value===1000){
-          if(!owned.has("Bombs"))continue;
-          battleState.maxBombs=Math.min(50,(Number(battleState.maxBombs)||10)+5);
-          record.extraStepRewardsApplied.push(value);changed=true;battleChanged=true;
-        }else if(value===1500){
-          if(!owned.has("Bow"))continue;
-          battleState.maxArrows=Math.min(70,(Number(battleState.maxArrows)||30)+5);
-          record.extraStepRewardsApplied.push(value);changed=true;battleChanged=true;
-        }else if(value===2000){
-          const charm=bonusEquipmentState.travelers_charm;
-          if(!charm||Number(charm.tier||0)<=0){
-            window.ZeldaEquipment?.registerUpgrade("travelers_charm",{name:"Traveler's Charm",tier:1,durability:100,wearPercentPerInactiveDay:5,lastGoalDate:date,lastProcessedDate:date});
-          }else if(Number(charm.durability||0)<100){
-            window.ZeldaEquipment?.registerUpgrade("travelers_charm",{name:"Traveler's Charm",tier:Math.max(1,Number(charm.tier)||1),durability:100,wearPercentPerInactiveDay:5,lastGoalDate:date,lastProcessedDate:date});
-          }else if(Number(charm.tier||1)<3){
-            window.ZeldaEquipment?.registerUpgrade("travelers_charm",{name:"Traveler's Charm",tier:Math.min(3,Number(charm.tier||1)+1),durability:100,wearPercentPerInactiveDay:5,lastGoalDate:date,lastProcessedDate:date});
-          }else if(Number(battleState.bottles||0)>Number(battleState.fairies||0)+Number(battleState.bees||0)+Number(battleState.goldenBees||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0)&&Number(battleState.goldenBees||0)<1){
-            battleState.goldenBees=1;unlockedItemNames.add("Golden Bee");localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
-          }else battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
-          record.extraStepRewardsApplied.push(value);changed=true;battleChanged=true;
-        }
-      }
+      if(record.extraStepMilestones.includes(500)&&record.darkPathStatus==="locked"){record.darkPathStatus="available";changed=true;}
+      if(record.darkPathStatus==="resolved"&&!record.extraStepRewardsApplied.includes(500)){record.extraStepRewardsApplied.push(500);changed=true;}
       record.extraStepRewardsApplied.sort((a,b)=>a-b);
     }
-    if(battleChanged&&typeof saveBattleState==="function")saveBattleState();
     if(changed)save();
     return changed;
+  }
+  function claimMilestone(date,value){
+    const record=dailyAdventureState[date];
+    const threshold=Number(value);
+    if(!validDate(date)||!record||![1000,1500,2000].includes(threshold))return false;
+    if(!Array.isArray(record.extraStepMilestones)||!record.extraStepMilestones.includes(threshold))return false;
+    if(!Array.isArray(record.extraStepRewardsApplied))record.extraStepRewardsApplied=[];
+    if(record.extraStepRewardsApplied.includes(threshold))return false;
+    const owned=ownedEquipmentItems();
+    let result="";
+    if(threshold===1000){
+      if(!owned.has("Bombs"))return false;
+      battleState.maxBombs=Math.min(50,(Number(battleState.maxBombs)||10)+5);
+      result="Παρέλαβες χωρητικότητα βομβών +5.";
+    }else if(threshold===1500){
+      if(!owned.has("Bow"))return false;
+      battleState.maxArrows=Math.min(70,(Number(battleState.maxArrows)||30)+5);
+      result="Παρέλαβες χωρητικότητα βελών +5.";
+    }else{
+      const charm=bonusEquipmentState.travelers_charm;
+      if(!charm||Number(charm.tier||0)<=0){
+        window.ZeldaEquipment?.registerUpgrade("travelers_charm",{name:"Traveler's Charm",tier:1,durability:100,wearPercentPerInactiveDay:5,lastGoalDate:date,lastProcessedDate:date});
+        result="Παρέλαβες το Traveler's Charm.";
+      }else if(Number(charm.durability||0)<100){
+        window.ZeldaEquipment?.registerUpgrade("travelers_charm",{name:"Traveler's Charm",tier:Math.max(1,Number(charm.tier)||1),durability:100,wearPercentPerInactiveDay:5,lastGoalDate:date,lastProcessedDate:date});
+        result="Η αντοχή του Traveler's Charm αποκαταστάθηκε.";
+      }else if(Number(charm.tier||1)<3){
+        window.ZeldaEquipment?.registerUpgrade("travelers_charm",{name:"Traveler's Charm",tier:Math.min(3,Number(charm.tier||1)+1),durability:100,wearPercentPerInactiveDay:5,lastGoalDate:date,lastProcessedDate:date});
+        result="Το Traveler's Charm αναβαθμίστηκε.";
+      }else if(Number(battleState.bottles||0)>Number(battleState.fairies||0)+Number(battleState.bees||0)+Number(battleState.goldenBees||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0)&&Number(battleState.goldenBees||0)<1){
+        // Golden Bee only on manual claim and only into an already-owned
+        // empty canonical bottle; never silently from sync/backfill.
+        battleState.goldenBees=1;unlockedItemNames.add("Golden Bee");localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
+        result="Παρέλαβες τη Golden Bee στο άδειο μπουκάλι σου.";
+      }else{
+        battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
+        result="Παρέλαβες 20 Rupees.";
+      }
+    }
+    record.extraStepRewardsApplied.push(threshold);
+    record.extraStepRewardsApplied.sort((a,b)=>a-b);
+    record.darkPathResult=result;
+    if(typeof saveBattleState==="function")saveBattleState();
+    save();
+    const today=typeof zeldaLocalDate==="function"?zeldaLocalDate():date;
+    render(today,dayRecord(today));
+    return true;
   }
   function update(date,earnedSteps,goalSteps){
     if(!validDate(date))return;
@@ -301,8 +321,9 @@
     render(date,dailyAdventureState[date]||dayRecord(date));
   }
   if(npcAcceptButton)npcAcceptButton.addEventListener("click",acceptNpcQuest);
+  if(milestones)milestones.addEventListener("click",event=>{const btn=event.target.closest("[data-claim-milestone]");if(!btn||btn.disabled)return;btn.disabled=true;claimMilestone(btn.dataset.claimDate,Number(btn.dataset.claimMilestone));});
   if(enterButton)enterButton.addEventListener("click",()=>{if(enterButton.disabled)return;enterButton.disabled=true;enterDarkPath(enterButton.dataset.date);});
   const initialDate=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
   render(initialDate,dayRecord(initialDate));
-  window.ZeldaDailyBonus={update,syncHistory,enterDarkPath,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
+  window.ZeldaDailyBonus={update,syncHistory,enterDarkPath,claimMilestone,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
 })();

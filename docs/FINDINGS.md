@@ -458,3 +458,7 @@ saves/πρόοδο. Σειρά ενοτήτων προδιαγραφής Χρο�
 - Αποδοχή SPEC: **20/22** (editorial έκλεισε· εκκρεμούν Health
   Connect background/Supabase audit και playtest πραγματικής συσκευής).
 
+
+- Milestone rewards (1000/1500/2000: capacity, Traveler's Charm, Golden Bee, Rupees) are no longer granted silently by sync/backfill; they unlock and the player presses ΠΑΡΑΛΑΒΗ. Golden Bee requires an already-owned empty canonical bottle. Already-acquired Golden Bee is not removed.
+- All 8 travel-encounter enemies (Octorok, Moblin, Zora, Leever, Hinox, Pikit, Stalfos, Gibdo) now have HD pixel-art images shown in the battle card with lazy loading and error fallback; bosses use existing scene artwork.
+- Green Tunic is starting equipment: unlocked/worn from a new game, replaced later by Blue/Red Mail.

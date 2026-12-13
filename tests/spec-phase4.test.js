@@ -119,7 +119,7 @@ test('dark path is manual: +500 available without reward, press resolves once', 
 
 test('acceptance score is recorded honestly in FINDINGS, not 22/22', () => {
   const findings = read('docs/FINDINGS.md');
-  assert.match(findings, /19\/22/);
+  assert.match(findings, /20\/22/);
   assert.doesNotMatch(findings, /22\/22 ολοκληρ/);
 });
 

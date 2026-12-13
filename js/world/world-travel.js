@@ -2,7 +2,7 @@
  "use strict";
  const panel=document.getElementById("worldTravelPanel");
  const destinationList=document.getElementById("worldTravelDestinations");
- const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterText","travelEncounterResult","travelEncounterActions","travelEncounterContinueBtn","travelFightBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelRetreatBtn"];
+ const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterImage","travelEncounterText","travelEncounterResult","travelEncounterActions","travelEncounterContinueBtn","travelFightBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelRetreatBtn"];
  const el=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
  let config=null;
  let busy=false;
@@ -94,6 +94,7 @@
    el.travelEncounterCard.hidden=!pending;
    if(pending){
     el.travelEncounterTitle.textContent="ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
+    if(el.travelEncounterImage){const enemyImage=(config?.enemies||[]).find(enemy=>enemy.id===pending.id)?.image||("images/enemies/"+pending.id+".svg");el.travelEncounterImage.hidden=false;el.travelEncounterImage.alt=pending.name;el.travelEncounterImage.onerror=()=>{el.travelEncounterImage.hidden=true;};el.travelEncounterImage.src="./"+enemyImage.replace(/^\.\//,"");}
     el.travelEncounterText.textContent="Ο Link συνάντησε "+pending.name+" στη διαδρομή από "+pending.origin+" προς "+pending.destination+". Δυσκολία "+pending.difficulty+"/5. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα τη σπάνια Golden Bee ή μαγικό όπλο για πλεονέκτημα ή να υποχωρήσει.";
     el.travelBombBtn.disabled=Number(battleState.bombs||0)<1;
     el.travelArrowBtn.disabled=Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow");

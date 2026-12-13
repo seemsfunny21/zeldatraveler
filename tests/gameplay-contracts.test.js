@@ -1577,8 +1577,8 @@ test('armor inventory slot upgrades from Blue Mail to Red Mail after checklist r
  const quests=json('data/runtime/quest_index_v2.json');
  assert.ok(quests.inventory_catalog.some(item=>item.id==='Blue Mail'&&item.category==='progression_item'));
  assert.ok(quests.inventory_catalog.some(item=>item.id==='Red Mail'&&item.category==='progression_item'));
- assert.match(inventory,/tokens:\["Blue Mail","Red Mail"\]/);
- assert.match(inventory,/if\(item\.id==="Blue Mail"&&unlockedItemNames\.has\("Red Mail"\)\)return "Red Mail"/);
+ assert.match(inventory,/tokens:\["Green Tunic","Blue Mail","Red Mail"\]/);
+ assert.match(inventory,/if\(item\.id==="Green Tunic"&&unlockedItemNames\.has\("Red Mail"\)\)return "Red Mail"/);
 });
 
 test('checklist equipment rewards are granted only after prerequisites and travel progress are satisfied',()=>{
