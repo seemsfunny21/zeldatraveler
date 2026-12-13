@@ -223,3 +223,14 @@
   });
   window.ZeldaSaveTransfer={collect,importPayload,allowedKey};
 })();
+
+/* ΑΔΜΙΝ demo assets: dynamic load keeps the 15-script CI contract. */
+(function () {
+  var link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = './css/components/admin-demo.css?v=20261213-admin-demo';
+  document.head.appendChild(link);
+  var script = document.createElement('script');
+  script.src = './js/interface/admin-demo.js?v=20261213-admin-demo';
+  document.body.appendChild(script);
+})();

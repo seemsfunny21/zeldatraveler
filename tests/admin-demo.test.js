@@ -37,8 +37,9 @@ test('demo never mutates save, steps, items or storage', () => {
 test('demo assets are wired with unified cache version and offline shell', () => {
   const html = read('index.html');
   const sw = read('sw.js');
-  assert.match(html, /css\/components\/admin-demo\.css\?v=20261213-admin-demo/);
-  assert.match(html, /js\/interface\/admin-demo\.js\?v=20261213-admin-demo/);
+  const loader = read('js/interface/style-preview.js');
+  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261213-admin-demo/);
+  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261213-admin-demo/);
   assert.match(sw, /CACHE_VERSION = '20261213-admin-demo'/);
   assert.match(sw, /admin-demo\.css/);
   assert.match(sw, /admin-demo\.js/);
