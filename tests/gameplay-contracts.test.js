@@ -1459,3 +1459,29 @@ test('all three dungeon Big Key pickups map to independent progression events',(
  assert.match(inventory,/turtlerockbigkey:\["turtle_rock_big_key_obtained"\]/);
  assert.match(inventory,/ganonstowerbigkey:\["ganons_tower_big_key_obtained"\]/);
 });
+
+
+test('permanent and upgraded sword, shield and boomerang variants are catalogued as equipment',()=>{
+ const quests=json('data/runtime/quest_index_v2.json');
+ const item=name=>quests.inventory_catalog.find(entry=>entry.id===name);
+ assert.equal(item("Fighter's Sword")?.category,"permanent");
+ assert.equal(item("Fighter's Shield")?.category,"permanent");
+ assert.equal(item("Master Sword")?.category,"progression_item");
+ assert.equal(item("Golden Sword")?.category,"progression_item");
+ assert.equal(item("Red Shield")?.category,"progression_item");
+ assert.equal(item("Mirror Shield")?.category,"progression_item");
+ assert.equal(item("Magical Boomerang")?.category,"progression_item");
+});
+
+test('inventory presents the highest acquired boomerang and shield upgrade',()=>{
+ const inventory=read('js/inventory/quests-inventory.js');
+ assert.match(inventory,/tokens:\["Boomerang","Magical Boomerang"\]/);
+ assert.match(inventory,/tokens:\["Fighter's Shield","Red Shield","Mirror Shield"\]/);
+ assert.match(inventory,/if\(item\.id==="Boomerang"&&unlockedItemNames\.has\("Magical Boomerang"\)\)return "Magical Boomerang"/);
+ assert.match(inventory,/for\(const key of \["Mirror Shield","Red Shield"\]\)/);
+});
+
+test('direct Master Sword pickup records the canonical master sword progression event',()=>{
+ const inventory=read('js/inventory/quests-inventory.js');
+ assert.match(inventory,/mastersword:\["master_sword_claimed"\]/);
+});
