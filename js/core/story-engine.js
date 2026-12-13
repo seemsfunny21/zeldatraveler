@@ -2,6 +2,7 @@
   function normalizeTravelLocation(location){
     const value=String(location||"").toLocaleLowerCase("el-GR");
     if(/dark world death mountain|dark death mountain|turtle rock/.test(value)) return "Turtle Rock";
+    if(/palace of darkness/.test(value)) return "Palace of Darkness";
     if(/dark world smithy|thieves.? town|village of outcasts/.test(value)) return "Village of Outcasts";
     if(/pyramid of power|pyramid shop|mysterious pond|bomb shop/.test(value)) return "Pyramid Shop";
     if(/zora.?s domain|waterfall of wishing|lake hylia|ice rod cave|cave east of lake hylia|pond of happiness/.test(value)) return "Lake Hylia";
