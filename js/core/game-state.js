@@ -156,10 +156,42 @@
       }
     }
     const unlocked=Array.isArray(next.unlockedItems)?next.unlockedItems:[];
-    if(unlocked.some(item=>String(item).toLowerCase()==="magic mirror"||String(item).toLowerCase()==="magic_mirror")){
-      const events=Array.isArray(next.completedStoryEvents)?next.completedStoryEvents:[];
-      next.completedStoryEvents=[...new Set([...events,"old_man_route_completed"])];
+    const unlockedKeys=new Set(unlocked.map(item=>String(item||"").toLowerCase().replace(/[^a-z0-9]/g,"")));
+    const completedOptional=new Set(Array.isArray(next.completedOptionalSteps)?next.completedOptionalSteps.map(String):[]);
+    const events=new Set(Array.isArray(next.completedStoryEvents)?next.completedStoryEvents:[]);
+    const eventBackfills=[
+      ["fighter_sword_obtained",["Fighter's Sword"],[]],
+      ["fighter_shield_obtained",["Fighter's Shield"],[]],
+      ["boomerang_obtained",["Boomerang"],[]],
+      ["bow_obtained",["Bow"],[]],
+      ["master_sword_claimed",["Master Sword"],[]],
+      ["tempered_sword_obtained",["Tempered Sword"],[]],
+      ["golden_sword_obtained",["Golden Sword"],["upgrade_sword_golden"]],
+      ["red_shield_obtained",["Red Shield"],[]],
+      ["mirror_shield_obtained",["Mirror Shield"],[]],
+      ["blue_mail_obtained",["Blue Mail"],[]],
+      ["red_mail_obtained",["Red Mail"],[]],
+      ["magical_boomerang_obtained",["Magical Boomerang"],[]],
+      ["silver_arrows_obtained",["Silver Arrows"],["upgrade_silver_arrows"]],
+      ["big_key_obtained",["Big Key"],[]],
+      ["ice_palace_big_key_obtained",["Ice Palace Big Key"],[]],
+      ["turtle_rock_big_key_obtained",["Turtle Rock Big Key"],[]],
+      ["ganons_tower_big_key_obtained",["Ganon's Tower Big Key"],[]],
+      ["old_man_route_completed",["Magic Mirror"],["quest_old_man_route"]],
+      ["magic_mirror_obtained",["Magic Mirror"],["quest_old_man_route"]],
+      ["zora_flippers_obtained",["Zora's Flippers","Zora Flippers"],["item_flippers"]],
+      ["ether_medallion_obtained",["Ether Medallion"],["medallion_ether"]],
+      ["quake_medallion_obtained",["Quake Medallion"],["medallion_quake"]],
+      ["ice_rod_obtained",["Ice Rod"],["item_ice_rod"]],
+      ["flute_boy_shovel_given",["Shovel"],["item_shovel"]],
+      ["flute_boy_event_completed",["Flute"],["quest_flute_boy"]],
+      ["super_bomb_delivered",[],["quest_super_bomb"]],
+      ["dark_blacksmith_freed",[],["quest_blacksmith_reunion"]]
+    ];
+    for(const [eventId,itemNames,checklistIds] of eventBackfills){
+      if(itemNames.some(name=>unlockedKeys.has(String(name).toLowerCase().replace(/[^a-z0-9]/g,"")))||checklistIds.some(id=>completedOptional.has(id)))events.add(eventId);
     }
+    next.completedStoryEvents=[...events];
     next.schemaVersion=10;
     return next;
   }
