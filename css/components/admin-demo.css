@@ -113,3 +113,7 @@ body.admin-popup-open{overflow:hidden}
 .menu-sample-rewards span.is-won{opacity:1;border-color:#ffd859;color:#fff3cf;box-shadow:0 0 12px rgba(255,216,89,.3)}
 .menu-sample-reward-example{padding:12px;border:1px solid #c9a227;border-radius:10px;background:#1b4029;color:#fff3cf;font-weight:800;cursor:pointer}
 .menu-sample-upgrades{margin:0;line-height:1.55;color:#e8d9ae}
+.menu-sample-collectibles{display:flex;flex-wrap:wrap;gap:6px}
+.menu-sample-collectibles span{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid #8a6d1f;border-radius:99px;background:#0b1f14;color:#e8d9ae;font-weight:700;font-size:13px}
+.menu-sample-collectibles b{color:#ffd859}
+.menu-sample-collectibles img{width:18px;height:18px;object-fit:contain}
