@@ -1,0 +1,87 @@
+/* ΝΕΑ ΕΜΦΑΝΙΣΗ — «Νύχτα της Hyrule»: δικό μας σχέδιο, μόνο preview.
+   Όλα scoped κάτω από .nl-root / .new-look-toggle. Το πραγματικό παιχνίδι
+   και το save δεν αγγίζονται. */
+.new-look-toggle{display:block;width:100%;margin:.6rem 0 0;padding:.95rem 1rem;border:1px solid rgba(255,214,120,.75);border-radius:16px;background:linear-gradient(120deg,#0b2e3a,#123a2e 45%,#2a1b4a);color:#ffe9b0;font:inherit;font-weight:900;letter-spacing:.14em;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.new-look-toggle:active{transform:translateY(1px)}
+.nl-root{position:fixed;inset:0;z-index:9999;overflow:hidden;color:#f4ecd8;font-family:Georgia,'Times New Roman',serif;background:radial-gradient(120% 70% at 50% -10%,#2b6f6a 0%,transparent 55%),radial-gradient(90% 60% at 90% 110%,#4a2a7a 0%,transparent 55%),linear-gradient(180deg,#04121f 0%,#07263a 38%,#0a2e2a 72%,#04140f 100%)}
+.nl-root[hidden]{display:none}
+.nl-stars,.nl-stars:before,.nl-stars:after{position:absolute;inset:0;content:"";pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 32% 8%,#fffc 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 22%,#ffe9b0cc 50%,transparent 51%),radial-gradient(1px 1px at 76% 12%,#fff9 50%,transparent 51%),radial-gradient(2px 2px at 88% 30%,#bfefffcc 50%,transparent 51%),radial-gradient(1px 1px at 22% 42%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 66% 48%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 44% 62%,#ffe9b099 50%,transparent 51%)}
+.nl-stars:before{animation:nl-twinkle 3.2s ease-in-out infinite alternate}
+.nl-stars:after{transform:translateY(38px);animation:nl-twinkle 4.6s ease-in-out infinite alternate-reverse}
+@keyframes nl-twinkle{from{opacity:.35}to{opacity:1}}
+.nl-aurora{position:absolute;left:-20%;right:-20%;top:-12%;height:46%;pointer-events:none;background:linear-gradient(100deg,transparent,#37e0b455 30%,#7a5cff44 55%,#ffd67833 75%,transparent);filter:blur(28px);transform:skewY(-6deg);animation:nl-aurora 9s ease-in-out infinite alternate}
+@keyframes nl-aurora{from{transform:skewY(-6deg) translateX(-3%)}to{transform:skewY(-3deg) translateX(3%)}}
+.nl-phone{position:relative;max-width:520px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.nl-top{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem .45rem}
+.nl-crest{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#d9a441 55%,#7a5212);color:#241503;font-size:1.35rem;box-shadow:0 0 22px #ffd67888,inset 0 1px 2px #fff}
+.nl-title{flex:1;min-width:0}
+.nl-title strong{display:block;letter-spacing:.22em;font-size:1.02rem;color:#ffe9b0;text-shadow:0 2px 14px #000}
+.nl-title small{display:block;letter-spacing:.3em;font-size:.58rem;color:#9fd8c9}
+.nl-close{border:1px solid #ffd67888;background:#0008;color:#ffe9b0;border-radius:999px;padding:.5rem .8rem;font:inherit;font-weight:800;cursor:pointer}
+.nl-hud{display:flex;gap:.45rem;padding:.25rem .9rem .6rem;flex-wrap:wrap}
+.nl-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.38rem .65rem;border-radius:999px;background:#ffffff14;border:1px solid #ffffff2e;backdrop-filter:blur(8px);font-size:.82rem;font-weight:800}
+.nl-chip .nl-heart{color:#ff5d73;text-shadow:0 0 8px #ff5d73aa}
+.nl-chip .nl-heart.off{color:#3a3f4a;text-shadow:none}
+.nl-chip img{width:18px;height:18px;object-fit:contain}
+.nl-main{flex:1;overflow-y:auto;padding:.2rem .9rem 1rem;scrollbar-width:none}
+.nl-main::-webkit-scrollbar{display:none}
+.nl-screen{display:none;animation:nl-in .35s ease}
+.nl-screen.is-active{display:block}
+@keyframes nl-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.nl-card{background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff2b;border-radius:22px;padding:1rem;margin:0 0 .85rem;backdrop-filter:blur(12px);box-shadow:0 18px 40px #0009,inset 0 1px 0 #ffffff33}
+.nl-eyebrow{letter-spacing:.3em;font-size:.62rem;color:#9fd8c9;font-weight:900}
+.nl-h{margin:.25rem 0 .5rem;font-size:1.35rem;color:#fff3d6}
+.nl-hero{position:relative;border-radius:22px;overflow:hidden;margin:0 0 .85rem;border:1px solid #ffd67866;box-shadow:0 22px 48px #000b}
+.nl-hero img{display:block;width:100%;height:220px;object-fit:cover}
+.nl-hero figcaption{position:absolute;left:0;right:0;bottom:0;padding:2.2rem 1rem .8rem;background:linear-gradient(transparent,#02090fdd);font-weight:900;letter-spacing:.12em;color:#ffe9b0}
+.nl-story{font-size:1.02rem;line-height:1.75;color:#f7efdb}
+.nl-story.nl-big{font-size:1.18rem}.nl-story.nl-relaxed{line-height:2.05}
+.nl-choice{display:flex;gap:.7rem;width:100%;text-align:left;margin:.55rem 0;padding:.9rem;border-radius:18px;border:1px solid #ffffff33;background:#0006;color:#f4ecd8;font:inherit;cursor:pointer}
+.nl-choice small{display:block;margin-top:.3rem;color:#9fd8c9;font-size:.72rem;letter-spacing:.08em}
+.nl-choice.is-selected{border-color:#ffd678;background:linear-gradient(120deg,#ffd67833,#37e0b422);box-shadow:0 0 0 1px #ffd67866,0 10px 26px #0008}
+.nl-btn{display:block;width:100%;margin:.6rem 0 0;padding:.95rem;border:0;border-radius:16px;background:linear-gradient(120deg,#ffe9a8,#d9a441 55%,#a8741f);color:#241503;font:inherit;font-weight:900;letter-spacing:.1em;cursor:pointer;box-shadow:0 12px 28px #0009,inset 0 1px 0 #fff}
+.nl-btn.ghost{background:#ffffff14;color:#ffe9b0;border:1px solid #ffd67877;box-shadow:none}
+.nl-track{height:12px;border-radius:999px;background:#0009;border:1px solid #ffffff2b;overflow:hidden}
+.nl-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#37e0b4,#ffd678);box-shadow:0 0 16px #37e0b488;transition:width .6s ease}
+.nl-row{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+.nl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.nl-item{padding:.7rem .35rem;border-radius:18px;border:1px solid #ffffff2b;background:#0006;color:#f4ecd8;font:inherit;cursor:pointer;text-align:center}
+.nl-item img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 6px 10px #000)}
+.nl-item span{display:block;font-size:.72rem;font-weight:800;margin-top:.35rem}
+.nl-item.is-locked{opacity:.45;filter:grayscale(.8)}
+.nl-item.is-selected{border-color:#ffd678;box-shadow:0 0 0 1px #ffd67888,0 0 22px #ffd67855}
+.nl-mapwrap{position:relative;border-radius:22px;overflow:hidden;border:1px solid #ffd67866}
+.nl-mapwrap>img{display:block;width:100%;height:300px;object-fit:cover}
+.nl-fog{position:absolute;inset:0;background:radial-gradient(circle at 38% 58%,transparent 0 17%,#04121fd9 34%,#02080fe8 100%);pointer-events:none}
+.nl-marker{position:absolute;left:36%;top:52%;width:38px;filter:drop-shadow(0 4px 8px #000);animation:nl-bob 1.1s ease-in-out infinite alternate}
+@keyframes nl-bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.nl-rewards{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.6rem}
+.nl-reward{padding:.6rem .3rem;border-radius:16px;background:#0007;border:1px solid #ffffff2b;text-align:center;font-size:.68rem}
+.nl-reward b{display:block;font-size:.95rem;color:#ffe9b0}
+.nl-reward.is-won{border-color:#37e0b4;background:#37e0b422}
+.nl-mission{padding:.85rem;border-radius:18px;background:#0006;border:1px solid #ffffff2b;margin:.55rem 0}
+.nl-mission strong{display:block;color:#fff3d6;margin:.2rem 0}
+.nl-mission span{color:#d8e6dd;font-size:.88rem;line-height:1.5}
+.nl-mission.is-main{border-color:#ffd678;background:linear-gradient(120deg,#ffd67826,#0006)}
+.nl-setting{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;padding:.9rem;margin:.5rem 0;border-radius:18px;border:1px solid #ffffff2b;background:#0006;color:#f4ecd8;font:inherit;text-align:left;cursor:pointer}
+.nl-setting small{display:block;color:#9fd8c9;margin-top:.2rem}
+.nl-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem;padding:.55rem .7rem calc(.55rem + env(safe-area-inset-bottom));background:#02090fe6;border-top:1px solid #ffd67844;backdrop-filter:blur(14px)}
+.nl-nav button{border:0;background:transparent;color:#b9c9c2;font:inherit;font-size:.66rem;font-weight:900;letter-spacing:.04em;padding:.55rem .1rem;border-radius:16px;cursor:pointer}
+.nl-nav button i{display:block;font-style:normal;font-size:1.3rem;margin-bottom:.2rem;filter:grayscale(.4)}
+.nl-nav button.is-active{color:#241503;background:linear-gradient(160deg,#ffe9a8,#d9a441);box-shadow:0 8px 22px #000a}
+.nl-nav button.is-active i{filter:none}
+.nl-sheet{position:absolute;inset:0;z-index:5;display:grid;place-items:end center;background:#01060cb8;backdrop-filter:blur(4px)}
+.nl-sheet[hidden]{display:none}
+.nl-sheet-card{width:min(520px,100%);max-height:92dvh;overflow-y:auto;border-radius:28px 28px 0 0;padding:1.1rem;background:linear-gradient(170deg,#0d3346,#0a2436 55%,#071a14);border:1px solid #ffd67877;border-bottom:0;box-shadow:0 -24px 60px #000;animation:nl-up .35s ease}
+@keyframes nl-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.nl-battle{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:center;text-align:center}
+.nl-battle img.nl-foe,.nl-battle img.nl-link{width:100%;max-height:170px;object-fit:contain;filter:drop-shadow(0 14px 20px #000)}
+.nl-vs{font-size:1.7rem;font-weight:900;color:#ffd678;text-shadow:0 0 22px #ffd67888}
+.nl-chance{font-size:2rem;font-weight:900;color:#7df0c8}
+.nl-tray{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;margin:.7rem 0}
+.nl-tray button{padding:.55rem .7rem;border-radius:999px;border:1px solid #ffffff33;background:#0007;color:#f4ecd8;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;opacity:.75}
+.nl-tray button.is-selected{opacity:1;border-color:#ffd678;background:#ffd67833;box-shadow:0 0 18px #ffd67866}
+.nl-toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:6;max-width:92%;padding:.8rem 1rem;border-radius:999px;background:#04140ff2;border:1px solid #37e0b4;color:#dffcf2;font-weight:800;text-align:center;box-shadow:0 16px 40px #000}
+.nl-toast[hidden]{display:none}
+.nl-note{color:#b9c9c2;font-size:.82rem;line-height:1.55}
+@media (prefers-reduced-motion:reduce){.nl-root *{animation:none!important;transition:none!important}}
