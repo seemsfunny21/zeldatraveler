@@ -36,7 +36,9 @@
 .sidequest-reminder-card button,
 .zt-action-confirm-card button,
 .account-dialog-panel button,
-.zelda-register-dialog button {
+.zelda-register-dialog button,
+.item-detail-panel button,
+.story-choice-confirm-panel button {
   box-sizing: border-box;
   border: 1.5px solid var(--style-01-border) !important;
   border-radius: var(--style-01-radius) !important;
@@ -99,18 +101,20 @@
 .account-dialog-panel,
 .zelda-register-dialog,
 .zt-action-confirm-card,
-.sidequest-reminder-card {
+.sidequest-reminder-card,
+.item-detail-panel,
+.story-choice-confirm-panel {
   background: var(--style-01-background) !important;
   border: 2px solid var(--style-01-border) !important;
   border-radius: var(--style-01-radius-card) !important;
   color: var(--style-01-text) !important;
   box-shadow: var(--style-01-shadow), 0 18px 55px rgba(0,0,0,.72) !important;
 }
-:is(.account-dialog-panel,.zelda-register-dialog,.zt-action-confirm-card,.sidequest-reminder-card)
+:is(.account-dialog-panel,.zelda-register-dialog,.zt-action-confirm-card,.sidequest-reminder-card,.item-detail-panel,.story-choice-confirm-panel)
   :is(h1,h2,h3,h4,p,label,small,strong,li,.account-dialog-eyebrow,.account-dialog-lead,.account-dialog-foot) {
   color: var(--style-01-text) !important;
 }
-:is(.account-dialog-panel,.zelda-register-dialog,.zt-action-confirm-card,.sidequest-reminder-card)
+:is(.account-dialog-panel,.zelda-register-dialog,.zt-action-confirm-card,.sidequest-reminder-card,.item-detail-panel,.story-choice-confirm-panel)
   :is(small,.account-dialog-foot,.sidequest-reminder-eyebrow,.sidequest-reminder-note) {
   color: var(--style-01-muted-text) !important;
 }
@@ -127,7 +131,9 @@
   .account-dialog-panel,
   .zelda-register-dialog,
   .zt-action-confirm-card,
-  .sidequest-reminder-card {
+  .sidequest-reminder-card,
+  .item-detail-panel,
+  .story-choice-confirm-panel {
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
   }

@@ -59,21 +59,12 @@
     // Keep Link visible at the starting point; the map adapter can move him when a new position is supplied.
     routeLine.setAttribute("points", "");
 
-    document.getElementById("prevQuestBtn").disabled = activeQuestIndex === 0;
-    document.getElementById("nextQuestBtn").disabled = !isZeldaChapterUnlocked(activeQuestIndex + 1);
     renderStoryScene();
     applyPendingZeldaActivitySteps();
   }
 
-  document.getElementById("storyPrevBtn").addEventListener("click",()=>{
-    if(storySceneIndex>0){storySceneIndex--;currentAdventureLocation=getChapterTravelLocation(Number(QUESTS[activeQuestIndex]?.chapter)||1,storySceneIndex);localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));queueGameStateSave();renderStoryScene();}
-  });
-  // The visible "Επόμενη" control must use the same progression gate as tapping the scene.
-  // Never increment the scene index directly: advanceStoryScene validates required steps
-  // (or a defeated boss) before revealing the next part of the story.
-  document.getElementById("storyNextBtn").addEventListener("click",()=>{
-    advanceStoryScene();
-  });
+  // SPEC §14: no Previous/Next buttons. Tapping the scene uses the same
+  // progression gate (advanceStoryScene) as the two story choices.
 
   // Canonical 44-slot inventory. The same PNG is used in the board and the item list.
   const inventoryArtSlots=[
@@ -744,14 +735,6 @@
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[char]));
   }
-
-  document.getElementById("prevQuestBtn").addEventListener("click", () => {
-    if (activeQuestIndex > 0) goToZeldaQuest(activeQuestIndex - 1);
-  });
-
-  document.getElementById("nextQuestBtn").addEventListener("click", () => {
-    if (isZeldaChapterUnlocked(activeQuestIndex + 1)) goToZeldaQuest(activeQuestIndex + 1);
-  });
 
   const initialMapTab = document.getElementById("tab-map");
   if (initialMapTab) { initialMapTab.classList.remove("active"); initialMapTab.style.setProperty("display", "none", "important"); initialMapTab.setAttribute("aria-hidden", "true"); }
