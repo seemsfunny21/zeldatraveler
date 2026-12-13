@@ -12,10 +12,13 @@
   const npcText=document.getElementById("darkPathNpcText");
   const npcAcceptButton=document.getElementById("darkPathNpcAcceptBtn");
   const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
-  // SPEC §9: temporary consistency incentives +15/+20/+30%. Meeting the
-  // daily goal builds a streak (3 days -> +15%, 5 -> +20%, 7 -> +30%);
-  // each inactive day decays the streak by one instead of wiping it, and
-  // today never decays before it ends. The bonus only adds exploration
+  // SPEC §9: temporary consistency incentives +15/+20/+30%. User decision
+  // (2026-12-13): the streak counts goal days in the last week of step
+  // history, not only days the app was opened. 3 goal days in the last
+  // seven calendar days -> +15%, 5 -> +20%, 7 -> +30%. Inactivity decays
+  // the incentive as goal days fall out of the seven-day window; today
+  // never decays before it ends (while today is not met yet, the window
+  // is the last seven completed days). The bonus only adds exploration
   // credit (side quests / travel routes); real steps, the main story and
   // the 360,000-step campaign total are never inflated.
   function incentivePercentForStreak(streak){
@@ -28,21 +31,49 @@
   function incentiveStreak(records,today){
     if(!validDate(today))return 0;
     const met=date=>{const record=(records||{})[date];return !!record&&Number(record.goalSteps)>0&&Number(record.earnedSteps)>=Number(record.goalSteps);};
-    const dates=Object.keys(records||{}).filter(validDate).sort();
-    if(!dates.length)return 0;
-    let streak=0;
-    const cursor=new Date(dates[0]+"T12:00:00Z");
     const end=new Date(today+"T12:00:00Z");
-    while(cursor<=end){
-      const date=cursor.toISOString().slice(0,10);
-      if(met(date))streak++;
-      else if(date<today)streak=Math.max(0,streak-1);
-      cursor.setUTCDate(cursor.getUTCDate()+1);
+    if(!met(today))end.setUTCDate(end.getUTCDate()-1);
+    let streak=0;
+    for(let offset=0;offset<7;offset++){
+      const cursor=new Date(end);
+      cursor.setUTCDate(cursor.getUTCDate()-offset);
+      if(met(cursor.toISOString().slice(0,10)))streak++;
     }
     return streak;
   }
   function incentivePercent(records,today){
     return incentivePercentForStreak(incentiveStreak(records,today));
+  }
+  // Backfill the daily ledger from synced step history (account rows), so
+  // days the player walked without opening the app still count toward the
+  // last-week streak once they sync. Idempotent: re-syncing the same day
+  // keeps the maximum earned total and never re-credits anything. A goal
+  // recorded on the day itself is preserved; days first seen through
+  // history use the current adaptive goal as the approximation.
+  function syncHistory(rows,today,goalSteps){
+    if(!validDate(today)||!Array.isArray(rows))return false;
+    const goal=Math.max(1,Math.floor(Number(goalSteps)||5000));
+    const windowStart=new Date(today+"T12:00:00Z");
+    windowStart.setUTCDate(windowStart.getUTCDate()-7);
+    const earliest=windowStart.toISOString().slice(0,10);
+    let changed=false;
+    for(const row of rows){
+      const date=String(row&&(row.date||row.activity_date)||"");
+      if(!validDate(date)||date<earliest||date>today)continue;
+      const earned=Math.max(0,Math.floor(Number(row.earnedSteps??row.steps)||0));
+      const existed=!!dailyAdventureState[date];
+      const record=dayRecord(date);
+      if(!existed&&record.goalSteps!==goal){record.goalSteps=goal;changed=true;}
+      if(earned>record.earnedSteps){record.earnedSteps=earned;changed=true;}
+      // Daily bonus milestones (extra steps up to 2,000) also count days
+      // the app was not opened; rewards stay idempotent through
+      // extraStepRewardsApplied.
+      const extra=Math.max(0,record.earnedSteps-record.goalSteps);
+      const milestones=[...new Set([...record.extraStepMilestones,...EXTRA_STEP_THRESHOLDS.filter(value=>extra>=value)])];
+      if(milestones.length!==record.extraStepMilestones.length){record.extraStepMilestones=milestones;changed=true;}
+    }
+    if(changed)save();
+    return changed;
   }
   function save(){
     localStorage.setItem(KEY,JSON.stringify(dailyAdventureState||{}));
@@ -64,7 +95,7 @@
     const progressFill=document.getElementById("dailyBonusExtraFill");
     if(progressLabel)progressLabel.textContent=shown.toLocaleString("el-GR")+" / 2.000";
     if(progressFill)progressFill.style.width=(shown/2000*100)+"%";
-    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν αυτόματα μία πρόσθετη αναζήτηση ή αναβάθμιση. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας."+(Number(record.bonusPercent)>0?" Κίνητρο συνέπειας: +"+Number(record.bonusPercent)+"% πρόοδος εξερεύνησης σε παράπλευρες αποστολές και διαδρομές.":"");
+    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν αυτόματα μία πρόσθετη αναζήτηση ή αναβάθμιση. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας."+(Number(record.bonusPercent)>0?" Κίνητρο συνέπειας (τελευταία εβδομάδα): +"+Number(record.bonusPercent)+"% πρόοδος εξερεύνησης σε παράπλευρες αποστολές και διαδρομές.":"");
     const owned=ownedEquipmentItems();
     const rewards={
       500:"Αυτόματη εξερεύνηση · κρυφό εύρημα",
@@ -237,5 +268,5 @@
   if(enterButton)enterButton.addEventListener("click",enterDarkPath);
   const initialDate=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
   render(initialDate,dayRecord(initialDate));
-  window.ZeldaDailyBonus={update,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
+  window.ZeldaDailyBonus={update,syncHistory,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
 })();

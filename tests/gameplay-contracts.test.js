@@ -565,7 +565,7 @@ test('activity credit subtracts reset baselines and never advances two story sec
   const processor=account.slice(start,end);
   assert.match(processor,/sourceTotal-baseline/);
   assert.match(processor,/zeldaApplyingPendingActivitySteps/);
-  assert.match(processor,/zeldaStoryAdvancedByDate\[date\]===true/);
+  assert.match(processor,/zeldaStoryAdvancedByDate\[date\]!==true/);
   const loopStart=processor.indexOf('for(const row of rows)');
   const loopEnd=processor.indexOf('\n      localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates")',loopStart);
   assert.ok(loopStart>=0&&loopEnd>loopStart);
