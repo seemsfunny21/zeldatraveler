@@ -217,7 +217,6 @@
  }
  document.addEventListener("click",event=>{
   if(event.target.closest("#mapShopsBtn")){window.ZeldaShops?.openShop?.();return;}
-  if(event.target.closest('.nav-btn[data-tab="map"]'))window.ZeldaShops?.renderMapStatus?.();
  });
  document.addEventListener("click",event=>{
   const toggle=event.target.closest("#worldMapToggle");

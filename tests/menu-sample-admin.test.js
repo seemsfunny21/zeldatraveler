@@ -40,12 +40,10 @@ test('sample status bar and one-main-thing screens', () => {
   assert.match(sample, /ΗΜΕΡΑ 3\.250 \/ 5\.000/);
   assert.match(sample, /menu-sample-choice is-selected" data-menu-sample-choice aria-pressed="true"/);
   assert.match(sample, /data-menu-sample-map-toggle/);
-  // Exact map spec: 20 hearts top-left, rupees middle, title line, two boxes,
-  // progress frames, 4 extra-step rewards, equipment upgrades at the very bottom.
+  // Map sample matches real map: no hearts/collectibles HUD on top.
   const mapScreen = sample.slice(sample.indexOf('data-menu-sample-screen="map"'), sample.indexOf('data-menu-sample-screen="items"'));
-  assert.equal([...mapScreen.matchAll(/heart-(full|empty)/g)].length, 20);
-  assert.match(mapScreen, /menu-sample-hearts20/);
-  assert.match(mapScreen, /menu-sample-map-rupees/);
+  assert.equal([...mapScreen.matchAll(/heart-(full|empty)/g)].length, 0);
+  assert.doesNotMatch(mapScreen, /menu-sample-hearts20|menu-sample-collectibles|menu-sample-map-rupees/);
   assert.match(mapScreen, />Φωτεινός χάρτης<\/button>/);
   assert.doesNotMatch(mapScreen, /μετακινείται|πατήστε μια τοποθεσία|Φως \/ Σκοτάδι/);
   assert.match(mapScreen, /data-menu-sample-shops/);
@@ -56,11 +54,6 @@ test('sample status bar and one-main-thing screens', () => {
   assert.equal([...mapScreen.matchAll(/menu-sample-rewards[\s\S]*?<b>/g)].length >= 1, true);
   for (const reward of ['500', '1.000', '1.500', '2.000']) assert.ok(mapScreen.includes(`<b>${reward}</b>`), reward);
   assert.match(mapScreen, /Για τα σημερινά 1\.000 έξτρα βήματα κέρδισες/);
-  // Collectibles row under the 20 hearts: arrows, bombs and everything collectible.
-  assert.match(mapScreen, /menu-sample-collectibles/);
-  assert.ok(mapScreen.indexOf('menu-sample-hearts20') < mapScreen.indexOf('menu-sample-collectibles'));
-  assert.ok(mapScreen.indexOf('menu-sample-collectibles') < mapScreen.indexOf('menu-sample-map-title'));
-  for (const c of ['Βέλη <b>18/30</b>', 'Βόμβες <b>6/20</b>', 'Μαγεία <b>80/100</b>', 'Μπουκάλια <b>2/4</b>', 'Fairies <b>1</b>', 'Κλειδιά <b>1</b>']) assert.ok(mapScreen.includes(c), c);
   assert.equal([...sample.matchAll(/data-menu-sample-item=/g)].length, 6);
   assert.match(sample, /ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ/);
   assert.match(sample, /menu-sample-row is-admin/);

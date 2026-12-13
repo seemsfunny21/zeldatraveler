@@ -13,13 +13,13 @@
 <meta property="og:description" content="Μια ελληνική περιπέτεια βημάτων και ιστορίας: περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
 <meta property="og:image" content="./images/start.jpg" />
 
-<link rel="stylesheet" href="./css/core/style.css?v=20261213-hud-revert" />
+<link rel="stylesheet" href="./css/core/style.css?v=20261213-map-nohearts" />
 
-  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-hud-revert">
-  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-hud-revert">
-  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-hud-revert">
-  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-hud-revert">
-  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-hud-revert">
+  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-map-nohearts">
+  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-map-nohearts">
+  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-map-nohearts">
+  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-map-nohearts">
+  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-map-nohearts">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
@@ -85,11 +85,6 @@
   <main class="parchment-panel">
   <div class="tab-view map-home-panel" id="tab-map">
   <div class="map-position-status" id="mapPositionStatus" role="status" aria-live="polite" hidden>Ο Link ξεκινά την περιπέτειά του από το σπίτι του.</div>
-  <div class="real-map-head">
-    <span class="real-map-hearts20" id="mapHearts20" aria-label="Καρδιές Link"></span>
-    <span class="real-map-rupees" id="mapRupees">🪙 0</span>
-  </div>
-  <div class="real-map-collectibles" id="mapCollectibles" aria-label="Συλλεκτικά Link"></div>
   <button type="button" id="worldMapToggle" class="real-map-title style-01" data-world="light" aria-pressed="false" aria-label="Εναλλαγή χάρτη">Φωτεινός χάρτης</button>
   <section class="world-travel-panel" id="worldTravelPanel">
     <p id="worldTravelDescription" hidden>Επίλεξε μια περιοχή που έχει ξεκλειδώσει ο Link μέσα από την πρόοδό του στην ιστορία.</p>
@@ -680,11 +675,6 @@
           <h4 class="admin-window-label">10 · ΧΑΡΤΗΣ · FOG OF WAR ΚΑΙ ΠΡΟΟΔΟΣ</h4>
           <div class="admin-window-frame">
             <div class="quest-banner map-position-status">Ο Link βρίσκεται: Kakariko Village</div>
-            <p class="admin-note">Πρόταση HUD — μόνο δείγμα ΑΔΜΙΝ, όχι στο πραγματικό παιχνίδι.</p>
-            <section class="real-map-hud style-01" aria-label="Καρδιές και προμήθειες Link (πρόταση δείγματος)">
-              <div class="real-map-head"><span class="real-map-hearts20" aria-label="Καρδιές: 7 από 20"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span></span><span class="real-map-rupees">🪙 320</span></div>
-              <div class="real-map-collectibles"><span><img loading="lazy" src="./images/items/arrows.svg" alt="">Βέλη <b>18/30</b></span><span><img loading="lazy" src="./images/items/bombs.svg" alt="">Βόμβες <b>6/20</b></span><span><img loading="lazy" src="./images/items/magic-powder.svg" alt="">Μαγεία <b>80/100</b></span><span><img loading="lazy" src="./images/items/bottle.svg" alt="">Μπουκάλια <b>2/4</b></span><span><img loading="lazy" src="./images/items/fairy.svg" alt="">Fairies <b>1</b></span></div>
-            </section>
             <div class="world-travel-heading style-01"><button type="button" class="world-map-toggle style-01" data-admin-demo="map-toggle" aria-pressed="false">Φωτεινός χάρτης</button></div>
             <div class="map-viewport admin-map-viewport">
               <img class="world-map-img" id="adminDemoMapImg" loading="lazy" decoding="async" src="./assets/maps/zelda_map_hd.svg" alt="Φωτεινός χάρτης της Hyrule">
@@ -823,18 +813,6 @@
 
             <section class="menu-sample-screen" data-menu-sample-screen="map" aria-label="Δείγμα Χάρτη" hidden>
               <h5>ΧΑΡΤΗΣ</h5><p class="menu-sample-tag is-change">ΑΛΛΑΖΕΙ · ΠΙΟ COMPACT · STYLE01</p>
-              <div class="menu-sample-map-head">
-                <span class="menu-sample-hearts20" aria-label="Καρδιές: 7 από 20"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span></span>
-                <span class="menu-sample-map-rupees">🪙 320</span>
-              </div>
-              <div class="menu-sample-collectibles" aria-label="Συλλεκτικά Link">
-                <span><img loading="lazy" src="./images/items/arrows.svg" alt="">Βέλη <b>18/30</b></span>
-                <span><img loading="lazy" src="./images/items/bombs.svg" alt="">Βόμβες <b>6/20</b></span>
-                <span>✨ Μαγεία <b>80/100</b></span>
-                <span><img loading="lazy" src="./images/items/bottle.svg" alt="">Μπουκάλια <b>2/4</b></span>
-                <span><img loading="lazy" src="./images/items/fairy.svg" alt="">Fairies <b>1</b></span>
-                <span>🗝️ Κλειδιά <b>1</b></span>
-              </div>
               <button type="button" class="menu-sample-map-title" data-menu-sample-map-toggle aria-pressed="false" title="Δείγμα: πάτα για Σκοτεινό χάρτη">Φωτεινός χάρτης</button>
               <div class="menu-sample-map">
                 <img id="menuSampleMapImg" loading="lazy" decoding="async" src="./assets/maps/zelda_map_hd.svg" alt="Φωτεινός χάρτης της Hyrule">
@@ -1027,19 +1005,19 @@
 </div>
 
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
-<script src="./js/core/activity-steps.js?v=20261213-hud-revert"></script>
-<script src="./js/core/story-engine.js?v=20261213-hud-revert"></script>
-<script src="./js/account/account-sync.js?v=20261213-hud-revert"></script>
-<script src="./js/core/game-state.js?v=20261213-hud-revert"></script>
-<script src="./js/inventory/quests-inventory.js?v=20261213-hud-revert"></script>
-<script src="./js/inventory/equipment-system.js?v=20261213-hud-revert"></script>
-<script src="./js/features/daily-bonus.js?v=20261213-hud-revert"></script>
-<script src="./js/world/town-services.js?v=20261213-hud-revert"></script>
-<script src="./js/world/world-travel.js?v=20261213-hud-revert"></script>
-<script src="./js/world/world-map-nodes.js?v=20261213-hud-revert"></script>
+<script src="./js/core/activity-steps.js?v=20261213-map-nohearts"></script>
+<script src="./js/core/story-engine.js?v=20261213-map-nohearts"></script>
+<script src="./js/account/account-sync.js?v=20261213-map-nohearts"></script>
+<script src="./js/core/game-state.js?v=20261213-map-nohearts"></script>
+<script src="./js/inventory/quests-inventory.js?v=20261213-map-nohearts"></script>
+<script src="./js/inventory/equipment-system.js?v=20261213-map-nohearts"></script>
+<script src="./js/features/daily-bonus.js?v=20261213-map-nohearts"></script>
+<script src="./js/world/town-services.js?v=20261213-map-nohearts"></script>
+<script src="./js/world/world-travel.js?v=20261213-map-nohearts"></script>
+<script src="./js/world/world-map-nodes.js?v=20261213-map-nohearts"></script>
 
-<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-hud-revert"></script>
-<script src="./js/account/account-dialogs.js?v=20261213-hud-revert"></script>
+<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-map-nohearts"></script>
+<script src="./js/account/account-dialogs.js?v=20261213-map-nohearts"></script>
 
 <div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
   <section class="item-detail-panel">
@@ -1051,9 +1029,9 @@
     </div>
   </section>
 </div>
-<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-hud-revert"></script>
-<script src="./js/features/sidequest-reminders.js?v=20261213-hud-revert"></script>
-<script src="./js/interface/style-preview.js?v=20261213-hud-revert"></script>
+<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-map-nohearts"></script>
+<script src="./js/features/sidequest-reminders.js?v=20261213-map-nohearts"></script>
+<script src="./js/interface/style-preview.js?v=20261213-map-nohearts"></script>
 
   <dialog class="enemy-popup boss-popup style-01" id="bossEncounterPopup" aria-labelledby="bossPopupTitle">
     <button type="button" class="enemy-popup-close" id="bossPopupCloseBtn" aria-label="Κλείσιμο, προετοιμασία">×</button>

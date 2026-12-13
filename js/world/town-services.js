@@ -80,34 +80,7 @@
   save();render();
  }
 
- function renderMapStatus(){
-  const heartsEl=document.getElementById("mapHearts20");
-  const rupeesEl=document.getElementById("mapRupees");
-  const collectEl=document.getElementById("mapCollectibles");
-  const hearts=Math.max(0,Math.min(20,Math.floor(Number(battleState.hearts)||0)));
-  if(heartsEl){
-   heartsEl.setAttribute("aria-label","Καρδιές: "+hearts+" από 20");
-   heartsEl.innerHTML=Array.from({length:20},(_,i)=>'<span class="'+(i<hearts?"heart-full":"heart-empty")+'">♥</span>').join("");
-  }
-  if(rupeesEl)rupeesEl.textContent="🪙 "+Number(battleState.rupees||0).toLocaleString("el-GR");
-  if(collectEl){
-   const potions=Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0);
-   const items=[
-    '<span><img loading="lazy" src="./images/items/arrows.svg" alt="">Βέλη <b>'+Number(battleState.arrows||0)+'/'+Number(battleState.maxArrows||30)+'</b></span>',
-    '<span><img loading="lazy" src="./images/items/bombs.svg" alt="">Βόμβες <b>'+Number(battleState.bombs||0)+'/'+Number(battleState.maxBombs||10)+'</b></span>',
-    '<span>✨ Μαγεία <b>'+Number(battleState.magicPower??100)+'/'+Number(battleState.maxMagic||100)+'</b></span>',
-    '<span><img loading="lazy" src="./images/items/bottle.svg" alt="">Μπουκάλια <b>'+Number(battleState.bottles||0)+'/4</b></span>',
-    '<span><img loading="lazy" src="./images/items/fairy.svg" alt="">Fairies <b>'+Number(battleState.fairies||0)+'</b></span>'
-   ];
-   if(potions>0)items.push('<span>🧪 Φίλτρα <b>'+potions+'</b></span>');
-   if(Number(battleState.bees||0)>0)items.push('<span><img loading="lazy" src="./images/items/bee.svg" alt="">Μελισσάκια <b>'+Number(battleState.bees||0)+'</b></span>');
-   if(Number(battleState.goldenBees||0)>0)items.push('<span><img loading="lazy" src="./images/items/golden-bee.svg" alt="">Golden Bee <b>'+Number(battleState.goldenBees||0)+'</b></span>');
-   if(typeof unlockedItemNames!=="undefined"&&(unlockedItemNames.has("Small Keys")||unlockedItemNames.has("Big Key")))items.push('<span>🗝️ Κλειδιά <b>✓</b></span>');
-   collectEl.innerHTML=items.join("");
-  }
- }
  function render(){
-  renderMapStatus();
   if(!panel||!shopData)return;
   const shops=shopsForLocation();
   const potions=battleState.potions||{};
@@ -128,13 +101,12 @@
   panel.querySelectorAll("[data-buy-ware]").forEach(button=>button.addEventListener("click",()=>buy(button.dataset.buyShop,button.dataset.buyWare)));
   panel.querySelectorAll("[data-use-potion]").forEach(button=>button.addEventListener("click",()=>usePotion(button.dataset.usePotion)));
  }
- renderMapStatus();
  fetch("./data/runtime/shop_catalog_v1.json?v=4").then(r=>{if(!r.ok)throw new Error("shop catalog");return r.json();}).then(data=>{shopData=data;render();}).catch(error=>{console.warn("Zelda shops unavailable",error);if(panel)panel.innerHTML='<p class="town-services-muted">Τα καταστήματα δεν φόρτωσαν. Δοκίμασε ξανά αργότερα.</p>';});
 function openShop(){render();if(dialog&&!dialog.open){try{dialog.showModal();}catch(e){dialog.setAttribute("open","");}}}
  function closeShop(){if(dialog&&dialog.open)dialog.close();else if(dialog)dialog.removeAttribute("open");}
  document.getElementById("townServicesCloseBtn")?.addEventListener("click",closeShop);
  dialog?.addEventListener("click",event=>{if(event.target===dialog)closeShop();});
-window.ZeldaShops={render,renderMapStatus,openShop,closeShop,getEmptyBottles:emptyBottles,getForLocation(location,world){
+window.ZeldaShops={render,openShop,closeShop,getEmptyBottles:emptyBottles,getForLocation(location,world){
     const name=String(location||locationNow()).trim(),realm=world||currentWorld();
     return (shopData?.shops||[]).filter(shop=>shop.world===realm&&shop.locations.includes(name)).map(shop=>({id:shop.id,name:shop.name,wares:shop.wares.map(ware=>({id:ware.id,name:ware.name,price:ware.price,description:ware.description}))}));
   },getState:()=>({rupees:battleState.rupees,bottles:battleState.bottles,potions:{...(battleState.potions||{})},bombs:battleState.bombs,arrows:battleState.arrows,magicPower:battleState.magicPower,goldenBees:battleState.goldenBees})};
