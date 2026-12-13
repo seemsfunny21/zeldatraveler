@@ -38,9 +38,9 @@ test('demo assets are wired with unified cache version and offline shell', () =>
   const html = read('index.html');
   const sw = read('sw.js');
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261213-item-detail-image/);
-  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261213-item-detail-image/);
-  assert.match(sw, /CACHE_VERSION = '20261213-item-detail-image'/);
+  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261213-admin-popup/);
+  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261213-admin-popup/);
+  assert.match(sw, /CACHE_VERSION = '20261213-admin-popup'/);
   assert.match(sw, /admin-demo\.css/);
   assert.match(sw, /admin-demo\.js/);
 });
@@ -71,4 +71,19 @@ test('real battle cards show name, chance, hearts, fairies, rupees, supplies', (
   const story = read('js/core/story-engine.js');
   assert.match(story, /bossPopupRupees/);
   assert.match(story, /bossPopupItems/);
+});
+
+test('admin windows open as full-screen popups at real phone size', () => {
+  const js = read('js/interface/admin-demo.js');
+  const css = read('css/components/admin-demo.css');
+  const html = read('index.html');
+  assert.match(html, /pop-up πλήρους οθόνης, στο πραγματικό μέγεθος/);
+  assert.match(js, /admin-window-list/);
+  assert.match(js, /admin-popup-overlay/);
+  assert.match(js, /aria-modal/);
+  assert.match(js, /Γύρισε το κινητό οριζόντια για τη μάχη/);
+  assert.match(js, /Escape/);
+  assert.match(css, /\.admin-popup-overlay\{position:fixed;inset:0/);
+  assert.match(css, /100dvh/);
+  assert.match(css, /orientation:landscape/);
 });

@@ -34,3 +34,18 @@
 .admin-bottom-nav .nav-btn{flex:1}
 @media (max-width:520px){.admin-window{padding:10px}.admin-window-frame{padding:8px}}
 .admin-fill-88{width:88%}.admin-fill-62{width:62%}.admin-fill-23{width:23%}.admin-fill-65{width:65%}
+/* Λίστα + pop-up πλήρους οθόνης πραγματικού μεγέθους κινητού */
+.admin-window-list{display:grid;gap:8px;margin:12px 0}
+.admin-window-list-btn{display:block;width:100%;padding:14px;border:1px solid #c9a227;border-radius:10px;background:#122e1e;color:#fff3cf;font-weight:700;text-align:left;cursor:pointer}
+.admin-window-list-btn:active{transform:scale(.99)}
+.admin-popup-overlay{position:fixed;inset:0;z-index:9999;overflow-y:auto;background:#08170e;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.admin-popup-overlay[hidden]{display:none}
+.admin-popup-close{position:sticky;top:0;z-index:2;display:block;width:100%;padding:14px;border:0;border-bottom:2px solid #c9a227;background:#10261a;color:#ffd859;font-weight:800;letter-spacing:.1em;cursor:pointer}
+.admin-popup-rotate{margin:0;padding:10px;text-align:center;color:#ffd859;font-weight:700}
+@media (orientation:landscape){.admin-popup-rotate{display:none}}
+.admin-popup-stage{width:100%;min-height:calc(100dvh - 52px)}
+.admin-popup-stage .admin-window{margin:0;padding:12px;border:0;border-radius:0;background:#0e2417;min-height:inherit}
+.admin-popup-stage .admin-window-frame{width:100%;box-sizing:border-box}
+.admin-popup-stage .admin-demo-result{margin:12px}
+.admin-popup-overlay.is-battle .admin-popup-stage{max-width:none}
+body.admin-popup-open{overflow:hidden}
