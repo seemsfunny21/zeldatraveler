@@ -1384,3 +1384,32 @@ test('pending side-quest bindings validate type, identifier and exact choice ass
  assert.match(quests,/choice\.requires_side_quest===true&&String\(choice\.side_quest_id\)===String\(id\)/);
  assert.match(quests,/resolvedEventId&&resolvedEventId\.length<=180/);
 });
+
+
+test('story progression rejects unknown, stale and pending choices before advancing',()=>{
+ const story=read('js/core/story-engine.js');
+ assert.match(story,/const selectedChoiceOption=requiredChoices\.find\(choice=>String\(choice\.id\)===selectedChoiceId\)/);
+ assert.match(story,/const selectedChoice=selectedChoiceOption\?selectedChoiceValue:""/);
+ assert.match(story,/choiceRequired:requiredChoices\.length>0/);
+});
+
+test('chapter completion requires a real non-pending choice when options exist',()=>{
+ const story=read('js/core/story-engine.js');
+ assert.match(story,/const validChoice=choiceRequired&&\(scene\.choices\|\|\[\]\)\.some\(choice=>String\(choice\.id\)===choiceId\)/);
+ assert.match(story,/const choiceMade=!choiceRequired\|\|\(validChoice&&!choiceValue\.includes\(":pending"\)\)/);
+});
+
+test('starting a side quest only binds the exact pending choice that references it',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ assert.match(quests,/const pendingChoiceId=previousChoice\.split\(":"\)\[0\]/);
+ assert.match(quests,/const exactPendingChoice=previousChoice===pendingChoiceId\+":pending"/);
+ assert.match(quests,/pendingChoice\?\.requires_side_quest===true&&String\(pendingChoice\.side_quest_id\|\|""\)===String\(id\)/);
+ assert.match(quests,/if\(exactPendingChoice&&exactSideQuest\)/);
+});
+
+test('mission and checklist completion events are trimmed, deduplicated and bounded',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ assert.equal((quests.match(/eventId\.length<=180/g)||[]).length,2);
+ assert.match(quests,/new Set\(missionEvents\.filter\(eventId=>typeof eventId==="string"\)/);
+ assert.match(quests,/new Set\(eventIds\.filter\(eventId=>typeof eventId==="string"\)/);
+});
