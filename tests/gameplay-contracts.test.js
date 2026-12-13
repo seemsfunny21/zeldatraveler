@@ -1099,7 +1099,7 @@ test('all story side-quest choices use explicit locations, rewards and item prer
     '"3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]}',
     '"4.1:2":{location:"Death Mountain",rewards:["Magic Mirror"]}',
     '"5.1:2":{location:"Haunted Grove",rewards:["Shovel","Flute"]}',
-    '"6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated"}',
+    '"6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]}',
     '"7.1:2":{location:"Dark World",rewards:["Quake Medallion"]}',
     '"12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"]}',
     '"13.1:2":{location:"Dark World",requires_items:["Magic Mirror"]}',
