@@ -1433,3 +1433,29 @@ test('boss fight click revalidates the live chapter, scene, boss, defeat and rec
  assert.match(handler,/battleState\.defeatedBosses\.includes\(foughtBoss\.id\)/);
  assert.match(handler,/\|\|worldTravelState\?\.recovery/);
 });
+
+
+test('permanent item identifiers normalize punctuation and whitespace consistently',()=>{
+ const inventory=read('js/inventory/quests-inventory.js');
+ assert.match(inventory,/replace\(\/\[\^a-z0-9\]\/g,""\)/);
+ assert.match(inventory,/fightersword:\["fighter_sword_obtained"\]/);
+ assert.match(inventory,/fightersshield:\["fighter_shield_obtained"\]/);
+ assert.match(inventory,/boomerang:\["boomerang_obtained"\]/);
+ assert.match(inventory,/bow:\["bow_obtained"\]/);
+});
+
+test('direct confirmed item pickups persist their progression events',()=>{
+ const inventory=read('js/inventory/quests-inventory.js');
+ const unlock=inventory.slice(inventory.indexOf('function unlockItem(itemName)'),inventory.indexOf('window.ZeldaTraveler.unlockItem'));
+ assert.match(unlock,/getZeldaItemProgressEvents\(canonical\)/);
+ assert.match(unlock,/completedStoryEvents\.add\(eventId\)/);
+ assert.match(unlock,/zeldaTravelerCompletedStoryEvents/);
+ assert.match(unlock,/queueGameStateSave\(\)/);
+});
+
+test('all three dungeon Big Key pickups map to independent progression events',()=>{
+ const inventory=read('js/inventory/quests-inventory.js');
+ assert.match(inventory,/icepalacebigkey:\["ice_palace_big_key_obtained"\]/);
+ assert.match(inventory,/turtlerockbigkey:\["turtle_rock_big_key_obtained"\]/);
+ assert.match(inventory,/ganonstowerbigkey:\["ganons_tower_big_key_obtained"\]/);
+});
