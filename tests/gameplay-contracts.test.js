@@ -1154,3 +1154,17 @@ test('permanent late-game rewards write their story event flags',()=>{
   assert.match(quests,/"flute":\["flute_obtained"\]/);
 });
 
+
+test('gameplay progression guards normalize regions, checklist gates, rewards and side-quest returns',()=>{
+  const travel=read('js/world/world-travel.js');
+  const quests=read('js/inventory/quests-inventory.js');
+  assert.ok(travel.includes('replace(/[^\\\\p{L}\\\\p{N}]+/gu,"")')===false);
+  assert.ok(travel.includes('rule.requiresEvent?"Απαιτείται γεγονός ιστορίας"'));
+  assert.ok(quests.includes('sideQuestChapterAvailable("checklist",String(item.id))'));
+  assert.ok(quests.includes('normalizeReward=value=>'));
+  assert.ok(quests.includes('if(!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable(type,id))return false;'));
+  assert.ok(quests.includes('choice.requires_side_quest&&String(choice.side_quest_id)===String(id)'));
+  assert.ok(quests.includes('const returnSceneIndex=STORY_SCENES'));
+  assert.ok(quests.includes('sideQuestChapterAvailable("mission",String(item.id))'));
+  assert.ok(quests.includes('Array.isArray(mission.rewards)&&mission.rewards.length?mission.rewards'));
+});
