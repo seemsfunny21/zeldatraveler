@@ -219,13 +219,13 @@
     book_ch02_sec_05:{"2":["item_pegasus_boots"]},
     book_ch03_sec_01:{"2":["heart_06"]},
     book_ch04_sec_01:{"2":["quest_old_man_route"]},
-    book_ch05_sec_01:{"2":["item_shovel"]},
+    book_ch05_sec_01:{"2":["item_shovel","quest_flute_boy"]},
     book_ch07_sec_01:{"2":["medallion_quake"]},
     book_ch08_sec_01:{"2":["heart_05"]},
     book_ch11_sec_01:{"2":["heart_13"]},
     book_ch12_sec_01:{"2":["medallion_ether"]},
     book_ch13_sec_01:{"2":["medallion_quake"]},
-    book_ch14_sec_03:{"1":["quest_super_bomb"],"2":["upgrade_sword_golden"]}
+    book_ch14_sec_03:{"1":["quest_super_bomb","upgrade_silver_arrows"],"2":["upgrade_sword_golden"]}
   };
   function getStoryChoiceSideQuestTargets(sceneId,choiceId){
     return storyChoiceSideQuestMap[String(sceneId)]?.[String(choiceId)]||[];
@@ -260,7 +260,8 @@
   }
   function bindPendingStoryChoiceToSideQuest(value,type,id){
     const current=String(value||"");
-    return current.endsWith(":pending")?current+":"+String(type)+":"+String(id):current;
+    const parts=current.split(":");
+    return parts[1]==="pending"?parts[0]+":pending:"+String(type)+":"+String(id):current;
   }
   function isMatchingPendingSideQuest(value,type,id){
     return String(value||"").endsWith(":pending:"+String(type)+":"+String(id));
@@ -431,10 +432,20 @@
     const currentStoryScene=STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
     const pendingChoice=currentStoryScene?.id?String(storyChoiceSelections[currentStoryScene.id]||""):"";
     if(currentStoryScene?.id&&isMatchingPendingSideQuest(pendingChoice,type,id)){
-      storyChoiceSelections[currentStoryScene.id]=pendingChoice.split(":")[0];
-      resolvedStoryChoice=true;
+      const choiceId=pendingChoice.split(":")[0];
+      const chain=getStoryChoiceSideQuestTargets(currentStoryScene.id,choiceId);
+      const chainComplete=chain.length>0&&chain.every(targetId=>completedOptionalSteps.has(targetId));
+      if(chainComplete){
+        storyChoiceSelections[currentStoryScene.id]=choiceId;
+        resolvedStoryChoice=true;
+      }else{
+        storyChoiceSelections[currentStoryScene.id]=choiceId+":pending";
+        const nextId=chain.find(targetId=>!completedOptionalSteps.has(targetId));
+        const status=document.getElementById("zeldaAccountStatus");
+        if(status)status.textContent="Η αποστολή ολοκληρώθηκε. Η επιλογή σου έχει ακόμη ένα απαραίτητο βήμα: "+(findSideQuest("checklist",nextId)?.name||nextId)+". Συνέχισε από τις Αποστολές.";
+      }
+      localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     }
-    if(resolvedStoryChoice)localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     queueGameStateSave();
     renderInventory();
     renderMissions();
