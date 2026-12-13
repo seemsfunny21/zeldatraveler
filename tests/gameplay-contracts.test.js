@@ -267,7 +267,14 @@ test('story item rewards follow their correct dungeon chapters', () => {
   assert.match(book,/Ενότητα 4\.3: Η Μαγική Πέρλα/);
   assert.match(book,/Ενότητα 8\.3: Ο Γάντζος/);
   assert.match(book,/Ενότητα 10\.3: Τα Γάντια του Τιτάνα/);
-  assert.match(book,/Ενότητα 11\.3: Ο Μπλε Χιτώνας/);
+  assert.match(book,/Ενότητα 11\.3: Η Αναζήτηση του Μεγάλου Κλειδιού/);
+  assert.match(book,/Ενότητα 11\.4: Ο Μπλε Χιτώνας/);
+  assert.match(book,/Ενότητα 13\.3: Η Αναζήτηση του Μεγάλου Κλειδιού/);
+  assert.match(book,/Ενότητα 13\.4: Η Ανακάλυψη: Η Ασπίδα του Καθρέφτη/);
+  assert.match(engine,/"11\.3":\["Ice Palace Big Key"\]/);
+  assert.match(engine,/"11\.4":\["Blue Mail"\]/);
+  assert.match(engine,/"13\.3":\["Turtle Rock Big Key"\]/);
+  assert.match(engine,/"13\.4":\["Mirror Shield"\]/);
   assert.match(book,/Ενότητα 12\.3: Το Μαγικό Μπαστούνι της Σομάρια|Ενότητα 12\.3:/);
   assert.match(engine,/"13\.5":\["Crystal 7"/);
   assert.match(engine,/"14\.5":\["The End"/);
@@ -656,7 +663,8 @@ test('named optional quest prerequisites are acyclic and linked bottle completio
   assert.equal(item('bottles','bottle_04').requires_event,'purple_chest_acquired');
   assert.equal(item('bottles','bottle_04').requires_items.includes('Flute'),false);
   const superBomb=item('named_side_quests','quest_super_bomb');
-  assert.deepEqual(superBomb.requires_items,['Super Bomb']);
+  assert.deepEqual(superBomb.requires_items,[]);
+  assert.deepEqual(superBomb.completion_requires_items,['Super Bomb']);
   assert.equal(superBomb.requires_event,undefined);
   assert.equal(superBomb.completes_event,'super_bomb_delivered');
   const game=read('js/core/game-state.js');
@@ -680,7 +688,7 @@ test('Pyramid of Power upgrades require the delivered Super Bomb and shop chapte
 
 test('Silver Arrows are not granted automatically; Ganon requires them and Golden Sword remains optional', () => {
   const engine=read('js/core/story-engine.js');
-  assert.ok(engine.includes('"14.3":["Red Mail"]'));
+  assert.ok(engine.includes('"14.4":["Ganon\'s Tower Big Key","Red Mail"]'));
   assert.equal(engine.includes('"14.3":["Red Mail","Silver Arrows","Golden Sword"]'),false);
   const book=read('story/a_link_to_the_past.txt');
   const start=book.indexOf('Ενότητα 14.3:');
@@ -1113,16 +1121,16 @@ test('travel destinations inherit the full story unlock gate, including required
   assert.notEqual(start,-1);
   let depth=0,end=-1;
   for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  let chapterEightUnlocked=false;
   const ctx=vm.createContext({
     config:{world_locations:['Great Swamp'],world_location_unlocks:{'Great Swamp':{chapter:8}}},
     QUESTS:Array.from({length:14},(_,i)=>({chapter:i+1})),
     currentChapter:()=>7,
-    isZeldaChapterUnlocked:index=>index===7&&ctxState.chapterEightUnlocked,
-    ctxState:{chapterEightUnlocked:false}
+    isZeldaChapterUnlocked:index=>index===7&&chapterEightUnlocked
   });
   vm.runInContext(source.slice(start,end)+';globalThis.check=destinationUnlocked;',ctx);
   assert.equal(ctx.check('Great Swamp'),false,'The Swamp stays locked while the chapter event is missing');
-  ctx.ctxState.chapterEightUnlocked=true;
+  chapterEightUnlocked=true;
   assert.equal(ctx.check('Great Swamp'),true,'The Swamp unlocks after the full chapter gate passes');
 });
 
