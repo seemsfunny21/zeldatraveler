@@ -1801,7 +1801,10 @@
               "target": 5000
             }
           ],
-          "requires_event": "super_bomb_delivered"
+          "requires_event": "super_bomb_delivered",
+          "requires_missing_items": [
+            "Golden Sword"
+          ]
         },
         {
           "id": "upgrade_shield_red",
@@ -1920,7 +1923,10 @@
               "target": 5000
             }
           ],
-          "requires_event": "super_bomb_delivered"
+          "requires_event": "super_bomb_delivered",
+          "requires_missing_items": [
+            "Silver Arrows"
+          ]
         }
       ]
     },
