@@ -4,7 +4,7 @@
  let shopData=null;
  let message="";
  let selectedWare=null;
- const wareImages={arrows_10:"arrows.svg",bee:"bee.svg",blue_potion:"blue-potion.svg",bombs_10:"bombs.svg",bombs_30:"bombs.svg",fighter_shield:"fighters-shield.svg",green_potion:"green-potion.svg",heart:"heart-container.svg",red_potion:"red-potion.svg",red_shield:"red-shield.svg",super_bomb:"super-bomb.svg"};
+ const wareImages={arrows_10:"arrows.svg",bee:"bee.svg",blue_potion:"blue-potion.svg",bombs_10:"bombs.svg",bombs_30:"bombs.svg",fighter_shield:"fighters-shield.svg",green_potion:"green-potion.svg",heart:"heart.svg",red_potion:"red-potion.svg",red_shield:"red-shield.svg",super_bomb:"super-bomb.svg"};
  const esc=value=>typeof escapeHtml==="function"?escapeHtml(String(value)):String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function emptyBottles(){
   const potions=battleState.potions||{};
