@@ -1639,3 +1639,29 @@ test('late-game mandatory boss equipment is obtainable before each corresponding
  assert.ok(boss('agahnim_2').helpful_items.some(x=>x.id==="Ganon's Tower Big Key"&&x.required));
  assert.ok(boss('ganon').helpful_items.some(x=>x.id==='silver_arrows'&&x.required));
 });
+
+test('optional chapter 14.3 upgrades never block the main story route',()=>{
+ const book=read('story/a_link_to_the_past.txt');
+ const section=bookSection(book,'14.3');
+ const choices=[...section.matchAll(/^\\s*(\\d+)\\.\\s*(.+?)\\s*$/gm)].map(match=>({number:match[1],text:match[2]}));
+ assert.equal(choices.length,3,'chapter 14.3 offers both optional upgrades and a normal continuation');
+ assert.ok(choices.some(choice=>choice.number==='1'&&/Side Quest/i.test(choice.text)),'Silver Arrows side quest remains available');
+ assert.ok(choices.some(choice=>choice.number==='2'&&/Side Quest/i.test(choice.text)),'Golden Sword side quest remains available');
+ assert.ok(choices.some(choice=>choice.number==='3'&&!/Side Quest/i.test(choice.text)&&/Συνέχισε προς το Μεγάλο Κλειδί/.test(choice.text)),'player can continue without either optional upgrade');
+ const engine=read('js/core/story-engine.js');
+ assert.ok(engine.includes('"14.3:1":{location:"Dark World",requires_items:["Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],rewards:["Silver Arrows"]}'));
+ assert.ok(engine.includes('"14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"],requires_event:"super_bomb_delivered",requires_missing_items:["Golden Sword"],rewards:["Golden Sword"]}'));
+});
+
+test('every story section containing only optional Side Quest choices has a normal route forward',()=>{
+ const book=read('story/a_link_to_the_past.txt');
+ const sections=book.split(/(?=^Ενότητα\\s+\\d+\\.\\d+:)/m).filter(part=>/^Ενότητα\\s+\\d+\\.\\d+:/m.test(part));
+ for(const section of sections){
+  const heading=section.match(/^Ενότητα\\s+(\\d+\\.\\d+):/);
+  const choiceBlock=section.split(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i)[1]||'';
+  const choices=[...choiceBlock.matchAll(/^\\s*\\d+\\.\\s*(.+?)\\s*$/gm)].map(match=>match[1]);
+  if(choices.length&&choices.every(choice=>/\\(Side Quest\\)/i.test(choice))){
+   assert.ok(choices.some(choice=>!/\\(Side Quest\\)/i.test(choice)),heading[1]+' must allow the main story to continue');
+  }
+ }
+});
