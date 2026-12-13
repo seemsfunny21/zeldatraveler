@@ -189,7 +189,9 @@
       localStorage.setItem("zeldaTravelerSideQuestTravelProgress", JSON.stringify(sideQuestTravelProgressById));
       currentAdventureLocation = typeof state.currentAdventureLocation === "string" ? state.currentAdventureLocation : "";
       localStorage.setItem("zeldaTravelerCurrentLocation", currentAdventureLocation);
-      storyChoiceSelections = state.storyChoiceSelections && typeof state.storyChoiceSelections === "object" ? state.storyChoiceSelections : storyChoiceSelections;
+      storyChoiceSelections = state.storyChoiceSelections && typeof state.storyChoiceSelections === "object" && !Array.isArray(state.storyChoiceSelections)
+        ? Object.fromEntries(Object.entries(state.storyChoiceSelections).filter(([id,value])=>typeof id==="string"&&id.length<=180&&typeof value==="string"&&value.length<=240))
+        : {};
       localStorage.setItem("zeldaTravelerStoryChoices", JSON.stringify(storyChoiceSelections));
       if (state.battleState && typeof state.battleState === "object") {
         battleState = {
@@ -218,7 +220,7 @@
       }
       const replaceSet = (target, values) => {
         target.clear();
-        if (Array.isArray(values)) values.filter(x => typeof x === "string").forEach(x => target.add(x));
+        if (Array.isArray(values)) values.filter(x => typeof x === "string"&&x.trim()&&x.length<=180).forEach(x => target.add(x.trim()));
       };
       bonusEquipmentState = state.bonusEquipmentState && typeof state.bonusEquipmentState === "object" && !Array.isArray(state.bonusEquipmentState)
         ? Object.fromEntries(Object.entries(state.bonusEquipmentState).filter(([id,item]) =>
@@ -249,7 +251,7 @@
         : {};
       localStorage.setItem("zeldaTravelerDailyAdventureV1", JSON.stringify(dailyAdventureState));
       const travel = state.worldTravelState && typeof state.worldTravelState === "object" && !Array.isArray(state.worldTravelState) ? state.worldTravelState : {};
-      const allowedTravelLocations = ["Link's House","Hyrule Castle","Sanctuary","Kakariko Village","Eastern Hyrule","Desert of Mystery","Death Mountain","Lost Woods","Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Ice Palace","Misery Mire","Ganon's Tower","Magic Shop","Bomb Shop","Pyramid Shop"];
+      const allowedTravelLocations = ["Link's House","Hyrule Castle","Sanctuary","Kakariko Village","Eastern Hyrule","Desert of Mystery","Death Mountain","Lost Woods","Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower","Lake Hylia","Skeleton Forest","Lake of Ill Omen","Ice Lake","Magic Shop","Zora's Domain","Haunted Grove","Graveyard","Bomb Shop"];
       worldTravelState = {
         isFreeRoam: !!travel.isFreeRoam,
         location: allowedTravelLocations.includes(travel.location) ? travel.location : "",
@@ -269,6 +271,7 @@
       replaceSet(completedChapters, state.completedChapters);
       replaceSet(completedStoryEvents, state.completedStoryEvents);
       if(state.campaignCompleted===true||completedStoryEvents.has("triforce_reached")) localStorage.setItem("zeldaTravelerCampaignCompletedV1","true");
+      else localStorage.removeItem("zeldaTravelerCampaignCompletedV1");
       if (!Array.isArray(state.completedChapters)) {
         for (let i = 0; i < requestedIndex; i++) completedChapters.add(Number(QUESTS[i]?.chapter) || i + 1);
       }
