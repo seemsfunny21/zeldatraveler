@@ -40,7 +40,24 @@ test('sample status bar and one-main-thing screens', () => {
   assert.match(sample, /ΗΜΕΡΑ 3\.250 \/ 5\.000/);
   assert.match(sample, /menu-sample-choice is-selected" data-menu-sample-choice aria-pressed="true"/);
   assert.match(sample, /data-menu-sample-map-toggle/);
-  assert.match(sample, /Φως \/ Σκοτάδι/);
+  // Exact map spec: 20 hearts top-left, rupees middle, title line, two boxes,
+  // progress frames, 4 extra-step rewards, equipment upgrades at the very bottom.
+  const mapScreen = sample.slice(sample.indexOf('data-menu-sample-screen="map"'), sample.indexOf('data-menu-sample-screen="items"'));
+  assert.equal([...mapScreen.matchAll(/heart-(full|empty)/g)].length, 20);
+  assert.match(mapScreen, /menu-sample-hearts20/);
+  assert.match(mapScreen, /menu-sample-map-rupees/);
+  assert.match(mapScreen, />Φωτεινός χάρτης<\/button>/);
+  assert.doesNotMatch(mapScreen, /μετακινείται|πατήστε μια τοποθεσία|Φως \/ Σκοτάδι/);
+  assert.match(mapScreen, /data-menu-sample-shops/);
+  assert.match(mapScreen, /Δεν υπάρχει κάποιο κατάστημα στην περιοχή που βρίσκεσαι/);
+  assert.match(mapScreen, /data-menu-sample-dark/);
+  assert.match(mapScreen, /Τι θα συναντήσεις/);
+  assert.match(mapScreen, /Τι θα κερδίσεις/);
+  for (const frame of ['ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ', 'ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ', 'ΕΞΤΡΑ ΒΗΜΑΤΑ', 'ΑΝΑΒΑΘΜΙΣΕΙΣ ΕΞΟΠΛΙΣΜΟΥ']) assert.ok(mapScreen.includes(frame), frame);
+  assert.ok(mapScreen.indexOf('ΕΞΤΡΑ ΒΗΜΑΤΑ') < mapScreen.indexOf('ΑΝΑΒΑΘΜΙΣΕΙΣ ΕΞΟΠΛΙΣΜΟΥ'));
+  assert.equal([...mapScreen.matchAll(/menu-sample-rewards[\s\S]*?<b>/g)].length >= 1, true);
+  for (const reward of ['500', '1.000', '1.500', '2.000']) assert.ok(mapScreen.includes(`<b>${reward}</b>`), reward);
+  assert.match(mapScreen, /Για τα σημερινά 1\.000 έξτρα βήματα κέρδισες/);
   assert.equal([...sample.matchAll(/data-menu-sample-item=/g)].length, 6);
   assert.match(sample, /ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ/);
   assert.match(sample, /menu-sample-row is-admin/);
@@ -49,7 +66,7 @@ test('sample status bar and one-main-thing screens', () => {
   assert.match(sample, /ΜΕΝΟΥΝ ΟΠΩΣ ΕΙΝΑΙ · ΚΑΙ ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ/);
   assert.match(sample, /ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ/);
   assert.match(sample, /ΑΛΛΑΖΕΙ · ΠΙΟ COMPACT/);
-  assert.match(sample, /menu-sample-location/);
+  assert.doesNotMatch(sample, /menu-sample-location/);
   assert.match(sample, /ΑΛΛΑΖΟΥΝ · ΠΙΟ ΟΜΟΡΦΕΣ/);
   for (const group of ['ΑΝΑΓΝΩΣΗ', 'ΠΑΙΧΝΙΔΙ', 'ΛΟΓΑΡΙΑΣΜΟΣ']) assert.ok(sample.includes(group), group);
 });

@@ -817,12 +817,58 @@
             </section>
 
             <section class="menu-sample-screen" data-menu-sample-screen="map" aria-label="Δείγμα Χάρτη" hidden>
-              <h5>ΧΑΡΤΗΣ</h5><p class="menu-sample-tag is-change">ΑΛΛΑΖΕΙ · ΠΙΟ COMPACT</p>
+              <h5>ΧΑΡΤΗΣ</h5><p class="menu-sample-tag is-change">ΑΛΛΑΖΕΙ · ΠΙΟ COMPACT · STYLE01</p>
+              <div class="menu-sample-map-head">
+                <span class="menu-sample-hearts20" aria-label="Καρδιές: 7 από 20"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span><span class="heart-empty">♥</span></span>
+                <span class="menu-sample-map-rupees">🪙 320</span>
+              </div>
+              <button type="button" class="menu-sample-map-title" data-menu-sample-map-toggle aria-pressed="false" title="Δείγμα: πάτα για Σκοτεινό χάρτη">Φωτεινός χάρτης</button>
               <div class="menu-sample-map">
                 <img id="menuSampleMapImg" loading="lazy" decoding="async" src="./assets/maps/zelda_map_hd.svg" alt="Φωτεινός χάρτης της Hyrule">
-                <span class="menu-sample-location">📍 Kakariko Village · Φωτεινός Κόσμος</span><span class="menu-sample-marker" aria-hidden="true"><img src="./gifs/linkrunningtransparent.gif" alt="" loading="lazy"></span>
+                <span class="menu-sample-marker" aria-hidden="true"><img src="./gifs/linkrunningtransparent.gif" alt="" loading="lazy"></span>
               </div>
-              <p class="menu-sample-compact-progress">Περιπέτεια 84.500 / 360.000 · Ημέρα 9 / 30 · Κεφάλαιο 03</p><button type="button" class="menu-sample-main-btn" data-menu-sample-map-toggle aria-pressed="false">Φως / Σκοτάδι</button>
+              <div class="menu-sample-two-boxes">
+                <button type="button" data-menu-sample-shops aria-expanded="false">🏪 Καταστήματα</button>
+                <button type="button" data-menu-sample-dark aria-expanded="false">🌑 Σκοτεινό μονοπάτι</button>
+              </div>
+              <div class="menu-sample-map-panel" data-menu-sample-shops-panel hidden>
+                <strong>Καταστήματα στην περιοχή</strong>
+                <p>Κατάστημα Kakariko — φίλτρα, βόμβες, βέλη<br>Κατάστημα χωριού — ασπίδες και προμήθειες</p>
+                <small>Αν δεν υπάρχει μαγαζί εκεί που βρίσκεσαι, θα γράφει: «Δεν υπάρχει κάποιο κατάστημα στην περιοχή που βρίσκεσαι».</small>
+              </div>
+              <div class="menu-sample-map-panel" data-menu-sample-dark-panel hidden>
+                <strong>Σκοτεινό μονοπάτι</strong>
+                <p>Πού πας: στα βάθη του Lost Woods, εκεί που το φως δεν φτάνει.<br>Τι θα συναντήσεις: Moblin και κρυμμένες παγίδες.<br>Τι θα κερδίσεις: rupees και σπάνιες προμήθειες.</p>
+                <small>Ξεκλειδώνει στα +500 έξτρα βήματα· μπαίνεις μόνο όταν πατήσεις εσύ.</small>
+              </div>
+              <div class="menu-sample-progress-frame">
+                <div class="menu-sample-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span>84.500 / 360.000</span></div>
+                <span class="menu-sample-track"><span class="menu-sample-fill menu-sample-fill-23"></span></span>
+                <small>Ημέρες περιπέτειας: 9 / 30 · Κεφάλαιο 03</small>
+              </div>
+              <div class="menu-sample-progress-frame">
+                <div class="menu-sample-progress-head"><strong>ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ</strong><span>3.250 / 5.000</span></div>
+                <span class="menu-sample-track"><span class="menu-sample-fill"></span></span>
+              </div>
+              <div class="menu-sample-progress-frame">
+                <div class="menu-sample-progress-head"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ</strong><span>1.250 / 2.000</span></div>
+                <div class="menu-sample-rewards">
+                  <span class="is-won"><b>500</b>Σκοτεινό μονοπάτι ✓</span>
+                  <span class="is-won"><b>1.000</b>Βόμβες +5 ✓</span>
+                  <span><b>1.500</b>Βέλη +5</span>
+                  <span><b>2.000</b>Φυλαχτό ταξιδιώτη</span>
+                </div>
+                <button type="button" class="menu-sample-reward-example" data-menu-sample-reward>Δες παράδειγμα παραθύρου αμοιβής</button>
+                <div class="menu-sample-map-panel" data-menu-sample-reward-panel hidden>
+                  <strong>🎁 Αμοιβή έξτρα βημάτων</strong>
+                  <p>Για τα σημερινά 1.000 έξτρα βήματα κέρδισες: χωρητικότητα βομβών +5!</p>
+                  <small>Δείγμα παραθύρου: η αμοιβή δίνεται αυτόματα και το παράθυρο σε ενημερώνει τι βρήκες/κέρδισες.</small>
+                </div>
+              </div>
+              <div class="menu-sample-progress-frame">
+                <div class="menu-sample-progress-head"><strong>ΑΝΑΒΑΘΜΙΣΕΙΣ ΕΞΟΠΛΙΣΜΟΥ</strong></div>
+                <p class="menu-sample-upgrades">Σπαθί: Master Sword · Ασπίδα: Red Shield · Πανοπλία: Blue Mail<br>Βόμβες 6 · Βέλη 18 · Μαγεία 80/100</p>
+              </div>
             </section>
 
             <section class="menu-sample-screen" data-menu-sample-screen="items" aria-label="Δείγμα Αντικειμένων" hidden>

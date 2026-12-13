@@ -211,7 +211,24 @@
         sampleMap.alt = demoDarkSampleMap ? 'Σκοτεινός χάρτης της Hyrule' : 'Φωτεινός χάρτης της Hyrule';
       }
       mapToggle.setAttribute('aria-pressed', String(demoDarkSampleMap));
-      say(demoDarkSampleMap ? 'Δείγμα Χάρτη: Σκοτεινός Κόσμος, με ένα μόνο κουμπί Φως / Σκοτάδι.' : 'Δείγμα Χάρτη: Φωτεινός Κόσμος, με ένα μόνο κουμπί Φως / Σκοτάδι.');
+      mapToggle.textContent = demoDarkSampleMap ? 'Σκοτεινός χάρτης' : 'Φωτεινός χάρτης';
+      say(demoDarkSampleMap ? 'Δείγμα Χάρτη: η πάνω γραμμή γράφει «Σκοτεινός χάρτης», ανάλογα με κεφάλαιο/αποστολή.' : 'Δείγμα Χάρτη: η πάνω γραμμή γράφει «Φωτεινός χάρτης», ανάλογα με κεφάλαιο/αποστολή.');
+      return;
+    }
+    var panelBtn = event.target.closest('[data-menu-sample-shops],[data-menu-sample-dark],[data-menu-sample-reward]');
+    if (panelBtn) {
+      var panelName = panelBtn.hasAttribute('data-menu-sample-shops') ? 'shops'
+        : panelBtn.hasAttribute('data-menu-sample-dark') ? 'dark' : 'reward';
+      var panelEl = panel.querySelector('[data-menu-sample-' + panelName + '-panel]');
+      if (panelEl) {
+        panelEl.hidden = !panelEl.hidden;
+        panelBtn.setAttribute('aria-expanded', String(!panelEl.hidden));
+      }
+      say(panelName === 'shops'
+        ? 'Δείγμα Χάρτη: τα Καταστήματα δείχνουν τα διαθέσιμα μαγαζιά της περιοχής, αλλιώς μήνυμα ότι δεν υπάρχει κατάστημα εκεί που βρίσκεσαι.'
+        : panelName === 'dark'
+          ? 'Δείγμα Χάρτη: το Σκοτεινό μονοπάτι εξηγεί πού πας, τι θα συναντήσεις και τι θα κερδίσεις, πριν μπεις.'
+          : 'Δείγμα Χάρτη: παράδειγμα παραθύρου αμοιβής έξτρα βημάτων. Στο πραγματικό παιχνίδι η λογική δεν αλλάζει ακόμη.');
       return;
     }
     var item = event.target.closest('[data-menu-sample-item]');
