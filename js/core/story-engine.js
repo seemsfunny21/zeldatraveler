@@ -284,8 +284,12 @@
     if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
     storyLine1.textContent=scene.story||scene.title||"";
-    storyLine2.textContent="";
-    storyLine2.hidden=true;
+    const previousScene=chapterScenes[storySceneIndex-1];
+    const previousChoiceId=String(previousScene?storyChoiceSelections[previousScene.id]||"": "").split(":")[0];
+    const choiceFollowupSourceMatches=!!previousScene&&previousScene.id===scene.choice_followup_source_id;
+    const choiceFollowup=choiceFollowupSourceMatches?String(scene.choice_followups?.[previousChoiceId]||""):"";
+    storyLine2.textContent=choiceFollowup;
+    storyLine2.hidden=!choiceFollowup;
     const objectivePanel=document.getElementById("storyObjectivePanel");
     if(objectivePanel) objectivePanel.hidden=true;
     const completionLine=document.getElementById("storyCompletionLine");
@@ -727,6 +731,14 @@
       "14.3:1":{location:"Dark World",requires_items:["Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],rewards:["Silver Arrows"]},
       "14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"],requires_event:"super_bomb_delivered",requires_missing_items:["Golden Sword"],rewards:["Golden Sword"]}
     };
+    // Choice outcomes are shown in the following scene. The selected choice is
+    // already persisted in storyChoiceSelections, so these consequences survive reloads.
+    const choiceFollowupsBySection={
+      "1.2":{source_section:"1.1",outcomes:{
+        "1":"Ο Link άφησε αμέσως το σπίτι πίσω του και κατευθύνθηκε προς το κάστρο με το φανάρι.",
+        "2":"Ο Link ολοκλήρωσε πρώτα την έρευνα στο σπίτι και έπειτα ξεκίνησε για το κάστρο."
+      }}
+    };
     const chapterOneImages={1:"images/chapter-01/1.png",2:"images/chapter-01/2.png",3:"images/chapter-01/3.png",4:"images/chapter-01/6.png",5:"images/chapter-01/8.png",6:"images/chapter-01/7.png"};
     const chapters=[];
     for(let chapter=1;chapter<=14;chapter++){
@@ -788,6 +800,16 @@
           image_caption:cleanStoryHeading(heading.line),
           chapter_summary:String(chapterQuest?.chapter_summary||chapterQuest?.mission_description||chapterQuest?.summary||"")
         };
+        const choiceFollowup=choiceFollowupsBySection[sectionNumber];
+        if(choiceFollowup){
+          scene.choice_followups={};
+          const sourceSection=String(choiceFollowup.source_section||"");
+          const sourceSceneId="book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(Number(sourceSection.split(".")[1])||0).toString().padStart(2,"0");
+          for(const [choiceId,text] of Object.entries(choiceFollowup.outcomes||{})){
+            if(String(text||"").trim())scene.choice_followups[choiceId]=String(text).trim();
+          }
+          scene.choice_followup_source_id=sourceSceneId;
+        }
         if(bossIds.length){scene.boss_ids=bossIds;scene.boss_id=bossIds[0];}
         if(rewardsBySection[sectionNumber])scene.rewards=rewardsBySection[sectionNumber];
         if(chapter===1&&chapterOneImages[index+1])scene.image_file=chapterOneImages[index+1];
