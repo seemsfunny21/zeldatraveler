@@ -450,6 +450,7 @@
   "use strict";
 
   const STORAGE_KEY = "zeldaTravelerReaderPreferencesV1";
+  const BOLD_DEFAULT_MIGRATION_KEY = "zeldaTravelerReaderBoldDefaultV1";
   const DEFAULTS = {
     bold: true,
     italic: false,
@@ -479,13 +480,25 @@
   function readPreferences() {
     try {
       const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (!stored) return { ...DEFAULTS };
+      if (!stored) {
+        if (localStorage.getItem(BOLD_DEFAULT_MIGRATION_KEY) !== "1") {
+          localStorage.setItem(BOLD_DEFAULT_MIGRATION_KEY, "1");
+        }
+        return { ...DEFAULTS };
+      }
       const legacyDefault = stored.size === "normal" &&
         stored.font === "serif" &&
         stored.theme === "parchment" &&
         stored.spacing === "relaxed" &&
         stored.bold === true && !stored.italic && !stored.underline;
       const prefs = { ...DEFAULTS, ...(legacyDefault ? {} : stored) };
+      // Existing installations may have stored the former default (bold=false).
+      // Migrate that preference once, then preserve any later user choice.
+      if (localStorage.getItem(BOLD_DEFAULT_MIGRATION_KEY) !== "1") {
+        prefs.bold = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+        localStorage.setItem(BOLD_DEFAULT_MIGRATION_KEY, "1");
+      }
       if (!["small", "normal", "large", "xlarge"].includes(prefs.size)) prefs.size = DEFAULTS.size;
       if (!["sans", "serif"].includes(prefs.font)) prefs.font = DEFAULTS.font;
       if (!["parchment", "night"].includes(prefs.theme)) prefs.theme = DEFAULTS.theme;
