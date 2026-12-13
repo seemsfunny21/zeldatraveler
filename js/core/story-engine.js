@@ -539,10 +539,14 @@
     const message=document.getElementById("bossMessage");
     if(won){
       if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);
+      const bossEventId=foughtBoss.id==="agahnim_1"?"agahnim_first_defeated":String(foughtBoss.id)+"_defeated";
+      completedStoryEvents.add(bossEventId);
+      localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
       battleState.retryFromHome=false;
       delete battleState.retryBossId;
       delete battleState.retryChapter;
       saveBattleState();
+      queueGameStateSave();
       message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε την εικόνα της ιστορίας για να συνεχίσεις.";
       message.classList.add("visible");
       renderStoryScene();
