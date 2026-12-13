@@ -713,21 +713,21 @@
     };
     const sideQuestDefinitions={
       "1.2:2":{location:"Hyrule Castle",rewards:[]},
-      "1.6:2":{location:"Kakariko Village",rewards:["Bottle","Fairy"]},
+      "1.6:2":{location:"Kakariko Village",rewards:["Fairy"]},
       "2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]},
       "2.5:2":{location:"Kakariko Village",rewards:["Pegasus Boots"]},
       "3.1:2":{location:"Desert of Mystery",rewards:[]},
       "3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
-      "4.1:2":{location:"Death Mountain",rewards:["Magic Mirror"]},
-      "5.1:2":{location:"Haunted Grove",rewards:["Shovel","Flute"]},
+      "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],rewards:["Magic Mirror"]},
+      "5.1:2":{location:"Haunted Grove",requires_missing_items:["Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],rewards:["Shovel","Flute"]},
       "5.4:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
       "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]},
-      "7.1:2":{location:"Dark World",rewards:["Quake Medallion"]},
+      "7.1:2":{location:"Dark World",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],rewards:["Quake Medallion"]},
       "8.1:2":{location:"Great Swamp",rewards:[]},
       "9.1:2":{location:"Skull Woods",rewards:[]},
       "11.1:2":{location:"Ice Lake",rewards:[]},
-      "12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"],requires_missing_items:["Ether Medallion"],rewards:["Ether Medallion"]},
-      "13.1:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_missing_items:["Quake Medallion"],rewards:["Quake Medallion"]},
+      "12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"],requires_missing_items:["Ether Medallion"],event_ids:["ether_medallion_obtained"],rewards:["Ether Medallion"]},
+      "13.1:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],rewards:["Quake Medallion"]},
       "14.3:1":{location:"Dark World",requires_items:["Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],rewards:["Silver Arrows"]},
       "14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"],requires_event:"super_bomb_delivered",requires_missing_items:["Golden Sword"],rewards:["Golden Sword"]}
     };
