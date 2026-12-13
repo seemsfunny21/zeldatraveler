@@ -197,6 +197,7 @@
           rupees: Math.max(0, Number(state.battleState.rupees) || 0),
           magicPower: Math.max(0, Math.min(100, Number(state.battleState.magicPower ?? 100))),
           maxMagic: Math.max(1, Math.min(100, Number(state.battleState.maxMagic) || 100)),
+          halfMagic: !!state.battleState.halfMagic,
           potions: Object.fromEntries(["red","green","blue"].map(key=>[key,Math.max(0,Math.min(4,Number(state.battleState.potions?.[key])||0))])),
           maxBombs: Math.max(10,Math.min(50,Number(state.battleState.maxBombs)||10)),
           bombs: Math.max(0,Math.min(Math.max(10,Math.min(50,Number(state.battleState.maxBombs)||10)),Number(state.battleState.bombs)||0)),
@@ -600,7 +601,7 @@
         initial.sideQuestTravelProgressById={};
         initial.currentAdventureLocation=getChapterTravelLocation(1,0);
         initial.storyChoiceSelections={};
-        initial.battleState={hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+        initial.battleState={hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,halfMagic:false,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
         initial.bonusEquipmentState={};
         initial.dailyAdventureState={};
         initial.worldTravelState={isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
@@ -642,7 +643,7 @@
     storySceneSteps = 0;
     storySceneStepMultiplier = null;
     localStorage.removeItem("zeldaTravelerStorySceneStepMultiplier");
-    battleState = {hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
+    battleState = {hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,halfMagic:false,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};
     worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
     localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
     unlockedItemNames.clear();
