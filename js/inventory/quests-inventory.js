@@ -242,7 +242,11 @@
     const owner=(QUESTS||[]).find(quest=>(quest.missions||[]).some(step=>step.id===String(id)&&step.kind==="optional"));
     if(!owner)return false;
     const active=Number(QUESTS[activeQuestIndex]?.chapter)||1;
-    return (Number(owner.chapter)||1)<=active;
+    if((Number(owner.chapter)||1)>active)return false;
+    const mission=(owner.missions||[]).find(step=>step.id===String(id));
+    const location=String(mission?.location||"").trim();
+    if(location&&typeof window.ZeldaWorldTravel?.isLocationUnlocked==="function"&&!window.ZeldaWorldTravel.isLocationUnlocked(location))return false;
+    return true;
   }
   function startSideQuest(type,id) {
     const item=findSideQuest(type,id);
