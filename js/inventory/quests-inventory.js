@@ -254,7 +254,9 @@
     const travelRequired=Number(travel.required??plan.required??0);
     const travelRemaining=Math.max(0,travelRequired-Number(travel.progress||0));
     const requirementsMet=sideQuestRequirementsMet(item)&&sideQuestChapterAvailable(type,id);
+    const rewardAlreadyOwned=type==="checklist"&&!!item.reward&&(item.requires_missing_items||[]).some(required=>hasUnlockedItem(required));
     if(checked)return '<span class="side-quest-state">✓ ΟΛΟΚΛΗΡΩΘΗΚΕ</span>';
+    if(rewardAlreadyOwned)return '<span class="side-quest-state">✓ Η ΑΝΑΒΑΘΜΙΣΗ ΕΧΕΙ ΗΔΗ ΑΠΟΚΤΗΘΕΙ</span>';
     if(active&&progress>=target&&travelRemaining===0)return '<button type="button" class="side-quest-action complete" data-sidequest-complete="1">ΟΛΟΚΛΗΡΩΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ · '+progress.toLocaleString("el-GR")+' / '+target.toLocaleString("el-GR")+'</button>';
     let label;
     if(active&&travelRemaining>0)label='ΜΕΤΑΒΑΣΗ · '+(Number(travel.progress)||0).toLocaleString("el-GR")+' / '+travelRequired.toLocaleString("el-GR")+' ΒΗΜΑΤΑ · ΧΩΡΙΣ ΑΠΩΛΕΙΑ ΗΜΕΡΑΣ';
