@@ -1442,7 +1442,10 @@
             }
           ],
           "reward": "Shovel",
-          "completes_event": "flute_boy_shovel_given"
+          "completes_event": "flute_boy_shovel_given",
+          "requires_missing_items": [
+            "Shovel"
+          ]
         },
         {
           "id": "item_lantern",
@@ -1737,7 +1740,10 @@
               "target": 5000
             }
           ],
-          "completes_event": "ether_medallion_obtained"
+          "completes_event": "ether_medallion_obtained",
+          "requires_missing_items": [
+            "Ether Medallion"
+          ]
         },
         {
           "id": "medallion_quake",
@@ -1754,7 +1760,10 @@
             }
           ],
           "requires_event": "agahnim_first_defeated",
-          "completes_event": "quake_medallion_obtained"
+          "completes_event": "quake_medallion_obtained",
+          "requires_missing_items": [
+            "Quake Medallion"
+          ]
         }
       ]
     },
@@ -2177,6 +2186,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "requires_missing_items": [
+            "Magic Mirror"
           ]
         },
         {
@@ -2234,7 +2246,10 @@
               "target": 5000
             }
           ],
-          "completes_event": "flute_boy_event_completed"
+          "completes_event": "flute_boy_event_completed",
+          "requires_missing_items": [
+            "Flute"
+          ]
         },
         {
           "id": "quest_purple_chest",
