@@ -551,7 +551,8 @@
       pimg.src=boss.image.replace("../","./");
       document.getElementById("bossPopupName").textContent=boss.name;
       document.getElementById("bossPopupChance").textContent=chance+"%";
-      document.getElementById("bossPopupHearts").textContent="♥".repeat(Math.max(0,Math.min(20,Number(battleState.hearts)||0)))+"♡".repeat(Math.max(0,Math.min(20,(Number(battleState.maxHearts)||0)-(Number(battleState.hearts)||0))))+" "+battleState.hearts+" / "+boss.heart_target;
+      const bh=document.getElementById("bossPopupHearts");const bcur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const bmax=Math.max(bcur,Math.min(20,Number(battleState.maxHearts)||bcur));bh.innerHTML='<span class="heart-full">♥</span>'.repeat(bcur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,bmax-bcur));
+      const chips=document.getElementById("bossPopupItemChips");if(chips)chips.innerHTML=(boss.helpful_items||[]).filter(item=>hasUnlockedItem(item.id)).map(item=>'<span class="battle-item-chip">'+item.name+'</span>').join("")+(battleState.fairies>0?'<span class="battle-item-chip">🧚 Fairy ×'+battleState.fairies+'</span>':"");
       document.getElementById("bossPopupFairies").textContent=battleState.fairies;
       document.getElementById("bossPopupRupees").textContent="🪙 "+Number(battleState.rupees||0);
       document.getElementById("bossPopupItems").textContent=(boss.helpful_items||[]).filter(item=>hasUnlockedItem(item.id)).map(item=>item.name).join(" · ")||"Βασικός εξοπλισμός";

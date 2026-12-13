@@ -72,7 +72,7 @@ test('all encounter actions have a visible control and event handler', () => {
   };
   for (const [id, action] of Object.entries(controls)) {
     assert.ok(html.includes(`id="${id}"`), `Missing encounter control: ${id}`);
-    assert.ok(source.includes(`resolveEncounter("${action}")`), `Missing encounter handler: ${action}`);
+    assert.ok(source.includes(`resolveEncounter("${action}")`) || source.includes(`toggleBattleItem("${action}")`), `Missing encounter handler: ${action}`);
   }
 });
 

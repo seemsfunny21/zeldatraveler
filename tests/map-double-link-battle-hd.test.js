@@ -16,3 +16,23 @@ test('battle result HD banner states',()=>{
  assert.match(read('js/world/world-travel.js'),/dataset\.result="win"/);
  assert.match(read('js/core/story-engine.js'),/dataset\.result="loss"/);
 });
+test('landscape battle: enemy info Link, hearts icons, rotate prompt',()=>{
+ const html=read('index.html'),css=read('css/core/style.css');
+ assert.match(html,/battle-rotate-prompt/);assert.match(html,/battle-link-side/);
+ assert.match(css,/orientation:landscape/);assert.match(css,/orientation:portrait/);
+ assert.match(css,/\.heart-full\{color:#e33/);assert.match(css,/\.heart-empty\{color:#111/);
+ assert.doesNotMatch(html,/♥♥♥♥♡/);
+});
+test('battle items confirm, fairy, no double consume guard',()=>{
+ const js=read('js/world/world-travel.js');
+ assert.match(js,/travelFairyBtn/);assert.match(js,/encounterBusy/);
+ assert.match(js,/confirm\("Επίθεση με:/);
+ assert.match(js,/battle-item-used/);
+});
+test('interactive battle items: toggle glow, image name effect, unavailable hidden',()=>{
+ const html=read('index.html'),js=read('js/world/world-travel.js'),css=read('css/core/style.css');
+ assert.match(html,/travelBoomerangBtn/);assert.match(html,/battle-item-img/);
+ assert.match(js,/toggleBattleItem/);assert.match(js,/selectedBattleItems/);
+ assert.match(js,/btn\.hidden=btn\.disabled/);
+ assert.match(css,/button\.is-selected/);
+});

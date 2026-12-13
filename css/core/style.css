@@ -6570,3 +6570,23 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
 #travelEncounterResult[data-result="loss"],.boss-message[data-result="loss"]{background:linear-gradient(160deg,#5d2323,#331414);border:2px solid #c97b4b;color:#ffe3c4;box-shadow:0 12px 34px rgba(0,0,0,.55)}
 #travelEncounterResult[data-result="retreat"]{background:linear-gradient(160deg,#274156,#142433);border:2px solid #c9a24b;color:#f4e8ca}
 @media (max-width:520px){.enemy-popup{padding:16px}.battle-card-body img{min-height:200px;max-height:40dvh}.battle-card-info p{font-size:15px}}
+
+/* Landscape battle card: enemy | info | Link (portrait fallback + rotate prompt). */
+.battle-rotate-prompt{display:none;text-align:center;color:#ffe9a8;font-weight:800;letter-spacing:.04em;margin:0 0 10px}
+.battle-landscape{display:grid;grid-template-columns:1fr 1.15fr .85fr;gap:16px;align-items:start}
+.battle-link-side{text-align:center}
+.battle-hearts{font-size:clamp(18px,3.4vw,26px);letter-spacing:2px;line-height:1.2;min-height:1.2em}
+.heart-full{color:#e33;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.heart-empty{color:#111;text-shadow:0 0 2px rgba(255,233,168,.55)}
+.battle-link-img{width:min(100%,150px);height:auto;object-fit:contain;image-rendering:pixelated;border:none!important;box-shadow:none!important;margin:6px auto!important}
+.battle-link-name{letter-spacing:.22em;color:#ffe9a8;font-weight:800;margin:2px 0}
+.battle-item-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.battle-item-chip{border:1px solid #c9a24b;border-radius:999px;padding:4px 10px;color:#ffe9a8;font-size:13px;background:rgba(0,0,0,.35)}
+@keyframes zt-battle-item-used{0%{filter:brightness(1)}35%{filter:brightness(1.7) saturate(1.4)}100%{filter:brightness(1)}}
+.enemy-popup.battle-item-used .battle-enemy-img{animation:zt-battle-item-used .7s ease}
+@media (orientation:landscape){.enemy-popup{width:min(96vw,860px);max-height:94dvh}.battle-landscape{grid-template-columns:1fr 1.15fr .85fr}}
+@media (orientation:portrait){.battle-rotate-prompt{display:block}.battle-landscape{grid-template-columns:1fr}.battle-link-side{order:3}}
+@media (prefers-reduced-motion:reduce){.enemy-popup.battle-item-used .battle-enemy-img{animation:none}}
+.travel-encounter-actions button.is-selected{outline:3px solid #ffe9a8;box-shadow:0 0 18px 4px rgba(255,210,90,.85);filter:brightness(1.35)}
+.battle-item-img{width:34px;height:34px;object-fit:contain;vertical-align:middle;margin-right:6px}
+.travel-encounter-actions button small{display:block;font-size:11px;opacity:.9;margin-top:2px}

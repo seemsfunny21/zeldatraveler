@@ -99,18 +99,17 @@
     <div class="world-travel-progress" id="worldTravelProgress" hidden></div>
     <dialog class="travel-encounter-card enemy-popup style-01" id="travelEncounterCard" aria-live="polite" aria-labelledby="travelEncounterTitle"><button type="button" class="enemy-popup-close" id="travelEncounterCloseBtn" aria-label="Κλείσιμο, προετοιμασία">×</button>
       <h4 id="travelEncounterTitle">ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ</h4>
-      <div class="battle-card-body"><img id="travelEncounterImage" loading="lazy" decoding="async" alt="" hidden>
+      <p class="battle-rotate-prompt">↻ Γύρισε το κινητό οριζόντια για τη μάχη</p><div class="battle-card-body battle-landscape"><img class="battle-enemy-img" id="travelEncounterImage" loading="lazy" decoding="async" alt="" hidden>
       <div class="battle-card-info">
         <p class="battle-card-role">ΕΧΘΡΟΣ</p>
         <p class="battle-card-name" id="travelEncounterName"></p>
         <p>Πιθανότητα νίκης: <strong id="travelEncounterChance"></strong></p>
-        <p>Καρδιές Link: <strong id="travelEncounterHearts"></strong></p>
         <p>Fairies σε μπουκάλια: <strong id="travelEncounterFairies"></strong></p>
         <p>Rupees: <strong id="travelEncounterRupees"></strong></p>
         <p>Προμήθειες: <strong id="travelEncounterSupplies"></strong></p>
         <p id="travelEncounterText"></p>
-      </div></div>
-      <div class="travel-encounter-actions" id="travelEncounterActions"><button type="button" id="travelFightBtn">ΕΠΙΘΕΣΗ</button><button type="button" id="travelBombBtn">ΧΡΗΣΗ ΒΟΜΒΑΣ</button><button type="button" id="travelArrowBtn">ΧΡΗΣΗ ΒΕΛΟΥΣ</button><button type="button" id="travelBeeBtn">ΑΠΕΛΕΥΘΕΡΩΣΗ ΜΕΛΙΣΣΑΣ</button><button type="button" id="travelGoldenBeeBtn">ΑΠΕΛΕΥΘΕΡΩΣΗ GOLDEN BEE</button><button type="button" id="travelMagicBtn">ΧΡΗΣΗ ΜΑΓΙΚΟΥ ΟΠΛΟΥ</button><button type="button" id="travelRetreatBtn">ΥΠΟΧΩΡΗΣΗ</button></div>
+      </div><div class="battle-link-side"><div class="battle-hearts" id="travelEncounterHearts" aria-label="Καρδιές Link"></div><img class="battle-link-img" src="./gifs/linkrunningtransparent.gif" alt="Link" loading="lazy"><p class="battle-link-name">LINK</p></div></div>
+      <div class="travel-encounter-actions" id="travelEncounterActions"><button type="button" id="travelFightBtn">ΕΠΙΘΕΣΗ</button><button type="button" id="travelBoomerangBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/boomerang.svg" alt="" loading="lazy"><span>BOOMERANG</span><small>+10% νίκη · δεν καταναλώνεται</small></button><button type="button" id="travelBombBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/bombs.svg" alt="" loading="lazy"><span>ΒΟΜΒΑ</span><small>+20% νίκη · καταναλώνεται</small></button><button type="button" id="travelArrowBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/bow.svg" alt="" loading="lazy"><span>ΤΟΞΟ</span><small>+15% νίκη · 1 βέλος</small></button><button type="button" id="travelBeeBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/bee.svg" alt="" loading="lazy"><span>ΜΕΛΙΣΣΑΚΙ</span><small>+20% νίκη · καταναλώνεται</small></button><button type="button" id="travelGoldenBeeBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/golden-bee.svg" alt="" loading="lazy"><span>GOLDEN BEE</span><small>Σίγουρη νίκη · καταναλώνεται</small></button><button type="button" id="travelMagicBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/fire-rod.svg" alt="" loading="lazy"><span>ΜΑΓΙΚΟ ΟΠΛΟ</span><small>+25% νίκη · μαγεία</small></button><button type="button" id="travelFairyBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/fairy.svg" alt="" loading="lazy"><span>FAIRY</span><small>Γεμίζει καρδιές · καταναλώνεται</small></button><button type="button" id="travelRetreatBtn">ΥΠΟΧΩΡΗΣΗ</button></div>
       <button type="button" id="travelEncounterContinueBtn" hidden>ΣΥΝΕΧΕΙΑ</button>
       <p id="travelEncounterResult" role="status"></p>
     </dialog>
@@ -522,25 +521,27 @@
           <div class="admin-window-frame">
             <div class="enemy-popup style-01 admin-battle-card">
               <h4>ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · Moblin</h4>
-              <div class="battle-card-body">
-                <img loading="lazy" decoding="async" src="./images/enemies/moblin.svg" alt="Moblin">
+              <p class="battle-rotate-prompt">↻ Γύρισε το κινητό οριζόντια για τη μάχη</p>
+              <div class="battle-card-body battle-landscape">
+                <img class="battle-enemy-img" loading="lazy" decoding="async" src="./images/enemies/moblin.svg" alt="Moblin">
                 <div class="battle-card-info">
                   <p class="battle-card-role">ΕΧΘΡΟΣ · ΔΥΣΚΟΛΙΑ 2/5</p>
                   <p class="battle-card-name">Moblin</p>
                   <p>Πιθανότητα νίκης: <strong>85%</strong></p>
-                  <p>Καρδιές Link: <strong><span class="admin-hearts" aria-label="4 από 5 καρδιές">♥♥♥♥♡</span> 4 / 5</strong></p>
+                  
                   <p>Fairies σε μπουκάλια: <strong>1</strong></p>
                   <p>Rupees: <strong>🪙 320</strong></p>
                   <p>Προμήθειες: <strong>Βόμβες 6 · Βέλη 18 · Μαγεία 80/100</strong></p>
                   <p>Ο Link συνάντησε Moblin στη διαδρομή από Kakariko Village προς Hyrule Castle. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα ή μαγικό όπλο για πλεονέκτημα ή να υποχωρήσει.</p>
                 </div>
+                <div class="battle-link-side"><div class="battle-hearts" aria-label="Καρδιές Link"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span></div><img class="battle-link-img" src="./gifs/linkrunningtransparent.gif" alt="Link" loading="lazy"><p class="battle-link-name">LINK</p></div>
               </div>
               <div class="travel-encounter-actions">
                 <button type="button" data-admin-demo="battle-attack">ΕΠΙΘΕΣΗ</button>
-                <button type="button" data-admin-demo="battle-bomb">ΧΡΗΣΗ ΒΟΜΒΑΣ</button>
+                <button type="button" data-admin-demo="battle-boomerang" aria-pressed="false">🪃 BOOMERANG</button><button type="button" data-admin-demo="battle-bomb" aria-pressed="false">💣 ΒΟΜΒΑ</button>
                 <button type="button" data-admin-demo="battle-arrow">ΧΡΗΣΗ ΒΕΛΟΥΣ</button>
                 <button type="button" data-admin-demo="battle-bee">ΑΠΕΛΕΥΘΕΡΩΣΗ ΜΕΛΙΣΣΑΣ</button>
-                <button type="button" data-admin-demo="battle-magic">ΧΡΗΣΗ ΜΑΓΙΚΟΥ ΟΠΛΟΥ</button>
+                <button type="button" data-admin-demo="battle-magic">ΧΡΗΣΗ ΜΑΓΙΚΟΥ ΟΠΛΟΥ</button><button type="button" data-admin-demo="battle-fairy">🧚 ΧΡΗΣΗ FAIRY</button>
                 <button type="button" data-admin-demo="battle-retreat">ΥΠΟΧΩΡΗΣΗ</button>
               </div>
             </div>
@@ -553,18 +554,20 @@
           <div class="admin-window-frame">
             <div class="enemy-popup boss-popup style-01 admin-battle-card">
               <h4>ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ · Ganon</h4>
-              <div class="battle-card-body">
-                <img loading="lazy" decoding="async" src="./images/bosses/ganon.svg" alt="Ganon">
+              <p class="battle-rotate-prompt">↻ Γύρισε το κινητό οριζόντια για τη μάχη</p>
+              <div class="battle-card-body battle-landscape">
+                <img class="battle-enemy-img" loading="lazy" decoding="async" src="./images/bosses/ganon.svg" alt="Ganon">
                 <div class="battle-card-info">
                   <p class="battle-card-role">ΑΡΧΗΓΟΣ</p>
                   <p class="battle-card-name">Ganon</p>
                   <p>Πιθανότητα νίκης: <strong>82%</strong></p>
-                  <p>Καρδιές Link: <strong><span class="admin-hearts" aria-label="7 από 8 καρδιές">♥♥♥♥♥♥♥♡</span> 7 / 8</strong></p>
+                  
                   <p>Fairies σε μπουκάλια: <strong>2</strong></p>
                   <p>Rupees: <strong>🪙 640</strong></p>
                   <p>Εξοπλισμός: <strong>Master Sword · Red Shield · Blue Mail · Silver Arrows</strong></p>
                   <p>Ο Link έφτασε στον Ganon. Επίθεση τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.</p>
                 </div>
+                <div class="battle-link-side"><div class="battle-hearts" aria-label="Καρδιές Link"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span></div><img class="battle-link-img" src="./gifs/linkrunningtransparent.gif" alt="Link" loading="lazy"><p class="battle-link-name">LINK</p></div>
               </div>
               <div class="travel-encounter-actions">
                 <button type="button" data-admin-demo="boss-attack">ΕΠΙΘΕΣΗ (Έτοιμος!)</button>
@@ -588,7 +591,7 @@
                 <div class="boss-probability-track"><div class="boss-probability-fill admin-fill-88"></div></div>
               </div>
               <div class="boss-details">
-                <div class="boss-stat-row"><span>Καρδιές Link</span><strong><span class="admin-hearts">♥♥♥♥♡</span> 4 / 5</strong></div>
+                <div class="boss-stat-row"><span>Καρδιές Link</span><strong><span class="battle-hearts"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span></span></strong></div>
                 <div class="boss-stat-row"><span>Υποστηρικτικά αντικείμενα</span><strong>Bow · Bombs 6</strong></div>
                 <div class="boss-stat-row"><span>Fairies σε μπουκάλια</span><strong>1</strong></div>
                 <div class="boss-stat-row"><span>Rupees</span><strong>🪙 320</strong></div>
@@ -714,7 +717,7 @@
                 <div class="item-detail-copy">
                   <p>Το θρυλικό σπαθί που νικά το κακό. Βοηθά πραγματικά στις μάχες.</p>
                   <div class="item-detail-meta">Τοποθεσία: Lost Woods · Απαιτούνται τα τρία Pendants</div>
-                  <span class="item-detail-state">ΞΕΚΛΕΙΔΩΜΕΝΟ · <span class="admin-hearts">♥♥♥♥♡</span> 4/5 · 🪙 320</span>
+                  <span class="item-detail-state">ΞΕΚΛΕΙΔΩΜΕΝΟ · <span class="battle-hearts"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span></span> · 🪙 320</span>
                 </div>
               </div>
             </section>
@@ -910,18 +913,20 @@
   <dialog class="enemy-popup boss-popup style-01" id="bossEncounterPopup" aria-labelledby="bossPopupTitle">
     <button type="button" class="enemy-popup-close" id="bossPopupCloseBtn" aria-label="Κλείσιμο, προετοιμασία">×</button>
     <h4 id="bossPopupTitle">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</h4>
-    <div class="battle-card-body">
-      <img id="bossPopupImage" loading="lazy" decoding="async" alt="">
+    <p class="battle-rotate-prompt">↻ Γύρισε το κινητό οριζόντια για τη μάχη</p>
+    <div class="battle-card-body battle-landscape">
+      <img class="battle-enemy-img" id="bossPopupImage" loading="lazy" decoding="async" alt="">
       <div class="battle-card-info">
         <p class="battle-card-role" id="bossPopupRole">ΑΡΧΗΓΟΣ</p>
         <p class="battle-card-name" id="bossPopupName"></p>
         <p>Πιθανότητα νίκης: <strong id="bossPopupChance"></strong></p>
-        <p>Καρδιές Link: <strong id="bossPopupHearts"></strong></p>
         <p>Fairies σε μπουκάλια: <strong id="bossPopupFairies"></strong></p>
         <p>Rupees: <strong id="bossPopupRupees"></strong></p>
         <p>Εξοπλισμός: <strong id="bossPopupItems"></strong></p>
         <p id="bossPopupText"></p>
+        <div class="battle-item-chips" id="bossPopupItemChips" aria-label="Ξεκλειδωμένα αντικείμενα μάχης"></div>
       </div>
+      <div class="battle-link-side"><div class="battle-hearts" id="bossPopupHearts" aria-label="Καρδιές Link"></div><img class="battle-link-img" src="./gifs/linkrunningtransparent.gif" alt="Link" loading="lazy"><p class="battle-link-name">LINK</p></div>
     </div>
     <div class="travel-encounter-actions">
       <button type="button" id="bossPopupFightBtn">ΕΠΙΘΕΣΗ (Έτοιμος!)</button>
