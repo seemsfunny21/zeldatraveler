@@ -183,8 +183,11 @@
     master_sword:"Master Sword", tempered_sword:"Tempered Sword", golden_sword:"Golden Sword"
   };
   function hasUnlockedItem(itemId) {
-    const reverse=Object.entries(bossItemAliases).find(([,canonical])=>canonical===itemId)?.[0];
-    return unlockedItemNames.has(itemId) ||
+    const key=String(itemId||"").toLocaleLowerCase("en").replace(/[^a-z0-9]/g,"");
+    if(key==="bottle"&&Number(battleState.bottles||0)>0)return true;
+    const matches=value=>String(value||"").toLocaleLowerCase("en").replace(/[^a-z0-9]/g,"")===key;
+    const reverse=Object.entries(bossItemAliases).find(([,canonical])=>matches(canonical))?.[0];
+    return [...unlockedItemNames].some(matches) ||
       (!!bossItemAliases[itemId] && unlockedItemNames.has(bossItemAliases[itemId])) ||
       (!!reverse && unlockedItemNames.has(reverse));
   }
@@ -210,7 +213,8 @@
     const missing=(item?.requires_items||[]).some(req=>!hasUnlockedItem(req));
     const any=item?.requires_any_items||[];
     const missingAny=any.length&&!any.some(req=>hasUnlockedItem(req));
-    return !missing&&!missingAny&&(!item?.requires_event||hasZeldaStoryEvent(item.requires_event));
+    const excluded=(item?.requires_missing_items||[]).some(req=>hasUnlockedItem(req));
+    return !missing&&!missingAny&&!excluded&&(!item?.requires_event||hasZeldaStoryEvent(item.requires_event));
   }
   function renderSideQuestAction(type,item,checked,disabled=false) {
     const id=String(item.id),key=sideQuestProgressKey(type,id);
@@ -238,14 +242,21 @@
     return String(value||"").endsWith(":pending:"+String(type)+":"+String(id));
   }
   function sideQuestChapterAvailable(type,id) {
-    if(type!=="mission")return true;
-    const owner=(QUESTS||[]).find(quest=>(quest.missions||[]).some(step=>step.id===String(id)&&step.kind==="optional"));
-    if(!owner)return false;
-    const active=Number(QUESTS[activeQuestIndex]?.chapter)||1;
-    if((Number(owner.chapter)||1)>active)return false;
-    const mission=(owner.missions||[]).find(step=>step.id===String(id));
-    const location=String(mission?.location||"").trim();
-    if(location&&(typeof window.ZeldaWorldTravel?.isLocationUnlocked!=="function"||!window.ZeldaWorldTravel.isLocationUnlocked(location)))return false;
+    if(type==="event")return true;
+    if(!["mission","checklist"].includes(type))return false;
+    const item=findSideQuest(type,String(id));
+    if(!item)return false;
+    if(type==="mission"){
+      const owner=(QUESTS||[]).find(quest=>(quest.missions||[]).some(step=>step.id===String(id)&&step.kind==="optional"));
+      if(!owner)return false;
+      const active=Number(QUESTS[activeQuestIndex]?.chapter)||1;
+      if((Number(owner.chapter)||1)>active)return false;
+    }
+    const location=String(item.location||"").trim();
+    if(location){
+      const canonical=typeof normalizeTravelLocation==="function"?normalizeTravelLocation(location):location;
+      if(typeof window.ZeldaWorldTravel?.isLocationUnlocked!=="function"||!window.ZeldaWorldTravel.isLocationUnlocked(canonical))return false;
+    }
     return true;
   }
   function startSideQuest(type,id) {
@@ -302,7 +313,7 @@
       if(found) unlockedItemNames.add(found.id);
       if(QUESTS.some(quest=>(quest.major_items||[]).some(item=>String(item).toLocaleLowerCase("en")===lower))) unlockedItemNames.add(reward);
       if(lower.includes("big key")) unlockedItemNames.add(reward);
-      const itemEvents={"pegasus boots":["pegasus_boots_obtained"],"zora's flippers":["zora_flippers_obtained"],"shovel":["shovel_obtained"],"flute":["flute_obtained"],"magic mirror":["magic_mirror_obtained","old_man_route_completed"],"ether medallion":["ether_medallion_obtained"],"quake medallion":["quake_medallion_obtained"],"ice palace big key":["ice_palace_big_key_obtained"],"turtle rock big key":["turtle_rock_big_key_obtained"],"ganon's tower big key":["ganons_tower_big_key_obtained"]};
+      const itemEvents={"pegasus boots":["pegasus_boots_obtained"],"zora's flippers":["zora_flippers_obtained"],"shovel":["shovel_obtained"],"flute":["flute_obtained"],"magic mirror":["magic_mirror_obtained","old_man_route_completed"],"ether medallion":["ether_medallion_obtained"],"quake medallion":["quake_medallion_obtained"],"silver arrows":["silver_arrows_obtained"],"golden sword":["golden_sword_obtained"],"ice palace big key":["ice_palace_big_key_obtained"],"turtle rock big key":["turtle_rock_big_key_obtained"],"ganon's tower big key":["ganons_tower_big_key_obtained"]};
       (itemEvents[lower]||[]).forEach(eventId=>completedStoryEvents.add(eventId));
       if(lower==="silver arrows"){unlockedItemNames.add("silver_arrows");unlockedItemNames.add("Silver Arrows");}
       if(["master sword","tempered sword","golden sword"].includes(lower)){unlockedItemNames.add(reward);unlockedItemNames.add("sword_upgrade");}
@@ -498,6 +509,8 @@
       });
     }
   }
+
+  window.addEventListener("zelda:travel-config-ready",()=>renderMissions());
 
   // Read-only bridge for advisory UI. It never starts quests or changes game progress.
   window.ZeldaTraveler = window.ZeldaTraveler || {};
