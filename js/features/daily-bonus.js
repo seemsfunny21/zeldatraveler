@@ -99,9 +99,9 @@
     const owned=ownedEquipmentItems();
     const rewards={
       500:"Σκοτεινό μονοπάτι · πάτα για είσοδο",
-      1000:owned.has("Bombs")?"Χωρητικότητα βομβών +5":"Αγόρασε Βόμβες από κατάστημα, π.χ. στην Κακαρίκο",
-      1500:owned.has("Bow")?"Χωρητικότητα βελών +5":"Απόκτησε πρώτα το Τόξο στον εξοπλισμό",
-      2000:"Traveler's Charm · αναβάθμιση"
+      1000:owned.has("Bombs")?"Χωρητικότητα βομβών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Αγόρασε Βόμβες από κατάστημα, π.χ. στην Κακαρίκο",
+      1500:owned.has("Bow")?"Χωρητικότητα βελών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Απόκτησε πρώτα το Τόξο στον εξοπλισμό",
+      2000:"Traveler's Charm · κίνητρο βημάτων (μη canonical)"
     };
     milestones.innerHTML=EXTRA_STEP_THRESHOLDS.map(value=>{
       const claimableDate=Object.entries(dailyAdventureState||{}).filter(([day,item])=>validDate(day)&&day<=date&&item&&Array.isArray(item.extraStepMilestones)&&item.extraStepMilestones.includes(value)&&!(item.extraStepRewardsApplied||[]).includes(value)).map(([day])=>day).sort()[0]||"";

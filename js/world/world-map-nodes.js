@@ -21,11 +21,21 @@
   return DARK_DESTINATIONS.some(name=>window.ZeldaWorldTravel?.isLocationUnlocked?.(name));
  }
  function fogCellOpacity(distance){
+  // User playtest: fog revealed far too much. Only a small radius around
+  // visited/current locations clears; everything else stays near-opaque.
   const d=Number(distance);
-  if(!Number.isFinite(d))return 0.88;
-  if(d<=12)return 0;
-  if(d>=26)return 0.88;
-  return Math.round((d-12)/14*0.88*100)/100;
+  if(!Number.isFinite(d))return 0.97;
+  if(d<=4)return 0;
+  if(d>=9)return 0.97;
+  return Math.round((d-4)/5*0.97*100)/100;
+ }
+ function visitedLocations(){
+  const v=(typeof readStoredArray==="function")?readStoredArray("zeldaTravelerVisitedLocationsV1"):[];return Array.isArray(v)?v.filter(x=>typeof x==="string"):[];
+ }
+ function markVisited(name){
+  if(!name)return;
+  const v=visitedLocations();
+  if(!v.includes(name)){v.push(name);try{localStorage.setItem("zeldaTravelerVisitedLocationsV1",JSON.stringify(v.slice(-80)));}catch(e){}}
  }
  function renderFog(points){
   const root=viewport();
@@ -38,7 +48,7 @@
    fog.setAttribute("aria-hidden","true");
    root.appendChild(fog);
   }
-  const cols=10,rows=8;
+  const cols=20,rows=16;
   let html="";
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
    const cx=(col+0.5)*100/cols,cy=(row+0.5)*100/rows;
@@ -63,7 +73,7 @@
   const img=image();
   if(!img)return;
   const dark=world==="dark";
-  img.src=dark?"./images/darkmap.jpg":"./assets/maps/zelda_map.jpg";
+  img.src=dark?"./images/darkmap_hd.svg":"./assets/maps/zelda_map_hd.svg";
   img.dataset.world=dark?"dark":"light";
   img.alt=dark?"Σκοτεινός χάρτης της Hyrule":"Φωτεινός χάρτης της Hyrule";
   syncMapToggle();
@@ -83,7 +93,14 @@
   const world=activeWorld();
   const current=String(document.getElementById("mapPositionStatus")?.textContent||"");
   const nodes=(data.nodes||[]).filter(node=>node.world===world&&destinationCard(node.name)&&nodeUnlocked(node));
-  renderFog(nodes.map(node=>{
+  // Fog clears only where Link has actually been (plus current location),
+  // not everywhere progression merely unlocked. Real ALttP map artwork and
+  // node positions are unchanged.
+  const currentName=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
+  if(currentName)markVisited(currentName);
+  const visited=new Set(visitedLocations());
+  const fogNodes=nodes.filter(node=>visited.has(node.name)||node.name===currentName);
+  renderFog(fogNodes.map(node=>{
    const [rawX,rawY]=node.point;
    return world==="dark"?[rawX*1.1-5,rawY*1.21-10.5]:[rawX,rawY];
   }));
@@ -98,7 +115,7 @@
    const y=world==="dark"?rawY*1.21-10.5:rawY;
    const selected=card.classList.contains("is-selected");
    const here=card.classList.contains("is-current")||current.includes("τοποθεσία: "+node.name);
-   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+'" data-map-anchor="'+escapeText(node.name)+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="Επιλογή περιοχής '+escapeText(node.label)+'" title="'+escapeText(node.label)+'"><span class="world-map-anchor-gem" aria-hidden="true"></span><span class="world-map-anchor-label">'+escapeText(node.label)+'</span></button>';
+   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+'" data-map-anchor="'+escapeText(node.name)+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="Επιλογή περιοχής '+escapeText(node.label)+'" title="'+escapeText(node.label)+'">'+(here?'<img class="world-map-link-marker" src="./gifs/linkrunningtransparent.gif" alt="" aria-hidden="true" loading="lazy" decoding="async">':'<span class="world-map-anchor-gem" aria-hidden="true"></span>')+'<span class="world-map-anchor-label">'+escapeText(node.label)+'</span></button>';
   }).join("");
  }
  window.ZeldaWorldMapNodes={

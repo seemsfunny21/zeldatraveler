@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261213-story-expansion';
+const CACHE_VERSION = '20261213-final-corrections';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -38,8 +38,8 @@ const SHELL = [
   './data/runtime/world_map_nodes_v1.json',
   './story/a_link_to_the_past.txt',
   './images/start.jpg',
-  './assets/maps/zelda_map.jpg',
-  './images/darkmap.jpg',
+  './assets/maps/zelda_map_hd.svg',
+  './images/darkmap_hd.svg',
   './gifs/linkrunningtransparent.gif',
   './gifs/gannon.gif'
 ];

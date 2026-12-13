@@ -126,7 +126,12 @@
     for(const unlocked of unlockedItemNames)if(tokens.has(inventoryNormalize(unlocked)))return true;
     return item.tokens.some(token=>hasUnlockedItem(token));
   }
-  function inventoryAssetUrl(item){return "./assets/items/"+item.asset;}
+  function inventoryItemSlug(name){return String(name||"").toLocaleLowerCase("en").replace(/['’]/g,"").replace(/×/g,"x").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+  function inventoryAssetUrl(item){
+    // HD pixel-art item portraits (user-approved samples); PNG fallback via onerror.
+    return "./images/items/"+inventoryItemSlug(inventoryDetailKey(item))+".svg";
+  }
+  function inventoryFallbackUrl(item){return "./assets/items/"+item.asset;}
   function inventoryDetailKey(item){
     if(item.id==="Fighter's Sword"){
       for(const key of ["Golden Sword","Tempered Sword","Master Sword"])if(unlockedItemNames.has(key))return key;
@@ -155,7 +160,7 @@
       const unlocked=inventoryItemUnlocked(item);
       const left=(item.x/565*100).toFixed(4),top=(item.y/347*100).toFixed(4);
       const width=(item.w/565*100).toFixed(4),height=(item.h/347*100).toFixed(4);
-      const image=unlocked?'<img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="">':'';
+      const image=unlocked?'<img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+escapeHtml(inventoryFallbackUrl(item))+'\'">':'';
       return '<span class="inventory-art-slot '+(unlocked?'unlocked':'locked')+'" style="left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%">'+image+'</span>';
     }).join("");
   }
@@ -165,7 +170,7 @@
     unlockedItemsStrip.innerHTML='<div class="inventory-item-grid">'+allItems.map(item=>{
       const unlocked=inventoryItemUnlocked(item);
       const detailKey=inventoryDetailKey(item);
-      const icon=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt=""></span>':'<span class="inventory-item-art inventory-item-art-hidden" aria-hidden="true"></span>';
+      const icon=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+escapeHtml(inventoryFallbackUrl(item))+'\'"></span>':'<span class="inventory-item-art inventory-item-art-hidden" aria-hidden="true"></span>';
       const label=unlocked?escapeHtml(item.label):"Άγνωστο αντικείμενο";
       return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(item.label)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+icon+'<span class="inventory-item-name">'+label+'</span><span class="inventory-item-state">'+(unlocked?'ΑΠΟΚΤΗΘΗΚΕ':'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
     }).join("")+'</div>';
@@ -356,7 +361,8 @@
         battleState.heartPieces=Math.max(0,Number(battleState.heartPieces)||0)+1;
         if(battleState.heartPieces>=4) {
           battleState.heartPieces-=4;
-          battleState.hearts=Math.min(20,(Number(battleState.hearts)||3)+1);
+          battleState.maxHearts=Math.min(20,(Number(battleState.maxHearts)||Number(battleState.hearts)||3)+1);
+          battleState.hearts=battleState.maxHearts;
         }
       }
       if(lower.includes("heart container")) {
@@ -365,7 +371,11 @@
         battleState.hearts=battleState.maxHearts;
       }
       if(lower.includes("bottle")) battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
-      if(lower==="fairy"||lower==="fairy bottle") battleState.fairies=Math.min(4,(Number(battleState.fairies)||0)+1);
+      if(lower==="fairy"||lower==="fairy bottle"){
+        const filled=(Number(battleState.fairies)||0)+(Number(battleState.bees)||0)+(Number(battleState.goldenBees)||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0);
+        if((Number(battleState.bottles)||0)>filled)battleState.fairies=Math.min(4,(Number(battleState.fairies)||0)+1);
+        else battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
+      }
       const rupeeMatch=/rupees?\s*(\d+)/i.exec(reward);
       if(rupeeMatch) battleState.rupees=Math.max(0,(Number(battleState.rupees)||0)+Number(rupeeMatch[1]||0));
       const catalog=(QUEST_DATA.inventory_catalog||[]);
@@ -580,10 +590,10 @@
         }).join("")+'</details>';
     }).join("");
     const checklistGroups=(QUEST_DATA.optional_checklist||[]).map(group=>{
-      const items=group.items||[],done=items.filter(item=>completedOptionalSteps.has(item.id)).length;
+      const items=group.items||[],done=items.filter(item=>completedOptionalSteps.has(item.id)||((item.requires_missing_items||[]).some(r=>hasUnlockedItem(r)))).length;
       return '<details class="sidequest-category-frame"><summary><span>'+escapeHtml(group.name||group.id)+'</span><small>'+done+'/'+items.length+'</small></summary>'+
         items.map(item=>{
-          const complete=completedOptionalSteps.has(item.id),plan=getSideQuestTravelPlan(item);
+          const complete=completedOptionalSteps.has(item.id)||((item.requires_missing_items||[]).some(r=>hasUnlockedItem(r))),plan=getSideQuestTravelPlan(item);
           return '<article class="sidequest-card"><div class="sidequest-card-head"><strong>'+escapeHtml(item.name||item.title||item.id)+'</strong><span>'+escapeHtml(item.location||"")+'</span></div>'+
             '<p>'+escapeHtml(item.details||item.objective||"")+'</p>'+
             (item.requires_items?.length?'<small class="sidequest-requirements">ΑΠΑΙΤΟΥΝΤΑΙ: '+item.requires_items.map(escapeHtml).join(" · ")+'</small>':"")+

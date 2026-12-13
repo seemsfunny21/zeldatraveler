@@ -43,4 +43,9 @@ and pull request to `main` (`.github/workflows/validate.yml`).
 This is an unofficial, non-commercial fan project. It is not affiliated
 with, endorsed by, or connected to Nintendo. *The Legend of Zelda* and
 *A Link to the Past* are trademarks of Nintendo. No license has been chosen
-for this repository yet.
+for this repository yet; until the owner decides, all rights are reserved.
+Game artwork, names and maps evoke Nintendo properties and are included for
+personal, non-commercial fan use only — do not redistribute commercially.
+License options for the owner to consider for original code/text only:
+MIT (permissive) or CC BY-NC-SA 4.0 (non-commercial share-alike); neither
+would license Nintendo assets.

@@ -270,7 +270,7 @@ test('story item rewards follow their correct dungeon chapters', () => {
   assert.match(book,/Ενότητα 11\.3: Το Κλειδωμένο Μεγάλο Σεντούκι/);
   assert.match(book,/Ενότητα 12\.3: Το Κλειδωμένο Μεγάλο Σεντούκι/);
   assert.match(engine,/"13\.5":\["Crystal 7"/);
-  assert.match(engine,/"14\.5":\["The End"/);
+  assert.match(engine,/"14\.5":\["Rupees 100","The End"/);
 });
 
 test('story advancement cannot bypass steps, pending choices, bosses or recovery', () => {
@@ -431,7 +431,7 @@ test('the seventh crystal frees the seventh maiden; Zelda remains in the opening
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Red Mail'));
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Golden Sword'));
   const engine=read('js/core/story-engine.js');
-  assert.match(engine,/"13\.5":\["Crystal 7","Heart Container","Seventh Maiden rescued"\]/);
+  assert.match(engine,/"13\.5":\["Crystal 7","Heart Container","Seventh Maiden rescued","Rupees 100"\]/);
   assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.completion_events\)/);
 });
 
@@ -1093,7 +1093,7 @@ test('optional missions respect their destination unlock rules', () => {
   assert.match(quests, /sideQuestRequirementsMet\(item\)&&sideQuestChapterAvailable\(type,id\)/);
   assert.match(quests, /isLocationUnlocked\(canonical\)/);
   assert.match(travel, /isLocationUnlocked\(location\)/);
-  assert.equal(config.world_location_unlocks['Lost Woods'].chapter, 5);
+  assert.equal(config.world_location_unlocks['Lost Woods'].completedChapter, 1, 'Lost Woods accessible after Sanctuary rescue');
   assert.equal(config.world_location_unlocks["Zora's Domain"].chapter, 2);
 });
 
@@ -1142,8 +1142,8 @@ test('all story side-quest choices use explicit locations, rewards and item prer
     '"3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]}',
     '"4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Magic Mirror"]}',
     '"7.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]}',
-    '"6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]}',
-    '"10.1:2":{location:"Village of Outcasts",rewards:[]}',
+    '"6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:["Rupees 50"]}',
+    '"10.1:2":{location:"Village of Outcasts",rewards:["Rupees 50"]}',
     '"12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"]',
     '"13.1:2":{location:"Dark World",requires_event:"agahnim_first_defeated",requires_missing_items:["Quake Medallion"]',
     '"14.3:1":{location:"Dark World",requires_items:["Bow","Super Bomb"]',
@@ -1923,7 +1923,7 @@ test('Ice Lake Side Quest does not promise an unconfigured reward and keeps the 
   const heart=findById(data,'heart_13');
   assert.match(story,/Ερεύνησε τις παγωμένες όχθες του νησιού πριν από την είσοδο στο παλάτι \(Side Quest\)/);
   assert.doesNotMatch(story,/Ερεύνησε τις παγωμένες όχθες του νησιού για κρυμμένες ρουπίες ή αντικείμενα/);
-  assert.match(engine,/"11\.1:2":\{location:"Ice Lake",rewards:\[\]\}/);
+  assert.match(engine,/"11\.1:2":\{location:"Ice Lake",rewards:\["Rupees 50"\]\}/);
   assert.equal(heart.reward,'Piece of Heart');
   assert.deepEqual(heart.requires_items,['Magic Mirror']);
 });

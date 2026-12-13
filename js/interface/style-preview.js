@@ -164,3 +164,62 @@
     init();
   }
 })();
+
+/* Save export/import: player progress only, never credentials/tokens.
+   Import validates shape, keeps a pre-import backup, then reloads. */
+(() => {
+  "use strict";
+  const exportBtn=document.getElementById("zeldaExportSaveBtn");
+  const importBtn=document.getElementById("zeldaImportSaveBtn");
+  const fileInput=document.getElementById("zeldaImportSaveFile");
+  const text=document.getElementById("zeldaSaveTransferText");
+  const status=document.getElementById("zeldaSaveTransferStatus");
+  if(!exportBtn||!importBtn||!text)return;
+  const FORBIDDEN=/token|credential|password|pin/i;
+  const allowedKey=key=>typeof key==="string"&&key.startsWith("zeldaTraveler")&&!FORBIDDEN.test(key);
+  function collect(){
+    const data={};
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(allowedKey(key))data[key]=localStorage.getItem(key);
+    }
+    return {app:"zelda-traveler-save",version:1,exportedAt:new Date().toISOString(),data};
+  }
+  function say(msg){if(status)status.textContent=msg;}
+  exportBtn.addEventListener("click",()=>{
+    const payload=JSON.stringify(collect());
+    text.value=payload;
+    try{
+      const blob=new Blob([payload],{type:"application/json"});
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="zelda-traveler-save.json";
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    }catch(e){/* WebView may block downloads; textarea copy still works. */}
+    say("Η πρόοδος εξήχθη. Κράτα το αρχείο ή αντίγραψε το κείμενο σε ασφαλές μέρος.");
+  });
+  function importPayload(raw){
+    let parsed;
+    try{parsed=JSON.parse(String(raw||""));}catch(e){say("Το αντίγραφο δεν είναι έγκυρο. Η πρόοδός σου δεν άλλαξε.");return;}
+    if(!parsed||parsed.app!=="zelda-traveler-save"||!parsed.data||typeof parsed.data!=="object"||Array.isArray(parsed.data)){
+      say("Το αντίγραφο δεν αναγνωρίζεται. Η πρόοδός σου δεν άλλαξε.");return;
+    }
+    const entries=Object.entries(parsed.data).filter(([k,v])=>allowedKey(k)&&typeof v==="string"&&v.length<2000000);
+    if(!entries.length){say("Το αντίγραφο είναι άδειο. Η πρόοδός σου δεν άλλαξε.");return;}
+    try{localStorage.setItem("zeldaTravelerPreImportBackupV1",JSON.stringify(collect()));}catch(e){}
+    entries.forEach(([k,v])=>{try{localStorage.setItem(k,v);}catch(e){}});
+    say("Η πρόοδος εισήχθη. Το παιχνίδι φορτώνει ξανά…");
+    setTimeout(()=>location.reload(),600);
+  }
+  importBtn.addEventListener("click",()=>{
+    if(text.value.trim()){importPayload(text.value);return;}
+    if(fileInput)fileInput.click();
+  });
+  if(fileInput)fileInput.addEventListener("change",()=>{
+    const file=fileInput.files&&fileInput.files[0];
+    if(!file)return;
+    file.text().then(importPayload).catch(()=>say("Δεν διαβάστηκε το αρχείο. Η πρόοδός σου δεν άλλαξε."));
+  });
+  window.ZeldaSaveTransfer={collect,importPayload,allowedKey};
+})();

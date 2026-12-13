@@ -78,10 +78,10 @@ try {
   }
   const swordCard = inventoryAuditPage.locator('.inventory-item-card').filter({ hasText: /^Sword/ });
   const shieldCard = inventoryAuditPage.locator('.inventory-item-card').filter({ hasText: /^Shield/ });
-  assert.equal(await swordCard.locator('img').getAttribute('src'), './assets/items/40_sword.png', 'the sword slot uses the sword artwork');
-  assert.equal(await shieldCard.locator('img').getAttribute('src'), './assets/items/41_shield.png', 'the shield slot uses the shield artwork');
+  assert.equal(await swordCard.locator('img').getAttribute('src'), './images/items/fighters-sword.svg', 'the sword slot uses the sword artwork');
+  assert.equal(await shieldCard.locator('img').getAttribute('src'), './images/items/fighters-shield.svg', 'the shield slot uses the shield artwork');
   const tunicCard = inventoryAuditPage.locator('.inventory-item-card').filter({ hasText: /^Tunic/ });
-  assert.equal(await tunicCard.locator('img').getAttribute('src'), './assets/items/39_green_tunic.png', 'the green tunic slot uses the green tunic artwork');
+  assert.equal(await tunicCard.locator('img').getAttribute('src'), './images/items/blue-mail.svg', 'the green tunic slot uses the green tunic artwork');
   for (const [key, expectedTitle, expectedText] of [
     ["Fighter's Sword", 'Σπαθί του Μαχητή', 'πρώτο σπαθί'],
     ["Fighter's Shield", 'Ασπίδα του Μαχητή', 'βασική ασπίδα'],

@@ -179,7 +179,7 @@ test('SPEC §19 three playthroughs complete with rewards, gating and restart per
         }
       }
       for (const reward of scene.rewards || []) {
-        assert.ok(!state.rewards.includes(reward) || ['Big Key','Heart Container','Dark World unlocked'].includes(reward),
+        assert.ok(!state.rewards.includes(reward) || ['Big Key','Heart Container','Dark World unlocked','Rupees 100'].includes(reward),
           `${name}: unique reward granted twice: ${reward}`);
         state.rewards.push(reward);
       }

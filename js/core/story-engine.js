@@ -42,7 +42,7 @@
     const darkWorld=!retryAtHome&&(worldTravelState?.isFreeRoam?(darkWorldLocations.includes(worldTravelState.location)||(worldTravelState.location==="Death Mountain"&&chapter>=7)):chapter>=7);
     const mapImage=document.getElementById("worldMapImage");
     if(mapImage){
-      const nextSrc=darkWorld?"./images/darkmap.jpg":"./assets/maps/zelda_map.jpg";
+      const nextSrc=darkWorld?"./images/darkmap_hd.svg":"./assets/maps/zelda_map_hd.svg";
       if(!mapImage.getAttribute("src")?.endsWith(nextSrc.split("/").pop())) mapImage.src=nextSrc;
       mapImage.dataset.world=darkWorld?"dark":"light";
       mapImage.alt=darkWorld?"Σκοτεινός χάρτης της Hyrule":"Φωτεινός χάρτης της Hyrule";
@@ -457,6 +457,11 @@
         if(item.penalty>0 && !hasUnlockedItem(item.id)) chance-=item.penalty;
       });
     }
+    // P1: sword/mail/shield/cape tiers have mechanical battle value.
+    if(hasUnlockedItem("Golden Sword"))chance+=6;else if(hasUnlockedItem("Tempered Sword"))chance+=4;else if(hasUnlockedItem("Master Sword"))chance+=2;
+    if(hasUnlockedItem("Red Mail"))chance+=4;else if(hasUnlockedItem("Blue Mail"))chance+=2;
+    if(hasUnlockedItem("Mirror Shield"))chance+=2;else if(hasUnlockedItem("Red Shield"))chance+=1;
+    if(hasUnlockedItem("Magic Cape"))chance+=2;
     if(useFairy && battleState.fairies>0) chance+=(rules.fairy_bonus_points_each||5);
     return Math.max(rules.minimum_probability||10,Math.min(rules.maximum_probability||95,Math.round(chance)));
   }
@@ -532,6 +537,22 @@
     } else {
       message.classList.remove("visible");
     }
+    // Boss encounter pop-up (style01 boss card): shown once per boss per
+    // session when the fight is ready; closing keeps all progress.
+    const popup=document.getElementById("bossEncounterPopup");
+    if(popup&&canFight&&popup.dataset.shownFor!==boss.id&&!popup.open){
+      popup.dataset.shownFor=boss.id;
+      document.getElementById("bossPopupTitle").textContent="ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ · "+boss.name;
+      const pimg=document.getElementById("bossPopupImage");
+      pimg.alt=boss.name;pimg.onerror=()=>{pimg.hidden=true;};pimg.hidden=false;
+      pimg.src=boss.image.replace("../","./");
+      document.getElementById("bossPopupName").textContent=boss.name;
+      document.getElementById("bossPopupChance").textContent=chance+"%";
+      document.getElementById("bossPopupHearts").textContent=battleState.hearts+" / "+boss.heart_target;
+      document.getElementById("bossPopupFairies").textContent=battleState.fairies;
+      document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Επίθεση τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
+      try{popup.showModal();}catch(e){}
+    }
     document.getElementById("bossFairyMinus").disabled=true;
     document.getElementById("bossFairyPlus").disabled=true;
   }
@@ -542,6 +563,8 @@
   // Hearts and fairies are earned in the adventure; the boss panel only
   // displays them (no free +/- editing that would bypass progression).
   document.getElementById("bossUseFairy").addEventListener("change",renderBossPanel);
+  ["bossPopupCloseBtn","bossPopupPrepBtn"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>document.getElementById("bossEncounterPopup")?.close()));
+  document.getElementById("bossPopupFightBtn")?.addEventListener("click",()=>{document.getElementById("bossEncounterPopup")?.close();document.querySelector('.nav-btn[data-tab="missions"]')?.click();document.getElementById("bossFightBtn")?.focus();});
   // Boss equipment is read-only here. Items are earned through completed story or side quests.
   document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
     battleState.deferred=true;saveBattleState();
@@ -619,7 +642,7 @@
   // Keep the source book untouched, but omit game-stat explanations from the
   // player-facing story. Pickups and rewards remain available in the inventory.
   function cleanStoryHeading(sourceTitle){
-    let title=String(sourceTitle||"").trim().replace(/^Ενότητα\s+\d+\.\d+:\s*/i,"");
+    let title=String(sourceTitle||"").trim().replace(/^Ενότητα\s+\d+\.\d+:\s*/i,"").replace(/\d+\.\d+\s*$/,"").trim();
     title=title
       .replace(/^Τα\s+\d+\s+Βήματα\s+για\s+το\s+Αντικείμενο\s*\((.+)\)$/i,"$1")
       .replace(/^Τα\s+\d+\s+Βήματα\s+για\s+το\s+Μεγάλο\s+Κλειδί$/i,"Το Μεγάλο Κλειδί")
@@ -721,30 +744,30 @@
     const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["blind"],11:["kholdstare"],12:["vitreous"],13:["trinexx"],14:["agahnim_2","ganon"]};
     const rewardsBySection={
       "1.1":["Lamp"],"1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.6":["Big Key","Zelda rescued"],
-      "2.4":["Big Key","Bow"],"2.5":["Pendant of Courage","Heart Container"],
-      "3.1":["Book of Mudora"],"3.4":["Big Key","Power Glove"],"3.5":["Pendant of Power","Heart Container"],
-      "4.4":["Big Key","Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container"],
+      "2.4":["Big Key","Bow"],"2.5":["Pendant of Courage","Heart Container","Rupees 100"],
+      "3.1":["Book of Mudora"],"3.4":["Big Key","Power Glove"],"3.5":["Pendant of Power","Heart Container","Rupees 100"],
+      "4.4":["Big Key","Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container","Rupees 100"],
       "5.3":["Master Sword"],"5.5":["Dark World unlocked"],"6.5":["Dark World unlocked"],
-      "7.4":["Big Key","Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.4":["Big Key","Hookshot"],"8.5":["Crystal 2","Heart Container"],
-      "9.4":["Big Key","Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.4":["Big Key","Titan's Mitt"],"10.5":["Crystal 4","Heart Container"],
-      "11.4":["Ice Palace Big Key","Blue Mail"],"11.5":["Crystal 5","Heart Container"],"12.4":["Big Key","Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
-      "13.4":["Turtle Rock Big Key","Mirror Shield"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.4":["Ganon's Tower Big Key","Red Mail"],"14.5":["The End"]
+      "7.4":["Big Key","Magic Hammer"],"7.5":["Crystal 1","Heart Container","Rupees 100"],"8.4":["Big Key","Hookshot"],"8.5":["Crystal 2","Heart Container","Rupees 100"],
+      "9.4":["Big Key","Fire Rod"],"9.5":["Crystal 3","Heart Container","Rupees 100"],"10.4":["Big Key","Titan's Mitt"],"10.5":["Crystal 4","Heart Container","Rupees 100"],
+      "11.4":["Ice Palace Big Key","Blue Mail"],"11.5":["Crystal 5","Heart Container","Rupees 100"],"12.4":["Big Key","Cane of Somaria"],"12.5":["Crystal 6","Heart Container","Rupees 100"],
+      "13.4":["Turtle Rock Big Key","Mirror Shield"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued","Rupees 100"],"14.4":["Ganon's Tower Big Key","Red Mail"],"14.5":["Rupees 100","The End"]
     };
     const sideQuestDefinitions={
-      "1.2:2":{location:"Hyrule Castle",rewards:[]},
+      "1.2:2":{location:"Hyrule Castle",rewards:["Rupees 50"]},
       "1.6:2":{location:"Kakariko Village",rewards:["Fairy"]},
       "2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]},
       "2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]},
-      "3.1:2":{location:"Desert of Mystery",rewards:[]},
+      "3.1:2":{location:"Desert of Mystery",rewards:["Rupees 50"]},
       "3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
       "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Magic Mirror"]},
       "7.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]},
       "5.4:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
-      "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]},
-      "8.1:2":{location:"Great Swamp",rewards:[]},
-      "10.1:2":{location:"Village of Outcasts",rewards:[]},
-      "9.1:2":{location:"Skull Woods",rewards:[]},
-      "11.1:2":{location:"Ice Lake",rewards:[]},
+      "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:["Rupees 50"]},
+      "8.1:2":{location:"Great Swamp",rewards:["Rupees 50"]},
+      "10.1:2":{location:"Village of Outcasts",rewards:["Rupees 50"]},
+      "9.1:2":{location:"Skull Woods",rewards:["Rupees 50"]},
+      "11.1:2":{location:"Ice Lake",rewards:["Rupees 50"]},
       "12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"],requires_missing_items:["Ether Medallion"],event_ids:["ether_medallion_obtained"],completes_checklist_ids:["medallion_ether"],rewards:["Ether Medallion"]},
       "13.1:2":{location:"Dark World",requires_event:"agahnim_first_defeated",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],completes_checklist_ids:["medallion_quake"],rewards:["Quake Medallion"]},
       "14.3:1":{location:"Dark World",requires_items:["Bow","Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],completes_checklist_ids:["upgrade_silver_arrows"],rewards:["Silver Arrows"]},
@@ -898,6 +921,14 @@
       if(chapter===8&&chapterQuest){
         chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
         if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_zora_flippers"))chapterQuest.missions.push({id:"story_sidequest_zora_flippers",kind:"optional",title:"Το Zora\u2019s Domain και οι Zora\u2019s Flippers",location:"Zora's Domain",story:"Ο Link επισκέπτεται τον King Zora και αποκτά τα πτερύγια που του επιτρέπουν να διασχίζει τα βαθιά νερά.",route:"Ταξίδεψε στο Zora\u2019s Domain, βρες τον King Zora και προμηθεύσου τα Zora\u2019s Flippers.",completion:"Τα Zora\u2019s Flippers προστέθηκαν στο inventory.",rewards:["Zora's Flippers"],requires_missing_items:["Zora's Flippers"],step_target:2000 /* SPEC §5 side-quest budget */,event_ids:["zora_flippers_obtained"],completes_checklist_ids:["item_flippers"]});
+      }
+      if(chapter===7&&chapterQuest){
+        chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
+        if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_bombos_medallion"))chapterQuest.missions.push({id:"story_sidequest_bombos_medallion",kind:"optional",title:"Το Μενταγιόν Bombos στο πλάτωμα της ερήμου",location:"Desert of Mystery",story:"Από τον Σκοτεινό Κόσμο, με τον Μαγικό Καθρέφτη, ο Link φτάνει στο απομονωμένο πλάτωμα πάνω από την έρημο και διαβάζει την επιγραφή με το Βιβλίο του Μούντορ και το Master Sword.",route:"Ταξίδεψε στον Σκοτεινό Κόσμο απέναντι από τον Βάλτο, χρησιμοποίησε τον Μαγικό Καθρέφτη και διάβασε την επιγραφή Bombos.",completion:"Το Μενταγιόν Bombos προστέθηκε στο inventory.",rewards:["Bombos Medallion"],requires_items:["Book of Mudora","Master Sword","Magic Mirror"],requires_missing_items:["Bombos Medallion"],step_target:2000,event_ids:["bombos_medallion_obtained"],completes_checklist_ids:["medallion_bombos"]});
+      }
+      if(chapter===11&&chapterQuest){
+        chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
+        if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_ice_rod"))chapterQuest.missions.push({id:"story_sidequest_ice_rod",kind:"optional",title:"Ο Παγωμένος Ράβδος στη σπηλιά της Λίμνης Χαϊρούλ",location:"Lake Hylia",story:"Ανατολικά της Λίμνης Χαϊρούλ, ένας ραγισμένος τοίχος σπηλιάς κρύβει το σεντούκι με τον Παγωμένο Ράβδο, απαραίτητο απέναντι στον Τράινεξ.",route:"Ταξίδεψε στη σπηλιά ανατολικά της Λίμνης Χαϊρούλ, σπάσε τον ραγισμένο τοίχο με βόμβα και άνοιξε το σεντούκι.",completion:"Ο Παγωμένος Ράβδος προστέθηκε στο inventory.",rewards:["Ice Rod"],requires_items:["Bombs"],requires_missing_items:["Ice Rod"],step_target:2000,event_ids:["ice_rod_obtained"],completes_checklist_ids:["item_ice_rod"]});
       }
       chapters.push({chapter,title:chapterTitles[chapter]||("ΚΕΦΑΛΑΙΟ "+chapter),scenes});
     }

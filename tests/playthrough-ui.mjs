@@ -42,10 +42,12 @@ try {
 
 
   async function closeOverlays() {
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 10; i++) {
       const close = page.locator('.zt-first-visit-close');
       if (await close.isVisible().catch(() => false)) { await close.click(); await page.waitForTimeout(60); continue; }
       const reminder = page.locator('#sideQuestReminderLater');
+      const closedPopup = await page.evaluate(() => { let c=false; for (const id of ['bossEncounterPopup','travelEncounterCard']) { const d=document.getElementById(id); if (d && d.open) { d.close(); if(id==='travelEncounterCard'){d.dataset.dismissed='1';d.hidden=true;} c=true; } } return c; }).catch(() => false);
+      if (closedPopup) { await page.waitForTimeout(60); continue; }
       if (await reminder.isVisible().catch(() => false)) { await reminder.click(); await page.waitForTimeout(60); continue; }
       break;
     }
@@ -211,11 +213,11 @@ try {
       await page.evaluate(() => renderStoryScene());
       continue;
     }
-    if (state.fight) { bosses++; await clickTab('missions'); await page.locator('#bossFightBtn').click({ timeout: 8000 }); await clickTab('chronicle'); continue; }
+    if (state.fight) { bosses++; await clickTab('missions'); await closeOverlays(); await page.locator('#bossFightBtn').click({ timeout: 8000 }); await clickTab('chronicle'); continue; }
     if (state.choices > 0) {
       const idx = route === 'second' ? state.choices - 1 : route === 'alternate' ? sections % state.choices : 0;
       await closeOverlays();
-      try { await page.locator('#tab-chronicle #storyChoicesPanel .story-choice-btn:not(:disabled)').nth(idx).click({ timeout: 8000 }); }
+      try { await closeOverlays(); await page.locator('#tab-chronicle #storyChoicesPanel .story-choice-btn:not(:disabled)').nth(idx).click({ timeout: 8000 }); }
       catch (e) {
         const diag = await page.evaluate(() => {
           const b = document.querySelector('#tab-chronicle #storyChoicesPanel .story-choice-btn:not(:disabled)');
