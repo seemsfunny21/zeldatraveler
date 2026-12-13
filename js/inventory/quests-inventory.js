@@ -287,8 +287,14 @@
     const currentStoryScene=STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
     if(currentStoryScene?.id){
       const previousChoice=String(storyChoiceSelections[currentStoryScene.id]||"");
-      const boundChoice=bindPendingStoryChoiceToSideQuest(previousChoice,type,id);
-      if(boundChoice!==previousChoice){storyChoiceSelections[currentStoryScene.id]=boundChoice;localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));}
+      const pendingChoiceId=previousChoice.split(":")[0];
+      const pendingChoice=(currentStoryScene.choices||[]).find(choice=>String(choice.id)===pendingChoiceId);
+      const exactPendingChoice=previousChoice===pendingChoiceId+":pending";
+      const exactSideQuest=pendingChoice?.requires_side_quest===true&&String(pendingChoice.side_quest_id||"")===String(id);
+      if(exactPendingChoice&&exactSideQuest){
+        const boundChoice=bindPendingStoryChoiceToSideQuest(previousChoice,type,id);
+        if(boundChoice!==previousChoice){storyChoiceSelections[currentStoryScene.id]=boundChoice;localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));}
+      }
     }
     localStorage.setItem("zeldaTravelerActiveSideQuestId",activeSideQuestId);
     localStorage.setItem("zeldaTravelerActiveSideQuestType",activeSideQuestType);
@@ -362,10 +368,9 @@
   }
   function recordChecklistStoryEvents(item) {
     if (!item || typeof item !== "object") return;
-    if (typeof item.completes_event==="string"&&item.completes_event.trim()) completedStoryEvents.add(item.completes_event.trim());
-    for (const eventId of [...(Array.isArray(item.event_ids) ? item.event_ids : []), ...(Array.isArray(item.events) ? item.events : [])]) {
-      if (typeof eventId === "string" && eventId.trim()) completedStoryEvents.add(eventId);
-    }
+    const eventIds=[...(Array.isArray(item.event_ids)?item.event_ids:[]),...(Array.isArray(item.events)?item.events:[])];
+    if(typeof item.completes_event==="string")eventIds.push(item.completes_event);
+    [...new Set(eventIds.filter(eventId=>typeof eventId==="string").map(eventId=>eventId.trim()).filter(eventId=>eventId&&eventId.length<=180))].forEach(eventId=>completedStoryEvents.add(eventId));
   }
 
   function completeActiveSideQuest() {
@@ -384,7 +389,7 @@
       grantZeldaRewards(item.rewards||[]);
       const missionEvents=[...(Array.isArray(item.event_ids)?item.event_ids:[]),...(Array.isArray(item.events)?item.events:[])];
       if(typeof item.completes_event==="string")missionEvents.push(item.completes_event);
-      missionEvents.filter(eventId=>typeof eventId==="string"&&eventId.trim()).forEach(eventId=>completedStoryEvents.add(eventId.trim()));
+      [...new Set(missionEvents.filter(eventId=>typeof eventId==="string").map(eventId=>eventId.trim()).filter(eventId=>eventId&&eventId.length<=180))].forEach(eventId=>completedStoryEvents.add(eventId));
       localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
     } else if(type==="checklist") {
       completedOptionalSteps.add(id);
