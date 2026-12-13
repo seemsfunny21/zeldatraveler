@@ -11,7 +11,7 @@ const exists = file => fs.existsSync(path.join(root, file));
 test('SPEC §16.4 offline: service worker precaches the full shell under the unified version', () => {
   const sw = read('sw.js');
   const html = read('index.html');
-  assert.match(sw, /CACHE_VERSION = '20261213-story-expansion'/);
+  assert.match(sw, /CACHE_VERSION = '20261213-final-corrections'/);
   assert.match(sw, /zelda-traveler-/);
   // Every css/js asset referenced by index.html is in the precache list.
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"?]+)/g)].map(m => m[1]);
@@ -22,7 +22,7 @@ test('SPEC §16.4 offline: service worker precaches the full shell under the uni
     './data/runtime/battle_system_v1.json', './data/runtime/quest_index_v2.json',
     './data/runtime/shop_catalog_v1.json', './data/runtime/travel_encounters_v1.json',
     './data/runtime/world_map_nodes_v1.json', './story/a_link_to_the_past.txt',
-    './images/start.jpg', './assets/maps/zelda_map.jpg', './images/darkmap.jpg',
+    './images/start.jpg', './assets/maps/zelda_map_hd.svg', './images/darkmap_hd.svg',
     './gifs/linkrunningtransparent.gif', './gifs/gannon.gif'
   ]) {
     assert.ok(sw.includes("'" + asset + "'"), 'precached: ' + asset);

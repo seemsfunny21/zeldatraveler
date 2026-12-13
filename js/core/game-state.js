@@ -192,6 +192,7 @@
       ["zora_flippers_obtained",["Zora's Flippers","Zora Flippers"],["item_flippers"]],
       ["ether_medallion_obtained",["Ether Medallion"],["medallion_ether"]],
       ["quake_medallion_obtained",["Quake Medallion"],["medallion_quake"]],
+      ["bombos_medallion_obtained",["Bombos Medallion"],["medallion_bombos"]],
       ["ice_rod_obtained",["Ice Rod"],["item_ice_rod"]],
       ["shovel_obtained",["Shovel"],["item_shovel"]],
       ["flute_obtained",["Flute"],["quest_flute_boy"]],

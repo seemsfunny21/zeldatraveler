@@ -42,7 +42,7 @@
     const darkWorld=!retryAtHome&&(worldTravelState?.isFreeRoam?(darkWorldLocations.includes(worldTravelState.location)||(worldTravelState.location==="Death Mountain"&&chapter>=7)):chapter>=7);
     const mapImage=document.getElementById("worldMapImage");
     if(mapImage){
-      const nextSrc=darkWorld?"./images/darkmap.jpg":"./assets/maps/zelda_map.jpg";
+      const nextSrc=darkWorld?"./images/darkmap_hd.svg":"./assets/maps/zelda_map_hd.svg";
       if(!mapImage.getAttribute("src")?.endsWith(nextSrc.split("/").pop())) mapImage.src=nextSrc;
       mapImage.dataset.world=darkWorld?"dark":"light";
       mapImage.alt=darkWorld?"Σκοτεινός χάρτης της Hyrule":"Φωτεινός χάρτης της Hyrule";
@@ -532,6 +532,22 @@
     } else {
       message.classList.remove("visible");
     }
+    // Boss encounter pop-up (style01 boss card): shown once per boss per
+    // session when the fight is ready; closing keeps all progress.
+    const popup=document.getElementById("bossEncounterPopup");
+    if(popup&&canFight&&popup.dataset.shownFor!==boss.id&&!popup.open){
+      popup.dataset.shownFor=boss.id;
+      document.getElementById("bossPopupTitle").textContent="ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ · "+boss.name;
+      const pimg=document.getElementById("bossPopupImage");
+      pimg.alt=boss.name;pimg.onerror=()=>{pimg.hidden=true;};pimg.hidden=false;
+      pimg.src=boss.image.replace("../","./");
+      document.getElementById("bossPopupName").textContent=boss.name;
+      document.getElementById("bossPopupChance").textContent=chance+"%";
+      document.getElementById("bossPopupHearts").textContent=battleState.hearts+" / "+boss.heart_target;
+      document.getElementById("bossPopupFairies").textContent=battleState.fairies;
+      document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Επίθεση τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
+      try{popup.showModal();}catch(e){}
+    }
     document.getElementById("bossFairyMinus").disabled=true;
     document.getElementById("bossFairyPlus").disabled=true;
   }
@@ -542,6 +558,8 @@
   // Hearts and fairies are earned in the adventure; the boss panel only
   // displays them (no free +/- editing that would bypass progression).
   document.getElementById("bossUseFairy").addEventListener("change",renderBossPanel);
+  ["bossPopupCloseBtn","bossPopupPrepBtn"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>document.getElementById("bossEncounterPopup")?.close()));
+  document.getElementById("bossPopupFightBtn")?.addEventListener("click",()=>{document.getElementById("bossEncounterPopup")?.close();document.querySelector('.nav-btn[data-tab="missions"]')?.click();document.getElementById("bossFightBtn")?.focus();});
   // Boss equipment is read-only here. Items are earned through completed story or side quests.
   document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
     battleState.deferred=true;saveBattleState();
@@ -898,6 +916,14 @@
       if(chapter===8&&chapterQuest){
         chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
         if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_zora_flippers"))chapterQuest.missions.push({id:"story_sidequest_zora_flippers",kind:"optional",title:"Το Zora\u2019s Domain και οι Zora\u2019s Flippers",location:"Zora's Domain",story:"Ο Link επισκέπτεται τον King Zora και αποκτά τα πτερύγια που του επιτρέπουν να διασχίζει τα βαθιά νερά.",route:"Ταξίδεψε στο Zora\u2019s Domain, βρες τον King Zora και προμηθεύσου τα Zora\u2019s Flippers.",completion:"Τα Zora\u2019s Flippers προστέθηκαν στο inventory.",rewards:["Zora's Flippers"],requires_missing_items:["Zora's Flippers"],step_target:2000 /* SPEC §5 side-quest budget */,event_ids:["zora_flippers_obtained"],completes_checklist_ids:["item_flippers"]});
+      }
+      if(chapter===7&&chapterQuest){
+        chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
+        if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_bombos_medallion"))chapterQuest.missions.push({id:"story_sidequest_bombos_medallion",kind:"optional",title:"Το Μενταγιόν Bombos στο πλάτωμα της ερήμου",location:"Desert of Mystery",story:"Από τον Σκοτεινό Κόσμο, με τον Μαγικό Καθρέφτη, ο Link φτάνει στο απομονωμένο πλάτωμα πάνω από την έρημο και διαβάζει την επιγραφή με το Βιβλίο του Μούντορ και το Master Sword.",route:"Ταξίδεψε στον Σκοτεινό Κόσμο απέναντι από τον Βάλτο, χρησιμοποίησε τον Μαγικό Καθρέφτη και διάβασε την επιγραφή Bombos.",completion:"Το Μενταγιόν Bombos προστέθηκε στο inventory.",rewards:["Bombos Medallion"],requires_items:["Book of Mudora","Master Sword","Magic Mirror"],requires_missing_items:["Bombos Medallion"],step_target:2000,event_ids:["bombos_medallion_obtained"],completes_checklist_ids:["medallion_bombos"]});
+      }
+      if(chapter===11&&chapterQuest){
+        chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
+        if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_ice_rod"))chapterQuest.missions.push({id:"story_sidequest_ice_rod",kind:"optional",title:"Ο Παγωμένος Ράβδος στη σπηλιά της Λίμνης Χαϊρούλ",location:"Lake Hylia",story:"Ανατολικά της Λίμνης Χαϊρούλ, ένας ραγισμένος τοίχος σπηλιάς κρύβει το σεντούκι με τον Παγωμένο Ράβδο, απαραίτητο απέναντι στον Τράινεξ.",route:"Ταξίδεψε στη σπηλιά ανατολικά της Λίμνης Χαϊρούλ, σπάσε τον ραγισμένο τοίχο με βόμβα και άνοιξε το σεντούκι.",completion:"Ο Παγωμένος Ράβδος προστέθηκε στο inventory.",rewards:["Ice Rod"],requires_items:["Bombs"],requires_missing_items:["Ice Rod"],step_target:2000,event_ids:["ice_rod_obtained"],completes_checklist_ids:["item_ice_rod"]});
       }
       chapters.push({chapter,title:chapterTitles[chapter]||("ΚΕΦΑΛΑΙΟ "+chapter),scenes});
     }

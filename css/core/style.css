@@ -6530,8 +6530,28 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
    progression-unlocked regions clear. Cells sit above the map artwork and
    below the region anchors (z-index 8) and the Link marker. */
 .world-map-fog{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;border-radius:inherit}
-.world-map-fog-cell{position:absolute;width:10.5%;height:13%;background:radial-gradient(ellipse at center,rgba(2,10,8,.96) 55%,rgba(2,10,8,.55) 100%)}
+.world-map-fog-cell{position:absolute;width:5.5%;height:6.8%;background:rgba(2,10,8,.97)}
 .world-map-toggle:disabled{opacity:.55;cursor:not-allowed}
 
 .daily-bonus-claim-btn{margin-top:6px;padding:7px 10px;border:1px solid #a87a31;border-radius:7px;background:linear-gradient(180deg,#315f48,#173b2b);color:#fff5d8;font:800 10px Cinzel,serif;cursor:pointer}
 #travelEncounterImage{display:block;width:min(100%,360px);aspect-ratio:1;object-fit:cover;margin:10px auto;border:2px solid #c9a227;border-radius:12px}
+
+/* Walking Link map marker (user idea): small animated sprite at Link's
+   current location, above fog, without hiding the place label. */
+.world-map-link-marker{width:26px;height:26px;object-fit:contain;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));animation:zt-link-walk-bob .45s ease-in-out infinite alternate}
+@keyframes zt-link-walk-bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.world-map-link-marker{animation:none}}
+@media (max-width:640px){.world-map-link-marker{width:20px;height:20px}}
+
+/* Enemy/boss encounter pop-up (new style.jpg boss card, style01 only). */
+.enemy-popup{width:min(92vw,430px);max-height:88dvh;overflow:auto;border:2px solid #c9a24b;border-radius:14px;background:linear-gradient(160deg,#10241a,#07130d);color:#f4e8ca;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.enemy-popup::backdrop{background:rgba(0,0,0,.62)}
+.enemy-popup img{display:block;width:100%;max-height:46dvh;object-fit:cover;border:1px solid #c9a24b;border-radius:10px;margin:10px 0}
+.enemy-popup-close{float:right;width:36px;height:36px;border-radius:50%;border:1px solid #c9a24b;background:#07130d;color:#ffe9a8;font-size:20px;cursor:pointer}
+.link-marker-sprite{width:30px;height:30px}
+
+.battle-card-body{display:grid;grid-template-columns:minmax(120px,42%) 1fr;gap:14px;align-items:start}
+.battle-card-body img{margin:0;height:100%;min-height:160px}
+.battle-card-role{letter-spacing:.18em;color:#c9a24b;font-size:12px;margin:0}
+.battle-card-name{font-size:22px;font-weight:700;color:#ffe9a8;margin:2px 0 10px}
+@media (max-width:520px){.battle-card-body{grid-template-columns:1fr}.battle-card-body img{max-height:34dvh}}

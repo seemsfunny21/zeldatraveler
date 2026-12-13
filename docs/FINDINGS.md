@@ -462,3 +462,47 @@ saves/πρόοδο. Σειρά ενοτήτων προδιαγραφής Χρο�
 - Milestone rewards (1000/1500/2000: capacity, Traveler's Charm, Golden Bee, Rupees) are no longer granted silently by sync/backfill; they unlock and the player presses ΠΑΡΑΛΑΒΗ. Golden Bee requires an already-owned empty canonical bottle. Already-acquired Golden Bee is not removed.
 - All 8 travel-encounter enemies (Octorok, Moblin, Zora, Leever, Hinox, Pikit, Stalfos, Gibdo) now have HD pixel-art images shown in the battle card with lazy loading and error fallback; bosses use existing scene artwork.
 - Green Tunic is starting equipment: unlocked/worn from a new game, replaced later by Blue/Red Mail.
+
+## Τελικές διορθώσεις (2026-12-13, PR review, όχι merge)
+
+- [x] Σκηνές απόκτησης: Βιβλίο Μούντορ (βιβλιοθήκη Κακαρίκο, 3.1),
+  Πτερύγια Ζόρα (Βασιλιάς Ζόρα, 8.1), Μενταγιόν Αιθέρα (σπασμένο γεφύρι,
+  12.1), Μενταγιόν Σεισμού (Quake Fish, 13.1), Μενταγιόν Bombos
+  (πλάτωμα ερήμου μέσω Μαγικού Καθρέφτη, νέα optional αποστολή κεφ. 7),
+  Παγωμένος Ράβδος (σπηλιά Λίμνης Χαϊρούλ, νέα optional αποστολή κεφ. 11).
+  Κανένα item από το πουθενά· gating canonical.
+- [x] Traveler's Charm / capacity +5: απόφαση — παραμένουν ως
+  μη-canonical κίνητρα βημάτων SPEC με χειροκίνητη παραλαβή και σαφή
+  σήμανση UI («κίνητρο βημάτων», canonical πηγή Pond of Happiness).
+  Δεν παρακάμπτουν canonical gating, καμία λειτουργία αφαιρέθηκε.
+- [x] Lost Woods ξεκλειδώνει μετά το κεφάλαιο 1 (Sanctuary), όχι κεφ. 5.
+  Sanctuary Heart Container είναι canonical (1/11). Ice Palace πριν
+  Misery Mire παραμένει σειρά ιστορίας· και τα δύο μετά Thieves' Town,
+  χωρίς sequence break (Ether gate μόνο Misery Mire).
+- [x] Export/import save στις Ρυθμίσεις: αρχείο/κείμενο, validation,
+  αντίγραφο πριν import, tokens/credentials αποκλείονται, WebView
+  fallback αντιγραφής κειμένου.
+- [x] Ξεχωριστές εικόνες bosses στη μάχη και εικόνες όλων των
+  αντικειμένων HD pixel art σκοτεινό φόντο/χρυσό πλαίσιο, lazy,
+  fallback παλιά assets.
+- [x] Fog of war: αποκαλύπτονται μόνο επισκεφθείσες/τρέχουσα περιοχές
+  με μικρή ακτίνα (καθαρό ≤4%, ομίχλη ≥9%), Dark World κλειδωμένο
+  μέχρι unlock. Χάρτες: πραγματικοί ALttP χάρτες, HD upscale 2x χωρίς
+  αλλαγή γεωγραφίας/θέσεων. Marker: μικρός Link που περπατάει,
+  reduced-motion σεβασμός.
+- [x] PR #117 έκλεισε ως superseded από Phase 3.
+- [ ] LICENSE: καμία επιλογή για λογαριασμό χρήστη. README σημείωση
+  προσωπικής μη εμπορικής χρήσης Nintendo assets· επιλογές για
+  original code/text: MIT ή CC BY-NC-SA 4.0 (δεν αδειοδοτούν Nintendo).
+- [ ] Supabase server audit: client ελέγχθηκε (ένα Edge Function
+  activity-sync, custom player token 64 hex, publishable key δημόσιο,
+  token local/session storage, PIN 4-8 χωρίς client rate limit/backoff,
+  409 conflict handling). ΔΕΝ ελέγχθηκαν χωρίς backend: hashing,
+  rate limit/lockout, token expiry/revocation, RLS/Data API έκθεση,
+  IDOR ανά action, verify_jwt/CORS, pair-code TTL/single-use,
+  logging/backups. Χρειάζεται από χρήστη: source activity-sync
+  (redacted), config verify_jwt, schema/RLS policies/grants — ποτέ
+  service-role key/DB password.
+- Αποδοχή SPEC: παραμένει **20/22** ειλικρινά (Health Connect/server
+  και playtest συσκευής εκκρεμούν· Activity 1.2 background sync
+  εγκαταστάθηκε/λειτουργεί κατά χρήστη, server audit ανοιχτό).

@@ -1093,7 +1093,7 @@ test('optional missions respect their destination unlock rules', () => {
   assert.match(quests, /sideQuestRequirementsMet\(item\)&&sideQuestChapterAvailable\(type,id\)/);
   assert.match(quests, /isLocationUnlocked\(canonical\)/);
   assert.match(travel, /isLocationUnlocked\(location\)/);
-  assert.equal(config.world_location_unlocks['Lost Woods'].chapter, 5);
+  assert.equal(config.world_location_unlocks['Lost Woods'].completedChapter, 1, 'Lost Woods accessible after Sanctuary rescue');
   assert.equal(config.world_location_unlocks["Zora's Domain"].chapter, 2);
 });
 

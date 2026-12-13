@@ -2,7 +2,7 @@
  "use strict";
  const panel=document.getElementById("worldTravelPanel");
  const destinationList=document.getElementById("worldTravelDestinations");
- const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterImage","travelEncounterText","travelEncounterResult","travelEncounterActions","travelEncounterContinueBtn","travelFightBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelRetreatBtn"];
+ const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterImage","travelEncounterText","travelEncounterResult","travelEncounterActions","travelEncounterContinueBtn","travelFightBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelRetreatBtn","travelEncounterCloseBtn"];
  const el=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
  let config=null;
  let busy=false;
@@ -91,7 +91,10 @@
    el.worldTravelProgress.textContent=route?"Διαδρομή: "+route.from+" → "+route.to+" · "+Math.min(route.progress,route.required).toLocaleString("el-GR")+" / "+route.required.toLocaleString("el-GR")+" βήματα. Η πρόοδος διατηρείται και μεταξύ ημερών.":"";
   }
   if(el.travelEncounterCard){
-   el.travelEncounterCard.hidden=!pending;
+   const card=el.travelEncounterCard;
+   if(pending&&!card.open&&typeof card.showModal==="function"&&!card.dataset.dismissed){try{card.showModal();}catch(e){card.hidden=false;}}
+   if(!pending){card.dataset.dismissed="";if(card.open)card.close();card.hidden=true;}
+   else card.hidden=false;
    if(pending){
     el.travelEncounterTitle.textContent="ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
     if(el.travelEncounterImage){const enemyImage=(config?.enemies||[]).find(enemy=>enemy.id===pending.id)?.image||("images/enemies/"+pending.id+".svg");el.travelEncounterImage.hidden=false;el.travelEncounterImage.alt=pending.name;el.travelEncounterImage.onerror=()=>{el.travelEncounterImage.hidden=true;};el.travelEncounterImage.src="./"+enemyImage.replace(/^\.\//,"");}
@@ -280,6 +283,8 @@
  if(el.travelGoldenBeeBtn)el.travelGoldenBeeBtn.addEventListener("click",()=>resolveEncounter("goldenbee"));
  if(el.travelMagicBtn)el.travelMagicBtn.addEventListener("click",()=>resolveEncounter("magic"));
  if(el.travelRetreatBtn)el.travelRetreatBtn.addEventListener("click",()=>resolveEncounter("retreat"));
+ if(el.travelEncounterCloseBtn)el.travelEncounterCloseBtn.addEventListener("click",()=>{const c=el.travelEncounterCard;if(c){c.dataset.dismissed="1";if(c.open)c.close();c.hidden=true;}});
+ if(el.travelEncounterCard)el.travelEncounterCard.addEventListener("cancel",()=>{el.travelEncounterCard.dataset.dismissed="1";});
  fetch("./data/runtime/travel_encounters_v1.json?v=4").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
   config=data;
   render();
