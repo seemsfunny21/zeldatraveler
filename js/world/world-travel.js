@@ -12,12 +12,15 @@
  const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Pyramid of Power","Ice Palace","Ice Lake","Lake of Ill Omen","Skeleton Forest","Misery Mire","Ganon's Tower"].includes(location);
  const currentChapter=()=>{const index=typeof activeQuestIndex!=="undefined"?activeQuestIndex:0;return typeof QUESTS!=="undefined"&&QUESTS[index]?Number(QUESTS[index].chapter)||1:1;};
  function destinationUnlocked(destination){
-  const rule=config?.world_location_unlocks?.[destination]||{chapter:1};
+  if(!config||!Array.isArray(config.world_locations)||!config.world_locations.includes(destination))return false;
+  const rule=config.world_location_unlocks?.[destination]||{chapter:1};
   if(rule.completedChapter){
    const required=Number(rule.completedChapter)||1;
    return (typeof completedChapters!=="undefined"&&completedChapters.has(required))||currentChapter()>required;
   }
   const required=Number(rule.chapter)||1;
+  const questIndex=typeof QUESTS!=="undefined"?QUESTS.findIndex(quest=>Number(quest.chapter)===required):-1;
+  if(questIndex>=0&&typeof isZeldaChapterUnlocked==="function")return isZeldaChapterUnlocked(questIndex);
   return currentChapter()>=required||(required>1&&typeof completedChapters!=="undefined"&&completedChapters.has(required-1));
  }
  const escapeText=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -217,7 +220,8 @@
    chance=100;
   }else if(action==="magic"){
    const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
-   const cost=Math.max(1,Number(config.combat.magic_cost)||20);
+   const baseCost=Math.max(1,Number(config.combat.magic_cost)||20);
+   const cost=Math.max(1,Math.ceil(baseCost*(battleState.halfMagic?0.5:1)));
    if(!magicAvailable||Number(battleState.magicPower||0)<cost)return;
    battleState.magicPower=Math.max(0,Number(battleState.magicPower||0)-cost);
    chance+=Number(config.combat.magic_bonus)||25;
@@ -273,6 +277,7 @@
   render();
   if(worldTravelState.pendingEncounter)document.querySelector('.nav-btn[data-tab="map"]')?.click();
   window.ZeldaTraveler?.refreshWorldMap?.();
+  window.ZeldaTraveler?.refreshSideQuests?.();
  }).catch(error=>{console.warn("Zelda travel system unavailable",error);if(panel)panel.hidden=true;});
  function spawnDarkPathEncounter(){
   if(!config||worldTravelState.pendingEncounter)return false;
@@ -285,5 +290,5 @@
   document.querySelector('.nav-btn[data-tab="map"]')?.click();
   return true;
  }
- window.ZeldaWorldTravel={updateFromRows,onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),render};
+ window.ZeldaWorldTravel={updateFromRows,onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";},isLocationUnlocked(destination){return destinationUnlocked(String(destination||""));},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!destinationUnlocked(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),render};
 })();
