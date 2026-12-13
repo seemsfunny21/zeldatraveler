@@ -986,7 +986,7 @@ test('existing reader preferences migrate once to bold enabled and later user ch
 test('chapter one grants its Big Key only after the Ball and Chain Trooper victory scene', () => {
   const story = read('js/core/story-engine.js');
   const book = read('story/a_link_to_the_past.txt');
-  assert.match(story, /"1\\.6":\\["Big Key","Zelda rescued"\\]/);
+  assert.match(story, /"1\.6":\["Big Key","Zelda rescued"\]/);
   assert.doesNotMatch(story, /"1\\.5":\\["Big Key"\\]/);
   const boss = book.indexOf('ο Λινκ το σήκωσε, νικώντας πρώτα τον τελευταίο φύλακα');
   assert.ok(boss > book.indexOf('Ενότητα 1.6:'), 'the key pickup follows the boss encounter');
@@ -999,9 +999,9 @@ test('the three late-game Big Keys and four missing permanent items have acquisi
   for (const reward of ['Pegasus Boots', "Zora's Flippers", 'Shovel', 'Flute', 'Ice Palace Big Key', 'Turtle Rock Big Key', "Ganon's Tower Big Key", 'Silver Arrows']) {
     assert.ok(story.includes(reward) || quests.includes(reward), 'Missing acquisition route for ' + reward);
   }
-  assert.match(story, /"11\\.4":\\["Ice Palace Big Key"\\]/);
-  assert.match(story, /"13\\.4":\\["Turtle Rock Big Key"\\]/);
-  assert.match(story, /"14\\.4":\\["Ganon's Tower Big Key"\\]/);
+  assert.match(story, /"11\.4":\["Ice Palace Big Key"\]/);
+  assert.match(story, /"13\.4":\["Turtle Rock Big Key"\]/);
+  assert.match(story, /"14\.4":\["Ganon's Tower Big Key"\]/);
   assert.match(quests, /"zora's flippers":\\["zora_flippers_obtained"\\]/);
   assert.match(quests, /"flute":\\["flute_obtained"\\]/);
 });
@@ -1009,7 +1009,7 @@ test('the three late-game Big Keys and four missing permanent items have acquisi
 test('side-quest story choices create linked optional missions and wait for their completion', () => {
   const story = read('js/core/story-engine.js');
   const quests = read('js/inventory/quests-inventory.js');
-  assert.match(story, /choice\\.side_quest_id="story_sidequest_"/);
+  assert.match(story, /choice\.side_quest_id="story_sidequest_"/);
   assert.match(story, /selectedOption\\?\.requires_side_quest/);
   assert.match(story, /startSideQuest\\("mission",sideQuestId\\)/);
   assert.match(quests, /isMatchingPendingSideQuest\\(pendingChoice,type,id\\)/);
