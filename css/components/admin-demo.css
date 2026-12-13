@@ -1,0 +1,13 @@
+/* ΑΔΜΙΝ demo panel — style01 σκοτεινό + χρυσό, μόνο Ρυθμίσεις */
+.admin-demo-toggle{display:block;width:100%;margin:18px 0 8px;padding:14px;border:2px solid #c9a227;border-radius:10px;background:#10261a;color:#f3dfb3;font-weight:800;letter-spacing:.12em;cursor:pointer}
+.admin-demo-panel{margin:0 0 18px;padding:16px;border:2px solid #c9a227;border-radius:12px;background:#0b1f14;color:#f3dfb3}
+.admin-demo-panel h3{margin:0 0 6px;color:#ffd859;letter-spacing:.08em}
+.admin-demo-panel p{line-height:1.5}
+.admin-demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.admin-demo-card{border:1px solid #8a6d1f;border-radius:10px;padding:12px;background:#122e1e}
+.admin-demo-card h4{margin:0 0 8px;color:#ffd859}
+.admin-demo-card img{display:block;width:100%;max-height:150px;object-fit:contain;border-radius:8px;background:#08170e;margin-bottom:8px}
+.admin-demo-card button{display:block;width:100%;margin:6px 0;padding:10px;border:1px solid #c9a227;border-radius:8px;background:#1b4029;color:#fff3cf;font-weight:700;cursor:pointer}
+.admin-demo-card button:active{transform:scale(.98)}
+.admin-demo-result{min-height:3em;padding:12px;border:1px dashed #c9a227;border-radius:10px;background:#08170e}
+@media (max-width:520px){.admin-demo-grid{grid-template-columns:1fr}}
