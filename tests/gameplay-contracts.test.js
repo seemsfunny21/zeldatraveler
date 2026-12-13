@@ -466,16 +466,40 @@ test('main-story completion records the chapter quest events even when mission m
   assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.completion_events\)/);
 });
 
-test('Tower of Hera awards Moon Pearl and Swamp Palace awards Hookshot only after its chest scene', () => {
-  const book=read('story/a_link_to_the_past.txt'),engine=read('js/core/story-engine.js'),quests=json('data/runtime/quest_index_v2.json');
-  const section43=book.slice(book.indexOf('Ενότητα 4.3:'),book.indexOf('Ενότητα 4.4:'));
-  const section83=book.slice(book.indexOf('Ενότητα 8.3:'),book.indexOf('Ενότητα 8.4:'));
-  assert.match(section43,/Μαγική Πέρλα/);
-  assert.doesNotMatch(section43,/Hookshot|Γάντζο/);
-  assert.match(section83,/Γάντζο|Hookshot/);
-  assert.ok(engine.includes('"4.3":["Moon Pearl"]'));
-  assert.ok(engine.includes('"8.3":["Hookshot"]'));
-  assert.ok(quests.main_quests.find(q=>q.chapter===4).major_items.includes('Moon Pearl'));
+test('all dungeon Big Chest items are awarded only after the matching Big Key',()=>{
+ const engine=read('js/core/story-engine.js');
+ const book=read('story/a_link_to_the_past.txt');
+ const pairs=[
+  ['2.3','2.4','Bow','Big Key'],
+  ['3.3','3.4','Power Glove','Big Key'],
+  ['4.3','4.4','Moon Pearl','Big Key'],
+  ['7.3','7.4','Magic Hammer','Big Key'],
+  ['8.3','8.4','Hookshot','Big Key'],
+  ['9.3','9.4','Fire Rod','Big Key'],
+  ['10.3','10.4',"Titan's Mitt",'Big Key'],
+  ['11.3','11.4','Blue Mail','Ice Palace Big Key'],
+  ['12.3','12.4','Cane of Somaria','Big Key'],
+  ['13.3','13.4','Mirror Shield','Turtle Rock Big Key'],
+  ['14.3','14.4','Red Mail',"Ganon's Tower Big Key"]
+ ];
+ const start=engine.indexOf('const rewardsBySection='),open=engine.indexOf('{',start);
+ let depth=0,end=-1;
+ for(let i=open;i<engine.length;i++){if(engine[i]==='{')depth++;else if(engine[i]==='}'&&--depth===0){end=i+1;break;}}
+ const rewards=Function('return ('+engine.slice(open,end)+')')();
+ const storyTerms={
+  Bow:'Τόξο','Power Glove':'Power Glove','Moon Pearl':'Μαγική Πέρλα',
+  'Magic Hammer':'Μαγικό Σφυρί',Hookshot:'Γάντζο','Fire Rod':'Πύρινο Ράβδο',
+  "Titan's Mitt":"Titan's Mitt",'Blue Mail':'Μπλε Χιτώνα',
+  'Cane of Somaria':'Μαγικό Μπαστούνι της Σομάρια',
+  'Mirror Shield':'Ασπίδα του Καθρέφτη','Red Mail':'Κόκκινο Χιτώνα'
+ };
+ for(const [early,key,item,bigKey] of pairs){
+  assert.ok(!(rewards[early]||[]).includes(item),early+' must not grant '+item+' before the Big Key');
+  assert.ok((rewards[key]||[]).includes(item),key+' must grant '+item+' after unlocking the Big Chest');
+  assert.ok((rewards[key]||[]).includes(bigKey),key+' must grant the corresponding Big Key');
+  assert.match(bookSection(book,early),/κλειδωμένο|κλειδωμένη|δεν άνοιγε/i,early+' describes the locked Big Chest');
+  assert.ok(bookSection(book,key).includes(storyTerms[item]),key+' narrates the item acquisition after the key');
+ }
 });
 
 test('checklist side quests persist every declared story event, including the Old Man route unlock', () => {
@@ -695,22 +719,24 @@ test('Pyramid of Power upgrades require the delivered Super Bomb and shop chapte
 });
 
 
-test('Silver Arrows are not granted automatically; Ganon requires them and Golden Sword remains optional', () => {
-  const engine=read('js/core/story-engine.js');
-  assert.ok(engine.includes('"14.3":["Red Mail"]'));
-  assert.equal(engine.includes('"14.3":["Red Mail","Silver Arrows","Golden Sword"]'),false);
-  const book=read('story/a_link_to_the_past.txt');
-  const start=book.indexOf('Ενότητα 14.3:');
-  const end=book.indexOf('Ενότητα 14.4:',start);
-  const section=book.slice(start,end);
-  assert.match(section,/χωρίς αυτά δεν θα μπορούσε να καταφέρει το τελικό χτύπημα/);
-  assert.match(section,/προαιρετική αναβάθμιση/);
-  const final=book.slice(book.indexOf('Ενότητα 14.5:'));
-  assert.match(final,/το Χρυσό Σπαθί, αν είχε ολοκληρώσει την προαιρετική αναβάθμιση/);
-  const battle=json('data/runtime/battle_system_v1.json');
-  const ganon=battle.bosses.find(x=>x.id==='ganon');
-  assert.ok(ganon.helpful_items.some(x=>x.id==='silver_arrows'&&x.required===true));
-  assert.ok(ganon.helpful_items.some(x=>x.id==='sword_upgrade'&&x.required!==true));
+test('Silver Arrows remain optional until Ganon while Red Mail is gated by Ganon Tower Big Key',()=>{
+ const engine=read('js/core/story-engine.js');
+ assert.ok(engine.includes('"14.4":["Ganon\'s Tower Big Key","Red Mail"]'));
+ assert.equal(engine.includes('"14.3":["Red Mail"]'),false);
+ assert.equal(engine.includes('"14.3":["Red Mail","Silver Arrows","Golden Sword"]'),false);
+ const book=read('story/a_link_to_the_past.txt');
+ const section=bookSection(book,'14.3');
+ assert.match(section,/χωρίς αυτά δεν θα μπορούσε να καταφέρει το τελικό χτύπημα/);
+ assert.match(section,/προαιρετική αναβάθμιση/);
+ assert.match(section,/Κόκκινο Χιτώνα/);
+ assert.match(section,/δεν μπορούσε όμως να το ανοίξει χωρίς το Μεγάλο Κλειδί/);
+ assert.match(bookSection(book,'14.4'),/Μεγάλο Κλειδί[\s\S]*Κόκκινο Χιτώνα/);
+ const final=bookSection(book,'14.5');
+ assert.match(final,/το Χρυσό Σπαθί, αν είχε ολοκληρώσει την προαιρετική αναβάθμιση/);
+ const battle=json('data/runtime/battle_system_v1.json');
+ const ganon=battle.bosses.find(x=>x.id==='ganon');
+ assert.ok(ganon.helpful_items.some(x=>x.id==='silver_arrows'&&x.required===true));
+ assert.ok(ganon.helpful_items.some(x=>x.id==='sword_upgrade'&&x.required!==true));
 });
 
 
