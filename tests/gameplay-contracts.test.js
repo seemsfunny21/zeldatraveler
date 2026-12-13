@@ -1921,3 +1921,123 @@ test('the final Pyramid and Ganon route does not require optional Flute or Magic
   assert.match(world,/"mysterious pond — pyramid of power":"Pyramid Shop"/);
   assert.match(world,/"mysterious pond - pyramid of power":"Pyramid Shop"/);
 });
+
+test('all 18 Side Quest choices generate one exact mission with matching location, requirements, events and rewards',()=>{
+  const vm=require('node:vm');
+  const engine=read('js/core/story-engine.js');
+  const book=read('story/a_link_to_the_past.txt');
+  const start=engine.indexOf('function parseStoryBookSections(');
+  const open=engine.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<engine.length;i++){if(engine[i]==='{')depth++;if(engine[i]==='}'&&--depth===0){end=i+1;break;}}
+  assert.notEqual(end,-1);
+  const quests=Array.from({length:14},(_,index)=>({chapter:index+1,missions:[],completion_events:[]}));
+  const context=vm.createContext({
+    QUESTS:quests,
+    cleanStoryChoiceText:value=>String(value||'').replace(/\s+/g,' ').trim(),
+    cleanStoryHeading:value=>String(value||'').trim(),
+    cleanStoryNarrative:value=>String(value||'').trim()
+  });
+  vm.runInContext(engine.slice(start,end)+';globalThis.parse=parseStoryBookSections;',context);
+  const chapters=context.parse(book);
+  const sideChoices=chapters.flatMap(chapter=>chapter.scenes.flatMap(scene=>
+    scene.choices.filter(choice=>choice.requires_side_quest).map(choice=>({chapter:chapter.chapter,scene,choice}))
+  ));
+  assert.equal(sideChoices.length,18);
+  const ids=new Set();
+  for(const entry of sideChoices){
+    const {chapter,scene,choice}=entry;
+    assert.ok(choice.side_quest_id,scene.section_number+' must link a mission ID');
+    assert.ok(!ids.has(choice.side_quest_id),'Duplicate Side Quest ID: '+choice.side_quest_id);
+    ids.add(choice.side_quest_id);
+    const quest=quests.find(item=>item.chapter===chapter);
+    const matches=quest.missions.filter(mission=>mission.id===choice.side_quest_id);
+    assert.equal(matches.length,1,scene.section_number+' must generate exactly one linked mission');
+    const mission=matches[0];
+    assert.equal(mission.kind,'optional');
+    assert.ok(mission.location,scene.section_number+' must have a destination');
+    assert.equal(mission.step_target,5000);
+    assert.equal(mission.title,choice.text);
+    assert.ok(Array.isArray(mission.rewards));
+    assert.ok(Array.isArray(mission.requires_items));
+    assert.ok(Array.isArray(mission.requires_missing_items));
+    assert.ok(Array.isArray(mission.event_ids));
+    assert.equal(typeof mission.requires_event,'string');
+  }
+});
+
+test('cancelling the story-choice confirmation clears only the uncommitted dialog selection',()=>{
+  const engine=read('js/core/story-engine.js');
+  const start=engine.indexOf('function closeStoryChoiceDialog()');
+  const open=engine.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<engine.length;i++){if(engine[i]==='{')depth++;if(engine[i]==='}'&&--depth===0){end=i+1;break;}}
+  assert.notEqual(end,-1);
+  const vm=require('node:vm');
+  const context=vm.createContext({
+    storyChoiceDialog:{hidden:false},
+    document:{body:{style:{overflow:'hidden'}}}
+  });
+  vm.runInContext('let pendingStoryChoice={sceneId:"book_ch01_sec_02",choiceId:"2"};'+engine.slice(start,end)+
+    ';globalThis.close=closeStoryChoiceDialog;globalThis.pending=()=>pendingStoryChoice;',context);
+  context.close();
+  assert.equal(context.storyChoiceDialog.hidden,true);
+  assert.equal(context.document.body.style.overflow,'');
+  assert.equal(context.pending(),null);
+});
+
+test('all 18 Side Quest mission IDs bind and resolve only their own pending story branch',()=>{
+  const vm=require('node:vm');
+  const engine=read('js/core/story-engine.js');
+  const book=read('story/a_link_to_the_past.txt');
+  const start=engine.indexOf('function parseStoryBookSections('),open=engine.indexOf('{',start);
+  let depth=0,end=-1;
+  for(let i=open;i<engine.length;i++){if(engine[i]==='{')depth++;if(engine[i]==='}'&&--depth===0){end=i+1;break;}}
+  const quests=Array.from({length:14},(_,index)=>({chapter:index+1,missions:[],completion_events:[]}));
+  const parseContext=vm.createContext({QUESTS:quests,cleanStoryChoiceText:value=>String(value||'').trim(),cleanStoryHeading:value=>String(value||'').trim(),cleanStoryNarrative:value=>String(value||'').trim()});
+  vm.runInContext(engine.slice(start,end)+';globalThis.parse=parseStoryBookSections;',parseContext);
+  const choices=parseContext.parse(book).flatMap(chapter=>chapter.scenes.flatMap(scene=>scene.choices.filter(choice=>choice.requires_side_quest).map(choice=>({scene,choice}))));
+  const inventory=read('js/inventory/quests-inventory.js');
+  const extract=signature=>{
+    const from=inventory.indexOf(signature),brace=inventory.indexOf('{',from);
+    assert.notEqual(from,-1);
+    let level=0;
+    for(let i=brace;i<inventory.length;i++){if(inventory[i]==='{')level++;if(inventory[i]==='}'&&--level===0)return inventory.slice(from,i+1);}
+    throw new Error('Unclosed '+signature);
+  };
+  const bind=extract('function bindPendingStoryChoiceToSideQuest(');
+  const match=extract('function isMatchingPendingSideQuest(');
+  const context=vm.createContext({});
+  vm.runInContext(bind+';'+match+';globalThis.api={bind:bindPendingStoryChoiceToSideQuest,match:isMatchingPendingSideQuest};',context);
+  assert.equal(choices.length,18);
+  for(const {scene,choice} of choices){
+    const pending=choice.id+':pending';
+    const bound=context.api.bind(pending,'mission',choice.side_quest_id);
+    assert.equal(bound,pending+':mission:'+choice.side_quest_id);
+    assert.equal(context.api.match(bound,'mission',choice.side_quest_id),true,scene.section_number+' exact mission must resolve');
+    assert.equal(context.api.match(bound,'mission',choice.side_quest_id+'_wrong'),false,scene.section_number+' must reject another mission');
+    assert.equal(context.api.match(bound,'checklist',choice.side_quest_id),false,scene.section_number+' must reject another mission type');
+  }
+  const complete=inventory.slice(inventory.indexOf('function completeActiveSideQuest()'),inventory.indexOf('function renderMissions()'));
+  assert.match(complete,/isMatchingPendingSideQuest\(value,type,id\)/);
+  assert.match(complete,/activeQuestIndex=returnQuestIndex/);
+  assert.match(complete,/storySceneIndex=returnSceneIndex/);
+  assert.match(complete,/storyChoiceSelections\\[pendingStoryScene\\.id\\]=selectedChoiceId/);
+  assert.match(complete,/advanceStoryScene\\(false\\)/);
+});
+
+test('active Side Quest, travel progress and pending story branch are all included in save/restore',()=>{
+  const game=read('js/core/game-state.js');
+  const capture=game.slice(game.indexOf('function captureZeldaGameState'),game.indexOf('function migrateZeldaChapterProgress'));
+  const restore=game.slice(game.indexOf('function writeZeldaGameState'),game.indexOf('function resetZeldaGameProgress'));
+  for(const field of ['activeQuestIndex','storySceneIndex','activeSideQuestId','activeSideQuestType','sideQuestProgressById','sideQuestTravelProgressById','storyChoiceSelections']){
+    assert.match(capture,new RegExp('\\\\b'+field+'\\\\s*:'));
+  }
+  assert.match(restore,/activeSideQuestId\\s*=\\s*typeof state\\.activeSideQuestId/);
+  assert.match(restore,/activeSideQuestType\\s*=\\s*\\[\"mission\",\"checklist\",\"event\"\\]/);
+  assert.match(restore,/sideQuestProgressById\\s*=\\s*state\\.sideQuestProgressById/);
+  assert.match(restore,/sideQuestTravelProgressById\\s*=\\s*state\\.sideQuestTravelProgressById/);
+  assert.match(restore,/storyChoiceSelections\\s*=\\s*state\\.storyChoiceSelections/);
+});
