@@ -590,7 +590,12 @@
       if (!control) return;
       control.value = button.dataset.value;
     } else if (button.dataset.readerToggle) {
-      const control = controls[button.dataset.readerToggle];
+      const toggleMap = {
+        readerBold: "bold",
+        readerItalic: "italic",
+        readerUnderline: "underline"
+      };
+      const control = controls[toggleMap[button.dataset.readerToggle]];
       if (!control) return;
       control.checked = !control.checked;
     }

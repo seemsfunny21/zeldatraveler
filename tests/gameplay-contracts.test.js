@@ -951,3 +951,18 @@ test('Chronicle panels use the established Style 01 system without changing stor
   }
   assert.ok(styles.includes('#tab-chronicle') && styles.includes('var(--style-01-background)'));
 });
+
+test('reader formatting buttons map their data attributes to the correct preference controls', () => {
+  const account=read('js/account/account-sync.js');
+  const html=read('index.html');
+  const css=read('css/core/style.css');
+  assert.match(html,/data-reader-toggle="readerBold"/);
+  assert.match(html,/data-reader-toggle="readerItalic"/);
+  assert.match(html,/data-reader-toggle="readerUnderline"/);
+  assert.match(account,/readerBold:\s*"bold"/);
+  assert.match(account,/readerItalic:\s*"italic"/);
+  assert.match(account,/readerUnderline:\s*"underline"/);
+  assert.match(account,/controls\[toggleMap\[button\.dataset\.readerToggle\]\]/);
+  assert.match(css,/\.reader-underline #tab-chronicle/);
+  assert.match(css,/\.reader-bold #tab-settings \.reader-preview-page/);
+});

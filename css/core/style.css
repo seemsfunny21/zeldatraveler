@@ -6500,3 +6500,20 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
   text-decoration-thickness:1px!important;
   text-underline-offset:3px!important;
 }
+
+/* Reader formatting preferences — apply to the actual story copy, narrative,
+   choice text, and the settings preview. */
+.reader-bold #tab-chronicle :is(.story-copy,.story-narrative,.story-choice-btn),
+.reader-bold #tab-settings .reader-preview-page :is(.reader-preview-content,.reader-preview-choice) {
+  font-weight:800!important;
+}
+.reader-italic #tab-chronicle :is(.story-copy,.story-narrative,.story-choice-btn),
+.reader-italic #tab-settings .reader-preview-page :is(.reader-preview-content,.reader-preview-choice) {
+  font-style:italic!important;
+}
+.reader-underline #tab-chronicle :is(.story-copy,.story-narrative,.story-choice-btn),
+.reader-underline #tab-settings .reader-preview-page :is(.reader-preview-content,.reader-preview-choice) {
+  text-decoration:underline!important;
+  text-decoration-thickness:1px!important;
+  text-underline-offset:3px!important;
+}
