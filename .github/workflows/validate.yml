@@ -63,8 +63,10 @@ jobs:
           }
 
           const stylesheets = [...html.matchAll(/<link\b[^>]*\bhref=["']([^"']+\.css(?:\?[^"']*)?)["'][^>]*>/gi)].map(match => match[1]);
-          if (!stylesheets.some(href => fs.existsSync(href.split('?')[0].replace(/^\.\//, '')))) {
-            fail('No linked stylesheet file exists.');
+          if (stylesheets.length === 0) fail('No linked stylesheet was found in index.html.');
+          for (const href of stylesheets) {
+            const localPath = href.split('?')[0].replace(/^\.\//, '');
+            if (!fs.existsSync(localPath)) fail('Missing stylesheet file: ' + href);
           }
 
           const collectJsonFiles = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {

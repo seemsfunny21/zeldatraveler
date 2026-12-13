@@ -830,15 +830,14 @@ test('extra-step capacity upgrades require the matching item in Link inventory',
 
 test('extra-step reward cards use Style 01 copied from the wooden map stats ribbon', () => {
   const html=read('index.html');
-  const styles=read('css/theme/design-styles.css');
+  const centralTheme=read('css/theme/style-01-system.css');
   const bonus=read('js/features/daily-bonus.js');
   assert.match(html, /design-styles\.css\?v=\d+/);
-  assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
-  assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
-  assert.match(styles,/--style-01-border: #c8963e/);
-  assert.match(styles,/--style-01-text: #fff6df/);
-  assert.match(styles,/--style-01-shadow: 0 5px 13px rgba\(0,0,0,\.42\), inset 0 1px 0 rgba\(255,245,205,\.2\)/);
-  assert.doesNotMatch(styles,/#41663b|#24482c|#15341f/);
+  assert.match(centralTheme,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
+  assert.match(centralTheme,/--style-01-border: #c8963e/);
+  assert.match(centralTheme,/--style-01-text: #fff6df/);
+  assert.match(centralTheme,/--style-01-shadow: 0 5px 13px rgba\(0,0,0,\.42\), inset 0 1px 0 rgba\(255,245,205,\.2\)/);
+  assert.doesNotMatch(centralTheme,/#41663b|#24482c|#15341f/);
   assert.match(bonus,/daily-bonus-milestone style-01/);
   assert.match(html,/daily-bonus-extra-progress style-01/);
 });
