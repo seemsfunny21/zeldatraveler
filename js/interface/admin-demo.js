@@ -12,12 +12,87 @@
 
   function say(text) { if (result) result.textContent = text; }
 
+  /* Λίστα παραθύρων: πάτημα ανοίγει pop-up πλήρους οθόνης πραγματικού μεγέθους. */
+  var windows = Array.prototype.slice.call(panel.querySelectorAll('.admin-window'));
+  var list = document.createElement('div');
+  list.className = 'admin-window-list';
+  var overlay = document.createElement('div');
+  overlay.className = 'admin-popup-overlay';
+  overlay.hidden = true;
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  var closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'admin-popup-close';
+  closeBtn.textContent = '✕ ΚΛΕΙΣΙΜΟ';
+  var rotateNote = document.createElement('p');
+  rotateNote.className = 'admin-popup-rotate';
+  rotateNote.textContent = 'Γύρισε το κινητό οριζόντια για τη μάχη.';
+  rotateNote.hidden = true;
+  var stage = document.createElement('div');
+  stage.className = 'admin-popup-stage';
+  overlay.appendChild(closeBtn);
+  overlay.appendChild(rotateNote);
+  overlay.appendChild(stage);
+  panel.appendChild(overlay);
+  var openWindow = null;
+  var placeholder = null;
+  var resultHome = result ? result.parentNode : null;
+  var resultNext = result ? result.nextSibling : null;
+
+  function closePopup() {
+    if (!openWindow) return;
+    placeholder.parentNode.replaceChild(openWindow, placeholder);
+    if (result && resultHome) resultHome.insertBefore(result, resultNext);
+    openWindow = null;
+    placeholder = null;
+    overlay.hidden = true;
+    document.body.classList.remove('admin-popup-open');
+    list.hidden = false;
+  }
+  function openPopup(win) {
+    closePopup();
+    placeholder = document.createComment('admin-window');
+    win.parentNode.replaceChild(placeholder, win);
+    stage.appendChild(win);
+    if (result) stage.appendChild(result);
+    openWindow = win;
+    var battle = /battle/.test(win.getAttribute('data-admin-window') || '');
+    overlay.classList.toggle('is-battle', battle);
+    rotateNote.hidden = !battle;
+    overlay.hidden = false;
+    overlay.scrollTop = 0;
+    document.body.classList.add('admin-popup-open');
+    list.hidden = true;
+    closeBtn.focus();
+  }
+  windows.forEach(function (win) {
+    var label = win.querySelector('.admin-window-label');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'admin-window-list-btn';
+    btn.textContent = (label ? label.textContent : win.getAttribute('data-admin-window')) + '  ›';
+    btn.addEventListener('click', function () { openPopup(win); });
+    list.appendChild(btn);
+    win.hidden = true;
+  });
+  if (result) result.parentNode.insertBefore(list, result.nextSibling);
+  else panel.appendChild(list);
+  /* Τα παράθυρα μένουν κρυμμένα στη λίστα, ορατά μόνο στο pop-up. */
+  var style = document.createElement('style');
+  style.textContent = '.admin-window[hidden]{display:none}.admin-popup-stage .admin-window{display:block}';
+  panel.appendChild(style);
+  closeBtn.addEventListener('click', closePopup);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && openWindow) closePopup();
+  });
+
   toggle.addEventListener('click', function () {
     var open = panel.hidden;
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     if (open) {
-      say('ΑΔΜΙΝ: 14 ακριβή παράθυρα του παιχνιδιού με δεδομένα παραδείγματος. Πάτα οποιοδήποτε κουμπί. Τίποτα δεν αλλάζει στην πραγματική σου πρόοδο.');
+      say('ΑΔΜΙΝ: διάλεξε παράθυρο από τη λίστα. Ανοίγει σε pop-up πλήρους οθόνης, όπως το βλέπει ο χρήστης. Τίποτα δεν αλλάζει στην πραγματική σου πρόοδο.');
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
