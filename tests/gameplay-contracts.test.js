@@ -981,3 +981,62 @@ test('existing reader preferences migrate once to bold enabled and later user ch
   assert.match(account,/BOLD_DEFAULT_MIGRATION_KEY\s*=\s*"zeldaTravelerReaderBoldDefaultV1"/);
   assert.match(account,/if \(localStorage\.getItem\(BOLD_DEFAULT_MIGRATION_KEY\) !== "1"\)[\s\S]*?prefs\.bold = true;[\s\S]*?localStorage\.setItem\(STORAGE_KEY, JSON\.stringify\(prefs\)\);[\s\S]*?localStorage\.setItem\(BOLD_DEFAULT_MIGRATION_KEY, "1"\)/);
 });
+
+
+test('chapter one grants its Big Key only after the Ball and Chain Trooper victory scene', () => {
+  const story = read('js/core/story-engine.js');
+  const book = read('story/a_link_to_the_past.txt');
+  assert.match(story, /"1\\.6":\\["Big Key","Zelda rescued"\\]/);
+  assert.doesNotMatch(story, /"1\\.5":\\["Big Key"\\]/);
+  const boss = book.indexOf('ο Λινκ το σήκωσε, νικώντας πρώτα τον τελευταίο φύλακα');
+  assert.ok(boss > book.indexOf('Ενότητα 1.6:'), 'the key pickup follows the boss encounter');
+  assert.ok(book.indexOf('Ο τελευταίος και ισχυρότερος δεσμοφύλακας') > book.indexOf('Ενότητα 1.6:'));
+});
+
+test('the three late-game Big Keys and four missing permanent items have acquisition rewards', () => {
+  const story = read('js/core/story-engine.js');
+  const quests = read('js/inventory/quests-inventory.js');
+  for (const reward of ['Pegasus Boots', "Zora's Flippers", 'Shovel', 'Flute', 'Ice Palace Big Key', 'Turtle Rock Big Key', "Ganon's Tower Big Key", 'Silver Arrows']) {
+    assert.ok(story.includes(reward) || quests.includes(reward), 'Missing acquisition route for ' + reward);
+  }
+  assert.match(story, /"11\\.4":\\["Ice Palace Big Key"\\]/);
+  assert.match(story, /"13\\.4":\\["Turtle Rock Big Key"\\]/);
+  assert.match(story, /"14\\.4":\\["Ganon's Tower Big Key"\\]/);
+  assert.match(quests, /"zora's flippers":\\["zora_flippers_obtained"\\]/);
+  assert.match(quests, /"flute":\\["flute_obtained"\\]/);
+});
+
+test('side-quest story choices create linked optional missions and wait for their completion', () => {
+  const story = read('js/core/story-engine.js');
+  const quests = read('js/inventory/quests-inventory.js');
+  assert.match(story, /choice\\.side_quest_id="story_sidequest_"/);
+  assert.match(story, /selectedOption\\?\.requires_side_quest/);
+  assert.match(story, /startSideQuest\\("mission",sideQuestId\\)/);
+  assert.match(quests, /isMatchingPendingSideQuest\\(pendingChoice,type,id\\)/);
+  assert.match(quests, /if\\(resolvedStoryChoice\\)\\{[\\s\\S]*?advanceStoryScene\\(false\\)/);
+});
+
+test('optional missions respect their destination unlock rules', () => {
+  const quests = read('js/inventory/quests-inventory.js');
+  const travel = read('js/world/world-travel.js');
+  const config = json('data/runtime/travel_encounters_v1.json');
+  assert.match(quests, /sideQuestRequirementsMet\\(item\\)&&sideQuestChapterAvailable\\(type,id\\)/);
+  assert.match(quests, /isLocationUnlocked\\(location\\)/);
+  assert.match(travel, /isLocationUnlocked\\(location\\)/);
+  assert.equal(config.world_location_unlocks['Lost Woods'].chapter, 5);
+  assert.equal(config.world_location_unlocks["Zora's Domain"].chapter, 8);
+});
+
+test('chapter-end scenes can complete without an impossible final story choice', () => {
+  const story = read('js/core/story-engine.js');
+  assert.match(story, /const choiceMade=isChapterEndScene\\|\\|!choiceRequired/);
+  assert.match(story, /const canChoose=!advancedToday&&!isChapterEndScene/);
+});
+
+test('the final Triforce completion is persisted as a story event and campaign flag', () => {
+  const story = read('js/core/story-engine.js');
+  const game = read('js/core/game-state.js');
+  assert.match(story, /completedStoryEvents\\.add\\("triforce_reached"\\)/);
+  assert.match(story, /zeldaTravelerCampaignCompletedV1/);
+  assert.match(game, /completedStoryEvents:\\s*\\[\\.\\.\\.completedStoryEvents\\]/);
+});
