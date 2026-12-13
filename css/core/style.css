@@ -6631,35 +6631,14 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
   .boss-probability-value{font-size:26px}
 }
 
-/* Real Map screen — exactly the approved ADMIN sample layout, style01. */
-#tab-map .map-position-status[hidden]{display:none!important}
-.real-map-head{display:flex;align-items:center;gap:12px;width:100%}
-.real-map-hearts20{display:grid;grid-template-columns:repeat(10,1fr);gap:1px;font-size:15px;line-height:1.15}
-.real-map-hearts20 .heart-full{color:#ff5a6e}
-.real-map-hearts20 .heart-empty{color:#241a12;text-shadow:0 0 1px #8a6d1f}
-.real-map-rupees{margin:0 auto;color:#ffd859;font-weight:800;font-size:18px;white-space:nowrap}
-.real-map-collectibles{display:flex;flex-wrap:wrap;gap:6px;width:100%}
-.real-map-collectibles span{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid #8a6d1f;border-radius:99px;background:#0b1f14;color:#e8d9ae;font-weight:700;font-size:13px}
-.real-map-collectibles b{color:#ffd859}
-.real-map-collectibles img{width:18px;height:18px;object-fit:contain}
-.real-map-title{width:100%;padding:10px;border:2px solid #c9a227;border-radius:10px;background:#10261a;color:#ffd859;font-weight:800;letter-spacing:.08em;font-size:17px;cursor:pointer}
-.real-map-title:disabled{cursor:default;opacity:.85}
-.real-map-two-boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
-.real-map-two-boxes button{padding:16px 8px;border:2px solid #c9a227;border-radius:12px;background:#122e1e;color:#fff3cf;font-weight:800;font-size:16px;cursor:pointer}
-.real-map-two-boxes button[aria-expanded="true"]{border-color:#ffd859;box-shadow:0 0 0 2px rgba(255,216,89,.3),0 0 16px rgba(255,216,89,.45)}
-.real-map-panel{width:100%;box-sizing:border-box;padding:14px;border:1px dashed #c9a227;border-radius:12px;background:#08170e;color:#f3dfb3;line-height:1.55}
-.real-map-panel[hidden]{display:none}
-.real-map-panel strong{color:#ffd859}
-.real-map-panel p{margin:6px 0}
-.real-map-progress-frame{display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;padding:14px;border:1px solid #8a6d1f;border-radius:12px;background:#0b1f14}
-#tab-map .town-services-panel{width:100%;box-sizing:border-box}
-#tab-map .town-services-panel[hidden]{display:none}
-#tab-map .daily-bonus-panel{width:100%;box-sizing:border-box}
-#tab-map .bonus-equipment-panel{width:100%;box-sizing:border-box}
+/* Restored pre-hearts map; shop popup + reward dialog only. */
 .real-map-reward-dialog{border:2px solid #c9a227;border-radius:14px;background:#0b1f14;color:#fff3cf;padding:20px;max-width:min(92vw,380px);text-align:center}
 .real-map-reward-dialog::backdrop{background:rgba(4,12,7,.72)}
 .real-map-reward-dialog strong{color:#ffd859;font-size:18px}
 .real-map-reward-dialog button{padding:12px 28px;border:2px solid #ffd859;border-radius:10px;background:#1b4029;color:#fff3cf;font-weight:800;cursor:pointer}
+#tab-map .town-services-panel{width:100%;box-sizing:border-box}
+#tab-map .daily-bonus-panel{width:100%;box-sizing:border-box}
+#tab-map .bonus-equipment-panel{width:100%;box-sizing:border-box}
 
 /* Shop popup only; map/HUD appearance restored to pre-PR179. Alternative HUD lives in ADMIN sample. */
 .real-map-shops-btn{width:100%;padding:16px 8px;border:2px solid #c9a227;border-radius:12px;background:#122e1e;color:#fff3cf;font-weight:800;font-size:16px;cursor:pointer}

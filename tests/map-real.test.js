@@ -5,8 +5,8 @@ const read=p=>fs.readFileSync(p,'utf8');
 const html=read('index.html');
 const map=html.slice(html.indexOf('id="tab-map"'),html.indexOf('id="tab-chronicle"'));
 
-test('real map follows approved sample layout exactly, in order',()=>{
-  const order=['worldMapToggle','worldMapImage','mapShopsBtn','townServicesPanel','ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ','ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ','dailyBonusPanel','darkPathOffer','bonusEquipmentPanel'];
+test('map restored to pre-hearts layout, in order',()=>{
+  const order=['worldMapToggle','worldMapImage','stats-ribbon','ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ','ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ','dailyBonusPanel','darkPathOffer','mapShopsBtn','townServicesPanel','bonusEquipmentPanel'];
   let last=-1;
   for(const marker of order){const i=map.indexOf(marker);assert.ok(i>last,marker+' out of order');last=i;}
   assert.match(map,/>Φωτεινός χάρτης<\/button>/);
@@ -14,9 +14,9 @@ test('real map follows approved sample layout exactly, in order',()=>{
   assert.doesNotMatch(map,/id="mapDarkBtn"/);
   assert.match(map,/<dialog id="townServicesPanel"[^>]*style-01/);
   assert.doesNotMatch(map,/real-map-hud/);
-  assert.equal((map.match(/real-map-progress-frame campaign-progress"/g)||[]).length,2);
+  assert.match(map,/combined-stats-ribbon/); assert.doesNotMatch(map,/real-map-progress-frame|real-map-hearts20|real-map-collectibles/);
   assert.match(map,/ΕΞΤΡΑ ΒΗΜΑΤΑ/);
-  assert.doesNotMatch(map,/μετακινείται από|Πάτησε μια τοποθεσία|map-explorer-hint/);
+  assert.match(map,/map-explorer-hint/); assert.match(map,/quest-banner map-position-status/);
 });
 
 test('no hearts/collectibles HUD on top of real map; shop popup remains',()=>{
@@ -53,13 +53,13 @@ test('only map changed: other sections and ADMIN sample remain',()=>{
   assert.match(html,/id="tab-items"/);
   assert.match(html,/id="tab-missions"/);
   assert.match(html,/id="tab-settings"/);
-  assert.match(html,/20261213-map-nohearts/);
+  assert.match(html,/20261213-map-restore-v2/);
   assert.doesNotMatch(html,/20261213-menu-sample/);
 });
 
 test('updates reach the phone: no HTTP-cache stale shell',()=>{
   const sw=read('sw.js');
-  assert.match(sw,/CACHE_VERSION = '20261213-map-nohearts'/);
+  assert.match(sw,/CACHE_VERSION = '20261213-map-restore-v2'/);
   assert.match(sw,/fetch\(request, \{ cache: 'no-store' \}\)/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
