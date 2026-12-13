@@ -228,9 +228,9 @@
 (function () {
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/components/admin-demo.css?v=20261213-map-restore-v2';
+  link.href = './css/components/admin-demo.css?v=20261213-battle-map-v3';
   document.head.appendChild(link);
   var script = document.createElement('script');
-  script.src = './js/interface/admin-demo.js?v=20261213-map-restore-v2';
+  script.src = './js/interface/admin-demo.js?v=20261213-battle-map-v3';
   document.body.appendChild(script);
 })();
