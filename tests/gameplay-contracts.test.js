@@ -1741,3 +1741,28 @@ test('already-owned main-story equipment upgrades are not presented as unfinishe
  assert.match(source,/const rewardAlreadyOwned=type==="checklist"&&!!item\.reward&&\(item\.requires_missing_items\|\|\[\]\)\.some\(required=>hasUnlockedItem\(required\)\)/);
  assert.match(source,/if\(rewardAlreadyOwned\)return '<span class="side-quest-state">✓ Η ΑΝΑΒΑΘΜΙΣΗ ΕΧΕΙ ΗΔΗ ΑΠΟΚΤΗΘΕΙ<\/span>'/);
 });
+
+test('story side quests and checklist routes cannot grant duplicate unique progression items',()=>{
+ const engine=read('js/core/story-engine.js');
+ const start=engine.indexOf('const sideQuestDefinitions='),open=engine.indexOf('{',start);
+ let depth=0,end=-1;
+ for(let i=open;i<engine.length;i++){if(engine[i]==='{')depth++;else if(engine[i]==='}'&&--depth===0){end=i+1;break;}}
+ const definitions=Function('return ('+engine.slice(open,end)+')')();
+ assert.deepEqual(definitions['1.6:2'].rewards,['Fairy'],'Kakariko detour must not create an extra bottle');
+ assert.ok(definitions['4.1:2'].requires_missing_items.includes('Magic Mirror'));
+ assert.ok(definitions['4.1:2'].event_ids.includes('old_man_route_completed'));
+ assert.ok(definitions['5.1:2'].requires_missing_items.includes('Flute'));
+ assert.ok(definitions['5.1:2'].event_ids.includes('flute_boy_shovel_given'));
+ assert.ok(definitions['5.1:2'].event_ids.includes('flute_boy_event_completed'));
+ assert.ok(definitions['7.1:2'].requires_missing_items.includes('Quake Medallion'));
+ assert.ok(definitions['7.1:2'].event_ids.includes('quake_medallion_obtained'));
+ assert.ok(definitions['12.1:2'].event_ids.includes('ether_medallion_obtained'));
+ assert.ok(definitions['13.1:2'].event_ids.includes('quake_medallion_obtained'));
+ const quests=json('data/runtime/quest_index_v2.json');
+ const item=(group,id)=>quests.optional_checklist.find(x=>x.id===group).items.find(x=>x.id===id);
+ assert.ok(item('named_side_quests','quest_old_man_route').requires_missing_items.includes('Magic Mirror'));
+ assert.ok(item('permanent_items','item_shovel').requires_missing_items.includes('Shovel'));
+ assert.ok(item('named_side_quests','quest_flute_boy').requires_missing_items.includes('Flute'));
+ assert.ok(item('magic_medallions','medallion_quake').requires_missing_items.includes('Quake Medallion'));
+ assert.ok(item('magic_medallions','medallion_ether').requires_missing_items.includes('Ether Medallion'));
+});
