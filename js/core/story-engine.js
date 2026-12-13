@@ -1,35 +1,41 @@
   const SIDEQUEST_TRAVEL_STEPS=2000;
   function normalizeTravelLocation(location){
     const value=String(location||"").toLocaleLowerCase("el-GR");
-    if(/lost woods/.test(value)) return "Lost Woods";
-    if(/kakariko/.test(value)) return "Kakariko Village";
+    if(/pyramid of power|pyramid shop|bomb shop/.test(value)) return "Pyramid Shop";
+    if(/ganon/.test(value)) return "Ganon's Tower";
+    if(/ice lake/.test(value)) return "Ice Lake";
+    if(/ice palace/.test(value)) return "Ice Palace";
+    if(/swamp of evil|misery mire/.test(value)) return "Misery Mire";
+    if(/dark world[^,]*death mountain|dark death mountain|dark world graveyard|dark world smithy|dark world plateau|northeast dark world|dark world/.test(value)) return "Dark World";
+    if(/death mountain|tower of hera/.test(value)) return "Death Mountain";
+    if(/lost woods|lumberjack/.test(value)) return "Lost Woods";
+    if(/kakariko|blacksmith|well south/.test(value)) return "Kakariko Village";
     if(/magic shop/.test(value)) return "Magic Shop";
-    if(/death mountain|dark death mountain/.test(value)) return "Death Mountain";
-    if(/desert/.test(value)) return "Desert of Mystery";
-    if(/eastern/.test(value)) return "Eastern Hyrule";
+    if(/haunted grove|flute boy/.test(value)) return "Haunted Grove";
+    if(/waterfall of wishing|zora/.test(value)) return "Zora's Domain";
+    if(/cave east of lake hylia|lake hylia|pond of happiness/.test(value)) return "Lake Hylia";
+    if(/eastern palace|eastern/.test(value)) return "Eastern Hyrule";
+    if(/desert palace|desert/.test(value)) return "Desert of Mystery";
     if(/hyrule castle|castle/.test(value)) return "Hyrule Castle";
     if(/sanctuary/.test(value)) return "Sanctuary";
-    if(/link.?s house|σπίτι/.test(value)) return "Link's House";
-    if(/dark world/.test(value)) return "Dark World";
-    if(/ice lake|ice palace/.test(value)) return "Ice Palace";
-    if(/swamp/.test(value)) return "Great Swamp";
+    if(/link.?s house|opening|σπίτι/.test(value)) return "Link's House";
+    if(/great swamp|swamp palace|swamp/.test(value)) return "Great Swamp";
     if(/village of outcasts|thieves/.test(value)) return "Village of Outcasts";
     if(/skull woods/.test(value)) return "Skull Woods";
-    if(/misery mire/.test(value)) return "Misery Mire";
     if(/turtle rock/.test(value)) return "Turtle Rock";
-    if(/ganon|pyramid of power/.test(value)) return "Ganon's Tower";
+    if(/graveyard/.test(value)) return "Graveyard";
     return String(location||"").trim().split(/[→/—-]/)[0].trim();
   }
   function getChapterTravelLocation(chapter,sectionIndex=0){
     const n=Number(chapter)||1;
     if(n===1) return sectionIndex>=5?"Sanctuary":sectionIndex===0?"Link's House":"Hyrule Castle";
-    return ({2:"Kakariko Village",3:"Desert of Mystery",4:"Death Mountain",5:"Hyrule Castle",6:"Hyrule Castle",7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Death Mountain",14:"Ganon's Tower"})[n]||"";
+    return ({2:"Kakariko Village",3:"Desert of Mystery",4:"Death Mountain",5:"Hyrule Castle",6:"Hyrule Castle",7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Turtle Rock",14:"Ganon's Tower"})[n]||"";
   }
 
   // Switch maps at the canonical story transition into the Dark World (chapter 7).
   function updateWorldMapForProgress(){
     const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
-    const darkWorldLocations=["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower"];
+    const darkWorldLocations=["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Turtle Rock","Ganon's Tower"];
     const retryAtHome=!!battleState.retryFromHome;
     const darkWorld=!retryAtHome&&(worldTravelState?.isFreeRoam?(darkWorldLocations.includes(worldTravelState.location)||(worldTravelState.location==="Death Mountain"&&chapter>=7)):chapter>=7);
     const mapImage=document.getElementById("worldMapImage");
@@ -57,7 +63,7 @@
       "Desert of Mystery":[17,76],"Death Mountain":[72,19],"Lost Woods":[36,24],
       "Dark World":[50,53],"Palace of Darkness":[77,62],"Great Swamp":[43,76],
       "Skull Woods":[24,29],"Village of Outcasts":[20,53],"Ice Palace":[78,29],
-      "Misery Mire":[18,78],"Ganon's Tower":[52,48]
+      "Misery Mire":[18,78],"Turtle Rock":[78,17],"Ganon's Tower":[52,48]
     };
     const point=window.ZeldaWorldMapNodes?.getPoint(location)||mapPoints[location]||(roamingLocation?null:mapPoints[darkWorld?(chapterLocations[chapter]||"Dark World"):"Link's House"]);
     if(linkMarker){
@@ -107,13 +113,13 @@
     const navigation=document.getElementById("storyChoicesOpenMissions");
     if(navigation)navigation.hidden=true;
     if(!scene)return;
-    if(!Array.isArray(scene.choices)||!scene.choices.length){
+    if(!scene.chapter_end&&(!Array.isArray(scene.choices)||!scene.choices.length)){
       scene.choices=[
         {id:"main-route",text:"Ο Link ακολουθεί την κύρια αποστολή."},
         {id:"careful-exploration",text:"Ο Link εξερευνά προσεκτικά την περιοχή."}
       ];
     }
-    const choices=scene.choices.slice(0,2);
+    const choices=scene.choices.slice();
     if(!panel)return;
     panel.hidden=!canChoose;
     if(!canChoose){panel.innerHTML="";return;}
@@ -132,12 +138,36 @@
   }
   function commitStoryChoice(){
     if(!pendingStoryChoice)return;
-    const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
+    const {sceneId,choiceId}=pendingStoryChoice;
+    const liveScene=STORY_SCENES.find(scene=>scene.id===sceneId);
+    const liveChoice=(liveScene?.choices||[]).find(choice=>String(choice.id)===String(choiceId));
+    const activeChapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
+    const currentScene=STORY_SCENES.filter(scene=>Number(scene.chapter)===activeChapter)[storySceneIndex];
+    if(!liveScene||!liveChoice||Number(liveScene.chapter)!==activeChapter||currentScene?.id!==sceneId){closeStoryChoiceDialog();return;}
+    const previousValue=String(storyChoiceSelections[sceneId]||"");
+    if(previousValue&&previousValue!==choiceId+":pending"){closeStoryChoiceDialog();return;}
     closeStoryChoiceDialog();
+    if(liveChoice.requires_side_quest===true){
+      const sideQuestId=String(liveChoice.side_quest_id||"").trim();
+      if(!sideQuestId||sideQuestId.length>180||typeof window.ZeldaTraveler?.startSideQuest!=="function")return;
+      storyChoiceSelections[sceneId]=choiceId+":pending";
+      localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+      queueGameStateSave();
+      if(!window.ZeldaTraveler.startSideQuest("mission",sideQuestId)){
+        if(storyChoiceSelections[sceneId]===choiceId+":pending")delete storyChoiceSelections[sceneId];
+        localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+        queueGameStateSave();
+        renderStoryScene();
+      }
+      return;
+    }
     storyChoiceSelections[sceneId]=choiceId;
+    const choiceEventId=String(liveChoice.event_id||("story_choice_"+sceneId+"_"+choiceId)).trim();
+    if(choiceEventId&&choiceEventId.length<=180)completedStoryEvents.add(choiceEventId);
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     queueGameStateSave();
-    const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
+    const current=STORY_SCENES.filter(item=>Number(item.chapter)===activeChapter)[storySceneIndex];
     if(current?.id===sceneId){
       renderStoryChoices(current);
       const advanced=advanceStoryScene(false);
@@ -186,11 +216,16 @@
     const sceneId=String(clearButton.dataset.clearStoryChoice||clearButton.dataset.storyScene||"").trim();
     if(!sceneId||!Object.prototype.hasOwnProperty.call(storyChoiceSelections,sceneId))return;
     event.preventDefault();
+    const currentScene=STORY_SCENES.find(scene=>scene.id===sceneId);
+    const previousChoiceId=String(storyChoiceSelections[sceneId]||"").split(":")[0];
+    const previousOption=(currentScene?.choices||[]).find(choice=>String(choice.id)===previousChoiceId);
+    const previousEventId=String(previousOption?.event_id||("story_choice_"+sceneId+"_"+previousChoiceId)).trim();
+    if(previousEventId)completedStoryEvents.delete(previousEventId);
     delete storyChoiceSelections[sceneId];
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     // Keep sideQuestProgressById and zeldaTravelerActiveSideQuestId untouched.
     queueGameStateSave();
-    const currentScene=STORY_SCENES.find(scene=>scene.id===sceneId);
     if(currentScene){
       renderMissions();
       const activeChapter=Number(QUESTS[activeQuestIndex]?.chapter);
@@ -207,7 +242,7 @@
     if(!chapterScenes.length) return;
     storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
     const scene=chapterScenes[storySceneIndex];
-    if(scene&&(!Array.isArray(scene.choices)||!scene.choices.length)){
+    if(scene&&!scene.chapter_end&&(!Array.isArray(scene.choices)||!scene.choices.length)){
       scene.choices=[
         {id:"main-route",text:"Ο Link ακολουθεί την κύρια αποστολή."},
         {id:"careful-exploration",text:"Ο Link εξερευνά προσεκτικά την περιοχή."}
@@ -224,8 +259,17 @@
     const stepsReady=target===0||storySceneSteps>=target;
     const choiceRequired=Array.isArray(scene.choices)&&scene.choices.length>0;
     const choiceValue=String(storyChoiceSelections[scene.id]||"");
-    const choiceMade=!choiceRequired||!!choiceValue&&!choiceValue.includes(":pending");
+    const choiceId=choiceValue.split(":")[0];
+    const validChoice=choiceRequired&&(scene.choices||[]).some(choice=>String(choice.id)===choiceId);
+    const choiceMade=!choiceRequired||(validChoice&&!choiceValue.includes(":pending"));
     const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady)&&choiceMade;
+    if(chapterComplete&&Number(quest.chapter)===14){
+      completedStoryEvents.add("silver_arrows_final_hit");
+      completedStoryEvents.add("triforce_reached");
+      localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+      localStorage.setItem("zeldaTravelerCampaignCompletedV1","true");
+      queueGameStateSave();
+    }
     if(chapterComplete&&!completedChapters.has(Number(quest.chapter))){
       completedChapters.add(Number(quest.chapter));
       completedMissionSteps.add(scene.id);
@@ -240,8 +284,12 @@
     if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
     storyLine1.textContent=scene.story||scene.title||"";
-    storyLine2.textContent="";
-    storyLine2.hidden=true;
+    const previousScene=chapterScenes[storySceneIndex-1];
+    const previousChoiceId=String(previousScene?storyChoiceSelections[previousScene.id]||"": "").split(":")[0];
+    const choiceFollowupSourceMatches=!!previousScene&&previousScene.id===scene.choice_followup_source_id;
+    const choiceFollowup=choiceFollowupSourceMatches?String(scene.choice_followups?.[previousChoiceId]||""):"";
+    storyLine2.textContent=choiceFollowup;
+    storyLine2.hidden=!choiceFollowup;
     const objectivePanel=document.getElementById("storyObjectivePanel");
     if(objectivePanel) objectivePanel.hidden=true;
     const completionLine=document.getElementById("storyCompletionLine");
@@ -259,7 +307,7 @@
       storySceneImg.src=imagePath;
     }
     const advancedToday=!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
-    const canChoose=!advancedToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&!worldTravelState?.recovery;
+    const canChoose=!advancedToday&&(scene.boss_encounter?bossWon:stepsReady)&&!worldTravelState?.recovery;
     renderStoryChoices(scene,canChoose);
     const ready=!advancedToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade;
     storySceneImage.classList.toggle("is-unlocked",ready);
@@ -320,18 +368,23 @@
     const current=scenes[storySceneIndex];
     if(!current) return false;
     const requiredChoices=Array.isArray(current.choices)?current.choices:[];
-    const selectedChoice=String(storyChoiceSelections[current.id]||"");
+    const selectedChoiceValue=String(storyChoiceSelections[current.id]||"");
+    const selectedChoiceId=selectedChoiceValue.split(":")[0];
+    const selectedChoiceOption=requiredChoices.find(choice=>String(choice.id)===selectedChoiceId);
+    const selectedChoice=selectedChoiceOption?selectedChoiceValue:"";
+    const isLastScene=!!current.final_scene||storySceneIndex>=scenes.length-1;
     const target=getSceneStepTarget(current);
     const encounterIds=Array.isArray(current.boss_ids)&&current.boss_ids.length?current.boss_ids:(current.boss_id?[current.boss_id]:[]);
     const defeatedBosses=battleState.defeatedBosses||[];
     const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
-    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene:current.final_scene||storySceneIndex>=scenes.length-1,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]});
+    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]});
     if(!decision.allowed)return false;
     if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
     if(current.id){
+      const firstCompletion=!completedMissionSteps.has(current.id);
       completedMissionSteps.add(current.id);
       localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
-      awardMissionRewards(current);
+      if(firstCompletion)awardMissionRewards(current);
     }
     storySceneIndex++;
     const advanceDate=zeldaLocalDate();
@@ -483,10 +536,20 @@
     if(!activeBoss) return;
     const foughtBoss=activeBoss;
     const quest=QUESTS[activeQuestIndex];
-    const currentScene=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter)[storySceneIndex];
+    if(!quest){renderBossPanel();return;}
+    const currentScene=STORY_SCENES.filter(scene=>Number(scene.chapter)===Number(quest.chapter))[storySceneIndex];
+    if(!currentScene||Number(currentScene.chapter)!==Number(foughtBoss.chapter)||currentScene.boss_encounter!==true){
+      renderBossPanel();
+      return;
+    }
+    const sceneBossIds=Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length?currentScene.boss_ids:(currentScene.boss_id?[currentScene.boss_id]:[]);
+    if(!sceneBossIds.includes(foughtBoss.id)||(Array.isArray(battleState.defeatedBosses)&&battleState.defeatedBosses.includes(foughtBoss.id))){
+      renderBossPanel();
+      return;
+    }
     const target=getSceneStepTarget(currentScene);
     const missingRequired=(foughtBoss.helpful_items||[]).filter(item=>item.required&&!hasUnlockedItem(item.id));
-    if(storySceneSteps<target||missingRequired.length){
+    if(storySceneSteps<target||missingRequired.length||worldTravelState?.recovery){
       renderBossPanel();
       return;
     }
@@ -501,10 +564,14 @@
     const message=document.getElementById("bossMessage");
     if(won){
       if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);
+      const bossEventId=foughtBoss.id==="agahnim_1"?"agahnim_first_defeated":"boss_"+String(foughtBoss.id).replace(/^boss_/,"")+"_defeated";
+      completedStoryEvents.add(bossEventId);
+      localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
       battleState.retryFromHome=false;
       delete battleState.retryBossId;
       delete battleState.retryChapter;
       saveBattleState();
+      queueGameStateSave();
       message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε την εικόνα της ιστορίας για να συνεχίσεις.";
       message.classList.add("visible");
       renderStoryScene();
@@ -634,21 +701,110 @@
       .filter(item=>/^Ενότητα\s+\d+\.\d+:/i.test(item.line));
     const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["blind"],11:["kholdstare"],12:["vitreous"],13:["trinexx"],14:["agahnim_2","ganon"]};
     const rewardsBySection={
-      "1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.5":["Big Key"],"1.6":["Zelda rescued"],
-      "2.3":["Bow"],"2.5":["Pendant of Courage","Heart Container"],
-      "3.1":["Book of Mudora"],"3.3":["Power Glove"],"3.5":["Pendant of Power","Heart Container"],
-      "4.3":["Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container"],
+      "1.1":["Lamp"],"1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.6":["Big Key","Zelda rescued"],
+      "2.4":["Big Key","Bow"],"2.5":["Pendant of Courage","Heart Container"],
+      "3.1":["Book of Mudora"],"3.4":["Big Key","Power Glove"],"3.5":["Pendant of Power","Heart Container"],
+      "4.4":["Big Key","Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container"],
       "5.3":["Master Sword"],"5.5":["Dark World unlocked"],"6.5":["Dark World unlocked"],
-      "7.3":["Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.3":["Hookshot"],"8.5":["Crystal 2","Heart Container"],
-      "9.3":["Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.3":["Titan's Mitt"],"10.5":["Crystal 4","Heart Container"],
-      "11.3":["Blue Mail"],"11.5":["Crystal 5","Heart Container"],"12.3":["Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
-      "13.3":["Mirror Shield"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.3":["Red Mail"],"14.5":["The End"]
+      "7.4":["Big Key","Magic Hammer"],"7.5":["Crystal 1","Heart Container"],"8.4":["Big Key","Hookshot"],"8.5":["Crystal 2","Heart Container"],
+      "9.4":["Big Key","Fire Rod"],"9.5":["Crystal 3","Heart Container"],"10.4":["Big Key","Titan's Mitt"],"10.5":["Crystal 4","Heart Container"],
+      "11.4":["Ice Palace Big Key","Blue Mail"],"11.5":["Crystal 5","Heart Container"],"12.4":["Big Key","Cane of Somaria"],"12.5":["Crystal 6","Heart Container"],
+      "13.4":["Turtle Rock Big Key","Mirror Shield"],"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued"],"14.4":["Ganon's Tower Big Key","Red Mail"],"14.5":["The End"]
+    };
+    const sideQuestDefinitions={
+      "1.2:2":{location:"Hyrule Castle",rewards:[]},
+      "1.6:2":{location:"Kakariko Village",rewards:["Fairy"]},
+      "2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]},
+      "2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]},
+      "3.1:2":{location:"Desert of Mystery",rewards:[]},
+      "3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
+      "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Magic Mirror"]},
+      "5.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]},
+      "5.4:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
+      "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]},
+      "7.1:2":{location:"Dark World",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],completes_checklist_ids:["medallion_quake"],rewards:["Quake Medallion"]},
+      "8.1:2":{location:"Great Swamp",rewards:[]},
+      "9.1:2":{location:"Skull Woods",rewards:[]},
+      "11.1:2":{location:"Ice Lake",rewards:[]},
+      "12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"],requires_missing_items:["Ether Medallion"],event_ids:["ether_medallion_obtained"],completes_checklist_ids:["medallion_ether"],rewards:["Ether Medallion"]},
+      "13.1:2":{location:"Dark World",requires_event:"agahnim_first_defeated",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],completes_checklist_ids:["medallion_quake"],rewards:["Quake Medallion"]},
+      "14.3:1":{location:"Dark World",requires_items:["Bow","Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],completes_checklist_ids:["upgrade_silver_arrows"],rewards:["Silver Arrows"]},
+      "14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"],requires_event:"super_bomb_delivered",requires_missing_items:["Golden Sword"],completes_checklist_ids:["upgrade_sword_golden"],rewards:["Golden Sword"]}
+    };
+    // Choice outcomes are shown in the following scene. The selected choice is
+    // already persisted in storyChoiceSelections, so these consequences survive reloads.
+    const choiceFollowupsBySection={
+      "1.2":{source_section:"1.1",outcomes:{
+        "1":"Ο Link άφησε αμέσως το σπίτι πίσω του και κατευθύνθηκε προς το κάστρο με το φανάρι.",
+        "2":"Ο Link ολοκλήρωσε πρώτα την έρευνα στο σπίτι και έπειτα ξεκίνησε για το κάστρο."
+      }},
+      "1.5":{source_section:"1.4",outcomes:{
+        "1":"Ο Link δοκίμασε το Μπούμερανγκ στα αντικείμενα πίσω από τα κάγκελα πριν προχωρήσει.",
+        "2":"Ο Link εξόπλισε το Μπούμερανγκ πριν συνεχίσει προς τα βαθύτερα δωμάτια."
+      }},
+      "1.6":{source_section:"1.5",outcomes:{
+        "1":"Ο Link έλεγξε πρώτα τα πιθάρια για προμήθειες πριν περάσει στην επόμενη αίθουσα.",
+        "2":"Ο Link άνοιξε τη σιδερένια πόρτα με το Μεγάλο Κλειδί και πλησίασε την τελική αίθουσα."
+      }},
+      "2.3":{source_section:"2.2",outcomes:{
+        "1":"Ο Link ακολούθησε τον δεξιό διάδρομο προς την αίθουσα των τοξοτών, κρατώντας τον χάρτη της περιοχής στο μυαλό του.",
+        "2":"Με τον χάρτη και την πυξίδα του παλατιού στη διάθεσή του, ο Link προχώρησε γνωρίζοντας καλύτερα τη διάταξη των αιθουσών."
+      }},
+      "2.4":{source_section:"2.3",outcomes:{"1":"Ο Link συνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.","2":"Ο Link έλεγξε πρώτα τα πλαϊνά δωμάτια για προμήθειες πριν συνεχίσει."}},
+      "3.3":{source_section:"3.2",outcomes:{
+        "1":"Ο Link ακολούθησε τον διάδρομο προς την πτέρυγα του θησαυρού.",
+        "2":"Παρατηρώντας προσεκτικά τις σκιές, ο Link εντόπισε τα σημεία όπου οι τοίχοι έκρυβαν περάσματα και συνέχισε προς τον θησαυρό."
+      }},
+      "4.3":{source_section:"4.2",outcomes:{
+        "1":"Ο Link ανέβηκε τη σκάλα και συνέχισε προς το δωμάτιο της Μαγικής Πέρλας.",
+        "2":"Αφού δοκίμασε ξανά τον κρυστάλλινο διακόπτη, ο Link ανέβηκε τη σκάλα αναζητώντας το επόμενο πέρασμα."
+      }},
+      "4.4":{source_section:"4.3",outcomes:{"1":"Ο Link συνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.","2":"Ο Link έλεγξε τα πλαϊνά δωμάτια πριν συνεχίσει."}},
+      "5.3":{source_section:"5.2",outcomes:{
+        "1":"Ο Link έπιασε τη λαβή του Master Sword και ένιωσε τη δύναμή του να ξυπνά.",
+        "2":"Αφού συγκέντρωσε το θάρρος του μπροστά στο βάθρο, ο Link τράβηξε το Master Sword από την πέτρα."
+      }},
+      "5.4":{source_section:"5.3",outcomes:{
+        "1":"Ο Link εξόπλισε το Master Sword και ξεκίνησε την επιστροφή του.",
+        "2":"Ο Link δοκίμασε τη δύναμη του Master Sword στο ξέφωτο πριν πάρει τον δρόμο της επιστροφής."
+      }},
+      "6.2":{source_section:"6.1",outcomes:{"1":"Ο Link άφησε τα πλαϊνά πιθάρια και προχώρησε στην εσωτερική αίθουσα του πύργου.","2":"Ο Link έψαξε τα πιθάρια και έπειτα συνέχισε προς την εσωτερική αίθουσα."}},
+      "6.3":{source_section:"6.2",outcomes:{"1":"Ο Link ανέβηκε τη σκάλα και συνέχισε προς τα ανώτερα επίπεδα.","2":"Ο Link έλεγξε τα μπουκάλια και τα Fairies του πριν ανέβει τη σκάλα."}},
+      "6.4":{source_section:"6.3",outcomes:{"1":"Ο Link πέρασε τη βαριά πόρτα και κατευθύνθηκε προς το Μεγάλο Κλειδί.","2":"Ο Link παρατήρησε τις σκιές και βεβαιώθηκε πως ο διάδρομος ήταν ασφαλής πριν συνεχίσει."}},
+      "6.5":{source_section:"6.4",outcomes:{"1":"Ο Link ανέβηκε προς την κορυφή του πύργου, έτοιμος να αντιμετωπίσει τον Agahnim.","2":"Ο Link πήρε μια σύντομη ανάσα και συγκεντρώθηκε πριν από την τελική αναμέτρηση."}},
+      "7.3":{source_section:"7.2",outcomes:{"1":"Ο Link συνέχισε κρατώντας το Μαγικό Σφυρί, έτοιμος να το χρησιμοποιήσει στα εμπόδια του παλατιού.","2":"Ο Link δοκίμασε το βάρος και την ισορροπία του Μαγικού Σφυριού πριν προχωρήσει."}},
+      "7.4":{source_section:"7.3",outcomes:{"1":"Ο Link συνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.","2":"Ο Link έλεγξε τις γύρω αίθουσες για προμήθειες πριν συνεχίσει."}},
+      "7.5":{source_section:"7.4",outcomes:{"1":"Ο Link προχώρησε στην αίθουσα του Αρχηγού του Παλατιού του Σκότους.","2":"Ο Link έλεγξε τα Fairies και τον εξοπλισμό του πριν μπει στην αίθουσα του Αρχηγού."}},
+      "8.3":{source_section:"8.2",outcomes:{"1":"Ο Link προχώρησε προς την ανατολική πτέρυγα του Παλατιού του Βάλτου.","2":"Ο Link άλλαξε ξανά τη στάθμη του νερού και έλεγξε αν είχε αποκαλυφθεί κάποιο κρυφό σεντούκι."}},
+      "8.4":{source_section:"8.3",outcomes:{"1":"Ο Link συνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.","2":"Ο Link έλεγξε τα πλαϊνά δωμάτια για προμήθειες πριν συνεχίσει."}},
+      "8.5":{source_section:"8.4",outcomes:{"1":"Ο Link προχώρησε προς την αίθουσα του Αρχηγού του Παλατιού του Βάλτου.","2":"Ο Link έλεγξε τα Fairies και τον εξοπλισμό του πριν από τη μάχη."}},
+      "9.3":{source_section:"9.2",outcomes:{"1":"Ο Link ακολούθησε τον δρόμο προς το δωμάτιο του θησαυρού.","2":"Ο Link έλεγξε τα πιθάρια για κρυφές σκάλες και ρουπίες πριν συνεχίσει."}},
+      "9.4":{source_section:"9.3",outcomes:{"1":"Ο Link συνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.","2":"Ο Link ερεύνησε τα γύρω δωμάτια για προμήθειες πριν συνεχίσει."}},
+      "9.5":{source_section:"9.4",outcomes:{"1":"Ο Link προχώρησε προς την αίθουσα του Αρχηγού του Δάσους των Κρανίων.","2":"Ο Link έλεγξε τα Fairies και τον εξοπλισμό του πριν από τη μάχη."}},
+      "10.2":{source_section:"10.1",outcomes:{"1":"Ο Link πλησίασε το παλιό κτίριο και αναζήτησε την είσοδο του Thieves' Town.","2":"Ο Link μίλησε με τους κατοίκους και έμαθε περισσότερα για την αιχμάλωτη πριν μπει στο κτίριο."}},
+      "10.3":{source_section:"10.2",outcomes:{"1":"Ο Link συνέχισε να συνοδεύει την αιχμάλωτη προς τις βαθύτερες αίθουσες.","2":"Ο Link βεβαιώθηκε πως η κοπέλα ήταν ασφαλής και συνέχισε προσεκτικά."}},
+      "10.4":{source_section:"10.3",outcomes:{"1":"Ο Link συνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.","2":"Ο Link έλεγξε τον εξοπλισμό του πριν συνεχίσει."}},
+      "10.5":{source_section:"10.4",outcomes:{"1":"Ο Link άνοιξε τη μεγάλη πόρτα και αντιμετώπισε τον αρχηγό του Thieves' Town.","2":"Ο Link κράτησε την αιχμάλωτη πίσω του και προετοιμάστηκε για τη μάχη."}},
+      "11.2":{source_section:"11.1",outcomes:{"2":"Ο Link πέρασε την πύλη του Παλατιού του Πάγου και άφησε πίσω του τις παγωμένες όχθες."}},
+      "11.3":{source_section:"11.2",outcomes:{"1":"Ο Link προχώρησε προς το βάθος του παγωμένου ορόφου.","2":"Ο Link χρησιμοποίησε τον Πύρινο Ράβδο για να ελέγξει τις παγωμένες γωνίες του δωματίου."}},
+      "11.4":{source_section:"11.3",outcomes:{"1":"Ο Link συνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.","2":"Ο Link έλεγξε τα πλαϊνά δωμάτια πριν συνεχίσει."}},
+      "11.5":{source_section:"11.4",outcomes:{"1":"Ο Link προχώρησε προς την αίθουσα του Αρχηγού του Παλατιού του Πάγου.","2":"Ο Link έλεγξε τα Fairies και τον εξοπλισμό του πριν από τη μάχη."}},
+      "12.2":{source_section:"12.1",outcomes:{"1":"Ο Link πέρασε την πύλη του Βάλτου της Δυστυχίας και μπήκε στον ναό."}},
+      "12.3":{source_section:"12.2",outcomes:{"1":"Ο Link προχώρησε προς τη δυτική πτέρυγα του ναού.","2":"Ο Link εξέτασε τους βωμούς αναζητώντας κρυφές δάδες και μυστικά δωμάτια."}},
+      "12.4":{source_section:"12.3",outcomes:{"1":"Ο Link συνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.","2":"Ο Link έλεγξε τους γύρω θαλάμους για προμήθειες πριν συνεχίσει."}},
+      "12.5":{source_section:"12.4",outcomes:{"1":"Ο Link προχώρησε προς την αίθουσα του Αρχηγού του Βάλτου της Δυστυχίας.","2":"Ο Link έλεγξε τα Fairies και τον εξοπλισμό του πριν από τη μάχη."}},
+      "13.2":{source_section:"13.1",outcomes:{"1":"Ο Link πέρασε την πύλη του Βράχου της Χελώνας και μπήκε στο παλάτι."}},
+      "13.3":{source_section:"13.2",outcomes:{"1":"Ο Link προχώρησε προς τη βόρεια αίθουσα.","2":"Ο Link χρησιμοποίησε ξανά τη μαγική πλατφόρμα για να ελέγξει τα πλαϊνά δωμάτια."}},
+      "13.4":{source_section:"13.3",outcomes:{"1":"Ο Link συνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.","2":"Ο Link έλεγξε τα πλαϊνά δωμάτια πριν συνεχίσει."}},
+      "13.5":{source_section:"13.4",outcomes:{"1":"Ο Link προχώρησε προς την αίθουσα του Αρχηγού του Βράχου της Χελώνας.","2":"Ο Link έλεγξε τα Fairies και τον εξοπλισμό του πριν από την τελική αναμέτρηση."}},
+      "14.3":{source_section:"14.2",outcomes:{"1":"Ο Link ανέβηκε τη σκάλα του Πύργου του Γκάνον.","2":"Ο Link ερεύνησε τα πλαϊνά δωμάτια για θεραπευτικά φυλαχτά ή βέλη πριν συνεχίσει."}}
     };
     const chapterOneImages={1:"images/chapter-01/1.png",2:"images/chapter-01/2.png",3:"images/chapter-01/3.png",4:"images/chapter-01/6.png",5:"images/chapter-01/8.png",6:"images/chapter-01/7.png"};
     const chapters=[];
     for(let chapter=1;chapter<=14;chapter++){
       const group=headings.filter(item=>Number(item.line.match(/^Ενότητα\s+(\d+)/)[1])===chapter);
       if(!group.length) throw new Error("Λείπουν οι ενότητες του κεφαλαίου "+chapter+" από το βιβλίο.");
+      const chapterQuest=QUESTS.find(item=>Number(item.chapter)===chapter);
       const scenes=group.map((heading,index)=>{
         const next=headings.find(item=>item.index>heading.index);
         const end=next?next.index:lines.length;
@@ -659,12 +815,33 @@
         const match=heading.line.match(/^Ενότητα\s+(\d+)\.(\d+):/);
         const sectionNumber=match[1]+"."+match[2];
         const last=index===group.length-1;
-        const chapterQuest=QUESTS.find(item=>Number(item.chapter)===chapter);
         const bossIds=last?(bossByChapter[chapter]||[]):[];
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
-        const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),text:cleanStoryChoiceText(match[1]),requires_side_quest:/\(Side Quest\)/i.test(match[1])}));
+        const choices=[...choiceBlock.matchAll(/^\s*(\d+)\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),source_number:String(match[1]),event_id:"story_choice_"+sectionNumber.replace(".","_")+"_"+String(choiceIndex+1),text:cleanStoryChoiceText(match[2]),requires_side_quest:/\(Side Quest\)/i.test(match[2])}));
+        choices.filter(choice=>choice.requires_side_quest).forEach(choice=>{
+          choice.side_quest_id="story_sidequest_"+sectionNumber.replace(".","_")+"_"+choice.id;
+          if(chapterQuest){
+            chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
+            if(!chapterQuest.missions.some(mission=>mission.id===choice.side_quest_id)){
+              const definition=sideQuestDefinitions[sectionNumber+":"+choice.source_number];
+              if(!definition||!String(definition.location||"").trim())throw new Error("Missing Side Quest definition for section "+sectionNumber+", printed choice "+choice.source_number);
+              chapterQuest.missions.push({
+                id:choice.side_quest_id,kind:"optional",title:choice.text,
+                location:definition.location,
+                story:"Ο Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.",
+                route:choice.text,completion:"Η προαιρετική διαδρομή ολοκληρώθηκε.",
+                rewards:[...(definition.rewards||[])],
+                requires_items:[...(definition.requires_items||[])],
+                requires_missing_items:[...(definition.requires_missing_items||[])],
+                requires_event:definition.requires_event||"",
+                completes_checklist_ids:[...(definition.completes_checklist_ids||[])],
+                step_target:5000,event_ids:[...(definition.event_ids||[])]
+              });
+            }
+          }
+        });
         const narrativeText=choiceMatch?rawSectionText.slice(0,choiceMatch.index).trim():rawSectionText;
         const scene={
           id:"book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(index+1).padStart(2,"0"),
@@ -684,11 +861,26 @@
           image_caption:cleanStoryHeading(heading.line),
           chapter_summary:String(chapterQuest?.chapter_summary||chapterQuest?.mission_description||chapterQuest?.summary||"")
         };
+        const choiceFollowup=choiceFollowupsBySection[sectionNumber];
+        if(choiceFollowup){
+          scene.choice_followups={};
+          const sourceSection=String(choiceFollowup.source_section||"");
+          const sourceSceneId="book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(Number(sourceSection.split(".")[1])||0).toString().padStart(2,"0");
+          for(const [choiceId,text] of Object.entries(choiceFollowup.outcomes||{})){
+            if(String(text||"").trim())scene.choice_followups[choiceId]=String(text).trim();
+          }
+          scene.choice_followup_source_id=sourceSceneId;
+        }
         if(bossIds.length){scene.boss_ids=bossIds;scene.boss_id=bossIds[0];}
+        if(sectionNumber==="3.1")scene.event_ids=[...new Set([...(scene.event_ids||[]),"book_of_mudora_used"])];
         if(rewardsBySection[sectionNumber])scene.rewards=rewardsBySection[sectionNumber];
         if(chapter===1&&chapterOneImages[index+1])scene.image_file=chapterOneImages[index+1];
         return scene;
       });
+      if(chapter===8&&chapterQuest){
+        chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
+        if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_zora_flippers"))chapterQuest.missions.push({id:"story_sidequest_zora_flippers",kind:"optional",title:"Το Zora\u2019s Domain και οι Zora\u2019s Flippers",location:"Zora's Domain",story:"Ο Link επισκέπτεται τον King Zora και αποκτά τα πτερύγια που του επιτρέπουν να διασχίζει τα βαθιά νερά.",route:"Ταξίδεψε στο Zora\u2019s Domain, βρες τον King Zora και προμηθεύσου τα Zora\u2019s Flippers.",completion:"Τα Zora\u2019s Flippers προστέθηκαν στο inventory.",rewards:["Zora's Flippers"],requires_missing_items:["Zora's Flippers"],step_target:5000,event_ids:["zora_flippers_obtained"],completes_checklist_ids:["item_flippers"]});
+      }
       chapters.push({chapter,title:chapterTitles[chapter]||("ΚΕΦΑΛΑΙΟ "+chapter),scenes});
     }
     return chapters;

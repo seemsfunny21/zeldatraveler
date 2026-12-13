@@ -15,11 +15,14 @@
   const mainMissionList = document.getElementById("mainMissionList");
   const sideMissionList = document.getElementById("sideMissionList");
   const mapPositionStatus = document.getElementById("mapPositionStatus");
-  const unlockedItemNames = new Set(readStoredArray("zeldaTravelerUnlockedItems"));
-  const completedMissionSteps = new Set(readStoredArray("zeldaTravelerCompletedMissionSteps"));
-  const completedOptionalSteps = new Set(readStoredArray("zeldaTravelerCompletedOptionalSteps"));
-  const completedChapters = new Set(readStoredArray("zeldaTravelerCompletedChapters").map(Number).filter(Number.isFinite));
-  const completedStoryEvents = new Set(readStoredArray("zeldaTravelerCompletedStoryEvents"));
+  function readStoredStringSet(key) {
+    return new Set(readStoredArray(key).filter(value => typeof value === "string" && value.trim() && value.length <= 180).map(value => value.trim()));
+  }
+  const unlockedItemNames = readStoredStringSet("zeldaTravelerUnlockedItems");
+  const completedMissionSteps = readStoredStringSet("zeldaTravelerCompletedMissionSteps");
+  const completedOptionalSteps = readStoredStringSet("zeldaTravelerCompletedOptionalSteps");
+  const completedChapters = new Set(readStoredArray("zeldaTravelerCompletedChapters").map(Number).filter(value => Number.isFinite(value) && value > 0));
+  const completedStoryEvents = readStoredStringSet("zeldaTravelerCompletedStoryEvents");
   // Application-only equipment upgrades are separate from permanent SNES story items.
   let bonusEquipmentState = {};
   try {
@@ -73,6 +76,7 @@
   }
   function hasZeldaStoryEvent(eventId) {
     if (!eventId || completedStoryEvents.has(eventId)) return true;
+    if (eventId === "agahnim_first_defeated" && (battleState.defeatedBosses || []).includes("agahnim_1")) return true;
     if (eventId === "zelda_delivered_to_sanctuary" && completedChapters.has(1)) return true;
     const missionId = storyEventMissionMap[eventId];
     if (missionId && completedMissionSteps.has(missionId)) return true;
@@ -84,7 +88,7 @@
     const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
     const sceneIndex = storySceneIndex;
     return {
-      schemaVersion: 10,
+      schemaVersion: 12,
       sideQuestReminderState: window.ZeldaSideQuestReminders?.getState?.() || null,
       chapter,
       activeQuestIndex,
@@ -109,6 +113,7 @@
       completedOptionalSteps: [...completedOptionalSteps],
       completedChapters: [...completedChapters],
       completedStoryEvents: [...completedStoryEvents],
+      campaignCompleted: localStorage.getItem("zeldaTravelerCampaignCompletedV1") === "true" || completedStoryEvents.has("triforce_reached"),
       activityApplied: {
         byDate: JSON.parse(JSON.stringify(zeldaAppliedByDate)),
         resetBaselineByDate: JSON.parse(JSON.stringify(zeldaResetBaselineByDate)),
@@ -120,7 +125,7 @@
   function migrateZeldaChapterProgress(state){
     if(!state||typeof state!=="object")return state;
     const version=Number(state.schemaVersion)||0;
-    if(version>=10)return state;
+    if(version>=12)return state;
     const next={...state};
     if(version<8){
       const shiftChapter=value=>{
@@ -143,11 +148,60 @@
       }
     }
     const unlocked=Array.isArray(next.unlockedItems)?next.unlockedItems:[];
-    if(unlocked.some(item=>String(item).toLowerCase()==="magic mirror"||String(item).toLowerCase()==="magic_mirror")){
-      const events=Array.isArray(next.completedStoryEvents)?next.completedStoryEvents:[];
-      next.completedStoryEvents=[...new Set([...events,"old_man_route_completed"])];
+    const unlockedKeys=new Set(unlocked.map(item=>String(item||"").toLowerCase().replace(/[^a-z0-9]/g,"")));
+    const completedOptional=new Set(Array.isArray(next.completedOptionalSteps)?next.completedOptionalSteps.map(String):[]);
+    const events=new Set(Array.isArray(next.completedStoryEvents)?next.completedStoryEvents:[]);
+    const eventBackfills=[
+      ["lamp_obtained",["Lamp","Lantern"],["item_lantern"]],
+      ["half_magic_obtained",["Half Magic"],["mad_batter"]],
+      ["fighter_sword_obtained",["Fighter's Sword"],[]],
+      ["fighter_shield_obtained",["Fighter's Shield"],[]],
+      ["boomerang_obtained",["Boomerang"],[]],
+      ["bow_obtained",["Bow"],[]],
+      ["master_sword_claimed",["Master Sword"],[]],
+      ["master_sword_obtained",["Master Sword"],[]],
+      ["power_glove_obtained",["Power Glove"],["item_power_glove"]],
+      ["moon_pearl_obtained",["Moon Pearl"],["item_moon_pearl"]],
+      ["magic_hammer_obtained",["Magic Hammer"],["item_magic_hammer"]],
+      ["titans_mitt_obtained",["Titan's Mitt"],["item_titans_mitt"]],
+      ["hookshot_obtained",["Hookshot"],["item_hookshot"]],
+      ["pegasus_boots_obtained",["Pegasus Boots"],["item_pegasus_boots"]],
+      ["fire_rod_obtained",["Fire Rod"],[]],
+      ["cane_of_somaria_obtained",["Cane of Somaria"],[]],
+      ["tempered_sword_obtained",["Tempered Sword"],[]],
+      ["golden_sword_obtained",["Golden Sword"],["upgrade_sword_golden"]],
+      ["red_shield_obtained",["Red Shield"],[]],
+      ["mirror_shield_obtained",["Mirror Shield"],[]],
+      ["blue_mail_obtained",["Blue Mail"],[]],
+      ["red_mail_obtained",["Red Mail"],[]],
+      ["magical_boomerang_obtained",["Magical Boomerang"],[]],
+      ["silver_arrows_obtained",["Silver Arrows"],["upgrade_silver_arrows"]],
+      ["big_key_obtained",["Big Key"],[]],
+      ["ice_palace_big_key_obtained",["Ice Palace Big Key"],[]],
+      ["turtle_rock_big_key_obtained",["Turtle Rock Big Key"],[]],
+      ["ganons_tower_big_key_obtained",["Ganon's Tower Big Key"],[]],
+      ["magic_mirror_obtained",["Magic Mirror"],["quest_old_man_route"]],
+      ["zora_flippers_obtained",["Zora's Flippers","Zora Flippers"],["item_flippers"]],
+      ["ether_medallion_obtained",["Ether Medallion"],["medallion_ether"]],
+      ["quake_medallion_obtained",["Quake Medallion"],["medallion_quake"]],
+      ["ice_rod_obtained",["Ice Rod"],["item_ice_rod"]],
+      ["shovel_obtained",["Shovel"],["item_shovel"]],
+      ["flute_obtained",["Flute"],["quest_flute_boy"]],
+      ["super_bomb_delivered",[],["quest_super_bomb"]],
+      ["dark_blacksmith_freed",[],["quest_blacksmith_reunion"]]
+    ];
+    const completedScenes=new Set(Array.isArray(next.completedMissionSteps)?next.completedMissionSteps.map(String):[]);
+    for(const [eventId,itemNames,checklistIds] of eventBackfills){
+      if(itemNames.some(name=>unlockedKeys.has(String(name).toLowerCase().replace(/[^a-z0-9]/g,"")))||checklistIds.some(id=>completedOptional.has(id)))events.add(eventId);
     }
-    next.schemaVersion=10;
+    // Quest-completion events require completion evidence, never item ownership alone.
+    if(completedOptional.has("quest_old_man_route")||completedScenes.has("story_sidequest_4_1_2"))events.add("old_man_route_completed");
+    if(completedOptional.has("item_shovel")||completedScenes.has("story_sidequest_5_1_2"))events.add("flute_boy_shovel_given");
+    if(completedOptional.has("quest_flute_boy")||completedScenes.has("story_sidequest_5_1_2"))events.add("flute_boy_event_completed");
+    const completedChapters=new Set(Array.isArray(next.completedChapters)?next.completedChapters.map(Number):[]);
+    if(completedScenes.has("book_ch03_sec_01")||[...completedChapters].some(chapter=>chapter>=3))events.add("book_of_mudora_used");
+    next.completedStoryEvents=[...events];
+    next.schemaVersion=12;
     return next;
   }
 
@@ -171,20 +225,25 @@
         ? Object.fromEntries(Object.entries(state.walkingDates).filter(([date,value]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && value === true))
         : {};
       localStorage.setItem(zeldaAppliedKey("walkingDays"), JSON.stringify(zeldaWalkingDates));
-      activeSideQuestId = typeof state.activeSideQuestId === "string" ? state.activeSideQuestId : "";
+      activeSideQuestId = typeof state.activeSideQuestId === "string" ? state.activeSideQuestId.trim().slice(0,120) : "";
       window.ZeldaSideQuestReminders?.setState?.(state.sideQuestReminderState || {});
-      activeSideQuestType = typeof state.activeSideQuestType === "string" ? state.activeSideQuestType : "";
+      activeSideQuestType = ["mission","checklist","event"].includes(state.activeSideQuestType) ? state.activeSideQuestType : "";
+      if(!activeSideQuestId||!activeSideQuestType){activeSideQuestId="";activeSideQuestType="";}
       sideQuestProgressById = state.sideQuestProgressById && typeof state.sideQuestProgressById === "object" && !Array.isArray(state.sideQuestProgressById)
         ? Object.fromEntries(Object.entries(state.sideQuestProgressById).filter(([key,value]) => typeof key === "string" && Number.isFinite(Number(value))).map(([key,value]) => [key,Math.max(0,Math.min(100000,Math.floor(Number(value))))]))
         : {};
       localStorage.setItem("zeldaTravelerActiveSideQuestId", activeSideQuestId);
       localStorage.setItem("zeldaTravelerActiveSideQuestType", activeSideQuestType);
       localStorage.setItem("zeldaTravelerSideQuestProgress", JSON.stringify(sideQuestProgressById));
-      sideQuestTravelProgressById = state.sideQuestTravelProgressById && typeof state.sideQuestTravelProgressById === "object" ? state.sideQuestTravelProgressById : {};
+      sideQuestTravelProgressById = state.sideQuestTravelProgressById && typeof state.sideQuestTravelProgressById === "object" && !Array.isArray(state.sideQuestTravelProgressById)
+        ? Object.fromEntries(Object.entries(state.sideQuestTravelProgressById).filter(([key,value])=>typeof key==="string"&&value&&typeof value==="object"&&!Array.isArray(value)&&Number.isFinite(Number(value.progress))&&Number.isFinite(Number(value.required))).map(([key,value])=>[key,{from:String(value.from||"").slice(0,80),to:String(value.to||"").slice(0,80),required:Math.max(0,Math.min(100000,Math.floor(Number(value.required)))),progress:Math.max(0,Math.min(100000,Math.floor(Number(value.progress))))}]))
+        : {};
       localStorage.setItem("zeldaTravelerSideQuestTravelProgress", JSON.stringify(sideQuestTravelProgressById));
       currentAdventureLocation = typeof state.currentAdventureLocation === "string" ? state.currentAdventureLocation : "";
       localStorage.setItem("zeldaTravelerCurrentLocation", currentAdventureLocation);
-      storyChoiceSelections = state.storyChoiceSelections && typeof state.storyChoiceSelections === "object" ? state.storyChoiceSelections : storyChoiceSelections;
+      storyChoiceSelections = state.storyChoiceSelections && typeof state.storyChoiceSelections === "object" && !Array.isArray(state.storyChoiceSelections)
+        ? Object.fromEntries(Object.entries(state.storyChoiceSelections).filter(([id,value])=>typeof id==="string"&&id.length<=180&&typeof value==="string"&&value.length<=240))
+        : {};
       localStorage.setItem("zeldaTravelerStoryChoices", JSON.stringify(storyChoiceSelections));
       if (state.battleState && typeof state.battleState === "object") {
         battleState = {
@@ -213,7 +272,7 @@
       }
       const replaceSet = (target, values) => {
         target.clear();
-        if (Array.isArray(values)) values.filter(x => typeof x === "string").forEach(x => target.add(x));
+        if (Array.isArray(values)) values.filter(x => typeof x === "string"&&x.trim()&&x.length<=180).forEach(x => target.add(x.trim()));
       };
       bonusEquipmentState = state.bonusEquipmentState && typeof state.bonusEquipmentState === "object" && !Array.isArray(state.bonusEquipmentState)
         ? Object.fromEntries(Object.entries(state.bonusEquipmentState).filter(([id,item]) =>
@@ -244,18 +303,18 @@
         : {};
       localStorage.setItem("zeldaTravelerDailyAdventureV1", JSON.stringify(dailyAdventureState));
       const travel = state.worldTravelState && typeof state.worldTravelState === "object" && !Array.isArray(state.worldTravelState) ? state.worldTravelState : {};
-      const allowedTravelLocations = ["Link's House","Hyrule Castle","Sanctuary","Kakariko Village","Eastern Hyrule","Desert of Mystery","Death Mountain","Lost Woods","Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Ice Palace","Misery Mire","Ganon's Tower","Magic Shop","Bomb Shop","Pyramid Shop"];
+      const allowedTravelLocations = ["Link's House","Hyrule Castle","Sanctuary","Kakariko Village","Eastern Hyrule","Desert of Mystery","Death Mountain","Lost Woods","Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower","Lake Hylia","Skeleton Forest","Lake of Ill Omen","Ice Lake","Magic Shop","Zora's Domain","Haunted Grove","Graveyard","Bomb Shop"];
       worldTravelState = {
         isFreeRoam: !!travel.isFreeRoam,
         location: allowedTravelLocations.includes(travel.location) ? travel.location : "",
-        route: travel.route && typeof travel.route === "object" && allowedTravelLocations.includes(travel.route.to) && allowedTravelLocations.includes(travel.route.from)
+        route: (travel.route && typeof travel.route === "object" && !Array.isArray(travel.route) && travel.route.from !== travel.route.to && allowedTravelLocations.includes(travel.route.to) && allowedTravelLocations.includes(travel.route.from))
           ? {from:travel.route.from,to:travel.route.to,required:Math.max(1,Math.min(20000,Math.floor(Number(travel.route.required)||2000))),progress:Math.max(0,Math.min(20000,Math.floor(Number(travel.route.progress)||0))),startedDate:/^\d{4}-\d{2}-\d{2}$/.test(String(travel.route.startedDate||""))?String(travel.route.startedDate):""}
           : null,
-        lastProcessedByDate: travel.lastProcessedByDate && typeof travel.lastProcessedByDate === "object" ? Object.fromEntries(Object.entries(travel.lastProcessedByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))])) : {},
-        pendingEncounter: travel.pendingEncounter && typeof travel.pendingEncounter === "object" ? {id:String(travel.pendingEncounter.id||"").slice(0,80),name:String(travel.pendingEncounter.name||"").slice(0,80),difficulty:Math.max(1,Math.min(5,Math.floor(Number(travel.pendingEncounter.difficulty)||1))),world:travel.pendingEncounter.world==="dark"?"dark":"light",origin:String(travel.pendingEncounter.origin||"").slice(0,80),destination:String(travel.pendingEncounter.destination||"").slice(0,80)} : null,
-        encounterHistory: Array.isArray(travel.encounterHistory) ? travel.encounterHistory.slice(-100).map(x=>String(x).slice(0,120)) : [],
-        recovery: travel.recovery && typeof travel.recovery === "object" && allowedTravelLocations.includes(travel.recovery.destination) ? {destination:travel.recovery.destination,required:100,progress:Math.max(0,Math.min(100,Math.floor(Number(travel.recovery.progress)||0)))} : null,
-        npcSideQuest: travel.npcSideQuest && typeof travel.npcSideQuest === "object" && ["offered","accepted","completed"].includes(travel.npcSideQuest.status) ? {status:travel.npcSideQuest.status,destination:"Kakariko Village",reward:20,required:2000} : null
+        lastProcessedByDate: travel.lastProcessedByDate && typeof travel.lastProcessedByDate === "object" && !Array.isArray(travel.lastProcessedByDate) ? Object.fromEntries(Object.entries(travel.lastProcessedByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))&&Number(value)>=0).map(([date,value])=>[date,Math.min(1000000,Math.floor(Number(value)))])) : {},
+        pendingEncounter: travel.pendingEncounter && typeof travel.pendingEncounter === "object" && !Array.isArray(travel.pendingEncounter) && ["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"].includes(travel.pendingEncounter.id) && allowedTravelLocations.includes(travel.pendingEncounter.origin) && allowedTravelLocations.includes(travel.pendingEncounter.destination) ? {id:travel.pendingEncounter.id,name:String(travel.pendingEncounter.name||"").slice(0,80),difficulty:Math.max(1,Math.min(5,Math.floor(Number.isFinite(Number(travel.pendingEncounter.difficulty))?Number(travel.pendingEncounter.difficulty):1))),world:travel.pendingEncounter.world==="dark"?"dark":"light",origin:travel.pendingEncounter.origin,destination:travel.pendingEncounter.destination,resolved:travel.pendingEncounter.resolved===true,result:typeof travel.pendingEncounter.result==="string"?travel.pendingEncounter.result.slice(0,240):""} : null,
+        encounterHistory: Array.isArray(travel.encounterHistory) ? travel.encounterHistory.filter(x=>typeof x==="string"&&x.trim()).slice(-100).map(x=>x.trim().slice(0,120)) : [],
+        recovery: travel.recovery && typeof travel.recovery === "object" && !Array.isArray(travel.recovery) && allowedTravelLocations.includes(travel.recovery.destination) ? {destination:travel.recovery.destination,required:100,progress:Math.max(0,Math.min(100,Math.floor(Number.isFinite(Number(travel.recovery.progress))?Number(travel.recovery.progress):0)))} : null,
+        npcSideQuest: travel.npcSideQuest && typeof travel.npcSideQuest === "object" && !Array.isArray(travel.npcSideQuest) && ["offered","accepted","completed"].includes(travel.npcSideQuest.status) ? {status:travel.npcSideQuest.status,destination:"Kakariko Village",reward:20,required:2000} : null
       };
       localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
       replaceSet(unlockedItemNames, state.unlockedItems);
@@ -263,6 +322,8 @@
       replaceSet(completedOptionalSteps, state.completedOptionalSteps);
       replaceSet(completedChapters, state.completedChapters);
       replaceSet(completedStoryEvents, state.completedStoryEvents);
+      if(state.campaignCompleted===true||completedStoryEvents.has("triforce_reached")) localStorage.setItem("zeldaTravelerCampaignCompletedV1","true");
+      else localStorage.removeItem("zeldaTravelerCampaignCompletedV1");
       if (!Array.isArray(state.completedChapters)) {
         for (let i = 0; i < requestedIndex; i++) completedChapters.add(Number(QUESTS[i]?.chapter) || i + 1);
       }
@@ -489,6 +550,7 @@
       completedOptionalSteps.clear();
       completedChapters.clear();
       completedStoryEvents.clear();
+      localStorage.removeItem("zeldaTravelerCampaignCompletedV1");
       activeSideQuestId="";
       activeSideQuestType="";
       sideQuestProgressById={};
