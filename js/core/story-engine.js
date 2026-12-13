@@ -727,8 +727,8 @@
       "9.1:2":{location:"Skull Woods",rewards:[]},
       "11.1:2":{location:"Ice Lake",rewards:[]},
       "12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"],requires_missing_items:["Ether Medallion"],event_ids:["ether_medallion_obtained"],rewards:["Ether Medallion"]},
-      "13.1:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],rewards:["Quake Medallion"]},
-      "14.3:1":{location:"Dark World",requires_items:["Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],rewards:["Silver Arrows"]},
+      "13.1:2":{location:"Dark World",requires_event:"agahnim_first_defeated",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],rewards:["Quake Medallion"]},
+      "14.3:1":{location:"Dark World",requires_items:["Bow","Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],rewards:["Silver Arrows"]},
       "14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"],requires_event:"super_bomb_delivered",requires_missing_items:["Golden Sword"],rewards:["Golden Sword"]}
     };
     // Choice outcomes are shown in the following scene. The selected choice is
