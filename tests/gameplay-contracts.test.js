@@ -1729,6 +1729,8 @@ test('main-story Big Chest rewards cannot be collected again through optional eq
  assert.ok(byId('upgrade_mail_blue').requires_missing_items.includes('Blue Mail'));
  assert.ok(byId('upgrade_shield_mirror').requires_missing_items.includes('Mirror Shield'));
  assert.ok(byId('upgrade_mail_red').requires_missing_items.includes('Red Mail'));
+ assert.ok(byId('upgrade_sword_golden').requires_missing_items.includes('Golden Sword'));
+ assert.ok(byId('upgrade_silver_arrows').requires_missing_items.includes('Silver Arrows'));
  const source=read('js/inventory/quests-inventory.js');
  assert.match(source,/const excluded=Array\.isArray\(item\?\.requires_missing_items\)/);
  assert.match(source,/const hasExcluded=excluded\.some\(req=>hasUnlockedItem\(req\)\)/);
