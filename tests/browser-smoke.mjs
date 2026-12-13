@@ -194,8 +194,11 @@ try {
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Φωτεινός χάρτης 🔒', 'the Dark World map stays locked in the opening chapter (SPEC §4 fog of war)');
   assert.equal(await page.locator('#worldMapToggle').isDisabled(), true, 'the locked Dark World map cannot be opened early');
   assert.ok(await page.locator('#worldMapFog .world-map-fog-cell').count() > 0, 'unrevealed map areas stay under fog of war');
-  const mapHintColor = await page.locator('#worldTravelPanel .map-explorer-hint').evaluate(node => getComputedStyle(node).color);
-  assert.equal(mapHintColor, 'rgb(230, 207, 163)', 'map guidance text remains readable on the dark panel');
+  assert.equal(await page.locator('#tab-map .map-explorer-hint').count(), 0, 'the old tap-a-location hint is removed from the real map');
+  assert.equal(await page.locator('#mapHearts20 > span').count(), 20, 'the real map shows all 20 heart slots');
+  assert.match(await page.locator('#mapCollectibles').textContent(), /Βέλη/, 'collectibles sit below the hearts');
+  assert.equal(await page.locator('#mapShopsBtn').isVisible(), true, 'shops box sits below the map');
+  assert.equal(await page.locator('#mapDarkBtn').isVisible(), true, 'dark path box sits below the map');
   await page.waitForFunction(() => {
     const image = document.getElementById('worldMapImage');
     return !!image && image.complete && image.naturalWidth > 0;
