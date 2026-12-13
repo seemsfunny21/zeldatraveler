@@ -6555,3 +6555,18 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
 .battle-card-role{letter-spacing:.18em;color:#c9a24b;font-size:12px;margin:0}
 .battle-card-name{font-size:22px;font-weight:700;color:#ffe9a8;margin:2px 0 10px}
 @media (max-width:520px){.battle-card-body{grid-template-columns:1fr}.battle-card-body img{max-height:34dvh}}
+
+/* HD battle card + result banner (style01 dark+gold, presentation only). */
+.enemy-popup{width:min(94vw,520px);padding:22px;border-width:2px;border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,#1d3a28 0%,#10241a 55%,#07130d 100%);box-shadow:0 30px 90px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,233,168,.18)}
+.enemy-popup h4{font-size:clamp(18px,5vw,24px);letter-spacing:.08em;text-align:center;color:#ffe9a8;margin:4px 40px 14px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.battle-card-body{gap:18px}
+.battle-card-body img{min-height:220px;max-height:52dvh;object-fit:cover;image-rendering:auto;border:2px solid #c9a24b;border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.65)}
+.battle-card-info p{font-size:16px;line-height:1.55;margin:7px 0;color:#f4e8ca}
+.battle-card-info strong{color:#ffe9a8;font-size:17px}
+.battle-card-name{font-size:clamp(24px,6vw,32px)!important;line-height:1.15}
+#travelEncounterResult,.boss-message{border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.55;font-weight:700;text-align:center}
+#travelEncounterResult:empty{display:none}
+#travelEncounterResult[data-result="win"],.boss-message[data-result="win"]{background:linear-gradient(160deg,#2e5d33,#17351f);border:2px solid #d9b45c;color:#fff3c4;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+#travelEncounterResult[data-result="loss"],.boss-message[data-result="loss"]{background:linear-gradient(160deg,#5d2323,#331414);border:2px solid #c97b4b;color:#ffe3c4;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+#travelEncounterResult[data-result="retreat"]{background:linear-gradient(160deg,#274156,#142433);border:2px solid #c9a24b;color:#f4e8ca}
+@media (max-width:520px){.enemy-popup{padding:16px}.battle-card-body img{min-height:200px;max-height:40dvh}.battle-card-info p{font-size:15px}}

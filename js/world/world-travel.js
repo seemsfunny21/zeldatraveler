@@ -212,7 +212,7 @@
    worldTravelState.location=origin;
    currentAdventureLocation=origin;
    enemy.resolved=true;
-   enemy.result="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
+   if(el.travelEncounterResult)el.travelEncounterResult.dataset.result="retreat";enemy.result="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
    if(el.travelEncounterResult)el.travelEncounterResult.textContent=enemy.result;
    persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return;
   }
@@ -257,7 +257,7 @@
    const rewards=config.reward_rupees||[1,5,20];
    const reward=Number(rewards[Math.floor(Math.random()*rewards.length)])||1;
    battleState.rupees=Math.max(0,Number(battleState.rupees)||0)+reward;
-   if(message)message.textContent="Νίκη! Ο Link νίκησε τον "+enemy.name+" και βρήκε "+reward+" Rupees.";
+   if(message){message.dataset.result="win";message.textContent="Νίκη! Ο Link νίκησε τον "+enemy.name+" και βρήκε "+reward+" Rupees.";}
   }else{
    battleState.hearts=Math.max(0,Number(battleState.hearts||0)-Number(enemy.damage||1));
    if(battleState.hearts<=0){
@@ -268,8 +268,8 @@
     currentAdventureLocation="Link's House";
     worldTravelState.recovery={destination,required:100,progress:0};
     const deathLostDate=typeof registerDeathDayLoss==="function"?registerDeathDayLoss():"";
-    if(message)message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";
-   }else if(message)message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+enemy.damage+" καρδιά"+(enemy.damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";
+    if(message){message.dataset.result="loss";message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";}
+   }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+enemy.damage+" καρδιά"+(enemy.damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
   }
   worldTravelState.encounterHistory.push(today()+":"+enemy.id+":"+action+":"+(won?"win":"loss"));
   worldTravelState.encounterHistory=worldTravelState.encounterHistory.slice(-100);

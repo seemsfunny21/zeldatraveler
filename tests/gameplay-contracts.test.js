@@ -1256,7 +1256,7 @@ test('boss victories record canonical story completion events and sync them',()=
  assert.match(story,/foughtBoss\.id==="agahnim_1"\?"agahnim_first_defeated"/);
  assert.match(story,/completedStoryEvents\.add\(bossEventId\)/);
  assert.match(story,/localStorage\.setItem\("zeldaTravelerCompletedStoryEvents"/);
- assert.match(story,/queueGameStateSave\(\);\s*message\.textContent="ΝΙΚΗ!/);
+ assert.match(story,/queueGameStateSave\(\);\s*message\.dataset\.result="win";message\.textContent="ΝΙΚΗ!/);
 });
 test('Big Key rewards are granted only by explicit named story rewards',()=>{
  const quests=read('js/inventory/quests-inventory.js');
