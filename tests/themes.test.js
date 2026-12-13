@@ -30,7 +30,7 @@ test('theme css loaded last, classic has no overrides', () => {
 });
 
 test('theme switcher persists choice and never touches saves', () => {
-  const js = read('js/interface/theme-switcher.js');
+  const js = read('js/interface/style-preview.js');
   assert.match(js, /zeldaTravelerThemeV1/);
   assert.match(js, /localStorage\.setItem\(STORAGE_KEY/);
   assert.doesNotMatch(js, /zeldaTraveler(Guest|Campaign|Unlocked|Battle|Daily)/);
@@ -50,9 +50,9 @@ test('cache busting and service worker include theme assets', () => {
   // old cache version must be gone
   assert.equal(html.includes('spec-phase4'), false);
   assert.match(html, /three-themes\.css\?v=20261213-three-themes/);
-  assert.match(html, /theme-switcher\.js\?v=20261213-three-themes/);
+  assert.match(html, /style-preview\.js\?v=20261213-three-themes/);
   const sw = read('sw.js');
   assert.match(sw, /CACHE_VERSION = '20261213-three-themes'/);
   assert.match(sw, /three-themes\.css/);
-  assert.match(sw, /theme-switcher\.js/);
+  assert.match(sw, /style-preview\.js/);
 });

@@ -444,5 +444,5 @@ saves/πρόοδο. Σειρά ενοτήτων προδιαγραφής Χρο�
 εναλλαγή χωρίς reload, επιλογή στο `zeldaTravelerThemeV1`, saves
 ανέπαφα, 5 ενότητες/σειρά προδιαγραφής σε όλα τα θέματα.
 Υλοποίηση: `css/theme/three-themes.css` τελευταίο (theme overrides
-μόνο, χωρίς ανακάτεμα των 6 CSS) + `js/interface/theme-switcher.js`.
+μόνο, χωρίς ανακάτεμα των 6 CSS) + `js/interface/style-preview.js`.
 Cache/SW version `20261213-three-themes`. Tests 201 → 206.

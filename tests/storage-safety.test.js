@@ -97,7 +97,7 @@ test('no script parses localStorage JSON directly anymore', () => {
   }
 });
 
-test('index.html uses one cache-busting version and keeps the 16-script load order', () => {
+test('index.html uses one cache-busting version and keeps the 15-script load order', () => {
   const html = read('index.html');
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"]+)"/g)].map(m => m[1]);
   assert.ok(refs.length >= 21, 'all local css/js references found');
@@ -119,7 +119,6 @@ test('index.html uses one cache-busting version and keeps the 16-script load ord
     './js/account/account-dialogs.js',
     './js/inventory/item-details.js',
     './js/features/sidequest-reminders.js',
-    './js/interface/style-preview.js',
-    './js/interface/theme-switcher.js'
+    './js/interface/style-preview.js'
   ]);
 });

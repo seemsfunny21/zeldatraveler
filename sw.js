@@ -32,7 +32,6 @@ const SHELL = [
   './js/inventory/item-details.js' + V,
   './js/features/sidequest-reminders.js' + V,
   './js/interface/style-preview.js' + V,
-  './js/interface/theme-switcher.js' + V,
   './data/runtime/battle_system_v1.json',
   './data/runtime/quest_index_v2.json',
   './data/runtime/shop_catalog_v1.json',
