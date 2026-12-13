@@ -1124,3 +1124,26 @@ test('travel destinations inherit the full story unlock gate, including required
   ctx.ctxState.chapterEightUnlocked=true;
   assert.equal(ctx.check('Great Swamp'),true,'The Swamp unlocks after the full chapter gate passes');
 });
+
+
+test('every main chapter starts in a configured travel destination', () => {
+  const vm=require('node:vm'),source=read('js/core/story-engine.js');
+  const extract=signature=>{
+    const start=source.indexOf(signature);assert.notEqual(start,-1);
+    const open=source.indexOf('{',start);let depth=0;
+    for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0)return source.slice(start,i+1);}
+    throw new Error('Unclosed '+signature);
+  };
+  const ctx=vm.createContext({});
+  vm.runInContext([
+    extract('function normalizeTravelLocation('),
+    extract('function getChapterTravelLocation('),
+    'globalThis.api={normalize:normalizeTravelLocation,origin:getChapterTravelLocation};'
+  ].join('\n'),ctx);
+  const travel=json('data/runtime/travel_encounters_v1.json');
+  for(let chapter=1;chapter<=14;chapter++){
+    const origin=ctx.api.normalize(ctx.api.origin(chapter,0));
+    assert.ok(travel.world_locations.includes(origin),'Chapter '+chapter+' starts at unmapped destination '+origin);
+  }
+  assert.equal(ctx.api.origin(13,0),'Turtle Rock');
+});
