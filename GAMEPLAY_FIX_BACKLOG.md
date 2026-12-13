@@ -396,7 +396,7 @@
 **Νέες εργασίες που καταγράφηκαν από το CHOICE-03 και παραμένουν ανοικτές:**
 - [x] CHOICE-REWARD-03 — ενοποίηση απαιτήσεων Ether/Quake/Silver Arrows μεταξύ story Side Quest definitions και checklist.
 - [x] CHOICE-REWARD-04 — τεκμηρίωση της Side Quest Ice Lake και της ανταμοιβής της ή διόρθωση της υπόσχεσης του κειμένου.
-- [ ] FINAL-ROUTE-01 — έλεγχος ότι το τελικό μονοπάτι προς την Πυραμίδα και τον Ganon δεν απαιτεί προαιρετικά Flute/Magic Mirror.
+- [x] FINAL-ROUTE-01 — έλεγχος ότι το τελικό μονοπάτι προς την Πυραμίδα και τον Ganon δεν απαιτεί προαιρετικά Flute/Magic Mirror.
 
 ## Αναλυτικό αποτέλεσμα CHOICE-REWARD-03 — Ενοποίηση προϋποθέσεων medallions και Silver Arrows
 
@@ -415,3 +415,13 @@
 - Προστέθηκε test που επιβεβαιώνει ότι η Side Quest παραμένει χωρίς reward, ότι το κείμενο δεν υπόσχεται ανύπαρκτο loot και ότι το Piece of Heart 13/24 παραμένει ξεχωριστό με το Magic Mirror prerequisite.
 
 **Επαλήθευση:** ενημερώθηκαν story text και regression test· δεν εκτελέστηκε το πλήρες test suite/browser run.
+
+## Αναλυτικό αποτέλεσμα FINAL-ROUTE-01 — Προαιρετικά Flute και Magic Mirror
+
+- Το Κεφάλαιο 14 ξεκλειδώνει με τα επτά Crystal events. Δεν έχει prerequisite για Flute ή Magic Mirror.
+- Το Ganon's Tower travel destination ανοίγει στο Κεφάλαιο 14 και δεν έχει πρόσθετο requiresEvent.
+- Το Pyramid Shop destination είναι διαθέσιμο από το Κεφάλαιο 7 και δεν έχει πρόσθετο requiresEvent. Το Mysterious Pond (Pyramid of Power) επιλύεται μέσω alias προς Pyramid Shop.
+- Δεν βρέθηκε runtime gate που να απαιτεί Flute ή Magic Mirror για την τελική πρόσβαση. Η Φλογέρα παραμένει μέσο γρήγορης μεταφοράς, ενώ το Magic Mirror εξυπηρετεί άλλες προαιρετικές διαδρομές.
+- Προστέθηκε regression test που ελέγχει τα chapter gates, τα επτά Crystal prerequisites, την απουσία Flute/Magic Mirror events και τα δύο Mysterious Pond aliases.
+
+**Επαλήθευση:** έλεγχος των JSON rules και της υλοποίησης destinationUnlocked/isLocationUnlocked· προστέθηκε test. Δεν εκτελέστηκε ακόμη το πλήρες test suite ή browser playthrough.
