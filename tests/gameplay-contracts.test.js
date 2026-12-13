@@ -1125,7 +1125,7 @@ test('all story side-quest choices use explicit locations, rewards and item prer
     '"1.2:2":{location:"Hyrule Castle"',
     '"1.6:2":{location:"Kakariko Village",rewards:["Bottle","Fairy"]}',
     '"2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]}',
-    '"2.5:2":{location:"Kakariko Village",rewards:["Pegasus Boots"]}',
+    '"2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]}',
     '"3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]}',
     '"4.1:2":{location:"Death Mountain",rewards:["Magic Mirror"]}',
     '"5.1:2":{location:"Haunted Grove",rewards:["Shovel","Flute"]}',
@@ -2063,4 +2063,14 @@ test('Book of Mudora acquisition does not count as using it; section 3.1 records
   const migration=game.slice(game.indexOf('function migrateZeldaChapterProgress'),game.indexOf('function writeZeldaGameState'));
   assert.doesNotMatch(migration,/\["book_of_mudora_used",\["Book of Mudora"\]/);
   assert.match(migration,/completedScenes\.has\("book_ch03_sec_01"\).*book_of_mudora_used/s);
+});
+
+
+test('Pegasus Boots Side Quest is unavailable once the permanent item is already owned',()=>{
+  const story=read('js/core/story-engine.js');
+  const definition=story.slice(story.indexOf('"2.5:2":{'),story.indexOf('"3.1:2":{'));
+  assert.match(definition,/requires_missing_items:\["Pegasus Boots"\]/);
+  assert.match(definition,/rewards:\["Pegasus Boots"\]/);
+  const inventory=read('js/inventory/quests-inventory.js');
+  assert.match(inventory,/pegasusboots:\["pegasus_boots_obtained"\]/);
 });
