@@ -1,4 +1,6 @@
-  const SIDEQUEST_TRAVEL_STEPS=2000;
+  // Half of the SPEC §5 side-quest budget (2,000 extra steps total) is the
+  // journey to the location; the quest itself uses the remaining half.
+  const SIDEQUEST_TRAVEL_STEPS=1000;
   function normalizeTravelLocation(location){
     const value=String(location||"").toLocaleLowerCase("el-GR");
     if(/pyramid of power|pyramid shop|bomb shop/.test(value)) return "Pyramid Shop";
@@ -307,9 +309,10 @@
       storySceneImg.src=imagePath;
     }
     const advancedToday=!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
-    const canChoose=!advancedToday&&(scene.boss_encounter?bossWon:stepsReady)&&!worldTravelState?.recovery;
+    const deathLostToday=isDeathLostDay(zeldaLocalDate());
+    const canChoose=!advancedToday&&!deathLostToday&&(scene.boss_encounter?bossWon:stepsReady)&&!worldTravelState?.recovery;
     renderStoryChoices(scene,canChoose);
-    const ready=!advancedToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade;
+    const ready=!advancedToday&&!deathLostToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade;
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
     storySceneImage.setAttribute("tabindex",isChapterEndScene?"-1":"0");
@@ -327,7 +330,7 @@
     document.getElementById("stepGateTitle").textContent=scene.boss_encounter?"ΒΗΜΑΤΑ ΓΙΑ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ":target?(stageTitle||"ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ"):"ΠΡΟΟΔΟΣ ΙΣΤΟΡΙΑΣ";
     document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":stepsReady?"ΕΤΟΙΜΟΣ":"ΠΡΟΟΔΟΣ"):target?(stepsReady?"ΞΕΚΛΕΙΔΩΣΕ":"ΣΕ ΕΞΕΛΙΞΗ"):"ΧΕΙΡΟΚΙΝΗΤΑ";
     document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΟΛΕΣ ΟΙ ΑΝΑΜΕΤΡΗΣΕΙΣ ΟΛΟΚΛΗΡΩΘΗΚΑΝ":stepsReady?"ΕΤΟΙΜΟΣ ΓΙΑ ΜΑΧΗ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):target?(stepsReady?"ΟΛΟΚΛΗΡΩΘΗΚΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"ΣΥΝΕΧΙΣΕ";
-    document.getElementById("stepGateNote").textContent=advancedToday?"Η σημερινή ενότητα έχει ήδη ολοκληρωθεί. Η επόμενη θα ξεκλειδώσει αύριο.":scene.boss_encounter?(bossWon?"Ολοκληρώθηκαν οι αναμετρήσεις του κεφαλαίου.":stepsReady?"Ολοκλήρωσες τα "+target.toLocaleString("el-GR")+" βήματα. Ξεκίνα την αναμέτρηση.":"Η αναμέτρηση ξεκλειδώνει μετά από "+target.toLocaleString("el-GR")+" βήματα."):target?(stepsReady?(isChapterEndScene?"Ολοκλήρωσες την τελευταία ενότητα του κεφαλαίου.":"Η ενότητα ολοκληρώθηκε. Πάτησε την εικόνα για να συνεχίσεις."):"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα."):"Η ιστορία συνεχίζεται χωρίς μη επαληθευμένη απόσταση.";
+    document.getElementById("stepGateNote").textContent=deathLostToday?"Ο Link αναρρώνει στο σπίτι του μετά την ήττα. Η σημερινή ημέρα χάθηκε· η ιστορία συνεχίζεται αύριο, χωρίς να χαθούν αντικείμενα ή πρόοδος.":advancedToday?"Η σημερινή ενότητα έχει ήδη ολοκληρωθεί. Η επόμενη θα ξεκλειδώσει αύριο.":scene.boss_encounter?(bossWon?"Ολοκληρώθηκαν οι αναμετρήσεις του κεφαλαίου.":stepsReady?"Ολοκλήρωσες τα "+target.toLocaleString("el-GR")+" βήματα. Ξεκίνα την αναμέτρηση.":"Η αναμέτρηση ξεκλειδώνει μετά από "+target.toLocaleString("el-GR")+" βήματα."):target?(stepsReady?(isChapterEndScene?"Ολοκλήρωσες την τελευταία ενότητα του κεφαλαίου.":"Η ενότητα ολοκληρώθηκε. Πάτησε την εικόνα για να συνεχίσεις."):"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα."):"Η ιστορία συνεχίζεται χωρίς μη επαληθευμένη απόσταση.";
     const sectionLabel=document.getElementById("storySceneSectionLabel");
     const sectionCount=document.getElementById("storySceneSectionCount");
     if(sectionLabel)sectionLabel.textContent="Ενότητα "+String(quest.chapter);
@@ -350,6 +353,7 @@
     const target=Math.max(0,Number(state?.target)||0),progress=Math.max(0,Number(state?.progress)||0);
     if(state?.recovery||state?.isLastScene)return {allowed:false,consume:0,reason:"blocked"};
     if(state?.alreadyAdvancedToday)return {allowed:false,consume:0,reason:"daily_limit"};
+    if(state?.deathLostDay)return {allowed:false,consume:0,reason:"death_day"};
     if(state?.choiceRequired&&(!state?.selectedChoice||String(state.selectedChoice).includes(":pending")))return {allowed:false,consume:0,reason:"choice"};
     if(state?.bossEncounter&&!state?.bossDefeated)return {allowed:false,consume:0,reason:"boss"};
     if(progress<target)return {allowed:false,consume:0,reason:"steps"};
@@ -377,7 +381,7 @@
     const encounterIds=Array.isArray(current.boss_ids)&&current.boss_ids.length?current.boss_ids:(current.boss_id?[current.boss_id]:[]);
     const defeatedBosses=battleState.defeatedBosses||[];
     const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
-    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]});
+    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()],deathLostDay:isDeathLostDay(zeldaLocalDate())});
     if(!decision.allowed)return false;
     if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
     if(current.id){
@@ -579,6 +583,7 @@
       renderInventory();
     }else{
       battleState.retryFromHome=true;
+      const deathLostDate=registerDeathDayLoss();
       battleState.retryBossId=foughtBoss.id;
       battleState.retryChapter=foughtBoss.chapter;
       // The failed encounter sends Link home. The boss approach must be earned again;
@@ -593,7 +598,7 @@
       renderBossPanel();
       const retryScene=STORY_SCENES.find(scene=>scene.chapter===foughtBoss.chapter&&(scene.boss_id===foughtBoss.id||(scene.boss_ids||[]).includes(foughtBoss.id)));
       const retryTarget=getSceneStepTarget(retryScene);
-      message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του. Οι προηγούμενες αποστολές, τα αντικείμενα και οι καρδιές διατηρούνται. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
+      message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       message.classList.add("visible");
     }
   });
@@ -744,7 +749,7 @@
       }},
       "1.6":{source_section:"1.5",outcomes:{
         "1":"Ο Link έλεγξε πρώτα τα πιθάρια για προμήθειες πριν περάσει στην επόμενη αίθουσα.",
-        "2":"Ο Link άνοιξε τη σιδερένια πόρτα με το Μεγάλο Κλειδί και πλησίασε την τελική αίθουσα."
+        "2":"Ο Link πλησίασε τη σιδερένια πόρτα και αναζήτησε το κλειδί που θα την άνοιγε."
       }},
       "2.3":{source_section:"2.2",outcomes:{
         "1":"Ο Link ακολούθησε τον δεξιό διάδρομο προς την αίθουσα των τοξοτών, κρατώντας τον χάρτη της περιοχής στο μυαλό του.",
@@ -837,7 +842,7 @@
                 requires_missing_items:[...(definition.requires_missing_items||[])],
                 requires_event:definition.requires_event||"",
                 completes_checklist_ids:[...(definition.completes_checklist_ids||[])],
-                step_target:5000,event_ids:[...(definition.event_ids||[])]
+                step_target:2000 /* SPEC §5 side-quest budget */,event_ids:[...(definition.event_ids||[])]
               });
             }
           }
@@ -879,7 +884,7 @@
       });
       if(chapter===8&&chapterQuest){
         chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
-        if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_zora_flippers"))chapterQuest.missions.push({id:"story_sidequest_zora_flippers",kind:"optional",title:"Το Zora\u2019s Domain και οι Zora\u2019s Flippers",location:"Zora's Domain",story:"Ο Link επισκέπτεται τον King Zora και αποκτά τα πτερύγια που του επιτρέπουν να διασχίζει τα βαθιά νερά.",route:"Ταξίδεψε στο Zora\u2019s Domain, βρες τον King Zora και προμηθεύσου τα Zora\u2019s Flippers.",completion:"Τα Zora\u2019s Flippers προστέθηκαν στο inventory.",rewards:["Zora's Flippers"],requires_missing_items:["Zora's Flippers"],step_target:5000,event_ids:["zora_flippers_obtained"],completes_checklist_ids:["item_flippers"]});
+        if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_zora_flippers"))chapterQuest.missions.push({id:"story_sidequest_zora_flippers",kind:"optional",title:"Το Zora\u2019s Domain και οι Zora\u2019s Flippers",location:"Zora's Domain",story:"Ο Link επισκέπτεται τον King Zora και αποκτά τα πτερύγια που του επιτρέπουν να διασχίζει τα βαθιά νερά.",route:"Ταξίδεψε στο Zora\u2019s Domain, βρες τον King Zora και προμηθεύσου τα Zora\u2019s Flippers.",completion:"Τα Zora\u2019s Flippers προστέθηκαν στο inventory.",rewards:["Zora's Flippers"],requires_missing_items:["Zora's Flippers"],step_target:2000 /* SPEC §5 side-quest budget */,event_ids:["zora_flippers_obtained"],completes_checklist_ids:["item_flippers"]});
       }
       chapters.push({chapter,title:chapterTitles[chapter]||("ΚΕΦΑΛΑΙΟ "+chapter),scenes});
     }

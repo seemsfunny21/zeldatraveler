@@ -91,6 +91,31 @@
   zeldaStoryAdvancedByDate = readStoredDateMap(zeldaAppliedKey("storyAdvancedByDate"),true);
   let zeldaSideQuestOnlyDates = {};
   zeldaSideQuestOnlyDates = readStoredDateMap(zeldaAppliedKey("sideQuestOnlyDates"),true);
+  // SPEC §6.7: death costs one game day. The consumed date is recorded here:
+  // the story cannot advance on that date and it does not count as a walking
+  // day toward the 30-day campaign, while items/progress are preserved.
+  let zeldaDeathLostDays = readStoredDateMap(zeldaAppliedKey("deathLostDays"),true);
+  function addDaysToDateString(date, days) {
+    const parsed = new Date(String(date) + "T12:00:00Z");
+    if (Number.isNaN(parsed.getTime())) return String(date);
+    parsed.setUTCDate(parsed.getUTCDate() + Math.floor(Number(days) || 0));
+    return parsed.toISOString().slice(0, 10);
+  }
+  function deathLostDayCandidate(today, advancedByDate, lostDays) {
+    let candidate = String(today);
+    while ((advancedByDate || {})[candidate] === true || (lostDays || {})[candidate] === true) {
+      candidate = addDaysToDateString(candidate, 1);
+    }
+    return candidate;
+  }
+  function isDeathLostDay(date) { return zeldaDeathLostDays[String(date)] === true; }
+  function registerDeathDayLoss() {
+    const lostDate = deathLostDayCandidate(zeldaLocalDate(), zeldaStoryAdvancedByDate, zeldaDeathLostDays);
+    zeldaDeathLostDays[lostDate] = true;
+    localStorage.setItem(zeldaAppliedKey("deathLostDays"), JSON.stringify(zeldaDeathLostDays));
+    if (typeof queueGameStateSave === "function") queueGameStateSave();
+    return lostDate;
+  }
   try {
     zeldaAppliedByDate = readStoredDateMap(zeldaAppliedKey("byDate"));
     if (!Object.keys(zeldaAppliedByDate).length) {
@@ -101,6 +126,11 @@
   } catch (_) { zeldaAppliedByDate = {}; }
   let zeldaActivitySyncBusy = false;
   const CAMPAIGN_BASE_STAGE_STEPS = 5000;
+  const CAMPAIGN_TOTAL_STEPS = 360000;
+  const CAMPAIGN_MIN_DAYS = 30;
+  // SPEC §5: one optional exploration choice costs at most 2,000 extra steps
+  // in total, travel included.
+  const SIDE_QUEST_MAX_STEPS = 2000;
   // Personal difficulty range: lower activity is accommodated, while consistently
   // higher activity raises the challenge without making it grow without limit.
   const CAMPAIGN_MIN_STAGE_STEPS = 1000;
@@ -110,7 +140,8 @@
       /^\d{4}-\d{2}-\d{2}$/.test(date) &&
       date >= (campaignStartDate || zeldaLocalDate()) &&
       date <= zeldaLocalDate() &&
-      zeldaWalkingDates[date] === true
+      zeldaWalkingDates[date] === true &&
+      zeldaDeathLostDays[date] !== true
     ).length;
   }
   function getAdaptiveStepMultiplier() {
@@ -184,14 +215,21 @@
     }
     return { title: stages[stages.length - 1].title || "Ολοκληρώθηκε", target: 0, progress: 0, remaining: 0 };
   }
+  // SPEC §3: the daily goal starts at 5,000 and adapts to the player's pace
+  // (seven completed days, bounded 1,000-12,000; see getAdaptiveStepMultiplier).
+  function getDailyStepGoal() {
+    return Math.max(CAMPAIGN_MIN_STAGE_STEPS,
+      Math.min(CAMPAIGN_MAX_STAGE_STEPS, Math.round(CAMPAIGN_BASE_STAGE_STEPS * getAdaptiveStepMultiplier())));
+  }
   function renderTodayStepProgress(){
     const total=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0));
     const label=document.getElementById("todayStepsTotal");
     const fill=document.getElementById("todayStepsProgressFill");
     const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[zeldaLocalDate()])||0));
     const earned=Math.max(0,total-baseline);
-    if(label) label.textContent=Math.min(earned,5000).toLocaleString("el-GR")+" / 5.000";
-    if(fill) fill.style.width=(Math.min(earned,5000)/5000*100)+"%";
+    const goal=getDailyStepGoal();
+    if(label) label.textContent=Math.min(earned,goal).toLocaleString("el-GR")+" / "+goal.toLocaleString("el-GR");
+    if(fill) fill.style.width=(Math.min(earned,goal)/goal*100)+"%";
   }
   function renderCampaignProgress(rows) {
     if (!campaignStartDate) {
@@ -202,7 +240,7 @@
     const today = zeldaLocalDate();
     const campaignRows = (rows || []).filter(row => row.activity_date >= campaignStartDate && row.activity_date <= today);
     const stepsEarnedSinceReset = row => Math.max(0, Math.floor(Number(row.steps) || 0) - Math.max(0, Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)]) || 0)));
-    const total = Math.min(360000, campaignRows.reduce((sum, row) => sum + stepsEarnedSinceReset(row), 0));
+    const total = Math.min(CAMPAIGN_TOTAL_STEPS, campaignRows.reduce((sum, row) => sum + stepsEarnedSinceReset(row), 0));
     let walkingDaysChanged = false;
     for (const row of campaignRows) {
       const date = String(row.activity_date);
@@ -220,7 +258,7 @@
       queueGameStateSave();
     }
     const activeDays = getCampaignDayNumber();
-    const adaptiveTarget = Math.round(CAMPAIGN_BASE_STAGE_STEPS * getAdaptiveStepMultiplier());
+    const adaptiveTarget = getDailyStepGoal();
     const todayRow = campaignRows.find(row => String(row.activity_date) === today);
     const todayEarned = todayRow ? stepsEarnedSinceReset(todayRow) : Math.max(0, Math.floor(Number(latestZeldaTodaySteps)||0) - Math.max(0, Math.floor(Number(zeldaResetBaselineByDate[today])||0)));
     if (window.ZeldaEquipment && typeof window.ZeldaEquipment.recordDailyStatus === "function") {
@@ -239,8 +277,8 @@
     const label = document.getElementById("campaignStepsTotal");
     const fill = document.getElementById("campaignProgressFill");
     const day = document.getElementById("campaignDayLabel");
-    if (label) label.textContent = total.toLocaleString("el-GR") + " / 360.000";
-    if (fill) fill.style.width = (total / 360000 * 100) + "%";
-    if (day) day.textContent = "Ημέρες περπατήματος: " + Math.min(30, activeDays) + " / 30";
+    if (label) label.textContent = total.toLocaleString("el-GR") + " / " + CAMPAIGN_TOTAL_STEPS.toLocaleString("el-GR");
+    if (fill) fill.style.width = (total / CAMPAIGN_TOTAL_STEPS * 100) + "%";
+    if (day) day.textContent = "Ημέρες περπατήματος: " + Math.min(CAMPAIGN_MIN_DAYS, activeDays) + " / " + CAMPAIGN_MIN_DAYS;
     renderTodayStepProgress();
   }

@@ -240,7 +240,8 @@
     worldTravelState.location="Link's House";
     currentAdventureLocation="Link's House";
     worldTravelState.recovery={destination,required:100,progress:0};
-    if(message)message.textContent="Ο Link εξαντλήθηκε και επέστρεψε στο σπίτι του. Η ιστορία και τα αντικείμενά του διατηρούνται. Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";
+    const deathLostDate=typeof registerDeathDayLoss==="function"?registerDeathDayLoss():"";
+    if(message)message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";
    }else if(message)message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+enemy.damage+" καρδιά"+(enemy.damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";
   }
   worldTravelState.encounterHistory.push(today()+":"+enemy.id+":"+action+":"+(won?"win":"loss"));

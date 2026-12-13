@@ -233,7 +233,7 @@
   }
   function sideQuestProgressKey(type,id) { return String(type)+":"+String(id); }
   function findSideQuest(type,id) {
-    if(type==="event") return {id,title:"Επιβεβαίωση γεγονότος",step_target:CAMPAIGN_BASE_STAGE_STEPS};
+    if(type==="event") return {id,title:"Επιβεβαίωση γεγονότος",step_target:2000 /* SPEC §5 side-quest budget */};
     if(type==="mission") {
       for(const quest of QUESTS) {
         const item=(quest.missions||[]).find(step=>step.id===id && step.kind==="optional");
@@ -245,9 +245,16 @@
     }
     return null;
   }
-  function getSideQuestTarget(item) {
-    if(Array.isArray(item?.step_stages)&&item.step_stages.length) return item.step_stages.reduce((sum,stage)=>sum+scaleAdaptiveStepTarget(stage.target),0);
-    return Math.max(1,scaleAdaptiveStepTarget(item?.step_target||CAMPAIGN_BASE_STAGE_STEPS));
+  // SPEC §5: travel + quest together cost at most 2000 /* SPEC §5 side-quest budget */ extra
+  // steps. Existing saves with a larger stored travel requirement simply get
+  // a smaller (possibly zero) remaining quest target; progress is preserved.
+  function getSideQuestTarget(item, travelRequired=0) {
+    const budget=Math.max(0,2000 /* SPEC §5 side-quest budget */-Math.max(0,Math.floor(Number(travelRequired)||0)));
+    if(!budget)return 0;
+    const base=Array.isArray(item?.step_stages)&&item.step_stages.length
+      ? item.step_stages.reduce((sum,stage)=>sum+scaleAdaptiveStepTarget(stage.target),0)
+      : scaleAdaptiveStepTarget(item?.step_target||2000 /* SPEC §5 side-quest budget */);
+    return Math.min(budget,Math.max(1,base));
   }
   function sideQuestRequirementsMet(item) {
     const required=Array.isArray(item?.requires_items)?item.requires_items:[];
@@ -260,10 +267,10 @@
   }
   function renderSideQuestAction(type,item,checked,disabled=false) {
     const id=String(item.id),key=sideQuestProgressKey(type,id);
-    const target=getSideQuestTarget(item);
+    const plan=getSideQuestTravelPlan(item);
+    const target=getSideQuestTarget(item,plan.required);
     const progress=Math.min(target,Math.max(0,Number(sideQuestProgressById[key])||0));
     const active=activeSideQuestId===id&&activeSideQuestType===type;
-    const plan=getSideQuestTravelPlan(item);
     const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
     const travelRequired=Number(travel.required??plan.required??0);
     const travelRemaining=Math.max(0,travelRequired-Number(travel.progress||0));
@@ -426,7 +433,7 @@
     if(!item) return false;
     const key=sideQuestProgressKey(type,id);
     if(!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable(type,id))return false;
-    if((Number(sideQuestProgressById[key])||0)<getSideQuestTarget(item)) return false;
+    if((Number(sideQuestProgressById[key])||0)<getSideQuestTarget(item,Number(sideQuestTravelProgressById[key]?.required??getSideQuestTravelPlan(item).required))) return false;
     const plan=getSideQuestTravelPlan(item);
     const travelState=sideQuestTravelProgressById[key]||{required:plan.required,progress:0};
     if(Number(travelState.progress||0)<Number(travelState.required??plan.required??0))return false;
@@ -625,7 +632,7 @@
           id:String(item.id),type:"mission",title:String(item.title||"Παράπλευρη αποστολή"),
           rewards:rewards.map(String),location:String(item.location||""),
           category:/sword|shield|mail|upgrade|armor|boots|glove|hammer|bow|hookshot/i.test(rewards.join(" "))?"upgrade":"equipment",
-          target:getSideQuestTarget(item),
+          target:getSideQuestTarget(item,getSideQuestTravelPlan(item).required),
           progress:Math.max(0,Number(sideQuestProgressById[sideQuestProgressKey("mission",item.id)])||0)
         });
       });
@@ -642,7 +649,7 @@
           id:String(item.id),type:"checklist",title:String(item.name||item.title||"Παράπλευρη αποστολή"),
           rewards:[reward],location:String(item.location||""),
           category:/sword|shield|mail|upgrade|armor|boots|glove|hammer|bow|hookshot|magic/i.test(reward+" "+group.id)?"upgrade":"equipment",
-          target:getSideQuestTarget(item),
+          target:getSideQuestTarget(item,getSideQuestTravelPlan(item).required),
           progress:Math.max(0,Number(sideQuestProgressById[sideQuestProgressKey("checklist",item.id)])||0)
         });
       });
