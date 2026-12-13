@@ -1319,3 +1319,44 @@ test('cloud travel restore rejects malformed route, encounter, history and recov
  assert.match(state,/!Array\.isArray\(travel\.recovery\)/);
  assert.match(state,/!Array\.isArray\(travel\.npcSideQuest\)/);
 });
+
+
+test('permanent weapons and three dungeon Big Keys have distinct acquisition events', () => {
+  const story = read('js/core/story-engine.js');
+  const inventory = read('js/inventory/quests-inventory.js');
+  const quests = json('data/runtime/quest_index_v2.json');
+  const chapter = number => quests.main_quests.find(item => item.chapter === number);
+  const eventMapping = inventory.slice(inventory.indexOf('const itemEvents='), inventory.indexOf('};', inventory.indexOf('const itemEvents=')) + 2);
+
+  for (const [section, reward] of [
+    ['1.3', "Fighter's Sword"],
+    ['1.3', "Fighter's Shield"],
+    ['1.4', 'Boomerang'],
+    ['2.3', 'Bow']
+  ]) {
+    assert.ok(story.includes(`"${section}":[${reward === "Fighter's Sword" || reward === "Fighter's Shield" ? '"Fighter\'s Sword","Fighter\'s Shield"' : `"${reward}"`}]`), `${reward} must be granted by its story pickup section`);
+  }
+
+  for (const [item, event] of [
+    ["fighter's sword", 'fighter_sword_obtained'],
+    ["fighter's shield", 'fighter_shield_obtained'],
+    ['boomerang', 'boomerang_obtained'],
+    ['bow', 'bow_obtained']
+  ]) {
+    assert.ok(eventMapping.includes(`"${item}":["${event}"]`), `${item} must record ${event}`);
+  }
+  assert.ok(chapter(1).required_events.includes('fighter_sword_obtained'));
+  assert.ok(chapter(1).required_events.includes('fighter_shield_obtained'));
+  assert.ok(chapter(1).required_events.includes('boomerang_obtained'));
+  assert.ok(chapter(2).required_events.includes('bow_obtained'));
+
+  for (const [chapterNumber, section, item, event] of [
+    [11, '11.4', 'Ice Palace Big Key', 'ice_palace_big_key_obtained'],
+    [13, '13.4', 'Turtle Rock Big Key', 'turtle_rock_big_key_obtained'],
+    [14, '14.4', "Ganon's Tower Big Key", 'ganons_tower_big_key_obtained']
+  ]) {
+    assert.ok(story.includes(`"${section}":["${item}"]`), `${item} must be granted at its own dungeon section`);
+    assert.ok(eventMapping.includes(`"${item.toLocaleLowerCase('en')}":["${event}"]`), `${item} must use a dedicated event`);
+    assert.ok(chapter(chapterNumber).required_events.includes(event), `${item} must be declared in chapter ${chapterNumber}`);
+  }
+});
