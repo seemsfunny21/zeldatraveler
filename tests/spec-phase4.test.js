@@ -41,8 +41,10 @@ test('SPEC §16.4 offline: service worker precaches the full shell under the uni
 
 test('offline registration is guarded for WebView and manifest is valid', () => {
   const html = read('index.html');
-  assert.match(html, /"serviceWorker" in navigator && window\.isSecureContext/);
-  assert.match(html, /navigator\.serviceWorker\.register\("\.\/sw\.js"\)\.catch/);
+  const firstScript = read('js/core/activity-steps.js');
+  assert.match(firstScript, /"serviceWorker" in navigator && window\.isSecureContext/);
+  assert.match(firstScript, /navigator\.serviceWorker\.register\("\.\/sw\.js"\)\.catch/);
+  assert.doesNotMatch(html, /<script(?!\b[^>]*\bsrc=)/, 'CI forbids inline scripts');
   assert.match(html, /<link rel="manifest" href="\.\/manifest\.webmanifest" \/>/);
   const manifest = JSON.parse(read('manifest.webmanifest'));
   assert.equal(manifest.name, 'Zelda Traveler');
@@ -132,4 +134,43 @@ test('ALttP fidelity: dark path never grants a canonical Bottle', () => {
   for (const source of ['Bottle Merchant', 'Man Under the Bridge', 'Purple Locked Chest']) {
     assert.ok(quests.includes(source), 'canonical bottle source: ' + source);
   }
+});
+
+test('playthrough: guest save is never overwritten before initial restore', () => {
+  const source = read('js/core/game-state.js');
+  assert.match(source, /let zeldaGuestRestorePending = true;/);
+  assert.match(source, /if \(isZeldaLoggedIn\(\) \|\| applyingZeldaCloudState \|\| zeldaGuestRestorePending\) return;/);
+  assert.match(source, /function restoreZeldaGuestProgress\(\) \{\s+zeldaGuestRestorePending = false;/);
+});
+
+test('playthrough: canonical sub-locations resolve to parent regions', () => {
+  const source = read('js/world/world-travel.js');
+  for (const alias of [
+    '"cave east of lake hylia":"Lake Hylia"',
+    '"broken bridge west of tower of hera":"Death Mountain"',
+    '"northeast dark world — circle of stones":"Dark World"',
+    '"desert palace":"Desert of Mystery"',
+    '"swamp palace":"Great Swamp"',
+    '"eastern palace":"Eastern Hyrule"'
+  ]) assert.ok(source.includes(alias), alias);
+  // Every checklist location with a canonical parent must be startable:
+  // no location may be a dead end for isLocationUnlocked.
+  const quest = JSON.parse(read('data/runtime/quest_index_v2.json'));
+  const world = JSON.parse(read('data/runtime/travel_encounters_v1.json')).world_locations;
+  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const keys = world.map(norm);
+  const aliasKeys = [...source.matchAll(/"([^"]+)":"([^"]+)"/g)].map(m => norm(m[1]));
+  const locations = new Set();
+  (function walk(o) {
+    if (Array.isArray(o)) o.forEach(walk);
+    else if (o && typeof o === 'object') {
+      if (o.id && o.location && o.step_target) locations.add(String(o.location));
+      Object.values(o).forEach(walk);
+    }
+  })(quest.optional_checklist);
+  const dead = [...locations].filter(loc => {
+    const n = norm(loc);
+    return !keys.some(k => n === k || n.startsWith(k)) && !aliasKeys.includes(n);
+  });
+  assert.deepEqual(dead, [], 'checklist locations that can never start: ' + dead.join(', '));
 });

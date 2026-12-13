@@ -311,3 +311,101 @@ WebView (mobile+desktop smoke πράσινο, fog/intro playtest εκκρεμε�
 - [ ] PR #117: κλείσιμο ως superseded από Phase 3 intro ευθυγράμμιση
       (απόφαση χρήστη)· legacy CSS !important καθαρισμός μόνο με
       visual regression κάλυψη.
+
+## Playthrough αρχή→τέλος (εντολή χρήστη 2026-12-13)
+
+Πραγματικό UI playthrough νέου παίκτη (`tests/playthrough-ui.mjs`,
+ROUTE=first|second|alternate): intro, pop-ups ενοτήτων, 5 ενότητες,
+ρυθμίσεις ανάγνωσης, χειροκίνητο σκοτεινό μονοπάτι, επιλογές ιστορίας,
+bosses, unlock side quests, reload σε κάθε κεφάλαιο. Τα βήματα/ημέρες
+προσομοιώνονται (στόχος ενότητας + 35 ημέρες καμπάνιας), γιατί 30
+πραγματικές ημέρες δεν χωρούν σε test.
+
+Προβλήματα που βρέθηκαν και διορθώθηκαν εντός Phase 4:
+
+- [x] **Reload επέστρεφε στο κεφάλαιο 1**: boot renders πριν το αρχικό
+      restore μπορούσαν να ξαναγράψουν το guest save με
+      `activeQuestIndex=0`. Guard `zeldaGuestRestorePending`: καμία guest
+      αποθήκευση πριν ολοκληρωθεί το αρχικό restore.
+- [x] **Ice Rod / canonical sub-locations μη ξεκινήσιμα**: τοποθεσίες
+      checklist όπως «Cave east of Lake Hylia», «Broken bridge west of
+      Tower of Hera», «Northeast Dark World — circle of stones», ονόματα
+      dungeons κ.ά. δεν είναι world-map destinations, άρα
+      `isLocationUnlocked` false και το κεφάλαιο 13 έμενε κλειδωμένο.
+      Προστέθηκαν aliases προς την parent περιοχή (το chapter/item gate
+      παραμένει).
+- [x] Σκοτεινό μονοπάτι: χειροκίνητη είσοδος + κανένα canonical
+      Μπουκάλι από τυχαίο reward (αποφάσεις χρήστη 2026-12-13).
+
+Παρατηρήσεις UX (χωρίς αλλαγή, απόφαση χρήστη αν ενοχλούν):
+
+- [ ] Το boss panel ζει στην ενότητα Αποστολές, ενώ το gate στο Χρονικό
+      λέει «Ξεκίνα την αναμέτρηση» χωρίς κουμπί μετάβασης εκεί.
+- [ ] First-visit / side-quest reminder overlays μπλοκάρουν πλοήγηση
+      μέχρι να κλείσουν (αναμενόμενο, αλλά συχνό στο playthrough).
+- [ ] Το κουμπί ολοκλήρωσης side quest είναι μέσα σε κλειστό
+      `<details>` στις Αποστολές· ο παίκτης πρέπει να ανοίξει την ομάδα.
+
+## Επόμενη εγκεκριμένη φάση: εικόνες σε όλες τις ενότητες
+
+Απόφαση χρήστη 2026-12-13 (δείγματα Eastern Palace / Dark World /
+Ganon's Tower εγκρίθηκαν): «φτιάξε μια εικόνα για την κάθε ενότητα και
+κεφάλαιο… αφού τελειώσει το τέστ με το παιχνίδι» και «άλλαξε και τις
+πρώτες φωτογραφίες… στο κεφάλαιο ένα ώστε να είναι όλες σχεδόν ίδιες
+οπτικά». ΜΗΝ ξεκινήσει μέσα στη Phase 4.
+
+Audit κάλυψης σήμερα:
+
+- Μόνο κεφάλαιο 1, ενότητες 1–6 έχουν `image_file`
+  (`chapterOneImages` στο `js/core/story-engine.js`, screenshots
+  `images/chapter-01/`). Κεφάλαια 2–14 (65 ενότητες): καμία scene image,
+  εμφανίζεται placeholder «ΕΙΚΟΝΑ ΕΚΚΡΕΜΕΙ».
+- `data/runtime/battle_system_v1.json` αναφέρει 13 boss images
+  `images/bosses/*.png` που **λείπουν** από το repo (δεν υπάρχει
+  φάκελος `images/bosses/`).
+
+Σχέδιο φάσης εικόνων:
+
+- Μία εικόνα ανά ενότητα (71) και κεφάλαιο (14), HD pixel art style01
+  σκοτεινό+χρυσό, πιστά στο ALttP (σκηνή/caption κάθε ενότητας).
+- Αντικατάσταση και των 6 εικόνων κεφαλαίου 1 στο ίδιο ύφος για
+  οπτική ενότητα, διατηρώντας νόημα σκηνής/caption. Τα παλιά
+  screenshots ΔΕΝ διαγράφονται χωρίς backup/ρητή απόφαση:
+  αντικατάσταση αναφοράς στο mapping, σημείωση στο PR.
+- Boss images για όσα αναφέρει το battle system.
+- Lazy loading, όριο μεγέθους αρχείου για WebView/offline cache,
+  cache-busting, έλεγχος desktop+mobile.
+
+## CSS σε ένα αρχείο; Αξιολόγηση (ερώτηση χρήστη 2026-12-13)
+
+Σήμερα 6 CSS αρχεία, σύνολο 8.413 γραμμές (κύριο
+`css/core/style.css` 6.530), σειρά φόρτωσης style → account →
+sidequest → design-styles → style-preview → style-01-system τελευταίο,
+2.218 `!important`. Στη Phase 4 ΔΕΝ έγινε ενοποίηση.
+
+Ασφαλής μέθοδος αν γίνει ποτέ: αυτοματοποιημένη συνένωση με ακριβώς
+ίδια σειρά cascade, χωρίς αλλαγή κανόνων/`!important`, visual
+regression screenshots desktop+mobile σε όλες τις ενότητες/popups/
+παράθυρα πριν-μετά, backup branch, PR review. Σύσταση: όφελος μικρό
+(6 requests, ήδη cache), ρίσκο μεγάλο (cascade/παράθυρα)· προτιμότερο
+modular με σταδιακό καθαρισμό διπλών κανόνων.
+
+Συμπλήρωμα playthrough: η διαδρομή «πάντα 1η επιλογή» ολοκληρώθηκε
+αρχή→τέλος στο UI (14 κεφάλαια, 13 bosses, reload ανά κεφάλαιο,
+campaignCompleted). Επιπλέον διορθώσεις από το playthrough:
+
+- [x] **Side-quest επιλογή χωρίς προαπαιτούμενα σιωπηλά νεκρή**: π.χ.
+      14.3 Silver Arrows χωρίς Super Bomb delivered — το κουμπί έμοιαζε
+      ενεργό και δεν έκανε τίποτα. Τώρα απενεργοποιείται με ορατή
+      σημείωση «λείπουν προαπαιτούμενα — δες τις Αποστολές».
+- [ ] Η κύρια διαδρομή δεν απαιτεί ποτέ αγορά Bombs, αλλά το Ice Rod
+      (προαπαιτούμενο κεφαλαίου 13) απαιτεί Bombs· το gate δεν το λέει
+      ρητά στον παίκτη (UX, απόφαση χρήστη για κείμενο καθοδήγησης).
+- [x] Και οι τρεις διαδρομές επιλογών (πάντα 1η / πάντα 2η / εναλλαγή)
+      ολοκληρώθηκαν αρχή→τέλος στο πραγματικό UI playthrough, πέρα από
+      τα logic simulations. Σημείωση: επιλογή που παρακάμπτει τα Silver
+      Arrows αφήνει τον τελικό boss κλειδωμένο μέχρι ο παίκτης να κάνει
+      την αλυσίδα Super Bomb → Mysterious Pond από τις Αποστολές· το
+      boss panel το λέει («Λείπει απαραίτητος εξοπλισμός: Silver
+      Arrows»), το gate στο Χρονικό όμως λέει «Ξεκίνα την αναμέτρηση»
+      (UX ασυνέπεια, απόφαση χρήστη).

@@ -549,15 +549,5 @@
 <script src="./js/features/sidequest-reminders.js?v=20261213-spec-phase4"></script>
 <script src="./js/interface/style-preview.js?v=20261213-spec-phase4"></script>
 
-<script>
-    // SPEC §16.4: offline λειτουργία. Guarded so the Android WebView and
-    // older browsers without service workers simply skip registration;
-    // local progress in localStorage is unaffected either way.
-    if ("serviceWorker" in navigator && window.isSecureContext) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-  </script>
 </body>
 </html>

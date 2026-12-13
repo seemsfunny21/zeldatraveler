@@ -17,6 +17,16 @@
       catch (_) { /* storage full/unavailable: keep playing, retry next save */ }
     };
   } catch (_) { /* localStorage itself unavailable */ }
+  // SPEC §16.4: offline λειτουργία. Guarded so the Android WebView and
+  // older browsers without service workers simply skip registration;
+  // local progress in localStorage is unaffected either way. (Inline
+  // scripts are forbidden by CI, so registration lives in this first
+  // classic script.)
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
   // Safe localStorage JSON readers shared by the classic scripts loaded after
   // this one. Corrupt or wrong-type values fall back without deleting the
   // stored value, so existing saves are never wiped by a parse failure.

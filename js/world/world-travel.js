@@ -297,5 +297,19 @@
   document.querySelector('.nav-btn[data-tab="map"]')?.click();
   return true;
  }
- window.ZeldaWorldTravel={updateFromRows,isLocationUnlocked(location){const aliases={"pond of happiness":"Lake Hylia","mysterious pond — pyramid of power":"Pyramid Shop","mysterious pond - pyramid of power":"Pyramid Shop"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),render};
+ window.ZeldaWorldTravel={updateFromRows,isLocationUnlocked(location){const aliases={"pond of happiness":"Lake Hylia","mysterious pond — pyramid of power":"Pyramid Shop","mysterious pond - pyramid of power":"Pyramid Shop",
+   // Playthrough finding (Phase 4): canonical sub-locations in the quest
+   // index (Ice Rod cave, Ether bridge, Quake stones, dungeon names...)
+   // are not world-map destinations, so their side quests could never
+   // start and chapter 13 stayed locked. Map each to its parent region;
+   // destinationUnlocked still enforces the chapter/item gate.
+   "cave east of lake hylia":"Lake Hylia","hidden cave near the ice rod cave":"Lake Hylia",
+   "broken bridge west of tower of hera":"Death Mountain","tower of hera":"Death Mountain",
+   "northeast dark world — circle of stones":"Dark World","pyramid of power":"Pyramid Shop",
+   "bomb shop → pyramid of power":"Pyramid Shop","bomb shop":"Pyramid Shop",
+   "lumberjacks' house":"Lost Woods","swamp of evil":"Misery Mire","swamp of evil → light world":"Misery Mire",
+   "desert palace":"Desert of Mystery","thieves' town":"Village of Outcasts","swamp palace":"Great Swamp",
+   "flute boy / haunted grove":"Haunted Grove","eastern palace":"Eastern Hyrule",
+   "well south of the blacksmith":"Kakariko Village","blacksmith":"Kakariko Village",
+   "blacksmiths — sword tempering":"Kakariko Village","waterfall of wishing":"Zora's Domain"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),render};
 })();

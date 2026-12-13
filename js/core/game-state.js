@@ -47,6 +47,12 @@
   let zeldaCloudSaveBusy = false;
   let zeldaCloudSaveQueued = false;
   let applyingZeldaCloudState = false;
+  // Playthrough finding (Phase 4): boot renders (loadQuestIndex ->
+  // renderQuest -> applyPending...) can queue a guest save before the
+  // saved progress is restored, overwriting activeQuestIndex with the
+  // initial 0 and sending the player back to chapter 1 on reload.
+  // Never store guest progress until the initial restore has run.
+  let zeldaGuestRestorePending = true;
   function isZeldaLoggedIn() {
     return !!getZeldaPlayerToken() && activeZeldaPlayerId !== "legacy";
   }
@@ -382,11 +388,12 @@
   window.addEventListener("zelda:reminder-state-changed", () => { if (!applyingZeldaCloudState) queueGameStateSave(); });
 
   function storeZeldaGuestProgress() {
-    if (isZeldaLoggedIn() || applyingZeldaCloudState) return;
+    if (isZeldaLoggedIn() || applyingZeldaCloudState || zeldaGuestRestorePending) return;
     const state = captureZeldaGameState(true);
     localStorage.setItem(ZELDA_GUEST_STATE_KEY, JSON.stringify(state));
   }
   function restoreZeldaGuestProgress() {
+    zeldaGuestRestorePending = false;
     let state = null;
     state = readStoredJson(ZELDA_GUEST_STATE_KEY,null);
     if (state) writeZeldaGameState(state);
