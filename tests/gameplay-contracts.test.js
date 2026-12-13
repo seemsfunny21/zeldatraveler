@@ -2117,3 +2117,35 @@ test('story Old Man and Flute Boy detours complete their matching checklist entr
   assert.match(missionBranch,/recordChecklistStoryEvents\(linked\)/);
   assert.doesNotMatch(missionBranch,/grantZeldaRewards\(\[linked\.reward\]\)/);
 });
+
+
+test('every story Side Quest reward shared with a canonical checklist reward links that checklist entry',()=>{
+  const engine=read('js/core/story-engine.js');
+  const data=json('data/runtime/quest_index_v2.json');
+  const checklistRewards=new Map();
+  for(const group of data.optional_checklist||[]) for(const item of group.items||[]){
+    if(!item.reward)continue;
+    const key=String(item.reward).toLocaleLowerCase('en');
+    if(!checklistRewards.has(key))checklistRewards.set(key,[]);
+    checklistRewards.get(key).push(item.id);
+  }
+  const definitions=engine.slice(engine.indexOf('const sideQuestDefinitions='),engine.indexOf('const definition=sideQuestDefinitions'));
+  const entries=[...definitions.matchAll(/"([^"]+)":\{([^{}]*)\}/g)];
+  const audited=[];
+  for(const [,choiceId,body] of entries){
+    const rewardBlock=/rewards:\[([^\]]*)\]/.exec(body);
+    if(!rewardBlock)continue;
+    const rewards=[...rewardBlock[1].matchAll(/"([^"]+)"/g)].map(match=>match[1]);
+    const linksBlock=/completes_checklist_ids:\[([^\]]*)\]/.exec(body);
+    const links=linksBlock?[...linksBlock[1].matchAll(/"([^"]+)"/g)].map(match=>match[1]):[];
+    for(const reward of rewards) for(const checklistId of checklistRewards.get(reward.toLocaleLowerCase('en'))||[]){
+      assert.ok(links.includes(checklistId),choiceId+' reward '+reward+' must link canonical checklist '+checklistId);
+      audited.push(choiceId+':'+checklistId);
+    }
+  }
+  const zoraIndex=engine.indexOf('id:"story_sidequest_zora_flippers"');
+  assert.notEqual(zoraIndex,-1);
+  const zora=engine.slice(zoraIndex,zoraIndex+900);
+  assert.match(zora,/completes_checklist_ids:\["item_flippers"\]/);
+  assert.ok(audited.length>=7,'expected all configured story/checklist reward overlaps to be covered');
+});
