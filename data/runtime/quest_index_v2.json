@@ -2624,6 +2624,27 @@
       "category": "rare_consumable",
       "location": "Hidden cave near the Ice Rod cave",
       "verification_status": "SNES_1991_RARE_BOTTLE_ITEM"
+    },
+    {
+      "id": "Blue Mail",
+      "name": "Blue Mail",
+      "category": "progression_item",
+      "location": "Ice Palace — Big Chest",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Red Mail",
+      "name": "Red Mail",
+      "category": "progression_item",
+      "location": "Ganon's Tower — Big Chest",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
+    },
+    {
+      "id": "Silver Arrows",
+      "name": "Silver Arrows",
+      "category": "progression_item",
+      "location": "Mysterious Pond — Pyramid of Power",
+      "verification_status": "SNES_1991_ITEM_CATALOG"
     }
   ]
 }
