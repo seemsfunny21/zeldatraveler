@@ -109,6 +109,7 @@
       completedOptionalSteps: [...completedOptionalSteps],
       completedChapters: [...completedChapters],
       completedStoryEvents: [...completedStoryEvents],
+      campaignCompleted: localStorage.getItem("zeldaTravelerCampaignCompletedV1") === "true" || completedStoryEvents.has("triforce_reached"),
       activityApplied: {
         byDate: JSON.parse(JSON.stringify(zeldaAppliedByDate)),
         resetBaselineByDate: JSON.parse(JSON.stringify(zeldaResetBaselineByDate)),
@@ -263,6 +264,7 @@
       replaceSet(completedOptionalSteps, state.completedOptionalSteps);
       replaceSet(completedChapters, state.completedChapters);
       replaceSet(completedStoryEvents, state.completedStoryEvents);
+      if(state.campaignCompleted===true||completedStoryEvents.has("triforce_reached")) localStorage.setItem("zeldaTravelerCampaignCompletedV1","true");
       if (!Array.isArray(state.completedChapters)) {
         for (let i = 0; i < requestedIndex; i++) completedChapters.add(Number(QUESTS[i]?.chapter) || i + 1);
       }
@@ -489,6 +491,7 @@
       completedOptionalSteps.clear();
       completedChapters.clear();
       completedStoryEvents.clear();
+      localStorage.removeItem("zeldaTravelerCampaignCompletedV1");
       activeSideQuestId="";
       activeSideQuestType="";
       sideQuestProgressById={};
