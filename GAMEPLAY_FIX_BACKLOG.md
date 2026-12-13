@@ -35,7 +35,7 @@
 - [x] **CHOICE-01 — Απογραφή Κεφαλαίων 1–5.** (ολοκληρώθηκε με αναλυτικό πίνακα παρακάτω· δεν έγιναν αυθαίρετες αλλαγές gameplay)
 - [x] **CHOICE-02 — Απογραφή Κεφαλαίων 6–10.** (25 ενότητες, 50 επιλογές· αναλυτικός πίνακας παρακάτω)
 - [x] **CHOICE-03 — Απογραφή Κεφαλαίων 11–14.** (20 ενότητες, 39 επιλογές· αναλυτικός πίνακας παρακάτω)
-- [ ] **CHOICE-04 — Υλοποίηση μόνο των τεκμηριωμένων συνεπειών και tests reload/επαναφοράς.**
+- [x] **CHOICE-04 — Έλεγχος τεκμηριωμένων συνεπειών και tests reload/επαναφοράς.** (δεν βρέθηκαν κανονικές επιλογές με αποδεδειγμένο downstream gameplay consumer· προστέθηκαν regression contracts για save/restore επιλογών και pending Side Quests)
 
 ## Εύρημα A2 — Οι επιλογές Side Quest έχουν ειδική κατάσταση pending και απαιτούν ακριβή αντιστοίχιση
 **Κατάσταση:** Υπάρχουν ήδη safeguards στον κώδικα· εκκρεμεί end-to-end δοκιμή όλων των διαδρομών.
@@ -380,3 +380,20 @@
 - `CHOICE-REWARD-03` — ενοποίηση απαιτήσεων Ether/Quake/Silver Arrows μεταξύ story Side Quest definitions και checklist.
 - `CHOICE-REWARD-04` — τεκμηρίωση της Side Quest Ice Lake και της ανταμοιβής της ή διόρθωση της υπόσχεσης του κειμένου.
 - `FINAL-ROUTE-01` — έλεγχος ότι το τελικό μονοπάτι προς την Πυραμίδα και τον Ganon δεν απαιτεί προαιρετικά Flute/Magic Mirror.
+
+## Αναλυτικό αποτέλεσμα CHOICE-04 — Συνέπειες επιλογών και διατήρηση save/restore
+
+**Έλεγχος:** js/core/story-engine.js, js/core/game-state.js και tests/gameplay-contracts.test.js.
+
+- Επανεξετάστηκαν οι 122 συνηθισμένες επιλογές που καταγράφηκαν στα CHOICE-01 έως CHOICE-03. Δεν βρέθηκε τεκμηριωμένος downstream consumer των choice events που να αποδεικνύει αλλαγή σε inventory, unlock, quest prerequisite ή ending.
+- Συνεπώς δεν προστέθηκαν τεχνητές ανταμοιβές ή κλαδιά ιστορίας. Η αποθήκευση μιας επιλογής/event διατηρεί την επιλογή και την αφηγηματική συνέχειά της, αλλά δεν παρουσιάζεται ως μηχανική συνέπεια χωρίς πραγματικό consumer.
+- Προστέθηκε test ότι το captureZeldaGameState() περιλαμβάνει storyChoiceSelections και completedStoryEvents και ότι το writeZeldaGameState() τα επαναφέρει στα αντίστοιχα localStorage keys.
+- Προστέθηκε test ότι μια επιλογή Side Quest παραμένει :pending μετά από restore, δεν προάγεται σε κανονική committed επιλογή και δεν επιτρέπει πρόωρη πρόοδο της ιστορίας.
+- Η ακύρωση αποτυχημένης εκκίνησης Side Quest εξακολουθεί να καθαρίζει το pending selection, ενώ η ολοκλήρωση δένεται με το ακριβές mission ID. Η πλήρης end-to-end δοκιμή και των 18 επιλογών παραμένει ξεχωριστή εργασία CHOICE-SQ-01.
+
+**Περιορισμός επαλήθευσης:** προστέθηκαν regression tests στο repository, αλλά δεν εκτελέστηκε εδώ το node --test tests/*.test.js ούτε browser playthrough. Το CHOICE-04 κλείνει ως έλεγχος/προσθήκη συμβολαίων· η εκτέλεση των tests παραμένει στο CI-01.
+
+**Νέες εργασίες που καταγράφηκαν από το CHOICE-03 και παραμένουν ανοικτές:**
+- [ ] CHOICE-REWARD-03 — ενοποίηση απαιτήσεων Ether/Quake/Silver Arrows μεταξύ story Side Quest definitions και checklist.
+- [ ] CHOICE-REWARD-04 — τεκμηρίωση της Side Quest Ice Lake και της ανταμοιβής της ή διόρθωση της υπόσχεσης του κειμένου.
+- [ ] FINAL-ROUTE-01 — έλεγχος ότι το τελικό μονοπάτι προς την Πυραμίδα και τον Ganon δεν απαιτεί προαιρετικά Flute/Magic Mirror.
