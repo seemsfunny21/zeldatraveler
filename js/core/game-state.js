@@ -15,26 +15,26 @@
   const mainMissionList = document.getElementById("mainMissionList");
   const sideMissionList = document.getElementById("sideMissionList");
   const mapPositionStatus = document.getElementById("mapPositionStatus");
-  const unlockedItemNames = new Set(JSON.parse(localStorage.getItem("zeldaTravelerUnlockedItems") || "[]"));
-  const completedMissionSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedMissionSteps") || "[]"));
-  const completedOptionalSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedOptionalSteps") || "[]"));
-  const completedChapters = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedChapters") || "[]").map(Number));
-  const completedStoryEvents = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedStoryEvents") || "[]"));
+  const unlockedItemNames = new Set(readStoredArray("zeldaTravelerUnlockedItems"));
+  const completedMissionSteps = new Set(readStoredArray("zeldaTravelerCompletedMissionSteps"));
+  const completedOptionalSteps = new Set(readStoredArray("zeldaTravelerCompletedOptionalSteps"));
+  const completedChapters = new Set(readStoredArray("zeldaTravelerCompletedChapters").map(Number).filter(Number.isFinite));
+  const completedStoryEvents = new Set(readStoredArray("zeldaTravelerCompletedStoryEvents"));
   // Application-only equipment upgrades are separate from permanent SNES story items.
   let bonusEquipmentState = {};
   try {
-    const savedEquipment = JSON.parse(localStorage.getItem("zeldaTravelerBonusEquipmentV1") || "{}");
+    const savedEquipment = readStoredObject("zeldaTravelerBonusEquipmentV1");
     if (savedEquipment && typeof savedEquipment === "object" && !Array.isArray(savedEquipment)) bonusEquipmentState = savedEquipment;
   } catch (_) { bonusEquipmentState = {}; }
   // Per-day bonus milestones and optional Dark Path results.
   let dailyAdventureState = {};
   try {
-    const savedDailyAdventure = JSON.parse(localStorage.getItem("zeldaTravelerDailyAdventureV1") || "{}");
+    const savedDailyAdventure = readStoredObject("zeldaTravelerDailyAdventureV1");
     if (savedDailyAdventure && typeof savedDailyAdventure === "object" && !Array.isArray(savedDailyAdventure)) dailyAdventureState = savedDailyAdventure;
   } catch (_) { dailyAdventureState = {}; }
   let worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null};
   try {
-    const savedWorldTravel = JSON.parse(localStorage.getItem("zeldaTravelerWorldTravelV1") || "{}");
+    const savedWorldTravel = readStoredObject("zeldaTravelerWorldTravelV1");
     if (savedWorldTravel && typeof savedWorldTravel === "object" && !Array.isArray(savedWorldTravel)) worldTravelState = Object.assign(worldTravelState,savedWorldTravel);
   } catch (_) { worldTravelState = {isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null}; }
 
@@ -316,7 +316,7 @@
   }
   function restoreZeldaGuestProgress() {
     let state = null;
-    try { state = JSON.parse(localStorage.getItem(ZELDA_GUEST_STATE_KEY) || "null"); } catch (_) {}
+    state = readStoredJson(ZELDA_GUEST_STATE_KEY,null);
     if (state) writeZeldaGameState(state);
     else {
       activeQuestIndex = 0;
@@ -385,7 +385,7 @@
   async function restoreZeldaConflictSnapshot() {
     const status = document.getElementById("zeldaAccountStatus");
     let backup = null;
-    try { backup = JSON.parse(localStorage.getItem("zeldaTravelerConflictBackupV1") || "null"); } catch (_) {}
+    backup = readStoredJson("zeldaTravelerConflictBackupV1",null);
     const activePlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "";
     if (!backup || !backup.state || !isZeldaLoggedIn() || !backup.playerId || backup.playerId !== activePlayerId) {
       if (status) status.textContent = "Δεν υπάρχει διαθέσιμο αντίγραφο ανάκτησης για αυτόν τον λογαριασμό. Τα αντίγραφα άλλων λογαριασμών δεν μπορούν να επαναφερθούν εδώ.";
@@ -573,7 +573,7 @@
       if (status) status.textContent = "Η πρόοδός σου φορτώθηκε από το cloud και είναι διαθέσιμη σε όλες τις συσκευές.";
     } else {
       let guest = null;
-      try { guest = JSON.parse(localStorage.getItem(ZELDA_GUEST_STATE_KEY) || "null"); } catch (_) {}
+      guest = readStoredJson(ZELDA_GUEST_STATE_KEY,null);
       let initial;
       if(preserveGuestProgress&&guest){
         initial=guest;

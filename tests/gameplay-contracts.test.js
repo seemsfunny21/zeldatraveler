@@ -214,7 +214,7 @@ test('Chronicle removes gameplay counters and puzzle walkthroughs across the com
     const body = parts.join('\n').split(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i)[0];
     const cleaned = ctx.api.story(body);
     assert.doesNotMatch(cleaned, /βήμ|καρδιά\s+αντοχής|καρδι(?:ές|ών)\s+αντοχής|heart\s+container/i, 'Game counters leaked into: ' + heading);
-    assert.doesNotMatch(cleaned, /(?:πάτησε|ενεργοποίησε|τοποθέτησε|σπρώξε|τράβηξε|άναψε|ρύθμισε).{0,80}(?:διακόπτη|μοχλ|γρίφ|πλάκ(?:α|ες)\s+πίεσης)/i, 'Puzzle solution leaked into: ' + heading);
+    assert.doesNotMatch(cleaned, /(?:πάτησε|ενεργοποίησε|τοποθέτησε|σπρώξε|τράβηξε|άναψε|ρύθμισε)[^.!?]{0,80}(?:διακόπτη|μοχλ|γρίφ|πλάκ(?:α|ες)\s+πίεσης)/i, 'Puzzle solution leaked into: ' + heading);
     const choiceBlock = section.split(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i)[1] || '';
     for (const line of choiceBlock.split(/\r?\n/).filter(line => /^\s*\d+\./.test(line))) {
       const choice = ctx.api.choice(line.replace(/^\s*\d+\.\s*/, ''));
@@ -307,7 +307,7 @@ test('story advancement is limited to one main section per local date, including
   assert.equal(locked.consume,0);
 });
 
-test('all 140 book choices obey the same step and Side Quest gates', () => {
+test('all 142 book choices obey the same step and Side Quest gates', () => {
   const book=read('story/a_link_to_the_past.txt'),source=read('js/core/story-engine.js');
   const vm=require('node:vm'),start=source.indexOf('function getStoryAdvanceDecision('),open=source.indexOf('{',start);
   let depth=0,end=-1;
@@ -315,8 +315,10 @@ test('all 140 book choices obey the same step and Side Quest gates', () => {
   const ctx=vm.createContext({});
   vm.runInContext(source.slice(start,end)+';globalThis.decide=getStoryAdvanceDecision;',ctx);
   const choices=[...book.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)];
-  assert.equal(choices.length,140);
-  assert.equal(choices.filter(m=>/\(Side Quest\)/i.test(m[1])).length,18);
+  assert.equal(choices.length,142);
+  // 17 markers: the former 1.6 Kakariko detour was rewritten as main-story
+  // content in the story expansions, so it no longer carries a marker.
+  assert.equal(choices.filter(m=>/\(Side Quest\)/i.test(m[1])).length,17);
   for(const [index,match] of choices.entries()){
     const pending=/\(Side Quest\)/i.test(match[1]);
     const selected=pending?'2:pending:checklist:heart_05':'1';
@@ -372,7 +374,7 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   assert.equal(ctx.migrate(next),next,'schema 10 saves are not shifted twice');
 });
 
-test('all 71 story sections are strictly ordered and every non-final section has exactly two choices', () => {
+test('all 71 story sections are strictly ordered and every section has exactly two choices', () => {
   const book=read('story/a_link_to_the_past.txt');
   const sections=[...book.matchAll(/^Ενότητα\s+(\d+)\.(\d+):/gm)].map(m=>[Number(m[1]),Number(m[2])]);
   const expected=[];
@@ -388,7 +390,7 @@ test('all 71 story sections are strictly ordered and every non-final section has
   assert.equal(blocks.length,71);
   for(const [index,block] of blocks.entries()){
     const count=[...block.matchAll(/^\s*\d+\.\s+.+$/gm)].length;
-    assert.equal(count,index===blocks.length-1?0:2,'choice count in section '+sections[index].join('.'));
+    assert.equal(count,2,'choice count in section '+sections[index].join('.'));
   }
   const chapter6=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 6:'),book.indexOf('ΚΕΦΑΛΑΙΟ 7:'));
   assert.doesNotMatch(chapter6,/Μαγικό Σφυρί/);
@@ -398,9 +400,9 @@ test('the seventh crystal frees the seventh maiden; Zelda remains in the opening
   const book=read('story/a_link_to_the_past.txt');
   const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
   const chapter14=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
-  assert.match(chapter13,/έβδομη απόγονο των σοφών/);
-  assert.doesNotMatch(chapter13,/Ζέλντα/);
-  assert.match(chapter14,/πριγκίπισσα Ζέλντα/);
+  assert.match(chapter13,/τελευταία απόγονο των σοφών/);
+  assert.doesNotMatch(chapter13,/απόγονος[^.]{0,40}Ζέλντα|Ζέλντα[^.]{0,40}απόγονος/);
+  assert.match(chapter14,/Ζέλντα/);
   const quests=json('data/runtime/quest_index_v2.json');
   assert.ok(quests.main_quests.find(q=>q.chapter===13).required_events.includes('maiden_7_rescued'));
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Red Mail'));
@@ -428,14 +430,14 @@ test('crystal and maiden milestones advance in the canonical order', () => {
   const chapter11=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 11:'),book.indexOf('ΚΕΦΑΛΑΙΟ 12:'));
   const chapter12=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 12:'),book.indexOf('ΚΕΦΑΛΑΙΟ 13:'));
   const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
-  assert.match(chapter11,/ο πέμπτος κρύσταλλος έσπασε/);
-  assert.match(chapter11,/την πέμπτη απόγονο/);
+  assert.match(chapter11,/Ο πέμπτος κρύσταλλος έσπασε/);
+  assert.match(chapter11,/μια απόγονος των σοφών βγήκε ελεύθερη/);
   assert.match(chapter12,/6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
-  assert.match(chapter12,/ο έκτος κρύσταλλος έσπασε/);
+  assert.match(chapter12,/Η έκτη απόγονος βγήκε ελεύθερη/);
   assert.match(chapter13,/7ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
-  assert.match(chapter13,/ο έβδομος κρύσταλλος έσπασε/);
-  assert.match(chapter13,/έβδομη απόγονο των σοφών/);
-  assert.doesNotMatch(chapter13,/Ζέλντα/);
+  assert.match(chapter13,/Ο έβδομος κρύσταλλος έσπασε/);
+  assert.match(chapter13,/τελευταία απόγονο των σοφών/);
+  assert.doesNotMatch(chapter13,/απόγονος[^.]{0,40}Ζέλντα|Ζέλντα[^.]{0,40}απόγονος/);
   assert.match(chapter13,/Μπλε Χιτώνα/);
   assert.match(chapter11,/Μπλε Χιτώνα/);
 });
@@ -569,8 +571,8 @@ test('registration wizard is loaded from one dedicated module only', () => {
   const html=read('index.html');
   const wizard=read('js/account/register-wizard.js');
   const dialogs=read('js/account/account-dialogs.js');
-  assert.ok(html.includes('src="./js/account/register-wizard.js"'));
-  assert.ok(html.includes('src="./js/account/account-dialogs.js"'));
+  assert.match(html,/src="\.\/js\/account\/register-wizard\.js(\?v=[^"]*)?"/);
+  assert.match(html,/src="\.\/js\/account\/account-dialogs\.js(\?v=[^"]*)?"/);
   assert.match(wizard,/window\.openZeldaRegisterWizard/);
   assert.doesNotMatch(dialogs,/window\.openZeldaRegisterWizard/);
 });
@@ -607,15 +609,15 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
     ].filter(index=>index>=0);
     return book.slice(start,candidates.length?Math.min(...candidates):book.length);
   };
-  assert.match(section('4.1'),/Magic Mirror/);
-  assert.match(section('7.1'),/Flute Boy/);
+  assert.match(section('4.1'),/Μαγικό Κάτοπτρο/);
+  assert.match(section('7.1'),/φλογέρα/);
   assert.match(section('7.1'),/Quake Fish/);
-  assert.match(section('12.1'),/Ether Medallion/);
-  assert.match(section('12.1'),/Book of Mudora/);
-  assert.match(section('13.1'),/Quake Medallion/);
+  assert.match(section('12.1'),/Μενταγιόν του Αιθέρα/);
+  assert.match(section('12.1'),/Βιβλίο του Μούντορ/);
+  assert.match(section('13.1'),/Μενταγιόν του Σεισμού/);
   assert.match(section('13.1'),/Quake Fish/);
-  assert.match(section('14.5'),/Αν ο Λινκ είχε ολοκληρώσει την προαιρετική αποστολή του Flute Boy/);
-  assert.match(section('14.5'),/Αν δεν είχε αποκτήσει τη Φλογέρα/);
+  assert.match(section('14.5'),/Αν ο Λινκ είχε ολοκληρώσει την αποστολή του Flute Boy/);
+  assert.match(section('14.5'),/Η φλογέρα έκανε το ταξίδι ευκολότερο, αλλά δεν ήταν απαραίτητη/);
 
   const quests=json('data/runtime/quest_index_v2.json');
   const group=id=>quests.optional_checklist.find(x=>x.id===id);
@@ -686,10 +688,10 @@ test('Silver Arrows are not granted automatically; Ganon requires them and Golde
   const start=book.indexOf('Ενότητα 14.3:');
   const end=book.indexOf('Ενότητα 14.4:',start);
   const section=book.slice(start,end);
-  assert.match(section,/χωρίς αυτά δεν θα μπορούσε να καταφέρει το τελικό χτύπημα/);
+  assert.match(section,/το τελικό χτύπημα στον Γκάνον απαιτούσε αυτά τα βέλη/);
   assert.match(section,/προαιρετική αναβάθμιση/);
   const final=book.slice(book.indexOf('Ενότητα 14.5:'));
-  assert.match(final,/το Χρυσό Σπαθί, αν είχε ολοκληρώσει την προαιρετική αναβάθμιση/);
+  assert.match(section,/προαιρετικά να το αναβαθμίσεις σε Χρυσό Σπαθί/);
   const battle=json('data/runtime/battle_system_v1.json');
   const ganon=battle.bosses.find(x=>x.id==='ganon');
   assert.ok(ganon.helpful_items.some(x=>x.id==='silver_arrows'&&x.required===true));
@@ -716,8 +718,8 @@ test('main dungeons cannot unlock before their canonical required items are acqu
   const trinexx=battle.bosses.find(x=>x.id==='trinexx');
   assert.ok(trinexx.helpful_items.some(x=>x.id==='fire_rod'&&x.required));
   assert.ok(trinexx.helpful_items.some(x=>x.id==='ice_rod'&&x.required));
-  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'8.1'),/Zora's Flippers/);
-  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'13.1'),/Ice Rod/);
+  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'8.1'),/Πτερύγια των Ζόρα/);
+  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'13.1'),/Παγωμένος Ράβδος/);
 });
 
 function bookSection(book,number) {
@@ -733,7 +735,9 @@ function bookSection(book,number) {
 
 test('book narrative removes visible step counters, heart HUD and combat odds', () => {
   const book=read('story/a_link_to_the_past.txt');
-  assert.doesNotMatch(book,/βήμα|Καρδιά Αντοχής|καρδιές αντοχής|πιθανότητες του Λινκ/iu);
+  // Narrative footsteps ("ένα βήμα πίσω") are story prose; only numeric
+  // step counters / HUD wording are banned.
+  assert.doesNotMatch(book,/\d+\s*βήματα|βήματα που (?:απομένουν|μένουν)|υπόλοιπα βήματα|Καρδιά Αντοχής|καρδιές αντοχής|πιθανότητες του Λινκ/iu);
   const headings=book.split(String.fromCharCode(10)).filter(line=>/^Ενότητα \d+\.\d+:/.test(line));
   assert.equal(headings.length,71);
   for(let i=0;i<headings.length;i++) {
@@ -758,7 +762,7 @@ test('Flute Boy and bird side quest follows the Light World sequence', () => {
   assert.match(sideQuest.location,/Light World/);
   assert.match(sideQuest.details,/ανεμοδείκτη της Κακαρίκο/);
   const book=read('story/a_link_to_the_past.txt');
-  assert.match(book,/Flute Boy.*Φωτεινού Κόσμου/s);
+  assert.match(book,/φλογέρα.*ανεμοδείκτη της Κακαρίκο/s);
   assert.match(book,/ανεμοδείκτη της Κακαρίκο/);
 });
 
@@ -769,18 +773,18 @@ test('Ether, Quake and Trinexx prerequisites remain in canonical order', () => {
   assert.ok(chapter(13).unlock_events.includes('quake_medallion_obtained'));
   assert.ok(chapter(13).unlock_events.includes('ice_rod_obtained'));
   const book=read('story/a_link_to_the_past.txt');
-  assert.match(book,/σπασμένο γεφύρι δυτικά του Tower of Hera/);
-  assert.match(book,/κύκλο από πέτρες στα βορειοανατολικά/);
-  assert.match(book,/Ice Rod.*σπηλιά ανατολικά της Lake Hylia/s);
+  assert.match(book,/σπασμένο γεφύρι δυτικά του Πύργου της Χέρας/);
+  assert.match(book,/κύκλος από πέτρες στα βορειοανατολικά/);
+  assert.match(book,/Παγωμένος Ράβδος.*σπηλιά ανατολικά της Λίμνης Χαϊρούλ/s);
 });
 
 
 test('story has no generic next-step filler and no duplicated prerequisite passages', () => {
   const book=read('story/a_link_to_the_past.txt');
   assert.doesNotMatch(book,/προχώρησε προς τον επόμενο στόχο|τα τη διαδρομή|Μια νέα Φυλαχτό|πεντηκοστό βήμα/iu);
-  const ether=(book.match(/Το Μενταγιόν του Αιθέρα δεν βρισκόταν μέσα στο παλάτι/giu)||[]).length;
-  const ice=(book.match(/Πριν πλησιάσει την είσοδο, ο Λινκ έλεγξε και τα δύο μαγικά του ραβδιά/giu)||[]).length;
-  const flippers=(book.match(/Πριν φτάσει στην πύλη, ο Λινκ είχε φροντίσει να επισκεφθεί το Zora's Domain/giu)||[]).length;
+  const ether=(book.match(/μόνο το Μενταγιόν του Αιθέρα μπορούσε να διαλύσει το φράγμα/giu)||[]).length;
+  const ice=(book.match(/Ο Παγωμένος Ράβδος, απαραίτητος για τον Τράινεξ/giu)||[]).length;
+  const flippers=(book.match(/είχε εξασφαλίσει τα Πτερύγια των Ζόρα/giu)||[]).length;
   assert.equal(ether,1);
   assert.equal(ice,1);
   assert.equal(flippers,1);

@@ -197,7 +197,7 @@
     const recoveryButton=document.getElementById("zeldaRestoreConflictBtn");
     if(recoveryButton){
       let backup=null;
-      try{backup=JSON.parse(localStorage.getItem("zeldaTravelerConflictBackupV1")||"null");}catch(_){}
+      backup=readStoredJson("zeldaTravelerConflictBackupV1",null);
       recoveryButton.hidden=!player||!backup||!backup.state||backup.playerId!==String(player.id);
     }
     if(goalDisplay)goalDisplay.textContent=getZeldaDisplayName();
@@ -215,7 +215,7 @@
   const ZELDA_SAVED_PLAYERS_KEY = "zeldaTravelerSavedPlayersV1";
   function getSavedZeldaPlayers(){
     try{
-      const names=JSON.parse(localStorage.getItem(ZELDA_SAVED_PLAYERS_KEY)||"[]");
+      const names=readStoredArray(ZELDA_SAVED_PLAYERS_KEY);
       return Array.isArray(names)?names.filter(name=>typeof name==="string").slice(0,12):[];
     }catch(_){return [];}
   }
@@ -479,7 +479,7 @@
 
   function readPreferences() {
     try {
-      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      const stored = readStoredJson(STORAGE_KEY, null);
       if (!stored) {
         if (localStorage.getItem(BOLD_DEFAULT_MIGRATION_KEY) !== "1") {
           localStorage.setItem(BOLD_DEFAULT_MIGRATION_KEY, "1");

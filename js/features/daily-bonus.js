@@ -65,8 +65,7 @@
     }
   }
   function ownedEquipmentItems(){
-    let values=[];
-    try{values=JSON.parse(localStorage.getItem("zeldaTravelerUnlockedItems")||"[]");}catch(_){values=[];}
+    const values=readStoredArray("zeldaTravelerUnlockedItems");
     return new Set(Array.isArray(values)?values.map(value=>String(value)) : []);
   }
   function applyReachedRewards(){
