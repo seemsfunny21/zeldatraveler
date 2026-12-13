@@ -1130,7 +1130,7 @@ test('all story side-quest choices use explicit locations, rewards and item prer
     '"4.1:2":{location:"Death Mountain",rewards:["Magic Mirror"]}',
     '"5.1:2":{location:"Haunted Grove",rewards:["Shovel","Flute"]}',
     '"6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]}',
-    '"7.1:2":{location:"Dark World",rewards:["Quake Medallion"]}',
+    '"7.1:2":{location:"Dark World",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],completes_checklist_ids:["medallion_quake"],rewards:["Quake Medallion"]}',
     '"12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"]',
     '"13.1:2":{location:"Dark World",requires_items:["Magic Mirror"]',
     '"14.3:1":{location:"Dark World",requires_items:["Super Bomb"]',
@@ -1581,8 +1581,8 @@ test('Silver Arrows upgrade is visible in the Bow inventory slot',()=>{
 
 test('Pyramid story detours require the Super Bomb delivery event before granting either upgrade',()=>{
  const engine=read('js/core/story-engine.js');
- assert.ok(engine.includes('"14.3:1":{location:"Dark World",requires_items:["Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],rewards:["Silver Arrows"]}'));
- assert.ok(engine.includes('"14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"],requires_event:"super_bomb_delivered",requires_missing_items:["Golden Sword"],rewards:["Golden Sword"]}'));
+ assert.ok(engine.includes('"14.3:1":{location:"Dark World",requires_items:["Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],completes_checklist_ids:["upgrade_silver_arrows"],rewards:["Silver Arrows"]}'));
+ assert.ok(engine.includes('"14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"],requires_event:"super_bomb_delivered",requires_missing_items:["Golden Sword"],completes_checklist_ids:["upgrade_sword_golden"],rewards:["Golden Sword"]}'));
 });
 
 test('every story choice marked Side Quest has an explicit progression definition',()=>{
@@ -1780,6 +1780,12 @@ test('story side quests and checklist routes cannot grant duplicate unique progr
  assert.ok(definitions['7.1:2'].event_ids.includes('quake_medallion_obtained'));
  assert.ok(definitions['12.1:2'].event_ids.includes('ether_medallion_obtained'));
  assert.ok(definitions['13.1:2'].event_ids.includes('quake_medallion_obtained'));
+ assert.deepEqual(definitions['7.1:2'].completes_checklist_ids,['medallion_quake']);
+ assert.deepEqual(definitions['12.1:2'].completes_checklist_ids,['medallion_ether']);
+ assert.deepEqual(definitions['13.1:2'].completes_checklist_ids,['medallion_quake']);
+ assert.deepEqual(definitions['14.3:1'].completes_checklist_ids,['upgrade_silver_arrows']);
+ assert.deepEqual(definitions['14.3:2'].completes_checklist_ids,['upgrade_sword_golden']);
+ assert.ok(engine.includes('completes_checklist_ids:["item_flippers"]'));
  const quests=json('data/runtime/quest_index_v2.json');
  const item=(group,id)=>quests.optional_checklist.find(x=>x.id===group).items.find(x=>x.id===id);
  assert.ok(item('named_side_quests','quest_old_man_route').requires_missing_items.includes('Magic Mirror'));
