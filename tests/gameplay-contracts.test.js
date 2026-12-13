@@ -365,7 +365,8 @@ test('a pending Side Quest resolves only after its exact selected mission comple
 
 test('the campaign cap and 30-day final unlock remain unchanged', () => {
   const steps=read('js/core/activity-steps.js'),game=read('js/core/game-state.js'),quest=read('js/inventory/quests-inventory.js');
-  assert.match(steps,/Math\.min\(360000/);
+  assert.match(steps,/const CAMPAIGN_TOTAL_STEPS = 360000;/);
+  assert.match(steps,/Math\.min\(CAMPAIGN_TOTAL_STEPS/);
   assert.match(game,/chapter >= 14 && getCampaignDayNumber\(\) < 30/);
   assert.match(quest,/chapter>=14/);
 });
@@ -1111,7 +1112,7 @@ test('chapter-end scenes can complete without an impossible final story choice',
   // while scenes without printed choices get no invented default choices, so
   // the final section completes without an impossible choice.
   assert.match(story, /const choiceMade=!choiceRequired\|\|\(validChoice&&!choiceValue\.includes\(":pending"\)\)/);
-  assert.match(story, /const canChoose=!advancedToday&&\(scene\.boss_encounter\?bossWon:stepsReady\)&&!worldTravelState\?\.recovery;/);
+  assert.match(story, /const canChoose=!advancedToday&&!deathLostToday&&\(scene\.boss_encounter\?bossWon:stepsReady\)&&!worldTravelState\?\.recovery;/);
   assert.match(story, /if\(!scene\.chapter_end&&\(!Array\.isArray\(scene\.choices\)/);
   assert.match(story, /const isLastScene=!!current\.final_scene\|\|storySceneIndex>=scenes\.length-1/);
 });
@@ -1981,7 +1982,7 @@ test('all 18 Side Quest choices generate one exact mission with matching locatio
     const mission=matches[0];
     assert.equal(mission.kind,'optional');
     assert.ok(mission.location,scene.section_number+' must have a destination');
-    assert.equal(mission.step_target,5000);
+    assert.equal(mission.step_target,2000);
     assert.equal(mission.title,choice.text);
     assert.ok(Array.isArray(mission.rewards));
     assert.ok(Array.isArray(mission.requires_items));
