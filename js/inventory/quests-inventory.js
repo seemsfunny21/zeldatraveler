@@ -158,7 +158,7 @@
       const unlocked=inventoryItemUnlocked(item);
       const left=(item.x/565*100).toFixed(4),top=(item.y/347*100).toFixed(4);
       const width=(item.w/565*100).toFixed(4),height=(item.h/347*100).toFixed(4);
-      const image=unlocked?'<img src="'+inventoryAssetUrl(item)+'" alt="">':'';
+      const image=unlocked?'<img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="">':'';
       return '<span class="inventory-art-slot '+(unlocked?'unlocked':'locked')+'" style="left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%">'+image+'</span>';
     }).join("");
   }
@@ -168,7 +168,7 @@
     unlockedItemsStrip.innerHTML='<div class="inventory-item-grid">'+allItems.map(item=>{
       const unlocked=inventoryItemUnlocked(item);
       const detailKey=inventoryDetailKey(item);
-      const icon=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+inventoryAssetUrl(item)+'" alt=""></span>':'<span class="inventory-item-art inventory-item-art-hidden" aria-hidden="true"></span>';
+      const icon=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt=""></span>':'<span class="inventory-item-art inventory-item-art-hidden" aria-hidden="true"></span>';
       const label=unlocked?escapeHtml(item.label):"Άγνωστο αντικείμενο";
       return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(item.label)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+icon+'<span class="inventory-item-name">'+label+'</span><span class="inventory-item-state">'+(unlocked?'ΑΠΟΚΤΗΘΗΚΕ':'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
     }).join("")+'</div>';
