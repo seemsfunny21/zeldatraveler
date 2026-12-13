@@ -33,3 +33,4 @@
 .admin-bottom-nav{display:flex;gap:6px}
 .admin-bottom-nav .nav-btn{flex:1}
 @media (max-width:520px){.admin-window{padding:10px}.admin-window-frame{padding:8px}}
+.admin-fill-88{width:88%}.admin-fill-62{width:62%}.admin-fill-23{width:23%}.admin-fill-65{width:65%}
