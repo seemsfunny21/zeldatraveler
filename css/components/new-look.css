@@ -111,3 +111,130 @@
   .nl-battle-info .nl-note{font-size:.74rem}
   .nl-battle-items button{font-size:.68rem;padding:.45rem .5rem}
 }
+
+/* ===== Πιστό αντίγραφο mockups χρήστη (2026-12-13) =====
+   Aurora ribbons, χρυσά γυάλινα πλαίσια με γωνίες, banner κεφαλαίου,
+   πλακέτα ΑΦΗΓΗΣΗ, επιλογές A/B, στατιστικά πλακίδια, χάρτης με κάρτες
+   δεξιά, μάχη 3 καρτών + κάτω μπάρα, κάτω χρυσό μενού-χάπι. */
+.nl-root{background:radial-gradient(130% 55% at 50% -8%,#1d5f63 0%,transparent 55%),radial-gradient(90% 55% at 92% 108%,#3d2570 0%,transparent 55%),linear-gradient(180deg,#020b18 0%,#06233c 34%,#07302e 68%,#03120d 100%)}
+.nl-aurora{background:linear-gradient(102deg,transparent 8%,#2ee6a855 26%,#37c8e066 42%,#7a5cff55 58%,#2ee6a844 74%,transparent 92%)}
+.nl-aurora-b{top:6%;height:34%;opacity:.75;background:linear-gradient(96deg,transparent 14%,#7a5cff44 36%,#2ee6a84d 55%,#ffd6782e 78%,transparent 94%);animation-duration:12s;animation-direction:alternate-reverse}
+.nl-hills{position:absolute;left:0;right:0;bottom:0;height:26%;pointer-events:none;background:radial-gradient(60% 90% at 8% 115%,#02120bcc 60%,transparent 61%),radial-gradient(70% 100% at 92% 118%,#02120bcc 60%,transparent 61%),linear-gradient(transparent,#010a06d9)}
+.nl-top{margin:.6rem .8rem .55rem;padding:.5rem .8rem;border:1px solid #ffd67859;border-radius:14px;background:linear-gradient(180deg,#0a2438cc,#04121fcc);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 #ffffff2b,0 10px 26px #0009}
+.nl-title{text-align:center}
+.nl-title strong{font-size:.92rem;letter-spacing:.18em}
+.nl-close{border:0;background:transparent;font-size:1.7rem;line-height:1;padding:.1rem .35rem}
+.nl-top-icons{color:#ffd678;letter-spacing:.35em;font-size:.95rem}
+.nl-main{padding:.15rem .8rem 1rem}
+.nl-banner{position:relative;text-align:center;padding:.8rem .7rem .65rem;margin:0 0 .8rem;border:1px solid #ffd6788c;border-radius:10px;background:linear-gradient(180deg,#0d2c44e6,#041626e6);box-shadow:inset 0 0 0 1px #00000080,inset 0 1px 0 #ffffff33,0 14px 34px #000a}
+.nl-banner:before,.nl-banner:after{content:"◆";position:absolute;top:50%;transform:translateY(-50%);color:#ffd678;font-size:.8rem;text-shadow:0 0 12px #ffd678}
+.nl-banner:before{left:.45rem}.nl-banner:after{right:.45rem}
+.nl-banner h1{margin:0;font-size:clamp(1.02rem,5.2vw,1.35rem);letter-spacing:.06em;color:#ffe9b0;text-shadow:0 2px 16px #000}
+.nl-banner-sub{display:flex;justify-content:center;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:.4rem;color:#a8d8e8;font-size:.85rem}
+.nl-daychip{display:inline-flex;flex-direction:column;gap:.15rem;padding:.4rem .65rem;border:1px solid #ffd67873;border-radius:10px;background:#00000073;color:#ffe9b0;font-weight:900;font-size:.78rem;text-align:left}
+.nl-daychip small{color:#f4ecd8;font-weight:700}
+.nl-card{position:relative;background:linear-gradient(165deg,#123a52b8,#071c2eb8 55%,#06231fb8);border:1px solid #ffd67866;border-radius:16px;box-shadow:inset 0 0 0 1px #00000066,inset 0 1px 0 #ffffff2e,0 18px 40px #0009}
+.nl-card:before,.nl-card:after{content:"";position:absolute;width:16px;height:16px;border-color:#ffd678;border-style:solid;pointer-events:none}
+.nl-card:before{top:5px;left:5px;border-width:1px 0 0 1px;border-top-left-radius:10px}
+.nl-card:after{bottom:5px;right:5px;border-width:0 1px 1px 0;border-bottom-right-radius:10px}
+.nl-hero{border-radius:16px;margin-bottom:.95rem}
+.nl-hero img{height:250px}
+.nl-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2ee6a82e,transparent 42%,transparent 62%,#02090fe6);pointer-events:none}
+.nl-hero figcaption{z-index:1;background:none;text-shadow:0 2px 12px #000}
+.nl-narration{padding-top:1.35rem}
+.nl-plaque{position:absolute;top:-.72rem;left:50%;transform:translateX(-50%);padding:.28rem 1.15rem;border:1px solid #ffd678;border-radius:6px;background:linear-gradient(180deg,#8a6420,#5c410f);color:#ffe9b0;font-weight:900;letter-spacing:.22em;font-size:.72rem;box-shadow:0 8px 20px #000a,inset 0 1px 0 #fff8;white-space:nowrap}
+.nl-story-wrap{display:flex;gap:.85rem;align-items:flex-start}
+.nl-story-icon{flex:0 0 auto;width:56px;height:56px;display:grid;place-items:center;border:1px solid #ffd67880;border-radius:14px;background:radial-gradient(circle at 35% 30%,#1d4a63,#071c2e);color:#ffd678;font-size:1.25rem;box-shadow:inset 0 1px 0 #ffffff33,0 10px 22px #0008}
+.nl-divider{display:flex;align-items:center;gap:.7rem;margin:.95rem 0 .55rem;color:#ffd678;font-size:.65rem}
+.nl-divider:before,.nl-divider:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#ffd67888,transparent)}
+.nl-goal{margin:0;text-align:center;color:#ffe9b0;font-weight:800}
+.nl-section-title{text-align:center;letter-spacing:.14em;color:#ffe9b0;margin:1rem 0 .55rem;font-size:1rem;text-shadow:0 2px 14px #000}
+.nl-choice{align-items:center;border-radius:16px;border-color:#ffd67859;background:linear-gradient(165deg,#123a52b8,#071c2eb8);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 #ffffff2e,0 14px 30px #0008}
+.nl-choice-icon{flex:0 0 auto;width:54px;height:54px;display:grid;place-items:center;border:1px solid #ffd67873;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a5a74,#081f30);font-size:1.45rem;box-shadow:inset 0 1px 0 #ffffff40,0 8px 18px #0008}
+.nl-choice.is-selected{box-shadow:0 0 0 1px #ffd67880,0 0 26px #ffd67840,0 14px 30px #0008}
+.nl-btn{border:1px solid #ffe9a8;border-radius:14px;background:linear-gradient(180deg,#ffeeb8,#e3b34e 52%,#a8741f)}
+.nl-btn.ghost{background:#0a2438b8;box-shadow:inset 0 1px 0 #ffffff26}
+.nl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.85rem 0 .55rem}
+.nl-stat{padding:.75rem .4rem;border:1px solid #ffd67859;border-radius:12px;background:linear-gradient(165deg,#123a52b8,#071c2eb8);backdrop-filter:blur(10px);text-align:center;box-shadow:inset 0 1px 0 #ffffff2e,0 12px 26px #0008}
+.nl-stat span{display:block;font-weight:900;color:#ffe9b0;font-size:1rem}
+.nl-stat small{display:block;margin-top:.25rem;letter-spacing:.14em;font-size:.62rem;color:#d8e6dd}
+.nl-stat img{width:18px;height:18px;object-fit:contain;vertical-align:-3px}
+.nl-stat .nl-heart{color:#ff5d73;text-shadow:0 0 8px #ff5d73aa;display:inline;font-size:1rem}
+.nl-stat .nl-heart.off{color:#3a3f4a;text-shadow:none}
+.nl-supplies{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin:0 0 .85rem;color:#d8e6dd;font-size:.82rem;font-weight:800}
+.nl-supplies span{padding:.35rem .65rem;border:1px solid #ffffff2e;border-radius:999px;background:#00000066}
+.nl-supplies img{width:16px;height:16px;object-fit:contain;vertical-align:-3px}
+.nl-track{display:block}
+.nl-track.mini{height:7px;min-width:86px}
+.nl-track.hp{flex:1;height:10px}
+.nl-fill{display:block}
+.nl-fill.hp{background:linear-gradient(90deg,#e63b4e,#ff7a5c);box-shadow:0 0 14px #e63b4e88}
+.nl-item{border-radius:14px;border-color:#ffd6784d;background:#071c2eb8}
+.nl-mapstage{position:relative;margin:0 0 .85rem}
+.nl-mapwrap{border-radius:16px;box-shadow:0 22px 48px #000b}
+.nl-mapwrap>img{height:430px}
+.nl-fog{background:radial-gradient(circle at 34% 60%,transparent 0 16%,#04121fd9 36%,#02080fe8 100%),linear-gradient(180deg,#2ee6a82e,transparent 30%)}
+.nl-marker{left:31%;top:55%}
+.nl-map-place{position:absolute;color:#a8e6d8;font-weight:800;font-size:.8rem;text-shadow:0 2px 10px #000}
+.nl-map-place.p1{left:12%;top:47%}.nl-map-place.p2{left:16%;top:70%}
+.nl-map-you{position:absolute;right:.7rem;bottom:.55rem;color:#ffe9b0;font-size:.72rem;font-weight:900;text-shadow:0 2px 10px #000}
+.nl-map-cards{position:absolute;top:.7rem;right:.7rem;width:min(46%,196px);display:flex;flex-direction:column;gap:.6rem}
+.nl-map-card{display:block;width:100%;padding:.8rem .6rem;border:1px solid #ffd67873;border-radius:14px;background:linear-gradient(165deg,#123a52d9,#071c2ed9);backdrop-filter:blur(10px);color:#f4ecd8;font:inherit;text-align:center;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff2e,0 16px 34px #000a}
+div.nl-map-card{cursor:default}
+.nl-map-card-icon{display:block;font-size:1.7rem;margin-bottom:.3rem;filter:drop-shadow(0 4px 10px #000)}
+.nl-map-card strong{display:block;color:#ffe9b0;letter-spacing:.06em;font-size:.86rem}
+.nl-map-card small{display:block;margin-top:.3rem;color:#d8e6dd;font-size:.72rem;line-height:1.45}
+.nl-map-card .nl-track{margin-top:.45rem}
+.nl-reward{border-radius:12px;border-color:#ffd67840}
+.nl-mission{border-radius:14px;background:#071c2eb8;border-color:#ffd67840}
+.nl-setting{border-radius:14px;background:#071c2eb8;border-color:#ffd67840}
+.nl-nav{gap:.2rem;margin:.35rem .8rem calc(.6rem + env(safe-area-inset-bottom));padding:.5rem .65rem;border:1px solid #ffe9a8;border-radius:999px;background:linear-gradient(180deg,#ffeeb8,#e0af45 55%,#9a6a1c);box-shadow:0 18px 40px #000c,inset 0 1px 0 #fff,inset 0 -8px 18px #7a521255}
+.nl-nav button{color:#4a3208;font-size:.62rem;letter-spacing:.05em;padding:.45rem .05rem;border-radius:999px;text-transform:uppercase}
+.nl-nav button i{filter:sepia(.7) saturate(1.6) brightness(.75)}
+.nl-nav button.is-active{color:#241503;background:linear-gradient(180deg,#fff6d8,#ffd678);box-shadow:0 8px 20px #7a521266,inset 0 1px 0 #fff;transform:translateY(-4px)}
+.nl-nav button.is-active i{filter:none}
+.nl-sheet-card{border-radius:24px 24px 0 0}
+.nl-tray button{border-radius:10px;border-color:#ffd67859;background:#071c2ed9;opacity:.72}
+.nl-toast{bottom:110px}
+.nl-note{color:#c3d6cc;font-size:.84rem;line-height:1.6}
+/* Μάχη mockup: πάνω μπάρα, 3 κάρτες, κάτω μπάρα */
+.nl-sheet-card.nl-battle-sheet{width:min(980px,100%);background:linear-gradient(180deg,#06233cf2,#041626f5 60%,#03120df5)}
+.nl-battle-top{display:flex;align-items:center;gap:.9rem;padding:.55rem 1rem;margin:0 0 .8rem;border:1px solid #ffd67859;border-radius:999px;background:#04121fd9;box-shadow:inset 0 1px 0 #ffffff2b}
+.nl-battle-top strong{flex:1;letter-spacing:.14em;color:#ffe9b0;line-height:1.35}
+.nl-triforce{color:#ffd678;font-size:1.5rem;text-shadow:0 0 16px #ffd67888}
+.nl-battle-rupees{padding:.4rem .8rem;border:1px solid #ffd67873;border-radius:999px;color:#ffe9b0;font-weight:900;background:#00000073}
+.nl-battle-landscape{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.95fr);gap:.9rem;align-items:stretch}
+.nl-battle-card{position:relative;padding:.9rem .8rem;border:1px solid #ffd67873;border-radius:14px;background:linear-gradient(165deg,#123a52cc,#071c2ecc 60%,#06231fcc);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px #00000066,inset 0 1px 0 #ffffff2e,0 18px 40px #000a}
+.nl-battle-card:before,.nl-battle-card:after{content:"";position:absolute;width:15px;height:15px;border-color:#ffd678;border-style:solid;pointer-events:none}
+.nl-battle-card:before{top:5px;left:5px;border-width:1px 0 0 1px;border-top-left-radius:9px}
+.nl-battle-card:after{bottom:5px;right:5px;border-width:0 1px 1px 0;border-bottom-right-radius:9px}
+.nl-battle-name{margin:0 0 .6rem;letter-spacing:.22em;font-size:1.15rem;color:#ffe9b0;text-shadow:0 2px 14px #000}
+.nl-foe-hp{display:flex;align-items:center;gap:.55rem;margin:.6rem 0 .35rem;font-weight:900;font-size:.82rem;color:#fff3d6}
+.nl-foe-hp b{color:#ff8a7a}
+.nl-status-chip{display:inline-block;margin-top:.45rem;padding:.35rem .8rem;border:1px solid #ffd67873;border-radius:8px;background:#00000073;color:#ffe9b0;font-weight:900;font-size:.74rem;letter-spacing:.08em}
+.nl-chance-line{margin:.55rem 0 .45rem;font-weight:900;letter-spacing:.05em;color:#a8f0c8}
+.nl-chance{font-size:1.5rem}
+.nl-battle-badges{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;margin-top:.7rem}
+.nl-battle-badges span{padding:.5rem .6rem;border:1px solid #ffd67859;border-radius:10px;background:#00000066;color:#ffe9b0;font-size:.7rem;font-weight:900}
+.nl-battle-link [data-nl-battle-hearts]{margin-top:.35rem;margin-bottom:0}
+.nl-hearts-label{display:block;letter-spacing:.3em;font-size:.62rem;color:#d8e6dd;margin:.15rem 0 .55rem}
+.nl-battle-bottom{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.9rem;align-items:center;margin-top:.9rem;padding:.8rem;border:1px solid #ffd67859;border-radius:16px;background:#04121fd9;box-shadow:inset 0 1px 0 #ffffff2b}
+.nl-equip{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.nl-equip span{padding:.65rem .3rem;border:1px solid #ffd67866;border-radius:10px;background:linear-gradient(180deg,#8a642055,#00000066);color:#ffe9b0;font-size:1.25rem;text-align:center}
+.nl-equip small{display:block;margin-top:.3rem;font-size:.6rem;font-weight:900;letter-spacing:.1em}
+.nl-attack-wrap{text-align:center}
+.nl-attack{margin:0;font-size:1.2rem;letter-spacing:.16em;padding:1rem}
+.nl-attack-wrap>small{display:block;margin-top:.4rem;letter-spacing:.14em;font-size:.62rem;color:#d8e6dd}
+.nl-retreat{margin-top:.55rem;padding:.6rem}
+@media (orientation:landscape){
+  .nl-sheet-card.nl-battle-sheet{border-radius:24px}
+  .nl-battle-foe img.nl-foe,.nl-battle-link img.nl-link{max-height:38dvh}
+}
+@media (orientation:portrait){
+  .nl-battle-landscape{gap:.5rem}
+  .nl-battle-card{padding:.6rem .45rem}
+  .nl-battle-name{font-size:.82rem;letter-spacing:.12em}
+  .nl-battle-foe img.nl-foe,.nl-battle-link img.nl-link{max-height:24dvh}
+  .nl-battle-bottom{grid-template-columns:1fr}
+  .nl-mapwrap>img{height:400px}
+}

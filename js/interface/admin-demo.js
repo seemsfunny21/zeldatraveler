@@ -139,6 +139,8 @@
         var total = Number(chanceNode.getAttribute('data-admin-battle-chance')) || 0;
         card.querySelectorAll('.battle-item-btn.is-selected').forEach(function (item) { total += bonuses[item.getAttribute('data-admin-demo')] || 0; });
         chanceNode.textContent = Math.min(95, total) + '%';
+        var chanceBar = card.querySelector('[data-admin-chance-bar]');
+        if (chanceBar) chanceBar.style.width = Math.min(95, total) + '%';
       }
     }
     if (key === 'bonus-claim') {

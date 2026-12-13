@@ -13,13 +13,13 @@
 <meta property="og:description" content="Μια ελληνική περιπέτεια βημάτων και ιστορίας: περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
 <meta property="og:image" content="./images/start.jpg" />
 
-<link rel="stylesheet" href="./css/core/style.css?v=20261213-new-look-rotation" />
+<link rel="stylesheet" href="./css/core/style.css?v=20261213-new-look-faithful" />
 
-  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-new-look-rotation">
-  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-new-look-rotation">
-  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-new-look-rotation">
-  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-new-look-rotation">
-  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-new-look-rotation">
+  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-new-look-faithful">
+  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-new-look-faithful">
+  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-new-look-faithful">
+  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-new-look-faithful">
+  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-new-look-faithful">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
@@ -536,59 +536,65 @@
         <article class="admin-window" data-admin-window="enemy-battle">
           <h4 class="admin-window-label">4 · ΜΑΧΗ ΕΧΘΡΟΥ ΣΤΟ ΜΟΝΟΠΑΤΙ</h4>
           <div class="admin-window-frame">
-            <div class="enemy-popup style-01 admin-battle-card">
-              <h4>ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · Moblin</h4>
+            <div class="enemy-popup style-01 admin-battle-card admin-faithful-battle">
+              <div class="admin-battle-top"><span class="admin-triforce" aria-hidden="true">▲</span><strong>ΜΑΧΗ —<br>ΝΥΧΤΑ ΤΗΣ HYRULE</strong><span class="admin-battle-rupees">◆ 320</span></div>
               <p class="battle-rotate-prompt">↻ Γύρισε το κινητό οριζόντια για τη μάχη</p>
-              <div class="battle-card-body battle-landscape">
-                <img class="battle-enemy-img" loading="lazy" decoding="async" src="./images/enemies/moblin.svg" alt="Moblin">
-                <div class="battle-card-info">
-                  <p class="battle-card-role">ΕΧΘΡΟΣ · ΔΥΣΚΟΛΙΑ 2/5</p>
-                  <p class="battle-card-name">Moblin</p>
-                  <p>Πιθανότητα νίκης: <strong data-admin-battle-chance="85">85%</strong></p>
-                  
+              <div class="battle-card-body battle-landscape admin-battle-cards">
+                <div class="admin-battle-pane admin-foe-pane"><h5 class="admin-battle-name">ΕΧΘΡΟΣ</h5>
+                  <img class="battle-enemy-img" loading="lazy" decoding="async" src="./images/enemies/moblin.svg" alt="Moblin">
+                  <div class="admin-foe-hp"><span>ΥΓΕΙΑ: 720 / 1000</span><span class="admin-track hp"><span class="admin-fill hp w72"></span></span><b>72%</b></div>
+                  <p class="battle-card-role">ΕΧΘΡΟΣ · ΔΥΣΚΟΛΙΑ 2/5 · Moblin</p>
+                  <span class="admin-status-chip">ΚΑΤΑΣΤΑΣΗ: ΕΤΟΙΜΟΣ</span></div>
+                <div class="battle-card-info admin-battle-pane admin-info-pane"><h5 class="admin-battle-name">ΠΛΗΡΟΦΟΡΙΕΣ</h5>
+                  <p class="admin-chance-line">◎ ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ: <strong data-admin-battle-chance="85">85%</strong></p>
+                  <span class="admin-track"><span class="admin-fill w85" data-admin-chance-bar></span></span>
+                  <p>⚡ ΣΤΡΑΤΗΓΙΚΟ ΠΛΕΟΝΕΚΤΗΜΑ: πάτα αντικείμενα κάτω από τον Link, φωτίζονται και η πιθανότητα αλλάζει αμέσως.</p>
                   <p>Fairies σε μπουκάλια: <strong>1</strong></p>
                   <p>Rupees: <strong>🪙 320</strong></p>
-                  <p>Προμήθειες: <strong>Βόμβες 6 · Βέλη 18 · Μαγεία 80/100</strong></p>
-                  <p>Ο Link συνάντησε Moblin στη διαδρομή από Kakariko Village προς Hyrule Castle. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα ή μαγικό όπλο για πλεονέκτημα ή να υποχωρήσει.</p>
+                  <p>Προμήθειες: <strong>Βόμβες 6 · Βέλη 18 · Μαγεία 80/100</strong></p><p>Ο Link συνάντησε Moblin στη διαδρομή από Kakariko Village προς Hyrule Castle. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα ή μαγικό όπλο για πλεονέκτημα ή να υποχωρήσει.</p>
+                  <div class="admin-battle-badges"><span>🛡 ΑΜΥΝΑ +15</span><span>🔥 ΑΔΥΝΑΜΙΑ ΦΩΤΙΑ</span><span>✦ ΠΕΔΙΟ ΑΥΡΟΡΑ ΕΝΕΡΓΟ</span></div>
                 </div>
-                <div class="battle-link-side"><div class="battle-hearts" aria-label="Καρδιές Link"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span></div><img class="battle-link-img" src="./gifs/linkrunningtransparent.gif" alt="Link" loading="lazy"><p class="battle-link-name">LINK</p><div class="battle-item-tray" aria-label="Αντικείμενα μάχης"><button type="button" class="battle-item-btn" data-admin-demo="battle-boomerang" aria-pressed="false">🪃 BOOMERANG<small>+10% νίκη</small></button><button type="button" class="battle-item-btn" data-admin-demo="battle-bomb" aria-pressed="false">💣 ΒΟΜΒΑ<small>+20% νίκη</small></button><button type="button" class="battle-item-btn" data-admin-demo="battle-arrow" aria-pressed="false">🏹 ΤΟΞΟ<small>+15% νίκη</small></button><button type="button" class="battle-item-btn" data-admin-demo="battle-bee" aria-pressed="false">🐝 ΜΕΛΙΣΣΑΚΙ<small>+20% νίκη</small></button><button type="button" class="battle-item-btn" data-admin-demo="battle-magic" aria-pressed="false">🔥 ΜΑΓΙΚΟ ΟΠΛΟ<small>+25% νίκη</small></button><button type="button" class="battle-item-btn" data-admin-demo="battle-fairy" aria-pressed="false">🧚 FAIRY<small>Γεμίζει καρδιές</small></button></div></div>
+                <div class="battle-link-side admin-battle-pane admin-link-pane"><h5 class="admin-battle-name">LINK</h5><img class="battle-link-img" src="./gifs/linkrunningtransparent.gif" alt="Link" loading="lazy"><div class="battle-hearts" aria-label="Καρδιές Link"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span></div><small class="admin-hearts-label">ΚΑΡΔΙΕΣ</small><p class="battle-link-name">LINK</p><p class="admin-items-label">ΑΝΤΙΚΕΙΜΕΝΑ</p><div class="battle-item-tray" aria-label="Αντικείμενα μάχης"><button type="button" class="battle-item-btn" data-admin-demo="battle-boomerang" aria-pressed="false">🪃 BOOMERANG<small>+10% νίκη</small></button><button type="button" class="battle-item-btn" data-admin-demo="battle-bomb" aria-pressed="false">💣 ΒΟΜΒΑ<small>+20% νίκη</small></button><button type="button" class="battle-item-btn" data-admin-demo="battle-arrow" aria-pressed="false">🏹 ΤΟΞΟ<small>+15% νίκη</small></button><button type="button" class="battle-item-btn" data-admin-demo="battle-bee" aria-pressed="false">🐝 ΜΕΛΙΣΣΑΚΙ<small>+20% νίκη</small></button><button type="button" class="battle-item-btn" data-admin-demo="battle-magic" aria-pressed="false">🔥 ΜΑΓΙΚΟ ΟΠΛΟ<small>+25% νίκη</small></button><button type="button" class="battle-item-btn" data-admin-demo="battle-fairy" aria-pressed="false">🧚 FAIRY<small>Γεμίζει καρδιές</small></button></div></div>
               </div>
-              <div class="travel-encounter-actions">
-                <button type="button" data-admin-demo="battle-attack">ΕΠΙΘΕΣΗ</button>
-                <button type="button" data-admin-demo="battle-retreat">ΥΠΟΧΩΡΗΣΗ</button>
+              <div class="travel-encounter-actions admin-battle-bottom">
+                <div class="admin-equip"><span>⚔<small>MASTER SWORD</small></span><span>🛡<small>RED SHIELD</small></span><span>✦<small>BLUE MAIL</small></span></div>
+                <div class="admin-attack-wrap"><button type="button" class="admin-attack-btn" data-admin-demo="battle-attack">⚔ ΕΠΙΘΕΣΗ</button><small>ΕΤΟΙΜΟ — ΠΑΤΗΣΤΕ ΓΙΑ ΕΠΙΘΕΣΗ</small><button type="button" class="admin-retreat-btn" data-admin-demo="battle-retreat">ΥΠΟΧΩΡΗΣΗ</button></div>
               </div>
             </div>
           </div>
-          <p class="admin-window-note">Ακριβώς αυτό βλέπει ο χρήστης στη μάχη: όνομα, φωτογραφία, πιθανότητα νίκης, καρδιές, Fairies, rupees και προμήθειες.</p>
+          <p class="admin-window-note">Δοκιμαστικό πιστό αντίγραφο mockup μάχης (ΑΔΜΙΝ): 3 γυάλινες χρυσές κάρτες, κάτω μπάρα αντικειμένων και ΕΠΙΘΕΣΗ. Η πραγματική μάχη μένει αμετάβλητη μέχρι απόφαση. ο χρήστης στη μάχη: όνομα, φωτογραφία, πιθανότητα νίκης, καρδιές, Fairies, rupees και προμήθειες.</p>
         </article>
 
         <article class="admin-window" data-admin-window="boss-battle">
           <h4 class="admin-window-label">5 · ΜΑΧΗ BOSS · ΠΑΡΑΘΥΡΟ ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</h4>
           <div class="admin-window-frame">
-            <div class="enemy-popup boss-popup style-01 admin-battle-card">
-              <h4>ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ · Ganon</h4>
+            <div class="enemy-popup boss-popup style-01 admin-battle-card admin-faithful-battle">
+              <div class="admin-battle-top"><span class="admin-triforce" aria-hidden="true">▲</span><strong>ΜΑΧΗ —<br>ΝΥΧΤΑ ΤΗΣ HYRULE</strong><span class="admin-battle-rupees">◆ 640</span></div>
               <p class="battle-rotate-prompt">↻ Γύρισε το κινητό οριζόντια για τη μάχη</p>
-              <div class="battle-card-body battle-landscape">
-                <img class="battle-enemy-img" loading="lazy" decoding="async" src="./images/bosses/ganon.svg" alt="Ganon">
-                <div class="battle-card-info">
-                  <p class="battle-card-role">ΑΡΧΗΓΟΣ</p>
-                  <p class="battle-card-name">Ganon</p>
-                  <p>Πιθανότητα νίκης: <strong data-admin-battle-chance="82">82%</strong></p>
-                  
+              <div class="battle-card-body battle-landscape admin-battle-cards">
+                <div class="admin-battle-pane admin-foe-pane"><h5 class="admin-battle-name">ΕΧΘΡΟΣ</h5>
+                  <img class="battle-enemy-img" loading="lazy" decoding="async" src="./images/bosses/ganon.svg" alt="Ganon">
+                  <div class="admin-foe-hp"><span>ΥΓΕΙΑ: 900 / 1000</span><span class="admin-track hp"><span class="admin-fill hp w90"></span></span><b>90%</b></div>
+                  <p class="battle-card-role">ΑΡΧΗΓΟΣ · Ganon</p>
+                  <span class="admin-status-chip">ΚΑΤΑΣΤΑΣΗ: ΕΤΟΙΜΟΣ</span></div>
+                <div class="battle-card-info admin-battle-pane admin-info-pane"><h5 class="admin-battle-name">ΠΛΗΡΟΦΟΡΙΕΣ</h5>
+                  <p class="admin-chance-line">◎ ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ: <strong data-admin-battle-chance="82">82%</strong></p>
+                  <span class="admin-track"><span class="admin-fill w82" data-admin-chance-bar></span></span>
+                  <p>⚡ ΣΤΡΑΤΗΓΙΚΟ ΠΛΕΟΝΕΚΤΗΜΑ: πάτα αντικείμενα κάτω από τον Link, φωτίζονται και η πιθανότητα αλλάζει αμέσως.</p>
                   <p>Fairies σε μπουκάλια: <strong>2</strong></p>
                   <p>Rupees: <strong>🪙 640</strong></p>
-                  <p>Εξοπλισμός: <strong>Master Sword · Red Shield · Blue Mail · Silver Arrows</strong></p>
-                  <p>Ο Link έφτασε στον Ganon. Επίθεση τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.</p>
+                  <p>Εξοπλισμός: <strong>Master Sword · Red Shield · Blue Mail · Silver Arrows</strong></p><p>Ο Link έφτασε στον Ganon. Επίθεση τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.</p>
+                  <div class="admin-battle-badges"><span>🛡 ΑΜΥΝΑ +15</span><span>🔥 ΑΔΥΝΑΜΙΑ ΦΩΤΙΑ</span><span>✦ ΠΕΔΙΟ ΑΥΡΟΡΑ ΕΝΕΡΓΟ</span></div>
                 </div>
-                <div class="battle-link-side"><div class="battle-hearts" aria-label="Καρδιές Link"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span></div><img class="battle-link-img" src="./gifs/linkrunningtransparent.gif" alt="Link" loading="lazy"><p class="battle-link-name">LINK</p><div class="battle-item-tray" aria-label="Αντικείμενα μάχης"><button type="button" class="battle-item-btn" data-admin-demo="battle-fairy" aria-pressed="false">🧚 FAIRY<small>+5% νίκη</small></button></div></div>
+                <div class="battle-link-side admin-battle-pane admin-link-pane"><h5 class="admin-battle-name">LINK</h5><img class="battle-link-img" src="./gifs/linkrunningtransparent.gif" alt="Link" loading="lazy"><div class="battle-hearts" aria-label="Καρδιές Link"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-empty">♥</span></div><small class="admin-hearts-label">ΚΑΡΔΙΕΣ</small><p class="battle-link-name">LINK</p><p class="admin-items-label">ΑΝΤΙΚΕΙΜΕΝΑ</p><div class="battle-item-tray" aria-label="Αντικείμενα μάχης"><button type="button" class="battle-item-btn" data-admin-demo="battle-fairy" aria-pressed="false">🧚 FAIRY<small>+5% νίκη</small></button></div></div>
               </div>
-              <div class="travel-encounter-actions">
-                <button type="button" data-admin-demo="boss-attack">ΕΠΙΘΕΣΗ (Έτοιμος!)</button>
-                <button type="button" data-admin-demo="battle-prep">Προετοιμασία / Extra Βήματα</button>
+              <div class="travel-encounter-actions admin-battle-bottom">
+                <div class="admin-equip"><span>⚔<small>MASTER SWORD</small></span><span>🛡<small>RED SHIELD</small></span><span>✦<small>BLUE MAIL</small></span></div>
+                <div class="admin-attack-wrap"><button type="button" class="admin-attack-btn" data-admin-demo="boss-attack">⚔ ΕΠΙΘΕΣΗ (Έτοιμος!)</button><small>ΕΤΟΙΜΟ — ΠΑΤΗΣΤΕ ΓΙΑ ΕΠΙΘΕΣΗ</small><button type="button" class="admin-retreat-btn" data-admin-demo="battle-prep">Προετοιμασία / Extra Βήματα</button></div>
               </div>
             </div>
           </div>
-          <p class="admin-window-note">Το pop-up του αρχηγού με φωτογραφία αριστερά και όλες τις πληροφορίες δεξιά, όπως στην κάρτα μάχης αναφοράς.</p>
+          <p class="admin-window-note">Δοκιμαστικό πιστό αντίγραφο mockup μάχης boss (ΑΔΜΙΝ), όπως η μάχη εχθρού. Η πραγματική μάχη μένει αμετάβλητη μέχρι απόφαση. με φωτογραφία αριστερά και όλες τις πληροφορίες δεξιά, όπως στην κάρτα μάχης αναφοράς.</p>
         </article>
 
         <article class="admin-window" data-admin-window="missions-boss">
@@ -1021,19 +1027,19 @@
 </div>
 
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
-<script src="./js/core/activity-steps.js?v=20261213-new-look-rotation"></script>
-<script src="./js/core/story-engine.js?v=20261213-new-look-rotation"></script>
-<script src="./js/account/account-sync.js?v=20261213-new-look-rotation"></script>
-<script src="./js/core/game-state.js?v=20261213-new-look-rotation"></script>
-<script src="./js/inventory/quests-inventory.js?v=20261213-new-look-rotation"></script>
-<script src="./js/inventory/equipment-system.js?v=20261213-new-look-rotation"></script>
-<script src="./js/features/daily-bonus.js?v=20261213-new-look-rotation"></script>
-<script src="./js/world/town-services.js?v=20261213-new-look-rotation"></script>
-<script src="./js/world/world-travel.js?v=20261213-new-look-rotation"></script>
-<script src="./js/world/world-map-nodes.js?v=20261213-new-look-rotation"></script>
+<script src="./js/core/activity-steps.js?v=20261213-new-look-faithful"></script>
+<script src="./js/core/story-engine.js?v=20261213-new-look-faithful"></script>
+<script src="./js/account/account-sync.js?v=20261213-new-look-faithful"></script>
+<script src="./js/core/game-state.js?v=20261213-new-look-faithful"></script>
+<script src="./js/inventory/quests-inventory.js?v=20261213-new-look-faithful"></script>
+<script src="./js/inventory/equipment-system.js?v=20261213-new-look-faithful"></script>
+<script src="./js/features/daily-bonus.js?v=20261213-new-look-faithful"></script>
+<script src="./js/world/town-services.js?v=20261213-new-look-faithful"></script>
+<script src="./js/world/world-travel.js?v=20261213-new-look-faithful"></script>
+<script src="./js/world/world-map-nodes.js?v=20261213-new-look-faithful"></script>
 
-<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-new-look-rotation"></script>
-<script src="./js/account/account-dialogs.js?v=20261213-new-look-rotation"></script>
+<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-new-look-faithful"></script>
+<script src="./js/account/account-dialogs.js?v=20261213-new-look-faithful"></script>
 
 <div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
   <section class="item-detail-panel">
@@ -1045,9 +1051,9 @@
     </div>
   </section>
 </div>
-<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-new-look-rotation"></script>
-<script src="./js/features/sidequest-reminders.js?v=20261213-new-look-rotation"></script>
-<script src="./js/interface/style-preview.js?v=20261213-new-look-rotation"></script>
+<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-new-look-faithful"></script>
+<script src="./js/features/sidequest-reminders.js?v=20261213-new-look-faithful"></script>
+<script src="./js/interface/style-preview.js?v=20261213-new-look-faithful"></script>
 
   <dialog class="enemy-popup boss-popup style-01" id="bossEncounterPopup" aria-labelledby="bossPopupTitle">
     <button type="button" class="enemy-popup-close" id="bossPopupCloseBtn" aria-label="Κλείσιμο, προετοιμασία">×</button>
