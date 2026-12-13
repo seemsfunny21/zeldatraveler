@@ -90,6 +90,11 @@ try {
     assert.ok((await inventoryAuditPage.locator('#itemDetailDescription').textContent()).includes(expectedText), key + ' opens its own description');
     await inventoryAuditPage.locator('#itemDetailClose').click();
   }
+  // Simulate chapter 1 completion so Lake Hylia is region-unlocked; this audit isolates item prerequisites.
+  await inventoryAuditPage.evaluate(() => {
+    completedChapters.add(1);
+    localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
+  });
   // Capacity upgrades must not appear before the matching base equipment is owned.
   const bombUpgradeBeforeBombs = await inventoryAuditPage.evaluate(() =>
     window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_bombs_50')
