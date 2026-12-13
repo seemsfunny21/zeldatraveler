@@ -133,7 +133,7 @@
   function migrateZeldaChapterProgress(state){
     if(!state||typeof state!=="object")return state;
     const version=Number(state.schemaVersion)||0;
-    if(version>=10)return state;
+    if(version>=11)return state;
     const next={...state};
     if(version<8){
       const shiftChapter=value=>{
@@ -174,7 +174,6 @@
       ["titans_mitt_obtained",["Titan's Mitt"],["item_titans_mitt"]],
       ["hookshot_obtained",["Hookshot"],["item_hookshot"]],
       ["pegasus_boots_obtained",["Pegasus Boots"],["item_pegasus_boots"]],
-      ["master_sword_obtained",["Master Sword"],[]],
       ["fire_rod_obtained",["Fire Rod"],[]],
       ["cane_of_somaria_obtained",["Cane of Somaria"],[]],
       ["tempered_sword_obtained",["Tempered Sword"],[]],
@@ -204,7 +203,7 @@
       if(itemNames.some(name=>unlockedKeys.has(String(name).toLowerCase().replace(/[^a-z0-9]/g,"")))||checklistIds.some(id=>completedOptional.has(id)))events.add(eventId);
     }
     next.completedStoryEvents=[...events];
-    next.schemaVersion=10;
+    next.schemaVersion=11;
     return next;
   }
 
