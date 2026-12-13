@@ -88,7 +88,13 @@ try {
     assert.ok((await inventoryAuditPage.locator('#itemDetailDescription').textContent()).includes(expectedText), key + ' opens its own description');
     await inventoryAuditPage.locator('#itemDetailClose').click();
   }
-  // Capacity upgrades must not appear before the matching base equipment is owned.
+  // Capacity upgrades must respect both the chapter location gate and their base equipment.
+  const pondBeforeChapterUnlock = await inventoryAuditPage.evaluate(() =>
+    window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_bombs_50')
+  );
+  assert.equal(pondBeforeChapterUnlock?.locked, true, 'Pond of Happiness upgrades remain locked before Lake Hylia is unlocked');
+  // Isolate the item prerequisite checks after separately verifying the location gate above.
+  await inventoryAuditPage.evaluate(() => { window.ZeldaWorldTravel.isLocationUnlocked = () => true; });
   const bombUpgradeBeforeBombs = await inventoryAuditPage.evaluate(() =>
     window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_bombs_50')
   );
