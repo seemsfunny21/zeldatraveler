@@ -1190,3 +1190,28 @@ test('equipment upgrade rewards become owned items and update gameplay capacity'
   assert.equal(ctx.battleState.maxArrows,70);
   assert.equal(ctx.battleState.halfMagic,true);
 });
+
+
+test('every story choice still labelled Side Quest has a matching playable quest route', () => {
+  const book=read('story/a_link_to_the_past.txt'),inventory=read('js/inventory/quests-inventory.js');
+  const sections=book.split(/(?=^Ενότητα\s+\d+\.\d+:)/m);
+  const choices=[];
+  for(const section of sections){
+    const heading=/^Ενότητα\s+(\d+)\.(\d+):/m.exec(section);
+    if(!heading)continue;
+    const scene='book_ch'+heading[1].padStart(2,'0')+'_sec_'+heading[2].padStart(2,'0');
+    for(const line of section.split(/\r?\n/)){
+      if(!/Side Quest/i.test(line))continue;
+      const option=/^\s*(\d+)\./.exec(line);
+      if(option)choices.push({scene,choice:option[1]});
+    }
+  }
+  assert.equal(choices.length,11,'Only genuine, implemented detours should be labelled Side Quest');
+  for(const choice of choices){
+    const start=inventory.indexOf(choice.scene+':{');
+    assert.notEqual(start,-1,'Missing side quest mapping for '+choice.scene);
+    const end=inventory.indexOf('},',start);
+    const entry=inventory.slice(start,end<0?start+250:end);
+    assert.ok(entry.includes('"'+choice.choice+'":['),'Missing matching option route for '+choice.scene+' choice '+choice.choice);
+  }
+});
