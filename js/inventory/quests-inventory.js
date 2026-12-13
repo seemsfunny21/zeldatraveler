@@ -210,7 +210,39 @@
     const missing=(item?.requires_items||[]).some(req=>!hasUnlockedItem(req));
     const any=item?.requires_any_items||[];
     const missingAny=any.length&&!any.some(req=>hasUnlockedItem(req));
-    return !missing&&!missingAny&&(!item?.requires_event||hasZeldaStoryEvent(item.requires_event));
+    const requiredEvent=item?.requires_event||item?.event||"";
+    const eventReady=!requiredEvent||hasZeldaStoryEvent(requiredEvent);
+    const locationReady=!item?.location||(typeof window.ZeldaTraveler?.isSideQuestLocationUnlocked==="function"&&window.ZeldaTraveler.isSideQuestLocationUnlocked(item.location));
+    return !missing&&!missingAny&&eventReady&&locationReady;
+  }
+  const storyChoiceSideQuestMap={
+    book_ch02_sec_01:{"2":["bottle_01","bottle_02"]},
+    book_ch02_sec_05:{"2":["item_pegasus_boots"]},
+    book_ch03_sec_01:{"2":["heart_06"]},
+    book_ch03_sec_05:{"2":["bottle_01","item_bug_net"]},
+    book_ch04_sec_01:{"2":["quest_old_man_route"]},
+    book_ch05_sec_01:{"2":["item_shovel"]},
+    book_ch05_sec_04:{"2":["bottle_01","item_bug_net"]},
+    book_ch07_sec_01:{"2":["medallion_quake"]},
+    book_ch08_sec_01:{"2":["heart_05"]},
+    book_ch09_sec_01:{"2":["item_fire_rod"]},
+    book_ch11_sec_01:{"2":["heart_13"]},
+    book_ch12_sec_01:{"2":["medallion_ether"]},
+    book_ch13_sec_01:{"2":["medallion_quake"]},
+    book_ch14_sec_03:{"1":["quest_super_bomb"],"2":["upgrade_sword_golden"]}
+  };
+  function getStoryChoiceSideQuestTargets(sceneId,choiceId){
+    return storyChoiceSideQuestMap[String(sceneId)]?.[String(choiceId)]||[];
+  }
+  function hasAvailableSideQuestForStoryChoice(sceneId,choiceId){
+    return getStoryChoiceSideQuestTargets(sceneId,choiceId).some(id=>{
+      const item=findSideQuest("checklist",id);
+      return !!item&&!completedOptionalSteps.has(id)&&sideQuestRequirementsMet(item);
+    });
+  }
+  function isSideQuestAllowedForPendingStoryChoice(sceneId,type,id){
+    const targets=getStoryChoiceSideQuestTargets(sceneId,String(storyChoiceSelections[sceneId]||"").split(":")[0]);
+    return type==="checklist"&&targets.includes(String(id));
   }
   function renderSideQuestAction(type,item,checked,disabled=false) {
     const id=String(item.id),key=sideQuestProgressKey(type,id);
@@ -257,11 +289,17 @@
       if(status)status.textContent="Έχεις ήδη ενεργή προαιρετική αποστολή. Ολοκλήρωσέ την ή συνέχισέ την πριν ξεκινήσεις άλλη· η πρόοδός της παραμένει αποθηκευμένη.";
       return false;
     }
+    const currentStoryScene=STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
+    const pendingStoryChoice=currentStoryScene?.id?String(storyChoiceSelections[currentStoryScene.id]||""):"";
+    if(pendingStoryChoice.includes(":pending")&&!isSideQuestAllowedForPendingStoryChoice(currentStoryScene.id,type,id)){
+      const status=document.getElementById("zeldaAccountStatus");
+      if(status)status.textContent="Αυτή η αποστολή δεν αντιστοιχεί στην επιλογή της ιστορίας. Επίλεξε την αποστολή που αναφέρεται στην επιλογή του Link.";
+      return false;
+    }
     const key=sideQuestProgressKey(type,id),plan=getSideQuestTravelPlan(item);
     const existing=sideQuestTravelProgressById[key];
     sideQuestTravelProgressById[key]=existing&&existing.from===plan.from&&existing.to===plan.to?existing:{from:plan.from,to:plan.to,required:plan.required,progress:0};
     activeSideQuestId=String(id);activeSideQuestType=type;
-    const currentStoryScene=STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
     if(currentStoryScene?.id){
       const previousChoice=String(storyChoiceSelections[currentStoryScene.id]||"");
       const boundChoice=bindPendingStoryChoiceToSideQuest(previousChoice,type,id);
@@ -291,6 +329,10 @@
       }
       if(lower.includes("bottle")) battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
       if(lower==="fairy"||lower==="fairy bottle") battleState.fairies=Math.min(4,(Number(battleState.fairies)||0)+1);
+      if(lower==="golden bee"){battleState.goldenBees=Math.min(1,(Number(battleState.goldenBees)||0)+1);unlockedItemNames.add("Golden Bee");}
+      if(lower==="half magic")battleState.halfMagic=true;
+      if(lower==="maximum 50 bombs")battleState.maxBombs=50;
+      if(lower==="maximum 70 arrows")battleState.maxArrows=70;
       const rupeeMatch=/rupees?\s*(\d+)/i.exec(reward);
       if(rupeeMatch) battleState.rupees=Math.max(0,(Number(battleState.rupees)||0)+Number(rupeeMatch[1]||0));
       const catalog=(QUEST_DATA.inventory_catalog||[]);
@@ -300,7 +342,15 @@
       if(lower.includes("big key")) unlockedItemNames.add(reward);
       if(lower==="silver arrows"){unlockedItemNames.add("silver_arrows");unlockedItemNames.add("Silver Arrows");}
       if(["master sword","tempered sword","golden sword"].includes(lower)){unlockedItemNames.add(reward);unlockedItemNames.add("sword_upgrade");}
+      if(!lower.includes("piece of heart")&&!lower.includes("heart container")&&!lower.includes("bottle")&&!lower.includes("rupee")){
+        for(const group of (QUEST_DATA.optional_checklist||[])){
+          for(const optional of (group.items||[])){
+            if(String(optional.reward||"").trim().toLocaleLowerCase("en")===lower)completedOptionalSteps.add(String(optional.id));
+          }
+        }
+      }
     }
+    localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
     localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
     window.ZeldaDailyBonus?.refreshPendingRewards?.();
     battleState.hearts=Math.max(1,Math.min(20,Number(battleState.hearts)||3));
@@ -485,6 +535,8 @@
 
   // Read-only bridge for advisory UI. It never starts quests or changes game progress.
   window.ZeldaTraveler = window.ZeldaTraveler || {};
+  window.ZeldaTraveler.hasAvailableSideQuestForStoryChoice=hasAvailableSideQuestForStoryChoice;
+  window.ZeldaTraveler.refreshSideQuests=()=>renderMissions();
   window.ZeldaTraveler.getSideQuestReminderContext = function() {
     if(!Array.isArray(QUESTS)||!QUESTS.length||!QUEST_DATA)return {ready:false};
     const chapter=Math.max(1,Number(QUESTS[activeQuestIndex]?.chapter)||1);
