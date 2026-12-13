@@ -372,7 +372,7 @@
     if(type==="mission") {
       completedMissionSteps.add(id);
       grantZeldaRewards(item.rewards||[]);
-      (item.event_ids||item.events||[]).forEach(eventId=>completedStoryEvents.add(eventId));
+      [...(Array.isArray(item.event_ids)?item.event_ids:[]),...(Array.isArray(item.events)?item.events:[])].filter(eventId=>typeof eventId==="string"&&eventId.trim()).forEach(eventId=>completedStoryEvents.add(eventId));
       localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
     } else if(type==="checklist") {
       completedOptionalSteps.add(id);
@@ -381,7 +381,7 @@
       // A completed side quest can atomically award a linked checklist collectible.
       for(const linkedId of (item.completes_checklist_ids||[])){
         const linked=findSideQuest("checklist",String(linkedId));
-        if(!linked||completedOptionalSteps.has(String(linkedId))||!sideQuestRequirementsMet(linked))continue;
+        if(!linked||completedOptionalSteps.has(String(linkedId))||!sideQuestRequirementsMet(linked)||!sideQuestChapterAvailable("checklist",String(linkedId)))continue;
         completedOptionalSteps.add(String(linkedId));
         if(linked.reward)grantZeldaRewards([linked.reward]);
         recordChecklistStoryEvents(linked);
