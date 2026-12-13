@@ -1727,3 +1727,9 @@ test('main-story Big Chest rewards cannot be collected again through optional eq
  assert.match(source,/const excluded=Array\.isArray\(item\?\.requires_missing_items\)/);
  assert.match(source,/const hasExcluded=excluded\.some\(req=>hasUnlockedItem\(req\)\)/);
 });
+
+test('already-owned main-story equipment upgrades are not presented as unfinished side quests',()=>{
+ const source=read('js/inventory/quests-inventory.js');
+ assert.match(source,/const rewardAlreadyOwned=type==="checklist"&&!!item\.reward&&\(item\.requires_missing_items\|\|\[\]\)\.some\(required=>hasUnlockedItem\(required\)\)/);
+ assert.match(source,/if\(rewardAlreadyOwned\)return '<span class="side-quest-state">✓ Η ΑΝΑΒΑΘΜΙΣΗ ΕΧΕΙ ΗΔΗ ΑΠΟΚΤΗΘΕΙ<\/span>'/);
+});
