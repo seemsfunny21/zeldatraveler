@@ -484,3 +484,13 @@
 - Προστέθηκε regression test με possession-only save, ολοκληρωμένες checklist αποστολές και ολοκληρωμένες story Side Quests.
 - Δεν άλλαξαν οι ανταμοιβές, το UI ή το scrolling.
 - **Επαλήθευση:** syntax/static contract check μετά τις αλλαγές· πλήρες `node --test` και browser playthrough παραμένουν στο CI-01/CHOICE-SQ-01.
+
+
+### RUNTIME-03 — Συγχρονισμός εναλλακτικών story/checklist entry points
+
+- Εντοπίστηκε ότι οι επιλογές Side Quest 4.1:2 (Old Man) και 5.1:2 (Flute Boy) και οι αντίστοιχες εγγραφές του checklist αναπαριστούν τις ίδιες canonical αποστολές, αλλά η ολοκλήρωση από το Χρονικό δεν ενημέρωνε τα checklist completion IDs.
+- Αυτό άφηνε το checklist να εμφανίζει τις αποστολές ως μη ολοκληρωμένες, παρότι τα αντικείμενα είχαν ήδη αποκτηθεί· οι missing-item guards απέτρεπαν τη διπλή ανταμοιβή, αλλά η πρόοδος των δύο προβολών δεν συγχρονιζόταν.
+- Προστέθηκε ρητή σύνδεση: Old Man story detour → `quest_old_man_route`; Flute Boy story detour → `item_shovel` και `quest_flute_boy`.
+- Κατά την ολοκλήρωση της story Side Quest, οι συνδεδεμένες checklist εγγραφές σημειώνονται ολοκληρωμένες και καταγράφουν τα events τους, χωρίς να απονέμεται ξανά το checklist reward.
+- Προστέθηκαν tests για τις συνδέσεις και για την απουσία δεύτερης κλήσης `grantZeldaRewards` στα linked checklist items.
+- **Επαλήθευση:** syntax/static checks· δεν εκτελέστηκε πλήρες test suite ή browser playthrough.
