@@ -1,0 +1,134 @@
+/* Zelda Traveler — Central Style 01 design system
+   Single source of truth for shared colors, surfaces, borders, controls and overlays.
+   Feature stylesheets remain separate for layout and component behavior. */
+:root {
+  --style-01-background: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%);
+  --style-01-background-deep: linear-gradient(180deg,#3b2818 0%,#21160d 100%);
+  --style-01-button: linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%);
+  --style-01-button-active: linear-gradient(180deg,#80602c 0%,#4b311b 100%);
+  --style-01-border: #c8963e;
+  --style-01-border-soft: rgba(200,150,62,.55);
+  --style-01-text: #fff6df;
+  --style-01-muted-text: #e6cfa3;
+  --style-01-shadow: 0 5px 13px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,245,205,.2);
+  --style-01-radius: 9px;
+  --style-01-radius-card: 12px;
+  --style-01-focus: #f0d17b;
+}
+
+/* Shared surface: all elements marked Style01 use the same material. */
+.style-01 {
+  background: var(--style-01-background) !important;
+  border: 2.5px solid var(--style-01-border) !important;
+  border-radius: var(--style-01-radius) !important;
+  color: var(--style-01-text) !important;
+  box-shadow: var(--style-01-shadow) !important;
+}
+.style-01 :is(h1,h2,h3,h4,h5,strong,b,label,span,p,small,li) {
+  color: var(--style-01-text);
+}
+.style-01 :is(small,.style-01-muted,.muted,.description) {
+  color: var(--style-01-muted-text);
+}
+
+/* Shared controls inside Style01 panels and all dedicated dialog surfaces. */
+.style-01 :is(button,.button,.primary-btn,.secondary-btn),
+.sidequest-reminder-card button,
+.zt-action-confirm-card button,
+.account-dialog-panel button,
+.zelda-register-dialog button {
+  box-sizing: border-box;
+  border: 1.5px solid var(--style-01-border) !important;
+  border-radius: var(--style-01-radius) !important;
+  background: var(--style-01-button) !important;
+  color: var(--style-01-text) !important;
+  box-shadow: var(--style-01-shadow) !important;
+}
+.style-01 :is(button,.button,.primary-btn,.secondary-btn):is(:hover,:focus-visible),
+.sidequest-reminder-card button:is(:hover,:focus-visible),
+.zt-action-confirm-card button:is(:hover,:focus-visible),
+.account-dialog-panel button:is(:hover,:focus-visible),
+.zelda-register-dialog button:is(:hover,:focus-visible) {
+  border-color: var(--style-01-focus) !important;
+  filter: brightness(1.1);
+}
+.style-01 :is(button,.button,.primary-btn,.secondary-btn):focus-visible,
+.sidequest-reminder-card button:focus-visible,
+.zt-action-confirm-card button:focus-visible,
+.account-dialog-panel button:focus-visible,
+.zelda-register-dialog button:focus-visible {
+  outline: 2px solid var(--style-01-focus) !important;
+  outline-offset: 2px;
+}
+.style-01 :is(button,.button,.primary-btn,.secondary-btn):disabled {
+  opacity: .48;
+  filter: saturate(.55);
+  cursor: not-allowed;
+}
+
+/* Inputs share the same dark inset surface and readable gold focus state. */
+.style-01 :is(input:not([type="checkbox"]),select,textarea),
+.account-dialog-panel :is(input,select,textarea),
+.zelda-register-dialog :is(input,select,textarea) {
+  background: var(--style-01-background-deep) !important;
+  border: 1.5px solid var(--style-01-border) !important;
+  border-radius: var(--style-01-radius) !important;
+  color: var(--style-01-text) !important;
+  accent-color: var(--style-01-border);
+  box-shadow: inset 0 1px 5px rgba(0,0,0,.38) !important;
+}
+.style-01 :is(input,select,textarea)::placeholder,
+.account-dialog-panel :is(input,textarea)::placeholder,
+.zelda-register-dialog :is(input,textarea)::placeholder {
+  color: var(--style-01-muted-text) !important;
+  opacity: .85;
+}
+.style-01 :is(input,select,textarea):focus-visible,
+.account-dialog-panel :is(input,select,textarea):focus-visible,
+.zelda-register-dialog :is(input,select,textarea):focus-visible {
+  outline: 2px solid var(--style-01-focus) !important;
+  outline-offset: 1px;
+}
+.style-01 input[type="checkbox"],
+.account-dialog-panel input[type="checkbox"],
+.zelda-register-dialog input[type="checkbox"] {
+  accent-color: var(--style-01-border) !important;
+}
+
+/* Account, confirmation and side-quest overlays use the same walnut/gold frame. */
+.account-dialog-panel,
+.zelda-register-dialog,
+.zt-action-confirm-card,
+.sidequest-reminder-card {
+  background: var(--style-01-background) !important;
+  border: 2px solid var(--style-01-border) !important;
+  border-radius: var(--style-01-radius-card) !important;
+  color: var(--style-01-text) !important;
+  box-shadow: var(--style-01-shadow), 0 18px 55px rgba(0,0,0,.72) !important;
+}
+:is(.account-dialog-panel,.zelda-register-dialog,.zt-action-confirm-card,.sidequest-reminder-card)
+  :is(h1,h2,h3,h4,p,label,small,strong,li,.account-dialog-eyebrow,.account-dialog-lead,.account-dialog-foot) {
+  color: var(--style-01-text) !important;
+}
+:is(.account-dialog-panel,.zelda-register-dialog,.zt-action-confirm-card,.sidequest-reminder-card)
+  :is(small,.account-dialog-foot,.sidequest-reminder-eyebrow,.sidequest-reminder-note) {
+  color: var(--style-01-muted-text) !important;
+}
+
+/* Keep progress meaning intact: green remains the progress/fill color, not a competing panel theme. */
+.style-01 :is(.campaign-progress-track span,.daily-bonus-extra-track span,.boss-probability-fill) {
+  border: 0;
+}
+
+/* Reduced-motion preference is respected by the shared theme. */
+@media (prefers-reduced-motion: reduce) {
+  .style-01,
+  .style-01 *,
+  .account-dialog-panel,
+  .zelda-register-dialog,
+  .zt-action-confirm-card,
+  .sidequest-reminder-card {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
