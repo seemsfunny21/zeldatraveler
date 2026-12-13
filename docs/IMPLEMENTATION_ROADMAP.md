@@ -38,7 +38,7 @@
 
 ## Current implementation boundary
 
-- `index.html` is the current mobile-first interface. Main-story data is loaded from `data/quest_index_v2.json` and narrative data from `data/storybook_v4.json`.
+- `index.html` is the current mobile-first interface. Main-story data is loaded from `data/quest_index_v2.json` and narrative data from `story/a_link_to_the_past.txt`.
 - The optional 100% checklist now contains 83 entries across nine groups: 24 Pieces of Heart, 4 Bottles, 22 permanent inventory items, Mad Batter + 3 Medallions, 8 equipment upgrades, 11 Heart Containers, 2 capacity goals, 5 named side-quest/event entries and 3 minigames.
 - Optional entries include guide-checked descriptions, named regions, item prerequisites and event prerequisites where known. The interface displays requirements and saves completion through the existing per-player cloud/local state.
 - The inventory tab now exposes a 33-entry acquisition checklist. All-of and any-of item prerequisites are enforced before an optional objective can be checked; story-event prerequisites remain informational until the canonical event engine is implemented.
@@ -64,4 +64,4 @@ The current state is a connected HTML + canonical quest-data prototype with an e
 - The Light World / Dark World manifest still has **0 verified feature coordinates and 0 verified connections**. The map grid is defined, but the canonical overworld graph is not transcribed.
 - Dungeon audit counts exist for 14 locations, but room coordinates and room-to-room connections remain unverified. The source index itself has a 58-vs-57 floor-count discrepancy that must be reconciled.
 - Therefore, Chapter 1 retains its current step thresholds, while Chapters 2–13 remain explicitly in manual story-progression mode until verified route distances and the separate real-world step adapter are completed. No arbitrary distance values are presented as verified.
-- Scene and boss photographs are still pending. Image work remains the final visual phase, after the route and progression data are complete.
+- Οι παλιές οδηγίες για scene/boss screenshots έχουν αρχειοθετηθεί. Τα υπάρχοντα runtime γραφικά διατηρούνται στους ενεργούς φακέλους `assets/` και `images/chapter-01/`· δεν υπάρχει εκκρεμότητα δημιουργίας screenshot manifest.
