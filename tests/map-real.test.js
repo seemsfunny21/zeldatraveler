@@ -6,12 +6,15 @@ const html=read('index.html');
 const map=html.slice(html.indexOf('id="tab-map"'),html.indexOf('id="tab-chronicle"'));
 
 test('real map follows approved sample layout exactly, in order',()=>{
-  const order=['mapHearts20','mapRupees','mapCollectibles','worldMapToggle','worldMapImage','mapShopsBtn','mapDarkBtn','townServicesPanel','mapDarkPanel','ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ','ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ','dailyBonusPanel','bonusEquipmentPanel'];
+  const order=['mapHearts20','mapRupees','mapCollectibles','worldMapToggle','worldMapImage','mapShopsBtn','townServicesPanel','ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ','ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ','dailyBonusPanel','darkPathOffer','bonusEquipmentPanel'];
   let last=-1;
   for(const marker of order){const i=map.indexOf(marker);assert.ok(i>last,marker+' out of order');last=i;}
   assert.match(map,/>Φωτεινός χάρτης<\/button>/);
   assert.match(map,/🏪 Καταστήματα/);
-  assert.match(map,/🌑 Σκοτεινό μονοπάτι/);
+  assert.doesNotMatch(map,/id="mapDarkBtn"/);
+  assert.match(map,/<dialog id="townServicesPanel"[^>]*style-01/);
+  assert.match(map,/real-map-hud style-01/);
+  assert.equal((map.match(/real-map-progress-frame campaign-progress style-01/g)||[]).length,2);
   assert.match(map,/ΕΞΤΡΑ ΒΗΜΑΤΑ/);
   assert.doesNotMatch(map,/μετακινείται από|Πάτησε μια τοποθεσία|map-explorer-hint/);
 });
@@ -22,13 +25,13 @@ test('real map status comes from save: 20 hearts, rupees, collectibles',()=>{
   assert.match(town,/battleState\.hearts/);
   assert.match(town,/battleState\.rupees/);
   for(const label of ['Βέλη','Βόμβες','Μαγεία','Μπουκάλια','Fairies'])assert.match(town,new RegExp(label));
-  assert.match(town,/Δεν υπάρχει κάποιο κατάστημα στην περιοχή που βρίσκεσαι/);
+  assert.match(town,/Στην περιοχή δεν υπάρχει κάποιο κατάστημα/);
+  assert.match(town,/function openShop/);
+  assert.match(town,/showModal/);
 });
 
-test('dark path stays manual and explains where, what, gain',()=>{
-  assert.match(map,/Πού πας:/);
-  assert.match(map,/Τι θα συναντήσεις:/);
-  assert.match(map,/Τι θα κερδίσεις:/);
+test('dark path stays manual via the 500 extra-step card, no separate button',()=>{
+  assert.doesNotMatch(map,/id="mapDarkBtn"|id="mapDarkPanel"/);
   assert.match(map,/μπαίνεις μόνο όταν πατήσεις εσύ/);
   assert.match(map,/id="darkPathEnterBtn"/);
   const bonus=read('js/features/daily-bonus.js');
@@ -52,13 +55,13 @@ test('only map changed: other sections and ADMIN sample remain',()=>{
   assert.match(html,/id="tab-items"/);
   assert.match(html,/id="tab-missions"/);
   assert.match(html,/id="tab-settings"/);
-  assert.match(html,/20261213-map-real2/);
+  assert.match(html,/20261213-hud-shop/);
   assert.doesNotMatch(html,/20261213-menu-sample/);
 });
 
 test('updates reach the phone: no HTTP-cache stale shell',()=>{
   const sw=read('sw.js');
-  assert.match(sw,/CACHE_VERSION = '20261213-map-real2'/);
+  assert.match(sw,/CACHE_VERSION = '20261213-hud-shop'/);
   assert.match(sw,/fetch\(request, \{ cache: 'no-store' \}\)/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);

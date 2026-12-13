@@ -160,11 +160,8 @@
      const current=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
      if(current===target){
       if(type==="shop"){
-       const shopsPanel=document.getElementById("townServicesPanel");
-       if(shopsPanel)shopsPanel.hidden=false;
-       document.getElementById("mapShopsBtn")?.setAttribute("aria-expanded","true");
+       window.ZeldaShops?.openShop?.();
        document.querySelectorAll(".town-shop-section").forEach(section=>section.classList.toggle("map-shop-highlight",section.dataset.shopId===id));
-       document.getElementById("townServicesPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
       }else if(type==="sidequest"){
        document.querySelector('.nav-btn[data-tab="missions"]')?.click();
        document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
@@ -219,8 +216,7 @@
   if(open){window.ZeldaShops?.render?.();panel.scrollIntoView({behavior:"smooth",block:"start"});}
  }
  document.addEventListener("click",event=>{
-  if(event.target.closest("#mapShopsBtn")){toggleMapBox("mapShopsBtn","townServicesPanel");return;}
-  if(event.target.closest("#mapDarkBtn")){toggleMapBox("mapDarkBtn","mapDarkPanel");return;}
+  if(event.target.closest("#mapShopsBtn")){window.ZeldaShops?.openShop?.();return;}
   if(event.target.closest('.nav-btn[data-tab="map"]'))window.ZeldaShops?.renderMapStatus?.();
  });
  document.addEventListener("click",event=>{

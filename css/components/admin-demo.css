@@ -93,7 +93,7 @@ body.admin-popup-open{overflow:hidden}
 .menu-sample-compact-progress{margin:0;text-align:center;color:#e8d9ae;font-weight:700}
 .menu-sample-group{margin:6px 0 0;color:#ffd859;font-weight:800;letter-spacing:.14em;font-size:13px}
 .menu-sample-map-head{display:flex;align-items:center;gap:12px}
-.menu-sample-hearts20{display:grid;grid-template-columns:repeat(10,1fr);gap:1px;font-size:15px;line-height:1.15}
+.menu-sample-hearts20{display:grid;grid-template-columns:repeat(10,auto);gap:2px 3px;font-size:23px;line-height:1.1}
 .menu-sample-map-rupees{margin:0 auto;color:#ffd859;font-weight:800;font-size:18px;white-space:nowrap}
 .menu-sample-map-title{width:100%;padding:10px;border:2px solid #c9a227;border-radius:10px;background:#10261a;color:#ffd859;font-weight:800;letter-spacing:.08em;font-size:17px;cursor:pointer}
 .menu-sample-two-boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px}

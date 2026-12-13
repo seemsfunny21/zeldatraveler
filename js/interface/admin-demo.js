@@ -215,20 +215,17 @@
       say(demoDarkSampleMap ? 'Δείγμα Χάρτη: η πάνω γραμμή γράφει «Σκοτεινός χάρτης», ανάλογα με κεφάλαιο/αποστολή.' : 'Δείγμα Χάρτη: η πάνω γραμμή γράφει «Φωτεινός χάρτης», ανάλογα με κεφάλαιο/αποστολή.');
       return;
     }
-    var panelBtn = event.target.closest('[data-menu-sample-shops],[data-menu-sample-dark],[data-menu-sample-reward]');
+    var panelBtn = event.target.closest('[data-menu-sample-shops],[data-menu-sample-reward]');
     if (panelBtn) {
-      var panelName = panelBtn.hasAttribute('data-menu-sample-shops') ? 'shops'
-        : panelBtn.hasAttribute('data-menu-sample-dark') ? 'dark' : 'reward';
+      var panelName = panelBtn.hasAttribute('data-menu-sample-shops') ? 'shops' : 'reward';
       var panelEl = panel.querySelector('[data-menu-sample-' + panelName + '-panel]');
       if (panelEl) {
         panelEl.hidden = !panelEl.hidden;
         panelBtn.setAttribute('aria-expanded', String(!panelEl.hidden));
       }
       say(panelName === 'shops'
-        ? 'Δείγμα Χάρτη: τα Καταστήματα δείχνουν τα διαθέσιμα μαγαζιά της περιοχής, αλλιώς μήνυμα ότι δεν υπάρχει κατάστημα εκεί που βρίσκεσαι.'
-        : panelName === 'dark'
-          ? 'Δείγμα Χάρτη: το Σκοτεινό μονοπάτι εξηγεί πού πας, τι θα συναντήσεις και τι θα κερδίσεις, πριν μπεις.'
-          : 'Δείγμα Χάρτη: παράδειγμα παραθύρου αμοιβής έξτρα βημάτων. Στο πραγματικό παιχνίδι η λογική δεν αλλάζει ακόμη.');
+        ? 'Δείγμα Χάρτη: τα Καταστήματα ανοίγουν pop-up με το μαγαζί της περιοχής για αγορά, αλλιώς μήνυμα «Στην περιοχή δεν υπάρχει κάποιο κατάστημα».'
+          : 'Δείγμα Χάρτη: παράδειγμα παραθύρου αμοιβής έξτρα βημάτων. Το σκοτεινό μονοπάτι πιάνεται από την κάρτα των 500 έξτρα βημάτων, χωρίς ξεχωριστό κουμπί.');
       return;
     }
     var item = event.target.closest('[data-menu-sample-item]');

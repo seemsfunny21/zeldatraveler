@@ -198,7 +198,12 @@ try {
   assert.equal(await page.locator('#mapHearts20 > span').count(), 20, 'the real map shows all 20 heart slots');
   assert.match(await page.locator('#mapCollectibles').textContent(), /Βέλη/, 'collectibles sit below the hearts');
   assert.equal(await page.locator('#mapShopsBtn').isVisible(), true, 'shops box sits below the map');
-  assert.equal(await page.locator('#mapDarkBtn').isVisible(), true, 'dark path box sits below the map');
+  assert.equal(await page.locator('#mapDarkBtn').count(), 0, 'no separate dark path button; the 500 extra-step card covers it');
+  await page.locator('#mapShopsBtn').click();
+  assert.equal(await page.locator('#townServicesPanel').evaluate(node => node.open), true, 'shops button opens the shop popup');
+  assert.match(await page.locator('#townServicesContent').textContent(), /Στην περιοχή δεν υπάρχει κάποιο κατάστημα|Καταστήματα & προμήθειες/, 'shop popup shows shop or no-shop message');
+  await page.locator('#townServicesCloseBtn').click();
+  assert.equal(await page.locator('#townServicesPanel').evaluate(node => node.open), false, 'shop popup closes');
   await page.waitForFunction(() => {
     const image = document.getElementById('worldMapImage');
     return !!image && image.complete && image.naturalWidth > 0;
