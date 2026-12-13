@@ -1266,3 +1266,16 @@ test('restored progression identifiers are trimmed and bounded',()=>{
  const state=read('js/core/game-state.js');
  assert.match(state,/x\.trim\(\)&&x\.length<=180/);
 });
+
+
+test('corrupt local progression arrays cannot prevent the game from initializing', () => {
+  const game = read('js/core/game-state.js');
+  assert.match(game, /function readStoredArray\(key\)/);
+  assert.match(game, /Array\.isArray\(value\) \? value : \[\]/);
+  assert.match(game, /catch \(_\) \{\s*return \[\];\s*\}/);
+  assert.match(game, /const unlockedItemNames = readStoredStringSet\("zeldaTravelerUnlockedItems"\)/);
+  assert.match(game, /const completedMissionSteps = readStoredStringSet\("zeldaTravelerCompletedMissionSteps"\)/);
+  assert.match(game, /const completedOptionalSteps = readStoredStringSet\("zeldaTravelerCompletedOptionalSteps"\)/);
+  assert.match(game, /const completedChapters = new Set\(readStoredArray\("zeldaTravelerCompletedChapters"\)/);
+  assert.match(game, /const completedStoryEvents = readStoredStringSet\("zeldaTravelerCompletedStoryEvents"\)/);
+});
