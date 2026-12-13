@@ -1,0 +1,57 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const read=p=>fs.readFileSync(p,'utf8');
+const html=read('index.html');
+const map=html.slice(html.indexOf('id="tab-map"'),html.indexOf('id="tab-chronicle"'));
+
+test('real map follows approved sample layout exactly, in order',()=>{
+  const order=['mapHearts20','mapRupees','mapCollectibles','worldMapToggle','worldMapImage','mapShopsBtn','mapDarkBtn','townServicesPanel','mapDarkPanel','ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ','ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ','dailyBonusPanel','bonusEquipmentPanel'];
+  let last=-1;
+  for(const marker of order){const i=map.indexOf(marker);assert.ok(i>last,marker+' out of order');last=i;}
+  assert.match(map,/>Φωτεινός χάρτης<\/button>/);
+  assert.match(map,/🏪 Καταστήματα/);
+  assert.match(map,/🌑 Σκοτεινό μονοπάτι/);
+  assert.match(map,/ΕΞΤΡΑ ΒΗΜΑΤΑ/);
+  assert.doesNotMatch(map,/μετακινείται από|Πάτησε μια τοποθεσία|map-explorer-hint/);
+});
+
+test('real map status comes from save: 20 hearts, rupees, collectibles',()=>{
+  const town=read('js/world/town-services.js');
+  assert.match(town,/length:20/);
+  assert.match(town,/battleState\.hearts/);
+  assert.match(town,/battleState\.rupees/);
+  for(const label of ['Βέλη','Βόμβες','Μαγεία','Μπουκάλια','Fairies'])assert.match(town,new RegExp(label));
+  assert.match(town,/Δεν υπάρχει κάποιο κατάστημα στην περιοχή που βρίσκεσαι/);
+});
+
+test('dark path stays manual and explains where, what, gain',()=>{
+  assert.match(map,/Πού πας:/);
+  assert.match(map,/Τι θα συναντήσεις:/);
+  assert.match(map,/Τι θα κερδίσεις:/);
+  assert.match(map,/μπαίνεις μόνο όταν πατήσεις εσύ/);
+  assert.match(map,/id="darkPathEnterBtn"/);
+  const bonus=read('js/features/daily-bonus.js');
+  assert.match(bonus,/darkPathStatus="available"/);
+  assert.match(bonus,/function enterDarkPath/);
+});
+
+test('extra-step rewards auto-grant once with a window, no canonical item',()=>{
+  const bonus=read('js/features/daily-bonus.js');
+  assert.match(bonus,/queueRewardNotice/);
+  assert.match(bonus,/Για τα σημερινά/);
+  assert.match(bonus,/extraStepRewardsApplied\.includes\(threshold\)\)return false/);
+  const claim=bonus.slice(bonus.indexOf('function claimMilestone'),bonus.indexOf('function update('));
+  assert.doesNotMatch(claim,/goldenBees=1|bottles.*\+1|unlockedItemNames\.add/);
+  assert.match(html,/id="dailyRewardDialog"/);
+});
+
+test('only map changed: other sections and ADMIN sample remain',()=>{
+  assert.match(html,/15 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
+  assert.match(html,/id="tab-chronicle"/);
+  assert.match(html,/id="tab-items"/);
+  assert.match(html,/id="tab-missions"/);
+  assert.match(html,/id="tab-settings"/);
+  assert.match(html,/20261213-map-real/);
+  assert.doesNotMatch(html,/20261213-menu-sample/);
+});
