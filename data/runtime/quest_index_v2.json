@@ -2291,7 +2291,10 @@
             }
           ],
           "requires_items": [],
-          "completes_event": "super_bomb_delivered"
+          "completes_event": "super_bomb_delivered",
+          "completion_requires_items": [
+            "Super Bomb"
+          ]
         }
       ]
     },
