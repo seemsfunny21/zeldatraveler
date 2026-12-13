@@ -713,7 +713,7 @@ The following specialist references were consulted to establish the SNES scope, 
 
 ## 15. Quest index implementation
 
-The current HTML interface reads its 13 main-story chapter cards from `data/quest_index_v1.json`. This file is a canonical story/objective baseline aligned to the fields displayed by `index.html`; it is not a complete room-by-room walkthrough or a verified save-state engine.
+The current HTML interface reads its 13 main-story chapter cards from `data/quest_index_v2.json`. This file is a canonical story/objective baseline aligned to the fields displayed by `index.html`; it is not a complete room-by-room walkthrough or a verified save-state engine.
 
 The index also records five named optional checklist highlights. These remain marked for further audit and do not define the complete set of optional content.
 
