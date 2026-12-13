@@ -457,3 +457,4 @@ saves/πρόοδο. Σειρά ενοτήτων προδιαγραφής Χρο�
   χρήστη εκκρεμεί.
 - Αποδοχή SPEC: **20/22** (editorial έκλεισε· εκκρεμούν Health
   Connect background/Supabase audit και playtest πραγματικής συσκευής).
+
