@@ -1598,3 +1598,10 @@ test('ordinary story choices produce distinct follow-up narrative in the next sc
  assert.match(story,/scene\.choice_followups\?\.\[previousChoiceId\]/);
  assert.match(story,/storyLine2\.hidden=!choiceFollowup/);
 });
+
+test('chapter 11 correctly identifies the fifth crystal palace and transitions to chapter 12',()=>{
+ const book=read('story/a_link_to_the_past.txt');
+ assert.match(book,/ΚΕΦΑΛΑΙΟ 11: ΤΟ ΠΑΛΑΤΙ ΤΟΥ ΠΑΓΟΥ \(5ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ\)/);
+ assert.match(book,/Βγες από το Παλάτι του Πάγου και ξεκίνα το Κεφάλαιο 12: Ο Βάλτος της Δυστυχίας \(6ο Κρυστάλλινο Παλάτι\)/);
+ assert.match(book,/ΚΕΦΑΛΑΙΟ 12: Ο ΒΑΛΤΟΣ ΤΗΣ ΔΥΣΤΥΧΙΑΣ \(6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ\)/);
+});
