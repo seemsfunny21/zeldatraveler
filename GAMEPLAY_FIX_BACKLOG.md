@@ -506,3 +506,13 @@
   - Golden Sword: επιλογή 14.3:2 → `upgrade_sword_golden`.
 - Όταν ολοκληρώνεται η story διαδρομή, το αντίστοιχο checklist ID ολοκληρώνεται χωρίς δεύτερη απονομή reward. Οι υπάρχοντες missing-item guards εξακολουθούν να εμποδίζουν την επανάληψη της μοναδικής ανταμοιβής.
 - Προστέθηκαν στατικά regression assertions για κάθε σύνδεση.
+
+
+### RUNTIME-03 — Ολοκλήρωση στατικού cross-reference ανταμοιβών (πρόσθετη παρτίδα)
+
+- Έγινε καθολική αντιπαραβολή των 65 checklist rewards, των story Side Quest reward definitions και των 11 rewards των προαιρετικών main missions.
+- Οι κοινές μοναδικές ανταμοιβές που βρέθηκαν είναι Magic Mirror, Shovel, Flute, Quake Medallion, Ether Medallion, Silver Arrows, Golden Sword και Zora's Flippers. Όλες έχουν ρητή σύνδεση προς το αντίστοιχο canonical checklist ID· δεν βρέθηκε επιπλέον ασύνδετη κοινή μοναδική ανταμοιβή.
+- Οι επαναλήψεις Piece of Heart, Bottle και Heart Container στο checklist είναι διαφορετικά αριθμημένα collectibles και όχι διπλή απονομή του ίδιου μοναδικού αντικειμένου. Τα Fairy rewards είναι αναλώσιμες ανταμοιβές διαφορετικών story detours και υπόκεινται στο υπάρχον όριο inventory.
+- Οι μοναδικές αναβαθμίσεις και τα μόνιμα αντικείμενα που έχουν δεύτερη πηγή ελέγχθηκαν για requires_missing_items. Δεν προστέθηκε γενικό guard σε καταναλώσιμα/συλλεκτικά όπου θα απέκλειε νόμιμη απόκτηση.
+- Προστέθηκε γενικευμένο regression test ώστε κάθε μελλοντική story Side Quest ανταμοιβή που συμπίπτει με canonical checklist reward να δηλώνει και το αντίστοιχο completes_checklist_ids.
+- **Κατάσταση:** ολοκληρώθηκε το στατικό cross-reference. Το RUNTIME-03 παραμένει ανοικτό μόνο για πραγματική runtime επιβεβαίωση των εναλλακτικών διαδρομών και των duplicate guards. Δεν εκτελέστηκε πλήρες node --test ή browser playthrough.
