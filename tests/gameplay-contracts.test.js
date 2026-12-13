@@ -314,15 +314,15 @@ test('all 140 book choices obey the same step and Side Quest gates', () => {
   for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
   const ctx=vm.createContext({});
   vm.runInContext(source.slice(start,end)+';globalThis.decide=getStoryAdvanceDecision;',ctx);
-  const choices=[...book.matchAll(/^\s*(\d+)\.\s*(.+?)\s*$/gm)];
+  const choices=[...book.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)];
   assert.equal(choices.length,140);
-  assert.equal(choices.filter(m=>/\(Side Quest\)/i.test(m[2])).length,18);
+  assert.equal(choices.filter(m=>/\(Side Quest\)/i.test(m[1])).length,18);
   for(const [index,match] of choices.entries()){
-    const pending=/\(Side Quest\)/i.test(match[2]);
-    const selected=pending?match[1]+':pending:checklist:heart_05':match[1];
+    const pending=/\(Side Quest\)/i.test(match[1]);
+    const selected=pending?'2:pending:checklist:heart_05':'1';
     assert.equal(ctx.decide({target:5000,progress:4999,choiceRequired:true,selectedChoice:selected,bossEncounter:false,bossDefeated:false}).allowed,false,'choice '+(index+1)+' bypassed steps');
     assert.equal(ctx.decide({target:5000,progress:5000,choiceRequired:true,selectedChoice:selected,bossEncounter:false,bossDefeated:false}).allowed,!pending,'pending choice '+(index+1)+' should wait');
-    assert.equal(ctx.decide({target:5000,progress:5000,choiceRequired:true,selectedChoice:match[1],bossEncounter:false,bossDefeated:false}).allowed,true);
+    assert.equal(ctx.decide({target:5000,progress:5000,choiceRequired:true,selectedChoice:'2',bossEncounter:false,bossDefeated:false}).allowed,true);
   }
 });
 
@@ -338,8 +338,9 @@ test('story parser preserves the printed choice number when source choices are o
   const scenes=ctx.parse(book).flatMap(chapter=>chapter.scenes);
   const scene=scenes.find(item=>item.section_number==="1.2");
   const sideQuestChoice=scene.choices.find(choice=>choice.requires_side_quest);
-  assert.equal(sideQuestChoice.id,"2");
-  assert.ok(sideQuestChoice.event_id.endsWith("_2"));
+  assert.equal(sideQuestChoice.id,"1","keep legacy stored choice IDs stable");
+  assert.equal(sideQuestChoice.source_number,"2","retain the number printed in the book");
+  assert.ok(sideQuestChoice.event_id.endsWith("_1"),"keep existing event IDs stable");
 });
 
 test('a pending Side Quest resolves only after its exact selected mission completes', () => {
