@@ -1485,3 +1485,35 @@ test('direct Master Sword pickup records the canonical master sword progression 
  const inventory=read('js/inventory/quests-inventory.js');
  assert.match(inventory,/mastersword:\["master_sword_claimed"\]/);
 });
+
+
+test('all eight equipment upgrade checklist rewards resolve to catalog items and progression events',()=>{
+ const quests=json('data/runtime/quest_index_v2.json');
+ const inventory=read('js/inventory/quests-inventory.js');
+ const catalog=new Set(quests.inventory_catalog.map(item=>item.id));
+ const mapping=inventory.slice(inventory.indexOf('const permanentItemProgressEvents='),inventory.indexOf('function getZeldaItemProgressEvents'));
+ const upgrades=quests.optional_checklist.find(group=>group.id==='equipment_upgrades').items;
+ assert.equal(upgrades.length,8);
+ for(const item of upgrades){
+  assert.ok(catalog.has(item.reward),item.id+' reward missing from inventory catalog: '+item.reward);
+  const key=item.reward.toLocaleLowerCase('en').replace(/[^a-z0-9]/g,'');
+  assert.match(mapping,new RegExp(key+':\\["[a-z0-9_]+"\\]'),item.reward+' progression event missing');
+ }
+});
+
+test('armor inventory slot upgrades from Blue Mail to Red Mail after checklist reward',()=>{
+ const inventory=read('js/inventory/quests-inventory.js');
+ const quests=json('data/runtime/quest_index_v2.json');
+ assert.ok(quests.inventory_catalog.some(item=>item.id==='Blue Mail'&&item.category==='progression_item'));
+ assert.ok(quests.inventory_catalog.some(item=>item.id==='Red Mail'&&item.category==='progression_item'));
+ assert.match(inventory,/tokens:\\["Blue Mail","Red Mail"\\]/);
+ assert.match(inventory,/if\\(item\\.id==="Blue Mail"&&unlockedItemNames\\.has\\("Red Mail"\\)\\)return "Red Mail"/);
+});
+
+test('checklist equipment rewards are granted only after prerequisites and travel progress are satisfied',()=>{
+ const inventory=read('js/inventory/quests-inventory.js');
+ const complete=inventory.slice(inventory.indexOf('function completeActiveSideQuest()'),inventory.indexOf('function handleSideQuestActionClick'));
+ assert.match(complete,/if\\(!sideQuestRequirementsMet\\(item\\)\\|\\|!sideQuestChapterAvailable\\(type,id\\)\\)return false/);
+ assert.match(complete,/if\\(Number\\(travelState\\.progress\\|\\|0\\)<Number\\(travelState\\.required/);
+ assert.match(complete,/if\\(item\\.reward\\) grantZeldaRewards\\(\\[item\\.reward\\]\\)/);
+});
