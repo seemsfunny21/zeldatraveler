@@ -701,7 +701,7 @@
       .filter(item=>/^Ενότητα\s+\d+\.\d+:/i.test(item.line));
     const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["blind"],11:["kholdstare"],12:["vitreous"],13:["trinexx"],14:["agahnim_2","ganon"]};
     const rewardsBySection={
-      "1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.6":["Big Key","Zelda rescued"],
+      "1.1":["Lamp"],"1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.6":["Big Key","Zelda rescued"],
       "2.3":["Bow"],"2.5":["Pendant of Courage","Heart Container"],
       "3.1":["Book of Mudora"],"3.3":["Power Glove"],"3.5":["Pendant of Power","Heart Container"],
       "4.3":["Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container"],
