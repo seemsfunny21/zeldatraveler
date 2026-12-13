@@ -505,7 +505,9 @@
     document.getElementById("bossCurrentHearts").value=battleState.hearts;
     document.getElementById("bossFairyCount").textContent=battleState.fairies;
     document.getElementById("bossFairySummary").textContent=battleState.fairies;
-    document.getElementById("bossHeartSummary").textContent=battleState.hearts+" / "+boss.heart_target;
+    const bossHeartsHtml='<span class="heart-full">♥</span>'.repeat(Math.max(0,Math.min(20,Number(battleState.hearts)||0)))+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,Math.min(20,Number(battleState.maxHearts)||0)-Math.max(0,Math.min(20,Number(battleState.hearts)||0))));
+    document.getElementById("bossHeartSummary").innerHTML=bossHeartsHtml;
+    const bossHeartsEl=document.getElementById("bossHearts");if(bossHeartsEl)bossHeartsEl.innerHTML=bossHeartsHtml;
     const checklist=document.getElementById("bossItemChecklist");
     checklist.innerHTML=(boss.helpful_items||[]).map(item=>{
       const checked=hasUnlockedItem(item.id);
@@ -516,6 +518,8 @@
     document.getElementById("bossItemSummary").textContent=(boss.helpful_items||[]).filter(i=>hasUnlockedItem(i.id)).length+" / "+(boss.helpful_items||[]).length;
     const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
     const chance=calculateBossProbability(boss,useFairy);
+    ["bossFairyItemBtn","bossPopupFairyBtn"].forEach(id=>{const b=document.getElementById(id);if(b){b.disabled=battleState.fairies<1;b.hidden=battleState.fairies<1;b.classList.toggle("is-selected",useFairy);b.setAttribute("aria-pressed",String(useFairy));}});
+    const popupChanceEl=document.getElementById("bossPopupChance");if(popupChanceEl&&document.getElementById("bossEncounterPopup")?.open)popupChanceEl.textContent=chance+"%";
     document.getElementById("bossProbability").textContent=chance+"%";
     document.getElementById("bossProbabilityFill").style.width=chance+"%";
     const early=(battleState.defeatedBosses||[]).length < (BATTLE_DATA.rules.intro_bosses_count||2);
@@ -569,6 +573,7 @@
   // Hearts and fairies are earned in the adventure; the boss panel only
   // displays them (no free +/- editing that would bypass progression).
   document.getElementById("bossUseFairy").addEventListener("change",renderBossPanel);
+  ["bossFairyItemBtn","bossPopupFairyBtn"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>{const box=document.getElementById("bossUseFairy");box.checked=!box.checked;renderBossPanel();}));
   ["bossPopupCloseBtn","bossPopupPrepBtn"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>document.getElementById("bossEncounterPopup")?.close()));
   document.getElementById("bossPopupFightBtn")?.addEventListener("click",()=>{document.getElementById("bossEncounterPopup")?.close();document.querySelector('.nav-btn[data-tab="missions"]')?.click();document.getElementById("bossFightBtn")?.focus();});
   // Boss equipment is read-only here. Items are earned through completed story or side quests.

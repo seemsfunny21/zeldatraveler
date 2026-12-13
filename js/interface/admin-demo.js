@@ -132,6 +132,14 @@
     if (key.indexOf('battle-') === 0 && key !== 'battle-attack' && key !== 'battle-retreat' && key !== 'battle-prep') {
       var selected = btn.classList.toggle('is-selected');
       btn.setAttribute('aria-pressed', String(selected));
+      var card = btn.closest('.admin-battle-card');
+      var chanceNode = card && card.querySelector('[data-admin-battle-chance]');
+      if (chanceNode) {
+        var bonuses = { 'battle-boomerang': 10, 'battle-bomb': 20, 'battle-arrow': 15, 'battle-bee': 20, 'battle-magic': 25, 'battle-fairy': 5 };
+        var total = Number(chanceNode.getAttribute('data-admin-battle-chance')) || 0;
+        card.querySelectorAll('.battle-item-btn.is-selected').forEach(function (item) { total += bonuses[item.getAttribute('data-admin-demo')] || 0; });
+        chanceNode.textContent = Math.min(95, total) + '%';
+      }
     }
     if (key === 'bonus-claim') {
       if (demoClaimed) { say('Bonus επίδειξης: ήδη παραλήφθηκε. Στην πραγματική ημέρα κάθε milestone παραλαμβάνεται μία φορά, μόνο με πάτημα ΠΑΡΑΛΑΒΗ.'); return; }

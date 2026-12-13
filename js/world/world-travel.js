@@ -100,11 +100,19 @@
     if(el.travelEncounterImage){const enemyImage=(config?.enemies||[]).find(enemy=>enemy.id===pending.id)?.image||("images/enemies/"+pending.id+".svg");el.travelEncounterImage.hidden=false;el.travelEncounterImage.alt=pending.name;el.travelEncounterImage.onerror=()=>{el.travelEncounterImage.hidden=true;};el.travelEncounterImage.src="./"+enemyImage.replace(/^\.\//,"");}
     const setText=(id,value)=>{const n=document.getElementById(id);if(n)n.textContent=value;};
     let demoChance=Number(config.combat.base_win_percent)||65;
-    demoChance+=(Number(battleState.hearts||0)-pending.difficulty)*Number(config.combat.heart_advantage_points||5);
+    const effectiveHearts=selectedBattleItems.has("fairy")?Number(battleState.maxHearts||battleState.hearts||0):Number(battleState.hearts||0);
+    demoChance+=(effectiveHearts-pending.difficulty)*Number(config.combat.heart_advantage_points||5);
     if(unlockedItemNames.has("Master Sword")||unlockedItemNames.has("Tempered Sword")||unlockedItemNames.has("Golden Sword")||unlockedItemNames.has("sword_upgrade"))demoChance+=Number(config.combat.sword_bonus)||10;
     if(unlockedItemNames.has("Fighter's Shield")||unlockedItemNames.has("Red Shield")||unlockedItemNames.has("Mirror Shield"))demoChance+=Number(config.combat.shield_bonus)||5;
     if(unlockedItemNames.has("Bow"))demoChance+=Number(config.combat.bow_bonus)||5;
-    demoChance=Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(demoChance)));
+    const charmTier=Math.max(0,Math.min(3,Number(bonusEquipmentState?.travelers_charm?.tier)||0));
+    if(charmTier>0&&Number(bonusEquipmentState?.travelers_charm?.durability||0)>0)demoChance+=charmTier*Number(config.combat.traveler_charm_bonus_per_tier||5);
+    if(selectedBattleItems.has("boomerang"))demoChance+=unlockedItemNames.has("Magical Boomerang")?15:10;
+    if(selectedBattleItems.has("bomb"))demoChance+=Number(config.combat.bomb_bonus)||20;
+    if(selectedBattleItems.has("arrow"))demoChance+=Number(config.combat.arrow_bonus)||15;
+    if(selectedBattleItems.has("bee"))demoChance+=Number(config.combat.bee_bonus)||20;
+    if(selectedBattleItems.has("magic"))demoChance+=Number(config.combat.magic_bonus)||25;
+    demoChance=selectedBattleItems.has("goldenbee")?100:Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(demoChance)));
     const heartsEl=document.getElementById("travelEncounterHearts");
     if(heartsEl){const cur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const max=Math.max(cur,Math.min(20,Number(battleState.maxHearts)||cur));heartsEl.innerHTML='<span class="heart-full">♥</span>'.repeat(cur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,max-cur));}
     setText("travelEncounterName",pending.name);
