@@ -26,6 +26,8 @@
     'intro': 'Εισαγωγή: μετά την οθόνη φόρτωσης ανοίγει το Χρονικό στην τρέχουσα ενότητα της ιστορίας.',
     'choice-yes': 'ΝΑΙ: η επιλογή κλειδώνει και η ιστορία προχωρά στην επόμενη ενότητα όταν συμπληρωθούν τα βήματα της σκηνής.',
     'choice-cancel': 'ΑΚΥΡΩΣΗ: το παράθυρο κλείνει και επιστρέφεις στις επιλογές. Καμία αλλαγή στην πρόοδο.',
+    'battle-boomerang': 'Boomerang: επιλέγεται με glow, δεν καταναλώνεται, +10% πιθανότητα νίκης στην επίθεση.',
+    'battle-fairy': 'Fairy: επιλέγεται με glow, στην επίθεση γεμίζει τις καρδιές και καταναλώνεται με επιβεβαίωση.',
     'battle-bomb': 'Χρήση βόμβας: καταναλώνει 1 βόμβα (έχεις 6) και αυξάνει πολύ την πιθανότητα νίκης.',
     'battle-arrow': 'Χρήση βέλους: καταναλώνει 1 βέλος (έχεις 18, απαιτείται Bow) και αυξάνει την πιθανότητα νίκης.',
     'battle-bee': 'Απελευθέρωση μέλισσας: η μέλισσα επιτίθεται στον εχθρό και αυξάνει την πιθανότητα νίκης. Η Golden Bee δίνει σίγουρη νίκη.',
@@ -52,6 +54,10 @@
     var btn = event.target.closest('[data-admin-demo]');
     if (!btn || btn.disabled) return;
     var key = btn.getAttribute('data-admin-demo');
+    if (key.indexOf('battle-') === 0 && key !== 'battle-attack' && key !== 'battle-retreat' && key !== 'battle-prep') {
+      var selected = btn.classList.toggle('is-selected');
+      btn.setAttribute('aria-pressed', String(selected));
+    }
     if (key === 'bonus-claim') {
       if (demoClaimed) { say('Bonus επίδειξης: ήδη παραλήφθηκε. Στην πραγματική ημέρα κάθε milestone παραλαμβάνεται μία φορά, μόνο με πάτημα ΠΑΡΑΛΑΒΗ.'); return; }
       demoClaimed = true;

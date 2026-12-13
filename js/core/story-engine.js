@@ -67,7 +67,10 @@
       "Skull Woods":[24,29],"Village of Outcasts":[20,53],"Ice Palace":[78,29],
       "Misery Mire":[18,78],"Turtle Rock":[78,17],"Ganon's Tower":[52,48]
     };
-    const point=window.ZeldaWorldMapNodes?.getPoint(location)||mapPoints[location]||(roamingLocation?null:mapPoints[darkWorld?(chapterLocations[chapter]||"Dark World"):"Link's House"]);
+    const rawPoint=window.ZeldaWorldMapNodes?.getPoint(location)||mapPoints[location]||(roamingLocation?null:mapPoints[darkWorld?(chapterLocations[chapter]||"Dark World"):"Link's House"]);
+    // Single walking Link marker (#linkMarker). Dark World artwork is
+    // cropped/zoomed, so register the marker like the region anchors/fog.
+    const point=rawPoint&&darkWorld?[rawPoint[0]*1.1-5,rawPoint[1]*1.21-10.5]:rawPoint;
     if(linkMarker){
       if(point){
         linkMarker.style.left=point[0]+"%";
@@ -485,7 +488,7 @@
       const fightButton=document.getElementById("bossFightBtn");
       if(fightButton){fightButton.disabled=true;fightButton.textContent="ΟΛΟΚΛΗΡΩΘΗΚΕ";}
       const message=document.getElementById("bossMessage");
-      if(message){message.textContent="ΝΙΚΗ! Όλες οι αναμετρήσεις αυτού του κεφαλαίου ολοκληρώθηκαν. Μπορείς να συνεχίσεις την ιστορία.";message.classList.add("visible");}
+      if(message){message.dataset.result="win";message.textContent="ΝΙΚΗ! Όλες οι αναμετρήσεις αυτού του κεφαλαίου ολοκληρώθηκαν. Μπορείς να συνεχίσεις την ιστορία.";message.classList.add("visible");}
       return;
     }
     activeBoss=boss;
@@ -548,7 +551,8 @@
       pimg.src=boss.image.replace("../","./");
       document.getElementById("bossPopupName").textContent=boss.name;
       document.getElementById("bossPopupChance").textContent=chance+"%";
-      document.getElementById("bossPopupHearts").textContent="♥".repeat(Math.max(0,Math.min(20,Number(battleState.hearts)||0)))+"♡".repeat(Math.max(0,Math.min(20,(Number(battleState.maxHearts)||0)-(Number(battleState.hearts)||0))))+" "+battleState.hearts+" / "+boss.heart_target;
+      const bh=document.getElementById("bossPopupHearts");const bcur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const bmax=Math.max(bcur,Math.min(20,Number(battleState.maxHearts)||bcur));bh.innerHTML='<span class="heart-full">♥</span>'.repeat(bcur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,bmax-bcur));
+      const chips=document.getElementById("bossPopupItemChips");if(chips)chips.innerHTML=(boss.helpful_items||[]).filter(item=>hasUnlockedItem(item.id)).map(item=>'<span class="battle-item-chip">'+item.name+'</span>').join("")+(battleState.fairies>0?'<span class="battle-item-chip">🧚 Fairy ×'+battleState.fairies+'</span>':"");
       document.getElementById("bossPopupFairies").textContent=battleState.fairies;
       document.getElementById("bossPopupRupees").textContent="🪙 "+Number(battleState.rupees||0);
       document.getElementById("bossPopupItems").textContent=(boss.helpful_items||[]).filter(item=>hasUnlockedItem(item.id)).map(item=>item.name).join(" · ")||"Βασικός εξοπλισμός";
@@ -615,7 +619,7 @@
       delete battleState.retryChapter;
       saveBattleState();
       queueGameStateSave();
-      message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε την εικόνα της ιστορίας για να συνεχίσεις.";
+      message.dataset.result="win";message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε την εικόνα της ιστορίας για να συνεχίσεις.";
       message.classList.add("visible");
       renderStoryScene();
       renderBossPanel();
@@ -637,7 +641,7 @@
       renderBossPanel();
       const retryScene=STORY_SCENES.find(scene=>scene.chapter===foughtBoss.chapter&&(scene.boss_id===foughtBoss.id||(scene.boss_ids||[]).includes(foughtBoss.id)));
       const retryTarget=getSceneStepTarget(retryScene);
-      message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
+      message.dataset.result="loss";message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       message.classList.add("visible");
     }
   });

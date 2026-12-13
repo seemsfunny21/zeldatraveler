@@ -2,7 +2,7 @@
  "use strict";
  const panel=document.getElementById("worldTravelPanel");
  const destinationList=document.getElementById("worldTravelDestinations");
- const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterImage","travelEncounterText","travelEncounterResult","travelEncounterActions","travelEncounterContinueBtn","travelFightBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelRetreatBtn","travelEncounterCloseBtn"];
+ const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterImage","travelEncounterText","travelEncounterResult","travelEncounterActions","travelEncounterContinueBtn","travelFightBtn","travelBoomerangBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelFairyBtn","travelRetreatBtn","travelEncounterCloseBtn"];
  const el=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
  let config=null;
  let busy=false;
@@ -105,20 +105,23 @@
     if(unlockedItemNames.has("Fighter's Shield")||unlockedItemNames.has("Red Shield")||unlockedItemNames.has("Mirror Shield"))demoChance+=Number(config.combat.shield_bonus)||5;
     if(unlockedItemNames.has("Bow"))demoChance+=Number(config.combat.bow_bonus)||5;
     demoChance=Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(demoChance)));
-    const heartIcons="♥".repeat(Math.max(0,Math.min(20,Number(battleState.hearts)||0)))+"♡".repeat(Math.max(0,Math.min(20,(Number(battleState.maxHearts)||0)-(Number(battleState.hearts)||0))));
+    const heartsEl=document.getElementById("travelEncounterHearts");
+    if(heartsEl){const cur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const max=Math.max(cur,Math.min(20,Number(battleState.maxHearts)||cur));heartsEl.innerHTML='<span class="heart-full">♥</span>'.repeat(cur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,max-cur));}
     setText("travelEncounterName",pending.name);
     setText("travelEncounterChance",demoChance+"%");
-    setText("travelEncounterHearts",heartIcons+" "+Number(battleState.hearts||0)+" / "+Number(battleState.maxHearts||0));
     setText("travelEncounterFairies",String(Number(battleState.fairies||0)));
     setText("travelEncounterRupees","🪙 "+Number(battleState.rupees||0));
     setText("travelEncounterSupplies","Βόμβες "+Number(battleState.bombs||0)+" · Βέλη "+Number(battleState.arrows||0)+" · Μαγεία "+Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100));
     el.travelEncounterText.textContent="Ο Link συνάντησε "+pending.name+" στη διαδρομή από "+pending.origin+" προς "+pending.destination+". Δυσκολία "+pending.difficulty+"/5. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα τη σπάνια Golden Bee ή μαγικό όπλο για πλεονέκτημα ή να υποχωρήσει.";
+    if(el.travelBoomerangBtn)el.travelBoomerangBtn.disabled=!(unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang"));
     el.travelBombBtn.disabled=Number(battleState.bombs||0)<1;
     el.travelArrowBtn.disabled=Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow");
     el.travelBeeBtn.disabled=Number(battleState.bees||0)<1;
     el.travelGoldenBeeBtn.disabled=Number(battleState.goldenBees||0)<1;
     const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
     el.travelMagicBtn.disabled=!magicAvailable||Number(battleState.magicPower||0)<magicCost();
+    if(el.travelFairyBtn)el.travelFairyBtn.disabled=Number(battleState.fairies||0)<1||Number(battleState.hearts||0)>=Number(battleState.maxHearts||0)||!!pending.resolved;
+    [el.travelBoomerangBtn,el.travelBombBtn,el.travelArrowBtn,el.travelBeeBtn,el.travelGoldenBeeBtn,el.travelMagicBtn,el.travelFairyBtn].forEach(btn=>{if(btn)btn.hidden=btn.disabled;});
     el.travelFightBtn.disabled=!!pending.resolved;
     el.travelRetreatBtn.disabled=!!pending.resolved;
     if(el.travelEncounterActions)el.travelEncounterActions.hidden=!!pending.resolved;
@@ -203,21 +206,46 @@
    render();
   }finally{busy=false;}
  }
+ let encounterBusy=false;
+ const selectedBattleItems=new Set();
+ const battleItemButtons={boomerang:"travelBoomerangBtn",bomb:"travelBombBtn",arrow:"travelArrowBtn",bee:"travelBeeBtn",goldenbee:"travelGoldenBeeBtn",magic:"travelMagicBtn",fairy:"travelFairyBtn"};
+ function toggleBattleItem(action){
+  if(selectedBattleItems.has(action))selectedBattleItems.delete(action);else selectedBattleItems.add(action);
+  const btn=el[battleItemButtons[action]];
+  if(btn){btn.classList.toggle("is-selected",selectedBattleItems.has(action));btn.setAttribute("aria-pressed",String(selectedBattleItems.has(action)));}
+  render();
+ }
  function resolveEncounter(action){
   const enemy=worldTravelState.pendingEncounter;
-  if(!enemy||!config)return;
+  if(!enemy||!config||encounterBusy)return;
+  const consumable={bomb:"βόμβα",arrow:"βέλος",bee:"μέλισσα",goldenbee:"Golden Bee",magic:"μαγικό όπλο",fairy:"Fairy"};
+  const usedItems=action==="fight"?[...selectedBattleItems]:(consumable[action]||action==="boomerang"?[action]:[]);
+  const toConsume=usedItems.filter(item=>consumable[item]);
+  if(toConsume.length&&typeof confirm==="function"&&!confirm("Επίθεση με: "+toConsume.map(item=>consumable[item]).join(", ")+"; Θα καταναλωθούν."))return;
+  enemy.usedItems=usedItems;
+  encounterBusy=true;
+  const card=el.travelEncounterCard;
+  if(card){card.classList.remove("battle-item-used");void card.offsetWidth;card.classList.add("battle-item-used");}
+  try{resolveEncounterInner(action,enemy);}finally{encounterBusy=false;}
+ }
+ function resolveEncounterInner(action,enemy){
   if(action==="retreat"){
    const origin=enemy.origin;
    worldTravelState.isFreeRoam=true;
    worldTravelState.location=origin;
    currentAdventureLocation=origin;
    enemy.resolved=true;
-   enemy.result="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
+   if(el.travelEncounterResult)el.travelEncounterResult.dataset.result="retreat";enemy.result="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
    if(el.travelEncounterResult)el.travelEncounterResult.textContent=enemy.result;
    persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return;
   }
+  const usedItems=enemy.usedItems||[];
+  if(usedItems.includes("fairy")&&Number(battleState.fairies||0)>=1){
+   battleState.fairies=Math.max(0,Number(battleState.fairies)-1);
+   battleState.hearts=Number(battleState.maxHearts||battleState.hearts);
+  }
   let chance=Number(config.combat.base_win_percent)||65;
-  const goldenBeeUsed=action==="goldenbee";
+  const goldenBeeUsed=usedItems.includes("goldenbee");
   chance+=(Number(battleState.hearts||0)-enemy.difficulty)*Number(config.combat.heart_advantage_points||5);
   if(unlockedItemNames.has("Master Sword")||unlockedItemNames.has("Tempered Sword")||unlockedItemNames.has("Golden Sword")||unlockedItemNames.has("sword_upgrade"))chance+=Number(config.combat.sword_bonus)||10;
   if(unlockedItemNames.has("Fighter's Shield")||unlockedItemNames.has("Red Shield")||unlockedItemNames.has("Mirror Shield"))chance+=Number(config.combat.shield_bonus)||5;
@@ -225,25 +253,30 @@
   const charmTier=Math.max(0,Math.min(3,Number(bonusEquipmentState?.travelers_charm?.tier)||0));
   const charmDurability=Math.max(0,Number(bonusEquipmentState?.travelers_charm?.durability)||0);
   if(charmTier>0&&charmDurability>0)chance+=charmTier*Number(config.combat.traveler_charm_bonus_per_tier||5);
-  if(action==="bomb"){
+  if(usedItems.includes("boomerang"))chance+=unlockedItemNames.has("Magical Boomerang")?15:10;
+  if(usedItems.includes("bomb")){
    if(Number(battleState.bombs||0)<1)return;
    battleState.bombs=Math.max(0,battleState.bombs-1);
    chance+=Number(config.combat.bomb_bonus)||20;
-  }else if(action==="arrow"){
+  }
+  if(usedItems.includes("arrow")){
    if(Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow"))return;
    battleState.arrows=Math.max(0,battleState.arrows-1);
    chance+=Number(config.combat.arrow_bonus)||15;
-  }else if(action==="bee"){
+  }
+  if(usedItems.includes("bee")){
    if(Number(battleState.bees||0)<1)return;
    battleState.bees=Math.max(0,battleState.bees-1);
    chance+=Number(config.combat.bee_bonus)||20;
-  }else if(action==="goldenbee"){
+  }
+  if(usedItems.includes("goldenbee")){
    if(Number(battleState.goldenBees||0)<1)return;
    battleState.goldenBees=0;
    unlockedItemNames.delete("Golden Bee");
    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
    chance=100;
-  }else if(action==="magic"){
+  }
+  if(usedItems.includes("magic")){
    const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
    const cost=magicCost();
    if(!magicAvailable||Number(battleState.magicPower||0)<cost)return;
@@ -257,7 +290,7 @@
    const rewards=config.reward_rupees||[1,5,20];
    const reward=Number(rewards[Math.floor(Math.random()*rewards.length)])||1;
    battleState.rupees=Math.max(0,Number(battleState.rupees)||0)+reward;
-   if(message)message.textContent="Νίκη! Ο Link νίκησε τον "+enemy.name+" και βρήκε "+reward+" Rupees.";
+   if(message){message.dataset.result="win";message.textContent="Νίκη! Ο Link νίκησε τον "+enemy.name+" και βρήκε "+reward+" Rupees.";}
   }else{
    battleState.hearts=Math.max(0,Number(battleState.hearts||0)-Number(enemy.damage||1));
    if(battleState.hearts<=0){
@@ -268,12 +301,12 @@
     currentAdventureLocation="Link's House";
     worldTravelState.recovery={destination,required:100,progress:0};
     const deathLostDate=typeof registerDeathDayLoss==="function"?registerDeathDayLoss():"";
-    if(message)message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";
-   }else if(message)message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+enemy.damage+" καρδιά"+(enemy.damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";
+    if(message){message.dataset.result="loss";message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";}
+   }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+enemy.damage+" καρδιά"+(enemy.damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
   }
   worldTravelState.encounterHistory.push(today()+":"+enemy.id+":"+action+":"+(won?"win":"loss"));
   worldTravelState.encounterHistory=worldTravelState.encounterHistory.slice(-100);
-  enemy.resolved=true;
+  enemy.resolved=true;selectedBattleItems.clear();Object.values(battleItemButtons).forEach(id=>{if(el[id]){el[id].classList.remove("is-selected");el[id].setAttribute("aria-pressed","false");}});
   enemy.result=message?.textContent||"";
   persist();
   if(typeof saveBattleState==="function")saveBattleState();
@@ -291,11 +324,13 @@
  if(el.worldTravelStart)el.worldTravelStart.addEventListener("click",startRoute);
  if(el.travelFightBtn)el.travelFightBtn.addEventListener("click",()=>resolveEncounter("fight"));
  if(el.travelEncounterContinueBtn)el.travelEncounterContinueBtn.addEventListener("click",()=>{if(worldTravelState.pendingEncounter?.resolved){worldTravelState.pendingEncounter=null;if(el.travelEncounterResult)el.travelEncounterResult.textContent="";persist();render();}});
- if(el.travelBombBtn)el.travelBombBtn.addEventListener("click",()=>resolveEncounter("bomb"));
- if(el.travelArrowBtn)el.travelArrowBtn.addEventListener("click",()=>resolveEncounter("arrow"));
- if(el.travelBeeBtn)el.travelBeeBtn.addEventListener("click",()=>resolveEncounter("bee"));
- if(el.travelGoldenBeeBtn)el.travelGoldenBeeBtn.addEventListener("click",()=>resolveEncounter("goldenbee"));
- if(el.travelMagicBtn)el.travelMagicBtn.addEventListener("click",()=>resolveEncounter("magic"));
+ if(el.travelBoomerangBtn)el.travelBoomerangBtn.addEventListener("click",()=>toggleBattleItem("boomerang"));
+ if(el.travelBombBtn)el.travelBombBtn.addEventListener("click",()=>toggleBattleItem("bomb"));
+ if(el.travelArrowBtn)el.travelArrowBtn.addEventListener("click",()=>toggleBattleItem("arrow"));
+ if(el.travelBeeBtn)el.travelBeeBtn.addEventListener("click",()=>toggleBattleItem("bee"));
+ if(el.travelGoldenBeeBtn)el.travelGoldenBeeBtn.addEventListener("click",()=>toggleBattleItem("goldenbee"));
+ if(el.travelMagicBtn)el.travelMagicBtn.addEventListener("click",()=>toggleBattleItem("magic"));
+ if(el.travelFairyBtn)el.travelFairyBtn.addEventListener("click",()=>toggleBattleItem("fairy"));
  if(el.travelRetreatBtn)el.travelRetreatBtn.addEventListener("click",()=>resolveEncounter("retreat"));
  if(el.travelEncounterCloseBtn)el.travelEncounterCloseBtn.addEventListener("click",()=>{const c=el.travelEncounterCard;if(c){c.dataset.dismissed="1";if(c.open)c.close();c.hidden=true;}});
  if(el.travelEncounterCard)el.travelEncounterCard.addEventListener("cancel",()=>{el.travelEncounterCard.dataset.dismissed="1";});

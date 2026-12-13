@@ -38,9 +38,9 @@ test('demo assets are wired with unified cache version and offline shell', () =>
   const html = read('index.html');
   const sw = read('sw.js');
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261213-admin-exact/);
-  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261213-admin-exact/);
-  assert.match(sw, /CACHE_VERSION = '20261213-admin-exact'/);
+  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261213-mapfix-battle-hd/);
+  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261213-mapfix-battle-hd/);
+  assert.match(sw, /CACHE_VERSION = '20261213-mapfix-battle-hd'/);
   assert.match(sw, /admin-demo\.css/);
   assert.match(sw, /admin-demo\.js/);
 });
@@ -52,7 +52,7 @@ test('admin shows exact user windows with example data everywhere', () => {
     assert.match(panel, new RegExp(`data-admin-window="${w}"`), w);
   }
   // Battle windows carry real information, not just a mention of it.
-  for (const text of ['Πιθανότητα νίκης: <strong>85%</strong>','♥♥♥♥♡</span> 4 / 5','Fairies σε μπουκάλια: <strong>1</strong>','🪙 320','Βόμβες 6 · Βέλη 18 · Μαγεία 80/100','Πιθανότητα νίκης: <strong>82%</strong>','Master Sword · Red Shield · Blue Mail · Silver Arrows','88%','ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ','1.250 / 2.000','ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ','ΚΟΣΤΟΣ: ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ','100 Rupees · ΑΓΟΡΑ','84.500 / 360.000','3.250 / 5.000','zelda_map_hd.svg','images/items/master-sword.svg','ΑΝΤΙΓΡΑΦΟ ΠΡΟΟΔΟΥ','ΕΜΦΑΝΙΣΗ &amp; ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ','ΜΙΑ ΣΥΜΒΟΥΛΗ ΑΠΟ ΤΗ NAVI','Η Hyrule ετοιμάζεται για την περιπέτεια...']) {
+  for (const text of ['Πιθανότητα νίκης: <strong>85%</strong>','heart-empty','Fairies σε μπουκάλια: <strong>1</strong>','🪙 320','Βόμβες 6 · Βέλη 18 · Μαγεία 80/100','Πιθανότητα νίκης: <strong>82%</strong>','Master Sword · Red Shield · Blue Mail · Silver Arrows','88%','ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ','1.250 / 2.000','ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ','ΚΟΣΤΟΣ: ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ','ΕΠΙΒΕΒΑΙΩΣΗ ΑΓΟΡΑΣ · 100 Rupees','84.500 / 360.000','3.250 / 5.000','zelda_map_hd.svg','images/items/master-sword.svg','ΑΝΤΙΓΡΑΦΟ ΠΡΟΟΔΟΥ','ΕΜΦΑΝΙΣΗ &amp; ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ','ΜΙΑ ΣΥΜΒΟΥΛΗ ΑΠΟ ΤΗ NAVI','Η Hyrule ετοιμάζεται για την περιπέτεια...']) {
     assert.ok(panel.includes(text), text);
   }
   for (const key of ['intro','choice-yes','choice-cancel','battle-bomb','battle-arrow','battle-bee','battle-magic','battle-retreat','boss-attack','shop-potion','map-toggle','item-locked','save-import','popup-later']) {

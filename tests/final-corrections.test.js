@@ -30,10 +30,11 @@ test('fog of war: small radius, visited only, real maps HD', () => {
 });
 
 test('walking Link map marker with reduced motion', () => {
-  const src = read('js/world/world-map-nodes.js');
+  const src = read('index.html');
   const css = read('css/core/style.css');
   assert.match(src, /world-map-link-marker/);
   assert.match(src, /linkrunningtransparent\.gif/);
+  assert.doesNotMatch(read('js/world/world-map-nodes.js'), /linkrunningtransparent\.gif/);
   assert.match(css, /zt-link-walk-bob/);
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.world-map-link-marker\{animation:none\}\}/);
 });

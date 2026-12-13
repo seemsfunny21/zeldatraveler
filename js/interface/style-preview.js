@@ -228,9 +228,9 @@
 (function () {
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/components/admin-demo.css?v=20261213-admin-exact';
+  link.href = './css/components/admin-demo.css?v=20261213-mapfix-battle-hd';
   document.head.appendChild(link);
   var script = document.createElement('script');
-  script.src = './js/interface/admin-demo.js?v=20261213-admin-exact';
+  script.src = './js/interface/admin-demo.js?v=20261213-mapfix-battle-hd';
   document.body.appendChild(script);
 })();

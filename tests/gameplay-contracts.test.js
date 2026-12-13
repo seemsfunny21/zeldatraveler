@@ -72,7 +72,7 @@ test('all encounter actions have a visible control and event handler', () => {
   };
   for (const [id, action] of Object.entries(controls)) {
     assert.ok(html.includes(`id="${id}"`), `Missing encounter control: ${id}`);
-    assert.ok(source.includes(`resolveEncounter("${action}")`), `Missing encounter handler: ${action}`);
+    assert.ok(source.includes(`resolveEncounter("${action}")`) || source.includes(`toggleBattleItem("${action}")`), `Missing encounter handler: ${action}`);
   }
 });
 
@@ -1256,7 +1256,7 @@ test('boss victories record canonical story completion events and sync them',()=
  assert.match(story,/foughtBoss\.id==="agahnim_1"\?"agahnim_first_defeated"/);
  assert.match(story,/completedStoryEvents\.add\(bossEventId\)/);
  assert.match(story,/localStorage\.setItem\("zeldaTravelerCompletedStoryEvents"/);
- assert.match(story,/queueGameStateSave\(\);\s*message\.textContent="ΝΙΚΗ!/);
+ assert.match(story,/queueGameStateSave\(\);\s*message\.dataset\.result="win";message\.textContent="ΝΙΚΗ!/);
 });
 test('Big Key rewards are granted only by explicit named story rewards',()=>{
  const quests=read('js/inventory/quests-inventory.js');

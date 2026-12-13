@@ -115,7 +115,7 @@
    const y=world==="dark"?rawY*1.21-10.5:rawY;
    const selected=card.classList.contains("is-selected");
    const here=card.classList.contains("is-current")||current.includes("τοποθεσία: "+node.name);
-   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+'" data-map-anchor="'+escapeText(node.name)+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="Επιλογή περιοχής '+escapeText(node.label)+'" title="'+escapeText(node.label)+'">'+(here?'<img class="world-map-link-marker" src="./gifs/linkrunningtransparent.gif" alt="" aria-hidden="true" loading="lazy" decoding="async">':'<span class="world-map-anchor-gem" aria-hidden="true"></span>')+'<span class="world-map-anchor-label">'+escapeText(node.label)+'</span></button>';
+   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+'" data-map-anchor="'+escapeText(node.name)+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="Επιλογή περιοχής '+escapeText(node.label)+'" title="'+escapeText(node.label)+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label">'+escapeText(node.label)+'</span></button>';
   }).join("");
  }
  window.ZeldaWorldMapNodes={

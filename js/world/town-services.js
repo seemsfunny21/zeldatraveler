@@ -3,6 +3,8 @@
  const panel=document.getElementById("townServicesPanel");
  let shopData=null;
  let message="";
+ let selectedWare=null;
+ const wareImages={arrows_10:"arrows.svg",bee:"bee.svg",blue_potion:"blue-potion.svg",bombs_10:"bombs.svg",bombs_30:"bombs.svg",fighter_shield:"fighters-shield.svg",green_potion:"green-potion.svg",heart:"heart-container.svg",red_potion:"red-potion.svg",red_shield:"red-shield.svg",super_bomb:"super-bomb.svg"};
  const esc=value=>typeof escapeHtml==="function"?escapeHtml(String(value)):String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function emptyBottles(){
   const potions=battleState.potions||{};
@@ -52,6 +54,7 @@
   if(!ware)return;
   const blocked=canBuy(ware);
   if(blocked){message=blocked;render();return;}
+  if(typeof confirm==="function"&&!confirm("Αγορά: "+ware.name+" για "+ware.price+" Rupees; Υπόλοιπο: "+Number(battleState.rupees||0)+" Rupees."))return;
   buying=true;
   try{
   const price=Math.floor(Number(ware.price));
@@ -89,9 +92,10 @@
   const potionsHtml=[["red","Κόκκινο",potions.red],["green","Πράσινο",potions.green],["blue","Μπλε",potions.blue]].filter(x=>Number(x[2])>0).map(([id,label,count])=>'<button class="town-service-use" type="button" data-use-potion="'+id+'">Χρήση '+label+' φίλτρου × '+count+'</button>').join("");
   panel.innerHTML='<div class="town-services-heading"><div><h3>Καταστήματα & προμήθειες</h3><span class="town-services-location">Τοποθεσία Link: '+esc(locationNow()||"Δεν έχει οριστεί")+' · '+(currentWorld()==="dark"?"Σκοτεινός Κόσμος":"Φωτεινός Κόσμος")+'</span></div><strong>🪙 '+Number(battleState.rupees||0)+'</strong></div>'+
    '<div class="town-services-wallet">'+stocks.map(([name,value])=>'<span>'+name+': '+value+'</span>').join("")+'</div>'+
-   (shops.length?shops.map(shop=>'<section class="town-shop-section" data-shop-id="'+esc(shop.id)+'" data-shop-world="'+esc(shop.world)+'"><h4>'+esc(shop.name)+'</h4><div class="town-services-grid">'+shop.wares.map(ware=>{const reason=canBuy(ware);return '<article class="town-service-card"><strong>'+esc(ware.name)+'</strong><p>'+esc(ware.description)+'</p><button type="button" data-buy-shop="'+esc(shop.id)+'" data-buy-ware="'+esc(ware.id)+'" '+(reason?'disabled':'')+'>'+ware.price+' Rupees'+(reason?' · Μη διαθέσιμο':' · ΑΓΟΡΑ')+'</button></article>';}).join("")+'</div></section>').join(""):'<p class="town-services-muted town-no-shop">Δεν υπάρχει κάποιο κατάστημα σε αυτή την περιοχή.</p>')+
+   (shops.length?shops.map(shop=>'<section class="town-shop-section" data-shop-id="'+esc(shop.id)+'" data-shop-world="'+esc(shop.world)+'"><h4>'+esc(shop.name)+'</h4><div class="town-services-grid">'+shop.wares.map(ware=>{const reason=canBuy(ware);const sel=selectedWare&&selectedWare.shopId===shop.id&&selectedWare.wareId===ware.id;return '<article class="town-service-card shop-ware-card'+(sel?' is-selected':'')+'" data-select-shop="'+esc(shop.id)+'" data-select-ware="'+esc(ware.id)+'" tabindex="0" aria-pressed="'+!!sel+'"><img class="shop-ware-img" loading="lazy" src="./images/items/'+(wareImages[ware.id]||"bottle.svg")+'" alt=""><strong>'+esc(ware.name)+'</strong><p>'+esc(ware.description)+'</p><p class="shop-ware-price">🪙 '+ware.price+' Rupees</p>'+(reason?'<p class="shop-ware-reason">'+esc(reason)+'</p>':'')+(sel?'<button type="button" data-buy-shop="'+esc(shop.id)+'" data-buy-ware="'+esc(ware.id)+'" '+(reason?'disabled':'')+'>ΕΠΙΒΕΒΑΙΩΣΗ ΑΓΟΡΑΣ · '+ware.price+' Rupees</button>':'<span class="shop-select-hint">Πάτα για επιλογή</span>')+'</article>';}).join("")+'</div></section>').join(""):'<p class="town-services-muted town-no-shop">Δεν υπάρχει κάποιο κατάστημα σε αυτή την περιοχή.</p>')+
    (potionsHtml?'<h4>Περιεχόμενο μπουκαλιών</h4><div class="town-service-stock">'+potionsHtml+'</div>':'')+
    '<p class="town-services-message" role="status">'+esc(message)+'</p>';
+  panel.querySelectorAll("[data-select-ware]").forEach(card=>card.addEventListener("click",event=>{if(event.target.closest("[data-buy-ware]"))return;selectedWare={shopId:card.dataset.selectShop,wareId:card.dataset.selectWare};render();}));
   panel.querySelectorAll("[data-buy-ware]").forEach(button=>button.addEventListener("click",()=>buy(button.dataset.buyShop,button.dataset.buyWare)));
   panel.querySelectorAll("[data-use-potion]").forEach(button=>button.addEventListener("click",()=>usePotion(button.dataset.usePotion)));
  }
