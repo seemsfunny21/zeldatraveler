@@ -494,3 +494,15 @@
 - Κατά την ολοκλήρωση της story Side Quest, οι συνδεδεμένες checklist εγγραφές σημειώνονται ολοκληρωμένες και καταγράφουν τα events τους, χωρίς να απονέμεται ξανά το checklist reward.
 - Προστέθηκαν tests για τις συνδέσεις και για την απουσία δεύτερης κλήσης `grantZeldaRewards` στα linked checklist items.
 - **Επαλήθευση:** syntax/static checks· δεν εκτελέστηκε πλήρες test suite ή browser playthrough.
+
+
+### RUNTIME-03 — Σύνδεση των υπόλοιπων κοινών reward sources
+
+- Επεκτάθηκε ο ίδιος μηχανισμός συγχρονισμού σε εναλλακτικές story/checklist πηγές για:
+  - Zora's Flippers: `story_sidequest_zora_flippers` → `item_flippers`.
+  - Quake Medallion: επιλογές 7.1:2 και 13.1:2 → `medallion_quake`.
+  - Ether Medallion: επιλογή 12.1:2 → `medallion_ether`.
+  - Silver Arrows: επιλογή 14.3:1 → `upgrade_silver_arrows`.
+  - Golden Sword: επιλογή 14.3:2 → `upgrade_sword_golden`.
+- Όταν ολοκληρώνεται η story διαδρομή, το αντίστοιχο checklist ID ολοκληρώνεται χωρίς δεύτερη απονομή reward. Οι υπάρχοντες missing-item guards εξακολουθούν να εμποδίζουν την επανάληψη της μοναδικής ανταμοιβής.
+- Προστέθηκαν στατικά regression assertions για κάθε σύνδεση.
