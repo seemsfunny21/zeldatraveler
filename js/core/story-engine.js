@@ -212,7 +212,6 @@
     localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     // Keep sideQuestProgressById and zeldaTravelerActiveSideQuestId untouched.
     queueGameStateSave();
-    const currentScene=STORY_SCENES.find(scene=>scene.id===sceneId);
     if(currentScene){
       renderMissions();
       const activeChapter=Number(QUESTS[activeQuestIndex]?.chapter);
