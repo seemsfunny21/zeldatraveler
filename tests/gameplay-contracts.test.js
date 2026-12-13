@@ -1218,3 +1218,50 @@ test('mission completion ignores malformed story event identifiers',()=>{
  const quests=read('js/inventory/quests-inventory.js');
  assert.match(quests,/\)\]\.filter\(id=>typeof id==="string"&&id\.trim\(\)\)\.forEach\(id=>completedStoryEvents\.add\(id\)\)/);
 });
+
+test('revisiting a completed story scene cannot grant its rewards twice',()=>{
+ const story=read('js/core/story-engine.js');
+ assert.match(story,/const firstCompletion=!completedMissionSteps\.has\(current\.id\);[\s\S]*?if\(firstCompletion\)awardMissionRewards\(current\);/);
+});
+test('boss defeat events use the canonical derived-event namespace',()=>{
+ const story=read('js/core/story-engine.js');
+ const state=read('js/core/game-state.js');
+ assert.match(story,/"boss_"\+String\(foughtBoss\.id\)\.replace\(\/\^boss_\//);
+ assert.match(state,/\^boss_\(\.\+\)_defeated\$/);
+});
+test('cloud restore preserves every canonical travel destination',()=>{
+ const state=read('js/core/game-state.js');
+ for(const location of ['Lake Hylia','Skeleton Forest','Lake of Ill Omen','Ice Lake',"Zora's Domain",'Haunted Grove','Graveyard'])assert.ok(state.includes('"'+location+'"'),location+' missing from cloud travel allowlist');
+});
+test('cloud restore clears a stale local campaign-completed flag',()=>{
+ const state=read('js/core/game-state.js');
+ assert.match(state,/if\(state\.campaignCompleted===true\|\|completedStoryEvents\.has\("triforce_reached"\)\)[\s\S]*?else localStorage\.removeItem\("zeldaTravelerCampaignCompletedV1"\)/);
+});
+test('cloud story choices accept only bounded string mappings',()=>{
+ const state=read('js/core/game-state.js');
+ assert.match(state,/!Array\.isArray\(state\.storyChoiceSelections\)/);
+ assert.match(state,/typeof value==="string"&&value\.length<=240/);
+});
+test('side-quest prerequisite fields are safe when cloud or data values are malformed',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ assert.match(quests,/Array\.isArray\(item\?\.requires_items\)\?item\.requires_items:\[\]/);
+ assert.match(quests,/Array\.isArray\(item\?\.requires_any_items\)\?item\.requires_any_items:\[\]/);
+ assert.match(quests,/Array\.isArray\(item\?\.requires_missing_items\)\?item\.requires_missing_items:\[\]/);
+});
+test('mission reward completion records both scene events and explicit completion events',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ assert.match(quests,/Array\.isArray\(scene\.events\)\?scene\.events:\[\]/);
+ assert.match(quests,/mission\.completes_event,scene\.completes_event/);
+});
+test('optional mission completion records its explicit completes_event flag',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ assert.match(quests,/if\(typeof item\.completes_event==="string"\)missionEvents\.push\(item\.completes_event\)/);
+});
+test('checklist completion ignores malformed completes_event values',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ assert.match(quests,/typeof item\.completes_event==="string"&&item\.completes_event\.trim\(\)/);
+});
+test('restored progression identifiers are trimmed and bounded',()=>{
+ const state=read('js/core/game-state.js');
+ assert.match(state,/x\.trim\(\)&&x\.length<=180/);
+});
