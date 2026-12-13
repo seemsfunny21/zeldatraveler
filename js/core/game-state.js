@@ -173,9 +173,10 @@
         ? Object.fromEntries(Object.entries(state.walkingDates).filter(([date,value]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && value === true))
         : {};
       localStorage.setItem(zeldaAppliedKey("walkingDays"), JSON.stringify(zeldaWalkingDates));
-      activeSideQuestId = typeof state.activeSideQuestId === "string" ? state.activeSideQuestId : "";
+      activeSideQuestId = typeof state.activeSideQuestId === "string" ? state.activeSideQuestId.trim().slice(0,120) : "";
       window.ZeldaSideQuestReminders?.setState?.(state.sideQuestReminderState || {});
-      activeSideQuestType = typeof state.activeSideQuestType === "string" ? state.activeSideQuestType : "";
+      activeSideQuestType = ["mission","checklist","event"].includes(state.activeSideQuestType) ? state.activeSideQuestType : "";
+      if(!activeSideQuestId||!activeSideQuestType){activeSideQuestId="";activeSideQuestType="";}
       sideQuestProgressById = state.sideQuestProgressById && typeof state.sideQuestProgressById === "object" && !Array.isArray(state.sideQuestProgressById)
         ? Object.fromEntries(Object.entries(state.sideQuestProgressById).filter(([key,value]) => typeof key === "string" && Number.isFinite(Number(value))).map(([key,value]) => [key,Math.max(0,Math.min(100000,Math.floor(Number(value))))]))
         : {};
