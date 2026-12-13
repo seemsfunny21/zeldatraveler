@@ -385,7 +385,7 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   assert.equal(next.storyChoiceSelections.book_ch11_sec_02,'2:pending');
   assert.equal(next.storyChoiceSelections.book_ch14_sec_05,'1');
   assert.equal(next.battleState.retryChapter,14);
-  for(const eventId of ['old_man_route_completed','zora_flippers_obtained','ether_medallion_obtained','quake_medallion_obtained','ice_rod_obtained','silver_arrows_obtained','ice_palace_big_key_obtained','turtle_rock_big_key_obtained','ganons_tower_big_key_obtained','flute_boy_shovel_given','flute_boy_event_completed','super_bomb_delivered','dark_blacksmith_freed','bow_obtained','master_sword_claimed']) {
+  for(const eventId of ['old_man_route_completed','zora_flippers_obtained','ether_medallion_obtained','quake_medallion_obtained','ice_rod_obtained','fire_rod_obtained','cane_of_somaria_obtained','master_sword_obtained','silver_arrows_obtained','ice_palace_big_key_obtained','turtle_rock_big_key_obtained','ganons_tower_big_key_obtained','flute_boy_shovel_given','flute_boy_event_completed','super_bomb_delivered','dark_blacksmith_freed','bow_obtained','master_sword_claimed']) {
     assert.ok(Array.from(next.completedStoryEvents).includes(eventId),'legacy item should backfill '+eventId);
   }
   assert.equal(ctx.migrate(next),next,'schema 10 saves are not shifted twice');
@@ -1378,7 +1378,10 @@ test('permanent weapons and three dungeon Big Keys have distinct acquisition eve
     ['fightersword', 'fighter_sword_obtained'],
     ['fightersshield', 'fighter_shield_obtained'],
     ['boomerang', 'boomerang_obtained'],
-    ['bow', 'bow_obtained']
+    ['bow', 'bow_obtained'],
+    ['mastersword', 'master_sword_obtained'],
+    ['firerod', 'fire_rod_obtained'],
+    ['caneofsomaria', 'cane_of_somaria_obtained']
   ]) {
     assert.ok(eventMap[item]?.includes(event), `${item} must record ${event}`);
   }
