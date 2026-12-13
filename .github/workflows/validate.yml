@@ -62,11 +62,11 @@ jobs:
             if (!fs.existsSync(localPath)) fail(`Missing script file: ${src}`);
           }
 
-          const stylesheets = [...html.matchAll(/<link\\b[^>]*\\bhref=[\"']([^\"']+\\.css(?:\\?[^\"']*)?)[\"'][^>]*>/gi)].map(match => match[1]);
+          const stylesheets = [...html.matchAll(/<link\b[^>]*\bhref=["']([^"']+\.css(?:\?[^"']*)?)["'][^>]*>/gi)].map(match => match[1]);
           if (stylesheets.length === 0) fail('No linked stylesheet was found in index.html.');
           for (const href of stylesheets) {
-            const localPath = href.split('?')[0].replace(/^\\.\\//, '');
-            if (!fs.existsSync(localPath)) fail(`Missing stylesheet file: ${href}`);
+            const localPath = href.split('?')[0].replace(/^\.\//, '');
+            if (!fs.existsSync(localPath)) fail(\`Missing stylesheet file: \${href}\`);
           }
 
           const collectJsonFiles = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
