@@ -1312,7 +1312,7 @@ test('cloud travel restore preserves resolved encounters without reopening comba
 
 test('cloud travel restore rejects malformed route, encounter, history and recovery records',()=>{
  const state=read('js/core/game-state.js');
- assert.match(state,/route: travel\.route && typeof travel\.route === "object" && !Array\.isArray\(travel\.route\)/);
+ assert.match(state,/route: \(travel\.route && typeof travel\.route === "object" && !Array\.isArray\(travel\.route\)/);
  assert.match(state,/travel\.route\.from !== travel\.route\.to/);
  assert.match(state,/\["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"\]\.includes\(travel\.pendingEncounter\.id\)/);
  assert.match(state,/encounterHistory: Array\.isArray\(travel\.encounterHistory\) \? travel\.encounterHistory\.filter\(x=>typeof x==="string"&&x\.trim\(\)\)/);
