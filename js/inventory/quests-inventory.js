@@ -307,10 +307,20 @@
     localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
     queueGameStateSave();renderMissions();applyPendingZeldaActivitySteps();return true;
   }
+  function isZeldaRewardAlreadyClaimed(reward){
+    const value=String(reward||"").trim(),lower=value.toLocaleLowerCase("en");
+    const heartMatch=/piece of heart\s*(\d+)/i.exec(value);
+    if(heartMatch)return completedOptionalSteps.has("heart_"+String(Number(heartMatch[1])).padStart(2,"0"));
+    const bottleMatch=/bottle\s*(\d+)/i.exec(value);
+    if(bottleMatch)return completedOptionalSteps.has("bottle_"+String(Number(bottleMatch[1])).padStart(2,"0"));
+    if(lower==="piece of heart"||lower==="bottle"||lower==="heart container")return false;
+    const matches=(QUEST_DATA.optional_checklist||[]).flatMap(group=>group.items||[]).filter(item=>String(item.reward||"").trim().toLocaleLowerCase("en")===lower);
+    return matches.length===1&&completedOptionalSteps.has(String(matches[0].id));
+  }
   function grantZeldaRewards(rewards) {
     for(const raw of (Array.isArray(rewards)?rewards:[rewards])) {
       const reward=String(raw||"").trim();
-      if(!reward) continue;
+      if(!reward||isZeldaRewardAlreadyClaimed(reward)) continue;
       const lower=reward.toLocaleLowerCase("en");
       if(lower.includes("piece of heart")) {
         battleState.heartPieces=Math.max(0,Number(battleState.heartPieces)||0)+1;
@@ -342,10 +352,22 @@
       if(!lower.includes("piece of heart")&&!lower.includes("heart container")&&!lower.includes("bottle")&&!lower.includes("rupee")){
         for(const group of (QUEST_DATA.optional_checklist||[])){
           for(const optional of (group.items||[])){
-            if(String(optional.reward||"").trim().toLocaleLowerCase("en")===lower)completedOptionalSteps.add(String(optional.id));
+            if(String(optional.reward||"").trim().toLocaleLowerCase("en")!==lower)continue;
+            completedOptionalSteps.add(String(optional.id));
+            recordChecklistStoryEvents(optional);
+            for(const linkedId of (optional.completes_checklist_ids||[])){
+              const linked=findSideQuest("checklist",String(linkedId));
+              if(!linked)continue;
+              completedOptionalSteps.add(String(linkedId));
+              recordChecklistStoryEvents(linked);
+            }
           }
         }
       }
+      const heartMatch=/piece of heart\s*(\d+)/i.exec(reward);
+      if(heartMatch)completedOptionalSteps.add("heart_"+String(Number(heartMatch[1])).padStart(2,"0"));
+      const bottleMatch=/bottle\s*(\d+)/i.exec(reward);
+      if(bottleMatch)completedOptionalSteps.add("bottle_"+String(Number(bottleMatch[1])).padStart(2,"0"));
     }
     localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
     localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
