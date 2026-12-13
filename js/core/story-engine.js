@@ -246,6 +246,7 @@
       completedStoryEvents.add("triforce_reached");
       localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
       localStorage.setItem("zeldaTravelerCampaignCompletedV1","true");
+      queueGameStateSave();
     }
     if(chapterComplete&&!completedChapters.has(Number(quest.chapter))){
       completedChapters.add(Number(quest.chapter));
