@@ -210,11 +210,13 @@
     return Math.max(1,scaleAdaptiveStepTarget(item?.step_target||CAMPAIGN_BASE_STAGE_STEPS));
   }
   function sideQuestRequirementsMet(item) {
-    const missing=(item?.requires_items||[]).some(req=>!hasUnlockedItem(req));
-    const any=item?.requires_any_items||[];
-    const missingAny=any.length&&!any.some(req=>hasUnlockedItem(req));
-    const excluded=(item?.requires_missing_items||[]).some(req=>hasUnlockedItem(req));
-    return !missing&&!missingAny&&!excluded&&(!item?.requires_event||hasZeldaStoryEvent(item.requires_event));
+    const required=Array.isArray(item?.requires_items)?item.requires_items:[];
+    const any=Array.isArray(item?.requires_any_items)?item.requires_any_items:[];
+    const excluded=Array.isArray(item?.requires_missing_items)?item.requires_missing_items:[];
+    const missing=required.some(req=>!hasUnlockedItem(req));
+    const missingAny=any.length>0&&!any.some(req=>hasUnlockedItem(req));
+    const hasExcluded=excluded.some(req=>hasUnlockedItem(req));
+    return !missing&&!missingAny&&!hasExcluded&&(!item?.requires_event||hasZeldaStoryEvent(item.requires_event));
   }
   function renderSideQuestAction(type,item,checked,disabled=false) {
     const id=String(item.id),key=sideQuestProgressKey(type,id);
@@ -334,8 +336,11 @@
     const quest=QUESTS[activeQuestIndex];
     const mission=(quest?.missions||[]).find(step=>step.id===scene.id)||scene;
     if(!mission) return;
-    grantZeldaRewards(Array.isArray(mission.rewards)&&mission.rewards.length?mission.rewards:(scene.rewards||[]));
-    [...new Set([...(Array.isArray(mission.event_ids)?mission.event_ids:[]),...(Array.isArray(mission.events)?mission.events:[]),...(Array.isArray(scene.event_ids)?scene.event_ids:[])])].filter(id=>typeof id==="string"&&id.trim()).forEach(id=>completedStoryEvents.add(id));
+    const effectiveRewards=Array.isArray(mission.rewards)&&mission.rewards.length?mission.rewards:(Array.isArray(scene.rewards)?scene.rewards:[]);
+    grantZeldaRewards(effectiveRewards);
+    const completionEvents=[...(Array.isArray(mission.event_ids)?mission.event_ids:[]),...(Array.isArray(mission.events)?mission.events:[]),...(Array.isArray(scene.event_ids)?scene.event_ids:[]),...(Array.isArray(scene.events)?scene.events:[])];
+    for(const eventId of [mission.completes_event,scene.completes_event])if(typeof eventId==="string")completionEvents.push(eventId);
+    [...new Set(completionEvents)].filter(id=>typeof id==="string"&&id.trim()).forEach(id=>completedStoryEvents.add(id.trim()));
     const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||0;
     const guaranteedHeartContainer={
       2:"heart_container_boss_1",3:"heart_container_boss_2",4:"heart_container_boss_3",
@@ -351,7 +356,7 @@
   }
   function recordChecklistStoryEvents(item) {
     if (!item || typeof item !== "object") return;
-    if (item.completes_event) completedStoryEvents.add(String(item.completes_event));
+    if (typeof item.completes_event==="string"&&item.completes_event.trim()) completedStoryEvents.add(item.completes_event.trim());
     for (const eventId of [...(Array.isArray(item.event_ids) ? item.event_ids : []), ...(Array.isArray(item.events) ? item.events : [])]) {
       if (typeof eventId === "string" && eventId.trim()) completedStoryEvents.add(eventId);
     }
@@ -371,7 +376,9 @@
     if(type==="mission") {
       completedMissionSteps.add(id);
       grantZeldaRewards(item.rewards||[]);
-      [...(Array.isArray(item.event_ids)?item.event_ids:[]),...(Array.isArray(item.events)?item.events:[])].filter(eventId=>typeof eventId==="string"&&eventId.trim()).forEach(eventId=>completedStoryEvents.add(eventId));
+      const missionEvents=[...(Array.isArray(item.event_ids)?item.event_ids:[]),...(Array.isArray(item.events)?item.events:[])];
+      if(typeof item.completes_event==="string")missionEvents.push(item.completes_event);
+      missionEvents.filter(eventId=>typeof eventId==="string"&&eventId.trim()).forEach(eventId=>completedStoryEvents.add(eventId.trim()));
       localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
     } else if(type==="checklist") {
       completedOptionalSteps.add(id);
