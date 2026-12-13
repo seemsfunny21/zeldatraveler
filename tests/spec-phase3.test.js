@@ -97,10 +97,11 @@ test('SPEC §15 intro: exact captions, framed Link and Ganon, no golden line, ~2
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\s*\.zt-boot-card \.zt-boot-track \.zt-boot-runner\{\s*animation:none!important;\s*left:calc\(100% - 126px\)!important;/);
 });
 
-test('SPEC §12 style01 is the single base system, loaded last', () => {
+test('SPEC §12 style01 is the single base system; theme overrides load after it', () => {
   const html = read('index.html');
   const sheets = [...html.matchAll(/rel="stylesheet" href="\.\/(css\/[^"?]+)/g)].map(m => m[1]);
-  assert.equal(sheets[sheets.length - 1], 'css/theme/style-01-system.css');
+  assert.equal(sheets[sheets.length - 2], 'css/theme/style-01-system.css');
+  assert.equal(sheets[sheets.length - 1], 'css/theme/three-themes.css');
   const system = read('css/theme/style-01-system.css');
   assert.match(system, /--style-01-background:/);
   assert.match(system, /\.item-detail-panel/);
@@ -114,5 +115,5 @@ test('Phase 3 cache-busting is unified for WebView delivery', () => {
   const html = read('index.html');
   const versions = [...html.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
-  assert.deepEqual([...new Set(versions)], ['20261213-spec-phase4']);
+  assert.deepEqual([...new Set(versions)], ['20261213-three-themes']);
 });
