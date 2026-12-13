@@ -295,7 +295,7 @@ Connect background/server και playtest συσκευής.
       playwright) — το GitHub App δεν έχει workflows permission.
 - [ ] Supabase `activity-sync` server code εκτός repo: hashing/rate
       limit/token expiry δεν επαληθεύονται από το repo.
-- [ ] LICENSE / Nintendo assets απόφαση.
+- [x] LICENSE / Nintendo assets απόφαση (2026-12-13): προσωπική μη-εμπορική χρήση μικρής ομάδας 5-8 ατόμων, καμία εμπορική διανομή, δικαιώματα Zelda/Nintendo assets στους κατόχους τους· σημείωση README/LICENSE και τέρμα κάτω στις Ρυθμίσεις.
 - [ ] Hardcoded `Europe/Athens` για ημερομηνία παιχνιδιού (SPEC §16.2
       θέλει ελληνική τοπική ημερομηνία — σήμερα συμπίπτει, αλλά είναι
       hardcoded).
@@ -491,9 +491,9 @@ saves/πρόοδο. Σειρά ενοτήτων προδιαγραφής Χρο�
   αλλαγή γεωγραφίας/θέσεων. Marker: μικρός Link που περπατάει,
   reduced-motion σεβασμός.
 - [x] PR #117 έκλεισε ως superseded από Phase 3.
-- [ ] LICENSE: καμία επιλογή για λογαριασμό χρήστη. README σημείωση
-  προσωπικής μη εμπορικής χρήσης Nintendo assets· επιλογές για
-  original code/text: MIT ή CC BY-NC-SA 4.0 (δεν αδειοδοτούν Nintendo).
+- [x] LICENSE: απόφαση χρήστη 2026-12-13 — προσωπική μη-εμπορική χρήση
+  5-8 ατόμων, all rights reserved για original code/text, καμία ευρεία
+  άδεια (όχι MIT/CC), Nintendo assets δικαιώματα κατόχων.
 - [ ] Supabase server audit: client ελέγχθηκε (ένα Edge Function
   activity-sync, custom player token 64 hex, publishable key δημόσιο,
   token local/session storage, PIN 4-8 χωρίς client rate limit/backoff,
