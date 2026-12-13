@@ -13,13 +13,13 @@
 <meta property="og:description" content="Μια ελληνική περιπέτεια βημάτων και ιστορίας: περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
 <meta property="og:image" content="./images/start.jpg" />
 
-<link rel="stylesheet" href="./css/core/style.css?v=20261213-admin-demo" />
+<link rel="stylesheet" href="./css/core/style.css?v=20261213-admin-exact" />
 
-  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-admin-demo">
-  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-admin-demo">
-  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-admin-demo">
-  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-admin-demo">
-  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-admin-demo">
+  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-admin-exact">
+  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-admin-exact">
+  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-admin-exact">
+  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-admin-exact">
+  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-admin-exact">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
@@ -98,7 +98,18 @@
     </div>
     <div class="world-travel-progress" id="worldTravelProgress" hidden></div>
     <dialog class="travel-encounter-card enemy-popup style-01" id="travelEncounterCard" aria-live="polite" aria-labelledby="travelEncounterTitle"><button type="button" class="enemy-popup-close" id="travelEncounterCloseBtn" aria-label="Κλείσιμο, προετοιμασία">×</button>
-      <h4 id="travelEncounterTitle">ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ</h4><img id="travelEncounterImage" loading="lazy" decoding="async" alt="" hidden><p id="travelEncounterText"></p>
+      <h4 id="travelEncounterTitle">ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ</h4>
+      <div class="battle-card-body"><img id="travelEncounterImage" loading="lazy" decoding="async" alt="" hidden>
+      <div class="battle-card-info">
+        <p class="battle-card-role">ΕΧΘΡΟΣ</p>
+        <p class="battle-card-name" id="travelEncounterName"></p>
+        <p>Πιθανότητα νίκης: <strong id="travelEncounterChance"></strong></p>
+        <p>Καρδιές Link: <strong id="travelEncounterHearts"></strong></p>
+        <p>Fairies σε μπουκάλια: <strong id="travelEncounterFairies"></strong></p>
+        <p>Rupees: <strong id="travelEncounterRupees"></strong></p>
+        <p>Προμήθειες: <strong id="travelEncounterSupplies"></strong></p>
+        <p id="travelEncounterText"></p>
+      </div></div>
       <div class="travel-encounter-actions" id="travelEncounterActions"><button type="button" id="travelFightBtn">ΕΠΙΘΕΣΗ</button><button type="button" id="travelBombBtn">ΧΡΗΣΗ ΒΟΜΒΑΣ</button><button type="button" id="travelArrowBtn">ΧΡΗΣΗ ΒΕΛΟΥΣ</button><button type="button" id="travelBeeBtn">ΑΠΕΛΕΥΘΕΡΩΣΗ ΜΕΛΙΣΣΑΣ</button><button type="button" id="travelGoldenBeeBtn">ΑΠΕΛΕΥΘΕΡΩΣΗ GOLDEN BEE</button><button type="button" id="travelMagicBtn">ΧΡΗΣΗ ΜΑΓΙΚΟΥ ΟΠΛΟΥ</button><button type="button" id="travelRetreatBtn">ΥΠΟΧΩΡΗΣΗ</button></div>
       <button type="button" id="travelEncounterContinueBtn" hidden>ΣΥΝΕΧΕΙΑ</button>
       <p id="travelEncounterResult" role="status"></p>
@@ -450,21 +461,337 @@
       <footer class="zt-style-lab-note" id="personalUseNote">Προσωπική, μη εμπορική χρήση για μικρή ομάδα 5-8 ατόμων. Τα ονόματα, οι εικόνες και τα λοιπά Zelda/Nintendo στοιχεία ανήκουν στους δικαιούχους τους· καμία εμπορική διανομή.</footer>
       <button type="button" class="admin-demo-toggle" id="adminDemoToggle" aria-expanded="false" aria-controls="adminDemoPanel">ΑΔΜΙΝ</button>
       <section class="admin-demo-panel" id="adminDemoPanel" hidden aria-labelledby="adminDemoTitle">
-        <h3 id="adminDemoTitle">ΑΔΜΙΝ · ΕΠΙΔΕΙΞΗ ΟΛΩΝ ΤΩΝ ΚΟΥΜΠΙΩΝ</h3>
-        <p>Δοκίμασε εδώ τι κάνει κάθε κουμπί του παιχνιδιού. Είναι μόνο επίδειξη: δεν αλλάζει πρόοδο, βήματα, αντικείμενα ή rupees.</p>
-        <div class="admin-demo-grid">
-          <article class="admin-demo-card"><h4>Δύο επιλογές ενότητας</h4><p>Στο τέλος κάθε ενότητας διαλέγεις πώς συνεχίζει ο Link.</p><button type="button" data-admin-demo="choice-recommended">ΕΠΙΛΟΓΗ 1 · ΠΡΟΤΕΙΝΟΜΕΝΗ</button><button type="button" data-admin-demo="choice-alternative">ΕΠΙΛΟΓΗ 2 · ΕΞΕΡΕΥΝΗΣΗ</button></article>
-          <article class="admin-demo-card"><h4>Εικονική μάχη</h4><img loading="lazy" decoding="async" src="./images/enemies/moblin.svg" alt="Moblin"><p>Πριν από την αναμέτρηση βλέπεις εχθρό, πιθανότητα νίκης, καρδιές και Fairies.</p><button type="button" data-admin-demo="battle-attack">ΕΠΙΘΕΣΗ (Έτοιμος!)</button><button type="button" data-admin-demo="battle-prep">Προετοιμασία / Extra Βήματα</button></article>
-          <article class="admin-demo-card"><h4>Μάχη boss</h4><img loading="lazy" decoding="async" src="./images/bosses/ganon.svg" alt="Ganon"><p>Οι αρχηγοί δείχνουν δική τους φωτογραφία στην κάρτα μάχης.</p><button type="button" data-admin-demo="battle-attack">ΕΠΙΘΕΣΗ ΣΕ BOSS</button></article>
-          <article class="admin-demo-card"><h4>Σκοτεινό μονοπάτι &amp; bonus</h4><p>500 / 1.000 / 1.500 / 2.000 έξτρα βήματα ξεκλειδώνουν ανταμοιβές.</p><button type="button" data-admin-demo="dark-path">ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ</button><button type="button" data-admin-demo="bonus-claim">ΠΑΡΑΛΑΒΗ BONUS</button></article>
-          <article class="admin-demo-card"><h4>Side quest</h4><p>Προαιρετική εξερεύνηση που βοηθά χωρίς να μπλοκάρει την ιστορία.</p><button type="button" data-admin-demo="side-quest">ΕΝΑΡΞΗ SIDE QUEST</button></article>
-          <article class="admin-demo-card"><h4>Κατάστημα</h4><p>Αγορές με rupees, έλεγχο υπολοίπου και προαπαιτούμενα.</p><button type="button" data-admin-demo="shop-buy">ΑΓΟΡΑ ΕΠΙΔΕΙΞΗΣ · 50 RUPEES</button></article>
-          <article class="admin-demo-card"><h4>Χάρτης &amp; fog</h4><p>Πραγματικός χάρτης, μόνο επισκεφθέντα μέρη ορατά.</p><button type="button" data-admin-demo="map-fog">ΤΙ ΔΕΙΧΝΕΙ Ο ΧΑΡΤΗΣ;</button></article>
-          <article class="admin-demo-card"><h4>Αντικείμενα</h4><p>Εικόνες, χρήση και πότε ξεκλειδώνει κάθε αντικείμενο.</p><button type="button" data-admin-demo="items">ΤΙ ΚΑΝΟΥΝ ΤΑ ΑΝΤΙΚΕΙΜΕΝΑ;</button></article>
-          <article class="admin-demo-card"><h4>Αντίγραφο προόδου</h4><p>Εξαγωγή/εισαγωγή save χωρίς στοιχεία σύνδεσης.</p><button type="button" data-admin-demo="save-export">ΕΞΑΓΩΓΗ / ΕΙΣΑΓΩΓΗ</button></article>
-          <article class="admin-demo-card"><h4>Ρυθμίσεις &amp; πλοήγηση</h4><p>Λογαριασμός, ανάγνωση και τα πέντε κάτω κουμπιά.</p><button type="button" data-admin-demo="settings">ΡΥΘΜΙΣΕΙΣ</button><button type="button" data-admin-demo="nav">ΚΑΤΩ ΚΟΥΜΠΙΑ</button></article>
-        </div>
+        <h3 id="adminDemoTitle">ΑΔΜΙΝ · ΑΚΡΙΒΩΣ Ο,ΤΙ ΒΛΕΠΕΙ Ο ΧΡΗΣΤΗΣ</h3>
+        <p>Κάθε παράθυρο παρακάτω είναι ακριβές αντίγραφο της πραγματικής οθόνης, με δεδομένα παραδείγματος. Πάτα τα κουμπιά για να δεις τι συμβαίνει. Τίποτα δεν αλλάζει στην πραγματική σου πρόοδο, βήματα, αντικείμενα ή rupees.</p>
         <p class="admin-demo-result" id="adminDemoResult" role="status" aria-live="polite"></p>
+
+        <article class="admin-window" data-admin-window="intro">
+          <h4 class="admin-window-label">1 · ΕΙΣΑΓΩΓΗ ΠΑΙΧΝΙΔΙΟΥ</h4>
+          <div class="admin-window-frame admin-intro-frame">
+            <div class="zt-boot-title">ZELDA <span>TRAVELER</span></div>
+            <p>Η Hyrule ετοιμάζεται για την περιπέτεια...</p>
+            <div class="zt-boot-track"><img class="zt-boot-runner" src="./gifs/linkrunningtransparent.gif" alt="" aria-hidden="true" loading="lazy"><img class="zt-boot-ganon" src="./gifs/gannon.gif" alt="" aria-hidden="true" loading="lazy"></div>
+            <small>Φόρτωση ιστορίας - αποστολών - λογαριασμού</small>
+          </div>
+          <p class="admin-window-note">Αυτό βλέπει ο χρήστης για περίπου 2,7 δευτερόλεπτα όταν ανοίγει το παιχνίδι: ο Link τρέχει προς τον Ganon μέσα στο πλαίσιο.</p>
+          <button type="button" data-admin-demo="intro">ΤΙ ΣΥΜΒΑΙΝΕΙ ΜΕΤΑ;</button>
+        </article>
+
+        <article class="admin-window" data-admin-window="chronicle">
+          <h4 class="admin-window-label">2 · ΧΡΟΝΙΚΟ · ΕΝΟΤΗΤΑ ΙΣΤΟΡΙΑΣ ΚΑΙ ΔΥΟ ΕΠΙΛΟΓΕΣ</h4>
+          <div class="admin-window-frame">
+            <div class="quest-banner"><h2>ΚΕΦΑΛΑΙΟ 01 – Η ΔΙΑΣΩΣΗ ΤΗΣ ZELDA</h2></div>
+            <figure class="story-scene-card">
+              <div class="story-scene-image"><img loading="lazy" decoding="async" src="./images/scenes/chapter-01/section-01.svg" alt="Στιγμιότυπο σκηνής"></div>
+              <figcaption class="story-scene-caption">ΤΟ ΣΠΙΤΙ ΤΟΥ LINK · ΒΡΟΧΕΡΗ ΝΥΧΤΑ</figcaption>
+            </figure>
+            <h3 class="story-scene-title">Ενότητα 1 · Το κάλεσμα μέσα στη νύχτα</h3>
+            <p class="story-scene-location">Σπίτι του Link</p>
+            <p class="story-narrative">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda. Η βροχή χτυπά τη στέγη και οι αστραπές φωτίζουν τον δρόμο.</p>
+            <section class="story-choices-panel style-01" aria-label="Επιλογές για τον Link">
+              <div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div>
+              <div class="story-choice-options story-choice-list">
+                <button type="button" aria-pressed="true" class="story-choice-btn story-choice-option is-default preselected" data-admin-demo="choice-recommended"><span class="story-choice-mark">◆</span><span>Ο Link ακολουθεί την κύρια αποστολή προς το κάστρο.<small class="story-choice-tradeoff">ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ</small></span></button>
+                <button type="button" aria-pressed="false" class="story-choice-btn story-choice-option" data-admin-demo="choice-alternative"><span class="story-choice-mark">◇</span><span>Ο Link εξερευνά πρώτα την περιοχή γύρω από το σπίτι.<small class="story-choice-tradeoff">ΠΑΡΑΚΑΜΨΗ · ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ · Κέρδος: εξερεύνηση</small></span></button>
+              </div>
+            </section>
+            <div class="story-objective-panel"><span class="story-objective-label">ΣΤΟΧΟΣ ΣΚΗΝΗΣ</span><p>Φτάσε στην είσοδο του Hyrule Castle. Στόχος ημέρας: 5.000 βήματα · Σήμερα: 3.250 / 5.000</p></div>
+            <div class="story-scene-controls"><span class="story-scene-counter"><span>Ενότητα 1</span><strong>1/6</strong></span></div>
+          </div>
+          <p class="admin-window-note">Η προτεινόμενη επιλογή είναι προεπιλεγμένη. Ο χρήστης πατάει ο ίδιος για να επιβεβαιώσει. Η άλλη δείχνει κόστος και κέρδος πριν πατηθεί.</p>
+        </article>
+
+        <article class="admin-window" data-admin-window="choice-confirm">
+          <h4 class="admin-window-label">3 · ΠΑΡΑΘΥΡΟ ΕΠΙΒΕΒΑΙΩΣΗΣ ΕΠΙΛΟΓΗΣ</h4>
+          <div class="admin-window-frame">
+            <section class="item-detail-panel story-choice-confirm-panel">
+              <div class="item-detail-heading">Επιβεβαίωση επιλογής</div>
+              <div class="story-choice-confirm-emblem" aria-hidden="true">✦</div>
+              <div class="item-detail-copy story-choice-confirm-copy"><p>Ο Link ακολουθεί την κύρια αποστολή προς το κάστρο. Κανονική συνέχεια, χωρίς επιπλέον βήματα.</p></div>
+              <div class="story-choice-confirm-actions">
+                <button type="button" class="story-choice-confirm-yes" data-admin-demo="choice-yes">ΝΑΙ</button>
+                <button type="button" class="story-choice-confirm-cancel" data-admin-demo="choice-cancel">ΑΚΥΡΩΣΗ</button>
+              </div>
+            </section>
+          </div>
+          <p class="admin-window-note">Με ΝΑΙ η επιλογή κλειδώνει και η ιστορία συνεχίζει. Με ΑΚΥΡΩΣΗ επιστρέφει στις δύο επιλογές χωρίς καμία αλλαγή.</p>
+        </article>
+
+        <article class="admin-window" data-admin-window="enemy-battle">
+          <h4 class="admin-window-label">4 · ΜΑΧΗ ΕΧΘΡΟΥ ΣΤΟ ΜΟΝΟΠΑΤΙ</h4>
+          <div class="admin-window-frame">
+            <div class="enemy-popup style-01 admin-battle-card">
+              <h4>ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · Moblin</h4>
+              <div class="battle-card-body">
+                <img loading="lazy" decoding="async" src="./images/enemies/moblin.svg" alt="Moblin">
+                <div class="battle-card-info">
+                  <p class="battle-card-role">ΕΧΘΡΟΣ · ΔΥΣΚΟΛΙΑ 2/5</p>
+                  <p class="battle-card-name">Moblin</p>
+                  <p>Πιθανότητα νίκης: <strong>85%</strong></p>
+                  <p>Καρδιές Link: <strong><span class="admin-hearts" aria-label="4 από 5 καρδιές">♥♥♥♥♡</span> 4 / 5</strong></p>
+                  <p>Fairies σε μπουκάλια: <strong>1</strong></p>
+                  <p>Rupees: <strong>🪙 320</strong></p>
+                  <p>Προμήθειες: <strong>Βόμβες 6 · Βέλη 18 · Μαγεία 80/100</strong></p>
+                  <p>Ο Link συνάντησε Moblin στη διαδρομή από Kakariko Village προς Hyrule Castle. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα ή μαγικό όπλο για πλεονέκτημα ή να υποχωρήσει.</p>
+                </div>
+              </div>
+              <div class="travel-encounter-actions">
+                <button type="button" data-admin-demo="battle-attack">ΕΠΙΘΕΣΗ</button>
+                <button type="button" data-admin-demo="battle-bomb">ΧΡΗΣΗ ΒΟΜΒΑΣ</button>
+                <button type="button" data-admin-demo="battle-arrow">ΧΡΗΣΗ ΒΕΛΟΥΣ</button>
+                <button type="button" data-admin-demo="battle-bee">ΑΠΕΛΕΥΘΕΡΩΣΗ ΜΕΛΙΣΣΑΣ</button>
+                <button type="button" data-admin-demo="battle-magic">ΧΡΗΣΗ ΜΑΓΙΚΟΥ ΟΠΛΟΥ</button>
+                <button type="button" data-admin-demo="battle-retreat">ΥΠΟΧΩΡΗΣΗ</button>
+              </div>
+            </div>
+          </div>
+          <p class="admin-window-note">Ακριβώς αυτό βλέπει ο χρήστης στη μάχη: όνομα, φωτογραφία, πιθανότητα νίκης, καρδιές, Fairies, rupees και προμήθειες.</p>
+        </article>
+
+        <article class="admin-window" data-admin-window="boss-battle">
+          <h4 class="admin-window-label">5 · ΜΑΧΗ BOSS · ΠΑΡΑΘΥΡΟ ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</h4>
+          <div class="admin-window-frame">
+            <div class="enemy-popup boss-popup style-01 admin-battle-card">
+              <h4>ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ · Ganon</h4>
+              <div class="battle-card-body">
+                <img loading="lazy" decoding="async" src="./images/bosses/ganon.svg" alt="Ganon">
+                <div class="battle-card-info">
+                  <p class="battle-card-role">ΑΡΧΗΓΟΣ</p>
+                  <p class="battle-card-name">Ganon</p>
+                  <p>Πιθανότητα νίκης: <strong>82%</strong></p>
+                  <p>Καρδιές Link: <strong><span class="admin-hearts" aria-label="7 από 8 καρδιές">♥♥♥♥♥♥♥♡</span> 7 / 8</strong></p>
+                  <p>Fairies σε μπουκάλια: <strong>2</strong></p>
+                  <p>Rupees: <strong>🪙 640</strong></p>
+                  <p>Εξοπλισμός: <strong>Master Sword · Red Shield · Blue Mail · Silver Arrows</strong></p>
+                  <p>Ο Link έφτασε στον Ganon. Επίθεση τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.</p>
+                </div>
+              </div>
+              <div class="travel-encounter-actions">
+                <button type="button" data-admin-demo="boss-attack">ΕΠΙΘΕΣΗ (Έτοιμος!)</button>
+                <button type="button" data-admin-demo="battle-prep">Προετοιμασία / Extra Βήματα</button>
+              </div>
+            </div>
+          </div>
+          <p class="admin-window-note">Το pop-up του αρχηγού με φωτογραφία αριστερά και όλες τις πληροφορίες δεξιά, όπως στην κάρτα μάχης αναφοράς.</p>
+        </article>
+
+        <article class="admin-window" data-admin-window="missions-boss">
+          <h4 class="admin-window-label">6 · ΑΠΟΣΤΟΛΕΣ · ΚΑΡΤΑ ΑΡΧΗΓΟΥ ΚΑΙ ΠΡΟΕΤΟΙΜΑΣΙΑ</h4>
+          <div class="admin-window-frame">
+            <div class="quest-banner"><h2>ΑΠΟΣΤΟΛΕΣ &amp; ΠΡΟΟΔΟΣ</h2></div>
+            <section class="boss-panel">
+              <div class="boss-panel-head">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>
+              <div class="boss-art"><img loading="lazy" decoding="async" src="./images/bosses/armos_knights.svg" alt="Armos Knights"></div>
+              <div class="boss-probability">
+                <div class="boss-probability-value">88%</div>
+                <div class="boss-probability-label">ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ</div>
+                <div class="boss-probability-track"><div class="boss-probability-fill admin-fill-88"></div></div>
+              </div>
+              <div class="boss-details">
+                <div class="boss-stat-row"><span>Καρδιές Link</span><strong><span class="admin-hearts">♥♥♥♥♡</span> 4 / 5</strong></div>
+                <div class="boss-stat-row"><span>Υποστηρικτικά αντικείμενα</span><strong>Bow · Bombs 6</strong></div>
+                <div class="boss-stat-row"><span>Fairies σε μπουκάλια</span><strong>1</strong></div>
+                <div class="boss-stat-row"><span>Rupees</span><strong>🪙 320</strong></div>
+                <div class="boss-prep">
+                  <h3>ΠΡΟΕΤΟΙΜΑΣΙΑ LINK</h3>
+                  <label class="boss-check"><input type="checkbox" data-admin-demo-check="fairy"> Χρήση μίας Fairy σε αυτή τη μάχη (+5%)</label>
+                </div>
+                <div class="boss-action-row">
+                  <button class="boss-action-btn" type="button" data-admin-demo="boss-attack">ΞΕΚΙΝΑ ΤΗ ΜΑΧΗ</button>
+                  <button class="boss-action-btn secondary" type="button" data-admin-demo="battle-prep">ΟΧΙ ΑΚΟΜΗ · ΣΥΝΕΧΙΖΩ ΠΡΟΕΤΟΙΜΑΣΙΑ</button>
+                </div>
+              </div>
+            </section>
+            <details class="mission-chapter is-unlocked" open>
+              <summary><span>ΚΕΦΑΛΑΙΟ 02 · ΤΟ ΠΑΛΑΤΙ ΤΗΣ ΑΝΑΤΟΛΗΣ</span><small>ΞΕΚΛΕΙΔΩΜΕΝΟ · 3/5</small></summary>
+              <div class="mission-chapter-body"><div class="mission-section-list">
+                <details class="mission-section is-complete"><summary><span class="mission-section-heading">Ενότητα 1 · Η είσοδος του παλατιού</span><span class="mission-section-status">✓</span></summary><div class="mission-section-content"><span class="mission-section-foot">ΟΛΟΚΛΗΡΩΘΗΚΕ</span></div></details>
+                <details class="mission-section is-current" open><summary><span class="mission-section-heading">Ενότητα 4 · Το μεγάλο κλειδί</span><span class="mission-section-status">●</span></summary><div class="mission-section-content"><p class="mission-section-story">Ο Link ψάχνει το Big Key στα βάθη του παλατιού.</p><span class="mission-section-foot">ΤΡΕΧΟΥΣΑ ΑΠΟΣΤΟΛΗ</span></div></details>
+              </div></div>
+            </details>
+          </div>
+          <p class="admin-window-note">Στις Αποστολές βλέπει πιθανότητα νίκης με μπάρα, καρδιές, Fairies, rupees, προετοιμασία και πρόοδο κεφαλαίων.</p>
+        </article>
+
+        <article class="admin-window" data-admin-window="daily-bonus">
+          <h4 class="admin-window-label">7 · ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ · BONUS ΚΑΙ ΣΚΟΤΕΙΝΟ ΜΟΝΟΠΑΤΙ</h4>
+          <div class="admin-window-frame">
+            <section class="daily-bonus-panel style-01">
+              <div class="daily-bonus-extra-progress style-01">
+                <div class="daily-bonus-extra-head"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ</strong><span>1.250 / 2.000</span></div>
+                <div class="daily-bonus-extra-track"><span class="admin-fill-62"></span></div>
+              </div>
+              <div class="daily-bonus-milestones">
+                <div class="daily-bonus-milestone style-01 unlocked"><strong>500 βήματα</strong><span>Σκοτεινό μονοπάτι · πάτα για είσοδο</span><small>Μυστικό μονοπάτι</small></div>
+                <div class="daily-bonus-milestone style-01 unlocked"><strong>1.000 βήματα</strong><span>Ξεκλειδωμένο · πάτα ΠΑΡΑΛΑΒΗ</span><small>Χωρητικότητα βομβών +5</small><button type="button" class="daily-bonus-claim-btn" data-admin-demo="bonus-claim">ΠΑΡΑΛΑΒΗ</button></div>
+                <div class="daily-bonus-milestone style-01"><strong>1.500 βήματα</strong><span>Κλειδωμένο</span><small>Χωρητικότητα βελών +5</small></div>
+                <div class="daily-bonus-milestone style-01"><strong>2.000 βήματα</strong><span>Κλειδωμένο</span><small>Φυλαχτό ταξιδιώτη</small></div>
+              </div>
+              <div class="dark-path-offer">
+                <div class="dark-path-copy"><strong>Σκοτεινό μονοπάτι</strong><p>Έφτασες τα 500 επιπλέον βήματα. Μπες όταν θέλεις εσύ.</p></div>
+                <button type="button" data-admin-demo="dark-path">ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ</button>
+              </div>
+            </section>
+          </div>
+          <p class="admin-window-note">Τίποτα δεν δίνεται σιωπηλά: στα 500 μόνο ξεκλειδώνει το μονοπάτι και κάθε bonus παραλαμβάνεται με πάτημα ΠΑΡΑΛΑΒΗ.</p>
+        </article>
+
+        <article class="admin-window" data-admin-window="side-quest">
+          <h4 class="admin-window-label">8 · SIDE QUEST · ΠΡΟΑΙΡΕΤΙΚΗ ΑΠΟΣΤΟΛΗ</h4>
+          <div class="admin-window-frame">
+            <div class="sidequest-current-location">ΤΡΕΧΟΥΣΑ ΠΕΡΙΟΧΗ LINK · Kakariko Village</div>
+            <details class="sidequest-category-frame" open>
+              <summary><span>ΚΕΦΑΛΑΙΟ 03 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ</span><small>1/4</small></summary>
+              <article class="sidequest-card">
+                <div class="sidequest-card-head"><strong>Το μπουκάλι κάτω από τη γέφυρα</strong><span>Γέφυρα νότια του χωριού</span></div>
+                <p>Κάτω από τη γέφυρα κρύβεται ένα μπουκάλι. Ο Link μπορεί να το πάρει πριν συνεχίσει την κύρια ιστορία.</p>
+                <small class="sidequest-cost">ΚΟΣΤΟΣ: ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ</small>
+                <button type="button" data-admin-demo="side-quest">ΕΝΑΡΞΗ SIDE QUEST</button>
+                <small class="sidequest-reward">ΑΝΤΑΜΟΙΒΗ: Μπουκάλι (canonical θέση)</small>
+              </article>
+            </details>
+          </div>
+          <p class="admin-window-note">Κόστος, ανταμοιβή και προαπαιτούμενα φαίνονται πριν ξεκινήσει. Δεν μπλοκάρει την κύρια ιστορία.</p>
+        </article>
+
+        <article class="admin-window" data-admin-window="shop">
+          <h4 class="admin-window-label">9 · ΚΑΤΑΣΤΗΜΑ</h4>
+          <div class="admin-window-frame">
+            <section class="town-services-panel style-01">
+              <div class="town-services-heading"><div><h3>Καταστήματα &amp; προμήθειες</h3><span class="town-services-location">Τοποθεσία Link: Kakariko Village · Φωτεινός Κόσμος</span></div><strong>🪙 <span id="adminDemoRupees">320</span></strong></div>
+              <section class="town-shop-section"><h4>Κατάστημα Kakariko</h4>
+                <div class="town-services-grid">
+                  <article class="town-service-card"><strong>Μπουκάλι</strong><p>Άδειο μπουκάλι για Fairy ή φίλτρο.</p><button type="button" data-admin-demo="shop-buy">100 Rupees · ΑΓΟΡΑ</button></article>
+                  <article class="town-service-card"><strong>Κόκκινο φίλτρο</strong><p>Αναπληρώνει καρδιές στη μάχη.</p><button type="button" data-admin-demo="shop-potion">50 Rupees · ΑΓΟΡΑ</button></article>
+                  <article class="town-service-card"><strong>Βέλη ×10</strong><p>Απαιτείται Bow.</p><button type="button" disabled>20 Rupees · Μη διαθέσιμο</button></article>
+                </div>
+              </section>
+            </section>
+          </div>
+          <p class="admin-window-note">Υπόλοιπο rupees, τιμές και προαπαιτούμενα φαίνονται πριν την αγορά. Γίνεται έλεγχος υπολοίπου.</p>
+        </article>
+
+        <article class="admin-window" data-admin-window="map">
+          <h4 class="admin-window-label">10 · ΧΑΡΤΗΣ · FOG OF WAR ΚΑΙ ΠΡΟΟΔΟΣ</h4>
+          <div class="admin-window-frame">
+            <div class="quest-banner map-position-status">Ο Link βρίσκεται: Kakariko Village</div>
+            <div class="world-travel-heading style-01"><button type="button" class="world-map-toggle style-01" data-admin-demo="map-toggle" aria-pressed="false">Φωτεινός χάρτης</button></div>
+            <div class="map-viewport admin-map-viewport">
+              <img class="world-map-img" id="adminDemoMapImg" loading="lazy" decoding="async" src="./assets/maps/zelda_map_hd.svg" alt="Φωτεινός χάρτης της Hyrule">
+              <div class="admin-fog" aria-hidden="true"></div>
+              <div class="link-marker admin-link-marker" aria-label="Η θέση του Link στον χάρτη"><img class="world-map-link-marker link-marker-sprite" src="./gifs/linkrunningtransparent.gif" alt="" aria-hidden="true" loading="lazy"></div>
+            </div>
+            <section class="campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
+              <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span>84.500 / 360.000</span></div>
+              <div class="campaign-progress-track"><span class="admin-fill-23"></span></div>
+              <div class="campaign-progress-day">
+                <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ</strong><span>3.250 / 5.000</span></div>
+                <div class="campaign-progress-track"><span class="admin-fill-65"></span></div>
+              </div>
+              <div class="campaign-progress-foot"><span>Ημέρες περιπέτειας: 9 / 30</span><span>Βήματα σήμερα: 3.250 · Κεφάλαιο 03</span></div>
+            </section>
+          </div>
+          <p class="admin-window-note">Πραγματικός χάρτης HD. Το fog αποκαλύπτει μόνο μέρη που έχει επισκεφθεί ο Link και ο Link φαίνεται να περπατάει. Ο Dark World μένει κλειδωμένος μέχρι το σωστό ξεκλείδωμα.</p>
+          <button type="button" data-admin-demo="map-fog">ΤΙ ΔΕΙΧΝΕΙ Ο ΧΑΡΤΗΣ;</button>
+        </article>
+
+        <article class="admin-window" data-admin-window="items">
+          <h4 class="admin-window-label">11 · ΑΝΤΙΚΕΙΜΕΝΑ ΚΑΙ ΛΕΠΤΟΜΕΡΕΙΕΣ ΑΝΤΙΚΕΙΜΕΝΟΥ</h4>
+          <div class="admin-window-frame">
+            <div class="quest-banner"><h2>ΑΝΤΙΚΕΙΜΕΝΑ &amp; ΕΞΟΠΛΙΣΜΟΣ</h2></div>
+            <div class="admin-item-grid">
+              <button type="button" class="admin-item-cell" data-admin-demo="items"><img loading="lazy" src="./images/items/master-sword.svg" alt="Master Sword"><span>Master Sword</span></button>
+              <button type="button" class="admin-item-cell" data-admin-demo="items"><img loading="lazy" src="./images/items/hookshot.svg" alt="Hookshot"><span>Hookshot</span></button>
+              <button type="button" class="admin-item-cell" data-admin-demo="items"><img loading="lazy" src="./images/items/magic-hammer.svg" alt="Magic Hammer"><span>Magic Hammer</span></button>
+              <button type="button" class="admin-item-cell" data-admin-demo="items"><img loading="lazy" src="./images/items/moon-pearl.svg" alt="Moon Pearl"><span>Moon Pearl</span></button>
+              <button type="button" class="admin-item-cell is-locked" data-admin-demo="item-locked"><img loading="lazy" src="./images/items/zoras-flippers.svg" alt="Flippers"><span>🔒 Flippers</span></button>
+              <button type="button" class="admin-item-cell" data-admin-demo="items"><img loading="lazy" src="./images/items/bottle.svg" alt="Μπουκάλι"><span>Μπουκάλι ×2</span></button>
+            </div>
+            <section class="item-detail-panel admin-item-detail">
+              <h3 class="item-detail-heading">Master Sword</h3>
+              <div class="item-detail-layout">
+                <div class="item-detail-art"><img loading="lazy" src="./images/items/master-sword.svg" alt="Master Sword"></div>
+                <div class="item-detail-copy">
+                  <p>Το θρυλικό σπαθί που νικά το κακό. Βοηθά πραγματικά στις μάχες.</p>
+                  <div class="item-detail-meta">Τοποθεσία: Lost Woods · Απαιτούνται τα τρία Pendants</div>
+                  <span class="item-detail-state">ΞΕΚΛΕΙΔΩΜΕΝΟ · <span class="admin-hearts">♥♥♥♥♡</span> 4/5 · 🪙 320</span>
+                </div>
+              </div>
+            </section>
+          </div>
+          <p class="admin-window-note">Κάθε αντικείμενο έχει καθαρή εικόνα, χρήση, τοποθεσία και κατάσταση. Κανένα δεν δίνεται πριν την ώρα του.</p>
+        </article>
+
+        <article class="admin-window" data-admin-window="settings">
+          <h4 class="admin-window-label">12 · ΡΥΘΜΙΣΕΙΣ · ΛΟΓΑΡΙΑΣΜΟΣ, ΑΝΤΙΓΡΑΦΟ, ΑΝΑΓΝΩΣΗ</h4>
+          <div class="admin-window-frame">
+            <div class="quest-banner"><h2>ΡΥΘΜΙΣΕΙΣ &amp; ΔΙΑΔΡΟΜΕΣ</h2></div>
+            <section class="zelda-account-panel">
+              <div class="zelda-account-heading"><span class="zelda-account-emblem" aria-hidden="true">♟</span><div><h3>ΛΟΓΑΡΙΑΣΜΟΣ ΠΑΙΚΤΗ</h3><span class="zelda-account-kicker">ΤΑΥΤΟΤΗΤΑ · ΑΠΟΘΗΚΕΥΣΗ · ΣΥΓΧΡΟΝΙΣΜΟΣ</span></div></div>
+              <p class="zelda-account-status">Συνδεδεμένος ως Link · Κεφάλαιο 03 · Βήματα σήμερα 3.250 / 5.000</p>
+              <div class="account-entry-actions">
+                <button type="button" class="account-action-primary" data-admin-demo="settings"><span>✧</span><span><strong>ΝΕΟΣ ΠΑΙΚΤΗΣ</strong><small>Δημιουργία δωρεάν λογαριασμού</small></span><b>›</b></button>
+                <button type="button" class="account-action-secondary" data-admin-demo="settings"><span>♜</span><span><strong>ΕΧΩ ΛΟΓΑΡΙΑΣΜΟ</strong><small>Συνέχεια της περιπέτειάς μου</small></span><b>›</b></button>
+              </div>
+            </section>
+            <section class="reader-settings-panel">
+              <div class="reader-settings-heading"><div><h3>ΑΝΤΙΓΡΑΦΟ ΠΡΟΟΔΟΥ</h3><p>Εξαγωγή και εισαγωγή της προόδου σου σε αρχείο ή κείμενο. Τα στοιχεία σύνδεσης δεν περιλαμβάνονται.</p></div></div>
+              <div class="zelda-account-actions-active">
+                <button type="button" class="demo-btn" data-admin-demo="save-export">ΕΞΑΓΩΓΗ ΠΡΟΟΔΟΥ</button>
+                <button type="button" class="demo-btn" data-admin-demo="save-import">ΕΙΣΑΓΩΓΗ ΠΡΟΟΔΟΥ</button>
+              </div>
+              <label>Κείμενο αντιγράφου προόδου</label>
+              <textarea rows="3" readonly placeholder="Εδώ εμφανίζεται η εξαγωγή ή επικόλλησε αντίγραφο για εισαγωγή"></textarea>
+            </section>
+            <section class="reader-settings-panel">
+              <div class="reader-settings-heading"><div><h3>ΕΜΦΑΝΙΣΗ &amp; ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ</h3><p>Διάλεξε πώς θέλεις να διαβάζεις. Η αλλαγή φαίνεται αμέσως.</p></div><span class="reader-live-indicator">LIVE</span></div>
+              <div class="reader-preview-wrap"><article class="reader-preview-page"><h4>Μια νύχτα στο Hyrule</h4><p class="reader-preview-content">Η βροχή χτυπούσε απαλά τη στέγη του μικρού σπιτιού, όταν ο Link άνοιξε τα μάτια του.</p></article></div>
+            </section>
+            <footer class="zt-style-lab-note">Προσωπική, μη εμπορική χρήση για μικρή ομάδα 5-8 ατόμων.</footer>
+          </div>
+          <p class="admin-window-note">Λογαριασμός, αντίγραφο προόδου και εμφάνιση ανάγνωσης με live preview. Το κουμπί ΑΔΜΙΝ είναι τέρμα κάτω από όλα αυτά.</p>
+        </article>
+
+        <article class="admin-window" data-admin-window="popups">
+          <h4 class="admin-window-label">13 · POP-UP ΠΑΡΑΘΥΡΑ ΠΟΥ ΒΛΕΠΕΙ Ο ΧΡΗΣΤΗΣ</h4>
+          <div class="admin-window-frame">
+            <section class="sidequest-reminder-card admin-popup-card">
+              <div class="sidequest-reminder-content">
+                <span class="sidequest-reminder-eyebrow">ΜΙΑ ΣΥΜΒΟΥΛΗ ΑΠΟ ΤΗ NAVI</span>
+                <h2>Ανακάλυψε όσα κρύβει η Hyrule</h2>
+                <p>Κάποιες παράπλευρες αποστολές μπορούν να σου προσφέρουν χρήσιμα αντικείμενα και αναβαθμίσεις.</p>
+                <p class="sidequest-reminder-note">Δεν είναι υποχρεωτικό να τις ολοκληρώσεις όλες. Η κύρια ιστορία σε περιμένει όποτε θελήσεις.</p>
+                <div class="sidequest-reminder-actions">
+                  <button type="button" class="sidequest-reminder-primary" data-admin-demo="side-quest">ΠΡΟΒΟΛΗ ΑΠΟΣΤΟΛΩΝ</button>
+                  <button type="button" class="sidequest-reminder-secondary" data-admin-demo="popup-later">ΙΣΩΣ ΑΡΓΟΤΕΡΑ</button>
+                </div>
+              </div>
+            </section>
+            <section class="zt-action-confirm-card admin-popup-card">
+              <h3>ΕΠΙΒΕΒΑΙΩΣΗ ΕΝΕΡΓΕΙΑΣ</h3>
+              <p>Θέλεις σίγουρα να συνεχίσεις; Η πρόοδός σου κρατιέται πρώτα σε αντίγραφο.</p>
+              <div class="zt-action-confirm-actions">
+                <button type="button" data-admin-demo="choice-cancel">ΑΚΥΡΩΣΗ</button>
+                <button type="button" class="primary" data-admin-demo="choice-yes">ΝΑΙ</button>
+              </div>
+            </section>
+          </div>
+          <p class="admin-window-note">Υπενθυμίσεις και επιβεβαιώσεις βγαίνουν σε pop-up. Το κλείσιμο δεν χάνει ποτέ πρόοδο.</p>
+        </article>
+
+        <article class="admin-window" data-admin-window="navigation">
+          <h4 class="admin-window-label">14 · ΚΑΤΩ ΚΟΥΜΠΙΑ ΠΛΟΗΓΗΣΗΣ</h4>
+          <div class="admin-window-frame">
+            <nav class="bottom-nav admin-bottom-nav" aria-label="Επίδειξη πλοήγησης">
+              <button type="button" class="nav-btn active" data-admin-demo="nav"><span>ΧΡΟΝΙΚΟ</span></button>
+              <button type="button" class="nav-btn" data-admin-demo="nav"><span>ΧΑΡΤΗΣ</span></button>
+              <button type="button" class="nav-btn" data-admin-demo="nav"><span>ΑΝΤΙΚΕΙΜΕΝΑ</span></button>
+              <button type="button" class="nav-btn" data-admin-demo="nav"><span>ΑΠΟΣΤΟΛΕΣ</span></button>
+              <button type="button" class="nav-btn" data-admin-demo="nav"><span>ΡΥΘΜΙΣΕΙΣ</span></button>
+            </nav>
+          </div>
+          <p class="admin-window-note">Πέντε σταθερές ενότητες, πάντα με αυτή τη σειρά: Χρονικό, Χάρτης, Αντικείμενα, Αποστολές, Ρυθμίσεις.</p>
+        </article>
       </section>
     </div>
   </main>
@@ -552,19 +879,19 @@
 </div>
 
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
-<script src="./js/core/activity-steps.js?v=20261213-admin-demo"></script>
-<script src="./js/core/story-engine.js?v=20261213-admin-demo"></script>
-<script src="./js/account/account-sync.js?v=20261213-admin-demo"></script>
-<script src="./js/core/game-state.js?v=20261213-admin-demo"></script>
-<script src="./js/inventory/quests-inventory.js?v=20261213-admin-demo"></script>
-<script src="./js/inventory/equipment-system.js?v=20261213-admin-demo"></script>
-<script src="./js/features/daily-bonus.js?v=20261213-admin-demo"></script>
-<script src="./js/world/town-services.js?v=20261213-admin-demo"></script>
-<script src="./js/world/world-travel.js?v=20261213-admin-demo"></script>
-<script src="./js/world/world-map-nodes.js?v=20261213-admin-demo"></script>
+<script src="./js/core/activity-steps.js?v=20261213-admin-exact"></script>
+<script src="./js/core/story-engine.js?v=20261213-admin-exact"></script>
+<script src="./js/account/account-sync.js?v=20261213-admin-exact"></script>
+<script src="./js/core/game-state.js?v=20261213-admin-exact"></script>
+<script src="./js/inventory/quests-inventory.js?v=20261213-admin-exact"></script>
+<script src="./js/inventory/equipment-system.js?v=20261213-admin-exact"></script>
+<script src="./js/features/daily-bonus.js?v=20261213-admin-exact"></script>
+<script src="./js/world/town-services.js?v=20261213-admin-exact"></script>
+<script src="./js/world/world-travel.js?v=20261213-admin-exact"></script>
+<script src="./js/world/world-map-nodes.js?v=20261213-admin-exact"></script>
 
-<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-admin-demo"></script>
-<script src="./js/account/account-dialogs.js?v=20261213-admin-demo"></script>
+<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-admin-exact"></script>
+<script src="./js/account/account-dialogs.js?v=20261213-admin-exact"></script>
 
 <div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
   <section class="item-detail-panel">
@@ -576,9 +903,9 @@
     </div>
   </section>
 </div>
-<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-admin-demo"></script>
-<script src="./js/features/sidequest-reminders.js?v=20261213-admin-demo"></script>
-<script src="./js/interface/style-preview.js?v=20261213-admin-demo"></script>
+<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-admin-exact"></script>
+<script src="./js/features/sidequest-reminders.js?v=20261213-admin-exact"></script>
+<script src="./js/interface/style-preview.js?v=20261213-admin-exact"></script>
 
   <dialog class="enemy-popup boss-popup style-01" id="bossEncounterPopup" aria-labelledby="bossPopupTitle">
     <button type="button" class="enemy-popup-close" id="bossPopupCloseBtn" aria-label="Κλείσιμο, προετοιμασία">×</button>
@@ -591,6 +918,8 @@
         <p>Πιθανότητα νίκης: <strong id="bossPopupChance"></strong></p>
         <p>Καρδιές Link: <strong id="bossPopupHearts"></strong></p>
         <p>Fairies σε μπουκάλια: <strong id="bossPopupFairies"></strong></p>
+        <p>Rupees: <strong id="bossPopupRupees"></strong></p>
+        <p>Εξοπλισμός: <strong id="bossPopupItems"></strong></p>
         <p id="bossPopupText"></p>
       </div>
     </div>

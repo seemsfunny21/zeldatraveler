@@ -98,6 +98,20 @@
    if(pending){
     el.travelEncounterTitle.textContent="ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
     if(el.travelEncounterImage){const enemyImage=(config?.enemies||[]).find(enemy=>enemy.id===pending.id)?.image||("images/enemies/"+pending.id+".svg");el.travelEncounterImage.hidden=false;el.travelEncounterImage.alt=pending.name;el.travelEncounterImage.onerror=()=>{el.travelEncounterImage.hidden=true;};el.travelEncounterImage.src="./"+enemyImage.replace(/^\.\//,"");}
+    const setText=(id,value)=>{const n=document.getElementById(id);if(n)n.textContent=value;};
+    let demoChance=Number(config.combat.base_win_percent)||65;
+    demoChance+=(Number(battleState.hearts||0)-pending.difficulty)*Number(config.combat.heart_advantage_points||5);
+    if(unlockedItemNames.has("Master Sword")||unlockedItemNames.has("Tempered Sword")||unlockedItemNames.has("Golden Sword")||unlockedItemNames.has("sword_upgrade"))demoChance+=Number(config.combat.sword_bonus)||10;
+    if(unlockedItemNames.has("Fighter's Shield")||unlockedItemNames.has("Red Shield")||unlockedItemNames.has("Mirror Shield"))demoChance+=Number(config.combat.shield_bonus)||5;
+    if(unlockedItemNames.has("Bow"))demoChance+=Number(config.combat.bow_bonus)||5;
+    demoChance=Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(demoChance)));
+    const heartIcons="♥".repeat(Math.max(0,Math.min(20,Number(battleState.hearts)||0)))+"♡".repeat(Math.max(0,Math.min(20,(Number(battleState.maxHearts)||0)-(Number(battleState.hearts)||0))));
+    setText("travelEncounterName",pending.name);
+    setText("travelEncounterChance",demoChance+"%");
+    setText("travelEncounterHearts",heartIcons+" "+Number(battleState.hearts||0)+" / "+Number(battleState.maxHearts||0));
+    setText("travelEncounterFairies",String(Number(battleState.fairies||0)));
+    setText("travelEncounterRupees","🪙 "+Number(battleState.rupees||0));
+    setText("travelEncounterSupplies","Βόμβες "+Number(battleState.bombs||0)+" · Βέλη "+Number(battleState.arrows||0)+" · Μαγεία "+Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100));
     el.travelEncounterText.textContent="Ο Link συνάντησε "+pending.name+" στη διαδρομή από "+pending.origin+" προς "+pending.destination+". Δυσκολία "+pending.difficulty+"/5. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα τη σπάνια Golden Bee ή μαγικό όπλο για πλεονέκτημα ή να υποχωρήσει.";
     el.travelBombBtn.disabled=Number(battleState.bombs||0)<1;
     el.travelArrowBtn.disabled=Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow");

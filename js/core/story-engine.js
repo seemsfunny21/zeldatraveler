@@ -548,8 +548,10 @@
       pimg.src=boss.image.replace("../","./");
       document.getElementById("bossPopupName").textContent=boss.name;
       document.getElementById("bossPopupChance").textContent=chance+"%";
-      document.getElementById("bossPopupHearts").textContent=battleState.hearts+" / "+boss.heart_target;
+      document.getElementById("bossPopupHearts").textContent="♥".repeat(Math.max(0,Math.min(20,Number(battleState.hearts)||0)))+"♡".repeat(Math.max(0,Math.min(20,(Number(battleState.maxHearts)||0)-(Number(battleState.hearts)||0))))+" "+battleState.hearts+" / "+boss.heart_target;
       document.getElementById("bossPopupFairies").textContent=battleState.fairies;
+      document.getElementById("bossPopupRupees").textContent="🪙 "+Number(battleState.rupees||0);
+      document.getElementById("bossPopupItems").textContent=(boss.helpful_items||[]).filter(item=>hasUnlockedItem(item.id)).map(item=>item.name).join(" · ")||"Βασικός εξοπλισμός";
       document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Επίθεση τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
       try{popup.showModal();}catch(e){}
     }

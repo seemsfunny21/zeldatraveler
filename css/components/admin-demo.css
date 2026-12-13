@@ -11,3 +11,26 @@
 .admin-demo-card button:active{transform:scale(.98)}
 .admin-demo-result{min-height:3em;padding:12px;border:1px dashed #c9a227;border-radius:10px;background:#08170e}
 @media (max-width:520px){.admin-demo-grid{grid-template-columns:1fr}}
+/* Ακριβή παράθυρα χρήστη με δεδομένα παραδείγματος */
+.admin-window{margin:18px 0;padding:14px;border:1px solid #8a6d1f;border-radius:12px;background:#0e2417}
+.admin-window-label{margin:0 0 10px;color:#ffd859;letter-spacing:.06em;font-size:15px}
+.admin-window-frame{border:2px solid #c9a227;border-radius:12px;padding:12px;background:#122e1e;overflow:hidden}
+.admin-window-note{margin:10px 0 0;color:#e8d9ae;font-size:14px}
+.admin-window>button{display:block;width:100%;margin:10px 0 0;padding:10px;border:1px solid #c9a227;border-radius:8px;background:#1b4029;color:#fff3cf;font-weight:700;cursor:pointer}
+.admin-intro-frame{text-align:center;background:#17100a}
+.admin-intro-frame .zt-boot-track{position:relative;height:64px;margin:10px 0}
+.admin-hearts{color:#ff5a6e;letter-spacing:.08em}
+.admin-battle-card{position:static;max-width:none}
+.admin-map-viewport{position:relative}
+.admin-fog{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 38% 62%,transparent 0 18%,rgba(4,12,7,.88) 42%)}
+.admin-link-marker{left:38%;top:62%}
+.admin-item-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin:12px 0}
+.admin-item-cell{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border:1px solid #8a6d1f;border-radius:10px;background:#0b1f14;color:#fff3cf;font-weight:700;cursor:pointer}
+.admin-item-cell img{width:64px;height:64px;object-fit:contain}
+.admin-item-cell.is-locked{opacity:.55;filter:grayscale(.6)}
+.admin-item-detail{margin-top:12px}
+.admin-popup-card{margin:12px 0}
+.admin-bottom-nav{display:flex;gap:6px}
+.admin-bottom-nav .nav-btn{flex:1}
+@media (max-width:520px){.admin-window{padding:10px}.admin-window-frame{padding:8px}}
+.admin-fill-88{width:88%}.admin-fill-62{width:62%}.admin-fill-23{width:23%}.admin-fill-65{width:65%}
