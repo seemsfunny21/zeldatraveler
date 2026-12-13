@@ -1111,14 +1111,13 @@ test('all story side-quest choices use explicit locations, rewards and item prer
   assert.doesNotMatch(story,/choiceText\.includes\("μπότες του πήγασου"\)/);
 });
 
-test('story choices require explicit confirmation before committing',()=>{
+test('story choices commit in one tap and reject stale pending options',()=>{
   const story=read('js/core/story-engine.js');
-  assert.match(story,/storyChoiceConfirmText/);
-  assert.match(story,/storyChoiceDialog\.hidden=false/);
-  assert.match(story,/storyChoiceConfirmYes/);
+  assert.match(story,/pendingStoryChoice=\{sceneId,choiceId,selectedScene,selectedOption\};\s*commitStoryChoice\(\);/);
   assert.match(story,/if\(!liveScene\|\|!liveChoice\)\{closeStoryChoiceDialog\(\);return;\}/);
-  assert.doesNotMatch(story,/pendingStoryChoice=\{sceneId,choiceId,selectedScene,selectedOption\};\s*commitStoryChoice\(\);/);
+  assert.doesNotMatch(story,/storyChoiceDialog\.hidden=false/);
 });
+
 
 test('side-quest prerequisites support bottles, missing items and region-locked checklist targets',()=>{
   const quests=read('js/inventory/quests-inventory.js');
