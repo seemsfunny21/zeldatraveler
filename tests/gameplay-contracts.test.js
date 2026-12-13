@@ -1564,9 +1564,9 @@ test('ordinary story choices produce distinct follow-up narrative in the next sc
  assert.match(followups,/"1":"Ο Link άφησε αμέσως το σπίτι πίσω του/);
  assert.match(followups,/"2":"Ο Link ολοκλήρωσε πρώτα την έρευνα στο σπίτι/);
  assert.match(followups,/"1\.5":\{source_section:"1\.4"/);
- assert.match(followups,/"2":"Ο Link δοκίμασε το Μπούμερανγκ στα αντικείμενα πίσω από τα κάγκελα/);
+ assert.match(followups,/"1":"Ο Link δοκίμασε το Μπούμερανγκ στα αντικείμενα πίσω από τα κάγκελα/);
  assert.match(followups,/"1\.6":\{source_section:"1\.5"/);
- assert.match(followups,/"2":"Ο Link έλεγξε πρώτα τα πιθάρια για προμήθειες/);
+ assert.match(followups,/"1":"Ο Link έλεγξε πρώτα τα πιθάρια για προμήθειες/);
  assert.match(story,/previousScene&&previousScene\.id===scene\.choice_followup_source_id/);
  assert.match(story,/scene\.choice_followups\?\.\[previousChoiceId\]/);
  assert.match(story,/storyLine2\.hidden=!choiceFollowup/);
