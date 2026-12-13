@@ -1007,6 +1007,13 @@ test('the three late-game Big Keys and four missing permanent items have acquisi
   assert.match(quests, /"flute":\["flute_obtained"\]/);
 });
 
+test('story parser keeps chapter mission context available for chapter-level rewards',()=>{
+  const story=read('js/core/story-engine.js');
+  assert.match(story,/const chapterQuest=QUESTS\.find\(item=>Number\(item\.chapter\)===chapter\);\s*const scenes=group\.map/);
+  assert.doesNotMatch(story,/const scenes=group\.map\([\s\S]*?const chapterQuest=QUESTS\.find/);
+  assert.match(story,/if\(chapter===8&&chapterQuest\)/);
+});
+
 test('side-quest story choices create linked optional missions and wait for their completion', () => {
   const story = read('js/core/story-engine.js');
   const quests = read('js/inventory/quests-inventory.js');
