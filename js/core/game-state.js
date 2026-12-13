@@ -267,8 +267,6 @@
         isFreeRoam: !!travel.isFreeRoam,
         location: allowedTravelLocations.includes(travel.location) ? travel.location : "",
         route: travel.route && typeof travel.route === "object" && !Array.isArray(travel.route) && travel.route.from !== travel.route.to && allowedTravelLocations.includes(travel.route.to) && allowedTravelLocations.includes(travel.route.from)
-          ? {from:travel.route.from,to:travel.route.to,required:Math.max(1,Math.min(20000,Math.floor(Number.isFinite(Number(travel.route.required))?Number(travel.route.required):2000))),progress:Math.max(0,Math.min(20000,Math.floor(Number.isFinite(Number(travel.route.progress))?Number(travel.route.progress):0))),startedDate:/^\d{4}-\d{2}-\d{2}$/.test(String(travel.route.startedDate||""))?String(travel.route.startedDate):""}
-          : null,
           ? {from:travel.route.from,to:travel.route.to,required:Math.max(1,Math.min(20000,Math.floor(Number(travel.route.required)||2000))),progress:Math.max(0,Math.min(20000,Math.floor(Number(travel.route.progress)||0))),startedDate:/^\d{4}-\d{2}-\d{2}$/.test(String(travel.route.startedDate||""))?String(travel.route.startedDate):""}
           : null,
         lastProcessedByDate: travel.lastProcessedByDate && typeof travel.lastProcessedByDate === "object" && !Array.isArray(travel.lastProcessedByDate) ? Object.fromEntries(Object.entries(travel.lastProcessedByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))&&Number(value)>=0).map(([date,value])=>[date,Math.min(1000000,Math.floor(Number(value)))])) : {},
