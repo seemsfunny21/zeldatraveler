@@ -966,3 +966,11 @@ test('reader formatting buttons map their data attributes to the correct prefere
   assert.match(css,/\.reader-underline #tab-chronicle/);
   assert.match(css,/\.reader-bold #tab-settings \.reader-preview-page/);
 });
+
+
+test('reader bold formatting is enabled by default and reset', () => {
+  const account=read('js/account/account-sync.js');
+  assert.match(account,/const DEFAULTS = \{[\s\S]*?bold: true,/);
+  assert.match(account,/controls\[key\]\.checked = DEFAULTS\[key\]/);
+  assert.match(account,/applyPreferences\(DEFAULTS\)/);
+});
