@@ -698,7 +698,7 @@
       "4.1:2":{location:"Death Mountain",rewards:["Magic Mirror"]},
       "5.1:2":{location:"Haunted Grove",rewards:["Shovel","Flute"]},
       "5.4:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
-      "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],rewards:[]},
+      "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:[]},
       "7.1:2":{location:"Dark World",rewards:["Quake Medallion"]},
       "8.1:2":{location:"Great Swamp",rewards:[]},
       "9.1:2":{location:"Skull Woods",rewards:[]},
