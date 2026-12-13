@@ -221,7 +221,7 @@
     const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
     const travelRequired=Number(travel.required??plan.required??0);
     const travelRemaining=Math.max(0,travelRequired-Number(travel.progress||0));
-    const requirementsMet=sideQuestRequirementsMet(item);
+    const requirementsMet=sideQuestRequirementsMet(item)&&sideQuestChapterAvailable(type,id);
     if(checked)return '<span class="side-quest-state">✓ ΟΛΟΚΛΗΡΩΘΗΚΕ</span>';
     if(active&&progress>=target&&travelRemaining===0)return '<button type="button" class="side-quest-action complete" data-sidequest-complete="1">ΟΛΟΚΛΗΡΩΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ · '+progress.toLocaleString("el-GR")+' / '+target.toLocaleString("el-GR")+'</button>';
     let label;
@@ -302,10 +302,13 @@
       if(found) unlockedItemNames.add(found.id);
       if(QUESTS.some(quest=>(quest.major_items||[]).some(item=>String(item).toLocaleLowerCase("en")===lower))) unlockedItemNames.add(reward);
       if(lower.includes("big key")) unlockedItemNames.add(reward);
+      const itemEvents={"pegasus boots":["pegasus_boots_obtained"],"zora's flippers":["zora_flippers_obtained"],"shovel":["shovel_obtained"],"flute":["flute_obtained"],"ice palace big key":["ice_palace_big_key_obtained"],"turtle rock big key":["turtle_rock_big_key_obtained"],"ganon's tower big key":["ganons_tower_big_key_obtained"]};
+      (itemEvents[lower]||[]).forEach(eventId=>completedStoryEvents.add(eventId));
       if(lower==="silver arrows"){unlockedItemNames.add("silver_arrows");unlockedItemNames.add("Silver Arrows");}
       if(["master sword","tempered sword","golden sword"].includes(lower)){unlockedItemNames.add(reward);unlockedItemNames.add("sword_upgrade");}
     }
     localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     window.ZeldaDailyBonus?.refreshPendingRewards?.();
     battleState.hearts=Math.max(1,Math.min(20,Number(battleState.hearts)||3));
     battleState.heartPieces=Math.max(0,Math.min(3,Number(battleState.heartPieces)||0));
