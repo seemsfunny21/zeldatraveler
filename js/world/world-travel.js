@@ -41,7 +41,7 @@
    const cards=group.items.map(name=>{
     const unlocked=destinationUnlocked(name),active=selected===name,here=location===name;
     const rule=config.world_location_unlocks?.[name]||{};
-    const gate=rule.completedChapter?"Μετά το κεφάλαιο "+String(rule.completedChapter).padStart(2,"0"):"Κεφάλαιο "+String(rule.chapter||1).padStart(2,"0");
+    const gate=rule.requiresEvent?"Απαιτείται γεγονός ιστορίας":rule.completedChapter?"Μετά το κεφάλαιο "+String(rule.completedChapter).padStart(2,"0"):"Κεφάλαιο "+String(rule.chapter||1).padStart(2,"0");
     const status=!unlocked?"🔒 "+gate:here?"ΤΡΕΧΟΥΣΑ ΤΟΠΟΘΕΣΙΑ":active?"ΕΠΙΛΕΓΜΕΝΗ":"ΔΙΑΘΕΣΙΜΗ";
     return '<button type="button" class="world-destination-card'+(active?' is-selected':'')+(here?' is-current':'')+'" data-world-destination="'+escapeText(name)+'" aria-pressed="'+(active?'true':'false')+'" '+(!unlocked||!!route||!!pending||!!recovery?'disabled':'')+'><strong>'+escapeText(name)+'</strong><span>'+status+'</span></button>';
    }).join("");
@@ -287,5 +287,5 @@
   document.querySelector('.nav-btn[data-tab="map"]')?.click();
   return true;
  }
- window.ZeldaWorldTravel={updateFromRows,isLocationUnlocked(location){const requested=String(location||"").toLocaleLowerCase("el-GR").replace(/[^\\p{L}\\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\\p{L}\\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),render};
+ window.ZeldaWorldTravel={updateFromRows,isLocationUnlocked(location){const requested=String(location||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),render};
 })();
