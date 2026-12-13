@@ -253,7 +253,20 @@ try {
   await page.locator('#mapTravelConfirmation [data-map-location-choice]:not(:disabled)').first().click();
   assert.equal(await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').isDisabled(), false, 'a location action must be selected before moving');
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Hyrule Castle');
+  try {
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Hyrule Castle', { timeout: 10000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      currentAdventureLocation: typeof currentAdventureLocation === 'undefined' ? 'undefined' : currentAdventureLocation,
+      storedCurrentLocation: localStorage.getItem('zeldaTravelerCurrentLocation'),
+      worldTravelState: JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'),
+      selectedDestination: document.getElementById('worldTravelDestination')?.value || '',
+      destinationUnlocked: window.ZeldaWorldTravel?.isLocationUnlocked?.('Hyrule Castle'),
+      dialog: (() => { const node=document.getElementById('mapTravelConfirmation'); return node ? {open:node.open,destination:node.dataset.destination,selectionType:node.dataset.selectionType,selectionId:node.dataset.selectionId} : null; })(),
+      description: document.getElementById('worldTravelDescription')?.textContent || ''
+    }));
+    throw new Error('Hyrule Castle route did not start. Runtime: ' + JSON.stringify(diagnostic) + '; pageErrors: ' + JSON.stringify(pageErrors) + '; consoleErrors: ' + JSON.stringify(consoleErrors) + '; original: ' + error.message);
+  }
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
