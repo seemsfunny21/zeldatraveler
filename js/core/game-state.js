@@ -73,6 +73,7 @@
   }
   function hasZeldaStoryEvent(eventId) {
     if (!eventId || completedStoryEvents.has(eventId)) return true;
+    if (eventId === "agahnim_first_defeated" && (battleState.defeatedBosses || []).includes("agahnim_1")) return true;
     if (eventId === "zelda_delivered_to_sanctuary" && completedChapters.has(1)) return true;
     const missionId = storyEventMissionMap[eventId];
     if (missionId && completedMissionSteps.has(missionId)) return true;
