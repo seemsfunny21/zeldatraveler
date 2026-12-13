@@ -134,7 +134,7 @@
     for(const unlocked of unlockedItemNames)if(tokens.has(inventoryNormalize(unlocked)))return true;
     return item.tokens.some(token=>hasUnlockedItem(token));
   }
-  function inventoryAssetUrl(item){return "./assets/"+item.asset;}
+  function inventoryAssetUrl(item){return "./assets/items/"+item.asset;}
   function inventoryDetailKey(item){
     if(item.id==="Fighter's Sword"){
       for(const key of ["Golden Sword","Tempered Sword","Master Sword"])if(unlockedItemNames.has(key))return key;

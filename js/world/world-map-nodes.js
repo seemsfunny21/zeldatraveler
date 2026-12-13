@@ -20,7 +20,7 @@
   const img=image();
   if(!img)return;
   const dark=world==="dark";
-  img.src=dark?"./images/darkmap.jpg":"./assets/zelda_map.jpg";
+  img.src=dark?"./images/darkmap.jpg":"./assets/maps/zelda_map.jpg";
   img.dataset.world=dark?"dark":"light";
   img.alt=dark?"Σκοτεινός χάρτης της Hyrule":"Φωτεινός χάρτης της Hyrule";
   syncMapToggle();
