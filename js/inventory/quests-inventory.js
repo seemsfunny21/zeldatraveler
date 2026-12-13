@@ -77,7 +77,7 @@
 
   // Canonical 44-slot inventory. The same PNG is used in the board and the item list.
   const inventoryArtSlots=[
-    {id:"Bow",label:"Bow",asset:"01_bow.png",x:21,y:22,w:37,h:42,tokens:["Bow"]},
+    {id:"Bow",label:"Bow",asset:"01_bow.png",x:21,y:22,w:37,h:42,tokens:["Bow","Silver Arrows"]},
     {id:"Boomerang",label:"Boomerang",asset:"02_boomerang.png",x:79,y:18,w:37,h:42,tokens:["Boomerang","Magical Boomerang"]},
     {id:"Hookshot",label:"Hookshot",asset:"03_hookshot.png",x:137,y:18,w:37,h:42,tokens:["Hookshot"]},
     {id:"Bombs",label:"Bombs",asset:"04_bombs.png",x:195,y:18,w:37,h:42,tokens:["Bombs"]},
@@ -143,6 +143,7 @@
       for(const key of ["Mirror Shield","Red Shield"])if(unlockedItemNames.has(key))return key;
     }
     if(item.id==="Boomerang"&&unlockedItemNames.has("Magical Boomerang"))return "Magical Boomerang";
+    if(item.id==="Bow"&&unlockedItemNames.has("Silver Arrows"))return "Silver Arrows";
     if(item.id==="Power Glove"&&unlockedItemNames.has("Titan's Mitt"))return "Titan's Mitt";
     if(item.id==="Blue Mail"&&unlockedItemNames.has("Red Mail"))return "Red Mail";
     return item.detailKey||item.id;
