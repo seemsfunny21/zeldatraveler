@@ -1005,7 +1005,8 @@ test('chapter-end choices appear after the boss or step gate and then complete t
   assert.equal(ctx.api.complete(state),false,'The chapter waits for the selected choice');
   state.choiceMade=true;
   assert.equal(ctx.api.complete(state),true);
-  assert.equal(ctx.api.choose({...state,alreadyAdvancedToday:true}),false);
+  assert.equal(ctx.api.choose({...state,alreadyAdvancedToday:true}),true,'A terminal choice does not consume another story advance');
+  assert.equal(ctx.api.choose({...state,isChapterEndScene:false,alreadyAdvancedToday:true}),false,'Non-terminal scenes still obey the daily limit');
 });
 
 test('side-quest choices create a pending detour only when their matching quest is unlocked', () => {
