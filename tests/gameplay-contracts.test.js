@@ -1058,5 +1058,10 @@ test('required progression items are obtained through their intended optional br
   assert.match(story, /story_sidequest_zora_flippers/);
   assert.match(story, /if\(chapter===8&&chapterQuest\)\{[\s\S]*?story_sidequest_zora_flippers/);
   assert.match(story, /choiceText\.includes\("ασημένια βέλη"\)\?\["Silver Arrows"\][\s\S]*?choiceText\.includes\("super bomb"\)\?\["Super Bomb"\]/);
-  assert.match(quests, /"magic mirror":\["old_man_route_completed"\]/);
+  assert.match(quests, /"magic mirror":\["magic_mirror_obtained","old_man_route_completed"\]/);
+  assert.match(quests, /typeof window\.ZeldaWorldTravel\?\.isLocationUnlocked!=="function"\|\|!window\.ZeldaWorldTravel\.isLocationUnlocked\(location\)/);
+  assert.match(quests, /const pendingStoryScene=STORY_SCENES\.find\(scene=>isMatchingPendingSideQuest/);
+  assert.match(quests, /activeQuestIndex=returnQuestIndex/);
+  assert.match(quests, /Number\(travelState\.progress\|\|0\)<Number\(travelState\.required\?\?plan\.required\?\?0\)/);
+  assert.match(quests, /locked:!sideQuestRequirementsMet\(item\)\|\|!sideQuestChapterAvailable\("mission",String\(item\.id\)\)/);
 });
