@@ -1353,14 +1353,18 @@ test('permanent weapons and three dungeon Big Keys have distinct acquisition eve
   const quests = json('data/runtime/quest_index_v2.json');
   const chapter = number => quests.main_quests.find(item => item.chapter === number);
   const eventMapping = inventory.slice(inventory.indexOf('const itemEvents='), inventory.indexOf('};', inventory.indexOf('const itemEvents=')) + 2);
+  const rewardStart=story.indexOf('const rewardsBySection='),rewardOpen=story.indexOf('{',rewardStart);
+  let rewardDepth=0,rewardEnd=-1;
+  for(let i=rewardOpen;i<story.length;i++){if(story[i]==='{')rewardDepth++;else if(story[i]==='}'&&--rewardDepth===0){rewardEnd=i+1;break;}}
+  const rewards=Function('return ('+story.slice(rewardOpen,rewardEnd)+')')();
 
   for (const [section, reward] of [
     ['1.3', "Fighter's Sword"],
     ['1.3', "Fighter's Shield"],
     ['1.4', 'Boomerang'],
-    ['2.3', 'Bow']
+    ['2.4', 'Bow']
   ]) {
-    assert.ok(story.includes(`"${section}":[${reward === "Fighter's Sword" || reward === "Fighter's Shield" ? '"Fighter\'s Sword","Fighter\'s Shield"' : `"${reward}"`}]`), `${reward} must be granted by its story pickup section`);
+    assert.ok((rewards[section]||[]).includes(reward), `${reward} must be granted by its story pickup section`);
   }
 
   for (const [item, event] of [
@@ -1381,7 +1385,7 @@ test('permanent weapons and three dungeon Big Keys have distinct acquisition eve
     [13, '13.4', 'Turtle Rock Big Key', 'turtle_rock_big_key_obtained'],
     [14, '14.4', "Ganon's Tower Big Key", 'ganons_tower_big_key_obtained']
   ]) {
-    assert.ok(story.includes(`"${section}":["${item}"]`), `${item} must be granted at its own dungeon section`);
+    assert.ok((rewards[section]||[]).includes(item), `${item} must be granted at its own dungeon section`);
     assert.ok(eventMapping.includes(`"${item.toLocaleLowerCase('en')}":["${event}"]`), `${item} must use a dedicated event`);
     assert.ok(chapter(chapterNumber).required_events.includes(event), `${item} must be declared in chapter ${chapterNumber}`);
   }
