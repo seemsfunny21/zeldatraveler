@@ -349,8 +349,8 @@
       const reward=String(raw||"").trim();
       if(!reward) continue;
       const lower=reward.toLocaleLowerCase("en");
-      const bombCapacity=/^maximum\\s+(\\d+)\\s+bombs?$/i.exec(reward);
-      const arrowCapacity=/^maximum\\s+(\\d+)\\s+arrows?$/i.exec(reward);
+      const bombCapacity=/^maximum\s+(\d+)\s+bombs?$/i.exec(reward);
+      const arrowCapacity=/^maximum\s+(\d+)\s+arrows?$/i.exec(reward);
       if(bombCapacity)battleState.maxBombs=Math.max(10,Math.min(50,Number(bombCapacity[1])||10));
       if(arrowCapacity)battleState.maxArrows=Math.max(30,Math.min(70,Number(arrowCapacity[1])||30));
       if(lower.includes("piece of heart")) {
