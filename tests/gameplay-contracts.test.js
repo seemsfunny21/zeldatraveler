@@ -1034,10 +1034,21 @@ test('optional missions respect their destination unlock rules', () => {
   const travel = read('js/world/world-travel.js');
   const config = json('data/runtime/travel_encounters_v1.json');
   assert.match(quests, /sideQuestRequirementsMet\(item\)&&sideQuestChapterAvailable\(type,id\)/);
-  assert.match(quests, /isLocationUnlocked\(location\)/);
+  assert.match(quests, /isLocationUnlocked\(canonical\)/);
   assert.match(travel, /isLocationUnlocked\(location\)/);
   assert.equal(config.world_location_unlocks['Lost Woods'].chapter, 5);
   assert.equal(config.world_location_unlocks["Zora's Domain"].chapter, 8);
+});
+
+test('Dark World and Kakariko unlock at the story points required by their optional branches',()=>{
+  const config=json('data/runtime/travel_encounters_v1.json');
+  const game=read('js/core/game-state.js');
+  const travel=read('js/world/world-travel.js');
+  assert.equal(config.world_location_unlocks["Kakariko Village"].chapter,1);
+  assert.equal(config.world_location_unlocks["Dark World"].chapter,6);
+  assert.equal(config.world_location_unlocks["Dark World"].requiresEvent,"agahnim_first_defeated");
+  assert.match(game,/eventId === "agahnim_first_defeated" && \(battleState\.defeatedBosses \|\| \[\]\)\.includes\("agahnim_1"\)/);
+  assert.match(travel,/rule\.requiresEvent&&\(typeof hasZeldaStoryEvent!=="function"\|\|!hasZeldaStoryEvent\(rule\.requiresEvent\)\)/);
 });
 
 test('chapter-end scenes can complete without an impossible final story choice', () => {
@@ -1066,12 +1077,12 @@ test('all story side-quest choices use explicit locations, rewards and item prer
   const expected=[
     '"1.2:2":{location:"Hyrule Castle"',
     '"1.6:2":{location:"Kakariko Village",rewards:["Bottle","Fairy"]}',
-    '"2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"]}',
+    '"2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]}',
     '"2.5:2":{location:"Kakariko Village",rewards:["Pegasus Boots"]}',
-    '"3.5:2":{location:"Kakariko Village",requires_items:["Bottle"]}',
+    '"3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]}',
     '"4.1:2":{location:"Death Mountain",rewards:["Magic Mirror"]}',
     '"5.1:2":{location:"Haunted Grove",rewards:["Shovel","Flute"]}',
-    '"6.5:2":{location:"Dark World",requires_items:["Magic Mirror"]}',
+    '"6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated"},
     '"7.1:2":{location:"Dark World",rewards:["Quake Medallion"]}',
     '"12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"]}',
     '"13.1:2":{location:"Dark World",requires_items:["Magic Mirror"]}',
