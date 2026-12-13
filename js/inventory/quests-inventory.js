@@ -238,10 +238,16 @@
   }
   function bindPendingStoryChoiceToSideQuest(value,type,id){
     const current=String(value||"");
-    return current.endsWith(":pending")?current+":"+String(type)+":"+String(id):current;
+    const safeType=["mission","checklist","event"].includes(type)?type:"";
+    const safeId=String(id||"").trim();
+    if(!safeType||!safeId||safeId.length>180)return current;
+    return current.endsWith(":pending")?current+":"+safeType+":"+safeId:current;
   }
   function isMatchingPendingSideQuest(value,type,id){
-    return String(value||"").endsWith(":pending:"+String(type)+":"+String(id));
+    if(!["mission","checklist","event"].includes(type))return false;
+    const safeId=String(id||"").trim();
+    if(!safeId||safeId.length>180)return false;
+    return String(value||"").endsWith(":pending:"+type+":"+safeId);
   }
   function sideQuestChapterAvailable(type,id) {
     if(type==="event")return true;
@@ -404,7 +410,12 @@
     localStorage.setItem("zeldaTravelerActiveSideQuestType","");
     // Completing a side quest resolves any pending story choice that explicitly sent Link on a detour.
     let resolvedStoryChoice=false;
-    const pendingStoryScene=STORY_SCENES.find(scene=>{const value=String(storyChoiceSelections[scene.id]||"");if(!isMatchingPendingSideQuest(value,type,id))return false;const selectedId=value.split(":")[0];return (scene.choices||[]).some(choice=>String(choice.id)===selectedId&&choice.requires_side_quest&&String(choice.side_quest_id)===String(id));});
+    const pendingStoryScene=STORY_SCENES.find(scene=>{
+      const value=String(storyChoiceSelections[scene.id]||"");
+      if(!isMatchingPendingSideQuest(value,type,id))return false;
+      const selectedId=value.split(":")[0];
+      return (scene.choices||[]).some(choice=>String(choice.id)===selectedId&&choice.requires_side_quest===true&&String(choice.side_quest_id)===String(id));
+    });
     if(pendingStoryScene){
       const returnQuestIndex=QUESTS.findIndex(quest=>Number(quest.chapter)===Number(pendingStoryScene.chapter));
       const returnSceneIndex=STORY_SCENES.filter(scene=>Number(scene.chapter)===Number(pendingStoryScene.chapter)).findIndex(scene=>scene.id===pendingStoryScene.id);
@@ -413,7 +424,8 @@
         storySceneIndex=returnSceneIndex;
         const selectedChoiceId=String(storyChoiceSelections[pendingStoryScene.id]).split(":")[0];
         const selectedOption=(pendingStoryScene.choices||[]).find(choice=>String(choice.id)===selectedChoiceId);
-        completedStoryEvents.add(String(selectedOption?.event_id||("story_choice_"+pendingStoryScene.id+"_"+selectedChoiceId)));
+        const resolvedEventId=String(selectedOption?.event_id||("story_choice_"+pendingStoryScene.id+"_"+selectedChoiceId)).trim();
+        if(resolvedEventId&&resolvedEventId.length<=180)completedStoryEvents.add(resolvedEventId);
         storyChoiceSelections[pendingStoryScene.id]=selectedChoiceId;
         localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
         resolvedStoryChoice=true;
