@@ -20,7 +20,7 @@
 - The first two boss encounters are treated equally by defeat count, allowing the player's second Pendant dungeon boss to depend on route order.
 - Required original boss mechanics/items are not substituted by probability. These entries are listed as encounter context and need their real acquisition gates to be connected.
 - Step targets in the first scene sample are temporary UI values; real walking-distance conversion and activity sync are not connected by this commit.
-- Η παλιά αναφορά σε `images/manifest.json` είναι ανενεργή. Δεν υπάρχει πλέον ενεργό manifest στιγμιότυπων και η εφαρμογή δεν εξαρτάται από screenshot slots.
+- Το `images/manifest.json` παραμένει βοηθητικό αρχείο καταγραφής/αντιστοίχισης των στιγμιότυπων του Κεφαλαίου 01. Δεν φορτώνεται απευθείας από το runtime.
 
 ## Τρέχουσα κατάσταση εικόνων
 - Το παλιό σχέδιο φακέλων `images/scenes/`, `images/bosses/`, `images/items/` και `images/locations/` δεν ισχύει πλέον.
