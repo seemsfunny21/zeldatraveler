@@ -38,9 +38,9 @@ test('demo assets are wired with unified cache version and offline shell', () =>
   const html = read('index.html');
   const sw = read('sw.js');
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261213-admin-popup/);
-  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261213-admin-popup/);
-  assert.match(sw, /CACHE_VERSION = '20261213-admin-popup'/);
+  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261213-distinct-items/);
+  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261213-distinct-items/);
+  assert.match(sw, /CACHE_VERSION = '20261213-distinct-items'/);
   assert.match(sw, /admin-demo\.css/);
   assert.match(sw, /admin-demo\.js/);
 });

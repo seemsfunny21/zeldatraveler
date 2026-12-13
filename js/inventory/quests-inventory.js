@@ -129,7 +129,10 @@
   function inventoryItemSlug(name){return String(name||"").toLocaleLowerCase("en").replace(/['’]/g,"").replace(/×/g,"x").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
   function inventoryAssetUrl(item){
     // HD pixel-art item portraits (user-approved samples); PNG fallback via onerror.
-    return "./images/items/"+inventoryItemSlug(inventoryDetailKey(item))+".svg";
+    // Distinct slots (each Bottle/Crystal/Pendant and the Lantern) show their
+    // own image; detailKey still drives the shared description text.
+    const imageKey=(item.bottleIndex||/^(Crystal|Pendant of) /.test(item.id)||item.id==="Lantern")?item.id:inventoryDetailKey(item);
+    return "./images/items/"+inventoryItemSlug(imageKey)+".svg";
   }
   function inventoryFallbackUrl(item){return "./assets/items/"+item.asset;}
   function inventoryDetailKey(item){
