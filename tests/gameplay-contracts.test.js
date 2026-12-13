@@ -375,7 +375,7 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
   const vm=require('node:vm'),ctx=vm.createContext({});
   vm.runInContext(source.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
-  const old={schemaVersion:7,chapter:13,activeQuestIndex:12,completedChapters:[1,9,10,11,12,13],completedMissionSteps:['book_ch10_sec_02','book_ch13_sec_05','ch01_step_17'],storyChoiceSelections:{book_ch10_sec_02:'2:pending',book_ch13_sec_05:'1'},battleState:{retryChapter:13},unlockedItems:['Magic Mirror'],completedStoryEvents:[]};
+  const old={schemaVersion:7,chapter:13,activeQuestIndex:12,completedChapters:[1,9,10,11,12,13],completedMissionSteps:['book_ch10_sec_02','book_ch13_sec_05','ch01_step_17'],storyChoiceSelections:{book_ch10_sec_02:'2:pending',book_ch13_sec_05:'1'},battleState:{retryChapter:13},unlockedItems:['Magic Mirror',"Zora's Flippers",'Ether Medallion','Quake Medallion','Ice Rod','Silver Arrows','Ice Palace Big Key','Turtle Rock Big Key',"Ganon's Tower Big Key",'Shovel','Flute',"Fighter's Sword","Fighter's Shield",'Boomerang','Bow','Master Sword','Tempered Sword','Golden Sword','Red Shield','Mirror Shield','Blue Mail','Red Mail','Magical Boomerang','Big Key'],completedOptionalSteps:['quest_super_bomb','quest_blacksmith_reunion'],completedStoryEvents:[]};
   const next=ctx.migrate(old);
   assert.equal(next.schemaVersion,10);
   assert.equal(next.chapter,14);
@@ -385,7 +385,9 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   assert.equal(next.storyChoiceSelections.book_ch11_sec_02,'2:pending');
   assert.equal(next.storyChoiceSelections.book_ch14_sec_05,'1');
   assert.equal(next.battleState.retryChapter,14);
-  assert.ok(Array.from(next.completedStoryEvents).includes('old_man_route_completed'));
+  for(const eventId of ['old_man_route_completed','zora_flippers_obtained','ether_medallion_obtained','quake_medallion_obtained','ice_rod_obtained','silver_arrows_obtained','ice_palace_big_key_obtained','turtle_rock_big_key_obtained','ganons_tower_big_key_obtained','flute_boy_shovel_given','flute_boy_event_completed','super_bomb_delivered','dark_blacksmith_freed','bow_obtained','master_sword_claimed']) {
+    assert.ok(Array.from(next.completedStoryEvents).includes(eventId),'legacy item should backfill '+eventId);
+  }
   assert.equal(ctx.migrate(next),next,'schema 10 saves are not shifted twice');
 });
 
