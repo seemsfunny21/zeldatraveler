@@ -301,7 +301,8 @@
       ],
       "required_events": [
         "eastern_palace_completed",
-        "pendant_of_courage_obtained"
+        "pendant_of_courage_obtained",
+        "bow_obtained"
       ],
       "locations": [
         "eastern_palace"
@@ -649,7 +650,8 @@
         "ice_palace_completed",
         "kholdstare_defeated",
         "crystal_5_obtained",
-        "maiden_5_rescued"
+        "maiden_5_rescued",
+        "ice_palace_big_key_obtained"
       ],
       "locations": [
         "ice_lake",
@@ -736,7 +738,8 @@
         "turtle_rock_completed",
         "trinexx_defeated",
         "crystal_7_obtained",
-        "maiden_7_rescued"
+        "maiden_7_rescued",
+        "turtle_rock_big_key_obtained"
       ],
       "locations": [
         "dark_death_mountain",
@@ -788,7 +791,8 @@
         "agahnim_second_defeated",
         "ganon_defeated",
         "silver_arrows_final_hit",
-        "triforce_reached"
+        "triforce_reached",
+        "ganons_tower_big_key_obtained"
       ],
       "locations": [
         "ganons_tower",
