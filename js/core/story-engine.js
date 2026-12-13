@@ -724,8 +724,8 @@
       "11.1:2":{location:"Ice Lake",rewards:[]},
       "12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"],requires_missing_items:["Ether Medallion"],rewards:["Ether Medallion"]},
       "13.1:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_missing_items:["Quake Medallion"],rewards:["Quake Medallion"]},
-      "14.3:1":{location:"Dark World",requires_items:["Super Bomb"],requires_missing_items:["Silver Arrows"],rewards:["Silver Arrows"]},
-      "14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"],requires_missing_items:["Golden Sword"],rewards:["Golden Sword"]}
+      "14.3:1":{location:"Dark World",requires_items:["Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],rewards:["Silver Arrows"]},
+      "14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"],requires_event:"super_bomb_delivered",requires_missing_items:["Golden Sword"],rewards:["Golden Sword"]}
     };
     const chapterOneImages={1:"images/chapter-01/1.png",2:"images/chapter-01/2.png",3:"images/chapter-01/3.png",4:"images/chapter-01/6.png",5:"images/chapter-01/8.png",6:"images/chapter-01/7.png"};
     const chapters=[];
@@ -753,7 +753,8 @@
           if(chapterQuest){
             chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
             if(!chapterQuest.missions.some(mission=>mission.id===choice.side_quest_id)){
-              const definition=sideQuestDefinitions[sectionNumber+":"+choice.source_number]||{location:({1:"Hyrule Castle",2:"Eastern Hyrule",3:"Desert of Mystery",4:"Death Mountain",5:"Lost Woods",6:"Hyrule Castle",7:"Dark World",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Lake",12:"Misery Mire",13:"Death Mountain",14:"Ganon's Tower"})[chapter]||"Link's House",rewards:[]};
+              const definition=sideQuestDefinitions[sectionNumber+":"+choice.source_number];
+              if(!definition||!String(definition.location||"").trim())throw new Error("Missing Side Quest definition for section "+sectionNumber+", printed choice "+choice.source_number+")
               chapterQuest.missions.push({
                 id:choice.side_quest_id,kind:"optional",title:choice.text,
                 location:definition.location,
