@@ -1344,6 +1344,10 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "reward": "Pegasus Boots",
+          "requires_items": [
+            "Bow"
           ]
         },
         {
@@ -1359,6 +1363,10 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "reward": "Power Glove",
+          "requires_items": [
+            "Book of Mudora"
           ]
         },
         {
@@ -1374,7 +1382,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Titan's Mitt"
         },
         {
           "id": "item_flippers",
@@ -1406,7 +1415,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Magic Hammer"
         },
         {
           "id": "item_hookshot",
@@ -1421,7 +1431,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Hookshot"
         },
         {
           "id": "item_shovel",
@@ -1453,7 +1464,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Lantern"
         },
         {
           "id": "item_book_mudora",
@@ -1468,7 +1480,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Book of Mudora"
         },
         {
           "id": "item_magic_mirror",
@@ -1498,7 +1511,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Moon Pearl"
         },
         {
           "id": "item_flute",
@@ -1532,7 +1546,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Boomerang"
         },
         {
           "id": "item_bow",
@@ -1547,7 +1562,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Bow"
         },
         {
           "id": "item_fire_rod",
@@ -1562,7 +1578,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Fire Rod"
         },
         {
           "id": "item_ice_rod",
@@ -1609,7 +1626,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Cane of Somaria"
         },
         {
           "id": "item_cane_byrna",
@@ -1624,6 +1642,10 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "reward": "Cane of Byrna",
+          "requires_items": [
+            "Magic Mirror"
           ]
         },
         {
@@ -1639,6 +1661,10 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "reward": "Magic Cape",
+          "requires_items": [
+            "Pegasus Boots"
           ]
         },
         {
@@ -1654,7 +1680,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
-          ]
+          ],
+          "reward": "Bug-Catching Net"
         },
         {
           "id": "item_mushroom",
@@ -2158,6 +2185,9 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 5000
             }
+          ],
+          "completes_checklist_ids": [
+            "item_magic_mirror"
           ]
         },
         {
@@ -2196,7 +2226,10 @@
           "requires_items": [
             "Mushroom"
           ],
-          "completes_event": "mushroom_delivered"
+          "completes_event": "mushroom_delivered",
+          "completes_checklist_ids": [
+            "item_magic_powder"
+          ]
         },
         {
           "id": "quest_flute_boy",
@@ -2215,7 +2248,10 @@
               "target": 5000
             }
           ],
-          "completes_event": "flute_boy_event_completed"
+          "completes_event": "flute_boy_event_completed",
+          "completes_checklist_ids": [
+            "item_flute"
+          ]
         },
         {
           "id": "quest_purple_chest",
@@ -2254,9 +2290,7 @@
               "target": 5000
             }
           ],
-          "requires_items": [
-            "Super Bomb"
-          ],
+          "requires_items": [],
           "completes_event": "super_bomb_delivered"
         }
       ]
