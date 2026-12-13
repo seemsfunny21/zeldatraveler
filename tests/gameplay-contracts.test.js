@@ -1195,3 +1195,26 @@ test('cloud restore clears incomplete or unsupported active side quest reference
  assert.match(state,/\["mission","checklist","event"\]\.includes\(state\.activeSideQuestType\)/);
  assert.match(state,/if\(!activeSideQuestId\|\|!activeSideQuestType\)\{activeSideQuestId="";activeSideQuestType="";\}/);
 });
+
+test('chapter one story rewards record every required progression event',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ for(const [reward,eventId] of [["fighter's sword","fighter_sword_obtained"],["fighter's shield","fighter_shield_obtained"],["boomerang","boomerang_obtained"],["big key","big_key_obtained"],["zelda rescued","zelda_rescued"],["sanctuary reached","sanctuary_reached"]]){
+  assert.ok(quests.includes('"'+reward+'":["'+eventId+'"]'),reward+" event mapping missing");
+ }
+});
+test('boss victories record canonical story completion events and sync them',()=>{
+ const story=read('js/core/story-engine.js');
+ assert.match(story,/foughtBoss\.id==="agahnim_1"\?"agahnim_first_defeated"/);
+ assert.match(story,/completedStoryEvents\.add\(bossEventId\)/);
+ assert.match(story,/localStorage\.setItem\("zeldaTravelerCompletedStoryEvents"/);
+ assert.match(story,/queueGameStateSave\(\);\s*message\.textContent="ΝΙΚΗ!/);
+});
+test('Big Key rewards are granted only by explicit named story rewards',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ assert.doesNotMatch(quests,/scene\.step_stages\|\|\[\]\)\.some\(stage=>String\(stage\.title\|\|""\)\.toLowerCase\(\)\.includes\("big key"\)\)\) grantZeldaRewards/);
+ assert.match(quests,/"big key":\["big_key_obtained"\]/);
+});
+test('mission completion ignores malformed story event identifiers',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ assert.match(quests,/\)\]\.filter\(id=>typeof id==="string"&&id\.trim\(\)\)\.forEach\(id=>completedStoryEvents\.add\(id\)\)/);
+});
