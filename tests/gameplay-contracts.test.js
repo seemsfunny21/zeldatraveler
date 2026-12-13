@@ -830,15 +830,14 @@ test('extra-step capacity upgrades require the matching item in Link inventory',
 
 test('extra-step reward cards use Style 01 copied from the wooden map stats ribbon', () => {
   const html=read('index.html');
-  const styles=read('css/theme/design-styles.css');
+  const centralTheme=read('css/theme/style-01-system.css');
   const bonus=read('js/features/daily-bonus.js');
   assert.match(html, /design-styles\.css\?v=\d+/);
-  assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
-  assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
-  assert.match(styles,/--style-01-border: #c8963e/);
-  assert.match(styles,/--style-01-text: #fff6df/);
-  assert.match(styles,/--style-01-shadow: 0 5px 13px rgba\(0,0,0,\.42\), inset 0 1px 0 rgba\(255,245,205,\.2\)/);
-  assert.doesNotMatch(styles,/#41663b|#24482c|#15341f/);
+  assert.match(centralTheme,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
+  assert.match(centralTheme,/--style-01-border: #c8963e/);
+  assert.match(centralTheme,/--style-01-text: #fff6df/);
+  assert.match(centralTheme,/--style-01-shadow: 0 5px 13px rgba\(0,0,0,\.42\), inset 0 1px 0 rgba\(255,245,205,\.2\)/);
+  assert.doesNotMatch(centralTheme,/#41663b|#24482c|#15341f/);
   assert.match(bonus,/daily-bonus-milestone style-01/);
   assert.match(html,/daily-bonus-extra-progress style-01/);
 });
@@ -874,7 +873,7 @@ test('all Missions progress and quest cards use the Style 01 palette', () => {
   ]) {
     assert.ok(styles.includes(selector), 'Missing Style 01 mission panel selector: '+selector);
   }
-  assert.match(styles, /#tab-missions[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(centralTheme, /#tab-missions[\s\S]*?background:var\(--style-01-background\) !important/);
 });
 
 
@@ -900,15 +899,15 @@ test('every visible Missions title and content panel receives complete Style 01 
   assert.match(bonus, /daily-bonus-milestone style-01/);
   assert.match(html, /daily-bonus-extra-progress style-01/);
   assert.doesNotMatch(html, /class="mission-box"|id="missionTitle"/);
-  assert.match(styles, /DAILY EXTRA STEPS — exact shared Style 01 palette/);
-  assert.match(styles, /#tab-missions #dailyBonusPanel \.daily-bonus-extra-progress\.style-01[\s\S]*?background:var\(--style-01-background\) !important/);
-  assert.match(styles, /#tab-missions \.mission-chapter > summary[\s\S]*?background:var\(--style-01-background\) !important/);
-  assert.match(styles, /#tab-missions \.mission-section > summary[\s\S]*?background:var\(--style-01-background\) !important/);
-  assert.match(styles, /FINAL OVERRIDE — Style 01 for every numbered section/);
-  assert.match(styles, /#tab-missions \.mission-chapter \.mission-section > summary[\s\S]*?background:var\(--style-01-background\) !important/);
-  assert.match(styles, /EXACT STYLE 01 MATCH — numbered mission sections use the identical wood gradient/);
-  assert.match(styles, /#tab-missions \.mission-chapter \.mission-section \.mission-section-content[\s\S]*?background:var\(--style-01-background\) !important/);
-  assert.match(styles, /border:2\.5px solid var\(--style-01-border\) !important/);
+  assert.match(centralTheme, /DAILY EXTRA STEPS — exact shared Style 01 palette/);
+  assert.match(centralTheme, /#tab-missions #dailyBonusPanel \.daily-bonus-extra-progress\.style-01[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(centralTheme, /#tab-missions \.mission-chapter > summary[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(centralTheme, /#tab-missions \.mission-section > summary[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(centralTheme, /FINAL OVERRIDE — Style 01 for every numbered section/);
+  assert.match(centralTheme, /#tab-missions \.mission-chapter \.mission-section > summary[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(centralTheme, /EXACT STYLE 01 MATCH — numbered mission sections use the identical wood gradient/);
+  assert.match(centralTheme, /#tab-missions \.mission-chapter \.mission-section \.mission-section-content[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(centralTheme, /border:2\.5px solid var\(--style-01-border\) !important/);
 
 });
 
@@ -917,9 +916,9 @@ test('remaining Missions parent backgrounds use the shared Style 01 wood palette
   const html=read('index.html');
   const styles=read('css/theme/design-styles.css');
   assert.match(html, /design-styles\.css\?v=\d+/);
-  assert.match(styles, /#tab-missions #dailyBonusPanel,[\s\S]*?#tab-missions \.side-quest-section[\s\S]*?background:var\(--style-01-background\) !important/);
-  assert.match(styles, /#tab-missions \.mission-chapter \.mission-chapter-body/);
-  assert.match(styles, /#tab-missions \.side-quest-section[\s\S]*?border:2px solid var\(--style-01-border\) !important/);
+  assert.match(centralTheme, /#tab-missions #dailyBonusPanel,[\s\S]*?#tab-missions \.side-quest-section[\s\S]*?background:var\(--style-01-background\) !important/);
+  assert.match(centralTheme, /#tab-missions \.mission-chapter \.mission-chapter-body/);
+  assert.match(centralTheme, /#tab-missions \.side-quest-section[\s\S]*?border:2px solid var\(--style-01-border\) !important/);
 });
 
 
