@@ -1524,3 +1524,34 @@ test('Silver Arrows upgrade is visible in the Bow inventory slot',()=>{
  assert.match(inventory,/tokens:\\["Bow","Silver Arrows"\\]/);
  assert.match(inventory,/if\\(item\\.id==="Bow"&&unlockedItemNames\\.has\\("Silver Arrows"\\)\\)return "Silver Arrows"/);
 });
+
+
+test('Pyramid story detours require the Super Bomb delivery event before granting either upgrade',()=>{
+ const engine=read('js/core/story-engine.js');
+ assert.match(engine,/"14\\.3:1":\\{location:"Dark World",requires_items:\\["Super Bomb"\\],requires_event:"super_bomb_delivered",requires_missing_items:\\["Silver Arrows"\\],rewards:\\["Silver Arrows"\\]\\}/);
+ assert.match(engine,/"14\\.3:2":\\{location:"Pyramid Shop",requires_items:\\["Tempered Sword"\\],requires_event:"super_bomb_delivered",requires_missing_items:\\["Golden Sword"\\],rewards:\\["Golden Sword"\\]\\}/);
+});
+
+test('every story choice marked Side Quest has an explicit progression definition',()=>{
+ const engine=read('js/core/story-engine.js');
+ const book=read('story/a_link_to_the_past.txt');
+ const start=engine.indexOf('const sideQuestDefinitions=');
+ const open=engine.indexOf('{',start);
+ let depth=0,end=-1;
+ for(let i=open;i<engine.length;i++){if(engine[i]==='{')depth++;if(engine[i]==='}'&&--depth===0){end=i+1;break;}}
+ assert.notEqual(end,-1);
+ const definitions=Function('return ('+engine.slice(open,end)+')')();
+ const sections=book.split(/(?=^Ενότητα\\s+\\d+\\.\\d+:)/m).filter(part=>/^Ενότητα\\s+\\d+\\.\\d+:/m.test(part));
+ const required=[];
+ for(const section of sections){
+  const heading=section.match(/^Ενότητα\\s+(\\d+\\.\\d+):/);
+  const choices=section.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\\s*([\\s\\S]*)$/i);
+  if(!heading||!choices)continue;
+  for(const choice of choices[1].matchAll(/^\\s*(\\d+)\\.\\s*(.+?)\\s*$/gm)){
+   if(/\\(Side Quest\\)/i.test(choice[2]))required.push(heading[1]+':'+choice[1]);
+  }
+ }
+ assert.equal(required.length,18);
+ for(const key of required)assert.ok(definitions[key]&&definitions[key].location,key+' has no explicit side quest definition');
+ assert.match(engine,/if\\(!definition\\|\\|!String\\(definition\\.location\\|\\|\"\"\\)\\.trim\\(\\)\\)throw new Error/);
+});
