@@ -138,20 +138,23 @@
   }
   function commitStoryChoice(){
     if(!pendingStoryChoice)return;
-    const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
+    const {sceneId,choiceId}=pendingStoryChoice;
     const liveScene=STORY_SCENES.find(scene=>scene.id===sceneId);
     const liveChoice=(liveScene?.choices||[]).find(choice=>String(choice.id)===String(choiceId));
-    if(!liveScene||!liveChoice){closeStoryChoiceDialog();return;}
+    const activeChapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
+    const currentScene=STORY_SCENES.filter(scene=>Number(scene.chapter)===activeChapter)[storySceneIndex];
+    if(!liveScene||!liveChoice||Number(liveScene.chapter)!==activeChapter||currentScene?.id!==sceneId){closeStoryChoiceDialog();return;}
+    const previousValue=String(storyChoiceSelections[sceneId]||"");
+    if(previousValue&&previousValue!==choiceId+":pending"){closeStoryChoiceDialog();return;}
     closeStoryChoiceDialog();
-    if(selectedOption?.requires_side_quest){
-      const sideQuestId=String(selectedOption.side_quest_id||"");
-      if(!sideQuestId||typeof window.ZeldaTraveler?.startSideQuest!=="function")return;
+    if(liveChoice.requires_side_quest===true){
+      const sideQuestId=String(liveChoice.side_quest_id||"").trim();
+      if(!sideQuestId||sideQuestId.length>180||typeof window.ZeldaTraveler?.startSideQuest!=="function")return;
       storyChoiceSelections[sceneId]=choiceId+":pending";
       localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
       queueGameStateSave();
       if(!window.ZeldaTraveler.startSideQuest("mission",sideQuestId)){
-        storyChoiceSelections[sceneId]="";
-        delete storyChoiceSelections[sceneId];
+        if(storyChoiceSelections[sceneId]===choiceId+":pending")delete storyChoiceSelections[sceneId];
         localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
         queueGameStateSave();
         renderStoryScene();
@@ -159,11 +162,12 @@
       return;
     }
     storyChoiceSelections[sceneId]=choiceId;
-    completedStoryEvents.add(String(selectedOption.event_id||("story_choice_"+sceneId+"_"+choiceId)));
+    const choiceEventId=String(liveChoice.event_id||("story_choice_"+sceneId+"_"+choiceId)).trim();
+    if(choiceEventId&&choiceEventId.length<=180)completedStoryEvents.add(choiceEventId);
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     queueGameStateSave();
-    const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
+    const current=STORY_SCENES.filter(item=>Number(item.chapter)===activeChapter)[storySceneIndex];
     if(current?.id===sceneId){
       renderStoryChoices(current);
       const advanced=advanceStoryScene(false);
@@ -215,7 +219,8 @@
     const currentScene=STORY_SCENES.find(scene=>scene.id===sceneId);
     const previousChoiceId=String(storyChoiceSelections[sceneId]||"").split(":")[0];
     const previousOption=(currentScene?.choices||[]).find(choice=>String(choice.id)===previousChoiceId);
-    if(previousOption?.event_id)completedStoryEvents.delete(String(previousOption.event_id));
+    const previousEventId=String(previousOption?.event_id||("story_choice_"+sceneId+"_"+previousChoiceId)).trim();
+    if(previousEventId)completedStoryEvents.delete(previousEventId);
     delete storyChoiceSelections[sceneId];
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
