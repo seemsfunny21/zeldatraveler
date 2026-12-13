@@ -228,9 +228,9 @@
 (function () {
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/components/admin-demo.css?v=20261213-map-real';
+  link.href = './css/components/admin-demo.css?v=20261213-map-real2';
   document.head.appendChild(link);
   var script = document.createElement('script');
-  script.src = './js/interface/admin-demo.js?v=20261213-map-real';
+  script.src = './js/interface/admin-demo.js?v=20261213-map-real2';
   document.body.appendChild(script);
 })();
