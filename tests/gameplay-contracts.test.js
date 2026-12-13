@@ -1279,3 +1279,22 @@ test('corrupt local progression arrays cannot prevent the game from initializing
   assert.match(game, /const completedChapters = new Set\(readStoredArray\("zeldaTravelerCompletedChapters"\)/);
   assert.match(game, /const completedStoryEvents = readStoredStringSet\("zeldaTravelerCompletedStoryEvents"\)/);
 });
+
+
+test('activity startup sanitizes malformed local game state before gameplay uses it',()=>{
+ const activity=read('js/core/activity-steps.js');
+ assert.match(activity,/function readStoredObject\(key\)/);
+ assert.match(activity,/function readStoredNumber\(key,min=0,max=100000\)/);
+ assert.match(activity,/function readStoredDateMap\(key,booleanValues=false\)/);
+ assert.match(activity,/let battleState=Object\.assign\(\{\},defaultBattleState,readStoredObject\("zeldaTravelerBattleState"\)\)/);
+ assert.match(activity,/battleState\.defeatedBosses=Array\.isArray\(battleState\.defeatedBosses\)/);
+ assert.match(activity,/battleState\.potions=Object\.fromEntries\(/);
+ assert.match(activity,/let storySceneIndex = readStoredNumber\("zeldaTravelerStorySceneIndex",0,10000\)/);
+ assert.match(activity,/let storySceneSteps = readStoredNumber\("zeldaTravelerStorySceneSteps",0,1000000\)/);
+ assert.match(activity,/activeSideQuestType = \["mission","checklist","event"\]\.includes/);
+ assert.match(activity,/storyChoiceSelections = Object\.fromEntries\(Object\.entries\(readStoredObject\("zeldaTravelerStoryChoices"\)\)/);
+ assert.match(activity,/sideQuestProgressById = Object\.fromEntries\(Object\.entries\(readStoredObject\("zeldaTravelerSideQuestProgress"\)\)/);
+ assert.match(activity,/zeldaWalkingDates = readStoredDateMap\(/);
+ assert.match(activity,/zeldaResetBaselineByDate = readStoredDateMap\(/);
+ assert.match(activity,/zeldaAppliedByDate = readStoredDateMap\(/);
+});
