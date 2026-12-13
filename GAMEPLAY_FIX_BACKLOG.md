@@ -425,3 +425,14 @@
 - Προστέθηκε regression test που ελέγχει τα chapter gates, τα επτά Crystal prerequisites, την απουσία Flute/Magic Mirror events και τα δύο Mysterious Pond aliases.
 
 **Επαλήθευση:** έλεγχος των JSON rules και της υλοποίησης destinationUnlocked/isLocationUnlocked· προστέθηκε test. Δεν εκτελέστηκε ακόμη το πλήρες test suite ή browser playthrough.
+
+## Πρόοδος CHOICE-SQ-01 — Συμβολικός έλεγχος και των 18 Side Quests
+
+- Ελέγχθηκαν οι 18 επιλογές που φέρουν `(Side Quest)` και η παραγωγή των mission IDs από το `parseStoryBookSections()`.
+- Προστέθηκε matrix regression test: κάθε επιλογή πρέπει να παράγει ακριβώς μία προαιρετική αποστολή με μοναδικό ID, τοποθεσία, στόχο 5.000, και arrays για rewards/requirements/events.
+- Προστέθηκε test ακύρωσης του confirmation dialog: καθαρίζει μόνο το προσωρινό `pendingStoryChoice`, κλείνει το dialog και επαναφέρει το body overflow· δεν γράφει committed επιλογή.
+- Προστέθηκε test για και τις 18 συνδέσεις pending choice → exact mission ID → exact mission type. Απορρίπτονται άλλο mission ID ή διαφορετικός τύπος.
+- Προστέθηκαν συμβόλαια για την επιστροφή στην ακριβή ενότητα που ξεκίνησε την αποστολή (`activeQuestIndex`, `storySceneIndex`, committed choice και `advanceStoryScene(false)`).
+- Ελέγχθηκε ότι save/restore περιλαμβάνει ενεργή Side Quest, πρόοδο αποστολής, πρόοδο ταξιδιού και pending story branch.
+
+**Κατάσταση:** το στατικό/contract μέρος της CHOICE-SQ-01 καλύφθηκε με tests. Η εργασία παραμένει ανοικτή μέχρι να εκτελεστούν τα tests και να γίνει πραγματικό browser playthrough και των 18 διαδρομών με ακύρωση, reload στη μέση και επιβεβαίωση επιστροφής. Δεν δηλώνεται πλήρης end-to-end επαλήθευση.
