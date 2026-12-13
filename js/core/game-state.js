@@ -15,11 +15,22 @@
   const mainMissionList = document.getElementById("mainMissionList");
   const sideMissionList = document.getElementById("sideMissionList");
   const mapPositionStatus = document.getElementById("mapPositionStatus");
-  const unlockedItemNames = new Set(JSON.parse(localStorage.getItem("zeldaTravelerUnlockedItems") || "[]"));
-  const completedMissionSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedMissionSteps") || "[]"));
-  const completedOptionalSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedOptionalSteps") || "[]"));
-  const completedChapters = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedChapters") || "[]").map(Number));
-  const completedStoryEvents = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedStoryEvents") || "[]"));
+  function readStoredArray(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (_) {
+      return [];
+    }
+  }
+  function readStoredStringSet(key) {
+    return new Set(readStoredArray(key).filter(value => typeof value === "string" && value.trim() && value.length <= 180).map(value => value.trim()));
+  }
+  const unlockedItemNames = readStoredStringSet("zeldaTravelerUnlockedItems");
+  const completedMissionSteps = readStoredStringSet("zeldaTravelerCompletedMissionSteps");
+  const completedOptionalSteps = readStoredStringSet("zeldaTravelerCompletedOptionalSteps");
+  const completedChapters = new Set(readStoredArray("zeldaTravelerCompletedChapters").map(Number).filter(value => Number.isFinite(value) && value > 0));
+  const completedStoryEvents = readStoredStringSet("zeldaTravelerCompletedStoryEvents");
   // Application-only equipment upgrades are separate from permanent SNES story items.
   let bonusEquipmentState = {};
   try {
