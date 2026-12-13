@@ -156,7 +156,7 @@
  const mapImage=image();
  if(mapImage)new MutationObserver(()=>{syncMapToggle();renderAnchors();}).observe(mapImage,{attributes:true,attributeFilter:["data-world","src"]});
  syncMapToggle();
- fetch("./data/world_map_nodes_v1.json?v=2").then(response=>{if(!response.ok)throw new Error("world map anchors");return response.json();}).then(value=>{
+ fetch("./data/runtime/world_map_nodes_v1.json?v=2").then(response=>{if(!response.ok)throw new Error("world map anchors");return response.json();}).then(value=>{
   data=value;
   window.ZeldaWorldMapNodes.status=data.status;
   renderAnchors();

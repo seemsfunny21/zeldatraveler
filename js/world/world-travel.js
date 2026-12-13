@@ -268,7 +268,7 @@
  if(el.travelGoldenBeeBtn)el.travelGoldenBeeBtn.addEventListener("click",()=>resolveEncounter("goldenbee"));
  if(el.travelMagicBtn)el.travelMagicBtn.addEventListener("click",()=>resolveEncounter("magic"));
  if(el.travelRetreatBtn)el.travelRetreatBtn.addEventListener("click",()=>resolveEncounter("retreat"));
- fetch("./data/travel_encounters_v1.json?v=2").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
+ fetch("./data/runtime/travel_encounters_v1.json?v=2").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
   config=data;
   render();
   if(worldTravelState.pendingEncounter)document.querySelector('.nav-btn[data-tab="map"]')?.click();

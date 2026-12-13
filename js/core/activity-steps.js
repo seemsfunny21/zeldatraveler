@@ -1,7 +1,7 @@
-  const QUEST_INDEX_URL = "./data/quest_index_v2.json";
+  const QUEST_INDEX_URL = "./data/runtime/quest_index_v2.json";
 
 
-  const BATTLE_DATA_URL = "./data/battle_system_v1.json";
+  const BATTLE_DATA_URL = "./data/runtime/battle_system_v1.json";
   const STORY_BOOK_URL = "./story/a_link_to_the_past.txt";
   let BATTLE_DATA = { rules: {}, bosses: [] };
   let STORY_SCENES = [];
