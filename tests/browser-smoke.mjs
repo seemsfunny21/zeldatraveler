@@ -65,7 +65,7 @@ try {
     const img = new Image();
     img.onload = () => resolve({ src, loaded: true });
     img.onerror = () => resolve({ src, loaded: false });
-    img.src = './assets/' + src;
+    img.src = './assets/items/' + src;
   }))), inventoryAssets);
   assert.ok(loadedInventoryAssets.every(item => item.loaded), 'all 44 inventory image assets load successfully');
   for (const key of ["Fighter's Sword", "Fighter's Shield", "Blue Mail", "Golden Bee", "Super Bomb"]) {

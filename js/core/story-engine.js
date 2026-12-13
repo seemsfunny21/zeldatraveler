@@ -34,7 +34,7 @@
     const darkWorld=!retryAtHome&&(worldTravelState?.isFreeRoam?(darkWorldLocations.includes(worldTravelState.location)||(worldTravelState.location==="Death Mountain"&&chapter>=7)):chapter>=7);
     const mapImage=document.getElementById("worldMapImage");
     if(mapImage){
-      const nextSrc=darkWorld?"./images/darkmap.jpg":"./assets/zelda_map.jpg";
+      const nextSrc=darkWorld?"./images/darkmap.jpg":"./assets/maps/zelda_map.jpg";
       if(!mapImage.getAttribute("src")?.endsWith(nextSrc.split("/").pop())) mapImage.src=nextSrc;
       mapImage.dataset.world=darkWorld?"dark":"light";
       mapImage.alt=darkWorld?"Σκοτεινός χάρτης της Hyrule":"Φωτεινός χάρτης της Hyrule";
