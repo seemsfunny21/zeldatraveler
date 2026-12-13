@@ -85,6 +85,7 @@ test('SPEC §9 streak counts last-week step history without app-open days', () =
     'let dailyAdventureState = {};',
     'const validDate=value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||""));',
     'const save=()=>{};',
+    'const EXTRA_STEP_THRESHOLDS=[500,1000,1500,2000];',
     extract(source, 'function incentivePercentForStreak('),
     extract(source, 'function incentiveStreak('),
     extract(source, 'function incentivePercent('),
@@ -113,6 +114,9 @@ test('SPEC §9 streak counts last-week step history without app-open days', () =
   assert.equal(ctx.api.state()['2026-12-06'].goalSteps, 8000);
   assert.equal(ctx.api.incentivePercent(ctx.api.state(), '2026-12-07'), 20,
     'six goal days in the week after the recorded-goal day drops out');
+  // Daily bonus milestones backfill too: 6,000 earned vs 5,000 goal is
+  // 1,000 extra steps, so the 500 and 1,000 milestones unlock retroactively.
+  assert.deepEqual([...ctx.api.state()['2026-12-07'].extraStepMilestones], [500, 1000]);
   // Both allocation paths backfill history before reading the percent.
   assert.match(read('js/core/activity-steps.js'), /ZeldaDailyBonus\.syncHistory\(/);
   assert.match(read('js/account/account-sync.js'), /ZeldaDailyBonus\.syncHistory\(/);
@@ -192,4 +196,36 @@ test('Phase 2 cache-busting is unified for WebView delivery', () => {
   const versions = [...index.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
   assert.deepEqual([...new Set(versions)], ['20261213-incentive-week']);
+});
+
+test('recent days that did not pass the main mission help the bonus quest up to 2,000', () => {
+  const activity = read('js/core/activity-steps.js');
+  const ctx = vm.createContext({});
+  vm.runInContext([
+    'const SIDE_QUEST_MAX_STEPS = 2000;',
+    extract(activity, 'function bonusPoolAmount('),
+    'globalThis.pool = bonusPoolAmount;'
+  ].join('\n'), ctx);
+  assert.equal(ctx.pool(1500), 1500, 'uncredited steps stay reserved for the bonus quest');
+  assert.equal(ctx.pool(9000), 2000, 'reservation caps at the 2,000-step daily bonus budget');
+  assert.equal(ctx.pool(0), 0);
+  assert.equal(ctx.pool(-50), 0);
+  const sync = read('js/account/account-sync.js');
+  // Main story is fed first from fresh steps; reserved pool steps can only
+  // explore a bonus quest, and a death-lost day never feeds the main story.
+  assert.match(sync, /const bonusPool=Math\.min\(remaining,bonusPoolAmount\(zeldaBonusPoolByDate\[date\]\)\);/);
+  assert.match(sync, /let fresh=remaining-bonusPool;/);
+  assert.match(sync, /const amount=Math\.min\(fresh,sceneAvailable\);/);
+  assert.match(sync, /!isDeathLostDay\(date\)/);
+  // Leftover is reserved, not discarded, and the applied ledger stays short
+  // by exactly the pool so re-syncing the same week cannot double-count.
+  assert.match(sync, /const reserveBonusPool=\(date,total,leftover\)=>\{/);
+  assert.match(sync, /zeldaAppliedByDate\[date\]=Math\.max\(0,total-pool\);/);
+  assert.doesNotMatch(sync, /zeldaAppliedByDate\[date\]=total;persistZeldaActivityLedgers\(\);continue;/,
+    'no path discards a whole day of steps anymore');
+  // Pool ledger persists locally and in the cloud game state.
+  assert.match(sync, /zeldaAppliedKey\("bonusPoolByDate"\)/);
+  const game = read('js/core/game-state.js');
+  assert.match(game, /bonusPoolByDate: JSON\.parse\(JSON\.stringify\(zeldaBonusPoolByDate\)\)/);
+  assert.match(game, /applied\.bonusPoolByDate/);
 });

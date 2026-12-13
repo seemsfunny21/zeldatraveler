@@ -85,6 +85,7 @@
     localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
     localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),JSON.stringify(zeldaSideQuestOnlyDates));
     localStorage.setItem(zeldaAppliedKey("deathLostDays"),JSON.stringify(zeldaDeathLostDays));
+    localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
   }
   function applyPendingZeldaActivitySteps(){
     if(zeldaApplyingPendingActivitySteps||!QUESTS.length||!STORY_SCENES.length)return;
@@ -141,6 +142,17 @@
           Number(sideQuestTravelProgressById[key]?.progress||0)>=travelTarget;
         return {consumed,remaining:realRemaining-consumed,complete};
       };
+      // Steps a day did not credit to the main story are not lost: up to
+      // 2,000 stay reserved for the daily bonus / side quest (user decision
+      // 2026-12-13). The applied ledger is left short by exactly the pool,
+      // so re-syncing the same week re-offers only the pool, never steps
+      // already credited to the story or a bonus quest.
+      const reserveBonusPool=(date,total,leftover)=>{
+        const pool=bonusPoolAmount(leftover);
+        if(pool>0)zeldaBonusPoolByDate[date]=pool;
+        else delete zeldaBonusPoolByDate[date];
+        zeldaAppliedByDate[date]=Math.max(0,total-pool);
+      };
       for(const row of rows){
         const date=String(row.activity_date);
         const sourceTotal=Math.max(0,Math.floor(Number(row.steps)||0));
@@ -171,47 +183,45 @@
         const sceneTarget=scene&&!scene.final_scene?getSceneStepTarget(scene):0;
         const sceneAvailable=Math.max(0,sceneTarget-storySceneSteps);
         const mainCanUseSteps=!!scene&&!scene.final_scene&&sceneTarget>0&&sceneAvailable>0&&
-          zeldaStoryAdvancedByDate[date]!==true&&!pendingSideQuestChoice;
+          zeldaStoryAdvancedByDate[date]!==true&&!isDeathLostDay(date)&&!pendingSideQuestChoice;
+        // Reserved bonus-pool steps from an earlier sync may only explore a
+        // bonus quest; fresh steps feed the main story first.
+        const bonusPool=Math.min(remaining,bonusPoolAmount(zeldaBonusPoolByDate[date]));
+        let fresh=remaining-bonusPool;
 
-        if(sideQuest&&!mainCanUseSteps){
+        if(!mainCanUseSteps){
           // The main story cannot use these steps (section already advanced
-          // today, waiting at a gate, final scene, or the chosen detour):
-          // they become optional exploration instead of being discarded.
-          if(appliedToday===0&&zeldaStoryAdvancedByDate[date]!==true)zeldaSideQuestOnlyDates[date]=true;
-          const result=allocateToSideQuest(sideQuest,remaining,date);
-          appliedToday+=result.consumed;remaining=result.remaining;
-          zeldaAppliedByDate[date]=result.complete?total:Math.min(total,appliedToday);
-          persistZeldaActivityLedgers();queueGameStateSave();renderMissions();
+          // that day, death-lost day, waiting at a gate, final scene, or the
+          // chosen detour): they help the bonus quest up to its 2,000-step
+          // budget instead of being discarded.
+          if(sideQuest){
+            if(appliedToday===0&&zeldaStoryAdvancedByDate[date]!==true)zeldaSideQuestOnlyDates[date]=true;
+            const result=allocateToSideQuest(sideQuest,remaining,date);
+            reserveBonusPool(date,total,result.remaining);
+            renderMissions();
+          }else{
+            reserveBonusPool(date,total,remaining);
+          }
+          persistZeldaActivityLedgers();queueGameStateSave();
           continue;
         }
-        if(!scene||scene.final_scene||!sceneTarget){
-          zeldaAppliedByDate[date]=total;persistZeldaActivityLedgers();continue;
-        }
-        if(zeldaStoryAdvancedByDate[date]===true||!sceneAvailable){
-          zeldaAppliedByDate[date]=total;persistZeldaActivityLedgers();continue;
-        }
-        const amount=Math.min(remaining,sceneAvailable);
+        const amount=Math.min(fresh,sceneAvailable);
         const previousQuestIndex=activeQuestIndex;
         const previousSceneIndex=storySceneIndex;
-        if(!window.ZeldaTraveler.addSteps(amount,{recordActivity:false}))continue;
+        if(amount>0&&!window.ZeldaTraveler.addSteps(amount,{recordActivity:false}))continue;
         const sceneAdvanced=activeQuestIndex!==previousQuestIndex||storySceneIndex!==previousSceneIndex;
-        appliedToday+=amount;remaining-=amount;
+        appliedToday+=amount;fresh-=amount;
         if(sceneAdvanced)zeldaStoryAdvancedByDate[date]=true;
         if(zeldaSideQuestOnlyDates[date]===true)delete zeldaSideQuestOnlyDates[date];
-        // Surplus never leaks into the next story section; it may explore an
-        // active side quest, otherwise it is discarded for story purposes
-        // (it still counts in the campaign total and daily bonus).
-        let sideComplete=false;
-        if(sideQuest&&remaining>0){
-          const result=allocateToSideQuest(sideQuest,remaining,date);
-          appliedToday+=result.consumed;remaining=result.remaining;sideComplete=result.complete;
+        // Surplus never leaks into the next story section; it explores the
+        // active bonus quest or stays reserved (up to 2,000) for one.
+        let leftover=bonusPool+fresh;
+        if(sideQuest&&leftover>0){
+          const result=allocateToSideQuest(sideQuest,leftover,date);
+          leftover=result.remaining;
           renderMissions();
         }
-        zeldaAppliedByDate[date]=(sceneAdvanced||storySceneSteps>=sceneTarget||sideComplete||!sideQuest)
-          ?total:Math.min(total,appliedToday);
-        if(sideQuest&&!sideComplete&&remaining>0&&!(sceneAdvanced||storySceneSteps>=sceneTarget)){
-          zeldaAppliedByDate[date]=Math.min(total,appliedToday);
-        }
+        reserveBonusPool(date,total,leftover);
         persistZeldaActivityLedgers();
         queueGameStateSave();
       }

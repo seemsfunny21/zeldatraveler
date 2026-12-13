@@ -95,6 +95,10 @@
   // the story cannot advance on that date and it does not count as a walking
   // day toward the 30-day campaign, while items/progress are preserved.
   let zeldaDeathLostDays = readStoredDateMap(zeldaAppliedKey("deathLostDays"),true);
+  // User decision 2026-12-13: steps from recent days that did not pass the
+  // main story mission are not lost; up to 2,000 per day stay reserved in
+  // this pool for the daily bonus / side quest instead of being discarded.
+  let zeldaBonusPoolByDate = readStoredDateMap(zeldaAppliedKey("bonusPoolByDate"));
   function addDaysToDateString(date, days) {
     const parsed = new Date(String(date) + "T12:00:00Z");
     if (Number.isNaN(parsed.getTime())) return String(date);
@@ -131,6 +135,9 @@
   // SPEC §5: one optional exploration choice costs at most 2,000 extra steps
   // in total, travel included.
   const SIDE_QUEST_MAX_STEPS = 2000;
+  function bonusPoolAmount(leftover) {
+    return Math.min(SIDE_QUEST_MAX_STEPS, Math.max(0, Math.floor(Number(leftover) || 0)));
+  }
   // Personal difficulty range: lower activity is accommodated, while consistently
   // higher activity raises the challenge without making it grow without limit.
   const CAMPAIGN_MIN_STAGE_STEPS = 1000;

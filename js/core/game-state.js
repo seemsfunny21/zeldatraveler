@@ -119,7 +119,8 @@
         resetBaselineByDate: JSON.parse(JSON.stringify(zeldaResetBaselineByDate)),
         storyAdvancedByDate: JSON.parse(JSON.stringify(zeldaStoryAdvancedByDate)),
         sideQuestOnlyDates: JSON.parse(JSON.stringify(zeldaSideQuestOnlyDates)),
-        deathLostDays: JSON.parse(JSON.stringify(zeldaDeathLostDays))
+        deathLostDays: JSON.parse(JSON.stringify(zeldaDeathLostDays)),
+        bonusPoolByDate: JSON.parse(JSON.stringify(zeldaBonusPoolByDate))
       }
     };
   }
@@ -364,6 +365,10 @@
         ? Object.fromEntries(Object.entries(applied.deathLostDays).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&value===true))
         : {};
       localStorage.setItem(zeldaAppliedKey("deathLostDays"),JSON.stringify(zeldaDeathLostDays));
+      zeldaBonusPoolByDate = applied.bonusPoolByDate && typeof applied.bonusPoolByDate === "object" && !Array.isArray(applied.bonusPoolByDate)
+        ? Object.fromEntries(Object.entries(applied.bonusPoolByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.min(2000,Math.floor(Number(value))))]))
+        : {};
+      localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
     } finally {
       applyingZeldaCloudState = false;
     }
@@ -583,11 +588,13 @@
       zeldaStoryAdvancedByDate={};
       zeldaSideQuestOnlyDates={};
     zeldaDeathLostDays={};
+    zeldaBonusPoolByDate={};
       localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
       localStorage.setItem(zeldaAppliedKey("resetBaselineByDate"),JSON.stringify(zeldaResetBaselineByDate));
       localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),"{}");
       localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),"{}");
       localStorage.setItem(zeldaAppliedKey("deathLostDays"),"{}");
+    localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),"{}");
       renderCampaignProgress(activityRows);
 
       renderQuest();
@@ -655,6 +662,7 @@
         zeldaStoryAdvancedByDate={};
         zeldaSideQuestOnlyDates={};
         zeldaDeathLostDays={};
+    zeldaBonusPoolByDate={};
         initial=captureZeldaGameState(false);
         const today=zeldaLocalDate();
         initial.chapter=1;
@@ -732,6 +740,7 @@
     zeldaStoryAdvancedByDate={};
     zeldaSideQuestOnlyDates={};
     zeldaDeathLostDays={};
+    zeldaBonusPoolByDate={};
     sideQuestTravelProgressById={};
     currentAdventureLocation=getChapterTravelLocation(1,0);
     storyChoiceSelections={};
@@ -740,6 +749,7 @@
     localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),"{}");
     localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),"{}");
       localStorage.setItem(zeldaAppliedKey("deathLostDays"),"{}");
+    localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),"{}");
     localStorage.setItem(zeldaAppliedKey("walkingDays"),"{}");
     localStorage.setItem("zeldaTravelerSideQuestTravelProgress","{}");
     localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);

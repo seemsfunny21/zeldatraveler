@@ -229,10 +229,10 @@ test('SPEC §5 step allocation feeds the main story before optional exploration'
   const account = read('js/account/account-sync.js');
   assert.match(account, /const mainCanUseSteps=/);
   assert.match(account, /pendingSideQuestChoice/);
-  assert.match(account, /if\(sideQuest&&!mainCanUseSteps\)/);
+  assert.match(account, /if\(!mainCanUseSteps\)/);
   assert.match(account, /Surplus never leaks into the next story section/);
   // Idempotent per-date ledger: only the unapplied remainder is credited,
   // so re-syncing the same daily total cannot double-count steps.
   assert.match(account, /let remaining=Math\.max\(0,total-appliedToday\);/);
-  assert.match(account, /const amount=Math\.min\(remaining,sceneAvailable\);/);
+  assert.match(account, /const amount=Math\.min\(fresh,sceneAvailable\);/);
 });

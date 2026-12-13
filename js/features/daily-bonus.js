@@ -65,6 +65,12 @@
       const record=dayRecord(date);
       if(!existed&&record.goalSteps!==goal){record.goalSteps=goal;changed=true;}
       if(earned>record.earnedSteps){record.earnedSteps=earned;changed=true;}
+      // Daily bonus milestones (extra steps up to 2,000) also count days
+      // the app was not opened; rewards stay idempotent through
+      // extraStepRewardsApplied.
+      const extra=Math.max(0,record.earnedSteps-record.goalSteps);
+      const milestones=[...new Set([...record.extraStepMilestones,...EXTRA_STEP_THRESHOLDS.filter(value=>extra>=value)])];
+      if(milestones.length!==record.extraStepMilestones.length){record.extraStepMilestones=milestones;changed=true;}
     }
     if(changed)save();
     return changed;
