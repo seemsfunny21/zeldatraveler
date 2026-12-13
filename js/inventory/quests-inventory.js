@@ -393,6 +393,12 @@
     const type=activeSideQuestType,id=activeSideQuestId;
     const item=findSideQuest(type,id);
     if(!item) return false;
+    const missingCompletionItem=(item.completion_requires_items||[]).filter(required=>!hasUnlockedItem(required));
+    if(missingCompletionItem.length){
+      const status=document.getElementById("zeldaAccountStatus");
+      if(status)status.textContent="Για να ολοκληρώσεις αυτή την αποστολή χρειάζεσαι πρώτα: "+missingCompletionItem.join(" · ")+".";
+      return false;
+    }
     const key=sideQuestProgressKey(type,id);
     if((Number(sideQuestProgressById[key])||0)<getSideQuestTarget(item)) return false;
     const travelState=sideQuestTravelProgressById[key];
