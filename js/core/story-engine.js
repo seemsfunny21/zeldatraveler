@@ -150,7 +150,9 @@
       return;
     }
     storyChoiceSelections[sceneId]=choiceId;
+    completedStoryEvents.add(String(selectedOption.event_id||("story_choice_"+sceneId+"_"+choiceId)));
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     queueGameStateSave();
     const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
     if(current?.id===sceneId){
@@ -201,8 +203,13 @@
     const sceneId=String(clearButton.dataset.clearStoryChoice||clearButton.dataset.storyScene||"").trim();
     if(!sceneId||!Object.prototype.hasOwnProperty.call(storyChoiceSelections,sceneId))return;
     event.preventDefault();
+    const currentScene=STORY_SCENES.find(scene=>scene.id===sceneId);
+    const previousChoiceId=String(storyChoiceSelections[sceneId]||"").split(":")[0];
+    const previousOption=(currentScene?.choices||[]).find(choice=>String(choice.id)===previousChoiceId);
+    if(previousOption?.event_id)completedStoryEvents.delete(String(previousOption.event_id));
     delete storyChoiceSelections[sceneId];
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     // Keep sideQuestProgressById and zeldaTravelerActiveSideQuestId untouched.
     queueGameStateSave();
     const currentScene=STORY_SCENES.find(scene=>scene.id===sceneId);
@@ -687,7 +694,7 @@
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
-        const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),text:cleanStoryChoiceText(match[1]),requires_side_quest:/\(Side Quest\)/i.test(match[1])}));
+        const choices=[...choiceBlock.matchAll(/^\s*\d+\.\s*(.+?)\s*$/gm)].map((match,choiceIndex)=>({id:String(choiceIndex+1),event_id:"story_choice_"+sectionNumber.replace(".","_")+"_"+String(choiceIndex+1),text:cleanStoryChoiceText(match[1]),requires_side_quest:/\(Side Quest\)/i.test(match[1])}));
         choices.filter(choice=>choice.requires_side_quest).forEach(choice=>{
           choice.side_quest_id="story_sidequest_"+sectionNumber.replace(".","_")+"_"+choice.id;
           if(chapterQuest){
