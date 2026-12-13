@@ -1,23 +1,26 @@
   const SIDEQUEST_TRAVEL_STEPS=2000;
   function normalizeTravelLocation(location){
     const value=String(location||"").toLocaleLowerCase("el-GR");
-    if(/lost woods/.test(value)) return "Lost Woods";
-    if(/kakariko/.test(value)) return "Kakariko Village";
-    if(/magic shop/.test(value)) return "Magic Shop";
-    if(/death mountain|dark death mountain/.test(value)) return "Death Mountain";
+    if(/dark death mountain/.test(value)) return "Turtle Rock";
+    if(/turtle rock/.test(value)) return "Turtle Rock";
+    if(/dark world smithy|thieves.? town|village of outcasts/.test(value)) return "Village of Outcasts";
+    if(/pyramid of power|pyramid shop|mysterious pond|bomb shop/.test(value)) return "Pyramid Shop";
+    if(/zora.?s domain|waterfall of wishing|lake hylia|ice rod cave|cave east of lake hylia|pond of happiness/.test(value)) return "Lake Hylia";
+    if(/tower of hera|death mountain/.test(value)) return "Death Mountain";
+    if(/haunted grove|flute boy|lost woods|lumberjacks/.test(value)) return "Lost Woods";
+    if(/magic shop|blacksmith|kakariko/.test(value)) return "Kakariko Village";
+    if(/dark world graveyard|dark world/.test(value)) return "Dark World";
+    if(/graveyard|sanctuary/.test(value)) return "Sanctuary";
+    if(/ice lake/.test(value)) return "Ice Lake";
+    if(/ice palace/.test(value)) return "Ice Palace";
+    if(/swamp of evil|great swamp|swamp/.test(value)) return "Great Swamp";
     if(/desert/.test(value)) return "Desert of Mystery";
     if(/eastern/.test(value)) return "Eastern Hyrule";
     if(/hyrule castle|castle/.test(value)) return "Hyrule Castle";
-    if(/sanctuary/.test(value)) return "Sanctuary";
     if(/link.?s house|σπίτι/.test(value)) return "Link's House";
-    if(/dark world/.test(value)) return "Dark World";
-    if(/ice lake|ice palace/.test(value)) return "Ice Palace";
-    if(/swamp/.test(value)) return "Great Swamp";
-    if(/village of outcasts|thieves/.test(value)) return "Village of Outcasts";
     if(/skull woods/.test(value)) return "Skull Woods";
     if(/misery mire/.test(value)) return "Misery Mire";
-    if(/turtle rock/.test(value)) return "Turtle Rock";
-    if(/ganon|pyramid of power/.test(value)) return "Ganon's Tower";
+    if(/ganon/.test(value)) return "Ganon's Tower";
     return String(location||"").trim().split(/[→/—-]/)[0].trim();
   }
   function getChapterTravelLocation(chapter,sectionIndex=0){
@@ -134,17 +137,30 @@
     if(!pendingStoryChoice)return;
     const {sceneId,choiceId,selectedScene,selectedOption}=pendingStoryChoice;
     closeStoryChoiceDialog();
-    storyChoiceSelections[sceneId]=choiceId;
+    const requiresDetour=!!selectedOption?.requires_side_quest;
+    const detourAvailable=requiresDetour&&!!window.ZeldaTraveler?.hasAvailableSideQuestForStoryChoice?.(sceneId,choiceId);
+    storyChoiceSelections[sceneId]=detourAvailable?String(choiceId)+":pending":String(choiceId);
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     queueGameStateSave();
     const current=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
     if(current?.id===sceneId){
       renderStoryChoices(current);
+      if(detourAvailable){
+        renderStoryScene();
+        renderMissions();
+        const status=document.getElementById("zeldaAccountStatus");
+        if(status)status.textContent="Η επιλογή σου οδηγεί σε προαιρετική αποστολή. Διάλεξε την αντίστοιχη διαθέσιμη αποστολή από τις Αποστολές· η ιστορία θα συνεχιστεί όταν ολοκληρωθεί.";
+        document.querySelector('.nav-btn[data-tab="missions"]')?.click();
+        requestAnimationFrame(()=>document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"}));
+        return;
+      }
+      if(requiresDetour){
+        const status=document.getElementById("zeldaAccountStatus");
+        if(status)status.textContent="Η προαιρετική διαδρομή αυτής της επιλογής δεν είναι ακόμη προσβάσιμη. Η επιλογή καταγράφηκε και η κύρια ιστορία συνεχίζεται χωρίς να σε στείλει σε κλειδωμένη περιοχή.";
+      }
       const advanced=advanceStoryScene(false);
-      if(advanced){
-        applyPendingZeldaActivitySteps();
-      }else renderStoryScene();
-      // Refresh even when step requirements keep Link in this section.
+      if(advanced)applyPendingZeldaActivitySteps();
+      else renderStoryScene();
       renderMissions();
     }else renderMissions();
   }
@@ -225,7 +241,7 @@
     const choiceRequired=Array.isArray(scene.choices)&&scene.choices.length>0;
     const choiceValue=String(storyChoiceSelections[scene.id]||"");
     const choiceMade=!choiceRequired||!!choiceValue&&!choiceValue.includes(":pending");
-    const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady)&&choiceMade;
+    const chapterComplete=isStoryChapterCompletionReady({isChapterEndScene,bossEncounter:encounterIds.length>0,bossDefeated:bossWon,stepsReady,choiceRequired,choiceMade});
     if(chapterComplete&&!completedChapters.has(Number(quest.chapter))){
       completedChapters.add(Number(quest.chapter));
       completedMissionSteps.add(scene.id);
@@ -259,7 +275,7 @@
       storySceneImg.src=imagePath;
     }
     const advancedToday=!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
-    const canChoose=!advancedToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&!worldTravelState?.recovery;
+    const canChoose=canChooseStoryScene({alreadyAdvancedToday:advancedToday,isChapterEndScene,bossEncounter:encounterIds.length>0,bossDefeated:bossWon,stepsReady,recovery:!!worldTravelState?.recovery});
     renderStoryChoices(scene,canChoose);
     const ready=!advancedToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade;
     storySceneImage.classList.toggle("is-unlocked",ready);
@@ -297,6 +313,16 @@
     renderBossPanel();
     document.getElementById("nextQuestBtn").disabled=!isZeldaChapterUnlocked(activeQuestIndex+1);
     renderChapterAccessGate(scene);
+  }
+  function isStoryChapterCompletionReady(state){
+    const isEnd=!!state?.isChapterEndScene;
+    const encounterReady=state?.bossEncounter?!!state?.bossDefeated:!!state?.stepsReady;
+    const choiceReady=!state?.choiceRequired||!!state?.choiceMade;
+    return isEnd&&encounterReady&&choiceReady;
+  }
+  function canChooseStoryScene(state){
+    if(state?.recovery||state?.alreadyAdvancedToday)return false;
+    return !state?.isChapterEndScene||(state?.bossEncounter?!!state?.bossDefeated:!!state?.stepsReady);
   }
   function getStoryAdvanceDecision(state){
     const target=Math.max(0,Number(state?.target)||0),progress=Math.max(0,Number(state?.progress)||0);
@@ -723,3 +749,7 @@
   window.ZeldaTraveler.getStorySceneProgress=()=>({sceneIndex:storySceneIndex,steps:storySceneSteps});
   window.ZeldaTraveler.getStoryAdvanceDecision=getStoryAdvanceDecision;
   window.ZeldaTraveler.getCurrentStoryScene=()=>{const q=QUESTS[activeQuestIndex];const s=q?STORY_SCENES.filter(x=>x.chapter===q.chapter)[Math.min(storySceneIndex,Math.max(0,STORY_SCENES.filter(x=>x.chapter===q.chapter).length-1))]:null;return s?JSON.parse(JSON.stringify(s)):null;};
+  window.ZeldaTraveler.isSideQuestLocationUnlocked=location=>{
+    const destination=normalizeTravelLocation(typeof location==="string"?location:location?.location||"");
+    return !!destination&&!!window.ZeldaWorldTravel?.isLocationUnlocked?.(destination);
+  };
