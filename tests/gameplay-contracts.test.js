@@ -1298,3 +1298,13 @@ test('activity startup sanitizes malformed local game state before gameplay uses
  assert.match(activity,/zeldaResetBaselineByDate = readStoredDateMap\(/);
  assert.match(activity,/zeldaAppliedByDate = readStoredDateMap\(/);
 });
+
+
+test('cloud travel restore preserves resolved encounters without reopening combat',()=>{
+ const state=read('js/core/game-state.js');
+ assert.match(state,/pendingEncounter: travel\\.pendingEncounter[\\s\\S]*?allowedTravelLocations\\.includes\\(travel\\.pendingEncounter\\.origin\\)[\\s\\S]*?allowedTravelLocations\\.includes\\(travel\\.pendingEncounter\\.destination\\)/);
+ assert.match(state,/resolved:travel\\.pendingEncounter\\.resolved===true/);
+ assert.match(state,/result:typeof travel\\.pendingEncounter\\.result==="string"\\?travel\\.pendingEncounter\\.result\\.slice\\(0,240\\):""/);
+ assert.match(state,/lastProcessedByDate: travel\\.lastProcessedByDate[\\s\\S]*?!Array\\.isArray\\(travel\\.lastProcessedByDate\\)/);
+ assert.match(state,/Math\\.min\\(1000000,Math\\.floor\\(Number\\(value\\)\\)\\)/);
+});
