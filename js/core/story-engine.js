@@ -259,7 +259,9 @@
     const stepsReady=target===0||storySceneSteps>=target;
     const choiceRequired=Array.isArray(scene.choices)&&scene.choices.length>0;
     const choiceValue=String(storyChoiceSelections[scene.id]||"");
-    const choiceMade=isChapterEndScene||!choiceRequired||!!choiceValue&&!choiceValue.includes(":pending");
+    const choiceId=choiceValue.split(":")[0];
+    const validChoice=choiceRequired&&(scene.choices||[]).some(choice=>String(choice.id)===choiceId);
+    const choiceMade=!choiceRequired||(validChoice&&!choiceValue.includes(":pending"));
     const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady)&&choiceMade;
     if(chapterComplete&&Number(quest.chapter)===14){
       completedStoryEvents.add("silver_arrows_final_hit");
@@ -362,13 +364,16 @@
     const current=scenes[storySceneIndex];
     if(!current) return false;
     const requiredChoices=Array.isArray(current.choices)?current.choices:[];
-    const selectedChoice=String(storyChoiceSelections[current.id]||"");
+    const selectedChoiceValue=String(storyChoiceSelections[current.id]||"");
+    const selectedChoiceId=selectedChoiceValue.split(":")[0];
+    const selectedChoiceOption=requiredChoices.find(choice=>String(choice.id)===selectedChoiceId);
+    const selectedChoice=selectedChoiceOption?selectedChoiceValue:"";
     const isLastScene=!!current.final_scene||storySceneIndex>=scenes.length-1;
     const target=getSceneStepTarget(current);
     const encounterIds=Array.isArray(current.boss_ids)&&current.boss_ids.length?current.boss_ids:(current.boss_id?[current.boss_id]:[]);
     const defeatedBosses=battleState.defeatedBosses||[];
     const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
-    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0&&!isLastScene,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]});
+    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]});
     if(!decision.allowed)return false;
     if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
     if(current.id){
