@@ -204,9 +204,9 @@
     titansmitt:["titans_mitt_obtained"],
     hookshot:["hookshot_obtained"],
     pegasusboots:["pegasus_boots_obtained"],
-    magicmirror:["magic_mirror_obtained","old_man_route_completed"],
-    shovel:["shovel_obtained","flute_boy_shovel_given"],
-    flute:["flute_obtained","flute_boy_event_completed"],
+    magicmirror:["magic_mirror_obtained"],
+    shovel:["shovel_obtained"],
+    flute:["flute_obtained"],
     temperedsword:["tempered_sword_obtained"],
     goldensword:["golden_sword_obtained"],
     redshield:["red_shield_obtained"],
@@ -375,7 +375,7 @@
       if(found) unlockedItemNames.add(found.id);
       if(QUESTS.some(quest=>(quest.major_items||[]).some(item=>normalizeReward(item)===rewardKey))) unlockedItemNames.add(reward);
       if(rewardKey.includes("bigkey")) unlockedItemNames.add(reward);
-      const storyEvents={"zelda rescued":["zelda_rescued"],"sanctuary reached":["sanctuary_reached"],"dark world unlocked":["dark_world_unlocked"],"pegasus boots":["pegasus_boots_obtained"],"zora's flippers":["zora_flippers_obtained"],"shovel":["shovel_obtained"],"flute":["flute_obtained"],"magic mirror":["magic_mirror_obtained","old_man_route_completed"],"ether medallion":["ether_medallion_obtained"],"quake medallion":["quake_medallion_obtained"],"silver arrows":["silver_arrows_obtained"],"golden sword":["golden_sword_obtained"]};
+      const storyEvents={"zelda rescued":["zelda_rescued"],"sanctuary reached":["sanctuary_reached"],"dark world unlocked":["dark_world_unlocked"],"pegasus boots":["pegasus_boots_obtained"],"zora's flippers":["zora_flippers_obtained"],"shovel":["shovel_obtained"],"flute":["flute_obtained"],"magic mirror":["magic_mirror_obtained"],"ether medallion":["ether_medallion_obtained"],"quake medallion":["quake_medallion_obtained"],"silver arrows":["silver_arrows_obtained"],"golden sword":["golden_sword_obtained"]};
       [...getZeldaItemProgressEvents(reward),...(storyEvents[lower]||[])].forEach(eventId=>completedStoryEvents.add(eventId));
       if(lower==="silver arrows"){unlockedItemNames.add("silver_arrows");unlockedItemNames.add("Silver Arrows");}
       if(["master sword","tempered sword","golden sword"].includes(lower)){unlockedItemNames.add(reward);unlockedItemNames.add("sword_upgrade");}
