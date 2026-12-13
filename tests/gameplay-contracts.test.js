@@ -1360,3 +1360,27 @@ test('permanent weapons and three dungeon Big Keys have distinct acquisition eve
     assert.ok(chapter(chapterNumber).required_events.includes(event), `${item} must be declared in chapter ${chapterNumber}`);
   }
 });
+
+
+test('story choice commit uses the live option and rejects stale or cross-chapter clicks',()=>{
+ const story=read('js/core/story-engine.js');
+ assert.match(story,/const liveChoice=\(liveScene\?\.choices\|\|\[\]\)\.find/);
+ assert.match(story,/Number\(liveScene\.chapter\)!==activeChapter\|\|currentScene\?\.id!==sceneId/);
+ assert.match(story,/if\(liveChoice\.requires_side_quest===true\)/);
+ assert.match(story,/String\(liveChoice\.side_quest_id\|\|""\)\.trim\(\)/);
+ assert.match(story,/String\(liveChoice\.event_id\|\|\("story_choice_"\+sceneId\+"_"\+choiceId\)\)/);
+});
+
+test('story choice rollback and clearing remove only the matching choice event',()=>{
+ const story=read('js/core/story-engine.js');
+ assert.match(story,/if\(storyChoiceSelections\[sceneId\]===choiceId\+":pending"\)delete storyChoiceSelections\[sceneId\]/);
+ assert.match(story,/previousOption\?\.event_id\|\|\("story_choice_"\+sceneId\+"_"\+previousChoiceId\)/);
+});
+
+test('pending side-quest bindings validate type, identifier and exact choice association',()=>{
+ const quests=read('js/inventory/quests-inventory.js');
+ assert.match(quests,/\["mission","checklist","event"\]\.includes\(type\)\?type:""/);
+ assert.match(quests,/safeId\.length>180/);
+ assert.match(quests,/choice\.requires_side_quest===true&&String\(choice\.side_quest_id\)===String\(id\)/);
+ assert.match(quests,/resolvedEventId&&resolvedEventId\.length<=180/);
+});
