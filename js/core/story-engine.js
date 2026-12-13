@@ -678,6 +678,7 @@
     for(let chapter=1;chapter<=14;chapter++){
       const group=headings.filter(item=>Number(item.line.match(/^Ενότητα\s+(\d+)/)[1])===chapter);
       if(!group.length) throw new Error("Λείπουν οι ενότητες του κεφαλαίου "+chapter+" από το βιβλίο.");
+      const chapterQuest=QUESTS.find(item=>Number(item.chapter)===chapter);
       const scenes=group.map((heading,index)=>{
         const next=headings.find(item=>item.index>heading.index);
         const end=next?next.index:lines.length;
@@ -688,7 +689,6 @@
         const match=heading.line.match(/^Ενότητα\s+(\d+)\.(\d+):/);
         const sectionNumber=match[1]+"."+match[2];
         const last=index===group.length-1;
-        const chapterQuest=QUESTS.find(item=>Number(item.chapter)===chapter);
         const bossIds=last?(bossByChapter[chapter]||[]):[];
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
