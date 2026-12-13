@@ -335,18 +335,12 @@
     const sectionCount=document.getElementById("storySceneSectionCount");
     if(sectionLabel)sectionLabel.textContent="Ενότητα "+String(quest.chapter);
     if(sectionCount)sectionCount.textContent=(storySceneIndex+1)+"/"+chapterScenes.length;
-    const prevButton=document.getElementById("storyPrevBtn");
-    const nextButton=document.getElementById("storyNextBtn");
-    // The two story decisions replace manual Previous/Next navigation.
-    prevButton.hidden=true;
-    nextButton.hidden=true;
-    nextButton.disabled=!ready||!!worldTravelState?.recovery;
+    // SPEC §14: no Previous/Next buttons; the two story choices and
+    // tapping the scene (advanceStoryScene gate) move the story forward.
     if(worldTravelState?.recovery){
       document.getElementById("stepGateNote").textContent="Ο Link επέστρεψε στο σπίτι του. Πριν συνεχίσει την ιστορία, πρέπει να ολοκληρώσει διαδρομή 100 βημάτων προς "+worldTravelState.recovery.destination+".";
     }
-    nextButton.setAttribute("aria-label",ready?"Επόμενη ενότητα":"Η επόμενη ενότητα δεν έχει ξεκλειδώσει ακόμη");
     renderBossPanel();
-    document.getElementById("nextQuestBtn").disabled=!isZeldaChapterUnlocked(activeQuestIndex+1);
     renderChapterAccessGate(scene);
   }
   function getStoryAdvanceDecision(state){

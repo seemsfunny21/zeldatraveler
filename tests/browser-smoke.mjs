@@ -156,7 +156,7 @@ try {
   const chronicleChoiceStyle = await firstChoices.first().evaluate(node => getComputedStyle(node).backgroundImage);
   assert.match(chronicleChoiceStyle, /linear-gradient/, 'Chronicle action buttons use the Style 01 wood background');
   assert.equal(await firstChoices.count(), 2, 'the Chronicle exposes exactly two story directions when the section is ready');
-  assert.equal(await page.locator('#storyNextBtn').isDisabled(), true, 'the next-section control cannot bypass the two story choices');
+  assert.equal(await page.locator('#storyNextBtn, #storyPrevBtn').count(), 0, 'SPEC §14: no Previous/Next buttons bypass the two story choices');
   const firstStoryIndex = await page.evaluate(() => storySceneIndex);
   await firstChoices.first().click();
   await page.waitForFunction(index => storySceneIndex === index + 1, firstStoryIndex);

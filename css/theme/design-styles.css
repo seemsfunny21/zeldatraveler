@@ -1,24 +1,7 @@
 /* Numbered visual system for Zelda Traveler.
    Style 01 is copied from #tab-map .combined-stats-ribbon and its campaign progress blocks. */
-/* STYLE 01 — the real wooden map ribbon, not the earlier green draft. */
-.style-01 {
-  background: var(--style-01-background) !important;
-  border: 2.5px solid var(--style-01-border) !important;
-  border-radius: var(--style-01-radius) !important;
-  color: var(--style-01-text) !important;
-  box-shadow: var(--style-01-shadow) !important;
-}
-.style-01,
-.style-01 strong,
-.style-01 span,
-.style-01 small,
-.style-01 p {
-  color: var(--style-01-text) !important;
-}
-.style-01 small,
-.style-01 .style-01-muted {
-  color: var(--style-01-muted-text) !important;
-}
+/* STYLE 01 base surface lives in css/theme/style-01-system.css (single
+   source of truth, loaded last). This file only adds component layout. */
 
 /* The four 500-step reward cards mirror the map ribbon's wooden frame. */
 .daily-bonus-milestone.style-01 {

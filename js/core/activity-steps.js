@@ -286,8 +286,6 @@
     }
     const adaptiveLabel = document.getElementById("adaptiveStepTarget");
     if (adaptiveLabel) adaptiveLabel.textContent = adaptiveTarget.toLocaleString("el-GR") + " βήματα";
-    const nextChapterButton = document.getElementById("nextQuestBtn");
-    if (nextChapterButton) nextChapterButton.disabled = !isZeldaChapterUnlocked(activeQuestIndex + 1);
     const label = document.getElementById("campaignStepsTotal");
     const fill = document.getElementById("campaignProgressFill");
     const day = document.getElementById("campaignDayLabel");

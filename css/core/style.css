@@ -6302,11 +6302,15 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   max-height:none!important;
   object-fit:contain!important;
   transform:translateY(-50%)!important;
-  animation:ztBootRunnerInsideFrame 3s linear infinite!important;
+  /* SPEC §15: one ~2.7s run inside the frame, ending where Link's visible
+     edge meets Ganon's visible left edge (measured from GIF alpha bounds:
+     runner content ends ~62px into its 86px box, Ganon content starts
+     ~64px from the frame's right edge; cf. old PR #117 alignment). */
+  animation:ztBootRunnerInsideFrame 2.7s linear forwards!important;
 }
 @keyframes ztBootRunnerInsideFrame{
   0%{left:0;transform:translateY(-50%)}
-  100%{left:calc(100% - 86px);transform:translateY(-50%)}
+  100%{left:calc(100% - 126px);transform:translateY(-50%)}
 }
 .zt-boot-card>small{
   order:3!important;
@@ -6319,14 +6323,14 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 @media(prefers-reduced-motion:reduce){
   .zt-boot-card .zt-boot-track .zt-boot-runner{
     animation:none!important;
-    left:50%!important;
-    transform:translate(-50%,-50%)!important;
+    left:calc(100% - 126px)!important;
+    transform:translateY(-50%)!important;
   }
 }
 
 
 /* Keep Ganon fully inside the right edge of the existing loading frame.
-   Link's original 3-second run and the frame dimensions remain unchanged. */
+   Link's 2.7-second run (SPEC §15) and the frame dimensions remain unchanged. */
 .zt-boot-card .zt-boot-track{
   overflow:hidden!important;
 }

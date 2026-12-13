@@ -995,10 +995,10 @@ test('Chronicle panels use the established Style 01 system without changing stor
   const html = read('index.html');
   const styles = read('css/theme/design-styles.css');
   assert.match(html, /design-styles\.css\?v=\d+/);
-  for (const id of ['tab-chronicle', 'storySceneImage', 'storyLine1', 'storyObjectivePanel', 'chapterAccessGate', 'storyPrevBtn', 'storyNextBtn']) {
+  for (const id of ['tab-chronicle', 'storySceneImage', 'storyLine1', 'storyObjectivePanel', 'chapterAccessGate', 'storySceneCounter']) {
     assert.ok(html.includes(`id="${id}"`), `Missing Chronicle element: ${id}`);
   }
-  for (const selector of ['#tab-chronicle .story-scene-card', '#tab-chronicle .story-copy', '#tab-chronicle .story-chapter-summary', '#tab-chronicle .story-objective-panel', '#tab-chronicle .chapter-access-gate', '#tab-chronicle .story-scene-controls button']) {
+  for (const selector of ['#tab-chronicle .story-scene-card', '#tab-chronicle .story-copy', '#tab-chronicle .story-chapter-summary', '#tab-chronicle .story-objective-panel', '#tab-chronicle .chapter-access-gate', '#tab-chronicle .story-scene-controls']) {
     assert.ok(styles.includes(selector), `Missing Chronicle Style 01 selector: ${selector}`);
   }
   assert.ok(styles.includes('#tab-chronicle') && styles.includes('var(--style-01-background)'));

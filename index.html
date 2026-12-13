@@ -12,13 +12,13 @@
 <meta property="og:description" content="Μια ελληνική περιπέτεια βημάτων και ιστορίας: περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
 <meta property="og:image" content="./images/start.jpg" />
 
-<link rel="stylesheet" href="./css/core/style.css?v=20261213-incentive-week" />
+<link rel="stylesheet" href="./css/core/style.css?v=20261213-spec-phase3" />
 
-  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-incentive-week">
-  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-incentive-week">
-  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-incentive-week">
-  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-incentive-week">
-  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-incentive-week">
+  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261213-spec-phase3">
+  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261213-spec-phase3">
+  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261213-spec-phase3">
+  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261213-spec-phase3">
+  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261213-spec-phase3">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-live="polite">
@@ -40,9 +40,9 @@
       </svg>
     </div>
     <div class="zt-boot-title">ZELDA <span>TRAVELER</span></div>
-    <p id="ztBootMessage">Η Hyrule ετοιμάζεται για την περιπέτειά σου…</p>
-    <div class="zt-boot-track"><span></span><img class="zt-boot-runner" src="./gifs/linkrunningtransparent.gif" alt="" aria-hidden="true"><img class="zt-boot-ganon" src="./gifs/gannon.gif" alt="" aria-hidden="true"></div>
-    <small>Φόρτωση ιστορίας · αποστολών · λογαριασμού</small>
+    <p id="ztBootMessage">Η Hyrule ετοιμάζεται για την περιπέτεια...</p>
+    <div class="zt-boot-track"><img class="zt-boot-runner" src="./gifs/linkrunningtransparent.gif" alt="" aria-hidden="true"><img class="zt-boot-ganon" src="./gifs/gannon.gif" alt="" aria-hidden="true"></div>
+    <small>Φόρτωση ιστορίας - αποστολών - λογαριασμού</small>
   </div>
 </div>
 
@@ -212,17 +212,11 @@
       </section>
 
       <div class="story-scene-controls">
-        <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
         <span id="storySceneCounter" class="story-scene-counter"><span id="storySceneSectionLabel">Ενότητα 1</span><strong id="storySceneSectionCount">1/1</strong></span>
-        <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
       </div>
 
 
 
-      <div class="demo-controls" aria-hidden="true">
-        <button class="demo-btn" id="prevQuestBtn">ΠΡΟΗΓΟΥΜΕΝΟ</button>
-        <button class="demo-btn" id="nextQuestBtn">ΕΠΟΜΕΝΟ ΚΕΦΑΛΑΙΟ</button>
-      </div>
     </div>
 
     <div class="tab-view" id="tab-items">
@@ -405,12 +399,12 @@
           <div class="reader-choice-group" data-reader-group="writing">
             <div class="reader-choice-label">Επιλογή γραφής</div>
             <div class="reader-choice-buttons" role="group" aria-label="Επιλογή γραφής">
-              <button type="button" data-reader-toggle="readerBold" aria-pressed="false">Έντονα</button>
+              <button type="button" data-reader-toggle="readerBold" aria-pressed="true">Έντονα</button>
               <button type="button" data-reader-toggle="readerItalic" aria-pressed="false">Πλάγια</button>
               <button type="button" data-reader-toggle="readerUnderline" aria-pressed="false">Υπογραμμισμένα</button>
               <button type="button" class="reader-reset-btn" id="readerReset">Επαναφορά εμφάνισης</button>
             </div>
-            <input id="readerBold" type="checkbox" hidden>
+            <input id="readerBold" type="checkbox" checked hidden>
             <input id="readerItalic" type="checkbox" hidden>
             <input id="readerUnderline" type="checkbox" hidden>
           </div>
@@ -498,7 +492,7 @@
     <p id="zeldaActionConfirmText"></p>
     <div class="zt-action-confirm-actions">
       <button type="button" id="zeldaActionConfirmCancel">ΑΚΥΡΩΣΗ</button>
-      <button type="button" id="zeldaActionConfirmYes" class="primary">ΣΥΝΕΧΕΙΑ</button>
+      <button type="button" id="zeldaActionConfirmYes" class="primary">ΝΑΙ</button>
     </div>
   </section>
 </div>
@@ -522,19 +516,19 @@
 </div>
 
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
-<script src="./js/core/activity-steps.js?v=20261213-incentive-week"></script>
-<script src="./js/core/story-engine.js?v=20261213-incentive-week"></script>
-<script src="./js/account/account-sync.js?v=20261213-incentive-week"></script>
-<script src="./js/core/game-state.js?v=20261213-incentive-week"></script>
-<script src="./js/inventory/quests-inventory.js?v=20261213-incentive-week"></script>
-<script src="./js/inventory/equipment-system.js?v=20261213-incentive-week"></script>
-<script src="./js/features/daily-bonus.js?v=20261213-incentive-week"></script>
-<script src="./js/world/town-services.js?v=20261213-incentive-week"></script>
-<script src="./js/world/world-travel.js?v=20261213-incentive-week"></script>
-<script src="./js/world/world-map-nodes.js?v=20261213-incentive-week"></script>
+<script src="./js/core/activity-steps.js?v=20261213-spec-phase3"></script>
+<script src="./js/core/story-engine.js?v=20261213-spec-phase3"></script>
+<script src="./js/account/account-sync.js?v=20261213-spec-phase3"></script>
+<script src="./js/core/game-state.js?v=20261213-spec-phase3"></script>
+<script src="./js/inventory/quests-inventory.js?v=20261213-spec-phase3"></script>
+<script src="./js/inventory/equipment-system.js?v=20261213-spec-phase3"></script>
+<script src="./js/features/daily-bonus.js?v=20261213-spec-phase3"></script>
+<script src="./js/world/town-services.js?v=20261213-spec-phase3"></script>
+<script src="./js/world/world-travel.js?v=20261213-spec-phase3"></script>
+<script src="./js/world/world-map-nodes.js?v=20261213-spec-phase3"></script>
 
-<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-incentive-week"></script>
-<script src="./js/account/account-dialogs.js?v=20261213-incentive-week"></script>
+<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261213-spec-phase3"></script>
+<script src="./js/account/account-dialogs.js?v=20261213-spec-phase3"></script>
 
 <div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
   <section class="item-detail-panel">
@@ -546,9 +540,9 @@
     </div>
   </section>
 </div>
-<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-incentive-week"></script>
-<script src="./js/features/sidequest-reminders.js?v=20261213-incentive-week"></script>
-<script src="./js/interface/style-preview.js?v=20261213-incentive-week"></script>
+<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261213-spec-phase3"></script>
+<script src="./js/features/sidequest-reminders.js?v=20261213-spec-phase3"></script>
+<script src="./js/interface/style-preview.js?v=20261213-spec-phase3"></script>
 
 </body>
 </html>
