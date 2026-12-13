@@ -1052,5 +1052,7 @@ test('required progression items are obtained through their intended optional br
   assert.match(story, /choiceText\.includes\("μαγικό κάτοπτρο"\)\?\["Magic Mirror"\]/);
   assert.match(story, /choiceText\.includes\("φλογέρα"\)[\s\S]*?\["Shovel","Flute"\]/);
   assert.match(story, /story_sidequest_zora_flippers/);
+  assert.match(story, /if\(chapter===8&&chapterQuest\)\{[\s\S]*?story_sidequest_zora_flippers/);
+  assert.match(story, /choiceText\.includes\("ασημένια βέλη"\)\?\["Silver Arrows"\][\s\S]*?choiceText\.includes\("super bomb"\)\?\["Super Bomb"\]/);
   assert.match(quests, /"magic mirror":\["old_man_route_completed"\]/);
 });
