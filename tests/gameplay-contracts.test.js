@@ -1574,6 +1574,10 @@ test('ordinary story choices produce distinct follow-up narrative in the next sc
  assert.match(followups,/"4\\.4":\\{source_section:"4\\.3"/);
  assert.match(followups,/"5\\.3":\\{source_section:"5\\.2"/);
  assert.match(followups,/"5\\.4":\\{source_section:"5\\.3"/);
+ for(const key of ["6.2","6.3","6.4","6.5","7.3","7.4","7.5","8.3","8.4","8.5","9.3","9.4","9.5","10.2","10.3","10.4","10.5"]){
+  const [chapter,section]=key.split(".");
+  assert.ok(followups.includes('"'+key+'":{source_section:"'+chapter+"."+(Number(section)-1)+'"'),key+" follow-up maps to its immediately previous section");
+ }
  assert.match(story,/previousScene&&previousScene\.id===scene\.choice_followup_source_id/);
  assert.match(story,/scene\.choice_followups\?\.\[previousChoiceId\]/);
  assert.match(story,/storyLine2\.hidden=!choiceFollowup/);
