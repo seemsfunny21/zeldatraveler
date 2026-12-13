@@ -160,11 +160,20 @@
     const completedOptional=new Set(Array.isArray(next.completedOptionalSteps)?next.completedOptionalSteps.map(String):[]);
     const events=new Set(Array.isArray(next.completedStoryEvents)?next.completedStoryEvents:[]);
     const eventBackfills=[
+      ["lamp_obtained",["Lamp","Lantern"],["item_lantern"]],
+      ["book_of_mudora_used",["Book of Mudora"],["item_book_mudora"]],
       ["fighter_sword_obtained",["Fighter's Sword"],[]],
       ["fighter_shield_obtained",["Fighter's Shield"],[]],
       ["boomerang_obtained",["Boomerang"],[]],
       ["bow_obtained",["Bow"],[]],
       ["master_sword_claimed",["Master Sword"],[]],
+      ["master_sword_obtained",["Master Sword"],[]],
+      ["power_glove_obtained",["Power Glove"],["item_power_glove"]],
+      ["moon_pearl_obtained",["Moon Pearl"],["item_moon_pearl"]],
+      ["magic_hammer_obtained",["Magic Hammer"],["item_magic_hammer"]],
+      ["titans_mitt_obtained",["Titan's Mitt"],["item_titans_mitt"]],
+      ["hookshot_obtained",["Hookshot"],["item_hookshot"]],
+      ["pegasus_boots_obtained",["Pegasus Boots"],["item_pegasus_boots"]],
       ["master_sword_obtained",["Master Sword"],[]],
       ["fire_rod_obtained",["Fire Rod"],[]],
       ["cane_of_somaria_obtained",["Cane of Somaria"],[]],
