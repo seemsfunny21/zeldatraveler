@@ -49,10 +49,8 @@ test('sample status bar and one-main-thing screens', () => {
   assert.match(mapScreen, />Φωτεινός χάρτης<\/button>/);
   assert.doesNotMatch(mapScreen, /μετακινείται|πατήστε μια τοποθεσία|Φως \/ Σκοτάδι/);
   assert.match(mapScreen, /data-menu-sample-shops/);
-  assert.match(mapScreen, /Δεν υπάρχει κάποιο κατάστημα στην περιοχή που βρίσκεσαι/);
-  assert.match(mapScreen, /data-menu-sample-dark/);
-  assert.match(mapScreen, /Τι θα συναντήσεις/);
-  assert.match(mapScreen, /Τι θα κερδίσεις/);
+  assert.match(mapScreen, /Στην περιοχή δεν υπάρχει κάποιο κατάστημα/);
+  assert.doesNotMatch(mapScreen, /data-menu-sample-dark/);
   for (const frame of ['ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ', 'ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ', 'ΕΞΤΡΑ ΒΗΜΑΤΑ', 'ΑΝΑΒΑΘΜΙΣΕΙΣ ΕΞΟΠΛΙΣΜΟΥ']) assert.ok(mapScreen.includes(frame), frame);
   assert.ok(mapScreen.indexOf('ΕΞΤΡΑ ΒΗΜΑΤΑ') < mapScreen.indexOf('ΑΝΑΒΑΘΜΙΣΕΙΣ ΕΞΟΠΛΙΣΜΟΥ'));
   assert.equal([...mapScreen.matchAll(/menu-sample-rewards[\s\S]*?<b>/g)].length >= 1, true);
