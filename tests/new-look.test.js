@@ -46,10 +46,41 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   assert.match(css, /\.nl-root\{/);
   assert.match(css, /prefers-reduced-motion/);
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/new-look\.css\?v=20261213-new-look/);
-  assert.match(loader, /js\/interface\/new-look\.js\?v=20261213-new-look/);
+  assert.match(loader, /css\/components\/new-look\.css\?v=20261213-new-look-rotation/);
+  assert.match(loader, /js\/interface\/new-look\.js\?v=20261213-new-look-rotation/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261213-new-look'/);
+  assert.match(sw, /CACHE_VERSION = '20261213-new-look-rotation'/);
   assert.match(sw, /new-look\.css/);
   assert.match(sw, /new-look\.js/);
+});
+
+test('new look battle is in rotation: landscape enemy | info | Link, portrait rotate prompt', () => {
+  const js = read('js/interface/new-look.js');
+  const css = read('css/components/new-look.css');
+  assert.match(js, /nl-rotate-prompt">↻ Γύρισε το κινητό οριζόντια για τη μάχη/);
+  assert.match(js, /nl-battle-landscape/);
+  const foe = js.indexOf('nl-battle-foe');
+  const info = js.indexOf('nl-battle-info');
+  const link = js.indexOf('nl-battle-link');
+  assert.ok(foe > -1 && info > foe && link > info, 'enemy left, info middle, Link right');
+  assert.ok(js.indexOf('data-nl-battle-hearts') > link, 'hearts above Link');
+  assert.ok(js.indexOf('nl-battle-items') > js.indexOf('alt="Link"'), 'battle items below Link');
+  assert.match(css, /@media \(orientation:landscape\)\{[\s\S]*?\.nl-battle-sheet/);
+  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.nl-rotate-prompt\{display:block\}/);
+  assert.match(css, /\.nl-battle-landscape\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.15fr\) minmax\(0,\.85fr\)/);
+});
+
+test('new look story: large narration, comfortable reading, choices at the end', () => {
+  const js = read('js/interface/new-look.js');
+  const css = read('css/components/new-look.css');
+  const story = js.match(/<div class="nl-story" data-nl-story>([\s\S]*?)<\/div>' \+/);
+  assert.ok(story, 'story block');
+  const paragraphs = (story[1].match(/<p>/g) || []).length;
+  assert.ok(paragraphs >= 4, 'multi-paragraph narration');
+  const words = story[1].replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  assert.ok(words >= 220, `large narration (${words} words)`);
+  assert.ok(js.indexOf('data-nl-story') < js.indexOf('data-nl-choice="main"'), 'choices after narration');
+  assert.match(css, /\.nl-story\{[^}]*line-height:1\.85/);
+  assert.match(css, /\.nl-story p\{margin:0 0 1\.05em\}/);
+  assert.match(css, /\.nl-main\{flex:1;overflow-y:auto/);
 });
