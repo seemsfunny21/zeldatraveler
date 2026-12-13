@@ -951,6 +951,11 @@ html body #tab-map #dailyBonusPanel.style-01 .daily-bonus-milestone.style-01 {
   background-image:none !important;
   border:0 !important;
   box-shadow:none !important;
+  padding:0 !important; /* Remove the inherited 12px inset so subquest frames align with the main cards. */
+}
+#tab-missions .side-quest-section .sidequest-category-frame {
+  box-sizing:border-box !important;
+  width:100% !important;
 }
 #tab-missions .side-quest-section .sidequest-category-frame {
   margin-bottom:10px !important;
