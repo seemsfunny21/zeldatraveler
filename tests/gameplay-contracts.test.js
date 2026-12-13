@@ -1754,6 +1754,7 @@ test('story side quests and checklist routes cannot grant duplicate unique progr
  assert.ok(definitions['4.1:2'].requires_missing_items.includes('Magic Mirror'));
  assert.ok(definitions['4.1:2'].event_ids.includes('old_man_route_completed'));
  assert.ok(definitions['5.1:2'].requires_missing_items.includes('Flute'));
+ assert.ok(definitions['5.1:2'].requires_missing_items.includes('Shovel'));
  assert.ok(definitions['5.1:2'].event_ids.includes('flute_boy_shovel_given'));
  assert.ok(definitions['5.1:2'].event_ids.includes('flute_boy_event_completed'));
  assert.ok(definitions['7.1:2'].requires_missing_items.includes('Quake Medallion'));
