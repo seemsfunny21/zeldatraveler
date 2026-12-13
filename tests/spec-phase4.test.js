@@ -11,7 +11,7 @@ const exists = file => fs.existsSync(path.join(root, file));
 test('SPEC §16.4 offline: service worker precaches the full shell under the unified version', () => {
   const sw = read('sw.js');
   const html = read('index.html');
-  assert.match(sw, /CACHE_VERSION = '20261213-hud-revert'/);
+  assert.match(sw, /CACHE_VERSION = '20261213-map-nohearts'/);
   assert.match(sw, /zelda-traveler-/);
   // Every css/js asset referenced by index.html is in the precache list.
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"?]+)/g)].map(m => m[1]);

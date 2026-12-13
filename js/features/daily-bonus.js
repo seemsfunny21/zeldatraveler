@@ -262,7 +262,6 @@
     queueRewardNotice(date===todayForNotice
       ?"Για τα σημερινά "+threshold.toLocaleString("el-GR")+" έξτρα βήματα κέρδισες: "+result+"!"
       :"Για τα "+threshold.toLocaleString("el-GR")+" έξτρα βήματα της "+date+" κέρδισες: "+result+"!");
-    window.ZeldaShops?.renderMapStatus?.();
     const today=typeof zeldaLocalDate==="function"?zeldaLocalDate():date;
     render(today,dayRecord(today));
     return true;
@@ -347,7 +346,6 @@
     if(!record.extraStepRewardsApplied.includes(500))record.extraStepRewardsApplied.push(500);
     record.extraStepRewardsApplied.sort((a,b)=>a-b);
     save();
-    window.ZeldaShops?.renderMapStatus?.();
     const today=typeof zeldaLocalDate==="function"?zeldaLocalDate():date;
     render(today,dayRecord(today));
   }

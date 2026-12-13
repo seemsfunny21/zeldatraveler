@@ -195,8 +195,8 @@ try {
   assert.equal(await page.locator('#worldMapToggle').isDisabled(), true, 'the locked Dark World map cannot be opened early');
   assert.ok(await page.locator('#worldMapFog .world-map-fog-cell').count() > 0, 'unrevealed map areas stay under fog of war');
   assert.equal(await page.locator('#tab-map .map-explorer-hint').count(), 0, 'the old tap-a-location hint is removed from the real map');
-  assert.equal(await page.locator('#mapHearts20 > span').count(), 20, 'the real map shows all 20 heart slots');
-  assert.match(await page.locator('#mapCollectibles').textContent(), /Βέλη/, 'collectibles sit below the hearts');
+  assert.equal(await page.locator('#mapHearts20').count(), 0, 'no hearts HUD on top of the real map');
+  assert.equal(await page.locator('#mapCollectibles').count(), 0, 'no collectibles HUD on top of the real map');
   assert.equal(await page.locator('#mapShopsBtn').isVisible(), true, 'shops box sits below the map');
   assert.equal(await page.locator('#mapDarkBtn').count(), 0, 'no separate dark path button; the 500 extra-step card covers it');
   await page.locator('#mapShopsBtn').click();
