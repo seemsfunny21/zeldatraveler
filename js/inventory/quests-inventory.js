@@ -78,7 +78,7 @@
   // Canonical 44-slot inventory. The same PNG is used in the board and the item list.
   const inventoryArtSlots=[
     {id:"Bow",label:"Bow",asset:"01_bow.png",x:21,y:22,w:37,h:42,tokens:["Bow"]},
-    {id:"Boomerang",label:"Boomerang",asset:"02_boomerang.png",x:79,y:18,w:37,h:42,tokens:["Boomerang"]},
+    {id:"Boomerang",label:"Boomerang",asset:"02_boomerang.png",x:79,y:18,w:37,h:42,tokens:["Boomerang","Magical Boomerang"]},
     {id:"Hookshot",label:"Hookshot",asset:"03_hookshot.png",x:137,y:18,w:37,h:42,tokens:["Hookshot"]},
     {id:"Bombs",label:"Bombs",asset:"04_bombs.png",x:195,y:18,w:37,h:42,tokens:["Bombs"]},
     {id:"Magic Powder",label:"Magic Powder",asset:"05_magic_powder.png",x:254,y:18,w:37,h:42,tokens:["Magic Powder"]},
@@ -116,7 +116,7 @@
     {id:"Crystal 6",label:"Crystal 6",detailKey:"Crystal",asset:"37_crystal_6.png",x:521,y:111,w:17,h:26,tokens:["Crystal 6"]},
     {id:"Crystal 7",label:"Crystal 7",detailKey:"Crystal",asset:"38_crystal_7.png",x:545,y:111,w:17,h:26,tokens:["Crystal 7"]},
     {id:"Fighter's Sword",label:"Sword",asset:"40_sword.png",x:393,y:219,w:37,h:42,tokens:["Fighter's Sword","Master Sword","Tempered Sword","Golden Sword"]},
-    {id:"Fighter's Shield",label:"Shield",asset:"41_shield.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Mirror Shield"]},
+    {id:"Fighter's Shield",label:"Shield",asset:"41_shield.png",x:451,y:211,w:37,h:42,tokens:["Fighter's Shield","Red Shield","Mirror Shield"]},
     {id:"Blue Mail",label:"Tunic",asset:"39_green_tunic.png",x:509,y:211,w:37,h:42,tokens:["Blue Mail","Red Mail"]},
     {id:"Mushroom",label:"Mushroom",asset:"42_mushroom.png",x:393,y:281,w:37,h:42,tokens:["Mushroom"]},
     {id:"Golden Bee",label:"Golden Bee",asset:"43_bee_or_bird_cage.png",x:451,y:278,w:37,h:42,tokens:["Golden Bee","Good Bee","Bee","Bird's Cage"]},
@@ -140,6 +140,8 @@
       for(const key of ["Golden Sword","Tempered Sword","Master Sword"])if(unlockedItemNames.has(key))return key;
     }
     if(item.id==="Fighter's Shield"&&unlockedItemNames.has("Mirror Shield"))return "Mirror Shield";
+    if(item.id==="Fighter's Shield"&&unlockedItemNames.has("Red Shield"))return "Red Shield";
+    if(item.id==="Boomerang"&&unlockedItemNames.has("Magical Boomerang"))return "Magical Boomerang";
     if(item.id==="Power Glove"&&unlockedItemNames.has("Titan's Mitt"))return "Titan's Mitt";
     if(item.id==="Blue Mail"&&unlockedItemNames.has("Red Mail"))return "Red Mail";
     return item.detailKey||item.id;
