@@ -1578,6 +1578,22 @@ test('ordinary story choices produce distinct follow-up narrative in the next sc
   const [chapter,section]=key.split(".");
   assert.ok(followups.includes('"'+key+'":{source_section:"'+chapter+"."+(Number(section)-1)+'"'),key+" follow-up maps to its immediately previous section");
  }
+ assert.ok(followups.includes('"11.2":{source_section:"11.1"'),"11.2 follows its preceding story section");
+ assert.ok(followups.includes('"11.3":{source_section:"11.2"'),"11.3 follows its preceding story section");
+ assert.ok(followups.includes('"11.4":{source_section:"11.3"'),"11.4 follows its preceding story section");
+ assert.ok(followups.includes('"11.5":{source_section:"11.4"'),"11.5 follows its preceding story section");
+ assert.ok(followups.includes('"12.2":{source_section:"12.1"'),"12.2 follows its preceding story section");
+ assert.ok(followups.includes('"12.3":{source_section:"12.2"'),"12.3 follows its preceding story section");
+ assert.ok(followups.includes('"12.4":{source_section:"12.3"'),"12.4 follows its preceding story section");
+ assert.ok(followups.includes('"12.5":{source_section:"12.4"'),"12.5 follows its preceding story section");
+ assert.ok(followups.includes('"13.2":{source_section:"13.1"'),"13.2 follows its preceding story section");
+ assert.ok(followups.includes('"13.3":{source_section:"13.2"'),"13.3 follows its preceding story section");
+ assert.ok(followups.includes('"13.4":{source_section:"13.3"'),"13.4 follows its preceding story section");
+ assert.ok(followups.includes('"13.5":{source_section:"13.4"'),"13.5 follows its preceding story section");
+ assert.ok(followups.includes('"14.3":{source_section:"14.2"'),"14.3 follows its preceding story section");
+ assert.ok(!followups.includes('"11.2":{source_section:"11.1",outcomes:{"1"'),"11.1 Side Quest choice is excluded");
+ assert.ok(!followups.includes('"12.2":{source_section:"12.1",outcomes:{"2"'),"12.1 Side Quest choice is excluded");
+ assert.ok(!followups.includes('"13.2":{source_section:"13.1",outcomes:{"2"'),"13.1 Side Quest choice is excluded");
  assert.match(story,/previousScene&&previousScene\.id===scene\.choice_followup_source_id/);
  assert.match(story,/scene\.choice_followups\?\.\[previousChoiceId\]/);
  assert.match(story,/storyLine2\.hidden=!choiceFollowup/);
