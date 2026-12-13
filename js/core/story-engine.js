@@ -1,14 +1,14 @@
   const SIDEQUEST_TRAVEL_STEPS=2000;
   function normalizeTravelLocation(location){
     const value=String(location||"").toLocaleLowerCase("el-GR");
-    if(/dark death mountain/.test(value)) return "Turtle Rock";
-    if(/turtle rock/.test(value)) return "Turtle Rock";
+    if(/dark world death mountain|dark death mountain|turtle rock/.test(value)) return "Turtle Rock";
     if(/dark world smithy|thieves.? town|village of outcasts/.test(value)) return "Village of Outcasts";
     if(/pyramid of power|pyramid shop|mysterious pond|bomb shop/.test(value)) return "Pyramid Shop";
     if(/zora.?s domain|waterfall of wishing|lake hylia|ice rod cave|cave east of lake hylia|pond of happiness/.test(value)) return "Lake Hylia";
     if(/tower of hera|death mountain/.test(value)) return "Death Mountain";
+    if(/magic shop/.test(value)) return "Kakariko Village";
     if(/haunted grove|flute boy|lost woods|lumberjacks/.test(value)) return "Lost Woods";
-    if(/magic shop|blacksmith|kakariko/.test(value)) return "Kakariko Village";
+    if(/blacksmith|kakariko/.test(value)) return "Kakariko Village";
     if(/dark world graveyard|dark world/.test(value)) return "Dark World";
     if(/graveyard|sanctuary/.test(value)) return "Sanctuary";
     if(/ice lake/.test(value)) return "Ice Lake";
