@@ -754,7 +754,7 @@
             chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
             if(!chapterQuest.missions.some(mission=>mission.id===choice.side_quest_id)){
               const definition=sideQuestDefinitions[sectionNumber+":"+choice.source_number];
-              if(!definition||!String(definition.location||"").trim())throw new Error("Missing Side Quest definition for section "+sectionNumber+", printed choice "+choice.source_number+")
+              if(!definition||!String(definition.location||"").trim())throw new Error("Missing Side Quest definition for section "+sectionNumber+", printed choice "+choice.source_number);
               chapterQuest.missions.push({
                 id:choice.side_quest_id,kind:"optional",title:choice.text,
                 location:definition.location,
