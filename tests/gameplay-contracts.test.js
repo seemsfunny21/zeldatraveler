@@ -2096,3 +2096,17 @@ test('Old Man and Flute Boy completion events require completed quest evidence, 
   const storyEvents=ctx.migrate(storyCompletion).completedStoryEvents;
   for(const id of ['old_man_route_completed','flute_boy_shovel_given','flute_boy_event_completed']) assert.ok(Array.from(storyEvents).includes(id),id+' must backfill from completed story Side Quest');
 });
+
+
+test('story Old Man and Flute Boy detours complete their matching checklist entries without duplicate rewards',()=>{
+  const engine=read('js/core/story-engine.js');
+  assert.match(engine, /completes_checklist_ids:\[\.\.\.\(definition\.completes_checklist_ids\|\|\[\]\)\]/);
+  const inventory=read('js/inventory/quests-inventory.js');
+  const start=inventory.indexOf('function completeActiveSideQuest()');
+  const end=inventory.indexOf('function recordChecklistStoryEvents',start);
+  const completion=inventory.slice(start,end);
+  assert.match(completion,/for\(const linkedId of \(item\.completes_checklist_ids\|\|\[\]\)\)/);
+  assert.match(completion,/completedOptionalSteps\.add\(String\(linkedId\)\)/);
+  assert.match(completion,/recordChecklistStoryEvents\(linked\)/);
+  assert.doesNotMatch(completion,/if\(linked\.reward\)grantZeldaRewards/);
+});
