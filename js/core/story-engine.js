@@ -367,9 +367,10 @@
     if(!decision.allowed)return false;
     if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
     if(current.id){
+      const firstCompletion=!completedMissionSteps.has(current.id);
       completedMissionSteps.add(current.id);
       localStorage.setItem("zeldaTravelerCompletedMissionSteps",JSON.stringify([...completedMissionSteps]));
-      awardMissionRewards(current);
+      if(firstCompletion)awardMissionRewards(current);
     }
     storySceneIndex++;
     const advanceDate=zeldaLocalDate();
@@ -539,7 +540,7 @@
     const message=document.getElementById("bossMessage");
     if(won){
       if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);
-      const bossEventId=foughtBoss.id==="agahnim_1"?"agahnim_first_defeated":String(foughtBoss.id)+"_defeated";
+      const bossEventId=foughtBoss.id==="agahnim_1"?"agahnim_first_defeated":"boss_"+String(foughtBoss.id).replace(/^boss_/,"")+"_defeated";
       completedStoryEvents.add(bossEventId);
       localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
       battleState.retryFromHome=false;
