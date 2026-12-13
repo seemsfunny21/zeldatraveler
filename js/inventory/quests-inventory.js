@@ -345,6 +345,12 @@
       const catalog=(QUEST_DATA.inventory_catalog||[]);
       const found=catalog.find(item=>String(item.name||"").toLocaleLowerCase("en")===lower || String(item.id||"").toLocaleLowerCase("en")===lower);
       if(found) unlockedItemNames.add(found.id);
+      const normalizeReward=value=>String(value||"").trim().toLocaleLowerCase("en").replace(/[\s_-]+/g,"");
+      const artSlot=inventoryArtSlots.find(slot=>[slot.id,slot.label,...(slot.tokens||[])].some(value=>normalizeReward(value)===normalizeReward(reward)));
+      if(artSlot){unlockedItemNames.add(artSlot.id);unlockedItemNames.add(reward);}
+      const equipmentGroups=new Set(["permanent_items","equipment_upgrades","magic_medallions","capacity_upgrades","named_side_quests"]);
+      const checklistReward=(QUEST_DATA.optional_checklist||[]).some(group=>equipmentGroups.has(group.id)&&(group.items||[]).some(item=>String(item.reward||"").trim().toLocaleLowerCase("en")===lower));
+      if(checklistReward&&!/access/i.test(reward))unlockedItemNames.add(reward);
       if(QUESTS.some(quest=>(quest.major_items||[]).some(item=>String(item).toLocaleLowerCase("en")===lower))) unlockedItemNames.add(reward);
       if(lower.includes("big key")) unlockedItemNames.add(reward);
       if(lower==="silver arrows"){unlockedItemNames.add("silver_arrows");unlockedItemNames.add("Silver Arrows");}
