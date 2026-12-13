@@ -532,10 +532,20 @@
     if(!activeBoss) return;
     const foughtBoss=activeBoss;
     const quest=QUESTS[activeQuestIndex];
-    const currentScene=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter)[storySceneIndex];
+    if(!quest){renderBossPanel();return;}
+    const currentScene=STORY_SCENES.filter(scene=>Number(scene.chapter)===Number(quest.chapter))[storySceneIndex];
+    if(!currentScene||Number(currentScene.chapter)!==Number(foughtBoss.chapter)||currentScene.boss_encounter!==true){
+      renderBossPanel();
+      return;
+    }
+    const sceneBossIds=Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length?currentScene.boss_ids:(currentScene.boss_id?[currentScene.boss_id]:[]);
+    if(!sceneBossIds.includes(foughtBoss.id)||(Array.isArray(battleState.defeatedBosses)&&battleState.defeatedBosses.includes(foughtBoss.id))){
+      renderBossPanel();
+      return;
+    }
     const target=getSceneStepTarget(currentScene);
     const missingRequired=(foughtBoss.helpful_items||[]).filter(item=>item.required&&!hasUnlockedItem(item.id));
-    if(storySceneSteps<target||missingRequired.length){
+    if(storySceneSteps<target||missingRequired.length||worldTravelState?.recovery){
       renderBossPanel();
       return;
     }
