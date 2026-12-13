@@ -1514,7 +1514,7 @@ test('checklist equipment rewards are granted only after prerequisites and trave
  const inventory=read('js/inventory/quests-inventory.js');
  const complete=inventory.slice(inventory.indexOf('function completeActiveSideQuest()'),inventory.indexOf('function handleSideQuestActionClick'));
  assert.match(complete,/if\\(!sideQuestRequirementsMet\\(item\\)\\|\\|!sideQuestChapterAvailable\\(type,id\\)\\)return false/);
- assert.match(complete,/if\\(Number\\(travelState\\.progress\\|\\|0\\)<Number\\(travelState\\.required/);
+ assert.match(complete,/if\\(Number\\(travelState\\.progress\\|\\|0\\)<Number\\(travelState\\.required\\?\\?plan\\.required\\?\\?0\\)\\)return false/);
  assert.match(complete,/if\\(item\\.reward\\) grantZeldaRewards\\(\\[item\\.reward\\]\\)/);
 });
 
