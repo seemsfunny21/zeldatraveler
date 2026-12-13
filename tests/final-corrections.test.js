@@ -99,3 +99,13 @@ test('encounter and boss pop-ups show enemy photo with close/prep, no progress l
  assert.match(css,/\.enemy-popup::backdrop/);
  assert.match(html,/link-marker-sprite[^>]*linkrunningtransparent\.gif/);
 });
+
+test('audit P0 fixes: heart pieces raise maxHearts, titles clean, Bombos needs Master Sword',()=>{
+ const inv=read('js/inventory/quests-inventory.js'),story=read('js/core/story-engine.js'),details=read('js/inventory/item-details.js');
+ assert.ok(inv.includes('battleState.maxHearts=Math.min(20,(Number(battleState.maxHearts)'));
+ assert.ok(details.split(String.fromCharCode(10)).find(l=>l.includes('"Blue Mail"')).includes('Ice Palace'));
+ const raw=read('data/runtime/quest_index_v2.json');
+ assert.ok(story.indexOf('let title=String(sourceTitle')>=0 && story.slice(story.indexOf('let title=String(sourceTitle'),story.indexOf('let title=String(sourceTitle')+180).includes('trim();'));
+ const seg=raw.slice(raw.indexOf('"medallion_bombos"'),raw.indexOf('"medallion_bombos"')+600);
+ assert.ok(seg.includes('Master Sword'));
+});

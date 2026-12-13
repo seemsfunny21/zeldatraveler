@@ -1762,7 +1762,8 @@
           "details": "Από το αντίστοιχο σημείο του Dark World χρησιμοποίησε Magic Mirror για να φτάσεις στο Light World plateau και διάβασε την επιγραφή με το Book of Mudora.",
           "requires_items": [
             "Magic Mirror",
-            "Book of Mudora"
+            "Book of Mudora",
+            "Master Sword"
           ],
           "reward": "Bombos Medallion",
           "verification_status": "GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING",

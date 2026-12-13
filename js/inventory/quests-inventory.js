@@ -361,7 +361,8 @@
         battleState.heartPieces=Math.max(0,Number(battleState.heartPieces)||0)+1;
         if(battleState.heartPieces>=4) {
           battleState.heartPieces-=4;
-          battleState.hearts=Math.min(20,(Number(battleState.hearts)||3)+1);
+          battleState.maxHearts=Math.min(20,(Number(battleState.maxHearts)||Number(battleState.hearts)||3)+1);
+          battleState.hearts=battleState.maxHearts;
         }
       }
       if(lower.includes("heart container")) {
