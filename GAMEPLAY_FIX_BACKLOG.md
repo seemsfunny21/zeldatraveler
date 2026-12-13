@@ -394,6 +394,15 @@
 **Περιορισμός επαλήθευσης:** προστέθηκαν regression tests στο repository, αλλά δεν εκτελέστηκε εδώ το node --test tests/*.test.js ούτε browser playthrough. Το CHOICE-04 κλείνει ως έλεγχος/προσθήκη συμβολαίων· η εκτέλεση των tests παραμένει στο CI-01.
 
 **Νέες εργασίες που καταγράφηκαν από το CHOICE-03 και παραμένουν ανοικτές:**
-- [ ] CHOICE-REWARD-03 — ενοποίηση απαιτήσεων Ether/Quake/Silver Arrows μεταξύ story Side Quest definitions και checklist.
+- [x] CHOICE-REWARD-03 — ενοποίηση απαιτήσεων Ether/Quake/Silver Arrows μεταξύ story Side Quest definitions και checklist.
 - [ ] CHOICE-REWARD-04 — τεκμηρίωση της Side Quest Ice Lake και της ανταμοιβής της ή διόρθωση της υπόσχεσης του κειμένου.
 - [ ] FINAL-ROUTE-01 — έλεγχος ότι το τελικό μονοπάτι προς την Πυραμίδα και τον Ganon δεν απαιτεί προαιρετικά Flute/Magic Mirror.
+
+## Αναλυτικό αποτέλεσμα CHOICE-REWARD-03 — Ενοποίηση προϋποθέσεων medallions και Silver Arrows
+
+- **Ether Medallion:** το canonical tablet απαιτεί Book of Mudora και Master Sword. Η Side Quest definition είχε και τα δύο, αλλά το checklist μόνο το Book. Προστέθηκε το Master Sword και στο checklist και διευκρινίστηκε η περιγραφή.
+- **Quake Medallion:** η πρόσβαση στον Quake Fish γίνεται από τον Dark World αφού έχει ηττηθεί ο πρώτος Agahnim. Το Magic Mirror δεν είναι απαραίτητο όταν ο παίκτης βρίσκεται ήδη στον Dark World. Η story επιλογή αφαιρεί το λανθασμένο Magic Mirror gate και αποκτά το ίδιο requires_event agahnim_first_defeated με το checklist.
+- **Silver Arrows:** και οι δύο διαδρομές απαιτούν Bow, Super Bomb και το event super_bomb_delivered. Προστέθηκε το Bow στην story Side Quest definition, ώστε να συμφωνεί με το checklist.
+- Προστέθηκε regression test που συγκρίνει τα δύο entry points και κλειδώνει τις συγκεκριμένες απαιτήσεις.
+
+**Επαλήθευση:** ενημερώθηκαν τα αρχεία και προστέθηκαν tests· δεν εκτελέστηκε ακόμη το πλήρες test suite ή browser playthrough. Η εκτέλεση παραμένει στο CI-01.
