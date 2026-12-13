@@ -20,7 +20,7 @@ test('every shop can be reached from a configured travel destination', () => {
 test('travel destinations are rendered as cards and gated by story progression', () => {
   const travel = json('data/travel_encounters_v1.json');
   const html = read('index.html');
-  const source = read('js/world-travel.js');
+  const source = read('js/world/world-travel.js');
   assert.match(html, /id="worldTravelDestinations"/);
   assert.match(html, /id="worldTravelDestination"[^>]*hidden/);
   for (const location of travel.world_locations) {
@@ -34,14 +34,14 @@ test('travel destinations are rendered as cards and gated by story progression',
 
 test('unverified legacy map percentages are not presented as canonical coordinates', () => {
   const map = json('data/world_map_nodes_v1.json');
-  const story = read('js/story-engine.js');
+  const story = read('js/core/story-engine.js');
   assert.equal(map.status, 'LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED');
   assert.match(story, /roamingLocation\?null/);
   assert.match(story, /Δεν υπάρχει επαληθευμένη θέση στον χάρτη/);
 });
 
 test('new gameplay systems are included in versioned local and cloud state', () => {
-  const game = read('js/game-state.js');
+  const game = read('js/core/game-state.js');
   assert.match(game, /schemaVersion:\s*10/);
   for (const key of ['bonusEquipmentState', 'dailyAdventureState', 'worldTravelState', 'battleState', 'sideQuestReminderState']) {
     assert.ok(game.includes(key), `Missing persisted game-state key: ${key}`);
@@ -50,7 +50,7 @@ test('new gameplay systems are included in versioned local and cloud state', () 
 
 test('travel and recovery rules are wired to the configured step costs', () => {
   const travel = json('data/travel_encounters_v1.json');
-  const source = read('js/world-travel.js');
+  const source = read('js/world/world-travel.js');
   assert.equal(travel.travel_step_cost, 2000);
   assert.equal(travel.death_return_steps, 100);
   for (const fn of ['startRoute', 'finishRoute', 'updateFromRows', 'resolveEncounter']) {
@@ -60,7 +60,7 @@ test('travel and recovery rules are wired to the configured step costs', () => {
 
 test('all encounter actions have a visible control and event handler', () => {
   const html = read('index.html');
-  const source = read('js/world-travel.js');
+  const source = read('js/world/world-travel.js');
   const controls = {
     travelFightBtn: 'fight',
     travelBombBtn: 'bomb',
@@ -77,8 +77,8 @@ test('all encounter actions have a visible control and event handler', () => {
 });
 
 test('cloud sync conflicts preserve this device state and expose explicit recovery', () => {
-  const game = read('js/game-state.js');
-  const account = read('js/account-sync.js');
+  const game = read('js/core/game-state.js');
+  const account = read('js/account/account-sync.js');
   const html = read('index.html');
   assert.match(game, /zeldaTravelerConflictBackupV1/);
   assert.match(game, /const localConflictState = captureZeldaGameState\(false\)/);
@@ -93,7 +93,7 @@ test('cloud sync conflicts preserve this device state and expose explicit recove
 });
 
 test('a sync conflict backup is retained until an explicit cloud recovery succeeds', () => {
-  const game = read('js/game-state.js');
+  const game = read('js/core/game-state.js');
   const save = game.slice(game.indexOf('async function saveZeldaCloudStateNow'), game.indexOf('async function restoreZeldaConflictSnapshot'));
   const restore = game.slice(game.indexOf('async function restoreZeldaConflictSnapshot'), game.indexOf('async function resetZeldaGameProgress'));
   assert.match(save, /return true/);
@@ -106,17 +106,17 @@ test('a sync conflict backup is retained until an explicit cloud recovery succee
 });
 
 test('conflict recovery cannot be exposed across different player accounts', () => {
-  const account = read('js/account-sync.js');
-  const game = read('js/game-state.js');
+  const account = read('js/account/account-sync.js');
+  const game = read('js/core/game-state.js');
   assert.match(account, /recoveryButton\.hidden=!player\|\|!backup\|\|!backup\.state\|\|backup\.playerId!==String\(player\.id\)/);
   assert.match(game, /backup\.playerId !== activePlayerId/);
 });
 
 test('adaptive step target is frozen for the active story section and saved across devices', () => {
-  const activity = read('js/activity-steps.js');
-  const story = read('js/story-engine.js');
-  const game = read('js/game-state.js');
-  const chapters = read('js/quests-inventory.js');
+  const activity = read('js/core/activity-steps.js');
+  const story = read('js/core/story-engine.js');
+  const game = read('js/core/game-state.js');
+  const chapters = read('js/inventory/quests-inventory.js');
   assert.match(activity, /function getCurrentStorySceneStepMultiplier\(\)/);
   assert.match(activity, /scaleAdaptiveStepTarget\(stage\.target, multiplier\)/);
   assert.match(game, /storySceneStepMultiplier:/);
@@ -128,7 +128,7 @@ test('adaptive step target is frozen for the active story section and saved acro
 
 test('adaptive target uses seven completed days and stays fixed until the next section', () => {
   const vm = require('node:vm');
-  const source = read('js/activity-steps.js');
+  const source = read('js/core/activity-steps.js');
   const extract = signature => {
     const start = source.indexOf(signature);
     assert.notEqual(start, -1, `Missing function: ${signature}`);
@@ -182,7 +182,7 @@ test('adaptive target uses seven completed days and stays fixed until the next s
 
 test('Chronicle removes gameplay counters and puzzle walkthroughs across the complete story', () => {
   const vm = require('node:vm');
-  const source = read('js/story-engine.js');
+  const source = read('js/core/story-engine.js');
   const extract = signature => {
     const start = source.indexOf(signature);
     assert.notEqual(start, -1, 'Missing function: ' + signature);
@@ -262,7 +262,7 @@ test('the 14-chapter book, quest index and boss sequence are aligned', () => {
 
 test('story item rewards follow their correct dungeon chapters', () => {
   const book=read('story/a_link_to_the_past.txt');
-  const engine=read('js/story-engine.js');
+  const engine=read('js/core/story-engine.js');
   assert.match(book,/Ενότητα 7\.3: Το Μαγικό Σφυρί/);
   assert.match(book,/Ενότητα 4\.3: Η Μαγική Πέρλα/);
   assert.match(book,/Ενότητα 8\.3: Ο Γάντζος/);
@@ -274,7 +274,7 @@ test('story item rewards follow their correct dungeon chapters', () => {
 });
 
 test('story advancement cannot bypass steps, pending choices, bosses or recovery', () => {
-  const vm=require('node:vm'),source=read('js/story-engine.js');
+  const vm=require('node:vm'),source=read('js/core/story-engine.js');
   const start=source.indexOf('function getStoryAdvanceDecision('),open=source.indexOf('{',start);
   assert.notEqual(start,-1);
   let depth=0,end=-1;
@@ -292,7 +292,7 @@ test('story advancement cannot bypass steps, pending choices, bosses or recovery
 });
 
 test('story advancement is limited to one main section per local date, including direct choice and side-quest returns', () => {
-  const vm=require('node:vm'),source=read('js/story-engine.js');
+  const vm=require('node:vm'),source=read('js/core/story-engine.js');
   const start=source.indexOf('function getStoryAdvanceDecision('),open=source.indexOf('{',start);
   assert.notEqual(start,-1);
   let depth=0,end=-1;
@@ -308,7 +308,7 @@ test('story advancement is limited to one main section per local date, including
 });
 
 test('all 140 book choices obey the same step and Side Quest gates', () => {
-  const book=read('story/a_link_to_the_past.txt'),source=read('js/story-engine.js');
+  const book=read('story/a_link_to_the_past.txt'),source=read('js/core/story-engine.js');
   const vm=require('node:vm'),start=source.indexOf('function getStoryAdvanceDecision('),open=source.indexOf('{',start);
   let depth=0,end=-1;
   for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
@@ -327,7 +327,7 @@ test('all 140 book choices obey the same step and Side Quest gates', () => {
 });
 
 test('a pending Side Quest resolves only after its exact selected mission completes', () => {
-  const source=read('js/quests-inventory.js');
+  const source=read('js/inventory/quests-inventory.js');
   const extract=signature=>{
     const start=source.indexOf(signature);assert.notEqual(start,-1);
     const open=source.indexOf('{',start);let depth=0;
@@ -344,14 +344,14 @@ test('a pending Side Quest resolves only after its exact selected mission comple
 });
 
 test('the campaign cap and 30-day final unlock remain unchanged', () => {
-  const steps=read('js/activity-steps.js'),game=read('js/game-state.js'),quest=read('js/quests-inventory.js');
+  const steps=read('js/core/activity-steps.js'),game=read('js/core/game-state.js'),quest=read('js/inventory/quests-inventory.js');
   assert.match(steps,/Math\.min\(360000/);
   assert.match(game,/chapter >= 14 && getCampaignDayNumber\(\) < 30/);
   assert.match(quest,/chapter>=14/);
 });
 
 test('schema 7 player saves migrate chapter indices and completed story scenes without losing progress', () => {
-  const source=read('js/game-state.js');
+  const source=read('js/core/game-state.js');
   const start=source.indexOf('function migrateZeldaChapterProgress('),open=source.indexOf('{',start);
   assert.notEqual(start,-1);
   let depth=0,end=-1;
@@ -405,7 +405,7 @@ test('the seventh crystal frees the seventh maiden; Zelda remains in the opening
   assert.ok(quests.main_quests.find(q=>q.chapter===13).required_events.includes('maiden_7_rescued'));
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Red Mail'));
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Golden Sword'));
-  const engine=read('js/story-engine.js');
+  const engine=read('js/core/story-engine.js');
   assert.match(engine,/"13\.5":\["Crystal 7","Heart Container","Seventh Maiden rescued"\]/);
   assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.completion_events\)/);
 });
@@ -441,16 +441,16 @@ test('crystal and maiden milestones advance in the canonical order', () => {
 });
 
 test('main-story completion records the chapter quest events even when mission metadata also has event arrays', () => {
-  const source=read('js/quests-inventory.js');
+  const source=read('js/inventory/quests-inventory.js');
   assert.match(source,/Array\.isArray\(mission\.event_ids\)/);
   assert.match(source,/Array\.isArray\(mission\.events\)/);
   assert.match(source,/Array\.isArray\(scene\.event_ids\)/);
-  const engine=read('js/story-engine.js');
+  const engine=read('js/core/story-engine.js');
   assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.completion_events\)/);
 });
 
 test('Tower of Hera awards Moon Pearl and Swamp Palace awards Hookshot only after its chest scene', () => {
-  const book=read('story/a_link_to_the_past.txt'),engine=read('js/story-engine.js'),quests=json('data/quest_index_v2.json');
+  const book=read('story/a_link_to_the_past.txt'),engine=read('js/core/story-engine.js'),quests=json('data/quest_index_v2.json');
   const section43=book.slice(book.indexOf('Ενότητα 4.3:'),book.indexOf('Ενότητα 4.4:'));
   const section83=book.slice(book.indexOf('Ενότητα 8.3:'),book.indexOf('Ενότητα 8.4:'));
   assert.match(section43,/Μαγική Πέρλα/);
@@ -462,7 +462,7 @@ test('Tower of Hera awards Moon Pearl and Swamp Palace awards Hookshot only afte
 });
 
 test('checklist side quests persist every declared story event, including the Old Man route unlock', () => {
-  const source=read('js/quests-inventory.js');
+  const source=read('js/inventory/quests-inventory.js');
   const start=source.indexOf('function recordChecklistStoryEvents('),open=source.indexOf('{',start);
   assert.notEqual(start,-1);
   let depth=0,end=-1;
@@ -474,7 +474,7 @@ test('checklist side quests persist every declared story event, including the Ol
 });
 
 test('the Old Man side quest grants Magic Mirror and unlocks the Dark World without blocking later return', () => {
-  const quests=json('data/quest_index_v2.json'),game=read('js/game-state.js'),inventory=read('js/quests-inventory.js');
+  const quests=json('data/quest_index_v2.json'),game=read('js/core/game-state.js'),inventory=read('js/inventory/quests-inventory.js');
   const group=quests.optional_checklist.find(g=>g.id==='named_side_quests');
   const oldMan=group.items.find(x=>x.id==='quest_old_man_route');
   assert.ok(oldMan);
@@ -487,7 +487,7 @@ test('the Old Man side quest grants Magic Mirror and unlocks the Dark World with
 });
 
 test('Dark World entry requires the Old Man event, while the final tower still waits until day 30', () => {
-  const source=read('js/game-state.js'),start=source.indexOf('function isZeldaChapterUnlocked('),open=source.indexOf('{',start);
+  const source=read('js/core/game-state.js'),start=source.indexOf('function isZeldaChapterUnlocked('),open=source.indexOf('{',start);
   assert.notEqual(start,-1);
   let depth=0,end=-1;
   for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
@@ -509,8 +509,8 @@ test('Dark World entry requires the Old Man event, while the final tower still w
 
 
 test('activity credit subtracts reset baselines and never advances two story sections from one date', () => {
-  const account=read('js/account-sync.js');
-  const activity=read('js/activity-steps.js');
+  const account=read('js/account/account-sync.js');
+  const activity=read('js/core/activity-steps.js');
   const start=account.indexOf('function applyPendingZeldaActivitySteps');
   const end=account.indexOf('function renderZeldaAccount',start);
   const processor=account.slice(start,end);
@@ -527,7 +527,7 @@ test('activity credit subtracts reset baselines and never advances two story sec
 });
 
 test('direct step additions are recorded and scene advances are guarded against re-entry', () => {
-  const account=read('js/account-sync.js');
+  const account=read('js/account/account-sync.js');
   assert.match(account,/window\.ZeldaTraveler\.addSteps=\(delta,options=\{\}\)/);
   assert.match(account,/options\.recordActivity!==false/);
   assert.match(account,/zeldaAppliedKey\("byDate"\)/);
@@ -535,7 +535,7 @@ test('direct step additions are recorded and scene advances are guarded against 
 });
 
 test('account activity ledgers are persisted and replay resets the location and choices', () => {
-  const game=read('js/game-state.js');
+  const game=read('js/core/game-state.js');
   assert.match(game,/storyAdvancedByDate: JSON\.parse/);
   assert.match(game,/sideQuestOnlyDates: JSON\.parse/);
   assert.match(game,/zeldaAppliedKey\("storyAdvancedByDate"\)/);
@@ -546,7 +546,7 @@ test('account activity ledgers are persisted and replay resets the location and 
 });
 
 test('boss defeat returns the map marker home and all defeated bosses leave a visible victory state', () => {
-  const engine=read('js/story-engine.js');
+  const engine=read('js/core/story-engine.js');
   assert.match(engine,/retryAtHome=!!battleState\.retryFromHome/);
   assert.match(engine,/currentAdventureLocation="Link's House"/);
   assert.match(engine,/Όλες οι αναμετρήσεις αυτού του κεφαλαίου ολοκληρώθηκαν/);
@@ -556,7 +556,7 @@ test('boss defeat returns the map marker home and all defeated bosses leave a vi
 });
 
 test('future chapter side quests stay hidden and an active side quest cannot be silently replaced', () => {
-  const inventory=read('js/quests-inventory.js');
+  const inventory=read('js/inventory/quests-inventory.js');
   assert.match(inventory,/if\(!isZeldaChapterUnlocked\(questIndex\)\)return ""/);
   assert.match(inventory,/Έχεις ήδη ενεργή προαιρετική αποστολή/);
   assert.match(inventory,/10:"heart_container_boss_7"/);
@@ -567,16 +567,16 @@ test('future chapter side quests stay hidden and an active side quest cannot be 
 
 test('registration wizard is loaded from one dedicated module only', () => {
   const html=read('index.html');
-  const wizard=read('js/register-wizard.js');
-  const dialogs=read('js/account-dialogs.js');
-  assert.ok(html.includes('src="./js/register-wizard.js"'));
-  assert.ok(html.includes('src="./js/account-dialogs.js"'));
+  const wizard=read('js/account/register-wizard.js');
+  const dialogs=read('js/account/account-dialogs.js');
+  assert.ok(html.includes('src="./js/account/register-wizard.js"'));
+  assert.ok(html.includes('src="./js/account/account-dialogs.js"'));
   assert.match(wizard,/window\.openZeldaRegisterWizard/);
   assert.doesNotMatch(dialogs,/window\.openZeldaRegisterWizard/);
 });
 
 test('item detail lookup resolves numbered crystals and named pendants to canonical descriptions', () => {
-  const source=read('js/item-details.js');
+  const source=read('js/inventory/item-details.js');
   assert.ok(source.includes('/^Crystal\\s+\\d+$/i.test(name)'));
   assert.ok(source.includes('/^Pendant\\s+of\\s+/i.test(name)'));
   assert.match(source,/"Golden Sword"/);
@@ -586,10 +586,10 @@ test('item detail lookup resolves numbered crystals and named pendants to canoni
 
 
 test('a committed story choice can be cleared without deleting side-quest progress', () => {
-  const engine=read('js/story-engine.js');
+  const engine=read('js/core/story-engine.js');
   assert.match(engine,/data-clear-story-choice/);
   assert.match(engine,/delete storyChoiceSelections\[sceneId\]/);
-  const inventory=read("js/quests-inventory.js");
+  const inventory=read("js/inventory/quests-inventory.js");
   assert.match(inventory,/sideQuestProgressById\[key\]/);
   assert.doesNotMatch(engine,/sideQuestProgressById\s*=\s*\{\}/);
   assert.match(engine,/zeldaTravelerActiveSideQuestId/);
@@ -659,9 +659,9 @@ test('named optional quest prerequisites are acyclic and linked bottle completio
   assert.deepEqual(superBomb.requires_items,['Super Bomb']);
   assert.equal(superBomb.requires_event,undefined);
   assert.equal(superBomb.completes_event,'super_bomb_delivered');
-  const game=read('js/game-state.js');
+  const game=read('js/core/game-state.js');
   assert.equal(game.includes('mushroom_delivered: "ch01_step_17"'),false);
-  const inventory=read('js/quests-inventory.js');
+  const inventory=read('js/inventory/quests-inventory.js');
   assert.match(inventory,/completes_checklist_ids/);
   assert.ok(inventory.includes('sideQuestRequirementsMet(linked)'));
 });
@@ -679,7 +679,7 @@ test('Pyramid of Power upgrades require the delivered Super Bomb and shop chapte
 
 
 test('Silver Arrows are not granted automatically; Ganon requires them and Golden Sword remains optional', () => {
-  const engine=read('js/story-engine.js');
+  const engine=read('js/core/story-engine.js');
   assert.ok(engine.includes('"14.3":["Red Mail"]'));
   assert.equal(engine.includes('"14.3":["Red Mail","Silver Arrows","Golden Sword"]'),false);
   const book=read('story/a_link_to_the_past.txt');
@@ -800,13 +800,13 @@ test('story decisions appear directly in the Chronicle and extra-step rewards ap
   assert.doesNotMatch(missions,/id="dailyBonusExtraProgress"/);
   assert.match(html,/id="storySceneSectionLabel"/);
   assert.match(html,/id="storySceneSectionCount"/);
-  const engine=read('js/story-engine.js');
+  const engine=read('js/core/story-engine.js');
   assert.match(engine,/story-choice-prompt/);
   assert.match(engine,/sectionLabel\.textContent="Ενότητα "\+String\(quest\.chapter\)/);
 });
 
 test('extra daily exploration rewards unlock in four automatic 500-step increments', () => {
-  const bonus=read('js/daily-bonus.js');
+  const bonus=read('js/features/daily-bonus.js');
   assert.match(bonus,/EXTRA_STEP_THRESHOLDS=\[500,1000,1500,2000\]/);
   assert.match(bonus,/record\.extraStepMilestones/);
   assert.match(bonus,/if\(value===500\)[\s\S]*?enterDarkPath\(date\)/);
@@ -815,10 +815,10 @@ test('extra daily exploration rewards unlock in four automatic 500-step incremen
 
 
 test('extra-step capacity upgrades require the matching item in Link inventory', () => {
-  const bonus=read('js/daily-bonus.js');
-  const shops=read('js/town-services.js');
-  const inventory=read('js/quests-inventory.js');
-  const account=read('js/account-sync.js');
+  const bonus=read('js/features/daily-bonus.js');
+  const shops=read('js/world/town-services.js');
+  const inventory=read('js/inventory/quests-inventory.js');
+  const account=read('js/account/account-sync.js');
   assert.match(bonus,/owned\.has\("Bombs"\)/);
   assert.match(bonus,/owned\.has\("Bow"\)/);
   assert.match(bonus,/Αναμονή εξοπλισμού/);
@@ -831,7 +831,7 @@ test('extra-step capacity upgrades require the matching item in Link inventory',
 test('extra-step reward cards use Style 01 copied from the wooden map stats ribbon', () => {
   const html=read('index.html');
   const styles=read('css/theme/design-styles.css');
-  const bonus=read('js/daily-bonus.js');
+  const bonus=read('js/features/daily-bonus.js');
   assert.match(html, /design-styles\.css\?v=\d+/);
   assert.match(styles,/STYLE 01 — the real wooden map ribbon/);
   assert.match(styles,/--style-01-background: linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)/);
@@ -844,7 +844,7 @@ test('extra-step reward cards use Style 01 copied from the wooden map stats ribb
 });
 
 test('regional shop rendering supports every shop at the current location', () => {
-  const source = read('js/town-services.js');
+  const source = read('js/world/town-services.js');
   assert.match(source, /function shopsForLocation\(\)/);
   assert.match(source, /filter\(shop=>shop\.locations\.includes\(location\)\)/);
   assert.match(source, /shops\.map\(shop=>/);
@@ -854,7 +854,7 @@ test('regional shop rendering supports every shop at the current location', () =
 
 test('the Hyrule travel and equipment headings use Style 01', () => {
   const html = read('index.html');
-  const equipment = read('js/equipment-system.js');
+  const equipment = read('js/inventory/equipment-system.js');
   const css = read('css/core/style.css');
   assert.match(html, /class="world-travel-heading style-01"/);
   assert.match(html, /id="bonusEquipmentPanel" class="bonus-equipment-panel style-01"/);
@@ -881,8 +881,8 @@ test('all Missions progress and quest cards use the Style 01 palette', () => {
 test('every visible Missions title and content panel receives complete Style 01 treatment', () => {
   const html = read('index.html');
   const styles = read('css/theme/design-styles.css');
-  const quests = read('js/quests-inventory.js');
-  const bonus = read('js/daily-bonus.js');
+  const quests = read('js/inventory/quests-inventory.js');
+  const bonus = read('js/features/daily-bonus.js');
   for (const selector of [
     '#tab-missions #dailyBonusPanel .daily-bonus-extra-progress.style-01',
     '#tab-missions .daily-bonus-extra-head',
@@ -926,7 +926,7 @@ test('remaining Missions parent backgrounds use the shared Style 01 wood palette
 test('inventory item list cards use the shared Style 01 palette without changing the pixel artwork', () => {
   const html=read('index.html');
   const styles=read('css/theme/design-styles.css');
-  const inventory=read('js/quests-inventory.js');
+  const inventory=read('js/inventory/quests-inventory.js');
   assert.match(html, /design-styles\.css\?v=\d+/);
   assert.ok(html.includes('id="tab-items"'));
   assert.ok(inventory.includes('class="inventory-item-card '));
