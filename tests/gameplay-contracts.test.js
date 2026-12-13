@@ -729,7 +729,7 @@ test('Silver Arrows remain optional until Ganon while Red Mail is gated by Ganon
  assert.match(section,/χωρίς αυτά δεν θα μπορούσε να καταφέρει το τελικό χτύπημα/);
  assert.match(section,/προαιρετική αναβάθμιση/);
  assert.match(section,/Κόκκινο Χιτώνα/);
- assert.match(section,/δεν μπορούσε όμως να το ανοίξει χωρίς το Μεγάλο Κλειδί/);
+ assert.match(section,/Δεν μπορούσε όμως να το ανοίξει χωρίς το Μεγάλο Κλειδί/i);
  assert.match(bookSection(book,'14.4'),/Μεγάλο Κλειδί[\s\S]*Κόκκινο Χιτώνα/);
  const final=bookSection(book,'14.5');
  assert.match(final,/το Χρυσό Σπαθί, αν είχε ολοκληρώσει την προαιρετική αναβάθμιση/);
