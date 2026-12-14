@@ -53,6 +53,7 @@ test('admin shows exact user windows with example data everywhere', () => {
   }
   // Applied windows leave ADMIN: intro/chronicle/choice-confirm/navigation removed, rest renumbered 1-7.
   assert.doesNotMatch(panel, /data-admin-window="(intro|chronicle|choice-confirm|navigation|map|daily-bonus|side-quest|shop)"/);
+  assert.doesNotMatch(panel, /Κόστος, ανταμοιβή και προαπαιτούμενα φαίνονται πριν ξεκινήσει/);
   for (const label of ['1 · ΑΝΤΙΚΕΙΜΕΝΑ','2 · ΡΥΘΜΙΣΕΙΣ','3 · POP-UP','4 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ']) {
     assert.ok(panel.includes(label), label);
   }
