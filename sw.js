@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261214-battle-fit';
+const CACHE_VERSION = '20261214-link-battle';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -46,7 +46,8 @@ const SHELL = [
   './images/darkmap_hd.svg',
   './gifs/linkrunningtransparent.gif',
   './gifs/gannon.gif',
-  './gifs/navifinal.gif'
+  './gifs/navifinal.gif',
+  './images/link-battle.svg'
 ];
 
 self.addEventListener('install', event => {

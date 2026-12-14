@@ -56,7 +56,7 @@
         '<div class="nl-banner"><h1>✦ ΧΑΡΤΗΣ ΤΗΣ HYRULE — ΝΥΧΤΑ ΤΗΣ HYRULE</h1>' +
         '<div class="nl-banner-sub"><span>Ομίχλη Πολέμου · Νύχτα με Βόρειο Σέλας</span></div></div>' +
         '<div class="nl-mapstage">' +
-        '<div class="nl-mapwrap"><img data-nl-map-img src="./assets/maps/zelda_map_hd.svg" alt="Χάρτης της Hyrule"><div class="nl-fog"></div><img class="nl-marker" src="./gifs/linkrunningtransparent.gif" alt="">' +
+        '<div class="nl-mapwrap"><img data-nl-map-img src="./assets/maps/zelda_map_hd.svg" alt="Χάρτης της Hyrule"><div class="nl-fog"></div><img class="nl-marker" src="./images/link-battle.svg" alt="">' +
         '<span class="nl-map-place p1">Πεδιάδα της Hyrule</span><span class="nl-map-place p2">Χωριό Kakariko</span>' +
         '<span class="nl-map-you">Link · Τρέχουσα Θέση</span></div>' +
         '<div class="nl-map-cards">' +
@@ -180,7 +180,7 @@
       'Fairies σε μπουκάλια: ' + (boss ? 2 : 1) + ' · Rupees: ' + state.rupees + '<br>Βόμβες 6 · Βέλη 18 · Μαγεία 80/100</p>' +
       '<div class="nl-battle-badges"><span>🛡 ΑΜΥΝΑ +15</span><span>🔥 ΑΔΥΝΑΜΙΑ ΦΩΤΙΑ</span><span>✦ ΠΕΔΙΟ ΑΥΡΟΡΑ ΕΝΕΡΓΟ</span></div></div>' +
       '<div class="nl-battle-card nl-battle-link"><h2 class="nl-battle-name">LINK</h2>' +
-      '<img class="nl-link" src="./gifs/linkrunningtransparent.gif" alt="Link">' +
+      '<img class="nl-link" src="./images/link-battle.svg" alt="Link">' +
       '<div data-nl-battle-hearts></div><small class="nl-hearts-label">ΚΑΡΔΙΕΣ</small>' +
       '<div class="nl-eyebrow">ΑΝΤΙΚΕΙΜΕΝΑ</div>' +
       '<div class="nl-tray nl-battle-items">' +

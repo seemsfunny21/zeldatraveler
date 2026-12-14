@@ -38,9 +38,9 @@ test('demo assets are wired with unified cache version and offline shell', () =>
   const html = read('index.html');
   const sw = read('sw.js');
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261214-battle-fit/);
-  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261214-battle-fit/);
-  assert.match(sw, /CACHE_VERSION = '20261214-battle-fit'/);
+  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261214-link-battle/);
+  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261214-link-battle/);
+  assert.match(sw, /CACHE_VERSION = '20261214-link-battle'/);
   assert.match(sw, /admin-demo\.css/);
   assert.match(sw, /admin-demo\.js/);
 });
@@ -106,4 +106,9 @@ test('ADMIN enemy/boss battles use faithful mockup design, real battle untouched
     assert.ok(html.includes(text), text);
   assert.match(css, /\.admin-battle-cards\{display:grid!important;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.2fr\) minmax\(0,\.95fr\)/);
   assert.match(css, /\.admin-battle-bottom\{display:grid!important/);
+});
+
+test('ADMIN battle Link uses battle-stance image, real battle keeps gif', () => {
+  const html = read('index.html');
+  assert.equal((html.match(/images\/link-battle\.svg/g) || []).length, 2);
 });
