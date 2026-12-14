@@ -8,7 +8,7 @@
   excitement:{label:"Ενθουσιασμός",interval:500,chance:55,dailyCap:5,enemyDifficultyBonus:1,enemyDamageBonus:0,battleWinPenalty:10,bossWinPenalty:10},
   hardcore:{label:"Σίγουρη ήττα",interval:300,chance:75,dailyCap:7,enemyDifficultyBonus:2,enemyDamageBonus:1,battleWinPenalty:25,bossWinPenalty:25}
  };
- function read(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:fallback;}catch(_){return fallback;}}
+ function read(key,fallback){try{const value=typeof readStoredObject==="function"?readStoredObject(key):fallback;return value&&typeof value==="object"&&!Array.isArray(value)?value:fallback;}catch(_){return fallback;}}
  function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(_){}}
  function clock(now){
   const date=now instanceof Date?now:new Date(now||Date.now());
