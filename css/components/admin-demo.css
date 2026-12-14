@@ -41,8 +41,6 @@
 .admin-popup-overlay{position:fixed;inset:0;z-index:9999;overflow-y:auto;background:#08170e;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .admin-popup-overlay[hidden]{display:none}
 .admin-popup-close{position:sticky;top:0;z-index:2;display:block;width:100%;padding:14px;border:0;border-bottom:2px solid #c9a227;background:#10261a;color:#ffd859;font-weight:800;letter-spacing:.1em;cursor:pointer}
-.admin-popup-rotate{margin:0;padding:10px;text-align:center;color:#ffd859;font-weight:700}
-@media (orientation:landscape){.admin-popup-rotate{display:none}}
 .admin-popup-stage{width:100%;min-height:calc(100dvh - 52px)}
 .admin-popup-stage .admin-window{margin:0;padding:12px;border:0;border-radius:0;background:#0e2417;min-height:inherit}
 .admin-popup-stage .admin-window-frame{width:100%;box-sizing:border-box}
@@ -173,3 +171,25 @@ body.admin-popup-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.admin-faithful-battle *{transition:none!important}}
 .admin-fill.w72{width:72%}.admin-fill.w90{width:90%}.admin-fill.w85{width:85%}.admin-fill.w82{width:82%}
+
+/* ΑΔΜΙΝ μάχη οριζόντια ακόμη και με κάθετο κινητό (2026-12-14): μόνο τα
+   δοκιμαστικά παράθυρα μάχης ΑΔΜΙΝ. Σε portrait το stage περιστρέφεται 90°
+   κάτω από το κουμπί κλεισίματος· σε landscape αμετάβλητο. Πραγματική μάχη άθικτη. */
+@media (orientation:portrait){
+  .admin-popup-overlay.is-battle{overflow:hidden}
+  .admin-popup-overlay.is-battle .admin-popup-close{position:relative;z-index:3}
+  .admin-popup-overlay.is-battle .admin-popup-stage{position:fixed;left:50%;top:calc(50% + 26px);width:calc(100dvh - 52px);height:100dvw;min-height:0;overflow-y:auto;background:#08170e;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
+  .admin-popup-overlay.is-battle .admin-window{min-height:100%;padding:8px}
+  .admin-popup-overlay.is-battle .admin-faithful-battle{padding:10px!important}
+  .admin-popup-overlay.is-battle .admin-battle-top{padding:.35rem .8rem;margin-bottom:.5rem}
+  .admin-popup-overlay.is-battle .admin-battle-cards{gap:.6rem}
+  .admin-popup-overlay.is-battle .admin-battle-pane{padding:.55rem .6rem}
+  .admin-popup-overlay.is-battle .admin-battle-name{font-size:1rem;margin-bottom:.35rem}
+  .admin-popup-overlay.is-battle .battle-enemy-img,.admin-popup-overlay.is-battle .battle-link-img{max-height:24dvw}
+  .admin-popup-overlay.is-battle .admin-info-pane p{margin:.35rem 0;line-height:1.35;font-size:.85rem}
+  .admin-popup-overlay.is-battle .admin-battle-badges{margin-top:.4rem}
+  .admin-popup-overlay.is-battle .admin-battle-badges span{padding:.35rem .45rem}
+  .admin-popup-overlay.is-battle .admin-battle-bottom{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;margin-top:.6rem;padding:.55rem}
+  .admin-popup-overlay.is-battle .admin-attack-btn{padding:.7rem}
+  .admin-popup-overlay.is-battle .admin-retreat-btn{padding:.45rem}
+}

@@ -25,14 +25,9 @@
   closeBtn.type = 'button';
   closeBtn.className = 'admin-popup-close';
   closeBtn.textContent = '✕ ΚΛΕΙΣΙΜΟ';
-  var rotateNote = document.createElement('p');
-  rotateNote.className = 'admin-popup-rotate';
-  rotateNote.textContent = 'Γύρισε το κινητό οριζόντια για τη μάχη.';
-  rotateNote.hidden = true;
   var stage = document.createElement('div');
   stage.className = 'admin-popup-stage';
   overlay.appendChild(closeBtn);
-  overlay.appendChild(rotateNote);
   overlay.appendChild(stage);
   panel.appendChild(overlay);
   var openWindow = null;
@@ -59,7 +54,6 @@
     openWindow = win;
     var battle = /battle/.test(win.getAttribute('data-admin-window') || '');
     overlay.classList.toggle('is-battle', battle);
-    rotateNote.hidden = !battle;
     overlay.hidden = false;
     overlay.scrollTop = 0;
     document.body.classList.add('admin-popup-open');
