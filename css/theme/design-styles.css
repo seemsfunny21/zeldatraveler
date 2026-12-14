@@ -976,3 +976,19 @@ html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy p+p {
     line-height:1.95!important;
   }
 }
+
+
+/* Chronicle hierarchy: warm gold chapter/section headings, ivory narrative copy. */
+html body #tab-chronicle.tab-view .story-scene-title,
+html body #tab-chronicle.tab-view > .quest-banner h2 {
+  color:#e7bf63!important;
+  text-shadow:0 1px 0 rgba(0,0,0,.65),0 0 9px rgba(200,150,62,.22);
+  font-weight:800!important;
+}
+html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy p.story-narrative {
+  white-space:normal;
+  margin:0 0 1.05em!important;
+}
+html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy p.story-narrative:last-child {
+  margin-bottom:0!important;
+}
