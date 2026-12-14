@@ -463,9 +463,15 @@
   let savedReaderMode=false;
   try{savedReaderMode=localStorage.getItem(STORY_READER_MODE_KEY)==="1";}catch(_){}
   setStoryReaderComfortMode(savedReaderMode,false);
-  storyReaderToggle?.addEventListener("click",()=>{
+  // Use a capture-phase delegated handler so the Navi remains clickable even
+  // if another Chronicle/container handler stops bubbling on the button.
+  document.addEventListener("click",event=>{
+    const toggle=event.target instanceof Element?event.target.closest("#storyReaderToggle"):null;
+    if(!toggle)return;
+    event.preventDefault();
+    event.stopPropagation();
     setStoryReaderComfortMode(!document.body.classList.contains("reader-comfort-mode"));
-  });
+  },true);
   function calculateBossProbability(boss, useFairy){
     const rules=BATTLE_DATA.rules || {};
     const defeatedCount=(battleState.defeatedBosses || []).length;
