@@ -883,9 +883,9 @@
       console.error("Zelda Traveler startup failed:",error);
       if(bootMessage)bootMessage.textContent="Κάποια δεδομένα δεν φόρτωσαν. Μπορείς να συνεχίσεις και να γίνει νέα προσπάθεια.";
     }finally{
-      // Keep the opening screen visible for at least three seconds.
+      // Keep the opening logo video visible for its full five seconds (at least three).
       // If the game data takes longer, the existing loading gate keeps it up.
-      const minimumVisibleMs=2700;
+      const minimumVisibleMs=5000;
       const elapsedMs=performance.now()-bootStartedAt;
       window.setTimeout(
         ()=>document.body.classList.remove("zt-loading"),

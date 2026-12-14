@@ -6936,3 +6936,10 @@ body.reader-comfort-mode #tab-chronicle .story-choices-panel{
 #tab-map.map-home-panel>.parchment-panel{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 #tab-map.map-home-panel .map-viewport{border:2px solid #c9a227!important;border-radius:12px!important;background:#08170e!important}
 #tab-map.map-home-panel .real-map-shops-btn{display:block;width:100%;margin:10px 0}
+
+/* Zelda Traveler — opening logo video (2026-12-14) */
+.zt-boot-card .zt-boot-logo-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid rgba(232,196,105,.75);border-radius:14px;background:#041109;box-shadow:0 10px 34px #000a;margin:0 auto 14px}
+.zt-boot-card .zt-boot-triforce{display:none}
+.zt-boot-card.zt-logo-failed .zt-boot-logo-video{display:none}
+.zt-boot-card.zt-logo-failed .zt-boot-triforce{display:block}
+@media(prefers-reduced-motion:reduce){.zt-boot-card .zt-boot-logo-video{display:none}.zt-boot-card .zt-boot-triforce{display:block}}

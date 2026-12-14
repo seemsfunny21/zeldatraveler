@@ -82,7 +82,7 @@ test('SPEC §14 first-visit pop-ups cover all five sections in style01', () => {
   assert.match(css, /\.zt-first-visit-card\.style-01 p \{\s*font-size:clamp\(16px/);
 });
 
-test('SPEC §15 intro: exact captions, framed Link and Ganon, no golden line, ~2.7s', () => {
+test('SPEC §15 intro: logo video, exact captions, framed Link and Ganon, no golden line, 5s', () => {
   const html = read('index.html');
   assert.ok(html.includes('Η Hyrule ετοιμάζεται για την περιπέτεια...'));
   assert.ok(html.includes('Φόρτωση ιστορίας - αποστολών - λογαριασμού'));
@@ -90,8 +90,13 @@ test('SPEC §15 intro: exact captions, framed Link and Ganon, no golden line, ~2
   assert.match(boot, /zt-boot-track"><img class="zt-boot-runner" src="\.\/gifs\/linkrunningtransparent\.gif"/);
   assert.match(boot, /zt-boot-ganon" src="\.\/gifs\/gannon\.gif"/);
   assert.doesNotMatch(boot, /zt-boot-track"><span>/, 'no moving golden line element');
+  assert.match(boot, /<video id="ztBootLogoVideo"[^>]*autoplay muted playsinline/);
+  assert.ok(html.includes('./js/interface/logo-intro.js?v=20261214-logo-intro'));
+  const logoIntro = read('js/interface/logo-intro.js');
+  assert.ok(logoIntro.includes('data:video/mp4;base64,'));
+  assert.ok(logoIntro.includes('zt-logo-failed'), 'poster/triforce fallback if the video cannot play');
   const quests = read('js/inventory/quests-inventory.js');
-  assert.match(quests, /const minimumVisibleMs=2700;/);
+  assert.match(quests, /const minimumVisibleMs=5000;/);
   const css = read('css/core/style.css');
   assert.match(css, /animation:ztBootRunnerInsideFrame 2\.7s linear forwards!important/);
   assert.match(css, /100%\{left:calc\(100% - 126px\)/);
@@ -115,5 +120,5 @@ test('Phase 3 cache-busting is unified for WebView delivery', () => {
   const html = read('index.html');
   const versions = [...html.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
-  assert.deepEqual([...new Set(versions)], ['20261214-difficulty-modes']);
+  assert.deepEqual([...new Set(versions)], ['20261214-logo-intro']);
 });
