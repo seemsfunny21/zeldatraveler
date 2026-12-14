@@ -21,13 +21,13 @@
   return DARK_DESTINATIONS.some(name=>window.ZeldaWorldTravel?.isLocationUnlocked?.(name));
  }
  function fogCellOpacity(distance){
-  // User playtest: fog revealed far too much. Only a small radius around
-  // visited/current locations clears; everything else stays near-opaque.
+  // User 2026-12-14: unvisited areas must not show at all. Fog is solid
+  // black beyond a small radius around visited/current locations.
   const d=Number(distance);
-  if(!Number.isFinite(d))return 0.88;
-  if(d<=4)return 0;
-  if(d>=9)return 0.88;
-  return Math.round((d-4)/5*0.88*100)/100;
+  if(!Number.isFinite(d))return 1;
+  if(d<=2.5)return 0;
+  if(d>=5.5)return 1;
+  return Math.round((d-2.5)/3*100)/100;
  }
  function visitedLocations(){
   const v=(typeof readStoredArray==="function")?readStoredArray("zeldaTravelerVisitedLocationsV1"):[];return Array.isArray(v)?v.filter(x=>typeof x==="string"):[];
@@ -54,7 +54,7 @@
    const cx=(col+0.5)*100/cols,cy=(row+0.5)*100/rows;
    const nearest=points.length?Math.min(...points.map(([x,y])=>Math.hypot(cx-x,(cy-y)*0.82))):Infinity;
    const opacity=fogCellOpacity(nearest);
-   if(opacity>0)html+='<span class="world-map-fog-cell" style="left:'+(col*100/cols)+'%;top:'+(row*100/rows)+'%;opacity:'+opacity+'"></span>';
+   if(opacity>0)html+='<span class="world-map-fog-cell" style="left:'+(col*100/cols)+'%;top:'+(row*100/rows)+'%;opacity:'+opacity+';background:#000"></span>';
   }
   fog.innerHTML=html;
  }
@@ -115,7 +115,10 @@
    const y=world==="dark"?rawY*1.21-10.5:rawY;
    const selected=card.classList.contains("is-selected");
    const here=card.classList.contains("is-current")||current.includes("τοποθεσία: "+node.name);
-   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+'" data-map-anchor="'+escapeText(node.name)+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="Επιλογή περιοχής '+escapeText(node.label)+'" title="'+escapeText(node.label)+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label">'+escapeText(node.label)+'</span></button>';
+   const seen=visited.has(node.name)||here||node.name===currentName;
+   // Unvisited: no name/area shows (solid fog); only a dim gem remains so
+   // travel to a newly unlocked region stays possible.
+   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(node.name)+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%'+(seen?"":";opacity:.45")+'" aria-label="Επιλογή περιοχής '+escapeText(node.label)+'" title="'+(seen?escapeText(node.label):"")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+(seen?'<span class="world-map-anchor-label">'+escapeText(node.label)+'</span>':"")+'</button>';
   }).join("");
  }
  window.ZeldaWorldMapNodes={
@@ -126,6 +129,70 @@
   fogCellOpacity,darkWorldUnlocked,
   render:renderAnchors
  };
+ let mapSideQuestDetail=null;
+ function sideQuestStatusText(item){
+  if(item.completed||item.status==="completed")return "Ολοκληρώθηκε ✓";
+  if(item.active||item.status==="active")return "Σε εξέλιξη";
+  if(item.locked||item.status==="locked")return "Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο";
+  return "Διαθέσιμη";
+ }
+ function openSideQuestDetail(item,destination){
+  let dialog=document.getElementById("mapSideQuestDetail");
+  if(!dialog){
+   dialog=document.createElement("dialog");
+   dialog.id="mapSideQuestDetail";
+   dialog.className="map-travel-confirmation map-sidequest-detail";
+   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">SIDE QUEST · ΠΛΗΡΟΦΟΡΙΕΣ</p><h3 class="map-travel-confirmation__title"></h3><div class="map-location-options"></div><p class="map-location-feedback" role="status"></p><div class="map-travel-confirmation__actions"><button type="button" data-sidequest-detail-close>ΑΚΥΡΩΣΗ</button><button type="button" data-sidequest-detail-start>ΕΝΑΡΞΗ SIDE QUEST</button></div></div>';
+   document.body.appendChild(dialog);
+   dialog.addEventListener("click",event=>{
+    if(event.target===dialog||event.target.closest("[data-sidequest-detail-close]")){dialog.close();return;}
+    const start=event.target.closest("[data-sidequest-detail-start]");
+    if(!start||start.disabled||!mapSideQuestDetail)return;
+    const {item:quest,destination:target}=mapSideQuestDetail;
+    const feedback=dialog.querySelector(".map-location-feedback");
+    let started=false;
+    if(quest.type==="npc"){
+     window.ZeldaDailyBonus?.acceptNpcQuest?.();
+     started=true;
+    }else{
+     started=!!window.ZeldaTraveler?.startSideQuest?.(quest.type||"checklist",quest.id);
+    }
+    if(!started){
+     if(feedback)feedback.textContent="Δεν ήταν δυνατή η έναρξη. Έλεγξε αν έχεις ήδη ενεργή αποστολή ή αν σου λείπει κάποιο αντικείμενο.";
+     return;
+    }
+    dialog.close();
+    document.getElementById("mapTravelConfirmation")?.close?.();
+    const current=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
+    if(current!==target){
+     window.ZeldaWorldTravel?.startRouteTo?.(target);
+    }else{
+     document.querySelector('.nav-btn[data-tab="missions"]')?.click();
+     document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+   });
+  }
+  mapSideQuestDetail={item,destination};
+  const cost=Math.min(2000,Math.max(0,Number(item.cost)||0));
+  const progress=Math.min(cost,Math.max(0,Number(item.progress)||0));
+  const remaining=Math.max(0,cost-progress);
+  const rows=[
+   ["Περιοχή",item.location||destination],
+   ["Τι κάνεις",item.description||"Προαιρετική εξερεύνηση εκτός κύριας ιστορίας."],
+   ["Εξέλιξη",progress.toLocaleString("el-GR")+" / "+cost.toLocaleString("el-GR")+" βήματα"+(remaining?" · απομένουν "+remaining.toLocaleString("el-GR")+" βήματα":"")],
+   ["Κόστος","Έως "+cost.toLocaleString("el-GR")+" επιπλέον βήματα (μετακίνηση + αποστολή) · δεν χάνεται ημέρα, δεν μπλοκάρει την κύρια ιστορία"],
+   ["Αν κερδίσεις / ανταμοιβή",item.reward||"Προμήθειες και βοήθεια στις μάχες"],
+   ["Κατάσταση",sideQuestStatusText(item)]
+  ];
+  if(Array.isArray(item.stages)&&item.stages.length)rows.splice(2,0,["Στάδια",item.stages.join(" → ")]);
+  dialog.querySelector(".map-travel-confirmation__title").textContent=item.title||"Side quest";
+  dialog.querySelector(".map-location-options").innerHTML=rows.map(([label,value])=>'<div class="map-location-choice"><strong>'+escapeText(label)+'</strong><span style="display:block">'+escapeText(value)+'</span></div>').join("");
+  dialog.querySelector(".map-location-feedback").textContent=item.completed?"Την έχεις ήδη ολοκληρώσει.":item.locked?"Δεν μπορεί να ξεκινήσει ακόμη.":item.active?"Είναι ήδη ενεργή· συνέχισε με τα βήματά σου.":"Πάτα ΕΝΑΡΞΗ όταν θέλεις εσύ· τίποτα δεν ξεκινά αυτόματα.";
+  const startBtn=dialog.querySelector("[data-sidequest-detail-start]");
+  startBtn.disabled=!!(item.completed||item.locked);
+  startBtn.textContent=item.active?"ΣΥΝΕΧΕΙΑ SIDE QUEST":"ΕΝΑΡΞΗ SIDE QUEST";
+  if(!dialog.open)dialog.showModal();
+ }
  function openTravelConfirmation(destination){
   let dialog=document.getElementById("mapTravelConfirmation");
   if(!dialog){
@@ -139,6 +206,11 @@
     const cancel=event.target.closest("[data-map-travel-cancel]");
     if(cancel){dialog.close();return;}
     const option=event.target.closest("[data-map-location-choice]");
+    if(option&&option.dataset.type==="sidequest"){
+     const quest=(dialog._sidequests||[]).find(item=>String(item.id)===option.dataset.id&&String(item.type)===option.dataset.sidequestType);
+     if(quest)openSideQuestDetail(quest,dialog.dataset.destination||"");
+     return;
+    }
     if(option){
      dialog.querySelectorAll("[data-map-location-choice]").forEach(node=>node.classList.toggle("is-selected",node===option));
      dialog.dataset.selectionType=option.dataset.type||"explore";
@@ -178,23 +250,32 @@
   const shops=window.ZeldaShops?.getForLocation?.(destination,world)||[];
   const sidequests=window.ZeldaTraveler?.listSideQuestsAt?.(destination)||[];
   const options=[];
+  options.push('<section class="map-location-group map-location-group--shops"><h4>ΜΑΓΑΖΙΑ & ΠΡΟΜΗΘΕΙΕΣ</h4>');
   if(shops.length){
-   options.push('<section class="map-location-group map-location-group--shops"><h4>ΜΑΓΑΖΙΑ & ΠΡΟΜΗΘΕΙΕΣ</h4><p>Αγόρασε αντικείμενα που βοηθούν στην εξερεύνηση και στις μάχες.</p>');
+   options.push('<p>Αγόρασε αντικείμενα που βοηθούν στην εξερεύνηση και στις μάχες.</p>');
    shops.forEach(shop=>{
     const wares=shop.wares.map(ware=>'<li><strong>'+escapeText(ware.name)+'</strong><span class="map-location-ware-description">'+escapeText(ware.description)+'</span><small>'+Number(ware.price).toLocaleString("el-GR")+' Rupees</small></li>').join("");
     options.push('<button type="button" class="map-location-choice map-location-choice--shop" data-map-location-choice data-type="shop" data-id="'+escapeText(shop.id)+'"><strong>'+escapeText(shop.name)+'</strong><ul>'+wares+'</ul><small class="map-location-action-hint">Επίλεξε για να δεις το κατάστημα και να κάνεις αγορά.</small></button>');
    });
-   options.push('</section>');
+  }else{
+   options.push('<p class="map-location-empty">Στην περιοχή δεν υπάρχει κάποιο κατάστημα</p>');
   }
+  options.push('</section>');
+  options.push('<section class="map-location-group map-location-group--quests"><h4>SIDE QUESTS · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ ΠΕΡΙΟΧΗΣ</h4>');
   if(sidequests.length){
-   options.push('<section class="map-location-group map-location-group--quests"><h4>ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ</h4><p>Μικρές περιπέτειες έξω από την κύρια ιστορία, με ξεχωριστή ανταμοιβή.</p>');
+   options.push('<p>Πάτα μια side quest για πληροφορίες εξέλιξης, κόστος και ανταμοιβή πριν ξεκινήσει.</p>');
    sidequests.forEach(item=>{
-    options.push('<button type="button" class="map-location-choice map-location-choice--quest" data-map-location-choice data-type="sidequest" data-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" '+(item.completed||item.locked?'disabled':'')+'><strong>'+escapeText(item.title)+'</strong><span>'+escapeText(item.description)+'</span>'+(item.reward?'<small>Κερδίζεις: '+escapeText(item.reward)+'</small>':'')+(item.completed?'<small>Ολοκληρώθηκε</small>':item.locked?'<small>Θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα.</small>':'<small class="map-location-action-hint">Επίλεξε για να ξεκινήσεις.</small>')+'</button>');
+    const cost=Math.min(2000,Math.max(0,Number(item.cost)||0));
+    const progress=Math.min(cost,Math.max(0,Number(item.progress)||0));
+    options.push('<button type="button" class="map-location-choice map-location-choice--quest" data-map-location-choice data-type="sidequest" data-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'"><strong>'+escapeText(item.title)+'</strong><span>'+escapeText(item.description)+'</span><small>Κόστος: έως '+cost.toLocaleString("el-GR")+' βήματα · Εξέλιξη: '+progress.toLocaleString("el-GR")+' / '+cost.toLocaleString("el-GR")+'</small>'+(item.reward?'<small>Κερδίζεις: '+escapeText(item.reward)+'</small>':'')+'<small>Κατάσταση: '+escapeText(sideQuestStatusText(item))+'</small><small class="map-location-action-hint">Πάτα για πληροφορίες και έναρξη.</small></button>');
    });
-   options.push('</section>');
+  }else{
+   options.push('<p class="map-location-empty">Στην περιοχή δεν υπάρχει κάποια side quest.</p>');
   }
-  const hasAvailableAction=shops.length>0||sidequests.some(item=>!item.completed&&!item.locked);
-  if(!hasAvailableAction)options.push('<p class="map-location-empty">Δεν υπάρχει διαθέσιμο κατάστημα ή υποαποστολή σε αυτή την τοποθεσία. Μπορείς να την εξερευνήσεις και να συνεχίσεις.</p><button type="button" class="map-location-choice" data-map-location-choice data-type="explore" data-id="explore"><strong>Εξερεύνηση τοποθεσίας</strong><small>Συνέχισε τη διαδρομή σου χωρίς να ξεκινήσεις προαιρετική δραστηριότητα.</small></button>');
+  options.push('</section>');
+  const hasAvailableAction=shops.length>0;
+  if(!hasAvailableAction)options.push('<button type="button" class="map-location-choice" data-map-location-choice data-type="explore" data-id="explore"><strong>Εξερεύνηση τοποθεσίας</strong><small>Συνέχισε τη διαδρομή σου χωρίς να ξεκινήσεις προαιρετική δραστηριότητα.</small></button>');
+  dialog._sidequests=sidequests;
   dialog.dataset.destination=destination;
   dialog.dataset.selectionType="";
   dialog.dataset.selectionId="";
@@ -202,7 +283,7 @@
   dialog.querySelector(".map-travel-confirmation__title").textContent=destination;
   dialog.querySelector(".map-location-options").innerHTML=options.join("");
   dialog.querySelectorAll("[data-map-location-choice]").forEach(option=>option.classList.remove("is-selected"));
-  dialog.querySelector(".map-location-feedback").textContent="Επίλεξε πρώτα ένα κατάστημα ή μία υποαποστολή.";
+  dialog.querySelector(".map-location-feedback").textContent="Διάλεξε κατάστημα, πάτα side quest για πληροφορίες, ή εξερεύνηση.";
   dialog.querySelector("[data-map-travel-confirm]").disabled=true;
   if(!dialog.open)dialog.showModal();
  }
