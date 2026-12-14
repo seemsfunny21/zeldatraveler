@@ -205,6 +205,7 @@
  function updateFromRows(rows){
   if(!config||busy)return;
   if(window.ZeldaGameModes?.processActivityRows)window.ZeldaGameModes.processActivityRows(rows,getEarned);
+  if(worldTravelState.pendingEncounter)return;
   if(!worldTravelState.route)return;
   busy=true;
   try{
@@ -319,6 +320,7 @@
    battleState.hearts=Math.max(0,Number(battleState.hearts||0)-Number(enemy.damage||1));
    if(battleState.hearts<=0){
     const destination=enemy.destination;
+    worldTravelState.route=null;
     battleState.hearts=1;
     worldTravelState.isFreeRoam=true;
     worldTravelState.location="Link's House";
