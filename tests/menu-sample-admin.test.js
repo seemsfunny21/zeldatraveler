@@ -4,15 +4,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('menu sample exists only as ADMIN window 15 with clear sample banner', () => {
+test('menu sample exists only as ADMIN window 8 with clear sample banner', () => {
   const html = read('index.html');
   const panel = html.slice(html.indexOf('id="adminDemoPanel"'), html.indexOf('</main>'));
   assert.match(panel, /data-admin-window="menu-sample"/);
-  assert.match(panel, /12 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
+  assert.match(panel, /8 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
   assert.match(panel, /ΔΕΙΓΜΑ ΜΟΝΟ — δεν αλλάζει το πραγματικό παιχνίδι/);
   assert.match(panel, /Χρονικό και Αντικείμενα μένουν όπως είναι/);
-  // Sample lives inside the ADMIN panel, after the navigation window.
-  assert.ok(panel.indexOf('data-admin-window="navigation"') < panel.indexOf('data-admin-window="menu-sample"'));
+  // Sample lives inside the ADMIN panel, last after the popups window.
+  assert.ok(panel.indexOf('data-admin-window="popups"') < panel.indexOf('data-admin-window="menu-sample"'));
 });
 
 test('sample bottom menu: 5 sections in spec order, icon + one word, active gold', () => {
