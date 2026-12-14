@@ -74,3 +74,26 @@ test('battle removed from admin, faithful design in real battles',()=>{
  assert.match(css,/Πραγματική μάχη παντού/);
  assert.equal((html.match(/images\/link-battle\.svg/g)||[]).length,3);
 });
+
+test('real battles show current hearts and only owned items with live quantities',()=>{
+ const travel=read('js/world/world-travel.js');
+ // hearts: current full + unlocked-but-lost empty, from live battleState
+ assert.match(travel,/travelEncounterHearts[\s\S]*battleState\.hearts[\s\S]*battleState\.maxHearts/);
+ // enemy item buttons hidden unless owned/usable, labels carry live quantities
+ assert.match(travel,/btn\.hidden=btn\.disabled/);
+ for(const q of ['battleState.bombs','battleState.arrows','battleState.bees','battleState.goldenBees','battleState.fairies','battleState.magicPower']){
+  assert.ok(travel.includes('"×"+Number('+q+'||0)')||travel.includes('Number('+q+'||0)'),q+' quantity');
+ }
+ assert.match(travel,/Βέλη ×/);
+ const story=read('js/core/story-engine.js');
+ // boss hearts current/max live in panel and popup
+ assert.match(story,/bossHearts[\s\S]*battleState\.hearts/);
+ assert.match(story,/bossPopupHearts[\s\S]*battleState\.maxHearts/);
+ // owned-only chips with quantities, refreshed every render (not first open only)
+ assert.match(story,/function ownedBattleItemChips/);
+ assert.match(story,/Βόμβες ×/);assert.match(story,/Golden Bee ×/);assert.match(story,/Fairy ×/);
+ assert.match(story,/Refresh hearts\/items\/quantities on every render/);
+ assert.doesNotMatch(story,/canFight&&popup\.dataset\.shownFor!==boss\.id&&!popup\.open\)\{\s*\n\s*popup\.dataset\.shownFor/);
+ const html=read('index.html');
+ assert.ok(html.includes('id="bossBattleItemChips"'));
+});
