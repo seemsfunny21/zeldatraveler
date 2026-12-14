@@ -18,6 +18,7 @@ const SHELL = [
   './css/components/admin-demo.css' + V,
   './css/components/new-look.css' + V,
   './css/theme/style-01-system.css' + V,
+  './js/account/fresh-start.js' + V,
   './js/core/activity-steps.js' + V,
   './js/core/story-engine.js' + V,
   './js/account/account-sync.js' + V,
