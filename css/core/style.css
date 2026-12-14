@@ -6792,3 +6792,140 @@ body.reader-comfort-mode #tab-chronicle .story-choices-panel{
 @media(prefers-reduced-motion:reduce){
   #tab-chronicle .story-reader-toggle img{animation:none!important}
 }
+
+/* ===== Πραγματική μάχη παντού: πιστό design mockup χρήστη (2026-12-14) =====
+   Εχθρός/boss pop-up + κάρτα boss Αποστολών: aurora, 3 γυάλινες χρυσές
+   κάρτες (εχθρός | πληροφορίες | Link στάση μάχης), αντικείμενα αχνά που
+   φωτίζονται και αλλάζουν αμέσως την πιθανότητα, χρυσή ΕΠΙΘΕΣΗ.
+   Σε portrait τα pop-up μάχης περιστρέφονται 90° συμμετρικά, ώστε η μάχη
+   να δείχνεται οριζόντια ενώ το κινητό μένει κάθετα. */
+#travelEncounterCard,#bossEncounterPopup,#bossPanel{
+  color:#f4ecd8;
+  background:radial-gradient(120% 60% at 50% -10%,#1d5f63 0%,transparent 55%),linear-gradient(180deg,#06233c,#041626 60%,#03120d);
+  border:1px solid rgba(255,214,120,.45);
+  border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 22px 48px rgba(0,0,0,.7);
+}
+#bossPanel{padding:14px}
+#travelEncounterCard h4,#bossEncounterPopup h4,#bossPanel .boss-panel-head{
+  letter-spacing:.14em;color:#ffe9b0;text-align:center;
+  border:1px solid rgba(255,214,120,.35);border-radius:999px;
+  background:rgba(4,18,31,.85);padding:.55rem 1rem;margin:0 0 .8rem;
+}
+#travelEncounterCard .battle-card-body,#bossEncounterPopup .battle-card-body,#bossPanel .boss-battle-landscape{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;align-items:stretch;
+}
+#travelEncounterCard .battle-enemy-img,#bossEncounterPopup .battle-enemy-img,#bossPanel .boss-art,
+#travelEncounterCard .battle-card-info,#bossEncounterPopup .battle-card-info,#bossPanel .boss-battle-info,
+#travelEncounterCard .battle-link-side,#bossEncounterPopup .battle-link-side,#bossPanel .battle-link-side{
+  position:relative;min-width:0;box-sizing:border-box;padding:.9rem .8rem;
+  border:1px solid rgba(255,214,120,.45);border-radius:14px;
+  background:linear-gradient(165deg,rgba(18,58,82,.8),rgba(7,28,46,.8) 60%,rgba(6,35,31,.8));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px rgba(0,0,0,.65);
+}
+#travelEncounterCard .battle-enemy-img,#bossEncounterPopup .battle-enemy-img{
+  width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;
+  object-fit:contain;border:1px solid rgba(255,214,120,.45);margin:0;
+  filter:drop-shadow(0 14px 20px rgba(0,0,0,.8));
+}
+#bossPanel .boss-art{display:flex;align-items:center;justify-content:center;min-height:0;max-height:none}
+#bossPanel .boss-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 20px rgba(0,0,0,.8))}
+#travelEncounterCard .battle-link-side,#bossEncounterPopup .battle-link-side,#bossPanel .battle-link-side{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+#travelEncounterCard .battle-link-img,#bossEncounterPopup .battle-link-img,#bossPanel .battle-link-img{
+  width:100%;max-width:none;height:auto;max-height:230px;object-fit:contain;
+  image-rendering:auto;margin:0 auto;filter:drop-shadow(0 14px 20px rgba(0,0,0,.8));
+}
+#travelEncounterCard .battle-hearts,#bossEncounterPopup .battle-hearts,#bossPanel .battle-hearts{
+  font-size:1.3rem;letter-spacing:.14em;margin-top:.35rem;
+}
+#travelEncounterCard .battle-card-role,#bossEncounterPopup .battle-card-role{
+  letter-spacing:.22em;color:#ffe9b0;font-weight:900;text-align:center;
+}
+#travelEncounterCard .battle-card-name,#bossEncounterPopup .battle-card-name{
+  color:#ffe9b0;text-shadow:0 2px 14px rgba(0,0,0,.8);text-align:center;
+}
+#travelFightBtn,#bossPopupFightBtn,#bossFightBtn{
+  background:linear-gradient(180deg,#ffe9a8,#e8b64c 55%,#b9852f);color:#2a1c05;
+  border:1px solid #ffd678;border-radius:12px;font-weight:900;letter-spacing:.08em;
+  padding:.8rem 1rem;box-shadow:0 0 22px rgba(255,214,120,.45);cursor:pointer;
+}
+#travelRetreatBtn,#bossPopupPrepBtn,#bossPrepareBtn{
+  background:rgba(4,18,31,.85);color:#ffe9b0;border:1px solid rgba(255,214,120,.45);
+  border-radius:12px;font-weight:800;padding:.8rem 1rem;cursor:pointer;
+}
+#bossEncounterPopup .travel-encounter-actions{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.9rem;align-items:center;
+  margin-top:.9rem;padding:.8rem;border:1px solid rgba(255,214,120,.35);border-radius:16px;
+  background:rgba(4,18,31,.85);
+}
+@media (orientation:portrait){
+  .enemy-popup#travelEncounterCard[open],.enemy-popup#bossEncounterPopup[open]{
+    position:fixed;left:50%;top:50%;margin:0;box-sizing:border-box;
+    width:calc(100dvh - 16px);height:calc(100dvw - 16px);
+    max-width:none;max-height:none;padding:8px;overflow:hidden;
+    display:flex;flex-direction:column;
+    transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;
+  }
+  .enemy-popup#travelEncounterCard h4,.enemy-popup#bossEncounterPopup h4{flex:none;padding:.35rem .8rem;margin:0 0 8px;font-size:1rem}
+  .enemy-popup#travelEncounterCard .enemy-popup-close,.enemy-popup#bossEncounterPopup .enemy-popup-close{
+    position:absolute;top:8px;right:8px;z-index:3;float:none;width:32px;height:32px;
+  }
+  .enemy-popup#travelEncounterCard .battle-card-body,.enemy-popup#bossEncounterPopup .battle-card-body{
+    flex:1 1 auto;min-height:0;gap:8px;
+  }
+  .enemy-popup#travelEncounterCard .battle-card-info,.enemy-popup#bossEncounterPopup .battle-card-info,
+  .enemy-popup#travelEncounterCard .battle-link-side,.enemy-popup#bossEncounterPopup .battle-link-side{
+    padding:8px;overflow:hidden;
+  }
+  .enemy-popup#travelEncounterCard .battle-link-img,.enemy-popup#bossEncounterPopup .battle-link-img{
+    flex:1 1 auto;min-height:0;max-height:none;
+  }
+  .enemy-popup#travelEncounterCard .battle-card-info p,.enemy-popup#bossEncounterPopup .battle-card-info p{
+    font-size:.78rem;line-height:1.35;margin:.3rem 0;
+  }
+  .enemy-popup#travelEncounterCard .battle-hearts,.enemy-popup#bossEncounterPopup .battle-hearts{font-size:1rem;margin:0}
+  #travelEncounterResult{flex:none;margin:6px 0 0;padding:8px;font-size:.85rem}
+  #travelEncounterContinueBtn{flex:none;margin-top:6px}
+  .enemy-popup#bossEncounterPopup .travel-encounter-actions{flex:none;margin-top:6px;padding:6px;gap:8px}
+  #bossPanel .boss-battle-landscape{gap:8px}
+  #bossPanel .battle-link-img{max-height:24dvh}
+}
+@media (prefers-reduced-motion:reduce){
+  #travelEncounterCard *,#bossEncounterPopup *,#bossPanel *{transition:none!important}
+}
+
+/* Faithful battle polish: gold attack wins over style01 button, red/black
+   hearts, compact item tray so Link battle stance stays visible. */
+#travelFightBtn,#bossPopupFightBtn,#bossFightBtn{
+  background:linear-gradient(180deg,#ffe9a8,#e8b64c 55%,#b9852f)!important;color:#2a1c05!important;
+}
+#travelEncounterCard .heart-full,#bossEncounterPopup .heart-full,#bossPanel .heart-full{color:#e33!important}
+#travelEncounterCard .heart-empty,#bossEncounterPopup .heart-empty,#bossPanel .heart-empty{color:#111!important}
+@media (orientation:portrait){
+  .enemy-popup#travelEncounterCard .battle-item-tray,.enemy-popup#bossEncounterPopup .battle-item-tray{
+    flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:min-content;gap:4px;width:100%;
+  }
+  .enemy-popup#travelEncounterCard .battle-item-tray .battle-item-btn,
+  .enemy-popup#bossEncounterPopup .battle-item-tray .battle-item-btn{
+    padding:3px 2px;font-size:9px;line-height:1.15;
+  }
+  .enemy-popup#travelEncounterCard .battle-item-tray .battle-item-img,
+  .enemy-popup#bossEncounterPopup .battle-item-tray .battle-item-img{
+    width:18px;height:18px;margin:0 auto 1px;
+  }
+  .enemy-popup#travelEncounterCard .battle-link-img,.enemy-popup#bossEncounterPopup .battle-link-img{
+    flex:1 1 auto;min-height:70px;width:100%;
+  }
+}
+#travelEncounterCard .battle-item-img,#bossEncounterPopup .battle-item-img,#bossPanel .battle-item-img{
+  width:22px!important;height:22px!important;min-height:0!important;max-height:22px!important;
+  object-fit:contain;border:0;box-shadow:none;
+}
+@media (orientation:portrait){
+  .enemy-popup#travelEncounterCard .battle-item-tray,.enemy-popup#bossEncounterPopup .battle-item-tray{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}

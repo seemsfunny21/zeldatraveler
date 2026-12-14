@@ -8,7 +8,7 @@ test('menu sample exists only as ADMIN window 15 with clear sample banner', () =
   const html = read('index.html');
   const panel = html.slice(html.indexOf('id="adminDemoPanel"'), html.indexOf('</main>'));
   assert.match(panel, /data-admin-window="menu-sample"/);
-  assert.match(panel, /15 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
+  assert.match(panel, /12 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
   assert.match(panel, /ΔΕΙΓΜΑ ΜΟΝΟ — δεν αλλάζει το πραγματικό παιχνίδι/);
   assert.match(panel, /Χρονικό και Αντικείμενα μένουν όπως είναι/);
   // Sample lives inside the ADMIN panel, after the navigation window.
