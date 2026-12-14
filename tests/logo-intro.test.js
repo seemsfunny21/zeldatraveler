@@ -11,7 +11,7 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.doesNotMatch(boot, /zt-boot-card|zt-boot-title|ztBootMessage|zt-boot-track|Πάτα για παράλειψη/);
   assert.doesNotMatch(html, /logo-intro\.js/);
   assert.doesNotMatch(boot, /poster=/, 'no poster before video');
-  assert.match(html, /rel="preload" href="\.\/assets\/logo-intro-video\.txt\?v=20261214-remove-newlook-button"/);
+  assert.match(html, /rel="preload" href="\.\/assets\/logo-intro-video\.txt\?v=20261214-logo-user5"/);
   const js = read('js/core/activity-steps.js');
   assert.match(js, /__ztLogoIntroDone/);
   assert.match(js, /prefers-reduced-motion: reduce/);
@@ -23,11 +23,11 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.match(js, /tryPlay\(true\)/, 'sound autoplay attempted first');
   assert.match(js, /video\.muted = !withSound/, 'muted fallback without blocking');
   assert.match(js, /window\.setTimeout\(finish, 10500\)/);
-  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261214-remove-newlook-button/);
+  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261214-logo-user5/);
   const quests = read('js/inventory/quests-inventory.js');
   assert.match(quests, /await Promise\.race\(\[\s*logoDone,/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261214-remove-newlook-button'/);
+  assert.match(sw, /CACHE_VERSION = '20261214-logo-user5'/);
   assert.match(sw, /logo-intro-video\.txt/);
   assert.match(sw, /logo-intro-poster\.svg/);
   const css = read('css/core/style.css');
@@ -43,9 +43,12 @@ test('poster shown before the video plays has no ZELDA TRAVELER title', () => {
 });
 
 test('logo video asset is a real mp4 carried as base64 text', () => {
-  const text = read('assets/logo-intro-video.txt');
+  const text = read('assets/logo-intro-video.txt') + read('assets/logo-intro-video-2.txt')
+    + read('assets/logo-intro-video-3.txt') + read('assets/logo-intro-video-4.txt');
   const buf = Buffer.from(text.replace(/\s+/g, ''), 'base64');
-  assert.ok(buf.length > 200000 && buf.length < 2000000, 'video size sane: ' + buf.length);
+  assert.equal(buf.length, 4753428, 'exact user-supplied 5s video bytes');
+  assert.equal(require('node:crypto').createHash('sha256').update(buf).digest('hex'),
+    'c8ecea7c62f74878fd19bc104b7b8f167af6ce5abc1d237005000a1af64531a7', 'exact user video file');
   assert.equal(buf.toString('ascii', 4, 8), 'ftyp');
   assert.ok(buf.includes(Buffer.from('mp4a')), 'sword/shield audio track present');
 });
