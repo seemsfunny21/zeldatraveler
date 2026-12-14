@@ -679,3 +679,56 @@ html body:not(#zt-reader-preview-single-frame-guard) #tab-settings .reader-previ
   width:100%;
   box-sizing:border-box;
 }
+
+
+/* Compact Settings refresh — retain the existing Style 01 wood-and-gold language. */
+#tab-settings .zt-game-mode-panel { padding:11px !important; margin:9px 0 !important; }
+#tab-settings .zt-game-mode-panel .reader-settings-heading { margin:0 0 9px; padding:0 0 8px; }
+#tab-settings .zt-difficulty-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+#tab-settings .zt-difficulty-option {
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  gap:4px; min-height:62px; padding:9px 10px; text-align:left;
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:1.5px solid var(--style-01-border) !important; border-radius:9px !important;
+  color:var(--style-01-text) !important; box-shadow:var(--style-01-shadow) !important;
+}
+#tab-settings .zt-difficulty-option strong { color:#f5d77d !important; font:700 10px 'Cinzel',Georgia,serif; letter-spacing:.045em; }
+#tab-settings .zt-difficulty-option small { color:var(--style-01-muted-text) !important; font-size:10px; line-height:1.25; }
+#tab-settings .zt-difficulty-option[aria-pressed="true"] {
+  background:linear-gradient(180deg,#80602c 0%,#4b311b 100%) !important;
+  border-color:#f0d17b !important; box-shadow:inset 0 0 0 1px rgba(255,240,185,.2),0 0 0 1px rgba(240,209,123,.22) !important;
+}
+#tab-settings .zt-difficulty-option:disabled { opacity:.58; cursor:not-allowed; }
+#tab-settings .zt-difficulty-lock,#tab-settings .zt-difficulty-current {
+  margin:8px 2px 0; color:var(--style-01-muted-text) !important; font-size:10px; line-height:1.4;
+}
+#tab-settings .zt-settings-accordion { padding:0 !important; margin:8px 0 !important; overflow:hidden; }
+#tab-settings .zt-settings-accordion > summary {
+  display:flex; align-items:center; gap:9px; min-height:46px; padding:9px 11px;
+  cursor:pointer; list-style:none; user-select:none;
+}
+#tab-settings .zt-settings-accordion > summary::-webkit-details-marker { display:none; }
+#tab-settings .zt-settings-accordion > summary > div { flex:1; min-width:0; }
+#tab-settings .zt-settings-accordion > summary h3 { margin:0; font-size:11px; }
+#tab-settings .zt-settings-accordion > summary p { margin:3px 0 0; font-size:10px; line-height:1.3; }
+#tab-settings .zt-settings-chevron { color:#f0d17b; font-size:19px; line-height:1; transition:transform .18s ease; }
+#tab-settings .zt-settings-accordion[open] > summary { border-bottom:1px solid rgba(200,150,62,.42); }
+#tab-settings .zt-settings-accordion[open] > summary .zt-settings-chevron { transform:rotate(180deg); }
+#tab-settings .zt-settings-accordion[open] > :not(summary) { margin-left:10px; margin-right:10px; }
+#tab-settings .zt-settings-accordion[open] > .reader-settings-controls { margin-top:9px; }
+#tab-settings .zt-settings-accordion[open] > .reader-preview-wrap { margin-top:9px; margin-bottom:10px; }
+#tab-settings .zt-settings-accordion .reader-choice-group { padding:8px !important; margin:7px 0 !important; }
+#tab-settings .zt-settings-accordion .reader-choice-label { margin-bottom:6px; font-size:10px; }
+#tab-settings .zt-settings-accordion .reader-choice-buttons { gap:6px; }
+#tab-settings .zt-settings-accordion .reader-choice-buttons button { min-height:35px; padding:6px 4px; font-size:9px !important; }
+#tab-settings .zelda-account-panel { padding:11px !important; margin-bottom:9px !important; }
+#tab-settings .zelda-account-heading { margin-bottom:8px; padding-bottom:7px; }
+#tab-settings .account-intro-card { padding:8px !important; margin-bottom:8px; }
+#tab-settings .account-entry-actions { gap:7px !important; }
+#tab-settings .account-entry-actions button { min-height:64px !important; padding:8px 7px !important; }
+@media(max-width:360px) {
+  #tab-settings .zt-difficulty-option { min-height:68px; padding:8px 7px; }
+  #tab-settings .zt-difficulty-option strong { font-size:9px; }
+  #tab-settings .zt-difficulty-option small { font-size:9px; }
+  #tab-settings .zt-settings-accordion .reader-choice-buttons button { font-size:8px !important; }
+}

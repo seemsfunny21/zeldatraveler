@@ -493,6 +493,7 @@
     if(hasUnlockedItem("Mirror Shield"))chance+=2;else if(hasUnlockedItem("Red Shield"))chance+=1;
     if(hasUnlockedItem("Magic Cape"))chance+=2;
     if(useFairy && battleState.fairies>0) chance+=(rules.fairy_bonus_points_each||5);
+    chance-=Number(window.ZeldaGameModes?.getProfile?.().bossWinPenalty||0);
     return Math.max(rules.minimum_probability||10,Math.min(rules.maximum_probability||95,Math.round(chance)));
   }
 
@@ -680,6 +681,7 @@
       renderInventory();
     }else{
       battleState.retryFromHome=true;
+      const modePenalty=window.ZeldaGameModes?.applyDeathPenalty?.()||"";
       const deathLostDate=registerDeathDayLoss();
       battleState.retryBossId=foughtBoss.id;
       battleState.retryChapter=foughtBoss.chapter;
@@ -695,7 +697,7 @@
       renderBossPanel();
       const retryScene=STORY_SCENES.find(scene=>scene.chapter===foughtBoss.chapter&&(scene.boss_id===foughtBoss.id||(scene.boss_ids||[]).includes(foughtBoss.id)));
       const retryTarget=getSceneStepTarget(retryScene);
-      message.dataset.result="loss";message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
+      message.dataset.result="loss";message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       message.classList.add("visible");
     }
   });

@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261214-map-fog-bonus-sidequests';
+const CACHE_VERSION = '20261214-difficulty-modes';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -27,6 +27,7 @@ const SHELL = [
   './js/features/daily-bonus.js' + V,
   './js/world/town-services.js' + V,
   './js/world/world-travel.js' + V,
+  './js/features/game-modes.js' + V,
   './js/world/world-map-nodes.js' + V,
   './js/account/register-wizard.js' + V,
   './js/account/account-dialogs.js' + V,

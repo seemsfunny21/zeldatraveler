@@ -179,7 +179,10 @@
    if(el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link ολοκλήρωσε την αποστολή του ταξιδιώτη και έλαβε "+npcQuest.reward+" Rupees.";
    if(typeof saveBattleState==="function")saveBattleState();
   }
-  const encounterChance=Math.max(0,Math.min(100,Number(config.encounter_chance_percent)||0));
+  // Story mode keeps the original 20% route-completion encounter.
+  // Active modes use the step-based encounter scheduler instead, avoiding duplicate rolls.
+  const activeMode=window.ZeldaGameModes?.getMode?.()||"story";
+  const encounterChance=activeMode==="story"?Math.max(0,Math.min(100,Number(config.encounter_chance_percent)||0)):0;
   const shouldEncounter=Math.random()*100<encounterChance;
   if(shouldEncounter){
    const dark=isDarkLocation(route.to);
@@ -200,7 +203,10 @@
   render();
  }
  function updateFromRows(rows){
-  if(!config||!worldTravelState.route||busy)return;
+  if(!config||busy)return;
+  if(window.ZeldaGameModes?.processActivityRows)window.ZeldaGameModes.processActivityRows(rows,getEarned);
+  if(worldTravelState.pendingEncounter)return;
+  if(!worldTravelState.route)return;
   busy=true;
   try{
    const route=worldTravelState.route;
@@ -301,6 +307,7 @@
    battleState.magicPower=Math.max(0,Number(battleState.magicPower||0)-cost);
    chance+=Number(config.combat.magic_bonus)||25;
   }
+  chance-=Number(window.ZeldaGameModes?.getProfile?.().battleWinPenalty||0);
   chance=Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(chance)));
   const won=goldenBeeUsed||Math.random()*100<chance;
   const message=el.travelEncounterResult;
@@ -313,13 +320,15 @@
    battleState.hearts=Math.max(0,Number(battleState.hearts||0)-Number(enemy.damage||1));
    if(battleState.hearts<=0){
     const destination=enemy.destination;
+    worldTravelState.route=null;
     battleState.hearts=1;
     worldTravelState.isFreeRoam=true;
     worldTravelState.location="Link's House";
     currentAdventureLocation="Link's House";
     worldTravelState.recovery={destination,required:100,progress:0};
+    const modePenalty=window.ZeldaGameModes?.applyDeathPenalty?.()||"";
     const deathLostDate=typeof registerDeathDayLoss==="function"?registerDeathDayLoss():"";
-    if(message){message.dataset.result="loss";message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";}
+    if(message){message.dataset.result="loss";message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";}
    }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+enemy.damage+" καρδιά"+(enemy.damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
   }
   worldTravelState.encounterHistory.push(today()+":"+enemy.id+":"+action+":"+(won?"win":"loss"));
@@ -365,7 +374,8 @@
   const candidates=config.enemies.filter(enemy=>enemy.world===(dark?"dark":"light"));
   const enemy=candidates[Math.floor(Math.random()*candidates.length)];
   if(!enemy)return false;
-  worldTravelState.pendingEncounter={id:enemy.id,name:enemy.name,difficulty:enemy.difficulty,world:enemy.world,origin:location,destination:location};
+  const profile=window.ZeldaGameModes?.getProfile?.()||{};
+  worldTravelState.pendingEncounter={id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location};
   persist();render();
   document.querySelector('.nav-btn[data-tab="map"]')?.click();
   return true;
@@ -384,5 +394,5 @@
    "desert palace":"Desert of Mystery","thieves' town":"Village of Outcasts","swamp palace":"Great Swamp",
    "flute boy / haunted grove":"Haunted Grove","eastern palace":"Eastern Hyrule",
    "well south of the blacksmith":"Kakariko Village","blacksmith":"Kakariko Village",
-   "blacksmiths — sword tempering":"Kakariko Village","waterfall of wishing":"Zora's Domain"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),render};
+   "blacksmiths — sword tempering":"Kakariko Village","waterfall of wishing":"Zora's Domain"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),isReady:()=>!!config,render};
 })();
