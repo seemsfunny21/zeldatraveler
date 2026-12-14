@@ -6700,6 +6700,10 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
 
 
 /* Navi reading-mode toggle and optional comfortable Chronicle layout. */
+body.reader-comfort-mode{
+  --zt-reader-size:19px;
+  --zt-reader-line:1.95;
+}
 #tab-chronicle .story-reader-toggle{
   display:flex;
   align-items:center;
@@ -6743,13 +6747,20 @@ body.reader-comfort-mode #tab-chronicle .story-scene-card{
   max-width:100%;
   margin:8px auto 16px!important;
 }
+body.reader-comfort-mode #tab-chronicle .story-copy,
+body.reader-comfort-mode #tab-chronicle .story-copy :is(p,span,li,button),
+body.reader-comfort-mode #tab-chronicle .story-narrative,
+body.reader-comfort-mode #tab-chronicle .story-chapter-summary p,
+body.reader-comfort-mode #tab-chronicle .story-choice-btn{
+  font-size:clamp(17px,2.2vw,19px)!important;
+  line-height:1.9!important;
+  letter-spacing:.012em!important;
+}
 body.reader-comfort-mode #tab-chronicle .story-copy{
   width:100%!important;
   max-width:74ch!important;
   margin:0 auto!important;
   padding:12px clamp(8px,2.2vw,20px) 18px!important;
-  font-size:clamp(17px,2.2vw,19px)!important;
-  line-height:1.9!important;
   text-align:left!important;
   hyphens:auto;
 }
