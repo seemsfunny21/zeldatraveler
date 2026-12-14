@@ -49,18 +49,18 @@ test('extra-step rewards auto-grant once with a window, no canonical item',()=>{
 });
 
 test('only map changed: other sections and ADMIN sample remain',()=>{
-  assert.match(html,/12 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
+  assert.match(html,/8 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
   assert.match(html,/id="tab-chronicle"/);
   assert.match(html,/id="tab-items"/);
   assert.match(html,/id="tab-missions"/);
   assert.match(html,/id="tab-settings"/);
-  assert.match(html,/20261214-battle-current-items/);
+  assert.match(html,/20261214-admin-trim/);
   assert.doesNotMatch(html,/20261213-menu-sample/);
 });
 
 test('updates reach the phone: no HTTP-cache stale shell',()=>{
   const sw=read('sw.js');
-  assert.match(sw,/CACHE_VERSION = '20261214-battle-current-items'/);
+  assert.match(sw,/CACHE_VERSION = '20261214-admin-trim'/);
   assert.match(sw,/fetch\(request, \{ cache: 'no-store' \}\)/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
