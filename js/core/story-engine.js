@@ -331,10 +331,11 @@
     const deathLostToday=isDeathLostDay(zeldaLocalDate());
     const canChoose=!advancedToday&&!deathLostToday&&(scene.boss_encounter?bossWon:stepsReady)&&!worldTravelState?.recovery;
     renderStoryChoices(scene,canChoose);
-    storySceneImage.classList.remove("is-unlocked");
-    storySceneImage.setAttribute("role","img");
-    storySceneImage.setAttribute("tabindex","-1");
-    storySceneImage.setAttribute("aria-label",scene.image_caption||scene.title||"Εικόνα της τρέχουσας ενότητας");
+    const ready=!advancedToday&&!deathLostToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade;
+    storySceneImage.classList.toggle("is-unlocked",ready);
+    storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
+    storySceneImage.setAttribute("tabindex",isChapterEndScene?"-1":"0");
+    storySceneImage.setAttribute("aria-label",isChapterEndScene?"Τέλος Κεφαλαίου "+String(quest.chapter).padStart(2,"0"):"Πάτησε για να συνεχίσεις την ιστορία");
     storySceneCaption.textContent=scene.image_caption||scene.title;
     if(scene.location) storySceneCaption.textContent+=" · "+scene.location;
     const chapterSummary=cleanStoryNarrative(scene.chapter_summary||"");
@@ -440,7 +441,11 @@
     });
     return true;
   }
-  // Navi toggles a temporary reading layout without changing saved reader preferences.
+  // The scene image keeps its original story-advance action; Navi independently toggles reading layout.
+  storySceneImage.addEventListener("click",advanceStoryScene);
+  storySceneImage.addEventListener("keydown",event=>{
+    if((event.key==="Enter" || event.key===" ") && advanceStoryScene()) event.preventDefault();
+  });
   const storyReaderToggle=document.getElementById("storyReaderToggle");
   const STORY_READER_MODE_KEY="zeldaTravelerComfortReadingModeV1";
   function setStoryReaderComfortMode(enabled,persist=true){
