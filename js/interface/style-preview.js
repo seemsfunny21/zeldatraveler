@@ -228,16 +228,16 @@
 (function () {
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/components/admin-demo.css?v=20261214-map-fog-bonus-sidequests';
+  link.href = './css/components/admin-demo.css?v=20261214-difficulty-modes';
   document.head.appendChild(link);
   var script = document.createElement('script');
-  script.src = './js/interface/admin-demo.js?v=20261214-map-fog-bonus-sidequests';
+  script.src = './js/interface/admin-demo.js?v=20261214-difficulty-modes';
   document.body.appendChild(script);
   var nlLink = document.createElement('link');
   nlLink.rel = 'stylesheet';
-  nlLink.href = './css/components/new-look.css?v=20261214-map-fog-bonus-sidequests';
+  nlLink.href = './css/components/new-look.css?v=20261214-difficulty-modes';
   document.head.appendChild(nlLink);
   var nlScript = document.createElement('script');
-  nlScript.src = './js/interface/new-look.js?v=20261214-map-fog-bonus-sidequests';
+  nlScript.src = './js/interface/new-look.js?v=20261214-difficulty-modes';
   document.body.appendChild(nlScript);
 })();
