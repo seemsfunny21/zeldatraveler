@@ -946,3 +946,33 @@ html body #tab-map #dailyBonusPanel.style-01 .daily-bonus-milestone.style-01 {
 #tab-missions .side-quest-section .sidequest-category-frame:last-child {
   margin-bottom:0 !important;
 }
+
+
+/* NAVI COMFORT MODE — must live in this stylesheet because it loads after
+   core/style.css and Style 01 has higher-specificity static Chronicle rules. */
+html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy,
+html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy :is(h2,h3,p,strong,span,small,li),
+html body.reader-comfort-mode #tab-chronicle.tab-view .story-narrative,
+html body.reader-comfort-mode #tab-chronicle.tab-view .story-chapter-summary p,
+html body.reader-comfort-mode #tab-chronicle.tab-view .story-choice-btn {
+  font-size:21px!important;
+  line-height:2!important;
+  letter-spacing:.015em!important;
+}
+html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy {
+  max-width:74ch!important;
+  padding:14px 12px 20px!important;
+}
+html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy p+p {
+  margin-top:1.35em!important;
+}
+@media(max-width:600px){
+  html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy,
+  html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy :is(h2,h3,p,strong,span,small,li),
+  html body.reader-comfort-mode #tab-chronicle.tab-view .story-narrative,
+  html body.reader-comfort-mode #tab-chronicle.tab-view .story-chapter-summary p,
+  html body.reader-comfort-mode #tab-chronicle.tab-view .story-choice-btn {
+    font-size:20px!important;
+    line-height:1.95!important;
+  }
+}
