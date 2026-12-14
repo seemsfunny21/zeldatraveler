@@ -1,4 +1,5 @@
   const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
+  const ZELDA_ACCOUNT_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/zelda-account";
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
   const ZELDA_SESSION_TOKEN_KEY = "zeldaTravelerSessionTokenV1";
   function getZeldaPlayerToken(){
@@ -22,7 +23,12 @@
     const controller=new AbortController();
     const timeoutId=window.setTimeout(()=>controller.abort(),15000);
     try{
-      const response=await fetch(ACTIVITY_SYNC_URL,{
+      const accountActions=new Set([
+        "registerZeldaPlayer","loginZeldaPlayer","zeldaPlayerMe",
+        "logoutZeldaPlayer","zeldaGetGameState","zeldaSaveGameState"
+      ]);
+      const endpoint=accountActions.has(action)?ZELDA_ACCOUNT_URL:ACTIVITY_SYNC_URL;
+      const response=await fetch(endpoint,{
         method:"POST",headers,cache:"no-store",signal:controller.signal,
         body:JSON.stringify({action,...payload})
       });
