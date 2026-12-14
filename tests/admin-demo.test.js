@@ -99,7 +99,7 @@ test('battle removed from ADMIN, faithful design applied to real battles everywh
   assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /#travelFightBtn,#bossPopupFightBtn,#bossFightBtn\{/);
   // Portrait: real battle popups rotate 90deg symmetrically, phone stays vertical.
-  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.enemy-popup#travelEncounterCard,\.enemy-popup#bossEncounterPopup\{[\s\S]*?width:calc\(100dvh - 16px\);height:calc\(100dvw - 16px\);[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)/);
+  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.enemy-popup#travelEncounterCard\[open\],\.enemy-popup#bossEncounterPopup\[open\]\{[\s\S]*?width:calc\(100dvh - 16px\);height:calc\(100dvw - 16px\);[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)/);
 });
 
 test('real battle Link uses battle-stance image everywhere', () => {

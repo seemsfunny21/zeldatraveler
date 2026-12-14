@@ -6861,7 +6861,7 @@ body.reader-comfort-mode #tab-chronicle .story-choices-panel{
   background:rgba(4,18,31,.85);
 }
 @media (orientation:portrait){
-  .enemy-popup#travelEncounterCard,.enemy-popup#bossEncounterPopup{
+  .enemy-popup#travelEncounterCard[open],.enemy-popup#bossEncounterPopup[open]{
     position:fixed;left:50%;top:50%;margin:0;box-sizing:border-box;
     width:calc(100dvh - 16px);height:calc(100dvw - 16px);
     max-width:none;max-height:none;padding:8px;overflow:hidden;
