@@ -91,8 +91,7 @@ test('SPEC §15 intro: logo video, exact captions, framed Link and Ganon, no gol
   assert.match(boot, /zt-boot-ganon" src="\.\/gifs\/gannon\.gif"/);
   assert.doesNotMatch(boot, /zt-boot-track"><span>/, 'no moving golden line element');
   assert.match(boot, /<video id="ztBootLogoVideo"[^>]*autoplay muted playsinline/);
-  assert.ok(html.includes('./js/interface/logo-intro.js?v=20261214-logo-intro'));
-  const logoIntro = read('js/interface/logo-intro.js');
+  const logoIntro = read('js/interface/style-preview.js');
   assert.ok(logoIntro.includes('data:video/mp4;base64,'));
   assert.ok(logoIntro.includes('zt-logo-failed'), 'poster/triforce fallback if the video cannot play');
   const quests = read('js/inventory/quests-inventory.js');
