@@ -86,7 +86,7 @@ test('SPEC §15 intro: fullscreen portrait logo video only, no old boot card', (
   const html = read('index.html');
   const boot = html.slice(html.indexOf('id="ztBootScreen"'), html.indexOf('class="app-shell"'));
   assert.match(boot, /<video id="ztBootVideo"[^>]*autoplay muted playsinline/);
-  assert.match(boot, /poster="\.\/images\/logo-intro-poster\.svg\?v=20261214-logo-no-flash"/);
+  assert.doesNotMatch(boot, /poster=/, 'no poster image before the video: zero title flash');
   assert.doesNotMatch(boot, /zt-boot-card|zt-boot-title|ztBootMessage|zt-boot-track|zt-boot-runner|zt-boot-ganon|Πάτα για παράλειψη/);
   assert.match(read('js/core/activity-steps.js'), /__ztLogoIntroDone/);
   assert.match(read('js/inventory/quests-inventory.js'), /__ztLogoIntroDone/);

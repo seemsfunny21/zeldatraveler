@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#092017" />
+<meta name="theme-color" content="#000000" />
 <title>Zelda Traveler — Step by Step... A Legendary Journey</title>
 <meta name="description" content="Zelda Traveler: μια ελληνική περιπέτεια βημάτων και ιστορίας εμπνευσμένη από το A Link to the Past. Περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
 <link rel="icon" type="image/jpeg" href="./images/start.jpg" />
@@ -13,13 +13,7 @@
 <meta property="og:description" content="Μια ελληνική περιπέτεια βημάτων και ιστορίας: περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
 <meta property="og:image" content="./images/start.jpg" />
 
-<style id="zt-boot-critical">
-html,body{background:#000!important;margin:0}
-body.zt-loading{overflow:hidden!important}
-body.zt-loading .app-shell{visibility:hidden!important;opacity:0!important}
-#ztBootScreen{position:fixed!important;inset:0!important;z-index:2147483647!important;background:#000!important;padding:0!important}
-#ztBootVideo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;background:#000!important;border:0!important}
-</style>
+<link rel="preload" href="./assets/logo-intro-video.txt?v=20261214-logo-no-flash" as="fetch" crossorigin />
 <link rel="stylesheet" href="./css/core/style.css?v=20261214-logo-no-flash" />
 
   <link rel="stylesheet" href="./css/account/account-ui.css?v=20261214-logo-no-flash">
@@ -29,8 +23,8 @@ body.zt-loading .app-shell{visibility:hidden!important;opacity:0!important}
   <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261214-logo-no-flash">
 </head>
 <body class="zt-loading">
-<div id="ztBootScreen" class="zt-boot-screen" role="status" aria-label="Zelda Traveler" style="position:fixed;inset:0;z-index:2147483647;background:#000;padding:0">
-  <video id="ztBootVideo" class="zt-boot-video" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#000;border:0" autoplay muted playsinline preload="auto" poster="./images/logo-intro-poster.svg?v=20261214-logo-no-flash" aria-label="Λογότυπο Zelda Traveler"></video>
+<div id="ztBootScreen" class="zt-boot-screen" role="status" aria-label="Zelda Traveler">
+  <video id="ztBootVideo" class="zt-boot-video" autoplay muted playsinline preload="auto" aria-label="Λογότυπο Zelda Traveler"></video>
 </div>
 
 <div class="app-shell">
