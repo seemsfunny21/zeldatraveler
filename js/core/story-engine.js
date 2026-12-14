@@ -331,11 +331,10 @@
     const deathLostToday=isDeathLostDay(zeldaLocalDate());
     const canChoose=!advancedToday&&!deathLostToday&&(scene.boss_encounter?bossWon:stepsReady)&&!worldTravelState?.recovery;
     renderStoryChoices(scene,canChoose);
-    const ready=!advancedToday&&!deathLostToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade;
-    storySceneImage.classList.toggle("is-unlocked",ready);
-    storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
-    storySceneImage.setAttribute("tabindex",isChapterEndScene?"-1":"0");
-    storySceneImage.setAttribute("aria-label",isChapterEndScene?"Τέλος Κεφαλαίου "+String(quest.chapter).padStart(2,"0"):"Πάτησε για να συνεχίσεις την ιστορία");
+    storySceneImage.classList.remove("is-unlocked");
+    storySceneImage.setAttribute("role","img");
+    storySceneImage.setAttribute("tabindex","-1");
+    storySceneImage.setAttribute("aria-label",scene.image_caption||scene.title||"Εικόνα της τρέχουσας ενότητας");
     storySceneCaption.textContent=scene.image_caption||scene.title;
     if(scene.location) storySceneCaption.textContent+=" · "+scene.location;
     const chapterSummary=cleanStoryNarrative(scene.chapter_summary||"");
@@ -441,9 +440,26 @@
     });
     return true;
   }
-  storySceneImage.addEventListener("click",advanceStoryScene);
-  storySceneImage.addEventListener("keydown",event=>{
-    if((event.key==="Enter" || event.key===" ") && advanceStoryScene()) event.preventDefault();
+  // Navi toggles a temporary reading layout without changing saved reader preferences.
+  const storyReaderToggle=document.getElementById("storyReaderToggle");
+  const STORY_READER_MODE_KEY="zeldaTravelerComfortReadingModeV1";
+  function setStoryReaderComfortMode(enabled,persist=true){
+    const active=!!enabled;
+    document.body.classList.toggle("reader-comfort-mode",active);
+    if(storyReaderToggle){
+      storyReaderToggle.setAttribute("aria-pressed",active?"true":"false");
+      storyReaderToggle.setAttribute("aria-label",active?"Επιστροφή στις υπάρχουσες ρυθμίσεις ανάγνωσης":"Ενεργοποίηση άνετης ανάγνωσης");
+      storyReaderToggle.title=active?"Επιστροφή στις υπάρχουσες ρυθμίσεις ανάγνωσης":"Ενεργοποίηση άνετης ανάγνωσης";
+    }
+    if(persist){
+      try{localStorage.setItem(STORY_READER_MODE_KEY,active?"1":"0");}catch(_){}
+    }
+  }
+  let savedReaderMode=false;
+  try{savedReaderMode=localStorage.getItem(STORY_READER_MODE_KEY)==="1";}catch(_){}
+  setStoryReaderComfortMode(savedReaderMode,false);
+  storyReaderToggle?.addEventListener("click",()=>{
+    setStoryReaderComfortMode(!document.body.classList.contains("reader-comfort-mode"));
   });
   function calculateBossProbability(boss, useFairy){
     const rules=BATTLE_DATA.rules || {};
