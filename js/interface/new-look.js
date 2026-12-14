@@ -117,8 +117,6 @@
         '<button type="button" class="nl-setting" data-nl="steps"><span>👣 Βήματα &amp; συγχρονισμός<small>Health Connect, αυτόματα κάθε 6 ώρες</small></span><b>›</b></button>' +
         '<button type="button" class="nl-setting" data-nl="save"><span>💾 Αντίγραφο προόδου<small>Εξαγωγή / εισαγωγή, με backup πριν την εισαγωγή</small></span><b>›</b></button>' +
         '<button type="button" class="nl-setting" data-nl="navi"><span>🧚 Υπενθύμιση Navi<small>Παράθυρα βοήθειας και επιβεβαιώσεις ΝΑΙ / ΑΚΥΡΩΣΗ</small></span><b>›</b></button>' +
-        '<button type="button" class="nl-setting" data-nl="admin-row"><span>ΑΔΜΙΝ<small>Επίδειξη όλων των παραθύρων, τέρμα κάτω</small></span><b>›</b></button>' +
-        '<button type="button" class="nl-setting" data-nl="newlook-row"><span>✦ ΝΕΑ ΕΜΦΑΝΙΣΗ<small>Αυτή η προεπισκόπηση — δικό μας σχέδιο, καμία αλλαγή στο save</small></span><b>›</b></button>' +
         '<p class="nl-note">Προσωπική, μη εμπορική χρήση για μικρή ομάδα 5-8 ατόμων.</p></div>' +
       '</section>' +
       '</main>' +
