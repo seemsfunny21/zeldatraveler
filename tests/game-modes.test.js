@@ -9,10 +9,11 @@ const source=fs.readFileSync(path.join(root,'js/features/game-modes.js'),'utf8')
 function boot(){
  const values=new Map();
  const localStorage={getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value))};
+ const readStoredObject=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:{};}catch(_){return {};}};
  const listeners={};
  const document={getElementById:()=>null,querySelectorAll:()=>[]};
  const window={dispatchEvent:event=>(listeners[event.type]||[]).forEach(fn=>fn(event))};
- const context={window,document,localStorage,Intl,Date,Math,CustomEvent:class{constructor(type,init){this.type=type;this.detail=init?.detail;}},console};
+ const context={window,document,localStorage,readStoredObject,Intl,Date,Math,CustomEvent:class{constructor(type,init){this.type=type;this.detail=init?.detail;}},console};
  vm.runInNewContext(source,context,{filename:'game-modes.js'});
  return {api:window.ZeldaGameModes,values,context};
 }
@@ -29,7 +30,8 @@ const at=(iso)=>new Date(iso);
  assert.equal(api.setMode('adventure',at('2026-12-14T00:05:00+02:00')),true,'can change at 00:05');
  assert.equal(api.getMode(),'adventure');
  assert.equal(api.setMode('excitement',at('2026-12-14T18:00:00+02:00')),false,'cannot change again on the same day');
- assert.equal(api.setMode('excitement',at('2026-12-15T00:05:00+02:00')),true,'can change on the following day');\n assert.equal(api.getProfile().interval,500,'Excitement checks encounters every 500 steps');
+ assert.equal(api.setMode('excitement',at('2026-12-15T00:05:00+02:00')),true,'can change on the following day');
+ assert.equal(api.getProfile().interval,500,'Excitement checks encounters every 500 steps');
 }
 {
  const {api}=boot();
