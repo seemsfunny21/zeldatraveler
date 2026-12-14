@@ -722,17 +722,46 @@
       if(candidate===target||candidate.startsWith(target)||candidate.includes(target))return true;
       return (aliases[target]||[]).some(alias=>candidate.includes(alias));
     };
+    // Map detail pop-up data: total step cost (travel + quest, SPEC §5
+    // budget <=2,000, never a lost day), live progress and status, so the
+    // player sees exactly what it costs and what they gain before starting.
+    const enrich=(type,item,base)=>{
+      const key=sideQuestProgressKey(type,String(item.id));
+      const plan=getSideQuestTravelPlan(item);
+      const questTarget=getSideQuestTarget(item,plan.required);
+      const travel=sideQuestTravelProgressById[key]||{required:plan.required,progress:0};
+      const travelRequired=Math.max(0,Number(travel.required??plan.required??0));
+      const travelProgress=Math.min(travelRequired,Math.max(0,Number(travel.progress)||0));
+      const questProgress=Math.min(questTarget,Math.max(0,Number(sideQuestProgressById[key])||0));
+      const cost=Math.min(2000,travelRequired+questTarget);
+      const progress=Math.min(cost,travelProgress+questProgress);
+      const active=activeSideQuestId===String(item.id)&&activeSideQuestType===type;
+      return {...base,location:String(item.location||location||""),cost,travelRequired,questTarget,progress,active,
+        status:base.completed?"completed":active?"active":base.locked?"locked":"available",
+        stages:Array.isArray(item.step_stages)?item.step_stages.map(stage=>String(stage.title||stage.name||stage.description||"")).filter(Boolean):[]};
+    };
     const activeChapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
     (QUESTS||[]).forEach(quest=>(quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>{
       if(!matchesLocation(item.location))return;
       const chapterAvailable=(Number(quest.chapter)||1)<=activeChapter;
       if(!chapterAvailable)return;
-      items.push({type:"mission",id:String(item.id),title:item.title||"Υποαποστολή",description:item.story||item.objective||"",reward:(item.rewards||[]).join(" · "),completed:completedMissionSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("mission",String(item.id))});
+      items.push(enrich("mission",item,{type:"mission",id:String(item.id),title:item.title||"Υποαποστολή",description:item.story||item.objective||"",reward:(item.rewards||[]).join(" · "),completed:completedMissionSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("mission",String(item.id))}));
     }));
     (QUEST_DATA.optional_checklist||[]).forEach(group=>(group.items||[]).forEach(item=>{
       if(!matchesLocation(item.location))return;
-      items.push({type:"checklist",id:String(item.id),title:item.name||item.title||item.id,description:item.details||item.objective||"",reward:item.reward||"",completed:completedOptionalSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("checklist",String(item.id))});
+      items.push(enrich("checklist",item,{type:"checklist",id:String(item.id),title:item.name||item.title||item.id,description:item.details||item.objective||"",reward:item.reward||"",completed:completedOptionalSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("checklist",String(item.id))}));
     }));
+    // Traveler NPC quest from the dark path: no bottom panel any more
+    // (user 2026-12-14); it is accepted from the map at Kakariko Village.
+    const npcQuest=(typeof worldTravelState!=="undefined"&&worldTravelState)?worldTravelState.npcSideQuest:null;
+    if(npcQuest&&["offered","accepted"].includes(npcQuest.status)&&matchesLocation(npcQuest.destination||"Kakariko Village")){
+      items.push({type:"npc",id:"dark_path_traveler",title:"Αποστολή από έναν ταξιδιώτη",
+        description:npcQuest.status==="accepted"?"Ο ταξιδιώτης περιμένει βοήθεια στο Kakariko Village. Η διαδρομή δεν αφαιρεί πρόοδο από την κύρια ιστορία.":"Ένας ταξιδιώτης στο μονοπάτι ζητά να μεταφέρεις ένα μήνυμα στο Kakariko Village. Μπορείς να την αποδεχτείς όποτε θέλεις.",
+        reward:String(Number(npcQuest.reward)||20)+" Rupees",completed:false,locked:false,
+        location:String(npcQuest.destination||"Kakariko Village"),
+        cost:Math.min(2000,Math.max(0,Number(npcQuest.required)||2000)),travelRequired:0,questTarget:Math.min(2000,Math.max(0,Number(npcQuest.required)||2000)),
+        progress:0,active:npcQuest.status==="accepted",status:npcQuest.status==="accepted"?"active":"available",stages:[]});
+    }
     return items;
   };
   window.addEventListener("zelda:item-unlocked", event => {
