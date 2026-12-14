@@ -11,7 +11,7 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.doesNotMatch(boot, /zt-boot-card|zt-boot-title|ztBootMessage|zt-boot-track|Πάτα για παράλειψη/);
   assert.doesNotMatch(html, /logo-intro\.js/);
   assert.doesNotMatch(boot, /poster=/, 'no poster before video');
-  assert.match(html, /rel="preload" href="\.\/assets\/logo-intro-video\.txt\?v=20261214-logo-no-flash"/);
+  assert.match(html, /rel="preload" href="\.\/assets\/logo-intro-video\.txt\?v=20261214-logo-cut7"/);
   const js = read('js/core/activity-steps.js');
   assert.match(js, /__ztLogoIntroDone/);
   assert.match(js, /prefers-reduced-motion: reduce/);
@@ -20,11 +20,14 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.match(js, /pointerdown/);
   assert.match(js, /'ended'/);
   assert.match(js, /video\.play\(\)/);
-  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261214-logo-no-flash/);
+  assert.match(js, /tryPlay\(true\)/, 'sound autoplay attempted first');
+  assert.match(js, /video\.muted = !withSound/, 'muted fallback without blocking');
+  assert.match(js, /window\.setTimeout\(finish, 10500\)/);
+  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261214-logo-cut7/);
   const quests = read('js/inventory/quests-inventory.js');
   assert.match(quests, /await Promise\.race\(\[\s*logoDone,/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261214-logo-no-flash'/);
+  assert.match(sw, /CACHE_VERSION = '20261214-logo-cut7'/);
   assert.match(sw, /logo-intro-video\.txt/);
   assert.match(sw, /logo-intro-poster\.svg/);
   const css = read('css/core/style.css');
@@ -44,6 +47,7 @@ test('logo video asset is a real mp4 carried as base64 text', () => {
   const buf = Buffer.from(text.replace(/\s+/g, ''), 'base64');
   assert.ok(buf.length > 200000 && buf.length < 2000000, 'video size sane: ' + buf.length);
   assert.equal(buf.toString('ascii', 4, 8), 'ftyp');
+  assert.ok(buf.includes(Buffer.from('mp4a')), 'sword/shield audio track present');
 });
 
 test('no intro/logo window remains in ADMIN', () => {
