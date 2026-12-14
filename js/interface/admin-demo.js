@@ -6,8 +6,6 @@
   var panel = document.getElementById('adminDemoPanel');
   if (!toggle || !panel) return;
   var result = document.getElementById('adminDemoResult');
-  var demoRupees = 320;
-  var demoClaimed = false;
 
   function say(text) { if (result) result.textContent = text; }
 
@@ -96,7 +94,6 @@
     'item-locked': 'Κλειδωμένο αντικείμενο: τα Flippers δίνονται μόνο από τον King Zora στη σωστή στιγμή της ιστορίας, ποτέ τυχαία.',
     'save-import': 'Εισαγωγή προόδου: πριν εφαρμοστεί, κρατιέται αυτόματα αντίγραφο της τρέχουσας προόδου.',
     'popup-later': 'Ίσως αργότερα: το pop-up κλείνει χωρίς καμία ποινή και η κύρια ιστορία περιμένει.',
-    'dark-path': 'Σκοτεινό μονοπάτι: στα +500 έξτρα βήματα μόνο ξεκλειδώνει. Μπαίνεις μόνο όταν πατήσεις εσύ ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ. Κανένα canonical αντικείμενο δεν δίνεται τυχαία.',
     'side-quest': 'Side quest: προαιρετική εξερεύνηση έως 2.000 βήματα. Δεν μπλοκάρει την κύρια ιστορία, δεν κοστίζει ημέρα και βοηθά στις μάχες με καρδιές, Fairies ή αναβαθμίσεις.',
     'items': 'Αντικείμενα: κάθε αντικείμενο έχει εικόνα και λεπτομέρειες. Τίποτα δεν δίνεται πριν την ώρα του και καμία αναβάθμιση χωρίς προαπαιτούμενα.',
     'save-export': 'Αντίγραφο προόδου: ΕΞΑΓΩΓΗ ΠΡΟΟΔΟΥ κατεβάζει αρχείο/κείμενο χωρίς στοιχεία σύνδεσης. Η εισαγωγή κρατά πρώτα backup, ώστε να μη χαθεί πρόοδος.',
@@ -107,24 +104,6 @@
     var btn = event.target.closest('[data-admin-demo]');
     if (!btn || btn.disabled) return;
     var key = btn.getAttribute('data-admin-demo');
-    if (key === 'bonus-claim') {
-      if (demoClaimed) { say('Bonus επίδειξης: ήδη παραλήφθηκε. Στην πραγματική ημέρα κάθε milestone παραλαμβάνεται μία φορά, μόνο με πάτημα ΠΑΡΑΛΑΒΗ.'); return; }
-      demoClaimed = true;
-      btn.disabled = true;
-      btn.textContent = 'ΠΑΡΑΛΗΦΘΗΚΕ ✓';
-      say('Bonus επίδειξης: πάτησες ΠΑΡΑΛΑΒΗ και πήρες χωρητικότητα βομβών +5. Τίποτα δεν δόθηκε σιωπηλά και τίποτα δεν άλλαξε στο πραγματικό save.');
-      return;
-    }
-    if (key === 'shop-buy' || key === 'shop-potion') {
-      var price = key === 'shop-buy' ? 100 : 50;
-      var itemName = key === 'shop-buy' ? 'Μπουκάλι' : 'Κόκκινο φίλτρο';
-      if (demoRupees < price) { say('Κατάστημα επίδειξης: δεν φτάνουν τα εικονικά rupees (' + demoRupees + '). Στο πραγματικό κατάστημα γίνεται έλεγχος υπολοίπου και προαπαιτούμενων πριν την αγορά.'); return; }
-      demoRupees -= price;
-      var rupeesNode = document.getElementById('adminDemoRupees');
-      if (rupeesNode) rupeesNode.textContent = String(demoRupees);
-      say('Κατάστημα επίδειξης: αγοράστηκε ' + itemName + ' για ' + price + ' rupees. Υπόλοιπο επίδειξης: ' + demoRupees + ' rupees. Το πραγματικό υπόλοιπό σου δεν άλλαξε.');
-      return;
-    }
     if (actions[key]) say(actions[key]);
   });
   /* Δείγμα νέου μενού: μόνο επίδειξη μέσα στο ΑΔΜΙΝ, καμία επαφή με save/πραγματικό μενού. */

@@ -5,12 +5,10 @@
   const panel=document.getElementById("dailyBonusPanel");
   const milestones=document.getElementById("dailyBonusMilestones");
   const summary=document.getElementById("dailyBonusSummary");
-  const offer=document.getElementById("darkPathOffer");
-  const resultLine=document.getElementById("darkPathResult");
-  const enterButton=document.getElementById("darkPathEnterBtn");
-  const npcOffer=document.getElementById("darkPathNpcOffer");
-  const npcText=document.getElementById("darkPathNpcText");
-  const npcAcceptButton=document.getElementById("darkPathNpcAcceptBtn");
+  // User 2026-12-14: only the 4 extra-step boxes remain. No bottom panels
+  // under them: the 500 box itself is the dark-path entry press, results
+  // and rewards arrive as pop-ups, and the traveler NPC quest lives on the
+  // map (Kakariko Village side quests).
   const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
   // SPEC §9: temporary consistency incentives +15/+20/+30%. User decision
   // (2026-12-13): the streak counts goal days in the last week of step
@@ -104,54 +102,28 @@
       1500:owned.has("Bow")?"Χωρητικότητα βελών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Απόκτησε πρώτα το Τόξο στον εξοπλισμό",
       2000:"Traveler's Charm · κίνητρο βημάτων (μη canonical)"
     };
+    // User decision 2026-12-13: «Να πατάω εγώ για να μπω στο σκοτεινό
+    // μονοπάτι». Reaching +500 only makes the path available; the roll and
+    // reward happen exclusively on the player's press of the 500 box,
+    // including for backfilled days of the last week.
+    const availableDates=Object.entries(dailyAdventureState||{})
+      .filter(([day,item])=>validDate(day)&&day<=date&&item&&item.darkPathStatus==="available")
+      .map(([day])=>day).sort();
+    const availableDate=availableDates[0]||"";
     milestones.innerHTML=EXTRA_STEP_THRESHOLDS.map(value=>{
       const claimableDate=Object.entries(dailyAdventureState||{}).filter(([day,item])=>validDate(day)&&day<=date&&item&&Array.isArray(item.extraStepMilestones)&&item.extraStepMilestones.includes(value)&&!(item.extraStepRewardsApplied||[]).includes(value)).map(([day])=>day).sort()[0]||"";
       const reached=record.extraStepMilestones.includes(value)||!!claimableDate;
       const applied=(record.extraStepRewardsApplied||[]).includes(value)&&!claimableDate;
       const waiting=reached&&!applied&&((value===1000&&!owned.has("Bombs"))||(value===1500&&!owned.has("Bow")));
       const completed=value===500?record.darkPathStatus==="resolved"&&!claimableDate:applied;
-      const status=completed?"Ολοκληρώθηκε":waiting?"Αναμονή εξοπλισμού":reached?"Δίνεται αυτόματα":"Κλειδωμένο";
-      const claim="";
-      return '<div class="daily-bonus-milestone style-01'+(completed?' unlocked':'')+(waiting?' waiting-equipment':'')+'"><strong>'+value.toLocaleString("el-GR")+' βήματα</strong><span>'+status+'</span><small>'+rewards[value]+'</small>'+claim+'</div>';
+      const status=value===500&&availableDate?"Ξεκλειδώθηκε · πάτα για είσοδο":completed?(value===500?"Ολοκληρώθηκε":"Δόθηκε αυτόματα ✓"):waiting?"Αναμονή εξοπλισμού":reached?"Δίνεται αυτόματα":"Κλειδωμένο";
+      const inner='<strong>'+value.toLocaleString("el-GR")+' βήματα</strong><span>'+status+'</span><small>'+rewards[value]+'</small>';
+      if(value===500&&availableDate){
+        const when=availableDate===date?"":" ("+availableDate+")";
+        return '<button type="button" class="daily-bonus-milestone style-01 unlocked" data-dark-path-enter data-date="'+availableDate+'" style="font:inherit;cursor:pointer;width:100%" aria-label="Είσοδος στο σκοτεινό μονοπάτι'+when+'">'+inner+'</button>';
+      }
+      return '<div class="daily-bonus-milestone style-01'+(completed||reached?' unlocked':'')+(waiting?' waiting-equipment':'')+'">'+inner+'</div>';
     }).join("");
-    // User decision 2026-12-13: «Να πατάω εγώ για να μπω στο σκοτεινό
-    // μονοπάτι». Reaching +500 only makes the path available; the roll and
-    // reward happen exclusively on the player's button press, including
-    // for backfilled days of the last week.
-    const availableDates=Object.entries(dailyAdventureState||{})
-      .filter(([day,item])=>validDate(day)&&day<=date&&item&&item.darkPathStatus==="available")
-      .map(([day])=>day).sort();
-    const availableDate=availableDates[0]||"";
-    if(offer)offer.hidden=!availableDate;
-    const offerText=document.getElementById("darkPathOfferText");
-    if(offerText&&availableDate)offerText.textContent=availableDate===date
-      ?"Έφτασες τα 500 επιπλέον βήματα. Μπες όταν θέλεις εσύ."
-      :"Το μονοπάτι της "+availableDate+" σε περιμένει. Μπες όταν θέλεις εσύ.";
-    if(enterButton){enterButton.disabled=!availableDate;enterButton.dataset.date=availableDate;}
-    // Transparency: the +500 exploration resolves automatically, and with
-    // last-week backfill it can resolve for a past day at open/sync time.
-    // Always show the most recent resolved result (with its date when it
-    // is not today's) so a reward such as a bottle never appears silently.
-    let resultDate=date, resultRecord=record;
-    if(record.darkPathStatus!=="resolved"||!record.darkPathResult){
-      const recent=Object.entries(dailyAdventureState||{})
-        .filter(([day,item])=>validDate(day)&&day!==date&&item&&item.darkPathStatus==="resolved"&&typeof item.darkPathResult==="string"&&item.darkPathResult)
-        .sort((a,b)=>b[0].localeCompare(a[0]))[0];
-      if(recent){resultDate=recent[0];resultRecord=recent[1];}
-    }
-    if(resultLine&&resultRecord.darkPathResult&&(resultRecord.darkPathStatus==="resolved"||(resultRecord.extraStepRewardsApplied||[]).some(v=>v>500))){
-      resultLine.hidden=false;
-      resultLine.textContent=(resultDate===date?"":"Σκοτεινό μονοπάτι "+resultDate+": ")+resultRecord.darkPathResult;
-    }else if(resultLine){
-      resultLine.hidden=true;
-      resultLine.textContent="";
-    }
-    const npcQuest=worldTravelState?.npcSideQuest;
-    if(npcOffer){
-      npcOffer.hidden=!(npcQuest&&["offered","accepted"].includes(npcQuest.status));
-      if(npcText)npcText.textContent=npcQuest?.status==="accepted"?"Ο ταξιδιώτης περιμένει βοήθεια στο Kakariko Village. Η διαδρομή κοστίζει 2.000 βήματα και δεν αφαιρεί πρόοδο από την κύρια ιστορία.":"Ένας ταξιδιώτης στο μονοπάτι ζητά να μεταφέρεις ένα μήνυμα στο Kakariko Village. Αν το αποδεχτείς, μπορείς να ολοκληρώσεις την αποστολή όποτε θέλεις.";
-      if(npcAcceptButton){npcAcceptButton.disabled=npcQuest?.status!=="offered";npcAcceptButton.textContent=npcQuest?.status==="accepted"?"ΑΠΟΣΤΟΛΗ ΣΕ ΕΞΕΛΙΞΗ":"ΑΠΟΔΟΧΗ ΑΠΟΣΤΟΛΗΣ";}
-    }
   }
   function ownedEquipmentItems(){
     const values=readStoredArray("zeldaTravelerUnlockedItems");
@@ -327,7 +299,7 @@
       }else if(roll<0.60){
         if(!worldTravelState.npcSideQuest||worldTravelState.npcSideQuest.status==="completed"){
           worldTravelState.npcSideQuest={status:"offered",destination:"Kakariko Village",reward:20,required:2000};
-          record.darkPathResult="Ο Link συνάντησε έναν ταξιδιώτη που ζητά βοήθεια. Μια προαιρετική αποστολή εμφανίστηκε. Μπορεί να την αποδεχτεί τώρα ή να επιστρέψει αργότερα.";
+          record.darkPathResult="Ο Link συνάντησε έναν ταξιδιώτη που ζητά βοήθεια. Η αποστολή «Αποστολή από έναν ταξιδιώτη» σε περιμένει στον χάρτη, στο Kakariko Village: πάτα την περιοχή και διάλεξέ την όποτε θέλεις.";
           localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
         }else{
           battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;
@@ -346,6 +318,8 @@
     if(!record.extraStepRewardsApplied.includes(500))record.extraStepRewardsApplied.push(500);
     record.extraStepRewardsApplied.sort((a,b)=>a-b);
     save();
+    // Result as pop-up (no bottom panel): what the path gave is always told.
+    queueRewardNotice("Σκοτεινό μονοπάτι: "+record.darkPathResult);
     const today=typeof zeldaLocalDate==="function"?zeldaLocalDate():date;
     render(today,dayRecord(today));
   }
@@ -368,12 +342,16 @@
     const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
     render(date,dailyAdventureState[date]||dayRecord(date));
   }
-  if(npcAcceptButton)npcAcceptButton.addEventListener("click",acceptNpcQuest);
-  if(enterButton)enterButton.addEventListener("click",()=>{if(enterButton.disabled)return;enterButton.disabled=true;enterDarkPath(enterButton.dataset.date);});
+  if(milestones)milestones.addEventListener("click",event=>{
+    const enter=event.target.closest("[data-dark-path-enter]");
+    if(!enter||enter.disabled)return;
+    enter.disabled=true;
+    enterDarkPath(enter.dataset.date);
+  });
   document.getElementById("dailyRewardCloseBtn")?.addEventListener("click",dismissRewardNotice);
   const initialDate=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
   applyReachedRewards();
   render(initialDate,dayRecord(initialDate));
   showRewardNotices();
-  window.ZeldaDailyBonus={update,syncHistory,enterDarkPath,claimMilestone,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
+  window.ZeldaDailyBonus={update,syncHistory,enterDarkPath,acceptNpcQuest,claimMilestone,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
 })();

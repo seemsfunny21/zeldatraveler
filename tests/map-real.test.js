@@ -6,7 +6,7 @@ const html=read('index.html');
 const map=html.slice(html.indexOf('id="tab-map"'),html.indexOf('id="tab-chronicle"'));
 
 test('map restored to pre-hearts layout, in order',()=>{
-  const order=['worldMapToggle','worldMapImage','stats-ribbon','ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ','ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ','dailyBonusPanel','darkPathOffer','mapShopsBtn','townServicesPanel','bonusEquipmentPanel'];
+  const order=['worldMapToggle','worldMapImage','stats-ribbon','ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ','ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ','dailyBonusPanel','dailyBonusMilestones','mapShopsBtn','townServicesPanel','bonusEquipmentPanel'];
   let last=-1;
   for(const marker of order){const i=map.indexOf(marker);assert.ok(i>last,marker+' out of order');last=i;}
   assert.match(map,/>Φωτεινός χάρτης<\/button>/);
@@ -29,10 +29,11 @@ test('no hearts/collectibles HUD on top of real map; shop popup remains',()=>{
   assert.match(town,/showModal/);
 });
 
-test('dark path stays manual via the 500 extra-step card, no separate button',()=>{
-  assert.doesNotMatch(map,/id="mapDarkBtn"|id="mapDarkPanel"/);
-  assert.match(map,/μπαίνεις μόνο όταν πατήσεις εσύ/);
-  assert.match(map,/id="darkPathEnterBtn"/);
+test('dark path stays manual via the 500 extra-step card, no bottom panels',()=>{
+  assert.doesNotMatch(map,/id="mapDarkBtn"|id="mapDarkPanel"|id="darkPathOffer"|id="darkPathResult"|id="darkPathNpcOffer"|Αποστολή από έναν ταξιδιώτη/);
+  const bonusSrc=read('js/features/daily-bonus.js');
+  assert.match(bonusSrc,/data-dark-path-enter/);
+  assert.match(bonusSrc,/πάτα για είσοδο/);
   const bonus=read('js/features/daily-bonus.js');
   assert.match(bonus,/darkPathStatus="available"/);
   assert.match(bonus,/function enterDarkPath/);
@@ -49,18 +50,18 @@ test('extra-step rewards auto-grant once with a window, no canonical item',()=>{
 });
 
 test('only map changed: other sections and ADMIN sample remain',()=>{
-  assert.match(html,/7 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
+  assert.match(html,/4 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
   assert.match(html,/id="tab-chronicle"/);
   assert.match(html,/id="tab-items"/);
   assert.match(html,/id="tab-missions"/);
   assert.match(html,/id="tab-settings"/);
-  assert.match(html,/20261214-map-admin-fix/);
+  assert.match(html,/20261214-map-fog-bonus-sidequests/);
   assert.doesNotMatch(html,/20261213-menu-sample/);
 });
 
 test('updates reach the phone: no HTTP-cache stale shell',()=>{
   const sw=read('sw.js');
-  assert.match(sw,/CACHE_VERSION = '20261214-map-admin-fix'/);
+  assert.match(sw,/CACHE_VERSION = '20261214-map-fog-bonus-sidequests'/);
   assert.match(sw,/fetch\(request, \{ cache: 'no-store' \}\)/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
@@ -76,4 +77,21 @@ test('real map matches ADMIN presentation; map window removed from ADMIN',()=>{
   assert.match(css,/filter:blur\(7px\)/);
   assert.doesNotMatch(html,/data-admin-window="map"/);
   assert.doesNotMatch(html,/adminDemoMapImg/);
+});
+
+test('fog solid black unvisited; region popup shops/side quests; side quest detail',()=>{
+  const nodes=read('js/world/world-map-nodes.js');
+  assert.match(nodes,/background:#000/);
+  assert.match(nodes,/is-unvisited/);
+  assert.match(nodes,/Στην περιοχή δεν υπάρχει κάποιο κατάστημα/);
+  assert.match(nodes,/SIDE QUESTS · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ ΠΕΡΙΟΧΗΣ/);
+  assert.match(nodes,/mapSideQuestDetail/);
+  assert.match(nodes,/Εξέλιξη/); assert.match(nodes,/Αν κερδίσεις \/ ανταμοιβή/);
+  assert.match(nodes,/ΕΝΑΡΞΗ SIDE QUEST/);
+  const quests=read('js/inventory/quests-inventory.js');
+  assert.match(quests,/cost:Math\.min\(2000/);
+  assert.match(quests,/dark_path_traveler/);
+  const bonus=read('js/features/daily-bonus.js');
+  assert.doesNotMatch(bonus,/darkPathOffer|darkPathNpcOffer|getElementById\("darkPathResult"\)/);
+  assert.match(bonus,/Δόθηκε αυτόματα/);
 });

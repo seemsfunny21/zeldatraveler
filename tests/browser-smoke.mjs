@@ -280,7 +280,7 @@ try {
   await page.locator('#mapTravelConfirmation [data-map-travel-cancel]').click();
   assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'))).route ?? null, null, 'NO cancels the route');
   await page.locator('[data-map-anchor="Hyrule Castle"]').click();
-  await page.locator('#mapTravelConfirmation [data-map-location-choice]:not(:disabled)').first().click();
+  await page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="explore"], #mapTravelConfirmation [data-map-location-choice][data-type="shop"]').first().click();
   assert.equal(await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').isDisabled(), false, 'a location action must be selected before moving');
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
   try {
@@ -341,7 +341,7 @@ try {
   assert.equal(await page.locator('[data-map-anchor="Pyramid Shop"]').count(), 0, 'locations without verified map anchors are not invented');
   await page.locator('[data-map-anchor="Death Mountain"]').click();
   assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'the Dark World map pin opens the location explorer');
-  await page.locator('#mapTravelConfirmation [data-map-location-choice]:not(:disabled)').first().click();
+  await page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="explore"], #mapTravelConfirmation [data-map-location-choice][data-type="shop"]').first().click();
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Death Mountain');
   await page.evaluate(() => {
@@ -411,8 +411,8 @@ try {
     window.ZeldaDailyBonus.enterDarkPath('2099-01-01');
     const afterSecond = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
     return { before, afterFirst, afterSecond, stateAfterFirst,
-      resultVisible: !document.getElementById('darkPathResult').hidden,
-      resultText: document.getElementById('darkPathResult').textContent,
+      resultVisible: !!document.getElementById('dailyRewardDialog')?.open,
+      resultText: document.getElementById('dailyRewardText')?.textContent || '',
       cardsAfterPress: document.querySelectorAll('#dailyBonusMilestones .unlocked').length };
   });
   assert.equal(darkPathPress.stateAfterFirst.darkPathStatus, 'resolved', 'pressing enter resolves the dark path once');
@@ -427,7 +427,7 @@ try {
   assert.deepEqual(extraMilestones.final.extraStepRewardsApplied, [1000, 1500, 2000], 'auto rewards apply 1000/1500/2000 once, 500 waits for dark-path press');
   assert.ok(darkPathPress.stateAfterFirst.extraStepRewardsApplied.includes(500), 'pressing enter applies the 500 milestone exactly once');
   assert.equal(extraMilestones.progress, '2.000 / 2.000', 'the extra-step counter caps at 2,000');
-  assert.equal(extraMilestones.cards, 3, 'auto-granted rewards show completed, dark path waits for press');
+  assert.equal(extraMilestones.cards, 4, 'only the 4 boxes: auto rewards given, 500 box waits for press');
   assert.equal(darkPathPress.resultVisible, true, 'the dark path result is visible after pressing enter');
   assert.ok(darkPathPress.resultText.length > 0, 'the result text explains what was found');
 

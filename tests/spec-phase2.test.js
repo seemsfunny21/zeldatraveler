@@ -25,10 +25,11 @@ test('SPEC §4 fog of war clears only around unlocked regions', () => {
   const ctx = vm.createContext({});
   vm.runInContext(extract(source, 'function fogCellOpacity(') + '\nglobalThis.fog = fogCellOpacity;', ctx);
   assert.equal(ctx.fog(0), 0, 'unlocked region centre is fully revealed');
-  assert.equal(ctx.fog(4), 0);
-  assert.ok(ctx.fog(6) > 0 && ctx.fog(6) < 0.88, 'edge of revealed area fades into fog');
-  assert.equal(ctx.fog(9), 0.88, 'locked far areas stay fogged');
-  assert.equal(ctx.fog(Infinity), 0.88, 'nothing visited yet: whole map fogged');
+  assert.equal(ctx.fog(2.5), 0);
+  assert.ok(ctx.fog(4) > 0.4, 'small clear radius only');
+  assert.equal(ctx.fog(6), 1, 'beyond small radius solid black');
+  assert.equal(ctx.fog(9), 1, 'unvisited areas do not show at all');
+  assert.equal(ctx.fog(Infinity), 1, 'nothing visited yet: whole map black');
   assert.match(source, /node\.world===world&&destinationCard\(node\.name\)&&nodeUnlocked\(node\)/,
     'anchors and fog reveal use progression unlocks, not mere card presence');
   assert.match(source, /renderFog\(fogNodes\.map/, 'fog is rendered from visited locations only');
@@ -195,7 +196,7 @@ test('Phase 2 cache-busting is unified for WebView delivery', () => {
   const index = read('index.html');
   const versions = [...index.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
-  assert.deepEqual([...new Set(versions)], ['20261214-map-admin-fix']);
+  assert.deepEqual([...new Set(versions)], ['20261214-map-fog-bonus-sidequests']);
 });
 
 test('recent days that did not pass the main mission help the bonus quest up to 2,000', () => {
