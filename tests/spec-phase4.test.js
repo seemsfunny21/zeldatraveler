@@ -11,7 +11,7 @@ const exists = file => fs.existsSync(path.join(root, file));
 test('SPEC §16.4 offline: service worker precaches the full shell under the unified version', () => {
   const sw = read('sw.js');
   const html = read('index.html');
-  assert.match(sw, /CACHE_VERSION = '20261214-logo-intro'/);
+  assert.match(sw, /CACHE_VERSION = '20261214-logo-portrait'/);
   assert.match(sw, /zelda-traveler-/);
   // Every css/js asset referenced by index.html is in the precache list.
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"?]+)/g)].map(m => m[1]);
@@ -59,8 +59,7 @@ test('heavy below-the-fold artwork lazy-loads, boot intro stays eager', () => {
     assert.match(tag, /loading="lazy"/, id + ' lazy');
     assert.match(tag, /decoding="async"/, id + ' async decoding');
   }
-  assert.doesNotMatch(html.match(/<img class="zt-boot-runner"[^>]*>/)[0], /loading="lazy"/);
-  assert.doesNotMatch(html.match(/<img class="zt-boot-ganon"[^>]*>/)[0], /loading="lazy"/);
+  assert.match(html, /<video id="ztBootVideo"[^>]*preload="auto"/);
 });
 
 test('corrupt guest save is preserved and never resets local progress', () => {

@@ -4,11 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('logo video intro plays on open until data is ready, skippable', () => {
+test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   const html = read('index.html');
   const boot = html.slice(html.indexOf('id="ztBootScreen"'), html.indexOf('class="app-shell"'));
-  assert.match(boot, /<video id="ztBootVideo"[^>]*autoplay muted playsinline preload="auto" poster="\.\/images\/start\.jpg"/);
-  assert.match(boot, /Πάτα για παράλειψη/);
+  assert.match(boot, /<video id="ztBootVideo"[^>]*autoplay muted playsinline preload="auto" poster="\.\/images\/logo-intro-poster\.svg"/);
+  assert.doesNotMatch(boot, /zt-boot-card|zt-boot-title|ztBootMessage|zt-boot-track|Πάτα για παράλειψη/);
   assert.doesNotMatch(html, /logo-intro\.js/);
   const js = read('js/core/activity-steps.js');
   assert.match(js, /__ztLogoIntroDone/);
@@ -18,13 +18,15 @@ test('logo video intro plays on open until data is ready, skippable', () => {
   assert.match(js, /pointerdown/);
   assert.match(js, /'ended'/);
   assert.match(js, /video\.play\(\)/);
-  assert.match(js, /assets\/logo-intro-video\.txt/);
+  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261214-logo-portrait/);
   const quests = read('js/inventory/quests-inventory.js');
   assert.match(quests, /await Promise\.race\(\[\s*logoDone,/);
   const sw = read('sw.js');
+  assert.match(sw, /CACHE_VERSION = '20261214-logo-portrait'/);
   assert.match(sw, /logo-intro-video\.txt/);
+  assert.match(sw, /logo-intro-poster\.svg/);
   const css = read('css/core/style.css');
-  assert.match(css, /\.zt-boot-video\{/);
+  assert.match(css, /\.zt-boot-screen \.zt-boot-video\{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.zt-boot-video\{display:none\}\}/);
 });
 
