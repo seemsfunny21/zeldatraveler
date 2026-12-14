@@ -4,13 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('ΝΕΑ ΕΜΦΑΝΙΣΗ button sits directly below ΑΔΜΙΝ in Settings', () => {
+test('Settings bottom keeps ΑΔΜΙΝ only; ΝΕΑ ΕΜΦΑΝΙΣΗ button removed', () => {
   const html = read('index.html');
-  const admin = html.indexOf('id="adminDemoToggle"');
-  const look = html.indexOf('id="newLookToggle"');
-  const panel = html.indexOf('id="adminDemoPanel"');
-  assert.ok(admin > -1 && look > admin && panel > look);
-  assert.match(html, />✦ ΝΕΑ ΕΜΦΑΝΙΣΗ<\/button>/);
+  assert.ok(html.indexOf('id="adminDemoToggle"') > -1);
+  assert.equal(html.indexOf('id="newLookToggle"'), -1);
+  assert.doesNotMatch(html, />✦ ΝΕΑ ΕΜΦΑΝΙΣΗ<\/button>/);
 });
 
 test('new look preview covers every game function with virtual data', () => {
@@ -46,10 +44,10 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   assert.match(css, /\.nl-root\{/);
   assert.match(css, /prefers-reduced-motion/);
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/new-look\.css\?v=20261214-logo-no-flash/);
-  assert.match(loader, /js\/interface\/new-look\.js\?v=20261214-logo-no-flash/);
+  assert.match(loader, /css\/components\/new-look\.css\?v=20261214-remove-newlook-button/);
+  assert.match(loader, /js\/interface\/new-look\.js\?v=20261214-remove-newlook-button/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261214-logo-no-flash'/);
+  assert.match(sw, /CACHE_VERSION = '20261214-remove-newlook-button'/);
   assert.match(sw, /new-look\.css/);
   assert.match(sw, /new-look\.js/);
 });
