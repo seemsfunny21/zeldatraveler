@@ -1,38 +1,4 @@
-(function(){
-  // One-time clean slate after the 2026-12-14 Zelda account reset.
-  // Keep app preferences (theme, reading, font and layout settings) untouched.
-  const resetMarker="zeldaTravelerFreshStartAppliedV1";
-  const resetVersion="2026-12-14-account-system-v1";
-  try{
-    if(localStorage.getItem(resetMarker)!==resetVersion){
-      const progressKeys=[
-        "zeldaTravelerPlayerTokenV1","zeldaTravelerSessionTokenV1",
-        "zeldaTravelerActivePlayerId","zeldaTravelerActivePlayerName",
-        "zeldaTravelerGuestProgressV1","zeldaTravelerGuestProgressV1CorruptBackupV1",
-        "zeldaTravelerGuestName","zeldaTravelerSavedPlayersV1",
-        "zeldaTravelerUnlockedItems","zeldaTravelerCompletedMissionSteps",
-        "zeldaTravelerCompletedOptionalSteps","zeldaTravelerCompletedChapters",
-        "zeldaTravelerCompletedStoryEvents","zeldaTravelerBonusEquipmentV1",
-        "zeldaTravelerDailyAdventureV1","zeldaTravelerWorldTravelV1",
-        "zeldaTravelerBattleState","zeldaTravelerCampaignStartDate",
-        "zeldaTravelerCampaignCompletedV1","zeldaTravelerStorySceneIndex",
-        "zeldaTravelerStorySceneSteps","zeldaTravelerStorySceneStepMultiplier",
-        "zeldaTravelerCurrentLocation","zeldaTravelerStoryChoices",
-        "zeldaTravelerSideQuestTravelProgress","zeldaTravelerSideQuestProgress",
-        "zeldaTravelerActiveSideQuestId","zeldaTravelerActiveSideQuestType",
-        "zeldaTravelerConflictBackupV1","zeldaTravelerCloudBeforeConflictRestoreV1"
-      ];
-      progressKeys.forEach(key=>localStorage.removeItem(key));
-      for(let i=localStorage.length-1;i>=0;i--){
-        const key=localStorage.key(i);
-        if(key&&key.startsWith("zeldaTravelerActivityApplied:"))localStorage.removeItem(key);
-      }
-      sessionStorage.removeItem("zeldaTravelerPlayerTokenV1");
-      sessionStorage.removeItem("zeldaTravelerSessionTokenV1");
-      localStorage.setItem(resetMarker,resetVersion);
-    }
-  }catch(error){console.warn("Zelda fresh-start cleanup:",error);}
-})();
+
   const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
   const ZELDA_ACCOUNT_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/zelda-account";
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
