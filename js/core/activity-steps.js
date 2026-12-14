@@ -8,6 +8,7 @@
 (function () {
   var screen = document.getElementById('ztBootScreen');
   var video = document.getElementById('ztBootVideo');
+  var soundBtn = document.getElementById('ztBootSound');
   var resolveDone;
   window.__ztLogoIntroDone = new Promise(function (resolve) { resolveDone = resolve; });
   var finished = false;
@@ -31,6 +32,24 @@
 
   /* Skip με πάτημα/πλήκτρο οποιαδήποτε στιγμή. */
   screen.addEventListener('pointerdown', finish);
+  /* Κουμπί ήχου: εμφανίζεται μόνο αν το autoplay με ήχο μπλοκαριστεί
+     (browser/APK WebView) και το βίντεο παίζει muted. Ένα πάτημα ανοίγει
+     τον ήχο χωρίς να παραλείπει το λογότυπο. */
+  if (soundBtn) {
+    soundBtn.addEventListener('pointerdown', function (event) { event.stopPropagation(); });
+    soundBtn.addEventListener('keydown', function (event) { event.stopPropagation(); });
+    soundBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      video.muted = false;
+      video.volume = 1;
+      screen.classList.remove('zt-logo-muted');
+      if (video.paused && !finished) {
+        var played;
+        try { played = video.play(); } catch (e) { played = null; }
+        if (played && played.catch) played.catch(function () {});
+      }
+    });
+  }
   document.addEventListener('keydown', function (event) {
     if (document.body.classList.contains('zt-loading')) finish();
   });
@@ -46,7 +65,7 @@
   /* Σκληρό όριο: ποτέ πάνω από ~10.5s αναμονή για το λογότυπο. */
   window.setTimeout(finish, 10500);
 
-  fetch('./assets/logo-intro-video.txt?v=20261214-apk-video-black-cover', { credentials: 'omit' })
+  fetch('./assets/logo-intro-video.txt?v=20261214-logo-sound', { credentials: 'omit' })
     .then(function (res) { if (!res.ok) throw new Error('logo video ' + res.status); return res.text(); })
     .then(function (text) {
       var binary = atob(text.replace(/\s+/g, ''));
@@ -58,14 +77,19 @@
       function tryPlay(withSound) {
         if (finished) return;
         video.muted = !withSound;
+        if (withSound) video.volume = 1;
         var played;
         try { played = video.play(); } catch (e) { played = null; }
-        if (played && played.catch) {
-          played.catch(function () {
+        if (played && played.then) {
+          played.then(function () {
+            if (!withSound && !finished) screen.classList.add('zt-logo-muted');
+          }).catch(function () {
             if (withSound && !finished) { tryPlay(false); return; }
             screen.classList.add('zt-logo-fallback');
             finish();
           });
+        } else if (!withSound) {
+          screen.classList.add('zt-logo-muted');
         }
       }
       tryPlay(true);
