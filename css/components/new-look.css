@@ -242,16 +242,19 @@ div.nl-map-card{cursor:default}
    σαν landscape· σε landscape μένει ακριβώς όπως ήταν. Πραγματική μάχη άθικτη. */
 @media (orientation:portrait){
   .nl-sheet:has(.nl-battle-sheet){place-items:center;overflow:hidden}
-  .nl-sheet-card.nl-battle-sheet{position:absolute;left:50%;top:50%;width:100dvh;height:100dvw;max-height:none;margin:0;padding:.7rem;border-radius:24px;overflow-y:auto;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;animation:none}
-  .nl-battle-sheet .nl-battle-top{padding:.35rem .8rem;margin-bottom:.5rem}
-  .nl-battle-sheet .nl-battle-landscape{gap:.6rem}
-  .nl-battle-sheet .nl-battle-card{padding:.55rem .6rem}
-  .nl-battle-sheet .nl-battle-name{font-size:1rem;margin-bottom:.35rem}
-  .nl-battle-sheet .nl-battle-foe img.nl-foe,.nl-battle-sheet .nl-battle-link img.nl-link{max-height:24dvw}
-  .nl-battle-sheet .nl-note{font-size:.78rem;line-height:1.35}
+  /* Συμμετρία μήκους/πλάτους: ίσο περιθώριο 8px σε όλες τις πλευρές της
+     οθόνης, κάρτα ακριβώς κεντραρισμένη, περιεχόμενο που γεμίζει όλο το
+     ύψος χωρίς κενά, κοψίματα ή κύλιση. */
+  .nl-sheet-card.nl-battle-sheet{position:absolute;left:50%;top:50%;box-sizing:border-box;width:calc(100dvh - 16px);height:calc(100dvw - 16px);max-height:none;margin:0;padding:8px;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;animation:none}
+  .nl-battle-sheet .nl-battle-top{flex:none;padding:.35rem .8rem;margin:0 0 8px}
+  .nl-battle-sheet .nl-battle-landscape{flex:1 1 auto;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+  .nl-battle-sheet .nl-battle-card{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;overflow:hidden;padding:8px}
+  .nl-battle-sheet .nl-battle-name{font-size:1rem;margin:0}
+  .nl-battle-sheet .nl-battle-foe img.nl-foe,.nl-battle-sheet .nl-battle-link img.nl-link{flex:1 1 auto;min-height:0;width:100%;max-height:none;object-fit:contain}
+  .nl-battle-sheet .nl-note{font-size:.78rem;line-height:1.35;margin:.3rem 0}
   .nl-battle-sheet .nl-battle-badges{margin-top:.4rem}
   .nl-battle-sheet .nl-battle-badges span{padding:.35rem .45rem}
-  .nl-battle-sheet .nl-battle-bottom{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:.6rem;padding:.55rem}
+  .nl-battle-sheet .nl-battle-bottom{flex:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;padding:8px}
   .nl-battle-sheet .nl-attack{padding:.7rem}
   .nl-battle-sheet .nl-retreat{padding:.45rem}
 }

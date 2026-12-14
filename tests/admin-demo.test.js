@@ -38,9 +38,9 @@ test('demo assets are wired with unified cache version and offline shell', () =>
   const html = read('index.html');
   const sw = read('sw.js');
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261214-battle-horizontal-portrait/);
-  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261214-battle-horizontal-portrait/);
-  assert.match(sw, /CACHE_VERSION = '20261214-battle-horizontal-portrait'/);
+  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261214-battle-symmetry/);
+  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261214-battle-symmetry/);
+  assert.match(sw, /CACHE_VERSION = '20261214-battle-symmetry'/);
   assert.match(sw, /admin-demo\.css/);
   assert.match(sw, /admin-demo\.js/);
 });
@@ -85,7 +85,8 @@ test('admin windows open as full-screen popups at real phone size', () => {
   assert.match(js, /Escape/);
   assert.match(css, /\.admin-popup-overlay\{position:fixed;inset:0/);
   assert.match(css, /100dvh/);
-  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.admin-popup-overlay\.is-battle \.admin-popup-stage\{position:fixed;left:50%;top:calc\(50% \+ 26px\);width:calc\(100dvh - 52px\);height:100dvw;[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)/);
+  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.admin-popup-overlay\.is-battle \.admin-popup-stage\{position:fixed;left:50%;top:50%;box-sizing:border-box;width:calc\(100dvh - 16px\);height:calc\(100dvw - 16px\);[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)/);
+  assert.match(css, /\.admin-battle-cards\{flex:1 1 auto;min-height:0;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:8px/);
 });
 
 test('ADMIN enemy/boss battles use faithful mockup design, real battle untouched', () => {
