@@ -19,7 +19,7 @@
  function state(){const saved=read(MODE_KEY,{});return {mode:MODES[saved.mode]?saved.mode:"story",lastChangedDate:/^\d{4}-\d{2}-\d{2}$/.test(saved.lastChangedDate||"")?saved.lastChangedDate:""};}
  function getMode(){return state().mode;}
  function getProfile(){return MODES[getMode()];}
- function canChange(now){const current=clock(now),saved=state();return current.hour*60+current.minute>=5&&saved.lastChangedDate!==current.date;}
+ function canChange(now){const current=clock(now),saved=state();return current.hour*60+current.minute>=5&&saved.lastChangedDate!==current.date&&saved.lastDeathDate!==current.date;}
  function lockMessage(now){
   const current=clock(now),saved=state();
   if(current.hour*60+current.minute<5)return "Η αλλαγή δυσκολίας ξεκλειδώνει σήμερα στις 00:05 (ώρα Ελλάδας).";
