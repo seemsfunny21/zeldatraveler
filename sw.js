@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261213-new-look-faithful';
+const CACHE_VERSION = '20261214-navi-reading-fix';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -45,7 +45,8 @@ const SHELL = [
   './assets/maps/zelda_map_hd.svg',
   './images/darkmap_hd.svg',
   './gifs/linkrunningtransparent.gif',
-  './gifs/gannon.gif'
+  './gifs/gannon.gif',
+  './gifs/navifinal.gif'
 ];
 
 self.addEventListener('install', event => {
