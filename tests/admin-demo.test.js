@@ -18,7 +18,7 @@ test('ΑΔΜΙΝ button is at the very bottom of Settings with demo panel', () =
 
 test('demo covers dark path, bonus, side quest, shop, map, items, save, settings (applied windows removed from ADMIN)', () => {
   const html = read('index.html');
-  for (const key of ['dark-path','bonus-claim','side-quest','shop-buy','map-fog','items','save-export','settings']) {
+  for (const key of ['dark-path','bonus-claim','side-quest','shop-buy','items','save-export','settings']) {
     assert.match(html, new RegExp(`data-admin-demo="${key}"`), key);
   }
   assert.match(html, /ΕΠΙΘΕΣΗ \(Έτοιμος!\)/);
@@ -36,9 +36,9 @@ test('demo assets are wired with unified cache version and offline shell', () =>
   const html = read('index.html');
   const sw = read('sw.js');
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261214-admin-trim/);
-  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261214-admin-trim/);
-  assert.match(sw, /CACHE_VERSION = '20261214-admin-trim'/);
+  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261214-map-admin-fix/);
+  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261214-map-admin-fix/);
+  assert.match(sw, /CACHE_VERSION = '20261214-map-admin-fix'/);
   assert.match(sw, /admin-demo\.css/);
   assert.match(sw, /admin-demo\.js/);
 });
@@ -46,19 +46,19 @@ test('demo assets are wired with unified cache version and offline shell', () =>
 test('admin shows exact user windows with example data everywhere', () => {
   const html = read('index.html');
   const panel = html.slice(html.indexOf('id="adminDemoPanel"'), html.indexOf('</main>'));
-  for (const w of ['daily-bonus','side-quest','shop','map','items','settings','popups','menu-sample']) {
+  for (const w of ['daily-bonus','side-quest','shop','items','settings','popups','menu-sample']) {
     assert.match(panel, new RegExp(`data-admin-window="${w}"`), w);
   }
-  // Applied windows leave ADMIN: intro/chronicle/choice-confirm/navigation removed, rest renumbered 1-8.
-  assert.doesNotMatch(panel, /data-admin-window="(intro|chronicle|choice-confirm|navigation)"/);
-  for (const label of ['1 · ΕΞΤΡΑ ΒΗΜΑΤΑ','2 · SIDE QUEST','3 · ΚΑΤΑΣΤΗΜΑ','4 · ΧΑΡΤΗΣ','5 · ΑΝΤΙΚΕΙΜΕΝΑ','6 · ΡΥΘΜΙΣΕΙΣ','7 · POP-UP','8 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ']) {
+  // Applied windows leave ADMIN: intro/chronicle/choice-confirm/navigation removed, rest renumbered 1-7.
+  assert.doesNotMatch(panel, /data-admin-window="(intro|chronicle|choice-confirm|navigation|map)"/);
+  for (const label of ['1 · ΕΞΤΡΑ ΒΗΜΑΤΑ','2 · SIDE QUEST','3 · ΚΑΤΑΣΤΗΜΑ','4 · ΑΝΤΙΚΕΙΜΕΝΑ','5 · ΡΥΘΜΙΣΕΙΣ','6 · POP-UP','7 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ']) {
     assert.ok(panel.includes(label), label);
   }
   // Battle windows carry real information, not just a mention of it.
-  for (const text of ['ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ','1.250 / 2.000','ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ','ΚΟΣΤΟΣ: ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ','ΕΠΙΒΕΒΑΙΩΣΗ ΑΓΟΡΑΣ · 100 Rupees','84.500 / 360.000','3.250 / 5.000','zelda_map_hd.svg','images/items/master-sword.svg','ΑΝΤΙΓΡΑΦΟ ΠΡΟΟΔΟΥ','ΕΜΦΑΝΙΣΗ &amp; ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ','ΜΙΑ ΣΥΜΒΟΥΛΗ ΑΠΟ ΤΗ NAVI']) {
+  for (const text of ['ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ','1.250 / 2.000','ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ','ΚΟΣΤΟΣ: ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ','ΕΠΙΒΕΒΑΙΩΣΗ ΑΓΟΡΑΣ · 100 Rupees','images/items/master-sword.svg','ΑΝΤΙΓΡΑΦΟ ΠΡΟΟΔΟΥ','ΕΜΦΑΝΙΣΗ &amp; ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ','ΜΙΑ ΣΥΜΒΟΥΛΗ ΑΠΟ ΤΗ NAVI']) {
     assert.ok(panel.includes(text), text);
   }
-  for (const key of ['choice-yes','choice-cancel','shop-potion','map-toggle','item-locked','save-import','popup-later']) {
+  for (const key of ['choice-yes','choice-cancel','shop-potion','item-locked','save-import','popup-later']) {
     assert.match(panel, new RegExp(`data-admin-demo="${key}"`), key);
   }
 });

@@ -6530,8 +6530,8 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
 /* SPEC §4 fog of war: unrevealed map areas stay under dark fog; only
    progression-unlocked regions clear. Cells sit above the map artwork and
    below the region anchors (z-index 8) and the Link marker. */
-.world-map-fog{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;border-radius:inherit}
-.world-map-fog-cell{position:absolute;width:5.5%;height:6.8%;background:rgba(2,10,8,.97)}
+.world-map-fog{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;border-radius:inherit;filter:blur(7px);transform:scale(1.04)}
+.world-map-fog-cell{position:absolute;width:2.6%;height:3.2%;background:rgba(4,12,7,.88)}
 .world-map-toggle:disabled{opacity:.55;cursor:not-allowed}
 
 .daily-bonus-claim-btn{margin-top:6px;padding:7px 10px;border:1px solid #a87a31;border-radius:7px;background:linear-gradient(180deg,#315f48,#173b2b);color:#fff5d8;font:800 10px Cinzel,serif;cursor:pointer}
@@ -6929,3 +6929,10 @@ body.reader-comfort-mode #tab-chronicle .story-choices-panel{
     grid-template-columns:repeat(4,minmax(0,1fr));
   }
 }
+
+
+/* Πραγματικός χάρτης όπως το σωστό παράθυρο ΑΔΜΙΝ: καθαρό πλαίσιο,
+   χάρτης σε όλο το πλάτος, ομαλή ομίχλη, χωρίς διπλή περγαμηνή. */
+#tab-map.map-home-panel>.parchment-panel{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#tab-map.map-home-panel .map-viewport{border:2px solid #c9a227!important;border-radius:12px!important;background:#08170e!important}
+#tab-map.map-home-panel .real-map-shops-btn{display:block;width:100%;margin:10px 0}

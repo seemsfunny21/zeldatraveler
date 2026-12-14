@@ -115,5 +115,5 @@ test('Phase 3 cache-busting is unified for WebView delivery', () => {
   const html = read('index.html');
   const versions = [...html.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
-  assert.deepEqual([...new Set(versions)], ['20261214-admin-trim']);
+  assert.deepEqual([...new Set(versions)], ['20261214-map-admin-fix']);
 });
