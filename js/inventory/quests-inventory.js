@@ -877,13 +877,13 @@
     }catch(error){
       console.error("Zelda Traveler startup failed:",error);
     }finally{
-      // Logo video (~5s) plays while data loads. The opening screen closes
+      // Logo video (~7s) plays while data loads. The opening screen closes
       // when BOTH are done: skip/error/reduced-motion resolve immediately,
       // and a hard cap means the logo can never trap the player.
       const logoDone=window.__ztLogoIntroDone||Promise.resolve();
       await Promise.race([
         logoDone,
-        new Promise(resolve=>window.setTimeout(resolve,6500))
+        new Promise(resolve=>window.setTimeout(resolve,9000))
       ]);
       document.body.classList.remove("zt-loading");
     }
