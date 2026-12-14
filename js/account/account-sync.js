@@ -26,7 +26,8 @@
     try{
       const accountActions=new Set([
         "registerZeldaPlayer","loginZeldaPlayer","zeldaPlayerMe",
-        "logoutZeldaPlayer","zeldaGetGameState","zeldaSaveGameState"
+        "logoutZeldaPlayer","zeldaGetGameState","zeldaSaveGameState",
+        "createZeldaDevicePairCode","zeldaPlayerSteps"
       ]);
       const endpoint=accountActions.has(action)?ZELDA_ACCOUNT_URL:ACTIVITY_SYNC_URL;
       const response=await fetch(endpoint,{
