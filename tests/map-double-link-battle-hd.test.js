@@ -18,8 +18,9 @@ test('battle result HD banner states',()=>{
 });
 test('landscape battle: enemy info Link, hearts icons, rotate prompt',()=>{
  const html=read('index.html'),css=read('css/core/style.css');
- assert.match(html,/battle-rotate-prompt/);assert.match(html,/battle-link-side/);
+ assert.doesNotMatch(html,/battle-rotate-prompt/);assert.match(html,/battle-link-side/);
  assert.match(css,/orientation:landscape/);assert.match(css,/orientation:portrait/);
+ assert.match(css,/\.battle-rotate-prompt\{display:none!important\}/);
  assert.match(css,/\.heart-full\{color:#e33/);assert.match(css,/\.heart-empty\{color:#111/);
  assert.doesNotMatch(html,/♥♥♥♥♡/);
 });
