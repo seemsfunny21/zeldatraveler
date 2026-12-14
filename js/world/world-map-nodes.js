@@ -24,10 +24,10 @@
   // User playtest: fog revealed far too much. Only a small radius around
   // visited/current locations clears; everything else stays near-opaque.
   const d=Number(distance);
-  if(!Number.isFinite(d))return 0.97;
+  if(!Number.isFinite(d))return 0.88;
   if(d<=4)return 0;
-  if(d>=9)return 0.97;
-  return Math.round((d-4)/5*0.97*100)/100;
+  if(d>=9)return 0.88;
+  return Math.round((d-4)/5*0.88*100)/100;
  }
  function visitedLocations(){
   const v=(typeof readStoredArray==="function")?readStoredArray("zeldaTravelerVisitedLocationsV1"):[];return Array.isArray(v)?v.filter(x=>typeof x==="string"):[];
@@ -48,7 +48,7 @@
    fog.setAttribute("aria-hidden","true");
    root.appendChild(fog);
   }
-  const cols=20,rows=16;
+  const cols=40,rows=32;
   let html="";
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
    const cx=(col+0.5)*100/cols,cy=(row+0.5)*100/rows;

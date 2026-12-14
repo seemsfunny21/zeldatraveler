@@ -194,7 +194,7 @@ try {
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Φωτεινός χάρτης 🔒', 'the Dark World map stays locked in the opening chapter (SPEC §4 fog of war)');
   assert.equal(await page.locator('#worldMapToggle').isDisabled(), true, 'the locked Dark World map cannot be opened early');
   assert.ok(await page.locator('#worldMapFog .world-map-fog-cell').count() > 0, 'unrevealed map areas stay under fog of war');
-  assert.equal(await page.locator('#tab-map .map-explorer-hint').count(), 1, 'restored pre-hearts map keeps its tap-a-location hint');
+  assert.equal(await page.locator('#tab-map .map-explorer-hint').count(), 0, 'real map matches clean ADMIN presentation, no hint line');
   assert.equal(await page.locator('#mapHearts20').count(), 0, 'no hearts HUD on top of the real map');
   assert.equal(await page.locator('#mapCollectibles').count(), 0, 'no collectibles HUD on top of the real map');
   assert.equal(await page.locator('#mapShopsBtn').isVisible(), true, 'shops box sits below the map');

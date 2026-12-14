@@ -7,7 +7,6 @@
   if (!toggle || !panel) return;
   var result = document.getElementById('adminDemoResult');
   var demoRupees = 320;
-  var demoDarkMap = false;
   var demoClaimed = false;
 
   function say(text) { if (result) result.textContent = text; }
@@ -99,7 +98,6 @@
     'popup-later': 'Ίσως αργότερα: το pop-up κλείνει χωρίς καμία ποινή και η κύρια ιστορία περιμένει.',
     'dark-path': 'Σκοτεινό μονοπάτι: στα +500 έξτρα βήματα μόνο ξεκλειδώνει. Μπαίνεις μόνο όταν πατήσεις εσύ ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ. Κανένα canonical αντικείμενο δεν δίνεται τυχαία.',
     'side-quest': 'Side quest: προαιρετική εξερεύνηση έως 2.000 βήματα. Δεν μπλοκάρει την κύρια ιστορία, δεν κοστίζει ημέρα και βοηθά στις μάχες με καρδιές, Fairies ή αναβαθμίσεις.',
-    'map-fog': 'Χάρτης/fog: φαίνονται μόνο μέρη που έχει επισκεφθεί ο Link, με μικρή ακτίνα γύρω του. Ο Dark World μένει κλειδωμένος μέχρι το σωστό ξεκλείδωμα.',
     'items': 'Αντικείμενα: κάθε αντικείμενο έχει εικόνα και λεπτομέρειες. Τίποτα δεν δίνεται πριν την ώρα του και καμία αναβάθμιση χωρίς προαπαιτούμενα.',
     'save-export': 'Αντίγραφο προόδου: ΕΞΑΓΩΓΗ ΠΡΟΟΔΟΥ κατεβάζει αρχείο/κείμενο χωρίς στοιχεία σύνδεσης. Η εισαγωγή κρατά πρώτα backup, ώστε να μη χαθεί πρόοδος.',
     'settings': 'Ρυθμίσεις: λογαριασμός, αντίγραφο προόδου και εμφάνιση ανάγνωσης με live preview. Οι αλλαγές ανάγνωσης φαίνονται αμέσως.'
@@ -125,18 +123,6 @@
       var rupeesNode = document.getElementById('adminDemoRupees');
       if (rupeesNode) rupeesNode.textContent = String(demoRupees);
       say('Κατάστημα επίδειξης: αγοράστηκε ' + itemName + ' για ' + price + ' rupees. Υπόλοιπο επίδειξης: ' + demoRupees + ' rupees. Το πραγματικό υπόλοιπό σου δεν άλλαξε.');
-      return;
-    }
-    if (key === 'map-toggle') {
-      demoDarkMap = !demoDarkMap;
-      var mapImg = document.getElementById('adminDemoMapImg');
-      if (mapImg) {
-        mapImg.src = demoDarkMap ? './images/darkmap_hd.svg' : './assets/maps/zelda_map_hd.svg';
-        mapImg.alt = demoDarkMap ? 'Σκοτεινός χάρτης της Hyrule' : 'Φωτεινός χάρτης της Hyrule';
-      }
-      btn.textContent = demoDarkMap ? 'Σκοτεινός χάρτης' : 'Φωτεινός χάρτης';
-      btn.setAttribute('aria-pressed', String(demoDarkMap));
-      say(demoDarkMap ? 'Dark World: ο πραγματικός σκοτεινός χάρτης. Στο παιχνίδι ξεκλειδώνει μόνο στη σωστή στιγμή της ιστορίας.' : 'Light World: ο πραγματικός φωτεινός χάρτης, με fog μόνο στα επισκεφθέντα μέρη.');
       return;
     }
     if (actions[key]) say(actions[key]);

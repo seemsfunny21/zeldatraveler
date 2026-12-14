@@ -20,9 +20,6 @@
 .admin-intro-frame{text-align:center;background:#17100a}
 .admin-intro-frame .zt-boot-track{position:relative;height:64px;margin:10px 0}
 .admin-hearts{color:#ff5a6e;letter-spacing:.08em}
-.admin-map-viewport{position:relative}
-.admin-fog{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 38% 62%,transparent 0 18%,rgba(4,12,7,.88) 42%)}
-.admin-link-marker{left:38%;top:62%}
 .admin-item-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin:12px 0}
 .admin-item-cell{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border:1px solid #8a6d1f;border-radius:10px;background:#0b1f14;color:#fff3cf;font-weight:700;cursor:pointer}
 .admin-item-cell img{width:64px;height:64px;object-fit:contain}

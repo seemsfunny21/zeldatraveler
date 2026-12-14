@@ -14,8 +14,8 @@ test('fog of war: small radius, visited only, real maps HD', () => {
   assert.equal(ctx.fog(0), 0);
   assert.equal(ctx.fog(4), 0);
   assert.ok(ctx.fog(6) > 0.3, 'fog closes quickly');
-  assert.equal(ctx.fog(9), 0.97);
-  assert.equal(ctx.fog(20), 0.97, 'unvisited far areas stay hidden');
+  assert.equal(ctx.fog(9), 0.88);
+  assert.equal(ctx.fog(20), 0.88, 'unvisited far areas stay hidden');
   assert.match(src, /zeldaTravelerVisitedLocationsV1/, 'visited tracking');
   assert.match(src, /fogNodes=nodes\.filter/, 'fog from visited, not merely unlocked');
   assert.match(src, /darkmap_hd\.svg/);

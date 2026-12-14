@@ -16,7 +16,7 @@ test('map restored to pre-hearts layout, in order',()=>{
   assert.doesNotMatch(map,/real-map-hud/);
   assert.match(map,/combined-stats-ribbon/); assert.doesNotMatch(map,/real-map-progress-frame|real-map-hearts20|real-map-collectibles/);
   assert.match(map,/ΕΞΤΡΑ ΒΗΜΑΤΑ/);
-  assert.match(map,/map-explorer-hint/); assert.match(map,/quest-banner map-position-status/);
+  assert.doesNotMatch(map,/map-explorer-hint/); assert.match(map,/quest-banner map-position-status/);
 });
 
 test('no hearts/collectibles HUD on top of real map; shop popup remains',()=>{
@@ -49,22 +49,31 @@ test('extra-step rewards auto-grant once with a window, no canonical item',()=>{
 });
 
 test('only map changed: other sections and ADMIN sample remain',()=>{
-  assert.match(html,/8 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
+  assert.match(html,/7 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
   assert.match(html,/id="tab-chronicle"/);
   assert.match(html,/id="tab-items"/);
   assert.match(html,/id="tab-missions"/);
   assert.match(html,/id="tab-settings"/);
-  assert.match(html,/20261214-admin-trim/);
+  assert.match(html,/20261214-map-admin-fix/);
   assert.doesNotMatch(html,/20261213-menu-sample/);
 });
 
 test('updates reach the phone: no HTTP-cache stale shell',()=>{
   const sw=read('sw.js');
-  assert.match(sw,/CACHE_VERSION = '20261214-admin-trim'/);
+  assert.match(sw,/CACHE_VERSION = '20261214-map-admin-fix'/);
   assert.match(sw,/fetch\(request, \{ cache: 'no-store' \}\)/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
   const boot=read('js/core/activity-steps.js');
   assert.match(boot,/updateViaCache: "none"/);
   assert.match(boot,/reg\.update\(\)/);
+});
+
+
+test('real map matches ADMIN presentation; map window removed from ADMIN',()=>{
+  const css=read('css/core/style.css');
+  assert.match(css,/Πραγματικός χάρτης όπως το σωστό παράθυρο ΑΔΜΙΝ/);
+  assert.match(css,/filter:blur\(7px\)/);
+  assert.doesNotMatch(html,/data-admin-window="map"/);
+  assert.doesNotMatch(html,/adminDemoMapImg/);
 });
