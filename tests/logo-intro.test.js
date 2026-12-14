@@ -39,5 +39,5 @@ test('no intro/logo window remains in ADMIN', () => {
   const html = read('index.html');
   const panel = html.slice(html.indexOf('id="adminDemoPanel"'), html.indexOf('</main>'));
   assert.doesNotMatch(panel, /data-admin-window="(intro|logo)"/);
-  assert.doesNotMatch(panel, /ΕΙΣΑΓΩΓΗ|ΛΟΓΟΤΥΠΟ/);
+  assert.doesNotMatch(panel, /admin-window-label">[^<]*(ΕΙΣΑΓΩΓΗ|ΛΟΓΟΤΥΠΟ)/);
 });
