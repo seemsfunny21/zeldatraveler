@@ -46,10 +46,10 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   assert.match(css, /\.nl-root\{/);
   assert.match(css, /prefers-reduced-motion/);
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/new-look\.css\?v=20261214-battle-fit/);
-  assert.match(loader, /js\/interface\/new-look\.js\?v=20261214-battle-fit/);
+  assert.match(loader, /css\/components\/new-look\.css\?v=20261214-link-battle/);
+  assert.match(loader, /js\/interface\/new-look\.js\?v=20261214-link-battle/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261214-battle-fit'/);
+  assert.match(sw, /CACHE_VERSION = '20261214-link-battle'/);
   assert.match(sw, /new-look\.css/);
   assert.match(sw, /new-look\.js/);
 });
@@ -102,4 +102,10 @@ test('new look is faithful to user mockups: banner, plaque, map side cards, batt
   assert.match(css, /\.nl-map-cards\{position:absolute;top:\.7rem;right:\.7rem/);
   assert.match(css, /\.nl-battle-bottom\{display:grid/);
   assert.match(css, /\.nl-plaque\{position:absolute/);
+});
+
+test('new look battle Link uses battle-stance image like enemies', () => {
+  const js = read('js/interface/new-look.js');
+  assert.ok(js.includes('./images/link-battle.svg'));
+  assert.ok(!js.includes('linkrunningtransparent'));
 });
