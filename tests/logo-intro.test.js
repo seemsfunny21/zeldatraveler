@@ -18,16 +18,23 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.match(js, /pointerdown/);
   assert.match(js, /'ended'/);
   assert.match(js, /video\.play\(\)/);
-  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261214-logo-portrait/);
+  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261214-logo-title-end/);
   const quests = read('js/inventory/quests-inventory.js');
   assert.match(quests, /await Promise\.race\(\[\s*logoDone,/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261214-logo-portrait'/);
+  assert.match(sw, /CACHE_VERSION = '20261214-logo-title-end'/);
   assert.match(sw, /logo-intro-video\.txt/);
   assert.match(sw, /logo-intro-poster\.svg/);
   const css = read('css/core/style.css');
   assert.match(css, /\.zt-boot-screen \.zt-boot-video\{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.zt-boot-video\{display:none\}\}/);
+});
+
+test('poster shown before the video plays has no ZELDA TRAVELER title', () => {
+  const poster = read('images/logo-intro-poster.svg');
+  assert.match(poster, /aria-label="Link επιτίθεται στον Ganon"/);
+  assert.doesNotMatch(poster, /ZELDA TRAVELER|aria-label="Zelda Traveler"/);
+  assert.match(poster, /data:image\/webp;base64,/);
 });
 
 test('logo video asset is a real mp4 carried as base64 text', () => {
