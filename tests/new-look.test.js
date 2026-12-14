@@ -46,10 +46,10 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   assert.match(css, /\.nl-root\{/);
   assert.match(css, /prefers-reduced-motion/);
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/new-look\.css\?v=20261214-logo-no-flash/);
-  assert.match(loader, /js\/interface\/new-look\.js\?v=20261214-logo-no-flash/);
+  assert.match(loader, /css\/components\/new-look\.css\?v=20261214-logo-cut7/);
+  assert.match(loader, /js\/interface\/new-look\.js\?v=20261214-logo-cut7/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261214-logo-no-flash'/);
+  assert.match(sw, /CACHE_VERSION = '20261214-logo-cut7'/);
   assert.match(sw, /new-look\.css/);
   assert.match(sw, /new-look\.js/);
 });

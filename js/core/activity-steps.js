@@ -1,5 +1,6 @@
 'use strict';
-/* Λογότυπο-βίντεο εκκίνησης (6.5s, κάθετο): παίζει όσο φορτώνουν τα δεδομένα.
+/* Λογότυπο-βίντεο εκκίνησης (7s, κάθετο, μάχη Link-Ganon, τίτλος στο τέλος):
+   παίζει όσο φορτώνουν τα δεδομένα, πλήρης οθόνη, μαύρο πριν, χωρίς poster.
    Το boot screen κλείνει όταν τελειώσει/παραλειφθεί το βίντεο ΚΑΙ είναι
    έτοιμα τα δεδομένα (quests-inventory περιμένει __ztLogoIntroDone).
    Το mp4 ταξιδεύει ως base64 κείμενο (assets/logo-intro-video.txt),
@@ -22,7 +23,7 @@
   var saveData = !!(navigator.connection && navigator.connection.saveData);
   var canPlayMp4 = !!(video.canPlayType && video.canPlayType('video/mp4; codecs="avc1.640028"'));
   if (reduced || saveData || !canPlayMp4) {
-    /* Χωρίς autoplay: μένει το poster/fallback και δεν καθυστερούμε. */
+    /* Χωρίς autoplay: μαύρο fallback, καμία καθυστέρηση φόρτωσης. */
     screen.classList.add('zt-logo-fallback');
     finish();
     return;
@@ -39,21 +40,32 @@
     screen.classList.add('zt-logo-fallback');
     finish();
   });
-  /* Σκληρό όριο: ποτέ πάνω από ~9s αναμονή για το λογότυπο. */
-  window.setTimeout(finish, 9000);
+  /* Σκληρό όριο: ποτέ πάνω από ~10.5s αναμονή για το λογότυπο. */
+  window.setTimeout(finish, 10500);
 
-  fetch('./assets/logo-intro-video.txt?v=20261214-logo-no-flash')
+  fetch('./assets/logo-intro-video.txt?v=20261214-logo-cut7')
     .then(function (res) { if (!res.ok) throw new Error('logo video ' + res.status); return res.text(); })
     .then(function (text) {
       var binary = atob(text.replace(/\s+/g, ''));
       var bytes = new Uint8Array(binary.length);
       for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
       video.src = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
-      var played = video.play();
-      if (played && played.catch) played.catch(function () {
-        screen.classList.add('zt-logo-fallback');
-        finish();
-      });
+      /* Ήχος σπαθιού/ασπίδας αν επιτρέπεται autoplay με ήχο· αλλιώς
+         ξαναδοκιμάζουμε muted, χωρίς να μπλοκάρει η φόρτωση/save. */
+      function tryPlay(withSound) {
+        if (finished) return;
+        video.muted = !withSound;
+        var played;
+        try { played = video.play(); } catch (e) { played = null; }
+        if (played && played.catch) {
+          played.catch(function () {
+            if (withSound && !finished) { tryPlay(false); return; }
+            screen.classList.add('zt-logo-fallback');
+            finish();
+          });
+        }
+      }
+      tryPlay(true);
       video.addEventListener('playing', function () {
         screen.classList.add('zt-logo-playing');
       }, { once: true });
