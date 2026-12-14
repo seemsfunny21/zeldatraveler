@@ -20,7 +20,8 @@
 
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var saveData = !!(navigator.connection && navigator.connection.saveData);
-  if (reduced || saveData) {
+  var canPlayMp4 = !!(video.canPlayType && video.canPlayType('video/mp4; codecs="avc1.640028"'));
+  if (reduced || saveData || !canPlayMp4) {
     /* Χωρίς autoplay: μένει το poster/fallback και δεν καθυστερούμε. */
     screen.classList.add('zt-logo-fallback');
     finish();

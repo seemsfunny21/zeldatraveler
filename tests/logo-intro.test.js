@@ -14,6 +14,7 @@ test('logo video intro plays on open until data is ready, skippable', () => {
   assert.match(js, /__ztLogoIntroDone/);
   assert.match(js, /prefers-reduced-motion: reduce/);
   assert.match(js, /saveData/);
+  assert.match(js, /canPlayType/);
   assert.match(js, /pointerdown/);
   assert.match(js, /'ended'/);
   assert.match(js, /video\.play\(\)/);
