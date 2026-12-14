@@ -46,18 +46,18 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   assert.match(css, /\.nl-root\{/);
   assert.match(css, /prefers-reduced-motion/);
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/new-look\.css\?v=20261213-new-look-faithful/);
-  assert.match(loader, /js\/interface\/new-look\.js\?v=20261213-new-look-faithful/);
+  assert.match(loader, /css\/components\/new-look\.css\?v=20261214-battle-horizontal-portrait/);
+  assert.match(loader, /js\/interface\/new-look\.js\?v=20261214-battle-horizontal-portrait/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261213-new-look-faithful'/);
+  assert.match(sw, /CACHE_VERSION = '20261214-battle-horizontal-portrait'/);
   assert.match(sw, /new-look\.css/);
   assert.match(sw, /new-look\.js/);
 });
 
-test('new look battle is in rotation: landscape enemy | info | Link, portrait rotate prompt', () => {
+test('new look battle is horizontal even in portrait: rotate90 card, landscape unchanged', () => {
   const js = read('js/interface/new-look.js');
   const css = read('css/components/new-look.css');
-  assert.match(js, /nl-rotate-prompt">↻ Γύρισε το κινητό οριζόντια για τη μάχη/);
+  assert.doesNotMatch(js, /Γύρισε το κινητό/);
   assert.match(js, /nl-battle-landscape/);
   const foe = js.indexOf('nl-battle-foe');
   const info = js.indexOf('nl-battle-info');
@@ -66,7 +66,7 @@ test('new look battle is in rotation: landscape enemy | info | Link, portrait ro
   assert.ok(js.indexOf('data-nl-battle-hearts') > js.indexOf('alt="Link"'), 'hearts under Link like mockup');
   assert.ok(js.indexOf('nl-battle-items') > js.indexOf('alt="Link"'), 'battle items below Link');
   assert.match(css, /@media \(orientation:landscape\)\{[\s\S]*?\.nl-battle-sheet/);
-  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.nl-rotate-prompt\{display:block\}/);
+  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.nl-sheet-card\.nl-battle-sheet\{position:absolute;left:50%;top:50%;width:100dvh;height:100dvw;[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)/);
   assert.match(css, /\.nl-battle-landscape\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.15fr\) minmax\(0,\.85fr\)/);
   assert.match(css, /\.nl-battle-landscape\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.2fr\) minmax\(0,\.95fr\)/);
 });

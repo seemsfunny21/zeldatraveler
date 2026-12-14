@@ -90,8 +90,7 @@
 @media (prefers-reduced-motion:reduce){.nl-root *{animation:none!important;transition:none!important}}
 
 /* Μάχη σε rotation: οριζόντια όπως η πραγματική — εχθρός | πληροφορίες | Link.
-   Σε portrait μένουν οι τρεις στήλες και φαίνεται μήνυμα περιστροφής. */
-.nl-rotate-prompt{display:none;text-align:center;color:#ffe9a8;font-weight:900;letter-spacing:.04em;margin:0 0 .7rem}
+   Σε portrait η κάρτα περιστρέφεται 90° (βλ. τέλος αρχείου). */
 .nl-sheet-card.nl-battle-sheet{width:min(860px,100%)}
 .nl-battle-landscape{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.85fr);gap:1rem;align-items:start;text-align:center}
 .nl-battle-foe img.nl-foe,.nl-battle-link img.nl-link{width:100%;max-height:230px;object-fit:contain;filter:drop-shadow(0 14px 20px #000)}
@@ -105,7 +104,6 @@
   .nl-battle-foe img.nl-foe,.nl-battle-link img.nl-link{max-height:52dvh}
 }
 @media (orientation:portrait){
-  .nl-rotate-prompt{display:block}
   .nl-battle-landscape{gap:.55rem}
   .nl-battle-foe img.nl-foe,.nl-battle-link img.nl-link{max-height:30dvh}
   .nl-battle-info .nl-note{font-size:.74rem}
@@ -237,4 +235,23 @@ div.nl-map-card{cursor:default}
   .nl-battle-foe img.nl-foe,.nl-battle-link img.nl-link{max-height:24dvh}
   .nl-battle-bottom{grid-template-columns:1fr}
   .nl-mapwrap>img{height:400px}
+}
+
+/* Μάχη οριζόντια ακόμη και με κάθετο κινητό (2026-12-14): μόνο ΝΕΑ ΕΜΦΑΝΙΣΗ
+   preview. Σε portrait η κάρτα μάχης περιστρέφεται 90° και γεμίζει την οθόνη
+   σαν landscape· σε landscape μένει ακριβώς όπως ήταν. Πραγματική μάχη άθικτη. */
+@media (orientation:portrait){
+  .nl-sheet:has(.nl-battle-sheet){place-items:center;overflow:hidden}
+  .nl-sheet-card.nl-battle-sheet{position:absolute;left:50%;top:50%;width:100dvh;height:100dvw;max-height:none;margin:0;padding:.7rem;border-radius:24px;overflow-y:auto;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;animation:none}
+  .nl-battle-sheet .nl-battle-top{padding:.35rem .8rem;margin-bottom:.5rem}
+  .nl-battle-sheet .nl-battle-landscape{gap:.6rem}
+  .nl-battle-sheet .nl-battle-card{padding:.55rem .6rem}
+  .nl-battle-sheet .nl-battle-name{font-size:1rem;margin-bottom:.35rem}
+  .nl-battle-sheet .nl-battle-foe img.nl-foe,.nl-battle-sheet .nl-battle-link img.nl-link{max-height:24dvw}
+  .nl-battle-sheet .nl-note{font-size:.78rem;line-height:1.35}
+  .nl-battle-sheet .nl-battle-badges{margin-top:.4rem}
+  .nl-battle-sheet .nl-battle-badges span{padding:.35rem .45rem}
+  .nl-battle-sheet .nl-battle-bottom{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:.6rem;padding:.55rem}
+  .nl-battle-sheet .nl-attack{padding:.7rem}
+  .nl-battle-sheet .nl-retreat{padding:.45rem}
 }

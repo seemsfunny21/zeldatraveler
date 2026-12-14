@@ -164,8 +164,7 @@
   }
   function battleSheet(boss) {
     state.chance = boss ? 82 : 85;
-    sheet('<p class="nl-rotate-prompt">↻ Γύρισε το κινητό οριζόντια για τη μάχη</p>' +
-      '<div class="nl-battle-top"><span class="nl-triforce" aria-hidden="true">▲</span>' +
+    sheet('<div class="nl-battle-top"><span class="nl-triforce" aria-hidden="true">▲</span>' +
       '<strong>ΜΑΧΗ —<br>ΝΥΧΤΑ ΤΗΣ HYRULE</strong><span class="nl-battle-rupees">◆ ' + state.rupees + '</span></div>' +
       '<div class="nl-battle-landscape">' +
       '<div class="nl-battle-card nl-battle-foe"><h2 class="nl-battle-name">ΕΧΘΡΟΣ</h2>' +

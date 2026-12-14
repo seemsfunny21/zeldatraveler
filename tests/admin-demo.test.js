@@ -38,9 +38,9 @@ test('demo assets are wired with unified cache version and offline shell', () =>
   const html = read('index.html');
   const sw = read('sw.js');
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261213-new-look-faithful/);
-  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261213-new-look-faithful/);
-  assert.match(sw, /CACHE_VERSION = '20261213-new-look-faithful'/);
+  assert.match(loader, /css\/components\/admin-demo\.css\?v=20261214-battle-horizontal-portrait/);
+  assert.match(loader, /js\/interface\/admin-demo\.js\?v=20261214-battle-horizontal-portrait/);
+  assert.match(sw, /CACHE_VERSION = '20261214-battle-horizontal-portrait'/);
   assert.match(sw, /admin-demo\.css/);
   assert.match(sw, /admin-demo\.js/);
 });
@@ -81,11 +81,11 @@ test('admin windows open as full-screen popups at real phone size', () => {
   assert.match(js, /admin-window-list/);
   assert.match(js, /admin-popup-overlay/);
   assert.match(js, /aria-modal/);
-  assert.match(js, /Γύρισε το κινητό οριζόντια για τη μάχη/);
+  assert.doesNotMatch(js, /Γύρισε το κινητό/);
   assert.match(js, /Escape/);
   assert.match(css, /\.admin-popup-overlay\{position:fixed;inset:0/);
   assert.match(css, /100dvh/);
-  assert.match(css, /orientation:landscape/);
+  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.admin-popup-overlay\.is-battle \.admin-popup-stage\{position:fixed;left:50%;top:calc\(50% \+ 26px\);width:calc\(100dvh - 52px\);height:100dvw;[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)/);
 });
 
 test('ADMIN enemy/boss battles use faithful mockup design, real battle untouched', () => {
