@@ -5,8 +5,10 @@ test('battle card is horizontal three columns, never stacked in portrait',()=>{
  const css=read('css/core/style.css');
  const block=css.slice(css.indexOf('Horizontal battle card'));
  assert.match(block,/\.battle-card-body\.battle-landscape,\.boss-battle-landscape\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.15fr\) minmax\(0,\.85fr\)/);
- // portrait keeps the same three columns and only shows the rotate prompt
- assert.match(block,/@media \(orientation:portrait\)\{[\s\S]*?\.battle-rotate-prompt\{display:block\}[\s\S]*?grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.15fr\) minmax\(0,\.85fr\)/);
+ // final portrait override keeps three columns and removes the rotate prompt
+ assert.match(css,/Final compact horizontal battle layout/);
+ assert.match(css,/\.battle-rotate-prompt\{display:none!important\}/);
+ assert.match(css,/grid-template-columns:minmax\(0,\.82fr\) minmax\(0,1\.12fr\) minmax\(0,\.96fr\)/);
  assert.doesNotMatch(block,/grid-template-columns:1fr[;}]|grid-template-columns:1fr\)/);
 });
 
