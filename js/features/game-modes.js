@@ -107,8 +107,7 @@
   if(!setMode(mode))render();
  }));
  window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage};
- window.addEventListener("focus",render);
- window.addEventListener("pageshow",render);
+ if(typeof window.addEventListener==="function"){window.addEventListener("focus",render);window.addEventListener("pageshow",render);}
  if(typeof window.setInterval==="function")window.setInterval(render,30000);
  render();
 })();
