@@ -409,6 +409,15 @@
       zeldaLogoutButton.textContent="Αποσύνδεση λογαριασμού";
     }
   });
+  document.querySelector(".zelda-activity-link")?.addEventListener("click",event=>{
+    event.preventDefault();
+    const launchUrl="seemsfunnyactivity://steps?module=zelda";
+    const apkUrl="https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk";
+    window.location.href=launchUrl;
+    window.setTimeout(()=>{
+      if(!document.hidden) window.location.href=apkUrl;
+    },1600);
+  });
   document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
     const token=getZeldaPlayerToken();if(!token){const status=document.getElementById("zeldaAccountStatus");if(status)status.textContent="Συνδέσου πρώτα στον λογαριασμό Zelda για να συνδέσεις το Activity APK.";return;}
     const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";
