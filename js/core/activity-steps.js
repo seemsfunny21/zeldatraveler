@@ -1,5 +1,5 @@
 'use strict';
-/* Λογότυπο-βίντεο εκκίνησης (~5s): παίζει όσο φορτώνουν τα δεδομένα.
+/* Λογότυπο-βίντεο εκκίνησης (6.5s, κάθετο): παίζει όσο φορτώνουν τα δεδομένα.
    Το boot screen κλείνει όταν τελειώσει/παραλειφθεί το βίντεο ΚΑΙ είναι
    έτοιμα τα δεδομένα (quests-inventory περιμένει __ztLogoIntroDone).
    Το mp4 ταξιδεύει ως base64 κείμενο (assets/logo-intro-video.txt),
@@ -39,10 +39,10 @@
     screen.classList.add('zt-logo-fallback');
     finish();
   });
-  /* Σκληρό όριο: ποτέ πάνω από ~6s αναμονή για το λογότυπο. */
-  window.setTimeout(finish, 6500);
+  /* Σκληρό όριο: ποτέ πάνω από ~9s αναμονή για το λογότυπο. */
+  window.setTimeout(finish, 9000);
 
-  fetch('./assets/logo-intro-video.txt?v=20261214-logo-intro')
+  fetch('./assets/logo-intro-video.txt?v=20261214-logo-portrait')
     .then(function (res) { if (!res.ok) throw new Error('logo video ' + res.status); return res.text(); })
     .then(function (text) {
       var binary = atob(text.replace(/\s+/g, ''));

@@ -82,23 +82,16 @@ test('SPEC §14 first-visit pop-ups cover all five sections in style01', () => {
   assert.match(css, /\.zt-first-visit-card\.style-01 p \{\s*font-size:clamp\(16px/);
 });
 
-test('SPEC §15 intro: logo video, exact captions, framed Link and Ganon fallback', () => {
+test('SPEC §15 intro: fullscreen portrait logo video only, no old boot card', () => {
   const html = read('index.html');
-  assert.ok(html.includes('Η Hyrule ετοιμάζεται για την περιπέτεια...'));
-  assert.ok(html.includes('Φόρτωση ιστορίας - αποστολών - λογαριασμού'));
   const boot = html.slice(html.indexOf('id="ztBootScreen"'), html.indexOf('class="app-shell"'));
-  assert.match(boot, /zt-boot-track"><img class="zt-boot-runner" src="\.\/gifs\/linkrunningtransparent\.gif"/);
-  assert.match(boot, /zt-boot-ganon" src="\.\/gifs\/gannon\.gif"/);
-  assert.doesNotMatch(boot, /zt-boot-track"><span>/, 'no moving golden line element');
-  const quests = read('js/inventory/quests-inventory.js');
   assert.match(boot, /<video id="ztBootVideo"[^>]*autoplay muted playsinline/);
-  assert.match(boot, /poster="\.\/images\/start\.jpg"/);
+  assert.match(boot, /poster="\.\/images\/logo-intro-poster\.svg"/);
+  assert.doesNotMatch(boot, /zt-boot-card|zt-boot-title|ztBootMessage|zt-boot-track|zt-boot-runner|zt-boot-ganon|Πάτα για παράλειψη/);
   assert.match(read('js/core/activity-steps.js'), /__ztLogoIntroDone/);
-  assert.match(quests, /__ztLogoIntroDone/);
+  assert.match(read('js/inventory/quests-inventory.js'), /__ztLogoIntroDone/);
   const css = read('css/core/style.css');
-  assert.match(css, /animation:ztBootRunnerInsideFrame 2\.7s linear forwards!important/);
-  assert.match(css, /100%\{left:calc\(100% - 126px\)/);
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\s*\.zt-boot-card \.zt-boot-track \.zt-boot-runner\{\s*animation:none!important;\s*left:calc\(100% - 126px\)!important;/);
+  assert.match(css, /\.zt-boot-screen \.zt-boot-video\{position:absolute;inset:0;width:100%;height:100%;object-fit:cover/);
 });
 
 test('SPEC §12 style01 is the single base system, loaded last', () => {
@@ -118,5 +111,5 @@ test('Phase 3 cache-busting is unified for WebView delivery', () => {
   const html = read('index.html');
   const versions = [...html.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
-  assert.deepEqual([...new Set(versions)], ['20261214-logo-intro']);
+  assert.deepEqual([...new Set(versions)], ['20261214-logo-portrait']);
 });

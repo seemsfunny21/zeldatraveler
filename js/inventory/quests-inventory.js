@@ -853,7 +853,6 @@
     });
   }
   (async()=>{
-    const bootMessage=document.getElementById("ztBootMessage");
     let dataTimedOut=false;
     try{
       // Only static game data gates the first screen. Account and Activity
@@ -862,9 +861,6 @@
         Promise.all([loadQuestIndex(),loadBattleAndScenes()]),
         new Promise(resolve=>window.setTimeout(()=>{dataTimedOut=true;resolve();},12000))
       ]);
-      if(dataTimedOut&&bootMessage){
-        bootMessage.textContent="Η φόρτωση καθυστερεί. Ανοίγουμε την περιπέτεια και συνεχίζουμε στο παρασκήνιο…";
-      }
       initializeWelcomeMessage();
       window.__ztWelcomeReady = true;
       document.dispatchEvent(new Event("ztWelcomeReady"));
@@ -880,7 +876,6 @@
       },30*1000);
     }catch(error){
       console.error("Zelda Traveler startup failed:",error);
-      if(bootMessage)bootMessage.textContent="Κάποια δεδομένα δεν φόρτωσαν. Μπορείς να συνεχίσεις και να γίνει νέα προσπάθεια.";
     }finally{
       // Logo video (~5s) plays while data loads. The opening screen closes
       // when BOTH are done: skip/error/reduced-motion resolve immediately,
