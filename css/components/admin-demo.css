@@ -181,9 +181,13 @@ body.admin-popup-open{overflow:hidden}
   /* Συμμετρία μήκους/πλάτους: ίσο περιθώριο 8px σε όλες τις πλευρές,
      stage ακριβώς κεντραρισμένο (το κλείσιμο μένει από πάνω στη γωνία),
      περιεχόμενο που γεμίζει όλο το ύψος χωρίς κενά/κοψίματα/κύλιση. */
-  .admin-popup-overlay.is-battle .admin-popup-stage{position:fixed;left:50%;top:50%;box-sizing:border-box;width:calc(100dvh - 16px);height:calc(100dvw - 16px);min-height:0;overflow:hidden;background:#08170e;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
-  .admin-popup-overlay.is-battle .admin-window{box-sizing:border-box;height:100%;min-height:0;padding:8px}
-  .admin-popup-overlay.is-battle .admin-faithful-battle{box-sizing:border-box;height:100%;padding:8px!important;display:flex;flex-direction:column}
+  .admin-popup-overlay.is-battle .admin-popup-stage{position:fixed;left:50%;top:50%;box-sizing:border-box;width:calc(100dvh - 16px);height:calc(100dvw - 16px);min-height:0;overflow:hidden;background:#08170e;display:flex;flex-direction:column;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
+  .admin-popup-overlay.is-battle .admin-popup-close{position:fixed;top:8px;left:8px;width:auto;padding:8px 14px;border:2px solid #c9a227;border-radius:999px;background:#10261ae6;font-size:.8rem}
+  .admin-popup-overlay.is-battle .admin-window{box-sizing:border-box;flex:1 1 auto;min-height:0;height:auto;padding:0;display:flex;flex-direction:column}
+  .admin-popup-overlay.is-battle .admin-window-label,.admin-popup-overlay.is-battle .admin-window-note{display:none}
+  .admin-popup-overlay.is-battle .admin-window-frame{flex:1 1 auto;min-height:0;display:flex;padding:0;border:0;background:transparent}
+  .admin-popup-overlay.is-battle .admin-demo-result{display:none}
+  .admin-popup-overlay.is-battle .admin-faithful-battle{box-sizing:border-box;flex:1 1 auto;min-height:0;height:auto;width:100%;padding:8px!important;display:flex;flex-direction:column}
   .admin-popup-overlay.is-battle .admin-battle-top{flex:none;padding:.35rem .8rem;margin:0 0 8px}
   .admin-popup-overlay.is-battle .admin-battle-cards{flex:1 1 auto;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
   .admin-popup-overlay.is-battle .admin-battle-pane{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;overflow:hidden;padding:8px}
@@ -193,6 +197,23 @@ body.admin-popup-open{overflow:hidden}
   .admin-popup-overlay.is-battle .admin-battle-badges{margin-top:.4rem}
   .admin-popup-overlay.is-battle .admin-battle-badges span{padding:.35rem .45rem}
   .admin-popup-overlay.is-battle .admin-battle-bottom{flex:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px;margin-top:8px;padding:8px}
-  .admin-popup-overlay.is-battle .admin-attack-btn{padding:.7rem}
-  .admin-popup-overlay.is-battle .admin-retreat-btn{padding:.45rem}
+  .admin-popup-overlay.is-battle .admin-attack-btn{padding:.55rem}
+  .admin-popup-overlay.is-battle .admin-retreat-btn{padding:.35rem;margin-top:.35rem}
+  .admin-popup-overlay.is-battle .admin-battle-top strong{font-size:.82rem}
+  .admin-popup-overlay.is-battle .admin-battle-top strong br{display:none}
+  .admin-popup-overlay.is-battle .battle-card-role,.admin-popup-overlay.is-battle .battle-link-name,.admin-popup-overlay.is-battle .admin-hearts-label,.admin-popup-overlay.is-battle .admin-items-label,.admin-popup-overlay.is-battle .admin-attack-wrap>small{display:none}
+  .admin-popup-overlay.is-battle .admin-info-pane p{font-size:.72rem}
+  .admin-popup-overlay.is-battle .admin-info-pane p:nth-of-type(n+4){display:none}
+  .admin-popup-overlay.is-battle .admin-chance-line{margin:.2rem 0}
+  .admin-popup-overlay.is-battle .admin-chance-line strong{font-size:1.15rem}
+  .admin-popup-overlay.is-battle .admin-foe-hp{margin:.25rem 0 .15rem;font-size:.7rem;flex-wrap:wrap;justify-content:center}
+  .admin-popup-overlay.is-battle .admin-status-chip{margin-top:.2rem;padding:.2rem .5rem;font-size:.62rem}
+  .admin-popup-overlay.is-battle .battle-hearts{font-size:1rem;margin-top:.1rem}
+  .admin-popup-overlay.is-battle .battle-item-tray{gap:.3rem}
+  .admin-popup-overlay.is-battle .battle-item-btn{padding:.3rem .45rem;font-size:.66rem}
+  .admin-popup-overlay.is-battle .admin-equip span{padding:.35rem .2rem;font-size:1rem}
+  .admin-popup-overlay.is-battle .admin-battle-bottom{padding:6px;margin-top:6px}
+  .admin-popup-overlay.is-battle .admin-battle-badges{display:none}
+  .admin-popup-overlay.is-battle .battle-link-img{flex:none;height:58px;width:auto}
+  .admin-popup-overlay.is-battle .battle-enemy-img{min-height:70px}
 }
