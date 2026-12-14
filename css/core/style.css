@@ -6950,6 +6950,9 @@ body.reader-comfort-mode #tab-chronicle .story-choices-panel{
    screen (portrait phone and desktop) with no bars and no distortion. */
 .zt-boot-screen{padding:0!important;background:#000!important}
 body.zt-loading .zt-boot-screen{display:block!important}
-.zt-boot-screen .zt-boot-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border:0;border-radius:0;box-shadow:none;background:#000}
+.zt-boot-screen .zt-boot-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border:0;border-radius:0;box-shadow:none;background:#000;opacity:0}
+/* Android WebView shows a broken-file placeholder for an empty <video>;
+   keep it invisible (pure black) until the real video is playing. */
+.zt-logo-playing .zt-boot-video{opacity:1}
 .zt-logo-fallback .zt-boot-video{display:none!important}
 @media(prefers-reduced-motion:reduce){.zt-boot-screen .zt-boot-video{display:none!important}}

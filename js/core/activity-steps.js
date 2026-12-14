@@ -35,6 +35,9 @@
     if (document.body.classList.contains('zt-loading')) finish();
   });
 
+  video.addEventListener('playing', function () {
+    screen.classList.add('zt-logo-playing');
+  }, { once: true });
   video.addEventListener('ended', finish);
   video.addEventListener('error', function () {
     screen.classList.add('zt-logo-fallback');
@@ -43,7 +46,7 @@
   /* Σκληρό όριο: ποτέ πάνω από ~10.5s αναμονή για το λογότυπο. */
   window.setTimeout(finish, 10500);
 
-  fetch('./assets/logo-intro-video.txt?v=20261214-remove-newlook-button')
+  fetch('./assets/logo-intro-video.txt?v=20261214-apk-video-black-cover', { credentials: 'omit' })
     .then(function (res) { if (!res.ok) throw new Error('logo video ' + res.status); return res.text(); })
     .then(function (text) {
       var binary = atob(text.replace(/\s+/g, ''));
@@ -66,9 +69,6 @@
         }
       }
       tryPlay(true);
-      video.addEventListener('playing', function () {
-        screen.classList.add('zt-logo-playing');
-      }, { once: true });
     })
     .catch(function () {
       screen.classList.add('zt-logo-fallback');
