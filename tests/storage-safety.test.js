@@ -97,7 +97,7 @@ test('no script parses localStorage JSON directly anymore', () => {
   }
 });
 
-test('index.html uses one cache-busting version and keeps the 16-script load order', () => {
+test('index.html uses one cache-busting version and keeps the 17-script load order', () => {
   const html = read('index.html');
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"]+)"/g)].map(m => m[1]);
   assert.ok(refs.length >= 21, 'all local css/js references found');
@@ -105,6 +105,7 @@ test('index.html uses one cache-busting version and keeps the 16-script load ord
   assert.deepEqual([...versions], ['20261214-logo-intro']);
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].split('?')[0]);
   assert.deepEqual(scripts, [
+    './js/interface/logo-intro.js',
     './js/core/activity-steps.js',
     './js/core/story-engine.js',
     './js/account/account-sync.js',
