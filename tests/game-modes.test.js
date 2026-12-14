@@ -29,7 +29,7 @@ const at=(iso)=>new Date(iso);
  assert.equal(api.setMode('adventure',at('2026-12-14T00:05:00+02:00')),true,'can change at 00:05');
  assert.equal(api.getMode(),'adventure');
  assert.equal(api.setMode('excitement',at('2026-12-14T18:00:00+02:00')),false,'cannot change again on the same day');
- assert.equal(api.setMode('excitement',at('2026-12-15T00:05:00+02:00')),true,'can change on the following day');
+ assert.equal(api.setMode('excitement',at('2026-12-15T00:05:00+02:00')),true,'can change on the following day');\n assert.equal(api.getProfile().interval,500,'Excitement checks encounters every 500 steps');
 }
 {
  const {api}=boot();
@@ -58,4 +58,10 @@ const at=(iso)=>new Date(iso);
  assert.equal(context.battleState.bombs,1,'hardcore death removes exactly one available consumable');
  assert.match(penalty,/Σίγουρης ήττας/);
 }
-console.log('Game modes: 4 test groups passed.');
+{
+ const {api}=boot();
+ api.recordDeath(at('2026-12-14T11:00:00+02:00'));
+ assert.equal(api.canChange(at('2026-12-14T18:00:00+02:00')),false,'a defeat locks difficulty changes until the following day');
+ assert.equal(api.canChange(at('2026-12-15T00:05:00+02:00')),true,'the difficulty can be changed the day after a defeat');
+}
+console.log('Game modes: 5 test groups passed.');
