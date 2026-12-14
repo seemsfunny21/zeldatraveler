@@ -16,13 +16,14 @@
   const get=type=>parts.find(part=>part.type===type)?.value||"00";
   return {date:get("year")+"-"+get("month")+"-"+get("day"),hour:Number(get("hour")),minute:Number(get("minute"))};
  }
- function state(){const saved=read(MODE_KEY,{});return {mode:MODES[saved.mode]?saved.mode:"story",lastChangedDate:/^\d{4}-\d{2}-\d{2}$/.test(saved.lastChangedDate||"")?saved.lastChangedDate:""};}
+ function state(){const saved=read(MODE_KEY,{});return {mode:MODES[saved.mode]?saved.mode:"story",lastChangedDate:/^\d{4}-\d{2}-\d{2}$/.test(saved.lastChangedDate||"")?saved.lastChangedDate:"",lastDeathDate:/^\d{4}-\d{2}-\d{2}$/.test(saved.lastDeathDate||"")?saved.lastDeathDate:""};}
  function getMode(){return state().mode;}
  function getProfile(){return MODES[getMode()];}
  function canChange(now){const current=clock(now),saved=state();return current.hour*60+current.minute>=5&&saved.lastChangedDate!==current.date&&saved.lastDeathDate!==current.date;}
  function lockMessage(now){
   const current=clock(now),saved=state();
   if(current.hour*60+current.minute<5)return "Η αλλαγή δυσκολίας ξεκλειδώνει σήμερα στις 00:05 (ώρα Ελλάδας).";
+  if(saved.lastDeathDate===current.date)return "Μετά την ήττα, η αλλαγή δυσκολίας θα είναι διαθέσιμη αύριο στις 00:05.";
   if(saved.lastChangedDate===current.date)return "Η δυσκολία άλλαξε σήμερα. Η επόμενη αλλαγή θα είναι διαθέσιμη αύριο στις 00:05.";
   return "Μπορείς να αλλάξεις τη δυσκολία τώρα. Η επιλογή θα ισχύει για τη σημερινή ημέρα παιχνιδιού.";
  }
@@ -79,7 +80,9 @@
   write(ACTIVITY_KEY,day);
   return spawned>0;
  }
+ function recordDeath(now){const current=clock(now);const saved=state();write(MODE_KEY,{mode:saved.mode,lastChangedDate:saved.lastChangedDate,lastDeathDate:current.date});render();return current.date;}
  function applyDeathPenalty(){
+  recordDeath();
   if(getMode()!=="hardcore")return "";
   if(typeof battleState==="undefined"||!battleState)return "";
   const before=Math.max(0,Math.floor(Number(battleState.rupees)||0));
@@ -103,6 +106,9 @@
   const mode=button.dataset.gameMode;
   if(!setMode(mode))render();
  }));
- window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,applyDeathPenalty,render,getLockMessage:lockMessage};
+ window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage};
+ window.addEventListener("focus",render);
+ window.addEventListener("pageshow",render);
+ if(typeof window.setInterval==="function")window.setInterval(render,30000);
  render();
 })();
