@@ -11,7 +11,7 @@ const exists = file => fs.existsSync(path.join(root, file));
 test('SPEC §16.4 offline: service worker precaches the full shell under the unified version', () => {
   const sw = read('sw.js');
   const html = read('index.html');
-  assert.match(sw, /CACHE_VERSION = '20261214-map-admin-fix'/);
+  assert.match(sw, /CACHE_VERSION = '20261214-map-fog-bonus-sidequests'/);
   assert.match(sw, /zelda-traveler-/);
   // Every css/js asset referenced by index.html is in the precache list.
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"?]+)/g)].map(m => m[1]);
@@ -105,16 +105,17 @@ test('dark path is manual: +500 available without reward, press resolves once', 
   assert.doesNotMatch(apply, /enterDarkPath\(/);
   assert.match(apply, /darkPathStatus="available"/);
   // Button exists, starts hidden, press handler guards double press.
-  assert.match(html, /id="darkPathOffer" hidden/);
-  assert.match(html, /id="darkPathEnterBtn">ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ</);
-  assert.match(bonus, /enterButton\.disabled=true;enterDarkPath\(enterButton\.dataset\.date\)/);
+  assert.doesNotMatch(html, /id="darkPathOffer"|id="darkPathResult"|id="darkPathNpcOffer"/);
+  assert.match(bonus, /data-dark-path-enter/);
+  assert.match(bonus, /enter\.disabled=true;\s*enterDarkPath\(enter\.dataset\.date\)/);
   // Resolved only inside enterDarkPath, applied milestone recorded once.
   assert.match(bonus, /record\.darkPathStatus="resolved";[\s\S]*?extraStepRewardsApplied\.push\(500\)/);
   assert.match(bonus, /Σκοτεινό μονοπάτι · πάτα για είσοδο/);
   assert.doesNotMatch(bonus, /Αυτόματη εξερεύνηση/);
-  // Backfilled past-day availability/result stays visible to the player.
-  assert.match(bonus, /Το μονοπάτι της "\+availableDate\+" σε περιμένει/);
-  assert.match(bonus, /Σκοτεινό μονοπάτι "\+resultDate\+": "/);
+  // Backfilled past-day availability stays on the 500 box (with its date);
+  // the result arrives as a pop-up, no bottom panel.
+  assert.match(bonus, /availableDate===date\?"":" \("\+availableDate\+"\)"/);
+  assert.match(bonus, /queueRewardNotice\("Σκοτεινό μονοπάτι: "\+record\.darkPathResult\)/);
 });
 
 test('acceptance score is recorded honestly in FINDINGS, not 22/22', () => {
