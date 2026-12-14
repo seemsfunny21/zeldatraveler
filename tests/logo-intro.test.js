@@ -9,8 +9,8 @@ test('logo video intro plays on open until data is ready, skippable', () => {
   const boot = html.slice(html.indexOf('id="ztBootScreen"'), html.indexOf('class="app-shell"'));
   assert.match(boot, /<video id="ztBootVideo"[^>]*autoplay muted playsinline preload="auto" poster="\.\/images\/start\.jpg"/);
   assert.match(boot, /Πάτα για παράλειψη/);
-  assert.match(html, /<script src="\.\/js\/interface\/logo-intro\.js\?v=20261214-logo-intro"><\/script>/);
-  const js = read('js/interface/logo-intro.js');
+  assert.doesNotMatch(html, /logo-intro\.js/);
+  const js = read('js/core/activity-steps.js');
   assert.match(js, /__ztLogoIntroDone/);
   assert.match(js, /prefers-reduced-motion: reduce/);
   assert.match(js, /saveData/);
@@ -21,7 +21,6 @@ test('logo video intro plays on open until data is ready, skippable', () => {
   const quests = read('js/inventory/quests-inventory.js');
   assert.match(quests, /await Promise\.race\(\[\s*logoDone,/);
   const sw = read('sw.js');
-  assert.match(sw, /logo-intro\.js/);
   assert.match(sw, /logo-intro-video\.txt/);
   const css = read('css/core/style.css');
   assert.match(css, /\.zt-boot-video\{/);

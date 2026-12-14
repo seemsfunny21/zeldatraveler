@@ -33,7 +33,6 @@ const SHELL = [
   './js/account/account-dialogs.js' + V,
   './js/inventory/item-details.js' + V,
   './js/features/sidequest-reminders.js' + V,
-  './js/interface/logo-intro.js' + V,
   './assets/logo-intro-video.txt' + V,
   './js/interface/style-preview.js' + V,
   './js/interface/admin-demo.js' + V,

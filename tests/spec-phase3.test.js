@@ -93,7 +93,7 @@ test('SPEC §15 intro: logo video, exact captions, framed Link and Ganon fallbac
   const quests = read('js/inventory/quests-inventory.js');
   assert.match(boot, /<video id="ztBootVideo"[^>]*autoplay muted playsinline/);
   assert.match(boot, /poster="\.\/images\/start\.jpg"/);
-  assert.match(html, /js\/interface\/logo-intro\.js\?v=20261214-logo-intro/);
+  assert.match(read('js/core/activity-steps.js'), /__ztLogoIntroDone/);
   assert.match(quests, /__ztLogoIntroDone/);
   const css = read('css/core/style.css');
   assert.match(css, /animation:ztBootRunnerInsideFrame 2\.7s linear forwards!important/);
