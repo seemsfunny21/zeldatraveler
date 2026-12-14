@@ -7,9 +7,13 @@ const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   const html = read('index.html');
   const boot = html.slice(html.indexOf('id="ztBootScreen"'), html.indexOf('class="app-shell"'));
-  assert.match(boot, /<video id="ztBootVideo"[^>]*autoplay muted playsinline preload="auto" poster="\.\/images\/logo-intro-poster\.svg"/);
+  assert.match(boot, /<video id="ztBootVideo"[^>]*autoplay muted playsinline preload="auto" poster="\.\/images\/logo-intro-poster\.svg\?v=20261214-logo-no-flash"/);
   assert.doesNotMatch(boot, /zt-boot-card|zt-boot-title|ztBootMessage|zt-boot-track|Πάτα για παράλειψη/);
   assert.doesNotMatch(html, /logo-intro\.js/);
+  const critical = html.slice(html.indexOf('id="zt-boot-critical"'), html.indexOf('css/core/style.css'));
+  assert.match(critical, /body\.zt-loading \.app-shell\{visibility:hidden!important/);
+  assert.match(critical, /#ztBootScreen\{position:fixed!important;inset:0!important;z-index:2147483647!important;background:#000!important/);
+  assert.match(boot, /style="position:fixed;inset:0;z-index:2147483647;background:#000/);
   const js = read('js/core/activity-steps.js');
   assert.match(js, /__ztLogoIntroDone/);
   assert.match(js, /prefers-reduced-motion: reduce/);
@@ -18,11 +22,11 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.match(js, /pointerdown/);
   assert.match(js, /'ended'/);
   assert.match(js, /video\.play\(\)/);
-  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261214-logo-title-end/);
+  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261214-logo-no-flash/);
   const quests = read('js/inventory/quests-inventory.js');
   assert.match(quests, /await Promise\.race\(\[\s*logoDone,/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261214-logo-title-end'/);
+  assert.match(sw, /CACHE_VERSION = '20261214-logo-no-flash'/);
   assert.match(sw, /logo-intro-video\.txt/);
   assert.match(sw, /logo-intro-poster\.svg/);
   const css = read('css/core/style.css');
