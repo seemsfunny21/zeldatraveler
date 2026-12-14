@@ -42,7 +42,7 @@
   /* Σκληρό όριο: ποτέ πάνω από ~9s αναμονή για το λογότυπο. */
   window.setTimeout(finish, 9000);
 
-  fetch('./assets/logo-intro-video.txt?v=20261214-logo-portrait')
+  fetch('./assets/logo-intro-video.txt?v=20261214-logo-title-end')
     .then(function (res) { if (!res.ok) throw new Error('logo video ' + res.status); return res.text(); })
     .then(function (text) {
       var binary = atob(text.replace(/\s+/g, ''));
