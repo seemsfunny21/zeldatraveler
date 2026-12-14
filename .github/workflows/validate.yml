@@ -53,7 +53,7 @@ jobs:
           if (/\sstyle\s*=/i.test(html)) fail('Inline style attribute found in index.html.');
 
           const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
-          if (scripts.length !== 16) fail(`Expected 16 external scripts, found ${scripts.length}.`);
+          if (scripts.length !== 17) fail(`Expected 17 external scripts, found ${scripts.length}.`);
           for (const required of ['./js/inventory/equipment-system.js', './js/features/daily-bonus.js', './js/world/town-services.js', './js/world/world-travel.js', './js/features/game-modes.js', './js/world/world-map-nodes.js', './js/features/sidequest-reminders.js', './js/interface/style-preview.js']) {
             if (!scripts.some(src => src.split('?')[0] === required)) fail(`Missing required gameplay module: ${required}`);
           }
