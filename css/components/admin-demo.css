@@ -20,7 +20,6 @@
 .admin-intro-frame{text-align:center;background:#17100a}
 .admin-intro-frame .zt-boot-track{position:relative;height:64px;margin:10px 0}
 .admin-hearts{color:#ff5a6e;letter-spacing:.08em}
-.admin-battle-card{position:static;max-width:none}
 .admin-map-viewport{position:relative}
 .admin-fog{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 38% 62%,transparent 0 18%,rgba(4,12,7,.88) 42%)}
 .admin-link-marker{left:38%;top:62%}
@@ -45,7 +44,6 @@
 .admin-popup-stage .admin-window{margin:0;padding:12px;border:0;border-radius:0;background:#0e2417;min-height:inherit}
 .admin-popup-stage .admin-window-frame{width:100%;box-sizing:border-box}
 .admin-popup-stage .admin-demo-result{margin:12px}
-.admin-popup-overlay.is-battle .admin-popup-stage{max-width:none}
 body.admin-popup-open{overflow:hidden}
 /* Δείγμα νέου μενού — ΜΟΝΟ ΑΔΜΙΝ, καμία αλλαγή στο πραγματικό μενού */
 .menu-sample-banner{margin:0 0 10px;padding:10px;border:1px dashed #c9a227;border-radius:10px;background:#08170e;color:#ffd859;font-weight:700;line-height:1.45}
@@ -119,101 +117,3 @@ body.admin-popup-open{overflow:hidden}
 
 /* Alternative HUD proposal — ADMIN sample only, not the real game. */
 .admin-window-frame .real-map-hud{display:flex;flex-direction:column;gap:10px;width:100%;box-sizing:border-box;padding:13px 14px}
-
-/* ===== ΑΔΜΙΝ μάχη: πιστό αντίγραφο mockup χρήστη (δοκιμαστικά) =====
-   Μόνο παράθυρα ΑΔΜΙΝ εχθρού/boss. Πραγματική μάχη αμετάβλητη. */
-.admin-faithful-battle{position:relative;color:#f4ecd8;background:radial-gradient(120% 60% at 50% -10%,#1d5f63 0%,transparent 55%),linear-gradient(180deg,#06233c,#041626 60%,#03120d)!important;border:1px solid #ffd67873!important;border-radius:18px;padding:14px!important;box-shadow:inset 0 1px 0 #ffffff2b,0 22px 48px #000b}
-.admin-battle-top{display:flex;align-items:center;gap:.9rem;padding:.55rem 1rem;margin:0 0 .8rem;border:1px solid #ffd67859;border-radius:999px;background:#04121fd9;box-shadow:inset 0 1px 0 #ffffff2b}
-.admin-battle-top strong{flex:1;letter-spacing:.14em;color:#ffe9b0;line-height:1.35}
-.admin-triforce{color:#ffd678;font-size:1.5rem;text-shadow:0 0 16px #ffd67888}
-.admin-battle-rupees{padding:.4rem .8rem;border:1px solid #ffd67873;border-radius:999px;color:#ffe9b0;font-weight:900;background:#00000073}
-.admin-faithful-battle .battle-rotate-prompt{color:#ffe9a8;font-weight:900;text-align:center}
-.admin-battle-cards{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.95fr);gap:.9rem;align-items:stretch;text-align:center}
-.admin-battle-pane{position:relative;padding:.9rem .8rem;border:1px solid #ffd67873;border-radius:14px;background:linear-gradient(165deg,#123a52cc,#071c2ecc 60%,#06231fcc);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px #00000066,inset 0 1px 0 #ffffff2e,0 18px 40px #000a}
-.admin-battle-pane:before,.admin-battle-pane:after{content:"";position:absolute;width:15px;height:15px;border-color:#ffd678;border-style:solid;pointer-events:none}
-.admin-battle-pane:before{top:5px;left:5px;border-width:1px 0 0 1px;border-top-left-radius:9px}
-.admin-battle-pane:after{bottom:5px;right:5px;border-width:0 1px 1px 0;border-bottom-right-radius:9px}
-.admin-battle-name{margin:0 0 .6rem;letter-spacing:.22em;font-size:1.1rem;color:#ffe9b0;text-shadow:0 2px 14px #000}
-.admin-faithful-battle .battle-enemy-img,.admin-faithful-battle .battle-link-img{width:100%;max-height:230px;object-fit:contain;filter:drop-shadow(0 14px 20px #000)}
-.admin-foe-hp{display:flex;align-items:center;gap:.55rem;margin:.6rem 0 .35rem;font-weight:900;font-size:.82rem;color:#fff3d6}
-.admin-foe-hp b{color:#ff8a7a}
-.admin-track{display:block;height:12px;border-radius:999px;background:#0009;border:1px solid #ffffff2b;overflow:hidden}
-.admin-track.hp{flex:1;height:10px}
-.admin-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#37e0b4,#ffd678);box-shadow:0 0 16px #37e0b488;transition:width .5s ease}
-.admin-fill.hp{background:linear-gradient(90deg,#e63b4e,#ff7a5c);box-shadow:0 0 14px #e63b4e88}
-.admin-status-chip{display:inline-block;margin-top:.45rem;padding:.35rem .8rem;border:1px solid #ffd67873;border-radius:8px;background:#00000073;color:#ffe9b0;font-weight:900;font-size:.74rem;letter-spacing:.08em}
-.admin-chance-line{margin:.55rem 0 .45rem;font-weight:900;letter-spacing:.05em;color:#a8f0c8}
-.admin-chance-line strong{font-size:1.5rem;color:#7df0c8}
-.admin-info-pane p{color:#e6efe8;line-height:1.55}
-.admin-battle-badges{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;margin-top:.7rem}
-.admin-battle-badges span{padding:.5rem .6rem;border:1px solid #ffd67859;border-radius:10px;background:#00000066;color:#ffe9b0;font-size:.7rem;font-weight:900}
-.admin-faithful-battle .battle-hearts{font-size:1.3rem;letter-spacing:.14em;margin-top:.35rem}
-.admin-hearts-label{display:block;letter-spacing:.3em;font-size:.62rem;color:#d8e6dd;margin:.15rem 0 .4rem}
-.admin-items-label{letter-spacing:.3em;font-size:.62rem;color:#9fd8c9;font-weight:900;margin:.4rem 0}
-.admin-faithful-battle .battle-item-tray{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center}
-.admin-faithful-battle .battle-item-btn{padding:.55rem .7rem;border-radius:10px;border:1px solid #ffd67859;background:#071c2ed9;color:#f4ecd8;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;opacity:.72}
-.admin-faithful-battle .battle-item-btn small{display:block;font-size:.65rem;color:#9fd8c9}
-.admin-faithful-battle .battle-item-btn.is-selected{opacity:1;border-color:#ffd678;background:#ffd67838;box-shadow:0 0 18px #ffd67866}
-.admin-battle-bottom{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.9rem;align-items:center;margin-top:.9rem;padding:.8rem;border:1px solid #ffd67859;border-radius:16px;background:#04121fd9;box-shadow:inset 0 1px 0 #ffffff2b}
-.admin-equip{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
-.admin-equip span{padding:.65rem .3rem;border:1px solid #ffd67866;border-radius:10px;background:linear-gradient(180deg,#8a642055,#00000066);color:#ffe9b0;font-size:1.25rem;text-align:center}
-.admin-equip small{display:block;margin-top:.3rem;font-size:.6rem;font-weight:900;letter-spacing:.1em}
-.admin-attack-wrap{text-align:center}
-.admin-attack-btn{display:block;width:100%;padding:1rem;border:1px solid #ffe9a8;border-radius:14px;background:linear-gradient(180deg,#ffeeb8,#e3b34e 52%,#a8741f);color:#241503;font:inherit;font-weight:900;font-size:1.15rem;letter-spacing:.14em;cursor:pointer;box-shadow:0 12px 28px #0009,inset 0 1px 0 #fff}
-.admin-attack-wrap>small{display:block;margin-top:.4rem;letter-spacing:.14em;font-size:.62rem;color:#d8e6dd}
-.admin-retreat-btn{display:block;width:100%;margin-top:.55rem;padding:.6rem;border:1px solid #ffd67877;border-radius:12px;background:#0a2438b8;color:#ffe9b0;font:inherit;font-weight:900;cursor:pointer}
-@media (orientation:portrait){
-  .admin-battle-cards{gap:.5rem}
-  .admin-battle-pane{padding:.6rem .45rem}
-  .admin-battle-name{font-size:.82rem;letter-spacing:.12em}
-  .admin-faithful-battle .battle-enemy-img,.admin-faithful-battle .battle-link-img{max-height:24dvh}
-  .admin-battle-bottom{grid-template-columns:1fr!important}
-}
-@media (prefers-reduced-motion:reduce){.admin-faithful-battle *{transition:none!important}}
-.admin-fill.w72{width:72%}.admin-fill.w90{width:90%}.admin-fill.w85{width:85%}.admin-fill.w82{width:82%}
-
-/* ΑΔΜΙΝ μάχη οριζόντια ακόμη και με κάθετο κινητό (2026-12-14): μόνο τα
-   δοκιμαστικά παράθυρα μάχης ΑΔΜΙΝ. Σε portrait το stage περιστρέφεται 90°
-   κάτω από το κουμπί κλεισίματος· σε landscape αμετάβλητο. Πραγματική μάχη άθικτη. */
-@media (orientation:portrait){
-  .admin-popup-overlay.is-battle{overflow:hidden}
-  .admin-popup-overlay.is-battle .admin-popup-close{position:relative;z-index:3}
-  /* Συμμετρία μήκους/πλάτους: ίσο περιθώριο 8px σε όλες τις πλευρές,
-     stage ακριβώς κεντραρισμένο (το κλείσιμο μένει από πάνω στη γωνία),
-     περιεχόμενο που γεμίζει όλο το ύψος χωρίς κενά/κοψίματα/κύλιση. */
-  .admin-popup-overlay.is-battle .admin-popup-stage{position:fixed;left:50%;top:50%;box-sizing:border-box;width:calc(100dvh - 16px);height:calc(100dvw - 16px);min-height:0;overflow:hidden;background:#08170e;display:flex;flex-direction:column;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
-  .admin-popup-overlay.is-battle .admin-popup-close{position:fixed;top:8px;left:8px;width:auto;padding:8px 14px;border:2px solid #c9a227;border-radius:999px;background:#10261ae6;font-size:.8rem}
-  .admin-popup-overlay.is-battle .admin-window{box-sizing:border-box;flex:1 1 auto;min-height:0;height:auto;padding:0;display:flex;flex-direction:column}
-  .admin-popup-overlay.is-battle .admin-window-label,.admin-popup-overlay.is-battle .admin-window-note{display:none}
-  .admin-popup-overlay.is-battle .admin-window-frame{flex:1 1 auto;min-height:0;display:flex;padding:0;border:0;background:transparent}
-  .admin-popup-overlay.is-battle .admin-demo-result{display:none}
-  .admin-popup-overlay.is-battle .admin-faithful-battle{box-sizing:border-box;flex:1 1 auto;min-height:0;height:auto;width:100%;padding:8px!important;display:flex;flex-direction:column}
-  .admin-popup-overlay.is-battle .admin-battle-top{flex:none;padding:.35rem .8rem;margin:0 0 8px}
-  .admin-popup-overlay.is-battle .admin-battle-cards{flex:1 1 auto;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
-  .admin-popup-overlay.is-battle .admin-battle-pane{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;overflow:hidden;padding:8px}
-  .admin-popup-overlay.is-battle .admin-battle-name{font-size:1rem;margin:0}
-  .admin-popup-overlay.is-battle .battle-enemy-img,.admin-popup-overlay.is-battle .battle-link-img{flex:1 1 auto;min-height:0;width:100%;max-height:none;object-fit:contain}
-  .admin-popup-overlay.is-battle .admin-info-pane p{margin:.3rem 0;line-height:1.35;font-size:.85rem}
-  .admin-popup-overlay.is-battle .admin-battle-badges{margin-top:.4rem}
-  .admin-popup-overlay.is-battle .admin-battle-badges span{padding:.35rem .45rem}
-  .admin-popup-overlay.is-battle .admin-battle-bottom{flex:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px;margin-top:8px;padding:8px}
-  .admin-popup-overlay.is-battle .admin-attack-btn{padding:.55rem}
-  .admin-popup-overlay.is-battle .admin-retreat-btn{padding:.35rem;margin-top:.35rem}
-  .admin-popup-overlay.is-battle .admin-battle-top strong{font-size:.82rem}
-  .admin-popup-overlay.is-battle .admin-battle-top strong br{display:none}
-  .admin-popup-overlay.is-battle .battle-card-role,.admin-popup-overlay.is-battle .battle-link-name,.admin-popup-overlay.is-battle .admin-hearts-label,.admin-popup-overlay.is-battle .admin-items-label,.admin-popup-overlay.is-battle .admin-attack-wrap>small{display:none}
-  .admin-popup-overlay.is-battle .admin-info-pane p{font-size:.72rem}
-  .admin-popup-overlay.is-battle .admin-info-pane p:nth-of-type(n+4){display:none}
-  .admin-popup-overlay.is-battle .admin-chance-line{margin:.2rem 0}
-  .admin-popup-overlay.is-battle .admin-chance-line strong{font-size:1.15rem}
-  .admin-popup-overlay.is-battle .admin-foe-hp{margin:.25rem 0 .15rem;font-size:.7rem;flex-wrap:wrap;justify-content:center}
-  .admin-popup-overlay.is-battle .admin-status-chip{margin-top:.2rem;padding:.2rem .5rem;font-size:.62rem}
-  .admin-popup-overlay.is-battle .battle-hearts{font-size:1rem;margin-top:.1rem}
-  .admin-popup-overlay.is-battle .battle-item-tray{gap:.3rem}
-  .admin-popup-overlay.is-battle .battle-item-btn{padding:.3rem .45rem;font-size:.66rem}
-  .admin-popup-overlay.is-battle .admin-equip span{padding:.35rem .2rem;font-size:1rem}
-  .admin-popup-overlay.is-battle .admin-battle-bottom{padding:6px;margin-top:6px}
-  .admin-popup-overlay.is-battle .admin-battle-badges{display:none}
-  .admin-popup-overlay.is-battle .battle-link-img{flex:none;height:58px;width:auto}
-  .admin-popup-overlay.is-battle .battle-enemy-img{min-height:70px}
-}

@@ -65,15 +65,12 @@ test('boss battle panel and popup use the same horizontal layout',()=>{
  assert.doesNotMatch(js,/bossHeartSummary"\)\.textContent=battleState\.hearts\+" \/ "/);
 });
 
-test('admin battle previews mirror the horizontal card and live chance',()=>{
+test('battle removed from admin, faithful design in real battles',()=>{
  const html=read('index.html');
- const enemy=html.slice(html.indexOf('data-admin-window="enemy-battle"'),html.indexOf('data-admin-window="boss-battle"'));
- assert.ok(enemy.indexOf('battle-enemy-img')<enemy.indexOf('battle-card-info'));
- assert.ok(enemy.indexOf('battle-card-info')<enemy.indexOf('battle-link-side'));
- assert.ok(enemy.indexOf('battle-item-tray')>enemy.indexOf('battle-link-img'));
- assert.match(enemy,/data-admin-battle-chance="85"/);
- const boss=html.slice(html.indexOf('data-admin-window="boss-battle"'),html.indexOf('data-admin-window="missions-boss"'));
- assert.ok(boss.indexOf('battle-item-tray')>boss.indexOf('battle-link-img'));
- assert.match(boss,/data-admin-battle-chance="82"/);
- assert.match(read('js/interface/admin-demo.js'),/data-admin-battle-chance/);
+ const panel=html.slice(html.indexOf('id="adminDemoPanel"'),html.indexOf('</main>'));
+ assert.doesNotMatch(panel,/data-admin-window="(enemy-battle|boss-battle|missions-boss)"/);
+ assert.doesNotMatch(read('js/interface/admin-demo.js'),/data-admin-battle-chance/);
+ const css=read('css/core/style.css');
+ assert.match(css,/Πραγματική μάχη παντού/);
+ assert.equal((html.match(/images\/link-battle\.svg/g)||[]).length,3);
 });

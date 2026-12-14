@@ -54,8 +54,6 @@
     stage.appendChild(win);
     if (result) stage.appendChild(result);
     openWindow = win;
-    var battle = /battle/.test(win.getAttribute('data-admin-window') || '');
-    overlay.classList.toggle('is-battle', battle);
     overlay.hidden = false;
     overlay.scrollTop = 0;
     document.body.classList.add('admin-popup-open');
@@ -97,21 +95,11 @@
     'intro': 'Εισαγωγή: μετά την οθόνη φόρτωσης ανοίγει το Χρονικό στην τρέχουσα ενότητα της ιστορίας.',
     'choice-yes': 'ΝΑΙ: η επιλογή κλειδώνει και η ιστορία προχωρά στην επόμενη ενότητα όταν συμπληρωθούν τα βήματα της σκηνής.',
     'choice-cancel': 'ΑΚΥΡΩΣΗ: το παράθυρο κλείνει και επιστρέφεις στις επιλογές. Καμία αλλαγή στην πρόοδο.',
-    'battle-boomerang': 'Boomerang: επιλέγεται με glow, δεν καταναλώνεται, +10% πιθανότητα νίκης στην επίθεση.',
-    'battle-fairy': 'Fairy: επιλέγεται με glow, στην επίθεση γεμίζει τις καρδιές και καταναλώνεται με επιβεβαίωση.',
-    'battle-bomb': 'Χρήση βόμβας: καταναλώνει 1 βόμβα (έχεις 6) και αυξάνει πολύ την πιθανότητα νίκης.',
-    'battle-arrow': 'Χρήση βέλους: καταναλώνει 1 βέλος (έχεις 18, απαιτείται Bow) και αυξάνει την πιθανότητα νίκης.',
-    'battle-bee': 'Απελευθέρωση μέλισσας: η μέλισσα επιτίθεται στον εχθρό και αυξάνει την πιθανότητα νίκης. Η Golden Bee δίνει σίγουρη νίκη.',
-    'battle-magic': 'Χρήση μαγικού όπλου: καταναλώνει μαγεία (έχεις 80/100) και αυξάνει την πιθανότητα νίκης.',
-    'battle-retreat': 'Υποχώρηση: ο Link επιστρέφει ασφαλής. Δεν χάνει βήματα, καρδιές ή αντικείμενα.',
-    'boss-attack': 'Μάχη boss: με πιθανότητα 82-88%, καρδιές και Fairies, η νίκη ξεκλειδώνει το επόμενο κεφάλαιο. Ήττα = επιστροφή σπίτι και μία ημέρα χαμένη, χωρίς απώλεια αντικειμένων.',
     'item-locked': 'Κλειδωμένο αντικείμενο: τα Flippers δίνονται μόνο από τον King Zora στη σωστή στιγμή της ιστορίας, ποτέ τυχαία.',
     'save-import': 'Εισαγωγή προόδου: πριν εφαρμοστεί, κρατιέται αυτόματα αντίγραφο της τρέχουσας προόδου.',
     'popup-later': 'Ίσως αργότερα: το pop-up κλείνει χωρίς καμία ποινή και η κύρια ιστορία περιμένει.',
     'choice-recommended': 'Επιλογή 1 (προτεινόμενη, προεπιλεγμένη): πατάς ΝΑΙ και η ιστορία συνεχίζει κανονικά, χωρίς έξτρα βήματα και χωρίς χάσιμο ημέρας.',
     'choice-alternative': 'Επιλογή 2 (εναλλακτική): βλέπεις πριν πατήσεις το κόστος (έως 2.000 έξτρα βήματα, ποτέ χάσιμο ημέρας) και το κέρδος εξερεύνησης. Τα έξτρα βήματα μετρούν και στα bonus 500/1.000/1.500/2.000.',
-    'battle-attack': 'Μάχη εχθρού: με πιθανότητα νίκης 85%, καρδιές 4/5 και 1 Fairy, η επίθεση συνήθως κερδίζει rupees. Ήττα = επιστροφή σπίτι και μία ημέρα χαμένη, χωρίς απώλεια αντικειμένων.',
-    'battle-prep': 'Προετοιμασία / Extra Βήματα: κλείνεις την κάρτα μάχης χωρίς ποινή, κάνεις side quests ή αγοράζεις προμήθειες και επιστρέφεις όταν είσαι έτοιμος.',
     'dark-path': 'Σκοτεινό μονοπάτι: στα +500 έξτρα βήματα μόνο ξεκλειδώνει. Μπαίνεις μόνο όταν πατήσεις εσύ ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ. Κανένα canonical αντικείμενο δεν δίνεται τυχαία.',
     'side-quest': 'Side quest: προαιρετική εξερεύνηση έως 2.000 βήματα. Δεν μπλοκάρει την κύρια ιστορία, δεν κοστίζει ημέρα και βοηθά στις μάχες με καρδιές, Fairies ή αναβαθμίσεις.',
     'map-fog': 'Χάρτης/fog: φαίνονται μόνο μέρη που έχει επισκεφθεί ο Link, με μικρή ακτίνα γύρω του. Ο Dark World μένει κλειδωμένος μέχρι το σωστό ξεκλείδωμα.',
@@ -125,20 +113,6 @@
     var btn = event.target.closest('[data-admin-demo]');
     if (!btn || btn.disabled) return;
     var key = btn.getAttribute('data-admin-demo');
-    if (key.indexOf('battle-') === 0 && key !== 'battle-attack' && key !== 'battle-retreat' && key !== 'battle-prep') {
-      var selected = btn.classList.toggle('is-selected');
-      btn.setAttribute('aria-pressed', String(selected));
-      var card = btn.closest('.admin-battle-card');
-      var chanceNode = card && card.querySelector('[data-admin-battle-chance]');
-      if (chanceNode) {
-        var bonuses = { 'battle-boomerang': 10, 'battle-bomb': 20, 'battle-arrow': 15, 'battle-bee': 20, 'battle-magic': 25, 'battle-fairy': 5 };
-        var total = Number(chanceNode.getAttribute('data-admin-battle-chance')) || 0;
-        card.querySelectorAll('.battle-item-btn.is-selected').forEach(function (item) { total += bonuses[item.getAttribute('data-admin-demo')] || 0; });
-        chanceNode.textContent = Math.min(95, total) + '%';
-        var chanceBar = card.querySelector('[data-admin-chance-bar]');
-        if (chanceBar) chanceBar.style.width = Math.min(95, total) + '%';
-      }
-    }
     if (key === 'bonus-claim') {
       if (demoClaimed) { say('Bonus επίδειξης: ήδη παραλήφθηκε. Στην πραγματική ημέρα κάθε milestone παραλαμβάνεται μία φορά, μόνο με πάτημα ΠΑΡΑΛΑΒΗ.'); return; }
       demoClaimed = true;
@@ -237,12 +211,5 @@
     }
     var row = event.target.closest('[data-menu-sample-row]');
     if (row) say('Δείγμα Ρυθμίσεων: ' + row.getAttribute('data-menu-sample-row'));
-  });
-  panel.addEventListener('change', function (event) {
-    var box = event.target.closest('[data-admin-demo-check]');
-    if (!box) return;
-    say(box.checked
-      ? 'Προετοιμασία: η Fairy θα χρησιμοποιηθεί σε αυτή τη μάχη και η πιθανότητα νίκης ανεβαίνει +5% (88% → 93%).'
-      : 'Προετοιμασία: η Fairy μένει στο μπουκάλι για αργότερα.');
   });
 })();
