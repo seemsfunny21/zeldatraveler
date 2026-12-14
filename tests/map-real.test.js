@@ -54,13 +54,13 @@ test('only map changed: other sections and ADMIN sample remain',()=>{
   assert.match(html,/id="tab-items"/);
   assert.match(html,/id="tab-missions"/);
   assert.match(html,/id="tab-settings"/);
-  assert.match(html,/20261214-battle-horizontal-portrait/);
+  assert.match(html,/20261214-battle-symmetry/);
   assert.doesNotMatch(html,/20261213-menu-sample/);
 });
 
 test('updates reach the phone: no HTTP-cache stale shell',()=>{
   const sw=read('sw.js');
-  assert.match(sw,/CACHE_VERSION = '20261214-battle-horizontal-portrait'/);
+  assert.match(sw,/CACHE_VERSION = '20261214-battle-symmetry'/);
   assert.match(sw,/fetch\(request, \{ cache: 'no-store' \}\)/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
