@@ -1,10 +1,11 @@
 'use strict';
-/* Λογότυπο-βίντεο εκκίνησης (7s, κάθετο, μάχη Link-Ganon, τίτλος στο τέλος):
+/* Λογότυπο-βίντεο εκκίνησης (το 5s βίντεο του χρήστη, κάθετο):
    παίζει όσο φορτώνουν τα δεδομένα, πλήρης οθόνη, μαύρο πριν, χωρίς poster.
    Το boot screen κλείνει όταν τελειώσει/παραλειφθεί το βίντεο ΚΑΙ είναι
    έτοιμα τα δεδομένα (quests-inventory περιμένει __ztLogoIntroDone).
-   Το mp4 ταξιδεύει ως base64 κείμενο (assets/logo-intro-video.txt),
-   όπως οι εικόνες σκηνών, και γίνεται Blob URL τοπικά. */
+   Το mp4 ταξιδεύει αυτούσιο ως base64 κείμενο σε 4 μέρη
+   (assets/logo-intro-video.txt + -2/-3/-4), όπως οι εικόνες σκηνών,
+   και γίνεται Blob URL τοπικά. */
 (function () {
   var screen = document.getElementById('ztBootScreen');
   var video = document.getElementById('ztBootVideo');
@@ -46,8 +47,18 @@
   /* Σκληρό όριο: ποτέ πάνω από ~10.5s αναμονή για το λογότυπο. */
   window.setTimeout(finish, 10500);
 
-  fetch('./assets/logo-intro-video.txt?v=20261214-apk-video-black-cover', { credentials: 'omit' })
-    .then(function (res) { if (!res.ok) throw new Error('logo video ' + res.status); return res.text(); })
+  Promise.all([
+    './assets/logo-intro-video.txt?v=20261214-logo-user5',
+    './assets/logo-intro-video-2.txt?v=20261214-logo-user5',
+    './assets/logo-intro-video-3.txt?v=20261214-logo-user5',
+    './assets/logo-intro-video-4.txt?v=20261214-logo-user5'
+  ].map(function (url) {
+    return fetch(url, { credentials: 'omit' }).then(function (res) {
+      if (!res.ok) throw new Error('logo video ' + res.status);
+      return res.text();
+    });
+  }))
+    .then(function (parts) { return parts.join(''); })
     .then(function (text) {
       var binary = atob(text.replace(/\s+/g, ''));
       var bytes = new Uint8Array(binary.length);
