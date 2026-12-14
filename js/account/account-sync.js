@@ -409,19 +409,10 @@
       zeldaLogoutButton.textContent="Αποσύνδεση λογαριασμού";
     }
   });
-  document.querySelector(".zelda-activity-link")?.addEventListener("click",event=>{
-    event.preventDefault();
-    const launchUrl="seemsfunnyactivity://steps?module=zelda";
-    const apkUrl="https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk";
-    window.location.href=launchUrl;
-    window.setTimeout(()=>{
-      if(!document.hidden) window.location.href=apkUrl;
-    },1600);
-  });
   document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
     const token=getZeldaPlayerToken();if(!token){const status=document.getElementById("zeldaAccountStatus");if(status)status.textContent="Συνδέσου πρώτα στον λογαριασμό Zelda για να συνδέσεις το Activity APK.";return;}
     const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";
-    try{const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");button.textContent="Μετάβαση στο Activity…";const activityUrl="seemsfunnyactivity://zelda-connect?code="+encodeURIComponent(data.pairCode);window.location.href=activityUrl;setTimeout(()=>{if(!document.hidden){button.textContent="Δεν άνοιξε το Activity. Έλεγξε ότι είναι εγκατεστημένο.";button.disabled=false;}},1800);}
+    try{const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");button.textContent="Άνοιγμα Activity…";const activityUrl="seemsfunnyactivity://zelda-connect?code="+encodeURIComponent(data.pairCode);window.location.href=activityUrl;setTimeout(()=>{if(!document.hidden){button.textContent="Δεν άνοιξε το Activity — λήψη APK…";window.location.href="https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk";}},1800);}
     catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση Activity APK";button.disabled=false;},2500);}
   });
 
