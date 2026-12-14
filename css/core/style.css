@@ -6697,3 +6697,87 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
   .battle-item-tray .battle-item-btn{padding:4px 1px}
   .battle-card-info p{font-size:10px}
 }
+
+
+/* Navi reading-mode toggle and optional comfortable Chronicle layout. */
+#tab-chronicle .story-reader-toggle{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:72px;
+  height:68px;
+  margin:0 auto 5px;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  cursor:pointer;
+  position:relative;
+  z-index:3;
+  -webkit-tap-highlight-color:transparent;
+}
+#tab-chronicle .story-reader-toggle img{
+  display:block;
+  width:68px;
+  height:64px;
+  object-fit:contain;
+  image-rendering:pixelated;
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));
+  animation:storyNaviFloat 2.8s ease-in-out infinite;
+  pointer-events:none;
+}
+#tab-chronicle .story-reader-toggle:focus-visible{
+  outline:2px solid #e8c77d!important;
+  outline-offset:2px;
+  border-radius:10px!important;
+}
+@keyframes storyNaviFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-7px)}
+}
+body.reader-comfort-mode #tab-chronicle .story-scene-card{
+  float:none!important;
+  display:block;
+  width:min(100%,560px)!important;
+  max-width:100%;
+  margin:8px auto 16px!important;
+}
+body.reader-comfort-mode #tab-chronicle .story-copy{
+  width:100%!important;
+  max-width:74ch!important;
+  margin:0 auto!important;
+  padding:12px clamp(8px,2.2vw,20px) 18px!important;
+  font-size:clamp(17px,2.2vw,19px)!important;
+  line-height:1.9!important;
+  text-align:left!important;
+  hyphens:auto;
+}
+body.reader-comfort-mode #tab-chronicle .story-narrative{
+  font-size:clamp(17px,2.2vw,19px)!important;
+  line-height:1.95!important;
+  margin:0!important;
+}
+body.reader-comfort-mode #tab-chronicle .story-copy p+p{
+  margin-top:1.25em!important;
+}
+body.reader-comfort-mode #tab-chronicle .story-chapter-summary p,
+body.reader-comfort-mode #tab-chronicle .story-choice-btn{
+  font-size:17px!important;
+  line-height:1.8!important;
+}
+body.reader-comfort-mode #tab-chronicle .story-scene-title{
+  line-height:1.35!important;
+  margin-bottom:10px;
+}
+body.reader-comfort-mode #tab-chronicle .story-choices-panel{
+  margin-top:18px;
+}
+@media(max-width:600px){
+  #tab-chronicle .story-reader-toggle{width:62px;height:60px;margin-bottom:3px}
+  #tab-chronicle .story-reader-toggle img{width:60px;height:57px}
+  body.reader-comfort-mode #tab-chronicle .story-copy{padding:10px 7px 16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #tab-chronicle .story-reader-toggle img{animation:none!important}
+}
