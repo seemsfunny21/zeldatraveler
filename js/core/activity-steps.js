@@ -43,7 +43,7 @@
   /* Σκληρό όριο: ποτέ πάνω από ~10.5s αναμονή για το λογότυπο. */
   window.setTimeout(finish, 10500);
 
-  fetch('./assets/logo-intro-video.txt?v=20261214-logo-cut7')
+  fetch('./assets/logo-intro-video.txt?v=20261214-remove-newlook-button')
     .then(function (res) { if (!res.ok) throw new Error('logo video ' + res.status); return res.text(); })
     .then(function (text) {
       var binary = atob(text.replace(/\s+/g, ''));
