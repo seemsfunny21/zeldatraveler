@@ -6936,3 +6936,11 @@ body.reader-comfort-mode #tab-chronicle .story-choices-panel{
 #tab-map.map-home-panel>.parchment-panel{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 #tab-map.map-home-panel .map-viewport{border:2px solid #c9a227!important;border-radius:12px!important;background:#08170e!important}
 #tab-map.map-home-panel .real-map-shops-btn{display:block;width:100%;margin:10px 0}
+
+/* Λογότυπο-βίντεο εκκίνησης: γεμίζει την κάρτα, poster/fallback όταν δεν παίζει. */
+.zt-boot-card{width:min(94vw,540px)!important}
+.zt-boot-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid rgba(226,185,91,.85);border-radius:14px;background:#041109;box-shadow:0 12px 40px #000a}
+.zt-boot-skip{display:block;margin-top:6px;color:#d9c48f;font:600 11px 'EB Garamond',Georgia,serif;letter-spacing:.4px}
+.zt-logo-playing .zt-boot-track{display:none!important}
+.zt-logo-fallback .zt-boot-video{display:none}
+@media(prefers-reduced-motion:reduce){.zt-boot-video{display:none}}

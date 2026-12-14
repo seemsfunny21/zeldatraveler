@@ -853,7 +853,6 @@
     });
   }
   (async()=>{
-    const bootStartedAt=performance.now();
     const bootMessage=document.getElementById("ztBootMessage");
     let dataTimedOut=false;
     try{
@@ -883,14 +882,15 @@
       console.error("Zelda Traveler startup failed:",error);
       if(bootMessage)bootMessage.textContent="Κάποια δεδομένα δεν φόρτωσαν. Μπορείς να συνεχίσεις και να γίνει νέα προσπάθεια.";
     }finally{
-      // Keep the opening screen visible for at least three seconds.
-      // If the game data takes longer, the existing loading gate keeps it up.
-      const minimumVisibleMs=2700;
-      const elapsedMs=performance.now()-bootStartedAt;
-      window.setTimeout(
-        ()=>document.body.classList.remove("zt-loading"),
-        Math.max(0,minimumVisibleMs-elapsedMs)
-      );
+      // Logo video (~5s) plays while data loads. The opening screen closes
+      // when BOTH are done: skip/error/reduced-motion resolve immediately,
+      // and a hard cap means the logo can never trap the player.
+      const logoDone=window.__ztLogoIntroDone||Promise.resolve();
+      await Promise.race([
+        logoDone,
+        new Promise(resolve=>window.setTimeout(resolve,6500))
+      ]);
+      document.body.classList.remove("zt-loading");
     }
   })();
   document.addEventListener("visibilitychange",()=>{
