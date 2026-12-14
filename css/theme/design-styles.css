@@ -986,7 +986,8 @@ html body #tab-chronicle.tab-view > .quest-banner h2 {
   font-weight:800!important;
 }
 html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy p.story-narrative {
-  white-space:normal;
+  /* Keep the paragraph breaks preserved by cleanStoryNarrative(). */
+  white-space:pre-line;
   margin:0 0 1.05em!important;
 }
 html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy p.story-narrative:last-child {
