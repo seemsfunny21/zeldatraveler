@@ -46,10 +46,10 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   assert.match(css, /\.nl-root\{/);
   assert.match(css, /prefers-reduced-motion/);
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/new-look\.css\?v=20261214-battle-symmetry/);
-  assert.match(loader, /js\/interface\/new-look\.js\?v=20261214-battle-symmetry/);
+  assert.match(loader, /css\/components\/new-look\.css\?v=20261214-battle-fit/);
+  assert.match(loader, /js\/interface\/new-look\.js\?v=20261214-battle-fit/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261214-battle-symmetry'/);
+  assert.match(sw, /CACHE_VERSION = '20261214-battle-fit'/);
   assert.match(sw, /new-look\.css/);
   assert.match(sw, /new-look\.js/);
 });
@@ -66,7 +66,7 @@ test('new look battle horizontal in portrait: rotate90, symmetric margins, equal
   assert.ok(js.indexOf('data-nl-battle-hearts') > js.indexOf('alt="Link"'), 'hearts under Link like mockup');
   assert.ok(js.indexOf('nl-battle-items') > js.indexOf('alt="Link"'), 'battle items below Link');
   assert.match(css, /@media \(orientation:landscape\)\{[\s\S]*?\.nl-battle-sheet/);
-  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.nl-sheet-card\.nl-battle-sheet\{position:absolute;left:50%;top:50%;box-sizing:border-box;width:calc\(100dvh - 16px\);height:calc\(100dvw - 16px\);[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)/);
+  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.nl-sheet-card\.nl-battle-sheet\{position:fixed;left:50%;top:50%;box-sizing:border-box;width:calc\(100dvh - 16px\);height:calc\(100dvw - 16px\);[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)/);
   assert.match(css, /\.nl-battle-sheet \.nl-battle-landscape\{flex:1 1 auto;min-height:0;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:8px/);
   assert.match(css, /\.nl-battle-landscape\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.15fr\) minmax\(0,\.85fr\)/);
   assert.match(css, /\.nl-battle-landscape\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.2fr\) minmax\(0,\.95fr\)/);

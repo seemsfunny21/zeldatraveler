@@ -29,7 +29,9 @@
   stage.className = 'admin-popup-stage';
   overlay.appendChild(closeBtn);
   overlay.appendChild(stage);
-  panel.appendChild(overlay);
+  /* Overlay στο body: μέσα στο panel, ancestor με filter/transform έκανε το
+     position:fixed σχετικό με το container Ρυθμίσεων και η μάχη κοβόταν. */
+  document.body.appendChild(overlay);
   var openWindow = null;
   var placeholder = null;
   var resultHome = result ? result.parentNode : null;
