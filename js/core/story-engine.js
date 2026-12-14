@@ -496,6 +496,20 @@
     return Math.max(rules.minimum_probability||10,Math.min(rules.maximum_probability||95,Math.round(chance)));
   }
 
+  // Only battle-usable items Link actually owns right now, with live quantities.
+  function ownedBattleItemChips(boss){
+    const chips=(boss?.helpful_items||[]).filter(item=>hasUnlockedItem(item.id)).map(item=>item.name);
+    const add=(label,ok)=>{if(ok&&!chips.includes(label))chips.push(label);};
+    add(hasUnlockedItem("Magical Boomerang")?"Magical Boomerang":"Boomerang",hasUnlockedItem("Boomerang")||hasUnlockedItem("Magical Boomerang"));
+    add("Βόμβες ×"+Number(battleState.bombs||0),Number(battleState.bombs||0)>0);
+    add("Βέλη ×"+Number(battleState.arrows||0),hasUnlockedItem("Bow")&&Number(battleState.arrows||0)>0);
+    add("Μελισσάκι ×"+Number(battleState.bees||0),Number(battleState.bees||0)>0);
+    add("Golden Bee ×"+Number(battleState.goldenBees||0),Number(battleState.goldenBees||0)>0);
+    ["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].forEach(item=>add(item+" · μαγεία "+Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100),hasUnlockedItem(item)));
+    add("🧚 Fairy ×"+Number(battleState.fairies||0),Number(battleState.fairies||0)>0);
+    return chips;
+  }
+
   function renderBossPanel(){
     const panel=document.getElementById("bossPanel");
     if(!QUESTS.length || !BATTLE_DATA.bosses.length){panel.hidden=true;return;}
@@ -545,7 +559,8 @@
     document.getElementById("bossItemSummary").textContent=(boss.helpful_items||[]).filter(i=>hasUnlockedItem(i.id)).length+" / "+(boss.helpful_items||[]).length;
     const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
     const chance=calculateBossProbability(boss,useFairy);
-    ["bossFairyItemBtn","bossPopupFairyBtn"].forEach(id=>{const b=document.getElementById(id);if(b){b.disabled=battleState.fairies<1;b.hidden=battleState.fairies<1;b.classList.toggle("is-selected",useFairy);b.setAttribute("aria-pressed",String(useFairy));}});
+    ["bossFairyItemBtn","bossPopupFairyBtn"].forEach(id=>{const b=document.getElementById(id);if(b){b.disabled=battleState.fairies<1;b.hidden=battleState.fairies<1;b.classList.toggle("is-selected",useFairy);b.setAttribute("aria-pressed",String(useFairy));const s=b.querySelector("small");if(s)s.textContent="×"+Number(battleState.fairies||0)+" · +5% νίκη · καταναλώνεται";}});
+    const panelChips=document.getElementById("bossBattleItemChips");if(panelChips)panelChips.innerHTML=ownedBattleItemChips(boss).map(name=>'<span class="battle-item-chip">'+escapeHtml(name)+'</span>').join("")||'<span class="battle-item-chip">Βασικός εξοπλισμός</span>';
     const popupChanceEl=document.getElementById("bossPopupChance");if(popupChanceEl&&document.getElementById("bossEncounterPopup")?.open)popupChanceEl.textContent=chance+"%";
     document.getElementById("bossProbability").textContent=chance+"%";
     document.getElementById("bossProbabilityFill").style.width=chance+"%";
@@ -574,21 +589,28 @@
     // Boss encounter pop-up (style01 boss card): shown once per boss per
     // session when the fight is ready; closing keeps all progress.
     const popup=document.getElementById("bossEncounterPopup");
-    if(popup&&canFight&&popup.dataset.shownFor!==boss.id&&!popup.open){
-      popup.dataset.shownFor=boss.id;
+    if(popup&&canFight){
+      // Refresh hearts/items/quantities on every render, not only first open,
+      // so the popup always shows what Link has at that moment.
       document.getElementById("bossPopupTitle").textContent="ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ · "+boss.name;
-      const pimg=document.getElementById("bossPopupImage");
-      pimg.alt=boss.name;pimg.onerror=()=>{pimg.hidden=true;};pimg.hidden=false;
-      pimg.src=boss.image.replace("../","./");
+      if(popup.dataset.bossId!==boss.id){
+        popup.dataset.bossId=boss.id;
+        const pimg=document.getElementById("bossPopupImage");
+        pimg.alt=boss.name;pimg.onerror=()=>{pimg.hidden=true;};pimg.hidden=false;
+        pimg.src=boss.image.replace("../","./");
+      }
       document.getElementById("bossPopupName").textContent=boss.name;
       document.getElementById("bossPopupChance").textContent=chance+"%";
       const bh=document.getElementById("bossPopupHearts");const bcur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const bmax=Math.max(bcur,Math.min(20,Number(battleState.maxHearts)||bcur));bh.innerHTML='<span class="heart-full">♥</span>'.repeat(bcur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,bmax-bcur));
-      const chips=document.getElementById("bossPopupItemChips");if(chips)chips.innerHTML=(boss.helpful_items||[]).filter(item=>hasUnlockedItem(item.id)).map(item=>'<span class="battle-item-chip">'+item.name+'</span>').join("")+(battleState.fairies>0?'<span class="battle-item-chip">🧚 Fairy ×'+battleState.fairies+'</span>':"");
+      const chips=document.getElementById("bossPopupItemChips");if(chips)chips.innerHTML=ownedBattleItemChips(boss).map(name=>'<span class="battle-item-chip">'+escapeHtml(name)+'</span>').join("");
       document.getElementById("bossPopupFairies").textContent=battleState.fairies;
       document.getElementById("bossPopupRupees").textContent="🪙 "+Number(battleState.rupees||0);
-      document.getElementById("bossPopupItems").textContent=(boss.helpful_items||[]).filter(item=>hasUnlockedItem(item.id)).map(item=>item.name).join(" · ")||"Βασικός εξοπλισμός";
+      document.getElementById("bossPopupItems").textContent=ownedBattleItemChips(boss).join(" · ")||"Βασικός εξοπλισμός";
       document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Επίθεση τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
-      try{popup.showModal();}catch(e){}
+      if(popup.dataset.shownFor!==boss.id&&!popup.open){
+        popup.dataset.shownFor=boss.id;
+        try{popup.showModal();}catch(e){}
+      }
     }
     document.getElementById("bossFairyMinus").disabled=true;
     document.getElementById("bossFairyPlus").disabled=true;

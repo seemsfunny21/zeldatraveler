@@ -129,6 +129,16 @@
     const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
     el.travelMagicBtn.disabled=!magicAvailable||Number(battleState.magicPower||0)<magicCost();
     if(el.travelFairyBtn)el.travelFairyBtn.disabled=Number(battleState.fairies||0)<1||Number(battleState.hearts||0)>=Number(battleState.maxHearts||0)||!!pending.resolved;
+    // Quantities always reflect what Link actually carries right now.
+    const setBtn=(btn,name,small)=>{if(!btn)return;const n=btn.querySelector("span"),s=btn.querySelector("small");if(n&&name)n.textContent=name;if(s)s.textContent=small;};
+    const magicWeapons=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].filter(item=>unlockedItemNames.has(item));
+    setBtn(el.travelBoomerangBtn,unlockedItemNames.has("Magical Boomerang")?"MAGICAL BOOMERANG":"BOOMERANG",(unlockedItemNames.has("Magical Boomerang")?"+15%":"+10%")+" νίκη · δεν καταναλώνεται");
+    setBtn(el.travelBombBtn,"ΒΟΜΒΑ","×"+Number(battleState.bombs||0)+" · +20% νίκη · καταναλώνεται");
+    setBtn(el.travelArrowBtn,"ΤΟΞΟ","Βέλη ×"+Number(battleState.arrows||0)+" · +15% νίκη");
+    setBtn(el.travelBeeBtn,"ΜΕΛΙΣΣΑΚΙ","×"+Number(battleState.bees||0)+" · +20% νίκη · καταναλώνεται");
+    setBtn(el.travelGoldenBeeBtn,"GOLDEN BEE","×"+Number(battleState.goldenBees||0)+" · Σίγουρη νίκη · καταναλώνεται");
+    setBtn(el.travelMagicBtn,magicWeapons[0]?magicWeapons[0].toUpperCase():"ΜΑΓΙΚΟ ΟΠΛΟ","Μαγεία "+Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100)+" · +25% νίκη");
+    setBtn(el.travelFairyBtn,"FAIRY","×"+Number(battleState.fairies||0)+" · Γεμίζει καρδιές · καταναλώνεται");
     [el.travelBoomerangBtn,el.travelBombBtn,el.travelArrowBtn,el.travelBeeBtn,el.travelGoldenBeeBtn,el.travelMagicBtn,el.travelFairyBtn].forEach(btn=>{if(btn)btn.hidden=btn.disabled;});
     el.travelFightBtn.disabled=!!pending.resolved;
     el.travelRetreatBtn.disabled=!!pending.resolved;
