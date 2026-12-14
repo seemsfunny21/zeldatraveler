@@ -74,13 +74,13 @@ try {
   assert.equal(darkPath.status, 'available', 'dark path waits for the player');
   assert.equal(darkPath.bottlesAfterSync, darkPath.bottlesBefore, 'no silent bottle from backfill');
   await clickTab('map');
-  const enterBtn = page.locator('#darkPathEnterBtn');
+  const enterBtn = page.locator('[data-dark-path-enter]');
   assert.equal(await enterBtn.isVisible(), true, 'dark path entry button is visible');
   await enterBtn.click();
   const darkResult = await page.evaluate(() => ({
     status: window.ZeldaDailyBonus.getState()[zeldaLocalDate()].darkPathStatus,
     bottles: battleState.bottles,
-    result: document.getElementById('darkPathResult').textContent
+    result: document.getElementById('dailyRewardText')?.textContent || window.ZeldaDailyBonus.getState()[zeldaLocalDate()].darkPathResult
   }));
   assert.equal(darkResult.status, 'resolved');
   assert.equal(darkResult.bottles, darkPath.bottlesBefore, 'dark path never grants a canonical Bottle');
