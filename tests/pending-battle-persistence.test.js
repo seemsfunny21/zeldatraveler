@@ -85,3 +85,8 @@ test('player cloud recovery restores battle hearts and inventory with the pendin
  assert.match(state,/mergedState\.battleState=localGameSnapshot\.battleState/);
  assert.match(state,/worldTravelState:localTravel,battleState:localConflictState\.battleState/);
 });
+
+test('cloud conflict recovery never imports a different player local battle',()=>{
+ assert.match(state,/localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)===activePlayerId/);
+ assert.match(state,/const localIsUnsynced=localBelongsToPlayer&&localStateVersion>/);
+});
