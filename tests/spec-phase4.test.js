@@ -13,13 +13,13 @@ test('SPEC §16.4 offline: service worker precaches the full shell under the uni
   const html = read('index.html');
   const cacheVersion = sw.match(/CACHE_VERSION = '([^']+)'/);
   assert.ok(cacheVersion);
-  assert.match(cacheVersion[1], /^20261215-login-required\\d+$/);
-  const htmlVersions = [...html.matchAll(/\\?v=([^\"']+)/g)].map(m => m[1]);
-  assert.ok(htmlVersions.length >= refs.length);
-  assert.ok(htmlVersions.every(version => version === cacheVersion[1]));
+  assert.match(cacheVersion[1], /^20261215-login-required[0-9]+$/);
   assert.match(sw, /zelda-traveler-/);
   // Every css/js asset referenced by index.html is in the precache list.
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"?]+)/g)].map(m => m[1]);
+  const htmlVersions = [...html.matchAll(/\?v=([^"']+)/g)].map(m => m[1]);
+  assert.ok(htmlVersions.length >= refs.length);
+  assert.ok(htmlVersions.every(version => version === cacheVersion[1]));
   assert.ok(refs.length >= 21);
   for (const ref of refs) {
     const versionedWithShell = sw.includes("'" + ref + "' + V");
