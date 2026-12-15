@@ -97,6 +97,8 @@
   }
   window.showZeldaAuthGate=showZeldaAuthGate;
   window.hideZeldaAuthGate=hideZeldaAuthGate;
+  // Cover the game before the remaining scripts initialize or any control can be used.
+  showZeldaAuthGate("Έλεγχος λογαριασμού Zelda...");
 
   window.askZeldaConfirm=function(message){
     return new Promise(resolve=>{
