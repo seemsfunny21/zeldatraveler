@@ -21,6 +21,24 @@ import { chromium } from 'playwright';
 const route = process.env.ROUTE || 'first';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+async function mockGuestCloud(page){
+ let state=null,version=0;
+ await page.route("**/functions/v1/zelda-account",async route=>{
+  const request=route.request();let body={};
+  try{body=request.postDataJSON()||{};}catch(_){}
+  if(body.action==="zeldaGuestGetGameState"){
+   await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({ok:true,state,version,updatedAt:null})});return;
+  }
+  if(body.action==="zeldaGuestSaveGameState"){
+   const expected=Math.max(0,Number(body.expectedVersion)||0);
+   if(expected!==version){await route.fulfill({status:409,contentType:"application/json",body:JSON.stringify({error:"version conflict",state,version})});return;}
+   state=body.state;version++;
+   await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({ok:true,version})});return;
+  }
+  await route.continue();
+ });
+}
+
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
   const target = path.resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
@@ -34,6 +52,7 @@ try {
   await new Promise(resolve => server.listen(Number(process.env.PORT || 4174), '127.0.0.1', resolve));
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await mockGuestCloud(page);
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('http://127.0.0.1:' + (process.env.PORT || 4174) + '/', { waitUntil: 'domcontentloaded' });
