@@ -165,8 +165,9 @@ try {
         await bombsCard.click();
         const buyBombs = page.locator('[data-buy-ware="bombs_10"]:visible:not(:disabled)').first();
         await buyBombs.waitFor({state:'visible',timeout:5000});
+        page.once('dialog', dialog => dialog.accept());
         await buyBombs.click();
-        const bombsOwned = await page.evaluate(() => unlockedItemNames.has('Bombs'));
+        const bombsOwned = await page.evaluate(() => unlockedItemNames.has('Bombs') && battleState.bombs >= 10);
         assert.equal(bombsOwned,true,'buying bombs unlocks the Ice Rod side quest prerequisite');
         await page.evaluate(() => window.ZeldaShops?.closeShop());
         await clickTab('chronicle');
@@ -181,6 +182,7 @@ try {
         await superBombCard.click();
         const buySuper = page.locator('[data-buy-ware="super_bomb"]:visible:not(:disabled)').first();
         await buySuper.waitFor({state:'visible',timeout:5000});
+        page.once('dialog', dialog => dialog.accept());
         await buySuper.click();
         const superBombOwned = await page.evaluate(() => unlockedItemNames.has('Super Bomb'));
         assert.equal(superBombOwned,true,'buying the Super Bomb unlocks the final optional quest');
