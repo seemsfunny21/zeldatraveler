@@ -675,8 +675,11 @@
     const localGameSnapshot = captureZeldaGameState(false);
     const localTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt")) || 0;
     const cloudSyncedTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt")) || 0;
+    const localStateVersion = Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1")) || localTravelVersion || 0;
+    const cloudSyncedStateVersion = Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1")) || 0;
     const activePlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "";
     const localBelongsToPlayer = !!activePlayerId && localStorage.getItem("zeldaTravelerCloudPlayerIdV1") === activePlayerId;
+    const localHasUnsyncedState = localBelongsToPlayer && localStateVersion > cloudSyncedStateVersion;
     const remote = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
     if (remote.state) {
       zeldaCloudVersion = Number(remote.version) || 0;
@@ -685,7 +688,24 @@
         ? remote.state.worldTravelState : {};
       const localHasUnsentEncounter = localBelongsToPlayer && !!localTravelSnapshot.pendingEncounter && !remoteTravel.pendingEncounter;
       const localTravelIsNewer = localBelongsToPlayer && localTravelVersion > cloudSyncedTravelVersion;
-      if (localHasUnsentEncounter || localTravelIsNewer) {
+      if(localHasUnsyncedState){
+        // Reopening this same account must never replace a newer offline local
+        // snapshot with an older cloud copy. Keep both versions recoverable.
+        try{
+          localStorage.setItem("zeldaTravelerConflictBackupV1",JSON.stringify({
+            capturedAt:new Date().toISOString(),playerId:activePlayerId,
+            remoteVersion:zeldaCloudVersion,state:localGameSnapshot
+          }));
+          localStorage.setItem("zeldaTravelerRemoteConflictBackupV1",JSON.stringify({
+            capturedAt:new Date().toISOString(),playerId:activePlayerId,
+            version:zeldaCloudVersion,state:remote.state
+          }));
+        }catch(_){}
+        const recoveryButton=document.getElementById("zeldaRestoreConflictBtn");
+        if(recoveryButton)recoveryButton.hidden=false;
+        const status=document.getElementById("zeldaAccountStatus");
+        if(status)status.textContent="Υπάρχουν αλλαγές αυτής της συσκευής που δεν είχαν συγχρονιστεί. Διατηρήθηκαν και οι δύο εκδοχές· επίλεξε ανάκτηση από τις ρυθμίσεις λογαριασμού.";
+      } else if (localHasUnsentEncounter || localTravelIsNewer) {
         const mergedState={...remote.state,worldTravelState:localTravelSnapshot};
         if(localTravelSnapshot.pendingEncounter||remoteTravel.pendingEncounter)mergedState.battleState=localGameSnapshot.battleState;
         writeZeldaGameState(mergedState);
@@ -707,7 +727,11 @@
       let guest = null;
       guest = readStoredJson(ZELDA_GUEST_STATE_KEY,null);
       let initial;
-      if(preserveGuestProgress&&guest&&!localStorage.getItem("zeldaTravelerCloudPlayerIdV1")){
+      if(localBelongsToPlayer&&localStateVersion>0){
+        // A missing cloud row must not erase a previously saved local copy
+        // from this same account; recreate the row from that snapshot.
+        initial=localGameSnapshot;
+      } else if(preserveGuestProgress&&guest&&!localStorage.getItem("zeldaTravelerCloudPlayerIdV1")){
         initial=guest;
       }else{
         latestZeldaActivityRows=[];
