@@ -79,3 +79,9 @@ test('resolved battle cannot be continued until the cloud save is confirmed',()=
  assert.match(travel,/if\(retrySaved!==true\)/);
  assert.match(travel,/textContent=pending\.cloudSyncPending\?"ΕΠΑΝΑΛΗΨΗ ΑΠΟΘΗΚΕΥΣΗΣ":"ΣΥΝΕΧΕΙΑ"/);
 });
+
+test('player cloud recovery restores battle hearts and inventory with the pending encounter',()=>{
+ assert.match(gs,/const localGameSnapshot = captureZeldaGameState\(false\)/);
+ assert.match(gs,/mergedState\.battleState=localGameSnapshot\.battleState/);
+ assert.match(gs,/worldTravelState:localTravel,battleState:localConflictState\.battleState/);
+});
