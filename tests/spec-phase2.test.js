@@ -196,7 +196,7 @@ test('Phase 2 cache-busting is unified for WebView delivery', () => {
   const index = read('index.html');
   const versions = [...index.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
-  assert.deepEqual([...new Set(versions)], ['20261214-logo-sound']);
+  assert.deepEqual([...new Set(versions)], ['20261215-settings-symmetry2']);
 });
 
 test('recent days that did not pass the main mission help the bonus quest up to 2,000', () => {
