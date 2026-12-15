@@ -70,3 +70,11 @@ test('paired Activity APK uses the same player cloud state as the browser accoun
  assert.match(state,/deviceLinked\?\"zeldaDeviceSaveGameState\"/);
  assert.match(state,/deviceLinked\?\"zeldaDeviceGetGameState\"/);
 });
+
+test('resolved battle cannot be continued until the cloud save is confirmed',()=>{
+ assert.match(travel,/enemy\.cloudSyncPending=true/);
+ assert.match(travel,/const saved=await resolveEncounterInner\(action,enemy\)/);
+ assert.match(travel,/const cleared=await persist\(\)/);
+ assert.match(travel,/if\(retrySaved!==true\)/);
+ assert.match(travel,/textContent=pending\.cloudSyncPending\?"ΕΠΑΝΑΛΗΨΗ ΑΠΟΘΗΚΕΥΣΗΣ":"ΣΥΝΕΧΕΙΑ"/);
+});
