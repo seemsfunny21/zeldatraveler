@@ -81,12 +81,12 @@ test('cloud sync conflicts preserve this device state and expose explicit recove
   const account = read('js/account/account-sync.js');
   const html = read('index.html');
   assert.match(game, /zeldaTravelerConflictBackupV1/);
-  assert.match(game, /const localConflictState = captureZeldaGameState\(false\)/);
+  assert.match(game, /const localConflictState\\s*=\\s*captureZeldaGameState\\(false\\)/);
   assert.match(game, /writeZeldaGameState\(latest\.state\)/);
   assert.match(game, /async function restoreZeldaConflictSnapshot\(\)/);
   assert.match(game, /zeldaTravelerCloudBeforeConflictRestoreV1/);
-  assert.match(game, /backup\.playerId !== activePlayerId/);
-  assert.match(game, /playerId: localStorage\.getItem\("zeldaTravelerActivePlayerId"\)/);
+  assert.match(game, /backup\.playerId\\s*!==\\s*activePlayerId/);
+  assert.match(game, /playerId:\\s*localStorage\.getItem\("zeldaTravelerActivePlayerId"\)/);
   assert.match(account, /backup\.playerId!==String\(player\.id\)/);
   assert.match(account, /zeldaRestoreConflictBtn/);
   assert.match(html, /id="zeldaRestoreConflictBtn" hidden/);
@@ -1925,7 +1925,7 @@ test('Ice Lake Side Quest does not promise an unconfigured reward and keeps the 
   const heart=findById(data,'heart_13');
   assert.match(story,/Ερεύνησε τις παγωμένες όχθες του νησιού πριν από την είσοδο στο παλάτι \(Side Quest\)/);
   assert.doesNotMatch(story,/Ερεύνησε τις παγωμένες όχθες του νησιού για κρυμμένες ρουπίες ή αντικείμενα/);
-  assert.match(engine,/"11\.1:2":\{location:"Ice Lake",rewards:\["Rupees 50"\]\}/);
+  assert.match(engine,/"11\.1:1":\{location:"Ice Lake",rewards:\["Rupees 50"\]\}/);
   assert.equal(heart.reward,'Piece of Heart');
   assert.deepEqual(heart.requires_items,['Magic Mirror']);
 });
