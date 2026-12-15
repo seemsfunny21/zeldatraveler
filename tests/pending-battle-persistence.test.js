@@ -9,7 +9,9 @@ test('pending travel battle cannot be dismissed before a player decision',()=>{
  assert.match(html,/id="travelEncounterCloseBtn"/);
  assert.match(travel,/travelEncounterCard\.addEventListener\("cancel",event=>\{event\.preventDefault\(\);\}\)/);
  assert.match(travel,/if\(pending&&!card\.open&&typeof card\.showModal==="function"\)/);
- assert.match(travel,/card\.dataset\.dismissed=pending\?"false":"true"/);\n assert.match(travel,/encounterCloseBtn\.addEventListener\("click",event=>\{event\.preventDefault\(\);/);\n assert.match(travel,/Η αναμέτρηση παραμένει ανοιχτή/);
+ assert.match(travel,/card\.dataset\.dismissed=pending\?"false":"true"/);
+ assert.match(travel,/encounterCloseBtn\.addEventListener\("click",event=>\{event\.preventDefault\(\);/);
+ assert.match(travel,/Η αναμέτρηση παραμένει ανοιχτή/);
 });
 
 test('pending battle and selected battle items survive save/restore',()=>{
