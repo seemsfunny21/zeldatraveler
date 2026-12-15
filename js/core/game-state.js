@@ -671,7 +671,7 @@
     },650);
   }
   function queueGameStateSave(immediate=false) {
-    if(applyingZeldaCloudState||(!isZeldaLoggedIn()&&zeldaGuestRestorePending))return;
+    if(applyingZeldaCloudState||(!isZeldaLoggedIn()&&(zeldaGuestRestorePending||zeldaGuestCloudRestorePending)))return;
     localStorage.setItem("zeldaTravelerLocalUpdatedAtV1",String(Date.now()));
     if(!isZeldaLoggedIn())storeZeldaGuestProgress();
     if(immediate){
@@ -685,7 +685,7 @@
     if(isZeldaLoggedIn())return false;
     zeldaGuestCloudRestorePending=true;
     const token=window.getZeldaGuestCloudToken?.();
-    if(!token)return false;
+    if(!token){zeldaGuestCloudRestorePending=false;return false;}
     const localSnapshot=captureZeldaGameState(true);
     const localUpdatedAt=Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1"))||Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
     const cloudSyncedAt=Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0;
