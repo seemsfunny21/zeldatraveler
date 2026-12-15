@@ -57,6 +57,7 @@ try{
  page.on('dialog',dialog=>dialog.accept());
  await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
+ await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
  const welcome=page.locator('#welcomeDontShowAgain');
  if(await welcome.isVisible().catch(()=>false))await welcome.check();
  const guide=page.locator('.zt-first-visit-close');
