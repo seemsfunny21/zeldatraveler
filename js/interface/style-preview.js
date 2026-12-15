@@ -235,9 +235,9 @@
   document.body.appendChild(script);
   var nlLink = document.createElement('link');
   nlLink.rel = 'stylesheet';
-  nlLink.href = './css/components/new-look.css?v=20261214-logo-sound';
+  nlLink.href = './css/components/new-look.css?v=20261215-settings-symmetry2';
   document.head.appendChild(nlLink);
   var nlScript = document.createElement('script');
-  nlScript.src = './js/interface/new-look.js?v=20261214-logo-sound';
+  nlScript.src = './js/interface/new-look.js?v=20261215-settings-symmetry2';
   document.body.appendChild(nlScript);
 })();
