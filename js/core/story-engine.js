@@ -848,7 +848,7 @@
       "8.1:2":{location:"Great Swamp",rewards:["Rupees 50"]},
       "10.1:2":{location:"Village of Outcasts",rewards:["Rupees 50"]},
       "9.1:2":{location:"Skull Woods",rewards:["Rupees 50"]},
-      "11.1:2":{location:"Ice Lake",rewards:["Rupees 50"]},
+      "11.1:1":{location:"Ice Lake",rewards:["Rupees 50"]},
       "12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"],requires_missing_items:["Ether Medallion"],event_ids:["ether_medallion_obtained"],completes_checklist_ids:["medallion_ether"],rewards:["Ether Medallion"]},
       "13.1:2":{location:"Dark World",requires_event:"agahnim_first_defeated",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],completes_checklist_ids:["medallion_quake"],rewards:["Quake Medallion"]},
       "14.3:1":{location:"Dark World",requires_items:["Bow","Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],completes_checklist_ids:["upgrade_silver_arrows"],rewards:["Silver Arrows"]},
