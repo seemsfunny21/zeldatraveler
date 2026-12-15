@@ -428,7 +428,9 @@
     try{
       const data=await window.zeldaActivityRequest("zeldaPlayerMe",{},token);
       renderZeldaAccount(data.player);
-      await initializeZeldaCloudState();
+      // Retry the one-time legacy migration after a reload if the first
+      // account initialization was interrupted before the cloud save finished.
+      await initializeZeldaCloudState(true);
       window.hideZeldaAuthGate?.();
       return true;
     }catch(error){
