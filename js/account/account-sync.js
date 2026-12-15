@@ -303,7 +303,7 @@
   function renderZeldaAccount(player){
     const form=document.getElementById("zeldaAccountForm"),active=document.getElementById("zeldaAccountActive"),status=document.getElementById("zeldaAccountStatus");
     if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);localStorage.setItem("zeldaTravelerActivePlayerName",String(player.name||"Παίκτης"));form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+(player.name||"Παίκτης");status.textContent="Ο λογαριασμός σου είναι ενεργός. Η πρόοδος και τα βήματά σου συνδέονται με αυτόν τον λογαριασμό.";}
-    else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");localStorage.removeItem("zeldaTravelerActivePlayerName");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Η πρόοδός σου αποθηκεύεται στο cloud για αυτή την εγκατάσταση. Για κοινή πρόοδο σε άλλες συσκευές, κάνε εγγραφή ή σύνδεση.";}
+    else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");localStorage.removeItem("zeldaTravelerActivePlayerName");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Για να ξεκινήσεις ή να συνεχίσεις, συνδέσου ή δημιούργησε λογαριασμό. Η πρόοδός σου αποθηκεύεται στον λογαριασμό cloud.";}
     const recoveryButton=document.getElementById("zeldaRestoreConflictBtn");
     if(recoveryButton){
       let backup=null;
@@ -381,7 +381,7 @@
       renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
       await syncZeldaActivitySteps();
     }
-    catch(error){status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
+    catch(error){renderZeldaAccount(null);status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
   }
   window.zeldaAccountSubmit=zeldaAccountSubmit;
   const zeldaLoginButton=document.getElementById("zeldaLoginBtn");
