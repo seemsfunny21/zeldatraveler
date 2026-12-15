@@ -15,7 +15,10 @@ const server=http.createServer((req,res)=>{
 });
 let playerCloudState=null,playerCloudVersion=0;
 async function mockPlayerCloud(page){
- await page.addInitScript(()=>localStorage.setItem("zeldaTravelerPlayerTokenV1","a".repeat(64)));
+ await page.addInitScript(()=>{
+  localStorage.setItem("zeldaTravelerFreshStartAppliedV1","2026-12-14-account-system-v1");
+  localStorage.setItem("zeldaTravelerPlayerTokenV1","a".repeat(64));
+ });
  await page.route("**/functions/v1/zelda-account",async route=>{
   const request=route.request();let body={};
   try{body=request.postDataJSON()||{};}catch(_){}
