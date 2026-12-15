@@ -736,7 +736,7 @@ test('Silver Arrows remain optional until Ganon while Red Mail is gated by Ganon
  assert.equal(engine.includes('"14.3":["Red Mail","Silver Arrows","Golden Sword"]'),false);
  const book=read('story/a_link_to_the_past.txt');
  const section=bookSection(book,'14.3');
- assert.match(section,/χωρίς αυτά δεν θα μπορούσε να καταφέρει το τελικό χτύπημα/);
+ assert.match(section,/χωρίς αυτά δεν θα μπορούσε να καταφέρει το τελικό χτύπημα/i);
  assert.match(section,/προαιρετική αναβάθμιση/);
  assert.match(section,/Κόκκινο Χιτώνα/);
  assert.match(section,/Δεν μπορούσε όμως να το ανοίξει χωρίς το Μεγάλο Κλειδί/i);
