@@ -49,14 +49,10 @@ test('extra-step rewards auto-grant once with a window, no canonical item',()=>{
   assert.match(html,/id="dailyRewardDialog"/);
 });
 
-test('only map changed: other sections and ADMIN sample remain',()=>{
-  assert.match(html,/4 · ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
-  assert.match(html,/id="tab-chronicle"/);
-  assert.match(html,/id="tab-items"/);
-  assert.match(html,/id="tab-missions"/);
-  assert.match(html,/id="tab-settings"/);
+test('map polish preserves all other production sections without ADMIN sample UI',()=>{
+  for (const id of ['tab-chronicle','tab-items','tab-missions','tab-settings']) assert.match(html,new RegExp('id="' + id + '"'));
   assert.match(html,/20261215-settings-vertical3/);
-  assert.doesNotMatch(html,/20261213-menu-sample/);
+  assert.doesNotMatch(html,/data-admin-window="menu-sample"|ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
 });
 
 test('updates reach the phone: no HTTP-cache stale shell',()=>{
