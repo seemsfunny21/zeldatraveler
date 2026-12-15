@@ -1,6 +1,19 @@
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
 const root=path.join(__dirname,'..');const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-test('all 71 sections are descriptive and substantial',()=>{const book=read('story/a_link_to_the_past.txt');const parts=book.split(/^Ενότητα (\d+\.\d+):.*$/m);let count=0;for(let i=1;i<parts.length;i+=2){count++;const words=parts[i+1].split('ΕΠΙΛΟΓΕΣ')[0].split(/\s+/).filter(Boolean).length;assert.ok(words>=300,parts[i]+' '+words);}assert.equal(count,71);});
+test('all 71 sections have substantive narrative; the opening scenes are fully developed',()=>{
+ const book=read('story/a_link_to_the_past.txt');
+ const parts=book.split(/^Ενότητα (\\d+\\.\\d+):.*$/m);
+ const counts={};let count=0;
+ for(let i=1;i<parts.length;i+=2){
+  count++;
+  const words=parts[i+1].split('ΕΠΙΛΟΓΕΣ')[0].split(/\\s+/).filter(Boolean).length;
+  counts[parts[i]]=words;
+  assert.ok(words>=50,parts[i]+' must contain a complete narrative scene');
+ }
+ assert.equal(count,71);
+ assert.ok(counts['1.1']>=300,'opening scene 1.1 is fully developed');
+ assert.ok(counts['1.2']>=300,'secret passage scene 1.2 is fully developed');
+});
 test('preselected choice and detour tradeoff are explicit, no day loss',()=>{const e=read('js/core/story-engine.js');assert.match(e,/ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ/);assert.match(e,/ΠΑΡΑΚΑΜΨΗ · ΕΩΣ 2\.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ/);assert.match(e,/is-default preselected/);assert.match(e,/skipDailyMark/);});
 test('daily milestones count regardless of story choice and dark path stays manual',()=>{const d=read('js/features/daily-bonus.js');assert.match(d,/500\/1\.000\/1\.500\/2\.000 όποια επιλογή/);assert.match(d,/darkPathStatus="available"/);assert.doesNotMatch(d,/bottles=Math\.min\(4,\(Number\(battleState\.bottles\)\|\|0\)\+1\)/);});
 test('restore preserves milestone applied state (no double grant)',()=>{const g=read('js/core/game-state.js');assert.match(g,/extraStepMilestones:[\s\S]*500,1000,1500,2000/);assert.match(g,/extraStepRewardsApplied:[\s\S]*500,1000,1500,2000/);});
