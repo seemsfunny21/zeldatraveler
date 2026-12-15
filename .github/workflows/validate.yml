@@ -87,3 +87,9 @@ jobs:
           NODE
       - name: Run browser gameplay smoke test
         run: node tests/browser-smoke.mjs
+
+      - name: Run full campaign UI playthroughs (all choice routes)
+        run: |
+          ROUTE=first node tests/playthrough-ui.mjs
+          ROUTE=second node tests/playthrough-ui.mjs
+          ROUTE=alternate node tests/playthrough-ui.mjs
