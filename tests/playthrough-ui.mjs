@@ -65,6 +65,7 @@ try {
   await page.goto('http://127.0.0.1:' + (process.env.PORT || 4174) + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
   await page.waitForFunction(() => !document.body.classList.contains('zt-loading'), { timeout: 15000 });
+  await page.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false && localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'test-player', { timeout: 15000 });
 
 
   async function closeOverlays() {
@@ -172,6 +173,7 @@ try {
       assert.ok(saved.localUpdatedAt > 0 && saved.cloudSyncedAt > 0, 'progress has a confirmed cloud sync marker');
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => !!window.ZeldaWorldTravel && !document.body.classList.contains('zt-loading'), { timeout: 20000 });
+      await page.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false && localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'test-player', { timeout: 20000 });
       await page.waitForTimeout(3000);
       const after = await page.evaluate(() => ({ chapter: QUESTS[activeQuestIndex]?.chapter, sceneIndex: storySceneIndex, quests: QUESTS.length, completed: [...completedChapters], playerId: localStorage.getItem('zeldaTravelerCloudPlayerIdV1'), cloudSyncedAt: localStorage.getItem('zeldaTravelerCloudSyncedAtV1') }));
       if (after.chapter !== state.chapter) problems.push(`RELOAD lost chapter: ${state.chapter} -> ${after.chapter}`);
