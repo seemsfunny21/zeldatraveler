@@ -74,6 +74,12 @@
     const dialog=document.getElementById("ztSettingsAccountDialog");
     const status=document.getElementById("zeldaAccountStatus");
     if(status&&message)status.textContent=message;
+    // The gate always exposes login/register, even if a stale cached account
+    // panel was rendered before server verification completed.
+    const form=document.getElementById("zeldaAccountForm");
+    const active=document.getElementById("zeldaAccountActive");
+    if(form)form.hidden=false;
+    if(active)active.hidden=true;
     if(!dialog)return;
     // The account dialog normally lives inside the inactive Settings tab.
     // Move it to body while it is the mandatory entry gate so hidden tab
