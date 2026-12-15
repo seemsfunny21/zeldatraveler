@@ -560,7 +560,9 @@
       const sections=chapterUnlocked?bookScenes.map((scene,sectionIndex)=>{
         const done=completedMissionSteps.has(scene.id);
         const isCurrent=index===activeQuestIndex&&activeScene?.id===scene.id;
-        const sectionUnlocked=chapterUnlocked;
+        // Only completed sections and the currently active section are readable.
+        // Future sections stay locked until advanceStoryScene unlocks them on a later day.
+        const sectionUnlocked=done||isCurrent;
         if(!sectionUnlocked){
           return '<div class="mission-section is-locked" aria-disabled="true"><div class="mission-section-locked"><span>🔒</span><strong>ΕΝΟΤΗΤΑ '+String(sectionIndex+1).padStart(2,"0")+' · ΚΛΕΙΔΩΜΕΝΗ</strong><small>Ολοκλήρωσε την προηγούμενη αποστολή για να αποκαλυφθεί.</small></div></div>';
         }
