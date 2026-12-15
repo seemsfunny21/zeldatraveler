@@ -1,3 +1,17 @@
+  // Safely emphasize canonical character, place and artifact names in Chronicle prose.
+  // Escape narrative text before adding the controlled highlight spans.
+  function renderStoryEmphasis(value){
+    const escaped=String(value||"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const names=[
+      "Book of Mudora","Cane of Somaria","Cane of Byrna","Pegasus Boots","Master Sword","Golden Sword","Silver Arrows","Magic Mirror","Moon Pearl","Fire Rod","Ice Rod","Hookshot","Quake Medallion","Ether Medallion","Bombos Medallion",
+      "Hyrule Castle","Ganon's Tower","Pyramid of Power","Palace of Darkness","Ice Palace","Misery Mire","Turtle Rock","Skull Woods","Eastern Palace","Desert Palace","Dark World","Light World","Lost Woods","Death Mountain","Lake Hylia","Kakariko Village","Zora's Domain",
+      "Triforce","Agahnim","Ganon","Zelda","Link","Hyrule",
+      "Βιβλίο του Μούντορα","Μαγικό Καθρέφτη","Μαγικός Καθρέφτης","Ασημένια Βέλη","Χρυσό Σπαθί","Πύρινη Ράβδος","Παγωμένη Ράβδος","Μαγικό Σφυρί","Γάντζος","Μαργαριτάρι του Φεγγαριού","Μενταγιόν Bombos","Μενταγιόν Ether","Μενταγιόν Quake","Τρίαινα της Δύναμης","Πύργος του Γκάνον","Παλάτι του Πάγου","Βάλτος της Δυστυχίας","Βράχος της Χελώνας","Δάσος των Κρανίων","Παλάτι του Σκότους","Κάστρο της Hyrule","Όρος του Θανάτου","Λίμνη Χαϊρούλ","Χωριό Κακαρίκο","Σκοτεινός Κόσμος","Φωτεινός Κόσμος","Χαϊρούλ","Ζέλντα","Γκάνον","Λινκ"
+    ];
+    const escapedNames=names.sort((a,b)=>b.length-a.length).map(name=>name.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&"));
+    const pattern=new RegExp("(?<![\\\\p{L}\\\\p{N}])("+escapedNames.join("|")+")(?![\\\\p{L}\\\\p{N}])","giu");
+    return escaped.replace(pattern,match=>'<span class="story-name-highlight">'+match+'</span>');
+  }
   // Half of the SPEC §5 side-quest budget (2,000 extra steps total) is the
   // journey to the location; the quest itself uses the remaining half.
   const SIDEQUEST_TRAVEL_STEPS=1000;
@@ -304,12 +318,12 @@
     const storySceneLocation=document.getElementById("storySceneLocation");
     if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
-    storyLine1.textContent=scene.story||scene.title||"";
+    storyLine1.innerHTML=renderStoryEmphasis(scene.story||scene.title||"");
     const previousScene=chapterScenes[storySceneIndex-1];
     const previousChoiceId=String(previousScene?storyChoiceSelections[previousScene.id]||"": "").split(":")[0];
     const choiceFollowupSourceMatches=!!previousScene&&previousScene.id===scene.choice_followup_source_id;
     const choiceFollowup=choiceFollowupSourceMatches?String(scene.choice_followups?.[previousChoiceId]||""):"";
-    storyLine2.textContent=choiceFollowup;
+    storyLine2.innerHTML=renderStoryEmphasis(choiceFollowup);
     storyLine2.hidden=!choiceFollowup;
     const objectivePanel=document.getElementById("storyObjectivePanel");
     if(objectivePanel) objectivePanel.hidden=true;
