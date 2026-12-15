@@ -54,7 +54,7 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   assert.ok(cacheVersion);
   assert.ok(loader.includes('css/components/new-look.css?v=' + cacheVersion[1]));
   assert.ok(loader.includes('js/interface/new-look.js?v=' + cacheVersion[1]));
-  assert.match(cacheVersion[1], /^20261215-login-required\\d+$/);
+  assert.match(cacheVersion[1], /^20261215-login-required[0-9]+$/);
   assert.match(sw, /new-look\.css/);
   assert.match(sw, /new-look\.js/);
 });
