@@ -55,7 +55,7 @@ test('world travel battle changes request an immediate cloud save',()=>{
 });
 
 test('guest cloud autosave cannot run before the first local restore finishes',()=>{
- assert.match(state,/if\(!loggedIn&&zeldaGuestRestorePending\)return false/);
- assert.match(state,/function scheduleZeldaCloudSave\(\)\s*\{\s*if\(applyingZeldaCloudState\|\|\(!isZeldaLoggedIn\(\)&&zeldaGuestRestorePending\)\)return/);
- assert.match(state,/function queueGameStateSave\(immediate=false\)\s*\{\s*if\(applyingZeldaCloudState\|\|\(!isZeldaLoggedIn\(\)&&zeldaGuestRestorePending\)\)return/);
+ assert.match(state,/if\(!loggedIn&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)return false/);
+ assert.match(state,/function scheduleZeldaCloudSave\(\)\s*\{\s*if\(applyingZeldaCloudState\|\|\(!isZeldaLoggedIn\(\)&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)\)return/);
+ assert.match(state,/function queueGameStateSave\(immediate=false\)\s*\{\s*if\(applyingZeldaCloudState\|\|\(!isZeldaLoggedIn\(\)&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)\)return/);
 });
