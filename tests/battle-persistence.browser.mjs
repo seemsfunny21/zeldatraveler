@@ -92,7 +92,7 @@ try{
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:5000});
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter===null,'battle completion uploaded before leaving the encounter');
  assert.deepEqual(pageErrors,[],'no uncaught browser errors during encounter lifecycle');
- console.log('BATTLE PERSISTENCE BROWSER TEST OK: spawn, item selection, close, Escape, reload, restore, retreat, continue');
+ console.log('BATTLE PERSISTENCE BROWSER TEST OK: spawn, item selection, close, Escape, cloud restore, attack, continue');
 }finally{
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
