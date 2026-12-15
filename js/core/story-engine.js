@@ -828,7 +828,7 @@
       "2.4":["Big Key","Bow"],"2.5":["Pendant of Courage","Heart Container","Rupees 100"],
       "3.1":["Book of Mudora"],"3.4":["Big Key","Power Glove"],"3.5":["Pendant of Power","Heart Container","Rupees 100"],
       "4.4":["Big Key","Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container","Rupees 100"],
-      "5.3":["Master Sword"],"5.5":["Dark World unlocked"],"6.5":["Dark World unlocked"],
+      "5.3":["Master Sword","Bombos Medallion","Ether Medallion"],"5.5":["Dark World unlocked"],"6.5":["Dark World unlocked"],
       "7.4":["Big Key","Magic Hammer"],"7.5":["Crystal 1","Heart Container","Rupees 100"],"8.4":["Big Key","Hookshot"],"8.5":["Crystal 2","Heart Container","Rupees 100"],
       "9.4":["Big Key","Fire Rod"],"9.5":["Crystal 3","Heart Container","Rupees 100"],"10.4":["Big Key","Titan's Mitt"],"10.5":["Crystal 4","Heart Container","Rupees 100"],
       "11.4":["Ice Palace Big Key","Blue Mail"],"11.5":["Crystal 5","Heart Container","Rupees 100"],"12.4":["Big Key","Cane of Somaria"],"12.5":["Crystal 6","Heart Container","Rupees 100"],
@@ -836,20 +836,20 @@
     };
     const sideQuestDefinitions={
       "1.2:2":{location:"Hyrule Castle",rewards:["Rupees 50"]},
-      "1.6:2":{location:"Kakariko Village",rewards:["Fairy"]},
+      "1.6:2":{location:"Hyrule Castle",rewards:["Fairy"]},
       "2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]},
       "2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]},
       "3.1:2":{location:"Desert of Mystery",rewards:["Rupees 50"]},
-      "3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
+      "3.5:2":{location:"Desert Palace",requires_items:["Bottle"],rewards:["Fairy"]},
       "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Magic Mirror"]},
       "7.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]},
-      "5.4:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
+      "5.4:2":{location:"Sanctuary",requires_items:["Bottle"],rewards:["Fairy"]},
       "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:["Rupees 50"]},
       "8.1:2":{location:"Great Swamp",rewards:["Rupees 50"]},
       "10.1:2":{location:"Village of Outcasts",rewards:["Rupees 50"]},
       "9.1:2":{location:"Skull Woods",rewards:["Rupees 50"]},
       "11.1:2":{location:"Ice Lake",rewards:["Rupees 50"]},
-      "12.1:2":{location:"Death Mountain",requires_items:["Book of Mudora","Master Sword"],requires_missing_items:["Ether Medallion"],event_ids:["ether_medallion_obtained"],completes_checklist_ids:["medallion_ether"],rewards:["Ether Medallion"]},
+      "12.1:2":{location:"Great Swamp",rewards:["Rupees 50"]},
       "13.1:2":{location:"Dark World",requires_event:"agahnim_first_defeated",requires_missing_items:["Quake Medallion"],event_ids:["quake_medallion_obtained"],completes_checklist_ids:["medallion_quake"],rewards:["Quake Medallion"]},
       "14.3:1":{location:"Dark World",requires_items:["Bow","Super Bomb"],requires_event:"super_bomb_delivered",requires_missing_items:["Silver Arrows"],completes_checklist_ids:["upgrade_silver_arrows"],rewards:["Silver Arrows"]},
       "14.3:2":{location:"Pyramid Shop",requires_items:["Tempered Sword"],requires_event:"super_bomb_delivered",requires_missing_items:["Golden Sword"],completes_checklist_ids:["upgrade_sword_golden"],rewards:["Golden Sword"]}
@@ -995,6 +995,7 @@
         }
         if(bossIds.length){scene.boss_ids=bossIds;scene.boss_id=bossIds[0];}
         if(sectionNumber==="3.1")scene.event_ids=[...new Set([...(scene.event_ids||[]),"book_of_mudora_used"])];
+        if(sectionNumber==="5.3")scene.event_ids=[...new Set([...(scene.event_ids||[]),"ether_medallion_obtained"])];
         if(rewardsBySection[sectionNumber])scene.rewards=rewardsBySection[sectionNumber];
         scene.image_file="images/scenes/chapter-"+String(chapter).padStart(2,"0")+"/section-"+String(index+1).padStart(2,"0")+".svg";
         return scene;
