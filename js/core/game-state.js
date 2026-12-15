@@ -395,42 +395,17 @@
   }
   window.addEventListener("zelda:reminder-state-changed", () => { if (!applyingZeldaCloudState) queueGameStateSave(); });
 
-  function storeZeldaGuestProgress() {
-    // One-time migration snapshot only. Guest play and guest autosave are disabled.
-    if (isZeldaLoggedIn() || applyingZeldaCloudState ||
-        localStorage.getItem("zeldaTravelerCloudPlayerIdV1")) return false;
-    const state = captureZeldaGameState(true);
-    localStorage.setItem(ZELDA_GUEST_STATE_KEY, JSON.stringify(state));
-    return true;
-  }
-  function restoreZeldaGuestProgress() {
-    zeldaGuestRestorePending = false;
-    let state = null;
-    state = readStoredJson(ZELDA_GUEST_STATE_KEY,null);
-    if (state) writeZeldaGameState(state);
-    else if (localStorage.getItem(ZELDA_GUEST_STATE_KEY) !== null) {
-      // Corrupt/wrong-type guest save (SPEC §3.6/§3.7): keep a raw backup
-      // copy once and fall back to the per-key local progress already in
-      // memory/localStorage instead of resetting and overwriting the save.
-      if (localStorage.getItem(ZELDA_GUEST_STATE_KEY + "CorruptBackupV1") === null) {
-        localStorage.setItem(ZELDA_GUEST_STATE_KEY + "CorruptBackupV1", localStorage.getItem(ZELDA_GUEST_STATE_KEY));
-      }
-    }
-    else {
-      activeQuestIndex = 0;
-      storeZeldaGuestProgress();
-    }
-    renderQuest();
-    renderMissions();
-    renderStoryScene();
-  }
+  // Legacy guest snapshots are migration-only; they cannot be restored as a
+  // playable session and no new guest progress is written.
+  function storeZeldaGuestProgress() { return false; }
+  function restoreZeldaGuestProgress() { return false; }
   async function saveZeldaCloudStateNow() {
     const loggedIn=isZeldaLoggedIn();
-    const deviceToken=!loggedIn?window.getZeldaDeviceCloudToken?.():"";
-    const deviceLinked=!loggedIn&&!!deviceToken;
-    const guestMode=!loggedIn&&!deviceLinked;
-    if(guestMode&&(zeldaGuestRestorePending||zeldaGuestCloudRestorePending))return false;
-    const token=loggedIn?getZeldaPlayerToken():deviceLinked?deviceToken:window.getZeldaGuestCloudToken?.();
+    if(!loggedIn)return false;
+    const deviceToken="";
+    const deviceLinked=false;
+    const guestMode=false;
+    const token=getZeldaPlayerToken();
     if(!token||applyingZeldaCloudState)return false;
     if(zeldaCloudSaveBusy){zeldaCloudSaveQueued=true;return false;}
     zeldaCloudSaveBusy=true;
@@ -715,59 +690,9 @@
     return true;
   }
   async function initializeZeldaGuestCloudState(){
-    if(isZeldaLoggedIn())return false;
-    zeldaGuestCloudRestorePending=true;
-    const deviceToken=window.getZeldaDeviceCloudToken?.()||"";
-    const deviceLinked=!!deviceToken;
-    let token="";
-    try{token=deviceLinked?deviceToken:window.getZeldaGuestCloudToken?.()||"";}
-    catch(error){zeldaGuestCloudRestorePending=false;throw error;}
-    if(!token){zeldaGuestCloudRestorePending=false;return false;}
-    const localSnapshot=captureZeldaGameState(true);
-    const localUpdatedAt=Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1"))||Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
-    const cloudSyncedAt=Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0;
-    const deviceFingerprint=deviceLinked?(()=>{let hash=2166136261;for(let i=0;i<deviceToken.length;i++)hash=Math.imul(hash^deviceToken.charCodeAt(i),16777619);return (hash>>>0).toString(16).padStart(8,"0");})():"";
-    const sameDeviceLink=deviceLinked&&localStorage.getItem("zeldaTravelerDeviceTokenFingerprintV1")===deviceFingerprint;
-    try{
-      const getAction=deviceLinked?"zeldaDeviceGetGameState":"zeldaGuestGetGameState";
-      const remote=await window.zeldaActivityRequest(getAction,{},token);
-      if(deviceLinked)zeldaCloudVersion=Number(remote.version)||0;
-      else zeldaGuestCloudVersion=Number(remote.version)||0;
-      // A successful GET completes the restore gate. Release both flags before
-      // the initial upload, otherwise an empty cloud returns false and the
-      // first snapshot is never written by this initialization path.
-      zeldaGuestCloudRestorePending=false;
-      zeldaGuestRestorePending=false;
-      const localIsNewer=localUpdatedAt>cloudSyncedAt&&(!deviceLinked||sameDeviceLink);
-      if(remote.state&&!localIsNewer){
-        writeZeldaGameState(remote.state);
-        const syncedAt=Date.now();
-        localStorage.setItem("zeldaTravelerLocalUpdatedAtV1",String(syncedAt));
-        localStorage.setItem("zeldaTravelerCloudSyncedAtV1",String(syncedAt));
-        localStorage.setItem("zeldaTravelerWorldTravelLocalUpdatedAt",String(syncedAt));
-        localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt",String(syncedAt));
-      }else{
-        // A newer local battle from this same linked device wins over an older
-        // cloud copy; a newly paired device always starts from the player cloud.
-        await saveZeldaCloudStateNow();
-      }
-      if(deviceLinked)localStorage.setItem("zeldaTravelerDeviceTokenFingerprintV1",deviceFingerprint);
-      zeldaGuestRestorePending=false;
-      renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
-      window.ZeldaWorldTravel?.render?.();
-      const status=document.getElementById("zeldaAccountStatus");
-      if(status&&!status.dataset.error)status.textContent=deviceLinked
-        ?"Η πρόοδός σου συγχρονίζεται με τον λογαριασμό Zelda μέσω του Activity APK."
-        :"Η πρόοδός σου αποθηκεύεται στο cloud ως επισκέπτης σε αυτή τη συσκευή.";
-      return true;
-    }catch(error){
-      zeldaGuestCloudRestorePending=false;
-      zeldaGuestRestorePending=false;
-      storeZeldaGuestProgress();
-      const status=document.getElementById("zeldaAccountStatus");
-      if(status)status.textContent="Δεν ήταν δυνατή η σύνδεση cloud. Η τοπική πρόοδος διατηρήθηκε και θα συγχρονιστεί ξανά.";
-      throw error;
-    }
+    // Guest cloud accounts are retired. A native device token is not a
+    // substitute for an authenticated player account.
+    return false;
   }
   async function initializeZeldaCloudState(preserveGuestProgress = false) {
     const token = getZeldaPlayerToken();
@@ -793,8 +718,9 @@
         const mergedState={...remote.state,worldTravelState:localTravelSnapshot};
         if(localTravelSnapshot.pendingEncounter||remoteTravel.pendingEncounter)mergedState.battleState=localGameSnapshot.battleState;
         writeZeldaGameState(mergedState);
-        // Re-upload the recovered local encounter and its matching hearts/items.
-        scheduleZeldaCloudSave();
+        // Confirm recovery of the pending encounter before allowing play.
+        const recovered=await saveZeldaCloudStateNow();
+        if(!recovered)throw new Error("Δεν επιβεβαιώθηκε η αποθήκευση της ανακτημένης μάχης στο cloud.");
       } else {
         writeZeldaGameState(remote.state);
         const syncedNow = Date.now();
