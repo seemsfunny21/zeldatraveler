@@ -635,3 +635,30 @@
 #tab-settings section.zt-settings-grid{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;width:100%!important;gap:10px!important}
 #tab-settings section.zt-settings-grid>button.zt-settings-tile{display:grid!important;grid-template-columns:42px minmax(0,1fr) 16px!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;min-height:82px!important;height:auto!important;box-sizing:border-box!important}
 @media(max-width:420px){#tab-settings section.zt-settings-grid{gap:9px!important}#tab-settings section.zt-settings-grid>button.zt-settings-tile{min-height:78px!important}}
+
+
+/* The mandatory account gate is temporarily moved out of #tab-settings.
+   Keep it fully rendered and interactive after reparenting to document.body;
+   otherwise settings-tab-only display rules can leave a modal blocking the game
+   without the expected flex layout. */
+.zt-settings-dialog.zelda-auth-gate[open] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  box-sizing: border-box !important;
+  max-height: min(88dvh, 850px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  pointer-events: auto !important;
+  visibility: visible !important;
+  opacity: 1;
+}
+.zt-settings-dialog.zelda-auth-gate[open] > .zelda-account-panel {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+}
+.zt-settings-dialog.zelda-auth-gate[open]::backdrop {
+  background: rgba(0,0,0,.88);
+  backdrop-filter: blur(5px);
+}
