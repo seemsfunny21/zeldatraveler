@@ -96,3 +96,7 @@ test('cloud retry UI flag is never persisted as part of the battle outcome',()=>
  assert.match(state,/delete worldTravelSnapshot\.pendingEncounter\.cloudSyncPending/);
  assert.match(travel,/delete localTravelSnapshot\.pendingEncounter\.cloudSyncPending/);
 });
+
+test('successful cloud retry clears the previous sync error indicator',()=>{
+ assert.match(state,/delete status\.dataset\.error/);
+});
