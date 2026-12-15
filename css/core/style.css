@@ -6955,8 +6955,4 @@ body.zt-loading .zt-boot-screen{display:block!important}
    keep it invisible (pure black) until the real video is playing. */
 .zt-logo-playing .zt-boot-video{opacity:1}
 .zt-logo-fallback .zt-boot-video{display:none!important}
-/* Sound button: only when autoplay-with-sound was blocked and the video
-   is playing muted; one tap unmutes without skipping the intro. */
-.zt-boot-sound{display:none;pointer-events:auto;position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:2;padding:10px 18px;border:1px solid rgba(226,185,91,.9);border-radius:999px;background:rgba(4,17,9,.72);color:#ffe9a8;font:700 15px 'EB Garamond',Georgia,serif;letter-spacing:.4px;cursor:pointer}
-.zt-logo-muted .zt-boot-sound{display:block}
 @media(prefers-reduced-motion:reduce){.zt-boot-screen .zt-boot-video{display:none!important}}
