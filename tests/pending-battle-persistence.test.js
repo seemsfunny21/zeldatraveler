@@ -50,7 +50,7 @@ test('gameplay requires an authenticated player and guest cloud sessions are dis
  assert.match(state,/function storeZeldaGuestProgress\(\) \{ return false; \}/);
  assert.match(state,/function restoreZeldaGuestProgress\(\) \{ return false; \}/);
  assert.match(state,/async function initializeZeldaGuestCloudState\(\)\{[\s\S]*?return false;/);
- assert.match(state,/async function saveZeldaCloudStateNow\(\) \{\s*const loggedIn=isZeldaLoggedIn\(\);\s*if\(!loggedIn\)return false;/);
+ assert.match(state,/async function saveZeldaCloudStateNow\(\) \{[\s\S]{0,180}if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
  assert.match(state,/if\(!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
 });
 
@@ -69,9 +69,9 @@ test('Activity APK device pairing does not bypass the required player login',()=
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
  assert.match(account,/await zeldaNativeDeviceTokenReady/);
  assert.match(account,/const token=getZeldaPlayerToken\(\);\s*if\(!token\)\{/);
- assert.match(state,/if\(!loggedIn\)return false/);
- assert.match(state,/const action=loggedIn\?\"zeldaSaveGameState\"/);
- assert.doesNotMatch(state,/const action=loggedIn\?\"zeldaSaveGameState\":deviceLinked/);
+ assert.match(state,/if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
+ assert.match(state,/window\.zeldaActivityRequest\("zeldaSaveGameState"/);
+ assert.doesNotMatch(state,/zeldaDeviceSaveGameState/);
 });
 
 test('resolved battle cannot be continued until the cloud save is confirmed',()=>{
@@ -106,7 +106,7 @@ test('account login and registration migrate guest progress only when the player
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
  const game=fs.readFileSync('js/core/game-state.js','utf8');
  assert.match(account,/await initializeZeldaCloudState\(true\)/);
- assert.match(game,/if\(preserveGuestProgress&&guest\)\{\s*initial=guest/);
+ assert.match(game,/if\(preserveGuestProgress&&guest&&!localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)\{\s*initial=guest/);
  assert.match(game,/if \(remote\.state\)\{/);
 });
 test('legacy guest progress is migrated only into an empty first player account',()=>{
