@@ -54,6 +54,7 @@ try{
  if(await welcome.isVisible().catch(()=>false))await welcome.check();
  const guide=page.locator('.zt-first-visit-close');
  if(await guide.isVisible().catch(()=>false))await guide.click();
+ await waitForCloud(state=>!!state,'initial guest cloud restore completed');
  const spawned=await page.evaluate(()=>window.ZeldaWorldTravel.spawnDarkPathEncounter());
  assert.equal(spawned,true,'a deterministic light-world travel encounter can be spawned');
  await page.waitForFunction(()=>document.querySelector('#travelEncounterCard')?.open===true,{timeout:5000});
