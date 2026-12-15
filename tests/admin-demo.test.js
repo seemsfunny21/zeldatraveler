@@ -80,3 +80,17 @@ test('real battle Link uses battle-stance image everywhere', () => {
   const html = read('index.html');
   assert.equal((html.match(/images\/link-battle\.svg/g) || []).length, 3);
 });
+
+test('settings controls use equal two-column geometry for symmetry', () => {
+  const html = read('index.html');
+  const css = read('css/theme/settings-popups.css');
+  const start = html.indexOf('id="tab-settings"');
+  const end = html.indexOf('</main>', start);
+  const settings = html.slice(start, end);
+  assert.equal((settings.match(/class="zt-settings-tile"/g) || []).length, 4);
+  assert.match(settings, /reader-choice-buttons two/);
+  assert.match(css, /\.zt-settings-grid\s*\{[^}]*grid-auto-rows:\s*112px/s);
+  assert.match(css, /\.zt-difficulty-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
+  assert.match(css, /\.reader-choice-buttons\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
+  assert.match(css, /\.zelda-account-actions-active\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
+});
