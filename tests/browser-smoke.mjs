@@ -21,6 +21,24 @@ const mime = {
   '.gif': 'image/gif'
 };
 
+async function mockGuestCloud(page){
+ let state=null,version=0;
+ await page.route("**/functions/v1/zelda-account",async route=>{
+  const request=route.request();let body={};
+  try{body=request.postDataJSON()||{};}catch(_){}
+  if(body.action==="zeldaGuestGetGameState"){
+   await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({ok:true,state,version,updatedAt:null})});return;
+  }
+  if(body.action==="zeldaGuestSaveGameState"){
+   const expected=Math.max(0,Number(body.expectedVersion)||0);
+   if(expected!==version){await route.fulfill({status:409,contentType:"application/json",body:JSON.stringify({error:"version conflict",state,version})});return;}
+   state=body.state;version++;
+   await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({ok:true,version})});return;
+  }
+  await route.continue();
+ });
+}
+
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
   const target = path.resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
@@ -38,6 +56,7 @@ try {
   await new Promise(resolve => server.listen(4173, '127.0.0.1', resolve));
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await mockGuestCloud(page);
   const pageErrors = [];
   const consoleErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -62,6 +81,7 @@ try {
 
   // Audit all 44 inventory artwork files and the item details reported as reversed.
   const inventoryAuditPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await mockGuestCloud(inventoryAuditPage);
   await inventoryAuditPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await inventoryAuditPage.waitForFunction(() => !!window.ZeldaTraveler?.unlockItem && document.querySelectorAll('.inventory-item-card').length === 44, { timeout: 15000 });
   const inventoryAssets = await inventoryAuditPage.locator('.inventory-item-card').evaluateAll(cards => cards.map(card => card.dataset.itemAsset));
@@ -467,6 +487,7 @@ try {
 
   // Desktop viewport: the five sections stay present and ordered.
   const desktop = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await mockGuestCloud(desktop);
   await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await desktop.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
   const desktopTabs = await desktop.locator('.nav-btn[data-tab]').evaluateAll(nodes => nodes.map(node => node.dataset.tab));
