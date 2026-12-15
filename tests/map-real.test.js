@@ -51,13 +51,13 @@ test('extra-step rewards auto-grant once with a window, no canonical item',()=>{
 
 test('map polish preserves all other production sections without ADMIN sample UI',()=>{
   for (const id of ['tab-chronicle','tab-items','tab-missions','tab-settings']) assert.match(html,new RegExp('id="' + id + '"'));
-  assert.match(html,/20261215-login-required7/);
+  assert.match(html,/20261215-login-required8/);
   assert.doesNotMatch(html,/data-admin-window="menu-sample"|ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
 });
 
 test('updates reach the phone: no HTTP-cache stale shell',()=>{
   const sw=read('sw.js');
-  assert.match(sw,/CACHE_VERSION = '20261215-login-required7'/);
+  assert.match(sw,/CACHE_VERSION = '20261215-login-required8'/);
   assert.match(sw,/fetch\(request, \{ cache: 'no-store' \}\)/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
