@@ -25,3 +25,16 @@ test('battle selection is cleared only after resolution',()=>{
  assert.match(travel,/enemy\.resolved=true;enemy\.selectedItems=\[\];selectedBattleItems\.clear\(\)/);
  assert.match(travel,/if\(worldTravelState\.pendingEncounter\?\.resolved\)\{worldTravelState\.pendingEncounter=null/);
 });
+
+test('Android/cloud restore preserves a locally saved encounter not yet synced',()=>{
+ assert.match(travel,/zeldaTravelerWorldTravelLocalUpdatedAt/);
+ assert.match(state,/localHasUnsentEncounter/);
+ assert.match(state,/localTravelSnapshot\.pendingEncounter/);
+ assert.match(state,/zeldaTravelerWorldTravelCloudSyncedAt/);
+ assert.match(state,/scheduleZeldaCloudSave\(\)/);
+});
+
+test('cloud sync marker advances only to the local snapshot included in the save',()=>{
+ assert.match(state,/const localTravelVersion = Number\(localStorage\.getItem\("zeldaTravelerWorldTravelLocalUpdatedAt"\)\)/);
+ assert.match(state,/zeldaTravelerWorldTravelCloudSyncedAt", String\(localTravelVersion\)/);
+});
