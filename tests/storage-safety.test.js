@@ -99,10 +99,14 @@ test('no script parses localStorage JSON directly anymore', () => {
 
 test('index.html uses one cache-busting version and keeps the 17-script load order', () => {
   const html = read('index.html');
+  const sw = read('sw.js');
+  const cacheVersion = sw.match(/CACHE_VERSION = '([^']+)'/);
+  assert.ok(cacheVersion);
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"]+)"/g)].map(m => m[1]);
   assert.ok(refs.length >= 21, 'all local css/js references found');
   const versions = new Set(refs.map(ref => (ref.split('?v=')[1] || '')));
-  assert.deepEqual([...versions], ['20261215-login-required9']);
+  assert.deepEqual([...versions], [cacheVersion[1]]);
+  assert.match(cacheVersion[1], /^20261215-login-required\\d+$/);
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].split('?')[0]);
   assert.deepEqual(scripts, [
     './js/account/fresh-start.js',
