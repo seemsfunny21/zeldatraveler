@@ -69,6 +69,7 @@ try {
   assert.equal(await lockedPage.locator('#zeldaRegisterBtn').isVisible(), true, 'the mandatory gate offers account registration');
   assert.equal(await lockedPage.locator('#zeldaLoginBtn').isVisible(), true, 'the mandatory gate offers account login');
   assert.equal(await lockedPage.locator('#ztSettingsAccountDialog [data-settings-close]').isHidden(), true, 'the mandatory login gate cannot be dismissed');
+  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog').evaluate(node => node.parentElement === document.body), true, 'the mandatory gate is rendered outside the inactive Settings tab');
   await lockedPage.close();
 
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -91,6 +92,7 @@ try {
 
   await page.waitForFunction(() => !document.body.classList.contains('zt-loading'), { timeout: 15000 });
   await page.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false && localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'test-player', { timeout: 15000 });
+  assert.equal(await page.locator('#tab-settings #ztSettingsAccountDialog').count(), 1, 'after login the account dialog returns to Settings');
   const welcomeChoice = page.locator('#welcomeDontShowAgain');
   if (await welcomeChoice.isVisible()) await welcomeChoice.check();
   const firstVisitGuideClose = page.locator('.zt-first-visit-close');
