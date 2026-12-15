@@ -107,5 +107,5 @@ test('battle information text is readable and the center column scrolls on portr
  assert.match(theme,/#travelEncounterCard \.battle-card-info :is\(p,strong,span,small,li\)[\s\S]*?color:#f4ecd8!important/);
  assert.match(theme,/grid-template-rows:minmax\(0,1fr\)!important/);
  assert.match(theme,/height:100%!important;[\s\S]*?overflow-y:auto!important/);
- assert.match(theme,/\.battle-main-actions\\s*\\{[\\s\\S]*?position:sticky/);
+ assert.match(theme,/\.battle-main-actions\s*\{[\s\S]*?position:sticky/);
 });
