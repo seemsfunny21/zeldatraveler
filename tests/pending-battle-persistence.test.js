@@ -47,11 +47,11 @@ test('gameplay requires an authenticated player and guest cloud sessions are dis
  assert.match(account,/showZeldaAuthGate\("Για να παίξεις/);
  assert.match(account,/if\(!token\)\{[\s\S]*?showZeldaAuthGate/);
  assert.match(account,/dialog\.addEventListener\("cancel",event=>event\.preventDefault\(\)\)/);
- assert.match(state,/function storeZeldaGuestProgress\(\) \{ return false; \}/);
+ assert.match(state,/function storeZeldaGuestProgress\(\) \{[\s\S]*?captureZeldaGameState\(true\)/);
  assert.match(state,/function restoreZeldaGuestProgress\(\) \{ return false; \}/);
  assert.match(state,/async function initializeZeldaGuestCloudState\(\)\{[\s\S]*?return false;/);
  assert.match(state,/async function saveZeldaCloudStateNow\(\) \{[\s\S]{0,180}if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
- assert.match(state,/if\(!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
+ assert.match(state,/if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
 });
 
 test('world travel battle changes request an immediate cloud save',()=>{
