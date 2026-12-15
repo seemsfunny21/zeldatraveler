@@ -228,16 +228,16 @@
 (function () {
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/components/admin-demo.css?v=20261215-login-required8';
+  link.href = './css/components/admin-demo.css?v=20261215-login-required10';
   document.head.appendChild(link);
   var script = document.createElement('script');
-  script.src = './js/interface/admin-demo.js?v=20261215-login-required8';
+  script.src = './js/interface/admin-demo.js?v=20261215-login-required10';
   document.body.appendChild(script);
   var nlLink = document.createElement('link');
   nlLink.rel = 'stylesheet';
-  nlLink.href = './css/components/new-look.css?v=20261215-login-required8';
+  nlLink.href = './css/components/new-look.css?v=20261215-login-required10';
   document.head.appendChild(nlLink);
   var nlScript = document.createElement('script');
-  nlScript.src = './js/interface/new-look.js?v=20261215-login-required8';
+  nlScript.src = './js/interface/new-look.js?v=20261215-login-required10';
   document.body.appendChild(nlScript);
 })();
