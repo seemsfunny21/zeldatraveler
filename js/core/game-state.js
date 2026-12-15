@@ -430,6 +430,7 @@
     if(zeldaCloudSaveBusy){zeldaCloudSaveQueued=true;return false;}
     zeldaCloudSaveBusy=true;
     const localStateVersion=Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1"))||Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
+    const localTravelVersion=Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
     try{
       const saveState=captureZeldaGameState(false);
       const expectedVersion=guestMode?zeldaGuestCloudVersion:zeldaCloudVersion;
@@ -441,7 +442,7 @@
         if(loggedIn)localStorage.setItem("zeldaTravelerCloudPlayerIdV1",localStorage.getItem("zeldaTravelerActivePlayerId")||"");
       }
       localStorage.setItem("zeldaTravelerCloudSyncedAtV1",String(localStateVersion));
-      localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt",String(Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0));
+      localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt",String(localTravelVersion));
       const status=document.getElementById("zeldaAccountStatus");
       if(status&&!status.dataset.error)status.textContent=loggedIn
         ?"Η πρόοδός σου αποθηκεύτηκε στο cloud και συγχρονίζεται σε όλες τις συσκευές."
