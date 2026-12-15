@@ -722,7 +722,7 @@
         localStorage.setItem("zeldaTravelerCloudSyncedAtV1", String(localVersion));
       }
       const status = document.getElementById("zeldaAccountStatus");
-      if (status) status.textContent = "Η πρόοδός σου φορτώθηκε από το cloud και είναι διαθέσιμη σε όλες τις συσκευές.";
+      if (status && !localHasUnsyncedState) status.textContent = "Η πρόοδός σου φορτώθηκε από το cloud και είναι διαθέσιμη σε όλες τις συσκευές.";
     } else {
       let guest = null;
       guest = readStoredJson(ZELDA_GUEST_STATE_KEY,null);
@@ -773,7 +773,8 @@
           storyAdvancedByDate:{}
         };
       }
-      zeldaCloudVersion = 0;
+      // Keep remote.version even when the state row is empty; it is still the
+      // optimistic-lock version expected by the player save endpoint.
       writeZeldaGameState(initial);
       const saved=await saveZeldaCloudStateNow();
       if(saved!==true)throw new Error("Δεν επιβεβαιώθηκε η αρχική αποθήκευση στον λογαριασμό.");
