@@ -6,7 +6,8 @@ test('item detail explanation image is card-sized, not huge',()=>{
  assert.match(css,/\.item-detail-art img\{[^}]*max-width:min\(92px,100%\);max-height:92px;object-fit:contain/);
  assert.match(css,/\.item-detail-art img\{max-width:min\(74px,100%\);max-height:74px\}/);
 });
-test('admin item detail reuses the same bounded art frame',()=>{
+test('production item detail uses the shared bounded art frame; no retired ADMIN copy',()=>{
  const html=read('index.html');
- assert.match(html,/item-detail-panel admin-item-detail[\s\S]*?<div class="item-detail-art"><img/);
+ assert.match(html,/<section class="item-detail-panel">[\s\S]*?<div class="item-detail-art" id="itemDetailArt"><\/div>/);
+ assert.doesNotMatch(html,/item-detail-panel admin-item-detail/);
 });
