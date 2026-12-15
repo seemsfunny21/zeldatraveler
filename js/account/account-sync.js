@@ -366,8 +366,10 @@
       setZeldaPlayerToken(data.playerToken,rememberDevice);
       if(rememberDevice)rememberZeldaPlayer(data.player?.name||name);
       document.getElementById("zeldaPlayerPin").value="";
-      await initializeZeldaCloudState(true);
+      // Set the authenticated player ID before cloud initialization; the
+      // save layer deliberately refuses to run while the account is legacy.
       renderZeldaAccount(data.player);
+      await initializeZeldaCloudState(true);
       window.hideZeldaAuthGate?.();
       renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
       // Step-history refresh is ancillary: an Activity API outage must not
