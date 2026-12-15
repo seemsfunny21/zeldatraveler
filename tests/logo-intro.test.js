@@ -11,7 +11,9 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.doesNotMatch(boot, /zt-boot-card|zt-boot-title|ztBootMessage|zt-boot-track|Πάτα για παράλειψη/);
   assert.doesNotMatch(html, /logo-intro\.js/);
   assert.doesNotMatch(boot, /poster=/, 'no poster before video');
-  assert.match(html, /rel="preload" href="\.\/assets\/logo-intro-video\.txt\?v=20261215-login-required9"/);
+  const cacheVersion=read('sw.js').match(/CACHE_VERSION = '([^']+)'/);
+  assert.ok(cacheVersion);
+  assert.ok(html.includes('./assets/logo-intro-video.txt?v='+cacheVersion[1]));
   const js = read('js/core/activity-steps.js');
   assert.match(js, /__ztLogoIntroDone/);
   assert.match(js, /prefers-reduced-motion: reduce/);
