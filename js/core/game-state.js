@@ -467,9 +467,20 @@
           if(recoveryButton)recoveryButton.hidden=false;
           if(latest&&latest.state){
             zeldaCloudVersion=Number(latest.version)||0;
-            writeZeldaGameState(latest.state);
-            const status=document.getElementById("zeldaAccountStatus");
-            if(status)status.textContent="Υπήρξε αλλαγή προόδου σε άλλη συσκευή. Η τοπική κατάσταση κρατήθηκε ως αντίγραφο ανάκτησης.";
+            const remoteTravel=latest.state.worldTravelState&&typeof latest.state.worldTravelState==="object"?latest.state.worldTravelState:{};
+            const localTravel=localConflictState.worldTravelState&&typeof localConflictState.worldTravelState==="object"?localConflictState.worldTravelState:{};
+            const localIsUnsynced=localStateVersion>(Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0);
+            if(localIsUnsynced&&(localTravel.pendingEncounter||remoteTravel.pendingEncounter)){
+              const mergedState={...latest.state,worldTravelState:localTravel,battleState:localConflictState.battleState};
+              writeZeldaGameState(mergedState);
+              zeldaCloudSaveQueued=true;
+              const status=document.getElementById("zeldaAccountStatus");
+              if(status)status.textContent="Η νεότερη μάχη αυτής της συσκευής διατηρήθηκε και συγχρονίζεται ξανά.";
+            }else{
+              writeZeldaGameState(latest.state);
+              const status=document.getElementById("zeldaAccountStatus");
+              if(status)status.textContent="Υπήρξε αλλαγή προόδου σε άλλη συσκευή. Η τοπική κατάσταση κρατήθηκε ως αντίγραφο ανάκτησης.";
+            }
           }
         }else if(deviceLinked){
           zeldaCloudVersion=Number(latest&&latest.version)||0;
@@ -751,6 +762,7 @@
     // cloud snapshot is applied. Cloud writes are debounced, so an app closed
     // immediately after an encounter can have a newer local battle than cloud.
     const localTravelSnapshot = JSON.parse(JSON.stringify(worldTravelState));
+    const localGameSnapshot = captureZeldaGameState(false);
     const localTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt")) || 0;
     const cloudSyncedTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt")) || 0;
     const activePlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "";
@@ -759,18 +771,18 @@
     if (remote.state) {
       zeldaCloudVersion = Number(remote.version) || 0;
       localStorage.setItem("zeldaTravelerCloudPlayerIdV1",activePlayerId);
-      writeZeldaGameState(remote.state);
       const remoteTravel = remote.state.worldTravelState && typeof remote.state.worldTravelState === "object"
         ? remote.state.worldTravelState : {};
       const localHasUnsentEncounter = localBelongsToPlayer && !!localTravelSnapshot.pendingEncounter && !remoteTravel.pendingEncounter;
       const localTravelIsNewer = localBelongsToPlayer && localTravelVersion > cloudSyncedTravelVersion;
       if (localHasUnsentEncounter || localTravelIsNewer) {
-        worldTravelState = localTravelSnapshot;
-        localStorage.setItem("zeldaTravelerWorldTravelV1", JSON.stringify(worldTravelState));
-        window.ZeldaWorldTravel?.render?.();
-        // Re-upload the recovered local encounter/state after the cloud restore.
+        const mergedState={...remote.state,worldTravelState:localTravelSnapshot};
+        if(localTravelSnapshot.pendingEncounter||remoteTravel.pendingEncounter)mergedState.battleState=localGameSnapshot.battleState;
+        writeZeldaGameState(mergedState);
+        // Re-upload the recovered local encounter and its matching hearts/items.
         scheduleZeldaCloudSave();
       } else {
+        writeZeldaGameState(remote.state);
         const syncedNow = Date.now();
         localStorage.setItem("zeldaTravelerWorldTravelLocalUpdatedAt", String(syncedNow));
         localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt", String(syncedNow));
