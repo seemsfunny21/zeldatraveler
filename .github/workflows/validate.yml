@@ -89,6 +89,10 @@ jobs:
         if: always()
         run: node tests/browser-smoke.mjs
 
+      - name: Run pending battle persistence browser regression
+        if: always()
+        run: node tests/battle-persistence.browser.mjs
+
       - name: Run full campaign UI playthroughs (all choice routes)
         if: always()
         run: |
