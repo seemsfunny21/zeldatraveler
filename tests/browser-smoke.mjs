@@ -23,7 +23,10 @@ const mime = {
 
 async function mockPlayerCloud(page){
  let state=null,version=0;
- await page.addInitScript(()=>localStorage.setItem("zeldaTravelerPlayerTokenV1","a".repeat(64)));
+ await page.addInitScript(()=>{
+  localStorage.setItem("zeldaTravelerFreshStartAppliedV1","2026-12-14-account-system-v1");
+  localStorage.setItem("zeldaTravelerPlayerTokenV1","a".repeat(64));
+ });
  await page.route("**/functions/v1/zelda-account",async route=>{
   const request=route.request();let body={};
   try{body=request.postDataJSON()||{};}catch(_){}
@@ -65,6 +68,7 @@ try {
   const lockedPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await lockedPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await lockedPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === true, { timeout: 15000 });
+  await lockedPage.waitForFunction(() => document.getElementById('zeldaRegisterBtn') && !document.getElementById('zeldaAccountForm')?.hidden, { timeout: 15000 });
   assert.equal(await lockedPage.evaluate(() => localStorage.getItem('zeldaTravelerPlayerTokenV1')), null, 'a fresh visitor has no player token');
   assert.equal(await lockedPage.locator('#zeldaRegisterBtn').isVisible(), true, 'the mandatory gate offers account registration');
   assert.equal(await lockedPage.locator('#zeldaLoginBtn').isVisible(), true, 'the mandatory gate offers account login');
