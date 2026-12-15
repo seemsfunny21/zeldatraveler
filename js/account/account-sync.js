@@ -3,9 +3,6 @@
   const ZELDA_ACCOUNT_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/zelda-account";
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
   const ZELDA_SESSION_TOKEN_KEY = "zeldaTravelerSessionTokenV1";
-  // A token is not trusted until zeldaPlayerMe succeeds and renderZeldaAccount
-  // assigns the verified player ID. This also keeps boot-time saves disabled.
-  let activeZeldaPlayerId = "legacy";
   let zeldaNativeDeviceToken="";
   const zeldaNativeDeviceTokenReady=new Promise(resolve=>{
     const bridge=window.ZeldaNative;
