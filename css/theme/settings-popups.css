@@ -629,3 +629,9 @@
   #tab-settings .zt-settings-grid > .zt-settings-tile { grid-template-columns: 34px minmax(0, 1fr) 14px; padding: 10px; gap: 8px; }
   #tab-settings .zt-settings-grid .zt-settings-tile-icon { width: 34px; height: 34px; font-size: 18px; }
 }
+
+
+/* Definitive Settings category stack: one full-width tile per row. */
+#tab-settings section.zt-settings-grid{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;width:100%!important;gap:10px!important}
+#tab-settings section.zt-settings-grid>button.zt-settings-tile{display:grid!important;grid-template-columns:42px minmax(0,1fr) 16px!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;min-height:82px!important;height:auto!important;box-sizing:border-box!important}
+@media(max-width:420px){#tab-settings section.zt-settings-grid{gap:9px!important}#tab-settings section.zt-settings-grid>button.zt-settings-tile{min-height:78px!important}}
