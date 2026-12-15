@@ -163,7 +163,13 @@ try {
     // Mid-game reload persistence check once per chapter.
     if (state.sceneIndex === 0 && state.chapter > 1 && reloads < state.chapter) {
       reloads++;
-      const saved = await page.evaluate(() => { const g = ({ localUpdatedAt: localStorage.getItem('zeldaTravelerLocalUpdatedAtV1'), cloudSyncedAt: localStorage.getItem('zeldaTravelerCloudSyncedAtV1') }); return { activeQuestIndex: g.activeQuestIndex, completedChapters: g.completedChapters, chapter: g.chapter }; });
+      const saved = await page.evaluate(() => ({
+        playerId: localStorage.getItem('zeldaTravelerCloudPlayerIdV1'),
+        localUpdatedAt: Number(localStorage.getItem('zeldaTravelerLocalUpdatedAtV1')) || 0,
+        cloudSyncedAt: Number(localStorage.getItem('zeldaTravelerCloudSyncedAtV1')) || 0
+      }));
+      assert.equal(saved.playerId, 'test-player', 'the game state belongs to the authenticated player');
+      assert.ok(saved.localUpdatedAt > 0 && saved.cloudSyncedAt > 0, 'progress has a confirmed cloud sync marker');
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => !!window.ZeldaWorldTravel && !document.body.classList.contains('zt-loading'), { timeout: 20000 });
       await page.waitForTimeout(3000);
