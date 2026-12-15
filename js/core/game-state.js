@@ -395,9 +395,21 @@
   }
   window.addEventListener("zelda:reminder-state-changed", () => { if (!applyingZeldaCloudState) queueGameStateSave(); });
 
-  // Legacy guest snapshots are migration-only; they cannot be restored as a
-  // playable session and no new guest progress is written.
-  function storeZeldaGuestProgress() { return false; }
+  // Capture an existing, unclaimed local campaign once so its owner can
+  // migrate it on first login. This is not a playable guest session and is
+  // never updated after the initial snapshot.
+  function storeZeldaGuestProgress() {
+    if(isZeldaLoggedIn()||applyingZeldaCloudState||
+       localStorage.getItem("zeldaTravelerCloudPlayerIdV1"))return false;
+    if(localStorage.getItem(ZELDA_GUEST_STATE_KEY)!==null)return true;
+    try{
+      localStorage.setItem(ZELDA_GUEST_STATE_KEY,JSON.stringify(captureZeldaGameState(true)));
+      return true;
+    }catch(error){
+      console.warn("Legacy Zelda progress could not be staged for account migration:",error);
+      return false;
+    }
+  }
   function restoreZeldaGuestProgress() { return false; }
   async function saveZeldaCloudStateNow() {
     // All game-state writes belong to a verified player account. A native
