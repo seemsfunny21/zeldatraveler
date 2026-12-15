@@ -7,6 +7,15 @@ progression βρίσκεται στο `GAMEPLAY_FIX_BACKLOG.md`.
 
 ## Ολοκληρωμένα
 
+### Εκκρεμής μάχη — διατήρηση κατάστασης
+- [x] Η ενεργή αναμέτρηση δεν κλείνει πλέον με Χ ή Escape. Παραμένει ορατή
+      μέχρι ο παίκτης να επιτεθεί ή να υποχωρήσει· μετά τη νίκη/ήττα το
+      αποτέλεσμα παραμένει μέχρι την επιλογή «ΣΥΝΕΧΕΙΑ».
+- [x] Τα επιλεγμένα αντικείμενα μάχης αποθηκεύονται μαζί με το pending
+      encounter σε local/cloud game state και επαναφέρονται μετά από reload.
+- [x] Η επαναφορά game state ξανα-render-άρει το battle dialog. Προστέθηκε
+      regression test για persistence, επιλογές και μη δυνατότητα dismiss.
+
 ### Phase A (PR #152, merged `bead53d`, backup `zeldabackup` = `e510b34`)
 - [x] Safe storage parsing όλων των `JSON.parse(localStorage...)`.
 - [x] Escaping, ενιαίο cache-busting, meta/favicon/OG, README/.gitignore/package.json.
