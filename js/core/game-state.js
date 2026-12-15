@@ -446,11 +446,14 @@
       localStorage.setItem("zeldaTravelerCloudSyncedAtV1",String(localStateVersion));
       localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt",String(localTravelVersion));
       const status=document.getElementById("zeldaAccountStatus");
-      if(status&&!status.dataset.error)status.textContent=loggedIn
+      if(status){
+        delete status.dataset.error;
+        status.textContent=loggedIn
         ?"Η πρόοδός σου αποθηκεύτηκε στο cloud και συγχρονίζεται σε όλες τις συσκευές."
         :deviceLinked
           ?"Η πρόοδός σου συγχρονίστηκε με τον λογαριασμό Zelda μέσω του Activity APK."
           :"Η πρόοδός σου αποθηκεύτηκε με ασφάλεια στο cloud.";
+      }
       return true;
     }catch(error){
       if(error.status===409){
