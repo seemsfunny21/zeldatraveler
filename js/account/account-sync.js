@@ -77,9 +77,11 @@
     if(closeButton)closeButton.hidden=true;
     if(!dialog.dataset.authGateBound){
       dialog.dataset.authGateBound="1";
-      dialog.addEventListener("cancel",event=>event.preventDefault());
+      dialog.addEventListener("cancel",event=>{
+        if(dialog.classList.contains("zelda-auth-gate"))event.preventDefault();
+      });
       dialog.addEventListener("click",event=>{
-        if(event.target===dialog)event.stopPropagation();
+        if(dialog.classList.contains("zelda-auth-gate")&&event.target===dialog)event.stopPropagation();
       });
     }
     dialog.classList.add("zelda-auth-gate");
