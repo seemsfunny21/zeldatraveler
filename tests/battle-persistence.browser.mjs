@@ -84,6 +84,7 @@ try{
  await page.evaluate(token=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('zeldaTravelerPlayerTokenV1',token);},playerToken);
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
+ await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
  const welcomeAfterReload=page.locator('#welcomeDontShowAgain');
  if(await welcomeAfterReload.isVisible().catch(()=>false))await welcomeAfterReload.check();
  const guideAfterReload=page.locator('.zt-first-visit-close');
