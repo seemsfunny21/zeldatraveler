@@ -100,3 +100,20 @@ test('cloud retry UI flag is never persisted as part of the battle outcome',()=>
 test('successful cloud retry clears the previous sync error indicator',()=>{
  assert.match(state,/delete status\.dataset\.error/);
 });
+
+test('account login and registration migrate guest progress only when the player cloud state is empty',()=>{
+ const account=fs.readFileSync('js/account/account-sync.js','utf8');
+ const game=fs.readFileSync('js/core/game-state.js','utf8');
+ assert.match(account,/await initializeZeldaCloudState\(true\)/);
+ assert.match(game,/if\(preserveGuestProgress&&guest\)\{\s*initial=guest/);
+ assert.match(game,/if \(remote\.state\)\{/);
+});
+test('remote cloud refresh never silently overwrites unsynced local player progress',()=>{
+ const game=fs.readFileSync('js/core/game-state.js','utf8');
+ const sync=game.slice(game.indexOf('async function syncZeldaCloudStateIfNewer'),game.indexOf('function replayZeldaFirstChapter'));
+ assert.match(sync,/localBelongsToPlayer/);
+ assert.match(sync,/localVersion > syncedVersion/);
+ assert.match(sync,/zeldaTravelerRemoteConflictBackupV1/);
+ assert.match(sync,/zeldaTravelerConflictBackupV1/);
+ assert.match(sync,/return;[\s\S]*writeZeldaGameState\(remote\.state\)/);
+});
