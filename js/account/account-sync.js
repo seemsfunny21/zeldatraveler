@@ -370,7 +370,14 @@
       renderZeldaAccount(data.player);
       window.hideZeldaAuthGate?.();
       renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
-      await syncZeldaActivitySteps();
+      // Step-history refresh is ancillary: an Activity API outage must not
+      // undo a valid player login or hide an already restored cloud campaign.
+      try{await syncZeldaActivitySteps();}
+      catch(stepError){
+        const activityStatus=document.getElementById("activitySyncStatus");
+        if(activityStatus)activityStatus.textContent="Ο λογαριασμός και η πρόοδος φορτώθηκαν. Ο συγχρονισμός βημάτων θα επαναληφθεί.";
+        console.warn("Zelda step refresh after login:",stepError);
+      }
     }
     catch(error){renderZeldaAccount(null);status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
   }
