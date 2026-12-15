@@ -16,12 +16,20 @@
     return token;
   }
   window.getZeldaGuestCloudToken=getZeldaGuestCloudToken;
-  function getZeldaDeviceCloudToken(){
-    try{
-      const token=window.ZeldaNative?.getDeviceToken?.()||"";
-      return /^[0-9a-f]{64}$/.test(token)?token:"";
-    }catch(_){return "";}
-  }
+  let zeldaNativeDeviceToken="";
+  const zeldaNativeDeviceTokenReady=new Promise(resolve=>{
+    const bridge=window.ZeldaNative;
+    if(!bridge||typeof bridge.postMessage!=="function"){resolve("");return;}
+    const timeout=window.setTimeout(()=>resolve(""),3000);
+    bridge.onmessage=event=>{
+      const token=String(event?.data||"");
+      zeldaNativeDeviceToken=/^[0-9a-f]{64}$/.test(token)?token:"";
+      window.clearTimeout(timeout);
+      resolve(zeldaNativeDeviceToken);
+    };
+    bridge.postMessage("getDeviceToken");
+  });
+  function getZeldaDeviceCloudToken(){return zeldaNativeDeviceToken;}
   window.getZeldaDeviceCloudToken=getZeldaDeviceCloudToken;
   function getZeldaPlayerToken(){
     return localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)||sessionStorage.getItem(ZELDA_SESSION_TOKEN_KEY)||"";
@@ -351,6 +359,7 @@
     zeldaLoginButton.addEventListener("click",()=>window.openZeldaLoginDialog?.());
   }
   async function initializeZeldaPlayer(){
+    await zeldaNativeDeviceTokenReady;
     const token=getZeldaPlayerToken();
     if(!token){
       renderZeldaAccount(null);
