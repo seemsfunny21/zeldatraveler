@@ -158,16 +158,27 @@ try {
       if (needsBombs) {
         await page.evaluate(() => { battleState.rupees = Math.max(battleState.rupees, 500); battleState.bombs = 0; currentAdventureLocation = 'Kakariko Village'; const img=document.getElementById('worldMapImage'); if(img) img.dataset.world='light'; window.ZeldaShops?.render(); });
         await clickTab('map');
-        const buyBombs = page.locator('[data-buy-ware="bombs_10"]:not(:disabled)').first();
-        if (await buyBombs.count()) { await buyBombs.scrollIntoViewIfNeeded(); await buyBombs.click(); }
+        // Shop cards reveal the purchase button only after the player selects the ware.
+        const bombsCard = page.locator('[data-select-ware="bombs_10"]').first();
+        if (await bombsCard.count()) {
+          await bombsCard.scrollIntoViewIfNeeded();
+          await bombsCard.click();
+          const buyBombs = page.locator('[data-buy-ware="bombs_10"]:not(:disabled)').first();
+          if (await buyBombs.count()) { await buyBombs.scrollIntoViewIfNeeded(); await buyBombs.click(); }
+        }
         await clickTab('chronicle');
       }
       const needsSuperBomb = await page.evaluate(() => QUESTS[activeQuestIndex].chapter >= 13 && !unlockedItemNames.has('Super Bomb') && !completedStoryEvents.has('super_bomb_delivered'));
       if (needsSuperBomb) {
         await page.evaluate(() => { battleState.rupees = Math.max(battleState.rupees, 500); currentAdventureLocation = 'Bomb Shop'; const img2=document.getElementById('worldMapImage'); if(img2) img2.dataset.world='dark'; window.ZeldaShops?.render(); });
         await clickTab('map');
-        const buySuper = page.locator('[data-buy-ware="super_bomb"]:not(:disabled)').first();
-        if (await buySuper.count()) { await buySuper.scrollIntoViewIfNeeded(); await buySuper.click(); }
+        const superBombCard = page.locator('[data-select-ware="super_bomb"]').first();
+        if (await superBombCard.count()) {
+          await superBombCard.scrollIntoViewIfNeeded();
+          await superBombCard.click();
+          const buySuper = page.locator('[data-buy-ware="super_bomb"]:not(:disabled)').first();
+          if (await buySuper.count()) { await buySuper.scrollIntoViewIfNeeded(); await buySuper.click(); }
+        }
         await clickTab('chronicle');
       }
       detour = await page.evaluate(() => {
