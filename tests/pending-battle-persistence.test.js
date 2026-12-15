@@ -38,3 +38,18 @@ test('cloud sync marker advances only to the local snapshot included in the save
  assert.match(state,/const localTravelVersion = Number\(localStorage\.getItem\("zeldaTravelerWorldTravelLocalUpdatedAt"\)\)/);
  assert.match(state,/zeldaTravelerWorldTravelCloudSyncedAt", String\(localTravelVersion\)/);
 });
+
+test('guest battle state is stored in the cloud with a persistent guest credential',()=>{
+ const account=fs.readFileSync('js/account/account-sync.js','utf8');
+ assert.match(account,/zeldaTravelerGuestCloudTokenV1/);
+ assert.match(account,/zeldaGuestGetGameState/);
+ assert.match(account,/zeldaGuestSaveGameState/);
+ assert.match(state,/initializeZeldaGuestCloudState/);
+ assert.match(state,/zeldaGuestSaveGameState/);
+});
+
+test('world travel battle changes request an immediate cloud save',()=>{
+ assert.match(travel,/queueGameStateSave\(true\)/);
+ assert.match(state,/function queueGameStateSave\(immediate=false\)/);
+ assert.match(state,/if\(immediate\)[\s\S]{0,240}return saveZeldaCloudStateNow\(\)/);
+});
