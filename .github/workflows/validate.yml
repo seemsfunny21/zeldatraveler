@@ -93,9 +93,17 @@ jobs:
         if: always()
         run: node tests/battle-persistence.browser.mjs
 
-      - name: Run full campaign UI playthroughs (all choice routes)
+      - name: Full campaign UI playthrough — first choice route
         if: always()
-        run: |
-          ROUTE=first node tests/playthrough-ui.mjs
-          ROUTE=second node tests/playthrough-ui.mjs
-          ROUTE=alternate node tests/playthrough-ui.mjs
+        timeout-minutes: 10
+        run: ROUTE=first node tests/playthrough-ui.mjs
+
+      - name: Full campaign UI playthrough — second choice route
+        if: always()
+        timeout-minutes: 10
+        run: ROUTE=second node tests/playthrough-ui.mjs
+
+      - name: Full campaign UI playthrough — alternating choices
+        if: always()
+        timeout-minutes: 10
+        run: ROUTE=alternate node tests/playthrough-ui.mjs
