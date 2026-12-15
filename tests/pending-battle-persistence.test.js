@@ -37,7 +37,8 @@ test('Android/cloud restore preserves a locally saved encounter not yet synced',
 test('cloud sync marker advances only to the local snapshot included in the save',()=>{
  assert.match(state,/const localStateVersion=Number\(localStorage\.getItem\("zeldaTravelerLocalUpdatedAtV1"\)\)/);
  assert.match(state,/zeldaTravelerCloudSyncedAtV1",String\(localStateVersion\)/);
- assert.match(state,/zeldaTravelerWorldTravelCloudSyncedAt/);
+ assert.match(state,/const localTravelVersion=Number\(localStorage\.getItem\("zeldaTravelerWorldTravelLocalUpdatedAt"\)\)\|\|0/);
+ assert.match(state,/zeldaTravelerWorldTravelCloudSyncedAt",String\(localTravelVersion\)/);
 });
 
 test('guest battle state is stored in the cloud with a persistent guest credential',()=>{
