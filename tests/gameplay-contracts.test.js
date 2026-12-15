@@ -432,7 +432,7 @@ test('the seventh crystal frees Princess Zelda, the seventh maiden, and the fina
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Red Mail'));
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Golden Sword'));
   const engine=read('js/core/story-engine.js');
-  assert.match(engine,/"13\\.5":\\["Crystal 7","Heart Container","Seventh Maiden rescued","Rupees 100"\\]/);
+  assert.ok(engine.includes('"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued","Rupees 100"]'));
   assert.match(engine,/event_ids:last&&Array\\.isArray\\(chapterQuest\\?\\.completion_events\\)/);
 });
 
@@ -1673,9 +1673,9 @@ test('ordinary story choices produce distinct follow-up narrative in the next sc
 
 test('chapter 11 correctly identifies the fifth crystal palace and transitions to chapter 12',()=>{
  const book=read('story/a_link_to_the_past.txt');
- assert.match(book,/ΚΕΦΑΛΑΙΟ 11: ΤΟ ΠΑΛΑΤΙ ΤΟΥ ΠΑΓΟΥ \\(5ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ\\)/);
+ assert.ok(book.includes('ΚΕΦΑΛΑΙΟ 11: ΤΟ ΠΑΛΑΤΙ ΤΟΥ ΠΑΓΟΥ (5ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ)'));
  assert.match(bookSection(book,'11.5'),/συνέχισε προς τον Βάλτο της Δυστυχίας/i);
- assert.match(book,/ΚΕΦΑΛΑΙΟ 12: Ο ΒΑΛΤΟΣ ΤΗΣ ΔΥΣΤΥΧΙΑΣ \\(6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ\\)/);
+ assert.ok(book.includes('ΚΕΦΑΛΑΙΟ 12: Ο ΒΑΛΤΟΣ ΤΗΣ ΔΥΣΤΥΧΙΑΣ (6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ)'));
 });
 
 test('late-game mandatory boss equipment is obtainable before each corresponding encounter',()=>{
