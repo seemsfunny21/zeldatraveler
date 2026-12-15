@@ -26,8 +26,9 @@ test('each settings category opens in its own accessible modal', () => {
     assert.match(html, new RegExp(`<dialog class="zt-settings-dialog style-01" id="ztSettings${id}Dialog"`));
   }
   assert.equal((html.match(/data-settings-close/g) || []).length, 4);
-  assert.match(html, /showModal\(\)/);
-  assert.match(html, /closest\('dialog'\)\?\.close\(\)/);
+  const handlers = read('js/account/account-dialogs.js');
+  assert.match(handlers, /showModal\(\)/);
+  assert.match(handlers, /closest\("dialog"\)\?\.close\(\)/);
 });
 
 test('settings dialogs preserve account, difficulty, save and reading controls', () => {
