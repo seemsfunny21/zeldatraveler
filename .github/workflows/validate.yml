@@ -86,9 +86,11 @@ jobs:
           console.log('HTML structure, linked assets, JavaScript syntax and data JSON: OK');
           NODE
       - name: Run browser gameplay smoke test
+        if: always()
         run: node tests/browser-smoke.mjs
 
       - name: Run full campaign UI playthroughs (all choice routes)
+        if: always()
         run: |
           ROUTE=first node tests/playthrough-ui.mjs
           ROUTE=second node tests/playthrough-ui.mjs
