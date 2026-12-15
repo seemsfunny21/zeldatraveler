@@ -55,7 +55,9 @@
   }).join("");
  }
  function persist(){
-  localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
+  const localTravelSnapshot=JSON.parse(JSON.stringify(worldTravelState));
+  if(localTravelSnapshot.pendingEncounter)delete localTravelSnapshot.pendingEncounter.cloudSyncPending;
+  localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(localTravelSnapshot));
   localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation||"");
   // This synchronous marker lets startup distinguish unsent local battle
   // progress from the last snapshot confirmed by the cloud.
