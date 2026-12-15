@@ -90,3 +90,8 @@ test('cloud conflict recovery never imports a different player local battle',()=
  assert.match(state,/localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)===activePlayerId/);
  assert.match(state,/const localIsUnsynced=localBelongsToPlayer&&localStateVersion>/);
 });
+
+test('cloud retry UI flag is never persisted as part of the battle outcome',()=>{
+ assert.match(state,/delete worldTravelSnapshot\.pendingEncounter\.cloudSyncPending/);
+ assert.match(travel,/delete localTravelSnapshot\.pendingEncounter\.cloudSyncPending/);
+});
