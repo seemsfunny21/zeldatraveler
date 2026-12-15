@@ -17,6 +17,7 @@ const SHELL = [
   './css/previews/style-preview.css' + V,
   './css/components/admin-demo.css' + V,
   './css/components/new-look.css' + V,
+  './css/theme/reference-polish.css' + V,
   './css/theme/style-01-system.css' + V,
   './css/theme/settings-popups.css' + V,
   './js/account/fresh-start.js' + V,
