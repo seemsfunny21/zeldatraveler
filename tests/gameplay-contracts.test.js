@@ -433,7 +433,7 @@ test('the seventh crystal frees Princess Zelda, the seventh maiden, and the fina
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Golden Sword'));
   const engine=read('js/core/story-engine.js');
   assert.ok(engine.includes('"13.5":["Crystal 7","Heart Container","Seventh Maiden rescued","Rupees 100"]'));
-  assert.match(engine,/event_ids:last&&Array\\.isArray\\(chapterQuest\\?\\.completion_events\\)/);
+  assert.ok(engine.includes('event_ids:last&&Array.isArray(chapterQuest?.completion_events)'));
 });
 
 test('equipment does not appear before its story acquisition scene', () => {
