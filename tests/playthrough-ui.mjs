@@ -46,6 +46,8 @@ try {
       const close = page.locator('.zt-first-visit-close');
       if (await close.isVisible().catch(() => false)) { await close.click(); await page.waitForTimeout(60); continue; }
       const reminder = page.locator('#sideQuestReminderLater');
+      const rewardClose = page.locator('#dailyRewardCloseBtn');
+      if (await rewardClose.isVisible().catch(() => false)) { await rewardClose.click(); await page.waitForTimeout(60); continue; }
       const closedPopup = await page.evaluate(() => { let c=false; for (const id of ['bossEncounterPopup','travelEncounterCard']) { const d=document.getElementById(id); if (d && d.open) { d.close(); if(id==='travelEncounterCard'){d.dataset.dismissed='1';d.hidden=true;} c=true; } } return c; }).catch(() => false);
       if (closedPopup) { await page.waitForTimeout(60); continue; }
       if (await reminder.isVisible().catch(() => false)) { await reminder.click(); await page.waitForTimeout(60); continue; }
