@@ -117,8 +117,6 @@
   window.hideZeldaAuthGate=hideZeldaAuthGate;
   // Lock the interface immediately while account/cloud validation is pending.
   showZeldaAuthGate("Έλεγχος λογαριασμού Zelda...");
-  // Cover the game before the remaining scripts initialize or any control can be used.
-  showZeldaAuthGate("Έλεγχος λογαριασμού Zelda...");
 
   window.askZeldaConfirm=function(message){
     return new Promise(resolve=>{
