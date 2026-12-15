@@ -97,3 +97,10 @@ test('real battles show current hearts and only owned items with live quantities
  const html=read('index.html');
  assert.ok(html.includes('id="bossBattleItemChips"'));
 });
+test('battle information text is readable and the center column scrolls on portrait',()=>{
+ const css=read('css/core/style.css');
+ assert.match(css,/#travelEncounterCard \.battle-card-info p,[\s\S]*?color:#f4ecd8!important/);
+ assert.match(css,/#travelEncounterCard \.battle-card-info \.battle-card-role,[\s\S]*?color:#ffe9b0!important/);
+ assert.match(css,/\.enemy-popup#travelEncounterCard \.battle-card-info[\s\S]*?overflow-y:auto!important/);
+ assert.match(css,/\.enemy-popup#bossEncounterPopup \.battle-card-info[\s\S]*?overflow-y:auto!important/);
+});
