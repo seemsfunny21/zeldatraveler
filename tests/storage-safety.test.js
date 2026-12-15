@@ -102,7 +102,7 @@ test('index.html uses one cache-busting version and keeps the 17-script load ord
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"]+)"/g)].map(m => m[1]);
   assert.ok(refs.length >= 21, 'all local css/js references found');
   const versions = new Set(refs.map(ref => (ref.split('?v=')[1] || '')));
-  assert.deepEqual([...versions], ['20261214-logo-sound']);
+  assert.deepEqual([...versions], ['20261215-settings-symmetry2']);
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].split('?')[0]);
   assert.deepEqual(scripts, [
     './js/account/fresh-start.js',
