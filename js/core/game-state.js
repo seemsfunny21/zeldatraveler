@@ -400,98 +400,66 @@
   function storeZeldaGuestProgress() { return false; }
   function restoreZeldaGuestProgress() { return false; }
   async function saveZeldaCloudStateNow() {
-    const loggedIn=isZeldaLoggedIn();
-    if(!loggedIn)return false;
-    const deviceToken="";
-    const deviceLinked=false;
-    const guestMode=false;
+    // All game-state writes belong to a verified player account. A native
+    // pairing token or a guest credential can never authorize a game save.
     const token=getZeldaPlayerToken();
-    if(!token||applyingZeldaCloudState)return false;
+    if(!token||!isZeldaLoggedIn()||applyingZeldaCloudState)return false;
     if(zeldaCloudSaveBusy){zeldaCloudSaveQueued=true;return false;}
     zeldaCloudSaveBusy=true;
     const localStateVersion=Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1"))||Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
     const localTravelVersion=Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
     try{
       const saveState=captureZeldaGameState(false);
-      const expectedVersion=guestMode?zeldaGuestCloudVersion:zeldaCloudVersion;
-      const action=loggedIn?"zeldaSaveGameState":deviceLinked?"zeldaDeviceSaveGameState":"zeldaGuestSaveGameState";
-      const result=await window.zeldaActivityRequest(action,{state:saveState,expectedVersion},token);
-      if(guestMode)zeldaGuestCloudVersion=Number(result.version)||zeldaGuestCloudVersion;
-      else{
-        zeldaCloudVersion=Number(result.version)||zeldaCloudVersion;
-        if(loggedIn)localStorage.setItem("zeldaTravelerCloudPlayerIdV1",localStorage.getItem("zeldaTravelerActivePlayerId")||"");
-      }
+      const result=await window.zeldaActivityRequest("zeldaSaveGameState",{
+        state:saveState,expectedVersion:zeldaCloudVersion
+      },token);
+      zeldaCloudVersion=Number(result.version)||zeldaCloudVersion;
+      localStorage.setItem("zeldaTravelerCloudPlayerIdV1",localStorage.getItem("zeldaTravelerActivePlayerId")||"");
       localStorage.setItem("zeldaTravelerCloudSyncedAtV1",String(localStateVersion));
       localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt",String(localTravelVersion));
       const status=document.getElementById("zeldaAccountStatus");
-      if(status){
-        delete status.dataset.error;
-        status.textContent=loggedIn
-        ?"Η πρόοδός σου αποθηκεύτηκε στο cloud και συγχρονίζεται σε όλες τις συσκευές."
-        :deviceLinked
-          ?"Η πρόοδός σου συγχρονίστηκε με τον λογαριασμό Zelda μέσω του Activity APK."
-          :"Η πρόοδός σου αποθηκεύτηκε με ασφάλεια στο cloud.";
-      }
+      if(status){delete status.dataset.error;status.textContent="Η πρόοδός σου αποθηκεύτηκε στο cloud και συγχρονίζεται σε όλες τις συσκευές.";}
       return true;
     }catch(error){
       if(error.status===409){
         const latest=error.payload&&typeof error.payload==="object"?error.payload:null;
-        const localConflictState = captureZeldaGameState(false);
+        const localConflictState=captureZeldaGameState(false);
         try{
-          localStorage.setItem(loggedIn?"zeldaTravelerConflictBackupV1":deviceLinked?"zeldaTravelerDeviceConflictBackupV1":"zeldaTravelerGuestConflictBackupV1",JSON.stringify({
+          localStorage.setItem("zeldaTravelerConflictBackupV1",JSON.stringify({
             capturedAt:new Date().toISOString(),
-            playerId: localStorage.getItem("zeldaTravelerActivePlayerId") || (loggedIn ? "" : deviceLinked ? "device" : "guest"),
-            remoteVersion:Number(latest&&latest.version)||(guestMode?zeldaGuestCloudVersion:zeldaCloudVersion),
+            playerId:localStorage.getItem("zeldaTravelerActivePlayerId")||"",
+            remoteVersion:Number(latest&&latest.version)||zeldaCloudVersion,
             state:localConflictState
           }));
         }catch(_){}
-        if(loggedIn){
-          const recoveryButton=document.getElementById("zeldaRestoreConflictBtn");
-          if(recoveryButton)recoveryButton.hidden=false;
-          if(latest&&latest.state){
-            zeldaCloudVersion=Number(latest.version)||0;
-            const remoteTravel=latest.state.worldTravelState&&typeof latest.state.worldTravelState==="object"?latest.state.worldTravelState:{};
-            const localTravel=localConflictState.worldTravelState&&typeof localConflictState.worldTravelState==="object"?localConflictState.worldTravelState:{};
-            const activePlayerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
-            const localBelongsToPlayer=!!activePlayerId&&localStorage.getItem("zeldaTravelerCloudPlayerIdV1")===activePlayerId;
-            const localIsUnsynced=localBelongsToPlayer&&localStateVersion>(Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0);
-            if(localIsUnsynced&&(localTravel.pendingEncounter||remoteTravel.pendingEncounter)){
-              const mergedState={...latest.state,worldTravelState:localTravel,battleState:localConflictState.battleState};
-              writeZeldaGameState(mergedState);
-              zeldaCloudSaveQueued=true;
-              const status=document.getElementById("zeldaAccountStatus");
-              if(status)status.textContent="Η νεότερη μάχη αυτής της συσκευής διατηρήθηκε και συγχρονίζεται ξανά.";
-            }else{
-              writeZeldaGameState(latest.state);
-              const status=document.getElementById("zeldaAccountStatus");
-              if(status)status.textContent="Υπήρξε αλλαγή προόδου σε άλλη συσκευή. Η τοπική κατάσταση κρατήθηκε ως αντίγραφο ανάκτησης.";
-            }
+        const recoveryButton=document.getElementById("zeldaRestoreConflictBtn");
+        if(recoveryButton)recoveryButton.hidden=false;
+        if(latest&&latest.state){
+          zeldaCloudVersion=Number(latest.version)||0;
+          const remoteTravel=latest.state.worldTravelState&&typeof latest.state.worldTravelState==="object"?latest.state.worldTravelState:{};
+          const localTravel=localConflictState.worldTravelState&&typeof localConflictState.worldTravelState==="object"?localConflictState.worldTravelState:{};
+          const activePlayerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+          const localBelongsToPlayer=!!activePlayerId&&localStorage.getItem("zeldaTravelerCloudPlayerIdV1")===activePlayerId;
+          const localIsUnsynced=localBelongsToPlayer&&localStateVersion>(Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0);
+          if(localIsUnsynced&&(localTravel.pendingEncounter||remoteTravel.pendingEncounter)){
+            writeZeldaGameState({...latest.state,worldTravelState:localTravel,battleState:localConflictState.battleState});
+            zeldaCloudSaveQueued=true;
+            const status=document.getElementById("zeldaAccountStatus");
+            if(status)status.textContent="Η νεότερη μάχη αυτής της συσκευής διατηρήθηκε και συγχρονίζεται ξανά.";
+          }else{
+            writeZeldaGameState(latest.state);
+            const status=document.getElementById("zeldaAccountStatus");
+            if(status)status.textContent="Υπήρξε αλλαγή προόδου σε άλλη συσκευή. Η τοπική κατάσταση κρατήθηκε ως αντίγραφο ανάκτησης.";
           }
-        }else if(deviceLinked){
-          zeldaCloudVersion=Number(latest&&latest.version)||0;
-          zeldaCloudSaveQueued=true;
-          const status=document.getElementById("zeldaAccountStatus");
-          if(status)status.textContent="Η αποθήκευση από το Activity APK συγχρονίζεται ξανά μετά από ταυτόχρονη αλλαγή.";
-        }else{
-          zeldaGuestCloudVersion=Number(latest&&latest.version)||0;
-          zeldaCloudSaveQueued=true;
-          const status=document.getElementById("zeldaAccountStatus");
-          if(status)status.textContent="Η αποθήκευση επισκέπτη συγχρονίζεται ξανά μετά από ταυτόχρονη αλλαγή.";
         }
         return false;
       }
       const status=document.getElementById("zeldaAccountStatus");
-      if(status){
-        status.dataset.error="1";
-        status.textContent="Δεν επιβεβαιώθηκε η αποθήκευση στο cloud: "+(error.message||"Έλεγξε τη σύνδεσή σου. Η τοπική κατάσταση διατηρήθηκε.");
-      }
+      if(status){status.dataset.error="1";status.textContent="Δεν επιβεβαιώθηκε η αποθήκευση στο cloud: "+(error.message||"Έλεγξε τη σύνδεσή σου. Η τοπική κατάσταση διατηρήθηκε.");}
       return false;
     }finally{
       zeldaCloudSaveBusy=false;
-      if(zeldaCloudSaveQueued){
-        zeldaCloudSaveQueued=false;
-        scheduleZeldaCloudSave();
-      }
+      if(zeldaCloudSaveQueued){zeldaCloudSaveQueued=false;scheduleZeldaCloudSave();}
     }
   }
   async function restoreZeldaConflictSnapshot() {
