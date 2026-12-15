@@ -419,20 +419,21 @@ test('all 71 story sections are strictly ordered and every section has exactly t
   assert.doesNotMatch(chapter6,/Μαγικό Σφυρί/);
 });
 
-test('the seventh crystal frees the seventh maiden; Zelda remains in the opening sanctuary and final epilogue', () => {
+test('the seventh crystal frees Princess Zelda, the seventh maiden, and the final epilogue restores Hyrule', () => {
   const book=read('story/a_link_to_the_past.txt');
   const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
   const chapter14=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
-  assert.match(chapter13,/τελευταία απόγονο των σοφών/);
-  assert.doesNotMatch(chapter13,/απόγονος[^.]{0,40}Ζέλντα|Ζέλντα[^.]{0,40}απόγονος/);
+  assert.match(chapter13,/πριγκίπισσα Ζέλντα/);
+  assert.match(chapter13,/έβδομη απόγονος των σοφών/);
   assert.match(chapter14,/Ζέλντα/);
+  assert.match(chapter14,/επτά γυναίκες/);
   const quests=json('data/runtime/quest_index_v2.json');
   assert.ok(quests.main_quests.find(q=>q.chapter===13).required_events.includes('maiden_7_rescued'));
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Red Mail'));
   assert.ok(quests.main_quests.find(q=>q.chapter===14).major_items.includes('Golden Sword'));
   const engine=read('js/core/story-engine.js');
-  assert.match(engine,/"13\.5":\["Crystal 7","Heart Container","Seventh Maiden rescued","Rupees 100"\]/);
-  assert.match(engine,/event_ids:last&&Array\.isArray\(chapterQuest\?\.completion_events\)/);
+  assert.match(engine,/"13\\.5":\\["Crystal 7","Heart Container","Seventh Maiden rescued","Rupees 100"\\]/);
+  assert.match(engine,/event_ids:last&&Array\\.isArray\\(chapterQuest\\?\\.completion_events\\)/);
 });
 
 test('equipment does not appear before its story acquisition scene', () => {
@@ -823,7 +824,7 @@ test('Ether, Quake and Trinexx prerequisites remain in canonical order', () => {
   const book=read('story/a_link_to_the_past.txt');
   assert.match(book,/γεφύρι δυτικά του Πύργου της Χέρας/);
   assert.match(book,/κύκλος από πέτρες στα βορειοανατολικά/);
-  assert.match(book,/Παγωμένος Ράβδος.*σπηλιά ανατολικά της Λίμνης Χαϊρούλ/s);
+  assert.match(book,/σπηλιά ανατολικά της Λίμνης Χαϊρούλ.*Ράβδο του Πάγου/s);
 });
 
 
@@ -831,7 +832,7 @@ test('story has no generic next-step filler and no duplicated prerequisite passa
   const book=read('story/a_link_to_the_past.txt');
   assert.doesNotMatch(book,/προχώρησε προς τον επόμενο στόχο|τα τη διαδρομή|Μια νέα Φυλαχτό|πεντηκοστό βήμα/iu);
   const ether=(book.match(/μόνο το Μενταγιόν του Αιθέρα μπορούσε να διαλύσει το φράγμα/giu)||[]).length;
-  const ice=(book.match(/Ο Παγωμένος Ράβδος, απαραίτητος για τον Τράινεξ/giu)||[]).length;
+  const ice=(book.match(/Η Ράβδος του Πάγου, απαραίτητη για τον Τράινεξ/giu)||[]).length;
   const flippers=(book.match(/είχε εξασφαλίσει τα Πτερύγια των Ζόρα/giu)||[]).length;
   assert.equal(ether,1);
   assert.equal(ice,1);
@@ -1672,9 +1673,9 @@ test('ordinary story choices produce distinct follow-up narrative in the next sc
 
 test('chapter 11 correctly identifies the fifth crystal palace and transitions to chapter 12',()=>{
  const book=read('story/a_link_to_the_past.txt');
- assert.match(book,/ΚΕΦΑΛΑΙΟ 11: ΤΟ ΠΑΛΑΤΙ ΤΟΥ ΠΑΓΟΥ \(5ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ\)/);
- assert.match(book,/Βγες από το Παλάτι του Πάγου και ξεκίνα το Κεφάλαιο 12: Ο Βάλτος της Δυστυχίας \(6ο Κρυστάλλινο Παλάτι\)/);
- assert.match(book,/ΚΕΦΑΛΑΙΟ 12: Ο ΒΑΛΤΟΣ ΤΗΣ ΔΥΣΤΥΧΙΑΣ \(6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ\)/);
+ assert.match(book,/ΚΕΦΑΛΑΙΟ 11: ΤΟ ΠΑΛΑΤΙ ΤΟΥ ΠΑΓΟΥ \\(5ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ\\)/);
+ assert.match(bookSection(book,'11.5'),/συνέχισε προς τον Βάλτο της Δυστυχίας/i);
+ assert.match(book,/ΚΕΦΑΛΑΙΟ 12: Ο ΒΑΛΤΟΣ ΤΗΣ ΔΥΣΤΥΧΙΑΣ \\(6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ\\)/);
 });
 
 test('late-game mandatory boss equipment is obtainable before each corresponding encounter',()=>{
