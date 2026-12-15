@@ -420,6 +420,7 @@
   }
   async function saveZeldaCloudStateNow() {
     const loggedIn=isZeldaLoggedIn();
+    if(!loggedIn&&zeldaGuestRestorePending)return false;
     const token=loggedIn?getZeldaPlayerToken():window.getZeldaGuestCloudToken?.();
     if(!token||applyingZeldaCloudState)return false;
     if(zeldaCloudSaveBusy){zeldaCloudSaveQueued=true;return false;}
@@ -660,7 +661,7 @@
   }
 
   function scheduleZeldaCloudSave() {
-    if(applyingZeldaCloudState)return;
+    if(applyingZeldaCloudState||(!isZeldaLoggedIn()&&zeldaGuestRestorePending))return;
     if(!isZeldaLoggedIn())storeZeldaGuestProgress();
     if(zeldaCloudSaveTimer)clearTimeout(zeldaCloudSaveTimer);
     zeldaCloudSaveTimer=setTimeout(()=>{
@@ -669,7 +670,7 @@
     },650);
   }
   function queueGameStateSave(immediate=false) {
-    if(applyingZeldaCloudState)return;
+    if(applyingZeldaCloudState||(!isZeldaLoggedIn()&&zeldaGuestRestorePending))return;
     localStorage.setItem("zeldaTravelerLocalUpdatedAtV1",String(Date.now()));
     if(!isZeldaLoggedIn())storeZeldaGuestProgress();
     if(immediate){
