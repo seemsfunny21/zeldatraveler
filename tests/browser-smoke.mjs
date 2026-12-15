@@ -62,6 +62,15 @@ let browser;
 try {
   await new Promise(resolve => server.listen(4173, '127.0.0.1', resolve));
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  const lockedPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await lockedPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await lockedPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === true, { timeout: 15000 });
+  assert.equal(await lockedPage.evaluate(() => localStorage.getItem('zeldaTravelerPlayerTokenV1')), null, 'a fresh visitor has no player token');
+  assert.equal(await lockedPage.locator('#zeldaRegisterBtn').isVisible(), true, 'the mandatory gate offers account registration');
+  assert.equal(await lockedPage.locator('#zeldaLoginBtn').isVisible(), true, 'the mandatory gate offers account login');
+  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog [data-settings-close]').isHidden(), true, 'the mandatory login gate cannot be dismissed');
+  await lockedPage.close();
+
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await mockPlayerCloud(page);
   const pageErrors = [];
