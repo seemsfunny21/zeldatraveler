@@ -4,11 +4,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('Settings bottom keeps ΑΔΜΙΝ only; ΝΕΑ ΕΜΦΑΝΙΣΗ button removed', () => {
+test('Settings has only the four production categories and no legacy demo controls', () => {
   const html = read('index.html');
-  assert.ok(html.indexOf('id="adminDemoToggle"') > -1);
-  assert.equal(html.indexOf('id="newLookToggle"'), -1);
-  assert.doesNotMatch(html, />✦ ΝΕΑ ΕΜΦΑΝΙΣΗ<\/button>/);
+  const start = html.indexOf('id="tab-settings"');
+  const end = html.indexOf('</main>', start);
+  assert.ok(start > -1 && end > start);
+  const settings = html.slice(start, end);
+  for (const category of ['account', 'difficulty', 'save', 'reading']) {
+    assert.match(settings, new RegExp('data-settings-open="' + category + '"'));
+  }
+  assert.doesNotMatch(html, /id="adminDemoToggle"|id="newLookToggle"/);
 });
 
 test('new look preview covers every game function with virtual data', () => {
