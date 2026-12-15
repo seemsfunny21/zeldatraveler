@@ -49,10 +49,12 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   assert.match(css, /\.nl-root\{/);
   assert.match(css, /prefers-reduced-motion/);
   const loader = read('js/interface/style-preview.js');
-  assert.match(loader, /css\/components\/new-look\.css\?v=20261215-login-required9/);
-  assert.match(loader, /js\/interface\/new-look\.js\?v=20261215-login-required9/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261215-login-required9'/);
+  const cacheVersion = sw.match(/CACHE_VERSION = '([^']+)'/);
+  assert.ok(cacheVersion);
+  assert.ok(loader.includes('css/components/new-look.css?v=' + cacheVersion[1]));
+  assert.ok(loader.includes('js/interface/new-look.js?v=' + cacheVersion[1]));
+  assert.match(cacheVersion[1], /^20261215-login-required\\d+$/);
   assert.match(sw, /new-look\.css/);
   assert.match(sw, /new-look\.js/);
 });
