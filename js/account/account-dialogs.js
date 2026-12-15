@@ -9,3 +9,32 @@
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!login.hidden)close();});
  window.askZeldaRememberDevice=function(){return new Promise(resolve=>{remember.hidden=false;const finish=value=>{remember.hidden=true;$("zeldaRememberYes").removeEventListener("click",yes);$("zeldaRememberNo").removeEventListener("click",no);resolve(value);};const yes=()=>finish(true),no=()=>finish(false);$("zeldaRememberYes").addEventListener("click",yes,{once:true});$("zeldaRememberNo").addEventListener("click",no,{once:true});});};
 })();
+
+/* Settings hub dialogs (kept external to satisfy the offline/CSP shell). */
+(function () {
+  "use strict";
+  const ids = {
+    account: "ztSettingsAccountDialog",
+    difficulty: "ztSettingsDifficultyDialog",
+    save: "ztSettingsSaveDialog",
+    reading: "ztSettingsReadingDialog"
+  };
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const opener = target.closest("[data-settings-open]");
+    if (opener) {
+      const dialog = document.getElementById(ids[opener.dataset.settingsOpen]);
+      if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+      return;
+    }
+    const closer = target.closest("[data-settings-close]");
+    if (closer) closer.closest("dialog")?.close();
+  });
+  Object.values(ids).forEach((id) => {
+    const dialog = document.getElementById(id);
+    dialog?.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+})();
