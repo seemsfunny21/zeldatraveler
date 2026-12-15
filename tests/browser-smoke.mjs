@@ -499,6 +499,7 @@ try {
   await page.context().setOffline(true);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  await page.waitForFunction(() => !!document.getElementById('storySceneTitle')?.textContent.trim(), { timeout: 15000 });
   const offlineTitle = await page.locator('#storySceneTitle').textContent();
   assert.ok(offlineTitle.trim(), 'the game opens offline from the service-worker cache');
   await page.context().setOffline(false);
