@@ -436,7 +436,10 @@
       const action=loggedIn?"zeldaSaveGameState":deviceLinked?"zeldaDeviceSaveGameState":"zeldaGuestSaveGameState";
       const result=await window.zeldaActivityRequest(action,{state:saveState,expectedVersion},token);
       if(guestMode)zeldaGuestCloudVersion=Number(result.version)||zeldaGuestCloudVersion;
-      else zeldaCloudVersion=Number(result.version)||zeldaCloudVersion;
+      else{
+        zeldaCloudVersion=Number(result.version)||zeldaCloudVersion;
+        if(loggedIn)localStorage.setItem("zeldaTravelerCloudPlayerIdV1",localStorage.getItem("zeldaTravelerActivePlayerId")||"");
+      }
       localStorage.setItem("zeldaTravelerCloudSyncedAtV1",String(localStateVersion));
       localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt",String(Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0));
       const status=document.getElementById("zeldaAccountStatus");
@@ -701,13 +704,16 @@
     const localSnapshot=captureZeldaGameState(true);
     const localUpdatedAt=Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1"))||Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
     const cloudSyncedAt=Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0;
+    const deviceFingerprint=deviceLinked?(()=>{let hash=2166136261;for(let i=0;i<deviceToken.length;i++)hash=Math.imul(hash^deviceToken.charCodeAt(i),16777619);return (hash>>>0).toString(16).padStart(8,"0");})():"";
+    const sameDeviceLink=deviceLinked&&localStorage.getItem("zeldaTravelerDeviceTokenFingerprintV1")===deviceFingerprint;
     try{
       const getAction=deviceLinked?"zeldaDeviceGetGameState":"zeldaGuestGetGameState";
       const remote=await window.zeldaActivityRequest(getAction,{},token);
       if(deviceLinked)zeldaCloudVersion=Number(remote.version)||0;
       else zeldaGuestCloudVersion=Number(remote.version)||0;
       zeldaGuestCloudRestorePending=false;
-      if(remote.state&&localUpdatedAt<=cloudSyncedAt){
+      const localIsNewer=localUpdatedAt>cloudSyncedAt&&(!deviceLinked||sameDeviceLink);
+      if(remote.state&&!localIsNewer){
         writeZeldaGameState(remote.state);
         const syncedAt=Date.now();
         localStorage.setItem("zeldaTravelerLocalUpdatedAtV1",String(syncedAt));
@@ -715,15 +721,11 @@
         localStorage.setItem("zeldaTravelerWorldTravelLocalUpdatedAt",String(syncedAt));
         localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt",String(syncedAt));
       }else{
-        // A newer unsent local snapshot wins over an older cloud copy; it is
-        // immediately uploaded before the player can continue the battle.
-        const saved=await saveZeldaCloudStateNow();
-        if(!saved&&remote.state){
-          const localBattle=localSnapshot.worldTravelState?.pendingEncounter;
-          const remoteBattle=remote.state.worldTravelState?.pendingEncounter;
-          if(!localBattle&&!remoteBattle)writeZeldaGameState(remote.state);
-        }
+        // A newer local battle from this same linked device wins over an older
+        // cloud copy; a newly paired device always starts from the player cloud.
+        await saveZeldaCloudStateNow();
       }
+      if(deviceLinked)localStorage.setItem("zeldaTravelerDeviceTokenFingerprintV1",deviceFingerprint);
       zeldaGuestRestorePending=false;
       renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
       window.ZeldaWorldTravel?.render?.();
@@ -750,14 +752,17 @@
     const localTravelSnapshot = JSON.parse(JSON.stringify(worldTravelState));
     const localTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt")) || 0;
     const cloudSyncedTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt")) || 0;
+    const activePlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "";
+    const localBelongsToPlayer = !!activePlayerId && localStorage.getItem("zeldaTravelerCloudPlayerIdV1") === activePlayerId;
     const remote = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
     if (remote.state) {
       zeldaCloudVersion = Number(remote.version) || 0;
+      localStorage.setItem("zeldaTravelerCloudPlayerIdV1",activePlayerId);
       writeZeldaGameState(remote.state);
       const remoteTravel = remote.state.worldTravelState && typeof remote.state.worldTravelState === "object"
         ? remote.state.worldTravelState : {};
-      const localHasUnsentEncounter = !!localTravelSnapshot.pendingEncounter && !remoteTravel.pendingEncounter;
-      const localTravelIsNewer = localTravelVersion > cloudSyncedTravelVersion;
+      const localHasUnsentEncounter = localBelongsToPlayer && !!localTravelSnapshot.pendingEncounter && !remoteTravel.pendingEncounter;
+      const localTravelIsNewer = localBelongsToPlayer && localTravelVersion > cloudSyncedTravelVersion;
       if (localHasUnsentEncounter || localTravelIsNewer) {
         worldTravelState = localTravelSnapshot;
         localStorage.setItem("zeldaTravelerWorldTravelV1", JSON.stringify(worldTravelState));
