@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261215-webview-touch-fix">
   <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261215-webview-touch-fix">
   <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261215-webview-touch-fix">
+  <link rel="stylesheet" href="./css/theme/settings-popups.css?v=20261215-1" />
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-label="Zelda Traveler">
@@ -282,9 +283,26 @@
     </div>
 
     <div class="tab-view" id="tab-settings">
-      <div class="quest-banner"><h2>ΡΥΘΜΙΣΕΙΣ & ΔΙΑΔΡΟΜΕΣ</h2></div>
+      <div class="quest-banner"><h2>ΡΥΘΜΙΣΕΙΣ</h2></div>
 
-      <section class="zelda-account-panel" aria-labelledby="zeldaAccountTitle">
+      <section class="zt-settings-grid" aria-label="Κατηγορίες ρυθμίσεων">
+        <button type="button" class="zt-settings-tile" data-settings-open="account">
+          <span class="zt-settings-tile-icon" aria-hidden="true">♟</span><span class="zt-settings-tile-copy"><strong>Λογαριασμός</strong><small>Σύνδεση, εγγραφή και Activity</small></span><span class="zt-settings-arrow">›</span>
+        </button>
+        <button type="button" class="zt-settings-tile" data-settings-open="difficulty">
+          <span class="zt-settings-tile-icon" aria-hidden="true">⚔</span><span class="zt-settings-tile-copy"><strong>Τρόπος παιχνιδιού</strong><small>Επίλεξε επίπεδο δυσκολίας</small></span><span class="zt-settings-arrow">›</span>
+        </button>
+        <button type="button" class="zt-settings-tile" data-settings-open="save">
+          <span class="zt-settings-tile-icon" aria-hidden="true">💾</span><span class="zt-settings-tile-copy"><strong>Αντίγραφο προόδου</strong><small>Εξαγωγή ή εισαγωγή</small></span><span class="zt-settings-arrow">›</span>
+        </button>
+        <button type="button" class="zt-settings-tile" data-settings-open="reading">
+          <span class="zt-settings-tile-icon" aria-hidden="true">📖</span><span class="zt-settings-tile-copy"><strong>Άνεση ανάγνωσης</strong><small>Γραμματοσειρά και εμφάνιση</small></span><span class="zt-settings-arrow">›</span>
+        </button>
+      </section>
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsAccountDialog" aria-label="Λογαριασμός">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <section class="zelda-account-panel" aria-labelledby="zeldaAccountTitle">
         <div class="zelda-account-heading">
           <span class="zelda-account-emblem" aria-hidden="true">♟</span>
           <div><h3 id="zeldaAccountTitle">ΛΟΓΑΡΙΑΣΜΟΣ ΠΑΙΚΤΗ</h3><span class="zelda-account-kicker">ΤΑΥΤΟΤΗΤΑ · ΑΠΟΘΗΚΕΥΣΗ · ΣΥΓΧΡΟΝΙΣΜΟΣ</span></div>
@@ -346,21 +364,11 @@
         </div>
         <div class="zelda-account-foot"><span>✦</span> Η πρόοδος του Link ακολουθεί τον λογαριασμό σου.</div>
       </section>
+      </dialog>
 
-      <div id="zeldaLoginWizard" class="account-dialog-overlay" hidden><section class="account-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="zeldaLoginTitle">
-        <button type="button" class="account-dialog-close" data-account-close="login" aria-label="Κλείσιμο">×</button><div class="account-dialog-emblem account-login-triforce" aria-hidden="true"><svg viewBox="0 0 60 50"><polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#7a4e08" stroke-width="2"/><polygon points="17,25 4,47 30,47" fill="#f5be36" stroke="#7a4e08" stroke-width="2"/><polygon points="43,25 30,47 56,47" fill="#f5be36" stroke="#7a4e08" stroke-width="2"/></svg></div><div class="account-dialog-eyebrow">ΚΑΛΩΣ ΗΡΘΕΣ ΠΙΣΩ</div>
-        <h3 id="zeldaLoginTitle">Συνέχισε την περιπέτειά σου</h3><p class="account-dialog-lead">Συμπλήρωσε τα στοιχεία του λογαριασμού σου για να φορτώσουμε την αποθηκευμένη πρόοδο.</p>
-        <label for="zeldaLoginName">ΟΝΟΜΑ ΠΑΙΚΤΗ</label><input id="zeldaLoginName" type="text" maxlength="24" autocomplete="username" list="zeldaSavedPlayers" placeholder="Το ψευδώνυμό σου">
-        <label for="zeldaLoginType">ΤΡΟΠΟΣ ΣΥΝΔΕΣΗΣ</label><select id="zeldaLoginType"><option value="pin">PIN · 4 έως 8 ψηφία</option><option value="password">Κωδικός · 6 έως 20 χαρακτήρες</option></select>
-        <label id="zeldaLoginCredentialLabel" for="zeldaLoginCredential">PIN</label><input id="zeldaLoginCredential" type="password" inputmode="numeric" maxlength="8" minlength="4" autocomplete="current-password" placeholder="Πληκτρολόγησε το PIN σου">
-        <p id="zeldaLoginError" class="account-dialog-error" aria-live="polite"></p><button type="button" id="zeldaLoginSubmit" class="account-dialog-primary">ΣΥΝΔΕΣΗ ΣΤΟΝ ΛΟΓΑΡΙΑΣΜΟ</button><p class="account-dialog-foot">Τα στοιχεία σου χρησιμοποιούνται μόνο για την είσοδο στον λογαριασμό Zelda.</p>
-      </section></div>
-      <div id="zeldaRememberDialog" class="account-dialog-overlay" hidden><section class="account-dialog-panel account-remember-panel" role="dialog" aria-modal="true" aria-labelledby="zeldaRememberTitle">
-        <div class="account-dialog-emblem">✧</div><div class="account-dialog-eyebrow">ΑΣΦΑΛΗΣ ΑΠΟΘΗΚΕΥΣΗ</div><h3 id="zeldaRememberTitle">Να θυμάται αυτή η συσκευή;</h3>
-        <p class="account-dialog-lead">Αν το επιτρέψεις, θα αποθηκευτεί μόνο το ασφαλές διακριτικό σύνδεσης και το όνομα παίκτη. Το PIN ή ο κωδικός σου δεν αποθηκεύεται.</p>
-        <button type="button" id="zeldaRememberYes" class="account-dialog-primary">ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ</button><button type="button" id="zeldaRememberNo" class="account-dialog-secondary">ΜΟΝΟ ΓΙΑ ΑΥΤΗ ΤΗΝ ΚΑΡΤΕΛΑ</button>
-      </section></div>
-            <section class="reader-settings-panel zt-game-mode-panel" aria-labelledby="ztDifficultyTitle">
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsDifficultyDialog" aria-label="Τρόπος παιχνιδιού">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <section class="reader-settings-panel zt-game-mode-panel" aria-labelledby="ztDifficultyTitle">
         <div class="reader-settings-heading"><div><h3 id="ztDifficultyTitle">ΤΡΟΠΟΣ ΠΑΙΧΝΙΔΙΟΥ</h3><p>Επίλεξε πόσο ενεργή και απαιτητική θέλεις να είναι η περιπέτεια.</p></div><span class="reader-live-indicator">4 MODES</span></div>
         <div class="zt-difficulty-grid" role="group" aria-label="Επιλογή τρόπου παιχνιδιού">
           <button type="button" class="zt-difficulty-option" data-game-mode="story" aria-pressed="true"><strong>ΙΣΤΟΡΙΑ</strong><small>Ήρεμη αφήγηση · αραιές μάχες</small></button>
@@ -371,8 +379,12 @@
         <p id="ztDifficultyLock" class="zt-difficulty-lock" role="status" aria-live="polite">Η αλλαγή δυσκολίας ξεκλειδώνει στις 00:05.</p>
         <p class="zt-difficulty-current" id="ztDifficultyCurrent">Τρέχουσα λειτουργία: Ιστορία</p>
       </section>
-      <details class="reader-settings-panel zt-settings-accordion" aria-labelledby="saveTransferTitle">
-        <summary class="reader-settings-heading"><div><h3 id="saveTransferTitle">ΑΝΤΙΓΡΑΦΟ ΠΡΟΟΔΟΥ</h3><p>Εξαγωγή ή εισαγωγή αποθηκευμένης προόδου.</p></div><span class="zt-settings-chevron" aria-hidden="true">⌄</span></summary>
+      </dialog>
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsSaveDialog" aria-label="Αντίγραφο προόδου">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <section class="reader-settings-panel zt-settings-accordion" aria-labelledby="saveTransferTitle">
+        <div class="reader-settings-heading"><div><h3 id="saveTransferTitle">ΑΝΤΙΓΡΑΦΟ ΠΡΟΟΔΟΥ</h3><p>Εξαγωγή ή εισαγωγή αποθηκευμένης προόδου.</p></div></div>
         <div class="zelda-account-actions-active">
           <button type="button" class="demo-btn" id="zeldaExportSaveBtn">ΕΞΑΓΩΓΗ ΠΡΟΟΔΟΥ</button>
           <button type="button" class="demo-btn" id="zeldaImportSaveBtn">ΕΙΣΑΓΩΓΗ ΠΡΟΟΔΟΥ</button>
@@ -381,9 +393,13 @@
         <label for="zeldaSaveTransferText">Κείμενο αντιγράφου προόδου</label>
         <textarea id="zeldaSaveTransferText" rows="4" placeholder="Εδώ εμφανίζεται η εξαγωγή ή επικόλλησε αντίγραφο για εισαγωγή"></textarea>
         <p id="zeldaSaveTransferStatus" role="status" aria-live="polite"></p>
-      </details>
-      <details class="reader-settings-panel zt-settings-accordion" aria-labelledby="readerSettingsTitle">
-        <summary class="reader-settings-heading"><div><h3 id="readerSettingsTitle">ΕΜΦΑΝΙΣΗ & ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ</h3><p>Γραμματοσειρά · φόντο · διάστιχο · μορφοποίηση.</p></div><span class="reader-live-indicator">LIVE</span><span class="zt-settings-chevron" aria-hidden="true">⌄</span></summary>
+      </section>
+      </dialog>
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsReadingDialog" aria-label="Άνεση ανάγνωσης">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <section class="reader-settings-panel zt-settings-accordion" aria-labelledby="readerSettingsTitle">
+        <div class="reader-settings-heading"><div><h3 id="readerSettingsTitle">ΕΜΦΑΝΙΣΗ & ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ</h3><p>Γραμματοσειρά · φόντο · διάστιχο · μορφοποίηση.</p></div><span class="reader-live-indicator">LIVE</span></div>
         <div class="reader-settings-controls">
           <div class="reader-choice-group" data-reader-group="size">
             <div class="reader-choice-label">Μέγεθος γραμμάτων</div>
@@ -443,21 +459,35 @@
             <p class="reader-preview-choice">«Θα ακολουθήσω τη φωνή», σκέφτηκε ο Link.</p>
           </article>
         </div>
-      </details>
-      <section class="zt-style-lab" id="ztStyleLab" hidden aria-labelledby="ztStyleLabTitle">
-        <div class="zt-style-lab-heading"><div><span class="zt-style-lab-eyebrow">ΠΡΟΣΩΠΙΚΟ ΕΡΓΑΣΤΗΡΙΟ</span><h3 id="ztStyleLabTitle">ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΕΜΦΑΝΙΣΗΣ</h3><p>Δες τα δύο πρότυπα χωρίς να αλλάζει η εμφάνιση του παιχνιδιού.</p></div><span class="zt-style-lab-lock" aria-label="Μόνο για τον λογαριασμό seemsfunny">♙</span></div>
-        <div class="zt-style-lab-tabs" role="group" aria-label="Επιλογή προτύπου"><button type="button" class="is-active" data-style-preview="style01" aria-pressed="true">STYLE 01 · ΞΥΛΟ</button><button type="button" data-style-preview="style02" aria-pressed="false">STYLE 02 · ΠΕΡΓΑΜΗΝΗ</button></div>
-        <div class="zt-style-preview-card style01" id="ztStylePreview" data-preview-style="style01" aria-live="polite">
-          <div class="zt-preview-caption" id="ztStylePreviewCaption">STYLE 01 · ΞΥΛΙΝΟ ΠΛΑΙΣΙΟ</div>
-          <div class="zt-preview-content" id="ztStylePreviewContent">
-            <div class="zt-preview-ribbon"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ</strong><span>1.000 / 2.000</span><div class="zt-preview-track"><i></i></div></div>
-            <div class="zt-preview-milestones"><div><b>500</b><strong>Μυστικό μονοπάτι</strong><small>Ξεκλειδωμένο</small></div><div><b>1.000</b><strong>Χωρητικότητα βομβών +5</strong><small>Σε αναμονή</small></div><div><b>1.500</b><strong>Χωρητικότητα βελών +5</strong><small>Κλειδωμένο</small></div><div><b>2.000</b><strong>Φυλαχτό ταξιδιώτη</strong><small>Κλειδωμένο</small></div></div>
-          </div>
-        </div>
-        <p class="zt-style-lab-note">Η προεπισκόπηση είναι δοκιμαστικό δείγμα. Δεν αλλάζει τις ρυθμίσεις ανάγνωσης, την πρόοδο ή την εμφάνιση των υπόλοιπων παικτών.</p>
       </section>
-      <footer class="zt-style-lab-note" id="personalUseNote">Προσωπική, μη εμπορική χρήση για μικρή ομάδα 5-8 ατόμων. Τα ονόματα, οι εικόνες και τα λοιπά Zelda/Nintendo στοιχεία ανήκουν στους δικαιούχους τους· καμία εμπορική διανομή.</footer>
+      </dialog>
 
+      <script>
+      (() => {
+        const ids = {
+          account: 'ztSettingsAccountDialog',
+          difficulty: 'ztSettingsDifficultyDialog',
+          save: 'ztSettingsSaveDialog',
+          reading: 'ztSettingsReadingDialog'
+        };
+        document.addEventListener('click', (event) => {
+          const opener = event.target.closest('[data-settings-open]');
+          if (opener) {
+            const dialog = document.getElementById(ids[opener.dataset.settingsOpen]);
+            if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+            return;
+          }
+          const closer = event.target.closest('[data-settings-close]');
+          if (closer) closer.closest('dialog')?.close();
+        });
+        Object.values(ids).forEach((id) => {
+          const dialog = document.getElementById(id);
+          dialog?.addEventListener('click', (event) => {
+            if (event.target === dialog) dialog.close();
+          });
+        });
+      })();
+      </script>
     </div>
   </main>
 </div>
