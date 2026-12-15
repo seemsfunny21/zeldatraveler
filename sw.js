@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261215-login-required5';
+const CACHE_VERSION = '20261215-login-required6';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -23,8 +23,8 @@ const SHELL = [
   './js/account/fresh-start.js' + V,
   './js/core/activity-steps.js' + V,
   './js/core/story-engine.js' + V,
-  './js/account/account-sync.js?v=20261215-login-required5',
-  './js/core/game-state.js?v=20261215-login-required5',
+  './js/account/account-sync.js?v=20261215-login-required6',
+  './js/core/game-state.js?v=20261215-login-required6',
   './js/inventory/quests-inventory.js' + V,
   './js/inventory/equipment-system.js' + V,
   './js/features/daily-bonus.js' + V,
