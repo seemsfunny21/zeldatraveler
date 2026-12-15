@@ -82,3 +82,127 @@
   .zt-settings-tile-copy small { font-size: .67rem; }
   .zt-settings-dialog { width: 96vw; padding: 17px 10px 12px; }
 }
+
+
+/* Final settings polish: consistent compact tiles, readable dialogs and
+   reliable touch targets on Android/Chrome. No gameplay or save logic. */
+.zt-settings-grid { align-items: stretch; }
+.zt-settings-tile {
+  min-width: 0;
+  min-height: 100px;
+  position: relative;
+  overflow: hidden;
+  border-color: var(--style-01-border-soft);
+  background: var(--style-01-background);
+  color: var(--style-01-text);
+  box-shadow: var(--style-01-shadow);
+  -webkit-tap-highlight-color: transparent;
+}
+.zt-settings-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, #f3d78a, #a87328);
+  opacity: .8;
+}
+.zt-settings-tile:hover {
+  border-color: var(--style-01-focus);
+  box-shadow: 0 7px 18px rgba(0,0,0,.38), inset 0 1px rgba(255,245,205,.18);
+}
+.zt-settings-tile:focus-visible {
+  outline: 2px solid var(--style-01-focus);
+  outline-offset: 3px;
+}
+.zt-settings-tile-copy strong {
+  font-size: .9rem;
+  letter-spacing: .01em;
+}
+.zt-settings-tile-copy small {
+  color: var(--style-01-muted-text);
+}
+.zt-settings-arrow { flex: 0 0 auto; line-height: 1; }
+.zt-settings-dialog {
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--style-01-border) transparent;
+  padding-top: max(18px, env(safe-area-inset-top));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.zt-settings-dialog[open] {
+  animation: ztSettingsModalIn .16s ease-out both;
+}
+@keyframes ztSettingsModalIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* Override the shared Style01 button rule only for the modal close control. */
+.zt-settings-dialog > .zt-settings-dialog-close {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--style-01-border) !important;
+  border-radius: 50% !important;
+  background: var(--style-01-button) !important;
+  color: var(--style-01-text) !important;
+  box-shadow: var(--style-01-shadow) !important;
+  font: 400 25px/1 system-ui, sans-serif;
+  touch-action: manipulation;
+}
+.zt-settings-dialog > .zt-settings-dialog-close:hover,
+.zt-settings-dialog > .zt-settings-dialog-close:focus-visible {
+  border-color: var(--style-01-focus) !important;
+  filter: brightness(1.12);
+}
+.zt-settings-dialog > .zelda-account-panel,
+.zt-settings-dialog > .reader-settings-panel {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.zt-settings-dialog .reader-settings-heading {
+  gap: 10px;
+  align-items: flex-start;
+}
+.zt-settings-dialog .reader-settings-heading h3 {
+  line-height: 1.25;
+  letter-spacing: .045em;
+}
+.zt-settings-dialog .reader-settings-heading p {
+  margin-top: 6px;
+  line-height: 1.45;
+}
+.zt-settings-dialog :is(.reader-choice-group, .zt-difficulty-option, .zelda-account-status) {
+  min-width: 0;
+}
+.zt-settings-dialog :is(button, input, select, textarea) {
+  touch-action: manipulation;
+}
+.zt-settings-dialog :is(textarea, input:not([type="checkbox"]), select) {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.zt-settings-dialog .reader-preview-page {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 420px) {
+  .zt-settings-grid { gap: 9px; margin-top: 12px; }
+  .zt-settings-tile { min-height: 92px; padding: 12px 10px 12px 13px; }
+  .zt-settings-tile-copy strong { font-size: .82rem; }
+  .zt-settings-tile-copy small { font-size: .68rem; }
+  .zt-settings-dialog {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 24px);
+    padding-left: 11px;
+    padding-right: 11px;
+    border-radius: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zt-settings-dialog[open] { animation: none; }
+  .zt-settings-tile { transition: none; }
+}
