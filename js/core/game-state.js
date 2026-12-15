@@ -730,7 +730,11 @@
       const remote=await window.zeldaActivityRequest(getAction,{},token);
       if(deviceLinked)zeldaCloudVersion=Number(remote.version)||0;
       else zeldaGuestCloudVersion=Number(remote.version)||0;
+      // A successful GET completes the restore gate. Release both flags before
+      // the initial upload, otherwise an empty cloud returns false and the
+      // first snapshot is never written by this initialization path.
       zeldaGuestCloudRestorePending=false;
+      zeldaGuestRestorePending=false;
       const localIsNewer=localUpdatedAt>cloudSyncedAt&&(!deviceLinked||sameDeviceLink);
       if(remote.state&&!localIsNewer){
         writeZeldaGameState(remote.state);
