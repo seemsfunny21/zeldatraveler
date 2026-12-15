@@ -158,27 +158,33 @@ try {
       if (needsBombs) {
         await page.evaluate(() => { battleState.rupees = Math.max(battleState.rupees, 500); battleState.bombs = 0; currentAdventureLocation = 'Kakariko Village'; const img=document.getElementById('worldMapImage'); if(img) img.dataset.world='light'; window.ZeldaShops?.render(); });
         await clickTab('map');
-        // Shop cards reveal the purchase button only after the player selects the ware.
-        const bombsCard = page.locator('[data-select-ware="bombs_10"]').first();
-        if (await bombsCard.count()) {
-          await bombsCard.scrollIntoViewIfNeeded();
-          await bombsCard.click();
-          const buyBombs = page.locator('[data-buy-ware="bombs_10"]:not(:disabled)').first();
-          if (await buyBombs.count()) { await buyBombs.scrollIntoViewIfNeeded(); await buyBombs.click(); }
-        }
+        // The shop lives in a modal: open it before interacting with its cards.
+        await page.evaluate(() => window.ZeldaShops?.openShop());
+        const bombsCard = page.locator('[data-select-ware="bombs_10"]:visible').first();
+        await bombsCard.waitFor({state:'visible',timeout:5000});
+        await bombsCard.click();
+        const buyBombs = page.locator('[data-buy-ware="bombs_10"]:visible:not(:disabled)').first();
+        await buyBombs.waitFor({state:'visible',timeout:5000});
+        await buyBombs.click();
+        const bombsOwned = await page.evaluate(() => unlockedItemNames.has('Bombs'));
+        assert.equal(bombsOwned,true,'buying bombs unlocks the Ice Rod side quest prerequisite');
+        await page.evaluate(() => window.ZeldaShops?.closeShop());
         await clickTab('chronicle');
       }
       const needsSuperBomb = await page.evaluate(() => QUESTS[activeQuestIndex].chapter >= 13 && !unlockedItemNames.has('Super Bomb') && !completedStoryEvents.has('super_bomb_delivered'));
       if (needsSuperBomb) {
         await page.evaluate(() => { battleState.rupees = Math.max(battleState.rupees, 500); currentAdventureLocation = 'Bomb Shop'; const img2=document.getElementById('worldMapImage'); if(img2) img2.dataset.world='dark'; window.ZeldaShops?.render(); });
         await clickTab('map');
-        const superBombCard = page.locator('[data-select-ware="super_bomb"]').first();
-        if (await superBombCard.count()) {
-          await superBombCard.scrollIntoViewIfNeeded();
-          await superBombCard.click();
-          const buySuper = page.locator('[data-buy-ware="super_bomb"]:not(:disabled)').first();
-          if (await buySuper.count()) { await buySuper.scrollIntoViewIfNeeded(); await buySuper.click(); }
-        }
+        await page.evaluate(() => window.ZeldaShops?.openShop());
+        const superBombCard = page.locator('[data-select-ware="super_bomb"]:visible').first();
+        await superBombCard.waitFor({state:'visible',timeout:5000});
+        await superBombCard.click();
+        const buySuper = page.locator('[data-buy-ware="super_bomb"]:visible:not(:disabled)').first();
+        await buySuper.waitFor({state:'visible',timeout:5000});
+        await buySuper.click();
+        const superBombOwned = await page.evaluate(() => unlockedItemNames.has('Super Bomb'));
+        assert.equal(superBombOwned,true,'buying the Super Bomb unlocks the final optional quest');
+        await page.evaluate(() => window.ZeldaShops?.closeShop());
         await clickTab('chronicle');
       }
       detour = await page.evaluate(() => {
