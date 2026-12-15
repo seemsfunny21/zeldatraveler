@@ -993,3 +993,14 @@ html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy p.story-narrat
 html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy p.story-narrative:last-child {
   margin-bottom:0!important;
 }
+/* CHRONICLE — restrained gold emphasis for canonical names and artifacts.
+   The surrounding prose keeps the existing Style 01 ivory color. */
+html body #tab-chronicle.tab-view .story-copy .story-name-highlight {
+  color:#e7bf63!important;
+  font-weight:750!important;
+  text-shadow:0 1px 0 rgba(0,0,0,.62),0 0 5px rgba(200,150,62,.16);
+}
+html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy .story-name-highlight {
+  color:#e7bf63!important;
+  font-weight:750!important;
+}
