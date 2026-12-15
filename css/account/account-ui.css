@@ -90,3 +90,36 @@
 
 .story-choice-footer-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .story-choice-footer-actions button{white-space:nowrap}
+
+/* Mandatory account gate: keep the existing gold/green account design, but
+   make the account dialog a non-dismissible entry screen on every client. */
+.zt-settings-dialog.zelda-auth-gate{
+  width:min(94vw,470px)!important;
+  max-width:470px!important;
+  max-height:min(90dvh,760px)!important;
+  overflow:auto!important;
+  padding:18px 13px 15px!important;
+  border:2px solid #d5ad55!important;
+  border-radius:17px!important;
+  background:radial-gradient(circle at 18% 0%,rgba(255,230,160,.12),transparent 42%),linear-gradient(155deg,#211a12,#100e0b 76%)!important;
+  box-shadow:0 20px 70px #000d,inset 0 0 0 1px #ffefb11f!important;
+}
+.zt-settings-dialog.zelda-auth-gate::backdrop{background:rgba(0,0,0,.88);backdrop-filter:blur(5px)}
+.zt-settings-dialog.zelda-auth-gate>.zt-settings-dialog-close{display:none!important}
+.zt-settings-dialog.zelda-auth-gate>.zelda-account-panel{margin:0!important;padding:14px!important;border:1.5px solid #d5ad55!important;border-radius:13px!important;background:linear-gradient(150deg,#24452d,#142d1e 58%,#0b1c12)!important}
+.zt-settings-dialog.zelda-auth-gate .zelda-account-heading h3{color:#f7d77f!important}
+.zt-settings-dialog.zelda-auth-gate .zelda-account-kicker{color:#dfc58e!important}
+.zt-settings-dialog.zelda-auth-gate .zelda-account-status{padding:10px!important;border:1px solid #dcb76966!important;border-radius:9px!important;background:#04100a80!important;color:#f1e2bc!important;font:14px/1.5 'EB Garamond',Georgia,serif!important}
+.zt-settings-dialog.zelda-auth-gate .account-entry-actions{display:grid!important;gap:9px!important}
+.zt-settings-dialog.zelda-auth-gate .account-entry-actions button{width:100%;min-height:60px;border:1.5px solid #d5ad55!important;border-radius:11px!important;background:linear-gradient(180deg,#28563d,#19432e 55%,#102d20)!important;color:#f3d47d!important}
+.zt-settings-dialog.zelda-auth-gate .account-entry-actions button strong,
+.zt-settings-dialog.zelda-auth-gate .account-entry-actions button small,
+.zt-settings-dialog.zelda-auth-gate .account-entry-actions button>b,
+.zt-settings-dialog.zelda-auth-gate .account-entry-actions button>span:first-child{color:#f3d47d!important}
+.zt-settings-dialog.zelda-auth-gate .zelda-register-wizard{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:14px;background:#030a07e8;backdrop-filter:blur(6px)}
+.zt-settings-dialog.zelda-auth-gate .zelda-register-wizard[hidden]{display:none!important}
+.zt-settings-dialog.zelda-auth-gate .zelda-register-dialog{position:relative;width:min(100%,430px);max-height:min(88dvh,700px);overflow:auto;padding:19px 17px 16px;border:2px solid #e4b84e;border-radius:17px;background:linear-gradient(150deg,#24452d,#142d1e 58%,#0b1c12);box-shadow:0 18px 55px #000b;color:#f5e6bf}
+.zt-settings-dialog.zelda-auth-gate .zelda-wizard-step h3,
+.zt-settings-dialog.zelda-auth-gate .zelda-wizard-step label{color:#f3d47d}
+.zt-settings-dialog.zelda-auth-gate .zelda-wizard-step input,
+.zt-settings-dialog.zelda-auth-gate .zelda-wizard-step select{width:100%;min-height:44px;padding:10px;border:1px solid #c99e45;border-radius:9px;background:#153a29;color:#f4d782}
