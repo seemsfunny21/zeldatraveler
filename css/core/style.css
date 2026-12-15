@@ -6956,3 +6956,35 @@ body.zt-loading .zt-boot-screen{display:block!important}
 .zt-logo-playing .zt-boot-video{opacity:1}
 .zt-logo-fallback .zt-boot-video{display:none!important}
 @media(prefers-reduced-motion:reduce){.zt-boot-screen .zt-boot-video{display:none!important}}
+/* Battle readability: force the center information column to use the light Style 01 palette.
+   On portrait devices the center column itself scrolls, so long enemy descriptions and
+   action controls remain reachable without clipping the battle card. */
+#travelEncounterCard .battle-card-info,
+#bossEncounterPopup .battle-card-info,
+#bossPanel .boss-battle-info{
+  color:#f4ecd8!important;
+}
+#travelEncounterCard .battle-card-info p,
+#travelEncounterCard .battle-card-info strong,
+#bossEncounterPopup .battle-card-info p,
+#bossEncounterPopup .battle-card-info strong,
+#bossPanel .boss-battle-info p,
+#bossPanel .boss-battle-info strong{
+  color:#f4ecd8!important;
+}
+#travelEncounterCard .battle-card-info .battle-card-role,
+#bossEncounterPopup .battle-card-info .battle-card-role{color:#ffe9b0!important}
+#travelEncounterCard .battle-card-info .battle-card-name,
+#bossEncounterPopup .battle-card-info .battle-card-name{color:#ffe9b0!important}
+@media (orientation:portrait){
+  .enemy-popup#travelEncounterCard .battle-card-info,
+  .enemy-popup#bossEncounterPopup .battle-card-info{
+    min-height:0;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(255,214,120,.72) rgba(4,18,31,.35);
+    -webkit-overflow-scrolling:touch;
+  }
+}
