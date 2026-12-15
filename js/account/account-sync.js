@@ -3,6 +3,19 @@
   const ZELDA_ACCOUNT_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/zelda-account";
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
   const ZELDA_SESSION_TOKEN_KEY = "zeldaTravelerSessionTokenV1";
+  const ZELDA_GUEST_CLOUD_TOKEN_KEY = "zeldaTravelerGuestCloudTokenV1";
+  function getZeldaGuestCloudToken(){
+    let token=localStorage.getItem(ZELDA_GUEST_CLOUD_TOKEN_KEY)||"";
+    if(!/^[0-9a-f]{64}$/.test(token)){
+      const bytes=new Uint8Array(32);
+      if(!window.crypto?.getRandomValues)throw new Error("Η συσκευή δεν υποστηρίζει ασφαλή προσωρινή σύνδεση.");
+      window.crypto.getRandomValues(bytes);
+      token=Array.from(bytes,value=>value.toString(16).padStart(2,"0")).join("");
+      localStorage.setItem(ZELDA_GUEST_CLOUD_TOKEN_KEY,token);
+    }
+    return token;
+  }
+  window.getZeldaGuestCloudToken=getZeldaGuestCloudToken;
   function getZeldaPlayerToken(){
     return localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)||sessionStorage.getItem(ZELDA_SESSION_TOKEN_KEY)||"";
   }
@@ -27,6 +40,7 @@
       const accountActions=new Set([
         "registerZeldaPlayer","loginZeldaPlayer","zeldaPlayerMe",
         "logoutZeldaPlayer","zeldaGetGameState","zeldaSaveGameState",
+        "zeldaGuestGetGameState","zeldaGuestSaveGameState",
         "createZeldaDevicePairCode","zeldaPlayerSteps"
       ]);
       const endpoint=accountActions.has(action)?ZELDA_ACCOUNT_URL:ACTIVITY_SYNC_URL;
@@ -330,7 +344,16 @@
   }
   async function initializeZeldaPlayer(){
     const token=getZeldaPlayerToken();
-    if(!token){renderZeldaAccount(null);restoreZeldaGuestProgress();return;}
+    if(!token){
+      renderZeldaAccount(null);
+      restoreZeldaGuestProgress();
+      try{await initializeZeldaGuestCloudState();}
+      catch(error){
+        const status=document.getElementById("zeldaAccountStatus");
+        if(status)status.textContent="Η τοπική πρόοδος διατηρήθηκε. Ο συγχρονισμός επισκέπτη θα επαναληφθεί όταν υπάρχει σύνδεση.";
+      }
+      return;
+    }
     try{
       const data=await window.zeldaActivityRequest("zeldaPlayerMe",{},token);
       renderZeldaAccount(data.player);
@@ -339,7 +362,9 @@
         clearZeldaPlayerToken();
         renderZeldaAccount(null);
         restoreZeldaGuestProgress();
-        document.getElementById("zeldaAccountStatus").textContent="Η σύνδεση έληξε. Συνδέσου ξανά με το όνομα και το PIN σου.";
+        try{await initializeZeldaGuestCloudState();}
+        catch(_){}
+        document.getElementById("zeldaAccountStatus").textContent="Η σύνδεση έληξε. Συνδέσου ξανά με το όνομα και το PIN σου. Η πρόοδος επισκέπτη διατηρήθηκε.";
         return;
       }
       const cachedId=localStorage.getItem("zeldaTravelerActivePlayerId");
