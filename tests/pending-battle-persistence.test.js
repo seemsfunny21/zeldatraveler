@@ -60,3 +60,13 @@ test('guest cloud autosave cannot run before the first local restore finishes',(
  assert.match(state,/function scheduleZeldaCloudSave\(\)\s*\{\s*if\(applyingZeldaCloudState\|\|\(!isZeldaLoggedIn\(\)&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)\)return/);
  assert.match(state,/function queueGameStateSave\(immediate=false\)\s*\{\s*if\(applyingZeldaCloudState\|\|\(!isZeldaLoggedIn\(\)&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)\)return/);
 });
+
+test('paired Activity APK uses the same player cloud state as the browser account',()=>{
+ const account=fs.readFileSync('js/account/account-sync.js','utf8');
+ assert.match(account,/getZeldaDeviceCloudToken/);
+ assert.match(account,/zeldaDeviceGetGameState/);
+ assert.match(account,/zeldaDeviceSaveGameState/);
+ assert.match(account,/await zeldaNativeDeviceTokenReady/);
+ assert.match(state,/deviceLinked\?\"zeldaDeviceSaveGameState\"/);
+ assert.match(state,/deviceLinked\?\"zeldaDeviceGetGameState\"/);
+});
