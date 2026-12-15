@@ -2,7 +2,7 @@
  "use strict";
  const panel=document.getElementById("worldTravelPanel");
  const destinationList=document.getElementById("worldTravelDestinations");
- const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterImage","travelEncounterText","travelEncounterResult","travelEncounterActions","travelEncounterContinueBtn","travelFightBtn","travelBoomerangBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelFairyBtn","travelRetreatBtn","travelEncounterCloseBtn"];
+ const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterImage","travelEncounterText","travelEncounterResult","travelEncounterActions","travelEncounterContinueBtn","travelFightBtn","travelBoomerangBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelFairyBtn","travelRetreatBtn"];
  const el=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
  let config=null;
  let busy=false;
@@ -68,6 +68,8 @@
   if(!panel||!config)return;
   const route=worldTravelState.route;
   const pending=worldTravelState.pendingEncounter;
+  selectedBattleItems.clear();
+  (Array.isArray(pending?.selectedItems)?pending.selectedItems:[]).filter(item=>allowedBattleItems.includes(item)).forEach(item=>selectedBattleItems.add(item));
   const location=currentLocation();
   renderDestinationChoices(location,route,pending);
   if(el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται: "+(location||"Άγνωστη περιοχή")+". Επίλεξε μια ξεκλειδωμένη περιοχή για προαιρετική εξερεύνηση. Τα βήματα της διαδρομής δεν αφαιρούνται από την κύρια ιστορία.";
@@ -92,8 +94,8 @@
   }
   if(el.travelEncounterCard){
    const card=el.travelEncounterCard;
-   if(pending&&!card.open&&typeof card.showModal==="function"&&!card.dataset.dismissed){try{card.showModal();}catch(e){card.hidden=false;}}
-   if(!pending){card.dataset.dismissed="";if(card.open)card.close();card.hidden=true;}
+   if(pending&&!card.open&&typeof card.showModal==="function"){try{card.showModal();}catch(e){card.hidden=false;}}
+   if(!pending){if(card.open)card.close();card.hidden=true;}
    else card.hidden=false;
    if(pending){
     el.travelEncounterTitle.textContent="ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
@@ -231,12 +233,15 @@
   }finally{busy=false;}
  }
  let encounterBusy=false;
- const selectedBattleItems=new Set();
+ const allowedBattleItems=["boomerang","bomb","arrow","bee","goldenbee","magic","fairy"];
+ const selectedBattleItems=new Set((Array.isArray(worldTravelState.pendingEncounter?.selectedItems)?worldTravelState.pendingEncounter.selectedItems:[]).filter(item=>allowedBattleItems.includes(item)));
  const battleItemButtons={boomerang:"travelBoomerangBtn",bomb:"travelBombBtn",arrow:"travelArrowBtn",bee:"travelBeeBtn",goldenbee:"travelGoldenBeeBtn",magic:"travelMagicBtn",fairy:"travelFairyBtn"};
  function toggleBattleItem(action){
   if(selectedBattleItems.has(action))selectedBattleItems.delete(action);else selectedBattleItems.add(action);
   const btn=el[battleItemButtons[action]];
   if(btn){btn.classList.toggle("is-selected",selectedBattleItems.has(action));btn.setAttribute("aria-pressed",String(selectedBattleItems.has(action)));}
+  if(worldTravelState.pendingEncounter)worldTravelState.pendingEncounter.selectedItems=[...selectedBattleItems];
+  persist();
   render();
  }
  function resolveEncounter(action){
@@ -247,6 +252,7 @@
   const toConsume=usedItems.filter(item=>consumable[item]);
   if(toConsume.length&&typeof confirm==="function"&&!confirm("Επίθεση με: "+toConsume.map(item=>consumable[item]).join(", ")+"; Θα καταναλωθούν."))return;
   enemy.usedItems=usedItems;
+  enemy.selectedItems=[...selectedBattleItems];
   encounterBusy=true;
   const card=el.travelEncounterCard;
   if(card){card.classList.remove("battle-item-used");void card.offsetWidth;card.classList.add("battle-item-used");}
@@ -333,7 +339,7 @@
   }
   worldTravelState.encounterHistory.push(today()+":"+enemy.id+":"+action+":"+(won?"win":"loss"));
   worldTravelState.encounterHistory=worldTravelState.encounterHistory.slice(-100);
-  enemy.resolved=true;selectedBattleItems.clear();Object.values(battleItemButtons).forEach(id=>{if(el[id]){el[id].classList.remove("is-selected");el[id].setAttribute("aria-pressed","false");}});
+  enemy.resolved=true;enemy.selectedItems=[];selectedBattleItems.clear();Object.values(battleItemButtons).forEach(id=>{if(el[id]){el[id].classList.remove("is-selected");el[id].setAttribute("aria-pressed","false");}});
   enemy.result=message?.textContent||"";
   persist();
   if(typeof saveBattleState==="function")saveBattleState();
@@ -359,8 +365,7 @@
  if(el.travelMagicBtn)el.travelMagicBtn.addEventListener("click",()=>toggleBattleItem("magic"));
  if(el.travelFairyBtn)el.travelFairyBtn.addEventListener("click",()=>toggleBattleItem("fairy"));
  if(el.travelRetreatBtn)el.travelRetreatBtn.addEventListener("click",()=>resolveEncounter("retreat"));
- if(el.travelEncounterCloseBtn)el.travelEncounterCloseBtn.addEventListener("click",()=>{const c=el.travelEncounterCard;if(c){c.dataset.dismissed="1";if(c.open)c.close();c.hidden=true;}});
- if(el.travelEncounterCard)el.travelEncounterCard.addEventListener("cancel",()=>{el.travelEncounterCard.dataset.dismissed="1";});
+ if(el.travelEncounterCard)el.travelEncounterCard.addEventListener("cancel",event=>{event.preventDefault();});
  fetch("./data/runtime/travel_encounters_v1.json?v=4").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
   config=data;
   render();
