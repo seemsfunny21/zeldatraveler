@@ -111,5 +111,5 @@ test('Phase 3 cache-busting is unified for WebView delivery', () => {
   const html = read('index.html');
   const versions = [...html.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
-  assert.deepEqual([...new Set(versions)], ['20261215-login-required6']);
+  assert.deepEqual([...new Set(versions)], ['20261215-login-required7']);
 });
