@@ -396,9 +396,12 @@
   window.addEventListener("zelda:reminder-state-changed", () => { if (!applyingZeldaCloudState) queueGameStateSave(); });
 
   function storeZeldaGuestProgress() {
-    if (isZeldaLoggedIn() || applyingZeldaCloudState || zeldaGuestRestorePending) return;
+    // One-time migration snapshot only. Guest play and guest autosave are disabled.
+    if (isZeldaLoggedIn() || applyingZeldaCloudState ||
+        localStorage.getItem("zeldaTravelerCloudPlayerIdV1")) return false;
     const state = captureZeldaGameState(true);
     localStorage.setItem(ZELDA_GUEST_STATE_KEY, JSON.stringify(state));
+    return true;
   }
   function restoreZeldaGuestProgress() {
     zeldaGuestRestorePending = false;
@@ -692,8 +695,7 @@
   }
 
   function scheduleZeldaCloudSave() {
-    if(applyingZeldaCloudState||(!isZeldaLoggedIn()&&(zeldaGuestRestorePending||zeldaGuestCloudRestorePending)))return;
-    if(!isZeldaLoggedIn())storeZeldaGuestProgress();
+    if(applyingZeldaCloudState||!isZeldaLoggedIn())return;
     if(zeldaCloudSaveTimer)clearTimeout(zeldaCloudSaveTimer);
     zeldaCloudSaveTimer=setTimeout(()=>{
       zeldaCloudSaveTimer=null;
@@ -701,15 +703,16 @@
     },650);
   }
   function queueGameStateSave(immediate=false) {
-    if(applyingZeldaCloudState||(!isZeldaLoggedIn()&&(zeldaGuestRestorePending||zeldaGuestCloudRestorePending)))return;
+    // No guest or device-only game writes: a verified player login is mandatory.
+    if(applyingZeldaCloudState||!isZeldaLoggedIn())return false;
     localStorage.setItem("zeldaTravelerLocalUpdatedAtV1",String(Date.now()));
-    if(!isZeldaLoggedIn())storeZeldaGuestProgress();
     if(immediate){
       if(zeldaCloudSaveTimer)clearTimeout(zeldaCloudSaveTimer);
       zeldaCloudSaveTimer=null;
       return saveZeldaCloudStateNow();
     }
     scheduleZeldaCloudSave();
+    return true;
   }
   async function initializeZeldaGuestCloudState(){
     if(isZeldaLoggedIn())return false;
@@ -807,7 +810,7 @@
       let guest = null;
       guest = readStoredJson(ZELDA_GUEST_STATE_KEY,null);
       let initial;
-      if(preserveGuestProgress&&guest){
+      if(preserveGuestProgress&&guest&&!localStorage.getItem("zeldaTravelerCloudPlayerIdV1")){
         initial=guest;
       }else{
         latestZeldaActivityRows=[];
@@ -851,8 +854,11 @@
       }
       zeldaCloudVersion = 0;
       writeZeldaGameState(initial);
-      await saveZeldaCloudStateNow();
+      const saved=await saveZeldaCloudStateNow();
+      if(saved!==true)throw new Error("Δεν επιβεβαιώθηκε η αρχική αποθήκευση στον λογαριασμό.");
     }
+    localStorage.removeItem(ZELDA_GUEST_STATE_KEY);
+    localStorage.removeItem(ZELDA_GUEST_STATE_KEY+"CorruptBackupV1");
   }
   async function syncZeldaCloudStateIfNewer() {
     const token = getZeldaPlayerToken();
