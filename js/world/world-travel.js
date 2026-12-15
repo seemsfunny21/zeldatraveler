@@ -60,7 +60,7 @@
   // This synchronous marker lets startup distinguish unsent local battle
   // progress from the last snapshot confirmed by the cloud.
   localStorage.setItem("zeldaTravelerWorldTravelLocalUpdatedAt",String(Date.now()));
-  if(typeof queueGameStateSave==="function")queueGameStateSave();
+  if(typeof queueGameStateSave==="function")queueGameStateSave(true);
  }
  function getEarned(row){
   const date=String(row.activity_date||"");
