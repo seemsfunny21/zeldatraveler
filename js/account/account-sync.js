@@ -16,6 +16,13 @@
     return token;
   }
   window.getZeldaGuestCloudToken=getZeldaGuestCloudToken;
+  function getZeldaDeviceCloudToken(){
+    try{
+      const token=window.ZeldaNative?.getDeviceToken?.()||"";
+      return /^[0-9a-f]{64}$/.test(token)?token:"";
+    }catch(_){return "";}
+  }
+  window.getZeldaDeviceCloudToken=getZeldaDeviceCloudToken;
   function getZeldaPlayerToken(){
     return localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)||sessionStorage.getItem(ZELDA_SESSION_TOKEN_KEY)||"";
   }
@@ -41,6 +48,7 @@
         "registerZeldaPlayer","loginZeldaPlayer","zeldaPlayerMe",
         "logoutZeldaPlayer","zeldaGetGameState","zeldaSaveGameState",
         "zeldaGuestGetGameState","zeldaGuestSaveGameState",
+        "zeldaDeviceGetGameState","zeldaDeviceSaveGameState",
         "createZeldaDevicePairCode","zeldaPlayerSteps"
       ]);
       const endpoint=accountActions.has(action)?ZELDA_ACCOUNT_URL:ACTIVITY_SYNC_URL;
