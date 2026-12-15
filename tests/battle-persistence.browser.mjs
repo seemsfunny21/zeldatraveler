@@ -86,6 +86,7 @@ try{
  assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved),true,'attack resolves the encounter');
  assert.equal(await page.evaluate(()=>battleState.bombs),2,'the selected bomb is consumed exactly once on attack');
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true&&state?.battleState?.bombs===2,'attack result and consumed item uploaded to cloud');
+ await page.waitForFunction(()=>document.querySelector('#travelEncounterContinueBtn')?.disabled===false,{timeout:5000});
  await page.locator('#travelEncounterContinueBtn').click();
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:5000});
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter===null,'battle completion uploaded before leaving the encounter');
