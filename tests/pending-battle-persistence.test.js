@@ -49,7 +49,7 @@ test('gameplay requires an authenticated player and guest cloud sessions are dis
  assert.match(account,/dialog\.addEventListener\("cancel",event=>\{[\s\S]{0,100}event\.preventDefault\(\)/);
  assert.match(state,/function storeZeldaGuestProgress\(\) \{[\s\S]*?captureZeldaGameState\(true\)/);
  assert.match(state,/function restoreZeldaGuestProgress\(\) \{ return false; \}/);
- assert.match(state,/async function initializeZeldaGuestCloudState\(\)\{[\s\S]*?return false;/);
+ assert.doesNotMatch(state,/initializeZeldaGuestCloudState|zeldaGuestSaveGameState/);
  assert.match(state,/async function saveZeldaCloudStateNow\(\) \{[\s\S]{0,180}if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
  assert.match(state,/if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
 });
