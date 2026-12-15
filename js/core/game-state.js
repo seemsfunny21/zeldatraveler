@@ -443,11 +443,11 @@
     }catch(error){
       if(error.status===409){
         const latest=error.payload&&typeof error.payload==="object"?error.payload:null;
-        const localConflictState=captureZeldaGameState(false);
+        const localConflictState = captureZeldaGameState(false);
         try{
           localStorage.setItem(loggedIn?"zeldaTravelerConflictBackupV1":"zeldaTravelerGuestConflictBackupV1",JSON.stringify({
             capturedAt:new Date().toISOString(),
-            playerId:loggedIn?(localStorage.getItem("zeldaTravelerActivePlayerId")||""):"guest",
+            playerId: localStorage.getItem("zeldaTravelerActivePlayerId") || (loggedIn ? "" : "guest"),
             remoteVersion:Number(latest&&latest.version)||(loggedIn?zeldaCloudVersion:zeldaGuestCloudVersion),
             state:localConflictState
           }));
