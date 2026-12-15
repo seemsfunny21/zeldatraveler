@@ -409,27 +409,26 @@
 }
 
 
-/* Keep the close control in its own reserved corner, never over the first
-   settings panel/card. Applies consistently to all four internal dialogs. */
+
+
+/* Settings dialogs: reserve a dedicated top row for the close control.
+   The first content panel starts below it; no overlap or floating layout. */
 .zt-settings-dialog {
-  position: fixed;
+  padding-top: 64px !important;
 }
 .zt-settings-dialog > .zt-settings-dialog-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  float: none;
-  margin: 0;
-  z-index: 10;
+  position: absolute !important;
+  inset: 12px 12px auto auto !important;
+  display: grid !important;
+  place-items: center !important;
+  float: none !important;
+  width: 38px !important;
+  height: 38px !important;
+  margin: 0 !important;
+  z-index: 20 !important;
 }
 .zt-settings-dialog > .zelda-account-panel,
 .zt-settings-dialog > .reader-settings-panel {
-  clear: none;
-  margin-top: 48px;
-}
-@media (max-width: 420px) {
-  .zt-settings-dialog > .zelda-account-panel,
-  .zt-settings-dialog > .reader-settings-panel {
-    margin-top: 46px;
-  }
+  clear: none !important;
+  margin: 0 !important;
 }
