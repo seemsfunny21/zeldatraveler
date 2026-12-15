@@ -257,7 +257,7 @@
   function renderZeldaAccount(player){
     const form=document.getElementById("zeldaAccountForm"),active=document.getElementById("zeldaAccountActive"),status=document.getElementById("zeldaAccountStatus");
     if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);localStorage.setItem("zeldaTravelerActivePlayerName",String(player.name||"Παίκτης"));form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+(player.name||"Παίκτης");status.textContent="Ο λογαριασμός σου είναι ενεργός. Η πρόοδος και τα βήματά σου συνδέονται με αυτόν τον λογαριασμό.";}
-    else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");localStorage.removeItem("zeldaTravelerActivePlayerName");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή. Κάνε εγγραφή ή σύνδεση για ασφαλή αποθήκευση και συγχρονισμό σε άλλες συσκευές.";}
+    else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");localStorage.removeItem("zeldaTravelerActivePlayerName");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Η πρόοδός σου αποθηκεύεται στο cloud για αυτή την εγκατάσταση. Για κοινή πρόοδο σε άλλες συσκευές, κάνε εγγραφή ή σύνδεση.";}
     const recoveryButton=document.getElementById("zeldaRestoreConflictBtn");
     if(recoveryButton){
       let backup=null;
