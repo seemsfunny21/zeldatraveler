@@ -62,16 +62,13 @@ test('heavy below-the-fold artwork lazy-loads, boot intro stays eager', () => {
   assert.match(html, /<video id="ztBootVideo"[^>]*preload="auto"/);
 });
 
-test('corrupt guest save is preserved and never resets local progress', () => {
+test('legacy local progress is captured once for account migration, never as guest gameplay', () => {
   const state = read('js/core/game-state.js');
-  assert.match(state, /CorruptBackupV1/);
-  const restore = state.slice(state.indexOf('function restoreZeldaGuestProgress'));
-  const corruptBranch = restore.slice(0, restore.indexOf('renderQuest();'));
-  assert.match(corruptBranch, /localStorage\.getItem\(ZELDA_GUEST_STATE_KEY\) !== null/);
-  // The corrupt branch must not reset the quest index or overwrite the save.
-  const branchBody = corruptBranch.slice(corruptBranch.indexOf('CorruptBackupV1'));
-  assert.doesNotMatch(branchBody.split('else {')[0], /activeQuestIndex = 0/);
-  assert.doesNotMatch(branchBody.split('else {')[0], /storeZeldaGuestProgress\(\)/);
+  assert.match(state, /function storeZeldaGuestProgress\(\) \{[\s\S]*?captureZeldaGameState\(true\)/);
+  assert.match(state, /localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)return false/);
+  assert.doesNotMatch(state, /function restoreZeldaGuestProgress|initializeZeldaGuestCloudState|zeldaGuestSaveGameState/);
+  assert.match(state, /if\(preserveGuestProgress&&guest&&!localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)/);
+  assert.match(state, /localStorage\.removeItem\(ZELDA_GUEST_STATE_KEY\)/);
 });
 
 test('migration/restore keeps numeric completed chapters and clamps battle state', () => {
@@ -136,11 +133,14 @@ test('ALttP fidelity: dark path never grants a canonical Bottle', () => {
   }
 });
 
-test('playthrough: guest save is never overwritten before initial restore', () => {
+test('playthrough: no game progress is saved or restored without player login', () => {
   const source = read('js/core/game-state.js');
-  assert.match(source, /let zeldaGuestRestorePending = true;/);
-  assert.match(source, /if \(isZeldaLoggedIn\(\) \|\| applyingZeldaCloudState \|\| zeldaGuestRestorePending\) return;/);
-  assert.match(source, /function restoreZeldaGuestProgress\(\) \{\s+zeldaGuestRestorePending = false;/);
+  const account = read('js/account/account-sync.js');
+  assert.match(account, /showZeldaAuthGate\("Έλεγχος λογαριασμού Zelda/);
+  assert.match(account, /showZeldaAuthGate\("Για να παίξεις/);
+  assert.match(source, /if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
+  assert.match(source, /if\(applyingZeldaCloudState\|\|!isZeldaLoggedIn\(\)\)return/);
+  assert.doesNotMatch(source, /zeldaGuestSaveGameState|initializeZeldaGuestCloudState/);
 });
 
 test('playthrough: canonical sub-locations resolve to parent regions', () => {
