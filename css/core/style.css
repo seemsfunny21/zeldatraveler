@@ -6950,13 +6950,13 @@ body.reader-comfort-mode #tab-chronicle .story-choices-panel{
    screen (portrait phone and desktop) with no bars and no distortion. */
 .zt-boot-screen{padding:0!important;background:#000!important}
 body.zt-loading .zt-boot-screen{display:block!important}
-.zt-boot-screen .zt-boot-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border:0;border-radius:0;box-shadow:none;background:#000;opacity:0}
+.zt-boot-screen .zt-boot-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border:0;border-radius:0;box-shadow:none;background:#000;opacity:0;pointer-events:none}
 /* Android WebView shows a broken-file placeholder for an empty <video>;
    keep it invisible (pure black) until the real video is playing. */
 .zt-logo-playing .zt-boot-video{opacity:1}
 .zt-logo-fallback .zt-boot-video{display:none!important}
 /* Sound button: only when autoplay-with-sound was blocked and the video
    is playing muted; one tap unmutes without skipping the intro. */
-.zt-boot-sound{display:none;position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:2;padding:10px 18px;border:1px solid rgba(226,185,91,.9);border-radius:999px;background:rgba(4,17,9,.72);color:#ffe9a8;font:700 15px 'EB Garamond',Georgia,serif;letter-spacing:.4px;cursor:pointer}
+.zt-boot-sound{display:none;pointer-events:auto;position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:2;padding:10px 18px;border:1px solid rgba(226,185,91,.9);border-radius:999px;background:rgba(4,17,9,.72);color:#ffe9a8;font:700 15px 'EB Garamond',Georgia,serif;letter-spacing:.4px;cursor:pointer}
 .zt-logo-muted .zt-boot-sound{display:block}
 @media(prefers-reduced-motion:reduce){.zt-boot-screen .zt-boot-video{display:none!important}}
