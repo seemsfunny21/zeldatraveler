@@ -111,6 +111,7 @@ test('account login and registration migrate guest progress only when the player
 test('login establishes player identity before loading the account cloud state',()=>{
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
  const submit=account.slice(account.indexOf('async function zeldaAccountSubmit'),account.indexOf('window.zeldaAccountSubmit='));
+ assert.match(account,/let activeZeldaPlayerId = "legacy"/);
  assert.ok(submit.indexOf('renderZeldaAccount(data.player)')<submit.indexOf('await initializeZeldaCloudState(true)'));
 });
 test('legacy guest progress is migrated only into an empty first player account',()=>{
