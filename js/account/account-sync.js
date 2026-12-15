@@ -71,11 +71,21 @@
 
   // Authentication is the entry gate for every browser and Activity WebView.
   // A paired device token alone is not a player login.
+  let zeldaAuthDialogOriginalParent=null;
+  let zeldaAuthDialogOriginalNextSibling=null;
   function showZeldaAuthGate(message="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.") {
     const dialog=document.getElementById("ztSettingsAccountDialog");
     const status=document.getElementById("zeldaAccountStatus");
     if(status&&message)status.textContent=message;
     if(!dialog)return;
+    // The account dialog normally lives inside the inactive Settings tab.
+    // Move it to body while it is the mandatory entry gate so hidden tab
+    // ancestors cannot suppress the modal on first load.
+    if(dialog.parentElement!==document.body){
+      zeldaAuthDialogOriginalParent=dialog.parentElement;
+      zeldaAuthDialogOriginalNextSibling=dialog.nextSibling;
+      document.body.appendChild(dialog);
+    }
     const closeButton=dialog.querySelector("[data-settings-close]");
     if(closeButton)closeButton.hidden=true;
     if(!dialog.dataset.authGateBound){
@@ -95,6 +105,14 @@
     if(!dialog)return;
     dialog.classList.remove("zelda-auth-gate");
     if(dialog.open)dialog.close();
+    if(zeldaAuthDialogOriginalParent){
+      const parent=zeldaAuthDialogOriginalParent;
+      const nextSibling=zeldaAuthDialogOriginalNextSibling;
+      if(nextSibling&&nextSibling.parentNode===parent)parent.insertBefore(dialog,nextSibling);
+      else parent.appendChild(dialog);
+      zeldaAuthDialogOriginalParent=null;
+      zeldaAuthDialogOriginalNextSibling=null;
+    }
     const closeButton=dialog.querySelector("[data-settings-close]");
     if(closeButton)closeButton.hidden=false;
   }
