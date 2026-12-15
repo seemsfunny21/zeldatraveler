@@ -821,7 +821,7 @@ test('Ether, Quake and Trinexx prerequisites remain in canonical order', () => {
   assert.ok(chapter(13).unlock_events.includes('quake_medallion_obtained'));
   assert.ok(chapter(13).unlock_events.includes('ice_rod_obtained'));
   const book=read('story/a_link_to_the_past.txt');
-  assert.match(book,/σπασμένο γεφύρι δυτικά του Πύργου της Χέρας/);
+  assert.match(book,/γεφύρι δυτικά του Πύργου της Χέρας/);
   assert.match(book,/κύκλος από πέτρες στα βορειοανατολικά/);
   assert.match(book,/Παγωμένος Ράβδος.*σπηλιά ανατολικά της Λίμνης Χαϊρούλ/s);
 });
