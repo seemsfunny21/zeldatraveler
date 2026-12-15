@@ -407,3 +407,29 @@
 #tab-settings #zeldaResetProgressBtn {
   grid-column: auto;
 }
+
+
+/* Keep the close control in its own reserved corner, never over the first
+   settings panel/card. Applies consistently to all four internal dialogs. */
+.zt-settings-dialog {
+  position: fixed;
+}
+.zt-settings-dialog > .zt-settings-dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  float: none;
+  margin: 0;
+  z-index: 10;
+}
+.zt-settings-dialog > .zelda-account-panel,
+.zt-settings-dialog > .reader-settings-panel {
+  clear: none;
+  margin-top: 48px;
+}
+@media (max-width: 420px) {
+  .zt-settings-dialog > .zelda-account-panel,
+  .zt-settings-dialog > .reader-settings-panel {
+    margin-top: 46px;
+  }
+}
