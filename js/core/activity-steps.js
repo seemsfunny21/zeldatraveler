@@ -32,7 +32,11 @@
   }
 
   /* Skip με πάτημα/πλήκτρο οποιαδήποτε στιγμή. */
-  screen.addEventListener('pointerdown', finish);
+  /* Capture taps before the video surface can consume them in Android WebView.
+     The video itself is also pointer-events:none in CSS, so the boot screen
+     remains the touch target while the intro keeps playing. */
+  screen.addEventListener('pointerdown', finish, true);
+  screen.addEventListener('touchstart', finish, { capture: true, passive: true });
   /* Κουμπί ήχου: εμφανίζεται μόνο αν το autoplay με ήχο μπλοκαριστεί
      (browser/APK WebView) και το βίντεο παίζει muted. Ένα πάτημα ανοίγει
      τον ήχο χωρίς να παραλείπει το λογότυπο. */
