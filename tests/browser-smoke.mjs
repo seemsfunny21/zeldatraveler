@@ -505,7 +505,7 @@ try {
 
   // Desktop viewport: the five sections stay present and ordered.
   const desktop = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  await mockGuestCloud(desktop);
+  await mockPlayerCloud(desktop);
   await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await desktop.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
   const desktopTabs = await desktop.locator('.nav-btn[data-tab]').evaluateAll(nodes => nodes.map(node => node.dataset.tab));
