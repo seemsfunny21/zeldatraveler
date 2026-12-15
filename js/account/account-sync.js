@@ -3,19 +3,6 @@
   const ZELDA_ACCOUNT_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/zelda-account";
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
   const ZELDA_SESSION_TOKEN_KEY = "zeldaTravelerSessionTokenV1";
-  const ZELDA_GUEST_CLOUD_TOKEN_KEY = "zeldaTravelerGuestCloudTokenV1";
-  function getZeldaGuestCloudToken(){
-    let token=localStorage.getItem(ZELDA_GUEST_CLOUD_TOKEN_KEY)||"";
-    if(!/^[0-9a-f]{64}$/.test(token)){
-      const bytes=new Uint8Array(32);
-      if(!window.crypto?.getRandomValues)throw new Error("Η συσκευή δεν υποστηρίζει ασφαλή προσωρινή σύνδεση.");
-      window.crypto.getRandomValues(bytes);
-      token=Array.from(bytes,value=>value.toString(16).padStart(2,"0")).join("");
-      localStorage.setItem(ZELDA_GUEST_CLOUD_TOKEN_KEY,token);
-    }
-    return token;
-  }
-  window.getZeldaGuestCloudToken=getZeldaGuestCloudToken;
   let zeldaNativeDeviceToken="";
   const zeldaNativeDeviceTokenReady=new Promise(resolve=>{
     const bridge=window.ZeldaNative;
@@ -55,8 +42,6 @@
       const accountActions=new Set([
         "registerZeldaPlayer","loginZeldaPlayer","zeldaPlayerMe",
         "logoutZeldaPlayer","zeldaGetGameState","zeldaSaveGameState",
-        "zeldaGuestGetGameState","zeldaGuestSaveGameState",
-        "zeldaDeviceGetGameState","zeldaDeviceSaveGameState",
         "createZeldaDevicePairCode","zeldaPlayerSteps"
       ]);
       const endpoint=accountActions.has(action)?ZELDA_ACCOUNT_URL:ACTIVITY_SYNC_URL;
