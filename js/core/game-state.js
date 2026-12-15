@@ -797,6 +797,9 @@
         const syncedNow = Date.now();
         localStorage.setItem("zeldaTravelerWorldTravelLocalUpdatedAt", String(syncedNow));
         localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt", String(syncedNow));
+        const localVersion = Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1")) || syncedNow;
+        localStorage.setItem("zeldaTravelerLocalUpdatedAtV1", String(localVersion));
+        localStorage.setItem("zeldaTravelerCloudSyncedAtV1", String(localVersion));
       }
       const status = document.getElementById("zeldaAccountStatus");
       if (status) status.textContent = "Η πρόοδός σου φορτώθηκε από το cloud και είναι διαθέσιμη σε όλες τις συσκευές.";
@@ -859,8 +862,41 @@
       const remote = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
       const version = Number(remote.version) || 0;
       if (remote.state && version > zeldaCloudVersion) {
+        const playerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "";
+        const localBelongsToPlayer = !!playerId &&
+          localStorage.getItem("zeldaTravelerCloudPlayerIdV1") === playerId;
+        const localVersion = Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1")) ||
+          Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt")) || 0;
+        const syncedVersion = Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1")) || 0;
+        if (localBelongsToPlayer && localVersion > syncedVersion) {
+          const localState = captureZeldaGameState(false);
+          try {
+            localStorage.setItem("zeldaTravelerConflictBackupV1", JSON.stringify({
+              capturedAt: new Date().toISOString(),
+              playerId,
+              remoteVersion: version,
+              state: localState
+            }));
+            localStorage.setItem("zeldaTravelerRemoteConflictBackupV1", JSON.stringify({
+              capturedAt: new Date().toISOString(),
+              playerId,
+              version,
+              state: remote.state
+            }));
+          } catch (_) {}
+          const recoveryButton = document.getElementById("zeldaRestoreConflictBtn");
+          if (recoveryButton) recoveryButton.hidden = false;
+          const status = document.getElementById("zeldaAccountStatus");
+          if (status) status.textContent = "Υπάρχουν μη συγχρονισμένες αλλαγές σε αυτή τη συσκευή και νεότερη πρόοδος στο cloud. Δεν αντικαταστάθηκε καμία από τις δύο εκδοχές. Έλεγξε το αντίγραφο ανάκτησης πριν συνεχίσεις.";
+          return;
+        }
         zeldaCloudVersion = version;
         writeZeldaGameState(remote.state);
+        const syncedNow = Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1")) ||
+          Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt")) || Date.now();
+        localStorage.setItem("zeldaTravelerCloudSyncedAtV1", String(syncedNow));
+        localStorage.setItem("zeldaTravelerWorldTravelLocalUpdatedAt", String(Date.now()));
+        localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt", localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"));
         const status = document.getElementById("zeldaAccountStatus");
         if (status) status.textContent = "Η νεότερη πρόοδος από άλλη συσκευή συγχρονίστηκε.";
       }
