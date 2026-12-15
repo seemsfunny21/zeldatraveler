@@ -23,7 +23,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 async function mockPlayerCloud(page){
  let state=null,version=0;
- await page.addInitScript(()=>localStorage.setItem("zeldaTravelerPlayerTokenV1","a".repeat(64)));
+ await page.addInitScript(()=>{
+  localStorage.setItem("zeldaTravelerFreshStartAppliedV1","2026-12-14-account-system-v1");
+  localStorage.setItem("zeldaTravelerPlayerTokenV1","a".repeat(64));
+ });
  await page.route("**/functions/v1/zelda-account",async route=>{
   const request=route.request();let body={};
   try{body=request.postDataJSON()||{};}catch(_){}
