@@ -8,8 +8,8 @@
       "Triforce","Agahnim","Ganon","Zelda","Link","Hyrule",
       "Βιβλίο του Μούντορα","Μαγικό Καθρέφτη","Μαγικός Καθρέφτης","Ασημένια Βέλη","Χρυσό Σπαθί","Πύρινη Ράβδος","Παγωμένη Ράβδος","Μαγικό Σφυρί","Γάντζος","Μαργαριτάρι του Φεγγαριού","Μενταγιόν Bombos","Μενταγιόν Ether","Μενταγιόν Quake","Τρίαινα της Δύναμης","Πύργος του Γκάνον","Παλάτι του Πάγου","Βάλτος της Δυστυχίας","Βράχος της Χελώνας","Δάσος των Κρανίων","Παλάτι του Σκότους","Κάστρο της Hyrule","Όρος του Θανάτου","Λίμνη Χαϊρούλ","Χωριό Κακαρίκο","Σκοτεινός Κόσμος","Φωτεινός Κόσμος","Χαϊρούλ","Ζέλντα","Γκάνον","Λινκ"
     ];
-    const escapedNames=names.sort((a,b)=>b.length-a.length).map(name=>name.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&"));
-    const pattern=new RegExp("(?<![\\\\p{L}\\\\p{N}])("+escapedNames.join("|")+")(?![\\\\p{L}\\\\p{N}])","giu");
+    const escapedNames=names.sort((a,b)=>b.length-a.length);
+    const pattern=new RegExp("(?<![\\p{L}\\p{N}])("+escapedNames.join("|")+")(?![\\p{L}\\p{N}])","giu");
     return escaped.replace(pattern,match=>'<span class="story-name-highlight">'+match+'</span>');
   }
   // Half of the SPEC §5 side-quest budget (2,000 extra steps total) is the
