@@ -24,7 +24,7 @@ const SHELL = [
   './js/core/activity-steps.js' + V,
   './js/core/story-engine.js' + V,
   './js/account/account-sync.js?v=20261215-cloud-battle5',
-  './js/core/game-state.js?v=20261215-cloud-battle7',
+  './js/core/game-state.js?v=20261215-cloud-battle9',
   './js/inventory/quests-inventory.js' + V,
   './js/inventory/equipment-system.js' + V,
   './js/features/daily-bonus.js' + V,
