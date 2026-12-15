@@ -103,4 +103,9 @@ test('battle information text is readable and the center column scrolls on portr
  assert.match(css,/#travelEncounterCard \.battle-card-info \.battle-card-role,[\s\S]*?color:#ffe9b0!important/);
  assert.match(css,/\.enemy-popup#travelEncounterCard \.battle-card-info[\s\S]*?overflow-y:auto!important/);
  assert.match(css,/\.enemy-popup#bossEncounterPopup \.battle-card-info[\s\S]*?overflow-y:auto!important/);
+ const theme=read('css/theme/style-01-system.css');
+ assert.match(theme,/#travelEncounterCard \.battle-card-info :is\(p,strong,span,small,li\)[\s\S]*?color:#f4ecd8!important/);
+ assert.match(theme,/grid-template-rows:minmax\(0,1fr\)!important/);
+ assert.match(theme,/height:100%!important;[\s\S]*?overflow-y:auto!important/);
+ assert.match(theme,/\.battle-main-actions\{[\s\S]*?position:sticky/);
 });
