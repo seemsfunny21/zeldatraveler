@@ -113,6 +113,12 @@ test('legacy guest progress is migrated only into an empty first player account'
  assert.match(state,/if\(preserveGuestProgress&&guest&&!localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)/);
  assert.match(state,/localStorage\.removeItem\(ZELDA_GUEST_STATE_KEY\)/);
 });
+test('login restore preserves unsynced local state for the same player',()=>{
+ assert.match(state,/const localHasUnsyncedState = localBelongsToPlayer && localStateVersion > cloudSyncedStateVersion/);
+ assert.match(state,/if\(localHasUnsyncedState\)\{/);
+ assert.match(state,/zeldaTravelerRemoteConflictBackupV1/);
+ assert.match(state,/initial=localGameSnapshot/);
+});
 test('remote cloud refresh never silently overwrites unsynced local player progress',()=>{
  const game=fs.readFileSync('js/core/game-state.js','utf8');
  const sync=game.slice(game.indexOf('async function syncZeldaCloudStateIfNewer'),game.indexOf('function replayZeldaFirstChapter'));
