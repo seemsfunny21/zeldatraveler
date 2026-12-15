@@ -681,8 +681,8 @@
     const localBelongsToPlayer = !!activePlayerId && localStorage.getItem("zeldaTravelerCloudPlayerIdV1") === activePlayerId;
     const localHasUnsyncedState = localBelongsToPlayer && localStateVersion > cloudSyncedStateVersion;
     const remote = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
+    zeldaCloudVersion = Number(remote.version) || 0;
     if (remote.state) {
-      zeldaCloudVersion = Number(remote.version) || 0;
       localStorage.setItem("zeldaTravelerCloudPlayerIdV1",activePlayerId);
       const remoteTravel = remote.state.worldTravelState && typeof remote.state.worldTravelState === "object"
         ? remote.state.worldTravelState : {};
