@@ -37,7 +37,6 @@ jobs:
           node --check js/inventory/item-details.js
           node --check js/features/sidequest-reminders.js
           node --check js/interface/style-preview.js
-          node --test tests/*.test.js
           node <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
@@ -85,6 +84,10 @@ jobs:
           if (process.exitCode) process.exit(process.exitCode);
           console.log('HTML structure, linked assets, JavaScript syntax and data JSON: OK');
           NODE
+      - name: Run unit and regression tests
+        if: always()
+        run: node --test tests/*.test.js
+
       - name: Run browser gameplay smoke test
         if: always()
         run: node tests/browser-smoke.mjs
