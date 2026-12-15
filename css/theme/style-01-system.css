@@ -138,3 +138,51 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Battle card accessibility fix — this file loads after the base battle stylesheet,
+   so these scoped rules must win over the generic Style 01 text palette. */
+#travelEncounterCard .battle-card-info,
+#bossEncounterPopup .battle-card-info {
+  color:#f4ecd8!important;
+}
+#travelEncounterCard .battle-card-info :is(p,strong,span,small,li),
+#bossEncounterPopup .battle-card-info :is(p,strong,span,small,li) {
+  color:#f4ecd8!important;
+  opacity:1!important;
+}
+#travelEncounterCard .battle-card-info .battle-card-role,
+#bossEncounterPopup .battle-card-info .battle-card-role,
+#travelEncounterCard .battle-card-info .battle-card-name,
+#bossEncounterPopup .battle-card-info .battle-card-name {
+  color:#ffe9b0!important;
+}
+@media (orientation:portrait) {
+  .enemy-popup#travelEncounterCard .battle-card-body,
+  .enemy-popup#bossEncounterPopup .battle-card-body {
+    min-height:0!important;
+    min-width:0!important;
+    grid-template-rows:minmax(0,1fr)!important;
+  }
+  .enemy-popup#travelEncounterCard .battle-card-info,
+  .enemy-popup#bossEncounterPopup .battle-card-info {
+    box-sizing:border-box!important;
+    min-height:0!important;
+    max-height:100%!important;
+    height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(255,214,120,.85) rgba(4,18,31,.45);
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+  }
+  .enemy-popup#travelEncounterCard .battle-card-info .battle-main-actions {
+    position:sticky;
+    bottom:0;
+    z-index:2;
+    padding:6px 0 2px;
+    background:linear-gradient(180deg,rgba(7,28,46,.88),#071c2e 28%);
+  }
+}
