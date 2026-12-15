@@ -23,7 +23,8 @@ test('pending battle and selected battle items survive save/restore',()=>{
 
 test('battle selection is cleared only after resolution',()=>{
  assert.match(travel,/enemy\.resolved=true;enemy\.selectedItems=\[\];selectedBattleItems\.clear\(\)/);
- assert.match(travel,/if\(worldTravelState\.pendingEncounter\?\.resolved\)\{worldTravelState\.pendingEncounter=null/);
+ assert.match(travel,/if\(!completed\?\.resolved\|\|encounterBusy\)return/);
+ assert.match(travel,/worldTravelState\.pendingEncounter=null/);
 });
 
 test('Android/cloud restore preserves a locally saved encounter not yet synced',()=>{
@@ -57,7 +58,7 @@ test('world travel battle changes request an immediate cloud save',()=>{
 });
 
 test('guest cloud autosave cannot run before the first local restore finishes',()=>{
- assert.match(state,/if\(!loggedIn&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)return false/);
+ assert.match(state,/if\(guestMode&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)return false/);
  assert.match(state,/function scheduleZeldaCloudSave\(\)\s*\{\s*if\(applyingZeldaCloudState\|\|\(!isZeldaLoggedIn\(\)&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)\)return/);
  assert.match(state,/function queueGameStateSave\(immediate=false\)\s*\{\s*if\(applyingZeldaCloudState\|\|\(!isZeldaLoggedIn\(\)&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)\)return/);
 });
