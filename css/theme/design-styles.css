@@ -1004,3 +1004,8 @@ html body.reader-comfort-mode #tab-chronicle.tab-view .story-copy .story-name-hi
   color:#e7bf63!important;
   font-weight:750!important;
 }
+/* Dialogue receives a quiet typographic distinction without changing Style 01 surfaces. */
+html body #tab-chronicle.tab-view .story-copy .story-dialogue {
+  color:#f0d9a8!important;
+  font-style:italic!important;
+}
