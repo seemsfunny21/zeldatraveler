@@ -46,15 +46,12 @@
   let zeldaCloudSaveTimer = null;
   let zeldaCloudSaveBusy = false;
   let zeldaCloudSaveQueued = false;
-  let zeldaGuestCloudVersion = 0;
-  let zeldaGuestCloudRestorePending = false;
   let applyingZeldaCloudState = false;
   // Playthrough finding (Phase 4): boot renders (loadQuestIndex ->
   // renderQuest -> applyPending...) can queue a guest save before the
   // saved progress is restored, overwriting activeQuestIndex with the
   // initial 0 and sending the player back to chapter 1 on reload.
   // Never store guest progress until the initial restore has run.
-  let zeldaGuestRestorePending = true;
   function isZeldaLoggedIn() {
     return !!getZeldaPlayerToken() && activeZeldaPlayerId !== "legacy";
   }
@@ -410,7 +407,6 @@
       return false;
     }
   }
-  function restoreZeldaGuestProgress() { return false; }
   async function saveZeldaCloudStateNow() {
     // All game-state writes belong to a verified player account. A native
     // pairing token or a guest credential can never authorize a game save.
@@ -668,11 +664,6 @@
     }
     scheduleZeldaCloudSave();
     return true;
-  }
-  async function initializeZeldaGuestCloudState(){
-    // Guest cloud accounts are retired. A native device token is not a
-    // substitute for an authenticated player account.
-    return false;
   }
   async function initializeZeldaCloudState(preserveGuestProgress = false) {
     const token = getZeldaPlayerToken();
