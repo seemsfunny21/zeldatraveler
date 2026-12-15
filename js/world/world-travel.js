@@ -57,6 +57,9 @@
  function persist(){
   localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
   localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation||"");
+  // This synchronous marker lets startup distinguish unsent local battle
+  // progress from the last snapshot confirmed by the cloud.
+  localStorage.setItem("zeldaTravelerWorldTravelLocalUpdatedAt",String(Date.now()));
   if(typeof queueGameStateSave==="function")queueGameStateSave();
  }
  function getEarned(row){
