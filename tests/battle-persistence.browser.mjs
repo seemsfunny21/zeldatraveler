@@ -47,6 +47,7 @@ try{
  await mockGuestCloud(page);
  const pageErrors=[];
  page.on('pageerror',e=>pageErrors.push(e.message));
+ page.on('dialog',dialog=>dialog.accept());
  await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  const welcome=page.locator('#welcomeDontShowAgain');
@@ -80,12 +81,14 @@ try{
  assert.ok(guestCloudState?.worldTravelState?.pendingEncounter?.selectedItems?.includes('bomb'),'cloud snapshot retains the selected battle item');
  assert.equal(await page.locator('#travelBombBtn').getAttribute('aria-pressed'),'true','selected item button state is restored');
  assert.equal(await page.evaluate(()=>battleState.bombs),3,'pending encounter does not consume an item before resolution');
- await page.locator('#travelRetreatBtn').click();
- assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved),true,'retreat resolves the encounter');
- await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true,'resolved battle outcome uploaded before continuing');
- assert.equal(await page.evaluate(()=>battleState.bombs),3,'retreat does not consume selected consumables');
+ await page.evaluate(()=>{Math.random=()=>0;});
+ await page.locator('#travelFightBtn').click();
+ assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved),true,'attack resolves the encounter');
+ assert.equal(await page.evaluate(()=>battleState.bombs),2,'the selected bomb is consumed exactly once on attack');
+ await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true&&state?.battleState?.bombs===2,'attack result and consumed item uploaded to cloud');
  await page.locator('#travelEncounterContinueBtn').click();
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:5000});
+ await waitForCloud(state=>state?.worldTravelState?.pendingEncounter===null,'battle completion uploaded before leaving the encounter');
  assert.deepEqual(pageErrors,[],'no uncaught browser errors during encounter lifecycle');
  console.log('BATTLE PERSISTENCE BROWSER TEST OK: spawn, item selection, close, Escape, reload, restore, retreat, continue');
 }finally{
