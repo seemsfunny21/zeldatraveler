@@ -106,7 +106,7 @@ test('account login and registration migrate guest progress only when the player
  const game=fs.readFileSync('js/core/game-state.js','utf8');
  assert.match(account,/await initializeZeldaCloudState\(true\)/);
  assert.match(game,/if\(preserveGuestProgress&&guest&&!localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)\{\s*initial=guest/);
- assert.match(game,/if \(remote\.state\)\{/);
+ assert.match(game,/if \(remote\.state\)\s*\{/);
 });
 test('login establishes player identity before loading the account cloud state',()=>{
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
