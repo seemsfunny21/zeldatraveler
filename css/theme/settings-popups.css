@@ -274,7 +274,7 @@
 .zt-settings-dialog .zt-difficulty-option small { line-height: 1.35; }
 .zt-settings-dialog .reader-choice-buttons {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: minmax(42px, auto);
   align-items: stretch;
   gap: 7px;
@@ -376,4 +376,14 @@
   .zt-settings-tile-icon { width: 30px; height: 30px; font-size: 16px; }
   .zt-settings-tile-copy strong { font-size: .73rem; }
   .zt-settings-tile-copy small { font-size: .61rem; }
+}
+
+/* Two-by-two option groups keep long Greek labels legible while preserving
+   identical button widths and heights. */
+.zt-settings-dialog #tab-settings .reader-choice-buttons,
+#tab-settings .zt-settings-dialog .reader-choice-buttons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#tab-settings .zt-settings-dialog .zelda-account-actions-active #zeldaResetProgressBtn {
+  grid-column: auto;
 }
