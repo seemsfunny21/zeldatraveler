@@ -2,11 +2,11 @@ const test=require('node:test');const assert=require('node:assert/strict');const
 const root=path.join(__dirname,'..');const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 test('all 71 sections have substantive narrative; the opening scenes are fully developed',()=>{
  const book=read('story/a_link_to_the_past.txt');
- const parts=book.split(/^Ενότητα (\\d+\\.\\d+):.*$/m);
+ const parts=book.split(/^Ενότητα (\d+\.\d+):.*$/m);
  const counts={};let count=0;
  for(let i=1;i<parts.length;i+=2){
   count++;
-  const words=parts[i+1].split('ΕΠΙΛΟΓΕΣ')[0].split(/\\s+/).filter(Boolean).length;
+  const words=parts[i+1].split('ΕΠΙΛΟΓΕΣ')[0].split(/\s+/).filter(Boolean).length;
   counts[parts[i]]=words;
   assert.ok(words>=50,parts[i]+' must contain a complete narrative scene');
  }
