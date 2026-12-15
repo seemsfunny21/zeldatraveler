@@ -42,6 +42,17 @@ test('cloud sync marker advances only to the local snapshot included in the save
  assert.match(state,/zeldaTravelerWorldTravelCloudSyncedAt",String\(localTravelVersion\)/);
 });
 
+test('server rejects guest and device game-state access while preserving paired activity sync',()=>{
+ const backend=fs.readFileSync('supabase/functions/zelda-account/index.ts','utf8');
+ assert.match(backend,/\["zeldaDeviceGetGameState","zeldaDeviceSaveGameState","zeldaGuestGetGameState","zeldaGuestSaveGameState"\]\.includes\(body\.action\)/);
+ assert.doesNotMatch(backend,/zelda_guest_game_state/);
+ assert.doesNotMatch(backend,/if \(body\.action === "zeldaDeviceGetGameState"\)/);
+ assert.doesNotMatch(backend,/if \(body\.action === "zeldaDeviceSaveGameState"\)/);
+ assert.match(backend,/\["zeldaDeviceSync","zeldaDeviceLogout"\]\.includes\(body\.action\)/);
+ assert.match(backend,/const player = await authenticate\(req\)/);
+ assert.match(backend,/if \(body\.action === "zeldaGetGameState"\)/);
+ assert.match(backend,/if \(body\.action === "zeldaSaveGameState"\)/);
+});
 test('gameplay requires an authenticated player and guest cloud sessions are disabled',()=>{
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
  assert.match(account,/showZeldaAuthGate\("Για να παίξεις/);
