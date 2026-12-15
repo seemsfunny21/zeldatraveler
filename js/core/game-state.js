@@ -469,7 +469,9 @@
             zeldaCloudVersion=Number(latest.version)||0;
             const remoteTravel=latest.state.worldTravelState&&typeof latest.state.worldTravelState==="object"?latest.state.worldTravelState:{};
             const localTravel=localConflictState.worldTravelState&&typeof localConflictState.worldTravelState==="object"?localConflictState.worldTravelState:{};
-            const localIsUnsynced=localStateVersion>(Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0);
+            const activePlayerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+            const localBelongsToPlayer=!!activePlayerId&&localStorage.getItem("zeldaTravelerCloudPlayerIdV1")===activePlayerId;
+            const localIsUnsynced=localBelongsToPlayer&&localStateVersion>(Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0);
             if(localIsUnsynced&&(localTravel.pendingEncounter||remoteTravel.pendingEncounter)){
               const mergedState={...latest.state,worldTravelState:localTravel,battleState:localConflictState.battleState};
               writeZeldaGameState(mergedState);
