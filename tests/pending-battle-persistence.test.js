@@ -32,7 +32,7 @@ test('Android/cloud restore preserves a locally saved encounter not yet synced',
  assert.match(state,/localHasUnsentEncounter/);
  assert.match(state,/localTravelSnapshot\.pendingEncounter/);
  assert.match(state,/zeldaTravelerWorldTravelCloudSyncedAt/);
- assert.match(state,/scheduleZeldaCloudSave\(\)/);
+ assert.match(state,/const recovered=await saveZeldaCloudStateNow\(\)/);
 });
 
 test('cloud sync marker advances only to the local snapshot included in the save',()=>{
@@ -42,13 +42,16 @@ test('cloud sync marker advances only to the local snapshot included in the save
  assert.match(state,/zeldaTravelerWorldTravelCloudSyncedAt",String\(localTravelVersion\)/);
 });
 
-test('guest battle state is stored in the cloud with a persistent guest credential',()=>{
+test('gameplay requires an authenticated player and guest cloud sessions are disabled',()=>{
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
- assert.match(account,/zeldaTravelerGuestCloudTokenV1/);
- assert.match(account,/zeldaGuestGetGameState/);
- assert.match(account,/zeldaGuestSaveGameState/);
- assert.match(state,/initializeZeldaGuestCloudState/);
- assert.match(state,/zeldaGuestSaveGameState/);
+ assert.match(account,/showZeldaAuthGate\("Για να παίξεις/);
+ assert.match(account,/if\(!token\)\{[\s\S]*?showZeldaAuthGate/);
+ assert.match(account,/dialog\.addEventListener\("cancel",event=>event\.preventDefault\(\)\)/);
+ assert.match(state,/function storeZeldaGuestProgress\(\) \{ return false; \}/);
+ assert.match(state,/function restoreZeldaGuestProgress\(\) \{ return false; \}/);
+ assert.match(state,/async function initializeZeldaGuestCloudState\(\)\{[\s\S]*?return false;/);
+ assert.match(state,/async function saveZeldaCloudStateNow\(\) \{\s*const loggedIn=isZeldaLoggedIn\(\);\s*if\(!loggedIn\)return false;/);
+ assert.match(state,/if\(!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
 });
 
 test('world travel battle changes request an immediate cloud save',()=>{
@@ -57,20 +60,18 @@ test('world travel battle changes request an immediate cloud save',()=>{
  assert.match(state,/if\(immediate\)[\s\S]{0,240}return saveZeldaCloudStateNow\(\)/);
 });
 
-test('guest cloud autosave cannot run before the first local restore finishes',()=>{
- assert.match(state,/if\(guestMode&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)return false/);
- assert.match(state,/function scheduleZeldaCloudSave\(\)\s*\{\s*if\(applyingZeldaCloudState\|\|\(!isZeldaLoggedIn\(\)&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)\)return/);
- assert.match(state,/function queueGameStateSave\(immediate=false\)\s*\{\s*if\(applyingZeldaCloudState\|\|\(!isZeldaLoggedIn\(\)&&\(zeldaGuestRestorePending\|\|zeldaGuestCloudRestorePending\)\)\)return/);
+test('autosave and game-state changes are ignored until player login',()=>{
+ assert.match(state,/function scheduleZeldaCloudSave\(\) \{\s*if\(applyingZeldaCloudState\|\|!isZeldaLoggedIn\(\)\)return/);
+ assert.match(state,/function queueGameStateSave\(immediate=false\) \{[\s\S]*?if\(applyingZeldaCloudState\|\|!isZeldaLoggedIn\(\)\)return false/);
 });
 
-test('paired Activity APK uses the same player cloud state as the browser account',()=>{
+test('Activity APK device pairing does not bypass the required player login',()=>{
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
- assert.match(account,/getZeldaDeviceCloudToken/);
- assert.match(account,/zeldaDeviceGetGameState/);
- assert.match(account,/zeldaDeviceSaveGameState/);
  assert.match(account,/await zeldaNativeDeviceTokenReady/);
- assert.match(state,/deviceLinked\?\"zeldaDeviceSaveGameState\"/);
- assert.match(state,/deviceLinked\?\"zeldaDeviceGetGameState\"/);
+ assert.match(account,/const token=getZeldaPlayerToken\(\);\s*if\(!token\)\{/);
+ assert.match(state,/if\(!loggedIn\)return false/);
+ assert.match(state,/const action=loggedIn\?\"zeldaSaveGameState\"/);
+ assert.doesNotMatch(state,/const action=loggedIn\?\"zeldaSaveGameState\":deviceLinked/);
 });
 
 test('resolved battle cannot be continued until the cloud save is confirmed',()=>{
@@ -107,6 +108,11 @@ test('account login and registration migrate guest progress only when the player
  assert.match(account,/await initializeZeldaCloudState\(true\)/);
  assert.match(game,/if\(preserveGuestProgress&&guest\)\{\s*initial=guest/);
  assert.match(game,/if \(remote\.state\)\{/);
+});
+test('legacy guest progress is migrated only into an empty first player account',()=>{
+ assert.match(fs.readFileSync('js/account/account-sync.js','utf8'),/await initializeZeldaCloudState\(true\)/);
+ assert.match(state,/if\(preserveGuestProgress&&guest&&!localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)/);
+ assert.match(state,/localStorage\.removeItem\(ZELDA_GUEST_STATE_KEY\)/);
 });
 test('remote cloud refresh never silently overwrites unsynced local player progress',()=>{
  const game=fs.readFileSync('js/core/game-state.js','utf8');
