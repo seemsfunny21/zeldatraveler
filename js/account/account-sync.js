@@ -375,8 +375,8 @@
       setZeldaPlayerToken(data.playerToken,rememberDevice);
       if(rememberDevice)rememberZeldaPlayer(data.player?.name||name);
       document.getElementById("zeldaPlayerPin").value="";
-      renderZeldaAccount(data.player);
       await initializeZeldaCloudState(true);
+      renderZeldaAccount(data.player);
       window.hideZeldaAuthGate?.();
       renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
       await syncZeldaActivitySteps();
@@ -395,6 +395,11 @@
     const token=getZeldaPlayerToken();
     if(!token){
       renderZeldaAccount(null);
+      // Keep a one-time copy of legacy, unclaimed local progress for migration
+      // when the player first signs in. Never create or update guest progress.
+      if(!localStorage.getItem("zeldaTravelerCloudPlayerIdV1")){
+        try{storeZeldaGuestProgress();}catch(error){console.warn("Legacy progress migration snapshot:",error);}
+      }
       showZeldaAuthGate("Για να παίξεις, χρειάζεται να συνδεθείς ή να δημιουργήσεις λογαριασμό. Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος.");
       return false;
     }
@@ -433,17 +438,14 @@
     zeldaLogoutButton.textContent="Αποσύνδεση...";
     if(accountStatus){accountStatus.dataset.error="";accountStatus.textContent="Αποθήκευση προόδου και αποσύνδεση...";}
     try{
-      // The authoritative save remains in the player cloud account; no guest save is created.
+      // Do not sign out until the authoritative player-cloud snapshot is confirmed.
       if(token){
-        // A stalled cloud request must never leave the logout button unresponsive.
-        await Promise.race([saveZeldaCloudStateNow(),new Promise(resolve=>setTimeout(resolve,4000))]);
-        try{
-          await Promise.race([
-            window.zeldaActivityRequest("logoutZeldaPlayer",{},token),
-            new Promise((_,reject)=>setTimeout(()=>reject(new Error("timeout")),2500))
-          ]);
-        }catch(_){}
+        const saved=await saveZeldaCloudStateNow();
+        if(saved!==true)throw new Error("Δεν επιβεβαιώθηκε η αποθήκευση στο cloud. Παραμένεις συνδεδεμένος ώστε να μη χαθεί η πρόοδός σου.");
+        try{await window.zeldaActivityRequest("logoutZeldaPlayer",{},token);}catch(_){}
       }
+      localStorage.removeItem("zeldaTravelerGuestProgressV1");
+      localStorage.removeItem("zeldaTravelerGuestProgressV1CorruptBackupV1");
       clearZeldaPlayerToken();
       zeldaCloudVersion=0;
       renderZeldaAccount(null);
@@ -455,11 +457,8 @@
       if(activityStatus)activityStatus.textContent="";
       if(accountStatus){accountStatus.dataset.error="";accountStatus.textContent="Η πρόοδός σου παραμένει αποθηκευμένη στον λογαριασμό cloud. Συνδέσου για να συνεχίσεις."; }
     }catch(error){
-      // Fail closed locally: a cloud/revocation error must not keep the device signed in.
-      clearZeldaPlayerToken();
-      zeldaCloudVersion=0;
-      try{renderZeldaAccount(null);window.showZeldaAuthGate?.("Έγινε αποσύνδεση. Συνδέσου ξανά για να συνεχίσεις.");}catch(_){}
-      if(accountStatus){accountStatus.dataset.error="1";accountStatus.textContent="Έγινε τοπική αποσύνδεση, αλλά παρουσιάστηκε σφάλμα κατά την επαναφορά της τοπικής προόδου: "+(error.message||"Άγνωστο σφάλμα.");}
+      // Keep the authenticated session active if the final cloud save failed.
+      if(accountStatus){accountStatus.dataset.error="1";accountStatus.textContent=error.message||"Δεν ολοκληρώθηκε η αποσύνδεση. Η σύνδεση παραμένει ενεργή.";}
     }finally{
       zeldaLogoutButton.disabled=false;
       zeldaLogoutButton.textContent="Αποσύνδεση λογαριασμού";
