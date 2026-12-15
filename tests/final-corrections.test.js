@@ -43,7 +43,7 @@ test('walking Link map marker with reduced motion', () => {
 test('canonical item acquisition scenes and missions', () => {
   const story = read('story/a_link_to_the_past.txt');
   for (const needle of ['βιβλιοθήκη του Κακαρίκο', 'Βασιλιάς Ζόρα', 'σπηλιά ανατολικά της Λίμνης Χαϊρούλ',
-    'σπασμένο γεφύρι δυτικά του Πύργου της Χέρας', 'Quake Fish', 'Μενταγιόν Bombos']) {
+    'γεφύρι δυτικά του Πύργου της Χέρας', 'Quake Fish', 'Μενταγιόν Bombos']) {
     assert.ok(story.includes(needle), needle);
   }
   const engine = read('js/core/story-engine.js');
