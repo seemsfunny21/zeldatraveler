@@ -47,6 +47,7 @@
   let zeldaCloudSaveBusy = false;
   let zeldaCloudSaveQueued = false;
   let zeldaGuestCloudVersion = 0;
+  let zeldaGuestCloudRestorePending = false;
   let applyingZeldaCloudState = false;
   // Playthrough finding (Phase 4): boot renders (loadQuestIndex ->
   // renderQuest -> applyPending...) can queue a guest save before the
@@ -420,7 +421,7 @@
   }
   async function saveZeldaCloudStateNow() {
     const loggedIn=isZeldaLoggedIn();
-    if(!loggedIn&&zeldaGuestRestorePending)return false;
+    if(!loggedIn&&(zeldaGuestRestorePending||zeldaGuestCloudRestorePending))return false;
     const token=loggedIn?getZeldaPlayerToken():window.getZeldaGuestCloudToken?.();
     if(!token||applyingZeldaCloudState)return false;
     if(zeldaCloudSaveBusy){zeldaCloudSaveQueued=true;return false;}
@@ -661,7 +662,7 @@
   }
 
   function scheduleZeldaCloudSave() {
-    if(applyingZeldaCloudState||(!isZeldaLoggedIn()&&zeldaGuestRestorePending))return;
+    if(applyingZeldaCloudState||(!isZeldaLoggedIn()&&(zeldaGuestRestorePending||zeldaGuestCloudRestorePending)))return;
     if(!isZeldaLoggedIn())storeZeldaGuestProgress();
     if(zeldaCloudSaveTimer)clearTimeout(zeldaCloudSaveTimer);
     zeldaCloudSaveTimer=setTimeout(()=>{
@@ -682,6 +683,7 @@
   }
   async function initializeZeldaGuestCloudState(){
     if(isZeldaLoggedIn())return false;
+    zeldaGuestCloudRestorePending=true;
     const token=window.getZeldaGuestCloudToken?.();
     if(!token)return false;
     const localSnapshot=captureZeldaGameState(true);
@@ -690,6 +692,7 @@
     try{
       const remote=await window.zeldaActivityRequest("zeldaGuestGetGameState",{},token);
       zeldaGuestCloudVersion=Number(remote.version)||0;
+      zeldaGuestCloudRestorePending=false;
       if(remote.state&&localUpdatedAt<=cloudSyncedAt){
         writeZeldaGameState(remote.state);
         const syncedAt=Date.now();
@@ -714,6 +717,7 @@
       if(status&&!status.dataset.error)status.textContent="Η πρόοδός σου αποθηκεύεται στο cloud ως επισκέπτης σε αυτή τη συσκευή.";
       return true;
     }catch(error){
+      zeldaGuestCloudRestorePending=false;
       zeldaGuestRestorePending=false;
       storeZeldaGuestProgress();
       const status=document.getElementById("zeldaAccountStatus");
