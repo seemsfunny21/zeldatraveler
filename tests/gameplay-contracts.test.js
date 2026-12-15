@@ -81,12 +81,12 @@ test('cloud sync conflicts preserve this device state and expose explicit recove
   const account = read('js/account/account-sync.js');
   const html = read('index.html');
   assert.match(game, /zeldaTravelerConflictBackupV1/);
-  assert.match(game, /const localConflictState\\s*=\\s*captureZeldaGameState\\(false\\)/);
+  assert.match(game, /const localConflictState\s*=\s*captureZeldaGameState\(false\)/);
   assert.match(game, /writeZeldaGameState\(latest\.state\)/);
   assert.match(game, /async function restoreZeldaConflictSnapshot\(\)/);
   assert.match(game, /zeldaTravelerCloudBeforeConflictRestoreV1/);
-  assert.match(game, /backup\.playerId\\s*!==\\s*activePlayerId/);
-  assert.match(game, /playerId:\\s*localStorage\.getItem\("zeldaTravelerActivePlayerId"\)/);
+  assert.match(game, /backup\.playerId\s*!==\s*activePlayerId/);
+  assert.match(game, /playerId:\s*localStorage\.getItem\("zeldaTravelerActivePlayerId"\)/);
   assert.match(account, /backup\.playerId!==String\(player\.id\)/);
   assert.match(account, /zeldaRestoreConflictBtn/);
   assert.match(html, /id="zeldaRestoreConflictBtn" hidden/);
