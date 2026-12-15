@@ -387,3 +387,23 @@
 #tab-settings .zt-settings-dialog .zelda-account-actions-active #zeldaResetProgressBtn {
   grid-column: auto;
 }
+
+
+/* Higher-specificity alignment overrides for legacy #tab-settings rules. */
+#tab-settings .zt-settings-dialog .account-entry-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+#tab-settings .zt-settings-dialog .account-entry-actions > button {
+  min-height: 76px;
+  height: 100%;
+  grid-template-columns: 28px minmax(0, 1fr) 12px;
+}
+#tab-settings .zt-settings-dialog .zelda-account-actions-active {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(44px, auto);
+  align-items: stretch;
+}
+#tab-settings #zeldaResetProgressBtn {
+  grid-column: auto;
+}
