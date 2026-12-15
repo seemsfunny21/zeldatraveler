@@ -70,6 +70,7 @@
   const pending=worldTravelState.pendingEncounter;
   selectedBattleItems.clear();
   (Array.isArray(pending?.selectedItems)?pending.selectedItems:[]).filter(item=>allowedBattleItems.includes(item)).forEach(item=>selectedBattleItems.add(item));
+  Object.entries(battleItemButtons).forEach(([action,id])=>{const button=el[id];if(button){const selected=selectedBattleItems.has(action);button.classList.toggle("is-selected",selected);button.setAttribute("aria-pressed",String(selected));}});
   const location=currentLocation();
   renderDestinationChoices(location,route,pending);
   if(el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται: "+(location||"Άγνωστη περιοχή")+". Επίλεξε μια ξεκλειδωμένη περιοχή για προαιρετική εξερεύνηση. Τα βήματα της διαδρομής δεν αφαιρούνται από την κύρια ιστορία.";
