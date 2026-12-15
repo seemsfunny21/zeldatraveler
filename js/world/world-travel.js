@@ -95,6 +95,7 @@
   if(el.travelEncounterCard){
    const card=el.travelEncounterCard;
    if(pending&&!card.open&&typeof card.showModal==="function"){try{card.showModal();}catch(e){card.hidden=false;}}
+   card.dataset.dismissed=pending?"false":"true";
    if(!pending){if(card.open)card.close();card.hidden=true;}
    else card.hidden=false;
    if(pending){
@@ -366,6 +367,8 @@
  if(el.travelFairyBtn)el.travelFairyBtn.addEventListener("click",()=>toggleBattleItem("fairy"));
  if(el.travelRetreatBtn)el.travelRetreatBtn.addEventListener("click",()=>resolveEncounter("retreat"));
  if(el.travelEncounterCard)el.travelEncounterCard.addEventListener("cancel",event=>{event.preventDefault();});
+ const encounterCloseBtn=document.getElementById("travelEncounterCloseBtn");
+ if(encounterCloseBtn)encounterCloseBtn.addEventListener("click",event=>{event.preventDefault();if(el.travelEncounterResult)el.travelEncounterResult.textContent="Η αναμέτρηση παραμένει ανοιχτή. Επίλεξε ΕΠΙΘΕΣΗ ή ΥΠΟΧΩΡΗΣΗ για να συνεχίσεις.";});
  fetch("./data/runtime/travel_encounters_v1.json?v=4").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
   config=data;
   render();
