@@ -228,10 +228,10 @@
 (function () {
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/components/admin-demo.css?v=20261214-logo-sound';
+  link.href = './css/components/admin-demo.css?v=20261215-settings-symmetry2';
   document.head.appendChild(link);
   var script = document.createElement('script');
-  script.src = './js/interface/admin-demo.js?v=20261214-logo-sound';
+  script.src = './js/interface/admin-demo.js?v=20261215-settings-symmetry2';
   document.body.appendChild(script);
   var nlLink = document.createElement('link');
   nlLink.rel = 'stylesheet';
