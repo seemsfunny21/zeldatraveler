@@ -90,6 +90,7 @@ try {
   assert.equal(new Set(shopCatalog.shops.map(shop => shop.id)).size, 11, 'shop identifiers are unique');
 
   await page.waitForFunction(() => !document.body.classList.contains('zt-loading'), { timeout: 15000 });
+  await page.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false && localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'test-player', { timeout: 15000 });
   const welcomeChoice = page.locator('#welcomeDontShowAgain');
   if (await welcomeChoice.isVisible()) await welcomeChoice.check();
   const firstVisitGuideClose = page.locator('.zt-first-visit-close');
@@ -100,6 +101,7 @@ try {
   await mockPlayerCloud(inventoryAuditPage);
   await inventoryAuditPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await inventoryAuditPage.waitForFunction(() => !!window.ZeldaTraveler?.unlockItem && document.querySelectorAll('.inventory-item-card').length === 44, { timeout: 15000 });
+  await inventoryAuditPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false && localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'test-player', { timeout: 15000 });
   const inventoryAssets = await inventoryAuditPage.locator('.inventory-item-card').evaluateAll(cards => cards.map(card => card.dataset.itemAsset));
   assert.equal(inventoryAssets.length, 44, 'all 44 inventory slots have an artwork mapping');
   const loadedInventoryAssets = await inventoryAuditPage.evaluate(async assets => Promise.all(assets.map(src => new Promise(resolve => {
