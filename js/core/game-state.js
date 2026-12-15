@@ -95,6 +95,8 @@
     const chapter = Math.max(1, Number(QUESTS[activeQuestIndex]?.chapter) || 1);
     const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
     const sceneIndex = storySceneIndex;
+    const worldTravelSnapshot=JSON.parse(JSON.stringify(worldTravelState));
+    if(worldTravelSnapshot.pendingEncounter)delete worldTravelSnapshot.pendingEncounter.cloudSyncPending;
     return {
       schemaVersion: 12,
       sideQuestReminderState: window.ZeldaSideQuestReminders?.getState?.() || null,
@@ -115,7 +117,7 @@
       battleState: JSON.parse(JSON.stringify(battleState)),
       bonusEquipmentState: JSON.parse(JSON.stringify(bonusEquipmentState)),
       dailyAdventureState: JSON.parse(JSON.stringify(dailyAdventureState)),
-      worldTravelState: JSON.parse(JSON.stringify(worldTravelState)),
+      worldTravelState: worldTravelSnapshot,
       unlockedItems: [...unlockedItemNames],
       completedMissionSteps: [...completedMissionSteps],
       completedOptionalSteps: [...completedOptionalSteps],
