@@ -767,7 +767,7 @@ test('main dungeons cannot unlock before their canonical required items are acqu
   assert.ok(trinexx.helpful_items.some(x=>x.id==='fire_rod'&&x.required));
   assert.ok(trinexx.helpful_items.some(x=>x.id==='ice_rod'&&x.required));
   assert.match(bookSection(read('story/a_link_to_the_past.txt'),'8.1'),/Πτερύγια των Ζόρα/);
-  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'13.1'),/Παγωμένος Ράβδος/);
+  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'13.1'),/Ράβδο του Πάγου/);
 });
 
 function bookSection(book,number) {
