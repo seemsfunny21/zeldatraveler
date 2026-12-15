@@ -195,7 +195,8 @@
   let storyChoiceSelections = {};
   storyChoiceSelections = Object.fromEntries(Object.entries(readStoredObject("zeldaTravelerStoryChoices")).filter(([id,value])=>typeof id==="string"&&id.length<=180&&typeof value==="string"&&value.length<=240));
   sideQuestProgressById = Object.fromEntries(Object.entries(readStoredObject("zeldaTravelerSideQuestProgress")).filter(([key,value])=>typeof key==="string"&&Number.isFinite(Number(value))&&Number(value)>=0).map(([key,value])=>[key,Math.min(100000,Math.floor(Number(value)))]));
-  let activeZeldaPlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "legacy";
+  // Stay unauthenticated until zeldaPlayerMe validates the stored token.
+  let activeZeldaPlayerId = "legacy";
   const zeldaAppliedKey = suffix => "zeldaTravelerActivityApplied:" + activeZeldaPlayerId + ":" + suffix;
   const CAMPAIGN_MIN_WALKING_DAY_STEPS = 2000;
   let zeldaWalkingDates = {};
