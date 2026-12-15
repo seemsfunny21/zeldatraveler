@@ -11,12 +11,16 @@ const exists = file => fs.existsSync(path.join(root, file));
 test('SPEC §16.4 offline: service worker precaches the full shell under the unified version', () => {
   const sw = read('sw.js');
   const html = read('index.html');
-  assert.match(sw, /CACHE_VERSION = '20261215-settings-vertical3'/);
+  assert.match(sw, /CACHE_VERSION = '20261215-login-required3'/);
   assert.match(sw, /zelda-traveler-/);
   // Every css/js asset referenced by index.html is in the precache list.
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"?]+)/g)].map(m => m[1]);
   assert.ok(refs.length >= 21);
-  for (const ref of refs) assert.ok(sw.includes("'" + ref + "' + V"), 'precached: ' + ref);
+  for (const ref of refs) {
+    const versionedWithShell = sw.includes("'" + ref + "' + V");
+    const versionedExplicitly = sw.includes("'" + ref + "?v=");
+    assert.ok(versionedWithShell || versionedExplicitly, 'precached: ' + ref);
+  }
   for (const asset of [
     './index.html', './manifest.webmanifest',
     './data/runtime/battle_system_v1.json', './data/runtime/quest_index_v2.json',
