@@ -11,7 +11,7 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.doesNotMatch(boot, /zt-boot-card|zt-boot-title|ztBootMessage|zt-boot-track|Πάτα για παράλειψη/);
   assert.doesNotMatch(html, /logo-intro\.js/);
   assert.doesNotMatch(boot, /poster=/, 'no poster before video');
-  assert.match(html, /rel="preload" href="\.\/assets\/logo-intro-video\.txt\?v=20261215-settings-symmetry2"/);
+  assert.match(html, /rel="preload" href="\.\/assets\/logo-intro-video\.txt\?v=20261215-settings-vertical2"/);
   const js = read('js/core/activity-steps.js');
   assert.match(js, /__ztLogoIntroDone/);
   assert.match(js, /prefers-reduced-motion: reduce/);
@@ -26,11 +26,11 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.doesNotMatch(js, /ztBootSound|soundBtn|zt-logo-muted/, 'no sound-button UI or handlers');
   const cssAll = read('css/core/style.css');
   assert.match(js, /window\.setTimeout\(finish, 10500\)/);
-  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261215-settings-symmetry2/);
+  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261215-settings-vertical2/);
   const quests = read('js/inventory/quests-inventory.js');
   assert.match(quests, /await Promise\.race\(\[\s*logoDone,/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261215-settings-symmetry2'/);
+  assert.match(sw, /CACHE_VERSION = '20261215-settings-vertical2'/);
   assert.match(sw, /logo-intro-video\.txt/);
   assert.match(sw, /logo-intro-poster\.svg/);
   const css = read('css/core/style.css');
