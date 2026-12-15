@@ -286,21 +286,21 @@
       <div class="quest-banner"><h2>ΡΥΘΜΙΣΕΙΣ</h2></div>
 
       <section class="zt-settings-grid" aria-label="Κατηγορίες ρυθμίσεων">
-        <button type="button" class="zt-settings-tile" data-settings-open="account">
+        <button type="button" class="zt-settings-tile" data-settings-open="account" aria-haspopup="dialog" aria-controls="ztSettingsAccountDialog">
           <span class="zt-settings-tile-icon" aria-hidden="true">♟</span><span class="zt-settings-tile-copy"><strong>Λογαριασμός</strong><small>Σύνδεση, εγγραφή και Activity</small></span><span class="zt-settings-arrow">›</span>
         </button>
-        <button type="button" class="zt-settings-tile" data-settings-open="difficulty">
+        <button type="button" class="zt-settings-tile" data-settings-open="difficulty" aria-haspopup="dialog" aria-controls="ztSettingsDifficultyDialog">
           <span class="zt-settings-tile-icon" aria-hidden="true">⚔</span><span class="zt-settings-tile-copy"><strong>Τρόπος παιχνιδιού</strong><small>Επίλεξε επίπεδο δυσκολίας</small></span><span class="zt-settings-arrow">›</span>
         </button>
-        <button type="button" class="zt-settings-tile" data-settings-open="save">
+        <button type="button" class="zt-settings-tile" data-settings-open="save" aria-haspopup="dialog" aria-controls="ztSettingsSaveDialog">
           <span class="zt-settings-tile-icon" aria-hidden="true">💾</span><span class="zt-settings-tile-copy"><strong>Αντίγραφο προόδου</strong><small>Εξαγωγή ή εισαγωγή</small></span><span class="zt-settings-arrow">›</span>
         </button>
-        <button type="button" class="zt-settings-tile" data-settings-open="reading">
+        <button type="button" class="zt-settings-tile" data-settings-open="reading" aria-haspopup="dialog" aria-controls="ztSettingsReadingDialog">
           <span class="zt-settings-tile-icon" aria-hidden="true">📖</span><span class="zt-settings-tile-copy"><strong>Άνεση ανάγνωσης</strong><small>Γραμματοσειρά και εμφάνιση</small></span><span class="zt-settings-arrow">›</span>
         </button>
       </section>
 
-      <dialog class="zt-settings-dialog style-01" id="ztSettingsAccountDialog" aria-label="Λογαριασμός">
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsAccountDialog" aria-labelledby="zeldaAccountTitle">
         <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
         <section class="zelda-account-panel" aria-labelledby="zeldaAccountTitle">
         <div class="zelda-account-heading">
@@ -364,7 +364,7 @@
       </section>
       </dialog>
 
-      <dialog class="zt-settings-dialog style-01" id="ztSettingsDifficultyDialog" aria-label="Τρόπος παιχνιδιού">
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsDifficultyDialog" aria-labelledby="ztDifficultyTitle">
         <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
         <section class="reader-settings-panel zt-game-mode-panel" aria-labelledby="ztDifficultyTitle">
         <div class="reader-settings-heading"><div><h3 id="ztDifficultyTitle">ΤΡΟΠΟΣ ΠΑΙΧΝΙΔΙΟΥ</h3><p>Επίλεξε πόσο ενεργή και απαιτητική θέλεις να είναι η περιπέτεια.</p></div><span class="reader-live-indicator">4 MODES</span></div>
@@ -379,7 +379,7 @@
       </section>
       </dialog>
 
-      <dialog class="zt-settings-dialog style-01" id="ztSettingsSaveDialog" aria-label="Αντίγραφο προόδου">
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsSaveDialog" aria-labelledby="saveTransferTitle">
         <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
         <section class="reader-settings-panel zt-settings-accordion" aria-labelledby="saveTransferTitle">
         <div class="reader-settings-heading"><div><h3 id="saveTransferTitle">ΑΝΤΙΓΡΑΦΟ ΠΡΟΟΔΟΥ</h3><p>Εξαγωγή ή εισαγωγή αποθηκευμένης προόδου.</p></div></div>
@@ -394,7 +394,7 @@
       </section>
       </dialog>
 
-      <dialog class="zt-settings-dialog style-01" id="ztSettingsReadingDialog" aria-label="Άνεση ανάγνωσης">
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsReadingDialog" aria-labelledby="readerSettingsTitle">
         <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
         <section class="reader-settings-panel zt-settings-accordion" aria-labelledby="readerSettingsTitle">
         <div class="reader-settings-heading"><div><h3 id="readerSettingsTitle">ΕΜΦΑΝΙΣΗ & ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ</h3><p>Γραμματοσειρά · φόντο · διάστιχο · μορφοποίηση.</p></div><span class="reader-live-indicator">LIVE</span></div>
