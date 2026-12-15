@@ -7,7 +7,7 @@ const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 test('production navigation keeps the five real sections in the required order', () => {
   const html = read('index.html');
   const nav = html.slice(html.indexOf('PINNED BOTTOM NAVIGATION'));
-  const tabs = [...nav.matchAll(/class="nav-btn[^"]*" data-tab="(\\w+)"/g)].map(m => m[1]);
+  const tabs = [...nav.matchAll(/class="nav-btn[^"]*" data-tab="(\w+)"/g)].map(m => m[1]);
   assert.deepEqual(tabs.slice(0, 5), ['chronicle', 'map', 'items', 'missions', 'settings']);
   assert.doesNotMatch(nav, /data-menu-sample/);
   assert.doesNotMatch(html, /data-admin-window="menu-sample"|ΔΕΙΓΜΑ ΝΕΟΥ ΜΕΝΟΥ/);
