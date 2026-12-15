@@ -665,7 +665,7 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
   assert.match(section('12.1'),/Βιβλίο του Μούντορ/);
   assert.match(section('13.1'),/Μενταγιόν του Σεισμού/);
   assert.match(section('13.1'),/Quake Fish/);
-  assert.match(section('14.5'),/Αν ο Λινκ είχε ολοκληρώσει την αποστολή του Flute Boy/);
+  assert.match(section('14.5'),/Αν ο Λινκ τον είχε βοηθήσει να βρει τη χαμένη φλογέρα/);
   assert.match(section('14.5'),/Η φλογέρα έκανε το ταξίδι ευκολότερο, αλλά δεν ήταν απαραίτητη/);
 
   const quests=json('data/runtime/quest_index_v2.json');
