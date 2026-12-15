@@ -423,11 +423,16 @@
     if (zeldaCloudSaveBusy) { zeldaCloudSaveQueued = true; return; }
     zeldaCloudSaveBusy = true;
     try {
+      const saveState = captureZeldaGameState(false);
+      const localTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt")) || 0;
       const result = await window.zeldaActivityRequest("zeldaSaveGameState", {
-        state: captureZeldaGameState(false),
+        state: saveState,
         expectedVersion: zeldaCloudVersion
       }, token);
       zeldaCloudVersion = Number(result.version) || zeldaCloudVersion;
+      // Mark only the local travel snapshot included in this request as synced.
+      // A newer write made while the request was in flight remains recoverable.
+      localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt", String(localTravelVersion));
       const status = document.getElementById("zeldaAccountStatus");
       if (status && !status.dataset.error) status.textContent = "Η πρόοδός σου αποθηκεύτηκε και συγχρονίζεται σε όλες τις συσκευές.";
       return true;
@@ -661,10 +666,31 @@
   async function initializeZeldaCloudState(preserveGuestProgress = false) {
     const token = getZeldaPlayerToken();
     if (!token || !isZeldaLoggedIn()) return;
+    // Keep the device's last locally persisted travel encounter before the
+    // cloud snapshot is applied. Cloud writes are debounced, so an app closed
+    // immediately after an encounter can have a newer local battle than cloud.
+    const localTravelSnapshot = JSON.parse(JSON.stringify(worldTravelState));
+    const localTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt")) || 0;
+    const cloudSyncedTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt")) || 0;
     const remote = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
     if (remote.state) {
       zeldaCloudVersion = Number(remote.version) || 0;
       writeZeldaGameState(remote.state);
+      const remoteTravel = remote.state.worldTravelState && typeof remote.state.worldTravelState === "object"
+        ? remote.state.worldTravelState : {};
+      const localHasUnsentEncounter = !!localTravelSnapshot.pendingEncounter && !remoteTravel.pendingEncounter;
+      const localTravelIsNewer = localTravelVersion > cloudSyncedTravelVersion;
+      if (localHasUnsentEncounter || localTravelIsNewer) {
+        worldTravelState = localTravelSnapshot;
+        localStorage.setItem("zeldaTravelerWorldTravelV1", JSON.stringify(worldTravelState));
+        window.ZeldaWorldTravel?.render?.();
+        // Re-upload the recovered local encounter/state after the cloud restore.
+        scheduleZeldaCloudSave();
+      } else {
+        const syncedNow = Date.now();
+        localStorage.setItem("zeldaTravelerWorldTravelLocalUpdatedAt", String(syncedNow));
+        localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt", String(syncedNow));
+      }
       const status = document.getElementById("zeldaAccountStatus");
       if (status) status.textContent = "Η πρόοδός σου φορτώθηκε από το cloud και είναι διαθέσιμη σε όλες τις συσκευές.";
     } else {
