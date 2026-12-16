@@ -363,6 +363,16 @@ try {
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
+  // isReady covers config loading; also wait until the runtime state has
+  // actually hydrated the persisted route before injecting synthetic activity.
+  await page.waitForFunction(() => {
+    const stored = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+    const runtime = window.ZeldaWorldTravel?.getState?.();
+    if (!runtime) return false;
+    return stored.route
+      ? runtime.route?.to === stored.route.to
+      : runtime.location === stored.location && !runtime.route;
+  }, { timeout: 15000 });
   const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
   assert.ok(
     restored.route?.to === 'Hyrule Castle' || (restored.location === 'Hyrule Castle' && !restored.route),
