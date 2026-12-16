@@ -54,3 +54,11 @@
 - Οι 12 αποτυχίες της ενότητας Α είναι οι αποτυχίες που καταγράφηκαν στο TAP output του συγκεκριμένου run.
 - Οι browser αποτυχίες καταγράφονται ξεχωριστά και δεν προσμετρώνται στις 12.
 - Δεν θεωρούμε κανένα πρόβλημα λυμένο μόνο με αλλαγή του test. Πρώτα επιβεβαιώνουμε την αναμενόμενη συμπεριφορά της εφαρμογής και μετά ενημερώνουμε το test όπου είναι παρωχημένο.
+
+
+## BUG-03 — στοχευμένη επαλήθευση
+
+- **CI:** #49733860438 — PASS — all three full campaign UI playthrough routes completed (first, second, alternating) with no page errors; the scenario exercises actual scene-image clicks.
+- **Συνολικό CI:** FAIL από άλλα ανεξάρτητα tests/browser checks.
+- **Κατάσταση:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ για το συγκεκριμένο regression.
+- Αναλυτικά: [BUG-03.md](./BUG-03.md).
