@@ -66,3 +66,6 @@
 
 
 - **BUG-28 CI update:** run #49755995938: pending-battle browser regression FAIL. Job logs unavailable at inspection time (BlobNotFound), so the failure stage is unknown. Status remains ΥΠΟ ΕΛΕΓΧΟ; no success claim.
+
+
+- **BUG-28 latest:** run #49756896215 failed because the test cleared the first-visit dismissal preferences, causing the welcome overlay to reappear over the restored native battle dialog. The test now preserves only preference keys changed by the explicit welcome/guide dismissal actions while still clearing game state. Fresh CI required; no fix claimed yet.
