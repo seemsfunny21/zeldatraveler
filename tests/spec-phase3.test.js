@@ -112,5 +112,5 @@ test('Phase 3 cache-busting is unified for WebView delivery', () => {
   const versions = [...html.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
   assert.equal(new Set(versions).size, 1);
-  assert.match(versions[0], /^\\d{8}-[a-z0-9-]+$/);
+  assert.match(versions[0], /^\d{8}-[a-z0-9-]+$/);
 });
