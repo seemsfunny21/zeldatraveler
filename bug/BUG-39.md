@@ -1,6 +1,6 @@
 # BUG-39 — Activity APK does not retain the remembered Zelda player session
 
-**Status:** MERGED IN BOTH REPOSITORIES — ZELDA DEPLOYED — SUPABASE v10 ACTIVE — SIGNED APK REBUILD PENDING — DEVICE VERIFICATION REQUIRED  
+**Status:** MERGED IN BOTH REPOSITORIES — ZELDA DEPLOYED — SUPABASE v10 ACTIVE — SIGNED APK v1.7 PUBLISHED — DEVICE VERIFICATION REQUIRED  
 **Reported:** 16/12/2026
 
 ## Confirmed architecture
@@ -45,7 +45,7 @@ No bulk reset or clearing of app data, browser storage, Health Connect history, 
 1. Zelda Traveler PR #266 merged as 1cceaaad560c355e255716e3f18c9ed6e1bdb09a; Pages deployment run 49900311157 succeeded.
 2. Activity PR #13 merged as 6a95593f853d7d7d43b33d2bed3aa7fc003e7caa; web and Android CI passed on run 49900216137.
 3. Supabase zelda-account Edge Function deployed as active version 10; source read-back confirms the corrected Bearer parser.
-4. Stable signed APK rebuild is running in applications workflow 49900240060.
+4. Stable signed Activity APK v1.7 was built, signed and published successfully in [workflow 49900620645](https://github.com/seemsfunny21/applications/actions/runs/49900620645). Verified package versionCode 17, APK signature and Health Connect permissions. [Install/update activity.apk](https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk).
 5. On the phone, choose “ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ”, force-close Activity, reopen Zelda and confirm the same player is recognized without another login.
 6. Choose “ΟΧΙ, ΜΟΝΟ ΓΙΑ ΑΥΤΗ ΤΗ ΦΟΡΑ” in a separate test and confirm it does not persist the player session after closing.
 7. Confirm logout removes the remembered player session but leaves the separate Zelda device pairing available for step sync.
