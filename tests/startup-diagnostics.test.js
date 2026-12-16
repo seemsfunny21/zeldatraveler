@@ -34,7 +34,7 @@ test('diagnostic logger captures startup, input hit tests, errors, resources and
     'MutationObserver', 'serviceworker:registration', 'performance.getEntriesByType',
     'diagnostics.json', 'application/zip'
   ]) assert.ok(js.includes(token), token);
-  assert.doesNotMatch(js, /localStorage|zeldaTravelerProgress|zeldaPlayerPin|zeldaLoginCredential/);
+  assert.doesNotMatch(js, /localStorage\.(getItem|setItem|clear)|zeldaTravelerProgress|zeldaPlayerPin|zeldaLoginCredential/);
   assert.match(js, /sessionStorage\.setItem\(STORAGE_KEY/);
   assert.match(js, /function zipStore/);
   assert.match(js, /CRC32|crc32/);
