@@ -47,7 +47,8 @@
 
 - **BUG-33 / PR #262 — Android Chrome taps/scroll blocked by invisible daily reward modal backdrop:** FIXED / MERGED. Merge commit `94558991455c4f37c8f44de284c7fb0c3b22967c`. CI run [49881090680](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881090680) passed: 325/325 tests, browser smoke and pending-battle persistence. App code deployment succeeded on run [49881648745](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881648745).
 - **BUG-37 / PR #263 — service-worker cache bust:** FIXED / MERGED. Merge commit `f861723ff4a775e8a7c64ddb11aeabb1bf168c55`. Cache version is `20261216-mobilefix2`; CI run [49881945212](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881945212) passed: 325/325 tests, browser smoke and pending-battle persistence.
-- **Remaining:** successful Pages deployment of the new cache version, then real-device test on normal Android Chrome. No cookies, site data or game progress should be cleared.
+- Pages deployment [49882394256](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49882394256) succeeded for main head `9f2bc7306df60d00552a263796bc0d21b13558e7`.
+- **Remaining:** real-device test on normal Android Chrome. Refresh the page once so the new service worker activates. Do not clear cookies, site data or game progress.
 
 ### Κλειστά ως superseded — όχι ενεργά bugs/PRs
 
