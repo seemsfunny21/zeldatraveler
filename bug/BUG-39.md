@@ -1,30 +1,44 @@
-# BUG-39 — Activity WebView opens Zelda in Settings instead of Chronicle
+# BUG-39 — Activity APK Zelda pairing, account persistence and landing
 
-**Status:** ROOT CAUSE CANDIDATE IDENTIFIED — implementation pending  
+**Status:** IMPLEMENTED ON FIX BRANCH — AUTOMATED VALIDATION PENDING — ANDROID DEVICE VERIFICATION REQUIRED  
 **Reported:** 16/12/2026
 
-## User-observed behaviour
-When the user opens Activity.apk and then opens Zelda, Zelda lands in Ρυθμίσεις → Εμφάνιση και άνεση ανάγνωσης instead of Χρονικό.
+## Confirmed root cause
 
-## Relevant implementation
-- `js/account/account-sync.js` stores the Zelda player token in `localStorage` (`zeldaTravelerPlayerTokenV1`) or `sessionStorage` (`zeldaTravelerSessionTokenV1`).
-- `getZeldaPlayerToken()` reads only those browser-origin storage locations.
-- `presentZeldaAuthGate()` explicitly navigates to `[data-tab="settings"]` whenever the player token is missing or cannot be verified.
-- A successfully authenticated player is explicitly navigated to `[data-tab="chronicle"]`.
-- Android Chrome and an Android WebView have separate storage contexts by default; their localStorage/sessionStorage are not automatically shared.
+The Zelda web app creates a one-time pairing code through the existing zelda-account endpoint and opens:
 
-## Likely cause
-The Zelda instance launched in the Activity WebView does not see the player token stored in Chrome (or vice versa), so the existing authentication gate routes to Settings. This is consistent with the reported behaviour but must be verified with runtime diagnostics before changing authentication.
+seemsfunnyactivity://zelda-connect?code=...
 
-## Expected
-Opening Zelda from either supported environment should recognize the same authenticated player through a secure, explicit account-session handoff and land in the Chronicle. A paired device token alone must not be treated as a player login.
+The Android APK did not register the zelda-connect URI host. Its only connect handler exchanged codes with member-accounts using the Voltes action exchangeActivityPairCode, which is a different account/session system. The Zelda backend already implements exchangeZeldaDevicePairCode and returns a dedicated zeldaDeviceToken; the APK was simply not calling it.
 
-## Investigation / safety constraints
-- Trace token availability and auth result separately in Chrome and Activity WebView without logging token values or credentials.
-- Inspect Activity native bridge and app-to-WebView session handoff.
-- Do not weaken the authentication gate or treat a device-pair token as a player login.
-- Do not clear storage, cookies, app data, or game progress.
-- Preserve cloud saves and existing account sessions.
+The APK is a native Kotlin application, not a Zelda WebView. Therefore Chrome localStorage/sessionStorage cannot be assumed to be shared with it. Zelda player tokens and the APK's Voltes member token must remain separate credentials.
 
-## Closure criteria
-Reproduce both launch orders (Chrome → Activity and Activity → Chrome), confirm account recognition in both contexts, verify Chronicle landing for authenticated users and safe account prompt for unauthenticated users, pass automated tests, merge, and deploy.
+## Changes on this branch
+
+- Android manifest registers the exact seemsfunnyactivity://zelda-connect deep link.
+- APK exchanges the one-time code with zelda-account / exchangeZeldaDevicePairCode.
+- The returned Zelda device token is stored separately using Android Keystore-backed SecureTokenStore; it does not overwrite the Voltes member token.
+- APK submits Health Connect daily totals through zeldaDeviceSync and the existing Zelda backend.
+- Manual sync and scheduled background sync include Zelda when a Zelda device token is present.
+- Zelda login preserves a valid token when cloud initialization temporarily fails; only an explicit 401 clears it.
+- Successful manual login now lands in Χρονικό, matching startup login.
+- The visible login-name field uses the saved-player datalist.
+- Failed progress reset restores the pre-reset snapshot instead of leaving an unsaved local reset.
+- Fixed the Bearer-token parsing in Zelda logout so the server session can actually be revoked.
+
+## Safety constraints
+
+- No browser storage, APK data, saved tokens, account sessions, Health Connect history or game progress is cleared by these changes.
+- The Voltes and Zelda credentials remain isolated.
+- A paired device token is not treated as a player login and cannot access campaign state.
+
+## Validation / closure criteria
+
+1. Zelda unit/regression suite passes, including the new account/session/reset assertions.
+2. Android Gradle build passes.
+3. Pairing from the Zelda account menu opens the APK and reports the linked Zelda player.
+4. Force-close/reopen the APK and confirm the encrypted Zelda device token persists.
+5. Sync Health Connect and verify the same daily totals appear in the correct Zelda account without duplicate credit.
+6. Confirm the existing Voltes pairing and sync still work independently.
+7. Confirm a temporary cloud outage does not sign the player out, successful manual login opens Χρονικό, and failed reset restores the previous game state.
+8. Merge and deploy both repositories only after CI passes; real-device checks remain explicitly separate from CI.
