@@ -601,7 +601,9 @@
       "Ο λογαριασμός, η σύνδεση Activity APK και το ιστορικό βημάτων θα διατηρηθούν. Η ενέργεια δεν αναιρείται."
     );
     if (!confirmed) return;
-    window.ZeldaSideQuestReminders?.reset?.();
+    // Keep a complete in-memory snapshot so a failed cloud commit can roll
+    // the local game back instead of leaving a reset that was never saved.
+    const preResetState = captureZeldaGameState(false);
 
     const button = document.getElementById("zeldaResetProgressBtn");
     const status = document.getElementById("zeldaAccountStatus");
@@ -702,10 +704,17 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
 
       const saved = await saveZeldaCloudStateNow();
-      if (!saved) throw new Error("Η αποθήκευση της επαναφοράς δεν επιβεβαιώθηκε. Η τοπική πρόοδος παραμένει διαθέσιμη.");
+      if (!saved) throw new Error("Η αποθήκευση της επαναφοράς δεν επιβεβαιώθηκε. Η προηγούμενη πρόοδος θα επανέλθει τοπικά.");
+      window.ZeldaSideQuestReminders?.reset?.();
       status.dataset.error = "";
       status.textContent = "Η πρόοδος μηδενίστηκε και αποθηκεύτηκε στο cloud. Ο λογαριασμός και το ιστορικό βημάτων παραμένουν ανέπαφα.";
     } catch (error) {
+      // Restore the pre-reset snapshot on ordinary failures. On a version
+      // conflict, the authoritative remote snapshot is fetched below instead.
+      if (error.status !== 409) {
+        writeZeldaGameState(preResetState);
+        renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
+      }
       status.dataset.error = "1";
       status.textContent = "Δεν επιβεβαιώθηκε η αποθήκευση της επαναφοράς: " + (error.message || "Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.");
       if (error.status === 409) {
