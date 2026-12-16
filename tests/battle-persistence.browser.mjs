@@ -84,8 +84,7 @@ try{
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
- const welcomeAfterReload=page.locator('#welcomeDontShowAgain');
- if(await welcomeAfterReload.isVisible().catch(()=>false))await welcomeAfterReload.check();
+  assert.equal(await page.locator('#welcomeOverlay').evaluate(el=>el.hidden),true,'remembered player token suppresses the first-visit reminder after reload as well');
  const guideAfterReload=page.locator('.zt-first-visit-close');
  if(await guideAfterReload.isVisible().catch(()=>false))await guideAfterReload.click();
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel.getState().pendingEncounter&&document.querySelector('#travelEncounterCard')?.open===true,{timeout:10000});
