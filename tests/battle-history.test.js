@@ -30,7 +30,8 @@ test('boss victories and defeats are also recorded', () => {
 test('cloud restore preserves structured battle history records', () => {
   const source = read('js/core/game-state.js');
   assert.match(source, /if\(!entry\|\|typeof entry!=="object"\|\|Array\.isArray\(entry\)\)return null/);
-  assert.match(source, /type:entry\.type==="boss"\?"boss":"travel"/);
+  assert.match(source, /const type=entry\.type===undefined\|\|entry\.type==="travel"\?"travel":entry\.type==="boss"\?"boss":""/);
+  assert.match(source, /return \{\s*date,\s*type,/);
   assert.match(source, /usedItems:Array\.isArray\(entry\.usedItems\)/);
   assert.doesNotMatch(source, /encounterHistory:[^\n]*slice\(-100\)/);
 });

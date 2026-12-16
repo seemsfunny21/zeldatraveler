@@ -67,13 +67,29 @@ try {
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const lockedPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await lockedPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  await lockedPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === true, { timeout: 15000 });
-  await lockedPage.waitForFunction(() => document.getElementById('zeldaRegisterBtn') && !document.getElementById('zeldaAccountForm')?.hidden, { timeout: 15000 });
+  await lockedPage.waitForFunction(() => window.__ztWelcomeReady === true, { timeout: 20000 });
+  await lockedPage.waitForFunction(() =>
+    !document.body.classList.contains('zt-loading') &&
+    document.querySelector('.nav-btn[data-tab="settings"]')?.classList.contains('active'),
+    { timeout: 30000 }
+  );
   assert.equal(await lockedPage.evaluate(() => localStorage.getItem('zeldaTravelerPlayerTokenV1')), null, 'a fresh visitor has no player token');
-  assert.equal(await lockedPage.locator('#zeldaRegisterBtn').isVisible(), true, 'the mandatory gate offers account registration');
-  assert.equal(await lockedPage.locator('#zeldaLoginBtn').isVisible(), true, 'the mandatory gate offers account login');
-  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog [data-settings-close]').isHidden(), true, 'the mandatory login gate cannot be dismissed');
-  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog').evaluate(node => node.parentElement === document.body), true, 'the mandatory gate is rendered outside the inactive Settings tab');
+  const welcome = lockedPage.locator('#welcomeOverlay');
+  if (await welcome.isVisible()) {
+    await lockedPage.keyboard.press('Escape');
+    await lockedPage.waitForFunction(() => document.getElementById('welcomeOverlay')?.hidden === true, { timeout: 5000 });
+  }
+  const firstVisitGuide = lockedPage.locator('.zt-first-visit-close');
+  if (await firstVisitGuide.isVisible().catch(() => false)) await firstVisitGuide.press('Enter');
+  const accountTile = lockedPage.locator('#tab-settings [data-settings-open="account"]');
+  await accountTile.waitFor({ state: 'visible', timeout: 10000 });
+  await accountTile.click();
+  await lockedPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === true, { timeout: 10000 });
+  await lockedPage.waitForFunction(() => document.getElementById('zeldaRegisterBtn') && !document.getElementById('zeldaAccountForm')?.hidden, { timeout: 10000 });
+  assert.equal(await lockedPage.locator('#zeldaRegisterBtn').isVisible(), true, 'the Account tile offers registration to a fresh visitor');
+  assert.equal(await lockedPage.locator('#zeldaLoginBtn').isVisible(), true, 'the Account tile offers login to a fresh visitor');
+  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog [data-settings-close]').isVisible(), true, 'the account settings dialog is dismissible; authentication is not a blocking modal');
+  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog').evaluate(node => node.parentElement?.id === 'tab-settings'), true, 'the account dialog is mounted in Settings');
   await lockedPage.close();
 
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -84,7 +100,7 @@ try {
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
 
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
   const shopCatalog = await page.evaluate(async () => {
     const response = await fetch('./data/runtime/shop_catalog_v1.json?v=2');
     return response.json();
@@ -108,6 +124,19 @@ try {
   await inventoryAuditPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await inventoryAuditPage.waitForFunction(() => !!window.ZeldaTraveler?.unlockItem && document.querySelectorAll('.inventory-item-card').length === 44, { timeout: 15000 });
   await inventoryAuditPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false && localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'test-player', { timeout: 15000 });
+  // This is a fresh browser page: independently clear the boot screen and
+  // first-visit overlays before interacting with inventory detail controls.
+  await inventoryAuditPage.locator('#ztBootScreen').waitFor({ state: 'hidden', timeout: 30000 });
+  const inventoryWelcome = inventoryAuditPage.locator('#welcomeOverlay');
+  if (await inventoryWelcome.isVisible().catch(() => false)) {
+    await inventoryAuditPage.keyboard.press('Escape');
+    await inventoryAuditPage.waitForFunction(() => document.getElementById('welcomeOverlay')?.hidden === true, { timeout: 5000 });
+  }
+  const inventoryFirstVisitClose = inventoryAuditPage.locator('.zt-first-visit-close');
+  if (await inventoryFirstVisitClose.isVisible().catch(() => false)) {
+    await inventoryFirstVisitClose.click();
+    await inventoryAuditPage.locator('.zt-first-visit-overlay').waitFor({ state: 'hidden', timeout: 5000 });
+  }
   const inventoryAssets = await inventoryAuditPage.locator('.inventory-item-card').evaluateAll(cards => cards.map(card => card.dataset.itemAsset));
   assert.equal(inventoryAssets.length, 44, 'all 44 inventory slots have an artwork mapping');
   const loadedInventoryAssets = await inventoryAuditPage.evaluate(async assets => Promise.all(assets.map(src => new Promise(resolve => {
@@ -309,6 +338,9 @@ try {
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
     window.ZeldaWorldTravel.render();
   });
+  // Wait for the asynchronous travel configuration before starting the
+  // prerequisite Light World route, otherwise the Dark World diagnostic is never reached.
+  await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({ state: 'visible' });
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
   const villageExplorerText = await page.locator('#mapTravelConfirmation').textContent();
@@ -343,22 +375,50 @@ try {
   }
 
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
+  // isReady covers config loading; also wait until the runtime state has
+  // actually hydrated the persisted route before injecting synthetic activity.
+  await page.waitForFunction(() => {
+    const stored = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+    const runtime = window.ZeldaWorldTravel?.getState?.();
+    if (!runtime) return false;
+    return stored.route
+      ? runtime.route?.to === stored.route.to
+      : runtime.location === stored.location && !runtime.route;
+  }, { timeout: 15000 });
   const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
   assert.ok(
     restored.route?.to === 'Hyrule Castle' || (restored.location === 'Hyrule Castle' && !restored.route),
     'the selected map route or its completed arrival survives page reload'
   );
-  await page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-    // Keep this deterministic: a random encounter after arrival disables every map destination.
-    Math.random = () => 0.99;
-    if (state.route) {
-      const date = state.route.startedDate;
+  // Keep the browser smoke deterministic and retry while an activity-sync
+  // update is busy; a transient concurrent update must not strand the route.
+  try {
+    await page.waitForFunction(() => {
+      const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      Math.random = () => 0.99;
+      if (state.route) {
+        const date = state.route.startedDate;
+        const baseline = Number(state.lastProcessedByDate?.[date] || 0);
+        const resetBaseline = Number(zeldaResetBaselineByDate?.[date] || 0);
+        const required = Math.max(1, Number(state.route.required) || 1);
+        window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: resetBaseline + baseline + required }]);
+      }
+      const after = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      return after.location === 'Hyrule Castle' && !after.route;
+    }, { timeout: 10000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      const date = state.route?.startedDate || '';
       const baseline = Number(state.lastProcessedByDate?.[date] || 0);
-      window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: baseline + 2000 }]);
-    }
-  });
+      const resetBaseline = Number(zeldaResetBaselineByDate?.[date] || 0);
+      return { state, apiState: window.ZeldaWorldTravel?.getState?.(), ready: window.ZeldaWorldTravel?.isReady?.(),
+        resetBaseline, baseline, required: state.route?.required ?? null,
+        earnedForSyntheticRow: Math.max(0, 2000000 - resetBaseline) };
+    });
+    throw new Error('Light World route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; ' + error.message);
+  }
   const lightArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
   assert.equal(lightArrival.location, 'Hyrule Castle', 'the Light World map route reaches Hyrule Castle');
   assert.equal(lightArrival.route ?? null, null, 'the completed Light World route is cleared');
@@ -366,6 +426,10 @@ try {
   await page.evaluate(() => {
     for (const chapter of [1, 2, 3, 4, 5, 6]) completedChapters.add(chapter);
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
+    // Reaching the Dark World requires the canonical Agahnim story event,
+    // not merely a manually advanced chapter counter.
+    completedStoryEvents.add('agahnim_first_defeated');
+    localStorage.setItem('zeldaTravelerCompletedStoryEvents', JSON.stringify([...completedStoryEvents]));
     const chapterSevenIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 7);
     if (chapterSevenIndex < 0) throw new Error('Chapter 7 is missing from the quest data');
     activeQuestIndex = chapterSevenIndex;
@@ -383,17 +447,69 @@ try {
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
   await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Death Mountain"]'));
   assert.equal(await page.locator('[data-map-anchor="Pyramid Shop"]').count(), 0, 'locations without verified map anchors are not invented');
+  const deathMountainPinState = await page.evaluate(() => {
+    const anchor = document.querySelector('[data-map-anchor="Death Mountain"]');
+    const card = [...document.querySelectorAll('#worldTravelDestinations [data-world-destination]')]
+      .find(node => node.dataset.worldDestination === 'Death Mountain');
+    const rect = anchor?.getBoundingClientRect();
+    return {
+      anchorFound: !!anchor,
+      anchorDisabled: anchor?.disabled ?? null,
+      anchorRect: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+      cardFound: !!card,
+      cardDisabled: card?.disabled ?? null,
+      cardClasses: card?.className ?? null,
+      mapWorld: document.getElementById('worldMapImage')?.dataset.world ?? null,
+      currentLocation: localStorage.getItem('zeldaTravelerCurrentLocation'),
+      travelState: JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}')
+    };
+  });
+  console.log('DARK WORLD DEATH MOUNTAIN PIN STATE', JSON.stringify(deathMountainPinState));
+  assert.equal(deathMountainPinState.anchorFound, true, 'the Dark World Death Mountain pin exists');
+  assert.equal(deathMountainPinState.cardFound, true, 'the canonical Death Mountain destination card exists');
+  assert.equal(deathMountainPinState.cardDisabled, false, 'the canonical Death Mountain destination card is enabled before pin selection');
   await page.locator('[data-map-anchor="Death Mountain"]').click();
-  assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'the Dark World map pin opens the location explorer');
+  await page.waitForFunction(() => document.getElementById('mapTravelConfirmation')?.open === true, { timeout: 1500 }).catch(() => {});
+  const deathMountainDialogState = await page.evaluate(() => {
+    const dialog = document.getElementById('mapTravelConfirmation');
+    return {
+      exists: !!dialog,
+      open: dialog?.open ?? false,
+      display: dialog ? getComputedStyle(dialog).display : null,
+      visibility: dialog ? getComputedStyle(dialog).visibility : null,
+      rect: dialog ? (() => { const r = dialog.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })() : null
+    };
+  });
+  console.log('DARK WORLD DEATH MOUNTAIN DIALOG STATE', JSON.stringify(deathMountainDialogState));
+  assert.equal(deathMountainDialogState.open, true, 'the Dark World map pin opens the location explorer');
   await page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="explore"], #mapTravelConfirmation [data-map-location-choice][data-type="shop"]').first().click();
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Death Mountain');
-  await page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-    const date = state.route.startedDate;
-    const baseline = Number(state.lastProcessedByDate?.[date] || 0);
-    window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: baseline + 2000 }]);
-  });
+  try {
+    await page.waitForFunction(() => {
+      const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      if (state.route) {
+        const date = state.route.startedDate;
+        const baseline = Number(state.lastProcessedByDate?.[date] || 0);
+        const resetBaseline = Number(zeldaResetBaselineByDate?.[date] || 0);
+        const required = Math.max(1, Number(state.route.required) || 1);
+        window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: resetBaseline + baseline + required }]);
+      }
+      const after = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      return after.location === 'Death Mountain' && !after.route;
+    }, { timeout: 10000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      const date = state.route?.startedDate || '';
+      const baseline = Number(state.lastProcessedByDate?.[date] || 0);
+      const resetBaseline = Number(zeldaResetBaselineByDate?.[date] || 0);
+      return { state, apiState: window.ZeldaWorldTravel?.getState?.(), ready: window.ZeldaWorldTravel?.isReady?.(),
+        resetBaseline, baseline, required: state.route?.required ?? null,
+        earnedForSyntheticRow: Math.max(0, 2000000 - resetBaseline) };
+    });
+    throw new Error('Dark World route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; ' + error.message);
+  }
   const darkArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
   assert.equal(darkArrival.location, 'Death Mountain', 'the Dark World map route reaches Death Mountain');
   assert.equal(darkArrival.route ?? null, null, 'the completed Dark World route is cleared');

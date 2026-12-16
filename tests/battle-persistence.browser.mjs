@@ -40,6 +40,20 @@ async function mockPlayerCloud(page){
   await route.continue();
  });
 }
+async function dismissWelcomeAndGuides(page){
+ await page.waitForFunction(()=>window.__ztWelcomeReady===true,{timeout:15000});
+ const welcome=page.locator('#welcomeOverlay');
+ if(await welcome.isVisible().catch(()=>false)){
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>document.getElementById('welcomeOverlay')?.hidden===true,{timeout:5000});
+ }
+ for(let i=0;i<10;i++){
+  const guide=page.locator('.zt-first-visit-close').first();
+  if(!await guide.isVisible().catch(()=>false))break;
+  await guide.press('Enter');
+  await page.waitForTimeout(100);
+ }
+}
 async function waitForCloud(predicate,label){
  const deadline=Date.now()+10000;
  while(Date.now()<deadline){
@@ -61,10 +75,11 @@ try{
  await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
- const welcome=page.locator('#welcomeDontShowAgain');
- if(await welcome.isVisible().catch(()=>false))await welcome.check();
- const guide=page.locator('.zt-first-visit-close');
- if(await guide.isVisible().catch(()=>false))await guide.click();
+ // Preserve first-visit dismissal preferences while clearing game data for the cloud-restore scenario.
+ const firstVisitPrefsBefore=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)])));
+ await dismissWelcomeAndGuides(page);
+ const firstVisitPrefsAfter=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)])));
+ const firstVisitPreferenceDelta=Object.fromEntries(Object.entries(firstVisitPrefsAfter).filter(([key,value])=>firstVisitPrefsBefore[key]!==value));
  await waitForCloud(state=>!!state,'initial player cloud restore completed');
  const spawned=await page.evaluate(()=>window.ZeldaWorldTravel.spawnDarkPathEncounter());
  assert.equal(spawned,true,'a deterministic light-world travel encounter can be spawned');
@@ -81,15 +96,29 @@ try{
  assert.equal(await page.locator('#travelEncounterCard').evaluate(el=>el.open),true,'Escape cannot dismiss a pending battle');
  const playerToken=await page.evaluate(()=>localStorage.getItem('zeldaTravelerPlayerTokenV1'));
  assert.ok(playerToken,'authenticated player token is persisted for this installation');
- await page.evaluate(token=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('zeldaTravelerPlayerTokenV1',token);},playerToken);
+ await page.evaluate(({token,preferences})=>{
+  localStorage.clear();sessionStorage.clear();
+  localStorage.setItem('zeldaTravelerPlayerTokenV1',token);
+  Object.entries(preferences).forEach(([key,value])=>localStorage.setItem(key,value));
+ },{token:playerToken,preferences:firstVisitPreferenceDelta});
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
- const welcomeAfterReload=page.locator('#welcomeDontShowAgain');
- if(await welcomeAfterReload.isVisible().catch(()=>false))await welcomeAfterReload.check();
- const guideAfterReload=page.locator('.zt-first-visit-close');
- if(await guideAfterReload.isVisible().catch(()=>false))await guideAfterReload.click();
+ await dismissWelcomeAndGuides(page);
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel.getState().pendingEncounter&&document.querySelector('#travelEncounterCard')?.open===true,{timeout:10000});
+ const restoredBattleLayout=await page.evaluate(()=>{
+  const dialog=document.getElementById('travelEncounterCard');
+  const rect=dialog?.getBoundingClientRect();
+  return {
+   parentIsBody:dialog?.parentElement===document.body,
+   width:rect?.width||0,
+   height:rect?.height||0,
+   attackButtonWidth:document.getElementById('travelFightBtn')?.getBoundingClientRect().width||0
+  };
+ });
+ assert.equal(restoredBattleLayout.parentIsBody,true,'pending battle dialog is hosted outside the hidden Map tab');
+ assert.ok(restoredBattleLayout.width>0&&restoredBattleLayout.height>0,'restored pending battle dialog has visible geometry');
+ assert.ok(restoredBattleLayout.attackButtonWidth>0,'restored attack button has clickable geometry');
  assert.deepEqual(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.selectedItems),['bomb'],'selected item is restored from cloud after local storage is cleared');
  assert.ok(playerCloudState?.worldTravelState?.pendingEncounter?.selectedItems?.includes('bomb'),'cloud snapshot retains the selected battle item');
  assert.equal(await page.locator('#travelBombBtn').getAttribute('aria-pressed'),'true','selected item button state is restored');

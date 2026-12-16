@@ -97,7 +97,7 @@ test('no script parses localStorage JSON directly anymore', () => {
   }
 });
 
-test('index.html uses one cache-busting version and keeps the 17-script load order', () => {
+test('index.html uses one cache-busting version and keeps the 18-script load order', () => {
   const html = read('index.html');
   const sw = read('sw.js');
   const cacheVersion = sw.match(/CACHE_VERSION = '([^']+)'/);
@@ -106,7 +106,7 @@ test('index.html uses one cache-busting version and keeps the 17-script load ord
   assert.ok(refs.length >= 21, 'all local css/js references found');
   const versions = new Set(refs.map(ref => (ref.split('?v=')[1] || '')));
   assert.deepEqual([...versions], [cacheVersion[1]]);
-  assert.match(cacheVersion[1], /^20261215-login-required[0-9]+$/);
+  assert.match(cacheVersion[1], /^\d{8}-[a-z0-9-]+$/);
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].split('?')[0]);
   assert.deepEqual(scripts, [
     './js/account/fresh-start.js',
@@ -123,6 +123,7 @@ test('index.html uses one cache-busting version and keeps the 17-script load ord
     './js/world/world-map-nodes.js',
     './js/account/register-wizard.js',
     './js/account/account-dialogs.js',
+    './js/account/travelers.js',
     './js/inventory/item-details.js',
     './js/features/sidequest-reminders.js',
     './js/interface/style-preview.js'

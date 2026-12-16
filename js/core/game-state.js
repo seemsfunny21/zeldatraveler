@@ -149,7 +149,7 @@
   function readZeldaLocalPlayerSnapshot(playerId) {
     if(!playerId)return null;
     try{
-      const saved=JSON.parse(localStorage.getItem(ZELDA_LOCAL_PLAYER_STATE_KEY)||"null");
+      const saved=readStoredJson(ZELDA_LOCAL_PLAYER_STATE_KEY,null);
       if(!saved||saved.schemaVersion!==1||saved.playerId!==playerId||
          !saved.state||typeof saved.state!=="object"||Array.isArray(saved.state))return null;
       return saved;
@@ -339,26 +339,32 @@
         : {};
       localStorage.setItem("zeldaTravelerDailyAdventureV1", JSON.stringify(dailyAdventureState));
       const travel = state.worldTravelState && typeof state.worldTravelState === "object" && !Array.isArray(state.worldTravelState) ? state.worldTravelState : {};
-      const allowedTravelLocations = ["Link's House","Hyrule Castle","Sanctuary","Kakariko Village","Eastern Hyrule","Desert of Mystery","Death Mountain","Lost Woods","Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower","Lake Hylia","Skeleton Forest","Lake of Ill Omen","Ice Lake","Magic Shop","Zora's Domain","Haunted Grove","Graveyard","Bomb Shop"];
+      const allowedTravelLocations = ["Link's House","Hyrule Castle","Sanctuary","Kakariko Village","Eastern Hyrule","Desert of Mystery","Death Mountain","Lost Woods","Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower","Lake Hylia","Skeleton Forest","Lake of Ill Omen","Ice Lake","Magic Shop","Zora's Domain","Haunted Grove","Graveyard","Turtle Rock","Bomb Shop"];
+      const isValidTravelDate = value => { const date=String(value||""); if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return false; const parsed=new Date(date+"T00:00:00Z"); return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===date; };
       worldTravelState = {
-        isFreeRoam: !!travel.isFreeRoam,
+        isFreeRoam: travel.isFreeRoam === true,
         location: allowedTravelLocations.includes(travel.location) ? travel.location : "",
         route: (travel.route && typeof travel.route === "object" && !Array.isArray(travel.route) && travel.route.from !== travel.route.to && allowedTravelLocations.includes(travel.route.to) && allowedTravelLocations.includes(travel.route.from))
-          ? {from:travel.route.from,to:travel.route.to,required:Math.max(1,Math.min(20000,Math.floor(Number(travel.route.required)||2000))),progress:Math.max(0,Math.min(20000,Math.floor(Number(travel.route.progress)||0))),startedDate:/^\d{4}-\d{2}-\d{2}$/.test(String(travel.route.startedDate||""))?String(travel.route.startedDate):""}
+          ? {from:travel.route.from,to:travel.route.to,required:Math.max(1,Math.min(20000,Math.floor(Number(travel.route.required)||2000))),progress:Math.max(0,Math.min(20000,Math.floor(Number(travel.route.progress)||0))),startedDate:isValidTravelDate(travel.route.startedDate)?String(travel.route.startedDate):""}
           : null,
-        lastProcessedByDate: travel.lastProcessedByDate && typeof travel.lastProcessedByDate === "object" && !Array.isArray(travel.lastProcessedByDate) ? Object.fromEntries(Object.entries(travel.lastProcessedByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))&&Number(value)>=0).map(([date,value])=>[date,Math.min(1000000,Math.floor(Number(value)))])) : {},
+        lastProcessedByDate: travel.lastProcessedByDate && typeof travel.lastProcessedByDate === "object" && !Array.isArray(travel.lastProcessedByDate) ? Object.fromEntries(Object.entries(travel.lastProcessedByDate).filter(([date,value])=>isValidTravelDate(date)&&Number.isFinite(Number(value))&&Number(value)>=0).map(([date,value])=>[date,Math.min(1000000,Math.floor(Number(value)))])) : {},
         pendingEncounter: travel.pendingEncounter && typeof travel.pendingEncounter === "object" && !Array.isArray(travel.pendingEncounter) && ["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"].includes(travel.pendingEncounter.id) && allowedTravelLocations.includes(travel.pendingEncounter.origin) && allowedTravelLocations.includes(travel.pendingEncounter.destination) ? {id:travel.pendingEncounter.id,name:String(travel.pendingEncounter.name||"").slice(0,80),difficulty:Math.max(1,Math.min(5,Math.floor(Number.isFinite(Number(travel.pendingEncounter.difficulty))?Number(travel.pendingEncounter.difficulty):1))),damage:Math.max(1,Math.min(5,Math.floor(Number(travel.pendingEncounter.damage)||1))),world:travel.pendingEncounter.world==="dark"?"dark":"light",origin:travel.pendingEncounter.origin,destination:travel.pendingEncounter.destination,resolved:travel.pendingEncounter.resolved===true,result:typeof travel.pendingEncounter.result==="string"?travel.pendingEncounter.result.slice(0,240):"",selectedItems:Array.isArray(travel.pendingEncounter.selectedItems)?[...new Set(travel.pendingEncounter.selectedItems.filter(item=>["boomerang","bomb","arrow","bee","goldenbee","magic","fairy"].includes(item)))]:[]} : null,
         encounterHistory: Array.isArray(travel.encounterHistory) ? travel.encounterHistory.map(entry=>{
           if(typeof entry==="string"&&entry.trim())return entry.trim().slice(0,120);
           if(!entry||typeof entry!=="object"||Array.isArray(entry))return null;
           const date=String(entry.date||"");
-          const result=["win","loss","retreat"].includes(entry.result)?entry.result:"unknown";
+          const parsedDate=new Date(date+"T00:00:00Z");
+          const enemyId=typeof entry.enemyId==="string"?entry.enemyId.trim():"";
+          const result=["win","loss","retreat"].includes(entry.result)?entry.result:"";
+          const type=entry.type===undefined||entry.type==="travel"?"travel":entry.type==="boss"?"boss":"";
+          const action=["fight","retreat"].includes(entry.action)?entry.action:"";
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date||!enemyId||!result||!type||!action)return null;
           return {
-            date:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:"",
-            type:entry.type==="boss"?"boss":"travel",
-            enemyId:String(entry.enemyId||"").slice(0,120),
+            date,
+            type,
+            enemyId:enemyId.slice(0,120),
             name:String(entry.name||"Άγνωστος εχθρός").slice(0,120),
-            action:["fight","retreat"].includes(entry.action)?entry.action:"fight",
+            action,
             result,
             origin:String(entry.origin||"").slice(0,120),
             destination:String(entry.destination||"").slice(0,120),
@@ -491,11 +497,22 @@
           const activePlayerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
           const localBelongsToPlayer=!!activePlayerId&&localStorage.getItem("zeldaTravelerCloudPlayerIdV1")===activePlayerId;
           const localIsUnsynced=localBelongsToPlayer&&localStateVersion>(Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0);
-          if(localIsUnsynced&&(localTravel.pendingEncounter||remoteTravel.pendingEncounter)){
-            writeZeldaGameState({...latest.state,worldTravelState:localTravel,battleState:localConflictState.battleState});
+          const localTravelVersionNow=Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
+          const cloudTravelVersionNow=Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt"))||0;
+          const localTravelIsNewer=localBelongsToPlayer&&localTravelVersionNow>cloudTravelVersionNow;
+          const preserveLocalTravel=localTravelIsNewer||!!localTravel.pendingEncounter||!!remoteTravel.pendingEncounter;
+          if(localIsUnsynced&&preserveLocalTravel){
+            const mergedState={...latest.state,worldTravelState:localTravel};
+            // Travel arrival updates both fields. Keep them paired so a stale
+            // cloud conflict cannot restore the old story location.
+            if(localTravelIsNewer)mergedState.currentAdventureLocation=localConflictState.currentAdventureLocation;
+            if(localTravel.pendingEncounter||remoteTravel.pendingEncounter)mergedState.battleState=localConflictState.battleState;
+            writeZeldaGameState(mergedState);
             zeldaCloudSaveQueued=true;
             const status=document.getElementById("zeldaAccountStatus");
-            if(status)status.textContent="Η νεότερη μάχη αυτής της συσκευής διατηρήθηκε και συγχρονίζεται ξανά.";
+            if(status)status.textContent=localTravel.pendingEncounter||remoteTravel.pendingEncounter
+              ?"Η νεότερη μάχη αυτής της συσκευής διατηρήθηκε και συγχρονίζεται ξανά."
+              :"Η νεότερη θέση και πρόοδος ταξιδιού διατηρήθηκαν και συγχρονίζονται ξανά.";
           }else{
             writeZeldaGameState(latest.state);
             const status=document.getElementById("zeldaAccountStatus");

@@ -741,7 +741,7 @@ test('Silver Arrows remain optional until Ganon while Red Mail is gated by Ganon
  assert.match(section,/Κόκκινο Χιτώνα/);
  assert.match(section,/Δεν μπορούσε όμως να το ανοίξει χωρίς το Μεγάλο Κλειδί/i);
  assert.match(bookSection(book,'14.4'),/Μεγάλο Κλειδί[\s\S]*Κόκκινο Χιτώνα/);
- assert.match(bookSection(book,'14.4'),/Το Χρυσό Σπαθί, αν είχε ολοκληρώσει την προαιρετική αναβάθμιση/);
+ assert.match(bookSection(book,'14.4'),/Αν είχε αποκτήσει το Χρυσό Σπαθί, το κράτησε στη θέση του Master Sword/);
  const battle=json('data/runtime/battle_system_v1.json');
  const ganon=battle.bosses.find(x=>x.id==='ganon');
  assert.ok(ganon.helpful_items.some(x=>x.id==='silver_arrows'&&x.required===true));
@@ -1283,7 +1283,17 @@ test('boss defeat events use the canonical derived-event namespace',()=>{
 });
 test('cloud restore preserves every canonical travel destination',()=>{
  const state=read('js/core/game-state.js');
- for(const location of ['Lake Hylia','Skeleton Forest','Lake of Ill Omen','Ice Lake',"Zora's Domain",'Haunted Grove','Graveyard'])assert.ok(state.includes('"'+location+'"'),location+' missing from cloud travel allowlist');
+ const travel=json('data/runtime/travel_encounters_v1.json');
+ const match=state.match(/const allowedTravelLocations = (\[[^\]]+\])/);
+ assert.ok(match,'cloud restore travel allowlist exists');
+ const allowed=JSON.parse(match[1]);
+ for(const location of travel.world_locations)assert.ok(allowed.includes(location),location+' missing from cloud travel allowlist');
+});
+
+test('cloud restore accepts free-roam mode only as an explicit boolean',()=>{
+ const state=read('js/core/game-state.js');
+ assert.match(state,/isFreeRoam: travel\.isFreeRoam === true/);
+ assert.doesNotMatch(state,/isFreeRoam: !!travel\.isFreeRoam/);
 });
 test('cloud restore clears a stale local campaign-completed flag',()=>{
  const state=read('js/core/game-state.js');
@@ -1368,11 +1378,23 @@ test('cloud travel restore rejects malformed route, encounter, history and recov
  assert.match(state,/route: \(travel\.route && typeof travel\.route === "object" && !Array\.isArray\(travel\.route\)/);
  assert.match(state,/travel\.route\.from !== travel\.route\.to/);
  assert.match(state,/\["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"\]\.includes\(travel\.pendingEncounter\.id\)/);
- assert.match(state,/encounterHistory: Array\.isArray\(travel\.encounterHistory\) \? travel\.encounterHistory\.filter\(x=>typeof x==="string"&&x\.trim\(\)\)/);
+   assert.match(state,/encounterHistory: Array\.isArray\(travel\.encounterHistory\) \? travel\.encounterHistory\.map\(entry=>/);
+  assert.match(state,/if\(typeof entry==="string"&&entry\.trim\(\)\)return entry\.trim\(\)\.slice\(0,120\)/);
+  assert.match(state,/if\(!entry\|\|typeof entry!=="object"\|\|Array\.isArray\(entry\)\)return null/);
+  assert.match(state,/const result=\["win","loss","retreat"\]\.includes\(entry\.result\)\?entry\.result:""/);
  assert.match(state,/!Array\.isArray\(travel\.recovery\)/);
  assert.match(state,/!Array\.isArray\(travel\.npcSideQuest\)/);
 });
 
+
+test("cloud restore rejects malformed structured encounter history records",()=>{
+ const state=read("js/core/game-state.js");
+ assert.match(state,/const parsedDate=new Date\(date\+"T00:00:00Z"\)/);
+ assert.match(state,/const enemyId=typeof entry\.enemyId==="string"\?entry\.enemyId\.trim\(\):""/);
+ assert.ok(state.includes('if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date||!enemyId||!result||!type||!action)return null;'), "malformed structured history is rejected");
+ assert.match(state,/\.filter\(Boolean\) : \[\]/);
+ assert.match(state,/if\(typeof entry==="string"&&entry\.trim\(\)\)return entry\.trim\(\)\.slice\(0,120\)/);
+});
 
 test('permanent weapons and three dungeon Big Keys have distinct acquisition events', () => {
   const story = read('js/core/story-engine.js');

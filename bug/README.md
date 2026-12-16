@@ -65,3 +65,8 @@
 
 
 - **Cross-PR σημείωση:** η αποτυχία test 78 στο CI του BUG-07 είναι παλιά story-text assertion της ενότητας 14.4 και διορθώνεται χωριστά στο PR #218 / BUG-08. Δεν αποτελεί regression των Ρυθμίσεων.
+
+## BUG-29 — Cloud travel state lost during a version conflict
+
+- **Status:** Fix proposed in [PR #243](https://github.com/seemsfunny21/zeldatraveler/pull/243); validation pending.
+- **Details:** [BUG-29.md](./BUG-29.md)

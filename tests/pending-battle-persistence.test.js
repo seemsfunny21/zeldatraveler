@@ -57,7 +57,10 @@ test('gameplay requires an authenticated player and guest cloud sessions are dis
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
  assert.match(account,/showZeldaAuthGate\("Για να παίξεις/);
  assert.match(account,/if\(!token\)\{[\s\S]*?showZeldaAuthGate/);
- assert.match(account,/dialog\.addEventListener\("cancel",event=>\{[\s\S]{0,100}event\.preventDefault\(\)/);
+  assert.match(account,/function presentZeldaAuthGate\(\)/);
+  assert.match(account,/document\.querySelector\([^)]*data-tab="settings"[^)]*\)\?\.click\(\)/);
+  assert.match(account,/window\.__ztNavigationReady!==true/);
+  assert.doesNotMatch(account,/dialog\.showModal\(\)/);
  assert.match(state,/function storeZeldaGuestProgress\(\) \{[\s\S]*?captureZeldaGameState\(true\)/);
  assert.doesNotMatch(state,/initializeZeldaGuestCloudState|zeldaGuestSaveGameState/);
  assert.match(state,/async function saveZeldaCloudStateNow\(\) \{[\s\S]*?if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
@@ -95,7 +98,9 @@ test('resolved battle cannot be continued until the cloud save is confirmed',()=
 test('player cloud recovery restores battle hearts and inventory with the pending encounter',()=>{
  assert.match(state,/const localGameSnapshot = storedLocalSnapshot\?\.state \|\| captureZeldaGameState\(false\)/);
  assert.match(state,/mergedState\.battleState=localGameSnapshot\.battleState/);
- assert.match(state,/worldTravelState:localTravel,battleState:localConflictState\.battleState/);
+  assert.match(state,/const mergedState=\{\.\.\.latest\.state,worldTravelState:localTravel\}/);
+  assert.match(state,/if\(localTravel\.pendingEncounter\|\|remoteTravel\.pendingEncounter\)mergedState\.battleState=localConflictState\.battleState/);
+  assert.match(state,/writeZeldaGameState\(mergedState\)/);
 });
 
 test('cloud conflict recovery never imports a different player local battle',()=>{

@@ -25,6 +25,7 @@ async function mockPlayerCloud(page){
  let state=null,version=0;
  await page.addInitScript(()=>{
   localStorage.setItem("zeldaTravelerFreshStartAppliedV1","2026-12-14-account-system-v1");
+  localStorage.setItem("zeldaTravelerWelcomeDismissed","1");
   localStorage.setItem("zeldaTravelerPlayerTokenV1","a".repeat(64));
  });
  await page.route("**/functions/v1/zelda-account",async route=>{
@@ -74,7 +75,7 @@ try {
   async function closeOverlays() {
     for (let i = 0; i < 10; i++) {
       const close = page.locator('.zt-first-visit-close');
-      if (await close.isVisible().catch(() => false)) { await close.click(); await page.waitForTimeout(60); continue; }
+      if (await close.isVisible().catch(() => false)) { await close.press('Enter'); await page.waitForTimeout(60); continue; }
       const reminder = page.locator('#sideQuestReminderLater');
       const rewardClose = page.locator('#dailyRewardCloseBtn');
       if (await rewardClose.isVisible().catch(() => false)) { await rewardClose.click(); await page.waitForTimeout(60); continue; }
@@ -86,7 +87,9 @@ try {
   }
   async function clickTab(tab) { await closeOverlays(); await page.locator(`.nav-btn[data-tab="${tab}"]`).click(); await page.waitForTimeout(60); await closeOverlays(); }
 
-  // New player: welcome + first-visit pop-ups, then every tab once.
+  // The first-visit guide is the topmost overlay, so dismiss it before
+  // interacting with the lower welcome reminder.
+  await closeOverlays();
   const welcome = page.locator('#welcomeDontShowAgain');
   if (await welcome.isVisible()) await welcome.check();
   for (const tab of ['chronicle', 'map', 'items', 'missions', 'settings']) await clickTab(tab);
@@ -228,8 +231,23 @@ try {
       }
       detour = await page.evaluate(() => {
         const ids = ['quest_old_man_route', 'item_flippers', 'medallion_ether', 'medallion_quake', 'item_ice_rod', 'quest_super_bomb', 'upgrade_silver_arrows'];
-        for (const id of ids) {
-          if (completedOptionalSteps.has(id)) continue;
+        const checklist = (QUEST_DATA.optional_checklist || []).flatMap(group => group.items || []);
+        const eligible = ids.filter(id => {
+          const item = checklist.find(entry => entry.id === id);
+          return !!item && !completedOptionalSteps.has(id) &&
+            sideQuestChapterAvailable('checklist', id) && sideQuestRequirementsMet(item);
+        });
+        if (!eligible.length) {
+          return { skipped: true, reason: 'No optional checklist quest is unlocked at this chapter/location yet',
+            chapter: Number(QUESTS[activeQuestIndex]?.chapter) || 1,
+            candidates: ids.map(id => {
+              const item = checklist.find(entry => entry.id === id);
+              return { id, found: !!item, completed: completedOptionalSteps.has(id),
+                locationUnlocked: !!item && sideQuestChapterAvailable('checklist', id),
+                requirementsMet: !!item && sideQuestRequirementsMet(item) };
+            }) };
+        }
+        for (const id of eligible) {
           if (window.ZeldaTraveler?.startSideQuest?.('checklist', id)) {
             sideQuestProgressById['checklist:' + id] = 999999;
             const travel = sideQuestTravelProgressById['checklist:' + id];
@@ -239,10 +257,10 @@ try {
           }
         }
         return { failed: true, active: activeSideQuestType + ':' + activeSideQuestId,
-          deathUnlocked: window.ZeldaWorldTravel?.isLocationUnlocked?.('Death Mountain'),
+          eligible, chapter: Number(QUESTS[activeQuestIndex]?.chapter) || 1,
           completed: [...completedOptionalSteps] };
       });
-      if (detour && !detour.failed) {
+      if (detour && !detour.failed && !detour.skipped) {
         await clickTab('missions');
         const completeBtn = page.locator('[data-sidequest-complete]');
         await closeOverlays();
@@ -289,8 +307,29 @@ try {
       }
       continue;
     }
-    // No choice/fight: tap the scene to advance, or move to next chapter quest.
-    const advanced = await page.evaluate(() => advanceStoryScene(false));
+    // No choice/fight: exercise the same scene-image click used by a real player.
+    // The old test called advanceStoryScene(false) directly and could miss a
+    // broken/masked image click handler.
+    const beforeScene = await page.evaluate(() => ({
+      quest: activeQuestIndex,
+      scene: storySceneIndex,
+      canAdvance: (() => {
+        const quest=QUESTS[activeQuestIndex];
+        const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
+        const current=scenes[storySceneIndex];
+        return !!current && !current.final_scene && storySceneIndex<scenes.length-1;
+      })()
+    }));
+    let advanced = false;
+    try {
+      await closeOverlays();
+      await page.locator('#storySceneImage').click({timeout:8000});
+      const afterScene=await page.evaluate(()=>({quest:activeQuestIndex,scene:storySceneIndex}));
+      advanced=afterScene.quest!==beforeScene.quest||afterScene.scene!==beforeScene.scene;
+    } catch(error) {
+      problems.push('SCENE IMAGE CLICK FAILED at '+key+' '+String(error.message||error));
+    }
+    if(beforeScene.canAdvance&&!advanced)problems.push('SCENE IMAGE DID NOT ADVANCE at '+key);
     if (!advanced) {
       const moved = await page.evaluate(() => {
         const next = QUESTS.findIndex((q, i) => i > activeQuestIndex && completedChapters.has(Number(QUESTS[activeQuestIndex].chapter)));

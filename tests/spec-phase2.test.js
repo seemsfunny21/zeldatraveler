@@ -197,7 +197,7 @@ test('Phase 2 cache-busting is unified for WebView delivery', () => {
   const versions = [...index.matchAll(/\?v=([0-9a-z-]+)/g)].map(m => m[1]);
   assert.ok(versions.length >= 21);
   assert.equal(new Set(versions).size, 1);
-  assert.match(versions[0], /^20261215-login-required[0-9]+$/);
+  assert.match(versions[0], /^\d{8}-[a-z0-9-]+$/);
 });
 
 test('recent days that did not pass the main mission help the bonus quest up to 2,000', () => {

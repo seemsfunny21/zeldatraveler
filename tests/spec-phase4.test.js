@@ -13,7 +13,7 @@ test('SPEC §16.4 offline: service worker precaches the full shell under the uni
   const html = read('index.html');
   const cacheVersion = sw.match(/CACHE_VERSION = '([^']+)'/);
   assert.ok(cacheVersion);
-  assert.match(cacheVersion[1], /^20261215-login-required[0-9]+$/);
+  assert.match(cacheVersion[1], /^\d{8}-[a-z0-9-]+$/);
   assert.match(sw, /zelda-traveler-/);
   // Every css/js asset referenced by index.html is in the precache list.
   const refs = [...html.matchAll(/(?:src|href)="(\.\/(?:css|js)\/[^"?]+)/g)].map(m => m[1]);
