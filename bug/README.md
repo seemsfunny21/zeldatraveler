@@ -75,3 +75,5 @@
 
 - **Αναλυτικά logs run #49736384307:** το pending-battle browser test αποτυγχάνει στο δεύτερο load επειδή το test προσπαθούσε να πατήσει το `#welcomeDontShowAgain` ενώ το πραγματικό flow εμφανίζει πρώτα το welcome reminder και μετά την first-visit ξενάγηση. Το checkbox hit-target μπλοκάρεται από το root `html` στο headless Chromium. Το test άλλαξε ώστε να κλείνει το welcome reminder με Escape (υποστηριζόμενη ενέργεια της εφαρμογής) και μετά να κλείνει την ξενάγηση. Δεν χρησιμοποιείται force-click και δεν αλλάζει το UI.
 - Το ίδιο run επιβεβαιώνει ξανά **PASS** και στις τρεις campaign διαδρομές (71 sections, 14 bosses, 14 reloads, χωρίς page errors). Η νέα αλλαγή αναμένει CI.
+
+- **CI update:** Η αλλαγή στο test interaction order δεν έχει ακόμη περάσει: στο run #49738524704 το pending-battle browser step και το browser smoke εξακολουθούν να εμφανίζονται FAIL, ενώ syntax/structure PASS. Η πρώτη campaign route PASS και η δεύτερη εκτελείται. Τα αναλυτικά logs του συγκεκριμένου run δεν είναι ακόμη διαθέσιμα· δεν αποδίδεται αιτία στο pending-battle failure.
