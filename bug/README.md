@@ -62,3 +62,6 @@
 - **Αλλαγές στο PR #237:** προστέθηκαν τα missing item-to-event mappings και Lantern alias· διατηρούνται χωριστά τα quest completion events. Προστέθηκε regression test για mappings και unlockItem event persistence.
 - **Σχέση με BUG-24:** το PR #236 διορθώνει το travel destination gate ώστε να μην παρακάμπτει τα `unlock_events` μόνο επειδή ολοκληρώθηκε το προηγούμενο κεφάλαιο. Τα δύο PR αντιμετωπίζουν διαφορετικά σημεία της ίδιας αλυσίδας.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται πλήρες CI.
+
+- **Έλεγχος κάλυψης canonical unlock events:** συγκρίθηκαν όλα τα `unlock_events` των 14 κεφαλαίων με το `permanentItemProgressEvents`. Όλα τα item-acquisition events που απαιτούνται για chapters 8, 12 και 13 έχουν mapping μετά την αλλαγή. Το μόνο μη-item event που απομένει στη λίστα είναι `old_man_route_completed`, το οποίο είναι quest completion και σωστά δεν προστίθεται στο item pickup mapping.
+- **CI run #49735776936:** syntax/structure PASS· unit/regression FAIL· browser smoke FAIL· pending battle persistence FAIL· πρώτο campaign route σε εξέλιξη. Τα logs δεν είναι διαθέσιμα, οπότε δεν αποδίδεται αιτία στις αποτυχίες.
