@@ -56,8 +56,8 @@
 - Δεν θεωρούμε κανένα πρόβλημα λυμένο μόνο με αλλαγή του test. Πρώτα επιβεβαιώνουμε την αναμενόμενη συμπεριφορά της εφαρμογής και μετά ενημερώνουμε το test όπου είναι παρωχημένο.
 
 
-### BUG-24 — Έλεγχος προϋποθέσεων πρόσβασης προορισμών (μη επιβεβαιωμένο)
-- Το canonical quest index έχει `required_events` / `completion_events`, όχι `unlock_events`. Τα `required_events` αφορούν την ολοκλήρωση του ίδιου κεφαλαίου και δεν είναι ασφαλές να χρησιμοποιηθούν ως gates εισόδου.
-- Η υπάρχουσα `isZeldaChapterUnlocked()` ελέγχει προηγούμενα ολοκληρωμένα κεφάλαια και την αναμονή 30 ημερών για το τελικό κεφάλαιο. Ο Dark World έχει επιπλέον ρητό `requiresEvent` για την ήττα του Agahnim.
-- Δεν τεκμηριώθηκε παράκαμψη στα κανονικά destinations. Το PR #236 κλείνει χωρίς merge· το αρχικό εύρημα δεν προσμετράται ως επιβεβαιωμένο bug.
-- **Κατάσταση:** ΔΕΝ ΕΠΙΒΕΒΑΙΩΘΗΚΕ ΩΣ BUG.
+### BUG-24 — Travel destinations bypassed chapter unlock events
+- Το canonical quest index περιέχει ξεχωριστό `unlock_events`. Το προηγούμενο `destinationUnlocked()` μπορούσε να επιστρέψει true μόνο επειδή είχε ολοκληρωθεί το προηγούμενο κεφάλαιο, παρακάμπτοντας τα events του κεφαλαίου-στόχου.
+- PR #236 αλλάζει το chapter gate ώστε να χρησιμοποιεί `isZeldaChapterUnlocked(questIndex)`, διατηρώντας `requiresEvent` και canonical location allowlist. Syntax/structure PASS μετά τη διόρθωση extra brace· πλήρες CI εκκρεμεί.
+- Το σχετικό PR #237 (BUG-25) προσθέτει τα missing direct item-pickup event mappings για να καταγράφονται τα απαιτούμενα events όταν ο παίκτης αποκτά τα αντικείμενα.
+- **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — PR #236 επανέρχεται ανοικτό, χωρίς merge.
