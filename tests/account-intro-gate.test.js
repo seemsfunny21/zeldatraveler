@@ -41,3 +41,13 @@ test('guest welcome overlay has an explicit touch-friendly continue action', () 
   assert.ok(startup.includes('if(remember||dontShowAgain.checked)localStorage.setItem("zeldaTravelerWelcomeDismissed","1")'));
   assert.ok(startup.includes('if(event.target===overlay)dismiss(false)'));
 });
+test('login and remember-device dialogs provide every required account-dialog control', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const dialogs = fs.readFileSync('js/account/account-dialogs.js', 'utf8');
+  for (const id of ['zeldaLoginWizard','zeldaRememberDialog','zeldaLoginName','zeldaLoginType','zeldaLoginCredentialLabel','zeldaLoginCredential','zeldaLoginError','zeldaLoginSubmit','zeldaRememberYes','zeldaRememberNo']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing account dialog element: ' + id);
+  }
+  assert.ok(html.indexOf('id="zeldaLoginWizard"') < html.indexOf('src="./js/account/account-dialogs.js'));
+  assert.ok(dialogs.includes('window.openZeldaLoginDialog=function()'));
+  assert.ok(dialogs.includes('window.askZeldaRememberDevice=function()'));
+});
