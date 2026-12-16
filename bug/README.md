@@ -66,3 +66,5 @@
 - **CI run #49734810743 (16/12/2026):** JavaScript syntax/structure **PASS**. Unit/regression **FAIL**. Browser smoke, pending-battle regression και τα 3 campaign routes δεν είχαν ακόμη ολοκληρωθεί κατά τον τελευταίο έλεγχο. Το GitHub log endpoint επέστρεψε BlobNotFound, άρα δεν αποδίδεται η unit αποτυχία στο BUG-22 χωρίς TAP output.
 
 - **CI run #49734929931 (16/12/2026):** syntax/structure **PASS**, αλλά unit/regression, browser smoke και pending-battle persistence **FAIL**· το πρώτο campaign route παραμένει σε εξέλιξη. Τα logs δεν είναι διαθέσιμα (BlobNotFound), επομένως δεν γνωρίζουμε αν το pending-battle failure είναι ακόμη το ίδιο overlay interception ή διαφορετικό σφάλμα. Η αλλαγή στη σειρά των test interactions δεν θεωρείται επαληθευμένη.
+
+- **Νεότερη εικόνα run #49734929931:** το campaign UI playthrough της πρώτης διαδρομής ολοκληρώθηκε **PASS**. Η δεύτερη διαδρομή βρίσκεται ακόμη σε εξέλιξη. Τα unit/regression, browser smoke και pending-battle persistence παραμένουν **FAIL**. Άρα η αλλαγή στη σειρά των guides βελτίωσε/ξεμπλόκαρε τουλάχιστον το πρώτο campaign route, αλλά δεν αποδεικνύει ότι λύθηκε το pending battle regression.
