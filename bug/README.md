@@ -60,3 +60,29 @@
 - Τα tests των map και των SPEC phases 2–4 απαιτούσαν το παλιό σταθερό token `20261215-login-requiredN`, ενώ το shell και το Service Worker χρησιμοποιούν πλέον το `20261216-progressfix1`.
 - Τα assertions ελέγχουν πλέον τη γενική μορφή ημερομηνίας και version suffix, χωρίς να επιβάλλουν παλιό token. Δεν αλλάζει ο κώδικας παραγωγής ή η cache στρατηγική.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται CI στο PR.
+
+
+## Γ. Νεότερος επανέλεγχος — 16/12/2026
+
+**Τελευταίο SHA main που ελέγχθηκε:** `c0d86642e7a5b710eeee419e8ce42a6024129186`.
+
+### Πρόοδος GitHub Actions
+- [Run #49733904941 — PR #233 / BUG-21](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49733904941): syntax/structure **PASS**· unit/regression **FAIL**· browser smoke **FAIL**· pending-battle test και 3 campaign routes δεν είχαν ολοκληρωθεί κατά τον έλεγχο.
+- [Run #49733984300 — PR #226 / BUG-16](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49733984300): syntax/structure **PASS**· unit/regression **FAIL**· τα browser tests παρέμεναν σε εξέλιξη.
+- [Run #49733860438 — PR #230 / BUG-03](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49733860438): syntax/structure **PASS**· unit/regression και browser smoke **FAIL**· η first-choice campaign route ήταν ακόμη σε εξέλιξη.
+- [Run #49733745644 — PR #221 / BUG-11](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49733745644): syntax/structure **PASS**· unit/regression, browser smoke και pending-battle regression **FAIL**· campaign routes συνέχιζαν.
+- [Run #49733631070 — PR #225 / BUG-15](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49733631070): syntax/structure **PASS**· unit/regression, browser smoke και pending-battle regression **FAIL**· campaign routes συνέχιζαν.
+- [Run #49733362849 — BUG-20](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49733362849): syntax/structure **PASS**· unit/regression και browser smoke **FAIL**· η first-choice campaign route **PASS**, ενώ οι άλλες δύο δεν είχαν ολοκληρωθεί.
+- Τα job logs δεν ήταν διαθέσιμα από το GitHub endpoint (BlobNotFound) κατά τον συγκεκριμένο έλεγχο. Συνεπώς δεν αποδίδεται αιτία στις νέες αποτυχίες χωρίς το αναλυτικό TAP/Playwright output.
+
+### Νεότερες διορθώσεις / ευρήματα
+- **BUG-15 — welcome reminder κατά το account restore (PR #225):** προστέθηκε έλεγχος remembered player token πριν εμφανιστεί το welcome reminder, επειδή το cloud/account validation είναι ασύγχρονο. Προστέθηκαν unit και browser assertions. **ΥΠΟ ΕΛΕΓΧΟ** — τα σχετικά CI checks δεν έχουν περάσει ακόμη.
+- **BUG-03 — πραγματικό click στην εικόνα σκηνής (PR #230):** το campaign test πλέον πατά την εικόνα της σκηνής αντί να καλεί απευθείας `advanceStoryScene(false)`. Δεν αλλάζει production code. **ΥΠΟ ΕΛΕΓΧΟ**.
+- **BUG-16 — επικύρωση battle history (PR #226):** προστέθηκε αυστηρότερη επικύρωση structured records, με διατήρηση legacy string entries. Χρειάζεται CI και συμβατότητα με παλαιά cloud saves. **ΥΠΟ ΕΛΕΓΧΟ**.
+- **BUG-21 — cache version tests (PR #233):** διορθώθηκε το escaping του regex στο τελευταίο commit `61e9872ba5df4157618a2344ee983ae0bef1a970`. Το CI έχει περάσει το syntax/structure step, αλλά unit/regression δεν έχει περάσει ακόμη. **ΥΠΟ ΕΛΕΓΧΟ**.
+- Οι PR #217–224 και #227–229 έχουν προηγούμενα CI runs με αποτυχίες στα unit/browser steps. Οι κλάδοι βασίζονται ανεξάρτητα στο ίδιο main, επομένως αποτυχία σε έναν κλάδο μπορεί να αφορά αλλαγή που υπάρχει σε άλλο μη συγχωνευμένο PR. Απαιτείται ελεγχόμενη ενσωμάτωση πριν εξαχθεί τελικό συμπέρασμα.
+- **BUG-06 — pending battle interaction:** παραμένει ανοικτό μέχρι να επιβεβαιωθεί αν η αποτυχία είναι πραγματικό pointer interception ή παρωχημένη προσδοκία του test. Δεν χρησιμοποιείται force-click ως παράκαμψη.
+- Δεν έχει γίνει πραγματική δοκιμή σε Android ούτε επιβεβαίωση συγχρονισμού μεταξύ δύο διαφορετικών συσκευών.
+
+### Συνολική αξιολόγηση
+Η σύνταξη και η δομή περνούν στα πρόσφατα PR runs, αλλά οι λειτουργικοί έλεγχοι εξακολουθούν να αποτυγχάνουν. Τα campaign playthroughs έχουν δείξει πρόοδο σε επιμέρους διαδρομές, όχι ακόμη πλήρη επιτυχία και των τριών. Κανένα από τα παραπάνω bugs δεν χαρακτηρίζεται «ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ» χωρίς επιτυχή ολοκλήρωση των αντίστοιχων ελέγχων.
