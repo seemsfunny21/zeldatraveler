@@ -96,7 +96,7 @@ try{
  assert.equal(await page.locator('#travelEncounterCard').evaluate(el=>el.open),true,'Escape cannot dismiss a pending battle');
  const playerToken=await page.evaluate(()=>localStorage.getItem('zeldaTravelerPlayerTokenV1'));
  assert.ok(playerToken,'authenticated player token is persisted for this installation');
- await page.evaluate(token=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('zeldaTravelerPlayerTokenV1',token);},playerToken);
+ await page.evaluate(token=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('zeldaTravelerPlayerTokenV1',token);localStorage.setItem('zeldaTravelerWelcomeDismissed','1');},playerToken);
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
