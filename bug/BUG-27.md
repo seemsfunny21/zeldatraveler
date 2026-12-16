@@ -31,3 +31,8 @@
 - **Συμπληρωματικός επανέλεγχος:** στο run #49765938245 το browser smoke πέρασε, συμπεριλαμβανομένου του Death Mountain pin. Ωστόσο, το επόμενο run #49765971022 (ίδιος κώδικας εφαρμογής, νεότερο commit τεκμηρίωσης) απέτυχε ξανά στο browser smoke· τα GitHub logs επέστρεψαν BlobNotFound και δεν είναι γνωστό σε ποιο assertion σταμάτησε. Επομένως δεν κρατάμε ακόμη τελική κατάσταση VERIFIED.
 - **Προληπτική σταθεροποίηση test:** εντοπίστηκε ότι μετά από reload το test περίμενε μόνο την ύπαρξη του `ZeldaWorldTravel` API, όχι `isReady()`. Επίσης, η ολοκλήρωση της Dark World διαδρομής χρησιμοποιούσε σταθερά 2.000 βήματα. Και τα δύο ευθυγραμμίστηκαν με το πραγματικό asynchronous config και το `route.required` μαζί με reset/processed baselines. Καμία αλλαγή production/UI.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — απαιτείται νέο CI για σταθερή επανάληψη του browser smoke.
+
+
+- **Νεότερη επαλήθευση μετά τη σταθεροποίηση:** CI runs #49766223723, #49766422256 και #49766467115 — το βήμα browser gameplay smoke ολοκληρώθηκε με **PASS** και στα τρία. Περιλαμβάνει το Dark World map transition και το πραγματικό click του Death Mountain pin, με επιτυχή άνοιγμα του location explorer. Το δεύτερο wait για `ZeldaWorldTravel.isReady()` μετά το reload και η δυναμική ολοκλήρωση της Dark World διαδρομής παραμένουν στο test.
+- Το pending-battle regression εξακολουθεί να αποτυγχάνει σε αυτό το ανεξάρτητο branch επειδή δεν περιλαμβάνει την παραγωγική αλλαγή του BUG-28 / PR #240· δεν αποτελεί αποτυχία του map pin.
+- **Κατάσταση BUG-27:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ για το browser smoke / Death Mountain pin. Το συνολικό workflow παραμένει υπό εκτέλεση και το unit suite έχει ανεξάρτητες αποτυχίες.
