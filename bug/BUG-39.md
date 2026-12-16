@@ -38,7 +38,7 @@ The missing piece was the Zelda PLAYER SESSION token. The Zelda web app stored i
 
 ## Safety
 
-No existing app data, browser storage, Health Connect history, Voltes credentials, Zelda device pairing token or game progress is cleared. The player token is persisted natively only when the user explicitly chooses “ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ”.
+No bulk reset or clearing of app data, browser storage, Health Connect history, Voltes credentials, Zelda device pairing token or game progress occurs. The player-session token is removed only on explicit logout/401 or when the user chooses “ΟΧΙ, ΜΟΝΟ ΓΙΑ ΑΥΤΗ ΤΗ ΦΟΡΑ”; it is persisted natively only when the user chooses “ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ”.
 
 ## Validation / closure criteria
 
