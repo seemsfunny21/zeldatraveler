@@ -51,5 +51,6 @@
 | BUG-35 / PR #259 | Ρητό Continue στο guest welcome overlay | `189741f3500f69afdba60ddd02a55a94d1e559a8` | 321/321 tests, browser smoke και battle persistence PASS |
 | BUG-36 / PR #260 | Επαναφορά login και remember-device markup | `5e7f7dc856f153802fd8e970a78650389947d70f` | 322/322 tests, browser smoke και battle persistence PASS |
 | BUG-32 / PR #261 | Πρώτο cloud-save conflict: αποδοχή account-scoped snapshot ως απόδειξη ιδιοκτησίας | `9701d59633da547339ab7285322b9055a927fbef` | Run [49880683994](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49880683994): 323/323 tests, browser smoke και battle persistence PASS |
+| BUG-33 / PR #262 | Αόρατο daily-reward backdrop που μπλόκαρε taps/scroll στο startup | `94558991455c4f37c8f44de284c7fb0c3b22967c` | Run [49881090680](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881090680): 325/325 tests, browser smoke και battle persistence PASS; απαιτείται Android device verification |
 
 Τα PR #251, #254, #255 και #257 έκλεισαν ως superseded από νεότερα branches. Δεν είναι ενεργές εκκρεμότητες. Το PR #262 είναι η τρέχουσα ενιαία εργασία για το mobile input blocker και δεν καταχωρίζεται ως merged πριν περάσει CI.
