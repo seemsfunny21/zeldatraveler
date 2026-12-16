@@ -93,6 +93,7 @@
     return true;
   }
   function clearZeldaPlayerToken(){
+    zeldaPlayerValidatedThisLoad=false;
     localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
     sessionStorage.removeItem(ZELDA_SESSION_TOKEN_KEY);
     clearZeldaPlayerTokenInNative();
@@ -137,6 +138,9 @@
   // Authentication is the entry gate for every browser and Activity WebView.
   // A paired device token alone is not a player login.
   let zeldaAuthGateRequested=false;
+  // Distinguish an authenticated player whose cloud restore failed from a
+  // genuinely signed-out player. The cloud gate must not erase the account UI.
+  let zeldaPlayerValidatedThisLoad=false;
   let zeldaAuthGateMessage="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.";
   let zeldaAuthGateIntroReleased=false;
   function presentZeldaAuthGate(){
@@ -156,8 +160,13 @@
     if(status)status.textContent=zeldaAuthGateMessage;
     const form=document.getElementById("zeldaAccountForm");
     const active=document.getElementById("zeldaAccountActive");
-    if(form)form.hidden=false;
-    if(active)active.hidden=true;
+    if(zeldaPlayerValidatedThisLoad){
+      if(form)form.hidden=true;
+      if(active)active.hidden=false;
+    }else{
+      if(form)form.hidden=false;
+      if(active)active.hidden=true;
+    }
     // Unauthenticated players land on Settings after the intro. No blocking
     // account modal is shown; the Account tile exposes login and registration.
     document.querySelector('.nav-btn[data-tab="settings"]')?.click();
@@ -455,6 +464,9 @@
         status.textContent="Η σύνδεση ολοκληρώθηκε. Τοπική αποθήκευση ενεργή· η ασφαλής αποθήκευση Android δεν επιβεβαιώθηκε.";
       }
       if(rememberDevice)rememberZeldaPlayer(data.player?.name||name);
+      // The login/register response itself issued a valid player session.
+      // Keep that authenticated identity visible even if cloud-state restore fails.
+      zeldaPlayerValidatedThisLoad=true;
       document.getElementById("zeldaPlayerPin").value="";
       // Set the authenticated player ID before cloud initialization; the
       // save layer deliberately refuses to run while the account is legacy.
@@ -511,6 +523,7 @@
     try{
       const data=await window.zeldaActivityRequest("zeldaPlayerMe",{},token);
       validatedPlayer=data.player;
+      zeldaPlayerValidatedThisLoad=true;
       renderZeldaAccount(validatedPlayer);
       // Retry the one-time legacy migration after a reload if the first
       // account initialization was interrupted before the cloud save finished.
@@ -531,7 +544,7 @@
         const cachedName=localStorage.getItem("zeldaTravelerActivePlayerName")||"Παίκτης";
         if(validatedPlayer)renderZeldaAccount(validatedPlayer);
         else if(cachedId&&cachedId!=="legacy")renderZeldaAccount({id:cachedId,name:cachedName,active:true});
-        showZeldaAuthGate("Δεν ήταν δυνατή η επιβεβαίωση του λογαριασμού ή η φόρτωση της προόδου από το cloud. Η αποθηκευμένη σύνδεση διατηρήθηκε· έλεγξε τη σύνδεση και προσπάθησε ξανά. Δεν ξεκινά το παιχνίδι χωρίς επιβεβαιωμένο συγχρονισμό.");
+        showZeldaAuthGate("Ο λογαριασμός επιβεβαιώθηκε, αλλά δεν ολοκληρώθηκε η φόρτωση της προόδου cloud. Η σύνδεση παραμένει ενεργή. Λεπτομέρεια: "+String(error?.message||"άγνωστο σφάλμα").slice(0,180));
       }
       return false;
     }
