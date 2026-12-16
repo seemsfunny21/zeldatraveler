@@ -1281,15 +1281,15 @@ test('boss defeat events use the canonical derived-event namespace',()=>{
  assert.match(story,/"boss_"\+String\(foughtBoss\.id\)\.replace\(\/\^boss_\//);
  assert.match(state,/\^boss_\(\.\+\)_defeated\$/);
 });
+test('cloud restore preserves every canonical travel destination',()=>{
+ const state=read('js/core/game-state.js');
+ for(const location of ['Lake Hylia','Skeleton Forest','Lake of Ill Omen','Ice Lake',"Zora's Domain",'Haunted Grove','Graveyard'])assert.ok(state.includes('"'+location+'"'),location+' missing from cloud travel allowlist');
+});
+
 test('cloud restore accepts free-roam mode only as an explicit boolean',()=>{
  const state=read('js/core/game-state.js');
  assert.match(state,/isFreeRoam: travel\.isFreeRoam === true/);
  assert.doesNotMatch(state,/isFreeRoam: !!travel\.isFreeRoam/);
-});
-
-test('cloud restore preserves every canonical travel destination',()=>{
- const state=read('js/core/game-state.js');
- for(const location of ['Lake Hylia','Skeleton Forest','Lake of Ill Omen','Ice Lake',"Zora's Domain",'Haunted Grove','Graveyard'])assert.ok(state.includes('"'+location+'"'),location+' missing from cloud travel allowlist');
 });
 test('cloud restore clears a stale local campaign-completed flag',()=>{
  const state=read('js/core/game-state.js');
