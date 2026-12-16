@@ -102,6 +102,14 @@ test('storage writes are quota-safe and never crash gameplay', () => {
   assert.match(steps, /localStorage\.setItem = \(key, value\) => \{[\s\S]*?catch \(_\)/);
 });
 
+test('daily reward modal waits until startup overlay is gone', () => {
+  const bonus = read('js/features/daily-bonus.js');
+  const startup = read('js/inventory/quests-inventory.js');
+  assert.match(bonus, /function showRewardNotices\(\)\s*\{[\s\S]*?if\(document\.body\.classList\.contains\("zt-loading"\)\)return;/);
+  assert.match(bonus, /document\.addEventListener\("ztStartupReady",showRewardNotices,\{once:true\}\)/);
+  assert.match(startup, /document\.body\.classList\.remove\("zt-loading"\);\s*document\.dispatchEvent\(new Event\("ztStartupReady"\)\)/);
+});
+
 test('dark path is manual: +500 available without reward, press resolves once', () => {
   const bonus = read('js/features/daily-bonus.js');
   const html = read('index.html');
