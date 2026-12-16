@@ -296,10 +296,22 @@
         <button type="button" class="zt-settings-tile" data-settings-open="save" aria-haspopup="dialog" aria-controls="ztSettingsSaveDialog">
           <span class="zt-settings-tile-icon" aria-hidden="true">💾</span><span class="zt-settings-tile-copy"><strong>Αντίγραφο προόδου</strong><small>Εξαγωγή ή εισαγωγή</small></span><span class="zt-settings-arrow">›</span>
         </button>
+        <button type="button" class="zt-settings-tile" data-settings-open="battles" aria-haspopup="dialog" aria-controls="ztSettingsBattleHistoryDialog">
+          <span class="zt-settings-tile-icon" aria-hidden="true">⚔</span><span class="zt-settings-tile-copy"><strong>Ιστορικό μαχών</strong><small>Όλες οι αναμετρήσεις και τα αποτελέσματα</small></span><span class="zt-settings-arrow">›</span>
+        </button>
         <button type="button" class="zt-settings-tile" data-settings-open="reading" aria-haspopup="dialog" aria-controls="ztSettingsReadingDialog">
           <span class="zt-settings-tile-icon" aria-hidden="true">📖</span><span class="zt-settings-tile-copy"><strong>Άνεση ανάγνωσης</strong><small>Γραμματοσειρά και εμφάνιση</small></span><span class="zt-settings-arrow">›</span>
         </button>
       </section>
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsBattleHistoryDialog" aria-labelledby="battleHistoryTitle">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <section class="reader-settings-panel zt-settings-accordion" aria-labelledby="battleHistoryTitle">
+          <div class="reader-settings-heading"><div><h3 id="battleHistoryTitle">ΙΣΤΟΡΙΚΟ ΜΑΧΩΝ</h3><p>Οι αναμετρήσεις του Link, από την πιο πρόσφατη στην παλαιότερη.</p></div></div>
+          <p id="battleHistorySummary" class="battle-history-summary" role="status" aria-live="polite">Δεν έχουν καταγραφεί μάχες ακόμη.</p>
+          <div id="battleHistoryList" class="battle-history-list" aria-live="polite"></div>
+        </section>
+      </dialog>
 
       <dialog class="zt-settings-dialog style-01" id="ztSettingsAccountDialog" aria-labelledby="zeldaAccountTitle">
         <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
