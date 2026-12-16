@@ -508,7 +508,14 @@
           const remoteTravel=latest.state.worldTravelState&&typeof latest.state.worldTravelState==="object"?latest.state.worldTravelState:{};
           const localTravel=localConflictState.worldTravelState&&typeof localConflictState.worldTravelState==="object"?localConflictState.worldTravelState:{};
           const activePlayerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
-          const localBelongsToPlayer=!!activePlayerId&&localStorage.getItem("zeldaTravelerCloudPlayerIdV1")===activePlayerId;
+          // During the first successful cloud save, the synced-player marker may
+          // not exist yet. The account-scoped local snapshot is also authoritative
+          // proof of ownership and was written synchronously before the request.
+          const localPlayerSnapshot=readZeldaLocalPlayerSnapshot(activePlayerId);
+          const localBelongsToPlayer=!!activePlayerId&&(
+            localStorage.getItem("zeldaTravelerCloudPlayerIdV1")===activePlayerId||
+            localPlayerSnapshot?.playerId===activePlayerId
+          );
           // Read the versions now, after the awaited cloud request has returned.
           const {localTravelVersionNow,localIsUnsynced}=getZeldaConflictLocalVersionState(localBelongsToPlayer);
           const cloudTravelVersionNow=Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt"))||0;
