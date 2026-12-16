@@ -383,8 +383,41 @@ try {
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
   await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Death Mountain"]'));
   assert.equal(await page.locator('[data-map-anchor="Pyramid Shop"]').count(), 0, 'locations without verified map anchors are not invented');
+  const deathMountainPinState = await page.evaluate(() => {
+    const anchor = document.querySelector('[data-map-anchor="Death Mountain"]');
+    const card = [...document.querySelectorAll('#worldTravelDestinations [data-world-destination]')]
+      .find(node => node.dataset.worldDestination === 'Death Mountain');
+    const rect = anchor?.getBoundingClientRect();
+    return {
+      anchorFound: !!anchor,
+      anchorDisabled: anchor?.disabled ?? null,
+      anchorRect: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+      cardFound: !!card,
+      cardDisabled: card?.disabled ?? null,
+      cardClasses: card?.className ?? null,
+      mapWorld: document.getElementById('worldMapImage')?.dataset.world ?? null,
+      currentLocation: localStorage.getItem('zeldaTravelerCurrentLocation'),
+      travelState: JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}')
+    };
+  });
+  console.log('DARK WORLD DEATH MOUNTAIN PIN STATE', JSON.stringify(deathMountainPinState));
+  assert.equal(deathMountainPinState.anchorFound, true, 'the Dark World Death Mountain pin exists');
+  assert.equal(deathMountainPinState.cardFound, true, 'the canonical Death Mountain destination card exists');
+  assert.equal(deathMountainPinState.cardDisabled, false, 'the canonical Death Mountain destination card is enabled before pin selection');
   await page.locator('[data-map-anchor="Death Mountain"]').click();
-  assert.equal(await page.locator('#mapTravelConfirmation').isVisible(), true, 'the Dark World map pin opens the location explorer');
+  await page.waitForFunction(() => document.getElementById('mapTravelConfirmation')?.open === true, { timeout: 1500 }).catch(() => {});
+  const deathMountainDialogState = await page.evaluate(() => {
+    const dialog = document.getElementById('mapTravelConfirmation');
+    return {
+      exists: !!dialog,
+      open: dialog?.open ?? false,
+      display: dialog ? getComputedStyle(dialog).display : null,
+      visibility: dialog ? getComputedStyle(dialog).visibility : null,
+      rect: dialog ? (() => { const r = dialog.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })() : null
+    };
+  });
+  console.log('DARK WORLD DEATH MOUNTAIN DIALOG STATE', JSON.stringify(deathMountainDialogState));
+  assert.equal(deathMountainDialogState.open, true, 'the Dark World map pin opens the location explorer');
   await page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="explore"], #mapTravelConfirmation [data-map-location-choice][data-type="shop"]').first().click();
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Death Mountain');
