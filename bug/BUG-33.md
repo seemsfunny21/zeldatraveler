@@ -1,6 +1,6 @@
 # BUG-33 — Invisible daily reward dialog backdrop blocks mobile input during startup
 
-**Status:** MERGED — CACHE BUST PENDING; DEVICE VERIFICATION BLOCKED UNTIL PR #263 DEPLOYS  
+**Status:** MERGED / DEPLOYED — DEVICE VERIFICATION REQUIRED  
 **Detected:** 16/12/2026  
 **Merged PR:** [#262](https://github.com/seemsfunny21/zeldatraveler/pull/262)
 **Required cache-bust PR:** [#263](https://github.com/seemsfunny21/zeldatraveler/pull/263)
@@ -32,7 +32,7 @@ The uploaded startup diagnostic archive showed:
 - 325/325 unit and regression tests passed.
 - Browser gameplay smoke and pending-battle persistence passed.
 - Merge completed and Pages deployment for app code succeeded on run [49881648745](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881648745).
-- A stale-cache risk was then found: the service worker still used `20261216-diag1`. PR #263 bumps the cache version and must pass/deploy before device testing.
-- **Still required:** test taps and one-finger scrolling on normal Android Chrome (not only Incognito), after PR #263 deployment.
+- The stale-cache risk was corrected by PR #263: cache version `20261216-mobilefix2` is deployed (Pages run [49882394256](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49882394256)).
+- **Still required:** test taps and one-finger scrolling on normal Android Chrome (not only Incognito). Refresh the page once so the updated service worker activates; do not clear saved data.
 
 Do not ask the player to clear cookies, site data, localStorage or reset progress.
