@@ -7,7 +7,31 @@
  $("zeldaLoginType").addEventListener("change",updateCredential);document.querySelectorAll("[data-account-close]").forEach(b=>b.addEventListener("click",close));login.addEventListener("click",e=>{if(e.target===login)close();});
  $("zeldaLoginSubmit").addEventListener("click",async()=>{const name=$("zeldaLoginName").value.trim().normalize("NFC"),type=$("zeldaLoginType").value,credential=$("zeldaLoginCredential").value;if(!/^[\p{L}\p{N}_-]{1,24}$/u.test(name)){$("zeldaLoginError").textContent="Γράψε το ψευδώνυμό σου, χωρίς κενά.";return;}if(type==="pin"?!/^\d{4,8}$/.test(credential):!/^[\p{L}\p{N}]{6,20}$/u.test(credential)){$("zeldaLoginError").textContent=type==="pin"?"Το PIN πρέπει να έχει 4–8 ψηφία.":"Ο κωδικός πρέπει να έχει 6–20 γράμματα ή αριθμούς.";return;}$("zeldaPlayerName").value=name;$("zeldaCredentialType").value=type;$("zeldaPlayerPin").value=credential;const button=$("zeldaLoginSubmit");button.disabled=true;button.textContent="ΣΥΝΔΕΣΗ...";try{await window.zeldaAccountSubmit("loginZeldaPlayer");if(!$("zeldaAccountActive").hidden)close();else $("zeldaLoginError").textContent=$("zeldaAccountStatus").textContent||"Δεν ολοκληρώθηκε η σύνδεση.";}catch(err){$("zeldaLoginError").textContent=err.message||"Δεν ολοκληρώθηκε η σύνδεση.";}finally{button.disabled=false;button.textContent="ΣΥΝΔΕΣΗ ΣΤΟΝ ΛΟΓΑΡΙΑΣΜΟ";}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!login.hidden)close();});
- window.askZeldaRememberDevice=function(){return new Promise(resolve=>{remember.hidden=false;const finish=value=>{remember.hidden=true;$("zeldaRememberYes").removeEventListener("click",yes);$("zeldaRememberNo").removeEventListener("click",no);resolve(value);};const yes=()=>finish(true),no=()=>finish(false);$("zeldaRememberYes").addEventListener("click",yes,{once:true});$("zeldaRememberNo").addEventListener("click",no,{once:true});});};
+ window.askZeldaRememberDevice=function(){return new Promise(resolve=>{
+  const originalParent=remember.parentNode;
+  const originalNext=remember.nextSibling;
+  // Native dialogs render in the browser top layer. Move this prompt into
+  // the open account dialog so it remains visible and tappable on mobile.
+  const activeDialog=document.querySelector("dialog[open]");
+  if(activeDialog&&remember.parentNode!==activeDialog)activeDialog.appendChild(remember);
+  let settled=false;
+  const yes=()=>finish(true),no=()=>finish(false);
+  const finish=value=>{
+   if(settled)return;
+   settled=true;
+   remember.hidden=true;
+   $("zeldaRememberYes").removeEventListener("click",yes);
+   $("zeldaRememberNo").removeEventListener("click",no);
+   if(originalParent){
+    if(originalNext&&originalNext.parentNode===originalParent)originalParent.insertBefore(remember,originalNext);
+    else originalParent.appendChild(remember);
+   }
+   resolve(value);
+  };
+  $("zeldaRememberYes").addEventListener("click",yes);
+  $("zeldaRememberNo").addEventListener("click",no);
+  remember.hidden=false;
+ });};
 })();
 
 /* Settings hub dialogs (kept external to satisfy the offline/CSP shell). */
