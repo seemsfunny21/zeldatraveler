@@ -807,6 +807,10 @@
       // Tab navigation only switches views; it must not move the page or inner scroll panel.
     });
   });
+  // Signal only after every tab has its click handler. Account startup waits
+  // for this before redirecting a signed-out player to Settings.
+  window.__ztNavigationReady=true;
+  document.dispatchEvent(new Event("ztNavigationReady"));
 
   async function loadQuestIndex() {
     try {
