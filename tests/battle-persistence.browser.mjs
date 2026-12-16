@@ -90,6 +90,19 @@ try{
  const guideAfterReload=page.locator('.zt-first-visit-close');
  if(await guideAfterReload.isVisible().catch(()=>false))await guideAfterReload.click();
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel.getState().pendingEncounter&&document.querySelector('#travelEncounterCard')?.open===true,{timeout:10000});
+ const restoredBattleLayout=await page.evaluate(()=>{
+  const dialog=document.getElementById('travelEncounterCard');
+  const rect=dialog?.getBoundingClientRect();
+  return {
+   parentIsBody:dialog?.parentElement===document.body,
+   width:rect?.width||0,
+   height:rect?.height||0,
+   attackButtonWidth:document.getElementById('travelFightBtn')?.getBoundingClientRect().width||0
+  };
+ });
+ assert.equal(restoredBattleLayout.parentIsBody,true,'pending battle dialog is hosted outside the hidden Map tab');
+ assert.ok(restoredBattleLayout.width>0&&restoredBattleLayout.height>0,'restored pending battle dialog has visible geometry');
+ assert.ok(restoredBattleLayout.attackButtonWidth>0,'restored attack button has clickable geometry');
  assert.deepEqual(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.selectedItems),['bomb'],'selected item is restored from cloud after local storage is cleared');
  assert.ok(playerCloudState?.worldTravelState?.pendingEncounter?.selectedItems?.includes('bomb'),'cloud snapshot retains the selected battle item');
  assert.equal(await page.locator('#travelBombBtn').getAttribute('aria-pressed'),'true','selected item button state is restored');
