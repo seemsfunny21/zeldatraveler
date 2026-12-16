@@ -20,7 +20,6 @@
     reading: "ztSettingsReadingDialog",
     battles: "ztSettingsBattleHistoryDialog",
     travelers: "ztSettingsTravelersDialog",
-    diagnostics: "ztSettingsDiagnosticsDialog"
   };
   document.addEventListener("click", (event) => {
     const target = event.target;
