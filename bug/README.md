@@ -69,3 +69,7 @@
 ### BUG-26 CI update — run #49739444027
 - Syntax/structure PASS; unit/regression FAIL (12 assertions); browser smoke FAIL at an obsolete DOM-parent assertion; pending-battle browser regression FAIL; all 3 full campaign UI routes PASS.
 - Corrected browser-smoke contract: `#ztSettingsAccountDialog` is mounted inside `#tab-settings`, not directly under `document.body`. No production UI changed. Awaiting CI verification.
+
+
+### BUG-26 pending-battle test harness
+- Το pending-battle test είχε ακόμη παλιές pointer ενέργειες για welcome/first-visit overlays. Προστέθηκε helper Escape + keyboard Enter, χωρίς force-click και χωρίς production αλλαγή. Νέο CI απαιτείται.
