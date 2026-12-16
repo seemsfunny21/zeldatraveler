@@ -61,10 +61,10 @@ test('SPEC §14 no Previous/Next buttons anywhere in the story flow', () => {
   assert.match(read('js/core/story-engine.js'), /storySceneImage\.addEventListener\("click",advanceStoryScene\)/);
 });
 
-test('SPEC §14 confirmations use ΝΑΙ / ΑΚΥΡΩΣΗ', () => {
+test('SPEC §14 story-choice confirmation uses ΝΑΙ / ΟΧΙ', () => {
   const html = read('index.html');
   assert.match(html, /id="storyChoiceConfirmYes">ΝΑΙ</);
-  assert.match(html, /id="storyChoiceConfirmCancel">ΑΚΥΡΩΣΗ</);
+  assert.match(html, /id="storyChoiceConfirmCancel">ΟΧΙ</);
   assert.match(html, /id="zeldaActionConfirmYes" class="primary">ΝΑΙ</);
   assert.match(html, /id="zeldaActionConfirmCancel">ΑΚΥΡΩΣΗ</);
   assert.doesNotMatch(html, /id="zeldaActionConfirmYes"[^>]*>ΣΥΝΕΧΕΙΑ</);

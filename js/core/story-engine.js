@@ -222,7 +222,15 @@
       const selectedOption=(selectedScene?.choices||[]).find(item=>String(item.id)===String(choiceId));
       if(!selectedOption)return;
       pendingStoryChoice={sceneId,choiceId,selectedScene,selectedOption};
-      commitStoryChoice();
+      const confirmationText=document.getElementById("storyChoiceConfirmText");
+      if(confirmationText)confirmationText.textContent=selectedOption.text;
+      if(storyChoiceDialog){
+        storyChoiceDialog.hidden=false;
+        document.body.style.overflow="hidden";
+        document.getElementById("storyChoiceConfirmYes")?.focus();
+      }else{
+        closeStoryChoiceDialog();
+      }
       return;
     }
     if(event.target.closest("[data-open-sidequests]")){
