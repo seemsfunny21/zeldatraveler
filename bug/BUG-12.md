@@ -5,3 +5,8 @@
 - Αυτό μπορούσε να αφήσει παλιό CSS/JS μετά από ενημέρωση της εφαρμογής, παρότι τα στατικά assets είχαν ενιαίο cache version.
 - Ο loader τώρα διαβάζει το ?v= από το δικό του script URL και εφαρμόζει ακριβώς το ίδιο suffix σε όλα τα δυναμικά assets. Το test ελέγχει τη σύνδεση με το shell version αντί για hardcoded token.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται CI στο PR.
+
+
+- **Στοχευμένη επαλήθευση:** PASS — CI run #49732081189; test 216: New Look design is scoped and wired with the unified cache/offline shell.
+- **Συνολικό CI:** FAIL από άλλες ανεξάρτητες αποτυχίες. Το PASS αφορά μόνο το regression του συγκεκριμένου bug.
+- **Κατάσταση:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ (στοχευμένο regression). Δεν πιστοποιείται ακόμη το συνολικό build.
