@@ -846,25 +846,33 @@
   function initializeWelcomeMessage(){
     const overlay=document.getElementById("welcomeOverlay");
     const dontShowAgain=document.getElementById("welcomeDontShowAgain");
+    const continueButton=document.getElementById("welcomeContinueBtn");
+    if(!overlay||!dontShowAgain){
+      console.error("Guest welcome overlay is missing required elements.");
+      return;
+    }
     if(getZeldaPlayerToken()||isZeldaLoggedIn()||localStorage.getItem("zeldaTravelerWelcomeDismissed")){
       overlay.hidden=true;
       return;
     }
+    const dismiss=remember=>{
+      if(remember||dontShowAgain.checked)localStorage.setItem("zeldaTravelerWelcomeDismissed","1");
+      overlay.hidden=true;
+    };
     overlay.hidden=false;
-    // Checking the option saves the preference and closes the reminder immediately.
+    // A visible, touch-friendly action always lets a guest enter the app.
+    continueButton?.addEventListener("click",()=>dismiss(false),{once:true});
+    // Keep the opt-out behavior: checking it also dismisses the notice.
     dontShowAgain.addEventListener("change",()=>{
-      if(dontShowAgain.checked){
-        localStorage.setItem("zeldaTravelerWelcomeDismissed","1");
-        overlay.hidden=true;
-      }
-    });
+      if(dontShowAgain.checked)dismiss(true);
+    },{once:true});
     // Clicking outside the card closes it for this visit only.
     overlay.addEventListener("click",event=>{
-      if(event.target===overlay)overlay.hidden=true;
-    });
+      if(event.target===overlay)dismiss(false);
+    },{once:true});
     document.addEventListener("keydown",event=>{
-      if(event.key==="Escape"&&!overlay.hidden)overlay.hidden=true;
-    });
+      if(event.key==="Escape"&&!overlay.hidden)dismiss(false);
+    },{once:true});
   }
   (async()=>{
     let dataTimedOut=false;
