@@ -75,3 +75,6 @@
 
 
 - **BUG-27 — CI #49765938245:** browser gameplay smoke **PASS**, including Light World route completion, Dark World transition and `Death Mountain` pin opening `#mapTravelConfirmation`. The earlier failure was caused by invalid test setup (fixed route-step assumption and obsolete blocking-login contract), not by the production pin handler. No production UI/code change. Marked the pin browser regression **ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ**; full workflow still has unrelated unit failures and pending battle is separate BUG-28.
+
+
+- **BUG-27 qualification:** run #49765938245 browser smoke passed including the Death Mountain pin, but subsequent run #49765971022 failed browser smoke and its logs were unavailable (BlobNotFound). Added a second post-reload isReady wait and replaced the fixed 2,000-step Dark World test input with route.required + baselines. No production change. Status returned to **ΥΠΟ ΕΛΕΓΧΟ** pending repeat CI.
