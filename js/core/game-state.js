@@ -149,7 +149,7 @@
   function readZeldaLocalPlayerSnapshot(playerId) {
     if(!playerId)return null;
     try{
-      const saved=JSON.parse(localStorage.getItem(ZELDA_LOCAL_PLAYER_STATE_KEY)||"null");
+      const saved=readStoredJson(ZELDA_LOCAL_PLAYER_STATE_KEY,null);
       if(!saved||saved.schemaVersion!==1||saved.playerId!==playerId||
          !saved.state||typeof saved.state!=="object"||Array.isArray(saved.state))return null;
       return saved;
