@@ -8,6 +8,10 @@ test('signed-out player is routed to Settings only after the intro finishes', ()
   assert.match(intro, /window\.__ztLogoIntroDone = new Promise/);
   assert.match(account, /const introDone=window\.__ztLogoIntroDone/);
   assert.match(account, /Promise\.resolve\(introDone\)\.then\(\(\)=>\{/);
+  assert.match(account, /window\.__ztNavigationReady!==true/);
+  assert.match(account, /addEventListener\("ztNavigationReady"/);
+  assert.match(intro, /window\.__ztNavigationReady=true/);
+  assert.match(intro, /dispatchEvent\(new Event\("ztNavigationReady"\)\)/);
   assert.match(account, /document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
   assert.doesNotMatch(account, /dialog\.showModal\(\)/);
   assert.match(account, /function hideZeldaAuthGate\(\)\{\s*zeldaAuthGateRequested=false;/);
