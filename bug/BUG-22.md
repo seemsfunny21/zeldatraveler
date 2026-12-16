@@ -24,3 +24,6 @@
 
 
 - **CI run #49739429968 (16/12/2026):** syntax/structure **PASS**·unit/regression **FAIL** (13 assertions)·browser smoke **FAIL**·pending-battle persistence **FAIL**·και οι 3 πλήρεις campaign routes **PASS** (71 sections, 14 bosses, 14 reloads ανά route, χωρίς page errors). Τα logs έδειξαν ότι το pending-battle test έφτανε στο κουμπί κλεισίματος της ξενάγησης, αλλά το Playwright pointer click παρεμποδιζόταν από το root `html` ενώ το κουμπί ήταν ορατό. **Νέα αλλαγή:** το test ενεργοποιεί πλέον το κουμπί με προσβάσιμη ενέργεια πληκτρολογίου (`Enter`) αντί για pointer click· δεν χρησιμοποιείται force-click και δεν αλλάζει production UI. Η νέα αλλαγή αναμένει νέο CI.
+
+
+- **CI run #49746684619:** the keyboard-based guide dismissal did not make the pending-battle regression pass. The actual failure is later at the restored attack: Playwright finds `#travelFightBtn` but reports it is not visible. This is distinct from the earlier guide pointer interception; do not mark BUG-22 fixed. Detailed geometry diagnostics were added on PR #238 to identify whether the battle dialog or its info panel collapses after cloud restore.
