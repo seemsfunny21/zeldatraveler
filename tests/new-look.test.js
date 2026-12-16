@@ -10,11 +10,11 @@ test('Settings has six production categories and no legacy demo controls', () =>
   const end = html.indexOf('</main>', start);
   assert.ok(start > -1 && end > start);
   const settings = html.slice(start, end);
-  for (const category of ['account', 'difficulty', 'save', 'battles', 'travelers', 'reading']) {
+  for (const category of ['account', 'difficulty', 'save', 'battles', 'travelers', 'reading', 'diagnostics']) {
     assert.match(settings, new RegExp('data-settings-open="' + category + '"'));
   }
-  assert.equal((settings.match(/data-settings-open=/g) || []).length, 6);
-  for (const dialog of ['ztSettingsAccountDialog', 'ztSettingsDifficultyDialog', 'ztSettingsSaveDialog', 'ztSettingsBattleHistoryDialog', 'ztSettingsTravelersDialog', 'ztSettingsReadingDialog']) {
+  assert.equal((settings.match(/data-settings-open=/g) || []).length, 7);
+  for (const dialog of ['ztSettingsAccountDialog', 'ztSettingsDifficultyDialog', 'ztSettingsSaveDialog', 'ztSettingsBattleHistoryDialog', 'ztSettingsTravelersDialog', 'ztSettingsReadingDialog', 'ztSettingsDiagnosticsDialog']) {
     assert.match(html, new RegExp('id="' + dialog + '"'));
   }
   assert.doesNotMatch(html, /id="adminDemoToggle"|id="newLookToggle"/);
