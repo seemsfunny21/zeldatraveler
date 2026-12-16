@@ -62,3 +62,5 @@
 - **Status:** UNDER VERIFICATION — CI pending.
 
 - **Επιπλέον unit contract:** το `tests/pending-battle-persistence.test.js` απαιτούσε cancel-handler για blocking dialog μέσα στο `account-sync.js`. Η προστασία Escape ανήκει στο travel encounter dialog (`world-travel.js`), ενώ το account gate είναι σκόπιμα μη-blocking και οδηγεί στις Ρυθμίσεις. Η assertion άλλαξε ώστε να ελέγχει το Settings routing και να μην απαιτεί ανύπαρκτο blocking modal.
+
+- **CI update:** Νεότερο CI run #49738939732 (με το updated browser-smoke + unit auth contract): syntax/structure PASS, unit/regression FAIL, browser smoke FAIL, pending-battle regression FAIL. Η πρώτη campaign route βρίσκεται σε εξέλιξη. Τα logs δεν είναι ακόμη διαθέσιμα, άρα δεν αποδίδεται αιτία στις δύο browser αποτυχίες.
