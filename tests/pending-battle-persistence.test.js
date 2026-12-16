@@ -105,7 +105,7 @@ test('player cloud recovery restores battle hearts and inventory with the pendin
 
 test('cloud conflict recovery never imports a different player local battle',()=>{
  assert.match(state,/localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)===activePlayerId/);
- assert.match(state,/function getZeldaConflictLocalVersionState\\(localBelongsToPlayer\\)/);
+ assert.match(state,/function getZeldaConflictLocalVersionState\(localBelongsToPlayer\)/);
  assert.match(state,/localIsUnsynced:localBelongsToPlayer&&localStateVersionNow>cloudSyncedStateVersion/);
 });
 
