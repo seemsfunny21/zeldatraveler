@@ -86,7 +86,10 @@ try {
   }
   async function clickTab(tab) { await closeOverlays(); await page.locator(`.nav-btn[data-tab="${tab}"]`).click(); await page.waitForTimeout(60); await closeOverlays(); }
 
-  // New player: welcome + first-visit pop-ups, then every tab once.
+  // The first-visit guide is the topmost overlay (z-index 12000), above
+  // the welcome reminder (z-index 2000). Close guides before interacting
+  // with the reminder checkbox so the test follows the real user flow.
+  await closeOverlays();
   const welcome = page.locator('#welcomeDontShowAgain');
   if (await welcome.isVisible()) await welcome.check();
   for (const tab of ['chronicle', 'map', 'items', 'missions', 'settings']) await clickTab(tab);
