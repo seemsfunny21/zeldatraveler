@@ -6,3 +6,5 @@
 - **Πρόσθετος έλεγχος:** κατά την αναθεώρηση εντοπίστηκε και αφαιρέθηκε ένα επιπλέον κλείσιμο αγκύλης από το αρχικό patch. Η νεότερη CI εκτέλεση πέρασε syntax/structure.
 - **Σχετικό BUG-25:** η ξεχωριστή ροή άμεσης απόκτησης αντικειμένων δεν κατέγραφε όλα τα item events. Το PR #237 προσθέτει τις αντιστοιχίσεις, ώστε όταν ο παίκτης αποκτά πραγματικά το αντικείμενο να μπορεί να ικανοποιηθεί το αντίστοιχο unlock event.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — το PR #236 επανέρχεται ανοικτό για να περάσει πλήρες CI και να ελεγχθεί μαζί με το BUG-25. Δεν έχει γίνει merge.
+
+- **CI run #49735479284:** syntax/structure PASS; unit/regression FAIL; browser smoke FAIL; pending-battle persistence FAIL; first campaign UI route PASS and second route in progress. Logs unavailable (BlobNotFound), so no failure cause is assumed. A fresh run #49736132061 was queued after the latest documentation commit.
