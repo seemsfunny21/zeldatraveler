@@ -454,6 +454,19 @@
       return false;
     }
   }
+  function getZeldaConflictLocalVersionState(localBelongsToPlayer) {
+    // Re-read both local timestamps at conflict-response time, not request start.
+    const localTravelVersionNow=Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
+    const localStateVersionNow=Math.max(
+      Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1"))||0,
+      localTravelVersionNow
+    );
+    const cloudSyncedStateVersion=Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0;
+    return {
+      localTravelVersionNow,
+      localIsUnsynced:localBelongsToPlayer&&localStateVersionNow>cloudSyncedStateVersion
+    };
+  }
   async function saveZeldaCloudStateNow() {
     // All game-state writes belong to a verified player account. A native
     // pairing token or a guest credential can never authorize a game save.
@@ -496,8 +509,8 @@
           const localTravel=localConflictState.worldTravelState&&typeof localConflictState.worldTravelState==="object"?localConflictState.worldTravelState:{};
           const activePlayerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
           const localBelongsToPlayer=!!activePlayerId&&localStorage.getItem("zeldaTravelerCloudPlayerIdV1")===activePlayerId;
-          const localIsUnsynced=localBelongsToPlayer&&localStateVersion>(Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0);
-          const localTravelVersionNow=Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
+          // Read the versions now, after the awaited cloud request has returned.
+          const {localTravelVersionNow,localIsUnsynced}=getZeldaConflictLocalVersionState(localBelongsToPlayer);
           const cloudTravelVersionNow=Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt"))||0;
           const localTravelIsNewer=localBelongsToPlayer&&localTravelVersionNow>cloudTravelVersionNow;
           const preserveLocalTravel=localTravelIsNewer||!!localTravel.pendingEncounter||!!remoteTravel.pendingEncounter;
