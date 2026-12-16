@@ -1,8 +1,9 @@
 # BUG-37 — Stale service-worker cache can hide merged fixes
 
-**Status:** FIX IMPLEMENTED — CI PENDING  
+**Status:** FIXED / MERGED — DEPLOYMENT PENDING  
 **Detected:** 16/12/2026  
-**Current PR:** [#263](https://github.com/seemsfunny21/zeldatraveler/pull/263)
+**Merged PR:** [#263](https://github.com/seemsfunny21/zeldatraveler/pull/263)
+**Merge commit:** `f861723ff4a775e8a7c64ddb11aeabb1bf168c55`
 
 ## Symptom / risk
 
@@ -18,11 +19,11 @@ Several application fixes were merged while the service-worker cache version and
 - Update all versioned asset URLs in `index.html`.
 - Update the cache-version regression assertion.
 
-## Verification required
+## Verification
 
-1. PR #263 CI passes.
-2. Merge and successful GitHub Pages deployment.
-3. On normal Android Chrome, confirm the new service worker activates and the page loads the updated bundle.
-4. Verify taps and one-finger scrolling without clearing cookies, localStorage, site data or resetting game progress.
+- PR #263 Actions run [49881945212](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881945212): **success**.
+- 325/325 unit/regression tests passed; browser smoke and pending-battle persistence passed.
+- The cache version is now `20261216-mobilefix2` in `sw.js` and the 28 versioned asset references in `index.html`.
+- **Still required:** successful Pages deployment of the merged commit, then normal Android Chrome verification. Do not clear cookies, localStorage, site data or game progress.
 
 This cache bump is required before treating the BUG-33 device test as meaningful.
