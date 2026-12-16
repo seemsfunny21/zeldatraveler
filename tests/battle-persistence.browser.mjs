@@ -62,8 +62,8 @@ try{
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
  assert.equal(await page.locator('#welcomeOverlay').evaluate(el=>el.hidden),true,'a remembered player token suppresses the first-visit welcome reminder while cloud validation completes');
-  const guide=page.locator('.zt-first-visit-close');
-  if(await guide.isVisible().catch(()=>false))await guide.click();
+  // Keep the guide unseen so it can be verified after the restored battle closes.
+  await page.evaluate(()=>{const guide=document.querySelector('.zt-first-visit-overlay');if(guide)guide.hidden=true;});
  await waitForCloud(state=>!!state,'initial player cloud restore completed');
  const spawned=await page.evaluate(()=>window.ZeldaWorldTravel.spawnDarkPathEncounter());
  assert.equal(spawned,true,'a deterministic light-world travel encounter can be spawned');
