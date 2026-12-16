@@ -54,3 +54,11 @@
 - Οι 12 αποτυχίες της ενότητας Α είναι οι αποτυχίες που καταγράφηκαν στο TAP output του συγκεκριμένου run.
 - Οι browser αποτυχίες καταγράφονται ξεχωριστά και δεν προσμετρώνται στις 12.
 - Δεν θεωρούμε κανένα πρόβλημα λυμένο μόνο με αλλαγή του test. Πρώτα επιβεβαιώνουμε την αναμενόμενη συμπεριφορά της εφαρμογής και μετά ενημερώνουμε το test όπου είναι παρωχημένο.
+
+
+### BUG-22 — Browser tests clicked the welcome checkbox behind first-visit guides
+- **Αιτία επιβεβαιωμένη:** `.zt-first-visit-overlay` έχει `z-index:12000`, ενώ `.welcome-overlay` έχει `z-index:2000`. Τα tests έκαναν `welcome.check()` πριν κλείσουν τον οδηγό, οπότε ο browser δίκαια ανέφερε pointer interception από το overlay που ήταν από πάνω.
+- **Αλλαγές:** `tests/battle-persistence.browser.mjs` κλείνει διαδοχικά τους first-visit guides πριν πατήσει το welcome checkbox, τόσο στην πρώτη φόρτωση όσο και μετά το reload. `tests/playthrough-ui.mjs` εκτελεί πρώτα `closeOverlays()` και μετά αλληλεπιδρά με το checkbox.
+- **Production UI/code:** καμία αλλαγή. Δεν χρησιμοποιείται force-click και δεν αλλάζει το συμφωνημένο stacking των overlays.
+- **Έλεγχος:** περιμένει CI για το battle persistence και τα 3 campaign UI routes.
+- **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αιτία εντοπίστηκε, διόρθωση tests αναμένει CI.
