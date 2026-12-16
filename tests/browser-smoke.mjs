@@ -124,6 +124,19 @@ try {
   await inventoryAuditPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await inventoryAuditPage.waitForFunction(() => !!window.ZeldaTraveler?.unlockItem && document.querySelectorAll('.inventory-item-card').length === 44, { timeout: 15000 });
   await inventoryAuditPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false && localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'test-player', { timeout: 15000 });
+  // This is a fresh browser page: independently clear the boot screen and
+  // first-visit overlays before interacting with inventory detail controls.
+  await inventoryAuditPage.locator('#ztBootScreen').waitFor({ state: 'hidden', timeout: 30000 });
+  const inventoryWelcome = inventoryAuditPage.locator('#welcomeOverlay');
+  if (await inventoryWelcome.isVisible().catch(() => false)) {
+    await inventoryAuditPage.keyboard.press('Escape');
+    await inventoryAuditPage.waitForFunction(() => document.getElementById('welcomeOverlay')?.hidden === true, { timeout: 5000 });
+  }
+  const inventoryFirstVisitClose = inventoryAuditPage.locator('.zt-first-visit-close');
+  if (await inventoryFirstVisitClose.isVisible().catch(() => false)) {
+    await inventoryFirstVisitClose.click();
+    await inventoryAuditPage.locator('.zt-first-visit-overlay').waitFor({ state: 'hidden', timeout: 5000 });
+  }
   const inventoryAssets = await inventoryAuditPage.locator('.inventory-item-card').evaluateAll(cards => cards.map(card => card.dataset.itemAsset));
   assert.equal(inventoryAssets.length, 44, 'all 44 inventory slots have an artwork mapping');
   const loadedInventoryAssets = await inventoryAuditPage.evaluate(async assets => Promise.all(assets.map(src => new Promise(resolve => {
