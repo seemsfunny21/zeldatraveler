@@ -37,3 +37,7 @@
 - **Νεότερη επαλήθευση:** στο CI run #49756516006 το browser gameplay smoke πέρασε μετά την προσθήκη αναμονής `ZeldaWorldTravel.isReady()` πριν από το πρώτο map route. Αυτό επιβεβαιώνει ότι λύθηκε το async readiness race του test.
 - Το pending-battle browser regression εξακολουθεί να αποτυγχάνει και έχει αποσπαστεί στο ανεξάρτητο BUG-28 / PR #240.
 - **Κατάσταση BUG-26:** η browser-smoke ροή intro → Settings → account και το route readiness test έχουν επαληθευτεί· το συνολικό PR παραμένει ΥΠΟ ΕΛΕΓΧΟ μέχρι να ολοκληρωθούν οι υπόλοιποι έλεγχοι.
+
+
+- **CI run #49757531355 diagnosis:** browser smoke reached the Light World route arrival but the test supplied a fixed 2,000-step row. The route's configured `required` value can differ, so the test left the route incomplete and observed an empty destination. Updated the test to use the route's actual `required` steps plus the reset/processed baselines. No production travel logic changed.
+- **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — fresh CI required; this is a test-contract correction, not yet verified.
