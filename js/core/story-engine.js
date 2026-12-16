@@ -678,6 +678,8 @@
       document.getElementById("bossUseFairy").checked=false;
     }
     const won=Math.random()*100<chance;
+    worldTravelState.encounterHistory=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
+    worldTravelState.encounterHistory.push({date:typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10),type:"boss",enemyId:foughtBoss.id,name:foughtBoss.name,action:"fight",result:won?"win":"loss",origin:currentAdventureLocation||"",destination:currentAdventureLocation||"",usedItems:useFairy?["fairy"]:[]});
     const message=document.getElementById("bossMessage");
     if(won){
       if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);
