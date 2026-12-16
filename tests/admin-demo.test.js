@@ -10,8 +10,8 @@ test('Settings shows six compact categories and no admin/demo clutter', () => {
   const end = html.indexOf('</main>', start);
   const settings = html.slice(start, end);
   assert.ok(start > -1 && end > start);
-  assert.equal((settings.match(/data-settings-open=/g) || []).length, 6);
-  for (const id of ['account','difficulty','save','battles','travelers','reading']) {
+  assert.equal((settings.match(/data-settings-open=/g) || []).length, 7);
+  for (const id of ['account','difficulty','save','battles','travelers','reading','diagnostics']) {
     assert.match(settings, new RegExp(`data-settings-open="${id}"`));
   }
   for (const old of ['adminDemoToggle','adminDemoPanel','ΑΔΜΙΝ','personalUseNote','ztStyleLab']) {
