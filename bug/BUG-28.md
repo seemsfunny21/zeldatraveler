@@ -23,3 +23,12 @@
 
 - **CI run #49760268364 (latest checked head):** syntax/structure PASS; unit/regression FAIL (13 of 308 assertions); browser gameplay smoke FAIL; **pending battle persistence browser regression PASS**; all 3 full campaign UI playthroughs PASS (71 sections, 14 bosses, 14 reloads per route, zero page errors). This confirms the BUG-28 targeted regression on the updated docs head, not the entire application.
 - **Κατάσταση:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ για το συγκεκριμένο pending-battle cloud-restore/attack/continue regression. Παραμένουν ανεξάρτητες unit/browser-smoke failures και απαιτείται πραγματική δοκιμή σε Android/διαφορετική συσκευή για cross-device confirmation.
+
+
+## Νέα διερεύνηση — σύνδεση / συγχρονισμός και αόρατο παράθυρο μάχης (16/12/2026)
+
+- **Σύμπτωμα:** μετά τη σύνδεση και την αποκατάσταση προόδου, η εκκρεμής μάχη μπορεί να ενεργοποιηθεί ενώ άλλο native dialog παραμένει ανοιχτό.
+- **Επιβεβαιωμένο κενό χειρισμού:** το προηγούμενο render καλούσε showModal() πριν αφαιρέσει το hidden. Αν το showModal() αποτύγχανε (π.χ. επειδή άλλο native dialog ήταν ήδη ανοιχτό), το catch αφαιρούσε μόνο το hidden και δεν έθετε το attribute open. Ένα dialog χωρίς open παραμένει μη ορατό. Επίσης δεν υπήρχε retry όταν έκλεινε το άλλο dialog.
+- **Υλοποιούμενη διόρθωση:** πρώτα γίνεται unhide, ελέγχεται αν υπάρχει άλλο native modal, γίνεται retry στο close event και χρησιμοποιείται ορατό non-modal open fallback αν ο browser αρνηθεί το showModal().
+- **Προστασία:** δεν αλλάζει το battle state, δεν καταναλώνονται βήματα/αντικείμενα και δεν διαγράφεται αποθηκευμένη πρόοδος.
+- **Κατάσταση:** FIX IMPLEMENTED — περιμένει regression CI, merge, Pages deployment και επιβεβαίωση σε πραγματική συσκευή Android. Δεν χαρακτηρίζεται ακόμη κλειστό.
