@@ -190,6 +190,9 @@
   const normalizeZeldaItemId=value=>String(value||"").toLocaleLowerCase("en").replace(/[^a-z0-9]/g,"");
   const permanentItemProgressEvents=Object.freeze({
     lamp:["lamp_obtained"],
+    lantern:["lamp_obtained"],
+    mushroom:["mushroom_obtained"],
+    magicpowder:["magic_powder_obtained"],
     halfmagic:["half_magic_obtained"],
     fightersword:["fighter_sword_obtained"],
     fightersshield:["fighter_shield_obtained"],
