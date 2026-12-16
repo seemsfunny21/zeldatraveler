@@ -2038,6 +2038,25 @@ test('cancelling the story-choice confirmation clears only the uncommitted dialo
   assert.equal(context.pending(),null);
 });
 
+test('story choices require explicit Yes/No confirmation before committing',()=>{
+  const engine=read('js/core/story-engine.js');
+  const handlerStart=engine.indexOf('function handleStoryChoiceClick(');
+  const handlerOpen=engine.indexOf('{',handlerStart);
+  assert.notEqual(handlerStart,-1);
+  let depth=0,handlerEnd=-1;
+  for(let i=handlerOpen;i<engine.length;i++){if(engine[i]==='{')depth++;if(engine[i]==='}'&&--depth===0){handlerEnd=i+1;break;}}
+  assert.notEqual(handlerEnd,-1);
+  const handler=engine.slice(handlerStart,handlerEnd);
+  assert.match(handler,/storyChoiceConfirmText/);
+  assert.match(handler,/storyChoiceDialog\.hidden=false/);
+  assert.doesNotMatch(handler,/commitStoryChoice\(\)/,'clicking a choice must not commit before confirmation');
+  assert.match(engine,/storyChoiceConfirmYes.*commitStoryChoice/s);
+  assert.match(engine,/storyChoiceConfirmCancel.*closeStoryChoiceDialog/s);
+  const html=read('index.html');
+  assert.match(html,/id="storyChoiceConfirmYes">ΝΑΙ<\/button>/);
+  assert.match(html,/id="storyChoiceConfirmCancel">ΟΧΙ<\/button>/);
+});
+
 test('all 18 Side Quest mission IDs bind and resolve only their own pending story branch',()=>{
   const vm=require('node:vm');
   const engine=read('js/core/story-engine.js');
