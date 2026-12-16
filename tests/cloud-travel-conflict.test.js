@@ -49,3 +49,29 @@ test('first cloud conflict recognizes the matching account-scoped local snapshot
   assert.ok(save.includes('localPlayerSnapshot?.playerId===activePlayerId'));
   assert.ok(save.includes('const localTravelIsNewer=localBelongsToPlayer&&localTravelVersionNow>cloudTravelVersionNow'));
 });
+
+test('Light World route arrival is persisted locally before the asynchronous cloud save', () => {
+  const source = fs.readFileSync('js/world/world-travel.js', 'utf8');
+  const persistMatch = source.match(/function persist\(\) \{[\\s\\S]*?\n \}/);
+  const finishMatch = source.match(/function finishRoute\(\) \{[\\s\\S]*?\n \}\n function updateFromRows/);
+  assert.ok(persistMatch, 'world travel must expose its synchronous local persistence path');
+  assert.ok(finishMatch, 'route completion must have a dedicated finishRoute path');
+
+  const persist = persistMatch[0];
+  const finish = finishMatch[0];
+  const localSnapshotWrite = persist.indexOf('localStorage.setItem("zeldaTravelerWorldTravelV1"');
+  const currentLocationWrite = persist.indexOf('localStorage.setItem("zeldaTravelerCurrentLocation"');
+  const timestampWrite = persist.indexOf('localStorage.setItem("zeldaTravelerWorldTravelLocalUpdatedAt"');
+  const cloudQueue = persist.indexOf('queueGameStateSave(true)');
+  assert.ok(localSnapshotWrite >= 0 && currentLocationWrite > localSnapshotWrite && timestampWrite > currentLocationWrite,
+    'the route snapshot, current location and local version must be written synchronously in order');
+  assert.ok(cloudQueue < 0 || timestampWrite < cloudQueue,
+    'the cloud save must never start before the local travel version is recorded');
+
+  const locationWrite = finish.indexOf('worldTravelState.location=route.to');
+  const storyLocationWrite = finish.indexOf('currentAdventureLocation=route.to');
+  const routeClear = finish.indexOf('worldTravelState.route=null');
+  const persistCall = finish.indexOf('persist();');
+  assert.ok(locationWrite >= 0 && storyLocationWrite > locationWrite && routeClear > storyLocationWrite && persistCall > routeClear,
+    'arrival, story location and route completion must be committed together before persistence');
+});
