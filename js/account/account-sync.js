@@ -71,10 +71,14 @@
   // A paired device token alone is not a player login.
   let zeldaAuthDialogOriginalParent=null;
   let zeldaAuthDialogOriginalNextSibling=null;
-  function showZeldaAuthGate(message="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.") {
+  let zeldaAuthGateRequested=false;
+  let zeldaAuthGateMessage="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.";
+  let zeldaAuthGateIntroReleased=false;
+  function presentZeldaAuthGate(){
+    if(!zeldaAuthGateRequested)return;
     const dialog=document.getElementById("ztSettingsAccountDialog");
     const status=document.getElementById("zeldaAccountStatus");
-    if(status&&message)status.textContent=message;
+    if(status)status.textContent=zeldaAuthGateMessage;
     // The gate always exposes login/register, even if a stale cached account
     // panel was rendered before server verification completed.
     const form=document.getElementById("zeldaAccountForm");
@@ -104,7 +108,29 @@
     dialog.classList.add("zelda-auth-gate");
     if(!dialog.open&&typeof dialog.showModal==="function")dialog.showModal();
   }
+  function showZeldaAuthGate(message="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.") {
+    zeldaAuthGateRequested=true;
+    zeldaAuthGateMessage=message||zeldaAuthGateMessage;
+    // Keep the intro unobstructed. Authentication may be checked in parallel,
+    // but its modal is presented only after the intro video has finished.
+    const introDone=window.__ztLogoIntroDone;
+    if(!introDone||zeldaAuthGateIntroReleased||!document.body.classList.contains("zt-loading")){
+      presentZeldaAuthGate();
+      return;
+    }
+    if(!window.__ztAuthGateIntroWait){
+      window.__ztAuthGateIntroWait=true;
+      Promise.resolve(introDone).then(()=>{
+        zeldaAuthGateIntroReleased=true;
+        presentZeldaAuthGate();
+      }).catch(()=>{
+        zeldaAuthGateIntroReleased=true;
+        presentZeldaAuthGate();
+      });
+    }
+  }
   function hideZeldaAuthGate(){
+    zeldaAuthGateRequested=false;
     const dialog=document.getElementById("ztSettingsAccountDialog");
     if(!dialog)return;
     dialog.classList.remove("zelda-auth-gate");
