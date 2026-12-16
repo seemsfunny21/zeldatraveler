@@ -77,3 +77,8 @@
 - Το ίδιο run επιβεβαιώνει ξανά **PASS** και στις τρεις campaign διαδρομές (71 sections, 14 bosses, 14 reloads, χωρίς page errors). Η νέα αλλαγή αναμένει CI.
 
 - **CI update:** Η αλλαγή στο test interaction order δεν έχει ακόμη περάσει: στο run #49738524704 το pending-battle browser step και το browser smoke εξακολουθούν να εμφανίζονται FAIL, ενώ syntax/structure PASS. Η πρώτη campaign route PASS και η δεύτερη εκτελείται. Τα αναλυτικά logs του συγκεκριμένου run δεν είναι ακόμη διαθέσιμα· δεν αποδίδεται αιτία στο pending-battle failure.
+
+
+### BUG-22 CI update — run #49739429968
+- Syntax/structure PASS, unit/regression FAIL (13 assertions), browser smoke FAIL, pending-battle browser regression FAIL, 3/3 full campaign UI routes PASS.
+- Pending-battle log confirms pointer hit-test interception on `.zt-first-visit-close` by root `html`; test helper updated to keyboard `Enter` activation. Awaiting a new CI run.
