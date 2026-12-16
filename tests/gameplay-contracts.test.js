@@ -1368,7 +1368,10 @@ test('cloud travel restore rejects malformed route, encounter, history and recov
  assert.match(state,/route: \(travel\.route && typeof travel\.route === "object" && !Array\.isArray\(travel\.route\)/);
  assert.match(state,/travel\.route\.from !== travel\.route\.to/);
  assert.match(state,/\["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"\]\.includes\(travel\.pendingEncounter\.id\)/);
- assert.match(state,/encounterHistory: Array\.isArray\(travel\.encounterHistory\) \? travel\.encounterHistory\.filter\(x=>typeof x==="string"&&x\.trim\(\)\)/);
+  assert.match(state,/encounterHistory: Array\.isArray\(travel\.encounterHistory\) \? travel\.encounterHistory\.map\(entry=>/);
+  assert.match(state,/if\(typeof entry==="string"&&entry\.trim\(\)\)return entry\.trim\(\)\.slice\(0,120\)/);
+  assert.match(state,/if\(!entry\|\|typeof entry!=="object"\|\|Array\.isArray\(entry\)\)return null/);
+  assert.match(state,/const result=\["win","loss","retreat"\]\.includes\(entry\.result\)\?entry\.result:"unknown"/);
  assert.match(state,/!Array\.isArray\(travel\.recovery\)/);
  assert.match(state,/!Array\.isArray\(travel\.npcSideQuest\)/);
 });
