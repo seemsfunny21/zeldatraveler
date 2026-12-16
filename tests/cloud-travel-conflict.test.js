@@ -14,7 +14,7 @@ test('cloud version conflicts preserve a newer local travel snapshot and its sto
 
 test('an in-flight cloud conflict observes a local travel update made before the 409 response', async () => {
   const source = fs.readFileSync('js/core/game-state.js', 'utf8');
-  const match = source.match(/function getZeldaConflictLocalVersionState\\(localBelongsToPlayer\\) \\{[\\s\\S]*?\\n  \\}/);
+  const match = source.match(/function getZeldaConflictLocalVersionState\(localBelongsToPlayer\) \{[\s\S]*?\n  \}/);
   assert.ok(match, 'the production conflict-version helper must exist');
   const values = new Map([
     ['zeldaTravelerLocalUpdatedAtV1', '50'],
@@ -24,7 +24,7 @@ test('an in-flight cloud conflict observes a local travel update made before the
   const context = {
     localStorage: { getItem: key => values.has(key) ? values.get(key) : null }
   };
-  vm.runInNewContext(match[0] + '\\nthis.readConflictVersion = getZeldaConflictLocalVersionState;', context);
+  vm.runInNewContext(match[0] + '\nthis.readConflictVersion = getZeldaConflictLocalVersionState;', context);
 
   let rejectRequest;
   const inFlightSave = new Promise((resolve, reject) => { rejectRequest = reject; });
