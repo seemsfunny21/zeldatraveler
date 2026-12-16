@@ -56,8 +56,10 @@
   function getZeldaDeviceCloudToken(){return zeldaNativeDeviceToken;}
   window.getZeldaDeviceCloudToken=getZeldaDeviceCloudToken;
   function getZeldaPlayerToken(){
-    return localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)||
-      sessionStorage.getItem(ZELDA_SESSION_TOKEN_KEY)||zeldaNativePlayerToken||"";
+    // In the Activity APK, the Keystore-backed session is authoritative.
+    // Browser storage remains the fallback for Chrome and older APK builds.
+    return zeldaNativePlayerToken||localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)||
+      sessionStorage.getItem(ZELDA_SESSION_TOKEN_KEY)||"";
   }
   function persistZeldaPlayerTokenInNative(token){
     const bridge=window.ZeldaNative;
