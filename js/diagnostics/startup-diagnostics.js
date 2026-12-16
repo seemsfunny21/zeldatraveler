@@ -327,22 +327,34 @@
     const status = document.getElementById("ztDiagnosticsStatus");
     if (status) status.textContent = message;
   }
+  function bindExportButton(button, statusTarget) {
+    if (!button || button.dataset.bound) return;
+    button.dataset.bound = "1";
+    button.addEventListener("click", async event => {
+      event.stopPropagation();
+      button.disabled = true;
+      if (statusTarget) statusTarget.textContent = "Συλλογή καταγραφών και δημιουργία ZIP…";
+      try {
+        const filename = await exportZip();
+        if (statusTarget) statusTarget.textContent = "Δημιουργήθηκε το " + filename + ". Αν δεν ξεκίνησε η λήψη, έλεγξε τις λήψεις του Chrome.";
+      } catch (error) {
+        if (statusTarget) statusTarget.textContent = "Δεν δημιουργήθηκε το ZIP: " + String(error && error.message || error);
+      } finally { button.disabled = false; updateCount(); }
+    });
+  }
   function bindUI() {
-    const button = document.getElementById("ztDiagnosticsDownloadBtn");
-    if (button && !button.dataset.bound) {
-      button.dataset.bound = "1";
-      button.addEventListener("click", async () => {
-        button.disabled = true;
-        setStatus("Συλλογή καταγραφών και δημιουργία ZIP…");
-        try {
-          const filename = await exportZip();
-          setStatus("Δημιουργήθηκε το " + filename + ". Αν δεν ξεκίνησε η λήψη, έλεγξε τις λήψεις του Chrome.");
-        } catch (error) {
-          setStatus("Δεν δημιουργήθηκε το ZIP: " + String(error && error.message || error));
-        } finally { button.disabled = false; updateCount(); }
-      });
+    bindExportButton(document.getElementById("ztDiagnosticsDownloadBtn"), document.getElementById("ztDiagnosticsStatus"));
+    let floating = document.getElementById("ztDiagnosticsEmergencyDownload");
+    if (!floating) {
+      floating = document.createElement("button");
+      floating.type = "button";
+      floating.id = "ztDiagnosticsEmergencyDownload";
+      floating.textContent = "LOG ZIP";
+      floating.setAttribute("aria-label", "Άμεση λήψη διαγνωστικών ZIP");
+      floating.style.cssText = "position:fixed;right:8px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:2147483647;min-height:42px;padding:8px 12px;border:2px solid #d9b45e;border-radius:12px;background:#211a12;color:#ffe6a5;font:700 12px system-ui,sans-serif;box-shadow:0 3px 14px rgba(0,0,0,.65);touch-action:manipulation;pointer-events:auto;";
+      document.body.appendChild(floating);
     }
-    const dialog = document.getElementById("ztSettingsDiagnosticsDialog");
+    bindExportButton(floating, null);
     updateCount();
   }
 
