@@ -1284,7 +1284,7 @@ test('boss defeat events use the canonical derived-event namespace',()=>{
 test('cloud restore preserves every canonical travel destination',()=>{
  const state=read('js/core/game-state.js');
  const travel=json('data/runtime/travel_encounters_v1.json');
- const match=state.match(/const allowedTravelLocations = (\\[[^\\]]+\\])/);
+ const match=state.match(/const allowedTravelLocations = (\[[^\]]+\])/);
  assert.ok(match,'cloud restore travel allowlist exists');
  const allowed=JSON.parse(match[1]);
  for(const location of travel.world_locations)assert.ok(allowed.includes(location),location+' missing from cloud travel allowlist');
