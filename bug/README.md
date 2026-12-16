@@ -49,6 +49,7 @@
 - [BUG-36 — missing login and remember-device dialog markup](./BUG-36.md)
 - [BUG-37 — stale service-worker cache can hide merged fixes](./BUG-37.md)
 - [BUG-38 — login dialog leaves Settings account dialog open](./BUG-38.md)
+- [BUG-39 — Activity WebView account handoff / Chronicle landing](./BUG-39.md)
 
 ## Κανόνας κατάστασης
 
