@@ -21,3 +21,8 @@
 - **Αλλαγή στο PR:** ενημερώθηκε το test setup ώστε να ελέγχει την πραγματική signed-out ροή (welcome/first-visit dismissal, Ρυθμίσεις, άνοιγμα Account tile, διαθέσιμα Login/Register και dismissible dialog). Προστέθηκε επίσης αναμονή `ZeldaWorldTravel.isReady()` πριν από το browser smoke, για να μην ξεκινά ο έλεγχος πριν φορτωθεί το travel config. Καμία αλλαγή production/UI.
 - **Επόμενο βήμα:** νέο CI για να φτάσει το browser smoke στην πραγματική δοκιμή του pin. Η ρίζα του pin παραμένει ΑΝΕΠΙΒΕΒΑΙΩΤΗ.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ.
+
+
+- **CI run #49765938245 — targeted browser result:** syntax/structure PASS. Unit/regression FAIL on 13 pre-existing independent assertions. **Browser gameplay smoke PASS**, including the Light World route arrival, Dark World transition and the real `Death Mountain` pin click opening `#mapTravelConfirmation`. This verifies the reported map-pin behavior on this branch without any production code/UI change.
+- **Root-cause clarification:** the earlier apparent pin failure was downstream of an invalid test precondition: fixed route-step assumptions and an obsolete blocking-login expectation prevented the smoke test from reaching the same valid map state. After correcting the test setup and route-step baseline, the pin interaction passes.
+- **Status:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ (browser regression / test contract). No production pin fix was necessary. The overall PR remains open pending full workflow and unrelated suite failures; pending-battle regression is tracked separately in BUG-28.
