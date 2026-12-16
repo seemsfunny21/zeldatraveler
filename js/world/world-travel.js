@@ -4,6 +4,13 @@
  const destinationList=document.getElementById("worldTravelDestinations");
  const ids=["worldTravelDestination","worldTravelStart","worldTravelDescription","worldTravelProgress","travelEncounterCard","travelEncounterTitle","travelEncounterImage","travelEncounterText","travelEncounterResult","travelEncounterActions","travelEncounterContinueBtn","travelFightBtn","travelBoomerangBtn","travelBombBtn","travelArrowBtn","travelBeeBtn","travelGoldenBeeBtn","travelMagicBtn","travelFairyBtn","travelRetreatBtn"];
  const el=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
+ // The encounter dialog must not remain inside the Map tab: that tab is hidden
+ // when the signed-out/auth flow routes the player to Settings after reload.
+ // Moving the native dialog to body keeps a restored pending battle visible
+ // and interactive regardless of which navigation tab is active.
+ if(el.travelEncounterCard&&el.travelEncounterCard.parentElement!==document.body){
+  document.body.appendChild(el.travelEncounterCard);
+ }
  let config=null;
  let busy=false;
  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
