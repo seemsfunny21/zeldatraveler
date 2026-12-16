@@ -703,9 +703,9 @@
       // Move the viewport back to the beginning as well as resetting game state.
       window.scrollTo({ top: 0, behavior: "smooth" });
 
+      window.ZeldaSideQuestReminders?.reset?.();
       const saved = await saveZeldaCloudStateNow();
       if (!saved) throw new Error("Η αποθήκευση της επαναφοράς δεν επιβεβαιώθηκε. Η προηγούμενη πρόοδος θα επανέλθει τοπικά.");
-      window.ZeldaSideQuestReminders?.reset?.();
       status.dataset.error = "";
       status.textContent = "Η πρόοδος μηδενίστηκε και αποθηκεύτηκε στο cloud. Ο λογαριασμός και το ιστορικό βημάτων παραμένουν ανέπαφα.";
     } catch (error) {
