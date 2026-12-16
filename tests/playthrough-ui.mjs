@@ -296,7 +296,11 @@ try {
       const choices = page.locator('#tab-chronicle #storyChoicesPanel .story-choice-btn:not(:disabled)');
       const selectedChoice = choices.nth(idx);
       await selectedChoice.scrollIntoViewIfNeeded();
-      const expectedChoiceText = (await selectedChoice.innerText()).trim();
+      const expectedChoiceText = await selectedChoice.locator('span:nth-child(2)').evaluate(el => {
+        const label = el.cloneNode(true);
+        label.querySelectorAll('small').forEach(node => node.remove());
+        return label.textContent.trim();
+      });
       await selectedChoice.dispatchEvent('click');
       const confirmation = page.locator('#storyChoiceConfirmOverlay');
       await confirmation.waitFor({ state: 'visible', timeout: 5000 });
