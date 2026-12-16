@@ -69,3 +69,6 @@
 
 
 - **BUG-27 follow-up:** browser smoke used a fixed 2,000 steps although route cost is configurable. Updated test to use `route.required` and both baselines; no production change. New CI pending.
+
+
+- **BUG-27 CI #49760176366:** και οι 3 campaign UI διαδρομές πέρασαν. Το browser smoke σταμάτησε πριν από το Death Mountain pin λόγω παρωχημένης απαίτησης για blocking login gate· το pending-battle test έδειξε το γνωστό hidden-`#tab-map` dialog (BUG-28). Ενημερώθηκε το test setup στο PR #239 για την πραγματική intro → Settings → dismissible Account flow και για αναμονή `ZeldaWorldTravel.isReady()`. Δεν έγινε production αλλαγή. Νέο CI εκκρεμεί· η αιτία του pin δεν έχει ακόμη ελεγχθεί.
