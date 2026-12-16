@@ -2,7 +2,7 @@
 
 **Τελευταία ενημέρωση:** 16/12/2026  
 **Κλάδος αναφοράς:** `main`  
-**Τρέχον code head:** `9701d59633da547339ab7285322b9055a927fbef`  
+**Τρέχον code head:** `94558991455c4f37c8f44de284c7fb0c3b22967c`  
 **Σκοπός:** Μία πηγή αλήθειας για διορθώσεις, merges, tests, deployments και ανοικτά θέματα. Πριν από κάθε νέα εργασία ελέγχεται πρώτα αυτό το αρχείο και το αντίστοιχο BUG-ID.
 
 ## 1. Αμετάβλητοι κανόνες εργασίας
@@ -43,9 +43,10 @@
 | BUG-36 / PR #260 | Missing login/remember-device dialog markup | `5e7f7dc856f153802fd8e970a78650389947d70f` | 322/322 tests + browser smoke + battle persistence PASS |
 | BUG-32 / PR #261 | First cloud-save conflict ownership race | `9701d59633da547339ab7285322b9055a927fbef` | Run [49880683994](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49880683994): 323/323 tests + browser smoke + battle persistence PASS |
 
-### Μοναδική ενεργή εκκρεμότητα που χειριζόμαστε τώρα
+### Τρέχουσα κατάσταση
 
-- **BUG-33 / PR #262 — Android Chrome taps/scroll blocked by invisible daily reward modal backdrop.** Η διάγνωση βρήκε native `dailyRewardDialog` που άνοιγε ενώ `body.zt-loading` έκρυβε το app shell. Το 0×0 dialog άφηνε το native `::backdrop` στο top layer, το οποίο παρεμβαλλόταν στα taps/scroll. Το PR #262 καθυστερεί το modal μέχρι το `ztStartupReady` event και προσθέτει regression test. **CI run [49881090680](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881090680) είναι σε εξέλιξη**· δεν έχει γίνει merge ακόμη. Μετά το CI απαιτείται Pages deployment και δοκιμή σε κανονικό Android Chrome.
+- **BUG-33 / PR #262 — Android Chrome taps/scroll blocked by invisible daily reward modal backdrop:** FIXED / MERGED. Merge commit `94558991455c4f37c8f44de284c7fb0c3b22967c`. CI run [49881090680](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881090680) passed: 325/325 tests, browser smoke and pending-battle persistence. **Remaining:** successful Pages deployment and real-device verification on normal Android Chrome.
+- Δεν υπάρχει άλλο ενεργό bug PR από την απογραφή της 16/12. Η τελική δοκιμή στη συσκευή παραμένει ανοικτή και δεν πρέπει να χαρακτηριστεί επιτυχής πριν επιβεβαιωθεί από τον χρήστη.
 
 ### Κλειστά ως superseded — όχι ενεργά bugs/PRs
 
