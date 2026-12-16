@@ -123,6 +123,7 @@ test('index.html uses one cache-busting version and keeps the 17-script load ord
     './js/world/world-map-nodes.js',
     './js/account/register-wizard.js',
     './js/account/account-dialogs.js',
+    './js/account/travelers.js',
     './js/inventory/item-details.js',
     './js/features/sidequest-reminders.js',
     './js/interface/style-preview.js'
