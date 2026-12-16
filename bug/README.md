@@ -5,11 +5,11 @@
 ## Τρέχουσα βάση ελέγχου
 
 - **Branch:** `main`
-- **Τελευταίο merge εφαρμογής:** `94558991455c4f37c8f44de284c7fb0c3b22967c` (BUG-33 / PR #262).
-- **Integrated validation:** [GitHub Actions run #49881090680](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881090680)
+- **Τελευταίο merge εφαρμογής:** `f861723ff4a775e8a7c64ddb11aeabb1bf168c55` (BUG-37 / PR #263, cache version `20261216-mobilefix2`).
+- **Integrated validation:** [GitHub Actions run #49881945212](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881945212)
 - **Αποτέλεσμα:** PASS — 325/325 unit/regression tests, browser gameplay smoke και pending-battle persistence. Οι full campaign δοκιμές παραμένουν χειροκίνητες.
-- **Deployment:** ελέγχεται στο τρέχον Pages deployment run· το merge δεν θεωρείται deployed μέχρι να ολοκληρωθεί επιτυχώς.
-- Τα αυτοματοποιημένα PASS δεν αποτελούν απόδειξη δοκιμής σε πραγματική Android συσκευή. Το BUG-33 παραμένει σε αναμονή επιβεβαίωσης taps/scroll στο κανονικό Chrome.
+- **Deployment:** pending για το νέο cache version. Το merge δεν θεωρείται deployed μέχρι να ολοκληρωθεί επιτυχώς.
+- Μετά το deployment απομένει μόνο η επιβεβαίωση taps/scroll σε πραγματικό Android Chrome.
 
 ## Ατομικές καταγραφές
 
