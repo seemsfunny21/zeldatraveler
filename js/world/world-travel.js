@@ -30,7 +30,6 @@
   if(questIndex>=0&&typeof isZeldaChapterUnlocked==="function")return isZeldaChapterUnlocked(questIndex);
   return currentChapter()>=required||(required>1&&typeof completedChapters!=="undefined"&&completedChapters.has(required-1));
  }
- }
  const escapeText=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  function renderDestinationChoices(location,route,pending){
   if(!destinationList||!el.worldTravelDestination)return;
