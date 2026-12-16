@@ -1,6 +1,6 @@
 # BUG-29 — Preserve newer travel progress during cloud save conflicts
 
-**Status:** Integrated into `main`; regression confirmed by integration CI and under re-run on the post-merge commit.  
+**Status:** Integrated into `main`; the post-merge browser smoke passed on CI attempt 2. A remaining in-flight timestamp race is tracked separately in [BUG-31 / PR #246](https://github.com/seemsfunny21/zeldatraveler/pull/246).  
 **Detected:** 16/12/2026  
 **Affected area:** Account cloud synchronization / world travel.
 
@@ -24,9 +24,10 @@ In `saveZeldaCloudStateNow()`, an HTTP 409 conflict could restore the latest rem
 
 - Added `tests/cloud-travel-conflict.test.js`.
 - Integration validation run [#49795084822](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49795084822) passed, including browser gameplay smoke and pending battle persistence.
-- Post-merge validation run [#49802696903](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49802696903), attempt 1, passed unit/regression, pending battle persistence and all three full campaign playthroughs, but reproduced the Hyrule Castle arrival assertion in browser smoke.
-- Attempt 2 of the failed browser job has been requested; its result must be checked before this regression is marked fully closed.
+- Post-merge validation run [#49802696903](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49802696903), attempt 1, reproduced the Hyrule Castle arrival assertion.
+- Attempt 2 of the same post-merge run passed all 11 validation stages, including the Hyrule Castle browser smoke, pending battle persistence and all three full campaign playthroughs.
+- A narrower race in which local progress changes while a cloud save request is still in flight was then identified and recorded as BUG-31. That follow-up must pass its own full CI before cloud conflict recovery is considered fully closed.
 
 ## Follow-up
 
-Do not treat the successful integration run alone as proof that the post-merge browser race is permanently resolved. Confirm the rerun and, if it reproduces, fix the underlying state race rather than weakening the assertion.
+Do not treat BUG-29 as fully closed until BUG-31 is merged and its full validation passes.
