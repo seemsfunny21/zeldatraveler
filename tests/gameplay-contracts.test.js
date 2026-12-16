@@ -742,7 +742,7 @@ test('Silver Arrows remain optional until Ganon while Red Mail is gated by Ganon
  assert.match(section,/Κόκκινο Χιτώνα/);
  assert.match(section,/Ο χάρτης επιβεβαίωνε ότι απαιτούσε το Μεγάλο Κλειδί του πύργου/i);
  assert.match(bookSection(book,'14.4'),/Μεγάλο Κλειδί[\s\S]*Κόκκινος Χιτώνας/);
- assert.match(bookSection(book,'14.4'),/Αν είχε αποκτήσει το Χρυσό Σπαθί, το κράτησε στη θέση του Master Sword/);
+ assert.match(bookSection(book,'14.4'),/Αν είχε αποκτήσει το Χρυσό Σπαθί, θα το χρησιμοποιούσε αντί του Master Sword/);
  const battle=json('data/runtime/battle_system_v1.json');
  const ganon=battle.bosses.find(x=>x.id==='ganon');
  assert.ok(ganon.helpful_items.some(x=>x.id==='silver_arrows'&&x.required===true));
