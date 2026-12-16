@@ -185,9 +185,23 @@
     const marker = [element.id, typeof element.className === "string" ? element.className : "", element.getAttribute("role") || ""].join(" ");
     return /overlay|modal|popup|dialog|wizard|confirm|welcome|reminder/i.test(marker) || element.tagName === "DIALOG";
   }
+  function isPotentialTouchBlocker(element) {
+    if (!(element instanceof Element)) return false;
+    if (isOverlay(element)) return true;
+    const style = getComputedStyle(element);
+    if (style.display === "none" || style.visibility === "hidden" || style.pointerEvents === "none") return false;
+    const rect = element.getBoundingClientRect();
+    const highLayer = Number.parseInt(style.zIndex, 10) >= 100;
+    const coversScreen = rect.width >= innerWidth * 0.8 && rect.height >= innerHeight * 0.8;
+    return (style.position === "fixed" || style.position === "absolute") && (highLayer || coversScreen);
+  }
   function overlaySnapshot() {
-    const nodes = [...document.querySelectorAll("dialog, [role='dialog'], [class*='overlay'], [id*='Overlay'], [class*='popup'], [class*='modal'], [class*='wizard']")];
-    return nodes.slice(0, 120).map(el => describeElement(el));
+    const nodes = new Set(document.querySelectorAll("dialog, [role='dialog'], [class*='overlay'], [id*='Overlay'], [class*='popup'], [class*='modal'], [class*='wizard']"));
+    const all = document.body ? document.body.querySelectorAll("*") : [];
+    for (let i = 0; i < all.length && i < 2500 && nodes.size < 160; i++) {
+      if (isPotentialTouchBlocker(all[i])) nodes.add(all[i]);
+    }
+    return [...nodes].slice(0, 160).map(el => describeElement(el));
   }
   if (window.MutationObserver && document.documentElement) {
     const observer = new MutationObserver(records => {
@@ -204,7 +218,7 @@
               record("dom:overlay-node", { action, element: describeElement(node) });
             }
           });
-        } else if (el && (isOverlay(el) || el.id || el.hasAttribute("hidden") || el.hasAttribute("open"))) {
+        } else if (el && (isPotentialTouchBlocker(el) || el.id || el.hasAttribute("hidden") || el.hasAttribute("open"))) {
           record("dom:attribute-change", {
             attribute: change.attributeName,
             element: describeElement(el),
