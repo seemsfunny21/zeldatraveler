@@ -11,3 +11,6 @@
 
 
 - **Αναλυτικά CI run #49739444027 (16/12/2026):** syntax/structure **PASS**, unit/regression **FAIL (12 assertions)**, browser smoke **FAIL**, pending-battle persistence **FAIL**, και οι 3 campaign routes **PASS**. Το browser smoke έφτασε μέχρι την assertion για το DOM parent του account dialog και απέτυχε επειδή το test απαιτούσε `document.body`, ενώ το πραγματικό markup τοποθετεί το `#ztSettingsAccountDialog` μέσα στο `#tab-settings` (επιβεβαιώθηκε από `index.html`). **Νέα αλλαγή:** η assertion ελέγχει πλέον τον πραγματικό γονέα `#tab-settings`, χωρίς production αλλαγή. Το pending-battle test στο συγκεκριμένο branch εξακολουθεί να έχει το παλαιότερο pointer-click flow για το welcome/first-visit guide· αυτό είναι ξεχωριστή εκκρεμότητα που παρακολουθείται στο BUG-22. Νέο CI απαιτείται για επαλήθευση.
+
+
+- **Συμπληρωματική διόρθωση test harness:** το pending-battle browser test εξακολουθούσε να πατά το welcome checkbox και το first-visit close με pointer click, παρότι τα logs του run #49739444027 είχαν δείξει interception από το root `html`. Ενοποιήθηκε με helper που κλείνει το welcome με Escape και ενεργοποιεί το κουμπί ξενάγησης με `Enter`. Η αλλαγή είναι μόνο στο test· αναμένει νέο CI. Το run #49746703941 εκτελέστηκε με την προηγούμενη έκδοση του helper και δεν επαληθεύει αυτή τη νέα αλλαγή.
