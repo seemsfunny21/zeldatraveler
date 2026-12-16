@@ -14,3 +14,8 @@
 - **CI run #49756896215 diagnosis:** το test καθάριζε όλο το localStorage και μαζί τη ρύθμιση απόρριψης του first-visit welcome/guide. Μετά το reload το welcome overlay εμφανιζόταν ξανά πάνω από την εκκρεμή μάχη και εμπόδιζε το click στο checkbox (pointer interception από το native battle dialog). Αυτό είναι πρόβλημα αλληλεπίδρασης των δύο overlays στο test setup, όχι απόδειξη αποτυχίας του cloud restore.
 - **Test-only διόρθωση:** αποθηκεύονται οι preference keys που αλλάζουν από τις πραγματικές ενέργειες απόρριψης του welcome/guide και επαναφέρονται μετά το simulated localStorage clear. Τα δεδομένα παιχνιδιού/μάχης συνεχίζουν να καθαρίζονται ώστε να ελεγχθεί το cloud restore.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται νέο CI για το visibility/geometry και το attack lifecycle.
+
+
+- **Στοχευμένη επαλήθευση:** PASS — CI run #49759844415, βήμα `Run pending battle persistence browser regression` ολοκληρώθηκε με success μετά τη διατήρηση των first-visit preference keys. Το νέο test επιβεβαιώνει το cloud restore, ορατή γεωμετρία του dialog/κουμπιού επίθεσης και την ολοκλήρωση της μάχης.
+- **Υπόλοιπο CI:** το unit suite και το browser gameplay smoke εξακολουθούν να αποτυγχάνουν σε ανεξάρτητες παλιές assertions/διαδρομές· οι 3 πλήρεις campaign UI routes δεν είχαν ολοκληρωθεί κατά τον έλεγχο.
+- **Κατάσταση:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ για το pending-battle persistence regression. Δεν πιστοποιείται ακόμη το συνολικό build ή η πραγματική συσκευή Android.
