@@ -88,7 +88,7 @@ test('settings controls use equal two-column geometry for symmetry', () => {
   const start = html.indexOf('id="tab-settings"');
   const end = html.indexOf('</main>', start);
   const settings = html.slice(start, end);
-  assert.equal((settings.match(/class="zt-settings-tile"/g) || []).length, 6);
+  assert.equal((settings.match(/class="zt-settings-tile"/g) || []).length, 7);
   assert.match(settings, /reader-choice-buttons two/);
   assert.match(css, /#tab-settings section\.zt-settings-grid\{display:flex!important;flex-direction:column!important/);
   assert.match(css, /\.zt-difficulty-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
