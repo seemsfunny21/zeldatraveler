@@ -27,3 +27,8 @@ test('signed-out player sees the account tile and cannot start guest gameplay', 
   assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
   assert.match(account, /Δεν ξεκινά το παιχνίδι χωρίς επιβεβαιωμένο συγχρονισμό/);
 });
+
+test("remembered account token suppresses the first-visit welcome reminder before cloud validation", () => {
+  const intro = fs.readFileSync("js/inventory/quests-inventory.js", "utf8");
+  assert.match(intro, /if\(getZeldaPlayerToken\(\)\|\|isZeldaLoggedIn\(\)\|\|localStorage\.getItem\("zeldaTravelerWelcomeDismissed"\)\)/);
+});
