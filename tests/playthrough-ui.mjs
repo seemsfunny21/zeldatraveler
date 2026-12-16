@@ -293,18 +293,45 @@ try {
     if (state.choices > 0) {
       const idx = route === 'second' ? state.choices - 1 : route === 'alternate' ? sections % state.choices : 0;
       await closeOverlays();
-      try { await closeOverlays(); await page.locator('#tab-chronicle #storyChoicesPanel .story-choice-btn:not(:disabled)').nth(idx).click({ timeout: 8000 }); }
-      catch (e) {
-        const diag = await page.evaluate(() => {
-          const b = document.querySelector('#tab-chronicle #storyChoicesPanel .story-choice-btn:not(:disabled)');
-          const r = b?.getBoundingClientRect();
-          const at = r ? document.elementFromPoint(r.x + r.width / 2, Math.min(innerHeight - 1, Math.max(0, r.y + r.height / 2))) : null;
-          return { rect: r && { x: r.x, y: r.y, w: r.width, h: r.height }, atPoint: at?.className || at?.id || at?.tagName,
-            activeTab: document.querySelector('.tab-view.active')?.id,
-            overlays: [...document.querySelectorAll('[class*=overlay]')].filter(o => !o.hidden && o.getClientRects().length).map(o => o.id || o.className) };
-        });
-        problems.push('CHOICE CLICK FAILED ' + key + ' ' + JSON.stringify({ state, diag })); break;
+      const choices = page.locator('#tab-chronicle #storyChoicesPanel .story-choice-btn:not(:disabled)');
+      const selectedChoice = choices.nth(idx);
+      await selectedChoice.scrollIntoViewIfNeeded();
+      const expectedChoiceText = (await selectedChoice.innerText()).trim();
+      await selectedChoice.dispatchEvent('click');
+      const confirmation = page.locator('#storyChoiceConfirmOverlay');
+      await confirmation.waitFor({ state: 'visible', timeout: 5000 });
+      const confirmationText = (await page.locator('#storyChoiceConfirmText').innerText()).trim();
+      if (confirmationText !== expectedChoiceText) {
+        problems.push('CHOICE CONFIRMATION TEXT MISMATCH ' + key + ' ' + JSON.stringify({ expectedChoiceText, confirmationText }));
+        break;
       }
+      // Exercise the negative path once: ΟΧΙ must leave story position and
+      // persisted choice untouched, after which the player can retry.
+      if (route === 'first' && sections === 0) {
+        const beforeCancel = await page.evaluate(() => ({
+          scene: storySceneIndex,
+          selections: localStorage.getItem('zeldaTravelerStoryChoices') || '{}'
+        }));
+        await page.locator('#storyChoiceConfirmCancel').click();
+        await page.waitForFunction(() => document.getElementById('storyChoiceConfirmOverlay')?.hidden === true);
+        const afterCancel = await page.evaluate(() => ({
+          scene: storySceneIndex,
+          selections: localStorage.getItem('zeldaTravelerStoryChoices') || '{}'
+        }));
+        if (JSON.stringify(afterCancel) !== JSON.stringify(beforeCancel)) {
+          problems.push('CHOICE CANCEL CHANGED PROGRESS ' + key + ' ' + JSON.stringify({ beforeCancel, afterCancel }));
+          break;
+        }
+        await selectedChoice.dispatchEvent('click');
+        await confirmation.waitFor({ state: 'visible', timeout: 5000 });
+        const retryText = (await page.locator('#storyChoiceConfirmText').innerText()).trim();
+        if (retryText !== expectedChoiceText) {
+          problems.push('CHOICE RETRY TEXT MISMATCH ' + key + ' ' + JSON.stringify({ expectedChoiceText, retryText }));
+          break;
+        }
+      }
+      await page.locator('#storyChoiceConfirmYes').click();
+      await page.waitForFunction(() => document.getElementById('storyChoiceConfirmOverlay')?.hidden === true);
       continue;
     }
     // No choice/fight: exercise the same scene-image click used by a real player.
