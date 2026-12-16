@@ -63,3 +63,6 @@
 - **Τρέχουσα εργασία:** προστέθηκαν test diagnostics για pin/card enabled state και dialog state μετά το click. Δεν άλλαξε production code ή UI.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται CI για να επιβεβαιωθεί η ρίζα πριν από production fix.
 - **Αναλυτικά:** [BUG-27.md](./BUG-27.md).
+
+
+- **BUG-27 follow-up:** run #49754761811 failed at the prerequisite Light World route before reaching the Death Mountain diagnostics. Added the independent world-travel readiness wait in this branch; pin root cause remains unconfirmed.
