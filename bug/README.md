@@ -1,5 +1,7 @@
 # Zelda Traveler — Bug register
 
+> **Κατάλογος διορθωμένων:** [FIXED_AND_MERGED.md](./FIXED_AND_MERGED.md) — περιλαμβάνει μόνο bugs/διορθώσεις που έχουν επιβεβαιωμένα ενσωματωθεί στο `main`. Τα υπόλοιπα παρακάτω παραμένουν υπό έλεγχο μέχρι να επανεκτιμηθούν με βάση το τρέχον `main` και τα νεότερα CI αποτελέσματα.
+
 **Καταγραφή:** 16/12/2026  
 **Βάση ελέγχου:** GitHub Actions run [#49722660534](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49722660534)  
 **Commit που ελέγχθηκε:** `96e57b27403eecd864b15251b94ffb62f74fd4d7`
