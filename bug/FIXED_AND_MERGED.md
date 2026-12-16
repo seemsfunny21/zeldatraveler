@@ -41,3 +41,15 @@
 
 ---
 *Το αρχείο είναι μητρώο επιβεβαιωμένων merges, όχι δήλωση ότι ολόκληρο το project έχει ολοκληρωθεί ή ότι δεν απομένουν bugs.*
+
+## 5. Νεότερα merges — 16/12/2026
+
+| Αναφορά | Θέμα | Merge commit | Επαλήθευση |
+|---|---|---|---|
+| PR #256 | Story canon και ευθυγράμμιση 13 baseline regression assertions | `3f78c6d95939f75b6ef7bb742a5250b7ce396a9d` | 320/320 tests, browser smoke και battle persistence PASS |
+| BUG-34 / PR #258 | Πλήρης ZIP central-directory header | `2bfcd5868991ef9bbe0dbbe4812c1c350fa1b391` | 321/321 tests, browser smoke και battle persistence PASS |
+| BUG-35 / PR #259 | Ρητό Continue στο guest welcome overlay | `189741f3500f69afdba60ddd02a55a94d1e559a8` | 321/321 tests, browser smoke και battle persistence PASS |
+| BUG-36 / PR #260 | Επαναφορά login και remember-device markup | `5e7f7dc856f153802fd8e970a78650389947d70f` | 322/322 tests, browser smoke και battle persistence PASS |
+| BUG-32 / PR #261 | Πρώτο cloud-save conflict: αποδοχή account-scoped snapshot ως απόδειξη ιδιοκτησίας | `9701d59633da547339ab7285322b9055a927fbef` | Run [49880683994](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49880683994): 323/323 tests, browser smoke και battle persistence PASS |
+
+Τα PR #251, #254, #255 και #257 έκλεισαν ως superseded από νεότερα branches. Δεν είναι ενεργές εκκρεμότητες. Το PR #262 είναι η τρέχουσα ενιαία εργασία για το mobile input blocker και δεν καταχωρίζεται ως merged πριν περάσει CI.
