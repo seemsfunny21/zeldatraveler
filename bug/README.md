@@ -73,3 +73,9 @@
 
 ### BUG-26 pending-battle test harness
 - Το pending-battle test είχε ακόμη παλιές pointer ενέργειες για welcome/first-visit overlays. Προστέθηκε helper Escape + keyboard Enter, χωρίς force-click και χωρίς production αλλαγή. Νέο CI απαιτείται.
+
+
+### Latest BUG-22 / BUG-26 findings (CI #49747019960)
+- The pending-battle browser test no longer fails at the first-visit overlay. It reaches the restored encounter, but the attack button exists and is not visible after cloud restore. A geometry/computed-style diagnostic was added to PR #238; awaiting results.
+- Browser smoke's Light World arrival assertion failed because the test called `updateFromRows` after checking only that the API object existed. It now waits for async travel config readiness (`isReady()`) after reload before applying the 2,000-step test row. Awaiting CI.
+- Full campaign routes all passed in #49747019960; unit suite still has 12 unrelated/stale assertions.
