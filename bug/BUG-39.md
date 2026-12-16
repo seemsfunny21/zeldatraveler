@@ -1,44 +1,52 @@
-# BUG-39 — Activity APK Zelda pairing, account persistence and landing
+# BUG-39 — Activity APK does not retain the remembered Zelda player session
 
-**Status:** IMPLEMENTED ON FIX BRANCH — AUTOMATED VALIDATION PENDING — ANDROID DEVICE VERIFICATION REQUIRED  
+**Status:** IMPLEMENTED IN TWO FIX BRANCHES — CI PENDING — ANDROID DEVICE VERIFICATION REQUIRED  
 **Reported:** 16/12/2026
 
-## Confirmed root cause
+## Confirmed architecture
 
-The Zelda web app creates a one-time pairing code through the existing zelda-account endpoint and opens:
+The stable Activity APK is built from the canonical Android repository seemsfunny21/activity (not the Android mirror under seemsfunny21/applications).
 
-seemsfunnyactivity://zelda-connect?code=...
+The APK already had:
+- the seemsfunnyactivity://zelda-connect deep link;
+- a one-time Zelda pairing exchange through zelda-account / exchangeZeldaDevicePairCode;
+- a separate encrypted Zelda device token;
+- an origin-scoped WebView bridge that exposed only that device token;
+- manual and scheduled Health Connect step sync to connected destinations.
 
-The Android APK did not register the zelda-connect URI host. Its only connect handler exchanged codes with member-accounts using the Voltes action exchangeActivityPairCode, which is a different account/session system. The Zelda backend already implements exchangeZeldaDevicePairCode and returns a dedicated zeldaDeviceToken; the APK was simply not calling it.
+The missing piece was the Zelda PLAYER SESSION token. The Zelda web app stored it only in its WebView localStorage (remember-device = YES) or sessionStorage (NO). The native APK had no separate encrypted player-session copy to restore if the WebView storage context was unavailable or recreated.
 
-The APK is a native Kotlin application, not a Zelda WebView. Therefore Chrome localStorage/sessionStorage cannot be assumed to be shared with it. Zelda player tokens and the APK's Voltes member token must remain separate credentials.
+## Changes implemented
 
-## Changes on this branch
+### Zelda Traveler — PR #266
+- Startup waits for the native token bridge and uses the returned player token as a fallback after WebView local/session storage.
+- The explicit “ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ” choice saves the player token through the native bridge.
+- The explicit “ΟΧΙ, ΜΟΝΟ ΓΙΑ ΑΥΤΗ ΤΗ ΦΟΡΑ” choice clears any native persistent player token and retains session-only behaviour.
+- Logout / 401 clears only the player-session token in WebView and native secure storage; the paired Zelda device token remains separate.
+- Temporary cloud initialization errors no longer falsely render the account as signed out or erase a valid token.
+- Successful manual login returns to Χρονικό.
+- Saved player names are available in the login input.
+- Failed cloud reset restores the pre-reset snapshot.
+- Zelda logout Bearer parsing is corrected.
+- New regression tests cover native restore/save/clear, transient outages, manual login, autocomplete and reset rollback.
 
-- Android manifest registers the exact seemsfunnyactivity://zelda-connect deep link.
-- APK exchanges the one-time code with zelda-account / exchangeZeldaDevicePairCode.
-- The returned Zelda device token is stored separately using Android Keystore-backed SecureTokenStore; it does not overwrite the Voltes member token.
-- APK submits Health Connect daily totals through zeldaDeviceSync and the existing Zelda backend.
-- Manual sync and scheduled background sync include Zelda when a Zelda device token is present.
-- Zelda login preserves a valid token when cloud initialization temporarily fails; only an explicit 401 clears it.
-- Successful manual login now lands in Χρονικό, matching startup login.
-- The visible login-name field uses the saved-player datalist.
-- Failed progress reset restores the pre-reset snapshot instead of leaving an unsaved local reset.
-- Fixed the Bearer-token parsing in Zelda logout so the server session can actually be revoked.
+### Activity APK — PR #13 in seemsfunny21/activity
+- Adds a distinct encrypted zelda-player-session-token entry using the existing Android Keystore AES-GCM key.
+- Extends the main-frame, trusted-origin WebView message bridge with getSessionTokens, savePlayerToken and clearPlayerToken.
+- Does not mix the player token with the Zelda device token or Voltes member token.
+- Adds Android contract regression checks.
 
-## Safety constraints
+## Safety
 
-- No browser storage, APK data, saved tokens, account sessions, Health Connect history or game progress is cleared by these changes.
-- The Voltes and Zelda credentials remain isolated.
-- A paired device token is not treated as a player login and cannot access campaign state.
+No existing app data, browser storage, Health Connect history, Voltes credentials, Zelda device pairing token or game progress is cleared. The player token is persisted natively only when the user explicitly chooses “ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ”.
 
 ## Validation / closure criteria
 
-1. Zelda unit/regression suite passes, including the new account/session/reset assertions.
-2. Android Gradle build passes.
-3. Pairing from the Zelda account menu opens the APK and reports the linked Zelda player.
-4. Force-close/reopen the APK and confirm the encrypted Zelda device token persists.
-5. Sync Health Connect and verify the same daily totals appear in the correct Zelda account without duplicate credit.
-6. Confirm the existing Voltes pairing and sync still work independently.
-7. Confirm a temporary cloud outage does not sign the player out, successful manual login opens Χρονικό, and failed reset restores the previous game state.
-8. Merge and deploy both repositories only after CI passes; real-device checks remain explicitly separate from CI.
+1. Zelda Traveler PR #266 CI passes.
+2. Activity PR #13 web and Android build checks pass.
+3. After merge, rebuild and publish the stable signed APK from the canonical activity repository.
+4. On the phone, choose “ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ”, force-close Activity, reopen Zelda and confirm the same player is recognized without another login.
+5. Choose “ΟΧΙ, ΜΟΝΟ ΓΙΑ ΑΥΤΗ ΤΗ ΦΟΡΑ” in a separate test and confirm it does not persist the player session after closing.
+6. Confirm logout removes the remembered player session but leaves the separate Zelda device pairing available for step sync.
+7. Confirm Zelda and Voltes daily step sync continue independently.
+8. Only then mark CLOSED. CI does not replace the real-device check.
