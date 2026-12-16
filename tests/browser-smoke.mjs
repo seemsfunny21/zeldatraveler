@@ -390,6 +390,10 @@ try {
   await page.evaluate(() => {
     for (const chapter of [1, 2, 3, 4, 5, 6]) completedChapters.add(chapter);
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
+    // Reaching the Dark World requires the canonical Agahnim story event,
+    // not merely a manually advanced chapter counter.
+    completedStoryEvents.add('agahnim_first_defeated');
+    localStorage.setItem('zeldaTravelerCompletedStoryEvents', JSON.stringify([...completedStoryEvents]));
     const chapterSevenIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 7);
     if (chapterSevenIndex < 0) throw new Error('Chapter 7 is missing from the quest data');
     activeQuestIndex = chapterSevenIndex;
