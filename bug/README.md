@@ -83,3 +83,10 @@
 - PR #238 follow-up: browser smoke now waits for travel-config readiness (`isReady()`) after reload; pending battle test records computed visibility/geometry of attack button, info panel and dialog after cloud restore. Verification pending CI #49749264902 and subsequent run(s).
 
 - CI #49749264902: browser gameplay smoke PASS after waiting for travel configuration readiness; pending-battle regression still running, unit suite still failing on independent outstanding contracts.
+
+
+### BUG-26 / BUG-22 CI update — run #49749530898
+- Syntax/structure PASS; unit/regression FAIL (12 assertions); browser smoke fails at the Dark World Death Mountain map-pin explorer assertion; pending-battle regression fails; all three full campaign routes PASS.
+- Pending-battle button, info panel and open dialog all report visible styles but zero-size rectangles. The test now logs the full ancestor chain to identify the layout ancestor responsible. No production UI/CSS change has been made without that evidence.
+- Browser smoke's remaining map-pin failure is tracked separately from the obsolete auth-modal contract.
+- Status: UNDER VERIFICATION. No PR merged.
