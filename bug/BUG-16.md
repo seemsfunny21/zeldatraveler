@@ -5,3 +5,8 @@
 - Πλέον διατηρούνται τα legacy string entries, ενώ τα structured records απαιτούν πραγματική ημερομηνία ISO, μη κενό enemyId, έγκυρο type/action/result. Τα origin/destination και usedItems περιορίζονται σε επιτρεπόμενες τιμές.
 - Προστέθηκε regression assertion για την απόρριψη malformed records. Δεν αλλάζει ο τρόπος καταγραφής νέων μαχών.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται CI και έλεγχος παλαιών/νέων cloud saves.
+
+
+- **CI diagnosis:** run #49733984300 exposed an obsolete source assertion: it expected structured history to be filtered out as non-string values, contradicting the intended BUG-16 fix. The production restore now intentionally preserves legacy strings and validates structured records via `map(...)` + `.filter(Boolean)`.
+- **Test correction:** replaced the obsolete string-only regex with assertions for legacy compatibility, supported result/action values, required enemy identity and rejection of malformed records. No production code was changed in this follow-up.
+- **Verification:** the original targeted test 134 failed on that stale assertion. The updated assertion awaits a fresh CI run; BUG-16 is NOT marked verified yet.
