@@ -330,7 +330,7 @@
           const date=String(entry.date||"");
           const result=["win","loss","retreat"].includes(entry.result)?entry.result:"unknown";
           return {
-            date:/^\\d{4}-\\d{2}-\\d{2}$/.test(date)?date:"",
+            date:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:"",
             type:entry.type==="boss"?"boss":"travel",
             enemyId:String(entry.enemyId||"").slice(0,120),
             name:String(entry.name||"Άγνωστος εχθρός").slice(0,120),
