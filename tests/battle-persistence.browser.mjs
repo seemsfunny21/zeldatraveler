@@ -104,6 +104,12 @@ try{
  assert.equal(await page.locator('#travelBombBtn').getAttribute('aria-pressed'),'true','selected item button state is restored');
  assert.equal(await page.evaluate(()=>battleState.bombs),3,'pending encounter does not consume an item before resolution');
  await page.evaluate(()=>{Math.random=()=>0;});
+ const attackDiagnostics=await page.locator('#travelFightBtn').evaluate(button=>({
+  button:{hidden:button.hidden,disabled:button.disabled,display:getComputedStyle(button).display,visibility:getComputedStyle(button).visibility,rect:(()=>{const r=button.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()},
+  info:{hidden:button.closest('.battle-card-info')?.hidden,display:button.closest('.battle-card-info')?getComputedStyle(button.closest('.battle-card-info')).display:null,rect:(()=>{const r=button.closest('.battle-card-info')?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null})()},
+  card:{hidden:button.closest('dialog')?.hidden,open:button.closest('dialog')?.open,rect:(()=>{const r=button.closest('dialog')?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null})()}
+ }));
+ console.log('PENDING BATTLE ATTACK VISIBILITY',JSON.stringify(attackDiagnostics));
  await page.locator('#travelFightBtn').click();
  assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved),true,'attack resolves the encounter');
  assert.equal(await page.evaluate(()=>battleState.bombs),2,'the selected bomb is consumed exactly once on attack');
