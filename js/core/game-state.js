@@ -355,7 +355,7 @@
           if(!entry||typeof entry!=="object"||Array.isArray(entry))return null;
           const date=String(entry.date||"");
           const parsedDate=new Date(date+"T00:00:00Z");
-          const enemyId=String(entry.enemyId||"").trim();
+          const enemyId=typeof entry.enemyId==="string"?entry.enemyId.trim():"";
           const result=["win","loss","retreat"].includes(entry.result)?entry.result:"";
           const type=entry.type===undefined||entry.type==="travel"?"travel":entry.type==="boss"?"boss":"";
           const action=["fight","retreat"].includes(entry.action)?entry.action:"";
