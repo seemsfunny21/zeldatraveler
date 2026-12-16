@@ -152,3 +152,21 @@ test('remote cloud refresh never silently overwrites unsynced local player progr
  assert.match(sync,/zeldaTravelerConflictBackupV1/);
  assert.match(sync,/return;[\s\S]*writeZeldaGameState\(remote\.state\)/);
 });
+
+test('player progress snapshot is persisted synchronously before debounced cloud save',()=>{
+ assert.match(state,/const ZELDA_LOCAL_PLAYER_STATE_KEY = "zeldaTravelerLocalPlayerGameStateV1"/);
+ assert.match(state,/function persistZeldaLocalPlayerSnapshot\(state, version\)/);
+ const queue=state.slice(state.indexOf('function queueGameStateSave'),state.indexOf('async function initializeZeldaCloudState'));
+ assert.ok(queue.indexOf('persistZeldaLocalPlayerSnapshot(captureZeldaGameState(false),localVersion)')<queue.indexOf('scheduleZeldaCloudSave()'));
+});
+test('reload restores only a local snapshot belonging to the authenticated player',()=>{
+ assert.match(state,/function readZeldaLocalPlayerSnapshot\(playerId\)/);
+ assert.match(state,/storedLocalSnapshot\?\.playerId===activePlayerId/);
+ assert.match(state,/const localGameSnapshot = storedLocalSnapshot\?\.state \|\| captureZeldaGameState\(false\)/);
+ assert.match(state,/initial=localGameSnapshot/);
+});
+test('unsynced local progress remains recoverable while the authoritative cloud chapter is rendered',()=>{
+ const init=state.slice(state.indexOf('async function initializeZeldaCloudState'),state.indexOf('async function syncZeldaCloudStateIfNewer'));
+ assert.match(init,/state:localGameSnapshot/);
+ assert.match(init,/writeZeldaGameState\(remote\.state,\{save:false\}\)/);
+});
