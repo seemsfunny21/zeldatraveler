@@ -41,3 +41,11 @@ test('an in-flight cloud conflict observes a local travel update made before the
   assert.equal(context.readConflictVersion(false).localIsUnsynced, false,
     'a different player must never inherit this local progress');
 });
+test('first cloud conflict recognizes the matching account-scoped local snapshot before synced-player marker exists', () => {
+  const source = fs.readFileSync('js/core/game-state.js', 'utf8');
+  const save = source.slice(source.indexOf('async function saveZeldaCloudStateNow'), source.indexOf('async function restoreZeldaConflictSnapshot'));
+  assert.ok(save.includes('const localPlayerSnapshot=readZeldaLocalPlayerSnapshot(activePlayerId)'));
+  assert.ok(save.includes('localStorage.getItem("zeldaTravelerCloudPlayerIdV1")===activePlayerId||'));
+  assert.ok(save.includes('localPlayerSnapshot?.playerId===activePlayerId'));
+  assert.ok(save.includes('const localTravelIsNewer=localBelongsToPlayer&&localTravelVersionNow>cloudTravelVersionNow'));
+});
