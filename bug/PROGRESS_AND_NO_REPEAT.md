@@ -45,8 +45,9 @@
 
 ### Τρέχουσα κατάσταση
 
-- **BUG-33 / PR #262 — Android Chrome taps/scroll blocked by invisible daily reward modal backdrop:** FIXED / MERGED. Merge commit `94558991455c4f37c8f44de284c7fb0c3b22967c`. CI run [49881090680](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881090680) passed: 325/325 tests, browser smoke and pending-battle persistence. **Remaining:** successful Pages deployment and real-device verification on normal Android Chrome.
-- Δεν υπάρχει άλλο ενεργό bug PR από την απογραφή της 16/12. Η τελική δοκιμή στη συσκευή παραμένει ανοικτή και δεν πρέπει να χαρακτηριστεί επιτυχής πριν επιβεβαιωθεί από τον χρήστη.
+- **BUG-33 / PR #262 — Android Chrome taps/scroll blocked by invisible daily reward modal backdrop:** FIXED / MERGED. Merge commit `94558991455c4f37c8f44de284c7fb0c3b22967c`. CI run [49881090680](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881090680) passed: 325/325 tests, browser smoke and pending-battle persistence. App code deployment succeeded on run [49881648745](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881648745).
+- **BUG-37 / PR #263 — service-worker cache bust:** required before device verification. The existing `20261216-diag1` cache version would otherwise allow stale assets to hide merged fixes. PR #263 changes it to `20261216-mobilefix2`; CI run [49881945212](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881945212) is queued.
+- **Remaining after #263:** successful merge/deployment and real-device test on normal Android Chrome. No cookies, site data or game progress should be cleared.
 
 ### Κλειστά ως superseded — όχι ενεργά bugs/PRs
 
