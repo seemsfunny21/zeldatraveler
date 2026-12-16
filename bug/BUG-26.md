@@ -32,3 +32,8 @@
 - **CI run #49753473131 update:** οι 3 πλήρεις campaign UI διαδρομές πέρασαν. Το browser smoke έδειξε ξανά race στο πρώτο Light World route: το test εκτελούσε route update πριν ολοκληρωθεί το async loading του world-travel config. Προστέθηκε αναμονή `ZeldaWorldTravel.isReady()` πριν από το πρώτο map route, όχι μόνο μετά από reload.
 - Το pending-battle failure απομονώθηκε ως ξεχωριστό BUG-28: το dialog ήταν μέσα στο κρυφό `#tab-map`. Η παραγωγική διόρθωση και regression test παρακολουθούνται στο PR #240.
 - **Κατάσταση BUG-26:** ΥΠΟ ΕΛΕΓΧΟ — νέα CI απαιτείται για το αρχικό map-readiness wait· η αυθεντικοποίηση δεν έχει ακόμη συνολικό πράσινο CI.
+
+
+- **Νεότερη επαλήθευση:** στο CI run #49756516006 το browser gameplay smoke πέρασε μετά την προσθήκη αναμονής `ZeldaWorldTravel.isReady()` πριν από το πρώτο map route. Αυτό επιβεβαιώνει ότι λύθηκε το async readiness race του test.
+- Το pending-battle browser regression εξακολουθεί να αποτυγχάνει και έχει αποσπαστεί στο ανεξάρτητο BUG-28 / PR #240.
+- **Κατάσταση BUG-26:** η browser-smoke ροή intro → Settings → account και το route readiness test έχουν επαληθευτεί· το συνολικό PR παραμένει ΥΠΟ ΕΛΕΓΧΟ μέχρι να ολοκληρωθούν οι υπόλοιποι έλεγχοι.
