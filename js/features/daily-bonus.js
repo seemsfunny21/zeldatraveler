@@ -140,6 +140,11 @@
     showRewardNotices();
   }
   function showRewardNotices(){
+    // The dialog lives inside .app-shell, which is hidden behind the startup
+    // screen. Opening a native modal before startup completes leaves its
+    // ::backdrop in the top layer while the dialog itself has no layout box.
+    // That invisible backdrop intercepts every tap and scroll.
+    if(document.body.classList.contains("zt-loading"))return;
     const dialog=document.getElementById("dailyRewardDialog");
     const textEl=document.getElementById("dailyRewardText");
     if(!dialog||!textEl||dialog.open)return;
@@ -348,6 +353,7 @@
     enter.disabled=true;
     enterDarkPath(enter.dataset.date);
   });
+  document.addEventListener("ztStartupReady",showRewardNotices,{once:true});
   document.getElementById("dailyRewardCloseBtn")?.addEventListener("click",dismissRewardNotice);
   const initialDate=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
   applyReachedRewards();
