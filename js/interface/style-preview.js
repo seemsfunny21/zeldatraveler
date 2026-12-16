@@ -124,14 +124,25 @@
 
   function init() {
     const popup = createPopup();
+    let pendingInitialTab = "chronicle";
     document.querySelectorAll(".nav-btn[data-tab]").forEach(button => {
-      button.addEventListener("click", () => popup.show(button.dataset.tab));
+      button.addEventListener("click", () => {
+        const welcome = document.getElementById("welcomeOverlay");
+        // The welcome notice is the first blocking layer for a new player.
+        // Never stack a first-visit guide above it: queue the selected tab's
+        // guide until the welcome notice has actually been dismissed.
+        if (welcome && !welcome.hidden) {
+          pendingInitialTab = button.dataset.tab;
+          return;
+        }
+        popup.show(button.dataset.tab);
+      });
     });
 
     const showInitialChronicle = () => {
       const welcome = document.getElementById("welcomeOverlay");
       if (welcome && !welcome.hidden) return;
-      popup.show("chronicle");
+      popup.show(pendingInitialTab);
     };
 
     const waitForWelcome = () => {
