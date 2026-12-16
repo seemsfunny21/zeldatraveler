@@ -99,11 +99,10 @@ test('migration/restore keeps numeric completed chapters and clamps battle state
 test('daily reward modal waits until startup overlay is gone', () => {
   const bonus = read('js/features/daily-bonus.js');
   const startup = read('js/inventory/quests-inventory.js');
-  assert.match(bonus, /function showRewardNotices\\(\\)\\s*\\{[\\s\\S]*?if\\(document\\.body\\.classList\\.contains\\(\\"zt-loading\\"\\)\\)return;/);
-  assert.match(bonus, /document\\.addEventListener\\(\\"ztStartupReady\\",showRewardNotices,\\{once:true\\}\\)/);
-  assert.match(startup, /document\\.body\\.classList\\.remove\\(\\"zt-loading\\"\\);\\s*document\\.dispatchEvent\\(new Event\\(\\"ztStartupReady\\"\\)\\)/);
+  assert.ok(bonus.includes('if(document.body.classList.contains("zt-loading"))return;'));
+  assert.ok(bonus.includes('document.addEventListener("ztStartupReady",showRewardNotices,{once:true})'));
+  assert.ok(startup.includes('document.body.classList.remove("zt-loading");\n      document.dispatchEvent(new Event("ztStartupReady"));'));
 });
-
 test('storage writes are quota-safe and never crash gameplay', () => {
   const steps = read('js/core/activity-steps.js');
   assert.match(steps, /originalSetItem = localStorage\.setItem\.bind\(localStorage\)/);
