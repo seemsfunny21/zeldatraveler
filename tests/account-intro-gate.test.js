@@ -105,4 +105,6 @@ test('Activity WebView can restore and persist a remembered Zelda player session
   assert.match(account, /persistZeldaPlayerTokenInNative/);
   assert.match(account, /await setZeldaPlayerToken\(data\.playerToken,rememberDevice\)/);
   assert.match(account, /clearZeldaPlayerTokenInNative/);
+  const tokenGetter = account.slice(account.indexOf('function getZeldaPlayerToken'), account.indexOf('function persistZeldaPlayerTokenInNative'));
+  assert.match(tokenGetter, /return zeldaNativePlayerToken\|\|localStorage/);
 });
