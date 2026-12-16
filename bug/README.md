@@ -54,3 +54,9 @@
 - Οι 12 αποτυχίες της ενότητας Α είναι οι αποτυχίες που καταγράφηκαν στο TAP output του συγκεκριμένου run.
 - Οι browser αποτυχίες καταγράφονται ξεχωριστά και δεν προσμετρώνται στις 12.
 - Δεν θεωρούμε κανένα πρόβλημα λυμένο μόνο με αλλαγή του test. Πρώτα επιβεβαιώνουμε την αναμενόμενη συμπεριφορά της εφαρμογής και μετά ενημερώνουμε το test όπου είναι παρωχημένο.
+
+
+### BUG-26 — Browser smoke expected obsolete blocking authentication modal
+- The test expected an automatically opened, non-dismissible account modal. Production code intentionally routes signed-out users to Settings after the intro; the Account tile opens the dismissible login/register dialog.
+- Browser smoke now follows that actual flow, including welcome reminder and first-visit guide dismissal. No production UI changed.
+- **Status:** UNDER VERIFICATION — CI pending.
