@@ -5,10 +5,11 @@
 ## Τρέχουσα βάση ελέγχου
 
 - **Branch:** `main`
-- **Commit βάσης:** `d9eadf8188b3b18dcbce042805b1bde1acad86c7`
-- **Integrated validation:** [GitHub Actions run #49808419208](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49808419208)
-- **Αποτέλεσμα:** PASS — syntax/structure, unit/regression, browser gameplay smoke, pending-battle persistence και οι τρεις πλήρεις campaign UI διαδρομές.
-- Το PASS αφορά το συγκεκριμένο integrated head και τα σενάρια που εκτελεί το workflow. Δεν αποτελεί απόδειξη δοκιμής σε πραγματική Android συσκευή ή σε κάθε πιθανό συνδυασμό λογαριασμού/συσκευής.
+- **Τελευταίο merge εφαρμογής:** `94558991455c4f37c8f44de284c7fb0c3b22967c` (BUG-33 / PR #262).
+- **Integrated validation:** [GitHub Actions run #49881090680](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881090680)
+- **Αποτέλεσμα:** PASS — 325/325 unit/regression tests, browser gameplay smoke και pending-battle persistence. Οι full campaign δοκιμές παραμένουν χειροκίνητες.
+- **Deployment:** ελέγχεται στο τρέχον Pages deployment run· το merge δεν θεωρείται deployed μέχρι να ολοκληρωθεί επιτυχώς.
+- Τα αυτοματοποιημένα PASS δεν αποτελούν απόδειξη δοκιμής σε πραγματική Android συσκευή. Το BUG-33 παραμένει σε αναμονή επιβεβαίωσης taps/scroll στο κανονικό Chrome.
 
 ## Ατομικές καταγραφές
 
