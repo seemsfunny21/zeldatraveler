@@ -74,6 +74,19 @@
   let zeldaAuthGateIntroReleased=false;
   function presentZeldaAuthGate(){
     if(!zeldaAuthGateRequested)return;
+    // The intro can finish before quests-inventory.js has attached the tab
+    // click handlers (notably reduced-motion / save-data startup). Wait for
+    // the navigation-ready signal instead of losing the Settings redirect.
+    if(window.__ztNavigationReady!==true){
+      if(!window.__ztAuthGateNavigationWait){
+        window.__ztAuthGateNavigationWait=true;
+        document.addEventListener("ztNavigationReady",()=>{
+          window.__ztAuthGateNavigationWait=false;
+          presentZeldaAuthGate();
+        },{once:true});
+      }
+      return;
+    }
     const status=document.getElementById("zeldaAccountStatus");
     if(status)status.textContent=zeldaAuthGateMessage;
     const form=document.getElementById("zeldaAccountForm");
