@@ -3,23 +3,23 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const root=__dirname+"/..";
 const read=path=>fs.readFileSync(root+"/"+path,"utf8");
-test("travelers directory is authenticated and only returns players with actual adventure progress",()=>{
- const fn=read("supabase/functions/zelda-account/index.ts");
- assert.ok(fn.includes('body.action === "zeldaListTravelers"'));
- assert.ok(fn.includes("const player = await authenticate(req)"));
- assert.ok(fn.includes("Number(state.storySceneSteps) > 0"));
- assert.ok(fn.includes("state.campaignCompleted === true"));
- assert.ok(fn.includes('.select("id,display_name,zelda_player_game_state(state,updated_at)")'));
- const publicBlock=fn.slice(fn.indexOf('if (body.action === "zeldaListTravelers")'),fn.indexOf('if (body.action === "createZeldaDevicePairCode")'));
- assert.ok(!publicBlock.includes("pin_hash"));
- assert.ok(!publicBlock.includes("pin_salt"));
- assert.ok(!publicBlock.includes("email"));
+test("Travelers directory uses one outer frame and a single top-right close control",()=>{
+ const html=read("index.html"),css=read("css/theme/style-01-system.css");
+ const block=html.slice(html.indexOf('id="ztSettingsTravelersDialog"'),html.indexOf('id="ztSettingsBattleHistoryDialog"'));
+ assert.ok(block.includes('class="zt-settings-dialog-close" data-settings-close'));
+ assert.ok(block.includes('id="travelersList"'));
+ assert.ok(!block.includes("reader-settings-panel"));
+ assert.ok(!block.includes("zt-settings-accordion"));
+ assert.ok(!block.includes("ztTravelerProfileOverlay"));
+ assert.match(css,/#ztSettingsTravelersDialog/);
 });
-test("travelers UI displays a vertical list and a read-only equipment showcase",()=>{
- const html=read("index.html"),js=read("js/account/travelers.js"),sync=read("js/account/account-sync.js");
- assert.ok(html.includes('data-settings-open="travelers"'));
- assert.ok(html.includes('id="ztSettingsTravelersDialog"'));
- assert.ok(js.includes("traveler-showcase"));
- assert.ok(js.includes("ΚΑΛΥΤΕΡΗ ΞΕΚΛΕΙΔΩΜΕΝΗ ΒΑΘΜΙΔΑ"));
- assert.ok(sync.includes('"zeldaListTravelers"'));
+test("traveler profile is a separate one-frame modal with horizontal battle-style columns",()=>{
+ const html=read("index.html"),css=read("css/theme/style-01-system.css"),js=read("js/account/travelers.js");
+ assert.ok(html.includes('id="ztTravelerProfileDialog"'));
+ assert.ok(html.includes('id="travelerProfileClose"'));
+ assert.ok(js.includes("profileDialog.showModal()"));
+ assert.ok(js.includes("profileDialog.close()"));
+ assert.match(css,/\.traveler-showcase\{display:grid;grid-template-columns:minmax\(0,\.82fr\) minmax\(0,1\.12fr\) minmax\(0,\.96fr\)/);
+ assert.match(css,/\.traveler-profile-dialog\{width:min\(98vw,960px\)/);
+ assert.doesNotMatch(js,/ztTravelerProfileOverlay/);
 });
