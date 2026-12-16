@@ -7,3 +7,5 @@
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται CI.
 
 - **Νεότερο CI run #49735245572 (16/12/2026):** syntax/structure **PASS**, unit/regression **FAIL**, browser smoke **FAIL**, pending-battle persistence **FAIL**· το πρώτο campaign route παραμένει σε εξέλιξη. Τα logs δεν είναι διαθέσιμα, άρα δεν αποδίδεται καμία από τις αποτυχίες στο BUG-23 χωρίς αναλυτικό TAP/browser output.
+
+- **Αναλυτικά logs run #49735818755:** το νέο regression test `completed world travel refreshes location-gated optional missions` πέρασε (**ok 307**). Και οι τρεις πλήρεις campaign διαδρομές πέρασαν: first, second και alternate — 71 sections, 14 bosses, 14 reloads ανά διαδρομή, `problems: []`, `pageErrors: []`. Το συνολικό job παραμένει FAIL από 13 άλλα unit/regression assertions, browser smoke και pending-battle regression. Αυτά δεν σχετίζονται με το νέο test BUG-23. **Το BUG-23 έχει περάσει τον δικό του targeted regression test, αλλά η συμπεριφορά δεν έχει ακόμη επιβεβαιωθεί σε πραγματικό κινητό.**
