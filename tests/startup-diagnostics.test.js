@@ -15,6 +15,13 @@ test('startup diagnostics loads before app scripts and is included in the offlin
   assert.match(html, /20261216-diag1/);
 });
 
+test('diagnostic ZIP writes all fixed central-directory header fields', () => {
+  const js = read('js/diagnostics/startup-diagnostics.js');
+  const directory = js.slice(js.indexOf('const directory = []'), js.indexOf('central.push'));
+  assert.ok(directory.includes('put16(directory, name.length);'));
+  assert.ok(directory.includes('put16(directory, 0); put16(directory, 0); put16(directory, 0); put16(directory, 0); put32(directory, 0); put32(directory, offset);'));
+});
+
 test('Settings exposes diagnostics dialog and ZIP export action', () => {
   const html = read('index.html');
   const settings = html.slice(html.indexOf('id="tab-settings"'), html.indexOf('</main>'));

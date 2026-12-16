@@ -312,7 +312,7 @@
       put32(directory, 0x02014b50); put16(directory, 20); put16(directory, 20); put16(directory, 0); put16(directory, 0);
       put16(directory, dosTime); put16(directory, dosDate); put32(directory, crc);
       put32(directory, data.length); put32(directory, data.length); put16(directory, name.length);
-      put16(directory, 0); put16(directory, 0); put16(directory, 0); put32(directory, 0); put32(directory, offset);
+      put16(directory, 0); put16(directory, 0); put16(directory, 0); put16(directory, 0); put32(directory, 0); put32(directory, offset);
       central.push(new Uint8Array(directory), name);
       offset += header.length + name.length + data.length;
     });
