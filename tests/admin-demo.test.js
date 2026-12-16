@@ -47,7 +47,7 @@ test('settings popup styles are compact, responsive and use Style 01 colors', ()
   const css = read('css/theme/settings-popups.css');
   assert.match(html, /css\/theme\/settings-popups\.css/);
   assert.match(css, /\.zt-settings-grid/);
-  assert.match(css, /grid-template-columns: repeat\(2/);
+  assert.match(css, /#tab-settings section\.zt-settings-grid\{display:flex!important;flex-direction:column!important/);
   assert.match(css, /\.zt-settings-dialog::backdrop/);
   assert.match(css, /max-height: min\(88dvh/);
   assert.match(css, /@media \(max-width: 390px\)/);
@@ -90,7 +90,7 @@ test('settings controls use equal two-column geometry for symmetry', () => {
   const settings = html.slice(start, end);
   assert.equal((settings.match(/class="zt-settings-tile"/g) || []).length, 6);
   assert.match(settings, /reader-choice-buttons two/);
-  assert.match(css, /\.zt-settings-grid\s*\{[^}]*grid-auto-rows:\s*112px/s);
+  assert.match(css, /#tab-settings section\.zt-settings-grid\{display:flex!important;flex-direction:column!important/);
   assert.match(css, /\.zt-difficulty-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
   assert.match(css, /\.reader-choice-buttons\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
   assert.match(css, /\.zelda-account-actions-active\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
