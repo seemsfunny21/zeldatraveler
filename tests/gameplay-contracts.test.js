@@ -458,7 +458,7 @@ test('crystal and maiden milestones advance in the canonical order', () => {
   assert.match(chapter11,/πέμπτος κρύσταλλος έσπασε/);
   assert.match(chapter11,/η πέμπτη απόγονος των σοφών ελευθερώθηκε/);
   assert.match(chapter12,/6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
-  assert.match(chapter12,/Η έκτη απόγονος βγήκε ελεύθερη/);
+  assert.match(chapter12,/Η έκτη απόγονος των σοφών ελευθερώθηκε/);
   assert.match(chapter13,/7ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
   assert.match(chapter13,/Ο έβδομος κρύσταλλος έσπασε/);
   assert.match(chapter13,/τελευταία απόγονο των σοφών/);
@@ -502,7 +502,7 @@ test('all dungeon Big Chest items are awarded only after the matching Big Key',(
   'Magic Hammer':'Μαγικό Σφυρί',Hookshot:'Γάντζο','Fire Rod':'Πύρινο Ράβδο',
   "Titan's Mitt":"Γάντια του Τιτάνα",'Blue Mail':'Μπλε Χιτώνα',
   'Cane of Somaria':'Μαγικό Μπαστούνι της Σομάρια',
-  'Mirror Shield':'Ασπίδα του Καθρέφτη','Red Mail':'Κόκκινο Χιτώνα'
+  'Mirror Shield':'Ασπίδα του Καθρέφτη','Red Mail':'Κόκκινος Χιτώνας'
  };
  for(const [early,key,item,bigKey] of pairs){
   assert.ok(!(rewards[early]||[]).includes(item),early+' must not grant '+item+' before the Big Key');
@@ -667,7 +667,7 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
   assert.match(section('13.1'),/Μενταγιόν του Σεισμού/);
   assert.match(section('13.1'),/Quake Fish/);
   assert.match(section('14.5'),/Αν τον είχε βοηθήσει να βρει τη χαμένη φλογέρα/);
-  assert.match(section('14.5'),/Η φλογέρα έκανε το ταξίδι ευκολότερο, αλλά δεν ήταν απαραίτητη/);
+  assert.match(section('14.5'),/Η φλογέρα θα έκανε το ταξίδι ευκολότερο, αλλά δεν ήταν απαραίτητη/);
 
   const quests=json('data/runtime/quest_index_v2.json');
   const group=id=>quests.optional_checklist.find(x=>x.id===id);
@@ -740,7 +740,7 @@ test('Silver Arrows remain optional until Ganon while Red Mail is gated by Ganon
  assert.match(section,/Τα Ασημένια Βέλη ήταν απαραίτητα για να καταφέρει το τελικό χτύπημα/i);
  assert.match(section,/προαιρετική αναβάθμιση/);
  assert.match(section,/Κόκκινο Χιτώνα/);
- assert.match(section,/Δεν μπορούσε όμως να το ανοίξει χωρίς το Μεγάλο Κλειδί/i);
+ assert.match(section,/Ο χάρτης επιβεβαίωνε ότι απαιτούσε το Μεγάλο Κλειδί του πύργου/i);
  assert.match(bookSection(book,'14.4'),/Μεγάλο Κλειδί[\s\S]*Κόκκινο Χιτώνα/);
  assert.match(bookSection(book,'14.4'),/Αν είχε αποκτήσει το Χρυσό Σπαθί, το κράτησε στη θέση του Master Sword/);
  const battle=json('data/runtime/battle_system_v1.json');
@@ -770,7 +770,7 @@ test('main dungeons cannot unlock before their canonical required items are acqu
   assert.ok(trinexx.helpful_items.some(x=>x.id==='fire_rod'&&x.required));
   assert.ok(trinexx.helpful_items.some(x=>x.id==='ice_rod'&&x.required));
   assert.match(bookSection(read('story/a_link_to_the_past.txt'),'8.1'),/Πτερύγια των Zora/);
-  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'13.1'),/Ράβδο του Πάγου/);
+  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'11.1'),/Ράβδο του Πάγου/);
 });
 
 function bookSection(book,number) {
@@ -826,7 +826,7 @@ test('Ether, Quake and Trinexx prerequisites remain in canonical order', () => {
   const book=read('story/a_link_to_the_past.txt');
   assert.match(book,/γεφύρι δυτικά του Πύργου της Χέρας/);
   assert.match(book,/πέτρινο κύκλο στα βορειοανατολικά/);
-  assert.match(book,/σπηλιά ανατολικά της Λίμνης Χαϊρούλ.*Ράβδο του Πάγου/s);
+  assert.match(bookSection(book,'11.1'),/Ράβδο του Πάγου[\s\S]*σπηλιά ανατολικά της Λίμνης Hylia/);
 });
 
 
