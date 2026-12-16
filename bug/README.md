@@ -66,3 +66,6 @@
 
 
 - **BUG-27 follow-up:** run #49754761811 failed at the prerequisite Light World route before reaching the Death Mountain diagnostics. Added the independent world-travel readiness wait in this branch; pin root cause remains unconfirmed.
+
+
+- **BUG-27 follow-up:** browser smoke used a fixed 2,000 steps although route cost is configurable. Updated test to use `route.required` and both baselines; no production change. New CI pending.
