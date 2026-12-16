@@ -66,12 +66,13 @@
 - **Regression guard:** `tests/account-intro-gate.test.js` ελέγχει τη σωστή σειρά.
 - **CI:** Το PR validation πέρασε. Απαιτείται επιβεβαίωση της συμπεριφοράς σε πραγματική συσκευή.
 
-### Νέα αναφορά — BUG-39
+### BUG-39 — Activity APK Zelda pairing / account persistence
 
-- **Θέμα:** Μετά το άνοιγμα του Activity.apk, το Zelda ανοίγει στις Ρυθμίσεις → Εμφάνιση και άνεση ανάγνωσης αντί για το Χρονικό.
-- **Ένδειξη κώδικα:** Χωρίς player token, το `presentZeldaAuthGate()` επιλέγει Settings. Το token διαβάζεται από localStorage/sessionStorage, τα οποία δεν μοιράζονται αυτόματα Chrome και Android WebView.
-- **Κατάσταση:** Πιθανή αιτία τεκμηριωμένη· απαιτείται runtime επιβεβαίωση και ασφαλής σχεδιασμός handoff. Καμία αλλαγή authentication ακόμη.
-- **Ασφάλεια:** Δεν καθαρίζουμε storage, δεν πειράζουμε πρόοδο και δεν θεωρούμε το device-pair token ισοδύναμο με player login.
+- **Επιβεβαιωμένη αιτία:** Το canonical APK source είναι `seemsfunny21/activity`. Η pairing διαδρομή Zelda/device token υπήρχε ήδη εκεί· έλειπε η ξεχωριστή native, κρυπτογραφημένη αποθήκευση του Zelda player-session token. Η web εφαρμογή βασιζόταν μόνο σε WebView localStorage/sessionStorage.
+- **Εργασία σε εξέλιξη:** Zelda PR [#266](https://github.com/seemsfunny21/zeldatraveler/pull/266) και canonical Activity PR [#13](https://github.com/seemsfunny21/activity/pull/13). Το PR #2 στο `applications` έκλεισε ως superseded επειδή το release workflow χτίζει από `activity`.
+- **Πρόσθετες διορθώσεις:** προσωρινό cloud failure δεν εμφανίζει ψευδώς signed-out κατάσταση, manual login → Χρονικό, saved-name autocomplete, rollback αποτυχημένου reset, σωστό Bearer parsing στο logout.
+- **Κατάσταση:** FIX IMPLEMENTED — PR CI PENDING — SIGNED APK REBUILD / ANDROID DEVICE VERIFICATION PENDING. Δεν έχει γίνει merge ή deployment.
+- **Ασφάλεια:** Δεν καθαρίζουμε storage, δεν πειράζουμε πρόοδο ή υφιστάμενα tokens. Το Zelda player token, Zelda device token και Voltes member token παραμένουν ξεχωριστά.
 
 ## 4. Κανόνες αποφυγής επανάληψης
 

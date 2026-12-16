@@ -4,31 +4,96 @@
   const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
   const ZELDA_SESSION_TOKEN_KEY = "zeldaTravelerSessionTokenV1";
   let zeldaNativeDeviceToken="";
+  let zeldaNativePlayerToken="";
+  let zeldaNativeBootstrapResolve=null;
+  let zeldaNativeBootstrapDone=false;
+  let zeldaNativePlayerTokenSaveResolve=null;
+  let zeldaNativePlayerTokenSaveTimer=null;
+  function handleZeldaNativeMessage(event){
+    const raw=String(event?.data||"");
+    if(raw==="playerTokenSaved"||raw==="playerTokenSaveFailed"){
+      if(zeldaNativePlayerTokenSaveTimer)window.clearTimeout(zeldaNativePlayerTokenSaveTimer);
+      zeldaNativePlayerTokenSaveTimer=null;
+      const resolve=zeldaNativePlayerTokenSaveResolve;
+      zeldaNativePlayerTokenSaveResolve=null;
+      resolve?.(raw==="playerTokenSaved");
+      return;
+    }
+    if(raw==="playerTokenCleared")return;
+    if(zeldaNativeBootstrapDone)return;
+    try{
+      const data=JSON.parse(raw);
+      zeldaNativeDeviceToken=/^[0-9a-f]{64}$/.test(data?.deviceToken||"")?data.deviceToken:"";
+      zeldaNativePlayerToken=/^[0-9a-f]{64}$/.test(data?.playerToken||"")?data.playerToken:"";
+    }catch(_){
+      // Compatibility with APK versions that only return the paired-device token.
+      zeldaNativeDeviceToken=/^[0-9a-f]{64}$/.test(raw)?raw:"";
+    }
+    zeldaNativeBootstrapDone=true;
+    zeldaNativeBootstrapResolve?.(zeldaNativeDeviceToken);
+    zeldaNativeBootstrapResolve=null;
+  }
   const zeldaNativeDeviceTokenReady=new Promise(resolve=>{
     const bridge=window.ZeldaNative;
     if(!bridge||typeof bridge.postMessage!=="function"){resolve("");return;}
-    const timeout=window.setTimeout(()=>resolve(""),3000);
-    bridge.onmessage=event=>{
-      const token=String(event?.data||"");
-      zeldaNativeDeviceToken=/^[0-9a-f]{64}$/.test(token)?token:"";
-      window.clearTimeout(timeout);
-      resolve(zeldaNativeDeviceToken);
-    };
-    bridge.postMessage("getDeviceToken");
+    zeldaNativeBootstrapResolve=resolve;
+    bridge.onmessage=handleZeldaNativeMessage;
+    bridge.postMessage("getSessionTokens");
+    // Older installed APK builds know only getDeviceToken. Fall back without
+    // blocking the startup gate indefinitely while the APK is updated.
+    window.setTimeout(()=>{
+      if(zeldaNativeBootstrapDone)return;
+      bridge.postMessage("getDeviceToken");
+      window.setTimeout(()=>{
+        if(!zeldaNativeBootstrapDone){
+          zeldaNativeBootstrapDone=true;
+          zeldaNativeBootstrapResolve?.("");
+          zeldaNativeBootstrapResolve=null;
+        }
+      },1500);
+    },1000);
   });
   function getZeldaDeviceCloudToken(){return zeldaNativeDeviceToken;}
   window.getZeldaDeviceCloudToken=getZeldaDeviceCloudToken;
   function getZeldaPlayerToken(){
-    return localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)||sessionStorage.getItem(ZELDA_SESSION_TOKEN_KEY)||"";
+    return localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)||
+      sessionStorage.getItem(ZELDA_SESSION_TOKEN_KEY)||zeldaNativePlayerToken||"";
   }
-  function setZeldaPlayerToken(token,rememberDevice){
+  function persistZeldaPlayerTokenInNative(token){
+    const bridge=window.ZeldaNative;
+    if(!bridge||typeof bridge.postMessage!=="function")return Promise.resolve(false);
+    return new Promise(resolve=>{
+      if(zeldaNativePlayerTokenSaveTimer)window.clearTimeout(zeldaNativePlayerTokenSaveTimer);
+      zeldaNativePlayerTokenSaveResolve=resolve;
+      zeldaNativePlayerTokenSaveTimer=window.setTimeout(()=>{
+        zeldaNativePlayerTokenSaveTimer=null;
+        zeldaNativePlayerTokenSaveResolve=null;
+        resolve(false);
+      },2500);
+      bridge.postMessage("savePlayerToken:"+token);
+    });
+  }
+  function clearZeldaPlayerTokenInNative(){
+    const bridge=window.ZeldaNative;
+    if(bridge&&typeof bridge.postMessage==="function")bridge.postMessage("clearPlayerToken");
+    zeldaNativePlayerToken="";
+  }
+  async function setZeldaPlayerToken(token,rememberDevice){
     localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
     sessionStorage.removeItem(ZELDA_SESSION_TOKEN_KEY);
     (rememberDevice?localStorage:sessionStorage).setItem(rememberDevice?ZELDA_PLAYER_TOKEN_KEY:ZELDA_SESSION_TOKEN_KEY,token);
+    if(rememberDevice){
+      const saved=await persistZeldaPlayerTokenInNative(token);
+      if(saved)zeldaNativePlayerToken=token;
+      return saved;
+    }
+    clearZeldaPlayerTokenInNative();
+    return true;
   }
   function clearZeldaPlayerToken(){
     localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);
     sessionStorage.removeItem(ZELDA_SESSION_TOKEN_KEY);
+    clearZeldaPlayerTokenInNative();
   }
   // Zelda uses its own player token; the Supabase publishable key belongs in
   // the apikey header, never in Authorization (which carries the player token).
@@ -383,15 +448,31 @@
       const data=await window.zeldaActivityRequest(action,{name,credential,credentialType},"");
       if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");
       const rememberDevice=await window.askZeldaRememberDevice();
-      setZeldaPlayerToken(data.playerToken,rememberDevice);
+      const nativeTokenSaved=await setZeldaPlayerToken(data.playerToken,rememberDevice);
+      if(rememberDevice&&window.ZeldaNative&&!nativeTokenSaved){
+        status.textContent="Η σύνδεση ολοκληρώθηκε. Τοπική αποθήκευση ενεργή· η ασφαλής αποθήκευση Android δεν επιβεβαιώθηκε.";
+      }
       if(rememberDevice)rememberZeldaPlayer(data.player?.name||name);
       document.getElementById("zeldaPlayerPin").value="";
       // Set the authenticated player ID before cloud initialization; the
       // save layer deliberately refuses to run while the account is legacy.
       renderZeldaAccount(data.player);
-      await initializeZeldaCloudState(true);
+      // A valid player session must survive a temporary cloud-state outage.
+      // Keep the account active and the token intact; never turn a cloud-load
+      // failure into a false signed-out state.
+      try{
+        await initializeZeldaCloudState(true);
+      }catch(cloudError){
+        status.dataset.error="1";
+        status.textContent="Ο λογαριασμός συνδέθηκε, αλλά δεν φορτώθηκε ακόμη η πρόοδος cloud. Η σύνδεση διατηρήθηκε· δοκίμασε ξανά σε λίγο.";
+        console.warn("Zelda cloud initialization after login:",cloudError);
+        return;
+      }
       window.hideZeldaAuthGate?.();
       renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
+      // Navigate immediately after the cloud campaign is ready; step refresh
+      // is ancillary and must never delay the player's return to the Chronicle.
+      document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
       // Step-history refresh is ancillary: an Activity API outage must not
       // undo a valid player login or hide an already restored cloud campaign.
       try{await syncZeldaActivitySteps();}
@@ -400,6 +481,7 @@
         if(activityStatus)activityStatus.textContent="Ο λογαριασμός και η πρόοδος φορτώθηκαν. Ο συγχρονισμός βημάτων θα επαναληφθεί.";
         console.warn("Zelda step refresh after login:",stepError);
       }
+      // Chronicle navigation already happened before the optional step refresh.
     }
     catch(error){renderZeldaAccount(null);status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
   }
@@ -423,9 +505,11 @@
       showZeldaAuthGate("Για να παίξεις, χρειάζεται να συνδεθείς ή να δημιουργήσεις λογαριασμό. Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος.");
       return false;
     }
+    let validatedPlayer=null;
     try{
       const data=await window.zeldaActivityRequest("zeldaPlayerMe",{},token);
-      renderZeldaAccount(data.player);
+      validatedPlayer=data.player;
+      renderZeldaAccount(validatedPlayer);
       // Retry the one-time legacy migration after a reload if the first
       // account initialization was interrupted before the cloud save finished.
       await initializeZeldaCloudState(true);
@@ -439,8 +523,13 @@
         renderZeldaAccount(null);
         showZeldaAuthGate("Η σύνδεσή σου έληξε. Συνδέσου ξανά για να συνεχίσεις την αποθηκευμένη πρόοδό σου.");
       }else{
-        renderZeldaAccount(null);
-        showZeldaAuthGate("Δεν ήταν δυνατή η επιβεβαίωση του λογαριασμού ή η φόρτωση της προόδου από το cloud. Έλεγξε τη σύνδεση και προσπάθησε ξανά. Δεν ξεκινά το παιχνίδι χωρίς επιβεβαιωμένο συγχρονισμό.");
+        // A network/cloud outage is not proof that the stored token is invalid.
+        // Preserve the token and cached account identity while keeping gameplay gated.
+        const cachedId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+        const cachedName=localStorage.getItem("zeldaTravelerActivePlayerName")||"Παίκτης";
+        if(validatedPlayer)renderZeldaAccount(validatedPlayer);
+        else if(cachedId&&cachedId!=="legacy")renderZeldaAccount({id:cachedId,name:cachedName,active:true});
+        showZeldaAuthGate("Δεν ήταν δυνατή η επιβεβαίωση του λογαριασμού ή η φόρτωση της προόδου από το cloud. Η αποθηκευμένη σύνδεση διατηρήθηκε· έλεγξε τη σύνδεση και προσπάθησε ξανά. Δεν ξεκινά το παιχνίδι χωρίς επιβεβαιωμένο συγχρονισμό.");
       }
       return false;
     }
