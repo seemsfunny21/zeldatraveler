@@ -370,19 +370,32 @@ try {
   );
   // Keep the browser smoke deterministic and retry while an activity-sync
   // update is busy; a transient concurrent update must not strand the route.
-  await page.waitForFunction(() => {
-    const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-    Math.random = () => 0.99;
-    if (state.route) {
-      const date = state.route.startedDate;
+  try {
+    await page.waitForFunction(() => {
+      const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      Math.random = () => 0.99;
+      if (state.route) {
+        const date = state.route.startedDate;
+        const baseline = Number(state.lastProcessedByDate?.[date] || 0);
+        const resetBaseline = Number(zeldaResetBaselineByDate?.[date] || 0);
+        const required = Math.max(1, Number(state.route.required) || 1);
+        window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: resetBaseline + baseline + required }]);
+      }
+      const after = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      return after.location === 'Hyrule Castle' && !after.route;
+    }, { timeout: 10000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      const date = state.route?.startedDate || '';
       const baseline = Number(state.lastProcessedByDate?.[date] || 0);
       const resetBaseline = Number(zeldaResetBaselineByDate?.[date] || 0);
-      const required = Math.max(1, Number(state.route.required) || 1);
-      window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: resetBaseline + baseline + required }]);
-    }
-    const after = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-    return after.location === 'Hyrule Castle' && !after.route;
-  }, { timeout: 10000 });
+      return { state, apiState: window.ZeldaWorldTravel?.getState?.(), ready: window.ZeldaWorldTravel?.isReady?.(),
+        resetBaseline, baseline, required: state.route?.required ?? null,
+        earnedForSyntheticRow: Math.max(0, 2000000 - resetBaseline) };
+    });
+    throw new Error('Light World route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; ' + error.message);
+  }
   const lightArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
   assert.equal(lightArrival.location, 'Hyrule Castle', 'the Light World map route reaches Hyrule Castle');
   assert.equal(lightArrival.route ?? null, null, 'the completed Light World route is cleared');
@@ -449,18 +462,31 @@ try {
   await page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="explore"], #mapTravelConfirmation [data-map-location-choice][data-type="shop"]').first().click();
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Death Mountain');
-  await page.waitForFunction(() => {
-    const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-    if (state.route) {
-      const date = state.route.startedDate;
+  try {
+    await page.waitForFunction(() => {
+      const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      if (state.route) {
+        const date = state.route.startedDate;
+        const baseline = Number(state.lastProcessedByDate?.[date] || 0);
+        const resetBaseline = Number(zeldaResetBaselineByDate?.[date] || 0);
+        const required = Math.max(1, Number(state.route.required) || 1);
+        window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: resetBaseline + baseline + required }]);
+      }
+      const after = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      return after.location === 'Death Mountain' && !after.route;
+    }, { timeout: 10000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
+      const date = state.route?.startedDate || '';
       const baseline = Number(state.lastProcessedByDate?.[date] || 0);
       const resetBaseline = Number(zeldaResetBaselineByDate?.[date] || 0);
-      const required = Math.max(1, Number(state.route.required) || 1);
-      window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: resetBaseline + baseline + required }]);
-    }
-    const after = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-    return after.location === 'Death Mountain' && !after.route;
-  }, { timeout: 10000 });
+      return { state, apiState: window.ZeldaWorldTravel?.getState?.(), ready: window.ZeldaWorldTravel?.isReady?.(),
+        resetBaseline, baseline, required: state.route?.required ?? null,
+        earnedForSyntheticRow: Math.max(0, 2000000 - resetBaseline) };
+    });
+    throw new Error('Dark World route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; ' + error.message);
+  }
   const darkArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
   assert.equal(darkArrival.location, 'Death Mountain', 'the Dark World map route reaches Death Mountain');
   assert.equal(darkArrival.route ?? null, null, 'the completed Dark World route is cleared');
