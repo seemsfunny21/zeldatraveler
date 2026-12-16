@@ -21,3 +21,6 @@
 - Το ίδιο run επιβεβαιώνει ξανά **PASS** και στις τρεις campaign διαδρομές (71 sections, 14 bosses, 14 reloads, χωρίς page errors). Η νέα αλλαγή αναμένει CI.
 
 - **CI update:** Η αλλαγή στο test interaction order δεν έχει ακόμη περάσει: στο run #49738524704 το pending-battle browser step και το browser smoke εξακολουθούν να εμφανίζονται FAIL, ενώ syntax/structure PASS. Η πρώτη campaign route PASS και η δεύτερη εκτελείται. Τα αναλυτικά logs του συγκεκριμένου run δεν είναι ακόμη διαθέσιμα· δεν αποδίδεται αιτία στο pending-battle failure.
+
+
+- **CI run #49739429968 (16/12/2026):** syntax/structure **PASS**·unit/regression **FAIL** (13 assertions)·browser smoke **FAIL**·pending-battle persistence **FAIL**·και οι 3 πλήρεις campaign routes **PASS** (71 sections, 14 bosses, 14 reloads ανά route, χωρίς page errors). Τα logs έδειξαν ότι το pending-battle test έφτανε στο κουμπί κλεισίματος της ξενάγησης, αλλά το Playwright pointer click παρεμποδιζόταν από το root `html` ενώ το κουμπί ήταν ορατό. **Νέα αλλαγή:** το test ενεργοποιεί πλέον το κουμπί με προσβάσιμη ενέργεια πληκτρολογίου (`Enter`) αντί για pointer click· δεν χρησιμοποιείται force-click και δεν αλλάζει production UI. Η νέα αλλαγή αναμένει νέο CI.
