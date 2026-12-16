@@ -191,6 +191,61 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "zeldaPlayerMe") return reply({ ok: true, player: { id: player.id, name: player.name, active: true } });
 
+    if (body.action === "zeldaListTravelers") {
+      const { data, error } = await db.from("zelda_players")
+        .select("id,display_name,zelda_player_game_state(state,updated_at)")
+        .eq("active", true)
+        .order("display_name", { ascending: true });
+      if (error) throw error;
+      const travelers = (data || []).flatMap((row: any) => {
+        const saved = Array.isArray(row.zelda_player_game_state) ? row.zelda_player_game_state[0] : row.zelda_player_game_state;
+        const state = saved?.state;
+        if (!state || typeof state !== "object" || Array.isArray(state)) return [];
+        const unlocked = Array.isArray(state.unlockedItems)
+          ? state.unlockedItems.filter((item: unknown) => typeof item === "string" && item.length <= 100).slice(0, 150)
+          : [];
+        const walking = state.walkingDates && typeof state.walkingDates === "object" && !Array.isArray(state.walkingDates)
+          ? Object.values(state.walkingDates).some((value: unknown) => value === true)
+          : false;
+        const started = Number(state.storySceneIndex) > 0 || Number(state.storySceneSteps) > 0 ||
+          Number(state.activeQuestIndex) > 0 || unlocked.length > 0 || walking ||
+          (Array.isArray(state.completedChapters) && state.completedChapters.length > 0) ||
+          (Array.isArray(state.completedMissionSteps) && state.completedMissionSteps.length > 0) ||
+          state.campaignCompleted === true;
+        if (!started) return [];
+        const battle = state.battleState && typeof state.battleState === "object" ? state.battleState : {};
+        const chapter = Math.max(1, Math.min(99, Math.floor(Number(state.chapter) || 1)));
+        const safeEquipment = state.bonusEquipmentState && typeof state.bonusEquipmentState === "object" && !Array.isArray(state.bonusEquipmentState)
+          ? Object.fromEntries(Object.entries(state.bonusEquipmentState).slice(0, 20).map(([key, item]: [string, any]) => [String(key).slice(0, 64), {
+              name: String(item?.name || key).slice(0, 80),
+              tier: Math.max(0, Math.min(99, Math.floor(Number(item?.tier) || 0))),
+              durability: Math.max(0, Math.min(100, Number(item?.durability) || 0))
+            }]))
+          : {};
+        return [{
+          id: String(row.id),
+          name: String(row.display_name || "Ταξιδιώτης").slice(0, 24),
+          chapter,
+          location: String(state.currentAdventureLocation || "").slice(0, 80),
+          unlockedItems: unlocked,
+          battle: {
+            hearts: Math.max(0, Math.min(20, Math.floor(Number(battle.hearts) || 0))),
+            maxHearts: Math.max(3, Math.min(20, Math.floor(Number(battle.maxHearts) || 3))),
+            fairies: Math.max(0, Math.min(99, Math.floor(Number(battle.fairies) || 0))),
+            bottles: Math.max(0, Math.min(4, Math.floor(Number(battle.bottles) || 0))),
+            potions: {
+              red: Math.max(0, Math.min(99, Math.floor(Number(battle.potions?.red) || 0))),
+              green: Math.max(0, Math.min(99, Math.floor(Number(battle.potions?.green) || 0))),
+              blue: Math.max(0, Math.min(99, Math.floor(Number(battle.potions?.blue) || 0)))
+            }
+          },
+          bonusEquipment: safeEquipment,
+          updatedAt: saved.updated_at || null
+        }];
+      });
+      return reply({ ok: true, travelers });
+    }
+
     if (body.action === "createZeldaDevicePairCode") {
       const pairCode = randomHex();
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
