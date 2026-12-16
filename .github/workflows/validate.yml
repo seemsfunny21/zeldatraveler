@@ -91,7 +91,7 @@ jobs:
         run: node --test tests/startup-diagnostics.test.js tests/admin-demo.test.js tests/new-look.test.js tests/storage-safety.test.js
 
       - name: Run unit and regression tests
-        if: always()
+        if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
         run: node --test tests/*.test.js
 
       - name: Run browser gameplay smoke test
