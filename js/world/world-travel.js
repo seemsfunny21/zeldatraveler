@@ -18,6 +18,7 @@
   return owned?Math.ceil(base/2):base;
  }
  function destinationUnlocked(destination){
+  if(!config||!Array.isArray(config.world_locations)||!config.world_locations.includes(destination))return false;
   const rule=config?.world_location_unlocks?.[destination]||{chapter:1};
   if(rule.requiresEvent&&(typeof hasZeldaStoryEvent!=="function"||!hasZeldaStoryEvent(rule.requiresEvent)))return false;
   if(rule.completedChapter){
@@ -25,7 +26,10 @@
    return (typeof completedChapters!=="undefined"&&completedChapters.has(required))||currentChapter()>required;
   }
   const required=Number(rule.chapter)||1;
+  const questIndex=typeof QUESTS!=="undefined"&&Array.isArray(QUESTS)?QUESTS.findIndex(quest=>Number(quest.chapter)===required):-1;
+  if(questIndex>=0&&typeof isZeldaChapterUnlocked==="function")return isZeldaChapterUnlocked(questIndex);
   return currentChapter()>=required||(required>1&&typeof completedChapters!=="undefined"&&completedChapters.has(required-1));
+ }
  }
  const escapeText=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  function renderDestinationChoices(location,route,pending){
