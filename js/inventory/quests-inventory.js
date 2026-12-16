@@ -900,6 +900,7 @@
         new Promise(resolve=>window.setTimeout(resolve,9000))
       ]);
       document.body.classList.remove("zt-loading");
+      document.dispatchEvent(new Event("ztStartupReady"));
     }
   })();
   document.addEventListener("visibilitychange",()=>{
