@@ -105,7 +105,9 @@ test('player cloud recovery restores battle hearts and inventory with the pendin
 
 test('cloud conflict recovery never imports a different player local battle',()=>{
  assert.match(state,/localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)===activePlayerId/);
- assert.match(state,/const localIsUnsynced=localBelongsToPlayer&&localStateVersion>/);
+ assert.match(state,/const localStateVersionNow=Math\.max\(/);
+ assert.match(state,/Number\(localStorage\.getItem\("zeldaTravelerWorldTravelLocalUpdatedAt"\)\)\|\|0/);
+ assert.match(state,/const localIsUnsynced=localBelongsToPlayer&&localStateVersionNow>cloudSyncedStateVersion/);
 });
 
 test('cloud retry UI flag is never persisted as part of the battle outcome',()=>{
