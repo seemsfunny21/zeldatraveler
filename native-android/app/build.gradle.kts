@@ -32,7 +32,7 @@ android {
 
     buildTypes {
         getByName("debug") {
-            signingConfig = signingConfigs.getByName("stable")
+            // Debug APKs use the standard Android debug key when release secrets are unavailable.
         }
         getByName("release") {
             isMinifyEnabled = false
