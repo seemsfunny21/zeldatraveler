@@ -247,13 +247,13 @@
   link.href = './css/components/admin-demo.css' + versionSuffix;
   document.head.appendChild(link);
   var script = document.createElement('script');
-  script.src = './js/interface/admin-demo.js' + versionSuffix';
+  script.src = './js/interface/admin-demo.js' + versionSuffix;
   document.body.appendChild(script);
   var nlLink = document.createElement('link');
   nlLink.rel = 'stylesheet';
-  nlLink.href = './css/components/new-look.css' + versionSuffix';
+  nlLink.href = './css/components/new-look.css' + versionSuffix;
   document.head.appendChild(nlLink);
   var nlScript = document.createElement('script');
-  nlScript.src = './js/interface/new-look.js' + versionSuffix';
+  nlScript.src = './js/interface/new-look.js' + versionSuffix;
   document.body.appendChild(nlScript);
 })();
