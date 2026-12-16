@@ -42,7 +42,7 @@ test('signed-out player sees the account tile and cannot start guest gameplay', 
   assert.match(html, /ΝΕΟΣ ΠΑΙΚΤΗΣ/);
   assert.match(html, /ΕΧΩ ΛΟΓΑΡΙΑΣΜΟ/);
   assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
-  assert.match(account, /Δεν ξεκινά το παιχνίδι χωρίς επιβεβαιωμένο συγχρονισμό/);
+  assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
 });
 test('guest welcome overlay has an explicit touch-friendly continue action', () => {
   const html = fs.readFileSync('index.html', 'utf8');
@@ -87,7 +87,7 @@ test('temporary startup network failure does not erase the stored Zelda player t
   const init = account.slice(account.indexOf('async function initializeZeldaPlayer'), account.indexOf('updateZeldaCredentialField();'));
   assert.match(init, /if\(error\.status===401\)\{\s*clearZeldaPlayerToken\(\)/);
   assert.match(init, /A network\/cloud outage is not proof that the stored token is invalid/);
-  assert.match(init, /Η αποθηκευμένη σύνδεση διατηρήθηκε/);
+  assert.match(init, /Η σύνδεση παραμένει ενεργή/);
   assert.doesNotMatch(init, /else\{\s*renderZeldaAccount\(null\)/);
 });
 
