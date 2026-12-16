@@ -18,7 +18,8 @@
     difficulty: "ztSettingsDifficultyDialog",
     save: "ztSettingsSaveDialog",
     reading: "ztSettingsReadingDialog",
-    battles: "ztSettingsBattleHistoryDialog"
+    battles: "ztSettingsBattleHistoryDialog",
+    travelers: "ztSettingsTravelersDialog"
   };
   document.addEventListener("click", (event) => {
     const target = event.target;
