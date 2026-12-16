@@ -1,72 +1,40 @@
 # Zelda Traveler — Bug register
 
-**Καταγραφή:** 16/12/2026  
-**Βάση ελέγχου:** GitHub Actions run [#49722660534](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49722660534)  
-**Commit που ελέγχθηκε:** `96e57b27403eecd864b15251b94ffb62f74fd4d7`
+**Last updated:** 16/12/2026  
+**Production branch:** `main`  
+**Integrated commit:** `f928579c7466ce32bdaddb057508b130f28891e9` (PR #241)
 
-## Κατάσταση
+## Current validation status
 
-- Ο έλεγχος σύνταξης JavaScript και δομής εφαρμογής ολοκληρώθηκε επιτυχώς.
-- Τα unit/regression tests απέτυχαν σε **12 ελέγχους**.
-- Το browser gameplay smoke test απέτυχε.
-- Το pending battle persistence browser regression απέτυχε.
-- Και οι 3 πλήρεις διαδρομές campaign UI (first, second, alternating choices) απέτυχαν στο ίδιο σημείο εισόδου: το overlay πρώτης επίσκεψης εμποδίζει το click στο checkbox `#welcomeDontShowAgain`.
-- Το GitHub Pages deployment ολοκληρώθηκε επιτυχώς. Αυτό δεν σημαίνει ότι η εφαρμογή πέρασε τους λειτουργικούς ελέγχους.
+- **Integration validation:** [run #49795084822](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49795084822) passed all 11 validation stages, including browser gameplay smoke, pending-battle persistence and all three full campaign playthroughs.
+- **Post-merge validation:** [run #49802696903](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49802696903), attempt 1, passed syntax/structure, all 315 unit/regression tests, pending-battle persistence and all three full campaign playthroughs. The browser gameplay smoke test reproduced the Hyrule Castle arrival assertion. A retry of that failed job (attempt 2) has been requested; final status is pending.
+- **GitHub Pages:** [deployment run #49802693820](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49802693820) completed successfully.
+- **Android APK / physical-device validation:** not yet evidenced by this CI run. Do not mark the Android package or real-device login/cloud synchronization as verified.
 
-## Α. 12 αποτυχίες unit/regression tests
+The earlier failures listed in the historical audit below refer to an older baseline run. They are retained as history and must not be interpreted as the current test status.
 
-1. **Settings — αριθμός κατηγοριών (test 4):** το test περιμένει 4 κατηγορίες, αλλά βρίσκει 6. Να επιβεβαιωθεί ο σωστός σχεδιασμένος αριθμός και να ευθυγραμμιστούν test και UI.
-2. **Settings — προσβασιμότητα modal (test 5):** το test περιμένει 4 κατηγορίες/modal, αλλά βρίσκει 6. Να ελεγχθούν όλα τα ανοίγματα, κλεισίματα και focus.
-3. **Settings — γεωμετρία χειριστηρίων (test 11):** το test περιμένει 4 στοιχεία, αλλά βρίσκει 6. Να διορθωθεί η παλιά προσδοκία ή η διάταξη, ανάλογα με την πραγματική προδιαγραφή.
-4. **Πρόοδος εξοπλισμού — Silver Arrows / Red Mail (test 77):** αποτυχία assertion στον κανόνα προαιρετικότητας των Silver Arrows μέχρι τον Ganon και στο κλείδωμα του Red Mail πίσω από το Ganon Tower Big Key. Να ελεγχθούν οι συνθήκες ξεκλειδώματος.
-5. **Cloud travel restore (test 133):** αποτυχία ελέγχου ότι απορρίπτονται κακοσχηματισμένα route, encounter, history και recovery records. Να επιθεωρηθεί η επικύρωση δεδομένων πριν από restore.
-6. **Cache — ενημερώσεις σε κινητό (test 207):** mismatch στην έκδοση cache· ο κώδικας επιστρέφει `20261216-travelers4`, ενώ το test περιμένει παλαιότερη τιμή. Να ενοποιηθούν οι προσδοκίες και τα version markers.
-7. **New look / offline shell (test 215):** αποτυγχάνει assertion ότι το νέο design είναι σωστά scoped και συνδεδεμένο με ενιαίο cache/offline shell. Να εντοπιστεί ποια από τις επιμέρους προϋποθέσεις δεν ισχύει.
-8. **Authenticated gameplay / guest sessions (test 226):** αποτυγχάνει έλεγχος πηγαίου κώδικα για την απαίτηση authenticated player και την απενεργοποίηση guest cloud sessions. Να ελεγχθεί η τρέχουσα ροή login και cloud save χωρίς να επιτραπεί guest gameplay.
-9. **Phase 2 cache-busting (test 266):** mismatch στην έκδοση cache (`20261216-travelers4`). Να ενημερωθεί ο έλεγχος με βάση την πραγματική ενιαία έκδοση.
-10. **Phase 3 cache-busting (test 276):** ίδιο mismatch έκδοσης cache. Να ενοποιηθεί με το test 266.
-11. **Offline service worker shell (test 277):** το test για το πλήρες precache shell αποτυγχάνει λόγω mismatch έκδοσης. Να επαληθευτούν όλα τα precache entries και η κοινή έκδοση.
-12. **index.html script load order (test 292):** αποτυχία ελέγχου της ενιαίας cache έκδοσης και της σειράς φόρτωσης των 17 scripts. Να ελεγχθούν χωριστά ο αριθμός scripts, η σειρά και τα version query parameters.
+## Bug records
 
-## Β. Browser / end-to-end αποτυχίες
+### Recovered regression records
+- [BUG-03](./BUG-03.md) · [BUG-04](./BUG-04.md) · [BUG-05](./BUG-05.md) · [BUG-06](./BUG-06.md)
+- [BUG-07](./BUG-07.md) · [BUG-08](./BUG-08.md) · [BUG-09](./BUG-09.md)
+- [BUG-11](./BUG-11.md) · [BUG-12](./BUG-12.md) · [BUG-13](./BUG-13.md) · [BUG-14](./BUG-14.md)
+- [BUG-15](./BUG-15.md) · [BUG-16](./BUG-16.md) · [BUG-17](./BUG-17.md) · [BUG-18](./BUG-18.md) · [BUG-19](./BUG-19.md)
+- [BUG-21](./BUG-21.md) · [BUG-22](./BUG-22.md) · [BUG-23](./BUG-23.md) · [BUG-24](./BUG-24.md) · [BUG-25](./BUG-25.md) · [BUG-26](./BUG-26.md) · [BUG-27](./BUG-27.md) · [BUG-28](./BUG-28.md)
 
-13. **Browser gameplay smoke test:** timeout σε `page.waitForFunction`. Να ανακτηθεί το πλήρες log και να εντοπιστεί ποια συνθήκη εκκίνησης δεν ολοκληρώνεται.
-14. **Battle persistence browser regression:** timeout κατά την εκτέλεση. Να ελεγχθούν η δημιουργία/φόρτωση pending battle, το cloud persistence και η επαναφορά μετά από reload.
-15. **Campaign UI — first choice route:** timeout στο `#welcomeDontShowAgain`. Το `.zt-first-visit-overlay` / `#ztFirstVisitText` παρεμβάλλεται στα pointer events και μπλοκάρει το checkbox.
-16. **Campaign UI — second choice route:** ίδια αιτία και ίδιο σημείο timeout.
-17. **Campaign UI — alternating choices:** ίδια αιτία και ίδιο σημείο timeout.
+### Cloud / integration regressions
+- [BUG-29 — Preserve newer travel progress during cloud save conflicts](./BUG-29.md)
+- [BUG-30 — Align pending-battle regression assertion with merged conflict recovery](./BUG-30.md)
 
-> Οι αποτυχίες 15–17 φαίνεται να έχουν κοινή αιτία. Να διορθωθεί πρώτα η πραγματική αλληλεπίδραση του overlay (z-index, pointer-events, θέση/στόχευση του checkbox ή ροή κλεισίματος) και όχι να παρακαμφθεί με force-click στα tests.
+## Historical audit
 
-## Προτεινόμενη σειρά επίλυσης
+- [FINAL_AUDIT_2026-12-16.md](./FINAL_AUDIT_2026-12-16.md) records the earlier baseline failures and the original resolution plan.
+- Historical targeted PASS results remain useful evidence, but the latest post-merge validation above is authoritative for current readiness.
 
-1. Διόρθωση overlay πρώτης επίσκεψης ώστε όλα τα controls να είναι πραγματικά πατήσιμα σε κινητό και browser.
-2. Επαναφορά των τριών campaign playthrough tests και του gameplay smoke test.
-3. Έλεγχος pending battle persistence με reload και αλλαγή συνεδρίας.
-4. Διόρθωση cloud travel restore validation.
-5. Επιβεβαίωση unlock rules για Silver Arrows και Red Mail.
-6. Ευθυγράμμιση Settings tests με την τελική διάταξη των 6 κατηγοριών (εφόσον οι 6 είναι οι προβλεπόμενες).
-7. Ενοποίηση cache versioning, service worker precache και script load-order tests.
-8. Επαναληπτική εκτέλεση όλου του workflow μέχρι να ολοκληρωθούν επιτυχώς όλοι οι έλεγχοι.
+## Release gate
 
-## Σημειώσεις
-
-- Οι 12 αποτυχίες της ενότητας Α είναι οι αποτυχίες που καταγράφηκαν στο TAP output του συγκεκριμένου run.
-- Οι browser αποτυχίες καταγράφονται ξεχωριστά και δεν προσμετρώνται στις 12.
-- Δεν θεωρούμε κανένα πρόβλημα λυμένο μόνο με αλλαγή του test. Πρώτα επιβεβαιώνουμε την αναμενόμενη συμπεριφορά της εφαρμογής και μετά ενημερώνουμε το test όπου είναι παρωχημένο.
-
-
-## BUG-7 — στοχευμένη επαλήθευση
-
-- **CI:** #49731962032 — PASS για το regression: tests 5 and 11: settings categories open in separate accessible modals; settings control geometry assertion passes.
-- **Συνολικό CI:** FAIL λόγω άλλων ανεξάρτητων αποτυχιών.
-- **Κατάσταση:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ στοχευμένα.
-- Αναλυτικά: [BUG-07.md](./BUG-07.md).
-
-
-- **Cross-PR σημείωση:** η αποτυχία test 78 στο CI του BUG-07 είναι παλιά story-text assertion της ενότητας 14.4 και διορθώνεται χωριστά στο PR #218 / BUG-08. Δεν αποτελεί regression των Ρυθμίσεων.
-
-## BUG-29 — Cloud travel state lost during a version conflict
-
-- **Status:** Fix proposed in [PR #243](https://github.com/seemsfunny21/zeldatraveler/pull/243); validation pending.
-- **Details:** [BUG-29.md](./BUG-29.md)
+Do not declare Zelda Traveler fully complete until:
+1. The post-merge browser smoke test passes reliably, including the Hyrule Castle route arrival and persisted location.
+2. The bug register is merged into `main`.
+3. Superseded bug-only PRs are closed after confirming their fixes are included in PR #241.
+4. Android APK generation and real-device login, cloud restore, battle persistence and activity sync are verified separately.
