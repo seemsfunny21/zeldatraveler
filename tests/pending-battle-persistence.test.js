@@ -8,7 +8,7 @@ const html=fs.readFileSync('index.html','utf8');
 test('pending travel battle cannot be dismissed before a player decision',()=>{
  assert.match(html,/id="travelEncounterCloseBtn"/);
  assert.match(travel,/travelEncounterCard\.addEventListener\("cancel",event=>\{event\.preventDefault\(\);\}\)/);
- assert.match(travel,/if\(pending&&!card\.open&&typeof card\.showModal==="function"\)/);
+ assert.match(travel,/card\.hidden=false;[\s\S]*?if\(!card\.open\)[\s\S]*?card\.showModal\(\)/);
  assert.match(travel,/card\.dataset\.dismissed=pending\?"false":"true"/);
  assert.match(travel,/encounterCloseBtn\.addEventListener\("click",event=>\{event\.preventDefault\(\);/);
  assert.match(travel,/Η αναμέτρηση παραμένει ανοιχτή/);
