@@ -419,6 +419,8 @@
       // account initialization was interrupted before the cloud save finished.
       await initializeZeldaCloudState(true);
       window.hideZeldaAuthGate?.();
+      // Authenticated players start directly in the Chronicle after the intro.
+      document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
       return true;
     }catch(error){
       if(error.status===401){
