@@ -163,10 +163,16 @@ test('reload restores only a local snapshot belonging to the authenticated playe
  assert.match(state,/function readZeldaLocalPlayerSnapshot\(playerId\)/);
  assert.match(state,/storedLocalSnapshot\?\.playerId===activePlayerId/);
  assert.match(state,/const localGameSnapshot = storedLocalSnapshot\?\.state \|\| captureZeldaGameState\(false\)/);
+ assert.match(state,/baseCloudVersion:Math\.max\(0,Number\(zeldaCloudVersion\)\|\|0\),state/);
+ assert.match(state,/localBaseVersion===zeldaCloudVersion/);
+ assert.match(state,/writeZeldaGameState\(localGameSnapshot,\{save:false\}\)/);
+ assert.match(state,/const recovered=await saveZeldaCloudStateNow\(\)/);
  assert.match(state,/initial=localGameSnapshot/);
 });
 test('unsynced local progress remains recoverable while the authoritative cloud chapter is rendered',()=>{
  const init=state.slice(state.indexOf('async function initializeZeldaCloudState'),state.indexOf('async function syncZeldaCloudStateIfNewer'));
  assert.match(init,/state:localGameSnapshot/);
+ assert.match(init,/localBaseVersion===zeldaCloudVersion/);
  assert.match(init,/writeZeldaGameState\(remote\.state,\{save:false\}\)/);
+ assert.match(init,/writeZeldaGameState\(localGameSnapshot,\{save:false\}\)/);
 });
