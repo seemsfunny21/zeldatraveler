@@ -182,8 +182,13 @@
         const el = change.target instanceof Element ? change.target : change.target.parentElement;
         if (change.type === "childList") {
           [...change.addedNodes, ...change.removedNodes].forEach(node => {
-            if (node instanceof Element && (isOverlay(node) || node.querySelector && node.querySelector("dialog,[role='dialog'],[class*='overlay']"))) {
-              record("dom:overlay-node", { action: [...change.addedNodes].includes(node) ? "added" : "removed", element: describeElement(node) });
+            if (!(node instanceof Element)) return;
+            const action = [...change.addedNodes].includes(node) ? "added" : "removed";
+            if (node.tagName === "SCRIPT") {
+              record("script:dom-" + action, { url: safeUrl(node.src || "inline"), type: node.type || "classic", async: !!node.async, defer: !!node.defer });
+            }
+            if (isOverlay(node) || node.querySelector && node.querySelector("dialog,[role='dialog'],[class*='overlay']")) {
+              record("dom:overlay-node", { action, element: describeElement(node) });
             }
           });
         } else if (el && (isOverlay(el) || el.id || el.hasAttribute("hidden") || el.hasAttribute("open"))) {
