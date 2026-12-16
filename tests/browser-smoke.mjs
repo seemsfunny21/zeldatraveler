@@ -67,13 +67,29 @@ try {
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const lockedPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await lockedPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  await lockedPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === true, { timeout: 15000 });
-  await lockedPage.waitForFunction(() => document.getElementById('zeldaRegisterBtn') && !document.getElementById('zeldaAccountForm')?.hidden, { timeout: 15000 });
+  await lockedPage.waitForFunction(() => window.__ztWelcomeReady === true, { timeout: 20000 });
+  await lockedPage.waitForFunction(() =>
+    !document.body.classList.contains('zt-loading') &&
+    document.querySelector('.nav-btn[data-tab="settings"]')?.classList.contains('active'),
+    { timeout: 30000 }
+  );
   assert.equal(await lockedPage.evaluate(() => localStorage.getItem('zeldaTravelerPlayerTokenV1')), null, 'a fresh visitor has no player token');
-  assert.equal(await lockedPage.locator('#zeldaRegisterBtn').isVisible(), true, 'the mandatory gate offers account registration');
-  assert.equal(await lockedPage.locator('#zeldaLoginBtn').isVisible(), true, 'the mandatory gate offers account login');
-  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog [data-settings-close]').isHidden(), true, 'the mandatory login gate cannot be dismissed');
-  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog').evaluate(node => node.parentElement === document.body), true, 'the mandatory gate is rendered outside the inactive Settings tab');
+  const welcome = lockedPage.locator('#welcomeOverlay');
+  if (await welcome.isVisible()) {
+    await lockedPage.keyboard.press('Escape');
+    await lockedPage.waitForFunction(() => document.getElementById('welcomeOverlay')?.hidden === true, { timeout: 5000 });
+  }
+  const firstVisitGuide = lockedPage.locator('.zt-first-visit-close');
+  if (await firstVisitGuide.isVisible().catch(() => false)) await firstVisitGuide.click();
+  const accountTile = lockedPage.locator('#tab-settings [data-settings-open="account"]');
+  await accountTile.waitFor({ state: 'visible', timeout: 10000 });
+  await accountTile.click();
+  await lockedPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === true, { timeout: 10000 });
+  await lockedPage.waitForFunction(() => document.getElementById('zeldaRegisterBtn') && !document.getElementById('zeldaAccountForm')?.hidden, { timeout: 10000 });
+  assert.equal(await lockedPage.locator('#zeldaRegisterBtn').isVisible(), true, 'the Account tile offers registration to a fresh visitor');
+  assert.equal(await lockedPage.locator('#zeldaLoginBtn').isVisible(), true, 'the Account tile offers login to a fresh visitor');
+  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog [data-settings-close]').isVisible(), true, 'the account settings dialog is dismissible; authentication is not a blocking modal');
+  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog').evaluate(node => node.parentElement === document.body), true, 'the account dialog is mounted at the document root');
   await lockedPage.close();
 
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
