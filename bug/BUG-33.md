@@ -1,8 +1,9 @@
 # BUG-33 — Invisible daily reward dialog backdrop blocks mobile input during startup
 
-**Status:** FIX IMPLEMENTED — CI PENDING; DEVICE VERIFICATION REQUIRED  
+**Status:** MERGED — DEVICE VERIFICATION REQUIRED  
 **Detected:** 16/12/2026  
-**Current PR:** [#262](https://github.com/seemsfunny21/zeldatraveler/pull/262)  
+**Merged PR:** [#262](https://github.com/seemsfunny21/zeldatraveler/pull/262)
+**Merge commit:** `94558991455c4f37c8f44de284c7fb0c3b22967c`  
 **Supersedes:** PRs #254 and #257 (closed as stale/superseded)
 
 ## Symptom
@@ -24,10 +25,12 @@ The uploaded startup diagnostic archive showed:
 - Retry the queued reward notice once startup is ready.
 - Add a focused regression test.
 
-## Verification still required
+## Verification
 
-1. PR #262 CI must pass, including browser gameplay smoke and pending-battle persistence.
-2. Merge and successful GitHub Pages deployment.
-3. Test taps and one-finger scrolling on normal Android Chrome (not only Incognito).
+- PR #262 Actions run [49881090680](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881090680): **success**.
+- 325/325 unit and regression tests passed.
+- Browser gameplay smoke and pending-battle persistence passed.
+- Merge completed. The deployment run for current `main` must complete successfully before device testing.
+- **Still required:** test taps and one-finger scrolling on normal Android Chrome (not only Incognito).
 
 Do not ask the player to clear cookies, site data, localStorage or reset progress.
