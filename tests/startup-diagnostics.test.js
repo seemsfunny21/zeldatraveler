@@ -11,8 +11,8 @@ test('startup diagnostics loads before app scripts and is included in the offlin
   const firstAppScript = html.indexOf('./js/account/fresh-start.js');
   assert.ok(loggerTag > -1 && loggerTag < firstAppScript);
   assert.match(sw, /startup-diagnostics\.js/);
-  assert.match(sw, /20261216-diag1/);
-  assert.match(html, /20261216-diag1/);
+  assert.match(sw, /20261216-mobilefix2/);
+  assert.match(html, /20261216-mobilefix2/);
 });
 
 test('diagnostic ZIP writes all fixed central-directory header fields', () => {
