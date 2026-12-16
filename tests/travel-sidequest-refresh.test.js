@@ -16,5 +16,5 @@ test('completed world travel refreshes location-gated optional missions', () => 
   const storyTravelStart = travel.indexOf('onStoryTravel(from,to)');
   const storyTravelEnd = travel.indexOf('startRouteTo(destination)', storyTravelStart);
   assert.notEqual(storyTravelStart, -1);
-  assert.match(travel.slice(storyTravelStart, storyTravelEnd), /ZeldaTraveler\\?\\.refreshSideQuests\\?\\.\\(\\)/);
+  assert.match(travel.slice(storyTravelStart, storyTravelEnd), /ZeldaTraveler\?\.refreshSideQuests\?\.\(\)/);
 });
