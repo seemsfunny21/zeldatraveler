@@ -1156,11 +1156,22 @@ test('all story side-quest choices use explicit locations, rewards and item prer
   assert.doesNotMatch(story,/choiceText\.includes\("μπότες του πήγασου"\)/);
 });
 
-test('story choices commit in one tap and reject stale pending options',()=>{
+test('story choices commit only after explicit confirmation and reject stale pending options',()=>{
   const story=read('js/core/story-engine.js');
-  assert.match(story,/pendingStoryChoice=\{sceneId,choiceId,selectedScene,selectedOption\};\s*commitStoryChoice\(\);/);
+  const start=story.indexOf('function handleStoryChoiceClick(');
+  const open=story.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<story.length;i++){if(story[i]==='{')depth++;if(story[i]==='}'&&--depth===0){end=i+1;break;}}
+  assert.notEqual(end,-1);
+  const handler=story.slice(start,end);
+  assert.match(handler,/pendingStoryChoice=\{sceneId,choiceId,selectedScene,selectedOption\}/);
+  assert.match(handler,/confirmationText\.textContent=selectedOption\.text/);
+  assert.match(handler,/storyChoiceDialog\.hidden=false/);
+  assert.doesNotMatch(handler,/commitStoryChoice\(\)/,'a choice tap must only open confirmation');
   assert.match(story,/if\(!liveScene\|\|!liveChoice\|\|Number\(liveScene\.chapter\)!==activeChapter\|\|currentScene\?\.id!==sceneId\)\{closeStoryChoiceDialog\(\);return;\}/);
-  assert.doesNotMatch(story,/storyChoiceDialog\.hidden=false/);
+  assert.match(story,/storyChoiceConfirmYes.*commitStoryChoice/s);
+  assert.match(story,/storyChoiceConfirmCancel.*closeStoryChoiceDialog/s);
 });
 
 
