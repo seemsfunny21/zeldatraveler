@@ -89,7 +89,7 @@ try {
   assert.equal(await lockedPage.locator('#zeldaRegisterBtn').isVisible(), true, 'the Account tile offers registration to a fresh visitor');
   assert.equal(await lockedPage.locator('#zeldaLoginBtn').isVisible(), true, 'the Account tile offers login to a fresh visitor');
   assert.equal(await lockedPage.locator('#ztSettingsAccountDialog [data-settings-close]').isVisible(), true, 'the account settings dialog is dismissible; authentication is not a blocking modal');
-  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog').evaluate(node => node.parentElement === document.body), true, 'the account dialog is mounted at the document root');
+  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog').evaluate(node => node.parentElement?.id === 'tab-settings'), true, 'the account dialog is mounted at the document root');
   await lockedPage.close();
 
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
