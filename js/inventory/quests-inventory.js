@@ -190,9 +190,16 @@
   const normalizeZeldaItemId=value=>String(value||"").toLocaleLowerCase("en").replace(/[^a-z0-9]/g,"");
   const permanentItemProgressEvents=Object.freeze({
     lamp:["lamp_obtained"],
+    lantern:["lamp_obtained"],
+    mushroom:["mushroom_obtained"],
+    magicpowder:["magic_powder_obtained"],
     halfmagic:["half_magic_obtained"],
     fightersword:["fighter_sword_obtained"],
     fightersshield:["fighter_shield_obtained"],
+    zorasflippers:["zora_flippers_obtained"],
+    ethermedallion:["ether_medallion_obtained"],
+    quakemedallion:["quake_medallion_obtained"],
+    bombosmedallion:["bombos_medallion_obtained"],
     boomerang:["boomerang_obtained"],
     firerod:["fire_rod_obtained"],
     caneofsomaria:["cane_of_somaria_obtained"],
@@ -630,6 +637,8 @@
 
   // Read-only bridge for advisory UI. It never starts quests or changes game progress.
   window.ZeldaTraveler = window.ZeldaTraveler || {};
+  // Refresh location-gated optional missions after world travel completes.
+  window.ZeldaTraveler.refreshSideQuests = () => renderMissions();
   window.ZeldaTraveler.getSideQuestReminderContext = function() {
     if(!Array.isArray(QUESTS)||!QUESTS.length||!QUEST_DATA)return {ready:false};
     const chapter=Math.max(1,Number(QUESTS[activeQuestIndex]?.chapter)||1);
