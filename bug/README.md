@@ -101,3 +101,6 @@
 
 - **BUG-26 νεότερο CI:** run #49756516006 — browser gameplay smoke PASS μετά το initial `ZeldaWorldTravel.isReady()` wait. Pending battle regression παραμένει ξεχωριστό BUG-28 / PR #240.
 - **Κατάσταση:** intro/auth/browser-smoke test contract επαληθεύτηκε· συνολικό PR ακόμη υπό έλεγχο.
+
+
+- **BUG-26 follow-up:** browser smoke used a fixed 2,000 steps although route cost is configurable. Updated test to use `route.required` and both baselines; no production change. New CI pending.
