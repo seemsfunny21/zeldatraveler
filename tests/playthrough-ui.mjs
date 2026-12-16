@@ -289,8 +289,29 @@ try {
       }
       continue;
     }
-    // No choice/fight: tap the scene to advance, or move to next chapter quest.
-    const advanced = await page.evaluate(() => advanceStoryScene(false));
+    // No choice/fight: exercise the same scene-image click used by a real player.
+    // The old test called advanceStoryScene(false) directly and could miss a
+    // broken/masked image click handler.
+    const beforeScene = await page.evaluate(() => ({
+      quest: activeQuestIndex,
+      scene: storySceneIndex,
+      canAdvance: (() => {
+        const quest=QUESTS[activeQuestIndex];
+        const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
+        const current=scenes[storySceneIndex];
+        return !!current && !current.final_scene && storySceneIndex<scenes.length-1;
+      })()
+    }));
+    let advanced = false;
+    try {
+      await closeOverlays();
+      await page.locator('#storySceneImage').click({timeout:8000});
+      const afterScene=await page.evaluate(()=>({quest:activeQuestIndex,scene:storySceneIndex}));
+      advanced=afterScene.quest!==beforeScene.quest||afterScene.scene!==beforeScene.scene;
+    } catch(error) {
+      problems.push('SCENE IMAGE CLICK FAILED at '+key+' '+String(error.message||error));
+    }
+    if(beforeScene.canAdvance&&!advanced)problems.push('SCENE IMAGE DID NOT ADVANCE at '+key);
     if (!advanced) {
       const moved = await page.evaluate(() => {
         const next = QUESTS.findIndex((q, i) => i > activeQuestIndex && completedChapters.has(Number(QUESTS[activeQuestIndex].chapter)));
