@@ -1,6 +1,6 @@
 # BUG-37 — Stale service-worker cache can hide merged fixes
 
-**Status:** FIXED / MERGED — DEPLOYMENT PENDING  
+**Status:** FIXED / MERGED / DEPLOYED — DEVICE VERIFICATION REQUIRED  
 **Detected:** 16/12/2026  
 **Merged PR:** [#263](https://github.com/seemsfunny21/zeldatraveler/pull/263)
 **Merge commit:** `f861723ff4a775e8a7c64ddb11aeabb1bf168c55`
