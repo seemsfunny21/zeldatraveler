@@ -97,3 +97,12 @@ test('Activity pairing opens the APK with the registered Zelda deep-link host', 
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   assert.match(account, /seemsfunnyactivity:\/\/zelda-connect\?code=/);
 });
+
+test('Activity WebView can restore and persist a remembered Zelda player session securely', () => {
+  const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
+  assert.match(account, /bridge\.postMessage\("getSessionTokens"\)/);
+  assert.match(account, /zeldaNativePlayerToken/);
+  assert.match(account, /persistZeldaPlayerTokenInNative/);
+  assert.match(account, /await setZeldaPlayerToken\(data\.playerToken,rememberDevice\)/);
+  assert.match(account, /clearZeldaPlayerTokenInNative/);
+});
