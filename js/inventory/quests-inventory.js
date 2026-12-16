@@ -834,7 +834,10 @@
   function initializeWelcomeMessage(){
     const overlay=document.getElementById("welcomeOverlay");
     const dontShowAgain=document.getElementById("welcomeDontShowAgain");
-    if(isZeldaLoggedIn()||localStorage.getItem("zeldaTravelerWelcomeDismissed")){
+    // A remembered token is enough to suppress the first-visit reminder.
+    // Account validation runs asynchronously after static UI initialization;
+    // isZeldaLoggedIn() can still be false during that short startup window.
+    if(getZeldaPlayerToken()||isZeldaLoggedIn()||localStorage.getItem("zeldaTravelerWelcomeDismissed")){
       overlay.hidden=true;
       return;
     }
