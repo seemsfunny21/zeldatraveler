@@ -54,3 +54,11 @@
 - Οι 12 αποτυχίες της ενότητας Α είναι οι αποτυχίες που καταγράφηκαν στο TAP output του συγκεκριμένου run.
 - Οι browser αποτυχίες καταγράφονται ξεχωριστά και δεν προσμετρώνται στις 12.
 - Δεν θεωρούμε κανένα πρόβλημα λυμένο μόνο με αλλαγή του test. Πρώτα επιβεβαιώνουμε την αναμενόμενη συμπεριφορά της εφαρμογής και μετά ενημερώνουμε το test όπου είναι παρωχημένο.
+
+
+## BUG-16 — malformed structured battle history
+
+- **CI finding:** run #49733984300 showed the production validation test failed because an old assertion still required string-only history, while BUG-16 deliberately supports validated structured records and legacy strings.
+- **Change:** test contract updated to assert structured validation and legacy compatibility; production code unchanged in this follow-up.
+- **Status:** ΥΠΟ ΕΛΕΓΧΟ — fresh CI required. Not marked fixed yet.
+- **Details:** [BUG-16.md](./BUG-16.md).
