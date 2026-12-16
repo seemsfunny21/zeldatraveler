@@ -86,6 +86,10 @@ jobs:
           if (process.exitCode) process.exit(process.exitCode);
           console.log('HTML structure, linked assets, JavaScript syntax and data JSON: OK');
           NODE
+      - name: Run diagnostics and Settings regression tests
+        if: always()
+        run: node --test tests/startup-diagnostics.test.js tests/admin-demo.test.js tests/new-look.test.js tests/storage-safety.test.js
+
       - name: Run unit and regression tests
         if: always()
         run: node --test tests/*.test.js
