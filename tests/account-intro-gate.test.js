@@ -60,3 +60,40 @@ test('login and remember-device dialogs provide every required account-dialog co
   assert.ok(dialogs.indexOf('document.getElementById("ztSettingsAccountDialog")?.close()') < dialogs.indexOf('login.hidden=false'));
   assert.ok(dialogs.includes('window.askZeldaRememberDevice=function()'));
 });
+
+test('manual login preserves the authenticated session on cloud outage and returns to Chronicle after success', () => {
+  const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
+  const submit = account.slice(account.indexOf('async function zeldaAccountSubmit'), account.indexOf('window.zeldaAccountSubmit'));
+  assert.match(submit, /renderZeldaAccount\(data\.player\);[\s\S]*?try\{\s*await initializeZeldaCloudState\(true\);/);
+  assert.match(submit, /Ο λογαριασμός συνδέθηκε, αλλά δεν φορτώθηκε ακόμη η πρόοδος cloud/);
+  assert.match(submit, /document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
+  assert.doesNotMatch(submit, /catch\(cloudError\)[\s\S]*?renderZeldaAccount\(null\)/);
+});
+
+test('temporary startup network failure does not erase the stored Zelda player token', () => {
+  const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
+  const init = account.slice(account.indexOf('async function initializeZeldaPlayer'), account.indexOf('updateZeldaCredentialField();'));
+  assert.match(init, /if\(error\.status===401\)\{\s*clearZeldaPlayerToken\(\)/);
+  assert.match(init, /A network\/cloud outage is not proof that the stored token is invalid/);
+  assert.match(init, /Η αποθηκευμένη σύνδεση διατηρήθηκε/);
+  assert.doesNotMatch(init, /else\{\s*renderZeldaAccount\(null\)/);
+});
+
+test('login name offers the remembered player-name list', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /id="zeldaLoginName"[^>]*list="zeldaSavedPlayers"/);
+  assert.match(html, /id="zeldaSavedPlayers"/);
+});
+
+test('failed cloud reset restores the pre-reset game snapshot', () => {
+  const state = fs.readFileSync('js/core/game-state.js', 'utf8');
+  const reset = state.slice(state.indexOf('async function resetZeldaGameProgress'), state.indexOf('function scheduleZeldaCloudSave'));
+  assert.match(reset, /const preResetState = captureZeldaGameState\(false\)/);
+  assert.match(reset, /if \(error\.status !== 409\)\s*\{\s*writeZeldaGameState\(preResetState\)/);
+  assert.match(reset, /window\.ZeldaSideQuestReminders\?\.reset\?\.\(\);[\s\S]*?saveZeldaCloudStateNow\(\)/);
+});
+
+test('Activity pairing opens the APK with the registered Zelda deep-link host', () => {
+  const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
+  assert.match(account, /seemsfunnyactivity:\/\/zelda-connect\?code=/);
+});
