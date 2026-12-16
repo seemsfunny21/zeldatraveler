@@ -3,11 +3,11 @@
   const dialog=document.getElementById("ztSettingsTravelersDialog");
   const list=document.getElementById("travelersList");
   const summary=document.getElementById("travelersSummary");
-  const overlay=document.getElementById("ztTravelerProfileOverlay");
+  const profileDialog=document.getElementById("ztTravelerProfileDialog");
   const profile=document.getElementById("travelerProfileContent");
   const title=document.getElementById("travelerProfileTitle");
   const close=document.getElementById("travelerProfileClose");
-  if(!dialog||!list||!summary||!overlay||!profile||!close)return;
+  if(!dialog||!list||!summary||!profileDialog||!profile||!close)return;
   const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   const asset=name=>"./images/items/"+String(name||"").toLowerCase().replace(/['’]/g,"").replace(/×/g,"x").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".svg";
   const weaponNames=["Golden Sword","Tempered Sword","Master Sword","Fighter's Sword","Silver Arrows","Bow","Magical Boomerang","Boomerang","Hookshot","Magic Hammer","Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna","Bombs","Shovel","Bug-Catching Net"];
@@ -48,7 +48,7 @@
       '<div class="traveler-vitals"><span class="traveler-heart-row" aria-label="'+hearts+' από '+maxHearts+' καρδιές">'+heartsText+'</span><span>🧚 '+fairies+' νεράιδες</span><span>🧴 '+bottles+'/4 μπουκάλια</span></div>'+
       (potionList.length?'<div class="traveler-inventory-extra"><h4>ΦΙΛΤΡΑ</h4><div class="traveler-extra-grid">'+potionList.map(extraItem).join("")+'</div></div>':'')+
       (other.length?'<div class="traveler-inventory-extra"><h4>ΑΛΛΑ ΞΕΚΛΕΙΔΩΜΕΝΑ ΑΝΤΙΚΕΙΜΕΝΑ</h4><div class="traveler-extra-grid">'+other.map(extraItem).join("")+'</div></div>':'');
-    overlay.hidden=false;
+    if(!profileDialog.open)profileDialog.showModal();
   }
   async function load(){
     list.innerHTML='<div class="traveler-empty">Φόρτωση ταξιδιωτών...</div>';
@@ -76,12 +76,8 @@
       summary.textContent="Δεν ήταν δυνατή η εμφάνιση της λίστας.";
     }
   }
-  close.addEventListener("click",()=>{overlay.hidden=true;});
-  overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.hidden=true;});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!overlay.hidden)overlay.hidden=true;});
-  dialog.addEventListener("close",()=>{overlay.hidden=true;});
-  dialog.addEventListener("click",event=>{
-    if(event.target.closest('[data-settings-open="travelers"]'))return;
-  });
-  document.querySelector('[data-settings-open="travelers"]')?.addEventListener("click",()=>{overlay.hidden=true;load();});
+  close.addEventListener("click",()=>profileDialog.close());
+  profileDialog.addEventListener("click",event=>{if(event.target===profileDialog)profileDialog.close();});
+  dialog.addEventListener("close",()=>{if(profileDialog.open)profileDialog.close();});
+  document.querySelector('[data-settings-open="travelers"]')?.addEventListener("click",load);
 })();
