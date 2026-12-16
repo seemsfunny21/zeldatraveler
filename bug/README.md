@@ -77,3 +77,6 @@
 - **Υπόλοιπο CI:** unit suite και browser gameplay smoke FAIL σε ανεξάρτητες assertions/route tests· campaign routes ακόμη σε εξέλιξη.
 - **Κατάσταση:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ για το συγκεκριμένο regression, όχι για όλο το app.
 - Αναλυτικά: [BUG-28.md](./BUG-28.md).
+
+
+- **BUG-28 CI #49760268364:** syntax/structure PASS; pending battle persistence browser regression **PASS**; all 3 full campaign UI routes PASS (71 sections, 14 bosses, 14 reloads each, no page errors). Unit/regression FAIL (13 assertions) and browser gameplay smoke FAIL remain unrelated blockers. BUG-28 is **ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ** for its targeted browser regression only; Android/cross-device sync is not verified.
