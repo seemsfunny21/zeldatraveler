@@ -11,3 +11,7 @@
 
 - **CI run #49754761811:** browser smoke failed earlier at the prerequisite Light World route arrival, before reaching the Dark World pin diagnostics. This is the same asynchronous world-travel readiness race tracked in BUG-26. Added an explicit `ZeldaWorldTravel.isReady()` wait to this isolated branch so the diagnostic can reach the target pin without depending on another open PR.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — no root cause for the Death Mountain pin is confirmed yet; fresh CI required.
+
+
+- **CI run #49756835458 diagnosis:** browser smoke reached the Light World route arrival but the test supplied a fixed 2,000-step row. The route's configured `required` value can differ, so the test left the route incomplete and observed an empty destination. Updated the test to use the route's actual `required` steps plus the reset/processed baselines. No production travel logic changed.
+- **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — fresh CI required; this is a test-contract correction, not yet verified.
