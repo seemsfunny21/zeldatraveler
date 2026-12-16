@@ -2,7 +2,7 @@
 
 **Τελευταία ενημέρωση:** 16/12/2026  
 **Κλάδος αναφοράς:** `main`  
-**Τρέχον code head:** `1cceaaad560c355e255716e3f18c9ed6e1bdb09a`  
+**Τρέχον code head:** `a6f18cf559838a12731942df719d972a23deb354`  
 **Σκοπός:** Μία πηγή αλήθειας για διορθώσεις, merges, tests, deployments και ανοικτά θέματα. Πριν από κάθε νέα εργασία ελέγχεται πρώτα αυτό το αρχείο και το αντίστοιχο BUG-ID.
 
 ## 1. Αμετάβλητοι κανόνες εργασίας
@@ -70,7 +70,7 @@
 
 - **Επιβεβαιωμένη αιτία:** Το canonical APK source είναι `seemsfunny21/activity`. Η pairing διαδρομή Zelda/device token υπήρχε ήδη εκεί· έλειπε η ξεχωριστή native, κρυπτογραφημένη αποθήκευση του Zelda player-session token. Η web εφαρμογή βασιζόταν μόνο σε WebView localStorage/sessionStorage.
 - **Merged:** Zelda PR [#266](https://github.com/seemsfunny21/zeldatraveler/pull/266), merge commit `1cceaaad560c355e255716e3f18c9ed6e1bdb09a`. Activity PR [#13](https://github.com/seemsfunny21/activity/pull/13), merge commit `6a95593f853d7d7d43b33d2bed3aa7fc003e7caa`. Το PR #2 στο `applications` έκλεισε ως superseded.
-- **Deployments:** Zelda Pages run [49900311157](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49900311157) succeeded. Activity checks run [49900216137](https://github.com/seemsfunny21/activity/actions/runs/49900216137) passed web + Android. Supabase Edge Function `zelda-account` is ACTIVE v10; deployed source read-back confirms Bearer parsing. Stable signed APK build [49900240060](https://github.com/seemsfunny21/applications/actions/runs/49900240060) is running.
+- **Deployments:** Zelda Pages run [49900311157](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49900311157) succeeded. Activity checks run [49900216137](https://github.com/seemsfunny21/activity/actions/runs/49900216137) passed web + Android. Supabase Edge Function `zelda-account` is ACTIVE v10; deployed source read-back confirms Bearer parsing. Stable signed Activity APK v1.7 was published successfully in [run 49900620645](https://github.com/seemsfunny21/applications/actions/runs/49900620645); package versionCode 17, signature and Health Connect permissions verified. [APK download](https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk). Real-device verification remains pending.
 - **Πρόσθετες διορθώσεις:** προσωρινό cloud failure δεν εμφανίζει ψευδώς signed-out κατάσταση, manual login → Χρονικό, saved-name autocomplete, rollback αποτυχημένου reset, σωστό Bearer parsing στο logout.
 - **Κατάσταση:** MERGED / ZELDA DEPLOYED / SUPABASE DEPLOYED — SIGNED APK REBUILD IN PROGRESS — ANDROID DEVICE VERIFICATION PENDING.
 - **CI qualification:** Όλα τα account-specific assertions πέρασαν, όπως και Settings, browser smoke και pending-battle persistence. Το unit suite έχει μία γνωστή προϋπάρχουσα αποτυχία στο `cloud-travel-conflict.test.js:53`, η οποία εμφανίζεται και στο base-main run [49894512844](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49894512844) και δεν εισήχθη από το BUG-39.
