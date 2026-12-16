@@ -8,7 +8,7 @@ test('direct pickups emit every item event required to unlock later chapters', (
   const end = source.indexOf('});', start);
   assert.notEqual(start, -1);
   const mappings = source.slice(start, end);
-  assert.match(mappings, /zoraflippers:\["zora_flippers_obtained"\]/);
+  assert.match(mappings, /zorasflippers:\["zora_flippers_obtained"\]/);
   assert.match(mappings, /ethermedallion:\["ether_medallion_obtained"\]/);
   assert.match(mappings, /quakemedallion:\["quake_medallion_obtained"\]/);
   assert.match(mappings, /icerod:\["ice_rod_obtained"\]/);
