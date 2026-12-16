@@ -69,3 +69,11 @@
 
 
 - **BUG-28 latest:** run #49756896215 failed because the test cleared the first-visit dismissal preferences, causing the welcome overlay to reappear over the restored native battle dialog. The test now preserves only preference keys changed by the explicit welcome/guide dismissal actions while still clearing game state. Fresh CI required; no fix claimed yet.
+
+
+## BUG-28 — στοχευμένη επαλήθευση
+
+- **CI:** #49759844415 — PASS στο `Run pending battle persistence browser regression` μετά τη διατήρηση των first-visit preference keys. Cloud restore, ορατή γεωμετρία, attack και continue lifecycle πέρασαν.
+- **Υπόλοιπο CI:** unit suite και browser gameplay smoke FAIL σε ανεξάρτητες assertions/route tests· campaign routes ακόμη σε εξέλιξη.
+- **Κατάσταση:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ για το συγκεκριμένο regression, όχι για όλο το app.
+- Αναλυτικά: [BUG-28.md](./BUG-28.md).
