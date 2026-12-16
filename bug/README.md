@@ -62,3 +62,11 @@
 - **Change:** test contract updated to assert structured validation and legacy compatibility; production code unchanged in this follow-up.
 - **Status:** ΥΠΟ ΕΛΕΓΧΟ — fresh CI required. Not marked fixed yet.
 - **Details:** [BUG-16.md](./BUG-16.md).
+
+
+## BUG-16 — νεότερη επαλήθευση
+
+- **CI:** #49755255479 — PASS στο test 134 μετά την ευθυγράμμιση της assertion· και οι 3 campaign routes PASS.
+- **Συνολικό CI:** FAIL από άλλες ανεξάρτητες αποτυχίες.
+- **Κατάσταση:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ στοχευμένα.
+- Αναλυτικά: [BUG-16.md](./BUG-16.md).
