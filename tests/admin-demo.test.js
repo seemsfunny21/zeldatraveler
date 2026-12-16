@@ -47,7 +47,7 @@ test('settings popup styles are compact, responsive and use Style 01 colors', ()
   const css = read('css/theme/settings-popups.css');
   assert.match(html, /css\/theme\/settings-popups\.css/);
   assert.match(css, /\.zt-settings-grid/);
-  assert.match(css, /grid-template-columns: repeat\(2/);
+  assert.match(css, /#tab-settings section\\.zt-settings-grid\\{display:flex!important;flex-direction:column!important/);
   assert.match(css, /\.zt-settings-dialog::backdrop/);
   assert.match(css, /max-height: min\(88dvh/);
   assert.match(css, /@media \(max-width: 390px\)/);
