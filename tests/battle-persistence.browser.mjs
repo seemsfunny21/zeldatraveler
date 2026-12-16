@@ -104,11 +104,16 @@ try{
  assert.equal(await page.locator('#travelBombBtn').getAttribute('aria-pressed'),'true','selected item button state is restored');
  assert.equal(await page.evaluate(()=>battleState.bombs),3,'pending encounter does not consume an item before resolution');
  await page.evaluate(()=>{Math.random=()=>0;});
- const attackDiagnostics=await page.locator('#travelFightBtn').evaluate(button=>({
-  button:{hidden:button.hidden,disabled:button.disabled,display:getComputedStyle(button).display,visibility:getComputedStyle(button).visibility,rect:(()=>{const r=button.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()},
-  info:{hidden:button.closest('.battle-card-info')?.hidden,display:button.closest('.battle-card-info')?getComputedStyle(button.closest('.battle-card-info')).display:null,rect:(()=>{const r=button.closest('.battle-card-info')?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null})()},
-  card:{hidden:button.closest('dialog')?.hidden,open:button.closest('dialog')?.open,rect:(()=>{const r=button.closest('dialog')?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null})()}
- }));
+ const attackDiagnostics=await page.locator('#travelFightBtn').evaluate(button=>{
+  const rect=node=>{if(!node)return null;const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+  const ancestors=[];let node=button;
+  while(node&&ancestors.length<12){
+   const style=getComputedStyle(node);
+   ancestors.push({tag:node.tagName,id:node.id||null,className:typeof node.className==="string"?node.className:null,hidden:!!node.hidden,open:node.open??null,display:style.display,visibility:style.visibility,position:style.position,transform:style.transform,rect:rect(node)});
+   node=node.parentElement;
+  }
+  return {button:{hidden:button.hidden,disabled:button.disabled,display:getComputedStyle(button).display,visibility:getComputedStyle(button).visibility,rect:rect(button)},info:{hidden:button.closest('.battle-card-info')?.hidden,display:button.closest('.battle-card-info')?getComputedStyle(button.closest('.battle-card-info')).display:null,rect:rect(button.closest('.battle-card-info'))},card:{hidden:button.closest('dialog')?.hidden,open:button.closest('dialog')?.open,rect:rect(button.closest('dialog'))},ancestors};
+ });
  console.log('PENDING BATTLE ATTACK VISIBILITY',JSON.stringify(attackDiagnostics));
  await page.locator('#travelFightBtn').click();
  assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved),true,'attack resolves the encounter');
