@@ -1283,7 +1283,11 @@ test('boss defeat events use the canonical derived-event namespace',()=>{
 });
 test('cloud restore preserves every canonical travel destination',()=>{
  const state=read('js/core/game-state.js');
- for(const location of ['Lake Hylia','Skeleton Forest','Lake of Ill Omen','Ice Lake',"Zora's Domain",'Haunted Grove','Graveyard'])assert.ok(state.includes('"'+location+'"'),location+' missing from cloud travel allowlist');
+ const travel=json('data/runtime/travel_encounters_v1.json');
+ const match=state.match(/const allowedTravelLocations = (\\[[^\\]]+\\])/);
+ assert.ok(match,'cloud restore travel allowlist exists');
+ const allowed=JSON.parse(match[1]);
+ for(const location of travel.world_locations)assert.ok(allowed.includes(location),location+' missing from cloud travel allowlist');
 });
 test('cloud restore clears a stale local campaign-completed flag',()=>{
  const state=read('js/core/game-state.js');
