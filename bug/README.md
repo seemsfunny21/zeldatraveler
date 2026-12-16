@@ -78,3 +78,6 @@
 
 
 - **BUG-27 qualification:** run #49765938245 browser smoke passed including the Death Mountain pin, but subsequent run #49765971022 failed browser smoke and its logs were unavailable (BlobNotFound). Added a second post-reload isReady wait and replaced the fixed 2,000-step Dark World test input with route.required + baselines. No production change. Status returned to **ΥΠΟ ΕΛΕΓΧΟ** pending repeat CI.
+
+
+- **BUG-27 final targeted verification:** browser gameplay smoke PASS in runs #49766223723, #49766422256 and #49766467115, including Dark World map transition and Death Mountain pin opening the location explorer. The second post-reload readiness wait and dynamic route-step baseline are included. Marked **ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ** for the map-pin browser regression. Pending battle remains a separate BUG-28 change; unit suite still has unrelated failures.
