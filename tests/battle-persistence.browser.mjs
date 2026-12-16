@@ -61,8 +61,7 @@ try{
  await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
- const welcome=page.locator('#welcomeDontShowAgain');
- if(await welcome.isVisible().catch(()=>false))await welcome.check();
+ assert.equal(await page.locator('#welcomeOverlay').evaluate(el=>el.hidden),true,'a remembered player token suppresses the first-visit welcome reminder while cloud validation completes');
  const guide=page.locator('.zt-first-visit-close');
  if(await guide.isVisible().catch(()=>false))await guide.click();
  await waitForCloud(state=>!!state,'initial player cloud restore completed');
