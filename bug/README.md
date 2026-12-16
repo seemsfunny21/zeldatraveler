@@ -5,10 +5,11 @@
 ## Τρέχουσα βάση ελέγχου
 
 - **Branch:** `main`
-- **Τελευταίο merge εφαρμογής:** `1cceaaad560c355e255716e3f18c9ed6e1bdb09a` (BUG-39 / PR #266, Activity account-session persistence).
+- **Τελευταίο merge εφαρμογής:** `1cceaaad560c355e255716e3f18c9ed6e1bdb09a` (BUG-39 / PR #266, Activity account-session persistence); current account-session code head `a6f18cf559838a12731942df719d972a23deb354`.
 - **Latest validation:** [run #49900802333](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49900802333) is running; account-specific tests, Settings regression, browser smoke and pending-battle persistence passed. The unit suite still has one pre-existing failure in `cloud-travel-conflict.test.js:53`, also present on base main run #49894512844.
 - **Pages deployment:** [run #49900799191](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49900799191) completed successfully for the latest Zelda changes.
 - **Activity APK:** signed v1.7 / versionCode 17 published; [download activity.apk](https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk). Signature and Health Connect permission checks passed in [run #49900620645](https://github.com/seemsfunny21/applications/actions/runs/49900620645).
+- **Known CI baseline:** account-specific regression assertions pass. One unrelated pre-existing unit failure remains at `cloud-travel-conflict.test.js:53`; it is also present on base-main run #49894512844.
 - Απομένει πραγματική δοκιμή σε Android APK και Chrome. Μην καθαρίσεις cookies, site data ή πρόοδο.
 
 ## Ατομικές καταγραφές
