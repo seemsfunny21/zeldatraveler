@@ -100,7 +100,7 @@ try {
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
 
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
   const shopCatalog = await page.evaluate(async () => {
     const response = await fetch('./data/runtime/shop_catalog_v1.json?v=2');
     return response.json();
