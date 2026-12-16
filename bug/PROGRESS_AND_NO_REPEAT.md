@@ -59,6 +59,21 @@
 
 Τα παλιά PRs δεν πρέπει να ξανανοίξουν ή να συγχωνευθούν ανεξάρτητα. Το ιστορικό τους παραμένει στο GitHub.
 
+### Νέα αναφορά — BUG-38
+
+- **Θέμα:** Το «Έχω λογαριασμό» ανοίγει τη «Σύνδεση παίκτη» χωρίς να κλείσει το modal «Λογαριασμός παίκτη».
+- **Αναπαραγωγή:** Ρυθμίσεις → Λογαριασμός → Έχω λογαριασμό.
+- **Root cause:** `openZeldaLoginDialog()` δεν έκλεινε το `ztSettingsAccountDialog` πριν εμφανίσει το login overlay.
+- **Κατάσταση:** FIX IMPLEMENTED σε branch `fix/bug-38-close-account-dialog-before-login`. Εκκρεμούν targeted/browser validation, merge και Pages deployment.
+- **Regression guard:** `tests/account-intro-gate.test.js` ελέγχει ότι το Settings dialog κλείνει πριν από `login.hidden=false`.
+
+### Νέα αναφορά — BUG-39
+
+- **Θέμα:** Μετά το άνοιγμα του Activity.apk, το Zelda ανοίγει στις Ρυθμίσεις → Εμφάνιση και άνεση ανάγνωσης αντί για το Χρονικό.
+- **Ένδειξη κώδικα:** Χωρίς player token, το `presentZeldaAuthGate()` επιλέγει Settings. Το token διαβάζεται από localStorage/sessionStorage, τα οποία δεν μοιράζονται αυτόματα Chrome και Android WebView.
+- **Κατάσταση:** Πιθανή αιτία τεκμηριωμένη· απαιτείται runtime επιβεβαίωση και ασφαλής σχεδιασμός handoff. Καμία αλλαγή authentication ακόμη.
+- **Ασφάλεια:** Δεν καθαρίζουμε storage, δεν πειράζουμε πρόοδο και δεν θεωρούμε το device-pair token ισοδύναμο με player login.
+
 ## 4. Κανόνες αποφυγής επανάληψης
 
 Πριν από κάθε νέα εργασία καταγράφονται:

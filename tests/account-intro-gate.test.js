@@ -48,6 +48,7 @@ test('login and remember-device dialogs provide every required account-dialog co
     assert.ok(html.includes('id="' + id + '"'), 'missing account dialog element: ' + id);
   }
   assert.ok(html.indexOf('id="zeldaLoginWizard"') < html.indexOf('src="./js/account/account-dialogs.js'));
-  assert.ok(dialogs.includes('window.openZeldaLoginDialog=function()'));
+  assert.ok(dialogs.includes('window.openZeldaLoginDialog=function(){document.getElementById("ztSettingsAccountDialog")?.close();'));
+  assert.ok(dialogs.indexOf('document.getElementById("ztSettingsAccountDialog")?.close()') < dialogs.indexOf('login.hidden=false'));
   assert.ok(dialogs.includes('window.askZeldaRememberDevice=function()'));
 });
