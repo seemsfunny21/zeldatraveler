@@ -808,6 +808,9 @@
     });
   });
 
+  window.__ztNavigationReady=true;
+  document.dispatchEvent(new Event("ztNavigationReady"));
+
   async function loadQuestIndex() {
     try {
       const response = await fetch(QUEST_INDEX_URL, { cache: "no-cache" });
@@ -834,7 +837,7 @@
   function initializeWelcomeMessage(){
     const overlay=document.getElementById("welcomeOverlay");
     const dontShowAgain=document.getElementById("welcomeDontShowAgain");
-    if(isZeldaLoggedIn()||localStorage.getItem("zeldaTravelerWelcomeDismissed")){
+    if(getZeldaPlayerToken()||isZeldaLoggedIn()||localStorage.getItem("zeldaTravelerWelcomeDismissed")){
       overlay.hidden=true;
       return;
     }
