@@ -1,6 +1,6 @@
 # BUG-39 — Activity APK does not retain the remembered Zelda player session
 
-**Status:** IMPLEMENTED IN TWO FIX BRANCHES — CI PENDING — ANDROID DEVICE VERIFICATION REQUIRED  
+**Status:** MERGED IN BOTH REPOSITORIES — ZELDA DEPLOYED — SUPABASE v10 ACTIVE — SIGNED APK REBUILD PENDING — DEVICE VERIFICATION REQUIRED  
 **Reported:** 16/12/2026
 
 ## Confirmed architecture
@@ -18,7 +18,7 @@ The missing piece was the Zelda PLAYER SESSION token. The Zelda web app stored i
 
 ## Changes implemented
 
-### Zelda Traveler — PR #266
+### Zelda Traveler — PR #266 (MERGED)
 - Startup waits for the native token bridge and uses the returned player token as a fallback after WebView local/session storage.
 - The explicit “ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ” choice saves the player token through the native bridge.
 - The explicit “ΟΧΙ, ΜΟΝΟ ΓΙΑ ΑΥΤΗ ΤΗ ΦΟΡΑ” choice clears any native persistent player token and retains session-only behaviour.
@@ -30,7 +30,7 @@ The missing piece was the Zelda PLAYER SESSION token. The Zelda web app stored i
 - Zelda logout Bearer parsing is corrected.
 - New regression tests cover native restore/save/clear, transient outages, manual login, autocomplete and reset rollback.
 
-### Activity APK — PR #13 in seemsfunny21/activity
+### Activity APK — PR #13 in seemsfunny21/activity (MERGED)
 - Adds a distinct encrypted zelda-player-session-token entry using the existing Android Keystore AES-GCM key.
 - Extends the main-frame, trusted-origin WebView message bridge with getSessionTokens, savePlayerToken and clearPlayerToken.
 - Does not mix the player token with the Zelda device token or Voltes member token.
@@ -42,11 +42,12 @@ No existing app data, browser storage, Health Connect history, Voltes credential
 
 ## Validation / closure criteria
 
-1. Zelda Traveler PR #266 CI passes.
-2. Activity PR #13 web and Android build checks pass.
-3. After merge, rebuild and publish the stable signed APK from the canonical activity repository.
-4. On the phone, choose “ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ”, force-close Activity, reopen Zelda and confirm the same player is recognized without another login.
-5. Choose “ΟΧΙ, ΜΟΝΟ ΓΙΑ ΑΥΤΗ ΤΗ ΦΟΡΑ” in a separate test and confirm it does not persist the player session after closing.
-6. Confirm logout removes the remembered player session but leaves the separate Zelda device pairing available for step sync.
-7. Confirm Zelda and Voltes daily step sync continue independently.
-8. Only then mark CLOSED. CI does not replace the real-device check.
+1. Zelda Traveler PR #266 merged as 1cceaaad560c355e255716e3f18c9ed6e1bdb09a; Pages deployment run 49900311157 succeeded.
+2. Activity PR #13 merged as 6a95593f853d7d7d43b33d2bed3aa7fc003e7caa; web and Android CI passed on run 49900216137.
+3. Supabase zelda-account Edge Function deployed as active version 10; source read-back confirms the corrected Bearer parser.
+4. Stable signed APK rebuild is running in applications workflow 49900240060.
+5. On the phone, choose “ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ”, force-close Activity, reopen Zelda and confirm the same player is recognized without another login.
+6. Choose “ΟΧΙ, ΜΟΝΟ ΓΙΑ ΑΥΤΗ ΤΗ ΦΟΡΑ” in a separate test and confirm it does not persist the player session after closing.
+7. Confirm logout removes the remembered player session but leaves the separate Zelda device pairing available for step sync.
+8. Confirm Zelda and Voltes daily step sync continue independently.
+9. Only then mark CLOSED. CI does not replace the real-device check.
