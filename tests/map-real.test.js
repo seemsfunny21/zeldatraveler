@@ -60,7 +60,7 @@ test('updates reach the phone: no HTTP-cache stale shell',()=>{
   const sw=read('sw.js');
   const cacheVersion=sw.match(/CACHE_VERSION = '([^']+)'/);
   assert.ok(cacheVersion);
-  assert.match(cacheVersion[1],/^\\d{8}-[a-z0-9-]+$/);
+  assert.match(cacheVersion[1],/^\d{8}-[a-z0-9-]+$/);
   assert.match(sw,/fetch\(request, \{ cache: 'no-store' \}\)/);
   assert.match(sw,/skipWaiting/);
   assert.match(sw,/clients\.claim/);
