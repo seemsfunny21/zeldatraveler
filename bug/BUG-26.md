@@ -4,3 +4,5 @@
 - **Αλλαγή:** το browser smoke ακολουθεί την πραγματική ροή: περιμένει intro + welcome initialization, κλείνει το welcome reminder με Escape, κλείνει την first-visit ξενάγηση και ανοίγει το Account tile. Έπειτα ελέγχει ότι εμφανίζονται Εγγραφή και Σύνδεση και ότι το dialog κλείνει κανονικά.
 - **Production code/UI:** καμία αλλαγή. Δεν επαναφέρθηκε blocking login modal και δεν άλλαξε η συμφωνημένη ροή.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται CI.
+
+- **Επιπλέον unit contract:** το `tests/pending-battle-persistence.test.js` απαιτούσε cancel-handler για blocking dialog μέσα στο `account-sync.js`. Η προστασία Escape ανήκει στο travel encounter dialog (`world-travel.js`), ενώ το account gate είναι σκόπιμα μη-blocking και οδηγεί στις Ρυθμίσεις. Η assertion άλλαξε ώστε να ελέγχει το Settings routing και να μην απαιτεί ανύπαρκτο blocking modal.
