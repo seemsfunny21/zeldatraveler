@@ -15,3 +15,9 @@
 
 - **CI run #49756835458 diagnosis:** browser smoke reached the Light World route arrival but the test supplied a fixed 2,000-step row. The route's configured `required` value can differ, so the test left the route incomplete and observed an empty destination. Updated the test to use the route's actual `required` steps plus the reset/processed baselines. No production travel logic changed.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — fresh CI required; this is a test-contract correction, not yet verified.
+
+
+- **CI run #49760176366:** οι 3 πλήρεις campaign UI διαδρομές πέρασαν (71 sections, 14 bosses, 14 reloads ανά διαδρομή, χωρίς page errors). Το browser smoke δεν έφτασε στο Death Mountain pin: απέτυχε νωρίτερα στο παλιό test contract που περίμενε blocking login dialog κατά την εκκίνηση (timeout στο `tests/browser-smoke.mjs:70`). Το πραγματικό flow είναι intro → Ρυθμίσεις → προαιρετικό/dismissible Account dialog. Το pending-battle test επίσης απέτυχε επειδή το dialog παρέμενε μέσα στο κρυφό `#tab-map` — η διόρθωση παρακολουθείται χωριστά στο BUG-28 / PR #240.
+- **Αλλαγή στο PR:** ενημερώθηκε το test setup ώστε να ελέγχει την πραγματική signed-out ροή (welcome/first-visit dismissal, Ρυθμίσεις, άνοιγμα Account tile, διαθέσιμα Login/Register και dismissible dialog). Προστέθηκε επίσης αναμονή `ZeldaWorldTravel.isReady()` πριν από το browser smoke, για να μην ξεκινά ο έλεγχος πριν φορτωθεί το travel config. Καμία αλλαγή production/UI.
+- **Επόμενο βήμα:** νέο CI για να φτάσει το browser smoke στην πραγματική δοκιμή του pin. Η ρίζα του pin παραμένει ΑΝΕΠΙΒΕΒΑΙΩΤΗ.
+- **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ.
