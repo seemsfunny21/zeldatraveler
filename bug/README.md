@@ -5,11 +5,11 @@
 ## Τρέχουσα βάση ελέγχου
 
 - **Branch:** `main`
-- **Τελευταίο merge εφαρμογής:** `f861723ff4a775e8a7c64ddb11aeabb1bf168c55` (BUG-37 / PR #263, cache version `20261216-mobilefix2`).
-- **Integrated validation:** [GitHub Actions run #49881945212](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49881945212)
-- **Αποτέλεσμα:** PASS — 325/325 unit/regression tests, browser gameplay smoke και pending-battle persistence. Οι full campaign δοκιμές παραμένουν χειροκίνητες.
-- **Pages deployment:** [run #49882394256](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49882394256) completed successfully for main head `9f2bc7306df60d00552a263796bc0d21b13558e7`.
-- Απομένει μόνο η επιβεβαίωση taps/scroll σε πραγματικό Android Chrome. Κάνε μία κανονική ανανέωση της σελίδας για να ενεργοποιηθεί το νέο service worker· μην καθαρίσεις αποθηκευμένα δεδομένα.
+- **Τελευταίο merge εφαρμογής:** `1cceaaad560c355e255716e3f18c9ed6e1bdb09a` (BUG-39 / PR #266, Activity account-session persistence).
+- **Latest validation:** [run #49900802333](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49900802333) is running; account-specific tests, Settings regression, browser smoke and pending-battle persistence passed. The unit suite still has one pre-existing failure in `cloud-travel-conflict.test.js:53`, also present on base main run #49894512844.
+- **Pages deployment:** [run #49900799191](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49900799191) completed successfully for the latest Zelda changes.
+- **Activity APK:** signed v1.7 / versionCode 17 published; [download activity.apk](https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk). Signature and Health Connect permission checks passed in [run #49900620645](https://github.com/seemsfunny21/applications/actions/runs/49900620645).
+- Απομένει πραγματική δοκιμή σε Android APK και Chrome. Μην καθαρίσεις cookies, site data ή πρόοδο.
 
 ## Ατομικές καταγραφές
 
