@@ -42,7 +42,7 @@
       const accountActions=new Set([
         "registerZeldaPlayer","loginZeldaPlayer","zeldaPlayerMe",
         "logoutZeldaPlayer","zeldaGetGameState","zeldaSaveGameState",
-        "createZeldaDevicePairCode","zeldaPlayerSteps"
+        "createZeldaDevicePairCode","zeldaPlayerSteps","zeldaListTravelers"
       ]);
       const endpoint=accountActions.has(action)?ZELDA_ACCOUNT_URL:ACTIVITY_SYNC_URL;
       const response=await fetch(endpoint,{
@@ -65,6 +65,7 @@
   }
   // Expose the request helper explicitly for all account and sync handlers.
   window.zeldaActivityRequest = zeldaActivityRequest;
+  window.zeldaListTravelers = function(){ return zeldaActivityRequest("zeldaListTravelers",{},getZeldaPlayerToken()); };
 
   // Authentication is the entry gate for every browser and Activity WebView.
   // A paired device token alone is not a player login.
