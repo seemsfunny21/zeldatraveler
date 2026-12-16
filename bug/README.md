@@ -97,3 +97,7 @@
 - Run #49753473131: και οι 3 campaign UI διαδρομές PASS. Browser smoke ξαναβρήκε async readiness race πριν από το πρώτο Light World route· προστέθηκε wait για `ZeldaWorldTravel.isReady()` πριν από την πρώτη map action.
 - Το pending-battle dialog hidden by `#tab-map` αποσπάστηκε σε ξεχωριστό BUG-28 / PR #240.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται νέο CI.
+
+
+- **BUG-26 νεότερο CI:** run #49756516006 — browser gameplay smoke PASS μετά το initial `ZeldaWorldTravel.isReady()` wait. Pending battle regression παραμένει ξεχωριστό BUG-28 / PR #240.
+- **Κατάσταση:** intro/auth/browser-smoke test contract επαληθεύτηκε· συνολικό PR ακόμη υπό έλεγχο.
