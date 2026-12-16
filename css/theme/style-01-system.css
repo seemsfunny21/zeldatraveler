@@ -202,3 +202,40 @@
 .battle-history-result.is-retreat{color:#e8c879}
 .battle-history-empty{color:#e8dfce;text-align:center;padding:24px 12px;border:1px dashed rgba(218,174,79,.45);border-radius:12px}
 @media(max-width:480px){.battle-history-entry{padding:10px}.battle-history-entry-head strong{font-size:.92rem}}
+
+/* Travelers directory and profile showcase */
+.travelers-summary{color:#f2d58c;margin:10px 0 14px}
+.travelers-list{display:grid;gap:9px;max-height:min(58vh,560px);overflow-y:auto;padding:2px 3px 8px}
+.traveler-list-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px!important;text-align:left}
+.traveler-list-avatar{width:44px;height:44px;object-fit:contain;flex:0 0 44px;background:rgba(0,0,0,.32);border:1px solid rgba(218,174,79,.45);border-radius:9px;padding:4px}
+.traveler-list-copy{display:grid;gap:3px;min-width:0}
+.traveler-list-copy strong{color:#f6d77e!important}
+.traveler-list-copy small{color:#e6cfa3!important}
+.traveler-profile-overlay{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:12px;background:rgba(0,0,0,.82);backdrop-filter:blur(4px)}
+.traveler-profile-overlay[hidden]{display:none}
+.traveler-profile-card{position:relative;box-sizing:border-box;width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;padding:18px 14px 16px}
+.traveler-profile-card h3{margin:4px 42px 14px 0;text-align:center;color:#f6d77e!important}
+.traveler-profile-card .zt-settings-dialog-close{position:absolute;top:8px;right:8px}
+.traveler-profile-meta{text-align:center;color:#e6cfa3;margin:0 0 14px;font-size:.84rem}
+.traveler-showcase{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,1.05fr) minmax(0,1fr);gap:10px;align-items:center}
+.traveler-gear-column{display:grid;gap:8px;align-content:start}
+.traveler-gear-heading{font-size:.76rem;font-weight:900;letter-spacing:.06em;color:#f6d77e;text-align:center;margin:0 0 2px}
+.traveler-gear-item{display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border:1px solid rgba(218,174,79,.42);border-radius:9px;background:rgba(0,0,0,.34);font-size:.72rem;color:#f5ead0}
+.traveler-gear-item img{width:34px;height:34px;object-fit:contain;flex:0 0 34px}
+.traveler-gear-item.is-equipped{border-color:#f6d77e;box-shadow:0 0 0 1px rgba(246,215,126,.25),0 0 12px rgba(246,215,126,.13)}
+.traveler-gear-item span{min-width:0;overflow-wrap:anywhere}
+.traveler-avatar-stage{position:relative;display:grid;place-items:center;min-height:190px;border:1px solid rgba(218,174,79,.45);border-radius:13px;background:radial-gradient(ellipse,rgba(161,117,43,.22),rgba(0,0,0,.58) 70%);padding:8px}
+.traveler-avatar-stage>img{width:100%;max-width:210px;aspect-ratio:1;object-fit:contain;image-rendering:auto}
+.traveler-avatar-caption{font-size:.72rem;text-align:center;color:#f6d77e;margin:3px 0 0}
+.traveler-equipped-badges{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:7px}
+.traveler-equipped-badges img{width:32px;height:32px;object-fit:contain;padding:3px;border:1px solid rgba(218,174,79,.5);border-radius:7px;background:rgba(0,0,0,.45)}
+.traveler-vitals{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;padding:10px;border:1px solid rgba(218,174,79,.45);border-radius:10px;background:rgba(0,0,0,.3);color:#fff0c8}
+.traveler-heart-row{color:#ff7777;letter-spacing:1px}
+.traveler-inventory-extra{margin-top:12px;padding:10px;border:1px solid rgba(218,174,79,.35);border-radius:10px}
+.traveler-inventory-extra h4{margin:0 0 8px;color:#f6d77e!important;font-size:.8rem}
+.traveler-extra-grid{display:flex;flex-wrap:wrap;gap:7px}
+.traveler-extra-chip{display:flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid rgba(218,174,79,.32);border-radius:8px;background:rgba(0,0,0,.28);font-size:.72rem;color:#f5ead0}
+.traveler-extra-chip img{width:24px;height:24px;object-fit:contain}
+.traveler-empty{color:#e8dfce;text-align:center;padding:22px 10px;border:1px dashed rgba(218,174,79,.45);border-radius:12px}
+@media(max-width:540px){.traveler-profile-card{padding:16px 9px 12px}.traveler-showcase{grid-template-columns:minmax(0,1fr) minmax(104px,.9fr) minmax(0,1fr);gap:5px}.traveler-gear-item{display:grid;justify-items:center;text-align:center;padding:6px 3px;font-size:.65rem}.traveler-gear-item img{width:30px;height:30px}.traveler-avatar-stage{min-height:145px;padding:4px}.traveler-avatar-stage>img{max-width:150px}.traveler-profile-meta{font-size:.76rem}}
+@media(max-width:370px){.traveler-showcase{grid-template-columns:1fr 1fr}.traveler-avatar-stage{grid-column:1/-1;grid-row:1;min-height:155px}.traveler-gear-column{grid-row:2}}
