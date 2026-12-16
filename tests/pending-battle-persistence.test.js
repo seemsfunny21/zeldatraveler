@@ -57,7 +57,8 @@ test('gameplay requires an authenticated player and guest cloud sessions are dis
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
  assert.match(account,/showZeldaAuthGate\("Για να παίξεις/);
  assert.match(account,/if\(!token\)\{[\s\S]*?showZeldaAuthGate/);
- assert.match(account,/dialog\.addEventListener\("cancel",event=>\{[\s\S]{0,100}event\.preventDefault\(\)/);
+ assert.match(account,/document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
+ assert.doesNotMatch(account,/dialog\.addEventListener\("cancel",event=>\{[\s\S]{0,100}event\.preventDefault\(\)/);
  assert.match(state,/function storeZeldaGuestProgress\(\) \{[\s\S]*?captureZeldaGameState\(true\)/);
  assert.doesNotMatch(state,/initializeZeldaGuestCloudState|zeldaGuestSaveGameState/);
  assert.match(state,/async function saveZeldaCloudStateNow\(\) \{[\s\S]*?if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
