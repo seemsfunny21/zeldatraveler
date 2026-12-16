@@ -74,6 +74,17 @@
   let zeldaAuthGateIntroReleased=false;
   function presentZeldaAuthGate(){
     if(!zeldaAuthGateRequested)return;
+    // Wait until all tab handlers are attached before routing a signed-out player.
+    if(window.__ztNavigationReady!==true){
+      if(!window.__ztAuthGateNavigationWait){
+        window.__ztAuthGateNavigationWait=true;
+        document.addEventListener("ztNavigationReady",()=>{
+          window.__ztAuthGateNavigationWait=false;
+          presentZeldaAuthGate();
+        },{once:true});
+      }
+      return;
+    }
     const status=document.getElementById("zeldaAccountStatus");
     if(status)status.textContent=zeldaAuthGateMessage;
     const form=document.getElementById("zeldaAccountForm");
