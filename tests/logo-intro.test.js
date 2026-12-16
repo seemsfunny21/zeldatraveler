@@ -32,7 +32,7 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   const quests = read('js/inventory/quests-inventory.js');
   assert.match(quests, /await Promise\.race\(\[\s*logoDone,/);
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261215-login-required10'/);
+  assert.match(sw, new RegExp("CACHE_VERSION = '" + cacheVersion[1] + "'"));
   assert.match(sw, /logo-intro-video\.txt/);
   assert.match(sw, /logo-intro-poster\.svg/);
   const css = read('css/core/style.css');
