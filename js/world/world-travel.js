@@ -76,11 +76,17 @@
   }).reverse();
   summary.textContent="Σύνολο αναμετρήσεων: "+normalized.length;
   if(!normalized.length){list.innerHTML='<p class="battle-history-empty">Δεν έχουν καταγραφεί μάχες ακόμη. Οι επόμενες αναμετρήσεις θα εμφανιστούν εδώ.</p>';return;}
-  list.innerHTML=normalized.map(entry=>{
-   const won=entry.result==="win",retreated=entry.result==="retreat",status=won?"ΝΙΚΗ":retreated?"ΥΠΟΧΩΡΗΣΗ":"ΗΤΤΑ",statusClass=won?"is-win":retreated?"is-retreat":"is-loss";
-   const date=validDate(entry.date)?new Date(entry.date+"T12:00:00+02:00").toLocaleDateString("el-GR"):"—";
-   const items=Array.isArray(entry.usedItems)?entry.usedItems.join(", "):"—";
-   return '<article class="battle-history-entry"><div class="battle-history-entry-head"><strong>'+escapeText(entry.name||entry.enemyId||"Άγνωστος εχθρός")+'</strong><span class="battle-history-result '+statusClass+'">'+status+'</span></div><p>'+escapeText(date)+' · '+escapeText(entry.origin||"Άγνωστη περιοχή")+' → '+escapeText(entry.destination||"Άγνωστη περιοχή")+'</p><small>Ενέργεια: '+escapeText(entry.action==="retreat"?"Υποχώρηση":"Επίθεση")+' · Αντικείμενα: '+escapeText(items||"Κανένα")+'</small></article>';
+  const grouped=new Map();
+  normalized.forEach(entry=>{
+   const key=String(entry.enemyId||entry.name||"unknown");
+   if(!grouped.has(key))grouped.set(key,{id:String(entry.enemyId||""),name:String(entry.name||entry.enemyId||"Άγνωστος εχθρός"),battles:0,wins:0,losses:0});
+   const stats=grouped.get(key);stats.battles++;
+   if(entry.result==="win")stats.wins++;else stats.losses++;
+  });
+  list.innerHTML=Array.from(grouped.values()).map(enemy=>{
+   const source=(config?.enemies||[]).find(item=>String(item.id)===enemy.id)?.image||("images/enemies/"+enemy.id+".svg");
+   const image="./"+String(source).replace(/^\.\//,"");
+   return '<article class="battle-history-entry battle-history-enemy"><img class="battle-history-enemy-image" src="'+escapeText(image)+'" alt="'+escapeText(enemy.name)+'" loading="lazy" onerror="this.hidden=true"><div class="battle-history-enemy-info"><strong>'+escapeText(enemy.name)+'</strong><div class="battle-history-counts"><span>Μάχες: <b>'+enemy.battles+'</b></span><span class="is-win">Νίκες: <b>'+enemy.wins+'</b></span><span class="is-loss">Ήττες: <b>'+enemy.losses+'</b></span></div></div></article>';
   }).join("");
  }
  document.querySelector('[data-settings-open="battles"]')?.addEventListener("click",renderBattleHistory);
