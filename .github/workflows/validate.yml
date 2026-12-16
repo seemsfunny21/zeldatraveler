@@ -37,6 +37,7 @@ jobs:
           node --check js/account/travelers.js
           node --check js/inventory/item-details.js
           node --check js/features/sidequest-reminders.js
+          node --check js/diagnostics/startup-diagnostics.js
           node --check js/interface/style-preview.js
           node <<'NODE'
           const fs = require('node:fs');
@@ -53,7 +54,7 @@ jobs:
           if (/\sstyle\s*=/i.test(html)) fail('Inline style attribute found in index.html.');
 
           const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
-          if (scripts.length !== 18) fail(`Expected 18 external scripts, found ${scripts.length}.`);
+          if (scripts.length !== 19) fail(`Expected 19 external scripts, found ${scripts.length}.`);
           for (const required of ['./js/inventory/equipment-system.js', './js/features/daily-bonus.js', './js/world/town-services.js', './js/world/world-travel.js', './js/features/game-modes.js', './js/world/world-map-nodes.js', './js/features/sidequest-reminders.js', './js/interface/style-preview.js']) {
             if (!scripts.some(src => src.split('?')[0] === required)) fail(`Missing required gameplay module: ${required}`);
           }
@@ -85,8 +86,12 @@ jobs:
           if (process.exitCode) process.exit(process.exitCode);
           console.log('HTML structure, linked assets, JavaScript syntax and data JSON: OK');
           NODE
-      - name: Run unit and regression tests
+      - name: Run diagnostics and Settings regression tests
         if: always()
+        run: node --test tests/startup-diagnostics.test.js tests/admin-demo.test.js tests/new-look.test.js tests/storage-safety.test.js
+
+      - name: Run unit and regression tests
+        if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
         run: node --test tests/*.test.js
 
       - name: Run browser gameplay smoke test
@@ -98,16 +103,16 @@ jobs:
         run: node tests/battle-persistence.browser.mjs
 
       - name: Full campaign UI playthrough — first choice route
-        if: always()
+        if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
         timeout-minutes: 10
         run: ROUTE=first node tests/playthrough-ui.mjs
 
       - name: Full campaign UI playthrough — second choice route
-        if: always()
+        if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
         timeout-minutes: 10
         run: ROUTE=second node tests/playthrough-ui.mjs
 
       - name: Full campaign UI playthrough — alternating choices
-        if: always()
+        if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
         timeout-minutes: 10
         run: ROUTE=alternate node tests/playthrough-ui.mjs
