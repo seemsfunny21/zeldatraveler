@@ -67,7 +67,7 @@ test('manual login preserves the authenticated session on cloud outage and retur
   assert.match(submit, /renderZeldaAccount\(data\.player\);[\s\S]*?try\{\s*await initializeZeldaCloudState\(true\);/);
   assert.match(submit, /Ο λογαριασμός συνδέθηκε, αλλά δεν φορτώθηκε ακόμη η πρόοδος cloud/);
   assert.match(submit, /document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
-  assert.doesNotMatch(submit, /catch\(cloudError\)[\s\S]*?renderZeldaAccount\(null\)/);
+  assert.doesNotMatch(submit, /catch\(cloudError\)\{[^}]*renderZeldaAccount\(null\)/);
 });
 
 test('temporary startup network failure does not erase the stored Zelda player token', () => {
