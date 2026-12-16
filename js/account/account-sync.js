@@ -69,50 +69,24 @@
 
   // Authentication is the entry gate for every browser and Activity WebView.
   // A paired device token alone is not a player login.
-  let zeldaAuthDialogOriginalParent=null;
-  let zeldaAuthDialogOriginalNextSibling=null;
   let zeldaAuthGateRequested=false;
   let zeldaAuthGateMessage="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.";
   let zeldaAuthGateIntroReleased=false;
   function presentZeldaAuthGate(){
     if(!zeldaAuthGateRequested)return;
-    const dialog=document.getElementById("ztSettingsAccountDialog");
     const status=document.getElementById("zeldaAccountStatus");
     if(status)status.textContent=zeldaAuthGateMessage;
-    // The gate always exposes login/register, even if a stale cached account
-    // panel was rendered before server verification completed.
     const form=document.getElementById("zeldaAccountForm");
     const active=document.getElementById("zeldaAccountActive");
     if(form)form.hidden=false;
     if(active)active.hidden=true;
-    if(!dialog)return;
-    // The account dialog normally lives inside the inactive Settings tab.
-    // Move it to body while it is the mandatory entry gate so hidden tab
-    // ancestors cannot suppress the modal on first load.
-    if(dialog.parentElement!==document.body){
-      zeldaAuthDialogOriginalParent=dialog.parentElement;
-      zeldaAuthDialogOriginalNextSibling=dialog.nextSibling;
-      document.body.appendChild(dialog);
-    }
-    const closeButton=dialog.querySelector("[data-settings-close]");
-    if(closeButton)closeButton.hidden=true;
-    if(!dialog.dataset.authGateBound){
-      dialog.dataset.authGateBound="1";
-      dialog.addEventListener("cancel",event=>{
-        if(dialog.classList.contains("zelda-auth-gate"))event.preventDefault();
-      });
-      dialog.addEventListener("click",event=>{
-        if(dialog.classList.contains("zelda-auth-gate")&&event.target===dialog)event.stopPropagation();
-      });
-    }
-    dialog.classList.add("zelda-auth-gate");
-    if(!dialog.open&&typeof dialog.showModal==="function")dialog.showModal();
+    // Unauthenticated players land on Settings after the intro. No blocking
+    // account modal is shown; the Account tile exposes login and registration.
+    document.querySelector('.nav-btn[data-tab="settings"]')?.click();
   }
   function showZeldaAuthGate(message="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.") {
     zeldaAuthGateRequested=true;
     zeldaAuthGateMessage=message||zeldaAuthGateMessage;
-    // Keep the intro unobstructed. Authentication may be checked in parallel,
-    // but its modal is presented only after the intro video has finished.
     const introDone=window.__ztLogoIntroDone;
     if(!introDone||zeldaAuthGateIntroReleased||!document.body.classList.contains("zt-loading")){
       presentZeldaAuthGate();
@@ -131,20 +105,6 @@
   }
   function hideZeldaAuthGate(){
     zeldaAuthGateRequested=false;
-    const dialog=document.getElementById("ztSettingsAccountDialog");
-    if(!dialog)return;
-    dialog.classList.remove("zelda-auth-gate");
-    if(dialog.open)dialog.close();
-    if(zeldaAuthDialogOriginalParent){
-      const parent=zeldaAuthDialogOriginalParent;
-      const nextSibling=zeldaAuthDialogOriginalNextSibling;
-      if(nextSibling&&nextSibling.parentNode===parent)parent.insertBefore(dialog,nextSibling);
-      else parent.appendChild(dialog);
-      zeldaAuthDialogOriginalParent=null;
-      zeldaAuthDialogOriginalNextSibling=null;
-    }
-    const closeButton=dialog.querySelector("[data-settings-close]");
-    if(closeButton)closeButton.hidden=false;
   }
   window.showZeldaAuthGate=showZeldaAuthGate;
   window.hideZeldaAuthGate=hideZeldaAuthGate;
