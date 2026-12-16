@@ -62,8 +62,8 @@ try{
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
  assert.equal(await page.locator('#welcomeOverlay').evaluate(el=>el.hidden),true,'a remembered player token suppresses the first-visit welcome reminder while cloud validation completes');
-  // This test isolates battle persistence; guide dismissal is covered separately by BUG-20.
-  await page.evaluate(()=>{const guide=document.querySelector('.zt-first-visit-overlay');if(guide)guide.hidden=true;});
+  const guide=page.locator('.zt-first-visit-close');
+  if(await guide.isVisible().catch(()=>false))await guide.click();
  await waitForCloud(state=>!!state,'initial player cloud restore completed');
  const spawned=await page.evaluate(()=>window.ZeldaWorldTravel.spawnDarkPathEncounter());
  assert.equal(spawned,true,'a deterministic light-world travel encounter can be spawned');
@@ -85,8 +85,7 @@ try{
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
   assert.equal(await page.locator('#welcomeOverlay').evaluate(el=>el.hidden),true,'remembered player token suppresses the first-visit reminder after reload as well');
-  // Keep the battle modal as the only blocking layer during persistence assertions.
-  await page.evaluate(()=>{const guide=document.querySelector('.zt-first-visit-overlay');if(guide)guide.hidden=true;});
+  // The pending battle dialog is top-layer; defer the guide click until the battle is cleared.
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel.getState().pendingEncounter&&document.querySelector('#travelEncounterCard')?.open===true,{timeout:10000});
  assert.deepEqual(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.selectedItems),['bomb'],'selected item is restored from cloud after local storage is cleared');
  assert.ok(playerCloudState?.worldTravelState?.pendingEncounter?.selectedItems?.includes('bomb'),'cloud snapshot retains the selected battle item');
@@ -101,6 +100,10 @@ try{
  await page.locator('#travelEncounterContinueBtn').click();
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:5000});
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter===null,'battle completion uploaded before leaving the encounter');
+  const guideAfterBattle=page.locator('.zt-first-visit-close');
+  await guideAfterBattle.waitFor({state:'visible',timeout:5000});
+  await guideAfterBattle.click();
+  assert.equal(await page.locator('.zt-first-visit-overlay').evaluate(el=>el.hidden),true,'first-visit guide becomes dismissible after the pending battle closes');
  assert.deepEqual(pageErrors,[],'no uncaught browser errors during encounter lifecycle');
  console.log('BATTLE PERSISTENCE BROWSER TEST OK: spawn, item selection, close, Escape, player cloud restore, attack, continue');
 }finally{
