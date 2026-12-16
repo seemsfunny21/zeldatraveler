@@ -32,7 +32,7 @@ test('diagnostic logger captures startup, input hit tests, errors, resources and
     'elementsFromPoint', 'javascript:error', 'unhandledrejection',
     'resource:failed', 'network:fetch:start', 'network:xhr:start',
     'MutationObserver', 'serviceworker:registration', 'performance.getEntriesByType',
-    'diagnostics.json', 'application/zip'
+    'diagnostics.json', 'application/zip', 'AUTO_EXPORT_DELAY_MS = 45000', 'diagnostics:auto-export-started'
   ]) assert.ok(js.includes(token), token);
   assert.doesNotMatch(js, /localStorage\.(getItem|setItem|clear)|zeldaTravelerProgress|zeldaPlayerPin|zeldaLoginCredential/);
   assert.match(js, /sessionStorage\.setItem\(STORAGE_KEY/);
