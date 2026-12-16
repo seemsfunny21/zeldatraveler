@@ -54,8 +54,10 @@ async function dismissWelcomeAndGuides(page){
  for(let i=0;i<10;i++){
   const guide=page.locator('.zt-first-visit-close').first();
   if(!await guide.isVisible().catch(()=>false))break;
-  await guide.click();
-  await page.waitForTimeout(60);
+  // Use the guide's accessible keyboard activation. Chromium reports the
+  // root html element as the pointer hit target while this overlay animates.
+  await guide.press('Enter');
+  await page.waitForTimeout(100);
  }
 }
 async function waitForCloud(predicate,label){
