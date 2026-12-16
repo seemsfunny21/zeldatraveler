@@ -35,6 +35,14 @@ test('signed-out player sees the account tile and cannot start guest gameplay', 
 test('guest welcome overlay has an explicit touch-friendly continue action', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const startup = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
+  const welcome = html.slice(html.indexOf('id="welcomeOverlay"'), html.indexOf('<!-- PINNED BOTTOM NAVIGATION -->'));
+  assert.doesNotMatch(welcome, /<img\\b|welcome-start-art|images\\/start\\.jpg/, 'the obsolete first-visit artwork is removed');
+  const guides = fs.readFileSync('js/interface/style-preview.js', 'utf8');
+  for (const tab of ['chronicle', 'map', 'items', 'missions', 'settings']) {
+    assert.match(guides, new RegExp(tab + ':\\s*\\{'));
+  }
+  assert.match(guides, /zt-first-visit-overlay/);
+  assert.match(guides, /ΜΙΑ ΜΙΚΡΗ ΞΕΝΑΓΗΣΗ/);
   assert.ok(html.includes('id="welcomeContinueBtn">ΣΥΝΕΧΕΙΑ ΣΤΗΝ ΠΕΡΙΠΕΤΕΙΑ'));
   assert.ok(startup.includes('const continueButton=document.getElementById("welcomeContinueBtn")'));
   assert.ok(startup.includes('continueButton?.addEventListener("click",()=>dismiss(false),{once:true})'));
