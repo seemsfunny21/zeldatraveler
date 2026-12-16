@@ -309,6 +309,9 @@ try {
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
     window.ZeldaWorldTravel.render();
   });
+  // Wait for the asynchronous travel configuration before starting the
+  // prerequisite Light World route, otherwise the Dark World diagnostic is never reached.
+  await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({ state: 'visible' });
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
   const villageExplorerText = await page.locator('#mapTravelConfirmation').textContent();
