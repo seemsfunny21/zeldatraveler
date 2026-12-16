@@ -9,3 +9,8 @@
 
 
 - **CI run #49755995938:** το pending-battle browser regression απέτυχε και μετά την αλλαγή. Τα job logs δεν ήταν διαθέσιμα (BlobNotFound) κατά τον έλεγχο, άρα δεν γνωρίζουμε ακόμη αν απέτυχε η νέα γεωμετρική assertion ή μεταγενέστερο βήμα. Δεν χαρακτηρίζεται διορθωμένο. Απαιτείται νέα διάγνωση μόλις τα logs γίνουν διαθέσιμα.
+
+
+- **CI run #49756896215 diagnosis:** το test καθάριζε όλο το localStorage και μαζί τη ρύθμιση απόρριψης του first-visit welcome/guide. Μετά το reload το welcome overlay εμφανιζόταν ξανά πάνω από την εκκρεμή μάχη και εμπόδιζε το click στο checkbox (pointer interception από το native battle dialog). Αυτό είναι πρόβλημα αλληλεπίδρασης των δύο overlays στο test setup, όχι απόδειξη αποτυχίας του cloud restore.
+- **Test-only διόρθωση:** αποθηκεύονται οι preference keys που αλλάζουν από τις πραγματικές ενέργειες απόρριψης του welcome/guide και επαναφέρονται μετά το simulated localStorage clear. Τα δεδομένα παιχνιδιού/μάχης συνεχίζουν να καθαρίζονται ώστε να ελεγχθεί το cloud restore.
+- **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται νέο CI για το visibility/geometry και το attack lifecycle.
