@@ -61,3 +61,5 @@
 - PR #236 αλλάζει το chapter gate ώστε να χρησιμοποιεί `isZeldaChapterUnlocked(questIndex)`, διατηρώντας `requiresEvent` και canonical location allowlist. Syntax/structure PASS μετά τη διόρθωση extra brace· πλήρες CI εκκρεμεί.
 - Το σχετικό PR #237 (BUG-25) προσθέτει τα missing direct item-pickup event mappings για να καταγράφονται τα απαιτούμενα events όταν ο παίκτης αποκτά τα αντικείμενα.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — PR #236 επανέρχεται ανοικτό, χωρίς merge.
+
+- **CI run #49735479284:** syntax/structure PASS; unit/regression FAIL; browser smoke FAIL; pending-battle persistence FAIL; first campaign UI route PASS and second route in progress. Logs unavailable (BlobNotFound), so no failure cause is assumed. A fresh run #49736132061 was queued after the latest documentation commit.
