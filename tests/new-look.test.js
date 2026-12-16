@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('Settings has six production categories and no legacy demo controls', () => {
+test('Settings has seven production categories and no legacy demo controls', () => {
   const html = read('index.html');
   const start = html.indexOf('id="tab-settings"');
   const end = html.indexOf('</main>', start);
