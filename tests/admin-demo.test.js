@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('Settings shows six compact categories and no admin/demo clutter', () => {
+test('Settings shows seven compact categories and no admin/demo clutter', () => {
   const html = read('index.html');
   const start = html.indexOf('id="tab-settings"');
   const end = html.indexOf('</main>', start);
@@ -22,10 +22,10 @@ test('Settings shows six compact categories and no admin/demo clutter', () => {
 
 test('each settings category opens in its own accessible modal', () => {
   const html = read('index.html');
-  for (const id of ['Account','Difficulty','Save','BattleHistory','Travelers','Reading']) {
+  for (const id of ['Account','Difficulty','Save','BattleHistory','Travelers','Reading','Diagnostics']) {
     assert.match(html, new RegExp(`<dialog class="zt-settings-dialog style-01" id="ztSettings${id}Dialog"`));
   }
-  assert.equal((html.match(/data-settings-close/g) || []).length, 6);
+  assert.equal((html.match(/data-settings-close/g) || []).length, 7);
   const handlers = read('js/account/account-dialogs.js');
   assert.match(handlers, /showModal\(\)/);
   assert.match(handlers, /closest\("dialog"\)\?\.close\(\)/);
