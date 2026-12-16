@@ -131,6 +131,29 @@
       }
     };
   }
+  const ZELDA_LOCAL_PLAYER_STATE_KEY = "zeldaTravelerLocalPlayerGameStateV1";
+  function persistZeldaLocalPlayerSnapshot(state, version) {
+    const playerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+    if(!playerId||!isZeldaLoggedIn()||!state||typeof state!=="object")return false;
+    try{
+      localStorage.setItem(ZELDA_LOCAL_PLAYER_STATE_KEY,JSON.stringify({
+        schemaVersion:1,playerId,updatedAt:Math.max(0,Number(version)||Date.now()),state
+      }));
+      return true;
+    }catch(error){
+      console.warn("Zelda local player snapshot could not be stored:",error);
+      return false;
+    }
+  }
+  function readZeldaLocalPlayerSnapshot(playerId) {
+    if(!playerId)return null;
+    try{
+      const saved=JSON.parse(localStorage.getItem(ZELDA_LOCAL_PLAYER_STATE_KEY)||"null");
+      if(!saved||saved.schemaVersion!==1||saved.playerId!==playerId||
+         !saved.state||typeof saved.state!=="object"||Array.isArray(saved.state))return null;
+      return saved;
+    }catch(_){return null;}
+  }
   function migrateZeldaChapterProgress(state){
     if(!state||typeof state!=="object")return state;
     const version=Number(state.schemaVersion)||0;
@@ -215,7 +238,7 @@
     return next;
   }
 
-  function writeZeldaGameState(state) {
+  function writeZeldaGameState(state, options = {}) {
     if (!state || typeof state !== "object") return;
     state=migrateZeldaChapterProgress(state);
     applyingZeldaCloudState = true;
@@ -435,6 +458,7 @@
     const localTravelVersion=Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
     try{
       const saveState=captureZeldaGameState(false);
+      persistZeldaLocalPlayerSnapshot(saveState,localStateVersion);
       const result=await window.zeldaActivityRequest("zeldaSaveGameState",{
         state:saveState,expectedVersion:zeldaCloudVersion
       },token);
@@ -673,7 +697,11 @@
   function queueGameStateSave(immediate=false) {
     // No guest or device-only game writes: a verified player login is mandatory.
     if(applyingZeldaCloudState||!isZeldaLoggedIn())return false;
-    localStorage.setItem("zeldaTravelerLocalUpdatedAtV1",String(Date.now()));
+    const localVersion=Date.now();
+    localStorage.setItem("zeldaTravelerLocalUpdatedAtV1",String(localVersion));
+    // Persist the complete player state synchronously before any debounced
+    // network request, so closing/reloading cannot leave only a timestamp.
+    persistZeldaLocalPlayerSnapshot(captureZeldaGameState(false),localVersion);
     if(immediate){
       if(zeldaCloudSaveTimer)clearTimeout(zeldaCloudSaveTimer);
       zeldaCloudSaveTimer=null;
@@ -688,14 +716,22 @@
     // Keep the device's last locally persisted travel encounter before the
     // cloud snapshot is applied. Cloud writes are debounced, so an app closed
     // immediately after an encounter can have a newer local battle than cloud.
-    const localTravelSnapshot = JSON.parse(JSON.stringify(worldTravelState));
-    const localGameSnapshot = captureZeldaGameState(false);
+    const activePlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "";
+    const storedLocalSnapshot = readZeldaLocalPlayerSnapshot(activePlayerId);
+    // The in-memory state starts at chapter 1 on every page load. Prefer the
+    // account-scoped snapshot written synchronously before each cloud save.
+    const localGameSnapshot = storedLocalSnapshot?.state || captureZeldaGameState(false);
+    const localTravelSnapshot = localGameSnapshot.worldTravelState && typeof localGameSnapshot.worldTravelState==="object"
+      ? JSON.parse(JSON.stringify(localGameSnapshot.worldTravelState))
+      : JSON.parse(JSON.stringify(worldTravelState));
     const localTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt")) || 0;
     const cloudSyncedTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt")) || 0;
-    const localStateVersion = Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1")) || localTravelVersion || 0;
+    const localStateVersion = Math.max(Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1"))||0,Number(storedLocalSnapshot?.updatedAt)||0,localTravelVersion);
     const cloudSyncedStateVersion = Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1")) || 0;
-    const activePlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "";
-    const localBelongsToPlayer = !!activePlayerId && localStorage.getItem("zeldaTravelerCloudPlayerIdV1") === activePlayerId;
+    const localBelongsToPlayer = !!activePlayerId && (
+      storedLocalSnapshot?.playerId===activePlayerId ||
+      localStorage.getItem("zeldaTravelerCloudPlayerIdV1") === activePlayerId
+    );
     const localHasUnsyncedState = localBelongsToPlayer && localStateVersion > cloudSyncedStateVersion;
     const remote = await window.zeldaActivityRequest("zeldaGetGameState", {}, token);
     zeldaCloudVersion = Number(remote.version) || 0;
@@ -720,6 +756,10 @@
         }catch(_){}
         const recoveryButton=document.getElementById("zeldaRestoreConflictBtn");
         if(recoveryButton)recoveryButton.hidden=false;
+        // Keep the cloud version as the active baseline, but retain the
+        // exact unsynced local snapshot for the player's explicit recovery.
+        // Without this restore, a fresh page load leaves activeQuestIndex at 0.
+        writeZeldaGameState(remote.state,{save:false});
         const status=document.getElementById("zeldaAccountStatus");
         if(status)status.textContent="Υπάρχουν αλλαγές αυτής της συσκευής που δεν είχαν συγχρονιστεί. Διατηρήθηκαν και οι δύο εκδοχές· επίλεξε ανάκτηση από τις ρυθμίσεις λογαριασμού.";
       } else if (localHasUnsentEncounter || localTravelIsNewer) {
@@ -745,8 +785,8 @@
       guest = readStoredJson(ZELDA_GUEST_STATE_KEY,null);
       let initial;
       if(localBelongsToPlayer&&localStateVersion>0){
-        // A missing cloud row must not erase a previously saved local copy
-        // from this same account; recreate the row from that snapshot.
+        // A missing cloud row must not erase this account's persisted local
+        // snapshot. The in-memory globals are only defaults after a reload.
         initial=localGameSnapshot;
       } else if(preserveGuestProgress&&guest&&!localStorage.getItem("zeldaTravelerCloudPlayerIdV1")){
         initial=guest;
@@ -900,7 +940,7 @@
     localStorage.setItem("zeldaTravelerCompletedOptionalSteps", "[]");
     localStorage.setItem("zeldaTravelerCompletedChapters", "[]");
     localStorage.setItem("zeldaTravelerCompletedStoryEvents", "[]");
-    queueGameStateSave();
+    if(options.save!==false)queueGameStateSave();
     renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
     return true;
   }
