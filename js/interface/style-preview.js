@@ -237,18 +237,23 @@
 
 /* ΑΔΜΙΝ demo assets: dynamic load keeps the 15-script CI contract. */
 (function () {
+  // Dynamic UI assets must use the exact shell version of this script.
+  // Otherwise the Service Worker can serve a new shell with stale CSS/JS.
+  var shellScript = document.querySelector('script[src*="style-preview.js"]');
+  var versionMatch = shellScript && shellScript.src.match(/[?&]v=([^&]+)/);
+  var versionSuffix = versionMatch ? '?v=' + versionMatch[1] : '';
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/components/admin-demo.css?v=20261215-login-required10';
+  link.href = './css/components/admin-demo.css' + versionSuffix;
   document.head.appendChild(link);
   var script = document.createElement('script');
-  script.src = './js/interface/admin-demo.js?v=20261215-login-required10';
+  script.src = './js/interface/admin-demo.js' + versionSuffix;
   document.body.appendChild(script);
   var nlLink = document.createElement('link');
   nlLink.rel = 'stylesheet';
-  nlLink.href = './css/components/new-look.css?v=20261215-login-required10';
+  nlLink.href = './css/components/new-look.css' + versionSuffix;
   document.head.appendChild(nlLink);
   var nlScript = document.createElement('script');
-  nlScript.src = './js/interface/new-look.js?v=20261215-login-required10';
+  nlScript.src = './js/interface/new-look.js' + versionSuffix;
   document.body.appendChild(nlScript);
 })();
