@@ -324,7 +324,24 @@
           : null,
         lastProcessedByDate: travel.lastProcessedByDate && typeof travel.lastProcessedByDate === "object" && !Array.isArray(travel.lastProcessedByDate) ? Object.fromEntries(Object.entries(travel.lastProcessedByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))&&Number(value)>=0).map(([date,value])=>[date,Math.min(1000000,Math.floor(Number(value)))])) : {},
         pendingEncounter: travel.pendingEncounter && typeof travel.pendingEncounter === "object" && !Array.isArray(travel.pendingEncounter) && ["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"].includes(travel.pendingEncounter.id) && allowedTravelLocations.includes(travel.pendingEncounter.origin) && allowedTravelLocations.includes(travel.pendingEncounter.destination) ? {id:travel.pendingEncounter.id,name:String(travel.pendingEncounter.name||"").slice(0,80),difficulty:Math.max(1,Math.min(5,Math.floor(Number.isFinite(Number(travel.pendingEncounter.difficulty))?Number(travel.pendingEncounter.difficulty):1))),damage:Math.max(1,Math.min(5,Math.floor(Number(travel.pendingEncounter.damage)||1))),world:travel.pendingEncounter.world==="dark"?"dark":"light",origin:travel.pendingEncounter.origin,destination:travel.pendingEncounter.destination,resolved:travel.pendingEncounter.resolved===true,result:typeof travel.pendingEncounter.result==="string"?travel.pendingEncounter.result.slice(0,240):"",selectedItems:Array.isArray(travel.pendingEncounter.selectedItems)?[...new Set(travel.pendingEncounter.selectedItems.filter(item=>["boomerang","bomb","arrow","bee","goldenbee","magic","fairy"].includes(item)))]:[]} : null,
-        encounterHistory: Array.isArray(travel.encounterHistory) ? travel.encounterHistory.filter(x=>typeof x==="string"&&x.trim()).slice(-100).map(x=>x.trim().slice(0,120)) : [],
+        encounterHistory: Array.isArray(travel.encounterHistory) ? travel.encounterHistory.slice(-5000).map(entry=>{
+          if(typeof entry==="string"&&entry.trim())return entry.trim().slice(0,120);
+          if(!entry||typeof entry!=="object"||Array.isArray(entry))return null;
+          const date=String(entry.date||"");
+          const result=["win","loss","retreat"].includes(entry.result)?entry.result:"unknown";
+          return {
+            date:/^\\d{4}-\\d{2}-\\d{2}$/.test(date)?date:"",
+            type:entry.type==="boss"?"boss":"travel",
+            enemyId:String(entry.enemyId||"").slice(0,120),
+            name:String(entry.name||"Άγνωστος εχθρός").slice(0,120),
+            action:["fight","retreat"].includes(entry.action)?entry.action:"fight",
+            result,
+            origin:String(entry.origin||"").slice(0,120),
+            destination:String(entry.destination||"").slice(0,120),
+            usedItems:Array.isArray(entry.usedItems)?entry.usedItems.slice(0,20).map(item=>String(item).slice(0,60)) : [],
+            resultText:String(entry.resultText||"").slice(0,500)
+          };
+        }).filter(Boolean) : [],
         recovery: travel.recovery && typeof travel.recovery === "object" && !Array.isArray(travel.recovery) && allowedTravelLocations.includes(travel.recovery.destination) ? {destination:travel.recovery.destination,required:100,progress:Math.max(0,Math.min(100,Math.floor(Number.isFinite(Number(travel.recovery.progress))?Number(travel.recovery.progress):0)))} : null,
         npcSideQuest: travel.npcSideQuest && typeof travel.npcSideQuest === "object" && !Array.isArray(travel.npcSideQuest) && ["offered","accepted","completed"].includes(travel.npcSideQuest.status) ? {status:travel.npcSideQuest.status,destination:"Kakariko Village",reward:20,required:2000} : null
       };
