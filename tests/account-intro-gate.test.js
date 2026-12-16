@@ -23,6 +23,18 @@ test('authenticated player lands in Chronicle after cloud state is loaded', () =
   assert.match(account, /await initializeZeldaCloudState\(true\);\s*window\.hideZeldaAuthGate\?\.\(\);\s*\/\/ Authenticated players start directly in the Chronicle after the intro\.\s*document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
 });
 
+test('cloud restore failure after valid player authentication does not show the signed-out account form', () => {
+  const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
+  assert.match(account, /let zeldaPlayerValidatedThisLoad=false/);
+  const gate = account.slice(account.indexOf('function presentZeldaAuthGate'), account.indexOf('function showZeldaAuthGate'));
+  assert.match(gate, /if\(zeldaPlayerValidatedThisLoad\)\{[\s\S]*?form\.hidden=true[\s\S]*?active\.hidden=false/);
+  const startup = account.slice(account.indexOf('async function initializeZeldaPlayer'), account.indexOf('updateZeldaCredentialField();'));
+  assert.match(startup, /validatedPlayer=data\.player;\s*zeldaPlayerValidatedThisLoad=true;\s*renderZeldaAccount/);
+  assert.match(startup, /Ο λογαριασμός επιβεβαιώθηκε, αλλά δεν ολοκληρώθηκε η φόρτωση της προόδου cloud/);
+  const submit = account.slice(account.indexOf('async function zeldaAccountSubmit'), account.indexOf('window.zeldaAccountSubmit'));
+  assert.match(submit, /zeldaPlayerValidatedThisLoad=true;[\s\S]*?renderZeldaAccount\(data\.player\)/);
+});
+
 test('signed-out player sees the account tile and cannot start guest gameplay', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
