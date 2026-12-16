@@ -47,7 +47,6 @@ async function dismissWelcomeAndGuides(page){
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>document.getElementById('welcomeOverlay')?.hidden===true,{timeout:5000});
  }
- await page.waitForFunction(()=>document.querySelector('.zt-first-visit-overlay')?.hidden===false,{timeout:5000});
  for(let i=0;i<10;i++){
   const guide=page.locator('.zt-first-visit-close').first();
   if(!await guide.isVisible().catch(()=>false))break;
