@@ -189,7 +189,7 @@ test('pending battle stays visible when another native dialog blocks showModal d
  const end=source.indexOf('if(pending){',start);
  const render=source.slice(start,end);
  assert.ok(render.indexOf('card.hidden=false')<render.indexOf('card.showModal()'),'dialog is unhidden before showModal');
- assert.match(render,/querySelectorAll\("dialog\\[open\\]"\)/);
+ assert.match(render,/querySelectorAll\("dialog\[open\]"\)/);
  assert.match(render,/card\.setAttribute\("open",""\)/,'failed showModal uses a visible non-modal fallback');
  assert.match(source,/addEventListener\("close",event=>\{[\s\S]*?worldTravelState\?\.pendingEncounter[\s\S]*?render\(\)/);
 });
