@@ -8,8 +8,13 @@
   const events = [];
   let flushTimer = 0;
   let lastScrollAt = 0;
+  let lastTouchMoveAt = 0;
   const MAX_EVENTS = 3500;
   const MAX_STORAGE_CHARS = 850000;
+  try {
+    const previous = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "[]");
+    if (Array.isArray(previous)) events.push(...previous.filter(item => item && typeof item.type === "string").slice(-MAX_EVENTS));
+  } catch (_) {}
 
   function safeUrl(value) {
     try {
@@ -34,8 +39,12 @@
   function flush() {
     flushTimer = 0;
     try {
-      const payload = JSON.stringify(events);
-      sessionStorage.setItem(STORAGE_KEY, payload.length > MAX_STORAGE_CHARS ? payload.slice(-MAX_STORAGE_CHARS) : payload);
+      let payload = JSON.stringify(events);
+      while (payload.length > MAX_STORAGE_CHARS && events.length > 20) {
+        events.shift();
+        payload = JSON.stringify(events);
+      }
+      sessionStorage.setItem(STORAGE_KEY, payload);
     } catch (error) {
       // Storage may be disabled or full; in-memory capture remains available.
     }
@@ -83,10 +92,14 @@
     return { x: touch ? touch.clientX : event.clientX, y: touch ? touch.clientY : event.clientY };
   }
   function captureInput(event) {
+    const now = performance.now();
     if (event.type === "scroll") {
-      const now = performance.now();
       if (now - lastScrollAt < 180) return;
       lastScrollAt = now;
+    }
+    if (event.type === "touchmove") {
+      if (now - lastTouchMoveAt < 150) return;
+      lastTouchMoveAt = now;
     }
     const p = eventPoint(event);
     record("input:" + event.type, {
@@ -97,7 +110,7 @@
       stack: pointStack(p.x, p.y)
     });
   }
-  ["touchstart", "touchend", "pointerdown", "pointerup", "click", "scroll"].forEach(type => {
+  ["touchstart", "touchmove", "touchend", "touchcancel", "pointerdown", "pointerup", "pointercancel", "click", "wheel", "scroll"].forEach(type => {
     document.addEventListener(type, captureInput, { capture: true, passive: true });
   });
 
