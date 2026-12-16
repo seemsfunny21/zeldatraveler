@@ -25,6 +25,7 @@ async function mockPlayerCloud(page){
  let state=null,version=0;
  await page.addInitScript(()=>{
   localStorage.setItem("zeldaTravelerFreshStartAppliedV1","2026-12-14-account-system-v1");
+  localStorage.setItem("zeldaTravelerWelcomeDismissed","1");
   localStorage.setItem("zeldaTravelerPlayerTokenV1","a".repeat(64));
  });
  await page.route("**/functions/v1/zelda-account",async route=>{
