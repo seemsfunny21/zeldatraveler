@@ -17,6 +17,7 @@ let playerCloudState=null,playerCloudVersion=0;
 async function mockPlayerCloud(page){
  await page.addInitScript(()=>{
   localStorage.setItem("zeldaTravelerFreshStartAppliedV1","2026-12-14-account-system-v1");
+    localStorage.setItem("zeldaTravelerWelcomeDismissed","1");
   localStorage.setItem("zeldaTravelerPlayerTokenV1","a".repeat(64));
  });
  await page.route("**/functions/v1/zelda-account",async route=>{
@@ -56,6 +57,20 @@ try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
  await mockPlayerCloud(page);
  const pageErrors=[];
+  async function clickGuideWithDiagnostics(locator,label){
+    if(!await locator.isVisible().catch(()=>false))return;
+    const hit=await page.evaluate(()=>{
+      const button=document.querySelector('.zt-first-visit-close');
+      const overlay=document.querySelector('.zt-first-visit-overlay');
+      const card=document.querySelector('.zt-first-visit-card');
+      const rect=button?.getBoundingClientRect();
+      const x=rect?rect.left+rect.width/2:0,y=rect?rect.top+rect.height/2:0;
+      const style=el=>el?{tag:el.tagName,id:el.id,className:typeof el.className==='string'?el.className:'',pointerEvents:getComputedStyle(el).pointerEvents,zIndex:getComputedStyle(el).zIndex,position:getComputedStyle(el).position,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,rect:(()=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})()}:null;
+      return {viewport:{width:innerWidth,height:innerHeight},scroll:{x:scrollX,y:scrollY},bodyClass:document.body.className,button:style(button),overlay:style(overlay),card:style(card),top:style(document.elementFromPoint(x,y)),stack:document.elementsFromPoint(x,y).slice(0,8).map(style),dialogs:[...document.querySelectorAll("dialog[open]")].map(style)};
+    });
+    console.log('FIRST_VISIT_GUIDE_HIT_TEST '+label+' '+JSON.stringify(hit));
+    await locator.click();
+  }
  page.on('pageerror',e=>pageErrors.push(e.message));
  page.on('dialog',dialog=>dialog.accept());
  await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
@@ -64,7 +79,7 @@ try{
  const welcome=page.locator('#welcomeDontShowAgain');
  if(await welcome.isVisible().catch(()=>false))await welcome.check();
  const guide=page.locator('.zt-first-visit-close');
- if(await guide.isVisible().catch(()=>false))await guide.click();
+ await clickGuideWithDiagnostics(guide,'initial');
  await waitForCloud(state=>!!state,'initial player cloud restore completed');
  const spawned=await page.evaluate(()=>window.ZeldaWorldTravel.spawnDarkPathEncounter());
  assert.equal(spawned,true,'a deterministic light-world travel encounter can be spawned');
@@ -88,7 +103,7 @@ try{
  const welcomeAfterReload=page.locator('#welcomeDontShowAgain');
  if(await welcomeAfterReload.isVisible().catch(()=>false))await welcomeAfterReload.check();
  const guideAfterReload=page.locator('.zt-first-visit-close');
- if(await guideAfterReload.isVisible().catch(()=>false))await guideAfterReload.click();
+ await clickGuideWithDiagnostics(guideAfterReload,'after-reload');
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel.getState().pendingEncounter&&document.querySelector('#travelEncounterCard')?.open===true,{timeout:10000});
  assert.deepEqual(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.selectedItems),['bomb'],'selected item is restored from cloud after local storage is cleared');
  assert.ok(playerCloudState?.worldTravelState?.pendingEncounter?.selectedItems?.includes('bomb'),'cloud snapshot retains the selected battle item');
