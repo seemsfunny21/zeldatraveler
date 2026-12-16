@@ -349,20 +349,27 @@
         lastProcessedByDate: travel.lastProcessedByDate && typeof travel.lastProcessedByDate === "object" && !Array.isArray(travel.lastProcessedByDate) ? Object.fromEntries(Object.entries(travel.lastProcessedByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))&&Number(value)>=0).map(([date,value])=>[date,Math.min(1000000,Math.floor(Number(value)))])) : {},
         pendingEncounter: travel.pendingEncounter && typeof travel.pendingEncounter === "object" && !Array.isArray(travel.pendingEncounter) && ["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"].includes(travel.pendingEncounter.id) && allowedTravelLocations.includes(travel.pendingEncounter.origin) && allowedTravelLocations.includes(travel.pendingEncounter.destination) ? {id:travel.pendingEncounter.id,name:String(travel.pendingEncounter.name||"").slice(0,80),difficulty:Math.max(1,Math.min(5,Math.floor(Number.isFinite(Number(travel.pendingEncounter.difficulty))?Number(travel.pendingEncounter.difficulty):1))),damage:Math.max(1,Math.min(5,Math.floor(Number(travel.pendingEncounter.damage)||1))),world:travel.pendingEncounter.world==="dark"?"dark":"light",origin:travel.pendingEncounter.origin,destination:travel.pendingEncounter.destination,resolved:travel.pendingEncounter.resolved===true,result:typeof travel.pendingEncounter.result==="string"?travel.pendingEncounter.result.slice(0,240):"",selectedItems:Array.isArray(travel.pendingEncounter.selectedItems)?[...new Set(travel.pendingEncounter.selectedItems.filter(item=>["boomerang","bomb","arrow","bee","goldenbee","magic","fairy"].includes(item)))]:[]} : null,
         encounterHistory: Array.isArray(travel.encounterHistory) ? travel.encounterHistory.map(entry=>{
+          // Keep the legacy text format, but reject malformed structured records
+          // instead of turning invalid cloud payloads into plausible fake battles.
           if(typeof entry==="string"&&entry.trim())return entry.trim().slice(0,120);
           if(!entry||typeof entry!=="object"||Array.isArray(entry))return null;
           const date=String(entry.date||"");
-          const result=["win","loss","retreat"].includes(entry.result)?entry.result:"unknown";
+          const parsedDate=new Date(date+"T00:00:00Z");
+          const enemyId=String(entry.enemyId||"").trim();
+          const result=["win","loss","retreat"].includes(entry.result)?entry.result:"";
+          const type=entry.type===undefined||entry.type==="travel"?"travel":entry.type==="boss"?"boss":"";
+          const action=["fight","retreat"].includes(entry.action)?entry.action:"";
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date||!enemyId||!result||!type||!action)return null;
           return {
-            date:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:"",
-            type:entry.type==="boss"?"boss":"travel",
-            enemyId:String(entry.enemyId||"").slice(0,120),
+            date,
+            type,
+            enemyId:enemyId.slice(0,120),
             name:String(entry.name||"Άγνωστος εχθρός").slice(0,120),
-            action:["fight","retreat"].includes(entry.action)?entry.action:"fight",
+            action,
             result,
-            origin:String(entry.origin||"").slice(0,120),
-            destination:String(entry.destination||"").slice(0,120),
-            usedItems:Array.isArray(entry.usedItems)?entry.usedItems.slice(0,20).map(item=>String(item).slice(0,60)) : [],
+            origin:allowedTravelLocations.includes(entry.origin)?entry.origin:"",
+            destination:allowedTravelLocations.includes(entry.destination)?entry.destination:"",
+            usedItems:Array.isArray(entry.usedItems)?entry.usedItems.slice(0,20).filter(item=>["boomerang","bomb","arrow","bee","goldenbee","magic","fairy"].includes(item)).slice(0,20):[],
             resultText:String(entry.resultText||"").slice(0,500)
           };
         }).filter(Boolean) : [],
