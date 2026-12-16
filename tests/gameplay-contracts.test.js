@@ -1283,7 +1283,17 @@ test('boss defeat events use the canonical derived-event namespace',()=>{
 });
 test('cloud restore preserves every canonical travel destination',()=>{
  const state=read('js/core/game-state.js');
- for(const location of ['Lake Hylia','Skeleton Forest','Lake of Ill Omen','Ice Lake',"Zora's Domain",'Haunted Grove','Graveyard'])assert.ok(state.includes('"'+location+'"'),location+' missing from cloud travel allowlist');
+ const travel=json('data/runtime/travel_encounters_v1.json');
+ const match=state.match(/const allowedTravelLocations = (\[[^\]]+\])/);
+ assert.ok(match,'cloud restore travel allowlist exists');
+ const allowed=JSON.parse(match[1]);
+ for(const location of travel.world_locations)assert.ok(allowed.includes(location),location+' missing from cloud travel allowlist');
+});
+
+test('cloud restore accepts free-roam mode only as an explicit boolean',()=>{
+ const state=read('js/core/game-state.js');
+ assert.match(state,/isFreeRoam: travel\.isFreeRoam === true/);
+ assert.doesNotMatch(state,/isFreeRoam: !!travel\.isFreeRoam/);
 });
 test('cloud restore clears a stale local campaign-completed flag',()=>{
  const state=read('js/core/game-state.js');
@@ -1376,6 +1386,15 @@ test('cloud travel restore rejects malformed route, encounter, history and recov
  assert.match(state,/!Array\.isArray\(travel\.npcSideQuest\)/);
 });
 
+
+test("cloud restore rejects malformed structured encounter history records",()=>{
+ const state=read("js/core/game-state.js");
+ assert.match(state,/const parsedDate=new Date\(date\+"T00:00:00Z"\)/);
+ assert.match(state,/const enemyId=typeof entry\.enemyId==="string"\?entry\.enemyId\.trim\(\):""/);
+ assert.match(state,/if\(!\/\[\s\S\]*?\|\|!enemyId\|\|!result\|\|!type\|\|!action\)return null/);
+ assert.match(state,/\.filter\(Boolean\) : \[\]/);
+ assert.match(state,/if\(typeof entry==="string"&&entry\.trim\(\)\)return entry\.trim\(\)\.slice\(0,120\)/);
+});
 
 test('permanent weapons and three dungeon Big Keys have distinct acquisition events', () => {
   const story = read('js/core/story-engine.js');
