@@ -17,7 +17,7 @@
 - Προστέθηκε `baseCloudVersion` στο τοπικό snapshot. Κατά το reload, αν η έκδοση cloud είναι ίδια με εκείνη πάνω στην οποία βασίστηκε το τοπικό snapshot, επαναφέρεται η τοπική πρόοδος και επιχειρείται άμεσα cloud save. Αν το cloud έχει αλλάξει από άλλη συσκευή, διατηρούνται και οι δύο εκδοχές και αποφεύγεται μη ασφαλές overwrite.
 - Έγινε cache bust: Service Worker και asset URLs χρησιμοποιούν πλέον `20261216-progressfix1`, ώστε να μην σερβίρεται το προηγούμενο cached `game-state.js`.
 - Προστέθηκαν/ενημερώθηκαν regression assertions για το base cloud version και την αυτόματη ανάκτηση.
-- **Κατάσταση επαλήθευσης:** Η JavaScript syntax / app structure validation είχε περάσει στο προηγούμενο run, αλλά unit/regression, browser smoke και battle-persistence browser tests απέτυχαν σε εκείνη την έκδοση. Για την τρέχουσα διορθωμένη έκδοση το GitHub Actions run `49726294928` είναι ακόμη σε εξέλιξη. Το BUG-01 παραμένει *υπό επαλήθευση* μέχρι να ολοκληρωθούν τα tests και το reload playthrough.
+- **Κατάσταση επαλήθευσης:** Η JavaScript syntax / app structure validation είχε περάσει στο προηγούμενο run, αλλά unit/regression, browser smoke και battle-persistence browser tests απέτυχαν σε εκείνη την έκδοση. Στο run `49726294928` η σύνταξη πέρασε αλλά τα unit tests απέτυχαν, επειδή ένα παλιό assertion περίμενε την προηγούμενη υλοποίηση του snapshot· το assertion ενημερώθηκε στο commit `3f28a7a`. Το νέο GitHub Actions run `49726376071` είναι σε εξέλιξη. Το BUG-01 παραμένει *υπό επαλήθευση* μέχρι να ολοκληρωθούν τα tests και το reload playthrough.
 
 ## 1. Συνολικό πόρισμα
 
