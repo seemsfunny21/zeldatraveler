@@ -375,7 +375,9 @@ try {
     if (state.route) {
       const date = state.route.startedDate;
       const baseline = Number(state.lastProcessedByDate?.[date] || 0);
-      window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: baseline + 2000 }]);
+      const resetBaseline = Number(window.zeldaResetBaselineByDate?.[date] || 0);
+      const required = Math.max(1, Number(state.route.required) || 1);
+      window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: resetBaseline + baseline + required }]);
     }
   });
   const lightArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
