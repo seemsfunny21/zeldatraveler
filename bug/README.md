@@ -62,3 +62,5 @@
 - **Έλεγχος κώδικα:** επιβεβαιώθηκε ότι το `currentAdventureLocation` ενημερώνεται πριν από το story-travel callback. Το script `quests-inventory.js` φορτώνεται πριν από το `world-travel.js` (18 scripts συνολικά), άρα το bridge είναι διαθέσιμο όταν χρησιμοποιείται.
 - **CI run #49734944494 και #49734966490:** syntax/structure **PASS**· unit/regression **FAIL**· browser smoke **FAIL**· pending-battle regression ακόμη σε εκτέλεση κατά τον τελευταίο έλεγχο. Δεν υπάρχει διαθέσιμο log (BlobNotFound), οπότε δεν αποδίδεται αιτία στις αποτυχίες.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — η διόρθωση έχει υλοποιηθεί, αλλά δεν έχει περάσει ακόμη CI ή end-to-end επιβεβαίωση.
+
+- **Νεότερο CI run #49735245572 (16/12/2026):** syntax/structure **PASS**, unit/regression **FAIL**, browser smoke **FAIL**, pending-battle persistence **FAIL**· το πρώτο campaign route παραμένει σε εξέλιξη. Τα logs δεν είναι διαθέσιμα, άρα δεν αποδίδεται καμία από τις αποτυχίες στο BUG-23 χωρίς αναλυτικό TAP/browser output.
