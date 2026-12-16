@@ -325,6 +325,9 @@ try {
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
     window.ZeldaWorldTravel.render();
   });
+  // The travel encounter configuration is fetched asynchronously. Do not start
+  // a map route until the world-travel API has finished loading its config.
+  await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({ state: 'visible' });
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
   const villageExplorerText = await page.locator('#mapTravelConfirmation').textContent();
