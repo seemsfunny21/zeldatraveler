@@ -47,6 +47,7 @@
 - [BUG-34 — malformed diagnostics ZIP central-directory header](./BUG-34.md)
 - [BUG-35 — guest welcome overlay missing Continue action](./BUG-35.md)
 - [BUG-36 — missing login and remember-device dialog markup](./BUG-36.md)
+- [BUG-37 — stale service-worker cache can hide merged fixes](./BUG-37.md)
 
 ## Κανόνας κατάστασης
 
