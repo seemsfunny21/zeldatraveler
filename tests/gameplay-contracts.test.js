@@ -741,7 +741,7 @@ test('Silver Arrows remain optional until Ganon while Red Mail is gated by Ganon
  assert.match(section,/προαιρετική αναβάθμιση/);
  assert.match(section,/Κόκκινο Χιτώνα/);
  assert.match(section,/Ο χάρτης επιβεβαίωνε ότι απαιτούσε το Μεγάλο Κλειδί του πύργου/i);
- assert.match(bookSection(book,'14.4'),/Μεγάλο Κλειδί[\s\S]*Κόκκινο Χιτώνα/);
+ assert.match(bookSection(book,'14.4'),/Μεγάλο Κλειδί[\s\S]*Κόκκινος Χιτώνας/);
  assert.match(bookSection(book,'14.4'),/Αν είχε αποκτήσει το Χρυσό Σπαθί, το κράτησε στη θέση του Master Sword/);
  const battle=json('data/runtime/battle_system_v1.json');
  const ganon=battle.bosses.find(x=>x.id==='ganon');
@@ -826,7 +826,7 @@ test('Ether, Quake and Trinexx prerequisites remain in canonical order', () => {
   const book=read('story/a_link_to_the_past.txt');
   assert.match(book,/γεφύρι δυτικά του Πύργου της Χέρας/);
   assert.match(book,/πέτρινο κύκλο στα βορειοανατολικά/);
-  assert.match(bookSection(book,'11.1'),/Ράβδο του Πάγου[\s\S]*σπηλιά ανατολικά της Λίμνης Hylia/);
+  assert.match(bookSection(book,'11.1'),/Ράβδος του Πάγου[\s\S]*σπηλιά ανατολικά της Λίμνης Hylia/);
 });
 
 
