@@ -62,7 +62,18 @@ try{
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
  const welcome=page.locator('#welcomeDontShowAgain');
- if(await welcome.isVisible().catch(()=>false))await welcome.check();
+ if(await welcome.isVisible().catch(()=>false)){
+  const hit=await page.evaluate(()=>{
+   const input=document.getElementById("welcomeDontShowAgain");
+   const rect=input.getBoundingClientRect();
+   const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+   const top=document.elementFromPoint(x,y);
+   const style=element=>element?{tag:element.tagName,id:element.id,className:typeof element.className==="string"?element.className:"",pointerEvents:getComputedStyle(element).pointerEvents,zIndex:getComputedStyle(element).zIndex,display:getComputedStyle(element).display,visibility:getComputedStyle(element).visibility}:null;
+   return {bodyClass:document.body.className,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},top:style(top),overlay:style(document.getElementById("welcomeOverlay")),card:style(document.querySelector(".welcome-card")),activeDialogs:[...document.querySelectorAll("dialog[open]")].map(style),firstVisitOverlay:style(document.querySelector(".zt-first-visit-overlay"))};
+  });
+  console.log("WELCOME_OVERLAY_HIT_TEST",JSON.stringify(hit));
+  await welcome.check();
+ }
  const guide=page.locator('.zt-first-visit-close');
  if(await guide.isVisible().catch(()=>false))await guide.click();
  await waitForCloud(state=>!!state,'initial player cloud restore completed');
