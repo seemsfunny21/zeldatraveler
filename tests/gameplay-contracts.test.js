@@ -1368,7 +1368,12 @@ test('cloud travel restore rejects malformed route, encounter, history and recov
  assert.match(state,/route: \(travel\.route && typeof travel\.route === "object" && !Array\.isArray\(travel\.route\)/);
  assert.match(state,/travel\.route\.from !== travel\.route\.to/);
  assert.match(state,/\["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"\]\.includes\(travel\.pendingEncounter\.id\)/);
-  assert.match(state,/encounterHistory: Array\.isArray\(travel\.encounterHistory\) \? travel\.encounterHistory\.filter\(x=>typeof x==="string"&&x\.trim\(\)\)/);
+  assert.ok(state.includes('encounterHistory: Array.isArray(travel.encounterHistory) ? travel.encounterHistory.map(entry=>{'), 'restore maps and validates both legacy and structured history entries');
+  assert.ok(state.includes('if(typeof entry==="string"&&entry.trim())return entry.trim().slice(0,120);'), 'non-empty legacy text history remains backward compatible');
+  assert.ok(state.includes('const result=["win","loss","retreat"].includes(entry.result)?entry.result:"";'), 'structured history requires a supported battle result');
+  assert.ok(state.includes('const action=["fight","retreat"].includes(entry.action)?entry.action:"";'), 'structured history requires a supported battle action');
+  assert.ok(state.includes('!enemyId||!result||!type||!action'), 'structured history rejects records missing required identity or outcome fields');
+  assert.ok(state.includes('}).filter(Boolean) : [],'), 'malformed structured history entries are discarded');
 });
 
 
