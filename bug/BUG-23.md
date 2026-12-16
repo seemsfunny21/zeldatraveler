@@ -5,3 +5,5 @@
 - Προστέθηκε read-only bridge `ZeldaTraveler.refreshSideQuests()` και καλείται μετά την ενημέρωση της τοποθεσίας τόσο σε ολοκλήρωση προαιρετικής διαδρομής όσο και σε story travel.
 - Προστέθηκε regression test για τις δύο διαδρομές και για τη σωστή σειρά ενημέρωσης της τοποθεσίας.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται CI.
+
+- **Νεότερο CI run #49735245572 (16/12/2026):** syntax/structure **PASS**, unit/regression **FAIL**, browser smoke **FAIL**, pending-battle persistence **FAIL**· το πρώτο campaign route παραμένει σε εξέλιξη. Τα logs δεν είναι διαθέσιμα, άρα δεν αποδίδεται καμία από τις αποτυχίες στο BUG-23 χωρίς αναλυτικό TAP/browser output.
