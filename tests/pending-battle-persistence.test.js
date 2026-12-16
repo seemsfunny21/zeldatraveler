@@ -98,7 +98,9 @@ test('resolved battle cannot be continued until the cloud save is confirmed',()=
 test('player cloud recovery restores battle hearts and inventory with the pending encounter',()=>{
  assert.match(state,/const localGameSnapshot = storedLocalSnapshot\?\.state \|\| captureZeldaGameState\(false\)/);
  assert.match(state,/mergedState\.battleState=localGameSnapshot\.battleState/);
- assert.match(state,/worldTravelState:localTravel,battleState:localConflictState\.battleState/);
+  assert.match(state,/const mergedState=\{\.\.\.latest\.state,worldTravelState:localTravel\}/);
+  assert.match(state,/if\(localTravel\.pendingEncounter\|\|remoteTravel\.pendingEncounter\)mergedState\.battleState=localConflictState\.battleState/);
+  assert.match(state,/writeZeldaGameState\(mergedState\)/);
 });
 
 test('cloud conflict recovery never imports a different player local battle',()=>{
