@@ -66,12 +66,12 @@
 - **Regression guard:** `tests/account-intro-gate.test.js` ελέγχει τη σωστή σειρά.
 - **CI:** Το PR validation πέρασε. Απαιτείται επιβεβαίωση της συμπεριφοράς σε πραγματική συσκευή.
 
-### Νέα αναφορά — BUG-39
+### BUG-39 — Activity APK Zelda pairing / account persistence
 
-- **Θέμα:** Μετά το άνοιγμα του Activity.apk, το Zelda ανοίγει στις Ρυθμίσεις → Εμφάνιση και άνεση ανάγνωσης αντί για το Χρονικό.
-- **Ένδειξη κώδικα:** Χωρίς player token, το `presentZeldaAuthGate()` επιλέγει Settings. Το token διαβάζεται από localStorage/sessionStorage, τα οποία δεν μοιράζονται αυτόματα Chrome και Android WebView.
-- **Κατάσταση:** Πιθανή αιτία τεκμηριωμένη· απαιτείται runtime επιβεβαίωση και ασφαλής σχεδιασμός handoff. Καμία αλλαγή authentication ακόμη.
-- **Ασφάλεια:** Δεν καθαρίζουμε storage, δεν πειράζουμε πρόοδο και δεν θεωρούμε το device-pair token ισοδύναμο με player login.
+- **Επιβεβαιωμένη αιτία:** Το Zelda άνοιγε το URI host `zelda-connect`, αλλά το Android manifest δεν το δήλωνε. Ο υπάρχων handler `connect` καλούσε το Voltes `member-accounts` αντί για το ήδη υλοποιημένο Zelda endpoint `exchangeZeldaDevicePairCode`. Η APK είναι native Kotlin εφαρμογή, όχι WebView container του Zelda.
+- **Εργασία σε εξέλιξη:** Οι διορθώσεις υλοποιήθηκαν σε δύο branches: `zeldatraveler/fix/account-activity-pairing-20261216` και `applications/fix/zelda-activity-pairing-20261216`. Περιλαμβάνουν ξεχωριστό Keystore-backed Zelda device token, Health Connect sync προς Zelda (manual/background), διατήρηση player token σε προσωρινό cloud failure, Chronicle landing μετά από manual login, saved-name autocomplete, rollback αποτυχημένου reset και σωστό Bearer parsing στο logout.
+- **Κατάσταση:** FIX IMPLEMENTED — TESTS / ANDROID BUILD / PR VALIDATION PENDING. Δεν έχει γίνει merge ή deployment.
+- **Ασφάλεια:** Δεν καθαρίζουμε storage, δεν πειράζουμε πρόοδο ή υφιστάμενα tokens. Το Zelda device token παραμένει ξεχωριστό από το Voltes member token και δεν αποκτά πρόσβαση στο campaign state.
 
 ## 4. Κανόνες αποφυγής επανάληψης
 
