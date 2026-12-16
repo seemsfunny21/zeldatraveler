@@ -137,7 +137,8 @@
     if(!playerId||!isZeldaLoggedIn()||!state||typeof state!=="object")return false;
     try{
       localStorage.setItem(ZELDA_LOCAL_PLAYER_STATE_KEY,JSON.stringify({
-        schemaVersion:1,playerId,updatedAt:Math.max(0,Number(version)||Date.now()),state
+        schemaVersion:1,playerId,updatedAt:Math.max(0,Number(version)||Date.now()),
+        baseCloudVersion:Math.max(0,Number(zeldaCloudVersion)||0),state
       }));
       return true;
     }catch(error){
@@ -760,8 +761,24 @@
         // exact unsynced local snapshot for the player's explicit recovery.
         // Without this restore, a fresh page load leaves activeQuestIndex at 0.
         writeZeldaGameState(remote.state,{save:false});
-        const status=document.getElementById("zeldaAccountStatus");
-        if(status)status.textContent="Υπάρχουν αλλαγές αυτής της συσκευής που δεν είχαν συγχρονιστεί. Διατηρήθηκαν και οι δύο εκδοχές· επίλεξε ανάκτηση από τις ρυθμίσεις λογαριασμού.";
+        const localBaseVersion=Number(storedLocalSnapshot?.baseCloudVersion);
+        if(storedLocalSnapshot&&Number.isFinite(localBaseVersion)&&localBaseVersion===zeldaCloudVersion){
+          // The cloud has not changed since this device captured its local
+          // snapshot. Restore the newer local campaign and immediately retry
+          // the cloud save instead of showing the older chapter after reload.
+          writeZeldaGameState(localGameSnapshot,{save:false});
+          const recovered=await saveZeldaCloudStateNow();
+          const status=document.getElementById("zeldaAccountStatus");
+          if(status)status.textContent=recovered
+            ?"Η νεότερη τοπική πρόοδος επαναφέρθηκε και συγχρονίστηκε στο cloud."
+            :"Η νεότερη τοπική πρόοδος επαναφέρθηκε σε αυτή τη συσκευή. Ο συγχρονισμός cloud θα επαναληφθεί.";
+        }else{
+          // A different cloud version means another device may have advanced
+          // independently. Keep both snapshots and avoid an unsafe overwrite.
+          writeZeldaGameState(remote.state,{save:false});
+          const status=document.getElementById("zeldaAccountStatus");
+          if(status)status.textContent="Υπάρχουν αλλαγές προόδου σε αυτή τη συσκευή και στο cloud. Διατηρήθηκαν και οι δύο εκδοχές· επίλεξε ανάκτηση από τις ρυθμίσεις λογαριασμού.";
+        }
       } else if (localHasUnsentEncounter || localTravelIsNewer) {
         const mergedState={...remote.state,worldTravelState:localTravelSnapshot};
         if(localTravelSnapshot.pendingEncounter||remoteTravel.pendingEncounter)mergedState.battleState=localGameSnapshot.battleState;
