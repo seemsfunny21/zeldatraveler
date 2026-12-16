@@ -62,3 +62,5 @@
 - **Production UI/code:** καμία αλλαγή. Δεν χρησιμοποιείται force-click και δεν αλλάζει το συμφωνημένο stacking των overlays.
 - **Έλεγχος:** περιμένει CI για το battle persistence και τα 3 campaign UI routes.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αιτία εντοπίστηκε, διόρθωση tests αναμένει CI.
+
+- **CI run #49734810743 (16/12/2026):** JavaScript syntax/structure **PASS**. Unit/regression **FAIL**. Browser smoke, pending-battle regression και τα 3 campaign routes δεν είχαν ακόμη ολοκληρωθεί κατά τον τελευταίο έλεγχο. Το GitHub log endpoint επέστρεψε BlobNotFound, άρα δεν αποδίδεται η unit αποτυχία στο BUG-22 χωρίς TAP output.
