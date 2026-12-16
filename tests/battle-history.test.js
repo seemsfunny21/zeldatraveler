@@ -8,7 +8,7 @@ test('battle history is available from Settings and uses the Style 01 dialog', (
   const html = read('index.html');
   const dialogs = read('js/account/account-dialogs.js');
   assert.match(html, /data-settings-open="battles"/);
-  assert.match(html, /id="ztSettingsBattleHistoryDialog"[^>]*style-01/);
+  assert.match(html, /<dialog[^>]*class="[^"]*style-01"[^>]*id="ztSettingsBattleHistoryDialog"/);
   assert.match(html, /id="battleHistoryList"/);
   assert.match(dialogs, /battles:\s*"ztSettingsBattleHistoryDialog"/);
 });
