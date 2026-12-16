@@ -68,10 +68,11 @@
 
 ### BUG-39 — Activity APK Zelda pairing / account persistence
 
-- **Επιβεβαιωμένη αιτία:** Το Zelda άνοιγε το URI host `zelda-connect`, αλλά το Android manifest δεν το δήλωνε. Ο υπάρχων handler `connect` καλούσε το Voltes `member-accounts` αντί για το ήδη υλοποιημένο Zelda endpoint `exchangeZeldaDevicePairCode`. Η APK είναι native Kotlin εφαρμογή, όχι WebView container του Zelda.
-- **Εργασία σε εξέλιξη:** Οι διορθώσεις υλοποιήθηκαν σε δύο branches: `zeldatraveler/fix/account-activity-pairing-20261216` και `applications/fix/zelda-activity-pairing-20261216`. Περιλαμβάνουν ξεχωριστό Keystore-backed Zelda device token, Health Connect sync προς Zelda (manual/background), διατήρηση player token σε προσωρινό cloud failure, Chronicle landing μετά από manual login, saved-name autocomplete, rollback αποτυχημένου reset και σωστό Bearer parsing στο logout.
-- **Κατάσταση:** FIX IMPLEMENTED — TESTS / ANDROID BUILD / PR VALIDATION PENDING. Δεν έχει γίνει merge ή deployment.
-- **Ασφάλεια:** Δεν καθαρίζουμε storage, δεν πειράζουμε πρόοδο ή υφιστάμενα tokens. Το Zelda device token παραμένει ξεχωριστό από το Voltes member token και δεν αποκτά πρόσβαση στο campaign state.
+- **Επιβεβαιωμένη αιτία:** Το canonical APK source είναι `seemsfunny21/activity`. Η pairing διαδρομή Zelda/device token υπήρχε ήδη εκεί· έλειπε η ξεχωριστή native, κρυπτογραφημένη αποθήκευση του Zelda player-session token. Η web εφαρμογή βασιζόταν μόνο σε WebView localStorage/sessionStorage.
+- **Εργασία σε εξέλιξη:** Zelda PR [#266](https://github.com/seemsfunny21/zeldatraveler/pull/266) και canonical Activity PR [#13](https://github.com/seemsfunny21/activity/pull/13). Το PR #2 στο `applications` έκλεισε ως superseded επειδή το release workflow χτίζει από `activity`.
+- **Πρόσθετες διορθώσεις:** προσωρινό cloud failure δεν εμφανίζει ψευδώς signed-out κατάσταση, manual login → Χρονικό, saved-name autocomplete, rollback αποτυχημένου reset, σωστό Bearer parsing στο logout.
+- **Κατάσταση:** FIX IMPLEMENTED — PR CI PENDING — SIGNED APK REBUILD / ANDROID DEVICE VERIFICATION PENDING. Δεν έχει γίνει merge ή deployment.
+- **Ασφάλεια:** Δεν καθαρίζουμε storage, δεν πειράζουμε πρόοδο ή υφιστάμενα tokens. Το Zelda player token, Zelda device token και Voltes member token παραμένουν ξεχωριστά.
 
 ## 4. Κανόνες αποφυγής επανάληψης
 
