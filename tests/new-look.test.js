@@ -60,7 +60,7 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   assert.ok(loader.includes("shellScript.src.match(/[?&]v=([^&]+)/)"));
   assert.ok(loader.includes("new-look.css' + versionSuffix"));
   assert.ok(loader.includes("new-look.js' + versionSuffix"));
-  assert.match(cacheVersion[1], /^\\d{8}-[a-z0-9-]+$/);
+  assert.match(cacheVersion[1], /^\d{8}-[a-z0-9-]+$/);
   assert.match(sw, /new-look\.css/);
   assert.match(sw, /new-look\.js/);
 });
