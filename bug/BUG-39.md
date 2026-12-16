@@ -1,6 +1,6 @@
 # BUG-39 — Activity APK does not retain the remembered Zelda player session
 
-**Status:** MERGED IN BOTH REPOSITORIES — ZELDA DEPLOYED — SUPABASE v10 ACTIVE — SIGNED APK v1.7 PUBLISHED — DEVICE VERIFICATION REQUIRED  
+**Status:** APK v1.7 PUBLISHED — CLOUD SESSION VERIFIED — FOLLOW-UP AUTH-GATE UI FIX DEPLOYING — DEVICE VERIFICATION REQUIRED  
 **Reported:** 16/12/2026
 
 ## Confirmed architecture
@@ -35,6 +35,18 @@ The missing piece was the Zelda PLAYER SESSION token. The Zelda web app stored i
 - Extends the main-frame, trusted-origin WebView message bridge with getSessionTokens, savePlayerToken and clearPlayerToken.
 - Does not mix the player token with the Zelda device token or Voltes member token.
 - Adds Android contract regression checks.
+
+## Follow-up investigation — 16/12/2026
+
+The report that the APK still displays the player as signed out was checked against live Supabase records and Android WebView request logs.
+
+- The Zelda Edge Function was receiving Android WebView requests and returning HTTP 200; no recent 401/5xx burst was found during the inspected window.
+- The player-session table contained 13 unexpired sessions. The most recent session was used at 20:52:50 UTC.
+- The game-state row had a recent cloud update at 20:51:22 UTC.
+- The roughly 30-second request cadence matches the existing step/cloud refresh polling; the aggregate request count over two hours was not evidence of a tight request loop.
+- Confirmed frontend defect: after `zeldaPlayerMe` successfully validated the token, a later cloud-state restore exception called `showZeldaAuthGate`. `presentZeldaAuthGate` always forced the login form visible and hid the active-account panel, making a still-authenticated player look logged out.
+- Follow-up fix in commit `451649ec2a0ca1715721670d0cd11a5a2c8826e9`: track successful player validation for the current page load; a cloud restore error now leaves the active account panel visible, keeps gameplay gated until sync completes, and displays the actual error detail. Login/register responses also mark the player as validated. Token and progress are not cleared.
+- Regression coverage added in `tests/account-intro-gate.test.js`. Initial test run exposed two stale assertions, which were updated in commit `e031f8153721c5063655bda56083adbfc6d2d16a`. Latest validation and Pages deployment are pending.
 
 ## Safety
 
