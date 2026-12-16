@@ -234,12 +234,39 @@ try {
   assert.equal(await firstChoices.count(), 2, 'the Chronicle exposes exactly two story directions when the section is ready');
   assert.equal(await page.locator('#storyNextBtn, #storyPrevBtn').count(), 0, 'SPEC §14: no Previous/Next buttons bypass the two story choices');
   const firstStoryIndex = await page.evaluate(() => storySceneIndex);
-  await firstChoices.first().click();
+  const expectedChoiceText = await firstChoices.first().locator('span:nth-child(2)').evaluate(el => {
+    const label = el.cloneNode(true);
+    label.querySelectorAll('small').forEach(node => node.remove());
+    return label.textContent.trim();
+  });
+  await firstChoices.first().dispatchEvent('click');
+  const choiceDialog = page.locator('#storyChoiceConfirmOverlay');
+  await choiceDialog.waitFor({ state: 'visible' });
+  assert.equal((await page.locator('#storyChoiceConfirmText').textContent()).trim(), expectedChoiceText,
+    'confirmation displays the exact selected story direction');
+  assert.equal(await page.evaluate(() => storySceneIndex), firstStoryIndex,
+    'opening confirmation does not advance the story');
+  assert.equal(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zeldaTravelerStoryChoices') || '{}')).length), 0,
+    'opening confirmation does not save the choice');
+
+  await page.locator('#storyChoiceConfirmCancel').click();
+  await choiceDialog.waitFor({ state: 'hidden' });
+  assert.equal(await page.evaluate(() => storySceneIndex), firstStoryIndex,
+    'ΟΧΙ leaves the story section unchanged');
+  assert.equal(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zeldaTravelerStoryChoices') || '{}')).length), 0,
+    'ΟΧΙ leaves saved choices unchanged');
+
+  await firstChoices.first().dispatchEvent('click');
+  await choiceDialog.waitFor({ state: 'visible' });
+  assert.equal((await page.locator('#storyChoiceConfirmText').textContent()).trim(), expectedChoiceText,
+    'the same choice can be selected again after cancellation');
+  await page.locator('#storyChoiceConfirmYes').click();
+  await choiceDialog.waitFor({ state: 'hidden' });
   await page.waitForFunction(index => storySceneIndex === index + 1, firstStoryIndex);
   const savedChoiceCount = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zeldaTravelerStoryChoices') || '{}')).length);
-  assert.equal(savedChoiceCount, 1, 'one tap records the selected story direction');
-  assert.equal(await page.locator('#storyChoiceConfirmOverlay').isVisible(), false, 'the choice does not require a second confirmation tap');
-  assert.notEqual((await page.locator('#storySceneTitle').textContent()).trim(), firstStoryTitle.trim(), 'choosing an action automatically opens the next story section');
+  assert.equal(savedChoiceCount, 1, 'ΝΑΙ records the selected story direction');
+  assert.notEqual((await page.locator('#storySceneTitle').textContent()).trim(), firstStoryTitle.trim(),
+    'confirming an action automatically opens the next story section');
   await page.evaluate(() => {
     storySceneIndex = 0;
     storySceneSteps = 0;
