@@ -63,3 +63,6 @@
 - **Διόρθωση:** μεταφορά του dialog στο `document.body` κατά την αρχικοποίηση· προστέθηκαν browser assertions για ορατή γεωμετρία και πραγματικό attack click.
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται CI.
 - Αναλυτικά: [BUG-28.md](./BUG-28.md).
+
+
+- **BUG-28 CI update:** run #49755995938: pending-battle browser regression FAIL. Job logs unavailable at inspection time (BlobNotFound), so the failure stage is unknown. Status remains ΥΠΟ ΕΛΕΓΧΟ; no success claim.
