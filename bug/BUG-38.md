@@ -1,6 +1,6 @@
 # BUG-38 — Login dialog leaves the Settings account dialog open
 
-**Status:** FIX IMPLEMENTED — PR validation pending  
+**Status:** MERGED — deployment verification pending  
 **Reported:** 16/12/2026
 
 ## Αναπαραγωγή
@@ -22,5 +22,7 @@
 - Regression assertion στο `tests/account-intro-gate.test.js` που ελέγχει τη σειρά των ενεργειών.
 - Δεν αλλάζει λογαριασμό, στοιχεία σύνδεσης, cloud save ή πρόοδο.
 
-## Closure criteria
-Απαιτούνται επιτυχές targeted test, browser interaction test, merge στο `main` και επιτυχές Pages deployment.
+## Επαλήθευση
+- PR #264 merged στο `main` με commit `1954099dbef27c2c32c4e0e35993d74d6c61c75a`.
+- Το validation CI για το PR head `ee4835ac341734343a50684174220153b4a174b2` ολοκληρώθηκε επιτυχώς.
+- Απομένει πραγματική επιβεβαίωση στη συσκευή ότι το παράθυρο εισόδου ανοίγει χωρίς το προηγούμενο modal.
