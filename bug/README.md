@@ -64,3 +64,8 @@
 - **Επιπλέον unit contract:** το `tests/pending-battle-persistence.test.js` απαιτούσε cancel-handler για blocking dialog μέσα στο `account-sync.js`. Η προστασία Escape ανήκει στο travel encounter dialog (`world-travel.js`), ενώ το account gate είναι σκόπιμα μη-blocking και οδηγεί στις Ρυθμίσεις. Η assertion άλλαξε ώστε να ελέγχει το Settings routing και να μην απαιτεί ανύπαρκτο blocking modal.
 
 - **CI update:** Νεότερο CI run #49738939732 (με το updated browser-smoke + unit auth contract): syntax/structure PASS, unit/regression FAIL, browser smoke FAIL, pending-battle regression FAIL. Η πρώτη campaign route βρίσκεται σε εξέλιξη. Τα logs δεν είναι ακόμη διαθέσιμα, άρα δεν αποδίδεται αιτία στις δύο browser αποτυχίες.
+
+
+### BUG-26 CI update — run #49739444027
+- Syntax/structure PASS; unit/regression FAIL (12 assertions); browser smoke FAIL at an obsolete DOM-parent assertion; pending-battle browser regression FAIL; all 3 full campaign UI routes PASS.
+- Corrected browser-smoke contract: `#ztSettingsAccountDialog` is mounted inside `#tab-settings`, not directly under `document.body`. No production UI changed. Awaiting CI verification.
