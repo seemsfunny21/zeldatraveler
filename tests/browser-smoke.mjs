@@ -359,7 +359,7 @@ try {
   }
 
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
+  await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
   const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
   assert.ok(
     restored.route?.to === 'Hyrule Castle' || (restored.location === 'Hyrule Castle' && !restored.route),
