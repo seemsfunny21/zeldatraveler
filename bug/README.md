@@ -72,3 +72,6 @@
 
 
 - **BUG-27 CI #49760176366:** και οι 3 campaign UI διαδρομές πέρασαν. Το browser smoke σταμάτησε πριν από το Death Mountain pin λόγω παρωχημένης απαίτησης για blocking login gate· το pending-battle test έδειξε το γνωστό hidden-`#tab-map` dialog (BUG-28). Ενημερώθηκε το test setup στο PR #239 για την πραγματική intro → Settings → dismissible Account flow και για αναμονή `ZeldaWorldTravel.isReady()`. Δεν έγινε production αλλαγή. Νέο CI εκκρεμεί· η αιτία του pin δεν έχει ακόμη ελεγχθεί.
+
+
+- **BUG-27 — CI #49765938245:** browser gameplay smoke **PASS**, including Light World route completion, Dark World transition and `Death Mountain` pin opening `#mapTravelConfirmation`. The earlier failure was caused by invalid test setup (fixed route-step assumption and obsolete blocking-login contract), not by the production pin handler. No production UI/code change. Marked the pin browser regression **ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ**; full workflow still has unrelated unit failures and pending battle is separate BUG-28.
