@@ -496,8 +496,16 @@
           const localTravel=localConflictState.worldTravelState&&typeof localConflictState.worldTravelState==="object"?localConflictState.worldTravelState:{};
           const activePlayerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
           const localBelongsToPlayer=!!activePlayerId&&localStorage.getItem("zeldaTravelerCloudPlayerIdV1")===activePlayerId;
-          const localIsUnsynced=localBelongsToPlayer&&localStateVersion>(Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0);
+          // Re-read local versions after the request returns. A route or other
+          // game-state change may have happened while the cloud write was in flight,
+          // making the request-start snapshot version stale for conflict recovery.
           const localTravelVersionNow=Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
+          const localStateVersionNow=Math.max(
+            Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1"))||0,
+            localTravelVersionNow
+          );
+          const cloudSyncedStateVersion=Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0;
+          const localIsUnsynced=localBelongsToPlayer&&localStateVersionNow>cloudSyncedStateVersion;
           const cloudTravelVersionNow=Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt"))||0;
           const localTravelIsNewer=localBelongsToPlayer&&localTravelVersionNow>cloudTravelVersionNow;
           const preserveLocalTravel=localTravelIsNewer||!!localTravel.pendingEncounter||!!remoteTravel.pendingEncounter;
