@@ -54,3 +54,11 @@
 - Οι 12 αποτυχίες της ενότητας Α είναι οι αποτυχίες που καταγράφηκαν στο TAP output του συγκεκριμένου run.
 - Οι browser αποτυχίες καταγράφονται ξεχωριστά και δεν προσμετρώνται στις 12.
 - Δεν θεωρούμε κανένα πρόβλημα λυμένο μόνο με αλλαγή του test. Πρώτα επιβεβαιώνουμε την αναμενόμενη συμπεριφορά της εφαρμογής και μετά ενημερώνουμε το test όπου είναι παρωχημένο.
+
+
+### BUG-25 — Direct item pickups did not persist all acquisition events
+- **Εύρημα:** το `unlockItem()` καταγράφει μόνο events που υπάρχουν στο `permanentItemProgressEvents`. Έλειπαν mappings για Zora's Flippers, Ether/Quake/Bombos Medallions, Mushroom και Magic Powder· επιπλέον το canonical item label `Lantern` δεν αντιστοιχιζόταν στο event `lamp_obtained`.
+- **Επιπτώσεις:** το `quest_index_v2.json` χρησιμοποιεί τα `unlock_events` για κεφάλαια 8, 12 και 13 (Flippers, Ether Medallion, Quake Medallion + Ice Rod). Αν το αντικείμενο αποκτηθεί μέσω direct pickup integration χωρίς να καταγραφεί το event, το chapter gate μπορεί να μείνει κλειστό.
+- **Αλλαγές στο PR #237:** προστέθηκαν τα missing item-to-event mappings και Lantern alias· διατηρούνται χωριστά τα quest completion events. Προστέθηκε regression test για mappings και unlockItem event persistence.
+- **Σχέση με BUG-24:** το PR #236 διορθώνει το travel destination gate ώστε να μην παρακάμπτει τα `unlock_events` μόνο επειδή ολοκληρώθηκε το προηγούμενο κεφάλαιο. Τα δύο PR αντιμετωπίζουν διαφορετικά σημεία της ίδιας αλυσίδας.
+- **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται πλήρες CI.
