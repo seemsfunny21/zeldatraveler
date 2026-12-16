@@ -1370,6 +1370,7 @@ test('cloud travel restore rejects malformed route, encounter, history and recov
  assert.match(state,/\["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"\]\.includes\(travel\.pendingEncounter\.id\)/);
   assert.match(state,/encounterHistory: Array\.isArray\(travel\.encounterHistory\) \? travel\.encounterHistory\.map\(entry=>/);
   assert.match(state,/const parsedDate=new Date\(date\+"T00:00:00Z"\)/);
+  assert.match(state,/const enemyId=typeof entry\.enemyId==="string"\?entry\.enemyId\.trim\(\):""/);
   assert.match(state,/if\(!\/[\s\S]*?\|\|!enemyId\|\|!result\|\|!type\|\|!action\)return null/);
   assert.match(state,/\.filter\(Boolean\) : \[\]/);
   assert.match(state,/if\(typeof entry==="string"&&entry\.trim\(\)\)return entry\.trim\(\)\.slice\(0,120\)/);
