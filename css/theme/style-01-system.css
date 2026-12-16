@@ -243,6 +243,7 @@
 /* Travelers visual refinement: one frame for the directory, battle-style
    three-column profile that stays horizontal on portrait mobile screens. */
 #ztSettingsTravelersDialog{width:min(94vw,620px);max-width:620px}
+#ztSettingsTravelersDialog .traveler-directory-heading h3{text-align:center}
 #ztSettingsTravelersDialog>.zt-settings-dialog-close,
 .traveler-profile-dialog>.zt-settings-dialog-close{float:right;position:sticky;top:0;z-index:5}
 .traveler-directory-heading{clear:both;margin:7px 0 12px;padding:0 2px}
