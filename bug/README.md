@@ -90,3 +90,10 @@
 - Pending-battle button, info panel and open dialog all report visible styles but zero-size rectangles. The test now logs the full ancestor chain to identify the layout ancestor responsible. No production UI/CSS change has been made without that evidence.
 - Browser smoke's remaining map-pin failure is tracked separately from the obsolete auth-modal contract.
 - Status: UNDER VERIFICATION. No PR merged.
+
+
+## BUG-26 — νεότερη διάγνωση
+
+- Run #49753473131: και οι 3 campaign UI διαδρομές PASS. Browser smoke ξαναβρήκε async readiness race πριν από το πρώτο Light World route· προστέθηκε wait για `ZeldaWorldTravel.isReady()` πριν από την πρώτη map action.
+- Το pending-battle dialog hidden by `#tab-map` αποσπάστηκε σε ξεχωριστό BUG-28 / PR #240.
+- **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — αναμένεται νέο CI.
