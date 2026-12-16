@@ -54,3 +54,9 @@
 - Οι 12 αποτυχίες της ενότητας Α είναι οι αποτυχίες που καταγράφηκαν στο TAP output του συγκεκριμένου run.
 - Οι browser αποτυχίες καταγράφονται ξεχωριστά και δεν προσμετρώνται στις 12.
 - Δεν θεωρούμε κανένα πρόβλημα λυμένο μόνο με αλλαγή του test. Πρώτα επιβεβαιώνουμε την αναμενόμενη συμπεριφορά της εφαρμογής και μετά ενημερώνουμε το test όπου είναι παρωχημένο.
+
+
+### BUG-10 — Welcome overlay / pointer interception (διάγνωση)
+- Το browser test αποτυγχάνει στο checkbox #welcomeDontShowAgain: το Playwright βρίσκει το input ορατό, αλλά το hit-test αναφέρει ότι το html παρεμβάλλεται στα pointer events.
+- Δεν εφαρμόστηκε force-click ούτε αυθαίρετη αλλαγή z-index. Προστέθηκε προσωρινή διαγνωστική καταγραφή στο test για bounding box, elementFromPoint, computed pointer-events/z-index, ανοιχτά dialogs και κατάσταση first-visit overlay.
+- **Κατάσταση:** ΑΝΟΙΧΤΟ — απαιτούνται τα diagnostics του CI για ασφαλή διόρθωση της πραγματικής αιτίας.
