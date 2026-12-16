@@ -592,6 +592,37 @@
   </section>
 </div>
 
+<!-- Login and remember-device dialogs required by account-dialogs.js. -->
+<div id="zeldaLoginWizard" class="account-dialog-overlay" hidden>
+  <section class="account-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="zeldaLoginTitle">
+    <button type="button" class="account-dialog-close" data-account-close aria-label="Κλείσιμο">×</button>
+    <div class="account-dialog-emblem account-login-triforce" aria-hidden="true">✦</div>
+    <span class="account-dialog-eyebrow">ΚΑΛΩΣ ΗΡΘΕΣ ΠΙΣΩ</span>
+    <h3 id="zeldaLoginTitle">ΣΥΝΔΕΣΗ ΠΑΙΚΤΗ</h3>
+    <p class="account-dialog-lead">Συνδέσου για να συνεχίσεις από εκεί που σταμάτησες.</p>
+    <label for="zeldaLoginName">ΟΝΟΜΑ ΠΑΙΚΤΗ</label>
+    <input id="zeldaLoginName" type="text" maxlength="24" autocomplete="username" placeholder="Το όνομα του λογαριασμού σου">
+    <label for="zeldaLoginType">ΤΡΟΠΟΣ ΣΥΝΔΕΣΗΣ</label>
+    <select id="zeldaLoginType"><option value="pin">PIN</option><option value="password">Κωδικός</option></select>
+    <label for="zeldaLoginCredential" id="zeldaLoginCredentialLabel">PIN (4–8 ψηφία)</label>
+    <input id="zeldaLoginCredential" type="password" autocomplete="current-password" inputmode="numeric" maxlength="8" placeholder="Πληκτρολόγησε το PIN σου">
+    <p id="zeldaLoginError" class="account-dialog-error" role="alert" aria-live="polite"></p>
+    <button type="button" class="account-dialog-primary" id="zeldaLoginSubmit">ΣΥΝΔΕΣΗ ΣΤΟΝ ΛΟΓΑΡΙΑΣΜΟ</button>
+    <p class="account-dialog-foot">Τα στοιχεία σύνδεσης χρησιμοποιούνται μόνο για τον λογαριασμό Zelda.</p>
+  </section>
+</div>
+
+<div id="zeldaRememberDialog" class="account-dialog-overlay" hidden>
+  <section class="account-dialog-panel account-remember-panel" role="dialog" aria-modal="true" aria-labelledby="zeldaRememberTitle">
+    <div class="account-dialog-emblem" aria-hidden="true">✦</div>
+    <span class="account-dialog-eyebrow">ΑΣΦΑΛΗΣ ΣΥΝΔΕΣΗ</span>
+    <h3 id="zeldaRememberTitle">ΝΑ ΘΥΜΑΜΑΙ ΑΥΤΗ ΤΗ ΣΥΣΚΕΥΗ;</h3>
+    <p class="account-dialog-lead">Θέλεις να παραμείνεις συνδεδεμένος σε αυτή τη συσκευή για τις επόμενες επισκέψεις;</p>
+    <button type="button" class="account-dialog-primary" id="zeldaRememberYes">ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ</button>
+    <button type="button" class="account-dialog-secondary" id="zeldaRememberNo">ΟΧΙ, ΜΟΝΟ ΓΙΑ ΑΥΤΗ ΤΗ ΦΟΡΑ</button>
+  </section>
+</div>
+
 <!-- Zelda application logic: keep these classic scripts in this exact order. -->
 <script src="./js/account/fresh-start.js?v=20261216-diag1"></script>
 <script src="./js/core/activity-steps.js?v=20261216-diag1"></script>
