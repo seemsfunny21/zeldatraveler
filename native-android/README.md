@@ -16,6 +16,8 @@ From this directory, with Android SDK and Java 17 installed:
 
     gradle assembleDebug
 
+The debug variant uses Android's standard debug signing key and does not require repository secrets. GitHub Actions always builds and uploads this debug APK. A release APK is built and uploaded only when all four permanent signing secrets are configured (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). Incomplete release-signing configuration fails explicitly; no temporary key is used for a release build.
+
 APK output:
 
     app/build/outputs/apk/debug/app-debug.apk
