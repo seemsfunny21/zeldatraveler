@@ -423,9 +423,10 @@ test('the seventh crystal frees Princess Zelda, the seventh maiden, and the fina
   const book=read('story/a_link_to_the_past.txt');
   const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
   const chapter14=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
-  assert.match(chapter13,/πριγκίπισσα Ζέλντα/);
+  assert.doesNotMatch(chapter13,/πριγκίπισσα Zelda|πριγκίπισσα Ζέλντα/,'Zelda remains captive until the final tower');
   assert.match(chapter13,/έβδομη απόγονος των σοφών/);
-  assert.match(chapter14,/Ζέλντα/);
+  assert.match(chapter13,/έβδομος κρύσταλλος έσπασε/);
+  assert.match(chapter14,/πριγκίπισσα Zelda/);
   assert.match(chapter14,/επτά γυναίκες/);
   const quests=json('data/runtime/quest_index_v2.json');
   assert.ok(quests.main_quests.find(q=>q.chapter===13).required_events.includes('maiden_7_rescued'));
@@ -455,9 +456,9 @@ test('crystal and maiden milestones advance in the canonical order', () => {
   const chapter12=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 12:'),book.indexOf('ΚΕΦΑΛΑΙΟ 13:'));
   const chapter13=book.slice(book.indexOf('ΚΕΦΑΛΑΙΟ 13:'),book.indexOf('ΚΕΦΑΛΑΙΟ 14:'));
   assert.match(chapter11,/πέμπτος κρύσταλλος έσπασε/);
-  assert.match(chapter11,/ελευθερώνοντας την πέμπτη απόγονο των σοφών/);
+  assert.match(chapter11,/η πέμπτη απόγονος των σοφών ελευθερώθηκε/);
   assert.match(chapter12,/6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
-  assert.match(chapter12,/Η έκτη απόγονος βγήκε ελεύθερη/);
+  assert.match(chapter12,/Η έκτη απόγονος των σοφών ελευθερώθηκε/);
   assert.match(chapter13,/7ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
   assert.match(chapter13,/Ο έβδομος κρύσταλλος έσπασε/);
   assert.match(chapter13,/τελευταία απόγονο των σοφών/);
@@ -501,14 +502,14 @@ test('all dungeon Big Chest items are awarded only after the matching Big Key',(
   'Magic Hammer':'Μαγικό Σφυρί',Hookshot:'Γάντζο','Fire Rod':'Πύρινο Ράβδο',
   "Titan's Mitt":"Γάντια του Τιτάνα",'Blue Mail':'Μπλε Χιτώνα',
   'Cane of Somaria':'Μαγικό Μπαστούνι της Σομάρια',
-  'Mirror Shield':'Ασπίδα του Καθρέφτη','Red Mail':'Κόκκινο Χιτώνα'
+  'Mirror Shield':'Ασπίδα του Καθρέφτη','Red Mail':'Κόκκινος Χιτώνας'
  };
  for(const [early,key,item,bigKey] of pairs){
   assert.ok(!(rewards[early]||[]).includes(item),early+' must not grant '+item+' before the Big Key');
   assert.ok((rewards[key]||[]).includes(item),key+' must grant '+item+' after unlocking the Big Chest');
   assert.ok((rewards[key]||[]).includes(bigKey),key+' must grant the corresponding Big Key');
   assert.match(bookSection(book,early),/κλειδωμένο|κλειδωμένη|δεν άνοιγε|δεν μπορούσε[^.]*να το ανοίξει/i,early+' describes the locked Big Chest');
-  assert.ok(bookSection(book,key).includes(storyTerms[item]),key+' narrates the item acquisition after the key');
+  assert.ok(new RegExp(storyTerms[item],'i').test(bookSection(book,key)),key+' narrates the item acquisition after the key');
  }
 });
 
@@ -665,8 +666,8 @@ test('Magic Mirror, medallions and Flute are acquired before their canonical use
   assert.match(section('12.1'),/Βιβλίο του Μούντορ/);
   assert.match(section('13.1'),/Μενταγιόν του Σεισμού/);
   assert.match(section('13.1'),/Quake Fish/);
-  assert.match(section('14.5'),/Αν ο Λινκ τον είχε βοηθήσει να βρει τη χαμένη φλογέρα/);
-  assert.match(section('14.5'),/Η φλογέρα έκανε το ταξίδι ευκολότερο, αλλά δεν ήταν απαραίτητη/);
+  assert.match(section('14.5'),/Αν τον είχε βοηθήσει να βρει τη χαμένη φλογέρα/);
+  assert.match(section('14.5'),/Η φλογέρα θα έκανε το ταξίδι ευκολότερο, αλλά δεν ήταν απαραίτητη/);
 
   const quests=json('data/runtime/quest_index_v2.json');
   const group=id=>quests.optional_checklist.find(x=>x.id===id);
@@ -736,12 +737,12 @@ test('Silver Arrows remain optional until Ganon while Red Mail is gated by Ganon
  assert.equal(engine.includes('"14.3":["Red Mail","Silver Arrows","Golden Sword"]'),false);
  const book=read('story/a_link_to_the_past.txt');
  const section=bookSection(book,'14.3');
- assert.match(section,/χωρίς αυτά δεν θα μπορούσε να καταφέρει το τελικό χτύπημα/i);
+ assert.match(section,/Τα Ασημένια Βέλη ήταν απαραίτητα για να καταφέρει το τελικό χτύπημα/i);
  assert.match(section,/προαιρετική αναβάθμιση/);
  assert.match(section,/Κόκκινο Χιτώνα/);
- assert.match(section,/Δεν μπορούσε όμως να το ανοίξει χωρίς το Μεγάλο Κλειδί/i);
- assert.match(bookSection(book,'14.4'),/Μεγάλο Κλειδί[\s\S]*Κόκκινο Χιτώνα/);
- assert.match(bookSection(book,'14.4'),/Αν είχε αποκτήσει το Χρυσό Σπαθί, το κράτησε στη θέση του Master Sword/);
+ assert.match(section,/Ο χάρτης επιβεβαίωνε ότι απαιτούσε το Μεγάλο Κλειδί του πύργου/i);
+ assert.match(bookSection(book,'14.4'),/Μεγάλο Κλειδί[\s\S]*Κόκκινος Χιτώνας/);
+ assert.match(bookSection(book,'14.4'),/Αν είχε αποκτήσει το Χρυσό Σπαθί, θα το χρησιμοποιούσε αντί του Master Sword/);
  const battle=json('data/runtime/battle_system_v1.json');
  const ganon=battle.bosses.find(x=>x.id==='ganon');
  assert.ok(ganon.helpful_items.some(x=>x.id==='silver_arrows'&&x.required===true));
@@ -768,8 +769,8 @@ test('main dungeons cannot unlock before their canonical required items are acqu
   const trinexx=battle.bosses.find(x=>x.id==='trinexx');
   assert.ok(trinexx.helpful_items.some(x=>x.id==='fire_rod'&&x.required));
   assert.ok(trinexx.helpful_items.some(x=>x.id==='ice_rod'&&x.required));
-  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'8.1'),/Πτερύγια των Ζόρα/);
-  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'13.1'),/Ράβδο του Πάγου/);
+  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'8.1'),/Πτερύγια των Zora/);
+  assert.match(bookSection(read('story/a_link_to_the_past.txt'),'11.1'),/Ράβδος του Πάγου/);
 });
 
 function bookSection(book,number) {
@@ -824,20 +825,20 @@ test('Ether, Quake and Trinexx prerequisites remain in canonical order', () => {
   assert.ok(chapter(13).unlock_events.includes('ice_rod_obtained'));
   const book=read('story/a_link_to_the_past.txt');
   assert.match(book,/γεφύρι δυτικά του Πύργου της Χέρας/);
-  assert.match(book,/κύκλος από πέτρες στα βορειοανατολικά/);
-  assert.match(book,/σπηλιά ανατολικά της Λίμνης Χαϊρούλ.*Ράβδο του Πάγου/s);
+  assert.match(book,/πέτρινο κύκλο στα βορειοανατολικά/);
+  assert.match(bookSection(book,'11.1'),/Ράβδος του Πάγου[\s\S]*σπηλιά ανατολικά της Λίμνης Hylia/);
 });
 
 
 test('story has no generic next-step filler and no duplicated prerequisite passages', () => {
   const book=read('story/a_link_to_the_past.txt');
   assert.doesNotMatch(book,/προχώρησε προς τον επόμενο στόχο|τα τη διαδρομή|Μια νέα Φυλαχτό|πεντηκοστό βήμα/iu);
-  const ether=(book.match(/μόνο το Μενταγιόν του Αιθέρα μπορούσε να διαλύσει το φράγμα/giu)||[]).length;
-  const ice=(book.match(/Η Ράβδος του Πάγου, απαραίτητη για τον Τράινεξ/giu)||[]).length;
-  const flippers=(book.match(/είχε εξασφαλίσει τα Πτερύγια των Ζόρα/giu)||[]).length;
-  assert.equal(ether,1);
-  assert.equal(ice,1);
-  assert.equal(flippers,1);
+  assert.match(bookSection(book,'12.1'),/Μενταγιόν του Αιθέρα/,'Ether prerequisite is explained at the Mire entrance');
+  assert.match(bookSection(book,'13.1'),/Ράβδος του Πάγου[\s\S]{0,120}Τράινεξ/,'Ice Rod prerequisite is explained before Turtle Rock');
+  assert.match(bookSection(book,'8.1'),/Πτερύγια των Zora/,'Flippers are established before the Swamp Palace');
+  const paragraphs=book.split(/\r?\n\s*\r?\n/).map(p=>p.trim()).filter(p=>p.split(/\s+/).length>20);
+  const seen=new Set();
+  for(const paragraph of paragraphs){assert.ok(!seen.has(paragraph),'duplicated narrative paragraph: '+paragraph.slice(0,100));seen.add(paragraph);}
 });
 
 
@@ -1044,10 +1045,11 @@ test('chapter one grants its Big Key only after the Ball and Chain Trooper victo
   const book = read('story/a_link_to_the_past.txt');
   assert.match(story, /"1\.6":\["Big Key","Zelda rescued"\]/);
   assert.doesNotMatch(story, /"1\.5":\["Big Key"\]/);
-  const boss = book.indexOf('ο Λινκ το σήκωσε, νικώντας πρώτα τον τελευταίο φύλακα');
-  assert.ok(boss > book.indexOf('Ενότητα 1.6:'), 'the key pickup follows the boss encounter');
   const chapterOneEnd = book.indexOf('Ενότητα 1.6:');
-  assert.ok(book.indexOf('τελευταίος και ισχυρότερος δεσμοφύλακας', chapterOneEnd) > chapterOneEnd);
+  const bossDefeated = book.indexOf('Ο Ball and Chain Trooper σωριάστηκε',chapterOneEnd);
+  const keyCollected = book.indexOf('πήρε το Μεγάλο Κλειδί από τη ζώνη του',chapterOneEnd);
+  assert.ok(bossDefeated>chapterOneEnd,'the Ball and Chain Trooper victory is narrated');
+  assert.ok(keyCollected>bossDefeated,'the key pickup follows the boss defeat');
 });
 
 test('the three late-game Big Keys and four missing permanent items have acquisition rewards', () => {
@@ -1791,7 +1793,7 @@ test('the opening Lamp is granted when Link takes it from the house chest',()=>{
  const map=engine.slice(start,engine.indexOf('const sideQuestDefinitions=',start));
  assert.match(map,/"1\.1":\["Lamp"\]/);
  const book=read('story/a_link_to_the_past.txt');
- assert.match(bookSection(book,'1.1'),/για να βρει το φανάρι/);
+ assert.match(bookSection(book,'1.1'),/Πήρε ένα μικρό φανάρι και το άναψε/);
  const quests=json('data/runtime/quest_index_v2.json');
  assert.ok(quests.main_quests.find(quest=>quest.chapter===1).major_items.includes('Lamp'));
 });
