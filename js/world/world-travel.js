@@ -65,6 +65,25 @@
   if(typeof queueGameStateSave==="function")return queueGameStateSave(true);
   return Promise.resolve(true);
  }
+ function renderBattleHistory(){
+  const list=document.getElementById("battleHistoryList"),summary=document.getElementById("battleHistorySummary");
+  if(!list||!summary)return;
+  const rows=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
+  const normalized=rows.map((entry,index)=>{
+   if(entry&&typeof entry==="object")return {...entry,_index:index};
+   const parts=String(entry||"").split(":");
+   return {date:parts[0]||"",enemyId:parts[1]||"",action:parts[2]||"fight",result:parts[3]||"unknown",name:parts[1]||"Άγνωστος εχθρός",_index:index};
+  }).reverse();
+  summary.textContent="Σύνολο αναμετρήσεων: "+normalized.length;
+  if(!normalized.length){list.innerHTML='<p class="battle-history-empty">Δεν έχουν καταγραφεί μάχες ακόμη. Οι επόμενες αναμετρήσεις θα εμφανιστούν εδώ.</p>';return;}
+  list.innerHTML=normalized.map(entry=>{
+   const won=entry.result==="win",retreated=entry.result==="retreat",status=won?"ΝΙΚΗ":retreated?"ΥΠΟΧΩΡΗΣΗ":"ΗΤΤΑ",statusClass=won?"is-win":retreated?"is-retreat":"is-loss";
+   const date=validDate(entry.date)?new Date(entry.date+"T12:00:00+02:00").toLocaleDateString("el-GR"):"—";
+   const items=Array.isArray(entry.usedItems)?entry.usedItems.join(", "):"—";
+   return '<article class="battle-history-entry"><div class="battle-history-entry-head"><strong>'+escapeText(entry.name||entry.enemyId||"Άγνωστος εχθρός")+'</strong><span class="battle-history-result '+statusClass+'">'+status+'</span></div><p>'+escapeText(date)+' · '+escapeText(entry.origin||"Άγνωστη περιοχή")+' → '+escapeText(entry.destination||"Άγνωστη περιοχή")+'</p><small>Ενέργεια: '+escapeText(entry.action==="retreat"?"Υποχώρηση":"Επίθεση")+' · Αντικείμενα: '+escapeText(items||"Κανένα")+'</small></article>';
+  }).join("");
+ }
+ document.querySelector('[data-settings-open="battles"]')?.addEventListener("click",renderBattleHistory);
  function getEarned(row){
   const date=String(row.activity_date||"");
   const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate?.[date])||0));
@@ -285,6 +304,8 @@
    enemy.resolved=true;
    if(el.travelEncounterResult)el.travelEncounterResult.dataset.result="retreat";enemy.result="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
    if(el.travelEncounterResult)el.travelEncounterResult.textContent=enemy.result;
+   worldTravelState.encounterHistory=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
+   worldTravelState.encounterHistory.push({date:today(),enemyId:enemy.id,name:enemy.name,action:"retreat",result:"retreat",origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[]});
    const saved=persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return saved;
   }
   const usedItems=enemy.usedItems||[];
@@ -355,8 +376,7 @@
     if(message){message.dataset.result="loss";message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";}
    }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+enemy.damage+" καρδιά"+(enemy.damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
   }
-  worldTravelState.encounterHistory.push(today()+":"+enemy.id+":"+action+":"+(won?"win":"loss"));
-  worldTravelState.encounterHistory=worldTravelState.encounterHistory.slice(-100);
+  worldTravelState.encounterHistory.push({date:today(),enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...usedItems],resultText:message?.textContent||""});
   enemy.resolved=true;enemy.selectedItems=[];selectedBattleItems.clear();Object.values(battleItemButtons).forEach(id=>{if(el[id]){el[id].classList.remove("is-selected");el[id].setAttribute("aria-pressed","false");}});
   enemy.result=message?.textContent||"";
   const saved=persist();
