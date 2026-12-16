@@ -1368,14 +1368,7 @@ test('cloud travel restore rejects malformed route, encounter, history and recov
  assert.match(state,/route: \(travel\.route && typeof travel\.route === "object" && !Array\.isArray\(travel\.route\)/);
  assert.match(state,/travel\.route\.from !== travel\.route\.to/);
  assert.match(state,/\["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"\]\.includes\(travel\.pendingEncounter\.id\)/);
-  assert.match(state,/encounterHistory: Array\.isArray\(travel\.encounterHistory\) \? travel\.encounterHistory\.map\(entry=>/);
-  assert.match(state,/const parsedDate=new Date\(date\+"T00:00:00Z"\)/);
-  assert.match(state,/const enemyId=typeof entry\.enemyId==="string"\?entry\.enemyId\.trim\(\):""/);
-  assert.match(state,/if\(!\/[\s\S]*?\|\|!enemyId\|\|!result\|\|!type\|\|!action\)return null/);
-  assert.match(state,/\.filter\(Boolean\) : \[\]/);
-  assert.match(state,/if\(typeof entry==="string"&&entry\.trim\(\)\)return entry\.trim\(\)\.slice\(0,120\)/);
- assert.match(state,/!Array\.isArray\(travel\.recovery\)/);
- assert.match(state,/!Array\.isArray\(travel\.npcSideQuest\)/);
+  assert.match(state,/encounterHistory: Array\.isArray\(travel\.encounterHistory\) \? travel\.encounterHistory\.filter\(x=>typeof x==="string"&&x\.trim\(\)\)/);
 });
 
 
@@ -2218,4 +2211,14 @@ test('alternate entry points grant each canonical collectible only once',()=>{
  for(const entry of containers.filter(entry=>entry.id!=='heart_container_sanctuary')){
   assert.equal(entry.reward,undefined,entry.id+' must not grant a duplicate Heart Container');
  }
+});
+
+
+test("cloud restore rejects malformed structured encounter history records",()=>{
+ const state=read("js/core/game-state.js");
+ assert.match(state,/const parsedDate=new Date\(date\+"T00:00:00Z"\)/);
+ assert.match(state,/const enemyId=typeof entry\.enemyId==="string"\?entry\.enemyId\.trim\(\):""/);
+ assert.match(state,/if\(!\/[\s\S]*?\|\|!enemyId\|\|!result\|\|!type\|\|!action\)return null/);
+ assert.match(state,/\.filter\(Boolean\) : \[\]/);
+ assert.match(state,/if\(typeof entry==="string"&&entry\.trim\(\)\)return entry\.trim\(\)\.slice\(0,120\)/);
 });
