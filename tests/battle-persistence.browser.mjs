@@ -40,6 +40,14 @@ async function mockPlayerCloud(page){
   await route.continue();
  });
 }
+async function closeFirstVisitGuides(page){
+ for(let i=0;i<10;i++){
+  const guide=page.locator('.zt-first-visit-close').first();
+  if(!await guide.isVisible().catch(()=>false))break;
+  await guide.click();
+  await page.waitForTimeout(60);
+ }
+}
 async function waitForCloud(predicate,label){
  const deadline=Date.now()+10000;
  while(Date.now()<deadline){
@@ -61,10 +69,9 @@ try{
  await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
+ await closeFirstVisitGuides(page);
  const welcome=page.locator('#welcomeDontShowAgain');
  if(await welcome.isVisible().catch(()=>false))await welcome.check();
- const guide=page.locator('.zt-first-visit-close');
- if(await guide.isVisible().catch(()=>false))await guide.click();
  await waitForCloud(state=>!!state,'initial player cloud restore completed');
  const spawned=await page.evaluate(()=>window.ZeldaWorldTravel.spawnDarkPathEncounter());
  assert.equal(spawned,true,'a deterministic light-world travel encounter can be spawned');
@@ -85,10 +92,9 @@ try{
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
+ await closeFirstVisitGuides(page);
  const welcomeAfterReload=page.locator('#welcomeDontShowAgain');
  if(await welcomeAfterReload.isVisible().catch(()=>false))await welcomeAfterReload.check();
- const guideAfterReload=page.locator('.zt-first-visit-close');
- if(await guideAfterReload.isVisible().catch(()=>false))await guideAfterReload.click();
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel.getState().pendingEncounter&&document.querySelector('#travelEncounterCard')?.open===true,{timeout:10000});
  assert.deepEqual(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.selectedItems),['bomb'],'selected item is restored from cloud after local storage is cleared');
  assert.ok(playerCloudState?.worldTravelState?.pendingEncounter?.selectedItems?.includes('bomb'),'cloud snapshot retains the selected battle item');
