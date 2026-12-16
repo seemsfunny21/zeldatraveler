@@ -12,6 +12,8 @@ test("Travelers directory uses one outer frame and a single top-right close cont
  assert.ok(!block.includes("zt-settings-accordion"));
  assert.ok(!block.includes("ztTravelerProfileOverlay"));
  assert.match(css,/#ztSettingsTravelersDialog/);
+ assert.match(css,/#ztSettingsTravelersDialog \.traveler-directory-heading h3\{text-align:center\}/);
+ assert.ok(!block.includes("Παίκτες που έχουν ήδη ξεκινήσει την περιπέτειά τους στη Hyrule."));
 });
 test("traveler profile is a separate one-frame modal with horizontal battle-style columns",()=>{
  const html=read("index.html"),css=read("css/theme/style-01-system.css"),js=read("js/account/travelers.js");
