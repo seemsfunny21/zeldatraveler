@@ -79,3 +79,5 @@
 - The pending-battle browser test no longer fails at the first-visit overlay. It reaches the restored encounter, but the attack button exists and is not visible after cloud restore. A geometry/computed-style diagnostic was added to PR #238; awaiting results.
 - Browser smoke's Light World arrival assertion failed because the test called `updateFromRows` after checking only that the API object existed. It now waits for async travel config readiness (`isReady()`) after reload before applying the 2,000-step test row. Awaiting CI.
 - Full campaign routes all passed in #49747019960; unit suite still has 12 unrelated/stale assertions.
+
+- PR #238 follow-up: browser smoke now waits for travel-config readiness (`isReady()`) after reload; pending battle test records computed visibility/geometry of attack button, info panel and dialog after cloud restore. Verification pending CI #49749264902 and subsequent run(s).
