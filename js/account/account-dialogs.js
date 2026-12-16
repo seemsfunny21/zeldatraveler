@@ -17,7 +17,8 @@
     account: "ztSettingsAccountDialog",
     difficulty: "ztSettingsDifficultyDialog",
     save: "ztSettingsSaveDialog",
-    reading: "ztSettingsReadingDialog"
+    reading: "ztSettingsReadingDialog",
+    battles: "ztSettingsBattleHistoryDialog"
   };
   document.addEventListener("click", (event) => {
     const target = event.target;
