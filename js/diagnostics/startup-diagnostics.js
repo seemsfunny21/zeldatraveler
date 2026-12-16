@@ -9,6 +9,8 @@
   let flushTimer = 0;
   let lastScrollAt = 0;
   let lastTouchMoveAt = 0;
+  let zipExported = false;
+  const AUTO_EXPORT_DELAY_MS = 45000;
   const MAX_EVENTS = 3500;
   const MAX_STORAGE_CHARS = 850000;
   try {
@@ -333,6 +335,7 @@
     return anchor.download;
   }
   async function exportZip() {
+    if (zipExported) return "Το ZIP έχει ήδη δημιουργηθεί σε αυτή την επίσκεψη";
     record("diagnostics:export-requested", { eventsBeforeExport: events.length });
     const bundle = await makeBundle();
     const files = [
@@ -340,6 +343,7 @@
       { name: "README.txt", content: "Zelda Traveler diagnostic bundle\n\nOpen diagnostics.json. It contains startup events, touch/pointer hit-test stacks, JavaScript errors, network request metadata, loaded resources, overlay snapshots and Service Worker/cache information.\n\nThe bundle intentionally excludes localStorage, game progress, form values, account credentials, PINs, passwords, tokens and request/response bodies.\n" }
     ];
     const filename = downloadBlob(zipStore(files));
+    zipExported = true;
     record("diagnostics:export-created", { filename, eventCount: events.length });
     flush();
     return filename;
@@ -381,6 +385,19 @@
     }
     bindExportButton(floating, null);
     updateCount();
+    record("diagnostics:auto-export-scheduled", { delayMs: AUTO_EXPORT_DELAY_MS });
+    setTimeout(async () => {
+      if (zipExported) return;
+      record("diagnostics:auto-export-started", { delayMs: AUTO_EXPORT_DELAY_MS });
+      try {
+        const filename = await exportZip();
+        setStatus("Αυτόματη λήψη διαγνωστικού ZIP: " + filename);
+        floating.textContent = "ZIP ΕΤΟΙΜΟ";
+      } catch (error) {
+        setStatus("Απέτυχε η αυτόματη λήψη ZIP: " + String(error && error.message || error));
+        floating.textContent = "LOG ZIP";
+      }
+    }, AUTO_EXPORT_DELAY_MS);
   }
 
   const api = { record, exportZip, snapshot: () => ({ events: events.slice(), resources: resourceSnapshot(), overlays: overlaySnapshot() }) };
