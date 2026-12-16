@@ -10,7 +10,10 @@ test("travelers directory is authenticated and only returns players with actual 
  assert.ok(fn.includes("Number(state.storySceneSteps) > 0"));
  assert.ok(fn.includes("state.campaignCompleted === true"));
  assert.ok(fn.includes('.select("id,display_name,zelda_player_game_state(state,updated_at)")'));
- assert.ok(!fn.includes("pin_hash, pin_salt, pin_iterations"));
+ const publicBlock=fn.slice(fn.indexOf('if (body.action === "zeldaListTravelers")'),fn.indexOf('if (body.action === "createZeldaDevicePairCode")'));
+ assert.ok(!publicBlock.includes("pin_hash"));
+ assert.ok(!publicBlock.includes("pin_salt"));
+ assert.ok(!publicBlock.includes("email"));
 });
 test("travelers UI displays a vertical list and a read-only equipment showcase",()=>{
  const html=read("index.html"),js=read("js/account/travelers.js"),sync=read("js/account/account-sync.js");
