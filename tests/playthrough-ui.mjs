@@ -231,8 +231,23 @@ try {
       }
       detour = await page.evaluate(() => {
         const ids = ['quest_old_man_route', 'item_flippers', 'medallion_ether', 'medallion_quake', 'item_ice_rod', 'quest_super_bomb', 'upgrade_silver_arrows'];
-        for (const id of ids) {
-          if (completedOptionalSteps.has(id)) continue;
+        const checklist = (QUEST_DATA.optional_checklist || []).flatMap(group => group.items || []);
+        const eligible = ids.filter(id => {
+          const item = checklist.find(entry => entry.id === id);
+          return !!item && !completedOptionalSteps.has(id) &&
+            sideQuestChapterAvailable('checklist', id) && sideQuestRequirementsMet(item);
+        });
+        if (!eligible.length) {
+          return { skipped: true, reason: 'No optional checklist quest is unlocked at this chapter/location yet',
+            chapter: Number(QUESTS[activeQuestIndex]?.chapter) || 1,
+            candidates: ids.map(id => {
+              const item = checklist.find(entry => entry.id === id);
+              return { id, found: !!item, completed: completedOptionalSteps.has(id),
+                locationUnlocked: !!item && sideQuestChapterAvailable('checklist', id),
+                requirementsMet: !!item && sideQuestRequirementsMet(item) };
+            }) };
+        }
+        for (const id of eligible) {
           if (window.ZeldaTraveler?.startSideQuest?.('checklist', id)) {
             sideQuestProgressById['checklist:' + id] = 999999;
             const travel = sideQuestTravelProgressById['checklist:' + id];
@@ -242,10 +257,10 @@ try {
           }
         }
         return { failed: true, active: activeSideQuestType + ':' + activeSideQuestId,
-          deathUnlocked: window.ZeldaWorldTravel?.isLocationUnlocked?.('Death Mountain'),
+          eligible, chapter: Number(QUESTS[activeQuestIndex]?.chapter) || 1,
           completed: [...completedOptionalSteps] };
       });
-      if (detour && !detour.failed) {
+      if (detour && !detour.failed && !detour.skipped) {
         await clickTab('missions');
         const completeBtn = page.locator('[data-sidequest-complete]');
         await closeOverlays();
