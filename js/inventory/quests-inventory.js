@@ -630,6 +630,8 @@
 
   // Read-only bridge for advisory UI. It never starts quests or changes game progress.
   window.ZeldaTraveler = window.ZeldaTraveler || {};
+  // Refresh location-gated optional missions after world travel completes.
+  window.ZeldaTraveler.refreshSideQuests = () => renderMissions();
   window.ZeldaTraveler.getSideQuestReminderContext = function() {
     if(!Array.isArray(QUESTS)||!QUESTS.length||!QUEST_DATA)return {ready:false};
     const chapter=Math.max(1,Number(QUESTS[activeQuestIndex]?.chapter)||1);
