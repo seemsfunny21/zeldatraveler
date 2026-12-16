@@ -63,3 +63,6 @@
 - **Κατάσταση:** ΥΠΟ ΕΛΕΓΧΟ — PR #236 επανέρχεται ανοικτό, χωρίς merge.
 
 - **CI run #49735479284:** syntax/structure PASS; unit/regression FAIL; browser smoke FAIL; pending-battle persistence FAIL; first campaign UI route PASS and second route in progress. Logs unavailable (BlobNotFound), so no failure cause is assumed. A fresh run #49736132061 was queued after the latest documentation commit.
+
+- **Αναλυτικά logs run #49736321718:** 2026-12-16T06:38:25.8595573Z # Subtest: travel destinations respect chapter unlock events and location allowlist | 2026-12-16T06:38:25.8595960Z ok 307 - travel destinations respect chapter unlock events and location allowlist. Τα ειδικά regression tests του BUG-24 πέρασαν. Το συνολικό CI απέτυχε από 13 άσχετες εκκρεμείς unit assertions, browser smoke και pending-battle regression. Οι αποτυχίες δεν αφορούν τα παραπάνω targeted tests.
+- **Campaign UI:** 2026-12-16T06:42:27.5352185Z PLAYTHROUGH OK first | 2026-12-16T06:45:17.5600514Z PLAYTHROUGH OK second | 2026-12-16T06:48:09.2883229Z PLAYTHROUGH OK alternate.
