@@ -341,7 +341,7 @@
       const travel = state.worldTravelState && typeof state.worldTravelState === "object" && !Array.isArray(state.worldTravelState) ? state.worldTravelState : {};
       const allowedTravelLocations = ["Link's House","Hyrule Castle","Sanctuary","Kakariko Village","Eastern Hyrule","Desert of Mystery","Death Mountain","Lost Woods","Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower","Lake Hylia","Skeleton Forest","Lake of Ill Omen","Ice Lake","Magic Shop","Zora's Domain","Haunted Grove","Graveyard","Bomb Shop"];
       worldTravelState = {
-        isFreeRoam: !!travel.isFreeRoam,
+        isFreeRoam: travel.isFreeRoam === true,
         location: allowedTravelLocations.includes(travel.location) ? travel.location : "",
         route: (travel.route && typeof travel.route === "object" && !Array.isArray(travel.route) && travel.route.from !== travel.route.to && allowedTravelLocations.includes(travel.route.to) && allowedTravelLocations.includes(travel.route.from))
           ? {from:travel.route.from,to:travel.route.to,required:Math.max(1,Math.min(20000,Math.floor(Number(travel.route.required)||2000))),progress:Math.max(0,Math.min(20000,Math.floor(Number(travel.route.progress)||0))),startedDate:/^\d{4}-\d{2}-\d{2}$/.test(String(travel.route.startedDate||""))?String(travel.route.startedDate):""}
