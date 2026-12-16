@@ -19,3 +19,7 @@
 - **Στοχευμένη επαλήθευση:** PASS — CI run #49759844415, βήμα `Run pending battle persistence browser regression` ολοκληρώθηκε με success μετά τη διατήρηση των first-visit preference keys. Το νέο test επιβεβαιώνει το cloud restore, ορατή γεωμετρία του dialog/κουμπιού επίθεσης και την ολοκλήρωση της μάχης.
 - **Υπόλοιπο CI:** το unit suite και το browser gameplay smoke εξακολουθούν να αποτυγχάνουν σε ανεξάρτητες παλιές assertions/διαδρομές· οι 3 πλήρεις campaign UI routes δεν είχαν ολοκληρωθεί κατά τον έλεγχο.
 - **Κατάσταση:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ για το pending-battle persistence regression. Δεν πιστοποιείται ακόμη το συνολικό build ή η πραγματική συσκευή Android.
+
+
+- **CI run #49760268364 (latest checked head):** syntax/structure PASS; unit/regression FAIL (13 of 308 assertions); browser gameplay smoke FAIL; **pending battle persistence browser regression PASS**; all 3 full campaign UI playthroughs PASS (71 sections, 14 bosses, 14 reloads per route, zero page errors). This confirms the BUG-28 targeted regression on the updated docs head, not the entire application.
+- **Κατάσταση:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ για το συγκεκριμένο pending-battle cloud-restore/attack/continue regression. Παραμένουν ανεξάρτητες unit/browser-smoke failures και απαιτείται πραγματική δοκιμή σε Android/διαφορετική συσκευή για cross-device confirmation.
