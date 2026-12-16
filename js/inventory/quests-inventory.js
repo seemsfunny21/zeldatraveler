@@ -193,7 +193,7 @@
     halfmagic:["half_magic_obtained"],
     fightersword:["fighter_sword_obtained"],
     fightersshield:["fighter_shield_obtained"],
-    zoraflippers:["zora_flippers_obtained"],
+    zorasflippers:["zora_flippers_obtained"],
     ethermedallion:["ether_medallion_obtained"],
     quakemedallion:["quake_medallion_obtained"],
     boomerang:["boomerang_obtained"],
