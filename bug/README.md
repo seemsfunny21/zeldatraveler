@@ -41,6 +41,11 @@
 - [BUG-29 — cloud travel conflict recovery](./BUG-29.md)
 - [BUG-30 — cloud conflict regression assertion](./BUG-30.md)
 - [BUG-31 — compare latest local version during conflict recovery](./BUG-31.md)
+- [BUG-32 — first cloud-save conflict ownership race](./BUG-32.md)
+- [BUG-33 — invisible daily reward modal backdrop blocks mobile input](./BUG-33.md)
+- [BUG-34 — malformed diagnostics ZIP central-directory header](./BUG-34.md)
+- [BUG-35 — guest welcome overlay missing Continue action](./BUG-35.md)
+- [BUG-36 — missing login and remember-device dialog markup](./BUG-36.md)
 
 ## Κανόνας κατάστασης
 
