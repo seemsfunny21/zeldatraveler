@@ -25,6 +25,12 @@ test('Settings exposes diagnostics dialog and ZIP export action', () => {
   assert.match(read('js/account/account-dialogs.js'), /diagnostics:\s*"ztSettingsDiagnosticsDialog"/);
 });
 
+test('diagnostic ZIP writes all fixed central-directory header fields', () => {
+  const js = read('js/diagnostics/startup-diagnostics.js');
+  const directory = js.slice(js.indexOf('const directory = []'), js.indexOf('central.push'));
+  assert.match(directory, /put16\(directory, name\.length\);\s*put16\(directory, 0\); put16\(directory, 0\); put16\(directory, 0\); put16\(directory, 0\); put32\(directory, 0\); put32\(directory, offset\);/);
+});
+
 test('diagnostic logger captures startup, input hit tests, errors, resources and Service Worker without reading saves', () => {
   const js = read('js/diagnostics/startup-diagnostics.js');
   for (const token of [
