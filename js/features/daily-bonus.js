@@ -140,6 +140,9 @@
     showRewardNotices();
   }
   function showRewardNotices(){
+    // Do not open a native modal while the startup shell is hidden: its ::backdrop
+    // occupies the top layer and intercepts taps/scroll even when the dialog has no box.
+    if(document.body.classList.contains("zt-loading"))return;
     const dialog=document.getElementById("dailyRewardDialog");
     const textEl=document.getElementById("dailyRewardText");
     if(!dialog||!textEl||dialog.open)return;
