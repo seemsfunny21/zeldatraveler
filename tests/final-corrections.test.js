@@ -42,7 +42,7 @@ test('walking Link map marker with reduced motion', () => {
 
 test('canonical item acquisition scenes and missions', () => {
   const story = read('story/a_link_to_the_past.txt');
-  for (const needle of ['βιβλιοθήκη του χωριού Κακαρίκο', 'Βασιλιάς Ζόρα', 'σπηλιά ανατολικά της Λίμνης Χαϊρούλ',
+  for (const needle of ['βιβλιοθήκη του χωριού Κακαρίκο', 'Βασιλιάς των Zora', 'σπηλιά ανατολικά της Λίμνης Χαϊρούλ',
     'γεφύρι δυτικά του Πύργου της Χέρας', 'Quake Fish', 'Μενταγιόν Bombos']) {
     assert.ok(story.includes(needle), needle);
   }
