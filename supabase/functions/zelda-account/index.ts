@@ -108,7 +108,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "logoutZeldaPlayer") {
-      const token = (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "").trim();
+      const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
       if (tokenPattern.test(token)) {
         const { error } = await db.from("zelda_player_sessions").delete().eq("token_hash", await sha256(token));
         if (error) throw error;
