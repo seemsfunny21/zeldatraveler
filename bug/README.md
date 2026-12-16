@@ -60,3 +60,5 @@
 - The test expected an automatically opened, non-dismissible account modal. Production code intentionally routes signed-out users to Settings after the intro; the Account tile opens the dismissible login/register dialog.
 - Browser smoke now follows that actual flow, including welcome reminder and first-visit guide dismissal. No production UI changed.
 - **Status:** UNDER VERIFICATION — CI pending.
+
+- **Επιπλέον unit contract:** το `tests/pending-battle-persistence.test.js` απαιτούσε cancel-handler για blocking dialog μέσα στο `account-sync.js`. Η προστασία Escape ανήκει στο travel encounter dialog (`world-travel.js`), ενώ το account gate είναι σκόπιμα μη-blocking και οδηγεί στις Ρυθμίσεις. Η assertion άλλαξε ώστε να ελέγχει το Settings routing και να μην απαιτεί ανύπαρκτο blocking modal.
