@@ -32,3 +32,12 @@ test('signed-out player sees the account tile and cannot start guest gameplay', 
   assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
   assert.match(account, /Δεν ξεκινά το παιχνίδι χωρίς επιβεβαιωμένο συγχρονισμό/);
 });
+test('guest welcome overlay has an explicit touch-friendly continue action', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const startup = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
+  assert.ok(html.includes('id="welcomeContinueBtn">ΣΥΝΕΧΕΙΑ ΣΤΗΝ ΠΕΡΙΠΕΤΕΙΑ'));
+  assert.ok(startup.includes('const continueButton=document.getElementById("welcomeContinueBtn")'));
+  assert.ok(startup.includes('continueButton?.addEventListener("click",()=>dismiss(false),{once:true})'));
+  assert.ok(startup.includes('if(remember||dontShowAgain.checked)localStorage.setItem("zeldaTravelerWelcomeDismissed","1")'));
+  assert.ok(startup.includes('if(event.target===overlay)dismiss(false)'));
+});
