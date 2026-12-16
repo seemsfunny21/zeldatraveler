@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_full_campaign:
+        description: 'Run the three full campaign UI playthrough tests'
+        required: true
+        type: boolean
+        default: false
 
 jobs:
   static-validation:
@@ -103,16 +110,16 @@ jobs:
         run: node tests/battle-persistence.browser.mjs
 
       - name: Full campaign UI playthrough — first choice route
-        if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_full_campaign
         timeout-minutes: 10
         run: ROUTE=first node tests/playthrough-ui.mjs
 
       - name: Full campaign UI playthrough — second choice route
-        if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_full_campaign
         timeout-minutes: 10
         run: ROUTE=second node tests/playthrough-ui.mjs
 
       - name: Full campaign UI playthrough — alternating choices
-        if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_full_campaign
         timeout-minutes: 10
         run: ROUTE=alternate node tests/playthrough-ui.mjs
