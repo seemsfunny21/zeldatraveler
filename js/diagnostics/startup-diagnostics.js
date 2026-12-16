@@ -21,9 +21,7 @@
       const url = new URL(String(value || ""), location.href);
       url.hash = "";
       for (const key of [...url.searchParams.keys()]) {
-        if (/token|auth|key|secret|password|pin|credential|code|session/i.test(key)) {
-          url.searchParams.set(key, "[redacted]");
-        }
+        url.searchParams.set(key, "[redacted]");
       }
       return url.origin === location.origin ? url.pathname + url.search : url.origin + url.pathname + url.search;
     } catch (_) { return String(value || "").slice(0, 300); }
