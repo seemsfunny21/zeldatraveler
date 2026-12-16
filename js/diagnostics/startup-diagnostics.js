@@ -338,11 +338,6 @@
       });
     }
     const dialog = document.getElementById("ztSettingsDiagnosticsDialog");
-    const close = dialog && dialog.querySelector("[data-settings-close]");
-    if (close && !close.dataset.bound) {
-      close.dataset.bound = "1";
-      close.addEventListener("click", () => dialog.close());
-    }
     updateCount();
   }
 
