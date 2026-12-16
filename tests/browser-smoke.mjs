@@ -80,7 +80,7 @@ try {
     await lockedPage.waitForFunction(() => document.getElementById('welcomeOverlay')?.hidden === true, { timeout: 5000 });
   }
   const firstVisitGuide = lockedPage.locator('.zt-first-visit-close');
-  if (await firstVisitGuide.isVisible().catch(() => false)) await firstVisitGuide.click();
+  if (await firstVisitGuide.isVisible().catch(() => false)) await firstVisitGuide.press('Enter');
   const accountTile = lockedPage.locator('#tab-settings [data-settings-open="account"]');
   await accountTile.waitFor({ state: 'visible', timeout: 10000 });
   await accountTile.click();
