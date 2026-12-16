@@ -12,6 +12,9 @@ test('direct pickups emit every item event required to unlock later chapters', (
   assert.match(mappings, /ethermedallion:\["ether_medallion_obtained"\]/);
   assert.match(mappings, /quakemedallion:\["quake_medallion_obtained"\]/);
   assert.match(mappings, /bombosmedallion:\["bombos_medallion_obtained"\]/);
+  assert.match(mappings, /lantern:\["lamp_obtained"\]/);
+  assert.match(mappings, /mushroom:\["mushroom_obtained"\]/);
+  assert.match(mappings, /magicpowder:\["magic_powder_obtained"\]/);
   assert.match(mappings, /icerod:\["ice_rod_obtained"\]/);
   const unlock = source.slice(source.indexOf('function unlockItem(itemName)'), source.indexOf('window.ZeldaTraveler.unlockItem'));
   assert.match(unlock, /getZeldaItemProgressEvents\(canonical\)/);
