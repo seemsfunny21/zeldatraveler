@@ -351,6 +351,7 @@
     enter.disabled=true;
     enterDarkPath(enter.dataset.date);
   });
+  document.addEventListener("ztStartupReady",showRewardNotices,{once:true});
   document.getElementById("dailyRewardCloseBtn")?.addEventListener("click",dismissRewardNotice);
   const initialDate=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
   applyReachedRewards();
