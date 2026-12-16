@@ -61,10 +61,14 @@ try{
  await page.goto('http://127.0.0.1:4175/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
+ // Preserve first-visit dismissal preferences while clearing game data for the cloud-restore scenario.
+ const firstVisitPrefsBefore=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)])));
  const welcome=page.locator('#welcomeDontShowAgain');
  if(await welcome.isVisible().catch(()=>false))await welcome.check();
  const guide=page.locator('.zt-first-visit-close');
  if(await guide.isVisible().catch(()=>false))await guide.click();
+ const firstVisitPrefsAfter=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)])));
+ const firstVisitPreferenceDelta=Object.fromEntries(Object.entries(firstVisitPrefsAfter).filter(([key,value])=>firstVisitPrefsBefore[key]!==value));
  await waitForCloud(state=>!!state,'initial player cloud restore completed');
  const spawned=await page.evaluate(()=>window.ZeldaWorldTravel.spawnDarkPathEncounter());
  assert.equal(spawned,true,'a deterministic light-world travel encounter can be spawned');
@@ -81,7 +85,11 @@ try{
  assert.equal(await page.locator('#travelEncounterCard').evaluate(el=>el.open),true,'Escape cannot dismiss a pending battle');
  const playerToken=await page.evaluate(()=>localStorage.getItem('zeldaTravelerPlayerTokenV1'));
  assert.ok(playerToken,'authenticated player token is persisted for this installation');
- await page.evaluate(token=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('zeldaTravelerPlayerTokenV1',token);},playerToken);
+ await page.evaluate(({token,preferences})=>{
+  localStorage.clear();sessionStorage.clear();
+  localStorage.setItem('zeldaTravelerPlayerTokenV1',token);
+  Object.entries(preferences).forEach(([key,value])=>localStorage.setItem(key,value));
+ },{token:playerToken,preferences:firstVisitPreferenceDelta});
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
