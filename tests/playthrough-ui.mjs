@@ -75,7 +75,7 @@ try {
   async function closeOverlays() {
     for (let i = 0; i < 10; i++) {
       const close = page.locator('.zt-first-visit-close');
-      if (await close.isVisible().catch(() => false)) { await close.click(); await page.waitForTimeout(60); continue; }
+      if (await close.isVisible().catch(() => false)) { await close.press('Enter'); await page.waitForTimeout(60); continue; }
       const reminder = page.locator('#sideQuestReminderLater');
       const rewardClose = page.locator('#dailyRewardCloseBtn');
       if (await rewardClose.isVisible().catch(() => false)) { await rewardClose.click(); await page.waitForTimeout(60); continue; }
