@@ -21,7 +21,8 @@ A route arrival can be saved locally while an earlier cloud save request is stil
 
 ## Regression coverage
 
-- Extend `tests/cloud-travel-conflict.test.js` to assert that conflict recovery uses the latest local version at response time.
+- Add an asynchronous regression scenario in `tests/cloud-travel-conflict.test.js`: hold a cloud save promise in flight, update the local travel timestamp, then reject with HTTP 409 and verify recovery reads the newer timestamp.
+- Verify the same helper refuses to classify local progress as belonging to a different player.
 - Re-run the complete browser smoke test, pending-battle persistence test and all three full campaign playthroughs.
 - Confirm the Hyrule Castle arrival remains persisted after the asynchronous cloud conflict path.
 
