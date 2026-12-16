@@ -79,3 +79,26 @@
 - [BUG-28 — ορατότητα εκκρεμούς μάχης μετά από cloud restore](./BUG-28.md). Η regression δοκιμή pending-battle persistence πέρασε στο #49778424730.
 
 **Τρέχουσα συνολική κατάσταση:** το run #49778424730 είχε επιτυχία σε syntax/structure, unit/regression, pending-battle persistence και στις τρεις campaign διαδρομές. Απέτυχε μόνο το browser gameplay smoke επειδή το inventory audit σε νέο browser page δεν περίμενε/έκλεινε τα αρχικά overlays. Η test-only διόρθωση έχει προστεθεί στο PR #241 με commit `0bbeda0201c79bdf290ca4f8450749f29f7d349e` και το νέο CI run #49781015339 εκτελείται. Δεν έχει γίνει merge και δεν πιστοποιείται ακόμη το συνολικό build.
+
+
+### Πρόσθετες αναφορές που διασώθηκαν από τα ανεξάρτητα PRs
+
+- [BUG-04 — cache version regression assertions](./BUG-04.md) — PR #214
+- [BUG-05 — browser smoke / auth flow](./BUG-05.md) — PR #215
+- [BUG-06 — ασφαλής ανάγνωση player snapshot](./BUG-06.md) — PR #216
+- [BUG-09 — cloud travel restore / structured history](./BUG-09.md) — PR #219
+- [BUG-11 — auth gate / navigation race](./BUG-11.md) — PR #221
+- [BUG-12 — dynamic asset cache version](./BUG-12.md) — PR #222
+- [BUG-13 — script load-order contract](./BUG-13.md) — PR #223
+- [BUG-14 — new-look settings test contract](./BUG-14.md) — PR #224
+- [BUG-15 — welcome overlay / remembered account restore](./BUG-15.md) — PR #225
+- [BUG-16 — malformed encounter history validation](./BUG-16.md) — PR #226
+- [BUG-17 — Turtle Rock cloud restore allowlist](./BUG-17.md) — PR #227
+- [BUG-18 — strict free-roam restore validation](./BUG-18.md) — PR #228
+- [BUG-19 — strict travel calendar dates](./BUG-19.md) — PR #229
+- [BUG-21 — cache version test contract](./BUG-21.md) — PR #233
+- [BUG-23 — refresh location-gated side quests after travel](./BUG-23.md) — PR #235
+- [BUG-24 — chapter unlock-event gates for travel](./BUG-24.md) — PR #236
+- [BUG-25 — direct item pickup unlock-event mappings](./BUG-25.md) — PR #237
+
+Οι παραπάνω αναφορές αντιγράφηκαν από τα αντίστοιχα PR branches χωρίς να ξαναγραφτούν. Οι παλιές καταστάσεις CI μέσα στα αρχεία είναι ιστορικές· η τρέχουσα κατάσταση της ενοποιημένης δοκιμής καταγράφεται στην ενότητα «Ενοποιημένο μητρώο regression» παραπάνω.
