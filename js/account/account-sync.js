@@ -470,6 +470,9 @@
       }
       window.hideZeldaAuthGate?.();
       renderQuest();renderInventory();renderMissions();renderStoryScene();renderBossPanel();
+      // Navigate immediately after the cloud campaign is ready; step refresh
+      // is ancillary and must never delay the player's return to the Chronicle.
+      document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
       // Step-history refresh is ancillary: an Activity API outage must not
       // undo a valid player login or hide an already restored cloud campaign.
       try{await syncZeldaActivitySteps();}
@@ -478,8 +481,7 @@
         if(activityStatus)activityStatus.textContent="Ο λογαριασμός και η πρόοδος φορτώθηκαν. Ο συγχρονισμός βημάτων θα επαναληφθεί.";
         console.warn("Zelda step refresh after login:",stepError);
       }
-      // Manual login and automatic login now have the same landing destination.
-      document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
+      // Chronicle navigation already happened before the optional step refresh.
     }
     catch(error){renderZeldaAccount(null);status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
   }
