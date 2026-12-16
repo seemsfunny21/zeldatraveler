@@ -196,6 +196,7 @@
     zorasflippers:["zora_flippers_obtained"],
     ethermedallion:["ether_medallion_obtained"],
     quakemedallion:["quake_medallion_obtained"],
+    bombosmedallion:["bombos_medallion_obtained"],
     boomerang:["boomerang_obtained"],
     firerod:["fire_rod_obtained"],
     caneofsomaria:["cane_of_somaria_obtained"],
