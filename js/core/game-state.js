@@ -497,11 +497,22 @@
           const activePlayerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
           const localBelongsToPlayer=!!activePlayerId&&localStorage.getItem("zeldaTravelerCloudPlayerIdV1")===activePlayerId;
           const localIsUnsynced=localBelongsToPlayer&&localStateVersion>(Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1"))||0);
-          if(localIsUnsynced&&(localTravel.pendingEncounter||remoteTravel.pendingEncounter)){
-            writeZeldaGameState({...latest.state,worldTravelState:localTravel,battleState:localConflictState.battleState});
+          const localTravelVersionNow=Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
+          const cloudTravelVersionNow=Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt"))||0;
+          const localTravelIsNewer=localBelongsToPlayer&&localTravelVersionNow>cloudTravelVersionNow;
+          const preserveLocalTravel=localTravelIsNewer||!!localTravel.pendingEncounter||!!remoteTravel.pendingEncounter;
+          if(localIsUnsynced&&preserveLocalTravel){
+            const mergedState={...latest.state,worldTravelState:localTravel};
+            // Travel arrival updates both fields. Keep them paired so a stale
+            // cloud conflict cannot restore the old story location.
+            if(localTravelIsNewer)mergedState.currentAdventureLocation=localConflictState.currentAdventureLocation;
+            if(localTravel.pendingEncounter||remoteTravel.pendingEncounter)mergedState.battleState=localConflictState.battleState;
+            writeZeldaGameState(mergedState);
             zeldaCloudSaveQueued=true;
             const status=document.getElementById("zeldaAccountStatus");
-            if(status)status.textContent="Η νεότερη μάχη αυτής της συσκευής διατηρήθηκε και συγχρονίζεται ξανά.";
+            if(status)status.textContent=localTravel.pendingEncounter||remoteTravel.pendingEncounter
+              ?"Η νεότερη μάχη αυτής της συσκευής διατηρήθηκε και συγχρονίζεται ξανά."
+              :"Η νεότερη θέση και πρόοδος ταξιδιού διατηρήθηκαν και συγχρονίζονται ξανά.";
           }else{
             writeZeldaGameState(latest.state);
             const status=document.getElementById("zeldaAccountStatus");
