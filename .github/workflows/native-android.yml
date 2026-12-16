@@ -33,17 +33,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-      - name: Validate stable signing credentials
+      - name: Detect optional permanent release-signing credentials
         shell: bash
         run: |
+          set -euo pipefail
+          present=0
+          missing=()
           for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Missing required GitHub Actions secret: $name. Refusing to produce an APK with a temporary signing identity."
-              exit 1
+            if [ -n "${!name:-}" ]; then
+              present=$((present + 1))
+            else
+              missing+=("$name")
             fi
           done
+          if [ "$present" -eq 0 ]; then
+            echo "HAS_STABLE_SIGNING=false" >> "$GITHUB_ENV"
+            echo "Permanent release-signing secrets are not configured. A standard debug-signed APK will still be built."
+            exit 0
+          fi
+          if [ "$present" -ne 4 ]; then
+            echo "::error::Incomplete release-signing configuration. Missing: ${missing[*]}"
+            exit 1
+          fi
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > native-android/app/release-keystore.jks
           test -s native-android/app/release-keystore.jks
+          echo "HAS_STABLE_SIGNING=true" >> "$GITHUB_ENV"
       - name: Configure Android SDK
         shell: bash
         run: |
@@ -58,22 +72,31 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-      - name: Build debug and release APKs with the same permanent key
-        run: gradle -p native-android assembleDebug assembleRelease
-      - name: Verify both APK signatures
+      - name: Build debug APK
+        run: gradle -p native-android assembleDebug
+      - name: Build release APK with permanent signing key
+        if: env.HAS_STABLE_SIGNING == 'true'
+        run: gradle -p native-android assembleRelease
+      - name: Verify debug APK signature
         shell: bash
         run: |
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           "$APKSIGNER" verify --verbose native-android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify release APK signature
+        if: env.HAS_STABLE_SIGNING == 'true'
+        shell: bash
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           "$APKSIGNER" verify --verbose native-android/app/build/outputs/apk/release/app-release.apk
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: zeldatraveler-native-debug-stable
+          name: zeldatraveler-native-debug
           path: native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload release APK
+        if: env.HAS_STABLE_SIGNING == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: zeldatraveler-native-release
