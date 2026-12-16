@@ -232,6 +232,7 @@
   persist();
   window.ZeldaTraveler?.refreshWorldMap?.();
   window.ZeldaShops?.render?.();
+   window.ZeldaTraveler?.refreshSideQuests?.();
   if(worldTravelState.pendingEncounter){
    document.querySelector('.nav-btn[data-tab="map"]')?.click();
   }
