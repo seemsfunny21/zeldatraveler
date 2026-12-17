@@ -312,6 +312,21 @@
    render();
   }
  }
+ function encounterItemsAvailable(usedItems){
+  if(!Array.isArray(usedItems))return false;
+  const allowed=new Set(["fairy","boomerang","bomb","arrow","bee","goldenbee","magic"]);
+  if(usedItems.some(item=>!allowed.has(item)))return false;
+  if(usedItems.includes("fairy")&&Number(battleState.fairies||0)<1)return false;
+  if(usedItems.includes("bomb")&&Number(battleState.bombs||0)<1)return false;
+  if(usedItems.includes("arrow")&&(Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow")))return false;
+  if(usedItems.includes("bee")&&Number(battleState.bees||0)<1)return false;
+  if(usedItems.includes("goldenbee")&&Number(battleState.goldenBees||0)<1)return false;
+  if(usedItems.includes("magic")){
+   const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
+   if(!magicAvailable||Number(battleState.magicPower||0)<magicCost())return false;
+  }
+  return true;
+ }
  function resolveEncounterInner(action,enemy){
   if(action==="retreat"){
    const origin=enemy.origin;
@@ -325,8 +340,11 @@
    worldTravelState.encounterHistory.push({date:today(),enemyId:enemy.id,name:enemy.name,action:"retreat",result:"retreat",origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[]});
    const saved=persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return saved;
   }
-  const usedItems=enemy.usedItems||[];
-  if(usedItems.includes("fairy")&&Number(battleState.fairies||0)>=1){
+  const usedItems=Array.isArray(enemy.usedItems)?enemy.usedItems:[];
+  // Validate every selected resource before consuming any of them. A restored
+  // encounter can contain stale selections after cloud/account reconciliation.
+  if(!encounterItemsAvailable(usedItems))return false;
+  if(usedItems.includes("fairy")){
    battleState.fairies=Math.max(0,Number(battleState.fairies)-1);
    battleState.hearts=Number(battleState.maxHearts||battleState.hearts);
   }
@@ -341,31 +359,25 @@
   if(charmTier>0&&charmDurability>0)chance+=charmTier*Number(config.combat.traveler_charm_bonus_per_tier||5);
   if(usedItems.includes("boomerang"))chance+=unlockedItemNames.has("Magical Boomerang")?15:10;
   if(usedItems.includes("bomb")){
-   if(Number(battleState.bombs||0)<1)return;
    battleState.bombs=Math.max(0,battleState.bombs-1);
    chance+=Number(config.combat.bomb_bonus)||20;
   }
   if(usedItems.includes("arrow")){
-   if(Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow"))return;
    battleState.arrows=Math.max(0,battleState.arrows-1);
    chance+=Number(config.combat.arrow_bonus)||15;
   }
   if(usedItems.includes("bee")){
-   if(Number(battleState.bees||0)<1)return;
    battleState.bees=Math.max(0,battleState.bees-1);
    chance+=Number(config.combat.bee_bonus)||20;
   }
   if(usedItems.includes("goldenbee")){
-   if(Number(battleState.goldenBees||0)<1)return;
    battleState.goldenBees=0;
    unlockedItemNames.delete("Golden Bee");
    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
    chance=100;
   }
   if(usedItems.includes("magic")){
-   const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
    const cost=magicCost();
-   if(!magicAvailable||Number(battleState.magicPower||0)<cost)return;
    battleState.magicPower=Math.max(0,Number(battleState.magicPower||0)-cost);
    chance+=Number(config.combat.magic_bonus)||25;
   }
