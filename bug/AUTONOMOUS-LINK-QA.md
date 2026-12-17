@@ -220,3 +220,12 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Pending battle persistence browser regression: success.
 - Autonomous runner: still BLOCKED by the visible queued reward modal because this run predates the post-sync overlay-dismiss fix (`d6e7e5d`). This confirms the production modal fix is working and isolates the remaining failure to the runner action order.
 - Latest runner-order fix is being checked separately in run [50027293492](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50027293492).
+
+
+## 2026-12-17 — boss encounter modal intercepted by a queued reward close button
+
+- Run [50027293492](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50027293492) passed JavaScript/app validation, Settings regressions, all 352 unit/regression tests, browser gameplay smoke, and battle-persistence browser regression. The autonomous player correctly progressed through 156 actions to Chapter 1 / scene 5, **“Η Αναμέτρηση με τον Δεσμοφύλακα και η Απόδραση στο Ιερό”**, with no page errors or console errors, then reported `no-legal-visible-action`.
+- Artifact [autonomous-link-qa-50027293492](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50027293492/artifacts/17103505437), screenshot `00148-failed-dismiss-overlay.png`, shows the real boss encounter dialog open. The runner tried to tap `#dailyRewardCloseBtn` because Playwright still reported that underlying button visible, but the boss dialog owns the native modal top layer and intercepted the tap. This is a runner ordering bug; the production boss popup is visibly rendered and its own fight/preparation/close controls are present.
+- Fix in commit `562a5c9`: `chooseNextAction()` now detects and activates the actual `#bossPopupFightBtn` before calling `closeNonGameplayOverlays()`. This preserves the real gameplay choice and prevents a queued reward notice behind the boss dialog from being mistaken for the topmost actionable overlay.
+- Added a static regression test in commit `d76b615` to enforce that ordering. The runner does not bypass the boss, force a win, or alter any production account data.
+- The 352 tests, browser smoke and battle persistence have passed on the pre-fix run; this new ordering fix still requires a fresh CI run, followed by all three full campaign routes. PR #280 remains open/unmerged and nothing is deployed.
