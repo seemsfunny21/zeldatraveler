@@ -225,3 +225,14 @@ test("daily extra-step milestones unlock the Dark Path and grant rewards once",(
  const second=applyDailyBonusRewards(first.state,date);
  assert.equal(second.state.maxBombs,35);assert.equal(second.state.maxArrows,35);assert.equal(second.notices.length,0);
 });
+
+test("completing a Dark Path side quest closes only that day's portal",()=>{
+ const date="2026-12-17",item={id:"dark-path-test",name:"Forest Path",step_target:500,reward:"20 Rupees"};
+ const state={...createInitialState(),dailyAdventureByDate:{[date]:{goalSteps:5000,earnedSteps:5500,extraStepMilestones:[500],extraStepRewardsApplied:[],darkPathStatus:"entered"}}};
+ let next=startSideQuest(state,item,{source:"dark-path",date});
+ next=addSideQuestBonus(next,500);
+ next=completeSideQuest(next,item);
+ assert.equal(next.dailyAdventureByDate[date].darkPathStatus,"resolved");
+ assert.equal(next.rupees,20);
+ assert.equal(next.activeSideQuest,null);
+});
