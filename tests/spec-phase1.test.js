@@ -54,7 +54,9 @@ test('SPEC §3 daily goal starts at 5,000, adapts to pace and stays bounded', ()
   // Today's partial total never changes today's goal.
   ctx.latestZeldaActivityRows = [...rows(5000), { activity_date: '2026-12-09', steps: 30000 }];
   assert.equal(ctx.goal(), 5000);
-  assert.match(source, /const CAMPAIGN_TOTAL_STEPS = 360000;/);
+  assert.match(source, /const CAMPAIGN_TOTAL_STEPS = 1000000;/);
+  assert.match(source, /71 numbered story sections/);
+  assert.match(read('index.html'), /0 \/ 1\\.000\\.000/);
   assert.match(source, /const CAMPAIGN_MIN_DAYS = 30;/);
   assert.match(source, /const goal=getDailyStepGoal\(\);/, 'today bar shows the adaptive goal, not a fixed 5,000');
 });
