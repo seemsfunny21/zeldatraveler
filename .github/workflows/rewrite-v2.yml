@@ -29,6 +29,9 @@ jobs:
       - name: Run V2 mobile browser smoke
         working-directory: rewrite-v2
         run: node tests/browser-smoke.mjs
+      - name: Run V2 cloud endpoint smoke
+        working-directory: rewrite-v2
+        run: node tests/cloud-endpoint-smoke.mjs
       - name: Run V2 domain and content tests
         working-directory: rewrite-v2
         run: node --test tests/*.test.js
