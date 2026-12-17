@@ -36,7 +36,7 @@ export function completeSideQuest(state,item){
  let next={...state,activeSideQuest:null,completedSideQuests:[...state.completedSideQuests,item.id],collectedRewards:[...(state.collectedRewards||[]),...rewards]};
  for(const value of rewards){
   const reward=String(value||"").trim(),rupees=reward.match(/(\d+)\s*(?:Rupees|Rupee|ρουπ(?:ίες|ια))/i);
-  if(rupees){next.rupees+=Number(rupees[1]);continue;}
+  if(rupees){next.rupees+=Number(rupees[1]);continue;}\n  if(reward==="Fairy"){next.fairies=(next.fairies||0)+1;continue;}\n  if(reward==="Bombs"){next.bombCount=Math.min(next.maxBombs||30,(next.bombCount||0)+10);continue;}\n  if(reward==="Arrows"){next.arrowCount=Math.min(next.maxArrows||30,(next.arrowCount||0)+30);continue;}\n  if(/^Bottle(?: [1-4]\\/4)?$/.test(reward)){next.bottleCount=(next.bottleCount||0)+1;next.unlockedItems=[...new Set([...next.unlockedItems,reward])];continue;}\n  if(reward==="Bee"){next.bees=(next.bees||0)+1;continue;}\n  if(reward==="Golden Bee"){next.goldenBees=(next.goldenBees||0)+1;continue;}
   if(reward==="Heart Container"){next.maxHearts+=1;next.hearts=Math.min(next.maxHearts,next.hearts+1);continue;}
   if(/Piece of Heart/i.test(reward)){next.heartPieces=(next.heartPieces||0)+1;if(next.heartPieces>=4){next.heartPieces-=4;next.maxHearts+=1;next.hearts=Math.min(next.maxHearts,next.hearts+1);}continue;}
   next.unlockedItems=[...new Set([...next.unlockedItems,reward])];
