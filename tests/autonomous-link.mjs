@@ -375,6 +375,28 @@ async function chooseNextAction(page){
  if(await chapterContinue.isVisible().catch(()=>false)&&await chapterContinue.isEnabled().catch(()=>false)){
   return click(page,chapterContinue,'continue-to-next-chapter');
  }
+ // A completed chapter may be intentionally held by a story-event prerequisite
+ // (for example Chapter 7 requires the Old Man route). Inspect the real Missions
+ // UI before retrying the final story image or burning another virtual day.
+ const prerequisiteState=await page.evaluate(()=>{
+  const quest=QUESTS?.[activeQuestIndex],next=QUESTS?.[activeQuestIndex+1];
+  const scenes=STORY_SCENES.filter(scene=>Number(scene.chapter)===Number(quest?.chapter));
+  const scene=scenes[storySceneIndex];
+  const ids=Array.isArray(next?.unlock_events)?next.unlock_events:[];
+  return{
+   isChapterEnd:!!scene&&(!!scene.chapter_end||!!scene.final_scene||storySceneIndex>=scenes.length-1),
+   chapterComplete:!!scene&&completedChapters.has(Number(quest?.chapter)),
+   missingUnlockEvents:ids.filter(id=>!hasZeldaStoryEvent(id))
+  };
+ });
+ if(prerequisiteState.isChapterEnd&&prerequisiteState.chapterComplete&&prerequisiteState.missingUnlockEvents.length){
+  const activeTab=await page.locator('.nav-btn.active').getAttribute('data-tab').catch(()=>null);
+  if(activeTab!=='missions'){
+   const missions=page.locator('.nav-btn[data-tab="missions"]');
+   if(await missions.isVisible().catch(()=>false))return click(page,missions,'inspect-missing-chapter-prerequisite');
+  }
+  write('chapter-prerequisite-blocker',{chapter:decision.chapter,missingUnlockEvents:prerequisiteState.missingUnlockEvents,nextExpected:'find and complete the corresponding optional side quest through Missions UI'});
+ }
  // A boss-gate CTA is the only supported route from a completed story scene
  // into the real boss mission. Prioritize it over the decorative scene image;
  // tapping that image repeatedly does not advance this gate.
