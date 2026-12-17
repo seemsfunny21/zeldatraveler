@@ -248,7 +248,11 @@
   } catch (_) { zeldaAppliedByDate = {}; }
   let zeldaActivitySyncBusy = false;
   const CAMPAIGN_BASE_STAGE_STEPS = 5000;
-  const CAMPAIGN_TOTAL_STEPS = 360000;
+  // 14 chapters contain 71 numbered story sections. At the maximum adaptive
+  // target (12,000) plus up to 2,000 daily extra steps per section, the full
+  // campaign ceiling is 994,000; round up to 1,000,000 for the progress scale.
+  // This is a display/accumulation ceiling, not a story-unlock shortcut.
+  const CAMPAIGN_TOTAL_STEPS = 1000000;
   const CAMPAIGN_MIN_DAYS = 30;
   // SPEC §5: one optional exploration choice costs at most 2,000 extra steps
   // in total, travel included.
