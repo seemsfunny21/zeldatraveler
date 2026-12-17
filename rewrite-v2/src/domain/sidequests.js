@@ -1,0 +1,45 @@
+const MAX_OPTIONAL_STEPS = 2000;
+function owns(state,item){return (state.unlockedItems||[]).includes(item);}
+export function sideQuestAvailability(state,item){
+ if(!item?.id)return {available:false,reason:"Μη έγκυρη αποστολή."};
+ if((state.completedSideQuests||[]).includes(item.id))return {available:false,reason:"Έχει ήδη ολοκληρωθεί."};
+ if(state.activeSideQuest && state.activeSideQuest.id!==item.id)return {available:false,reason:"Ολοκλήρωσε ή άφησε πρώτα την ενεργή αποστολή."};
+ const missing=(item.requires_items||[]).filter(x=>!owns(state,x));
+ if(missing.length)return {available:false,reason:"Απαιτούνται: "+missing.join(", ")};
+ if(item.requires_any_items?.length && !item.requires_any_items.some(x=>owns(state,x)))return {available:false,reason:"Απαιτείται ένα από: "+item.requires_any_items.join(", ")};
+ if(item.requires_event && !(state.completedStoryEvents||[]).includes(item.requires_event))return {available:false,reason:"Δεν έχει ολοκληρωθεί το απαιτούμενο γεγονός της ιστορίας."};
+ return {available:true,reason:""};
+}
+export function startSideQuest(state,item){
+ const availability=sideQuestAvailability(state,item);
+ if(!availability.available)throw new Error(availability.reason);
+ return {...state,activeSideQuest:{id:item.id,name:item.name,location:item.location||"",reward:item.reward||"",required:Math.min(MAX_OPTIONAL_STEPS,Math.max(1,Number(item.step_target)||MAX_OPTIONAL_STEPS))}};
+}
+export function addSideQuestBonus(state,bonusSteps){
+ if(!state.activeSideQuest||bonusSteps<=0)return state;
+ const id=state.activeSideQuest.id,required=state.activeSideQuest.required||MAX_OPTIONAL_STEPS;
+ const current=Math.max(0,Number(state.sideQuestProgress?.[id])||0);
+ const progress={...state.sideQuestProgress,[id]:Math.min(required,current+Math.floor(bonusSteps))};
+ return {...state,sideQuestProgress:progress};
+}
+export function leaveSideQuest(state){
+ return {...state,activeSideQuest:null};
+}
+export function completeSideQuest(state,item){
+ if(!state.activeSideQuest||state.activeSideQuest.id!==item.id)throw new Error("Δεν είναι ενεργή αυτή η αποστολή.");
+ const required=state.activeSideQuest.required||MAX_OPTIONAL_STEPS;
+ if((state.sideQuestProgress?.[item.id]||0)<required)throw new Error("Δεν έχουν συγκεντρωθεί τα απαιτούμενα επιπλέον βήματα.");
+ if((state.completedSideQuests||[]).includes(item.id))throw new Error("Η ανταμοιβή έχει ήδη δοθεί.");
+ const reward=String(item.reward||"");
+ let next={...state,activeSideQuest:null,completedSideQuests:[...state.completedSideQuests,item.id],collectedRewards:[...(state.collectedRewards||[]),reward]};
+ const rupees=reward.match(/(\d+)\s*(?:Rupees|Rupee|ρουπ(?:ίες|ια))/i);
+ if(rupees)next.rupees+=Number(rupees[1]);
+ if(/Piece of Heart/i.test(reward)){
+  next.heartPieces=(next.heartPieces||0)+1;
+  if(next.heartPieces>=4){next.heartPieces-=4;next.maxHearts+=1;next.hearts=Math.min(next.maxHearts,next.hearts+1);}
+ }
+ const itemNames=reward.split(/[,·;]/).map(x=>x.trim()).filter(x=>x && !/Piece of Heart|Rupees|ρουπ/i.test(x));
+ next.unlockedItems=[...new Set([...next.unlockedItems,...itemNames])];
+ return next;
+}
+export {MAX_OPTIONAL_STEPS};
