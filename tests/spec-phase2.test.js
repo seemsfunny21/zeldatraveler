@@ -133,7 +133,7 @@ test('SPEC §9 incentive credit never inflates real steps or the main story', ()
   assert.match(travel, /worldTravelState\.lastProcessedByDate\[date\]=Math\.max\(previous,earned\);/,
     'route ledger still tracks real steps, so reloads cannot double-count');
   const activity = read('js/core/activity-steps.js');
-  assert.match(activity, /const CAMPAIGN_TOTAL_STEPS = 360000;/, 'campaign total stays real steps');
+  assert.match(activity, /const CAMPAIGN_TOTAL_STEPS = 1000000;/, 'campaign display ceiling is one million; it does not change real step credit');
 });
 
 test('SPEC §7/§8 shop purchases check balance and item prerequisites', () => {
