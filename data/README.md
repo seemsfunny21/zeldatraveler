@@ -10,7 +10,7 @@ Loaded by the current application:
 - `runtime/battle_system_v1.json` — battle and boss rules, loaded by `js/core/activity-steps.js`.
 - `runtime/shop_catalog_v1.json` — shop inventory, loaded by `js/world/town-services.js`.
 - `runtime/travel_encounters_v1.json` — travel encounter rules, loaded by `js/world/world-travel.js`.
-- `runtime/world_map_nodes_v1.json` — world-map locations, loaded by `js/world/world-map-nodes.js`.
+- `runtime/world_map_nodes_v1.json` — world-map locations, loaded by `js/world/world-map-nodes.js`. A node may use `destination_name` when its visual map name differs from the selectable travel destination (for example, the Dark World Death Mountain pin represents Turtle Rock). The `point` remains the artwork-aligned position; do not add guessed coordinates.
 
 ## Reference and audit data
 
