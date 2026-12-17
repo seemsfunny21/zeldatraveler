@@ -105,3 +105,12 @@ test('global daily reward dialog is detached from hidden tabs and boss CTA stays
   assert.match(css, /#bossPanel \.boss-action-row\{[\s\S]*?display:flex!important/);
   assert.match(css, /#bossPanel \.boss-action-btn\{[\s\S]*?height:auto!important[\s\S]*?writing-mode:horizontal-tb!important/);
 });
+
+
+test('autonomous runner prioritizes the real boss modal over reward notices behind it', () => {
+  const runner = read('tests/autonomous-link.mjs');
+  const choose = runner.slice(runner.indexOf('async function chooseNextAction'), runner.indexOf('let outcome='));
+  assert.match(choose, /const bossPopupFight=page\.locator\('#bossPopupFightBtn'\)/);
+  assert.ok(choose.indexOf("click(page,bossPopupFight,'open-boss-fight-from-popup')") < choose.indexOf('closeNonGameplayOverlays(page)'));
+  assert.match(runner, /A boss encounter is a real gameplay modal, not a dismissible notice/);
+});
