@@ -122,6 +122,20 @@ try{
  assert.deepEqual(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.selectedItems),['bomb'],'selected item is restored from cloud after local storage is cleared');
  assert.ok(playerCloudState?.worldTravelState?.pendingEncounter?.selectedItems?.includes('bomb'),'cloud snapshot retains the selected battle item');
  assert.equal(await page.locator('#travelBombBtn').getAttribute('aria-pressed'),'true','selected item button state is restored');
+ // Reproduce account-restore timing where another native dialog blocks showModal().
+ const blocked=await page.evaluate(()=>{
+  const card=document.getElementById('travelEncounterCard');
+  card.close();card.hidden=true;
+  const blocker=document.createElement('dialog');blocker.id='testRestoreBlockingDialog';
+  document.body.appendChild(blocker);blocker.showModal();
+  window.ZeldaWorldTravel.render();
+  return {visible:!card.hidden,open:card.open};
+ });
+ assert.equal(blocked.visible,true,'pending battle is unhidden while another native modal is open');
+ assert.equal(blocked.open,false,'battle waits rather than competing with the active native modal');
+ await page.evaluate(()=>document.getElementById('testRestoreBlockingDialog').close());
+ await page.waitForFunction(()=>document.getElementById('travelEncounterCard')?.open===true,{timeout:5000});
+ await page.evaluate(()=>document.getElementById('testRestoreBlockingDialog')?.remove());
  assert.equal(await page.evaluate(()=>battleState.bombs),3,'pending encounter does not consume an item before resolution');
  await page.evaluate(()=>{Math.random=()=>0;});
  await page.locator('#travelFightBtn').click();
