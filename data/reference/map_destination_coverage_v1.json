@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "edition": "SNES 1991",
+  "status": "DESTINATION_COVERAGE_EXPLICIT_PIN_COORDINATES_STILL_PENDING",
+  "purpose": "Account for every configured world travel destination without inventing map pins. Existing points remain broad artwork-aligned region anchors, not door-level coordinates.",
+  "sources": {
+    "canonical_map": "https://zelda.mtwildwood.net/a-link-to-the-past/map/",
+    "canonical_places": "https://zelda.mtwildwood.net/a-link-to-the-past/places/",
+    "canonical_shops": "https://zelda.mtwildwood.net/a-link-to-the-past/shops/",
+    "flute_quest": "https://zelda.mtwildwood.net/a-link-to-the-past/quests/flute/",
+    "zora_area_secondary": "https://alinktothepast.neocities.org/map/magicshop"
+  },
+  "coordinate_policy": "No new coordinate is supplied by this ledger. A destination without a verified pin remains selectable through the travel destination list and must not be assigned a guessed point.",
+  "summary": {
+    "configured_destinations": 26,
+    "existing_region_anchors": 20,
+    "explicitly_unpinned": 6,
+    "verified_door_level_coordinates": 0
+  },
+  "destinations": [
+    {
+      "destination": "Link's House",
+      "world": "light",
+      "map_node_id": "links-house",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Hyrule Castle",
+      "world": "light",
+      "map_node_id": "hyrule-castle",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Sanctuary",
+      "world": "light",
+      "map_node_id": "sanctuary",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Kakariko Village",
+      "world": "light",
+      "map_node_id": "kakariko-village",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Eastern Hyrule",
+      "world": "light",
+      "map_node_id": "eastern-hyrule",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Desert of Mystery",
+      "world": "light",
+      "map_node_id": "desert-of-mystery",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Death Mountain",
+      "world": "light",
+      "map_node_id": "death-mountain-light",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Lost Woods",
+      "world": "light",
+      "map_node_id": "lost-woods",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Lake Hylia",
+      "world": "light",
+      "map_node_id": "lake-hylia",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Dark World",
+      "world": "dark",
+      "map_node_id": null,
+      "pin_status": "world_selector",
+      "reason": "The Dark World is the alternate map layer/world selection, not a separate physical destination pin.",
+      "source_url": "https://zelda.mtwildwood.net/a-link-to-the-past/map/"
+    },
+    {
+      "destination": "Palace of Darkness",
+      "world": "dark",
+      "map_node_id": "palace-of-darkness",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Great Swamp",
+      "world": "dark",
+      "map_node_id": "great-swamp",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Skull Woods",
+      "world": "dark",
+      "map_node_id": "skull-woods",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Village of Outcasts",
+      "world": "dark",
+      "map_node_id": "village-of-outcasts",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Ice Palace",
+      "world": "dark",
+      "map_node_id": "ice-palace",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Misery Mire",
+      "world": "dark",
+      "map_node_id": "misery-mire",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Ganon's Tower",
+      "world": "dark",
+      "map_node_id": "ganons-tower",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Pyramid Shop",
+      "world": "dark",
+      "map_node_id": null,
+      "pin_status": "subarea_unverified",
+      "reason": "The configured destination is the shop within the Pyramid area. Keep it selectable, but do not add a separate shop pin until its exact screen/entrance coordinate is verified.",
+      "source_url": "https://zelda.mtwildwood.net/a-link-to-the-past/shops/"
+    },
+    {
+      "destination": "Skeleton Forest",
+      "world": "dark",
+      "map_node_id": "skeleton-forest",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Lake of Ill Omen",
+      "world": "dark",
+      "map_node_id": "lake-of-ill-omen",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Ice Lake",
+      "world": "dark",
+      "map_node_id": "ice-lake",
+      "pin_status": "region_anchor"
+    },
+    {
+      "destination": "Magic Shop",
+      "world": "light",
+      "map_node_id": null,
+      "pin_status": "subarea_unverified",
+      "reason": "A distinct Light World shop in northeast Hyrule; the exact screen/door coordinate is not yet verified against the canonical 8x8 grid.",
+      "source_url": "https://zelda.mtwildwood.net/a-link-to-the-past/shops/"
+    },
+    {
+      "destination": "Zora's Domain",
+      "world": "light",
+      "map_node_id": null,
+      "pin_status": "off_map_area",
+      "reason": "A separate area reached through the Zora waterfall entrance; do not place a pin inside the off-map area. Verify the overworld entrance coordinate before adding a marker.",
+      "source_url": "https://alinktothepast.neocities.org/map/magicshop"
+    },
+    {
+      "destination": "Haunted Grove",
+      "world": "light_and_dark",
+      "map_node_id": null,
+      "pin_status": "subarea_unverified",
+      "reason": "The Flute quest uses the Light World grove and the Dark World Flute Boy encounter as distinct story stages. Exact screen/entrance coordinates for each stage remain unverified.",
+      "source_url": "https://zelda.mtwildwood.net/a-link-to-the-past/quests/flute/"
+    },
+    {
+      "destination": "Graveyard",
+      "world": "light",
+      "map_node_id": null,
+      "pin_status": "subarea_unverified",
+      "reason": "The Graveyard is east of Sanctuary, but its exact screen/entrance coordinate is not yet verified against the canonical grid.",
+      "source_url": "https://zelda.mtwildwood.net/a-link-to-the-past/places/"
+    },
+    {
+      "destination": "Turtle Rock",
+      "world": "dark",
+      "map_node_id": "death-mountain",
+      "pin_status": "region_anchor",
+      "note": "The existing Dark World Death Mountain artwork anchor is explicitly aliased to the Turtle Rock destination; do not revert to Light World Death Mountain."
+    }
+  ]
+}
