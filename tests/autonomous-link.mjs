@@ -400,7 +400,7 @@ async function chooseNextAction(page){
    };
   });
   const completed=/ΟΛΟΚΛΗΡΩΘΗΚΕ|COMPLETED/i.test(bossStatus.label);
-  const waitingForSteps=/Απομένουν\\s+[\\d.,]+\\s+βήματα προσέγγισης/i.test(bossStatus.message);
+  const waitingForSteps=/Απομένουν\s+[\d.,]+\s+βήματα προσέγγισης/i.test(bossStatus.message);
   // A disabled boss control can mean either "earn approach steps" or
   // "this chapter's boss is already defeated". Only the former needs sync.
   // Treating every disabled button as an approach gate caused an infinite
