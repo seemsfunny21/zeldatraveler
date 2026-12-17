@@ -9,9 +9,7 @@
     if (!isZeldaChapterUnlocked(index)) {
       const status=document.getElementById("zeldaAccountStatus");
       const chapter=Number(QUESTS[index]?.chapter)||index+1;
-      if(status) status.textContent=chapter>=14
-        ? "Η τελική περιπέτεια ξεκλειδώνει μετά από 30 διαφορετικές ημέρες με τουλάχιστον 2.000 βήματα. Πρόοδος: "+getCampaignDayNumber()+"/30."
-        : chapter===7&&!hasZeldaStoryEvent("old_man_route_completed")
+      if(status) status.textContent=chapter===7&&!hasZeldaStoryEvent("old_man_route_completed")
           ? "Πριν ανοίξει ο Σκοτεινός Κόσμος, ολοκλήρωσε την αποστολή του Γέροντα στο Death Mountain και απόκτησε το Magic Mirror."
           : "Το επόμενο κεφάλαιο ξεκλειδώνει όταν ολοκληρωθεί η προηγούμενη αποστολή.";
       return false;
