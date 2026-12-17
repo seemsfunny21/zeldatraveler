@@ -8,7 +8,7 @@ export function createInitialState() {
     unlockedItems: [], rupees: 0, hearts: 3, maxHearts: 3, heartPieces: 0, bombCount: 0, arrowCount: 0, maxBombs: 30, maxArrows: 30, bottledGoods: [],
     location: "Link's House", previewLocation: null, world: "light",
     activeSideQuest: null, sideQuestProgress: {}, completedSideQuests: [], completedStoryEvents: [], collectedRewards: [],
-    defeatedBosses: [], battleLog: [], settings: {fontSize:"small",readingBackground:"parchment",lineSpacing:"normal"},
+    defeatedBosses: [], battleLog: [], lostDays: 0, settings: {fontSize:"small",readingBackground:"parchment",lineSpacing:"normal"},
     eventLog: [], createdAt: new Date().toISOString()
   };
 }
