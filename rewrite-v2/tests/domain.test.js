@@ -1,14 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps} from "../src/domain/progression.js";
 import {createInitialState,validateState} from "../src/domain/state.js";
 import {bossSuccessChance,resolveBossBattle} from "../src/domain/combat.js";
+const story=JSON.parse(readFileSync(new URL("../data/story-sections.json",import.meta.url)));
+const quest=JSON.parse(readFileSync(new URL("../../data/runtime/quest_index_v2.json",import.meta.url)));
+const map=JSON.parse(readFileSync(new URL("../../data/runtime/world_map_nodes_v1.json",import.meta.url)));
+const shops=JSON.parse(readFileSync(new URL("../../data/runtime/shop_catalog_v1.json",import.meta.url)));
+const battle=JSON.parse(readFileSync(new URL("../../data/runtime/battle_system_v1.json",import.meta.url)));
+const items=JSON.parse(readFileSync(new URL("../../images/items/manifest.json",import.meta.url)));
 
+test("canonical story catalog contains all 14 chapters and 71 illustrated sections",()=>{
+ assert.equal(story.chapters.length,14);assert.equal(story.sections.length,71);
+ assert.equal(new Set(story.sections.map(x=>x.id)).size,71);
+ assert.ok(story.sections.every(x=>x.image&&x.narrative.length>100));
+ assert.equal(story.sections.filter(x=>x.choices.length).length,70);
+ assert.equal(story.sections.reduce((n,x)=>n+x.choices.length,0),141);
+});
+test("story sections are in strict chapter/section order",()=>{
+ for(let i=0;i<story.sections.length;i++){const s=story.sections[i];assert.equal(s.chapter,Number(s.id.split(".")[0]));if(i)assert.ok(story.sections[i-1].chapter<s.chapter||story.sections[i-1].section<s.section);}
+});
+test("reference catalogs needed by V2 exist and are non-empty",()=>{
+ assert.equal(quest.main_quests.length,14);assert.ok(quest.optional_checklist.length>0);
+ assert.ok(map.nodes.length>=15);assert.ok(shops.shops.length>0);assert.ok(battle.bosses.length>=10);
+ assert.ok(Object.keys(items).length>=40);
+});
 test("adaptive daily goal starts at 5,000 and stays bounded",()=>{
- assert.equal(adaptiveDailyTarget([]),5000);
- assert.equal(adaptiveDailyTarget([2000]),1800);
- assert.equal(adaptiveDailyTarget([15000]),11000);
- assert.ok(adaptiveDailyTarget([100000])<=12000);
+ assert.equal(adaptiveDailyTarget([]),5000);assert.equal(adaptiveDailyTarget([2000]),1800);assert.equal(adaptiveDailyTarget([15000]),11000);assert.ok(adaptiveDailyTarget([100000])<=12000);
 });
 test("section target follows adaptive daily target",()=>{assert.equal(sectionTarget([]),5000);assert.equal(sectionTarget([2000]),1800);});
 test("campaign progress clamps at 360,000",()=>{assert.deepEqual(campaignProgress(500000),{total:360000,percent:100,remaining:0});});
@@ -24,7 +43,16 @@ test("save validation bounds untrusted state",()=>{
 });
 test("boss battle checks required items before resource deduction",()=>{
  const state={hearts:5,unlockedItems:[],battleLog:[],defeatedBosses:[]};
- assert.throws(()=>resolveBossBattle(state,{id:"armos",chapter:2,heart_target:5},{requiredItems:["Bow"]}));
+ assert.throws(()=>resolveBossBattle(state,{id:"armos",chapter:2,heart_target:5,helpful_items:[{name:"Bow",required:true}]}));
  assert.equal(state.hearts,5);
 });
-test("boss chance respects bounds",()=>{assert.equal(bossSuccessChance({hearts:0,target:20}),30);assert.equal(bossSuccessChance({hearts:20,target:1}),95);});
+test("first two bosses use fixed baseline and later boss chance is bounded",()=>{
+ assert.equal(bossSuccessChance({hearts:1,target:8,firstTwo:true}),85);
+ assert.equal(bossSuccessChance({hearts:0,target:20}),30);
+ assert.equal(bossSuccessChance({hearts:20,target:1}),95);
+});
+test("boss battle records one deterministic outcome without mutating source state",()=>{
+ const state={hearts:5,unlockedItems:["Bow"],battleLog:[],defeatedBosses:[]};
+ const result=resolveBossBattle(state,{id:"armos",chapter:2,heart_target:5,helpful_items:[{name:"Bow",required:true}]},{roll:0.1});
+ assert.deepEqual(result.defeatedBosses,["armos"]);assert.equal(state.defeatedBosses.length,0);assert.equal(result.battleLog.length,1);
+});
