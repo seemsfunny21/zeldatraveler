@@ -120,3 +120,15 @@ test('Activity WebView can restore and persist a remembered Zelda player session
   const tokenGetter = account.slice(account.indexOf('function getZeldaPlayerToken'), account.indexOf('function persistZeldaPlayerTokenInNative'));
   assert.match(tokenGetter, /return zeldaNativePlayerToken\|\|localStorage/);
 });
+
+test('failed Android secure token save clears stale native credentials and keeps the new local token', () => {
+  const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
+  const start = account.indexOf('async function setZeldaPlayerToken');
+  const end = account.indexOf('  function clearZeldaPlayerToken(){', start);
+  assert.notEqual(start, -1, 'setZeldaPlayerToken must exist');
+  assert.notEqual(end, -1, 'clearZeldaPlayerToken must exist after setZeldaPlayerToken');
+  const save = account.slice(start, end);
+  assert.match(save, /setItem\(rememberDevice\?ZELDA_PLAYER_TOKEN_KEY:ZELDA_SESSION_TOKEN_KEY,token\)/);
+  assert.match(save, /if\(saved\)zeldaNativePlayerToken=token;[\s\S]*?else\{[\s\S]*?clearZeldaPlayerTokenInNative\(\)/);
+  assert.match(save, /new token remains available in localStorage as the fallback/);
+});
