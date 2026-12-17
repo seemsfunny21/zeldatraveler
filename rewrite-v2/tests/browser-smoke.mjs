@@ -45,7 +45,20 @@ try{
  const keys=await page.evaluate(()=>Object.keys(localStorage));
  assert.ok(keys.includes("zeldaTravelerRewriteV2:guest"));
  assert.ok(!keys.some(k=>k.startsWith("zeldaTraveler")&&!k.startsWith("zeldaTravelerRewriteV2:")),"V2 must not touch legacy save keys");
- assert.deepEqual(pageErrors,[]);
+ const tokenIsolation=await page.evaluate(async()=>{
+ const legacyToken="a".repeat(64);localStorage.setItem("zeldaTravelerPlayerTokenV1",legacyToken);
+ const service=await import("/rewrite-v2/src/services/account-service.js");
+ const discovered=service.getPlayerToken();await service.cacheCurrentPlayerToken();service.clearPlayerToken();
+ const legacyRemains=localStorage.getItem("zeldaTravelerPlayerTokenV1"),v2Token=localStorage.getItem("zeldaTravelerRewriteV2PlayerToken"),logoutMarker=localStorage.getItem("zeldaTravelerRewriteV2LoggedOut"),afterLogout=service.getPlayerToken();
+ localStorage.removeItem("zeldaTravelerPlayerTokenV1");localStorage.removeItem("zeldaTravelerRewriteV2LoggedOut");
+ return {discovered,legacyRemains,v2Token,logoutMarker,afterLogout};
+});
+assert.equal(tokenIsolation.discovered,"a".repeat(64));
+assert.equal(tokenIsolation.legacyRemains,"a".repeat(64),"V2 logout must preserve the production game token");
+assert.equal(tokenIsolation.v2Token,null);
+assert.equal(tokenIsolation.logoutMarker,"1");
+assert.equal(tokenIsolation.afterLogout,"");
+assert.deepEqual(pageErrors,[]);
  await context.close();
 }finally{
  await browser.close();
