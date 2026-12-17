@@ -39,8 +39,8 @@ export function resolveBossBattle(state,boss,{useFairy=false,requiredItems=[],ru
  const missingPenalty=(boss.helpful_items||[]).filter(x=>!x.required&&!hasRequirement(state,x.id)).reduce((sum,x)=>sum+Math.max(0,Number(x.penalty)||0),0);
  const chance=bossSuccessChance({hearts:state.hearts,target:boss.heart_target||3,fairies,firstTwo:(state.defeatedBosses||[]).length<Number(rules.intro_bosses_count||2),missingPenalty,equipment:equipmentBonus(state),rules});
  const win=Math.max(0,Math.min(0.999999,Number(roll)||0))<chance/100;
- const events=win?[...(state.completedStoryEvents||[]),"boss_"+boss.id+"_defeated"]:state.completedStoryEvents||[];
- if(win&&boss.id==="agahnim_1")events.push("agahnim_first_defeated");
+ const events=win?[...(state.completedStoryEvents||[]),"boss_"+boss.id+"_defeated",...(boss.progressionEvents||[])]:state.completedStoryEvents||[];
+ if(win&&boss.id==="agahnim_1")events.push("agahnim_first_defeated");\n if(win&&boss.id==="ganon")events.push("silver_arrows_final_hit");
  const next={...state,hearts:state.hearts,unlockedItems:useFairy?state.unlockedItems.filter(x=>x!=="Fairy"):state.unlockedItems,completedStoryEvents:[...new Set(events)]};
  next.battleLog=[...(state.battleLog||[]),{bossId:boss.id,win,chance,at:new Date().toISOString()}];
  if(win){next.defeatedBosses=[...new Set([...(state.defeatedBosses||[]),boss.id])];next.recovery=null;next.retryFromHome=false;delete next.retryBossId;delete next.retryChapter;}
