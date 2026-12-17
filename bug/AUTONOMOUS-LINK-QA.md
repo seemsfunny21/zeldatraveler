@@ -1,6 +1,6 @@
 # Autonomous Link QA Player
 
-**Status:** SPECIFICATION RECORDED — implementation and end-to-end verification pending  
+**Status:** IMPLEMENTATION IN PROGRESS — runner syntax fix committed; end-to-end verification pending  
 **Recorded:** 2026-12-17  
 **Base reviewed:** `main` at `017c63c49dccad169a7181909a5ce7fde3c0d055`
 
@@ -79,6 +79,12 @@ Initial runner and workflow implementation are in PR #280. Pull-request CI runs 
 - [x] Per-action JSONL diagnostics, geometry/hit-test capture and screenshots (hidden overlays included).
 - [x] CI artifact upload configured with 14-day retention.
 - [ ] Full campaign run and review of all findings (runner must pass on CI).
+
+## CI finding — 2026-12-17
+
+- Initial CI run `50012737877` failed in `tests/autonomous-link.mjs` because a literal escaped `\\n` was inserted between the step-sync block and the story-choice confirmation locator. The 351 unit/regression tests, browser gameplay smoke test and battle-persistence browser test all passed before the runner was invoked.
+- Corrected the literal escape to a real source newline in commit `ce5b41c4b19758c03f8d280101fb7567841f8077`.
+- The next CI run must verify syntax and execute the runner. Do not mark campaign, side-quest or layout acceptance as passed until its summary and screenshots are reviewed.
 - [ ] Separate Android WebView/device verification.
 
 Do not mark this task complete based on unit tests or the existing simulated playthrough. Completion requires the acceptance criteria above and a real browser run with retained evidence.
