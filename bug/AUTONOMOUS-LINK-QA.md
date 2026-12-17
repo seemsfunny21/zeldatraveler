@@ -152,3 +152,15 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - `f514f38`: added a document-capture `touchend` fallback for the rotated boss popup's «ΕΠΙΘΕΣΗ» button, alongside the existing click and pointerup handlers. This is guarded by the same one-shot activation flag, so the touchend/pointerup/click sequence cannot trigger the action more than once. Verification is pending in the next CI run.
 - No campaign progress, reward values, account records, real step history, or production backend data were modified by these fixes.
 - Keep the 10-action no-progress guard. Do not remove it to make the autonomous runner appear to pass.
+
+
+## CI run 50021640041 — confirmed root cause and diagnostic follow-up
+
+- Head tested: `e7af9984b54d5a9acb9d38bb76215daddde1fc97`.
+- All 351 unit/regression tests passed; battle persistence browser regression passed.
+- Browser smoke again timed out in `verifyDailyRewardModalStartup()` waiting for the queued daily reward modal after the first-visit guide was dismissed. The exact runtime blocker was not yet captured, so this is not marked fixed.
+- Autonomous Link again stopped at Chapter 1 / scene 5 after 194 actions. Review of `chooseNextAction()` identified a test-runner defect: it checked the underlying `#bossFightBtn` before the visible native-modal CTA `#bossPopupFightBtn`. The underlying button can report visible/enabled while the modal owns the top layer, so the runner repeatedly attempted an obscured control and never activated the popup action.
+- Corrected runner action priority in commit `254c6b5`: activate the visible popup CTA first; only use the underlying fight button after the popup is closed. This is a QA runner correction, not a production gameplay workaround.
+- Added explicit runtime-state diagnostics to the browser smoke test in commit `822239d` to capture queue contents, remaining overlays, welcome/loading state, app-shell geometry, reward-dialog geometry, and module readiness immediately after guide dismissal.
+- Next: use the new CI output to fix the remaining reward-modal lifecycle cause; verify popup action actually transitions to the battle panel, then continue the campaign. Do not remove assertions or the no-progress guard.
+- Diagnostics artifact for this run: [autonomous-link-qa-50021640041](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50021640041/artifacts/17101000493).
