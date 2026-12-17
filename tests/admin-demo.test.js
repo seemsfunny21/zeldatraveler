@@ -125,5 +125,5 @@ test('autonomous runner prioritizes the real boss modal over reward notices behi
   assert.match(choose, /activeQuestForResume\.id&&activeQuestForResume\.type==='mission'&&activeTabForQuest!=='missions'/, 'A restored active mission must be resumed in the Missions tab after reload.');
   assert.ok(choose.indexOf("click(page,missionsTab,'resume-active-sidequest-open-missions')") < choose.indexOf("const pending=page.locator('#storyChoiceConfirmYes')"), 'Resume the active mission before selecting further story actions.');
   assert.match(runner, /let outcome='BLOCKED',reason='',lastFingerprint='',unchangedGameActions=0;/, 'The reason must start empty so draining a normal reward queue does not look like a failure.');
-  assert.ok(runner.indexOf("if(!reason)reason='action-limit-or-no-legal-ui-action';") > runner.indexOf('const responsiveLayout=[]'), 'Only assign the fallback blocker after the gameplay loop has ended.');
+  assert.ok(runner.indexOf("if(!reason)reason='action-limit-or-no-legal-ui-action';") > runner.indexOf('for(let i=0;i<maxActions;i++)') && runner.indexOf("if(!reason)reason='action-limit-or-no-legal-ui-action';") < runner.indexOf('const responsiveLayout=[]'), 'Only assign the fallback blocker after the gameplay loop has ended and before final diagnostics.');
 });
