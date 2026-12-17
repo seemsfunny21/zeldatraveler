@@ -276,7 +276,27 @@ try{
  write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:syntheticByDate.size,dailySyntheticSteps:'adaptive goal + 2,000',virtualDays:60,viewport:{width:390,height:844},dateOverride:'zeldaLocalDate-only; browser timers and pointer events remain real'});
  await inspect(page,'initial');
  for(let i=0;i<maxActions;i++){
-  if(i>0){const nextDate=await page.evaluate(()=>window.__linkQaAdvanceDay());write('virtual-day-advanced',{date:nextDate,actionIndex:i+1});}
+  if(i>0){
+   const nextDate=await page.evaluate(()=>window.__linkQaAdvanceDay());
+   write('virtual-day-advanced',{date:nextDate,actionIndex:i+1});
+   // The step allocator and daily-reward queue run asynchronously after the
+   // virtual date changes. Let that transition settle before tapping story UI;
+   // otherwise a reward dialog can appear after the generic overlay check and
+   // steal the next story/scene tap.
+   await page.waitForTimeout(600);
+   const bossAfterDay=page.locator('#bossEncounterPopup[open]');
+   if(!await bossAfterDay.isVisible().catch(()=>false)){
+    const rewardAfterDay=page.locator('#dailyRewardDialog[open]');
+    if(await rewardAfterDay.isVisible().catch(()=>false)){
+     const closeReward=page.locator('#dailyRewardCloseBtn');
+     if(await closeReward.isVisible().catch(()=>false)){
+      const closed=await click(page,closeReward,'dismiss-day-reward-after-virtual-day');
+      if(!closed){reason='daily-reward-blocked-after-virtual-day';await snap(page,'daily-reward-blocked');break;}
+      await page.waitForFunction(()=>document.getElementById('dailyRewardDialog')?.open===false,{timeout:5000});
+     }
+    }
+   }
+  }
   const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null,sceneSteps:typeof storySceneSteps==='number'?storySceneSteps:null,sideQuestProgress:worldTravelState?.npcSideQuest?.progress??null}));
   if(before.completed){
    if(before.tab!=='missions'){
