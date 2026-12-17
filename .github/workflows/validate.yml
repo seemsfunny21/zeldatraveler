@@ -65,8 +65,8 @@ jobs:
           if (/\sstyle\s*=/i.test(html)) fail('Inline style attribute found in index.html.');
 
           const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
-          if (scripts.length !== 18) fail(`Expected 18 external scripts, found ${scripts.length}.`);
-          for (const required of ['./js/inventory/equipment-system.js', './js/features/daily-bonus.js', './js/world/town-services.js', './js/world/world-travel.js', './js/features/game-modes.js', './js/world/world-map-nodes.js', './js/features/sidequest-reminders.js', './js/interface/style-preview.js']) {
+          if (scripts.length !== 19) fail(`Expected 19 external scripts, found ${scripts.length}.`);
+          for (const required of ['./js/inventory/equipment-system.js', './js/features/daily-bonus.js', './js/world/town-services.js', './js/world/world-travel.js', './js/features/game-modes.js', './js/world/map-geometry.js', './js/world/world-map-nodes.js', './js/features/sidequest-reminders.js', './js/interface/style-preview.js']) {
             if (!scripts.some(src => src.split('?')[0] === required)) fail(`Missing required gameplay module: ${required}`);
           }
           for (const src of scripts) {
