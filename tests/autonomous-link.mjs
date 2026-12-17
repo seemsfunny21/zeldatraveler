@@ -43,9 +43,15 @@ const qaCampaignStartDate=dateOffset(59);
 async function exposeQaDayAdvance(page){
  return page.evaluate(()=>{
   window.__linkQaAdvanceDay=()=>{
+   const current=zeldaLocalDate();
+   const consumedByStory=zeldaStoryAdvancedByDate&&zeldaStoryAdvancedByDate[current]===true;
+   const consumedByDeath=zeldaDeathLostDays&&zeldaDeathLostDays[current]===true;
+   const consumedBySideQuest=zeldaSideQuestOnlyDates&&zeldaSideQuestOnlyDates[current]===true;
+   const consumed=!!(consumedByStory||consumedByDeath||consumedBySideQuest);
+   if(!consumed)return{advanced:false,date:current,offset:Number(localStorage.getItem('__linkQaDayOffset')||0),reason:'current-day-not-consumed'};
    const next=Math.max(0,Number(localStorage.getItem('__linkQaDayOffset'))||0)+1;
    localStorage.setItem('__linkQaDayOffset',String(next));
-   return zeldaLocalDate();
+   return{advanced:true,date:zeldaLocalDate(),previousDate:current,offset:next,reason:consumedByStory?'story-advanced':consumedByDeath?'death-day-lost':'sidequest-only-day'};
   };
   return{currentDate:zeldaLocalDate(),campaignStartDate:localStorage.getItem('zeldaTravelerCampaignStartDate'),offset:Number(localStorage.getItem('__linkQaDayOffset')||0),hasAdvanceHook:typeof window.__linkQaAdvanceDay==='function'};
  });
@@ -419,12 +425,14 @@ try{
  await inspect(page,'initial');
  for(let i=0;i<maxActions;i++){
   if(i>0){
-   const nextDate=await page.evaluate(()=>window.__linkQaAdvanceDay());
-   write('virtual-day-advanced',{date:nextDate,actionIndex:i+1});
-   // The step allocator and daily-reward queue run asynchronously after the
-   // virtual date changes. Let that transition settle before tapping story UI;
-   // otherwise a reward dialog can appear after the generic overlay check and
-   // steal the next story/scene tap.
+   const dayAdvance=await page.evaluate(()=>window.__linkQaAdvanceDay());
+   if(!dayAdvance.advanced){
+    write('virtual-day-held',{...dayAdvance,actionIndex:i+1});
+   }else{
+    write('virtual-day-advanced',{...dayAdvance,actionIndex:i+1});
+   // The step allocator and daily-reward queue run asynchronously only after
+   // a real gameplay day has been consumed. Navigation, inspection and repeated
+   // sync attempts must not silently burn a virtual day.
    await settle(page);
    const bossAfterDay=page.locator('#bossEncounterPopup[open]');
    if(!await bossAfterDay.isVisible().catch(()=>false)){
@@ -458,6 +466,7 @@ try{
       }
      }
     }
+   }
    }
   }
   const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null,sceneSteps:typeof storySceneSteps==='number'?storySceneSteps:null,sideQuestProgress:worldTravelState?.npcSideQuest?.progress??null,defeatedBosses:Array.isArray(battleState?.defeatedBosses)?[...battleState.defeatedBosses]:[]}));
