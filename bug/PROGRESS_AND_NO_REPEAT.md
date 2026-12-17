@@ -139,3 +139,11 @@
 - Bumped app/SW cache version to `20261217-map-destination-alias1`; map JSON request version to `v=4`.
 - Added `tests/map-destination-aliases.test.js`: all map nodes must resolve to configured destinations; Turtle Rock pin must resolve to Turtle Rock; all 93 optional quest/checklist location descriptions must normalize to configured destinations.
 - **Status:** FIX IMPLEMENTED; CI/review pending. Not merged/deployed. No coordinates guessed and no game progress modified.
+
+
+### BUG-41 follow-up — related shop location mismatch
+
+- The Dark World Death Mountain shop was configured with `locations: ["Death Mountain"]`, but no Dark World `Death Mountain` travel destination exists; the actual configured destination is `Turtle Rock`.
+- Rebound that shop's location and region to `Turtle Rock`, retaining its shop identity and wares.
+- Updated the browser smoke scenario to unlock chapter 13, select the Turtle Rock map pin, complete travel to Turtle Rock, and verify the Dark World shop renders there.
+- Updated the SPEC §4 fog regression assertion to expect alias-based destination lookup. CI must pass before merge.
