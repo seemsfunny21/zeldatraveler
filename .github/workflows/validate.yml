@@ -12,6 +12,11 @@ on:
         required: true
         type: boolean
         default: false
+      run_autonomous_link:
+        description: 'Run isolated autonomous Link QA with screenshots and JSONL diagnostics'
+        required: true
+        type: boolean
+        default: false
 
 jobs:
   static-validation:
@@ -113,6 +118,18 @@ jobs:
         if: always()
         run: node tests/battle-persistence.browser.mjs
 
+      - name: Autonomous Link QA player
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_autonomous_link
+        timeout-minutes: 20
+        run: npm run test:autonomous-link
+      - name: Upload autonomous Link diagnostics
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_autonomous_link
+        uses: actions/upload-artifact@v4
+        with:
+          name: autonomous-link-qa-${{ github.run_id }}
+          path: artifacts/autonomous-link/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Full campaign UI playthrough — first choice route
         if: always() && github.event_name == 'workflow_dispatch' && inputs.run_full_campaign
         timeout-minutes: 10
