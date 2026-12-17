@@ -650,7 +650,7 @@
     }).join("");
     const checklistGroups=(QUEST_DATA.optional_checklist||[]).map(group=>{
       const items=group.items||[],done=items.filter(item=>completedOptionalSteps.has(item.id)||((item.requires_missing_items||[]).some(r=>hasUnlockedItem(r)))).length;
-      return '<details class="sidequest-category-frame"><summary><span>'+escapeHtml(group.name||group.id)+'</span><small>'+done+'/'+items.length+'</small></summary>'+
+      return '<details class="sidequest-category-frame"'+(items.some(item=>activeSideQuestType==="checklist"&&activeSideQuestId===item.id)?' open':'')+'><summary><span>'+escapeHtml(group.name||group.id)+'</span><small>'+done+'/'+items.length+'</small></summary>'+
         items.map(item=>{
           const complete=completedOptionalSteps.has(item.id)||((item.requires_missing_items||[]).some(r=>hasUnlockedItem(r))),plan=getSideQuestTravelPlan(item);
           return '<article class="sidequest-card"><div class="sidequest-card-head"><strong>'+escapeHtml(item.name||item.title||item.id)+'</strong><span>'+escapeHtml(item.location||"")+'</span></div>'+
