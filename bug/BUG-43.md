@@ -33,7 +33,7 @@ Do not bypass route step requirements, invent activity rows in production, clear
 
 ## Status
 
-**REOPENED — INTERMITTENT FAILURE REPRODUCED; TEST READINESS RACE UNDER INVESTIGATION.**
+**FIX IMPLEMENTED / MERGED — MAIN VALIDATION AND DEPLOYMENT PENDING.**
 
 
 ## Reopened follow-up — 17/12/2026
@@ -43,3 +43,13 @@ Do not bypass route step requirements, invent activity rows in production, clear
 - **Targeted correction on branch `fix/wait-for-cloud-ready-in-browser-smoke`:** expose a read-only `ZeldaAccountSyncState.isCloudStateReady()` readiness hook and make the browser smoke wait for cloud restore before mutating test state or injecting synthetic Activity rows, including after reload.
 - **No gameplay requirements or route calculations changed.** The test still uses synthetic rows only inside isolated Playwright context and still requires the full 2,000-step route.
 - **Status:** awaiting fresh PR CI. If the route still reverts after cloud readiness is confirmed, investigate the production cloud-save conflict path as a separate confirmed cause.
+
+
+## Closure update — PR #276 (17/12/2026)
+
+- **Merged:** `81c1ce29f00675758b173b4aed15876344718c31`.
+- **Root cause confirmed for the browser regression:** the test mutated travel state and injected synthetic Activity rows after checking app/player readiness, but before the authoritative account cloud restore flag was true. A late cloud restore could overwrite the transient local route completion.
+- **Correction:** added the read-only `ZeldaAccountSyncState.isCloudStateReady()` hook and made the browser fixture wait for cloud readiness before any state mutation or synthetic row injection, both on initial load and after reload.
+- **PR CI:** [49998665720](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998665720) passed syntax/structure, Settings regression, unit/regression, browser gameplay smoke and pending battle persistence. Full campaign playthroughs skipped by design.
+- **Scope:** this corrects the test's startup race; no route step requirement, travel calculation, map coordinate or production player state was changed. The actual Activity-to-game progress path remains protected by the separate Link Activity regression.
+- **Main validation and Pages deployment:** triggered by merge; await their successful completion before marking DEPLOYED.
