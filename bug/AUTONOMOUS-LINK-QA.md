@@ -247,3 +247,11 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Root cause of the repeated failure: the previous fix checked and handled the boss dialog only **before** the synthetic step sync. The sync itself can create the boss encounter popup; immediately afterward the runner went straight to dismissing the queued reward and never re-checked the newly opened top-layer gameplay dialog. Thus the previous CI did not exercise the intended branch.
 - Fix: after sync, explicitly detect `#bossEncounterPopup[open]` and activate its actual attack/continue CTA before dismissing the reward notice. The CTA closes the intro and opens Missions; the actual boss fight remains a separate legal action. Added regression assertion for the post-sync ordering.
 - No production account or game progress was changed. Run 50029807527 is a genuine autonomous-runner failure, not a pass. Fresh CI is required; PR #280 remains open/unmerged and nothing is deployed.
+
+
+## 2026-12-17 — regression assertion escaped CSS selector incorrectly
+
+- CI run [50030441283](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50030441283) passed JavaScript/app validation and browser gameplay smoke, and proceeded to the battle-persistence and autonomous Link browser stages. The Settings regression and full unit/regression steps failed.
+- Inspection isolated a test-only defect in `tests/admin-demo.test.js`: the regular expressions for the open boss dialog selector were double-escaped (`\\\\[open\\\\]`), so they expected literal backslashes rather than the actual `[open]` selector in `tests/autonomous-link.mjs`. Reproduced locally: the old expression did not match the source; the correctly escaped expression does.
+- Corrected both pre-sync and post-sync boss selector assertions in commit `0b6a51aedf55af2cc04e72e513bcdc8cc0986490`. No production gameplay code or player data was changed by this correction.
+- Fresh CI is required to verify the corrected tests and continue the autonomous campaign run. Do not treat run 50030441283 as a pass; PR #280 remains open/unmerged pending all acceptance checks.
