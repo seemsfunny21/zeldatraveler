@@ -1,6 +1,6 @@
 const ITEM_EVENTS = {
  "Lamp":["lamp_obtained"],"Fighter's Sword":["fighter_sword_obtained"],"Fighter's Shield":["fighter_shield_obtained"],
- "Boomerang":["boomerang_obtained"],"Bow":["bow_obtained"],"Pendant of Courage":["pendant_of_courage_obtained"],
+ "Boomerang":["boomerang_obtained"],"Bow":["bow_obtained"],"Big Key":["big_key_obtained"],"Pendant of Courage":["pendant_of_courage_obtained"],
  "Book of Mudora":["book_of_mudora_used"],"Power Glove":["power_glove_obtained"],"Pendant of Power":["pendant_of_power_obtained"],
  "Moon Pearl":["moon_pearl_obtained"],"Pendant of Wisdom":["pendant_of_wisdom_obtained"],"Master Sword":["master_sword_obtained"],
  "Magic Hammer":["magic_hammer_obtained"],"Hookshot":["hookshot_obtained"],"Fire Rod":["fire_rod_obtained"],
