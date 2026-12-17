@@ -98,3 +98,10 @@ Do not mark this task complete based on unit tests or the existing simulated pla
 - The first failed run also exposed that the diagnostics upload step was restricted to manual workflow_dispatch. Updated it to upload artifacts on pull_request runs too, including failures.
 - Added explicit expansion of native side-quest `details` categories before selecting visible enabled actions, exact tap-point/hit-target capture, viewport overflow/intercepted-center reporting, screenshots for blocked actions, daily goal + 2,000 audit, and post-campaign side-quest acceptance checks.
 - Next CI run must confirm the new fixture now feeds the production allocator and review the uploaded JSONL/screenshots before claiming success.
+
+
+## Welcome overlay blocker — 2026-12-17
+
+- Review of the initial DOM flow found a second concrete blocker: the runner treated `#welcomeDontShowAgain` (a checkbox) as a dismiss action. Clicking it only toggles the checkbox; it does not close the welcome overlay, so the overlay intercepted all gameplay and navigation taps.
+- Corrected the runner to activate the actual `#welcomeContinueBtn` button. The normal first-visit guide is then dismissed through its own `.zt-first-visit-close` control.
+- The synthetic campaign-start-date alignment remains required so that intercepted historical step rows are accepted by the normal step allocator after the welcome overlay is dismissed.
