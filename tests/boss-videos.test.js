@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-const BOSSES = ['armos-knights','lanmolas','moldorm','agahnim-1','helmasaur-king','arrghus'];
+const BOSSES = ['armos-knights','lanmolas','moldorm','agahnim-1','helmasaur-king','arrghus','mothula','blind','kholdstare','vitreous','trinexx','agahnim-2'];
 
 test('boss video plays before the boss battle card, fullscreen with sound fallback', () => {
   const html = read('index.html');
@@ -13,7 +13,7 @@ test('boss video plays before the boss battle card, fullscreen with sound fallba
   assert.doesNotMatch(html.slice(html.indexOf('id="bossVideoScreen"'), html.indexOf('id="bossEncounterPopup"')), /poster=/);
   assert.match(html, /id="bossVideoSound"[^>]*>🔊 Ήχος</);
   const js = read('js/core/story-engine.js');
-  for (const id of ['armos_knights','lanmolas','moldorm','agahnim_1','helmasaur_king','arrghus']) {
+  for (const id of ['armos_knights','lanmolas','moldorm','agahnim_1','helmasaur_king','arrghus','mothula','blind','kholdstare','vitreous','trinexx','agahnim_2']) {
     assert.match(js, new RegExp(id + ':'));
   }
   assert.match(js, /playBossVideoThen\(boss,\(\)=>\{try\{if\(!popup\.open\)popup\.showModal\(\)/);
@@ -28,10 +28,10 @@ test('boss video plays before the boss battle card, fullscreen with sound fallba
   assert.match(css, /\.boss-video-screen\{position:fixed;inset:0;z-index:9999;background:#000\}/);
   assert.match(css, /\.boss-video\{[^}]*object-fit:cover[^}]*opacity:0\}/, 'black until playing');
   assert.match(css, /\.boss-video-playing \.boss-video\{opacity:1\}/);
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261217-gate-buttons'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261217-boss-videos-next6'/);
 });
 
-test('six boss video assets are real mp4s with audio, carried as base64 text', () => {
+test('twelve boss video assets are real mp4s with audio, carried as base64 text', () => {
   for (const slug of BOSSES) {
     const text = read('assets/boss-' + slug + '-video.txt') + read('assets/boss-' + slug + '-video-2.txt');
     const buf = Buffer.from(text.replace(/\s+/g, ''), 'base64');
