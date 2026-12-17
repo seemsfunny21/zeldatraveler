@@ -98,9 +98,8 @@ test('settings controls use equal two-column geometry for symmetry', () => {
 
 
 test('global daily reward dialog is detached from hidden tabs and boss CTA stays a horizontal control', async () => {
-  const fs = await import('node:fs');
-  const js = fs.readFileSync(new URL('../js/features/daily-bonus.js', import.meta.url), 'utf8');
-  const css = fs.readFileSync(new URL('../css/core/style.css', import.meta.url), 'utf8');
+  const js = read('js/features/daily-bonus.js');
+  const css = read('css/core/style.css');
   assert.match(js, /rewardDialog&&rewardDialog\.parentElement!==document\.body\)document\.body\.appendChild\(rewardDialog\)/);
   assert.match(css, /#dailyRewardDialog\.real-map-reward-dialog\[open\][\s\S]*?width:min\(92vw,380px\)[\s\S]*?min-height:140px/);
   assert.match(css, /#bossPanel \.boss-action-row\{[\s\S]*?display:flex!important/);
