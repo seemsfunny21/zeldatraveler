@@ -612,6 +612,29 @@ test('account activity ledgers are persisted and replay resets the location and 
   assert.match(replay,/storyChoiceSelections=\{\}/);
 });
 
+test('boss win and loss resolve into distinct persisted outcomes with a real retry path',()=>{
+ const story=read('js/core/story-engine.js');
+ const start=story.indexOf('document.getElementById("bossFightBtn").addEventListener("click"');
+ const end=story.indexOf('});',start)+3;
+ const handler=story.slice(start,end);
+ const winStart=handler.indexOf('if(won){');
+ const lossStart=handler.indexOf('}else{',winStart);
+ const win=handler.slice(winStart,lossStart);
+ const loss=handler.slice(lossStart);
+ assert.match(win,/battleState\.defeatedBosses\.push\(foughtBoss\.id\)/);
+ assert.match(win,/completedStoryEvents\.add\(bossEventId\)/);
+ assert.match(win,/saveBattleState\(\)/);
+ assert.match(loss,/battleState\.retryFromHome=true/);
+ assert.match(loss,/registerDeathDayLoss\(\)/);
+ assert.match(loss,/battleState\.retryBossId=foughtBoss\.id/);
+ assert.match(loss,/battleState\.retryChapter=foughtBoss\.chapter/);
+ assert.match(loss,/storySceneSteps=0/);
+ assert.match(loss,/worldTravelState\.location="Link's House"/);
+ assert.match(loss,/worldTravelState\.isFreeRoam=false/);
+ assert.match(loss,/worldTravelState\.encounterHistory\.push/);
+ assert.doesNotMatch(loss,/battleState\.defeatedBosses\.push\(foughtBoss\.id\)/);
+});
+
 test('boss defeat returns the map marker home and all defeated bosses leave a visible victory state', () => {
   const engine=read('js/core/story-engine.js');
   assert.match(engine,/retryAtHome=!!battleState\.retryFromHome/);
