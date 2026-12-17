@@ -718,8 +718,28 @@ try{
   if(i===maxActions-1)reason='action-limit-reached';
  }
  if(!reason)reason='action-limit-or-no-legal-ui-action';
+ const menuVisualAudit=[];
+ await page.setViewportSize({width:390,height:844});
+ for(const tab of ['chronicle','map','items','missions','settings']){
+  const rewardClose=page.locator('#dailyRewardDialog[open] #dailyRewardCloseBtn');
+  if(await rewardClose.isVisible().catch(()=>false))await rewardClose.click().catch(()=>{});
+  const firstVisitClose=page.locator('.zt-first-visit-overlay:visible .zt-first-visit-close').first();
+  if(await firstVisitClose.isVisible().catch(()=>false))await firstVisitClose.click().catch(()=>{});
+  const nav=page.locator('.nav-btn[data-tab="'+tab+'"]');
+  if(await nav.count()){
+   await nav.click({timeout:5000}).catch(()=>{});
+   await settle(page);
+   const guide=page.locator('.zt-first-visit-overlay:visible .zt-first-visit-close').first();
+   if(await guide.isVisible().catch(()=>false)){await guide.click().catch(()=>{});await settle(page);}
+   await page.evaluate(()=>{const panel=document.querySelector('.app-shell > main.parchment-panel');if(panel)panel.scrollTop=0;window.scrollTo(0,0);});
+   const report=await inspect(page,'visual-menu-'+tab);
+   const screenshot=String(seq).padStart(5,'0')+'-visual-menu-'+tab+'.png';
+   await page.screenshot({path:path.join(out,'screenshots',screenshot),fullPage:false,animations:'disabled'}).catch(()=>{});
+   write('visual-menu-capture',{tab,screenshot,viewport:{width:390,height:844},horizontalOverflow:report.layout?.horizontalOverflow||false,offViewportControlCount:report.layout?.offViewportControls?.length||0,interceptedCenterCount:report.layout?.interceptedCenters?.length||0});
+   menuVisualAudit.push({tab,screenshot,horizontalOverflow:report.layout?.horizontalOverflow||false,offViewportControlCount:report.layout?.offViewportControls?.length||0,interceptedCenterCount:report.layout?.interceptedCenters?.length||0});
+  }
+ }
  const responsiveLayout=[];
- for(const viewport of [{width:360,height:800},{width:390,height:844},{width:768,height:1024},{width:1280,height:800}]){
   await page.setViewportSize(viewport);
   await settle(page);
   const report=await inspect(page,'responsive-'+viewport.width+'x'+viewport.height);
@@ -728,7 +748,7 @@ try{
  }
  const finalState=await inspect(page,'final');
  const dailyAudit=[...syntheticAuditByDate.values()];
- const summary={runId,outcome,reason,actions:seq,chapter:finalState.chapter,sceneIndex:finalState.sceneIndex,sceneTitle:finalState.sceneTitle,activeSideQuest:finalState.activeSideQuest,completed:await page.evaluate(()=>localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'),syntheticDays:dailyAudit.length,dailyStepAudit:dailyAudit,allDaysGoalPlus2000:dailyAudit.length>0&&dailyAudit.every(day=>day.valid&&day.extra===2000),responsiveLayout,pageErrors,consoleErrors,failedRequests,log:logPath,screenshots:path.join(out,'screenshots')};
+ const summary={runId,outcome,reason,actions:seq,chapter:finalState.chapter,sceneIndex:finalState.sceneIndex,sceneTitle:finalState.sceneTitle,activeSideQuest:finalState.activeSideQuest,menuVisualAudit,completed:await page.evaluate(()=>localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'),syntheticDays:dailyAudit.length,dailyStepAudit:dailyAudit,allDaysGoalPlus2000:dailyAudit.length>0&&dailyAudit.every(day=>day.valid&&day.extra===2000),responsiveLayout,pageErrors,consoleErrors,failedRequests,log:logPath,screenshots:path.join(out,'screenshots')};
  fs.writeFileSync(summaryPath,JSON.stringify(summary,null,2));
  write('run-end',summary);
  console.log(JSON.stringify(summary,null,2));
