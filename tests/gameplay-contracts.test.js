@@ -2310,3 +2310,14 @@ test('daily reward notices never cover an already open gameplay or settings dial
   assert.match(source, /addEventListener\(['"]close['"],event=>/);
   assert.match(source, /event\.target\.id!==['"]dailyRewardDialog['"]/);
 });
+
+
+test('autonomous Link follows the boss-gate CTA before tapping the story image', () => {
+  const runner = read('tests/autonomous-link.mjs');
+  const decision = runner.slice(runner.indexOf('async function chooseNextAction'), runner.indexOf("let outcome='BLOCKED'"));
+  const bossGate = decision.indexOf("const bossGate=page.locator('#bossGateCtaBtn:not(:disabled)')");
+  const storyImage = decision.indexOf("const image=page.locator('#storySceneImage')");
+  assert.ok(bossGate >= 0, 'runner must recognize the real boss-gate CTA');
+  assert.ok(storyImage > bossGate, 'boss-gate CTA must be handled before the decorative story image');
+  assert.match(decision, /click\\(page,bossGate,'open-boss-gate-missions'\\)/);
+});
