@@ -5,9 +5,9 @@ export function createInitialState() {
     sectionIndex: 0, sectionProgress: 0, sectionStepMultiplier: null, totalSteps: 0,
     dailyStepsByDate: {}, completedDayHistory: [], appliedActivityIds: [],
     choicesBySection: {}, completedSections: [],
-    unlockedItems: [], rupees: 0, hearts: 3, maxHearts: 3,
+    unlockedItems: [], rupees: 0, hearts: 3, maxHearts: 3, heartPieces: 0, bombCount: 0, arrowCount: 0, maxBombs: 30, maxArrows: 30, bottledGoods: [],
     location: "Link's House", world: "light",
-    activeSideQuest: null, sideQuestProgress: {}, completedSideQuests: [], completedStoryEvents: [], collectedRewards: [], heartPieces: 0,
+    activeSideQuest: null, sideQuestProgress: {}, completedSideQuests: [], completedStoryEvents: [], collectedRewards: [],
     defeatedBosses: [], battleLog: [], settings: {fontSize:"small",readingBackground:"parchment",lineSpacing:"normal"},
     eventLog: [], createdAt: new Date().toISOString()
   };
@@ -19,7 +19,7 @@ export function validateState(value) {
   safe.sectionIndex = Math.max(0,Math.min(70,Math.floor(Number(safe.sectionIndex)||0)));
   safe.sectionProgress = Math.max(0,Math.floor(Number(safe.sectionProgress)||0));
   safe.totalSteps = Math.max(0,Math.min(360000,Math.floor(Number(safe.totalSteps)||0)));
-  for (const key of ["unlockedItems","completedSections","completedSideQuests","completedStoryEvents","collectedRewards","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory"]) {
+  for (const key of ["unlockedItems","completedSections","completedSideQuests","completedStoryEvents","collectedRewards","bottledGoods","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory"]) {
     if (!Array.isArray(safe[key])) safe[key]=[];
   }
   for (const key of ["dailyStepsByDate","choicesBySection","sideQuestProgress","settings"]) {
