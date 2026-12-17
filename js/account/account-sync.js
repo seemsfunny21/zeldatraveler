@@ -141,6 +141,9 @@
   // Distinguish an authenticated player whose cloud restore failed from a
   // genuinely signed-out player. The cloud gate must not erase the account UI.
   let zeldaPlayerValidatedThisLoad=false;
+  // Activity rows may be fetched in parallel with account startup. Never
+  // allocate them until the player's authoritative cloud state has restored.
+  let zeldaCloudStateReady=false;
   let zeldaAuthGateMessage="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.";
   let zeldaAuthGateIntroReleased=false;
   function presentZeldaAuthGate(){
@@ -467,6 +470,7 @@
       // The login/register response itself issued a valid player session.
       // Keep that authenticated identity visible even if cloud-state restore fails.
       zeldaPlayerValidatedThisLoad=true;
+      zeldaCloudStateReady=false;
       document.getElementById("zeldaPlayerPin").value="";
       // Set the authenticated player ID before cloud initialization; the
       // save layer deliberately refuses to run while the account is legacy.
@@ -476,7 +480,9 @@
       // failure into a false signed-out state.
       try{
         await initializeZeldaCloudState(true);
+        zeldaCloudStateReady=true;
       }catch(cloudError){
+        zeldaCloudStateReady=false;
         status.dataset.error="1";
         status.textContent="Ο λογαριασμός συνδέθηκε, αλλά δεν φορτώθηκε ακόμη η πρόοδος cloud. Η σύνδεση διατηρήθηκε· δοκίμασε ξανά σε λίγο.";
         console.warn("Zelda cloud initialization after login:",cloudError);
@@ -506,6 +512,7 @@
     zeldaLoginButton.addEventListener("click",()=>window.openZeldaLoginDialog?.());
   }
   async function initializeZeldaPlayer(){
+    zeldaCloudStateReady=false;
     showZeldaAuthGate("Έλεγχος λογαριασμού Zelda...");
     await zeldaNativeDeviceTokenReady;
     const token=getZeldaPlayerToken();
@@ -528,12 +535,14 @@
       // Retry the one-time legacy migration after a reload if the first
       // account initialization was interrupted before the cloud save finished.
       await initializeZeldaCloudState(true);
+      zeldaCloudStateReady=true;
       window.hideZeldaAuthGate?.();
       // Authenticated players start directly in the Chronicle after the intro.
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
       return true;
     }catch(error){
       if(error.status===401){
+        zeldaCloudStateReady=false;
         clearZeldaPlayerToken();
         renderZeldaAccount(null);
         showZeldaAuthGate("Η σύνδεσή σου έληξε. Συνδέσου ξανά για να συνεχίσεις την αποθηκευμένη πρόοδό σου.");
@@ -574,6 +583,7 @@
       }
       localStorage.removeItem("zeldaTravelerGuestProgressV1");
       localStorage.removeItem("zeldaTravelerGuestProgressV1CorruptBackupV1");
+      zeldaCloudStateReady=false;
       clearZeldaPlayerToken();
       zeldaCloudVersion=0;
       renderZeldaAccount(null);
@@ -609,12 +619,16 @@
       const today=zeldaLocalDate();
       const activityRows=data.days||[];
       latestZeldaActivityRows=activityRows;
+      // The Activity poll is the authoritative input for both the daily goals
+      // and the story ledger. Apply it only after this player's cloud snapshot
+      // has been restored; this is idempotent by per-date applied ledgers.
+      if(zeldaCloudStateReady&&zeldaPlayerValidatedThisLoad&&activeZeldaPlayerId!=="legacy"){
+        applyPendingZeldaActivitySteps();
+      }
       const row=activityRows.find(item=>item.activity_date===today);
       latestZeldaTodaySteps=Math.max(0,Math.floor(Number(row&&row.steps)||0));
-      // The 30-second poll updates only the dedicated step-counter panel.
-      // It must not re-render missions, story, bosses, campaign widgets, or
-      // apply pending game progress, because those operations can change layout
-      // while the player is reading and move the active scroll container.
+      // The step counter is refreshed after the idempotent progress allocator.
+      // Story transitions use the existing controlled scene-advance path.
       renderTodayStepProgress();
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
     }catch(error){
