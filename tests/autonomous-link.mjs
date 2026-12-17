@@ -30,6 +30,7 @@ const server=http.createServer((req,res)=>{
 });
 const pageErrors=[],consoleErrors=[],failedRequests=[];
 const dateOffset=(days)=>{const d=new Date();d.setDate(d.getDate()-days);return d.toISOString().slice(0,10);};
+const qaCampaignStartDate=dateOffset(59);
 // Synthetic activity history exists only inside this intercepted QA browser context.
 // It never reaches Health Connect, Activity APK, or the real Supabase project.
 // One synthetic row per virtual day: current adaptive goal plus the 2,000-step bonus ceiling.
@@ -47,7 +48,7 @@ async function instrument(page){
  page.on('pageerror',e=>{pageErrors.push(e.message);write('pageerror',{message:e.message});});
  page.on('console',m=>{if(m.type()==='error'){consoleErrors.push(m.text());write('console-error',{message:m.text()});}});
  page.on('requestfailed',r=>{failedRequests.push({url:r.url(),error:r.failure()?.errorText});write('request-failed',{url:r.url(),error:r.failure()?.errorText});});
- const qaCampaignStartDate=dateOffset(59);
+ 
  await page.addInitScript(startDate=>{
   localStorage.setItem('zeldaTravelerFreshStartAppliedV1','2026-12-14-account-system-v1');
   localStorage.setItem('zeldaTravelerPlayerTokenV1','a'.repeat(64));
