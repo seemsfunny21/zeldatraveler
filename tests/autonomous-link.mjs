@@ -305,10 +305,11 @@ async function chooseNextAction(page){
   const ok=await click(page,target,'start-sidequest');
   if(ok)return true;
  }
- // Expand only until an actionable quest appears; the next pass starts it
- // before expanding another category.
- const collapsedGroup=page.locator('#sideMissionList details:not([open]) > summary').first();
- if(await collapsedGroup.isVisible().catch(()=>false))return click(page,collapsedGroup,'expand-sidequest-category');
+ // Do not recursively expand every future-chapter checklist while the
+ // campaign is still in progress. Most entries are correctly locked by
+ // chapter/item prerequisites; opening their containers cannot make them
+ // actionable and can starve the story of its next scene. The post-campaign
+ // acceptance branch separately expands and audits every visible category.
  // Once no side quest is active or startable, return to the Chronicle.
  // The generic sync button remains visible in Missions and used to be tapped
  // forever, starving the story tab of the next legal action.
