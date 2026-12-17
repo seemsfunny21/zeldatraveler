@@ -24,6 +24,7 @@ try{
  await page.goto("http://127.0.0.1:4173/rewrite-v2/",{waitUntil:"networkidle"});
  await page.locator("#view .panel").first().waitFor();
  assert.match(await page.locator("#view").innerText(),/ΕΝΟΤΗΤΑ 1\.1/i);
+ await page.locator("[data-intro-close]").click();
  for(const tab of ["map","items","missions","settings"]){
   await page.locator('[data-tab="'+tab+'"]').click();
   if(await page.locator("[data-intro-close]").count())await page.locator("[data-intro-close]").click();
