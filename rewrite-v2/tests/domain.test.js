@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps,applyActivityBatch,targetFromMultiplier} from "../src/domain/progression.js";
+import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps,applyActivityBatch,targetFromMultiplier,localDateAthens} from "../src/domain/progression.js";
 import {createInitialState,validateState} from "../src/domain/state.js";
 import {bossSuccessChance,resolveBossBattle} from "../src/domain/combat.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "../src/domain/sidequests.js";
@@ -38,7 +38,7 @@ test("30 active days require at least 2,000 steps each",()=>{
  assert.equal(canEnterFinalChapter(days),false);days["2026-01-30"]=2000;assert.equal(canEnterFinalChapter(days),true);days["2026-01-30"]=1999;assert.equal(activeWalkingDays(days),29);
 });
 test("daily steps reject invalid input and count once per action",()=>{
- const state=createInitialState();const next=addDailySteps(state,"2026-12-17",1250);assert.equal(next.totalSteps,1250);assert.equal(next.dailyStepsByDate["2026-12-17"],1250);assert.throws(()=>addDailySteps(state,"17/12/2026",1));assert.throws(()=>addDailySteps(state,"2026-12-17",-1));
+ const state=createInitialState();const date=localDateAthens();const next=addDailySteps(state,date,1250);assert.equal(next.totalSteps,1250);assert.equal(next.dailyStepsByDate[date],1250);assert.throws(()=>addDailySteps(state,"17/12/2026",1));assert.throws(()=>addDailySteps(state,date,-1));assert.throws(()=>addDailySteps(state,"9999-12-31",1));
 });
 test("save validation bounds untrusted state",()=>{
  const state=validateState({schemaVersion:1,totalSteps:999999,sectionIndex:999,rupees:-2,unlockedItems:"bad"});assert.equal(state.totalSteps,360000);assert.equal(state.sectionIndex,70);assert.equal(state.rupees,0);assert.deepEqual(state.unlockedItems,[]);
@@ -79,9 +79,9 @@ test("optional quest prerequisites are enforced",()=>{
 
 test("Activity batch ingestion is idempotent and rejects malformed rows",()=>{
  const state=createInitialState();
- const rows=[{id:"sample-1",date:"2026-12-17",steps:1200},{id:"sample-1",date:"2026-12-17",steps:1200},{id:"bad",date:"17-12-2026",steps:500},{id:"sample-2",date:"2026-12-17",steps:800}];
+ const date=localDateAthens();const rows=[{id:"sample-1",date,steps:1200},{id:"sample-1",date,steps:1200},{id:"bad",date:"17-12-2026",steps:500},{id:"sample-2",date,steps:800}];
  const first=applyActivityBatch(state,rows);
- assert.equal(first.appliedSteps,2000);assert.equal(first.state.totalSteps,2000);assert.equal(first.state.dailyStepsByDate["2026-12-17"],2000);
+ assert.equal(first.appliedSteps,2000);assert.equal(first.state.totalSteps,2000);assert.equal(first.state.dailyStepsByDate[date],2000);
  const second=applyActivityBatch(first.state,rows);
  assert.equal(second.appliedSteps,0);assert.equal(second.state.totalSteps,2000);
 });
