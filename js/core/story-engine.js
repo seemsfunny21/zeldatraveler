@@ -545,10 +545,10 @@
 
   function renderBossPanel(){
     const panel=document.getElementById("bossPanel");
-    if(!QUESTS.length || !BATTLE_DATA.bosses.length){panel.hidden=true;return;}
+    if(!QUESTS.length || !BATTLE_DATA.bosses.length){closeBossEncounterPopup();panel.hidden=true;return;}
     const quest=QUESTS[activeQuestIndex];
     const currentScene=STORY_SCENES.filter(s=>s.chapter===quest.chapter)[storySceneIndex];
-    if(!currentScene || !currentScene.boss_encounter){panel.hidden=true;return;}
+    if(!currentScene || !currentScene.boss_encounter){closeBossEncounterPopup();panel.hidden=true;return;}
     const encounterIds=Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length?currentScene.boss_ids:(currentScene.boss_id?[currentScene.boss_id]:[]);
     const defeatedBossIds=battleState.defeatedBosses||[];
     const boss=encounterIds.map(id=>(BATTLE_DATA.bosses||[]).find(b=>b.id===id)).find(b=>b&&!defeatedBossIds.includes(b.id)) || (!encounterIds.length?bossForChapter(quest.chapter):null);
@@ -645,8 +645,15 @@
       document.getElementById("bossPopupItems").textContent=ownedBattleItemChips(boss).join(" · ")||"Βασικός εξοπλισμός";
       document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Επίθεση τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
       if(popup.dataset.shownFor!==boss.id&&!popup.open){
-        popup.dataset.shownFor=boss.id;
-        try{popup.showModal();}catch(e){}
+        // Another native dialog (for example a step reward) may temporarily
+        // block showModal(). Mark this boss as shown only after opening succeeds,
+        // so the intro can be retried on the next render instead of disappearing.
+        try{
+          popup.showModal();
+          popup.dataset.shownFor=boss.id;
+        }catch(e){
+          delete popup.dataset.shownFor;
+        }
       }
     }
     document.getElementById("bossFairyMinus").disabled=true;
