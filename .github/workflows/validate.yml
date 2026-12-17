@@ -50,6 +50,7 @@ jobs:
           node --check js/interface/admin-demo.js
           node --check js/interface/new-look.js
           node --check sw.js
+          node --check tests/autonomous-link.mjs
           node <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');
@@ -112,6 +113,20 @@ jobs:
       - name: Run pending battle persistence browser regression
         if: always()
         run: node tests/battle-persistence.browser.mjs
+
+      - name: Run autonomous Link first-answer full playthrough
+        if: always() && github.event_name == 'pull_request' && !github.event.pull_request.draft
+        timeout-minutes: 20
+        run: LINK_MAX_ACTIONS=3000 node tests/autonomous-link.mjs
+
+      - name: Upload autonomous Link playthrough diagnostics
+        if: always() && github.event_name == 'pull_request' && !github.event.pull_request.draft
+        uses: actions/upload-artifact@v4
+        with:
+          name: autonomous-link-first-answer-${{ github.run_id }}
+          path: artifacts/autonomous-link/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Full campaign UI playthrough — first choice route
         if: always() && github.event_name == 'workflow_dispatch' && inputs.run_full_campaign
