@@ -1,0 +1,43 @@
+export const SAVE_KEY = "zeldaTravelerRewriteV2";
+export function createInitialState() {
+  return {
+    schemaVersion: 1, playerName: "Link", activeTab: "chronicle",
+    sectionIndex: 0, sectionProgress: 0, totalSteps: 0,
+    dailyStepsByDate: {}, completedDayHistory: [],
+    choicesBySection: {}, completedSections: [],
+    unlockedItems: [], rupees: 0, hearts: 3, maxHearts: 3,
+    location: "Link's House", world: "light",
+    activeSideQuest: null, sideQuestProgress: {}, completedSideQuests: [],
+    defeatedBosses: [], battleLog: [], settings: {fontSize:"small",readingBackground:"parchment",lineSpacing:"normal"},
+    eventLog: [], createdAt: new Date().toISOString()
+  };
+}
+export function validateState(value) {
+  if (!value || typeof value !== "object" || value.schemaVersion !== 1) return createInitialState();
+  const base = createInitialState();
+  const safe = {...base,...value};
+  safe.sectionIndex = Math.max(0,Math.min(70,Math.floor(Number(safe.sectionIndex)||0)));
+  safe.sectionProgress = Math.max(0,Math.floor(Number(safe.sectionProgress)||0));
+  safe.totalSteps = Math.max(0,Math.min(360000,Math.floor(Number(safe.totalSteps)||0)));
+  for (const key of ["unlockedItems","completedSections","completedSideQuests","defeatedBosses","battleLog","eventLog","completedDayHistory"]) {
+    if (!Array.isArray(safe[key])) safe[key]=[];
+  }
+  for (const key of ["dailyStepsByDate","choicesBySection","sideQuestProgress","settings"]) {
+    if (!safe[key] || typeof safe[key] !== "object" || Array.isArray(safe[key])) safe[key]={};
+  }
+  safe.rupees=Math.max(0,Math.floor(Number(safe.rupees)||0));
+  safe.hearts=Math.max(0,Math.floor(Number(safe.hearts)||0));
+  safe.maxHearts=Math.max(3,Math.floor(Number(safe.maxHearts)||3));
+  return safe;
+}
+export function loadState(storage = globalThis.localStorage) {
+  try { return validateState(JSON.parse(storage?.getItem(SAVE_KEY)||"null")); }
+  catch { return createInitialState(); }
+}
+export function saveState(state, storage = globalThis.localStorage) {
+  try { storage?.setItem(SAVE_KEY,JSON.stringify(state)); return true; }
+  catch { return false; }
+}
+export function logEvent(state, type, detail = {}) {
+  return {...state,eventLog:[...state.eventLog,{id:crypto.randomUUID?.()||String(Date.now()),at:new Date().toISOString(),type,detail}].slice(-500)};
+}
