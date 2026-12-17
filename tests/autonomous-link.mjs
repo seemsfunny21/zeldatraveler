@@ -214,7 +214,9 @@ try{
  fs.writeFileSync(summaryPath,JSON.stringify(summary,null,2));
  write('run-end',summary);
  console.log(JSON.stringify(summary,null,2));
- assert.equal(outcome,'PASS','Autonomous Link did not reach campaign completion; see diagnostic artifacts.');
+ assert.equal(outcome,'PASS','Autonomous Link did not reach campaign completion and all visible side quests; see diagnostic artifacts.');
+ assert.equal(summary.completed,true,'Campaign completion flag was not persisted.');
+ assert.equal(summary.allDaysGoalPlus2000,true,'At least one synthetic day did not equal the adaptive goal plus exactly 2,000 steps.');
 } catch(error){
  write('fatal',{error:String(error.stack||error)});
  const summary={runId,outcome:'ERROR',reason:String(error.message||error),pageErrors,consoleErrors,failedRequests,log:logPath};
