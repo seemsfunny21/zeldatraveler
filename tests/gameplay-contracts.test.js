@@ -538,7 +538,13 @@ test('the Old Man side quest grants Magic Mirror and unlocks the Dark World with
   assert.match(inventory,/Πριν ανοίξει ο Σκοτεινός Κόσμος/);
 });
 
-test('Dark World entry requires the Old Man event, while the final tower still waits until day 30', () => {
+test('active checklist side quest keeps its category expanded after mission rerender',()=>{
+ const inventory=read('js/inventory/quests-inventory.js');
+ assert.match(inventory,/items\.some\(item=>activeSideQuestType===\"checklist\"&&activeSideQuestId===item\.id\)\?' open':''/);
+ assert.match(inventory,/renderSideQuestAction\(\"checklist\",item,complete/);
+});
+
+test('Dark World entry requires the Old Man event, and campaign chapters have no calendar-day gate', () => {
   const source=read('js/core/game-state.js'),start=source.indexOf('function isZeldaChapterUnlocked('),open=source.indexOf('{',start);
   assert.notEqual(start,-1);
   let depth=0,end=-1;
@@ -547,16 +553,14 @@ test('Dark World entry requires the Old Man event, while the final tower still w
     QUESTS:Array.from({length:14},(_,i)=>({chapter:i+1,unlock_events:i===6?['old_man_route_completed']:[]})),
     completedChapters:new Set(Array.from({length:13},(_,i)=>i+1)),
     completedStoryEvents:new Set(),
-    getCampaignDayNumber:()=>29,
+    getCampaignDayNumber:()=>0,
     hasZeldaStoryEvent:id=>ctx.completedStoryEvents.has(id)
   });
   vm.runInContext(source.slice(start,end)+';globalThis.canUnlock=isZeldaChapterUnlocked;',ctx);
   assert.equal(ctx.canUnlock(6),false,'Dark World must stay locked without the Magic Mirror side quest');
   ctx.completedStoryEvents.add('old_man_route_completed');
   assert.equal(ctx.canUnlock(6),true,'Old Man side quest unlocks Dark World entry');
-  assert.equal(ctx.canUnlock(13),false,'Ganon Tower remains locked before day 30');
-  ctx.getCampaignDayNumber=()=>30;
-  assert.equal(ctx.canUnlock(13),true,'Ganon Tower unlocks on day 30 after the prior chapters');
+  assert.equal(ctx.canUnlock(13),true,'Ganon Tower unlocks after prior chapters regardless of elapsed days');
 });
 
 
