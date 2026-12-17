@@ -56,3 +56,13 @@
 | BUG-39 / PR #266 | Remembered Zelda player session σε Activity APK, recovery σε transient cloud errors, manual login → Χρονικό, saved-name autocomplete, safe reset rollback και logout Bearer parser | `1cceaaad560c355e255716e3f18c9ed6e1bdb09a` | Account-specific tests, Settings regression, browser smoke και battle persistence PASS. Ένα προϋπάρχον world-travel test παραμένει FAIL και στο base main. Pages deployment [49900311157](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49900311157) PASS. Supabase `zelda-account` v10 ACTIVE. Activity native implementation merged separately in [activity PR #13](https://github.com/seemsfunny21/activity/pull/13); signed Activity APK v1.7 (versionCode 17) published successfully in [run 49900620645](https://github.com/seemsfunny21/applications/actions/runs/49900620645), [download](https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk). Real-device verification remains pending. |
 
 Τα PR #251, #254, #255 και #257 έκλεισαν ως superseded από νεότερα branches. Δεν είναι ενεργές εκκρεμότητες. Το PR #262 είναι η τρέχουσα ενιαία εργασία για το mobile input blocker και δεν καταχωρίζεται ως merged πριν περάσει CI.
+
+
+## Νεότερα επιβεβαιωμένα merges — 17/12/2026
+
+| Αναφορά | Θέμα | Merge commit | Επαλήθευση |
+|---|---|---|---|
+| BUG-40 / PR #267 | Atomic validation πόρων μάχης, σωστό story-choice aria state, ανθεκτικό travel persistence test, syntax checks για πέντε JS αρχεία | `6033d18d2985fa6b13e1288cafbbfe0be6d06ae0` | Run [49975640083](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49975640083): 332/332 tests, Settings 21/21, browser smoke και pending battle persistence PASS |
+| BUG-41 / PR #268 | Canonical Turtle Rock map destination alias και σωστό Dark World shop destination | `a8d1a10cea578d53fb7e409f97cd98b756a27516` | PR run [49979674497](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979674497): 335/335 tests, browser smoke και pending battle persistence PASS. Main validation [49979681050](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979681050) και Pages deployment [49979679076](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979679076) PASS |
+
+**Δεν προστίθεται το PR #265 στη λίστα merged:** παραμένει open και 32 commits πίσω από main. Η στοχευμένη δοκιμή του πέρασε, αλλά η επιπλέον dialog fallback αλλαγή δεν έχει ενσωματωθεί ούτε επαληθευτεί σε Android.
