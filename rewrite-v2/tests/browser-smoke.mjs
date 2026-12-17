@@ -39,8 +39,8 @@ try{
  await next.click();
  assert.match(await page.locator("#view").innerText(),/Ενότητα 1\.2/);
  const keys=await page.evaluate(()=>Object.keys(localStorage));
- assert.ok(keys.includes("zeldaTravelerRewriteV2"));
- assert.ok(!keys.some(k=>k.startsWith("zeldaTraveler")&&k!=="zeldaTravelerRewriteV2"),"V2 must not touch legacy save keys");
+ assert.ok(keys.includes("zeldaTravelerRewriteV2:guest"));
+ assert.ok(!keys.some(k=>k.startsWith("zeldaTraveler")&&!k.startsWith("zeldaTravelerRewriteV2:")),"V2 must not touch legacy save keys");
  assert.deepEqual(pageErrors,[]);
  await context.close();
 }finally{
