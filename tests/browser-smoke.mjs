@@ -60,6 +60,50 @@ async function dismissFirstVisitGuide(page){
  }
 }
 
+async function verifyDailyRewardModalStartup(browser){
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ try{
+  await mockPlayerCloud(page);
+  await page.addInitScript(()=>localStorage.setItem('zeldaTravelerRewardNoticesV1',JSON.stringify(['QA reward notice'])));
+  await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.(),{timeout:15000});
+  await page.waitForFunction(()=>!document.body.classList.contains('zt-loading')&&
+   document.getElementById('ztSettingsAccountDialog')?.open===false&&
+   localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
+  await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:20000});
+  await page.locator('#ztBootScreen').waitFor({state:'hidden',timeout:30000});
+  const welcome=page.locator('#welcomeOverlay');
+  if(await welcome.isVisible().catch(()=>false)){
+   await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>document.getElementById('welcomeOverlay')?.hidden===true,{timeout:5000});
+  }
+  const guide=page.locator('.zt-first-visit-close').first();
+  await guide.waitFor({state:'visible',timeout:5000});
+  const initial=await page.evaluate(()=>{
+   const d=document.getElementById('dailyRewardDialog'),r=d?.getBoundingClientRect();
+   return{open:!!d?.open,width:r?.width||0,height:r?.height||0,
+    openDialogs:[...document.querySelectorAll('dialog[open]')].map(node=>({id:node.id,width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}))};
+  });
+  assert.ok(initial.open===false||(initial.width>0&&initial.height>0),
+   'an open reward modal must have a real hit-testable box, never an invisible top-layer backdrop');
+  if(initial.open)await page.locator('#dailyRewardCloseBtn').click();
+  await guide.click();
+  await page.waitForFunction(()=>{
+   const d=document.getElementById('dailyRewardDialog'),r=d?.getBoundingClientRect();
+   return !!d?.open&&!!r&&r.width>0&&r.height>0;
+  },{timeout:5000}).catch(()=>{});
+  const after=await page.evaluate(()=>{
+   const d=document.getElementById('dailyRewardDialog'),r=d?.getBoundingClientRect();
+   return{open:!!d?.open,width:r?.width||0,height:r?.height||0};
+  });
+  assert.ok(!after.open||(after.width>0&&after.height>0),
+   'reward notices must never leave a zero-sized native modal blocking taps');
+  if(after.open)await page.locator('#dailyRewardCloseBtn').click();
+  await page.waitForFunction(()=>document.getElementById('dailyRewardDialog')?.open===false,{timeout:5000});
+  console.log('Daily reward modal startup test: no invisible top-layer dialog blocks first-visit taps.');
+ }finally{await page.close().catch(()=>{});}
+}
+
 async function verifySideQuestLifecycle(browser){
  const page=await browser.newPage({viewport:{width:390,height:844}});
  try{
@@ -243,6 +287,7 @@ try {
   assert.equal(await lockedPage.locator('#ztSettingsAccountDialog').evaluate(node => node.parentElement?.id === 'tab-settings'), true, 'the account dialog is mounted in Settings');
   await lockedPage.close();
 
+  await verifyDailyRewardModalStartup(browser);
   await verifySideQuestLifecycle(browser);
 
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
