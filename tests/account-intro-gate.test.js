@@ -6,33 +6,33 @@ test('signed-out player is routed to Settings only after the intro finishes', ()
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const intro = fs.readFileSync('js/core/activity-steps.js', 'utf8');
   const navigation = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
-  assert.match(intro, /window\.__ztLogoIntroDone = new Promise/);
-  assert.match(account, /const introDone=window\.__ztLogoIntroDone/);
-  assert.match(account, /Promise\.resolve\(introDone\)\.then\(\(\)=>\{/);
-  assert.match(account, /window\.__ztNavigationReady!==true/);
-  assert.match(account, /addEventListener\("ztNavigationReady"/);
-  assert.match(navigation, /window\.__ztNavigationReady=true/);
-  assert.match(navigation, /dispatchEvent\(new Event\("ztNavigationReady"\)\)/);
-  assert.match(account, /document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
-  assert.doesNotMatch(account, /dialog\.showModal\(\)/);
-  assert.match(account, /function hideZeldaAuthGate\(\)\{\s*zeldaAuthGateRequested=false;/);
+  assert.match(intro, /window\\.__ztLogoIntroDone = new Promise/);
+  assert.match(account, /const introDone=window\\.__ztLogoIntroDone/);
+  assert.match(account, /Promise\\.resolve\\(introDone\\)\\.then\\(\\(\\)=>\\{/);
+  assert.match(account, /window\\.__ztNavigationReady!==true/);
+  assert.match(account, /addEventListener\\("ztNavigationReady"/);
+  assert.match(navigation, /window\\.__ztNavigationReady=true/);
+  assert.match(navigation, /dispatchEvent\\(new Event\\("ztNavigationReady"\\)\\)/);
+  assert.match(account, /document\\.querySelector\\('\.nav-btn\\[data-tab="settings"\\]'\\)\\?\\.click\\(\\)/);
+  assert.doesNotMatch(account, /dialog\\.showModal\\(\\)/);
+  assert.match(account, /function hideZeldaAuthGate\\(\\)\\{\\s*zeldaAuthGateRequested=false;/);
 });
 
 test('authenticated player lands in Chronicle after cloud state is loaded', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
-  assert.match(account, /await initializeZeldaCloudState\(true\);\s*window\.hideZeldaAuthGate\?\.\(\);\s*\/\/ Authenticated players start directly in the Chronicle after the intro\.\s*document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
+  assert.match(account, /await initializeZeldaCloudState\\(true\\);\\s*window\\.hideZeldaAuthGate\\?\\.\\(\\);\\s*\\/\\/ Authenticated players start directly in the Chronicle after the intro\\.\\s*document\\.querySelector\\('\.nav-btn\\[data-tab="chronicle"\\]'\\)\\?\\.click\\(\\)/);
 });
 
 test('cloud restore failure after valid player authentication does not show the signed-out account form', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   assert.match(account, /let zeldaPlayerValidatedThisLoad=false/);
   const gate = account.slice(account.indexOf('function presentZeldaAuthGate'), account.indexOf('function showZeldaAuthGate'));
-  assert.match(gate, /if\(zeldaPlayerValidatedThisLoad\)\{[\s\S]*?form\.hidden=true[\s\S]*?active\.hidden=false/);
+  assert.match(gate, /if\\(zeldaPlayerValidatedThisLoad\\)\\{[\\s\\S]*?form\\.hidden=true[\\s\\S]*?active\\.hidden=false/);
   const startup = account.slice(account.indexOf('async function initializeZeldaPlayer'), account.indexOf('updateZeldaCredentialField();'));
-  assert.match(startup, /validatedPlayer=data\.player;\s*zeldaPlayerValidatedThisLoad=true;\s*renderZeldaAccount/);
+  assert.match(startup, /validatedPlayer=data\\.player;\\s*zeldaPlayerValidatedThisLoad=true;\\s*renderZeldaAccount/);
   assert.match(startup, /Ο λογαριασμός επιβεβαιώθηκε, αλλά δεν ολοκληρώθηκε η φόρτωση της προόδου cloud/);
   const submit = account.slice(account.indexOf('async function zeldaAccountSubmit'), account.indexOf('window.zeldaAccountSubmit'));
-  assert.match(submit, /zeldaPlayerValidatedThisLoad=true;[\s\S]*?renderZeldaAccount\(data\.player\)/);
+  assert.match(submit, /zeldaPlayerValidatedThisLoad=true;[\\s\\S]*?renderZeldaAccount\\(data\\.player\\)/);
 });
 
 test('signed-out player sees the account tile and cannot start guest gameplay', () => {
@@ -48,10 +48,10 @@ test('guest welcome overlay has an explicit touch-friendly continue action', () 
   const html = fs.readFileSync('index.html', 'utf8');
   const startup = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
   const welcome = html.slice(html.indexOf('id="welcomeOverlay"'), html.indexOf('<!-- PINNED BOTTOM NAVIGATION -->'));
-  assert.doesNotMatch(welcome, /<img\b|welcome-start-art|images\/start\.jpg/, 'the obsolete first-visit artwork is removed');
+  assert.doesNotMatch(welcome, /<img\\b|welcome-start-art|images\\/start\\.jpg/, 'the obsolete first-visit artwork is removed');
   const guides = fs.readFileSync('js/interface/style-preview.js', 'utf8');
   for (const tab of ['chronicle', 'map', 'items', 'missions', 'settings']) {
-    assert.match(guides, new RegExp(tab + ':\\s*\\{'));
+    assert.match(guides, new RegExp(tab + ':\\\\s*\\\\{'));
   }
   assert.match(guides, /zt-first-visit-overlay/);
   assert.match(guides, /ΜΙΑ ΜΙΚΡΗ ΞΕΝΑΓΗΣΗ/);
@@ -72,58 +72,55 @@ test('login and remember-device dialogs provide every required account-dialog co
   assert.ok(dialogs.indexOf('document.getElementById("ztSettingsAccountDialog")?.close()') < dialogs.indexOf('login.hidden=false'));
   assert.ok(dialogs.includes('window.askZeldaRememberDevice=function()'));
 });
-
 test('manual login preserves the authenticated session on cloud outage and returns to Chronicle after success', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const submit = account.slice(account.indexOf('async function zeldaAccountSubmit'), account.indexOf('window.zeldaAccountSubmit'));
-  assert.match(submit, /renderZeldaAccount\(data\.player\);[\s\S]*?try\{\s*await initializeZeldaCloudState\(true\);/);
+  assert.match(submit, /renderZeldaAccount\\(data\\.player\\);[\\s\\S]*?try\\{\\s*await initializeZeldaCloudState\\(true\\);/);
   assert.match(submit, /Ο λογαριασμός συνδέθηκε, αλλά δεν φορτώθηκε ακόμη η πρόοδος cloud/);
-  assert.match(submit, /document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
-  assert.doesNotMatch(submit, /catch\(cloudError\)\{[^}]*renderZeldaAccount\(null\)/);
+  assert.match(submit, /document\\.querySelector\\('\.nav-btn\\[data-tab="chronicle"\\]'\\)\\?\\.click\\(\\)/);
+  assert.doesNotMatch(submit, /catch\\(cloudError\\)\\{[^}]*renderZeldaAccount\\(null\\)/);
 });
-
 test('temporary startup network failure does not erase the stored Zelda player token', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const init = account.slice(account.indexOf('async function initializeZeldaPlayer'), account.indexOf('updateZeldaCredentialField();'));
-  assert.match(init, /if\(error\.status===401\)\{\s*clearZeldaPlayerToken\(\)/);
-  assert.match(init, /A network\/cloud outage is not proof that the stored token is invalid/);
+  assert.match(init, /if\\(error\\.status===401\\)\\{\\s*clearZeldaPlayerToken\\(\\)/);
+  assert.match(init, /A network\\/cloud outage is not proof that the stored token is invalid/);
   assert.match(init, /Η σύνδεση παραμένει ενεργή/);
-  assert.doesNotMatch(init, /else\{\s*renderZeldaAccount\(null\)/);
+  assert.doesNotMatch(init, /else\\{\\s*renderZeldaAccount\\(null\\)/);
 });
-
 test('login name offers the remembered player-name list', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="zeldaLoginName"[^>]*list="zeldaSavedPlayers"/);
   assert.match(html, /id="zeldaSavedPlayers"/);
 });
-
 test('failed cloud reset restores the pre-reset game snapshot', () => {
   const state = fs.readFileSync('js/core/game-state.js', 'utf8');
   const reset = state.slice(state.indexOf('async function resetZeldaGameProgress'), state.indexOf('function scheduleZeldaCloudSave'));
-  assert.match(reset, /const preResetState = captureZeldaGameState\(false\)/);
-  assert.match(reset, /if \(error\.status !== 409\)\s*\{\s*writeZeldaGameState\(preResetState\)/);
-  assert.match(reset, /window\.ZeldaSideQuestReminders\?\.reset\?\.\(\);[\s\S]*?saveZeldaCloudStateNow\(\)/);
+  assert.match(reset, /const preResetState = captureZeldaGameState\\(false\\)/);
+  assert.match(reset, /if \\(error\\.status !== 409\\)\\s*\\{\\s*writeZeldaGameState\\(preResetState\\)/);
+  assert.match(reset, /window\\.ZeldaSideQuestReminders\\?\\.reset\\?\\.\\(\\);[\\s\\S]*?saveZeldaCloudStateNow\\(\\)/);
 });
-
 test('Activity pairing opens the APK with the registered Zelda deep-link host', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
-  assert.match(account, /seemsfunnyactivity:\/\/zelda-connect\?code=/);
+  assert.match(account, /seemsfunnyactivity:\\/\\/zelda-connect\\?code=/);
 });
-
 test('Activity WebView can restore and persist a remembered Zelda player session securely', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
-  assert.match(account, /bridge\.postMessage\("getSessionTokens"\)/);
+  assert.match(account, /bridge\\.postMessage\\("getSessionTokens"\\)/);
   assert.match(account, /zeldaNativePlayerToken/);
   assert.match(account, /persistZeldaPlayerTokenInNative/);
-  assert.match(account, /await setZeldaPlayerToken\(data\.playerToken,rememberDevice\)/);
+  assert.match(account, /await setZeldaPlayerToken\\(data\\.playerToken,rememberDevice\\)/);
   assert.match(account, /clearZeldaPlayerTokenInNative/);
   const tokenGetter = account.slice(account.indexOf('function getZeldaPlayerToken'), account.indexOf('function persistZeldaPlayerTokenInNative'));
-  assert.match(tokenGetter, /return zeldaNativePlayerToken\|\|localStorage/);
+  assert.match(tokenGetter, /return zeldaNativePlayerToken\\|\\|localStorage/);
 });
-
 test('failed Android secure token save clears stale native credentials and keeps the new local token', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
-  const save = account.slice(account.indexOf('async function setZeldaPlayerToken'), account.indexOf('function clearZeldaPlayerToken'));
+  const start = account.indexOf('async function setZeldaPlayerToken');
+  const end = account.indexOf('  function clearZeldaPlayerToken(){', start);
+  assert.notEqual(start, -1, 'setZeldaPlayerToken must exist');
+  assert.notEqual(end, -1, 'clearZeldaPlayerToken must exist after setZeldaPlayerToken');
+  const save = account.slice(start, end);
   assert.match(save, /setItem\(rememberDevice\?ZELDA_PLAYER_TOKEN_KEY:ZELDA_SESSION_TOKEN_KEY,token\)/);
   assert.match(save, /if\(saved\)zeldaNativePlayerToken=token;[\s\S]*?else\{[\s\S]*?clearZeldaPlayerTokenInNative\(\)/);
   assert.match(save, /new token remains available in localStorage as the fallback/);
