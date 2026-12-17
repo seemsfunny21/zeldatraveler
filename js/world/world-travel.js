@@ -119,6 +119,13 @@
   const pending=worldTravelState.pendingEncounter;
   selectedBattleItems.clear();
   (Array.isArray(pending?.selectedItems)?pending.selectedItems:[]).filter(item=>allowedBattleItems.includes(item)).forEach(item=>selectedBattleItems.add(item));
+  const staleSelections=[...selectedBattleItems].filter(item=>!encounterItemsAvailable([item]));
+  if(staleSelections.length){
+   staleSelections.forEach(item=>selectedBattleItems.delete(item));
+   if(pending)pending.selectedItems=[...selectedBattleItems];
+   if(el.travelEncounterResult)el.travelEncounterResult.textContent="Μη διαθέσιμες προμήθειες αφαιρέθηκαν από την επίθεση. Έλεγξε τον εξοπλισμό του Link πριν συνεχίσεις.";
+   persist();
+  }
   Object.entries(battleItemButtons).forEach(([action,id])=>{const button=el[id];if(button){const selected=selectedBattleItems.has(action);button.classList.toggle("is-selected",selected);button.setAttribute("aria-pressed",String(selected));}});
   const location=currentLocation();
   renderDestinationChoices(location,route,pending);
@@ -347,7 +354,8 @@
   if(!Array.isArray(usedItems))return false;
   const allowed=new Set(["fairy","boomerang","bomb","arrow","bee","goldenbee","magic"]);
   if(usedItems.some(item=>!allowed.has(item)))return false;
-  if(usedItems.includes("fairy")&&Number(battleState.fairies||0)<1)return false;
+  if(usedItems.includes("fairy")&&(Number(battleState.fairies||0)<1||Number(battleState.hearts||0)>=Number(battleState.maxHearts||battleState.hearts||0)))return false;
+  if(usedItems.includes("boomerang")&&!(unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang")))return false;
   if(usedItems.includes("bomb")&&Number(battleState.bombs||0)<1)return false;
   if(usedItems.includes("arrow")&&(Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow")))return false;
   if(usedItems.includes("bee")&&Number(battleState.bees||0)<1)return false;
