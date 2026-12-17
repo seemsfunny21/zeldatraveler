@@ -8,7 +8,8 @@ export function isDestinationUnlocked(state,config,destination,chapter=1){
  return chapter>=required||(required>1&&(state.completedChapters||[]).includes(required-1));
 }
 export function startTravelRoute(state,config,destination,chapter=1){
- if(state.travelRoute||state.pendingEncounter)throw new Error("Ολοκλήρωσε πρώτα την ενεργή διαδρομή ή αναμέτρηση.");\n if(state.recovery&&state.recovery.destination!==destination)throw new Error("Πρέπει πρώτα να επιστρέψεις στον προορισμό της αποτυχημένης διαδρομής.");
+ if(state.travelRoute||state.pendingEncounter)throw new Error("Ολοκλήρωσε πρώτα την ενεργή διαδρομή ή αναμέτρηση.");
+ if(state.recovery&&state.recovery.destination!==destination)throw new Error("Πρέπει πρώτα να επιστρέψεις στον προορισμό της αποτυχημένης διαδρομής.");
  if(!isDestinationUnlocked(state,config,destination,chapter))throw new Error("Η περιοχή δεν έχει ξεκλειδώσει ακόμη.");
  if(destination===state.location)throw new Error("Ο Link βρίσκεται ήδη σε αυτή την περιοχή.");
  const recovery=state.recovery?.destination===destination?state.recovery:null;
@@ -61,7 +62,9 @@ export function resolveTravelEncounter(state,action,config,{roll=Math.random()}=
  if(action==="goldenbee")state={...state,goldenBees:state.goldenBees-1};
  if(action==="magic")state={...state,magicPower:state.magicPower-(Number(combat.magic_cost)||20)};
  used.push(action);log(won?"win":"loss",used);
- if(won)const rewards=Array.isArray(config.reward_rupees)?config.reward_rupees:[Number(config.reward_rupees)||20];const reward=Number(rewards[Math.min(Math.max(0,Number(encounter.difficulty||1)-1),rewards.length-1)])||20;\n if(action==="fairy"){}\n return {...state,rupees:(state.rupees||0)+reward,pendingEncounter:null,encounterHistory:history};
+ if(won)const rewards=Array.isArray(config.reward_rupees)?config.reward_rupees:[Number(config.reward_rupees)||20];const reward=Number(rewards[Math.min(Math.max(0,Number(encounter.difficulty||1)-1),rewards.length-1)])||20;
+ if(action==="fairy"){}
+ return {...state,rupees:(state.rupees||0)+reward,pendingEncounter:null,encounterHistory:history};
  return {...state,location:"Link's House",isFreeRoam:true,pendingEncounter:null,travelRoute:null,recovery:{destination:encounter.destination,progress:0},lostDays:(state.lostDays||0)+1,encounterHistory:history};
 }
 export {DARK_LOCATIONS};
