@@ -11,10 +11,22 @@ function hasRequirement(state,id) {
  const names=ITEM_BY_BOSS_REQUIREMENT[id]||[];
  return names.some(name=>(state.unlockedItems||[]).includes(name));
 }
-export function bossSuccessChance({hearts=3,target=3,fairies=0,firstTwo=false,missingPenalty=0}={}) {
- if(firstTwo)return 85;
- const base=90;
- return Math.max(10,Math.min(95,base-Math.max(0,target-hearts)*3-Math.max(0,missingPenalty)+Math.max(0,fairies)*5));
+function equipmentBonus(state) {
+ let bonus=0;
+ if(state.unlockedItems.includes("Golden Sword"))bonus+=6;
+ else if(state.unlockedItems.includes("Tempered Sword"))bonus+=4;
+ else if(state.unlockedItems.includes("Master Sword"))bonus+=2;
+ if(state.unlockedItems.includes("Red Mail"))bonus+=4;
+ else if(state.unlockedItems.includes("Blue Mail"))bonus+=2;
+ if(state.unlockedItems.includes("Mirror Shield"))bonus+=2;
+ else if(state.unlockedItems.includes("Red Shield"))bonus+=1;
+ if(state.unlockedItems.includes("Magic Cape"))bonus+=2;
+ return bonus;
+}
+export function bossSuccessChance({hearts=3,target=3,fairies=0,firstTwo=false,missingPenalty=0,equipment=0}={}) {
+ const base=firstTwo?85:90;
+ const heartPenalty=firstTwo?0:Math.max(0,target-hearts)*3;
+ return Math.max(10,Math.min(95,Math.round(base-heartPenalty-Math.max(0,missingPenalty)+Math.max(0,fairies)*5+Math.max(0,equipment))));
 }
 export function resolveBossBattle(state,boss,{useFairy=false,requiredItems=[],roll=Math.random()}={}) {
  if(!boss?.id)throw new Error("Άγνωστος αρχηγός.");
@@ -24,13 +36,13 @@ export function resolveBossBattle(state,boss,{useFairy=false,requiredItems=[],ro
  const fairies=useFairy&&state.unlockedItems.includes("Fairy")?1:0;
  if(useFairy&&!fairies)throw new Error("Δεν υπάρχει διαθέσιμη Νεράιδα.");
  const missingPenalty=(boss.helpful_items||[]).filter(x=>!x.required&&!hasRequirement(state,x.id)).reduce((sum,x)=>sum+Math.max(0,Number(x.penalty)||0),0);
- const chance=bossSuccessChance({hearts:state.hearts,target:boss.heart_target||3,fairies,firstTwo:Number(boss.chapter)<=2,missingPenalty});
+ const chance=bossSuccessChance({hearts:state.hearts,target:boss.heart_target||3,fairies,firstTwo:(state.defeatedBosses||[]).length<2,missingPenalty,equipment:equipmentBonus(state)});
  const win=Math.max(0,Math.min(0.999999,Number(roll)||0))<chance/100;
  const events=win?[...(state.completedStoryEvents||[]),"boss_"+boss.id+"_defeated"]:state.completedStoryEvents||[];
  if(win&&boss.id==="agahnim_1")events.push("agahnim_first_defeated");
- const next={...state,hearts:win?state.hearts:Math.max(0,state.hearts-1),unlockedItems:useFairy?state.unlockedItems.filter(x=>x!=="Fairy"):state.unlockedItems,completedStoryEvents:[...new Set(events)]};
+ const next={...state,hearts:state.hearts,unlockedItems:useFairy?state.unlockedItems.filter(x=>x!=="Fairy"):state.unlockedItems,completedStoryEvents:[...new Set(events)]};
  next.battleLog=[...(state.battleLog||[]),{bossId:boss.id,win,chance,at:new Date().toISOString()}];
- if(win)next.defeatedBosses=[...new Set([...state.defeatedBosses,boss.id])];
- else if(next.hearts===0){next.hearts=3;next.location="Link's House";next.recovery={type:"death",fromBoss:boss.id,at:new Date().toISOString()};}
+ if(win){next.defeatedBosses=[...new Set([...(state.defeatedBosses||[]),boss.id])];next.recovery=null;next.retryFromHome=false;delete next.retryBossId;delete next.retryChapter;}
+ else {next.location="Link's House";next.sectionProgress=0;next.lostDays=(state.lostDays||0)+1;next.recovery={type:"death",fromBoss:boss.id,at:new Date().toISOString()};next.retryFromHome=true;next.retryBossId=boss.id;next.retryChapter=boss.chapter;}
  return next;
 }
