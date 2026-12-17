@@ -224,9 +224,10 @@ try{
   const current=()=>formatDate(new Date(base.getTime()+dayOffset*86400000));
   window.zeldaLocalDate=current;
   window.__linkQaAdvanceDay=()=>{dayOffset++;return current();};
-  return{startDate:current(),campaignStartDate:typeof campaignStartDate==='string'?campaignStartDate:localStorage.getItem('zeldaTravelerCampaignStartDate'),hasAdvanceHook:typeof window.__linkQaAdvanceDay==='function'};
+  return{startDate:current(),overriddenDate:window.zeldaLocalDate(),campaignStartDate:typeof campaignStartDate==='string'?campaignStartDate:localStorage.getItem('zeldaTravelerCampaignStartDate'),hasAdvanceHook:typeof window.__linkQaAdvanceDay==='function'};
  },qaCampaignStartDate);
  assert.equal(qaDateState.startDate,qaCampaignStartDate,'Synthetic date override must start on the QA campaign start date.');
+ assert.equal(qaDateState.overriddenDate,qaCampaignStartDate,'Production zeldaLocalDate() must use the synthetic QA date.');
  assert.equal(qaDateState.campaignStartDate,qaCampaignStartDate,'QA campaign start date must match synthetic step history.');
  assert.equal(qaDateState.hasAdvanceHook,true,'Synthetic day-advance hook must be available.');
  syntheticByDate.clear();syntheticAuditByDate.clear();
