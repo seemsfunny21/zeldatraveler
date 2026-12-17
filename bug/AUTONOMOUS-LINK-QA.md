@@ -142,3 +142,13 @@ Do not mark this task complete based on unit tests or the existing simulated pla
 1. Trace the exact `bossPopupFightBtn` listener, rotated dialog touch/pointer handling, and resulting battle modal/state transitions. Add a focused browser regression that verifies the visible «ΕΠΙΘΕΣΗ» action actually enters the battle and can finish it using visible controls.
 2. Trace the queued reward notice lifecycle from `queueRewardNotice()` through first-visit dismissal. Ensure the queued notice is retried after every blocking startup overlay closes, and add a regression for the exact sequence in `verifyDailyRewardModalStartup()`.
 3. Re-run the focused regressions, then the full CI workflow. Preserve this failure report and append the next run rather than replacing it.
+
+
+## Follow-up fixes committed — 2026-12-17
+
+The diagnostics above identified two concrete event-lifecycle gaps; fixes have been committed to the same PR branch:
+
+- `e439636` / `efc9bd7` / `e330cc6`: first-visit guide and welcome dismissal now dispatch explicit lifecycle events, and the daily reward queue retries when either startup overlay closes. This addresses the exact test sequence that previously left a queued notice unopened. Verification is pending in the next CI run.
+- `f514f38`: added a document-capture `touchend` fallback for the rotated boss popup's «ΕΠΙΘΕΣΗ» button, alongside the existing click and pointerup handlers. This is guarded by the same one-shot activation flag, so the touchend/pointerup/click sequence cannot trigger the action more than once. Verification is pending in the next CI run.
+- No campaign progress, reward values, account records, real step history, or production backend data were modified by these fixes.
+- Keep the 10-action no-progress guard. Do not remove it to make the autonomous runner appear to pass.
