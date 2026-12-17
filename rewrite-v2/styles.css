@@ -16,3 +16,12 @@ footer{text-align:center;color:#8f826b;font-size:10px;padding:18px 4px}#toast{po
 .story-text{font-family:"EB Garamond","Noto Serif",Georgia,serif}
 .style-01 .stat,.style-01 .quest-card,.style-01 .destination,.style-01 .item-card,.style-01 .notice{border-color:var(--style-01-border-soft);background:var(--style-01-background-deep);color:var(--style-01-text)}
 .style-01 .muted,.style-01 .quest-card small,.style-01 .item-card small{color:var(--style-01-muted-text)}
+
+.intro-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.84);backdrop-filter:blur(5px)}
+.intro-dialog{width:min(100%,440px);padding:26px;text-align:center;border:1px solid var(--style-01-border);border-radius:18px;background:var(--style-01-background)}
+.intro-dialog h2{font-size:clamp(1.35rem,5vw,1.8rem);margin:10px 0 14px}
+.intro-dialog p{font-size:1.08rem;line-height:1.6;margin:0 0 22px}
+.reader-preview{margin-top:18px;padding:18px;border:1px solid var(--style-01-border);border-radius:14px;min-height:110px}
+.panel label{display:block;margin:12px 0 6px;color:var(--style-01-muted-text);font-size:.9rem}
+.panel select,.panel input{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--style-01-border-soft);border-radius:10px;background:#1a1713;color:var(--style-01-text);font:inherit}
+.actions button.active{border-color:var(--gold);background:rgba(193,151,73,.22);color:#ffe2a0}
