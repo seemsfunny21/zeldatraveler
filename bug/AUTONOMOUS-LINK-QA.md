@@ -255,3 +255,12 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Inspection isolated a test-only defect in `tests/admin-demo.test.js`: the regular expressions for the open boss dialog selector were double-escaped (`\\\\[open\\\\]`), so they expected literal backslashes rather than the actual `[open]` selector in `tests/autonomous-link.mjs`. Reproduced locally: the old expression did not match the source; the correctly escaped expression does.
 - Corrected both pre-sync and post-sync boss selector assertions in commit `0b6a51aedf55af2cc04e72e513bcdc8cc0986490`. No production gameplay code or player data was changed by this correction.
 - Fresh CI is required to verify the corrected tests and continue the autonomous campaign run. Do not treat run 50030441283 as a pass; PR #280 remains open/unmerged pending all acceptance checks.
+
+
+## 2026-12-17 — daily reward dialog remained above first-visit guide after boss CTA
+
+- Run [50030441283](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50030441283) passed JavaScript/app validation, browser gameplay smoke and battle-persistence browser regression. The autonomous runner progressed through 163 actions and reached Chapter 1 / scene 5 with 96,550 / 360,000 campaign steps; all 11 synthetic days passed the adaptive goal + 2,000-step audit. No page errors or console errors occurred.
+- The artifact screenshot `00155-failed-dismiss-overlay.png` and JSONL sequences 149–157 show the runner correctly activated `#bossPopupFightBtn`, which closed the boss intro and opened Missions. A queued `dailyRewardDialog` then became the topmost native dialog while the first-visit guide remained underneath. The overlay helper incorrectly tried `.zt-first-visit-close` first; the reward dialog intercepted the click. This is a distinct, reproducible overlay-ordering defect after the boss CTA.
+- Fix in commit `7ac7395`: prioritize `#dailyRewardCloseBtn` / `#dailyRewardDismiss` before the first-visit guide in the overlay candidate order. Added a regression assertion in commit `83e4672` to prevent reversing that order.
+- The same run exposed a test-only double-escaping defect in the boss dialog selector assertions. Corrected in commit `0b6a51a`; both selector regexes now match the literal `[open]` selector.
+- No production player, account, step history or game progress was touched. Fresh CI must verify both fixes and the full autonomous campaign; PR #280 remains open/unmerged and nothing is deployed.
