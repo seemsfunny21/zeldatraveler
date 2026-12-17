@@ -6990,3 +6990,13 @@ body.zt-loading .zt-boot-screen{display:block!important}
     -webkit-overflow-scrolling:touch;
   }
 }
+
+/* Βίντεο αρχηγού πριν από τη μάχη: κάθετο fullscreen, μαύρο μέχρι να
+   παίξει πραγματικά (χωρίς εικονίδιο λάθος αρχείου στο Android WebView). */
+.boss-video-screen{position:fixed;inset:0;z-index:9999;background:#000}
+.boss-video-screen[hidden]{display:none!important}
+.boss-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#000;opacity:0}
+.boss-video-screen.boss-video-playing .boss-video{opacity:1}
+.boss-video-sound{display:none;position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:2;padding:10px 18px;border:1px solid rgba(226,185,91,.9);border-radius:999px;background:rgba(4,17,9,.72);color:#ffe9a8;font:700 15px 'EB Garamond',Georgia,serif;letter-spacing:.4px;cursor:pointer}
+.boss-video-screen.boss-video-muted .boss-video-sound{display:block}
+@media(prefers-reduced-motion:reduce){.boss-video{display:none!important}}

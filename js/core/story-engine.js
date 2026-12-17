@@ -534,6 +534,67 @@
     return chips;
   }
 
+
+  // Βίντεο αρχηγού (5-7s, κάθετο fullscreen, ήχος όπως στο λογότυπο):
+  // παίζει μία φορά πριν ανοίξει η κανονική κάρτα μάχης. Tap-skip,
+  // μαύρο cover, fallback χωρίς καθυστέρηση — ποτέ δεν μπλοκάρει μάχη/save.
+  const BOSS_VIDEO_FILES={
+    armos_knights:"armos-knights",
+    lanmolas:"lanmolas",
+    moldorm:"moldorm",
+    agahnim_1:"agahnim-1",
+    helmasaur_king:"helmasaur-king",
+    arrghus:"arrghus"
+  };
+  function playBossVideoThen(boss,done){
+    const slug=BOSS_VIDEO_FILES[boss&&boss.id];
+    const screen=document.getElementById("bossVideoScreen");
+    const video=document.getElementById("bossVideo");
+    const soundBtn=document.getElementById("bossVideoSound");
+    let finished=false;
+    const finish=()=>{if(finished)return;finished=true;
+      if(video){try{video.pause();}catch(e){} video.removeAttribute("src"); try{video.load();}catch(e){}}
+      if(screen){screen.hidden=true;screen.classList.remove("boss-video-playing","boss-video-muted");}
+      done();};
+    if(!slug||!screen||!video){finish();return;}
+    const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const saveData=!!(navigator.connection&&navigator.connection.saveData);
+    const canPlayMp4=!!(video.canPlayType&&video.canPlayType('video/mp4; codecs="avc1.640028"'));
+    if(reduced||saveData||!canPlayMp4){finish();return;}
+    screen.hidden=false;
+    screen.classList.remove("boss-video-playing","boss-video-muted");
+    screen.onclick=finish;
+    if(soundBtn){
+      soundBtn.onclick=(event)=>{event.stopPropagation();video.muted=false;video.volume=1;screen.classList.remove("boss-video-muted");};
+    }
+    video.onplaying=()=>screen.classList.add("boss-video-playing");
+    video.onended=finish;
+    video.onerror=finish;
+    window.setTimeout(finish,9000);
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261217-boss-videos-6',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261217-boss-videos-6'];
+    Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
+      if(!res.ok)throw new Error("boss video "+res.status);return res.text();
+    }))).then(texts=>{
+      if(finished)return;
+      const binary=atob(texts.join("").replace(/\s+/g,""));
+      const bytes=new Uint8Array(binary.length);
+      for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+      video.src=URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
+      const tryPlay=(withSound)=>{
+        if(finished)return;
+        video.muted=!withSound;
+        if(withSound)video.volume=1;
+        let played;try{played=video.play();}catch(e){played=null;}
+        if(played&&played.then){
+          played.then(()=>{if(!withSound&&!finished)screen.classList.add("boss-video-muted");})
+            .catch(()=>{if(withSound&&!finished){tryPlay(false);return;}finish();});
+        }else if(!withSound){screen.classList.add("boss-video-muted");}
+      };
+      tryPlay(true);
+    }).catch(finish);
+  }
+
   function renderBossPanel(){
     const panel=document.getElementById("bossPanel");
     if(!QUESTS.length || !BATTLE_DATA.bosses.length){panel.hidden=true;return;}
@@ -633,7 +694,7 @@
       document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Επίθεση τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
       if(popup.dataset.shownFor!==boss.id&&!popup.open){
         popup.dataset.shownFor=boss.id;
-        try{popup.showModal();}catch(e){}
+        playBossVideoThen(boss,()=>{try{if(!popup.open)popup.showModal();}catch(e){}});
       }
     }
     document.getElementById("bossFairyMinus").disabled=true;
