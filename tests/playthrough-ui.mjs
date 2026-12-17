@@ -79,6 +79,8 @@ try {
       const reminder = page.locator('#sideQuestReminderLater');
       const rewardClose = page.locator('#dailyRewardCloseBtn');
       if (await rewardClose.isVisible().catch(() => false)) { await rewardClose.click(); await page.waitForTimeout(60); continue; }
+      const videoScreen = page.locator('#bossVideoScreen:not([hidden])');
+      if (await videoScreen.isVisible().catch(() => false)) { await videoScreen.click({ position: { x: 195, y: 400 } }).catch(() => {}); await page.waitForTimeout(300); continue; }
       const closedPopup = await page.evaluate(() => { let c=false; for (const id of ['bossEncounterPopup','travelEncounterCard']) { const d=document.getElementById(id); if (d && d.open) { d.close(); if(id==='travelEncounterCard'){d.dataset.dismissed='1';d.hidden=true;} c=true; } } return c; }).catch(() => false);
       if (closedPopup) { await page.waitForTimeout(60); continue; }
       if (await reminder.isVisible().catch(() => false)) { await reminder.click(); await page.waitForTimeout(60); continue; }
