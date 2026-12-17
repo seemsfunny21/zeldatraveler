@@ -518,7 +518,7 @@ try{
  const page=await context.newPage();pageRef=page;await instrument(page);
  await page.goto('http://127.0.0.1:'+port+'/?autonomousQA=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:30000});
- await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')===LINK_PLAYER_ID,{timeout:30000});
+ await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='3aaf79d3-8097-48a9-9a6b-0785855ca696',{timeout:30000});
  await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:30000});
  await page.locator('#ztBootScreen').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
  // Verify first-load pointer taps before virtual time is installed.
@@ -579,7 +579,7 @@ try{
    write('reload-checkpoint-before',checkpoint);
    await page.reload({waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:30000});
-   await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')===LINK_PLAYER_ID,{timeout:30000});
+   await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='3aaf79d3-8097-48a9-9a6b-0785855ca696',{timeout:30000});
    await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:30000});
    const restored=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
    const matched=checkpoint.chapter===restored.chapter&&checkpoint.scene===restored.scene&&checkpoint.quest===restored.quest&&checkpoint.completed===restored.completed;
