@@ -4,6 +4,7 @@ import {adaptiveDailyTarget,targetFromMultiplier,campaignProgress,activeWalkingD
 import {resolveBossBattle} from "./domain/combat.js";
 import {readActivityBridge} from "./services/activity-adapter.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "./domain/sidequests.js";
+import {canPurchase,purchaseWare} from "./domain/shop.js";
 
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let data=null,state=loadState(),toastTimer;
@@ -48,7 +49,9 @@ function renderChronicle(){
 function renderMap(){
  const dark=currentChapter()>=7,src=dark?"../images/darkmap_hd.svg":"../assets/maps/zelda_map_hd.svg";
  const nodes=data.map.nodes||data.map.locations||[];
- return `<section class="panel"><div class="eyebrow">ΕΞΕΡΕΥΝΗΣΗ</div><h1>Χάρτης της Hyrule</h1><p class="muted">Τρέχουσα τοποθεσία: <strong>${esc(state.location)}</strong> · ${dark?"Σκοτεινός Κόσμος":"Φωτεινός Κόσμος"}</p><img class="map-img" src="${src}" alt="Χάρτης ${dark?"Σκοτεινού":"Φωτεινού"} Κόσμου"><div class="notice">Οι θέσεις και οι διαδρομές θα ενεργοποιούνται μόνο από επαληθευμένα δεδομένα. Η επιλογή τοποθεσίας εδώ είναι προεπισκόπηση και δεν πιστώνει αυτόματα πρόοδο ή βήματα.</div><div class="destination-grid">${nodes.map(n=>`<button class="destination ${state.location===n.name?"current":""}" data-location="${esc(n.name)}"><strong>${esc(n.name)}</strong><small>${esc(n.label||n.kind||n.world||"Περιοχή")}</small></button>`).join("")||'<div class="empty">Δεν βρέθηκαν προορισμοί.</div>'}</div></section>`;
+ const shop=data.shops.shops.find(x=>(x.locations||[]).includes(state.location));
+ const shopPanel=shop?`<section class="panel"><div class="eyebrow">ΚΑΤΑΣΤΗΜΑ · ${esc(shop.name)}</div><h2>Προμήθειες</h2><p class="muted">Πορτοφόλι: ${fmt(state.rupees)} Rupees · Οι αγορές ελέγχουν κόστος και προαπαιτούμενα.</p><div class="quest-grid">${(shop.wares||[]).map(ware=>{const check=canPurchase(state,ware);return `<article class="quest-card"><strong>${esc(ware.name)}</strong><small>${fmt(ware.price)} Rupees</small><p>${esc(ware.description||"")}</p><small>${esc(check.reason||"Διαθέσιμο")}</small><button class="secondary" data-buy-ware="${esc(ware.id)}" ${check.ok?"":"disabled"}>Αγορά</button></article>`;}).join("")}</div></section>`:"";
+ return `<section class="panel"><div class="eyebrow">ΕΞΕΡΕΥΝΗΣΗ</div><h1>Χάρτης της Hyrule</h1><p class="muted">Τρέχουσα τοποθεσία: <strong>${esc(state.location)}</strong> · ${dark?"Σκοτεινός Κόσμος":"Φωτεινός Κόσμος"}</p><img class="map-img" src="${src}" alt="Χάρτης ${dark?"Σκοτεινού":"Φωτεινού"} Κόσμου"><div class="notice">Οι θέσεις και οι διαδρομές θα ενεργοποιούνται μόνο από επαληθευμένα δεδομένα. Η επιλογή τοποθεσίας εδώ είναι προεπισκόπηση και δεν πιστώνει αυτόματα πρόοδο ή βήματα.</div><div class="destination-grid">${nodes.map(n=>`<button class="destination ${state.location===n.name?"current":""}" data-location="${esc(n.name)}"><strong>${esc(n.name)}</strong><small>${esc(n.label||n.kind||n.world||"Περιοχή")}</small></button>`).join("")||'<div class="empty">Δεν βρέθηκαν προορισμοί.</div>'}</div></section>${shopPanel}`;
 }
 function renderItems(){
  const all=Object.entries(data.items);
@@ -82,6 +85,7 @@ function bindView(){
  });
  document.querySelectorAll("[data-tab-jump]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tabJump)));
  document.querySelectorAll("[data-location]").forEach(b=>b.addEventListener("click",()=>{commit(logEvent({...state,location:b.dataset.location},"map-preview",{location:b.dataset.location}));notify("Προεπισκόπηση: "+b.dataset.location);}));
+ document.querySelectorAll("[data-buy-ware]").forEach(b=>b.addEventListener("click",()=>{const shop=data.shops.shops.find(x=>(x.locations||[]).includes(state.location));const ware=shop?.wares?.find(x=>x.id===b.dataset.buyWare);if(!ware)return;try{commit(logEvent(purchaseWare(state,ware),"shop-purchase",{shop:shop.id,ware:ware.id}));notify("Η αγορά ολοκληρώθηκε.");}catch(e){notify(e.message);}}));
  $("[data-add-test-steps]")?.addEventListener("click",()=>{
   const n=Number($("#test-steps").value),date=$("#test-date").value;try{const previous=state.dailyStepsByDate[date]||0;let next=addDailySteps(state,date,n);next.sectionProgress+=n;const goal=adaptiveDailyTarget(dailyHistory());const bonus=Math.max(0,Math.min(2000,previous+n-goal))-Math.max(0,Math.min(2000,previous-goal));next=addSideQuestBonus(next,bonus);next=logEvent(next,"test-steps-added",{date,steps:n,optionalBonusSteps:bonus});commit(next);notify("Προστέθηκαν "+fmt(n)+" δοκιμαστικά βήματα.");}catch(e){notify(e.message);}
  });
