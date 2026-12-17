@@ -1,8 +1,8 @@
 # Zelda Traveler — Ενιαίο αρχείο προόδου και κανόνες αποφυγής επαναλαμβανόμενων διορθώσεων
 
-**Τελευταία ενημέρωση:** 16/12/2026  
+**Τελευταία ενημέρωση:** 17/12/2026  
 **Κλάδος αναφοράς:** `main`  
-**Τρέχον code head:** `a6f18cf559838a12731942df719d972a23deb354`  
+**Τελευταίο code merge:** `c5a71995b872a27f72cadc9ff70df8e274b34261` (PR #275; documentation follow-ups may advance main without changing application code)  
 **Σκοπός:** Μία πηγή αλήθειας για διορθώσεις, merges, tests, deployments και ανοικτά θέματα. Πριν από κάθε νέα εργασία ελέγχεται πρώτα αυτό το αρχείο και το αντίστοιχο BUG-ID.
 
 ## 1. Αμετάβλητοι κανόνες εργασίας
@@ -170,3 +170,40 @@
 - Main validation [49979396891](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979396891): SUCCESS.
 - GitHub Pages deployment [49979394897](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979394897): SUCCESS.
 - BUG-41 is now **FIXED / MERGED / DEPLOYED**. PR-level CI was 335/335 unit/regression, Settings 21/21, browser gameplay smoke PASS, battle persistence browser regression PASS.
+
+
+## 8. Current status — 17/12/2026
+
+### Verified merges
+
+| BUG / PR | Scope | Merge commit | Verification |
+|---|---|---|---|
+| BUG-40 / #267 | Atomic battle resource validation, story-choice aria state, travel persistence and JS syntax checks | `6033d18d2985fa6b13e1288cafbbfe0be6d06ae0` | [49975640083](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49975640083) PASS: 332/332 tests, Settings 21/21, browser smoke and battle persistence. |
+| BUG-41 / #268 | Turtle Rock destination alias and Dark World shop | `a8d1a10cea578d53fb7e409f97cd98b756a27516` | [49979674497](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979674497) PASS: 335/335 tests, browser smoke and battle persistence. |
+| BUG-42 / #270 | Stale Android native token fallback after secure save failure | `51f37d29d2a9a652ecda67a0b4cb74ecc9e253aa` | [49993506423](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49993506423) PASS; main validation [49993949361](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49993949361) and Pages [49993947766](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49993947766) PASS. Keystore failure still needs real-device verification. |
+| Link Activity / #271 | Apply fetched Activity rows/daily goals after authoritative cloud restore; queue overlapping refreshes | `8937de60d09f990f48c9005134cc136f0c0fae1c` | PR [49991033544](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49991033544) PASS; subsequent main validation/Pages [49996361996](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361996) / [49996361251](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361251) PASS. Real Activity APK/device verification pending. |
+| BUG-28 / #272 | Pending battle dialog retry/fallback when another native modal is open | `caaa112f4bdea16446ae34fd21529f9a673ed5f8` | PR [49994596561](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49994596561) PASS; main validation/Pages [49996361996](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361996) / [49996361251](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361251) PASS. Real Android modal verification pending. |
+| BUG-43 / #274 | Browser diagnostics for intermittent route activity-row smoke failure | `7f15bbc16eac72764dcf82b5d79cd534dca016e6` | [49996131625](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996131625) PASS. Original failure not reproduced on subsequent main validation; closed as CI flake, no gameplay code changed. |
+| Side quest cancel/resume / #275 | Safe cancel and return to Chronicle; preserve progress/travel and resume; prevent duplicate reward | `c5a71995b872a27f72cadc9ff70df8e274b34261` | [49997737504](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49997737504) PASS: syntax, Settings, unit/regression, browser gameplay smoke and battle persistence. Full campaign tests skipped. Main validation [49998056183](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998056183) and Pages [49998058178](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998058178) pending at last check. |
+
+### Closed / superseded PRs
+
+- PR #265 closed as superseded by fresh-main PR #272. Do not merge its stale branch.
+- PR #273 closed as superseded by fresh-main PR #275. Do not merge its stale branch.
+- PR #269 is a stale documentation-only branch; the current-main register is being updated directly.
+
+### Still OPEN — do not mark complete
+
+1. **Map artwork audit:** reconcile unpinned locations and map coordinates against the canonical artwork. No guessed coordinates.
+2. **83 optional checklist routes:** verify each route's canonical start/destination and coordinate data; preserve original quest identities and progress.
+3. **Broader side-quest end-to-end coverage:** PR #275 validates one checklist side quest through preview, start, partial progress, cancel, resume, completion, duplicate-start rejection and reload/reward persistence. Remaining mission/event/checklist variants still need focused coverage.
+4. **Real-device verification:** Activity APK account persistence, step synchronization and native dialog behavior on Android. CI browser tests are not a substitute.
+
+### Rules retained
+
+- One root cause → one canonical BUG-ID; update it instead of creating duplicates.
+- No merge/deploy claims without exact successful run evidence.
+- Full campaign playthroughs remain deferred until focused issues close.
+- Never clear tokens, cookies, site data, localStorage, account state or player progress as a workaround.
+- No fabricated Activity rows, route coordinates, rewards or completed quests.
+
