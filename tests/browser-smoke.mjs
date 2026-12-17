@@ -69,6 +69,7 @@ async function verifySideQuestLifecycle(browser){
   await page.waitForFunction(()=>!document.body.classList.contains('zt-loading')&&
    document.getElementById('ztSettingsAccountDialog')?.open===false&&
    localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
+  await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:20000});
   await page.locator('#ztBootScreen').waitFor({state:'hidden',timeout:30000});
   const welcome=page.locator('#welcomeOverlay');
   if(await welcome.isVisible().catch(()=>false)){
@@ -184,6 +185,7 @@ async function verifySideQuestLifecycle(browser){
   await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&
    document.getElementById('ztSettingsAccountDialog')?.open===false&&
    localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
+  await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:20000});
   const restored=await page.evaluate(()=>({
    bottles:battleState.bottles,
    completed:completedOptionalSteps.has('bottle_01'),
@@ -263,6 +265,7 @@ try {
 
   await page.waitForFunction(() => !document.body.classList.contains('zt-loading'), { timeout: 15000 });
   await page.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false && localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'test-player', { timeout: 15000 });
+  await page.waitForFunction(() => window.ZeldaAccountSyncState?.isCloudStateReady?.() === true, { timeout: 20000 });
   assert.equal(await page.locator('#tab-settings #ztSettingsAccountDialog').count(), 1, 'after login the account dialog returns to Settings');
   const welcomeChoice = page.locator('#welcomeDontShowAgain');
   if (await welcomeChoice.isVisible()) await welcomeChoice.check();
@@ -556,6 +559,7 @@ try {
   await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
   // isReady covers config loading; also wait until the runtime state has
   // actually hydrated the persisted route before injecting synthetic activity.
+  await page.waitForFunction(() => window.ZeldaAccountSyncState?.isCloudStateReady?.() === true, { timeout: 20000 });
   await page.waitForFunction(() => {
     const stored = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
     const runtime = window.ZeldaWorldTravel?.getState?.();
