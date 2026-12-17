@@ -98,7 +98,7 @@ function bindView(){
   if((s.bossIds||[]).some(id=>!state.defeatedBosses.includes(id))){notify("Πρέπει πρώτα να νικήσεις όλους τους αρχηγούς του κεφαλαίου.");return;}
   if(s.chapter===14&&!canEnterFinalChapter(state.dailyStepsByDate,state.campaignStartDate)){notify("Χρειάζονται 30 ενεργές ημέρες.");return;}
   const completed=[...new Set([...state.completedSections,s.id])];
-  const nextIndex=state.sectionIndex+1,nextSection=data.story.sections[nextIndex]||null;let next=grantStoryRewards(state,s);next={...next,completedSections:completed,sectionIndex:nextIndex,sectionProgress:Math.max(0,state.sectionProgress-target()),sectionStepMultiplier:null,location:storyLocation(nextSection),world:nextSection?.chapter>=7?"dark":next.world,previewLocation:null};if(!nextSection||nextSection.chapter!==s.chapter)next=completeStoryChapter(next,data.quests.main_quests[s.chapter-1]);
+  const nextIndex=state.sectionIndex+1,nextSection=data.story.sections[nextIndex]||null;let next=grantStoryRewards(state,s);next={...next,completedSections:completed,sectionIndex:nextIndex,sectionProgress:Math.max(0,state.sectionProgress-target()),sectionStepMultiplier:null,location:storyLocation(nextSection),world:nextSection?.chapter>=7?"dark":next.world,previewLocation:null};if(!nextSection||nextSection.chapter!==s.chapter){try{next=completeStoryChapter(next,data.quests.main_quests[s.chapter-1]);}catch(error){notify(error.message);return;}}
   next=logEvent(next,"section-completed",{section:s.id});
   commit(next);notify("Η ενότητα "+s.id+" ολοκληρώθηκε.");
  });
