@@ -25,19 +25,24 @@ async function syncActivitySteps(){
   const response=await fetchPlayerSteps(),rows=Array.isArray(response.days)?response.days:[];
   const before=state.dailyStepsByDate,result=applyActivityDailyRows(state,rows);
   if(result.appliedSteps>0){
-   let next={...result.state,sectionProgress:state.sectionProgress+result.appliedSteps};
-   let bonus=0;
+   let next=result.state,sideQuestBonus=0,travelSteps=0,rewardNotices=[];
    for(const date of Object.keys(result.appliedByDate)){
     const oldDaily=before[date]||0,newDaily=next.dailyStepsByDate[date]||0;
     const history=Object.entries(next.dailyStepsByDate).filter(([d])=>d<date&&d>=next.campaignStartDate).map(([,v])=>v);
     const goal=adaptiveDailyTarget(history);
-    bonus+=Math.max(0,Math.min(2000,newDaily-goal))-Math.max(0,Math.min(2000,oldDaily-goal));
+    next=updateDailyBonusRecord(next,date,goal);
+    const rewardResult=applyDailyBonusRewards(next,date);next=rewardResult.state;rewardNotices.push(...rewardResult.notices);
+    const percent=next.dailyAdventureByDate[date]?.bonusPercent||0;
+    const rawBonus=Math.max(0,Math.min(2000,newDaily-goal))-Math.max(0,Math.min(2000,oldDaily-goal));
+    sideQuestBonus+=Math.floor(rawBonus*(1+percent/100));
+    const accepted=result.appliedByDate[date]||0;travelSteps+=accepted+Math.floor(accepted*percent/100);
    }
-   next=addSideQuestBonus(next,bonus);
-   next=addTravelSteps(next,result.appliedSteps,data.travel);
-   next=logEvent(next,"activity-sync",{rows:rows.length,steps:result.appliedSteps,optionalBonusSteps:bonus});
+   next.sectionProgress=state.sectionProgress+result.appliedSteps;
+   next=addSideQuestBonus(next,sideQuestBonus);
+   next=addTravelSteps(next,travelSteps,data.travel);
+   next=logEvent(next,"activity-sync",{rows:rows.length,steps:result.appliedSteps,optionalBonusSteps:sideQuestBonus,travelExplorationSteps:travelSteps});
    commit(next);
-   activityStatus="Συγχρονίστηκαν "+fmt(result.appliedSteps)+" νέα βήματα από το Activity.";
+   activityStatus="Συγχρονίστηκαν "+fmt(result.appliedSteps)+" νέα βήματα από το Activity."+ (rewardNotices.length?" "+rewardNotices.join(" "):"");
   }else activityStatus="Τα βήματα είναι ήδη συγχρονισμένα.";
   return true;
  }catch(error){activityStatus=error.message||"Αποτυχία συγχρονισμού βημάτων.";return false;}
