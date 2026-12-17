@@ -158,6 +158,22 @@
   function migrateZeldaChapterProgress(state){
     if(!state||typeof state!=="object")return state;
     const version=Number(state.schemaVersion)||0;
+    // Schema-12 rescue: a save that already owns the Magic Mirror AND has
+    // already passed Agahnim/chapter 6 must have done the Old Man route
+    // before its unlock event existed. Without this, chapter 7 can never
+    // unlock, because the side quest refuses to start while the Mirror is
+    // owned (requires_missing_items). Possession alone never infers it.
+    if(version>=12){
+      const events=new Set(Array.isArray(state.completedStoryEvents)?state.completedStoryEvents:[]);
+      const ownsMirror=(Array.isArray(state.unlockedItems)?state.unlockedItems:[])
+        .some(item=>String(item||"").toLowerCase().replace(/[^a-z0-9]/g,"")==="magicmirror");
+      const pastAgahnim=(Array.isArray(state.completedChapters)?state.completedChapters:[]).map(Number).includes(6)
+        ||(Array.isArray(state.battleState?.defeatedBosses)?state.battleState.defeatedBosses:[]).map(String).includes("agahnim_1")
+        ||(Array.isArray(state.completedMissionSteps)?state.completedMissionSteps:[]).map(String).includes("book_ch06_sec_05");
+      if(ownsMirror&&pastAgahnim&&!events.has("old_man_route_completed")){
+        return {...state,completedStoryEvents:[...events,"old_man_route_completed"]};
+      }
+    }
     if(version>=12)return state;
     const next={...state};
     if(version<8){
@@ -230,6 +246,14 @@
     }
     // Quest-completion events require completion evidence, never item ownership alone.
     if(completedOptional.has("quest_old_man_route")||completedScenes.has("story_sidequest_4_1_2"))events.add("old_man_route_completed");
+    // Legacy rescue, not possession inference: a save that already owns the
+    // Magic Mirror AND has already passed Agahnim/chapter 6 must have done
+    // the Old Man route before the event existed. Without this, chapter 7
+    // can never unlock, because the side quest refuses to start while the
+    // Mirror is owned (requires_missing_items).
+    const defeatedBossIds=new Set(Array.isArray(next.battleState?.defeatedBosses)?next.battleState.defeatedBosses.map(String):[]);
+    const completedChapterNumbers=new Set((Array.isArray(next.completedChapters)?next.completedChapters:[]).map(Number));
+    if(unlockedKeys.has("magicmirror")&&(completedChapterNumbers.has(6)||defeatedBossIds.has("agahnim_1")||completedScenes.has("book_ch06_sec_05")))events.add("old_man_route_completed");
     if(completedOptional.has("item_shovel")||completedScenes.has("story_sidequest_5_1_2"))events.add("flute_boy_shovel_given");
     if(completedOptional.has("quest_flute_boy")||completedScenes.has("story_sidequest_5_1_2"))events.add("flute_boy_event_completed");
     const completedChapters=new Set(Array.isArray(next.completedChapters)?next.completedChapters.map(Number):[]);
@@ -1018,16 +1042,36 @@
     const hasNext=nextIndex<QUESTS.length;
     const nextUnlocked=hasNext&&isZeldaChapterUnlocked(nextIndex);
     const showNext=isEnd&&complete&&hasNext&&nextUnlocked;
-    const showFinalWait=isEnd&&complete&&chapter===12&&hasNext&&!nextUnlocked&&getCampaignDayNumber()<30;
-    gate.hidden=!showNext&&!showFinalWait;
+    // A completed chapter whose next chapter waits on a side-quest unlock
+    // event must say so: hiding the gate left players stuck with no
+    // continue button and no explanation (chapter 7 / Old Man report).
+    const missingUnlockEvents=hasNext&&!nextUnlocked
+      ?(Array.isArray(QUESTS[nextIndex]?.unlock_events)?QUESTS[nextIndex].unlock_events:[]).filter(eventId=>!hasZeldaStoryEvent(eventId))
+      :[];
+    const showBlocked=isEnd&&complete&&hasNext&&!nextUnlocked&&missingUnlockEvents.length>0;
+    const showFinalWait=isEnd&&complete&&chapter===12&&hasNext&&!nextUnlocked&&!showBlocked&&getCampaignDayNumber()<30;
+    gate.hidden=!showNext&&!showFinalWait&&!showBlocked;
     if(gate.hidden)return;
+    const unlockGuidance={
+      old_man_route_completed:"Πριν ανοίξει ο Σκοτεινός Κόσμος, ολοκλήρωσε την αποστολή του Γέροντα στο Death Mountain και απόκτησε το Magic Mirror.",
+      zora_flippers_obtained:"Πριν συνεχίσεις, απόκτησε τα Zora's Flippers από τον King Zora στο Zora's Domain.",
+      ether_medallion_obtained:"Πριν συνεχίσεις, απόκτησε το Ether Medallion στο Death Mountain με το Book of Mudora και το Master Sword.",
+      quake_medallion_obtained:"Πριν συνεχίσεις, απόκτησε το Quake Medallion στον Σκοτεινό Κόσμο.",
+      ice_rod_obtained:"Πριν συνεχίσεις, απόκτησε το Ice Rod στη σπηλιά ανατολικά της Λίμνης Χαϊρούλ."
+    };
     document.getElementById("chapterAccessTitle").textContent=showFinalWait?"Η ΠΥΛΗ ΤΟΥ GANON ΠΕΡΙΜΕΝΕΙ":"ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΚΕΦΑΛΑΙΟ "+String(chapter).padStart(2,"0");
     document.getElementById("chapterAccessText").textContent=showFinalWait
       ?"Η τελική περιπέτεια θα ανοίξει όταν συμπληρωθούν 30 ενεργές ημέρες με τουλάχιστον 2.000 βήματα. Έχεις "+getCampaignDayNumber()+" / 30 ημέρες."
-      :"Η αποστολή ολοκληρώθηκε. Μπορείς να συνεχίσεις στο επόμενο κεφάλαιο όποτε είσαι έτοιμος.";
+      :showBlocked
+        ?missingUnlockEvents.map(eventId=>unlockGuidance[eventId]||"Ολοκλήρωσε πρώτα την απαιτούμενη προαιρετική αποστολή.").join(" ")+" Θα τη βρεις στις Αποστολές, στις προαιρετικές αποστολές. Μετά θα ανοίξει το Κεφάλαιο "+String(Number(QUESTS[nextIndex]?.chapter)||chapter+1).padStart(2,"0")+"."
+        :"Η αποστολή ολοκληρώθηκε. Μπορείς να συνεχίσεις στο επόμενο κεφάλαιο όποτε είσαι έτοιμος.";
     document.getElementById("chapterAccessGuestActions").hidden=true;
-    document.getElementById("chapterAccessMemberActions").hidden=!showNext;
-    if(showNext)document.getElementById("chapterGateContinueBtn").textContent="ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ "+String(Number(QUESTS[nextIndex]?.chapter)||chapter+1).padStart(2,"0");
+    document.getElementById("chapterAccessMemberActions").hidden=!showNext&&!showBlocked;
+    const continueBtn=document.getElementById("chapterGateContinueBtn");
+    if(continueBtn){
+      continueBtn.dataset.gateMode=showBlocked?"missions":"next";
+      continueBtn.textContent=showBlocked?"ΑΝΟΙΞΕ ΤΙΣ ΑΠΟΣΤΟΛΕΣ":"ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ "+String(Number(QUESTS[nextIndex]?.chapter)||chapter+1).padStart(2,"0");
+    }
   }
   function openZeldaAccountSettings(mode) {
     const settingsButton = document.querySelector('.nav-btn[data-tab="settings"]');

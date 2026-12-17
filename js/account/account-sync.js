@@ -596,7 +596,16 @@
   document.getElementById("chapterGateRegisterBtn").addEventListener("click",()=>openZeldaAccountSettings("register"));
   document.getElementById("chapterGateLoginBtn").addEventListener("click",()=>openZeldaAccountSettings("login"));
   document.getElementById("chapterGateReplayBtn").addEventListener("click",()=>replayZeldaFirstChapter());
-  document.getElementById("chapterGateContinueBtn").addEventListener("click",()=>goToZeldaQuest(activeQuestIndex + 1));
+  document.getElementById("chapterGateContinueBtn").addEventListener("click",(event)=>{
+    // Blocked-next gate: send the player to the side quests that unlock
+    // the next chapter instead of a silent failed chapter jump.
+    if(event.currentTarget.dataset.gateMode==="missions"){
+      document.querySelector('.nav-btn[data-tab="missions"]')?.click();
+      document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
+      return;
+    }
+    goToZeldaQuest(activeQuestIndex + 1);
+  });
   document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>window.openZeldaRegisterWizard?.());
   document.getElementById("zeldaRestoreConflictBtn").addEventListener("click",()=>window.restoreZeldaConflictSnapshot?.());
   document.getElementById("zeldaResetProgressBtn").addEventListener("click",()=>resetZeldaGameProgress());
