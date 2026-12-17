@@ -1,0 +1,24 @@
+name: Zelda Traveler V2 validation
+on:
+  push:
+    branches: [rewrite-v2]
+    paths:
+      - "rewrite-v2/**"
+      - "data/runtime/**"
+      - "images/items/manifest.json"
+  pull_request:
+    paths:
+      - "rewrite-v2/**"
+      - "data/runtime/**"
+      - "images/items/manifest.json"
+jobs:
+  v2-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run V2 domain and content tests
+        working-directory: rewrite-v2
+        run: node --test tests/*.test.js
