@@ -238,7 +238,7 @@ try{
  await inspect(page,'initial');
  for(let i=0;i<maxActions;i++){
   if(i>0){const nextDate=await page.evaluate(()=>window.__linkQaAdvanceDay());write('virtual-day-advanced',{date:nextDate,actionIndex:i+1});}
-  const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null}));
+  const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null,sceneSteps:typeof storySceneSteps==='number'?storySceneSteps:null,sideQuestProgress:worldTravelState?.npcSideQuest?.progress??null}));
   if(before.completed){
    if(before.tab!=='missions'){
     const missions=page.locator('.nav-btn[data-tab="missions"]');
@@ -288,7 +288,7 @@ try{
    if(!matched){outcome='BLOCKED';reason='cloud-reload-resume-state-mismatch';await snap(page,'reload-resume-mismatch');break;}
   }
   if(!acted){reason='no-legal-visible-action';write('stalled',{before,after});await snap(page,'stalled');break;}
-  const fingerprint=JSON.stringify({chapter:after.chapter,scene:after.scene,quest:after.quest,completed:after.completed,todaySteps:after.todaySteps,campaignSteps:after.campaignSteps,travelProgress:after.travelProgress});
+  const fingerprint=JSON.stringify({chapter:after.chapter,scene:after.scene,quest:after.quest,completed:after.completed,sceneSteps:after.sceneSteps,travelProgress:after.travelProgress,sideQuestProgress:after.sideQuestProgress});
   const nonProgressUiActions=new Set(['dismiss-overlay','initial-welcome-dismiss','initial-daily-reward-dismiss','initial-first-visit-dismiss','post-campaign-open-missions','post-campaign-expand-sidequests','select-travel-battle-item']);
   if(!nonProgressUiActions.has(lastActionKind)){
    if(fingerprint===lastFingerprint)unchangedGameActions++;else unchangedGameActions=0;
