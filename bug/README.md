@@ -66,3 +66,16 @@
 ## Κεντρικό αρχείο προόδου και αποφυγής επαναλήψεων
 
 - [PROGRESS_AND_NO_REPEAT.md](./PROGRESS_AND_NO_REPEAT.md) — ενιαία εικόνα επιβεβαιωμένων merges, ενεργών PR, γνωστών εκκρεμοτήτων, κανόνων διπλοεγγραφών και υποχρεωτικών αποδεικτικών για να κλείνει ένα bug. **Πριν από κάθε νέα διόρθωση, ελέγχεται πρώτα αυτό το αρχείο.**
+
+
+## Συνέχεια ελέγχου — 17/12/2026, 07:01 EET
+
+- **Επιβεβαιωμένο main head:** 59116ffa027f3ab1dc6085d5436bd0b0323c1377 (commit: close BUG-41 after successful main validation and Pages deployment).
+- **Main validation:** run [49979681050](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979681050) — completed / success.
+- **GitHub Pages:** run [49979679076](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979679076) — completed / success.
+- **BUG-40 / PR #267:** merged at 6033d18d2985fa6b13e1288cafbbfe0be6d06ae0; battle resource validation, story-choice aria state, travel persistence test and five missing syntax checks are on main.
+- **BUG-41 / PR #268:** merged at a8d1a10cea578d53fb7e409f97cd98b756a27516; Turtle Rock destination alias and Dark World shop binding are on main.
+- **PR #265 / BUG-28:** still OPEN, head b7947a03cdab55f72f8bc9e511b7d98152ade518; targeted validation run [49892047351](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49892047351) succeeded, including pending battle persistence. Branch is 8 commits ahead and 32 behind current main. Do NOT merge as-is: its cache version is 20261216-battle-modal-recovery, while main uses 20261217-map-destination-alias1. Main already contains the core fix moving #travelEncounterCard to document.body and current pending-battle regression passes. PR #265 adds a separate defer/retry path when another native dialog is open and a showModal() fallback; these extra changes are not in main and still require a fresh main-based targeted regression and real Android verification before any merge decision.
+- **No data safety changes:** no cookies, site data, localStorage, account sessions, tokens or player progress were cleared or reset.
+- **Still OPEN:** canonical artwork/map-coordinate audit for remaining unpinned locations; 83 optional route coordinate checks; end-to-end optional Side Quest start/cancel/reload/completion/reward tests. Full campaign playthroughs remain deferred until focused issues close.
+- **Next exact task:** finish a fresh-main review of BUG-28's additional dialog fallback (do not merge stale PR #265), then continue the map artwork/coordinate audit and Side Quest browser scenarios.
