@@ -534,6 +534,15 @@
     return chips;
   }
 
+  function closeBossEncounterPopup(){
+    const popup=document.getElementById("bossEncounterPopup");
+    if(popup?.open){
+      try{popup.close();}catch(_){popup.removeAttribute("open");}
+    }
+    const fightButton=document.getElementById("bossPopupFightBtn");
+    if(fightButton)fightButton.dataset.touchHandled="0";
+  }
+
   function renderBossPanel(){
     const panel=document.getElementById("bossPanel");
     if(!QUESTS.length || !BATTLE_DATA.bosses.length){panel.hidden=true;return;}
@@ -544,6 +553,8 @@
     const defeatedBossIds=battleState.defeatedBosses||[];
     const boss=encounterIds.map(id=>(BATTLE_DATA.bosses||[]).find(b=>b.id===id)).find(b=>b&&!defeatedBossIds.includes(b.id)) || (!encounterIds.length?bossForChapter(quest.chapter):null);
     if(!boss){
+      // A stale intro dialog must never remain above the completed boss panel.
+      closeBossEncounterPopup();
       activeBoss=null;
       panel.hidden=false;
       const art=document.getElementById("bossArt");
@@ -702,6 +713,9 @@
       renderBossPanel();
       return;
     }
+    // The popup is only the pre-fight confirmation; once the real fight
+    // starts, close it before resolving either victory or defeat.
+    closeBossEncounterPopup();
     const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
     const chance=calculateBossProbability(foughtBoss,useFairy);
     if(useFairy){
