@@ -1,6 +1,6 @@
 import {loadGameData} from "./data/loaders.js";
 import {loadState,saveState,logEvent,createInitialState} from "./domain/state.js";
-import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps} from "./domain/progression.js";
+import {adaptiveDailyTarget,targetFromMultiplier,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps} from "./domain/progression.js";
 import {resolveBossBattle} from "./domain/combat.js";
 import {readActivityBridge} from "./services/activity-adapter.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "./domain/sidequests.js";
@@ -14,7 +14,7 @@ function notify(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show
 function currentSection(){return data.story.sections[state.sectionIndex]||null;}
 function currentChapter(){return currentSection()?.chapter||14;}
 function dailyHistory(){return Object.entries(state.dailyStepsByDate).filter(([date])=>date<today()).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v).slice(-7);}
-function target(){return sectionTarget(dailyHistory());}
+function target(){if(!Number.isFinite(state.sectionStepMultiplier)){state={...state,sectionStepMultiplier:adaptiveDailyTarget(dailyHistory())/5000};saveState(state);}return targetFromMultiplier(state.sectionStepMultiplier);}
 function refreshHeader(){
  const p=campaignProgress(state.totalSteps),days=activeWalkingDays(state.dailyStepsByDate);
  $("#campaign-total").textContent=fmt(p.total)+" / 360.000";
@@ -76,7 +76,7 @@ function bindView(){
   if(state.sectionProgress<target()||(s.choices.length&&!state.choicesBySection[s.id]))return;
   if(s.chapter===14&&!canEnterFinalChapter(state.dailyStepsByDate)){notify("Χρειάζονται 30 ενεργές ημέρες.");return;}
   const completed=[...new Set([...state.completedSections,s.id])];
-  let next={...state,completedSections:completed,sectionIndex:state.sectionIndex+1,sectionProgress:Math.max(0,state.sectionProgress-target())};
+  let next={...state,completedSections:completed,sectionIndex:state.sectionIndex+1,sectionProgress:Math.max(0,state.sectionProgress-target()),sectionStepMultiplier:null};
   next=logEvent(next,"section-completed",{section:s.id});
   commit(next);notify("Η ενότητα "+s.id+" ολοκληρώθηκε.");
  });
