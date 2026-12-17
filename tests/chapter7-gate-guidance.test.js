@@ -70,3 +70,9 @@ test('chapter gate explains a missing unlock requirement instead of disappearing
   const account = read('js/account/account-sync.js');
   assert.match(account, /chapterGateContinueBtn[\s\S]{0,400}data-tab="missions"|chapterGateContinueBtn[\s\S]{0,400}missions/);
 });
+
+test('chapter gate buttons respect hidden state and touch size', () => {
+  const css = read('css/theme/style-01-system.css');
+  assert.match(css, /\.chapter-access-actions\[hidden\],#chapterAccessMemberActions\[hidden\]\{display:none!important\}/);
+  assert.match(css, /#chapterGateContinueBtn\{width:100%;min-height:48px/);
+});
