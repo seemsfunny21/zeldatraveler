@@ -130,6 +130,19 @@ async function chooseNextAction(page){
  if(!await closeNonGameplayOverlays(page))return false;
  const syncFn=await page.evaluate(()=>typeof window.__linkQaSyncSteps==='function');
  if(syncFn){try{await page.evaluate(()=>window.__linkQaSyncSteps());write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});await page.waitForTimeout(300);}catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});}}
+ const travelContinue=page.locator('#travelEncounterContinueBtn');
+ if(await travelContinue.isVisible().catch(()=>false))return click(page,travelContinue,'continue-after-travel-encounter');
+ const travelFight=page.locator('#travelFightBtn');
+ if(await travelFight.isVisible().catch(()=>false)){
+  const bestTravelItems=['#travelGoldenBeeBtn','#travelMagicBtn','#travelBombBtn','#travelArrowBtn','#travelBoomerangBtn'];
+  for(const selector of bestTravelItems){
+   const item=page.locator(selector);
+   if(await item.isVisible().catch(()=>false)&&await item.isEnabled().catch(()=>false)&&await item.getAttribute('aria-pressed')!=='true')return click(page,item,'select-travel-battle-item');
+  }
+  return click(page,travelFight,'fight-travel-encounter');
+ }
+ const bossPopupFight=page.locator('#bossPopupFightBtn');
+ if(await bossPopupFight.isVisible().catch(()=>false))return click(page,bossPopupFight,'open-boss-fight-from-popup');
  const pending=page.locator('#storyChoiceConfirmYes');
  if(await pending.isVisible().catch(()=>false))return click(page,pending,'confirm-story-choice');
  const choice=page.locator('#storyChoicesPanel .story-choice-btn:not(:disabled)').first();
