@@ -2,7 +2,7 @@ export function grantStoryRewards(state,section) {
  let next={...state,unlockedItems:[...state.unlockedItems],completedStoryEvents:[...state.completedStoryEvents]};
  for(const reward of section.rewards||[]){
   const value=String(reward||"").trim();
-  const money=value.match(/^Rupees\\s+(\\d+)$/i);
+  const money=value.match(/^Rupees\s+(\d+)$/i);
   if(money){next.rupees+=Number(money[1]);continue;}
   if(value==="Heart Container"){next.maxHearts+=1;next.hearts=Math.min(next.maxHearts,next.hearts+1);continue;}
   if(value==="Zelda rescued"){next.completedStoryEvents=[...new Set([...next.completedStoryEvents,"zelda_rescued","zelda_delivered_to_sanctuary"])];continue;}
