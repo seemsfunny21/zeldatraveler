@@ -105,3 +105,12 @@ Do not mark this task complete based on unit tests or the existing simulated pla
 - Review of the initial DOM flow found a second concrete blocker: the runner treated `#welcomeDontShowAgain` (a checkbox) as a dismiss action. Clicking it only toggles the checkbox; it does not close the welcome overlay, so the overlay intercepted all gameplay and navigation taps.
 - Corrected the runner to activate the actual `#welcomeContinueBtn` button. The normal first-visit guide is then dismissed through its own `.zt-first-visit-close` control.
 - The synthetic campaign-start-date alignment remains required so that intercepted historical step rows are accepted by the normal step allocator after the welcome overlay is dismissed.
+
+
+## Confirmed tap blocker — zero-box native reward modal — 2026-12-17
+
+- The mobile runner's open-dialog audit confirmed `dailyRewardDialog` was `open`, `display:block`, `visibility:visible`, but had a **0×0 bounding box**. Its native modal backdrop remained in the top layer and intercepted every pointer/touch action; `document.elementsFromPoint` returned only `HTML` despite normal `pointer-events:auto` styles and no inert ancestors.
+- This is the actual blocker behind the first-visit guide and navigation taps. It is not a missing button selector and not a CSS pointer-events rule.
+- Fixed `js/features/daily-bonus.js`: reward notices now wait until the app shell and first-load overlays are ready; an already-open zero-box reward dialog is closed; a newly opened dialog is immediately checked and closed if it has no box; closing the welcome/first-visit overlay retries the queued notice.
+- Added a browser regression for queued reward notices during startup and explicit runner failure diagnostics for any zero-sized open native dialog.
+- The next CI run must verify the guide receives a real tap, the reward dialog opens only with a non-zero box, and the full campaign can continue.
