@@ -9,7 +9,7 @@ test('restored battle selections are validated as a complete set before resource
   assert.ok(match, 'the pure battle resource validator must exist');
 
   const battleState = {
-    fairies: 1, bombs: 0, arrows: 2, bees: 1, goldenBees: 1, magicPower: 4
+    fairies: 1, hearts: 2, maxHearts: 3, bombs: 0, arrows: 2, bees: 1, goldenBees: 1, magicPower: 4
   };
   const before = { ...battleState };
   const context = {
@@ -24,6 +24,14 @@ test('restored battle selections are validated as a complete set before resource
   assert.equal(context.validateItems(['fairy', 'arrow', 'bee']), true);
   assert.equal(context.validateItems(['magic', 'goldenbee']), true);
   assert.equal(context.validateItems(['arrow']), true);
+  assert.equal(context.validateItems(['boomerang']), false,
+    'an unowned Boomerang must not grant an attack bonus');
+  context.unlockedItemNames.add('Boomerang');
+  assert.equal(context.validateItems(['boomerang']), true);
+  battleState.hearts = battleState.maxHearts;
+  assert.equal(context.validateItems(['fairy']), false,
+    'a Fairy cannot be selected when Link already has full hearts');
+  battleState.hearts = 2;
   assert.equal(context.validateItems(['unknown-item']), false);
   assert.equal(context.validateItems('fairy'), false);
   assert.deepEqual(battleState, before,
