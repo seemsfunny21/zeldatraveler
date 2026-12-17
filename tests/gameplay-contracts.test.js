@@ -2287,3 +2287,17 @@ test('verified Activity polling automatically applies daily steps and campaign g
   assert.match(processor, /window\.ZeldaWorldTravel|renderCampaignProgress\(latestZeldaActivityRows\)/);
   assert.match(processor, /zeldaStoryAdvancedByDate\[date\]!==true/);
 });
+
+test('Link auto-progress selects only the preselected main route and preserves player choices', () => {
+  const account = read('js/account/account-sync.js');
+  const helper = account.slice(account.indexOf('function selectLinkDefaultStoryRoute'), account.indexOf('function applyPendingZeldaActivitySteps'));
+  assert.match(helper, /activeZeldaPlayerId!==LINK_AUTO_PROGRESS_PLAYER_ID/);
+  assert.match(helper, /if\(String\(storyChoiceSelections\[scene.id\]\|\|""\)\)return false/);
+  assert.match(helper, /choices\.find\(item=>item&&item\.requires_side_quest!==true\)/);
+  assert.match(helper, /storyChoiceSelections\[scene.id\]=choiceId/);
+  assert.match(helper, /completedStoryEvents\.add\(eventId\)/);
+  assert.match(helper, /queueGameStateSave\(\)/);
+  assert.match(account, /if\(scene\)selectLinkDefaultStoryRoute\(scene\)/);
+  assert.match(account, /if\(zeldaActivitySyncBusy\)\{zeldaActivitySyncQueued=true;return;\}/);
+  assert.match(account, /if\(zeldaActivitySyncQueued\)\{/);
+});
