@@ -381,3 +381,12 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Fix in commit `e0fe309`: increase the bounded overlay sweep to 50 real UI acknowledgements, explicitly verify that the reward dialog is closed, and record a screenshot plus blocker if the queue remains visible or no close control is available. It no longer silently reports success with a modal still open.
 - Added a regression assertion in commit `495ced8` requiring the larger bounded sweep and explicit still-open reward handling.
 - QA harness only; no production game code, real player/account, Health Connect data, real step history, or real progress was changed. PR #280 remains open/unmerged and nothing is deployed. Fresh CI is required to verify the autonomous runner and all three full campaign routes.
+
+
+## CI run 50061851064 — locked side-quest category starvation
+
+- Head tested: `fc4cc45c9ce5602a44b89afb37d0015d1b194322`. Static validation and all unit/regression tests passed; the autonomous runner remained blocked at Chapter 1, scene 5, with no page or console errors.
+- Artifact review shows the reward queue now drains successfully. The remaining loop was in the runner's mission navigation: after completing the active Chapter 1 side quest, it repeatedly expanded checklist containers for future chapters and permanent upgrades. Those entries correctly remained locked by prerequisites; expanding them could not make them actionable. Repeated virtual-day advances then consumed the action budget while the Chronicle was not reopened.
+- Fix in commit `2120e54`: during the unfinished campaign, once there is no active or currently visible startable side quest, return immediately to the Chronicle. Keep the exhaustive category expansion and prerequisite audit in the post-campaign acceptance branch, where it belongs. This changes only the synthetic QA player's navigation policy; it does not relax game prerequisites or grant rewards.
+- Added regression assertion in commit `84df6ee` preventing pre-campaign expansion of locked future-chapter categories.
+- Next CI must confirm story progression resumes beyond Chapter 1 scene 5, and that all three choice routes and post-campaign side-quest audit pass. Do not mark accepted from static/unit tests alone.
