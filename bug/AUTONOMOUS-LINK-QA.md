@@ -193,3 +193,11 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Runs [50026667884](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50026667884) and [50026685347](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50026685347) were started before this harness correction; their failures are not accepted as verification of the final code.
 - Harness correction commits: `019ba71a699a855a4cb04ab99f98419dac8c37bf` and `a37f0c6be47e566f6fdb4ff32f9273592cc03d20`.
 - A fresh CI run on the latest head is required. Do not infer the modal or boss fixes pass until the browser and autonomous tests complete.
+
+
+## Production account log correlation — 2026-12-17
+
+- Read-only Supabase check confirms the real Link account is active. Its latest player session was created at 06:12 UTC and subsequent `zelda-account` POST requests around 08:55–08:58 UTC returned HTTP 200 (including the latest requests).
+- Four HTTP 401 responses occurred at 06:09–06:10 UTC, before the successful player session was created. These are consistent with the earlier unauthenticated/expired-token attempts; no later 401 was found in the inspected 24-hour window.
+- One HTTP 409 occurred on 2026-12-16 19:54 UTC. The Edge Function returns 409 when `expectedVersion` no longer matches the cloud game-state version (optimistic concurrency). It is not a server exception; the client should restore the authoritative snapshot rather than overwrite it. Keep this as a separate concurrency item for verification.
+- No Supabase function-runtime errors or Postgres ERROR entries were returned in the inspected window. The production account currently has no rows in `zelda_player_daily_steps` and no paired `zelda_activity_devices` row, so the current CI blocker is not being caused by real synced step rows. Do not insert synthetic data into the real account.
