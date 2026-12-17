@@ -26,13 +26,16 @@ try{
  assert.match(await page.locator("#view").innerText(),/ΕΝΟΤΗΤΑ 1\.1/i);
  for(const tab of ["map","items","missions","settings"]){
   await page.locator('[data-tab="'+tab+'"]').click();
+  if(await page.locator("[data-intro-close]").count())await page.locator("[data-intro-close]").click();
   await page.locator("#view .panel").first().waitFor();
   assert.ok((await page.locator("#view").innerText()).length>20,tab+" view should render");
  }
  await page.locator('[data-tab="settings"]').click();
+ if(await page.locator("[data-intro-close]").count())await page.locator("[data-intro-close]").click();
  await page.locator("#test-steps").fill("5000");
  await page.locator("[data-add-test-steps]").click();
  await page.locator('[data-tab="chronicle"]').click();
+ if(await page.locator("[data-intro-close]").count())await page.locator("[data-intro-close]").click();
  await page.locator('[data-choice="1"]').click();
  const next=page.locator("[data-complete-section]");
  assert.equal(await next.isEnabled(),true,"first section should unlock after required steps and choice");
