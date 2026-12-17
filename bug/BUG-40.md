@@ -119,3 +119,6 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 
 
 - **Second browser CI finding:** after the side-quest detail preview closed, the parent `mapTravelConfirmation` location explorer remained open and intercepted the Missions tab click. The fixture now explicitly cancels/closes the parent explorer after closing the detail panel, then verifies the dialog is closed before navigation. Test setup only; no gameplay state or player data changes.
+
+
+- **Third browser CI finding:** navigating from the Map to Missions displays the Missions first-visit guide, which intercepted the quest-start button. The isolated browser fixture now dismisses the Missions guide before clicking the start action. Test setup only; the user-facing first-visit guide remains unchanged.
