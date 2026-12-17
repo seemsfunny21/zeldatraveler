@@ -236,6 +236,11 @@ async function chooseNextAction(page){
  }
  const synced=await syncQaSteps(page);
  if(!synced)return false;
+ // A daily reward can be enqueued asynchronously by the production step allocator
+ // after the sync hook resolves. Drain that real UI queue before tapping the story;
+ // otherwise the native reward dialog intercepts the scene image and every tab.
+ await page.waitForTimeout(700);
+ if(!await closeNonGameplayOverlays(page))return false;
  const image=page.locator('#storySceneImage');
  if(await image.isVisible().catch(()=>false))return click(page,image,'story-scene-image');
  const nextTab=activeTab==='missions'?'chronicle':'missions';
