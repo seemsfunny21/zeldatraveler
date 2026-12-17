@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>Zelda Traveler V2 — Rewrite</title>
+<link rel="icon" href="../images/start.jpg">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app" class="app">
+  <header class="top">
+    <div class="crest">△</div>
+    <div><div class="brand">ZELDA <span>TRAVELER</span></div><div class="tagline">STEP BY STEP · A LEGENDARY JOURNEY</div></div>
+    <div class="version">V2 · OFFLINE BUILD</div>
+  </header>
+  <section class="campaign">
+    <div class="campaign-head"><span>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</span><strong id="campaign-total">0 / 360.000</strong></div>
+    <div class="bar"><i id="campaign-fill"></i></div>
+    <div class="campaign-foot"><span id="campaign-days">Ημέρες: 0 / 30</span><span id="daily-goal">Ημερήσιος στόχος: 5.000</span></div>
+  </section>
+  <nav class="tabs" aria-label="Κύρια πλοήγηση">
+    <button data-tab="chronicle" class="active">Χρονικό</button>
+    <button data-tab="map">Χάρτης</button>
+    <button data-tab="items">Αντικείμενα</button>
+    <button data-tab="missions">Αποστολές</button>
+    <button data-tab="settings">Ρυθμίσεις</button>
+  </nav>
+  <main id="view" aria-live="polite"><div class="loading">Φόρτωση της Hyrule…</div></main>
+  <footer>Ανεξάρτητη έκδοση V2 · Η κανονική έκδοση παραμένει ανέπαφη.</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./src/app.js"></script>
+</body></html>
