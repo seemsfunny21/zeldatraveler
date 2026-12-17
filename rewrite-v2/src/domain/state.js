@@ -23,7 +23,7 @@ export function validateState(value) {
   for (const key of ["unlockedItems","completedSections","completedChapters","completedSideQuests","completedStoryEvents","collectedRewards","bottledGoods","encounterHistory","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory","seenIntroTabs","dailyBonusNotices"]) {
     if (!Array.isArray(safe[key])) safe[key]=[];
   }
-  for (const key of ["dailyStepsByDate","appliedActivityStepsByDate","dailyAdventureByDate","sideQuestSourceById","choicesBySection","sideQuestProgress","settings"]) {
+  for (const key of ["dailyStepsByDate","appliedActivityStepsByDate","dailyAdventureByDate","sideQuestProgress","sideQuestTravelProgressById","sideQuestSourceById","choicesBySection","sideQuestProgress","settings"]) {
     if (!safe[key] || typeof safe[key] !== "object" || Array.isArray(safe[key])) safe[key]={};
   }
   safe.rupees=Math.max(0,Math.floor(Number(safe.rupees)||0));
