@@ -2,7 +2,7 @@ function has(state,name){return (state.unlockedItems||[]).includes(name);}
 export function canPurchase(state,ware){
  if(!ware)return {ok:false,reason:"Άγνωστο προϊόν."};
  if(state.rupees<Number(ware.price||0))return {ok:false,reason:"Δεν υπάρχουν αρκετές Rupees."};
- if(ware.bottle){const bottles=Math.max(Number(state.bottleCount)||0,(state.unlockedItems||[]).filter(x=>/^Bottle(?: [1-4](?:\\/4)?)?$/.test(x)).length);const empty=bottles-(state.bottledGoods||[]).length;if(empty<=0)return {ok:false,reason:"Απαιτείται άδειο Bottle."};}
+ if(ware.bottle){const bottles=Math.max(Number(state.bottleCount)||0,(state.unlockedItems||[]).filter(x=>/^Bottle(?: [1-4](?:\/4)?)?$/.test(x)).length);const empty=bottles-(state.bottledGoods||[]).length;if(empty<=0)return {ok:false,reason:"Απαιτείται άδειο Bottle."};}
  if((ware.requiresNot||[]).some(x=>has(state,x)))return {ok:false,reason:"Έχεις ήδη αυτό το αντικείμενο ή ανώτερη βαθμίδα."};
  if(ware.unlock && has(state,ware.unlock))return {ok:false,reason:"Το αντικείμενο υπάρχει ήδη."};
  if(ware.heart && state.hearts>=state.maxHearts)return {ok:false,reason:"Οι καρδιές είναι ήδη πλήρεις."};
