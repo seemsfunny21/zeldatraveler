@@ -55,7 +55,7 @@ export function applyActivityBatch(state, records = []) {
     const date = String(row?.date || row?.activity_date || "");
     const steps = Math.floor(Number(row?.steps));
     if (!id || id.length > 200 || applied.has(id)) continue;
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !Number.isFinite(steps) || steps <= 0 || steps > 100_000) continue;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(steps) || steps <= 0 || steps > 100_000) continue;
     applied.add(id); acceptedIds.push(id);
     daily[date] = Math.min(100_000, (daily[date] || 0) + steps);
     accepted += steps;
