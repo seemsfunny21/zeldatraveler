@@ -284,6 +284,31 @@ async function captureDecisionState(page){
   chapter:typeof activeQuestIndex==='number'?QUESTS?.[activeQuestIndex]?.chapter:null,
   sceneIndex:typeof storySceneIndex==='number'?storySceneIndex:null,
   sceneTitle:document.getElementById('storySceneTitle')?.innerText||'',
+  storyGateDiagnostics:(()=>{
+   const quest=QUESTS?.[activeQuestIndex];
+   const scenes=STORY_SCENES.filter(scene=>Number(scene.chapter)===Number(quest?.chapter));
+   const scene=scenes[storySceneIndex];
+   if(!scene)return null;
+   const choiceValue=String(storyChoiceSelections?.[scene.id]||'');
+   const choiceId=choiceValue.split(':')[0];
+   const choices=Array.isArray(scene.choices)?scene.choices:[];
+   const choiceMade=!choices.length||(choices.some(choice=>String(choice.id)===choiceId)&&!choiceValue.includes(':pending'));
+   const bossIds=Array.isArray(scene.boss_ids)&&scene.boss_ids.length?scene.boss_ids:(scene.boss_id?[scene.boss_id]:[]);
+   const defeated=battleState.defeatedBosses||[];
+   const bossWon=bossIds.length>0&&bossIds.every(id=>defeated.includes(id));
+   const isEnd=!!scene.chapter_end||!!scene.final_scene||storySceneIndex>=scenes.length-1;
+   const stepsReady=getSceneStepTarget(scene)===0||storySceneSteps>=getSceneStepTarget(scene);
+   const chapterComplete=isEnd&&(bossIds.length?bossWon:stepsReady)&&choiceMade;
+   return{
+    sceneId:scene.id,isEnd,choiceIds:choices.map(choice=>({id:String(choice.id),requiresSideQuest:choice.requires_side_quest===true})),
+    choiceValue,choiceMade,bossIds,bossWon,stepsReady,chapterComplete,
+    completedChapter:completedChapters.has(Number(quest?.chapter)),
+    previousChaptersComplete:Array.from({length:Math.max(0,Number(quest?.chapter)-1)},(_,i)=>completedChapters.has(i+1)),
+    nextChapterUnlocked:typeof isZeldaChapterUnlocked==='function'?isZeldaChapterUnlocked(activeQuestIndex+1):null,
+    chapterGateHidden:!!document.getElementById('chapterAccessGate')?.hidden,
+    continueButtonHidden:!!document.getElementById('chapterGateContinueBtn')?.hidden
+   };
+  })(),
   activeSideQuest:typeof activeSideQuestId==='string'?activeSideQuestId:null,
   activeSideQuestType:typeof activeSideQuestType==='string'?activeSideQuestType:null,
   campaignCompleted:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',
