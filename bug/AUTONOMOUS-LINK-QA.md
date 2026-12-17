@@ -69,14 +69,16 @@ Logs must contain no passwords, bearer tokens, session cookies, authorization he
 
 ## Implementation status
 
+Initial runner and workflow implementation are in PR #280. Pull-request CI runs the autonomous runner and uploads the diagnostics artifact. Do not treat the feature as complete until that run reaches the campaign ending and the artifact is reviewed.
+
 - [x] Requirement and safety specification recorded.
-- [ ] Dedicated autonomous Playwright runner.
+- [x] Dedicated autonomous Playwright runner (initial implementation in `tests/autonomous-link.mjs`).
 - [ ] UI-driven side-quest discovery and completion loop.
-- [ ] Virtual-day maximum-step fixture and daily bonus assertions.
+- [x] Virtual-day fixture returning the current adaptive goal + 2,000 steps through the intercepted `zeldaPlayerSteps` API; campaign/reward assertions still pending.
 - [ ] Story/battle/travel UI progression and reload recovery.
-- [ ] Per-action JSONL diagnostics, geometry/hit-test capture and screenshots.
-- [ ] CI artifact upload and bounded retention.
-- [ ] Full campaign run and review of all findings.
+- [x] Per-action JSONL diagnostics, geometry/hit-test capture and screenshots (hidden overlays included).
+- [x] CI artifact upload configured with 14-day retention.
+- [ ] Full campaign run and review of all findings (runner must pass on CI).
 - [ ] Separate Android WebView/device verification.
 
 Do not mark this task complete based on unit tests or the existing simulated playthrough. Completion requires the acceptance criteria above and a real browser run with retained evidence.
