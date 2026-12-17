@@ -12,7 +12,7 @@ function commit(next){state=next;saveState(state);render();}
 function notify(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 function currentSection(){return data.story.sections[state.sectionIndex]||null;}
 function currentChapter(){return currentSection()?.chapter||14;}
-function dailyHistory(){return Object.entries(state.dailyStepsByDate).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v).slice(-7);}
+function dailyHistory(){return Object.entries(state.dailyStepsByDate).filter(([date])=>date<today()).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v).slice(-7);}
 function target(){return sectionTarget(dailyHistory());}
 function refreshHeader(){
  const p=campaignProgress(state.totalSteps),days=activeWalkingDays(state.dailyStepsByDate);
