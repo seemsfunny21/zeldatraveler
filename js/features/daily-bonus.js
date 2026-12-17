@@ -160,7 +160,8 @@
     });
     const welcome=document.getElementById("welcomeOverlay");
     const welcomeOpen=!!welcome&&!welcome.hidden&&getComputedStyle(welcome).display!=="none"&&getComputedStyle(welcome).visibility!=="hidden";
-    if(document.body.classList.contains("zt-loading")||!shellReady||firstVisitOpen||welcomeOpen)return;
+    if(document.body.classList.contains("zt-loading"))return;
+    if(!shellReady||firstVisitOpen||welcomeOpen)return;
     let queue=[];
     queue=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
     if(!Array.isArray(queue)||!queue.length)return;
