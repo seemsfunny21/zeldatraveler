@@ -88,10 +88,10 @@ async function verifyDailyRewardModalStartup(browser){
    'an open reward modal must have a real hit-testable box, never an invisible top-layer backdrop');
   if(initial.open)await page.locator('#dailyRewardCloseBtn').click();
   await guide.click();
-  await page.waitForFunction(()=>{
+  if(!initial.open)await page.waitForFunction(()=>{
    const d=document.getElementById('dailyRewardDialog'),r=d?.getBoundingClientRect();
    return !!d?.open&&!!r&&r.width>0&&r.height>0;
-  },{timeout:5000}).catch(()=>{});
+  },{timeout:5000});
   const after=await page.evaluate(()=>{
    const d=document.getElementById('dailyRewardDialog'),r=d?.getBoundingClientRect();
    return{open:!!d?.open,width:r?.width||0,height:r?.height||0};
