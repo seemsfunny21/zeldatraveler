@@ -1546,6 +1546,21 @@ test('Ice Palace, Turtle Rock and Ganon Tower boss rooms require their own Big K
  assert.equal(required('agahnim_2',"Ganon's Tower Big Key"),true);
 });
 
+test('boss completion closes the pre-fight dialog and clears stale touch state',()=>{
+ const story=read('js/core/story-engine.js');
+ const close=story.slice(story.indexOf('function closeBossEncounterPopup'),story.indexOf('function renderBossPanel'));
+ assert.match(close,/bossEncounterPopup/);
+ assert.match(close,/popup\.close\(\)/);
+ assert.match(close,/bossPopupFightBtn/);
+ assert.match(close,/dataset\.touchHandled="0"/);
+ const render=story.slice(story.indexOf('function renderBossPanel'),story.indexOf('function refreshBossChance'));
+ assert.match(render,/if\(!boss\)\{[\s\S]{0,160}closeBossEncounterPopup\(\)/);
+ const start=story.indexOf('document.getElementById("bossFightBtn").addEventListener("click"');
+ const handler=story.slice(start,story.indexOf('});',start)+3);
+ assert.ok(handler.indexOf('closeBossEncounterPopup()')>handler.indexOf('if(storySceneSteps<target'),
+   'close the popup only after all live fight preconditions pass');
+});
+
 test('boss fight click revalidates the live chapter, scene, boss, defeat and recovery state',()=>{
  const story=read('js/core/story-engine.js');
  const handler=story.slice(story.indexOf('document.getElementById("bossFightBtn").addEventListener("click"'),story.indexOf('document.getElementById("bossFightBtn").addEventListener("click"')+2200);
