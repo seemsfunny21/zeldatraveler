@@ -456,6 +456,9 @@ try {
     // Reaching the Dark World requires the canonical Agahnim story event,
     // not merely a manually advanced chapter counter.
     completedStoryEvents.add('agahnim_first_defeated');
+    // Chapter 13's own canonical unlock events are also required before the Turtle Rock pin appears.
+    completedStoryEvents.add('quake_medallion_obtained');
+    completedStoryEvents.add('ice_rod_obtained');
     localStorage.setItem('zeldaTravelerCompletedStoryEvents', JSON.stringify([...completedStoryEvents]));
     const chapterThirteenIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 13);
     if (chapterThirteenIndex < 0) throw new Error('Chapter 13 is missing from the quest data');
