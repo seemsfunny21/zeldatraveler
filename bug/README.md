@@ -52,6 +52,7 @@
 - [BUG-38 — login dialog leaves Settings account dialog open](./BUG-38.md)
 - [BUG-39 — Activity WebView account handoff / Chronicle landing](./BUG-39.md)
 - [BUG-40 — 17/12/2026 audit: battle validation, map coverage and quest verification](./BUG-40.md)
+- [BUG-41 — Dark World Turtle Rock map pin selects the wrong travel destination](./BUG-41.md)
 
 ## Κανόνας κατάστασης
 
