@@ -226,11 +226,18 @@ async function chooseNextAction(page){
   const ok=await click(page,target,'start-sidequest');
   if(ok)return true;
  }
+ // Once no side quest is active or startable, return to the Chronicle.
+ // The generic sync button remains visible in Missions and used to be tapped
+ // forever, starving the story tab of the next legal action.
+ const activeTab=await page.locator('.nav-btn.active').getAttribute('data-tab').catch(()=>null);
+ if(activeTab==='missions'){
+  const chronicle=page.locator('.nav-btn[data-tab="chronicle"]');
+  if(await chronicle.isVisible().catch(()=>false))return click(page,chronicle,'navigate-chronicle');
+ }
  const sync=page.locator('#activitySyncBtn,#syncActivityBtn,[data-sync-activity]').first();
  if(await sync.isVisible().catch(()=>false))return click(page,sync,'sync-qa-steps');
  const image=page.locator('#storySceneImage');
  if(await image.isVisible().catch(()=>false))return click(page,image,'story-scene-image');
- const activeTab=await page.locator('.nav-btn.active').getAttribute('data-tab').catch(()=>null);
  const nextTab=activeTab==='missions'?'chronicle':'missions';
  const tabs=page.locator('.nav-btn[data-tab="'+nextTab+'"]');
  if(await tabs.isVisible().catch(()=>false))return click(page,tabs,'navigate-'+nextTab);
