@@ -25,3 +25,11 @@ footer{text-align:center;color:#8f826b;font-size:10px;padding:18px 4px}#toast{po
 .panel label{display:block;margin:12px 0 6px;color:var(--style-01-muted-text);font-size:.9rem}
 .panel select,.panel input{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--style-01-border-soft);border-radius:10px;background:#1a1713;color:var(--style-01-text);font:inherit}
 .actions button.active{border-color:var(--gold);background:rgba(193,151,73,.22);color:#ffe2a0}
+
+.intro-splash{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:radial-gradient(ellipse at center,#241d13 0%,#080706 72%);opacity:1;transition:opacity .42s ease}
+.intro-splash.hidden{opacity:0;pointer-events:none}
+.splash-caption{color:#e4bd70;font-family:"Cinzel",Georgia,serif;font-size:clamp(1rem,4vw,1.35rem);font-weight:700;text-align:center}
+.splash-frame{position:relative;width:min(100%,480px);height:clamp(150px,48vw,230px);overflow:hidden;border:2px solid #a87d35;border-radius:12px;background:linear-gradient(180deg,#16120d,#050505);box-shadow:0 0 32px rgba(193,151,73,.18)}
+.splash-link{position:absolute;left:8%;bottom:0;height:91%;width:auto;max-width:48%;object-fit:contain;z-index:2}
+.splash-ganon{position:absolute;right:2%;bottom:0;height:100%;width:auto;max-width:48%;object-fit:contain;z-index:1}
+.splash-subtitle{color:#f3eee4;font-family:"EB Garamond",Georgia,serif;font-size:1.04rem;text-align:center}
