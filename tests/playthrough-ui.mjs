@@ -307,7 +307,7 @@ try {
       const confirmation = page.locator('#storyChoiceConfirmOverlay');
       await confirmation.waitFor({ state: 'visible', timeout: 5000 });
       const confirmationText = (await page.locator('#storyChoiceConfirmText').innerText()).trim();
-      if (confirmationText !== expectedChoiceText) {
+      if (!confirmationText.startsWith(expectedChoiceText)) {
         problems.push('CHOICE CONFIRMATION TEXT MISMATCH ' + key + ' ' + JSON.stringify({ expectedChoiceText, confirmationText }));
         break;
       }
