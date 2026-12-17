@@ -150,6 +150,9 @@
   // Activity rows may be fetched in parallel with account startup. Never
   // allocate them until the player's authoritative cloud state has restored.
   let zeldaCloudStateReady=false;
+  // Read-only readiness hook for deterministic browser diagnostics/tests.
+  window.ZeldaAccountSyncState=window.ZeldaAccountSyncState||{};
+  window.ZeldaAccountSyncState.isCloudStateReady=()=>zeldaCloudStateReady;
   let zeldaAuthGateMessage="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.";
   let zeldaAuthGateIntroReleased=false;
   function presentZeldaAuthGate(){
