@@ -194,7 +194,6 @@ try{
  await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
- await context.clock.install({time:new Date(dateOffset(59)+'T12:00:00')});
  const page=await context.newPage();pageRef=page;await instrument(page);
  await page.goto('http://127.0.0.1:'+port+'/?autonomousQA=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:30000});
