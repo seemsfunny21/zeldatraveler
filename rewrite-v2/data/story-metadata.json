@@ -360,5 +360,87 @@
         "Golden Sword"
       ]
     }
+  },
+  "eventsBySection": {
+    "1.3": [
+      "uncle_encountered"
+    ],
+    "1.6": [
+      "sanctuary_reached"
+    ],
+    "3.1": [
+      "book_of_mudora_used"
+    ],
+    "8.1": [
+      "floodgate_activated"
+    ],
+    "10.3": [
+      "captive_escorted"
+    ],
+    "14.3": [
+      "ganons_tower_opened"
+    ]
+  },
+  "eventsByBoss": {
+    "ball_chain_trooper": [
+      "ball_chain_trooper_defeated"
+    ],
+    "armos_knights": [
+      "eastern_palace_completed",
+      "armos_knights_defeated"
+    ],
+    "lanmolas": [
+      "desert_palace_completed",
+      "lanmolas_defeated"
+    ],
+    "moldorm": [
+      "tower_of_hera_completed",
+      "moldorm_defeated"
+    ],
+    "agahnim_1": [
+      "agahnim_first_defeated"
+    ],
+    "helmasaur_king": [
+      "palace_of_darkness_completed",
+      "helmasaur_king_defeated",
+      "maiden_1_rescued"
+    ],
+    "arrghus": [
+      "swamp_palace_completed",
+      "arrghus_defeated",
+      "maiden_2_rescued"
+    ],
+    "mothula": [
+      "skull_woods_completed",
+      "mothula_defeated",
+      "maiden_3_rescued"
+    ],
+    "blind": [
+      "thieves_town_completed",
+      "blind_defeated",
+      "maiden_4_rescued"
+    ],
+    "kholdstare": [
+      "ice_palace_completed",
+      "kholdstare_defeated",
+      "maiden_5_rescued"
+    ],
+    "vitreous": [
+      "misery_mire_completed",
+      "vitreous_defeated",
+      "maiden_6_rescued"
+    ],
+    "trinexx": [
+      "turtle_rock_completed",
+      "trinexx_defeated",
+      "maiden_7_rescued"
+    ],
+    "agahnim_2": [
+      "agahnim_second_defeated"
+    ],
+    "ganon": [
+      "ganon_defeated",
+      "silver_arrows_final_hit"
+    ]
   }
 }
