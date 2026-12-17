@@ -49,6 +49,17 @@ async function mockPlayerCloud(page){
  });
 }
 
+async function dismissFirstVisitGuide(page){
+ const overlay=page.locator('.zt-first-visit-overlay').first();
+ try{await overlay.waitFor({state:'visible',timeout:2000});}catch(_){}
+ if(await overlay.isVisible().catch(()=>false)){
+  const close=overlay.locator('.zt-first-visit-close');
+  await close.waitFor({state:'visible',timeout:3000});
+  await close.click();
+  await overlay.waitFor({state:'hidden',timeout:5000});
+ }
+}
+
 async function verifySideQuestLifecycle(browser){
  const page=await browser.newPage({viewport:{width:390,height:844}});
  try{
@@ -64,11 +75,7 @@ async function verifySideQuestLifecycle(browser){
    await page.keyboard.press('Escape');
    await page.waitForFunction(()=>document.getElementById('welcomeOverlay')?.hidden===true,{timeout:5000});
   }
-  const guide=page.locator('.zt-first-visit-close');
-  if(await guide.isVisible().catch(()=>false)){
-   await guide.click();
-   await page.locator('.zt-first-visit-overlay').waitFor({state:'hidden',timeout:5000});
-  }
+  await dismissFirstVisitGuide(page);
   await page.evaluate(async()=>{
    completedChapters.add(1);
    activeQuestIndex=1;
@@ -92,11 +99,7 @@ async function verifySideQuestLifecycle(browser){
   await page.locator('.nav-btn[data-tab="map"]').click();
   // Opening Map can display its own first-visit guide even after the initial
   // guide was dismissed on the previous tab. Close that guide before tapping pins.
-  const mapGuide=page.locator('.zt-first-visit-overlay:visible .zt-first-visit-close');
-  if(await mapGuide.isVisible().catch(()=>false)){
-   await mapGuide.click();
-   await page.locator('.zt-first-visit-overlay').waitFor({state:'hidden',timeout:5000});
-  }
+  await dismissFirstVisitGuide(page);
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({state:'visible',timeout:10000});
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
   const bottleOption=page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="sidequest"][data-id="bottle_01"][data-sidequest-type="checklist"]');
@@ -119,11 +122,7 @@ async function verifySideQuestLifecycle(browser){
 
   await page.locator('.nav-btn[data-tab="missions"]').click();
   // Missions has its own first-visit guide; dismiss it before clicking actions.
-  const missionsGuide=page.locator('.zt-first-visit-overlay:visible .zt-first-visit-close');
-  if(await missionsGuide.isVisible().catch(()=>false)){
-   await missionsGuide.click();
-   await page.locator('.zt-first-visit-overlay').waitFor({state:'hidden',timeout:5000});
-  }
+  await dismissFirstVisitGuide(page);
   await page.evaluate(()=>document.querySelectorAll('#sideMissionList details').forEach(node=>{node.open=true;}));
   const start=page.locator('#sideMissionList [data-sidequest-start="checklist"][data-sidequest-id="bottle_01"]');
   await start.waitFor({state:'visible',timeout:10000});
