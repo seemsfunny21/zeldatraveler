@@ -583,3 +583,9 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - The fixes and regression tests are committed to the isolated PR branch. Fresh CI is required to verify the combined state and then rerun the autonomous campaign.
 - No production account, real Link state, Health Connect data, Activity APK history or physical Android device was changed or used.
 - Do not mark combat or the game playable until CI shows the Link passing multiple boss encounters, including a retry path, and the campaign/side-quest acceptance checks complete.
+
+
+### CI test-harness correction — 2026-12-17
+- The first combined unit-test run exposed an incorrect assertion regex in the new probability-preview regression: it expected an optional chain before `.battleWinPenalty`, while the valid source expression is `getProfile?.().battleWinPenalty`.
+- The production calculation and preview were aligned; only the test's source-pattern matcher was wrong. Corrected in commit `81ee38d`.
+- A fresh run `50103861932` is queued to verify the corrected regression and the full combat fixes together.
