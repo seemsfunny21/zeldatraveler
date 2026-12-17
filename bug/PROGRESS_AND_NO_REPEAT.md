@@ -118,3 +118,14 @@
 - **Not a confirmed bug:** provisional Traveler's Charm wear remains disabled pending balancing/playtesting.
 - **No account, localStorage, cookies, site data or game progress was reset. Full-campaign playthroughs remain deferred until focused regressions pass.**
 - **Merge/deployment:** none yet. Do not mark any BUG-40 item FIXED / MERGED until CI, PR review, merge and deployment are confirmed.
+
+
+## 5. BUG-40 closure update — 17/12/2026
+
+- **PR #267 merged:** `6033d18d2985fa6b13e1288cafbbfe0be6d06ae0`.
+- **Targeted CI run:** [49975640083](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49975640083) — success.
+- JavaScript syntax / app structure / JSON: PASS; Settings regression 21/21; unit/regression 332/332; browser gameplay smoke PASS; pending battle persistence browser regression PASS.
+- **Merged fixes:** atomic validation of all selected battle resources before deductions; accurate story-choice `aria-pressed`; whitespace-tolerant local/cloud route persistence test; syntax checks for the five omitted JS files.
+- **Still OPEN:** map pins and route coordinates pending canonical artwork verification; 83 optional checklist routes pending coordinate verification; full side-quest end-to-end coverage. No coordinates guessed.
+- **Full campaign tests:** skipped as planned. No account data or player progress reset.
+- **Deployment:** verify the Pages workflow after the merge; do not mark deployed until a successful deployment run is confirmed.
