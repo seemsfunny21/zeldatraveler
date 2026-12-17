@@ -37,10 +37,14 @@ async function instrument(page){
  page.on('pageerror',e=>{pageErrors.push(e.message);write('pageerror',{message:e.message});});
  page.on('console',m=>{if(m.type()==='error'){consoleErrors.push(m.text());write('console-error',{message:m.text()});}});
  page.on('requestfailed',r=>{failedRequests.push({url:r.url(),error:r.failure()?.errorText});write('request-failed',{url:r.url(),error:r.failure()?.errorText});});
- await page.addInitScript(()=>{
+ const qaCampaignStartDate=dateOffset(59);
+ await page.addInitScript(startDate=>{
   localStorage.setItem('zeldaTravelerFreshStartAppliedV1','2026-12-14-account-system-v1');
   localStorage.setItem('zeldaTravelerPlayerTokenV1','a'.repeat(64));
- });
+  // The isolated QA player starts on the first synthetic day so the normal
+  // production allocator accepts the intercepted 60-day step history.
+  localStorage.setItem('zeldaTravelerCampaignStartDate',startDate);
+ },qaCampaignStartDate);
  await page.route('**/functions/v1/zelda-account',async route=>{
   const req=route.request();let body={};try{body=req.postDataJSON()||{};}catch(_){}
   if(body.action==='zeldaPlayerMe')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,player:{id:'link-autonomous-qa',name:'Link QA'}})});
