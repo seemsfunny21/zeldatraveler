@@ -306,7 +306,7 @@ async function captureDecisionState(page){
    const requiredUnlockEvents=Array.isArray(nextQuest?.unlock_events)?nextQuest.unlock_events:[];
    const unlockEventStatus=requiredUnlockEvents.map(eventId=>({eventId,satisfied:typeof hasZeldaStoryEvent==='function'?hasZeldaStoryEvent(eventId):null}));
    const gateButton=document.getElementById('chapterGateContinueBtn');
-   const visible=e=>!!e&&(()=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>0&&r.height>0;})();
+   const visible=e=>!!e&&(()=>{const s=getComputedStyle(e),r=e.getBoundingClientRect(),panel=document.querySelector('.app-shell > main.parchment-panel'),pr=panel?.getBoundingClientRect();let inClosedDetails=false;for(let p=e.parentElement;p;p=p.parentElement){if(p.tagName==='DETAILS'&&!p.open){inClosedDetails=true;break;}}const check=typeof e.checkVisibility==='function'?e.checkVisibility({checkVisibilityCSS:true,contentVisibilityAuto:true}):true;const intersectsViewport=r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth;const intersectsPanel=!pr||r.bottom>pr.top&&r.top<pr.bottom&&r.right>pr.left&&r.left<pr.right;return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>0&&r.height>0&&!inClosedDetails&&check&&intersectsViewport&&intersectsPanel;})();
    const actionPriority=[
     ['boss-intro-close','#bossPopupCloseBtn'],['boss-intro-fight','#bossPopupFightBtn'],
     ['chapter-continue','#chapterGateContinueBtn'],['boss-gate-open','#bossGateCtaBtn'],
