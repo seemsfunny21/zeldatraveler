@@ -313,7 +313,7 @@ async function chooseNextAction(page){
  if(await tabs.isVisible().catch(()=>false))return click(page,tabs,'navigate-'+nextTab);
  return false;
 }
-let outcome='BLOCKED',reason='action-limit-or-no-legal-ui-action',lastFingerprint='',unchangedGameActions=0;
+let outcome='BLOCKED',reason='',lastFingerprint='',unchangedGameActions=0;
 try{
  await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -453,6 +453,7 @@ try{
   }
   if(i===maxActions-1)reason='action-limit-reached';
  }
+ if(!reason)reason='action-limit-or-no-legal-ui-action';
  const responsiveLayout=[];
  for(const viewport of [{width:360,height:800},{width:390,height:844},{width:768,height:1024},{width:1280,height:800}]){
   await page.setViewportSize(viewport);
