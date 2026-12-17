@@ -492,3 +492,12 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - **Regression coverage:** Added a contract test asserting the runner captures defeated bosses and includes them in its fingerprint.
 - **Data safety:** Still isolated to `link-autonomous-qa` / `?autonomousQA=1`; no real player or production data was changed.
 - **Status:** Implemented on the QA branch; a fresh full CI run must verify progress beyond Chapter 1 and continue through all 14 chapters.
+
+
+## 10. Follow-up evidence — Chapter 1 boss readiness diagnostics (2026-12-17)
+
+- Run `50090884982` confirmed that the boss-victory fingerprint regression is present, but Link still stops at Chapter 1 scene 5 before defeating the Ball and Chain Trooper.
+- Evidence: the synthetic daily-step audit is valid (`goal + 2,000` for each of five synthetic dates); there are no JavaScript page errors or console errors. The boss UI remains disabled with `ΑΠΑΙΤΕΙΤΑΙ ΠΡΟΕΤΟΙΜΑΣΙΑ`; the current diagnostics did not record the exact scene-step target/readiness reason.
+- The three independent full-campaign UI routes reached Chapter 14, so the campaign itself is traversable; the autonomous runner's boss encounter handling/readiness remains the blocker.
+- Added richer post-action diagnostics for scene step count/target, boss readiness message/button state, active boss, and recovery state. Next run must use these values to identify the precise gameplay prerequisite; do not bypass the boss gate or grant items/progress directly.
+- Two unit tests were stale: they asserted the old 360,000 display ceiling. Updated them to assert 1,000,000 while retaining the real-step accounting and 30-day final-unlock assertions. This is a display-scale expectation update, not a change to step credit or unlock pacing.
