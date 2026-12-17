@@ -5,6 +5,7 @@ import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,can
 import {createInitialState,validateState} from "../src/domain/state.js";
 import {bossSuccessChance,resolveBossBattle} from "../src/domain/combat.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "../src/domain/sidequests.js";
+import {canPurchase,purchaseWare} from "../src/domain/shop.js";
 const story=JSON.parse(readFileSync(new URL("../data/story-sections.json",import.meta.url)));
 const quest=JSON.parse(readFileSync(new URL("../../data/runtime/quest_index_v2.json",import.meta.url)));
 const map=JSON.parse(readFileSync(new URL("../../data/runtime/world_map_nodes_v1.json",import.meta.url)));
@@ -83,4 +84,18 @@ test("Activity batch ingestion is idempotent and rejects malformed rows",()=>{
  assert.equal(first.appliedSteps,2000);assert.equal(first.state.totalSteps,2000);assert.equal(first.state.dailyStepsByDate["2026-12-17"],2000);
  const second=applyActivityBatch(first.state,rows);
  assert.equal(second.appliedSteps,0);assert.equal(second.state.totalSteps,2000);
+});
+
+test("shop purchases are atomic and enforce rupees, ownership and bottle capacity",()=>{
+ const state={...createInitialState(),rupees:100,unlockedItems:["Bottle 1"],bottledGoods:[]};
+ const potion={id:"red",name:"Red Potion",price:60,bottle:true,potion:"red"};
+ const bought=purchaseWare(state,potion);
+ assert.equal(bought.rupees,40);assert.equal(bought.bottledGoods.length,1);assert.equal(state.rupees,100);
+ assert.equal(canPurchase(bought,potion).ok,false);
+ assert.throws(()=>purchaseWare({...bought,rupees:10},{id:"bombs",price:50,bombs:10}));
+});
+test("shop upgrade rejects an already owned tier",()=>{
+ const state={...createInitialState(),rupees:500,unlockedItems:["Fighter's Shield"]};
+ const ware={id:"shield",price:50,unlock:"Fighter's Shield"};
+ assert.equal(canPurchase(state,ware).ok,false);
 });
