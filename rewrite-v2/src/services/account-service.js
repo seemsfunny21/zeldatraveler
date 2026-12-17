@@ -50,29 +50,6 @@ export function clearPlayerToken(){
  localStorage.removeItem(OWN_KEY);localStorage.setItem(LOGOUT_KEY,"1");
 }
 export function getDeviceToken(){return nativeDeviceToken;}
-export async function setPlayerToken(token,remember=true){
- if(!validToken(token))throw new Error("Μη έγκυρο κλειδί λογαριασμού.");
- nativePlayerToken=token;
- if(remember){localStorage.setItem(PLAYER_KEY,token);sessionStorage.removeItem(SESSION_KEY);}
- else{sessionStorage.setItem(SESSION_KEY,token);localStorage.removeItem(PLAYER_KEY);}
- const bridge=window.ZeldaNative;
- if(remember&&bridge?.postMessage){
-  const saved=await new Promise(resolve=>{
-   let done=false;const finish=value=>{if(done)return;done=true;resolve(value);};
-   const previous=bridge.onmessage;
-   bridge.onmessage=event=>{const raw=String(event?.data||"");if(raw==="playerTokenSaved"){finish(true);return;}if(raw==="playerTokenSaveFailed"){finish(false);return;}previous?.(event);};
-   bridge.postMessage("savePlayerToken:"+token);
-   window.setTimeout(()=>finish(false),1800);
-  });
-  return saved;
- }
- return true;
-}
-export function clearPlayerToken(){
- nativePlayerToken="";
- localStorage.removeItem(PLAYER_KEY);sessionStorage.removeItem(SESSION_KEY);
- try{window.ZeldaNative?.postMessage?.("clearPlayerToken");}catch{}
-}
 export async function requestAccount(action,payload={},token=getPlayerToken()){
  const headers={"Content-Type":"application/json","apikey":PUBLISHABLE_KEY};
  if(token)headers.Authorization="Bearer "+token;
