@@ -119,7 +119,7 @@ jobs:
 
   extended-gameplay:
     name: Autonomous Link and optional full campaign
-    if: github.event_name == 'workflow_dispatch' && (inputs.run_autonomous_link || inputs.run_full_campaign)
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && (inputs.run_autonomous_link || inputs.run_full_campaign))
     needs: fast-validation
     runs-on: ubuntu-latest
     steps:
@@ -134,11 +134,11 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Autonomous Link QA player
-        if: inputs.run_autonomous_link
+        if: github.event_name == 'pull_request' || inputs.run_autonomous_link
         timeout-minutes: 20
         run: npm run test:autonomous-link
       - name: Upload autonomous Link diagnostics
-        if: always() && inputs.run_autonomous_link
+        if: always() && (github.event_name == 'pull_request' || inputs.run_autonomous_link)
         uses: actions/upload-artifact@v4
         with:
           name: autonomous-link-qa-${{ github.run_id }}
