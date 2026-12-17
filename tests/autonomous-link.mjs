@@ -107,6 +107,29 @@ async function click(page,locator,kind){
  const count=await locator.count().catch(()=>0);
  if(!count){const screenshot=await snap(page,'missing-'+kind);write('blocked-action',{kind,reason:'locator-not-found',screenshot});return false;}
  const el=locator.first();
+ // Native dialogs are stacked: the boss intro is modal/topmost and must be
+ // resolved before touching a daily reward queued underneath it.
+ if(kind!=='open-boss-fight-from-popup-after-sync'){
+  const bossDialog=page.locator('#bossEncounterPopup[open]');
+  if(await bossDialog.isVisible().catch(()=>false)){
+   const bossFight=page.locator('#bossPopupFightBtn');
+   if(await bossFight.isVisible().catch(()=>false)){
+    write('overlay-priority',{topmost:'bossEncounterPopup',queued:'dailyRewardDialog',action:'open-boss-fight'});
+    const opened=await click(page,bossFight,'open-boss-fight-from-popup-after-sync');
+    if(!opened)return false;
+    return true;
+   }
+   const bossClose=page.locator('#bossPopupCloseBtn');
+   if(await bossClose.isVisible().catch(()=>false)){
+    write('overlay-priority',{topmost:'bossEncounterPopup',queued:'dailyRewardDialog',action:'close-boss-intro'});
+    const closed=await click(page,bossClose,'close-boss-intro-after-sync');
+    if(!closed)return false;
+    return true;
+   }
+   write('boss-popup-blocked',{reason:'topmost-boss-dialog-has-no-visible-action'});
+   return false;
+  }
+ }
  // A queued daily reward may arrive between the loop's overlay sweep and this
  // gameplay tap. Acknowledge that real notice first, then retry the intended UI action.
  if(kind!=='dismiss-overlay'&&kind!=='dismiss-day-reward-after-virtual-day'){
