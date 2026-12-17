@@ -105,3 +105,6 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 - **Preservation:** partial quest progress and travel progress remain stored. No step ledger, walking-day marker, inventory reward, or completed-quest flag is removed or fabricated. The player can restart the same quest later and continue from the saved progress.
 - **Regression coverage:** add unit coverage for cancel/no-active and pending-choice release with progress preservation, plus a browser lifecycle check for start → partial progress → cancel → resume → complete → duplicate-start rejection → reload and reward persistence.
 - **Status:** implemented on a branch based on current main; awaiting CI.
+
+
+- **Initial browser CI finding:** the new lifecycle fixture reached the map with the automatic side-quest reminder overlay still open, so Playwright correctly refused the map-tab click. The fixture now dismisses the reminder and defers its next display before interacting with the map. This is test setup only; gameplay state is unchanged.
