@@ -1,0 +1,42 @@
+export const CAMPAIGN_TOTAL_STEPS = 360_000;
+export const CAMPAIGN_MIN_DAYS = 30;
+export const BASE_SECTION_STEPS = 5_000;
+export const MIN_DAILY_TARGET = 1_000;
+export const MAX_DAILY_TARGET = 12_000;
+export const MIN_WALKING_DAY = 2_000;
+
+export function adaptiveDailyTarget(history = []) {
+  const values = history.filter(Number.isFinite).slice(-7);
+  if (!values.length) return BASE_SECTION_STEPS;
+  const avg = values.reduce((a,b)=>a+b,0)/values.length;
+  let raw;
+  if (avg <= 2_000) raw = Math.max(MIN_DAILY_TARGET, avg * .9);
+  else if (avg <= 5_000) raw = 1_800 + (avg - 2_000) * (3_200 / 3_000);
+  else raw = Math.min(MAX_DAILY_TARGET, 5_000 + (avg - 5_000) * .6);
+  return Math.max(MIN_DAILY_TARGET, Math.min(MAX_DAILY_TARGET, Math.round(raw / 50) * 50));
+}
+export function sectionTarget(history = []) {
+  const multiplier = adaptiveDailyTarget(history) / BASE_SECTION_STEPS;
+  return Math.max(50, Math.round(BASE_SECTION_STEPS * multiplier / 50) * 50);
+}
+export function campaignProgress(totalSteps) {
+  const total = Math.max(0, Math.min(CAMPAIGN_TOTAL_STEPS, Math.floor(Number(totalSteps)||0)));
+  return { total, percent: total / CAMPAIGN_TOTAL_STEPS * 100, remaining: CAMPAIGN_TOTAL_STEPS - total };
+}
+export function activeWalkingDays(days = {}) {
+  return Object.values(days).filter(v => Number(v) >= MIN_WALKING_DAY).length;
+}
+export function canEnterFinalChapter(days = {}) {
+  return activeWalkingDays(days) >= CAMPAIGN_MIN_DAYS;
+}
+export function addDailySteps(state, date, amount) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Μη έγκυρη ημερομηνία.");
+  const steps = Math.floor(Number(amount));
+  if (!Number.isFinite(steps) || steps <= 0 || steps > 100_000) throw new Error("Μη έγκυρος αριθμός βημάτων.");
+  const daily = {...state.dailyStepsByDate};
+  daily[date] = Math.min(100_000, (daily[date]||0) + steps);
+  return {...state, dailyStepsByDate:daily, totalSteps:Math.min(CAMPAIGN_TOTAL_STEPS, state.totalSteps+steps)};
+}
+export function currentSectionProgress(state) {
+  return Math.max(0, Math.min(sectionTarget(state.completedDayHistory), state.sectionProgress));
+}
