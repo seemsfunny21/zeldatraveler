@@ -29,6 +29,7 @@ const server=http.createServer((req,res)=>{
  fs.createReadStream(target).on('error',()=>res.writeHead(404).end('Not found')).pipe(res.writeHead(200,{'content-type':mime[path.extname(target)]||'application/octet-stream'}));
 });
 const pageErrors=[],consoleErrors=[],failedRequests=[];
+let lastActionKind='';
 const dateOffset=(days)=>{const d=new Date();d.setDate(d.getDate()-days);return d.toISOString().slice(0,10);};
 const qaCampaignStartDate=dateOffset(59);
 // Synthetic activity history exists only inside this intercepted QA browser context.
@@ -102,6 +103,7 @@ async function inspect(page,reason){
  write('inspection',{reason,...data});return data;
 }
 async function click(page,locator,kind){
+ lastActionKind=kind;
  const count=await locator.count().catch(()=>0);
  if(!count){const screenshot=await snap(page,'missing-'+kind);write('blocked-action',{kind,reason:'locator-not-found',screenshot});return false;}
  const el=locator.first();
@@ -201,7 +203,7 @@ async function chooseNextAction(page){
  if(await tabs.isVisible().catch(()=>false))return click(page,tabs,'navigate-'+nextTab);
  return false;
 }
-let outcome='BLOCKED',reason='action-limit-or-no-legal-ui-action',lastFingerprint='';
+let outcome='BLOCKED',reason='action-limit-or-no-legal-ui-action',lastFingerprint='',unchangedGameActions=0;
 try{
  await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -235,7 +237,7 @@ try{
  await inspect(page,'initial');
  for(let i=0;i<maxActions;i++){
   if(i>0){const nextDate=await page.evaluate(()=>window.__linkQaAdvanceDay());write('virtual-day-advanced',{date:nextDate,actionIndex:i+1});}
-  const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
+  const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null}));
   if(before.completed){
    if(before.tab!=='missions'){
     const missions=page.locator('.nav-btn[data-tab="missions"]');
@@ -267,7 +269,7 @@ try{
    break;
   }
   const acted=await chooseNextAction(page);
-  const after=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
+  const after=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null}));
   if(i===20&&cloudState!==null){
    const checkpoint={chapter:after.chapter,scene:after.scene,title:after.title,quest:after.quest,completed:after.completed};
    const dateBeforeReload=await page.evaluate(()=>zeldaLocalDate());
@@ -284,11 +286,20 @@ try{
    await inspect(page,'after-reload-resume');
    if(!matched){outcome='BLOCKED';reason='cloud-reload-resume-state-mismatch';await snap(page,'reload-resume-mismatch');break;}
   }
-  const fingerprint=JSON.stringify(after);
   if(!acted){reason='no-legal-visible-action';write('stalled',{before,after});await snap(page,'stalled');break;}
-  if(fingerprint===lastFingerprint)write('no-state-change',{actionIndex:i+1,state:after});
+  const fingerprint=JSON.stringify({chapter:after.chapter,scene:after.scene,quest:after.quest,completed:after.completed,todaySteps:after.todaySteps,campaignSteps:after.campaignSteps,travelProgress:after.travelProgress});
+  const nonProgressUiActions=new Set(['dismiss-overlay','initial-welcome-dismiss','initial-daily-reward-dismiss','initial-first-visit-dismiss','post-campaign-open-missions','post-campaign-expand-sidequests','select-travel-battle-item']);
+  if(!nonProgressUiActions.has(lastActionKind)){
+   if(fingerprint===lastFingerprint)unchangedGameActions++;else unchangedGameActions=0;
+   if(unchangedGameActions>0)write('no-state-change',{actionIndex:i+1,unchangedGameActions,lastActionKind,state:after});
+  }
   lastFingerprint=fingerprint;
-  if(after.completed){outcome='PASS';reason='campaign-completed';break;}
+  if(unchangedGameActions>=10){
+   outcome='BLOCKED';reason='no-game-progress-after-10-actions';
+   write('stalled-no-game-progress',{actionIndex:i+1,lastActionKind,state:after});
+   await snap(page,'no-game-progress');
+   break;
+  }
   if(i===maxActions-1)reason='action-limit-reached';
  }
  const responsiveLayout=[];
