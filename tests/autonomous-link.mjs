@@ -125,7 +125,7 @@ async function click(page,locator,kind){
  }
  // Native dialogs are stacked: the boss intro is modal/topmost and must be
  // resolved before touching a daily reward queued underneath it.
- if(kind!=='open-boss-fight-from-popup-after-sync'){
+ if(kind!=='open-boss-fight-from-popup-after-sync'&&kind!=='close-boss-intro-after-sync'&&kind!=='dismiss-day-reward-after-virtual-day'){
   const bossDialog=page.locator('#bossEncounterPopup[open]');
   if(await bossDialog.isVisible().catch(()=>false)){
    const bossFight=page.locator('#bossPopupFightBtn');
