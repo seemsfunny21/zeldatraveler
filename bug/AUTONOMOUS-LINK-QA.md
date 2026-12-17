@@ -650,3 +650,13 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 
 
 - Follow-up static-test diagnosis: the latest boss-handler regression assertion was still stale because encounter history is intentionally appended before the shared win/loss branch, not inside the loss branch. The current handler signature and runner boundary assertions are now aligned with source; commit `82119f08852de5eabe39e48ca325700b7a193abd` moves the history assertion to the complete handler. The next CI run `50110746728` validates this correction.
+
+
+## QA calendar is a minimum campaign window; active checklist resume — 2026-12-17
+
+- Run `50110813067` reached Chapter 6, defeated Agahnim, and started `quest_old_man_route` through the real checklist UI. It then stalled after ten actions with no state change; it did **not** run out of a 30-day hard cap. The run metadata advertised 60 virtual days, and the runner only consumed 30 synthetic days before the no-progress guard fired.
+- Root cause: the Chapter 7 missing-event handler ran on every decision while the Old Man route was already active. It repeatedly navigated Missions ↔ Chronicle and prevented the generic active-checklist handler from calling the real step sync. The active-quest resume branch also recognized only type `mission`, not `checklist`.
+- Commit `884c9bc84900d4d86e19cd34f9158a0fb4516fbe` fixes both conditions: the missing-event routing now yields when `quest_old_man_route` is already active, and active `checklist` quests resume in Missions exactly like active missions so the normal synthetic-day/step synchronization can progress them.
+- QA calendar window expanded from 60 to 180 days (`dateOffset(179)`, run metadata `virtualDays:180`). This is a minimum available campaign history window, **not** a game completion cap. Production daily step goals, per-day step calculations, quest requirements, rewards, and chapter unlock events remain unchanged. The QA runner must continue until the campaign and required optional quests finish, subject only to the independent action/time safety guards.
+- Prior artifact verified all 30 generated days matched adaptive daily goal + exactly 2,000 steps. No page or console errors. No real player, Health Connect, or production Supabase data was used.
+- [ ] Re-run CI and verify the active Old Man checklist advances using additional synthetic days, completes its actual route and 2,000-step requirement, awards Magic Mirror, records `old_man_route_completed`, and unlocks Chapter 7.
