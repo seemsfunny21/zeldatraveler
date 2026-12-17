@@ -855,6 +855,18 @@ body {
   font:800 9px 'Cinzel',serif;
   cursor:pointer;
 }
+.side-quest-active-actions {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+  margin-top:5px;
+}
+.side-quest-action.cancel {
+  background:linear-gradient(180deg,#5b4b36,#30261b);
+  border-color:#8a7554;
+  color:#f1dfbd;
+}
 .side-quest-action:disabled {
   opacity:.45;
   cursor:not-allowed;
