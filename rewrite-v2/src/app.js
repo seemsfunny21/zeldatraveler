@@ -3,7 +3,7 @@ import {loadState,saveState,logEvent,createInitialState,validateState,SAVE_KEY} 
 import {adaptiveDailyTarget,targetFromMultiplier,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps,applyActivityDailyRows} from "./domain/progression.js";
 import {resolveBossBattle,requiredBossItems} from "./domain/combat.js";
 import {grantStoryRewards,completeStoryChapter} from "./domain/story-rewards.js";
-import {bootstrapNativeSession,getPlayerToken,authenticate,validatePlayer,fetchPlayerSteps,createActivityPairCode,openActivityPair,logoutPlayer,getV2GameState,saveV2GameState} from "./services/account-service.js";
+import {bootstrapNativeSession,getPlayerToken,authenticate,validatePlayer,fetchPlayerSteps,createActivityPairCode,openActivityPair,logoutPlayer,cacheCurrentPlayerToken,clearPlayerToken,getV2GameState,saveV2GameState} from "./services/account-service.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "./domain/sidequests.js";
 import {canPurchase,purchaseWare,useBottledPotion} from "./domain/shop.js";
 import {isDestinationUnlocked,startTravelRoute,addTravelSteps,resolveTravelEncounter,DARK_LOCATIONS} from "./domain/travel.js";
@@ -48,6 +48,7 @@ async function bootstrapAccount(){
   const player=await validatePlayer();
   if(!player)return;
   setActivePlayer(player);
+  await cacheCurrentPlayerToken();
   accountStatus="Ο λογαριασμός επιβεβαιώθηκε. Η πρόοδος V2 παραμένει ξεχωριστή.";
   await restoreCloudState();
   await syncActivitySteps();
@@ -57,7 +58,7 @@ async function bootstrapAccount(){
   render();
  }
 }
-function clearInvalidAccountToken(){try{localStorage.removeItem("zeldaTravelerPlayerTokenV1");sessionStorage.removeItem("zeldaTravelerSessionTokenV1");window.ZeldaNative?.postMessage?.("clearPlayerToken");}catch{}}
+function clearInvalidAccountToken(){try{clearPlayerToken();}catch{}}
 function hasMeaningfulProgress(value){return Number(value?.totalSteps)>0||(value?.completedSections||[]).length>0||(value?.unlockedItems||[]).length>0||(value?.completedSideQuests||[]).length>0;}
 function scheduleCloudSave(){if(!accountPlayer||cloudConflict)return;if(cloudSaveTimer)window.clearTimeout(cloudSaveTimer);cloudSaveTimer=window.setTimeout(()=>saveCloudState(),1200);}
 async function saveCloudState(){
