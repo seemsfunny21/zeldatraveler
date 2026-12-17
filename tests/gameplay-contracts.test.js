@@ -1561,6 +1561,16 @@ test('boss completion closes the pre-fight dialog and clears stale touch state',
    'close the popup only after all live fight preconditions pass');
 });
 
+test('boss intro retries after another modal blocks it and closes when leaving a boss scene',()=>{
+ const story=read('js/core/story-engine.js');
+ const render=story.slice(story.indexOf('function renderBossPanel'),story.indexOf('function refreshBossChance'));
+ assert.match(render,/if\(!currentScene \|\| !currentScene\.boss_encounter\)\{closeBossEncounterPopup\(\);panel\.hidden=true;return;\}/);
+ const popup=render.slice(render.indexOf('const popup=document.getElementById("bossEncounterPopup")'),render.indexOf('document.getElementById("bossFairyMinus")'));
+ assert.ok(popup.indexOf('popup.showModal()')<popup.indexOf('popup.dataset.shownFor=boss.id'),
+   'the popup must be marked shown only after showModal succeeds');
+ assert.match(popup,/catch\(e\)\{\s*delete popup\.dataset\.shownFor;/);
+});
+
 test('boss fight click revalidates the live chapter, scene, boss, defeat and recovery state',()=>{
  const story=read('js/core/story-engine.js');
  const handler=story.slice(story.indexOf('document.getElementById("bossFightBtn").addEventListener("click"'),story.indexOf('document.getElementById("bossFightBtn").addEventListener("click"')+2200);
