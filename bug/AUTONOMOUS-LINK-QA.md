@@ -451,3 +451,12 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - **Fix:** Reward notices now remain queued whenever any other native `dialog[open]` exists. A captured native `close` event retries the queue after the blocking dialog closes. This enforces one active native modal at a time without discarding rewards or bypassing the boss encounter.
 - **Regression coverage:** Added a gameplay contract test for the modal exclusion and close-triggered retry. The full autonomous Link browser run must still prove the boss fight, subsequent campaign progression, campaign completion, and all visible side quests.
 - **Data safety:** Fix is application logic only. No real player, account, step history, local storage, Health Connect data, or cloud progress was modified.
+
+
+## 2026-12-17 — Accelerated isolated Link playthrough
+
+- **Request:** Let the autonomous Link exercise the campaign and side quests in a few minutes instead of waiting through real daily pacing.
+- **Implementation:** Commit `7cd2e18` changes only `tests/autonomous-link.mjs`. The QA runner already uses an isolated identity, synthetic step rows and a virtual calendar; it now advances that virtual calendar on each runner decision and uses a short configurable UI settle interval (`LINK_SETTLE_MS`, default 100 ms, capped at 250 ms) instead of the previous fixed 100–700 ms waits.
+- **Scope boundary:** This is accelerated test time, not a production gameplay bypass. Daily goals, quest prerequisites, rewards, combat, chapter gates and side-quest completion still go through the game's normal UI and logic. No production player, Health Connect history, real device clock, cloud account or stored progress is modified.
+- **Acceptance:** The accelerated run must still reach the campaign completion flag and complete every visible side quest; existing daily synthetic-step audit and reload-resume checks remain enabled. A faster runner is not itself a PASS, and CI artifacts must be inspected for stalls/errors.
+- **Status:** Implemented on `qa/autonomous-link-player`; awaiting the new CI run. Not merged or deployed.
