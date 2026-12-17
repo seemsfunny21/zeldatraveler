@@ -185,18 +185,36 @@ async function click(page,locator,kind){
  }
 }
 async function closeNonGameplayOverlays(page){
- for(let i=0;i<8;i++){
+ // Reward notices are queued one at a time: closing one can synchronously
+ // reveal the next. Drain the actual visible queue, not just the first notice.
+ // A larger bounded sweep also handles first-visit/settings notices without
+ // allowing an endless modal loop to consume the campaign runner.
+ for(let i=0;i<50;i++){
   const candidates=['#dailyRewardCloseBtn','#dailyRewardDismiss','.zt-first-visit-close','#welcomeContinueBtn','#sideQuestReminderLater','[data-settings-close]'];
   let acted=false;
   for(const selector of candidates){
    const el=page.locator(selector).first();
    if(await el.isVisible().catch(()=>false)){
     const ok=await click(page,el,'dismiss-overlay');
-    if(!ok){write('overlay-dismiss-blocked',{selector});return false;}
+    if(!ok){write('overlay-dismiss-blocked',{selector,iteration:i});return false;}
     acted=true;break;
    }
   }
-  if(!acted)break;
+  if(!acted){
+   const rewardStillOpen=await page.locator('#dailyRewardDialog[open]').isVisible().catch(()=>false);
+   if(rewardStillOpen){
+    write('overlay-dismiss-blocked',{selector:'#dailyRewardDialog[open]',reason:'reward-queue-visible-without-action',iteration:i});
+    await snap(page,'reward-queue-visible-without-action');
+    return false;
+   }
+   return true;
+  }
+ }
+ const remaining=await page.locator('#dailyRewardDialog[open],.zt-first-visit-overlay:not([hidden]),#welcomeOverlay:not([hidden])').count().catch(()=>0);
+ if(remaining){
+  write('overlay-dismiss-blocked',{reason:'overlay-sweep-limit-reached',remaining});
+  await snap(page,'overlay-sweep-limit-reached');
+  return false;
  }
  return true;
 }
