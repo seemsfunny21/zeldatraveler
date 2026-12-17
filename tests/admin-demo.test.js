@@ -95,3 +95,14 @@ test('settings controls use equal two-column geometry for symmetry', () => {
   assert.match(css, /\.reader-choice-buttons\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
   assert.match(css, /\.zelda-account-actions-active\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
 });
+
+
+test('global daily reward dialog is detached from hidden tabs and boss CTA stays a horizontal control', async () => {
+  const fs = await import('node:fs');
+  const js = fs.readFileSync(new URL('../js/features/daily-bonus.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../css/core/style.css', import.meta.url), 'utf8');
+  assert.match(js, /rewardDialog&&rewardDialog\.parentElement!==document\.body\)document\.body\.appendChild\(rewardDialog\)/);
+  assert.match(css, /#dailyRewardDialog\.real-map-reward-dialog\[open\][\s\S]*?width:min\(92vw,380px\)[\s\S]*?min-height:140px/);
+  assert.match(css, /#bossPanel \.boss-action-row\{[\s\S]*?display:flex!important/);
+  assert.match(css, /#bossPanel \.boss-action-btn\{[\s\S]*?writing-mode:horizontal-tb!important[\s\S]*?height:auto!important/);
+});
