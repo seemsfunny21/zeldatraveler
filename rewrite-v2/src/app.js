@@ -128,7 +128,33 @@ function render(){
  if(!data){view.innerHTML='<div class="loading">Φόρτωση της Hyrule…</div>';return;}
  const renders={chronicle:renderChronicle,map:renderMap,items:renderItems,missions:renderMissions,settings:renderSettings};
  view.innerHTML=renders[state.activeTab]();
+ const intro=renderTabIntro();if(intro)view.insertAdjacentHTML("beforeend",intro);
+ applyReaderSettings();
  bindView();
+}
+function renderTabIntro(){
+ if((state.seenIntroTabs||[]).includes(state.activeTab))return "";
+ const content={
+  chronicle:["Χρονικό","Η ιστορία της Hyrule εξελίσσεται σε κεφάλαια και ενότητες. Συγκέντρωσε πραγματικά βήματα, διάβασε την αφήγηση και επίλεξε τη διαδρομή του Link."],
+  map:["Χάρτης","Εξερεύνησε τις περιοχές της Hyrule. Κάθε διαδρομή απαιτεί βήματα, οι περιοχές ξεκλειδώνουν με την ιστορία και μπορεί να εμφανιστούν εχθρικές ενέδρες."],
+  items:["Αντικείμενα","Εδώ βρίσκονται τα όπλα, οι ασπίδες, οι αναβαθμίσεις, τα Rupees, τα μπουκάλια και τα φίλτρα σου."],
+  missions:["Αποστολές","Παρακολούθησε την κύρια αποστολή και τις προαιρετικές διαδρομές. Οι προαιρετικές αποστολές διατηρούν την πρόοδό τους και δεν αφαιρούν ημέρες."],
+  settings:["Ρυθμίσεις","Διαμόρφωσε την ανάγνωση, σύνδεσε τον λογαριασμό Zelda και συγχρόνισε τα βήματά σου από το Activity."]
+ };
+ const [title,description]=content[state.activeTab]||content.chronicle;
+ return `<div class="intro-backdrop"><section class="intro-dialog style-01"><div class="eyebrow">ΠΡΩΤΗ ΕΠΙΣΚΕΨΗ</div><h2>${title}</h2><p>${description}</p><button class="primary" data-intro-close>Συνέχεια</button></section></div>`;
+}
+function applyReaderSettings(){
+ const s=state.settings||{},size={small:"16px",medium:"18px",large:"20px",xlarge:"22px"}[s.fontSize]||"16px";
+ const family=s.fontFamily==="simple"?'system-ui, sans-serif':'"EB Garamond","Noto Serif",Georgia,serif';
+ const spacing={compact:1.2,normal:1.45,comfortable:1.6,wide:1.8,veryWide:2}[s.lineSpacing]||1.45;
+ const backgrounds={parchment:["#ead8ad","#382819"],dark:["#17130f","#f0dfbd"],light:["#f5f0e5","#2b251e"]};
+ const [background,color]=backgrounds[s.readingBackground]||backgrounds.parchment;
+ document.querySelectorAll(".story-text,.reader-preview").forEach(el=>{
+  el.style.fontSize=size;el.style.fontFamily=family;el.style.lineHeight=String(spacing);el.style.background=background;el.style.color=color;
+  const styles=s.textStyles||[];el.style.fontWeight=styles.includes("bold")?"700":"400";el.style.fontStyle=styles.includes("italic")?"italic":"normal";
+  el.style.textDecoration=styles.includes("underline")?"underline":"none";el.style.textShadow=styles.includes("highlight")?"0 0 1px currentColor":"none";
+ });
 }
 function renderChronicle(){
  const s=currentSection();
@@ -189,10 +215,19 @@ function renderAccountPanel(){
  return `<section class="panel style-01"><div class="eyebrow">ΛΟΓΑΡΙΑΣΜΟΣ ZELDA</div><h2>Σύνδεση ή εγγραφή</h2><p class="muted">Χρησιμοποίησε τον ίδιο λογαριασμό Zelda. Η V2 κρατά ξεχωριστή τοπική πρόοδο.</p><label>Όνομα παίκτη</label><input id="account-name" maxlength="24" autocomplete="username" placeholder="Όνομα παίκτη"><label>Τύπος κωδικού</label><select id="account-credential-type"><option value="pin">PIN (4–8 ψηφία)</option><option value="password">Κωδικός (6–20 γράμματα/αριθμοί)</option></select><label>PIN ή κωδικός</label><input id="account-credential" type="password" autocomplete="current-password" placeholder="PIN ή κωδικός"><div class="actions"><button class="primary" data-account-login>Σύνδεση</button><button class="secondary" data-account-register>Δημιουργία λογαριασμού</button></div><p id="account-status" class="muted">${esc(accountStatus||"Μπορείς να συνεχίσεις και ως επισκέπτης.")}</p><p id="activity-status" class="muted"></p></section>`;
 }
 function renderSettings(){
- const daily=state.dailyStepsByDate[today()]||0,goal=adaptiveDailyTarget(dailyHistory());
+ const daily=state.dailyStepsByDate[today()]||0,goal=adaptiveDailyTarget(dailyHistory()),prefs=state.settings||{};
+ const selected=(key,value)=>prefs[key]===value?"selected":"";
+ const styles=["bold","italic","underline","highlight"],labels={bold:"Έντονα",italic:"Πλάγια",underline:"Υπογραμμισμένα",highlight:"Επισήμανση"};
+ const toggles=styles.map(key=>`<button class="secondary ${(prefs.textStyles||[]).includes(key)?"active":""}" data-setting-toggle="${key}">${labels[key]}</button>`).join("");
  return `${renderAccountPanel()}
+ <section class="panel style-01"><div class="eyebrow">ΑΝΑΓΝΩΣΗ</div><h2>Προτιμήσεις κειμένου</h2>
+ <label>Μέγεθος γραμματοσειράς</label><select data-setting="fontSize"><option value="small" ${selected("fontSize","small")}>Μικρό</option><option value="medium" ${selected("fontSize","medium")}>Μεσαίο</option><option value="large" ${selected("fontSize","large")}>Μεγάλο</option><option value="xlarge" ${selected("fontSize","xlarge")}>Πολύ μεγάλο</option></select>
+ <label>Γραμματοσειρά</label><select data-setting="fontFamily"><option value="classic" ${selected("fontFamily","classic")}>Απλή / Κλασική</option><option value="simple" ${selected("fontFamily","simple")}>Καθαρή</option></select>
+ <label>Φόντο ανάγνωσης</label><select data-setting="readingBackground"><option value="parchment" ${selected("readingBackground","parchment")}>Περγαμηνή</option><option value="dark" ${selected("readingBackground","dark")}>Σκοτεινό</option><option value="light" ${selected("readingBackground","light")}>Ανοιχτό</option></select>
+ <label>Απόσταση γραμμών</label><select data-setting="lineSpacing"><option value="compact" ${selected("lineSpacing","compact")}>Συμπαγής</option><option value="normal" ${selected("lineSpacing","normal")}>Κανονική</option><option value="comfortable" ${selected("lineSpacing","comfortable")}>Άνετη</option><option value="wide" ${selected("lineSpacing","wide")}>Μεγάλη</option><option value="veryWide" ${selected("lineSpacing","veryWide")}>Πολύ μεγάλη</option></select>
+ <div class="actions">${toggles}</div><div class="reader-preview">Η Hyrule ετοιμάζεται για την περιπέτεια. Κάθε βήμα φέρνει τον Link πιο κοντά στον προορισμό του.</div></section>
  <section class="panel style-01"><div class="eyebrow">ΡΥΘΜΙΣΕΙΣ & ΔΙΑΓΝΩΣΗ</div><h1>Ρυθμίσεις</h1><h3>Δοκιμαστική καταχώριση βημάτων</h3><p class="muted">Χρησιμοποίησε εικονικά δεδομένα μόνο για δοκιμές. Δεν μεταφέρονται στην κανονική εφαρμογή.</p><div class="form-row"><input id="test-date" type="date" value="${today()}" aria-label="Ημερομηνία δοκιμής"><input id="test-steps" type="number" min="1" max="100000" value="1000" aria-label="Δοκιμαστικά βήματα"><button class="primary" data-add-test-steps>Προσθήκη</button></div><p>Σήμερα: <strong>${fmt(daily)} / ${fmt(goal)}</strong> · Ενεργές ημέρες: <strong>${activeWalkingDays(state.dailyStepsByDate,state.campaignStartDate)}</strong> · Ημέρες απώλειας: <strong>${state.lostDays||0}</strong></p><button class="danger" data-reset-v2>Επαναφορά μόνο των δεδομένων V2</button></section>
- <section class="panel style-01"><div class="eyebrow">ΑΣΦΑΛΕΙΑ ΔΕΔΟΜΕΝΩΝ</div><h2>Αποθήκευση</h2><p>Η πρόοδος V2 αποθηκεύεται τοπικά με ξεχωριστό κλειδί ανά παίκτη. Το ξεχωριστό V2 cloud save παραμένει επόμενο στάδιο.</p><div class="stat-grid"><div class="stat"><strong>V2</strong><small>Schema 1</small></div><div class="stat"><strong>Local</strong><small>Αποθήκευση</small></div><div class="stat"><strong>${accountPlayer?"ON":"GUEST"}</strong><small>Λογαριασμός</small></div></div></section>`;
+ <section class="panel style-01"><div class="eyebrow">ΑΣΦΑΛΕΙΑ ΔΕΔΟΜΕΝΩΝ</div><h2>Αποθήκευση</h2><p>Η πρόοδος V2 αποθηκεύεται τοπικά και στο ξεχωριστό cloud save ανά παίκτη. Δεν χρησιμοποιείται η αποθήκευση της κανονικής έκδοσης.</p><div class="stat-grid"><div class="stat"><strong>V2</strong><small>Schema 1</small></div><div class="stat"><strong>Cloud</strong><small>${accountPlayer?"Συνδεδεμένο":"Μόνο τοπικά"}</small></div><div class="stat"><strong>${accountPlayer?"ON":"GUEST"}</strong><small>Λογαριασμός</small></div></div></section>`;
 }
 function bindAccountControls(){
  const login=async action=>{
