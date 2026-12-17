@@ -113,8 +113,9 @@ test('autonomous runner prioritizes the real boss modal over reward notices behi
   assert.match(choose, /const bossPopup=page\.locator\('#bossEncounterPopup\[open\]'\)/);
   assert.ok(choose.indexOf("click(page,bossPopupClose,'close-boss-intro-popup')") < choose.indexOf('closeNonGameplayOverlays(page)'));
   assert.match(runner, /does not skip the boss: the actual fight remains available in Missions/);
-  assert.match(choose, /const bossPopupAfterSync=page\.locator\('#bossEncounterPopup\[open\]'\)/);
-  assert.ok(choose.indexOf("click(page,bossAttack,'open-boss-fight-from-popup-after-sync')") < choose.indexOf('closeNonGameplayOverlays(page)', choose.indexOf('const bossPopupAfterSync')));
+  const syncHelper = runner.slice(runner.indexOf('async function syncQaSteps'), runner.indexOf('async function chooseNextAction'));
+  assert.match(syncHelper, /const bossPopup=page\.locator\('#bossEncounterPopup\[open\]'\)/);
+  assert.ok(syncHelper.indexOf("click(page,attack,'open-boss-fight-from-popup-after-sync')") < syncHelper.indexOf('return true;'), 'A boss popup created by synthetic sync must be handled before the helper returns.');
   const overlayCandidates = runner.slice(runner.indexOf('async function closeNonGameplayOverlays'), runner.indexOf('async function chooseNextAction'));
   assert.ok(overlayCandidates.indexOf("'#dailyRewardCloseBtn'") < overlayCandidates.indexOf("'.zt-first-visit-close'"), 'Top-layer daily reward must close before the first-visit guide underneath it.');
   const returnToChronicle = choose.indexOf("// Once no side quest is active or startable, return to the Chronicle.");
