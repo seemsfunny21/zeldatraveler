@@ -886,6 +886,7 @@
     const dismiss=remember=>{
       if(remember||dontShowAgain.checked)localStorage.setItem("zeldaTravelerWelcomeDismissed","1");
       overlay.hidden=true;
+      document.dispatchEvent(new CustomEvent("zelda:welcome-closed"));
     };
     overlay.hidden=false;
     continueButton?.addEventListener("click",()=>dismiss(false),{once:true});
