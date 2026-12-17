@@ -151,6 +151,7 @@ async function closeNonGameplayOverlays(page){
 async function chooseNextAction(page){
  if(!await closeNonGameplayOverlays(page))return false;
  const syncFn=await page.evaluate(()=>typeof window.__linkQaSyncSteps==='function');
+ if(!syncFn){write('qa-step-sync-failed',{reason:'sync-hook-missing'});return false;}
  if(syncFn){try{await page.evaluate(()=>window.__linkQaSyncSteps());write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});await page.waitForTimeout(300);}catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});}}
  const actionConfirm=page.locator('#zeldaActionConfirmYes');
  if(await actionConfirm.isVisible().catch(()=>false))return click(page,actionConfirm,'confirm-game-action');
