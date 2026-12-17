@@ -113,4 +113,6 @@ test('autonomous runner prioritizes the real boss modal over reward notices behi
   assert.match(choose, /const bossPopup=page\.locator\('#bossEncounterPopup\\[open\\]'\)/);
   assert.ok(choose.indexOf("click(page,bossPopupClose,'close-boss-intro-popup')") < choose.indexOf('closeNonGameplayOverlays(page)'));
   assert.match(runner, /Closing this intro does not skip the boss/);
+  assert.match(choose, /const bossPopupAfterSync=page\.locator\('#bossEncounterPopup\\[open\\]'\)/);
+  assert.ok(choose.indexOf("click(page,bossAttack,'open-boss-fight-from-popup-after-sync')") < choose.indexOf('closeNonGameplayOverlays(page)', choose.indexOf('const bossPopupAfterSync')));
 });
