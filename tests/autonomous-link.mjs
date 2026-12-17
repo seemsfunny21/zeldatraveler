@@ -460,7 +460,7 @@ try{
     }
    }
   }
-  const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null,sceneSteps:typeof storySceneSteps==='number'?storySceneSteps:null,sideQuestProgress:worldTravelState?.npcSideQuest?.progress??null}));
+  const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null,sceneSteps:typeof storySceneSteps==='number'?storySceneSteps:null,sideQuestProgress:worldTravelState?.npcSideQuest?.progress??null,defeatedBosses:Array.isArray(battleState?.defeatedBosses)?[...battleState.defeatedBosses]:[]}));
   if(before.completed){
    if(before.tab!=='missions'){
     const missions=page.locator('.nav-btn[data-tab="missions"]');
@@ -492,7 +492,7 @@ try{
    break;
   }
   const acted=await chooseNextAction(page);
-  const after=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null}));
+  const after=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null,defeatedBosses:Array.isArray(battleState?.defeatedBosses)?[...battleState.defeatedBosses]:[]}));
   if(i===20&&cloudState!==null){
    const checkpoint={chapter:after.chapter,scene:after.scene,title:after.title,quest:after.quest,completed:after.completed};
    const dateBeforeReload=await page.evaluate(()=>zeldaLocalDate());
@@ -510,7 +510,7 @@ try{
    if(!matched){outcome='BLOCKED';reason='cloud-reload-resume-state-mismatch';await snap(page,'reload-resume-mismatch');break;}
   }
   if(!acted){reason='no-legal-visible-action';write('stalled',{before,after});await snap(page,'stalled');break;}
-  const fingerprint=JSON.stringify({chapter:after.chapter,scene:after.scene,quest:after.quest,completed:after.completed,sceneSteps:after.sceneSteps,travelProgress:after.travelProgress,sideQuestProgress:after.sideQuestProgress});
+  const fingerprint=JSON.stringify({chapter:after.chapter,scene:after.scene,quest:after.quest,completed:after.completed,sceneSteps:after.sceneSteps,travelProgress:after.travelProgress,sideQuestProgress:after.sideQuestProgress,defeatedBosses:after.defeatedBosses});
   const nonProgressUiActions=new Set(['dismiss-overlay','initial-welcome-dismiss','initial-daily-reward-dismiss','initial-first-visit-dismiss','post-campaign-open-missions','post-campaign-expand-sidequests','select-travel-battle-item']);
   if(!nonProgressUiActions.has(lastActionKind)){
    if(fingerprint===lastFingerprint)unchangedGameActions++;else unchangedGameActions=0;
