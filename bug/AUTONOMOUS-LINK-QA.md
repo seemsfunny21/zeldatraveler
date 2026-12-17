@@ -390,3 +390,13 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Fix in commit `2120e54`: during the unfinished campaign, once there is no active or currently visible startable side quest, return immediately to the Chronicle. Keep the exhaustive category expansion and prerequisite audit in the post-campaign acceptance branch, where it belongs. This changes only the synthetic QA player's navigation policy; it does not relax game prerequisites or grant rewards.
 - Added regression assertion in commit `84df6ee` preventing pre-campaign expansion of locked future-chapter categories.
 - Next CI must confirm story progression resumes beyond Chapter 1 scene 5, and that all three choice routes and post-campaign side-quest audit pass. Do not mark accepted from static/unit tests alone.
+
+
+## CI run 50067566210 — completed-chapter gate blocker — 2026-12-17
+
+- The latest autonomous artifact showed no JavaScript page errors or console errors. The isolated Link completed Chapter 1 (the UI displayed “ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΚΕΦΑΛΑΙΟ 01”), but the runner remained on the Chronicle and repeatedly re-selected the previous chapter's optional story choice.
+- The chapter gate's real **ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ 02** button was present and enabled below the final scene. The runner inspected story choices before checking this gate, so it opened the choice-confirmation dialog again and never entered Chapter 2. This was a deterministic QA runner ordering defect, not a missing account, step sync, or gameplay event.
+- Fixed in commit `23d5ded`: the runner now checks and activates `#chapterGateContinueBtn` immediately after non-gameplay overlays are dismissed, before inspecting any previous-chapter story choices. The click remains a real UI interaction.
+- Corrected the stale regression assertion in `tests/admin-demo.test.js` in commit `ef1c458`: the old assertion incorrectly expected the Chronicle-tab lookup to occur before the return-to-Chronicle comment. New assertions verify the actual order and ensure the chapter gate is handled before story-choice controls.
+- The artifact also showed the side-quest reminder overlay was successfully dismissed; it was not the final blocker. Chapter 1 completion and daily goal +2,000 synthetic-day audit were visible in the isolated QA run.
+- Next CI must verify the runner enters Chapter 2, completes all remaining chapters, and audits visible side quests across all three choice routes. This is not yet a PASS; do not merge or deploy.
