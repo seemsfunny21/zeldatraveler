@@ -371,3 +371,13 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Fix: exclude `dismiss-day-reward-after-virtual-day` as well as the boss special actions from the boss-priority branch. The reward-dismiss call now reaches and taps its own real close button; the next action-loop iteration handles the boss CTA only after the reward dialog closes. Added a regression assertion to prevent this exact recursive path.
 - Scope: autonomous QA runner and its regression test only. The three end-to-end campaign route checks already passed; this fix removes the QA harness deadlock rather than altering game progression or weakening gameplay gates. No real player, account, token, cookie, localStorage, Health Connect data, or progress was modified.
 - PR #280 remains open/unmerged and nothing is deployed. Re-run CI to verify the autonomous runner and all campaign routes after this correction.
+
+
+## CI run 50059166770 — chained reward queue outlived the overlay sweep
+
+- Unit/regression, Settings, browser smoke, battle-persistence, and the first two full campaign UI routes passed. The alternating-choice route was still running when inspected.
+- Autonomous QA artifact 17120620225 showed no JavaScript page or console errors. The isolated Link advanced through story/side-quest actions but ended with a visible native `#dailyRewardDialog` still open and reported `no-legal-visible-action`.
+- The runner's shared `closeNonGameplayOverlays()` helper stopped after only eight overlay interactions and returned success even if a chain of queued daily-reward notices remained. The reward system legitimately reveals the next notice after each acknowledgement; the gameplay chooser could therefore continue while the top-layer reward dialog still intercepted all controls.
+- Fix in commit `e0fe309`: increase the bounded overlay sweep to 50 real UI acknowledgements, explicitly verify that the reward dialog is closed, and record a screenshot plus blocker if the queue remains visible or no close control is available. It no longer silently reports success with a modal still open.
+- Added a regression assertion in commit `495ced8` requiring the larger bounded sweep and explicit still-open reward handling.
+- QA harness only; no production game code, real player/account, Health Connect data, real step history, or real progress was changed. PR #280 remains open/unmerged and nothing is deployed. Fresh CI is required to verify the autonomous runner and all three full campaign routes.
