@@ -2,7 +2,7 @@
 
 **Τελευταία ενημέρωση:** 17/12/2026  
 **Κλάδος αναφοράς:** `main`  
-**Τελευταίο code merge:** `81c1ce29f00675758b173b4aed15876344718c31` (PR #276; browser cloud-restore readiness guard)  
+**Τελευταίο code merge:** `7164df0e28d0e0e4b90cc7663f40872ef03bc6a8` (PR #278; Dark World map image-fit alignment). Latest test-only merge: PR #279 / `a3db01de2f8343fa541a42f3f7cfe16bb4a97377`.  
 **Σκοπός:** Μία πηγή αλήθειας για διορθώσεις, merges, tests, deployments και ανοικτά θέματα. Πριν από κάθε νέα εργασία ελέγχεται πρώτα αυτό το αρχείο και το αντίστοιχο BUG-ID.
 
 ## 1. Αμετάβλητοι κανόνες εργασίας
@@ -184,8 +184,11 @@
 | Link Activity / #271 | Apply fetched Activity rows/daily goals after authoritative cloud restore; queue overlapping refreshes | `8937de60d09f990f48c9005134cc136f0c0fae1c` | PR [49991033544](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49991033544) PASS; subsequent main validation/Pages [49996361996](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361996) / [49996361251](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361251) PASS. Real Activity APK/device verification pending. |
 | BUG-28 / #272 | Pending battle dialog retry/fallback when another native modal is open | `caaa112f4bdea16446ae34fd21529f9a673ed5f8` | PR [49994596561](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49994596561) PASS; main validation/Pages [49996361996](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361996) / [49996361251](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361251) PASS. Real Android modal verification pending. |
 | BUG-43 / #274 | Browser diagnostics for route activity-row smoke failure | `7f15bbc16eac72764dcf82b5d79cd534dca016e6` | Diagnostics CI [49996131625](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996131625) PASS. Later evidence reopened the same canonical bug; see PR #276 below. |
-| Side quest cancel/resume / #275 | Safe cancel and return to Chronicle; preserve progress/travel and resume; prevent duplicate reward | `c5a71995b872a27f72cadc9ff70df8e274b34261` | [49997737504](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49997737504) PASS: syntax, Settings, unit/regression, browser gameplay smoke and battle persistence. Full campaign tests skipped. Main validation [49998056183](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998056183) and Pages [49998058178](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998058178) pending at last check. |
-| BUG-43 / #276 | Wait for authoritative cloud restore before browser travel-state mutation/synthetic Activity injection | `81c1ce29f00675758b173b4aed15876344718c31` | PR [49998665720](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998665720) PASS: syntax, Settings, unit/regression, browser smoke and battle persistence. Main validation/Pages after merge pending. No production route calculation changed. |
+| Side quest cancel/resume / #275 | Safe cancel and return to Chronicle; preserve progress/travel and resume; prevent duplicate reward | `c5a71995b872a27f72cadc9ff70df8e274b34261` | [49997737504](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49997737504) PASS: syntax, Settings, unit/regression, browser gameplay smoke and battle persistence. Full campaign tests skipped. Main validation [50001379410](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001379410) and Pages [50001378125](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001378125) PASS for main commit `12ab4b0a3f2d8acd09346b201c90300d04841a26`. |
+| BUG-43 / #276 | Wait for authoritative cloud restore before browser travel-state mutation/synthetic Activity injection | `81c1ce29f00675758b173b4aed15876344718c31` | PR [49998665720](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998665720) PASS: syntax, Settings, unit/regression, browser smoke and battle persistence. Main validation/Pages [50001379410](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001379410) / [50001378125](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001378125) PASS. No production route calculation changed. |
+| BUG-40E / #277 | Explicit coverage ledger for 26 destinations: 20 regional anchors + six documented no-pin states | `752d263bf49025e39ae440616cad36173acb9123` | PR [49999886197](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49999886197) PASS; main validation [50000414897](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50000414897) and Pages [50000412737](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50000412737) PASS. Exact sub-area pin coordinates remain unverified. |
+| BUG-40E / #278 | Align Dark World anchors/fog/Link marker to the actual contained map image rectangle | `7164df0e28d0e0e4b90cc7663f40872ef03bc6a8` | PR [50001075000](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001075000) PASS; main validation [50001379410](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001379410) and Pages [50001378125](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001378125) PASS. Original anchor points unchanged. |
+| Side-quest mission/event contracts / #279 | Test story-mission choice binding/cancel, mission completion/reward idempotence, and event completion | `a3db01de2f8343fa541a42f3f7cfe16bb4a97377` | PR [50001950921](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001950921) PASS: syntax, Settings, unit/regression, browser smoke and battle persistence. Tests/docs only; no runtime app change. |
 
 ### Closed / superseded PRs
 
@@ -195,10 +198,12 @@
 
 ### Still OPEN — do not mark complete
 
-1. **Map artwork audit:** reconcile unpinned locations and map coordinates against the canonical artwork. No guessed coordinates.
-2. **83 optional checklist routes:** verify each route's canonical start/destination and coordinate data; preserve original quest identities and progress.
-3. **Broader side-quest end-to-end coverage:** PR #275 validates one checklist side quest through preview, start, partial progress, cancel, resume, completion, duplicate-start rejection and reload/reward persistence. Remaining mission/event/checklist variants still need focused coverage.
-4. **Real-device verification:** Activity APK account persistence, step synchronization and native dialog behavior on Android. CI browser tests are not a substitute.
+1. **Exact map pin coordinates:** image-fit geometry and the 26-destination coverage ledger are fixed, but six sub-area/off-map destinations still lack verified screen/door pins. The 20 regional anchors remain region-level points, not canonical entrance coordinates. No guessed coordinates.
+2. **Real-device verification:** Activity APK account persistence, step synchronization and native Android dialog behavior. CI browser tests are not a substitute.
+
+**Deferred / non-blocking:** 83 optional checklist route coordinates remain tagged pending. They are not consumed by current runtime step calculations; the app uses named destinations and fixed step goals. The distance adapter is deferred until the canonical map grid is verified. Do not mark the 83 as completed or invent coordinates.
+
+**Side-quest engine audit:** closed. PR #275 covers checklist browser lifecycle; PR #279 covers mission/story detour and event completion contracts. Full campaign UI playthroughs remain intentionally skipped until a concrete gameplay defect requires them.
 
 ### Rules retained
 
