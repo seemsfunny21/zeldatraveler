@@ -110,9 +110,9 @@ test('global daily reward dialog is detached from hidden tabs and boss CTA stays
 test('autonomous runner prioritizes the real boss modal over reward notices behind it', () => {
   const runner = read('tests/autonomous-link.mjs');
   const choose = runner.slice(runner.indexOf('async function chooseNextAction'), runner.indexOf('let outcome='));
-  assert.match(choose, /const bossPopup=page\.locator\('#bossEncounterPopup\\[open\\]'\)/);
+  assert.match(choose, /const bossPopup=page\.locator\('#bossEncounterPopup\[open\]'\)/);
   assert.ok(choose.indexOf("click(page,bossPopupClose,'close-boss-intro-popup')") < choose.indexOf('closeNonGameplayOverlays(page)'));
   assert.match(runner, /Closing this intro does not skip the boss/);
-  assert.match(choose, /const bossPopupAfterSync=page\.locator\('#bossEncounterPopup\\[open\\]'\)/);
+  assert.match(choose, /const bossPopupAfterSync=page\.locator\('#bossEncounterPopup\[open\]'\)/);
   assert.ok(choose.indexOf("click(page,bossAttack,'open-boss-fight-from-popup-after-sync')") < choose.indexOf('closeNonGameplayOverlays(page)', choose.indexOf('const bossPopupAfterSync')));
 });
