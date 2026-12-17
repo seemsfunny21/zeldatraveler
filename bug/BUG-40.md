@@ -125,3 +125,6 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 
 
 - **Fourth browser CI finding:** the Missions first-visit guide was appearing after the immediate visibility check, so the start button could still be intercepted. Replaced the one-shot checks with a shared helper that waits briefly for each tab's guide, dismisses it if present, and verifies it is hidden. This only stabilizes the isolated browser fixture; user-facing guides are unchanged.
+
+
+- **Fifth browser CI finding:** rerendering the Missions list closes its disclosure panels. The cancel action was correctly rendered but remained inside a collapsed details element. The fixture now reopens the relevant mission details after each rerender before interacting with cancel/complete controls. No production UI behavior is changed.
