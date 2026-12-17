@@ -20,7 +20,7 @@ export function addTravelSteps(state,steps,config,{roll=Math.random(),enemyIndex
  if(!state.travelRoute||steps<=0)return state;
  const route={...state.travelRoute,progress:Math.min(state.travelRoute.required,state.travelRoute.progress+Math.floor(steps))};
  if(route.progress<route.required)return {...state,travelRoute:route};
- const next={...state,location:route.to,isFreeRoam:true,travelRoute:null,recovery:null};
+ const next={...state,location:route.to,isFreeRoam:true,travelRoute:null,recovery:null,world:DARK_LOCATIONS.has(route.to)?"dark":"light"};
  if(route.recovery)return next;
  const encounterRoll=Math.max(0,Math.min(.999999,Number(roll)||0))*100;
  if(encounterRoll>=Number(config.encounter_chance_percent||0))return next;
@@ -35,7 +35,7 @@ export function resolveTravelEncounter(state,action,config,{roll=Math.random()}=
  const encounter=state.pendingEncounter;if(!encounter)throw new Error("Δεν υπάρχει ενεργή αναμέτρηση.");
  const items=[...(state.unlockedItems||[])],history=[...(state.encounterHistory||[])];
  const log=(result,used=[])=>history.push({date:new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens"}).format(new Date()),type:"travel",enemyId:encounter.id,name:encounter.name,action,result,origin:encounter.origin,destination:encounter.destination,usedItems:used});
- if(action==="retreat"){log("retreat");return {...state,location:encounter.origin,isFreeRoam:true,pendingEncounter:null,encounterHistory:history};}
+ if(action==="retreat"){log("retreat");return {...state,location:encounter.origin,isFreeRoam:true,world:DARK_LOCATIONS.has(encounter.origin)?"dark":"light",pendingEncounter:null,encounterHistory:history};}
  if(action==="fairy"){
   if((state.fairies||0)<1)throw new Error("Δεν υπάρχει διαθέσιμη Νεράιδα.");
   if(state.hearts>=state.maxHearts)throw new Error("Οι καρδιές είναι ήδη πλήρεις.");
@@ -64,6 +64,6 @@ export function resolveTravelEncounter(state,action,config,{roll=Math.random()}=
  used.push(action);log(won?"win":"loss",used);
  if(won)const rewards=Array.isArray(config.reward_rupees)?config.reward_rupees:[Number(config.reward_rupees)||20];const reward=Number(rewards[Math.min(Math.max(0,Number(encounter.difficulty||1)-1),rewards.length-1)])||20;
  return {...state,rupees:(state.rupees||0)+reward,pendingEncounter:null,encounterHistory:history};
- return {...state,location:"Link's House",isFreeRoam:true,pendingEncounter:null,travelRoute:null,recovery:{destination:encounter.destination,progress:0},lostDays:(state.lostDays||0)+1,encounterHistory:history};
+ return {...state,location:"Link's House",world:"light",isFreeRoam:true,pendingEncounter:null,travelRoute:null,recovery:{destination:encounter.destination,progress:0},lostDays:(state.lostDays||0)+1,encounterHistory:history};
 }
 export {DARK_LOCATIONS};
