@@ -309,6 +309,9 @@
       ],
       "rewards": [
         "Ether Medallion"
+      ],
+      "extra_events": [
+        "ether_medallion_used"
       ]
     },
     "13.1:2": {
@@ -325,6 +328,9 @@
       ],
       "rewards": [
         "Quake Medallion"
+      ],
+      "extra_events": [
+        "quake_medallion_used"
       ]
     },
     "14.3:1": {
@@ -342,6 +348,10 @@
       ],
       "rewards": [
         "Silver Arrows"
+      ],
+      "event_ids": [
+        "super_bomb_delivered",
+        "silver_arrows_obtained"
       ]
     },
     "14.3:2": {
@@ -358,6 +368,9 @@
       ],
       "rewards": [
         "Golden Sword"
+      ],
+      "event_ids": [
+        "super_bomb_delivered"
       ]
     }
   },
