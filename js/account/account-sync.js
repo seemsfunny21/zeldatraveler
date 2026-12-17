@@ -254,25 +254,7 @@
     localStorage.setItem(zeldaAppliedKey("deathLostDays"),JSON.stringify(zeldaDeathLostDays));
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
   }
-  // Link's benchmark account follows the preselected main route automatically.
-  // Existing player choices (including a pending optional detour) are preserved.
-  const LINK_AUTO_PROGRESS_PLAYER_ID="3aaf79d3-8097-48a9-9a6b-0785855ca696";
-  function selectLinkDefaultStoryRoute(scene){
-    if(activeZeldaPlayerId!==LINK_AUTO_PROGRESS_PLAYER_ID||!scene||scene.chapter_end||scene.final_scene)return false;
-    if(String(storyChoiceSelections[scene.id]||""))return false;
-    const choices=Array.isArray(scene.choices)?scene.choices:[];
-    const choice=choices.find(item=>item&&item.requires_side_quest!==true)||null;
-    if(!choice)return false;
-    const choiceId=String(choice.id||"").trim();
-    if(!choiceId)return false;
-    storyChoiceSelections[scene.id]=choiceId;
-    const eventId=String(choice.event_id||("story_choice_"+scene.id+"_"+choiceId)).trim();
-    if(eventId&&eventId.length<=180)completedStoryEvents.add(eventId);
-    localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
-    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
-    queueGameStateSave();
-    return true;
-  }
+  // Link QA choices are intentionally manual: the player must tap each option.
   function applyPendingZeldaActivitySteps(){
     if(zeldaApplyingPendingActivitySteps||!QUESTS.length||!STORY_SCENES.length)return;
     zeldaApplyingPendingActivitySteps=true;
@@ -281,7 +263,7 @@
       const today=zeldaLocalDate();
       const activeQuest=QUESTS[activeQuestIndex];
       const activeScene=activeQuest?STORY_SCENES.filter(scene=>scene.chapter===activeQuest.chapter)[storySceneIndex]:null;
-      if(activeScene)selectLinkDefaultStoryRoute(activeScene);
+      // Link QA no longer auto-selects story choices; every choice is a real tap.
       const rows=[...(latestZeldaActivityRows||[])]
         .filter(row=>row&&/^\d{4}-\d{2}-\d{2}$/.test(String(row.activity_date))&&row.activity_date>=campaignStartDate&&row.activity_date<=today)
         .sort((a,b)=>String(a.activity_date).localeCompare(String(b.activity_date)));
