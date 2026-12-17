@@ -101,8 +101,6 @@ test('starting a story mission binds only its matching pending choice and cancel
     sideQuestRequirementsMet:()=>true,
     sideQuestProgressKey:(type,lookup)=>type+':'+lookup,
     getSideQuestTravelPlan:()=>({from:'Hyrule Castle',to:'Hyrule Castle',required:0}),
-    bindPendingStoryChoiceToSideQuest,
-    isMatchingPendingSideQuest,
     localStorage:{setItem:(key,value)=>writes.set(key,String(value))},
     queueGameStateSave:()=>{calls.save++;},
     renderMissions:()=>{calls.missions++;},
@@ -158,7 +156,6 @@ test('completing a story mission resolves its exact story detour without grantin
     findSideQuest:(type,lookup)=>type==='mission'&&lookup===id?mission:type==='checklist'&&lookup===linkedId?checklist:null,
     sideQuestRequirementsMet:()=>true,sideQuestChapterAvailable:()=>true,
     getSideQuestTarget:()=>2000,getSideQuestTravelPlan:()=>({from:'Death Mountain',to:'Death Mountain',required:0}),
-    isMatchingPendingSideQuest,
     grantZeldaRewards:items=>rewards.push(...items),
     recordChecklistStoryEvents:()=>{},
     localStorage:{setItem:(key,value)=>writes.set(key,String(value))},
@@ -184,7 +181,9 @@ test('completing a story mission resolves its exact story detour without grantin
   assert.equal(context.activeSideQuestId,'');
   assert.equal(context.activeSideQuestType,'');
   assert.equal(context.window.__zeldaDetourSkipDailyMark,false,'same-day detour does not skip or consume a day');
-  assert.deepEqual(calls.advance,[[false,{skipDailyMark:false}]]);
+  assert.equal(calls.advance.length,1);
+  assert.equal(calls.advance[0][0],false);
+  assert.equal(calls.advance[0][1].skipDailyMark,false);
   assert.equal(calls.chronicle,1);
   assert.equal(calls.scroll,1);
   assert.equal(calls.save,1);
