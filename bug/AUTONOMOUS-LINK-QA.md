@@ -73,11 +73,11 @@ Initial runner and workflow implementation are in PR #280. Pull-request CI runs 
 
 - [x] Requirement and safety specification recorded.
 - [x] Dedicated autonomous Playwright runner (initial implementation in `tests/autonomous-link.mjs`).
-- [ ] UI-driven side-quest discovery and completion loop.
+- [x] UI-driven side-quest category expansion and visible start/complete loop (end-to-end verification pending).
 - [x] Virtual-day fixture returning the current adaptive goal + 2,000 steps through the intercepted `zeldaPlayerSteps` API; campaign/reward assertions still pending.
 - [ ] Story/battle/travel UI progression and reload recovery.
 - [x] Per-action JSONL diagnostics, geometry/hit-test capture and screenshots (hidden overlays included).
-- [x] CI artifact upload configured with 14-day retention.
+- [x] CI artifact upload configured with 14-day retention (now also uploads on failed pull-request runs).
 - [ ] Full campaign run and review of all findings (runner must pass on CI).
 
 ## CI finding — 2026-12-17
@@ -88,3 +88,13 @@ Initial runner and workflow implementation are in PR #280. Pull-request CI runs 
 - [ ] Separate Android WebView/device verification.
 
 Do not mark this task complete based on unit tests or the existing simulated playthrough. Completion requires the acceptance criteria above and a real browser run with retained evidence.
+
+
+## Autonomous runner blocker — 2026-12-17
+
+- First executable run after the syntax fix reached the UI but stopped at Chapter 1 / Scene 1 with `no-legal-visible-action`; there were no uncaught page errors or console errors. The run did not reach gameplay acceptance.
+- Root cause found in the step allocator: `applyPendingZeldaActivitySteps()` ignores rows earlier than `campaignStartDate`. The QA browser had a virtual clock 59 days in the past, but the synthetic player had no matching campaign start date, so the normal allocator initialized it to the first-open date and discarded the intended history.
+- Fixed the isolated fixture to seed only the synthetic player's `zeldaTravelerCampaignStartDate` to its first virtual day. This does not assign story/quest progress or touch any real player.
+- The first failed run also exposed that the diagnostics upload step was restricted to manual workflow_dispatch. Updated it to upload artifacts on pull_request runs too, including failures.
+- Added explicit expansion of native side-quest `details` categories before selecting visible enabled actions, exact tap-point/hit-target capture, viewport overflow/intercepted-center reporting, screenshots for blocked actions, daily goal + 2,000 audit, and post-campaign side-quest acceptance checks.
+- Next CI run must confirm the new fixture now feeds the production allocator and review the uploaded JSONL/screenshots before claiming success.
