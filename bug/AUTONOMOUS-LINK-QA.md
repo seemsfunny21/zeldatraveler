@@ -400,3 +400,44 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Corrected the stale regression assertion in `tests/admin-demo.test.js` in commit `ef1c458`: the old assertion incorrectly expected the Chronicle-tab lookup to occur before the return-to-Chronicle comment. New assertions verify the actual order and ensure the chapter gate is handled before story-choice controls.
 - The artifact also showed the side-quest reminder overlay was successfully dismissed; it was not the final blocker. Chapter 1 completion and daily goal +2,000 synthetic-day audit were visible in the isolated QA run.
 - Next CI must verify the runner enters Chapter 2, completes all remaining chapters, and audits visible side quests across all three choice routes. This is not yet a PASS; do not merge or deploy.
+
+
+## Diagnostic logging contract — autonomous Link decision trace — 2026-12-17
+
+### Purpose
+Every future autonomous Link run must explain not only what the runner clicked, but also what it considered, what it did not click, and why it stopped. A screenshot alone is insufficient to distinguish a game blocker from a runner selector/order defect. The JSONL event stream is the primary evidence; screenshots are visual corroboration.
+
+### New events added to `tests/autonomous-link.mjs`
+- **`decision-snapshot`**: emitted at the beginning of every `chooseNextAction()` decision. Captures the current URL, active tab, chapter, scene index/title, active side quest and type, campaign-completed flag, every open native dialog, and the visibility/count/state of the decision controls listed below.
+- **`action-attempt`**: records the intended action name, target identity/text, target rectangle, tap point, hit-test target and whether the tap point is actually inside the intended control.
+- **`action`**: emitted only after Playwright successfully performs the real UI tap. Records `result: tapped`; this means the input was dispatched, not that gameplay succeeded.
+- **`action-result`**: emitted after the UI settles and a fresh inspection is taken. Captures the resulting chapter/scene/tab/quest/dialog state and the screenshot filename. Compare this with the preceding `action-attempt` to determine whether the tap changed the game.
+- **`action-failed` / `blocked-action`**: records an exception or a control that is missing, disabled, or blocked by a zero-size open dialog. Includes target data, failure reason and screenshot where available.
+- **`no-action-decision`**: emitted when no legal visible action is selected. Includes a second full candidate snapshot and the last attempted action kind; it is followed by a full `inspection` and screenshot named `no-legal-visible-action`.
+- **`pageerror`, `console-error`, `request-failed`**: capture uncaught browser errors, console errors and failed network requests throughout the run.
+- **`no-state-change` / `stalled-no-game-progress`**: distinguish a successful UI tap that did not advance game state from a failure to dispatch a tap. The 10-action guard remains enabled.
+- **`synthetic-day`, `qa-step-sync`, `qa-step-sync-failed`**: audit only the isolated QA virtual-day/step allocator and record whether the sync hook existed and ran.
+
+### Controls included in each decision snapshot
+The runner records count, visible count, text/label, disabled and aria-disabled state, bounding rectangle and pointer-events for:
+- Boss intro and actions: `#bossEncounterPopup[open]`, `#bossPopupFightBtn`, `#bossPopupCloseBtn`, `#bossPopupPrepBtn`, `#bossFightBtn`.
+- Reward and first-visit overlays: `#dailyRewardDialog[open]`, `#dailyRewardCloseBtn`, `.zt-first-visit-overlay:not([hidden])`, `.zt-first-visit-close`.
+- Chapter/story flow: `#chapterGateContinueBtn`, `#storyChoiceConfirmYes`, `#storyChoicesPanel .story-choice-btn`, `#storySceneImage`.
+- Gameplay/travel: `#zeldaActionConfirmYes`, `#worldTravelStart`, `#travelEncounterContinueBtn`, `#travelFightBtn`, and the travel item buttons for bee/magic/bomb/arrow/boomerang.
+- Side quests and navigation: complete/cancel/start controls under `#sideMissionList`, plus Chronicle and Missions navigation buttons.
+
+### How to read the trace
+1. Find the final `no-action-decision`, `stalled`, `stalled-no-game-progress`, or failed-action event in the run's `.jsonl` file.
+2. Read the immediately preceding `decision-snapshot`. A candidate with `count > 0` but `visible = 0` is present in the DOM but not currently actionable/visible. A visible candidate with `disabled: true` is rendered but disabled. A visible, enabled candidate with a zero-size rectangle or `pointerEvents: none` is not a valid tap target. An open native dialog may own the top layer and intercept controls underneath it.
+3. Pair `action-attempt` → `action` → `action-result`. If there is no `action`, the tap did not dispatch. If `action` exists but `action-result` shows the same chapter/scene/quest, inspect hit-test, dialog stack and event listeners: the tap was dispatched but did not advance gameplay. If an `action-failed` exists, use its error and screenshot.
+4. Match each event's `screenshot` field to the same-named PNG in the artifact's `screenshots/` folder. Use the event `seq` number to preserve chronological order.
+5. Check `pageerror`, `console-error` and `request-failed` before attributing a stall to UI logic. Check `synthetic-day` and `qa-step-sync` separately; synthetic step rows are test fixtures and must never be copied into the real Link account.
+
+### If a physical-device reproduction is needed
+Do not clear app data, browser storage, cookies, tokens, sessions, Health Connect history, or game progress. Do not paste credentials, bearer tokens, Supabase keys, or personal account data into chat. Reproduce the issue once, note the exact visible screen/button and whether the tap produces any response, then use Chrome on Android remote debugging (or the Activity APK's existing diagnostic export, if available) to preserve the console output and failed network request details. Export only the relevant timestamped console errors and request URL path/status; redact Authorization headers, request bodies containing personal data, and all secrets. Attach the resulting log file to the conversation. A screenshot of the stuck screen is useful, but do not reset or reinstall the app to obtain it.
+
+### Scope and safety
+- These events describe the isolated synthetic identity `link-autonomous-qa` under `?autonomousQA=1`; they do not represent actions taken by the real Link account.
+- The runner does not write synthetic steps or campaign progress to the production Supabase project or the real player's Health Connect/Activity history.
+- No production data, real player progress, credentials, or device settings were changed by this instrumentation.
+- This logging enhancement does not itself prove the gameplay is fixed. It is a diagnostic improvement; the next CI run must exercise it and its artifact must be reviewed.
