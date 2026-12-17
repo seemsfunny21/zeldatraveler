@@ -28,6 +28,14 @@ The map-node schema assumed that a visual/map-area name always equals the travel
 
 ## Verification status
 
-**FIX IMPLEMENTED — CI pending; not merged or deployed.**
+**FIXED / MERGED** in `a8d1a10cea578d53fb7e409f97cd98b756a27516` via [PR #268](https://github.com/seemsfunny21/zeldatraveler/pull/268).
+
+- PR validation run [49978929656](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49978929656): PASS.
+- JavaScript / app structure validation: PASS.
+- Settings regression: 21/21 PASS.
+- Unit and regression tests: 335/335 PASS.
+- Browser gameplay smoke: PASS (including Turtle Rock pin, route completion, Dark World shop and map marker).
+- Pending battle persistence browser regression: PASS.
+- Main-branch validation and Pages deployment are running after merge; do not mark deployed until Pages succeeds.
 
 No map coordinates were invented or changed. The separate map-coordinate audit for the remaining destinations and the 83 pending checklist route coordinates remains open. This fix addresses the confirmed Turtle Rock destination mismatch only.
