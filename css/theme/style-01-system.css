@@ -290,3 +290,11 @@
 .battle-history-counts .is-win,.battle-history-counts .is-win b{color:#8fdb9a}
 .battle-history-counts .is-loss,.battle-history-counts .is-loss b{color:#ff9b8e}
 @media(max-width:360px){.battle-history-enemy{gap:9px;padding:9px}.battle-history-enemy-image{width:60px;height:60px;flex-basis:60px}.battle-history-counts{font-size:10px}}
+
+/* Chapter gate buttons (mobile screenshot check 2026-12-17): the guest
+   actions grid overrode [hidden], so logged-in players saw account
+   buttons that do not apply to them; the main continue/missions button
+   was narrow and below comfortable touch height. Style01 only. */
+.chapter-access-actions[hidden],#chapterAccessMemberActions[hidden]{display:none!important}
+#chapterAccessMemberActions{margin-top:10px}
+#chapterGateContinueBtn{width:100%;min-height:48px;font-size:12px;letter-spacing:.6px}
