@@ -15,6 +15,7 @@ const logPath=path.join(out,runId+'.jsonl');
 const summaryPath=path.join(out,runId+'-summary.json');
 let seq=0,cloudState=null,cloudVersion=0,browser,pageRef=null;
 const syntheticByDate=new Map();
+const syntheticAuditByDate=new Map();
 const events=[];
 const write=(type,data={})=>{
  const event={runId,seq:++seq,at:new Date().toISOString(),type,...data};
@@ -51,9 +52,11 @@ async function instrument(page){
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,version:cloudVersion})});
   }
   if(body.action==='zeldaPlayerSteps'){
-   let current={activity_date:dateOffset(59),steps:7000};
-   try{if(pageRef)current=await pageRef.evaluate(()=>({activity_date:zeldaLocalDate(),steps:getDailyStepGoal()+2000}));}catch(_){}
+   let current={activity_date:dateOffset(59),goal:5000,steps:7000};
+   try{if(pageRef)current=await pageRef.evaluate(()=>{const goal=getDailyStepGoal();return{activity_date:zeldaLocalDate(),goal,steps:goal+2000};});}catch(_){}
    syntheticByDate.set(current.activity_date,{activity_date:current.activity_date,steps:current.steps});
+   syntheticAuditByDate.set(current.activity_date,{date:current.activity_date,goal:current.goal,steps:current.steps,extra:current.steps-current.goal,valid:current.steps===current.goal+2000});
+   write('synthetic-day',{...syntheticAuditByDate.get(current.activity_date)});
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,days:[...syntheticByDate.values()]})});
   }
   return route.continue();
@@ -177,7 +180,8 @@ try{
   if(i===maxActions-1)reason='action-limit-reached';
  }
  const finalState=await inspect(page,'final');
- const summary={runId,outcome,reason,actions:seq,chapter:finalState.chapter,sceneIndex:finalState.sceneIndex,sceneTitle:finalState.sceneTitle,activeSideQuest:finalState.activeSideQuest,completed:await page.evaluate(()=>localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'),pageErrors,consoleErrors,failedRequests,log:logPath,screenshots:path.join(out,'screenshots')};
+ const dailyAudit=[...syntheticAuditByDate.values()];
+ const summary={runId,outcome,reason,actions:seq,chapter:finalState.chapter,sceneIndex:finalState.sceneIndex,sceneTitle:finalState.sceneTitle,activeSideQuest:finalState.activeSideQuest,completed:await page.evaluate(()=>localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'),syntheticDays:dailyAudit.length,dailyStepAudit:dailyAudit,allDaysGoalPlus2000:dailyAudit.length>0&&dailyAudit.every(day=>day.valid&&day.extra===2000),pageErrors,consoleErrors,failedRequests,log:logPath,screenshots:path.join(out,'screenshots')};
  fs.writeFileSync(summaryPath,JSON.stringify(summary,null,2));
  write('run-end',summary);
  console.log(JSON.stringify(summary,null,2));
