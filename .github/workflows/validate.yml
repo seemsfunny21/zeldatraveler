@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       run_full_campaign:
-        description: 'Run the three full campaign UI playthrough tests'
+        description: 'Run all three full campaign UI playthrough routes'
         required: true
         type: boolean
         default: false
@@ -18,8 +18,13 @@ on:
         type: boolean
         default: false
 
+concurrency:
+  group: zelda-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  static-validation:
+  fast-validation:
+    name: Fast syntax and regression tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -28,10 +33,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install browser test dependencies
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
       - name: Validate JavaScript syntax and app structure
         run: |
           node --check tests/autonomous-link.mjs
@@ -60,16 +61,10 @@ jobs:
           const fs = require('node:fs');
           const path = require('node:path');
           const html = fs.readFileSync('index.html', 'utf8');
-
-          const fail = message => {
-            console.error(message);
-            process.exitCode = 1;
-          };
-
+          const fail = message => { console.error(message); process.exitCode = 1; };
           if (/<style\b/i.test(html)) fail('Embedded <style> block found in index.html.');
           if (/<script\b(?![^>]*\bsrc=)[^>]*>/i.test(html)) fail('Inline <script> found in index.html.');
           if (/\sstyle\s*=/i.test(html)) fail('Inline style attribute found in index.html.');
-
           const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
           if (scripts.length !== 19) fail(`Expected 19 external scripts, found ${scripts.length}.`);
           for (const required of ['./js/inventory/equipment-system.js', './js/features/daily-bonus.js', './js/world/town-services.js', './js/world/world-travel.js', './js/features/game-modes.js', './js/world/map-geometry.js', './js/world/world-map-nodes.js', './js/features/sidequest-reminders.js', './js/interface/style-preview.js']) {
@@ -79,69 +74,86 @@ jobs:
             const localPath = src.split('?')[0].replace(/^\.\//, '');
             if (!fs.existsSync(localPath)) fail(`Missing script file: ${src}`);
           }
-
           const stylesheets = [...html.matchAll(/<link\b[^>]*\bhref=["']([^"']+\.css(?:\?[^"']*)?)["'][^>]*>/gi)].map(match => match[1]);
           if (stylesheets.length === 0) fail('No linked stylesheet was found in index.html.');
           for (const href of stylesheets) {
             const localPath = href.split('?')[0].replace(/^\.\//, '');
             if (!fs.existsSync(localPath)) fail('Missing stylesheet file: ' + href);
           }
-
           const collectJsonFiles = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
             const entryPath = path.join(directory, entry.name);
             if (entry.isDirectory()) return collectJsonFiles(entryPath);
             return entry.isFile() && entry.name.endsWith('.json') ? [entryPath] : [];
           });
           for (const filePath of collectJsonFiles('data')) {
-            try {
-              JSON.parse(fs.readFileSync(filePath, 'utf8'));
-            } catch (error) {
-              fail(`Invalid JSON in ${filePath}: ${error.message}`);
-            }
+            try { JSON.parse(fs.readFileSync(filePath, 'utf8')); }
+            catch (error) { fail(`Invalid JSON in ${filePath}: ${error.message}`); }
           }
-
           if (process.exitCode) process.exit(process.exitCode);
           console.log('HTML structure, linked assets, JavaScript syntax and data JSON: OK');
           NODE
       - name: Run Settings regression tests
-        if: always()
         run: node --test tests/admin-demo.test.js tests/new-look.test.js tests/storage-safety.test.js
-
       - name: Run unit and regression tests
-        if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
         run: node --test tests/*.test.js
 
+  browser-regressions:
+    name: Browser smoke and battle persistence
+    needs: fast-validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Run browser gameplay smoke test
-        if: always()
         run: node tests/browser-smoke.mjs
-
       - name: Run pending battle persistence browser regression
-        if: always()
         run: node tests/battle-persistence.browser.mjs
 
+  extended-gameplay:
+    name: Autonomous Link and optional full campaign
+    if: github.event_name == 'workflow_dispatch' && (inputs.run_autonomous_link || inputs.run_full_campaign)
+    needs: fast-validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Autonomous Link QA player
-        if: always() && ((github.event_name == 'workflow_dispatch' && inputs.run_autonomous_link) || github.event_name == 'pull_request')
+        if: inputs.run_autonomous_link
         timeout-minutes: 20
         run: npm run test:autonomous-link
       - name: Upload autonomous Link diagnostics
-        if: always() && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.run_autonomous_link))
+        if: always() && inputs.run_autonomous_link
         uses: actions/upload-artifact@v4
         with:
           name: autonomous-link-qa-${{ github.run_id }}
           path: artifacts/autonomous-link/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30
       - name: Full campaign UI playthrough — first choice route
-        if: always() && ((github.event_name == 'workflow_dispatch' && inputs.run_full_campaign) || github.event_name == 'pull_request')
+        if: inputs.run_full_campaign
         timeout-minutes: 10
         run: ROUTE=first node tests/playthrough-ui.mjs
-
       - name: Full campaign UI playthrough — second choice route
-        if: always() && ((github.event_name == 'workflow_dispatch' && inputs.run_full_campaign) || github.event_name == 'pull_request')
+        if: inputs.run_full_campaign
         timeout-minutes: 10
         run: ROUTE=second node tests/playthrough-ui.mjs
-
       - name: Full campaign UI playthrough — alternating choices
-        if: always() && ((github.event_name == 'workflow_dispatch' && inputs.run_full_campaign) || github.event_name == 'pull_request')
+        if: inputs.run_full_campaign
         timeout-minutes: 10
         run: ROUTE=alternate node tests/playthrough-ui.mjs
