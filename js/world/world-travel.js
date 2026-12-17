@@ -195,7 +195,8 @@
     if(selectedBattleItems.has("arrow"))demoChance+=Number(config.combat.arrow_bonus)||15;
     if(selectedBattleItems.has("bee"))demoChance+=Number(config.combat.bee_bonus)||20;
     if(selectedBattleItems.has("magic"))demoChance+=Number(config.combat.magic_bonus)||25;
-    demoChance=selectedBattleItems.has("goldenbee")?100:Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(demoChance)));
+    const battlePenalty=Number(window.ZeldaGameModes?.getProfile?.().battleWinPenalty||0);
+    demoChance=selectedBattleItems.has("goldenbee")?100:Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(demoChance-battlePenalty)));
     const heartsEl=document.getElementById("travelEncounterHearts");
     if(heartsEl){const cur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const max=Math.max(cur,Math.min(20,Number(battleState.maxHearts)||cur));heartsEl.innerHTML='<span class="heart-full">♥</span>'.repeat(cur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,max-cur));}
     setText("travelEncounterName",pending.name);
