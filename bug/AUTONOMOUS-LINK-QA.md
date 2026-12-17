@@ -201,3 +201,12 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Four HTTP 401 responses occurred at 06:09–06:10 UTC, before the successful player session was created. These are consistent with the earlier unauthenticated/expired-token attempts; no later 401 was found in the inspected 24-hour window.
 - One HTTP 409 occurred on 2026-12-16 19:54 UTC. The Edge Function returns 409 when `expectedVersion` no longer matches the cloud game-state version (optimistic concurrency). It is not a server exception; the client should restore the authoritative snapshot rather than overwrite it. Keep this as a separate concurrency item for verification.
 - No Supabase function-runtime errors or Postgres ERROR entries were returned in the inspected window. The production account currently has no rows in `zelda_player_daily_steps` and no paired `zelda_activity_devices` row, so the current CI blocker is not being caused by real synced step rows. Do not insert synthetic data into the real account.
+
+
+## Autonomous runner follow-up — visible reward notice during story confirmation
+
+- Run [50026685347](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50026685347) confirms the daily reward modal fix: after guide dismissal, `dailyRewardDialog` opened at 358.8×156 px and the browser smoke reported: “no invisible top-layer dialog blocks first-visit taps.” The battle-persistence browser test also passed.
+- The autonomous runner then synced the two synthetic days and legitimately opened the queued reward notice while a story-choice confirmation was already visible. The modal correctly intercepted the confirmation tap; the runner's overlay-dismiss pass was only before sync, not after sync. This is a runner ordering omission, not a production click-handler failure.
+- Fix: run the existing `closeNonGameplayOverlays()` routine again immediately after the synthetic step refresh and before selecting any gameplay action. It dismisses only visible UI notices via their actual close buttons; it does not skip or fake story choices.
+- The same run's responsive audit showed no horizontal overflow and only two off-viewport controls (story image/reader control due scroll position), rather than the earlier dozens caused by the hidden modal.
+- Next: verify the runner clears the visible reward notice and reaches the story-choice confirmation; then continue into the actual boss encounter and optional quests.
