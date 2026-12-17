@@ -45,6 +45,11 @@ jobs:
           node --check js/inventory/item-details.js
           node --check js/features/sidequest-reminders.js
           node --check js/interface/style-preview.js
+          node --check js/account/fresh-start.js
+          node --check js/features/game-modes.js
+          node --check js/interface/admin-demo.js
+          node --check js/interface/new-look.js
+          node --check sw.js
           node <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');

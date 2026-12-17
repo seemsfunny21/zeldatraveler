@@ -1,0 +1,63 @@
+# BUG-40 — 17/12/2026 audit: battle resource validation, map coverage and quest verification
+
+**Audit base:** `main` at `405a58473c05ec086b40905c5cbc8048178ee05f`  
+**Working branch:** `fix/audit-remaining-2026-12-17`  
+**Scope:** optional quests, story events, map/travel destinations, battle resources, equipment, CI and regression coverage.
+
+## Summary
+
+The application is not yet certified end-to-end. Static inspection found a real partial-resource-consumption risk in restored encounters, an accessibility state mismatch in story choices, a whitespace-fragile cloud-travel test, and five JavaScript files omitted from the explicit CI syntax checks. Map coordinate coverage and full optional-quest playthrough remain unverified; no coordinates are to be invented.
+
+## Findings and disposition
+
+### BUG-40A — Battle resources could be partially consumed from a stale restored selection
+- **Root cause:** `resolveEncounterInner()` deducted a Fairy before validating later selected resources. A restored selection containing a Fairy plus an unavailable Bomb/Arrow/Bee/Magic item could return early after consuming the Fairy.
+- **Change on working branch:** added `encounterItemsAvailable()` to validate the entire selected item set (including item ownership and stock) before any deduction. The resolver now rejects malformed/unknown selections and only then consumes resources.
+- **Regression coverage:** `tests/battle-resource-validation.test.js` covers mixed valid/invalid selections, unknown and malformed values, no mutation during validation, and validation-before-deduction ordering.
+- **Status:** FIX IMPLEMENTED; awaiting CI and review. Not merged.
+
+### BUG-40B — Story-choice aria state reported the default instead of the actual selection
+- **Root cause:** `aria-pressed` was tied to `isDefault`, not the active saved choice.
+- **Change on working branch:** `aria-pressed` now reflects `active`.
+- **Regression coverage:** assertion added to `tests/gameplay-contracts.test.js`.
+- **Status:** FIX IMPLEMENTED; awaiting CI and review. Not merged.
+
+### BUG-40C — Cloud travel persistence test depended on exact whitespace
+- **Root cause:** test regex required `function persist() {`, while production correctly used `function persist(){`. The implementation writes the local snapshot, current location and timestamp synchronously before queuing the cloud save.
+- **Change on working branch:** test now accepts optional whitespace between the function signature and opening brace.
+- **Status:** FIX IMPLEMENTED; awaiting CI. This was a test defect, not a confirmed production persistence defect.
+
+### BUG-40D — CI syntax check omitted five JavaScript files
+- **Files added to syntax validation:** `js/account/fresh-start.js`, `js/features/game-modes.js`, `js/interface/admin-demo.js`, `js/interface/new-look.js`, and `sw.js`.
+- **Status:** FIX IMPLEMENTED in workflow on working branch; awaiting CI.
+
+### BUG-40E — Runtime travel destinations and map pins are not one-to-one
+- **Observed:** 26 configured travel destinations versus 20 runtime map nodes. Several names are represented by broader areas or have no dedicated pin (including Dark World, Pyramid Shop, Magic Shop, Zora's Domain, Haunted Grove and Graveyard; Turtle Rock uses a broader Death Mountain representation).
+- **Risk:** marker visibility and destination selection can be ambiguous when the player is in a sub-area without its own verified map coordinate.
+- **Disposition:** OPEN — needs artwork/source-map coordinate verification. Do not invent coordinates or add guessed pins. Pyramid Shop is documented as lacking a verified position.
+- **Next proof:** compare each destination against the canonical Light/Dark World map artwork, then test marker placement and navigation in browser/mobile.
+
+### BUG-40F — Optional checklist route verification incomplete
+- **Observed:** 84 unique checklist goals; 83 remain tagged `GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING`. The Old Man route has a separate SNES-route status.
+- **Disposition:** OPEN — route/coordinate verification pending. Do not mark the 83 as completed based on description-only cross-checks.
+- **Existing coverage:** gameplay contract tests cover many item/event/side-quest unlock relationships, but do not replace a complete in-game route verification for every goal.
+
+### BUG-40G — Full optional side-quest and campaign flow not fully exercised
+- **Observed:** code checks chapter and location gates and stores side-quest progress/events. Existing contract tests cover key cases (Old Man, Flute Boy, Mushroom trade, Blacksmith, Purple Chest, Super Bomb and unlock prerequisites).
+- **Disposition:** OPEN — still needs targeted browser scenarios for start, cancel/return, reload, completion and reward idempotence across the optional side quests.
+- **Full-campaign tests:** remain deferred until focused issues close, per project test policy.
+
+### BUG-40H — Equipment wear
+- **Observed:** Traveler's Charm wear/durability settings remain provisional and the wear path is not enabled as a proven gameplay mechanic.
+- **Disposition:** NOT A CONFIRMED BUG. Keep disabled until balance/playtesting validates a defined wear rule. Do not enable by assumption.
+
+## CI baseline at audit time
+
+Workflow run `49902840246` on base commit `405a58473c05ec086b40905c5cbc8048178ee05f` failed one unit test (`tests/cloud-travel-conflict.test.js:53`). The assertion was whitespace-sensitive; the production local persistence order was present. The run otherwise reported 328/329 unit/regression tests, Settings 21/21, and browser smoke passed. Full campaign playthroughs were skipped.
+
+## Safety and scope
+
+- No localStorage, cookies, site data, account sessions, or game progress were reset.
+- No production map coordinates were guessed.
+- No full-campaign tests were started.
+- Changes on this branch are not live until reviewed, merged and deployed.

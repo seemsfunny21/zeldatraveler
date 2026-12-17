@@ -52,8 +52,8 @@ test('first cloud conflict recognizes the matching account-scoped local snapshot
 
 test('Light World route arrival is persisted locally before the asynchronous cloud save', () => {
   const source = fs.readFileSync('js/world/world-travel.js', 'utf8');
-  const persistMatch = source.match(/function persist\(\) \{[\s\S]*?\n \}/);
-  const finishMatch = source.match(/function finishRoute\(\) \{[\s\S]*?\n \}\n function updateFromRows/);
+  const persistMatch = source.match(/function persist\(\)\s*\{[\s\S]*?\n \}/);
+  const finishMatch = source.match(/function finishRoute\(\)\s*\{[\s\S]*?\n\s*\}\s*function updateFromRows/);
   assert.ok(persistMatch, 'world travel must expose its synchronous local persistence path');
   assert.ok(finishMatch, 'route completion must have a dedicated finishRoute path');
 

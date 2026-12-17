@@ -2268,3 +2268,9 @@ test('alternate entry points grant each canonical collectible only once',()=>{
   assert.equal(entry.reward,undefined,entry.id+' must not grant a duplicate Heart Container');
  }
 });
+
+test('story choice aria-pressed reflects the actual selected choice, not the default styling', () => {
+  const source = read('js/core/story-engine.js');
+  assert.ok(source.includes("aria-pressed=\"'+(active?'true':'false')+'\""));
+  assert.equal(source.includes("aria-pressed=\"'+(isDefault?'true':'false')+'\""), false);
+});
