@@ -16,7 +16,7 @@ export function validateState(value) {
   if (!value || typeof value !== "object" || value.schemaVersion !== 1) return createInitialState();
   const base = createInitialState();
   const safe = {...base,...value};
-  safe.sectionIndex = Math.max(0,Math.min(70,Math.floor(Number(safe.sectionIndex)||0)));
+  safe.sectionIndex = Math.max(0,Math.min(71,Math.floor(Number(safe.sectionIndex)||0)));
   safe.sectionProgress = Math.max(0,Math.floor(Number(safe.sectionProgress)||0));
   safe.totalSteps = Math.max(0,Math.min(360000,Math.floor(Number(safe.totalSteps)||0)));
   for (const key of ["unlockedItems","completedSections","completedSideQuests","completedStoryEvents","collectedRewards","bottledGoods","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory"]) {
