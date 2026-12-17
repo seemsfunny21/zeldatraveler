@@ -282,4 +282,5 @@ function bindView(){
 
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab);});
-try{data=await loadGameData();render();await bootstrapAccount();}catch(error){$("#view").innerHTML='<section class="panel style-01"><h1>Δεν φορτώθηκαν τα δεδομένα</h1><p class="notice warning">'+esc(error.message)+'</p><p>Άνοιξε τη σελίδα μέσω GitHub Pages ή τοπικού web server. Η απευθείας φόρτωση ως file:// δεν υποστηρίζεται.</p></section>';console.error(error);}
+function hideSplash(){const splash=$("#intro-splash");if(!splash)return;const delay=Math.max(0,2700-(Date.now()-splashStarted));window.setTimeout(()=>{splash.classList.add("hidden");window.setTimeout(()=>splash.remove(),450);},delay);}
+try{data=await loadGameData();render();hideSplash();await bootstrapAccount();}catch(error){$("#view").innerHTML='<section class="panel style-01"><h1>Δεν φορτώθηκαν τα δεδομένα</h1><p class="notice warning">'+esc(error.message)+'</p><p>Άνοιξε τη σελίδα μέσω GitHub Pages ή τοπικού web server. Η απευθείας φόρτωση ως file:// δεν υποστηρίζεται.</p></section>';hideSplash();console.error(error);}
