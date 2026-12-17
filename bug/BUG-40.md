@@ -43,12 +43,12 @@ The application is not yet certified end-to-end. Static inspection found a real 
 
 ### BUG-40F — Optional checklist route verification incomplete
 - **Observed:** 84 unique checklist goals; 83 remain tagged `GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING`. The Old Man route has a separate SNES-route status.
-- **Disposition:** OPEN — route/coordinate verification pending. Do not mark the 83 as completed based on description-only cross-checks.
-- **Existing coverage:** gameplay contract tests cover many item/event/side-quest unlock relationships, but do not replace a complete in-game route verification for every goal.
+- **Disposition:** DEFERRED / NON-BLOCKING — all 83 remain explicitly unverified, not completed. The current runtime does not consume per-goal route-coordinate values; travel uses named destinations and fixed step goals. The map manifest has zero verified screen-level features, and the design contract defers distance adapters until canonical map geometry is verified. Do not add guessed coordinates. Reopen if a route-distance adapter is approved.
+- **Existing coverage:** PR #268 and `tests/map-destination-aliases.test.js` verify all 93 optional quest/checklist location descriptions normalize to configured travel destinations. PR #277 adds explicit coverage for all 26 runtime destinations (20 region anchors + six documented no-pin cases). These checks resolve selection/accounting, not the 83 coordinate verifications.
 
 ### BUG-40G — Full optional side-quest and campaign flow not fully exercised
 - **Observed:** code checks chapter and location gates and stores side-quest progress/events. Existing contract tests cover key cases (Old Man, Flute Boy, Mushroom trade, Blacksmith, Purple Chest, Super Bomb and unlock prerequisites).
-- **Disposition:** OPEN — still needs targeted browser scenarios for start, cancel/return, reload, completion and reward idempotence across the optional side quests.
+- **Disposition:** OPEN but narrowed — PR #275 now browser-tests preview, start, partial progress, cancel/return, resume, completion, duplicate-start rejection, reload and reward persistence for a checklist side quest. Unit contracts cover the matching pending-story-choice release path. Remaining browser scenarios for Old Man, Flute Boy, Mushroom trade, Blacksmith, Purple Chest and Super Bomb still need focused coverage.
 - **Full-campaign tests:** remain deferred until focused issues close, per project test policy.
 
 ### BUG-40H — Equipment wear
@@ -154,3 +154,10 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 - Original map-node points are unchanged. Metadata now states they are source-image percentages and remain unverified regional anchors, not door-level coordinates.
 - Regression `tests/map-geometry.test.js` verifies both aspect ratios, corner/center transforms, invalid points, helper load order, fog/anchor/Link usage, and no return to the stale hard-coded crop transform.
 - **Status:** IMAGE-FIT / ANCHOR ALIGNMENT FIX IMPLEMENTED; awaiting CI. The separate exact screen/door coordinate audit remains open; no new coordinates were guessed.
+
+
+## Follow-up — map destination coverage and image geometry (17/12/2026)
+
+- **PR #277 merged:** `752d263bf49025e39ae440616cad36173acb9123`. Coverage ledger accounts for all 26 runtime destinations: 20 existing region anchors and six explicitly unpinned/world-selector/off-map/sub-area entries. PR CI [49999886197](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49999886197), main validation [50000414897](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50000414897), and Pages [50000412737](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50000412737) passed.
+- **PR #278 merged:** `7164df0e28d0e0e4b90cc7663f40872ef03bc6a8`. Dark World map anchors/fog/Link marker now use the actual `object-fit:contain` content rectangle instead of the stale crop/zoom transform. Original region points remain unchanged. PR CI [50001075000](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001075000) passed syntax/structure, Settings, unit/regression, browser gameplay smoke and pending battle persistence. Main validation and Pages deployment triggered by merge are pending at last check.
+- **Still open:** exact screen/door coordinates for the six unpinned destinations and 83 optional route goals remain unverified. The current app does not use those unverified values for step calculation; no coordinates were guessed.
