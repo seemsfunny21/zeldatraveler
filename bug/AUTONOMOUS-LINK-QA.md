@@ -509,3 +509,10 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - **Fix in commit `b4fbd98`:** the QA day hook now advances only when the current date is explicitly marked consumed by the real gameplay state: `zeldaStoryAdvancedByDate`, `zeldaDeathLostDays`, or `zeldaSideQuestOnlyDates`. Otherwise it returns `advanced:false` and leaves the date/offset unchanged. The runner logs `virtual-day-held` versus `virtual-day-advanced`, including the reason and dates. Navigation, inspection and repeated sync no longer burn days.
 - **Gameplay integrity:** no direct mutation of scene steps, boss state, mission state, rewards or progress was added. Step rows are still supplied through the isolated intercepted `zeldaPlayerSteps` response and must pass through the normal allocator/UI sync. The fix is test-harness-only.
 - **Verification status:** code committed to `qa/autonomous-link-player`; fresh CI syntax, regression and full autonomous playthrough are required. This is not yet a playable/accepted PASS. PR #280 remains open/unmerged and undeployed; no real player/account/device data was touched.
+
+
+## 2026-12-17 — Step allocation before/after sync diagnostics
+
+- Extended `syncQaSteps()` in the isolated Playwright runner to capture the active virtual date, chapter/scene/scene ID, scene progress and target, today's activity total, per-date applied-step ledger, matching activity rows, campaign start date, and daily-consumption markers immediately before and after each real QA sync.
+- The trace records the hook's returned value and distinguishes steps present in the intercepted activity response from steps actually applied to the active scene. This is specifically intended to prove where any remaining gap occurs: fixture generation, sync/allocator, or scene attribution.
+- No game state is directly changed by these diagnostics. Awaiting fresh CI and artifact inspection; not yet accepted as a fix for the Chapter 2 step-credit blocker.
