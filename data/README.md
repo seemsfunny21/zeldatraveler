@@ -20,6 +20,7 @@ Retained for design, validation and future work; these files are not direct runt
 - `reference/equipment_v1.json`
 - `reference/gameplay_rules_v1.json`
 - `reference/world_map_manifest_v1.json`
+- `reference/map_destination_coverage_v1.json` — explicit coverage for every configured travel destination; distinguishes existing region anchors from world selectors, off-map areas and sub-areas awaiting verified screen coordinates.
 
 The main story text remains in `story/a_link_to_the_past.txt` and is parsed by `js/core/story-engine.js`.
 

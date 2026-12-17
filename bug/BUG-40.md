@@ -32,10 +32,14 @@ The application is not yet certified end-to-end. Static inspection found a real 
 - **Status:** FIXED / MERGED in `6033d18d2985fa6b13e1288cafbbfe0be6d06ae0`.
 
 ### BUG-40E — Runtime travel destinations and map pins are not one-to-one
-- **Observed:** 26 configured travel destinations versus 20 runtime map nodes. Several names are represented by broader areas or have no dedicated pin (including Dark World, Pyramid Shop, Magic Shop, Zora's Domain, Haunted Grove and Graveyard; Turtle Rock uses a broader Death Mountain representation).
-- **Risk:** marker visibility and destination selection can be ambiguous when the player is in a sub-area without its own verified map coordinate.
-- **Disposition:** OPEN — needs artwork/source-map coordinate verification. Do not invent coordinates or add guessed pins. Pyramid Shop is documented as lacking a verified position.
-- **Next proof:** compare each destination against the canonical Light/Dark World map artwork, then test marker placement and navigation in browser/mobile.
+
+- **Observed:** 26 configured travel destinations versus 20 runtime map nodes. The existing map nodes are explicitly regional artwork anchors, not door-level coordinates. Six destinations had no explicit map-coverage disposition.
+- **Correction on current branch:** added `data/reference/map_destination_coverage_v1.json`, which accounts for all 26 destinations: 20 mapped to existing region anchors and six explicitly classified as a world selector, sub-area awaiting coordinate verification, or off-map area. It adds no coordinates and does not change the travel list or map points.
+- **Existing selection correction:** PR #268's destination-alias logic and `tests/map-destination-aliases.test.js` already verify that all 93 optional quest/checklist location descriptions normalize to configured travel destinations. The new coverage test protects the 26-to-20 relationship and prevents destinations from silently disappearing from the audit.
+- **Evidence:** the SNES reference map uses an 8×8 grid shared by Light and Dark Worlds and marks entrances/shops separately; the current app manifest still has zero verified screen-level features. The Flute quest uses both the Light World grove and Dark World Flute Boy stage; Zora's Domain is an off-map area reached through its waterfall entrance; Graveyard is east of Sanctuary; Magic Shop is a separate northeast-Hyrule shop.
+- **Status:** DESTINATION SELECTION / COVERAGE ACCOUNTING FIXED; PRECISE PIN COORDINATES STILL OPEN. No coordinates are guessed. Exact screen/door pins for Magic Shop, Zora's Domain entrance, Haunted Grove stages, Graveyard and Pyramid Shop remain pending canonical screen-grid verification. Dark World remains a world-layer selector, not a physical pin.
+- **Regression:** `tests/map-destination-coverage.test.js` checks all 26 runtime destinations have exactly one coverage entry, every existing map node resolves to its exact destination, and unverified destinations cannot contain guessed points.
+
 
 ### BUG-40F — Optional checklist route verification incomplete
 - **Observed:** 84 unique checklist goals; 83 remain tagged `GUIDE_CROSS_CHECKED_ROUTE_COORDINATES_PENDING`. The Old Man route has a separate SNES-route status.
