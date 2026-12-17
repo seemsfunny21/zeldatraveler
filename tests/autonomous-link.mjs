@@ -238,7 +238,37 @@ async function syncQaSteps(page){
  }
  return true;
 }
+const decisionSelectors=[
+ '#bossEncounterPopup[open]','#bossPopupFightBtn','#bossPopupCloseBtn','#bossPopupPrepBtn',
+ '#dailyRewardDialog[open]','#dailyRewardCloseBtn','.zt-first-visit-overlay:not([hidden])','.zt-first-visit-close',
+ '#chapterGateContinueBtn','#zeldaActionConfirmYes','#worldTravelStart','#travelEncounterContinueBtn',
+ '#travelFightBtn','#travelGoldenBeeBtn','#travelMagicBtn','#travelBombBtn','#travelArrowBtn','#travelBoomerangBtn',
+ '#bossFightBtn','#storyChoiceConfirmYes','#storyChoicesPanel .story-choice-btn',
+ '#sideMissionList [data-sidequest-complete]','#sideMissionList [data-sidequest-cancel]',
+ '#sideMissionList [data-sidequest-start]','.nav-btn[data-tab="chronicle"]','.nav-btn[data-tab="missions"]',
+ '#storySceneImage'
+];
+async function captureDecisionState(page){
+ return page.evaluate(selectors=>({
+  url:location.href,
+  activeTab:document.querySelector('.nav-btn.active')?.dataset.tab||null,
+  chapter:typeof activeQuestIndex==='number'?QUESTS?.[activeQuestIndex]?.chapter:null,
+  sceneIndex:typeof storySceneIndex==='number'?storySceneIndex:null,
+  sceneTitle:document.getElementById('storySceneTitle')?.innerText||'',
+  activeSideQuest:typeof activeSideQuestId==='string'?activeSideQuestId:null,
+  activeSideQuestType:typeof activeSideQuestType==='string'?activeSideQuestType:null,
+  campaignCompleted:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',
+  openDialogs:[...document.querySelectorAll('dialog[open]')].map(e=>({id:e.id,text:(e.innerText||'').trim().slice(0,120),rect:(()=>{const r=e.getBoundingClientRect();return{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)}})()})),
+  candidates:selectors.map(selector=>{
+   const all=[...document.querySelectorAll(selector)];
+   const visible=all.filter(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>0&&r.height>0});
+   return{selector,count:all.length,visible:visible.length,items:visible.slice(0,4).map(e=>({id:e.id||null,text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100),disabled:!!e.disabled,ariaDisabled:e.getAttribute('aria-disabled'),rect:(()=>{const r=e.getBoundingClientRect();return{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)}})(),pointerEvents:getComputedStyle(e).pointerEvents}))};
+  })
+ }),decisionSelectors);
+}
 async function chooseNextAction(page){
+ const decision=await captureDecisionState(page);
+ write('decision-snapshot',{decision});
  // A boss encounter is a real gameplay modal, not a dismissible notice. Its
  // close control must be handled before queued reward buttons underneath it;
  // otherwise Playwright sees the reward close button as visible but the native
@@ -337,6 +367,10 @@ async function chooseNextAction(page){
  const nextTab=activeTab==='missions'?'chronicle':'missions';
  const tabs=page.locator('.nav-btn[data-tab="'+nextTab+'"]');
  if(await tabs.isVisible().catch(()=>false))return click(page,tabs,'navigate-'+nextTab);
+ const noAction=await captureDecisionState(page);
+ write('no-action-decision',{reason:'no-legal-visible-action',lastActionKind,decision:noAction});
+ await inspect(page,'no-legal-visible-action');
+ await snap(page,'no-legal-visible-action');
  return false;
 }
 let outcome='BLOCKED',reason='',lastFingerprint='',unchangedGameActions=0;
