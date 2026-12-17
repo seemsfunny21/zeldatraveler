@@ -104,3 +104,15 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 - **Reproduction:** not reproduced in the subsequent main validation [49994979501](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49994979501), which passed browser gameplay smoke with no production route change.
 - **Diagnostic safeguard:** PR [#274](https://github.com/seemsfunny21/zeldatraveler/pull/274) adds API/mode/reset-baseline/date/browser-error details to future failure output. Its full CI run [49996131625](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996131625) passed; merged as `7f15bbc16eac72764dcf82b5d79cd534dca016e6`.
 - **Disposition:** closed as a non-reproducible CI flake, not a confirmed gameplay bug. Reopen if observed again. No production code, player step history, or route requirements were changed.
+
+
+## Follow-up — optional side-quest cancellation and resume (17/12/2026)
+
+- **Confirmed gap:** optional side quests could be started and completed, but there was no in-game action to abandon a currently active detour and return to the Chronicle. A pending story-choice detour could therefore keep the story choice in its `:pending` state.
+- **Fix:** add an explicit cancel/return control for the active optional quest. It clears only the active quest pointer and, when applicable, releases the matching pending story choice so the player can choose the normal story route again.
+- **Preservation:** partial quest progress and travel progress remain stored. No step ledger, walking-day marker, inventory reward, or completed-quest flag is removed or fabricated. The player can restart the same quest later and continue from the saved progress.
+- **Regression coverage:** add unit coverage for cancel/no-active and pending-choice release with progress preservation, plus a browser lifecycle check for start → partial progress → cancel → resume → complete → duplicate-start rejection → reload and reward persistence.
+- **Status:** implemented on a branch based on current main; awaiting CI.
+
+
+- **Initial browser CI finding:** the new lifecycle fixture reached the map with the automatic side-quest reminder overlay still open, so Playwright correctly refused the map-tab click. The fixture now dismisses the reminder and defers its next display before interacting with the map. This is test setup only; gameplay state is unchanged.
