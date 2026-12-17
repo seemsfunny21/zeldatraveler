@@ -51,7 +51,7 @@
     const opener = target.closest("[data-settings-open]");
     if (opener) {
       const dialog = document.getElementById(ids[opener.dataset.settingsOpen]);
-      if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+      if (dialog && !dialog.open && typeof dialog.showModal === "function") dialog.showModal();
       return;
     }
     const closer = target.closest("[data-settings-close]");

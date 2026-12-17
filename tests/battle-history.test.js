@@ -41,7 +41,7 @@ test('battle history groups encounters by enemy with an image and win/loss total
   const css = read('css/theme/style-01-system.css');
   assert.match(source, /const grouped=new Map\(\)/);
   assert.match(source, /stats\.battles\+\+/);
-  assert.match(source, /if\(entry\.result==="win"\)stats\.wins\+\+;else stats\.losses\+\+/);
+  assert.match(source, /stats\.retreats\+\+/);
   assert.match(source, /battle-history-enemy-image/);
   assert.match(source, /Μάχες:/);
   assert.match(source, /Νίκες:/);

@@ -128,7 +128,7 @@
    const seen=visited.has(destinationName(node))||here||destinationName(node)===currentName;
    // Unvisited: no name/area shows (solid fog); only a dim gem remains so
    // travel to a newly unlocked region stays possible.
-   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%'+(seen?"":";opacity:.45")+'" aria-label="Επιλογή περιοχής '+escapeText(node.label)+'" title="'+(seen?escapeText(node.label):"")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+(seen?'<span class="world-map-anchor-label">'+escapeText(node.label)+'</span>':"")+'</button>';
+   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%'+(seen?"":";opacity:.45")+'" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Ανεξερεύνητη περιοχή")+'" title="'+(seen?escapeText(node.label):"")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+(seen?'<span class="world-map-anchor-label">'+escapeText(node.label)+'</span>':"")+'</button>';
   }).join("");
  }
  window.ZeldaWorldMapNodes={

@@ -3,7 +3,7 @@
   const STORAGE_KEY="zeldaTravelerBonusEquipmentV1";
   const WEAR_START_DAYS=3;
   const panel=document.getElementById("bonusEquipmentPanel");
-  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
+  const validDate=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));if(!m)return false;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];};
   const ordinal=value=>{if(!validDate(value))return 0;const [y,m,d]=String(value).split("-").map(Number);return Math.floor(Date.UTC(y,m-1,d)/86400000);};
   const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
   function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(bonusEquipmentState));if(typeof queueGameStateSave==="function")queueGameStateSave();renderBonusEquipmentPanel();}
@@ -22,7 +22,7 @@
     persist();return true;
   }
   function recordDailyStatus(date,goalMet){
-    if(!validDate(date)||!bonusEquipmentState||typeof bonusEquipmentState!=="object")return;
+    if(!validDate(date)||(!goalMet&&String(date)>=today())||!bonusEquipmentState||typeof bonusEquipmentState!=="object")return;
     const day=String(date);let changed=false;
     for(const item of Object.values(bonusEquipmentState)){
       if(!item||!Number.isFinite(Number(item.durability)))continue;
@@ -43,7 +43,7 @@
     if(changed)persist();
   }
   function restoreLowestDurability(){
-    const candidates=Object.entries(bonusEquipmentState||{}).filter(([,item])=>item&&Number(item.tier)>0&&Number(item.durability)<100);
+    const candidates=Object.entries(bonusEquipmentState||{}).filter(([,item])=>item&&Number(item.tier)>0&&Number(item.durability)<=90);
     if(!candidates.length)return false;
     candidates.sort((a,b)=>Number(a[1].durability)-Number(b[1].durability));
     candidates[0][1].durability=100;persist();return candidates[0][0];

@@ -62,15 +62,16 @@
   const activity=readActivity();
   let day=activity.date===today?activity:{date:today,processedSteps:0,nextCheck:profile.interval,encounters:0};
   if(earned<day.processedSteps){
-   day={date:today,processedSteps:earned,nextCheck:(Math.floor(earned/profile.interval)+1)*profile.interval,encounters:day.encounters||0};
+   day.processedSteps=earned;
   }
   const spawn=opts.spawnEncounter||(()=>window.ZeldaWorldTravel?.spawnDarkPathEncounter?.()||false);
   const pending=opts.hasPendingEncounter||(()=>!!window.ZeldaWorldTravel?.getState?.().pendingEncounter);
   const random=opts.random||Math.random;
   let checks=0,spawned=0;
   while(day.nextCheck<=earned&&checks<500){
+   if(pending())break;
    checks++;
-   if(day.encounters<profile.dailyCap&&!pending()&&random()*100<profile.chance){
+   if(day.encounters<profile.dailyCap&&random()*100<profile.chance){
     if(spawn()){day.encounters++;spawned++;}
    }
    day.nextCheck+=profile.interval;

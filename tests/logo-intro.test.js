@@ -28,7 +28,7 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.doesNotMatch(js, /ztBootSound|soundBtn|zt-logo-muted/, 'no sound-button UI or handlers');
   const cssAll = read('css/core/style.css');
   assert.match(js, /window\.setTimeout\(finish, 10500\)/);
-  assert.match(js, /assets\/logo-intro-video\.txt\?v=20261215-login-required10/);
+  assert.ok(js.includes('assets/logo-intro-video.txt?v='+cacheVersion[1]));
   const quests = read('js/inventory/quests-inventory.js');
   assert.match(quests, /await Promise\.race\(\[\s*logoDone,/);
   const sw = read('sw.js');

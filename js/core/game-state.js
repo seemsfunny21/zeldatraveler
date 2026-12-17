@@ -974,7 +974,7 @@
       }
     } catch (_) {}
   }
-  function replayZeldaFirstChapter() {
+  function replayZeldaFirstChapter(options={}) {
     if (isZeldaLoggedIn()) return false;
     activeQuestIndex = 0;
     storySceneIndex = 0;
@@ -1049,7 +1049,7 @@
       ?(Array.isArray(QUESTS[nextIndex]?.unlock_events)?QUESTS[nextIndex].unlock_events:[]).filter(eventId=>!hasZeldaStoryEvent(eventId))
       :[];
     const showBlocked=isEnd&&complete&&hasNext&&!nextUnlocked&&missingUnlockEvents.length>0;
-    const showFinalWait=isEnd&&complete&&chapter===12&&hasNext&&!nextUnlocked&&!showBlocked&&getCampaignDayNumber()<30;
+    const showFinalWait=isEnd&&complete&&chapter===13&&hasNext&&!nextUnlocked&&!showBlocked&&getCampaignDayNumber()<30;
     gate.hidden=!showNext&&!showFinalWait&&!showBlocked;
     if(gate.hidden)return;
     const unlockGuidance={

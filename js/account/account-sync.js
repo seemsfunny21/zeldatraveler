@@ -290,7 +290,9 @@
         // the main story or the 360,000 real-step campaign total.
         const percent=Math.max(0,Math.min(30,Number(window.ZeldaDailyBonus?.getIncentivePercent?.(date))||0));
         const realRemaining=Math.max(0,Math.floor(Number(remaining)||0));
-        let pool=realRemaining+Math.floor(realRemaining*percent/100);
+        const incentiveTotal=realRemaining*percent+(Number(travel.incentiveRemainder)||0);
+        let pool=realRemaining+Math.floor(incentiveTotal/100);
+        travel.incentiveRemainder=incentiveTotal%100;
         let creditUsed=0;
         if(Number(travel.progress||0)<travelTarget&&pool>0){
           const travelAmount=Math.min(pool,travelTarget-Number(travel.progress||0));

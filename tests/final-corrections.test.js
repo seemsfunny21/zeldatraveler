@@ -69,7 +69,7 @@ test('save export/import excludes tokens, validates, backs up', () => {
   assert.match(html, /zeldaImportSaveBtn/);
   const src = read('js/interface/style-preview.js');
   assert.match(src, /zelda-traveler-save/);
-  assert.match(src, /FORBIDDEN=\/token\|credential\|password\|pin\/i/);
+  assert.match(src, /FORBIDDEN=\/token\|credential\|password\|pin\|PreImportBackup/);
   assert.match(src, /zeldaTravelerPreImportBackupV1/);
   assert.match(src, /ZeldaSaveTransfer/);
 });
