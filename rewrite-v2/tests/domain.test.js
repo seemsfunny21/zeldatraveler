@@ -247,6 +247,7 @@ test("side quests split the 2,000-step budget between travel and the task and re
  assert.equal(next.activeSideQuest.travelProgress,500);
  next=addSideQuestBonus(next,500);assert.equal(next.location,"Kakariko Village");assert.equal(next.activeSideQuest.travelProgress,1000);
  next=addSideQuestBonus(next,500);assert.equal(next.sideQuestProgress[item.id],500);
+ next=leaveSideQuest(next);next=startSideQuest(next,item);assert.equal(next.activeSideQuest.travelRequired,1000);assert.equal(next.activeSideQuest.travelProgress,1000);assert.equal(next.activeSideQuest.required,1000);
  assert.throws(()=>completeSideQuest(next,item),/επιπλέον βήματα/);
  next=addSideQuestBonus(next,500);next=completeSideQuest(next,item);
  assert.equal(next.rupees,20);assert.equal(next.location,"Kakariko Village");assert.equal(next.lostDays,0);
