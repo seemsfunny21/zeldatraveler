@@ -740,6 +740,7 @@ try{
   }
  }
  const responsiveLayout=[];
+ for(const viewport of [{width:390,height:844},{width:768,height:1024},{width:1280,height:800}]){
   await page.setViewportSize(viewport);
   await settle(page);
   const report=await inspect(page,'responsive-'+viewport.width+'x'+viewport.height);
