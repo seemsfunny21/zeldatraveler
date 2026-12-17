@@ -30,7 +30,7 @@ const pageErrors=[],consoleErrors=[],failedRequests=[];
 const dateOffset=(days)=>{const d=new Date();d.setDate(d.getDate()-days);return d.toISOString().slice(0,10);};
 // Synthetic activity history exists only inside this intercepted QA browser context.
 // It never reaches Health Connect, Activity APK, or the real Supabase project.
-const qaDays=Array.from({length:35},(_,i)=>({activity_date:dateOffset(34-i),steps:7000}));
+const qaDays=Array.from({length:60},(_,i)=>({activity_date:dateOffset(59-i),steps:14000}));
 async function instrument(page){
  page.on('pageerror',e=>{pageErrors.push(e.message);write('pageerror',{message:e.message});});
  page.on('console',m=>{if(m.type()==='error'){consoleErrors.push(m.text());write('console-error',{message:m.text()});}});
@@ -103,7 +103,7 @@ async function closeNonGameplayOverlays(page){
 }
 async function chooseNextAction(page){
  await closeNonGameplayOverlays(page);
- const pending=page.locator('#storyChoiceConfirmYes');
+ const syncFn=await page.evaluate(()=>typeof window.syncZeldaActivitySteps==='function');\n if(syncFn){try{await page.evaluate(()=>window.syncZeldaActivitySteps());write('qa-step-sync',{result:'requested',syntheticDays:qaDays.length,dailySteps:14000});await page.waitForTimeout(300);}catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});}}\n const pending=page.locator('#storyChoiceConfirmYes');
  if(await pending.isVisible().catch(()=>false))return click(page,pending,'confirm-story-choice');
  const choice=page.locator('#storyChoicesPanel .story-choice-btn:not(:disabled)').first();
  if(await choice.isVisible().catch(()=>false))return click(page,choice,'select-story-choice');
@@ -142,7 +142,7 @@ try{
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='link-autonomous-qa',{timeout:30000});
  await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:30000});
  await page.locator('#ztBootScreen').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
- write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:qaDays.length,dailySyntheticSteps:7000,extraStepsAboveInitialGoal:2000,viewport:{width:390,height:844}});
+ write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:qaDays.length,dailySyntheticSteps:14000,maximumSupportedDailyGoal:12000,extraStepsAboveMaximumGoal:2000,viewport:{width:390,height:844}});
  await inspect(page,'initial');
  for(let i=0;i<maxActions;i++){
   const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
