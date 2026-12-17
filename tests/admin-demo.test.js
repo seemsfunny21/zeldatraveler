@@ -117,5 +117,8 @@ test('autonomous runner prioritizes the real boss modal over reward notices behi
   assert.ok(choose.indexOf("click(page,bossAttack,'open-boss-fight-from-popup-after-sync')") < choose.indexOf('closeNonGameplayOverlays(page)', choose.indexOf('const bossPopupAfterSync')));
   const overlayCandidates = runner.slice(runner.indexOf('async function closeNonGameplayOverlays'), runner.indexOf('async function chooseNextAction'));
   assert.ok(overlayCandidates.indexOf("'#dailyRewardCloseBtn'") < overlayCandidates.indexOf("'.zt-first-visit-close'"), 'Top-layer daily reward must close before the first-visit guide underneath it.');
-  assert.ok(choose.indexOf("click(page,chronicle,'navigate-chronicle')") < choose.indexOf("click(page,sync,'sync-qa-steps')"), 'When no side quest is actionable, the runner must return to the Chronicle before repeating a sync.');
+  const returnToChronicle = choose.indexOf("// Once no side quest is active or startable, return to the Chronicle.");
+  const finalSync = choose.indexOf("const synced=await syncQaSteps(page)", returnToChronicle);
+  assert.ok(returnToChronicle > -1 && finalSync > returnToChronicle, 'When no side quest is actionable, the runner must return to the Chronicle before requesting another synthetic sync.');
+  assert.ok(choose.indexOf("return syncQaSteps(page)") < returnToChronicle, 'An active side quest must receive synthetic steps so it can progress.');
 });
