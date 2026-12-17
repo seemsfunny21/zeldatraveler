@@ -663,3 +663,12 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 
 - Additional follow-up from the same artifact: after the checklist starts, its rerender collapses the category again. The active progress/cancel controls are inside that collapsed `<details>`, so the generic visible-cancel selector cannot see them. The runner now explicitly reopens the active Old Man group, scrolls the active control into view, and calls the normal QA step-sync hook; it clicks the real completion control only when the game reports the actual target reached.
 - The stall fingerprint now includes the active checklist's own progress and travel progress maps. Previously it tracked only the world-travel NPC progress field, so valid checklist progress could be mistaken for a frozen game. The no-progress guard remains as a safety net, but it no longer ignores progress in this quest type.
+
+
+## Active Old Man checklist UI and calendar-day gate removal — 2026-12-17
+
+- Reviewed CI artifact `50110813067`: the real start button for `quest_old_man_route` was tapped successfully and `activeSideQuestId` became `quest_old_man_route`. The screenshot immediately after start showed the checklist categories collapsed. The active progress/cancel controls are children of the checklist category's `<details>`; `renderMissions()` rebuilt that category without the `open` attribute. This is a production UI defect, not an absent quest definition.
+- Fix: `renderMissions()` now keeps the checklist category expanded whenever its checklist quest is active, so the real progress and cancel controls remain visible after every render.
+- Calendar-day gate removed from campaign chapter unlocking. Chapter 14 no longer waits for day 30; chapter progression depends on completed prior chapters and configured story events. Daily activity records and per-date step-credit protections remain intact; they are not campaign completion limits.
+- Regression coverage updated: active checklist disclosure remains open; Dark World still requires `old_man_route_completed`; final chapter can unlock with zero elapsed campaign days once all prior chapters are complete.
+- Pending: CI verification, real Old Man route completion, Magic Mirror award, event persistence and Chapter 7 unlock. No merge/deploy performed.
