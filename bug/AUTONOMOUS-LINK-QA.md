@@ -337,3 +337,12 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Repository-wide workflow review showed the three full UI campaign playthroughs (first choice, second choice, alternating choices) were gated behind manual `workflow_dispatch` only. Ordinary PR CI therefore did not execute those three end-to-end paths, despite the autonomous QA player running.
 - Updated `.github/workflows/validate.yml` in commit `5f2429b` so all three full campaign routes run on pull requests as well as on explicitly requested manual runs. Existing unit/regression, browser smoke, battle persistence, static validation, and isolated autonomous QA remain enabled.
 - This is test-coverage expansion, not a claim that the campaign passes. The next PR run must complete all three route jobs before campaign coverage is considered verified. No production data or player progress is touched.
+
+
+## CI run 50042112129 — active side quest not resumed after reload
+
+- Static validation, Settings regressions, all unit/regression tests, browser gameplay smoke, and battle-persistence browser regression passed. The autonomous runner again stopped at Chapter 1 / Scene 5 with no uncaught page errors or console errors.
+- Artifact 17110456241 confirms the active mission ch01_step_13 was persisted across the reload checkpoint (matched: true). The app correctly restored the player to the Chronicle tab; the active mission's actionable controls live in Missions. The runner did not navigate back to Missions before looking for the active mission controls, so it could not continue the valid active quest.
+- Fixed in commit 2b16d5b: before selecting further story actions, the runner now checks the restored active side-quest ID/type and returns to the real Missions tab when an active mission is present. It then uses the existing real completion/start controls and synthetic step sync; no progress is directly assigned.
+- The six recorded synthetic days each met the adaptive goal + exactly 2,000 steps. No page/console errors occurred. The two blob: ERR_ABORTED entries were observed during reload and are not, by themselves, evidence of a gameplay failure.
+- QA-runner correction only. No production player/account, Health Connect data, real step history, or real game progress changed. The new CI run must verify the fix and full campaign/side-quest completion. PR #280 remains open/unmerged; nothing is deployed.
