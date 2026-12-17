@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..');const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+test('audit: chapter 14 wait gate shows after chapter 13',()=>{assert.match(read('js/core/game-state.js'),/chapter===13&&hasNext/);});
+test('audit: replay first chapter has options parameter',()=>{assert.match(read('js/core/game-state.js'),/function replayZeldaFirstChapter\(options=\{\}\)/);});
+test('audit: battle card shows difficulty penalty and prunes invalid selections',()=>{const s=read('js/world/world-travel.js');assert.match(s,/demoChance-=Number\(window\.ZeldaGameModes/);assert.match(s,/pruneInvalidBattleSelections/);assert.match(s,/usedItems\.includes\("boomerang"\)&&!\(unlockedItemNames\.has\("Boomerang"\)/);assert.match(s,/const damage=Math\.max\(1,Number\(enemy\.damage\)\|\|1\)/);});
+test('audit: incentive fractional credit carries over',()=>{assert.match(read('js/world/world-travel.js'),/incentiveCredit/);assert.match(read('js/account/account-sync.js'),/incentiveRemainder/);});
+test('audit: shop top-up partial and keyboard select',()=>{const s=read('js/world/town-services.js');assert.doesNotMatch(s,/Number\(battleState\.bombs\|\|0\)\+ware\.bombs>Number/);assert.match(s,/keydown/);});
+test('audit: import excludes identity/backup and confirms',()=>{const s=read('js/interface/style-preview.js');assert.match(s,/PreImportBackup\|ActivePlayer\|SavedPlayers\|CloudPlayer/);assert.match(s,/askZeldaConfirm|confirm\(/);});
+test('audit: logo fetch version matches shell and boss video timeout after fetch',()=>{assert.doesNotMatch(read('js/core/activity-steps.js'),/20261215-login-required10/);const s=read('js/core/story-engine.js');assert.ok(s.indexOf('Promise.all(parts.map')<s.indexOf('revokeObjectURL(objectUrl)'));assert.match(s,/revokeObjectURL/);});
+test('audit: service worker resilient precache and ok-only navigate cache',()=>{const s=read('sw.js');assert.doesNotMatch(s,/cache\.addAll\(SHELL\)/);assert.match(s,/if \(response\.ok\)/);});
+test('audit: rewards Arrows grants arrows',()=>{assert.match(read('js/inventory/quests-inventory.js'),/reward==="Arrows"/);});
+test('audit: encounter history retreat not loss and capped',()=>{const s=read('js/world/world-travel.js');assert.match(s,/retreats/);assert.match(s,/slice\(-200\)/);});

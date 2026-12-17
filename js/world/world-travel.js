@@ -21,7 +21,7 @@
  },true);
  let config=null;
  let busy=false;
- const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
+ const validDate=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));if(!m)return false;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];};
  const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
  const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
  const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Pyramid of Power","Ice Palace","Ice Lake","Lake of Ill Omen","Skeleton Forest","Misery Mire","Turtle Rock","Ganon's Tower"].includes(location);
@@ -73,6 +73,7 @@
   }).join("");
  }
  function persist(){
+  if(Array.isArray(worldTravelState.encounterHistory)&&worldTravelState.encounterHistory.length>200)worldTravelState.encounterHistory=worldTravelState.encounterHistory.slice(-200);
   const localTravelSnapshot=JSON.parse(JSON.stringify(worldTravelState));
   if(localTravelSnapshot.pendingEncounter)delete localTravelSnapshot.pendingEncounter.cloudSyncPending;
   localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(localTravelSnapshot));
@@ -99,12 +100,12 @@
    const key=String(entry.enemyId||entry.name||"unknown");
    if(!grouped.has(key))grouped.set(key,{id:String(entry.enemyId||""),name:String(entry.name||entry.enemyId||"Άγνωστος εχθρός"),battles:0,wins:0,losses:0});
    const stats=grouped.get(key);stats.battles++;
-   if(entry.result==="win")stats.wins++;else stats.losses++;
+   if(entry.result==="win")stats.wins++;else if(entry.result==="retreat")stats.retreats++;else stats.losses++;
   });
   list.innerHTML=Array.from(grouped.values()).map(enemy=>{
    const source=(config?.enemies||[]).find(item=>String(item.id)===enemy.id)?.image||("images/enemies/"+enemy.id+".svg");
    const image="./"+String(source).replace(/^\.\//,"");
-   return '<article class="battle-history-entry battle-history-enemy"><img class="battle-history-enemy-image" src="'+escapeText(image)+'" alt="'+escapeText(enemy.name)+'" loading="lazy" onerror="this.hidden=true"><div class="battle-history-enemy-info"><strong>'+escapeText(enemy.name)+'</strong><div class="battle-history-counts"><span>Μάχες: <b>'+enemy.battles+'</b></span><span class="is-win">Νίκες: <b>'+enemy.wins+'</b></span><span class="is-loss">Ήττες: <b>'+enemy.losses+'</b></span></div></div></article>';
+   return '<article class="battle-history-entry battle-history-enemy"><img class="battle-history-enemy-image" src="'+escapeText(image)+'" alt="'+escapeText(enemy.name)+'" loading="lazy" onerror="this.hidden=true"><div class="battle-history-enemy-info"><strong>'+escapeText(enemy.name)+'</strong><div class="battle-history-counts"><span>Μάχες: <b>'+enemy.battles+'</b></span><span class="is-win">Νίκες: <b>'+enemy.wins+'</b></span><span class="is-loss">Ήττες: <b>'+enemy.losses+'</b></span><span>Υποχωρήσεις: <b>'+enemy.retreats+'</b></span></div></div></article>';
   }).join("");
  }
  document.querySelector('[data-settings-open="battles"]')?.addEventListener("click",renderBattleHistory);
@@ -113,12 +114,21 @@
   const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate?.[date])||0));
   return Math.max(0,Math.floor(Number(row.steps)||0)-baseline);
  }
+ function pruneInvalidBattleSelections(pending){
+  if(!pending||pending.resolved)return;
+  const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
+  const valid={boomerang:unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang"),bomb:Number(battleState.bombs||0)>=1,arrow:Number(battleState.arrows||0)>=1&&unlockedItemNames.has("Bow"),bee:Number(battleState.bees||0)>=1,goldenbee:Number(battleState.goldenBees||0)>=1,magic:magicAvailable&&Number(battleState.magicPower||0)>=magicCost(),fairy:Number(battleState.fairies||0)>=1&&Number(battleState.hearts||0)<Number(battleState.maxHearts||0)};
+  let changed=false;
+  [...selectedBattleItems].forEach(item=>{if(!valid[item]){selectedBattleItems.delete(item);changed=true;}});
+  if(changed)pending.selectedItems=[...selectedBattleItems];
+ }
  function render(){
   if(!panel||!config)return;
   const route=worldTravelState.route;
   const pending=worldTravelState.pendingEncounter;
   selectedBattleItems.clear();
   (Array.isArray(pending?.selectedItems)?pending.selectedItems:[]).filter(item=>allowedBattleItems.includes(item)).forEach(item=>selectedBattleItems.add(item));
+  pruneInvalidBattleSelections(pending);
   Object.entries(battleItemButtons).forEach(([action,id])=>{const button=el[id];if(button){const selected=selectedBattleItems.has(action);button.classList.toggle("is-selected",selected);button.setAttribute("aria-pressed",String(selected));}});
   const location=currentLocation();
   renderDestinationChoices(location,route,pending);
@@ -188,6 +198,7 @@
     if(selectedBattleItems.has("arrow"))demoChance+=Number(config.combat.arrow_bonus)||15;
     if(selectedBattleItems.has("bee"))demoChance+=Number(config.combat.bee_bonus)||20;
     if(selectedBattleItems.has("magic"))demoChance+=Number(config.combat.magic_bonus)||25;
+    demoChance-=Number(window.ZeldaGameModes?.getProfile?.().battleWinPenalty||0);
     demoChance=selectedBattleItems.has("goldenbee")?100:Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(demoChance)));
     const heartsEl=document.getElementById("travelEncounterHearts");
     if(heartsEl){const cur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const max=Math.max(cur,Math.min(20,Number(battleState.maxHearts)||cur));heartsEl.innerHTML='<span class="heart-full">♥</span>'.repeat(cur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,max-cur));}
@@ -299,7 +310,9 @@
      // SPEC §9 incentive adds exploration credit; lastProcessedByDate still
      // tracks real steps only, so reloads never double-count.
      const percent=Math.max(0,Math.min(30,Number(window.ZeldaDailyBonus?.getIncentivePercent?.(date))||0));
-     route.progress=Math.min(route.required,route.progress+delta+Math.floor(delta*percent/100));
+     route.incentiveCredit=(Number(route.incentiveCredit)||0)+delta*percent/100;
+     const bonusNow=Math.floor(route.incentiveCredit);route.incentiveCredit-=bonusNow;
+     route.progress=Math.min(route.required,route.progress+delta+bonusNow);
      changed=true;
     }
     worldTravelState.lastProcessedByDate[date]=Math.max(previous,earned);
@@ -349,7 +362,8 @@
   if(!Array.isArray(usedItems))return false;
   const allowed=new Set(["fairy","boomerang","bomb","arrow","bee","goldenbee","magic"]);
   if(usedItems.some(item=>!allowed.has(item)))return false;
-  if(usedItems.includes("fairy")&&Number(battleState.fairies||0)<1)return false;
+  if(usedItems.includes("fairy")&&(Number(battleState.fairies||0)<1||Number(battleState.hearts||0)>=Number(battleState.maxHearts||0)))return false;
+  if(usedItems.includes("boomerang")&&!(unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang")))return false;
   if(usedItems.includes("bomb")&&Number(battleState.bombs||0)<1)return false;
   if(usedItems.includes("arrow")&&(Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow")))return false;
   if(usedItems.includes("bee")&&Number(battleState.bees||0)<1)return false;
@@ -424,7 +438,8 @@
    battleState.rupees=Math.max(0,Number(battleState.rupees)||0)+reward;
    if(message){message.dataset.result="win";message.textContent="Νίκη! Ο Link νίκησε τον "+enemy.name+" και βρήκε "+reward+" Rupees.";}
   }else{
-   battleState.hearts=Math.max(0,Number(battleState.hearts||0)-Number(enemy.damage||1));
+   const damage=Math.max(1,Number(enemy.damage)||1);
+   battleState.hearts=Math.max(0,Number(battleState.hearts||0)-damage);
    if(battleState.hearts<=0){
     const destination=enemy.destination;
     worldTravelState.route=null;
@@ -436,7 +451,7 @@
     const modePenalty=window.ZeldaGameModes?.applyDeathPenalty?.()||"";
     const deathLostDate=typeof registerDeathDayLoss==="function"?registerDeathDayLoss():"";
     if(message){message.dataset.result="loss";message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";}
-   }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+enemy.damage+" καρδιά"+(enemy.damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
+   }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+damage+" καρδιά"+(damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
   }
   worldTravelState.encounterHistory.push({date:today(),enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...usedItems],resultText:message?.textContent||""});
   enemy.resolved=true;enemy.selectedItems=[];selectedBattleItems.clear();Object.values(battleItemButtons).forEach(id=>{if(el[id]){el[id].classList.remove("is-selected");el[id].setAttribute("aria-pressed","false");}});

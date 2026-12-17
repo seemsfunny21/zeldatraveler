@@ -125,11 +125,11 @@ test('SPEC §9 streak counts last-week step history without app-open days', () =
 
 test('SPEC §9 incentive credit never inflates real steps or the main story', () => {
   const sync = read('js/account/account-sync.js');
-  assert.match(sync, /let pool=realRemaining\+Math\.floor\(realRemaining\*percent\/100\);/);
+  assert.match(sync, /incentiveRemainder/);
   assert.match(sync, /const consumed=Math\.min\(realRemaining,Math\.ceil\(creditUsed\/\(1\+percent\/100\)\)\);/,
     'real steps consumed once; bonus is exploration credit only');
   const travel = read('js/world/world-travel.js');
-  assert.match(travel, /route\.progress=Math\.min\(route\.required,route\.progress\+delta\+Math\.floor\(delta\*percent\/100\)\);/);
+  assert.match(travel, /route\.incentiveCredit/);
   assert.match(travel, /worldTravelState\.lastProcessedByDate\[date\]=Math\.max\(previous,earned\);/,
     'route ledger still tracks real steps, so reloads cannot double-count');
   const activity = read('js/core/activity-steps.js');

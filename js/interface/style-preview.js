@@ -186,7 +186,7 @@
   const text=document.getElementById("zeldaSaveTransferText");
   const status=document.getElementById("zeldaSaveTransferStatus");
   if(!exportBtn||!importBtn||!text)return;
-  const FORBIDDEN=/token|credential|password|pin/i;
+  const FORBIDDEN=/token|credential|password|pin|PreImportBackup|ActivePlayer|SavedPlayers|CloudPlayer/i;
   const allowedKey=key=>typeof key==="string"&&key.startsWith("zeldaTraveler")&&!FORBIDDEN.test(key);
   function collect(){
     const data={};
@@ -217,9 +217,18 @@
       say("Το αντίγραφο δεν αναγνωρίζεται. Η πρόοδός σου δεν άλλαξε.");return;
     }
     const entries=Object.entries(parsed.data).filter(([k,v])=>allowedKey(k)&&typeof v==="string"&&v.length<2000000);
-    if(!entries.length){say("Το αντίγραφο είναι άδειο. Η πρόοδός σου δεν άλλαξε.");return;}
-    try{localStorage.setItem("zeldaTravelerPreImportBackupV1",JSON.stringify(collect()));}catch(e){}
-    entries.forEach(([k,v])=>{try{localStorage.setItem(k,v);}catch(e){}});
+    if(!entries.length||entries.length>200||entries.reduce((sum,[,v])=>sum+v.length,0)>4000000){say("Το αντίγραφο είναι άδειο ή υπερβολικά μεγάλο. Η πρόοδός σου δεν άλλαξε.");return;}
+    if(typeof confirm==="function"&&!confirm("Εισαγωγή αντιγράφου; Η τρέχουσα πρόοδος θα αντικατασταθεί."))return;
+    const previous=collect();
+    try{localStorage.setItem("zeldaTravelerPreImportBackupV1",JSON.stringify(previous));}catch(e){}
+    const importedKeys=new Set(entries.map(([k])=>k));
+    let failed=false;
+    entries.forEach(([k,v])=>{try{localStorage.setItem(k,v);if(localStorage.getItem(k)!==v)failed=true;}catch(e){failed=true;}});
+    if(failed){
+      Object.entries(previous.data).forEach(([k,v])=>{try{localStorage.setItem(k,v);}catch(e){}});
+      say("Η εισαγωγή απέτυχε (χώρος αποθήκευσης). Η πρόοδός σου αποκαταστάθηκε.");return;
+    }
+    for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(allowedKey(key)&&!importedKeys.has(key))localStorage.removeItem(key);}
     say("Η πρόοδος εισήχθη. Το παιχνίδι φορτώνει ξανά…");
     setTimeout(()=>location.reload(),600);
   }

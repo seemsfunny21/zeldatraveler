@@ -33,8 +33,8 @@
   if(ware.arrows&&!unlockedItemNames.has("Bow"))return "Χρειάζεσαι πρώτα το Τόξο.";
   if(ware.requiresItems?.some(item=>!unlockedItemNames.has(item)))return "Λείπει απαραίτητο αντικείμενο: "+ware.requiresItems.filter(item=>!unlockedItemNames.has(item)).join(", ")+".";
   if(ware.bottle&&emptyBottles()<1)return "Χρειάζεσαι άδειο μπουκάλι.";
-  if(ware.bombs&&Number(battleState.bombs||0)+ware.bombs>Number(battleState.maxBombs||10))return "Δεν υπάρχει αρκετός χώρος για τις βόμβες.";
-  if(ware.arrows&&Number(battleState.arrows||0)+ware.arrows>Number(battleState.maxArrows||30))return "Έχεις φτάσει το όριο των βελών.";
+  if(ware.bombs&&Number(battleState.bombs||0)>=Number(battleState.maxBombs||10))return "Οι βόμβες είναι ήδη στο μέγιστο.";
+  if(ware.arrows&&Number(battleState.arrows||0)>=Number(battleState.maxArrows||30))return "Έχεις φτάσει το όριο των βελών.";
   if(ware.potion&&Number(battleState.potions?.[ware.potion]||0)>=4)return "Έχεις ήδη αρκετά φίλτρα αυτού του τύπου.";
   if(ware.bee&&Number(battleState.bees||0)>=4)return "Δεν υπάρχει χώρος για άλλη μέλισσα.";
   if(ware.unlock&&unlockedItemNames.has(ware.unlock))return "Το αντικείμενο βρίσκεται ήδη στο Inventory.";
@@ -97,7 +97,7 @@
    (shops.length?shops.map(shop=>'<section class="town-shop-section" data-shop-id="'+esc(shop.id)+'" data-shop-world="'+esc(shop.world)+'"><h4>'+esc(shop.name)+'</h4><div class="town-services-grid">'+shop.wares.map(ware=>{const reason=canBuy(ware);const sel=selectedWare&&selectedWare.shopId===shop.id&&selectedWare.wareId===ware.id;return '<article class="town-service-card shop-ware-card'+(sel?' is-selected':'')+'" data-select-shop="'+esc(shop.id)+'" data-select-ware="'+esc(ware.id)+'" tabindex="0" aria-pressed="'+!!sel+'"><img class="shop-ware-img" loading="lazy" src="./images/items/'+(wareImages[ware.id]||"bottle.svg")+'" alt=""><strong>'+esc(ware.name)+'</strong><p>'+esc(ware.description)+'</p><p class="shop-ware-price">🪙 '+ware.price+' Rupees</p>'+(reason?'<p class="shop-ware-reason">'+esc(reason)+'</p>':'')+(sel?'<button type="button" data-buy-shop="'+esc(shop.id)+'" data-buy-ware="'+esc(ware.id)+'" '+(reason?'disabled':'')+'>ΕΠΙΒΕΒΑΙΩΣΗ ΑΓΟΡΑΣ · '+ware.price+' Rupees</button>':'<span class="shop-select-hint">Πάτα για επιλογή</span>')+'</article>';}).join("")+'</div></section>').join(""):'<p class="town-services-muted town-no-shop">Στην περιοχή δεν υπάρχει κάποιο κατάστημα.</p>')+
    (potionsHtml?'<h4>Περιεχόμενο μπουκαλιών</h4><div class="town-service-stock">'+potionsHtml+'</div>':'')+
    '<p class="town-services-message" role="status">'+esc(message)+'</p>';
-  panel.querySelectorAll("[data-select-ware]").forEach(card=>card.addEventListener("click",event=>{if(event.target.closest("[data-buy-ware]"))return;selectedWare={shopId:card.dataset.selectShop,wareId:card.dataset.selectWare};render();}));
+  panel.querySelectorAll("[data-select-ware]").forEach(card=>{const select=()=>{selectedWare={shopId:card.dataset.selectShop,wareId:card.dataset.selectWare};render();};card.addEventListener("click",event=>{if(event.target.closest("[data-buy-ware]"))return;select();});card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();select();}});});
   panel.querySelectorAll("[data-buy-ware]").forEach(button=>button.addEventListener("click",()=>buy(button.dataset.buyShop,button.dataset.buyWare)));
   panel.querySelectorAll("[data-use-potion]").forEach(button=>button.addEventListener("click",()=>usePotion(button.dataset.usePotion)));
  }

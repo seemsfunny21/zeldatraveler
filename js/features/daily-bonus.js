@@ -9,7 +9,7 @@
   // under them: the 500 box itself is the dark-path entry press, results
   // and rewards arrive as pop-ups, and the traveler NPC quest lives on the
   // map (Kakariko Village side quests).
-  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
+  const validDate=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));if(!m)return false;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];};
   // SPEC §9: temporary consistency incentives +15/+20/+30%. User decision
   // (2026-12-13): the streak counts goal days in the last week of step
   // history, not only days the app was opened. 3 goal days in the last
@@ -136,7 +136,7 @@
     queue=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
     if(!Array.isArray(queue))queue=[];
     queue.push(String(text));
-    try{localStorage.setItem(NOTICE_KEY,JSON.stringify(queue.slice(-20)));}catch(e){}
+    try{localStorage.setItem(NOTICE_KEY,JSON.stringify(queue.slice(-100)));}catch(e){}
     showRewardNotices();
   }
   function showRewardNotices(){
@@ -242,7 +242,8 @@
     return true;
   }
   function update(date,earnedSteps,goalSteps){
-    if(!validDate(date))return;
+    const todayLimit=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+    if(!validDate(date)||date>todayLimit)return;
     const earned=Math.max(0,Math.floor(Number(earnedSteps)||0));
     const goal=Math.max(1,Math.floor(Number(goalSteps)||5000));
     const record=dayRecord(date);
@@ -262,8 +263,10 @@
     render(date,record);
   }
   function enterDarkPath(dateOverride){
+    if(dateOverride&&!validDate(dateOverride))return;
     let date=validDate(dateOverride)?dateOverride:"";
-    if(!date||dailyAdventureState[date]?.darkPathStatus!=="available"){
+    if(date&&dailyAdventureState[date]?.darkPathStatus!=="available")return;
+    if(!date){
       date=Object.entries(dailyAdventureState||{})
         .filter(([day,item])=>validDate(day)&&item&&item.darkPathStatus==="available")
         .map(([day])=>day).sort()[0]||"";

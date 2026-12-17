@@ -23,12 +23,12 @@ test('boss video plays before the boss battle card, fullscreen with sound fallba
   assert.match(js, /screen\.onclick=finish/, 'tap skips');
   assert.match(js, /prefers-reduced-motion: reduce/);
   assert.match(js, /saveData/);
-  assert.match(js, /window\.setTimeout\(finish,9000\)/, 'never blocks the battle');
+  assert.match(js, /revokeObjectURL\(objectUrl\);finish\(\);\},9000\)/, 'never blocks the battle');
   const css = read('css/core/style.css');
   assert.match(css, /\.boss-video-screen\{position:fixed;inset:0;z-index:9999;background:#000\}/);
   assert.match(css, /\.boss-video\{[^}]*object-fit:cover[^}]*opacity:0\}/, 'black until playing');
   assert.match(css, /\.boss-video-playing \.boss-video\{opacity:1\}/);
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261217-link-qa-mode1'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261217-audit-fixes'/);
 });
 
 test('twelve boss video assets are real mp4s with audio, carried as base64 text', () => {

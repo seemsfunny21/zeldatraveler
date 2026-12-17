@@ -719,7 +719,7 @@ try {
 
   // Extra-day rewards that upgrade equipment stay pending until Link owns that item.
   const extraMilestones = await page.evaluate(() => {
-    const date = '2099-01-01';
+    const date = '2020-01-01';
     const owned = JSON.parse(localStorage.getItem('zeldaTravelerUnlockedItems') || '[]')
       .filter(item => item !== 'Bombs' && item !== 'Bow');
     localStorage.setItem('zeldaTravelerUnlockedItems', JSON.stringify(owned));
@@ -759,10 +759,10 @@ try {
   assert.equal(extraMilestones.pending.darkPathStatus, 'available', 'the dark path waits for the player press, never auto-resolves');
   const darkPathPress = await page.evaluate(() => {
     const before = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
-    window.ZeldaDailyBonus.enterDarkPath('2099-01-01');
+    window.ZeldaDailyBonus.enterDarkPath('2020-01-01');
     const afterFirst = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
-    const stateAfterFirst = window.ZeldaDailyBonus.getState()['2099-01-01'];
-    window.ZeldaDailyBonus.enterDarkPath('2099-01-01');
+    const stateAfterFirst = window.ZeldaDailyBonus.getState()['2020-01-01'];
+    window.ZeldaDailyBonus.enterDarkPath('2020-01-01');
     const afterSecond = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
     return { before, afterFirst, afterSecond, stateAfterFirst,
       resultVisible: !!document.getElementById('dailyRewardDialog')?.open,

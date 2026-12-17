@@ -334,6 +334,7 @@
     if(type==="mission"&&completedMissionSteps.has(id))return false;
     if(type==="checklist"&&completedOptionalSteps.has(id))return false;
     if(type==="event"&&completedStoryEvents.has(id))return false;
+    if(type==="checklist"&&!item.reward)return false;
     if(type!=="event"&&!sideQuestRequirementsMet(item))return false;
     if(activeSideQuestId&&(activeSideQuestId!==String(id)||activeSideQuestType!==type)){
       const status=document.getElementById("zeldaAccountStatus");
@@ -404,7 +405,9 @@
         battleState.maxHearts=Math.min(20,battleState.maxHearts+1);
         battleState.hearts=battleState.maxHearts;
       }
-      if(lower.includes("bottle")) battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
+      if(/^bottle\s+\d+\s*\/\s*4$/i.test(reward)||lower==="bottle") battleState.bottles=Math.min(4,(Number(battleState.bottles)||0)+1);
+      if(reward==="Arrows") battleState.arrows=Math.min(Number(battleState.maxArrows||30),(Number(battleState.arrows)||0)+10);
+      if(reward==="Bombs") battleState.bombs=Math.min(Number(battleState.maxBombs||10),(Number(battleState.bombs)||0)+10);
       if(lower==="fairy"||lower==="fairy bottle"){
         const filled=(Number(battleState.fairies)||0)+(Number(battleState.bees)||0)+(Number(battleState.goldenBees)||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0);
         if((Number(battleState.bottles)||0)>filled)battleState.fairies=Math.min(4,(Number(battleState.fairies)||0)+1);

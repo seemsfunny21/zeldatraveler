@@ -578,7 +578,6 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    window.setTimeout(finish,9000);
     const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261217-boss-videos-next6',
                  "./assets/boss-"+slug+"-video-2.txt?v="+'20261217-boss-videos-next6'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
@@ -588,7 +587,9 @@
       const binary=atob(texts.join("").replace(/\s+/g,""));
       const bytes=new Uint8Array(binary.length);
       for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-      video.src=URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
+      const objectUrl=URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
+      video.src=objectUrl;
+      window.setTimeout(()=>{URL.revokeObjectURL(objectUrl);finish();},9000);
       const tryPlay=(withSound)=>{
         if(finished)return;
         video.muted=!withSound;

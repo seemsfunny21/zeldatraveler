@@ -9,7 +9,7 @@ test('restored battle selections are validated as a complete set before resource
   assert.ok(match, 'the pure battle resource validator must exist');
 
   const battleState = {
-    fairies: 1, bombs: 0, arrows: 2, bees: 1, goldenBees: 1, magicPower: 4
+    fairies: 1, bombs: 0, arrows: 2, bees: 1, goldenBees: 1, magicPower: 4, hearts: 2, maxHearts: 5
   };
   const before = { ...battleState };
   const context = {
