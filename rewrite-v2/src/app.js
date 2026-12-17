@@ -86,8 +86,7 @@ async function restoreCloudState(){
     cloudConflict={state:remote.state,version:cloudVersion};cloudStatus="Υπάρχει διαφορετική πρόοδος σε άλλη συσκευή. Δεν έγινε αυτόματη αντικατάσταση.";
    }else if(dirty)scheduleCloudSave();
    else cloudStatus="Η τοπική πρόοδος V2 είναι συγχρονισμένη.";
-  }else if(hasLocal&&hasMeaningfulProgress(state)){cloudVersion=0;localStorage.setItem(activeStorageKey+":dirty","1");scheduleCloudSave();cloudStatus="Η τοπική πρόοδος θα αποθηκευτεί στο cloud.";}
-  else if(localVersion>0){cloudConflict={state:null,version:0};cloudStatus="Η αποθήκευση cloud λείπει ενώ η συσκευή έχει προηγούμενη έκδοση. Απαιτείται επιλογή.";}else cloudStatus="Έτοιμος νέος χώρος αποθήκευσης V2.";
+  }else if(localVersion>0){cloudConflict={state:null,version:0};cloudStatus="Η αποθήκευση cloud λείπει ενώ η συσκευή έχει προηγούμενη έκδοση. Απαιτείται επιλογή.";}else if(hasLocal&&hasMeaningfulProgress(state)){cloudVersion=0;localStorage.setItem(activeStorageKey+":dirty","1");scheduleCloudSave();cloudStatus="Η τοπική πρόοδος θα αποθηκευτεί στο cloud.";}else cloudStatus="Έτοιμος νέος χώρος αποθήκευσης V2.";
  }catch(error){cloudStatus=error.message||"Το cloud V2 δεν είναι προσωρινά διαθέσιμο.";}
  render();
 }
