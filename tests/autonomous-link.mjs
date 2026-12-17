@@ -149,12 +149,20 @@ async function closeNonGameplayOverlays(page){
  return true;
 }
 async function chooseNextAction(page){
- // A boss encounter is a real gameplay modal, not a dismissible notice. Handle
- // its own visible action before looking for queued reward buttons underneath;
+ // A boss encounter is a real gameplay modal, not a dismissible notice. Its
+ // close control must be handled before queued reward buttons underneath it;
  // otherwise Playwright sees the reward close button as visible but the native
- // boss dialog owns the top layer and intercepts the tap.
- const bossPopupFight=page.locator('#bossPopupFightBtn');
- if(await bossPopupFight.isVisible().catch(()=>false))return click(page,bossPopupFight,'open-boss-fight-from-popup');
+ // boss dialog owns the top layer and intercepts the tap. Closing this intro
+ // does not skip the boss: the actual fight remains available in Missions.
+ const bossPopup=page.locator('#bossEncounterPopup[open]');
+ if(await bossPopup.isVisible().catch(()=>false)){
+  const bossPopupClose=page.locator('#bossPopupCloseBtn');
+  if(await bossPopupClose.isVisible().catch(()=>false))return click(page,bossPopupClose,'close-boss-intro-popup');
+  const bossPopupPrep=page.locator('#bossPopupPrepBtn');
+  if(await bossPopupPrep.isVisible().catch(()=>false))return click(page,bossPopupPrep,'open-boss-preparation');
+  write('boss-popup-blocked',{reason:'open-boss-popup-without-visible-action'});
+  return false;
+ }
  if(!await closeNonGameplayOverlays(page))return false;
  const syncFn=await page.evaluate(()=>typeof window.__linkQaSyncSteps==='function');
  if(!syncFn){write('qa-step-sync-failed',{reason:'sync-hook-missing'});return false;}
