@@ -125,7 +125,11 @@ async function chooseNextAction(page){
   const sync=page.locator('#activitySyncBtn,#syncActivityBtn,[data-sync-activity]').first();
   if(await sync.isVisible().catch(()=>false))return click(page,sync,'sync-qa-steps');
  }
- const starts=page.locator('#sideMissionList [data-sidequest-start]:not(:disabled)');
+ // Side-quest categories are native <details>; expand them through their
+ // visible summary controls before searching for an enabled start action.
+ const collapsedGroup=page.locator('#sideMissionList details:not([open]) > summary').first();
+ if(await collapsedGroup.isVisible().catch(()=>false))return click(page,collapsedGroup,'expand-sidequest-category');
+ const starts=page.locator('#sideMissionList [data-sidequest-start]:not(:disabled):visible');
  if(await starts.count().catch(()=>0)){
   const target=starts.first();
   const ok=await click(page,target,'start-sidequest');
