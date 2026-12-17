@@ -3,7 +3,7 @@ export function createInitialState() {
   return {
     schemaVersion: 1, playerName: "Link", activeTab: "chronicle", campaignStartDate: new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens"}).format(new Date()),
     sectionIndex: 0, sectionProgress: 0, sectionStepMultiplier: null, totalSteps: 0,
-    dailyStepsByDate: {}, completedDayHistory: [], appliedActivityIds: [],
+    dailyStepsByDate: {}, appliedActivityStepsByDate: {}, completedDayHistory: [], appliedActivityIds: [],
     choicesBySection: {}, completedSections: [], completedChapters: [], campaignCompleted: false,
     unlockedItems: [], rupees: 0, hearts: 3, maxHearts: 3, heartPieces: 0, bombCount: 0, arrowCount: 0, bees: 0, goldenBees: 0, fairies: 0, magicPower: 100, maxMagic: 100, bottleCount: 0, maxBombs: 30, maxArrows: 30, bottledGoods: [],
     location: "Link's House", previewLocation: null, isFreeRoam: false, travelRoute: null, pendingEncounter: null, recovery: null, encounterHistory: [], world: "light",
