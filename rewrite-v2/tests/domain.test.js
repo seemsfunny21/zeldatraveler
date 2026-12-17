@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps,applyActivityBatch,applyActivityDailyRows,targetFromMultiplier,localDateAthens} from "../src/domain/progression.js";
-import {createInitialState,validateState} from "../src/domain/state.js";
+import {createInitialState,validateState,saveState,loadState,SAVE_KEY} from "../src/domain/state.js";
 import {bossSuccessChance,resolveBossBattle,requiredBossItems} from "../src/domain/combat.js";
 import {grantStoryRewards,completeStoryChapter} from "../src/domain/story-rewards.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "../src/domain/sidequests.js";
