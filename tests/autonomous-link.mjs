@@ -236,6 +236,19 @@ async function chooseNextAction(page){
   return false;
  }
  if(!await closeNonGameplayOverlays(page))return false;
+ // A reload restores the active side-quest state but the app intentionally
+ // returns to the Chronicle tab. Resume the active mission through its real
+ // Missions UI before looking for story actions; otherwise its completion
+ // control is hidden and the runner can stall with a valid active quest.
+ const activeTabForQuest=await page.locator('.nav-btn.active').getAttribute('data-tab').catch(()=>null);
+ const activeQuestForResume=await page.evaluate(()=>({
+  id:typeof activeSideQuestId==='string'?activeSideQuestId:'',
+  type:typeof activeSideQuestType==='string'?activeSideQuestType:''
+ }));
+ if(activeQuestForResume.id&&activeQuestForResume.type==='mission'&&activeTabForQuest!=='missions'){
+  const missionsTab=page.locator('.nav-btn[data-tab="missions"]');
+  if(await missionsTab.isVisible().catch(()=>false))return click(page,missionsTab,'resume-active-sidequest-open-missions');
+ }
  const actionConfirm=page.locator('#zeldaActionConfirmYes');
  if(await actionConfirm.isVisible().catch(()=>false))return click(page,actionConfirm,'confirm-game-action');
  const recoveryTravel=page.locator('#worldTravelStart:not(:disabled)');
