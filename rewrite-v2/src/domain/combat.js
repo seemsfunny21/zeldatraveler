@@ -23,12 +23,13 @@ function equipmentBonus(state) {
  if(state.unlockedItems.includes("Magic Cape"))bonus+=2;
  return bonus;
 }
-export function bossSuccessChance({hearts=3,target=3,fairies=0,firstTwo=false,missingPenalty=0,equipment=0}={}) {
- const base=firstTwo?85:90;
- const heartPenalty=firstTwo?0:Math.max(0,target-hearts)*3;
- return Math.max(10,Math.min(95,Math.round(base-heartPenalty-Math.max(0,missingPenalty)+Math.max(0,fairies)*5+Math.max(0,equipment))));
+export function bossSuccessChance({hearts=3,target=3,fairies=0,firstTwo=false,missingPenalty=0,equipment=0,rules={}}={}) {
+ const base=firstTwo?Number(rules.intro_boss_base_probability||85):Number(rules.fully_prepared_base_probability||90);
+ const heartPenalty=firstTwo?0:Math.max(0,target-hearts)*Number(rules.missing_heart_penalty_points||3);
+ const fairyBonus=Math.max(0,fairies)*Number(rules.fairy_bonus_points_each||5);
+ return Math.max(Number(rules.minimum_probability||10),Math.min(Number(rules.maximum_probability||95),Math.round(base-heartPenalty-Math.max(0,missingPenalty)+fairyBonus+Math.max(0,equipment))));
 }
-export function resolveBossBattle(state,boss,{useFairy=false,requiredItems=[],roll=Math.random()}={}) {
+export function resolveBossBattle(state,boss,{useFairy=false,requiredItems=[],rules={},roll=Math.random()}={}) {
  if(!boss?.id)throw new Error("Άγνωστος αρχηγός.");
  const required=[...new Set([...requiredBossItems(boss),...requiredItems])];
  const missing=required.filter(item=>!(state.unlockedItems||[]).includes(item));
@@ -36,7 +37,7 @@ export function resolveBossBattle(state,boss,{useFairy=false,requiredItems=[],ro
  const fairies=useFairy&&state.unlockedItems.includes("Fairy")?1:0;
  if(useFairy&&!fairies)throw new Error("Δεν υπάρχει διαθέσιμη Νεράιδα.");
  const missingPenalty=(boss.helpful_items||[]).filter(x=>!x.required&&!hasRequirement(state,x.id)).reduce((sum,x)=>sum+Math.max(0,Number(x.penalty)||0),0);
- const chance=bossSuccessChance({hearts:state.hearts,target:boss.heart_target||3,fairies,firstTwo:(state.defeatedBosses||[]).length<2,missingPenalty,equipment:equipmentBonus(state)});
+ const chance=bossSuccessChance({hearts:state.hearts,target:boss.heart_target||3,fairies,firstTwo:(state.defeatedBosses||[]).length<Number(rules.intro_bosses_count||2),missingPenalty,equipment:equipmentBonus(state),rules});
  const win=Math.max(0,Math.min(0.999999,Number(roll)||0))<chance/100;
  const events=win?[...(state.completedStoryEvents||[]),"boss_"+boss.id+"_defeated"]:state.completedStoryEvents||[];
  if(win&&boss.id==="agahnim_1")events.push("agahnim_first_defeated");
