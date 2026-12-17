@@ -108,6 +108,7 @@ test('SPEC §6.7 death consumes exactly one game day and preserves progress', ()
 test('SPEC §5 side quests cost at most 2,000 extra steps in total and never block the story', () => {
   const inventory = read('js/inventory/quests-inventory.js');
   const ctx = vm.createContext({
+    isLinkQaPlayer: () => false,
     SIDE_QUEST_MAX_STEPS: 2000,
     scaleAdaptiveStepTarget: value => Math.round(value * 2.4) // hardest adaptive pace
   });

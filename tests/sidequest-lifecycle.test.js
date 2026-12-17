@@ -93,6 +93,7 @@ test('starting a story mission binds only its matching pending choice and cancel
     QUESTS:[{chapter:1,missions:[mission]}],
     STORY_SCENES:[{chapter:1,id:'scene-1-2',choices:[{id:'2',requires_side_quest:true,side_quest_id:id}]}],
     activeQuestIndex:0,storySceneIndex:0,
+    isLinkQaPlayer:()=>false,
     activeSideQuestId:'',activeSideQuestType:'',
     sideQuestProgressById,sideQuestTravelProgressById,storyChoiceSelections,
     completedMissionSteps:new Set(),completedOptionalSteps:new Set(),completedStoryEvents:new Set(),

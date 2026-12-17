@@ -235,10 +235,12 @@
   const processed={};
   rows.forEach(row=>{if(validDate(row.activity_date))processed[row.activity_date]=getEarned(row);});
   const recovery=worldTravelState.recovery&&worldTravelState.recovery.destination===destination?worldTravelState.recovery:null;
-  worldTravelState.route={from,to:destination,required:recovery?100:Math.max(1,Number(config.travel_step_cost)||2000),progress:recovery?Math.max(0,Number(recovery.progress)||0):0,startedDate:today()};
+  worldTravelState.route={from,to:destination,required:isLinkQaPlayer()?0:(recovery?100:Math.max(1,Number(config.travel_step_cost)||2000)),progress:isLinkQaPlayer()?0:(recovery?Math.max(0,Number(recovery.progress)||0):0),startedDate:today()};
   worldTravelState.lastProcessedByDate=processed;
   worldTravelState.pendingEncounter=null;
-  persist();render();
+  persist();
+  if(isLinkQaPlayer()){finishRoute();return;}
+  render();
  }
  function finishRoute(){
   const route=worldTravelState.route;
