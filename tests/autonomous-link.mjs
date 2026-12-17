@@ -296,6 +296,13 @@ async function chooseNextAction(page){
  if(await chapterContinue.isVisible().catch(()=>false)&&await chapterContinue.isEnabled().catch(()=>false)){
   return click(page,chapterContinue,'continue-to-next-chapter');
  }
+ // A boss-gate CTA is the only supported route from a completed story scene
+ // into the real boss mission. Prioritize it over the decorative scene image;
+ // tapping that image repeatedly does not advance this gate.
+ const bossGate=page.locator('#bossGateCtaBtn:not(:disabled)');
+ if(await bossGate.isVisible().catch(()=>false)&&await bossGate.isEnabled().catch(()=>false)){
+  return click(page,bossGate,'open-boss-gate-missions');
+ }
  // A reload restores the active side-quest state but the app intentionally
  // returns to the Chronicle tab. Resume the active mission through its real
  // Missions UI before looking for story actions; otherwise its completion
