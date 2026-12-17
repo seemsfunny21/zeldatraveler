@@ -12,7 +12,8 @@ export async function loadGameData() {
   ]);
   if(story.chapters.length!==14 || story.sections.length!==71) throw new Error("Το story catalog δεν έχει 14 κεφάλαια και 71 ενότητες.");
   for (const section of story.sections) {
-    section.rewards = metadata.rewardsBySection[section.id] || [];\n    section.events = metadata.eventsBySection[section.id] || [];
+    section.rewards = metadata.rewardsBySection[section.id] || [];
+    section.events = metadata.eventsBySection[section.id] || [];
     const chapterSections = story.sections.filter(x=>x.chapter===section.chapter);
     if (chapterSections.at(-1)?.id===section.id) section.bossIds = metadata.bossesByChapter[String(section.chapter)] || [];
     section.choices = section.choices.map(choice=>{
