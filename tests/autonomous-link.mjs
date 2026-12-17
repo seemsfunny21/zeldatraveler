@@ -109,7 +109,8 @@ async function closeNonGameplayOverlays(page){
 }
 async function chooseNextAction(page){
  await closeNonGameplayOverlays(page);
- const syncFn=await page.evaluate(()=>typeof window.syncZeldaActivitySteps==='function');\n if(syncFn){try{await page.evaluate(()=>window.syncZeldaActivitySteps());write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});await page.waitForTimeout(300);}catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});}}\n const pending=page.locator('#storyChoiceConfirmYes');
+ const syncFn=await page.evaluate(()=>typeof window.__linkQaSyncSteps==='function');
+ if(syncFn){try{await page.evaluate(()=>window.__linkQaSyncSteps());write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});await page.waitForTimeout(300);}catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});}}\n const pending=page.locator('#storyChoiceConfirmYes');
  if(await pending.isVisible().catch(()=>false))return click(page,pending,'confirm-story-choice');
  const choice=page.locator('#storyChoicesPanel .story-choice-btn:not(:disabled)').first();
  if(await choice.isVisible().catch(()=>false))return click(page,choice,'select-story-choice');
