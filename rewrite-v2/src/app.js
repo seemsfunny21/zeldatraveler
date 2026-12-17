@@ -108,9 +108,7 @@ async function keepLocalCloudVersion(){
  }catch(error){if(error.status===409)cloudConflict={state:error.payload?.state??null,version:Number(error.payload?.version)||0};cloudStatus=error.message||"Δεν αποθηκεύτηκε η τοπική έκδοση.";render();}
 }
 function currentSection(){return data.story.sections[state.sectionIndex]||null;}
-function currentNarrative(section){const base=section?.narrative||"";const follow=data.followups?.[section?.id];if(!follow)return base;const choice=state.choicesBySection[follow.source_section];const outcome=follow.outcomes?.[String(choice)];return outcome?base+"
-
-"+outcome:base;}
+function currentNarrative(section){const base=section?.narrative||"";const follow=data.followups?.[section?.id];if(!follow)return base;const choice=state.choicesBySection[follow.source_section];const outcome=follow.outcomes?.[String(choice)];return outcome?base+"\n\n"+outcome:base;}
 function findSideQuestItem(id){return data.story.sections.flatMap(section=>section.choices||[]).map(choice=>choice.sideQuest).find(item=>item?.id===id)||data.quests.main_quests.flatMap(chapter=>chapter.missions||[]).find(item=>item.id===id)||data.quests.optional_checklist.flatMap(group=>group.items||[]).find(item=>item.id===id)||null;}
 function currentChapter(){return currentSection()?.chapter||14;}
 function storyLocation(section){if(!section)return "Ganon's Tower";const ch=section.chapter,idx=section.section-1;if(ch===1)return idx===0?"Link's House":idx>=5?"Sanctuary":"Hyrule Castle";if(ch===5)return idx===0?"Lost Woods":"Hyrule Castle";return ({2:"Kakariko Village",3:"Desert of Mystery",4:"Death Mountain",6:"Hyrule Castle",7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Turtle Rock",14:"Ganon's Tower"})[ch]||state.location;}
