@@ -83,3 +83,18 @@ export function openActivityPair(pairCode){
  window.location.href=url;
  window.setTimeout(()=>{if(!document.hidden)window.location.href="https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk";},1800);
 }
+
+const GAME_V2_URL="https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/zelda-game-v2";
+async function requestGameV2(action,payload={},token=getPlayerToken()){
+ if(!token)throw new Error("Συνδέσου πρώτα στον λογαριασμό Zelda.");
+ const controller=new AbortController(),timeout=window.setTimeout(()=>controller.abort(),15000);
+ try{
+  const response=await fetch(GAME_V2_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":PUBLISHABLE_KEY,Authorization:"Bearer "+token},cache:"no-store",signal:controller.signal,body:JSON.stringify({action,...payload})});
+  let data={};try{data=await response.json();}catch{}
+  if(!response.ok||data.error){const error=new Error(data.error||"Αποτυχία αποθήκευσης V2.");error.status=response.status;error.payload=data;throw error;}
+  return data;
+ }catch(error){if(error.name==="AbortError")throw new Error("Η αποθήκευση V2 καθυστέρησε. Έλεγξε τη σύνδεσή σου.");throw error;}
+ finally{window.clearTimeout(timeout);}
+}
+export async function getV2GameState(){return requestGameV2("getState");}
+export async function saveV2GameState(state,expectedVersion){return requestGameV2("saveState",{state,expectedVersion});}
