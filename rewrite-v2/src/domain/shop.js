@@ -1,0 +1,20 @@
+function has(state,name){return (state.unlockedItems||[]).includes(name);}
+export function canPurchase(state,ware){
+ if(!ware)return {ok:false,reason:"Άγνωστο προϊόν."};
+ if(state.rupees<Number(ware.price||0))return {ok:false,reason:"Δεν υπάρχουν αρκετές Rupees."};
+ if(ware.bottle && !["Bottle","Bottle 1","Bottle 2","Bottle 3","Bottle 4"].some(x=>has(state,x)) && !(state.bottledGoods||[]).length)return {ok:false,reason:"Απαιτείται άδειο Bottle."};
+ if((ware.requiresNot||[]).some(x=>has(state,x)))return {ok:false,reason:"Έχεις ήδη αυτό το αντικείμενο ή ανώτερη βαθμίδα."};
+ if(ware.unlock && has(state,ware.unlock))return {ok:false,reason:"Το αντικείμενο υπάρχει ήδη."};
+ if(ware.heart && state.hearts>=state.maxHearts)return {ok:false,reason:"Οι καρδιές είναι ήδη πλήρεις."};
+ return {ok:true,reason:""};
+}
+export function purchaseWare(state,ware){
+ const check=canPurchase(state,ware);if(!check.ok)throw new Error(check.reason);
+ let next={...state,rupees:state.rupees-Number(ware.price||0)};
+ if(ware.unlock)next.unlockedItems=[...new Set([...next.unlockedItems,ware.unlock])];
+ if(ware.bombs)next.bombCount=Math.min(next.maxBombs||30,(next.bombCount||0)+Number(ware.bombs));
+ if(ware.arrows)next.arrowCount=Math.min(next.maxArrows||30,(next.arrowCount||0)+Number(ware.arrows));
+ if(ware.heart)next.hearts=Math.min(next.maxHearts,next.hearts+1);
+ if(ware.potion)next.bottledGoods=[...(next.bottledGoods||[]),{id:ware.id,potion:ware.potion,name:ware.name}];
+ return next;
+}
