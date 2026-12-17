@@ -2,7 +2,7 @@
 
 **Τελευταία ενημέρωση:** 17/12/2026  
 **Κλάδος αναφοράς:** `main`  
-**Τελευταίο code merge:** `c5a71995b872a27f72cadc9ff70df8e274b34261` (PR #275; documentation follow-ups may advance main without changing application code)  
+**Τελευταίο code merge:** `81c1ce29f00675758b173b4aed15876344718c31` (PR #276; browser cloud-restore readiness guard)  
 **Σκοπός:** Μία πηγή αλήθειας για διορθώσεις, merges, tests, deployments και ανοικτά θέματα. Πριν από κάθε νέα εργασία ελέγχεται πρώτα αυτό το αρχείο και το αντίστοιχο BUG-ID.
 
 ## 1. Αμετάβλητοι κανόνες εργασίας
@@ -183,8 +183,9 @@
 | BUG-42 / #270 | Stale Android native token fallback after secure save failure | `51f37d29d2a9a652ecda67a0b4cb74ecc9e253aa` | [49993506423](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49993506423) PASS; main validation [49993949361](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49993949361) and Pages [49993947766](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49993947766) PASS. Keystore failure still needs real-device verification. |
 | Link Activity / #271 | Apply fetched Activity rows/daily goals after authoritative cloud restore; queue overlapping refreshes | `8937de60d09f990f48c9005134cc136f0c0fae1c` | PR [49991033544](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49991033544) PASS; subsequent main validation/Pages [49996361996](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361996) / [49996361251](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361251) PASS. Real Activity APK/device verification pending. |
 | BUG-28 / #272 | Pending battle dialog retry/fallback when another native modal is open | `caaa112f4bdea16446ae34fd21529f9a673ed5f8` | PR [49994596561](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49994596561) PASS; main validation/Pages [49996361996](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361996) / [49996361251](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996361251) PASS. Real Android modal verification pending. |
-| BUG-43 / #274 | Browser diagnostics for intermittent route activity-row smoke failure | `7f15bbc16eac72764dcf82b5d79cd534dca016e6` | [49996131625](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996131625) PASS. Original failure not reproduced on subsequent main validation; closed as CI flake, no gameplay code changed. |
+| BUG-43 / #274 | Browser diagnostics for route activity-row smoke failure | `7f15bbc16eac72764dcf82b5d79cd534dca016e6` | Diagnostics CI [49996131625](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996131625) PASS. Later evidence reopened the same canonical bug; see PR #276 below. |
 | Side quest cancel/resume / #275 | Safe cancel and return to Chronicle; preserve progress/travel and resume; prevent duplicate reward | `c5a71995b872a27f72cadc9ff70df8e274b34261` | [49997737504](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49997737504) PASS: syntax, Settings, unit/regression, browser gameplay smoke and battle persistence. Full campaign tests skipped. Main validation [49998056183](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998056183) and Pages [49998058178](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998058178) pending at last check. |
+| BUG-43 / #276 | Wait for authoritative cloud restore before browser travel-state mutation/synthetic Activity injection | `81c1ce29f00675758b173b4aed15876344718c31` | PR [49998665720](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998665720) PASS: syntax, Settings, unit/regression, browser smoke and battle persistence. Main validation/Pages after merge pending. No production route calculation changed. |
 
 ### Closed / superseded PRs
 
