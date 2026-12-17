@@ -100,14 +100,14 @@
   const currentName=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
   if(currentName)markVisited(currentName);
   const visited=new Set(visitedLocations());
-  const fogNodes=nodes.filter(node=>visited.has(node.name)||node.name===currentName);
+  const fogNodes=nodes.filter(node=>visited.has(destinationName(node))||destinationName(node)===currentName);
   renderFog(fogNodes.map(node=>{
    const [rawX,rawY]=node.point;
    return world==="dark"?[rawX*1.1-5,rawY*1.21-10.5]:[rawX,rawY];
   }));
   syncMapToggle();
   layer.innerHTML=nodes.map(node=>{
-   const card=destinationCard(node.name);
+   const card=destinationCard(destinationName(node));
    if(!card)return "";
    const [rawX,rawY]=node.point;
    // The Dark World image is square and is cropped/zoomed to match the Light World frame.
