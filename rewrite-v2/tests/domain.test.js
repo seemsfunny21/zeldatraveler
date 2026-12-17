@@ -29,7 +29,8 @@ test("story sections are in strict chapter/section order",()=>{
 test("reference catalogs needed by V2 exist and are non-empty",()=>{
  assert.equal(quest.main_quests.length,14);assert.ok(quest.optional_checklist.length>0);
  assert.ok(map.nodes.length>=15);assert.ok(shops.shops.length>0);assert.ok(battle.bosses.length>=10);
- assert.ok(Object.keys(items).length>=40);\n assert.equal(Object.keys(metadata.rewardsBySection).length,30);assert.equal(Object.keys(metadata.bossesByChapter).length,13);assert.equal(Object.keys(metadata.sideQuestChoices).length,18);assert.equal(Object.keys(followups).length,40);
+ assert.ok(Object.keys(items).length>=40);
+ assert.equal(Object.keys(metadata.rewardsBySection).length,30);assert.equal(Object.keys(metadata.bossesByChapter).length,13);assert.equal(Object.keys(metadata.sideQuestChoices).length,18);assert.equal(Object.keys(followups).length,40);
 });
 test("adaptive daily goal starts at 5,000 and stays bounded",()=>{
  assert.equal(adaptiveDailyTarget([]),5000);assert.equal(adaptiveDailyTarget([2000]),1800);assert.equal(adaptiveDailyTarget([15000]),11000);assert.ok(adaptiveDailyTarget([100000])<=12000);
