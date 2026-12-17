@@ -78,10 +78,10 @@ async function inspect(page,reason){
 }
 async function click(page,locator,kind){
  const count=await locator.count().catch(()=>0);
- if(!count){write('blocked-action',{kind,reason:'locator-not-found'});return false;}
+ if(!count){const screenshot=await snap(page,'missing-'+kind);write('blocked-action',{kind,reason:'locator-not-found',screenshot});return false;}
  const el=locator.first();
  const info=await el.evaluate(e=>{const r=e.getBoundingClientRect();return{tag:e.tagName,id:e.id,classes:String(e.className||''),text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,120),rect:{x:r.x,y:r.y,width:r.width,height:r.height},disabled:!!e.disabled};}).catch(e=>({error:e.message}));
- if(info.disabled){write('blocked-action',{kind,reason:'disabled',target:info});return false;}
+ if(info.disabled){const screenshot=await snap(page,'disabled-'+kind);write('blocked-action',{kind,reason:'disabled',target:info,screenshot});return false;}
  await inspect(page,'before-'+kind);
  try{
   await el.scrollIntoViewIfNeeded({timeout:3000});
