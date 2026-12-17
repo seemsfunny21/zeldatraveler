@@ -474,6 +474,13 @@
     const key=sideQuestProgressKey(type,id);
     if(!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable(type,id))return false;
     if((Number(sideQuestProgressById[key])||0)<getSideQuestTarget(item,Number(sideQuestTravelProgressById[key]?.required??getSideQuestTravelPlan(item).required))) return false;
+    const rupeeCost=Math.max(0,Math.floor(Number(item.rupee_cost)||0));
+    if(rupeeCost&&!isLinkQaPlayer()&&(Number(battleState.rupees)||0)<rupeeCost){
+      const status=document.getElementById("zeldaAccountStatus");
+      if(status)status.textContent="Χρειάζεσαι "+rupeeCost.toLocaleString("el-GR")+" Rupees για αυτή την αγορά· έχεις "+(Number(battleState.rupees)||0).toLocaleString("el-GR")+". Η πρόοδος της αποστολής κρατιέται.";
+      return false;
+    }
+    if(rupeeCost&&!isLinkQaPlayer())battleState.rupees=Math.max(0,(Number(battleState.rupees)||0)-rupeeCost);
     const plan=getSideQuestTravelPlan(item);
     const travelState=sideQuestTravelProgressById[key]||{required:plan.required,progress:0};
     if(Number(travelState.progress||0)<Number(travelState.required??plan.required??0))return false;

@@ -1293,7 +1293,8 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 2000
             }
-          ]
+          ],
+          "rupee_cost": 100
         },
         {
           "id": "bottle_02",
@@ -1421,7 +1422,8 @@
           "completes_event": "zora_flippers_obtained",
           "requires_missing_items": [
             "Zora's Flippers"
-          ]
+          ],
+          "rupee_cost": 500
         },
         {
           "id": "item_magic_hammer",
@@ -1633,6 +1635,13 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 2000
             }
+          ],
+          "reward": "Magic Powder",
+          "requires_items": [
+            "Mushroom"
+          ],
+          "requires_missing_items": [
+            "Magic Powder"
           ]
         },
         {
@@ -1709,6 +1718,10 @@
               "title": "Ολοκλήρωση προαιρετικού στόχου",
               "target": 2000
             }
+          ],
+          "reward": "Bug-Catching Net",
+          "requires_missing_items": [
+            "Bug-Catching Net"
           ]
         },
         {

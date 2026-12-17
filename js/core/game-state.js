@@ -93,6 +93,8 @@
     const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
     const sceneIndex = storySceneIndex;
     const worldTravelSnapshot=JSON.parse(JSON.stringify(worldTravelState));
+    if(Array.isArray(worldTravelSnapshot.encounterHistory))worldTravelSnapshot.encounterHistory=worldTravelSnapshot.encounterHistory.slice(-200);
+    const pruneDates=(obj,keep)=>Object.fromEntries(Object.entries(obj||{}).sort((a,b)=>a[0].localeCompare(b[0])).slice(-keep));
     if(worldTravelSnapshot.pendingEncounter)delete worldTravelSnapshot.pendingEncounter.cloudSyncPending;
     return {
       schemaVersion: 12,
@@ -113,7 +115,7 @@
       storyChoiceSelections: JSON.parse(JSON.stringify(storyChoiceSelections)),
       battleState: JSON.parse(JSON.stringify(battleState)),
       bonusEquipmentState: JSON.parse(JSON.stringify(bonusEquipmentState)),
-      dailyAdventureState: JSON.parse(JSON.stringify(dailyAdventureState)),
+      dailyAdventureState: pruneDates(JSON.parse(JSON.stringify(dailyAdventureState)),120),
       worldTravelState: worldTravelSnapshot,
       unlockedItems: [...unlockedItemNames],
       completedMissionSteps: [...completedMissionSteps],
@@ -121,13 +123,16 @@
       completedChapters: [...completedChapters],
       completedStoryEvents: [...completedStoryEvents],
       campaignCompleted: localStorage.getItem("zeldaTravelerCampaignCompletedV1") === "true" || completedStoryEvents.has("triforce_reached"),
+      visitedLocations: (typeof readStoredArray==="function"?readStoredArray("zeldaTravelerVisitedLocationsV1"):[]).filter(x=>typeof x==="string").slice(-80),
+      gameModeState: (typeof readStoredObject==="function"?readStoredObject("zeldaTravelerGameModeV1"):null)||null,
+      gameModeActivity: (typeof readStoredObject==="function"?readStoredObject("zeldaTravelerGameModeActivityV1"):null)||null,
       activityApplied: {
-        byDate: JSON.parse(JSON.stringify(zeldaAppliedByDate)),
-        resetBaselineByDate: JSON.parse(JSON.stringify(zeldaResetBaselineByDate)),
+        byDate: pruneDates(JSON.parse(JSON.stringify(zeldaAppliedByDate)),180),
+        resetBaselineByDate: pruneDates(JSON.parse(JSON.stringify(zeldaResetBaselineByDate)),180),
         storyAdvancedByDate: JSON.parse(JSON.stringify(zeldaStoryAdvancedByDate)),
         sideQuestOnlyDates: JSON.parse(JSON.stringify(zeldaSideQuestOnlyDates)),
         deathLostDays: JSON.parse(JSON.stringify(zeldaDeathLostDays)),
-        bonusPoolByDate: JSON.parse(JSON.stringify(zeldaBonusPoolByDate))
+        bonusPoolByDate: pruneDates(JSON.parse(JSON.stringify(zeldaBonusPoolByDate)),180)
       }
     };
   }
@@ -358,10 +363,19 @@
             extraStepMilestones: Array.isArray(day.extraStepMilestones) ? [...new Set(day.extraStepMilestones.filter(x => [500,1000,1500,2000].includes(Number(x))).map(Number))] : [],
             extraStepRewardsApplied: Array.isArray(day.extraStepRewardsApplied) ? [...new Set(day.extraStepRewardsApplied.filter(x => [500,1000,1500,2000].includes(Number(x))).map(Number))] : [],
             darkPathStatus: ["locked","available","resolved"].includes(day.darkPathStatus) ? day.darkPathStatus : "locked",
-            darkPathResult: typeof day.darkPathResult === "string" ? day.darkPathResult.slice(0,240) : ""
+            darkPathResult: typeof day.darkPathResult === "string" ? day.darkPathResult.slice(0,240) : "",
+            pendingRewardsGranted: Math.max(0,Math.min(3,Math.floor(Number(day.pendingRewardsGranted)||0)))
           }]))
         : {};
       localStorage.setItem("zeldaTravelerDailyAdventureV1", JSON.stringify(dailyAdventureState));
+      const visited=Array.isArray(state.visitedLocations)?[...new Set(state.visitedLocations.filter(x=>typeof x==="string"&&x.length<=80))].slice(-80):[];
+      localStorage.setItem("zeldaTravelerVisitedLocationsV1",JSON.stringify(visited));
+      const modeState=state.gameModeState&&typeof state.gameModeState==="object"&&!Array.isArray(state.gameModeState)?state.gameModeState:null;
+      if(modeState&&["story","adventure","excitement","hardcore"].includes(modeState.mode))localStorage.setItem("zeldaTravelerGameModeV1",JSON.stringify({mode:modeState.mode,lastChangedDate:/^\d{4}-\d{2}-\d{2}$/.test(modeState.lastChangedDate||"")?modeState.lastChangedDate:"",lastDeathDate:/^\d{4}-\d{2}-\d{2}$/.test(modeState.lastDeathDate||"")?modeState.lastDeathDate:""}));
+      else localStorage.removeItem("zeldaTravelerGameModeV1");
+      const modeActivity=state.gameModeActivity&&typeof state.gameModeActivity==="object"&&!Array.isArray(state.gameModeActivity)?state.gameModeActivity:null;
+      if(modeActivity&&/^\d{4}-\d{2}-\d{2}$/.test(modeActivity.date||""))localStorage.setItem("zeldaTravelerGameModeActivityV1",JSON.stringify(modeActivity));
+      else localStorage.removeItem("zeldaTravelerGameModeActivityV1");
       const travel = state.worldTravelState && typeof state.worldTravelState === "object" && !Array.isArray(state.worldTravelState) ? state.worldTravelState : {};
       const allowedTravelLocations = ["Link's House","Hyrule Castle","Sanctuary","Kakariko Village","Eastern Hyrule","Desert of Mystery","Death Mountain","Lost Woods","Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower","Lake Hylia","Skeleton Forest","Lake of Ill Omen","Ice Lake","Magic Shop","Zora's Domain","Haunted Grove","Graveyard","Turtle Rock","Bomb Shop"];
       const isValidTravelDate = value => { const date=String(value||""); if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return false; const parsed=new Date(date+"T00:00:00Z"); return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===date; };
@@ -460,6 +474,8 @@
     renderStoryScene();
     renderBossPanel();
     window.ZeldaWorldTravel?.render?.();
+    window.ZeldaGameModes?.render?.();
+    window.ZeldaWorldMapNodes?.render?.();
   }
   window.addEventListener("zelda:reminder-state-changed", () => { if (!applyingZeldaCloudState) queueGameStateSave(); });
 
@@ -547,6 +563,15 @@
           const preserveLocalTravel=localTravelIsNewer||!!localTravel.pendingEncounter||!!remoteTravel.pendingEncounter;
           if(localIsUnsynced&&preserveLocalTravel){
             const mergedState={...latest.state,worldTravelState:localTravel};
+            const unionDaily={...(latest.state.dailyAdventureState||{})};
+            for(const [date,day] of Object.entries(localConflictState.dailyAdventureState||{})){
+              const remote=unionDaily[date]||{};
+              unionDaily[date]={...remote,...day,
+                extraStepMilestones:[...new Set([...(remote.extraStepMilestones||[]),...(day.extraStepMilestones||[])])],
+                extraStepRewardsApplied:[...new Set([...(remote.extraStepRewardsApplied||[]),...(day.extraStepRewardsApplied||[])])],
+                darkPathStatus:(remote.darkPathStatus==="resolved"||day.darkPathStatus==="resolved")?"resolved":(day.darkPathStatus||remote.darkPathStatus||"locked")};
+            }
+            mergedState.dailyAdventureState=unionDaily;
             // Travel arrival updates both fields. Keep them paired so a stale
             // cloud conflict cannot restore the old story location.
             if(localTravelIsNewer)mergedState.currentAdventureLocation=localConflictState.currentAdventureLocation;

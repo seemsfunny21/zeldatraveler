@@ -12,7 +12,6 @@
   "notes": [
     "The seven Dark World crystal dungeons are represented by their canonical regions: Palace of Darkness, Swamp Palace, Skull Woods, Thieves' Town (Village of Outcasts), Ice Palace, Misery Mire and Turtle Rock.",
     "Turtle Rock is represented by the Death Mountain destination because the current travel system exposes Death Mountain as the region destination.",
-    "Pyramid Shop intentionally has no map anchor: its exact shop-door position is not verified in the current artwork.",
     "Light World anchors use the game's named overworld regions. Warp tiles are travel links, not region names."
   ],
   "nodes": [
@@ -43,8 +42,8 @@
       "name": "Sanctuary",
       "world": "light",
       "point": [
-        58,
-        34
+        46,
+        30
       ],
       "label": "Sanctuary",
       "kind": "region"
@@ -246,6 +245,83 @@
         70
       ],
       "label": "Ice Lake",
+      "kind": "region"
+    },
+    {
+      "id": "dark-world",
+      "name": "Dark World",
+      "world": "dark",
+      "point": [
+        51,
+        49
+      ],
+      "label": "Dark World",
+      "kind": "region"
+    },
+    {
+      "id": "pyramid-shop",
+      "name": "Pyramid Shop",
+      "world": "dark",
+      "point": [
+        36,
+        44
+      ],
+      "label": "Pyramid Shop",
+      "kind": "shop"
+    },
+    {
+      "id": "magic-shop",
+      "name": "Magic Shop",
+      "world": "light",
+      "point": [
+        75,
+        34
+      ],
+      "label": "Magic Shop",
+      "kind": "shop"
+    },
+    {
+      "id": "zoras-domain",
+      "name": "Zora's Domain",
+      "world": "light",
+      "point": [
+        88,
+        20
+      ],
+      "label": "Zora's Domain",
+      "kind": "region"
+    },
+    {
+      "id": "haunted-grove-light",
+      "name": "Haunted Grove",
+      "world": "light",
+      "point": [
+        34,
+        70
+      ],
+      "label": "Haunted Grove",
+      "kind": "region"
+    },
+    {
+      "id": "haunted-grove-dark",
+      "name": "Haunted Grove",
+      "world": "dark",
+      "point": [
+        34,
+        70
+      ],
+      "label": "Haunted Grove",
+      "kind": "region"
+    },
+    {
+      "id": "graveyard",
+      "name": "Graveyard",
+      "world": "light",
+      "point": [
+        57,
+        33
+      ],
+      "label": "Graveyard",
       "kind": "region"
     }
   ],

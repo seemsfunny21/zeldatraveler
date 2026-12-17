@@ -161,6 +161,7 @@ async function verifySideQuestLifecycle(browser){
    const key='checklist:bottle_01',travel=sideQuestTravelProgressById[key];
    sideQuestProgressById[key]=target;
    if(travel)travel.progress=travel.required;
+   battleState.rupees=100;
    localStorage.setItem('zeldaTravelerSideQuestProgress',JSON.stringify(sideQuestProgressById));
    localStorage.setItem('zeldaTravelerSideQuestTravelProgress',JSON.stringify(sideQuestTravelProgressById));
    renderMissions();
@@ -173,9 +174,9 @@ async function verifySideQuestLifecycle(browser){
   const completed=await page.evaluate(()=>({
    activeId:activeSideQuestId,
    done:completedOptionalSteps.has('bottle_01'),
-   bottles:battleState.bottles
+   bottles:battleState.bottles,rupees:battleState.rupees
   }));
-  assert.deepEqual(completed,{activeId:'',done:true,bottles:1},
+  assert.deepEqual(completed,{activeId:'',done:true,bottles:1,rupees:0},
    'completion grants the Bottle reward exactly once');
   const duplicateStart=await page.evaluate(()=>window.ZeldaTraveler.startSideQuest('checklist','bottle_01'));
   assert.equal(duplicateStart,false,'a completed side quest cannot be started a second time');
@@ -396,7 +397,7 @@ try {
   await firstChoices.first().dispatchEvent('click');
   const choiceDialog = page.locator('#storyChoiceConfirmOverlay');
   await choiceDialog.waitFor({ state: 'visible' });
-  assert.equal((await page.locator('#storyChoiceConfirmText').textContent()).trim(), expectedChoiceText,
+  assert.equal((await page.locator('#storyChoiceConfirmText').textContent()).trim(), expectedChoiceText+'\nΧωρίς επιπλέον βήματα.',
     'confirmation displays the exact selected story direction');
   assert.equal(await page.evaluate(() => storySceneIndex), firstStoryIndex,
     'opening confirmation does not advance the story');
@@ -412,7 +413,7 @@ try {
 
   await firstChoices.first().dispatchEvent('click');
   await choiceDialog.waitFor({ state: 'visible' });
-  assert.equal((await page.locator('#storyChoiceConfirmText').textContent()).trim(), expectedChoiceText,
+  assert.equal((await page.locator('#storyChoiceConfirmText').textContent()).trim(), expectedChoiceText+'\nΧωρίς επιπλέον βήματα.',
     'the same choice can be selected again after cancellation');
   await page.locator('#storyChoiceConfirmYes').click();
   await choiceDialog.waitFor({ state: 'hidden' });

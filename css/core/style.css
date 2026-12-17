@@ -6865,7 +6865,7 @@ body.reader-comfort-mode #tab-chronicle .story-choices-panel{
 @media (orientation:portrait){
   .enemy-popup#travelEncounterCard[open],.enemy-popup#bossEncounterPopup[open]{
     position:fixed;left:50%;top:50%;margin:0;box-sizing:border-box;
-    width:calc(100dvh - 16px);height:calc(100dvw - 16px);
+    width:calc(100dvh - 196px);height:calc(100dvw - 16px);
     max-width:none;max-height:none;padding:8px;overflow:hidden;
     display:flex;flex-direction:column;
     transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;
@@ -7000,3 +7000,31 @@ body.zt-loading .zt-boot-screen{display:block!important}
 .boss-video-sound{display:none;position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:2;padding:10px 18px;border:1px solid rgba(226,185,91,.9);border-radius:999px;background:rgba(4,17,9,.72);color:#ffe9a8;font:700 15px 'EB Garamond',Georgia,serif;letter-spacing:.4px;cursor:pointer}
 .boss-video-screen.boss-video-muted .boss-video-sound{display:block}
 @media(prefers-reduced-motion:reduce){.boss-video{display:none!important}}
+
+/* Μάχη παντού οριζόντια σε κάθετο κινητό (2026-12-17): Χρονικό pop-up,
+   εχθρός και κάρτα Αποστολών περιστρέφονται 90°, ΕΠΙΘΕΣΗ πραγματικά πατήσιμη. */
+#travelEncounterCard,#bossEncounterPopup{pointer-events:auto}
+#travelEncounterCard button,#bossEncounterPopup button,#bossPanel button{pointer-events:auto;touch-action:manipulation;position:relative;z-index:4;min-height:44px}
+#travelEncounterCard .battle-main-actions{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 2px;background:linear-gradient(180deg,transparent,rgba(4,18,31,.96) 35%)}
+#bossPopupFightBtn,#travelFightBtn{min-height:52px}
+@media (orientation:portrait){
+  #bossPanel:not([hidden]){
+    width:calc(100dvh - 196px);height:calc(100dvw - 16px);
+    max-width:none;box-sizing:border-box;overflow:hidden;padding:8px;
+    transform:rotate(90deg);transform-origin:center;
+    margin:calc((100dvh - 196px - 100dvw)/2 + 8px) calc((100dvw - (100dvh - 196px))/2);
+    display:flex;flex-direction:column;
+  }
+  #bossPanel .boss-panel-head{flex:none;padding:.35rem .8rem;margin:0 0 8px;font-size:1rem}
+  #bossPanel .boss-battle-landscape{flex:1 1 auto;min-height:0;gap:8px}
+  #bossPanel .boss-battle-info,#bossPanel .battle-link-side{padding:8px;overflow:hidden;min-height:0}
+  #bossPanel .boss-battle-info{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #bossPanel .boss-probability-value{font-size:1.4rem}
+  #bossPanel .boss-details{font-size:.78rem}
+  #bossPanel .boss-prep,#bossPanel .boss-caveat{display:none}
+  #bossPanel .boss-action-row{position:sticky;bottom:0;display:grid;grid-template-columns:1.25fr 1fr;gap:8px;padding-top:8px;background:linear-gradient(180deg,transparent,rgba(4,18,31,.96) 35%)}
+  #bossPanel .battle-link-img{flex:1 1 auto;min-height:60px;max-height:none;width:100%}
+  #bossPanel .boss-item-tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%}
+  #bossPanel .boss-item-tray .battle-item-btn{padding:3px 2px;font-size:9px;line-height:1.15;min-height:44px}
+  #bossPanel .boss-item-tray .battle-item-img{width:18px!important;height:18px!important;margin:0 auto 1px}
+}

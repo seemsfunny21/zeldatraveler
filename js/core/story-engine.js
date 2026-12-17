@@ -159,7 +159,12 @@
       }
       const mission=choice.requires_side_quest===true&&typeof findSideQuest==="function"?findSideQuest("mission",String(choice.side_quest_id||"")):null;
       const rewardText=mission&&(mission.rewards||[]).length?" · Κέρδος: "+mission.rewards.join(", "):mission?" · Κέρδος: εξερεύνηση "+String(mission.location||""):"";
-      const tradeoff=isDefault?"ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ":choice.requires_side_quest===true?"ΠΑΡΑΚΑΜΨΗ · ΕΩΣ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ"+rewardText:"ΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ";
+      const qa=isLinkQaPlayer();
+      const requiredExtra=choice.requires_side_quest===true&&mission?(typeof getSideQuestTarget==="function"?getSideQuestTarget(mission,(typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0)):Math.min(2000,Number(mission.step_target)||2000)):0;
+      const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
+      const availableExtra=Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
+      const missingExtra=Math.max(0,requiredExtra-availableExtra);
+      const tradeoff=qa?"ΔΟΚΙΜΑΣΤΙΚΟΣ LINK · 0 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΠΕΡΝΑΕΙ ΑΜΕΣΑ"+rewardText:isDefault?"ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ":choice.requires_side_quest===true?"ΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ "+requiredExtra.toLocaleString("el-GR")+" ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ "+availableExtra.toLocaleString("el-GR")+" · ΛΕΙΠΟΥΝ "+missingExtra.toLocaleString("el-GR")+" · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ"+rewardText:"ΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ";
       const label=choice.text+(unavailable?" (λείπουν προαπαιτούμενα — δες τις Αποστολές)":"");
       return '<button type="button" aria-pressed="'+(active?'true':'false')+'" class="story-choice-btn story-choice-option'+(isDefault?' is-default preselected':'')+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+((active||unavailable)?'disabled':'')+'><span class="story-choice-mark">'+(isDefault?'◆':'◇')+'</span><span>'+escapeHtml(label)+'<small class="story-choice-tradeoff">'+escapeHtml(tradeoff)+'</small></span></button>';
     }).join("")+'</div>';
@@ -223,7 +228,13 @@
       if(!selectedOption)return;
       pendingStoryChoice={sceneId,choiceId,selectedScene,selectedOption};
       const confirmationText=document.getElementById("storyChoiceConfirmText");
-      if(confirmationText)confirmationText.textContent=selectedOption.text;
+      if(confirmationText){
+        const mission=selectedOption.requires_side_quest===true&&typeof findSideQuest==="function"?findSideQuest("mission",String(selectedOption.side_quest_id||"")):null;
+        const requiredExtra=mission?(typeof getSideQuestTarget==="function"?getSideQuestTarget(mission,(typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0)):Math.min(2000,Number(mission.step_target)||2000)):0;
+        const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
+        const availableExtra=Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
+        confirmationText.textContent=selectedOption.text+(isLinkQaPlayer()?"\nΔοκιμαστικός Link: 0 επιπλέον βήματα, περνάει αμέσως.":requiredExtra?"\nΘέλει "+requiredExtra.toLocaleString("el-GR")+" επιπλέον βήματα. Έχεις "+availableExtra.toLocaleString("el-GR")+", λείπουν "+Math.max(0,requiredExtra-availableExtra).toLocaleString("el-GR")+". Αν λείπουν, η αποστολή ξεκινά και τα βήματα μαζεύονται χωρίς να χάνεται ημέρα.":"\nΧωρίς επιπλέον βήματα.");
+      }
       if(storyChoiceDialog){
         storyChoiceDialog.hidden=false;
         document.body.style.overflow="hidden";
@@ -497,7 +508,34 @@
     event.stopPropagation();
     setStoryReaderComfortMode(!document.body.classList.contains("reader-comfort-mode"));
   },true);
-  function calculateBossProbability(boss, useFairy){
+  const selectedBossItems=new Set();
+  function bossBattleItemDefs(){
+    const magicWeapons=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].filter(item=>hasUnlockedItem(item));
+    const magicCost=Math.ceil(20/(hasUnlockedItem("Half Magic")?2:1));
+    return [
+      {id:"boomerang",label:hasUnlockedItem("Magical Boomerang")?"MAGICAL BOOMERANG":"BOOMERANG",small:"+"+(hasUnlockedItem("Magical Boomerang")?8:5)+"% νίκη · δεν καταναλώνεται",bonus:hasUnlockedItem("Magical Boomerang")?8:5,available:hasUnlockedItem("Boomerang")||hasUnlockedItem("Magical Boomerang"),img:"boomerang"},
+      {id:"bomb",label:"ΒΟΜΒΑ",small:"×"+Number(battleState.bombs||0)+" · +8% νίκη · καταναλώνεται",bonus:8,available:Number(battleState.bombs||0)>0,img:"bombs"},
+      {id:"arrow",label:"ΤΟΞΟ",small:"Βέλη ×"+Number(battleState.arrows||0)+" · +6% νίκη",bonus:6,available:hasUnlockedItem("Bow")&&Number(battleState.arrows||0)>0,img:"bow"},
+      {id:"bee",label:"ΜΕΛΙΣΣΑΚΙ",small:"×"+Number(battleState.bees||0)+" · +8% νίκη · καταναλώνεται",bonus:8,available:Number(battleState.bees||0)>0,img:"bee"},
+      {id:"goldenbee",label:"GOLDEN BEE",small:"×"+Number(battleState.goldenBees||0)+" · +15% νίκη · καταναλώνεται",bonus:15,available:Number(battleState.goldenBees||0)>0,img:"golden-bee"},
+      {id:"magic",label:magicWeapons[0]?magicWeapons[0].toUpperCase():"ΜΑΓΙΚΟ ΟΠΛΟ",small:"Μαγεία "+Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100)+" · +10% νίκη",bonus:10,available:magicWeapons.length>0&&Number(battleState.magicPower||0)>=magicCost,img:"fire-rod",magicCost},
+      {id:"fairy",label:"FAIRY",small:"×"+Number(battleState.fairies||0)+" · +5% νίκη · καταναλώνεται",bonus:0,available:Number(battleState.fairies||0)>0,img:"fairy"}
+    ];
+  }
+  function pruneBossItemSelection(){
+    const defs=bossBattleItemDefs();
+    [...selectedBossItems].forEach(id=>{if(!defs.find(item=>item.id===id&&item.available))selectedBossItems.delete(id);});
+    const fairyBox=document.getElementById("bossUseFairy");
+    if(fairyBox)fairyBox.checked=selectedBossItems.has("fairy");
+    return defs;
+  }
+  function renderBossItemTrays(){
+    const defs=pruneBossItemSelection();
+    document.querySelectorAll(".boss-item-tray").forEach(tray=>{
+      tray.innerHTML=defs.filter(item=>item.available).map(item=>'<button type="button" class="battle-item-btn'+(selectedBossItems.has(item.id)?" is-selected":"")+'" data-boss-item="'+item.id+'" aria-pressed="'+String(selectedBossItems.has(item.id))+'"><img class="battle-item-img" src="./images/items/'+item.img+'.svg" alt="" loading="lazy"><span>'+escapeHtml(item.label)+'</span><small>'+escapeHtml(item.small)+'</small></button>').join("");
+    });
+  }
+  function calculateBossProbability(boss, useFairy, selectedItems){
     const rules=BATTLE_DATA.rules || {};
     const defeatedCount=(battleState.defeatedBosses || []).length;
     let chance;
@@ -518,6 +556,8 @@
     if(hasUnlockedItem("Mirror Shield"))chance+=2;else if(hasUnlockedItem("Red Shield"))chance+=1;
     if(hasUnlockedItem("Magic Cape"))chance+=2;
     if(useFairy && battleState.fairies>0) chance+=(rules.fairy_bonus_points_each||5);
+    const selected=selectedItems||selectedBossItems;
+    bossBattleItemDefs().forEach(item=>{if(item.available&&selected.has(item.id))chance+=item.bonus;});
     chance-=Number(window.ZeldaGameModes?.getProfile?.().bossWinPenalty||0);
     return Math.max(rules.minimum_probability||10,Math.min(rules.maximum_probability||95,Math.round(chance)));
   }
@@ -651,7 +691,8 @@
     const missing=(boss.helpful_items||[]).filter(i=>!hasUnlockedItem(i.id));
     const missingRequired=missing.filter(i=>i.required);
     document.getElementById("bossItemSummary").textContent=(boss.helpful_items||[]).filter(i=>hasUnlockedItem(i.id)).length+" / "+(boss.helpful_items||[]).length;
-    const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
+    renderBossItemTrays();
+    const useFairy=selectedBossItems.has("fairy") && battleState.fairies>0;
     const chance=calculateBossProbability(boss,useFairy);
     ["bossFairyItemBtn","bossPopupFairyBtn"].forEach(id=>{const b=document.getElementById(id);if(b){b.disabled=battleState.fairies<1;b.hidden=battleState.fairies<1;b.classList.toggle("is-selected",useFairy);b.setAttribute("aria-pressed",String(useFairy));const s=b.querySelector("small");if(s)s.textContent="×"+Number(battleState.fairies||0)+" · +5% νίκη · καταναλώνεται";}});
     const panelChips=document.getElementById("bossBattleItemChips");if(panelChips)panelChips.innerHTML=ownedBattleItemChips(boss).map(name=>'<span class="battle-item-chip">'+escapeHtml(name)+'</span>').join("")||'<span class="battle-item-chip">Βασικός εξοπλισμός</span>';
@@ -700,7 +741,8 @@
       document.getElementById("bossPopupFairies").textContent=battleState.fairies;
       document.getElementById("bossPopupRupees").textContent="🪙 "+Number(battleState.rupees||0);
       document.getElementById("bossPopupItems").textContent=ownedBattleItemChips(boss).join(" · ")||"Βασικός εξοπλισμός";
-      document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Επίθεση τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
+      document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Πάτα ΕΠΙΘΕΣΗ εδώ για μάχη τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο."+(isLinkQaPlayer()?" Δοκιμαστικός Link: χωρίς απαίτηση βημάτων.":"");
+      const popupFight=document.getElementById("bossPopupFightBtn");if(popupFight&&!popup.open){popupFight.disabled=false;popupFight.textContent="ΕΠΙΘΕΣΗ (Έτοιμος!)";}
       if(popup.dataset.shownFor!==boss.id&&!popup.open){
         popup.dataset.shownFor=boss.id;
         playBossVideoThen(boss,()=>{try{if(!popup.open)popup.showModal();}catch(e){}});
@@ -717,8 +759,22 @@
   // displays them (no free +/- editing that would bypass progression).
   document.getElementById("bossUseFairy").addEventListener("change",renderBossPanel);
   ["bossFairyItemBtn","bossPopupFairyBtn"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>{const box=document.getElementById("bossUseFairy");box.checked=!box.checked;renderBossPanel();}));
-  ["bossPopupCloseBtn","bossPopupPrepBtn"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>document.getElementById("bossEncounterPopup")?.close()));
-  document.getElementById("bossPopupFightBtn")?.addEventListener("click",()=>{document.getElementById("bossEncounterPopup")?.close();document.querySelector('.nav-btn[data-tab="missions"]')?.click();document.getElementById("bossFightBtn")?.focus();});
+  // Boss dialog markup sits after the script tags in index.html, so direct
+  // getElementById handlers at parse time found null and ΕΠΙΘΕΣΗ never fired.
+  // Delegated handlers work regardless of markup/script order.
+  document.addEventListener("click",event=>{
+    const itemButton=event.target instanceof Element?event.target.closest("[data-boss-item]"):null;
+    if(!itemButton)return;
+    const id=itemButton.dataset.bossItem;
+    if(selectedBossItems.has(id))selectedBossItems.delete(id);else selectedBossItems.add(id);
+    renderBossPanel();
+  });
+  document.addEventListener("click",event=>{
+    const target=event.target instanceof Element?event.target:null;
+    if(!target)return;
+    if(target.closest("#bossPopupFightBtn")){fightBoss("popup");return;}
+    if(target.closest("#bossPopupCloseBtn,#bossPopupPrepBtn"))document.getElementById("bossEncounterPopup")?.close();
+  });
   // Boss equipment is read-only here. Items are earned through completed story or side quests.
   document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
     battleState.deferred=true;saveBattleState();
@@ -727,7 +783,10 @@
     message.classList.add("visible");
     document.querySelector('[data-tab="missions"]').click();
   });
-  document.getElementById("bossFightBtn").addEventListener("click",()=>{
+  function fightBoss(source){
+    const popup=document.getElementById("bossEncounterPopup");
+    const popupText=document.getElementById("bossPopupText");
+    const popupFight=document.getElementById("bossPopupFightBtn");
     if(!activeBoss) return;
     const foughtBoss=activeBoss;
     const quest=QUESTS[activeQuestIndex];
@@ -748,16 +807,24 @@
       renderBossPanel();
       return;
     }
-    const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
-    const chance=calculateBossProbability(foughtBoss,useFairy);
+    pruneBossItemSelection();
+    const usedItems=[...selectedBossItems];
+    const useFairy=usedItems.includes("fairy") && battleState.fairies>0;
+    const chance=calculateBossProbability(foughtBoss,useFairy,new Set(usedItems));
+    if(usedItems.includes("bomb"))battleState.bombs=Math.max(0,Number(battleState.bombs||0)-1);
+    if(usedItems.includes("arrow"))battleState.arrows=Math.max(0,Number(battleState.arrows||0)-1);
+    if(usedItems.includes("bee"))battleState.bees=Math.max(0,Number(battleState.bees||0)-1);
+    if(usedItems.includes("goldenbee"))battleState.goldenBees=Math.max(0,Number(battleState.goldenBees||0)-1);
+    if(usedItems.includes("magic"))battleState.magicPower=Math.max(0,Number(battleState.magicPower||0)-Math.ceil(20/(hasUnlockedItem("Half Magic")?2:1)));
     if(useFairy){
       battleState.fairies=Math.max(0,battleState.fairies-1);
       battleState.usedFairies=(battleState.usedFairies||0)+1;
-      document.getElementById("bossUseFairy").checked=false;
     }
+    selectedBossItems.clear();
+    document.getElementById("bossUseFairy").checked=false;
     const won=Math.random()*100<chance;
     worldTravelState.encounterHistory=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
-    worldTravelState.encounterHistory.push({date:typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10),type:"boss",enemyId:foughtBoss.id,name:foughtBoss.name,action:"fight",result:won?"win":"loss",origin:currentAdventureLocation||"",destination:currentAdventureLocation||"",usedItems:useFairy?["fairy"]:[]});
+    worldTravelState.encounterHistory.push({date:typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10),type:"boss",enemyId:foughtBoss.id,name:foughtBoss.name,action:"fight",result:won?"win":"loss",origin:currentAdventureLocation||"",destination:currentAdventureLocation||"",usedItems});
     const message=document.getElementById("bossMessage");
     if(won){
       if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);
@@ -795,7 +862,15 @@
       message.dataset.result="loss";message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       message.classList.add("visible");
     }
-  });
+    if(source==="popup"&&popup){
+      if(popupText)popupText.textContent=message.textContent;
+      if(popupFight){popupFight.disabled=true;popupFight.textContent=won?"ΝΙΚΗ":"ΗΤΤΑ";}
+      const prep=document.getElementById("bossPopupPrepBtn");if(prep)prep.textContent="ΣΥΝΕΧΕΙΑ";
+      if(!popup.open){try{popup.showModal();}catch(e){popup.setAttribute("open","");}}
+    }
+    return won;
+  }
+  document.getElementById("bossFightBtn").addEventListener("click",()=>fightBoss("panel"));
   // Keep the source book untouched, but omit game-stat explanations from the
   // player-facing story. Pickups and rewards remain available in the inventory.
   function cleanStoryHeading(sourceTitle){
@@ -1081,7 +1156,7 @@
       });
       if(chapter===8&&chapterQuest){
         chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];
-        if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_zora_flippers"))chapterQuest.missions.push({id:"story_sidequest_zora_flippers",kind:"optional",title:"Το Zora\u2019s Domain και οι Zora\u2019s Flippers",location:"Zora's Domain",story:"Ο Link επισκέπτεται τον King Zora και αποκτά τα πτερύγια που του επιτρέπουν να διασχίζει τα βαθιά νερά.",route:"Ταξίδεψε στο Zora\u2019s Domain, βρες τον King Zora και προμηθεύσου τα Zora\u2019s Flippers.",completion:"Τα Zora\u2019s Flippers προστέθηκαν στο inventory.",rewards:["Zora's Flippers"],requires_missing_items:["Zora's Flippers"],step_target:2000 /* SPEC §5 side-quest budget */,event_ids:["zora_flippers_obtained"],completes_checklist_ids:["item_flippers"]});
+        if(!chapterQuest.missions.some(mission=>mission.id==="story_sidequest_zora_flippers"))chapterQuest.missions.push({id:"story_sidequest_zora_flippers",kind:"optional",title:"Το Zora\u2019s Domain και οι Zora\u2019s Flippers",location:"Zora's Domain",story:"Ο Link επισκέπτεται τον King Zora και αποκτά τα πτερύγια που του επιτρέπουν να διασχίζει τα βαθιά νερά.",route:"Ταξίδεψε στο Zora\u2019s Domain, βρες τον King Zora και προμηθεύσου τα Zora\u2019s Flippers.",completion:"Τα Zora\u2019s Flippers προστέθηκαν στο inventory.",rewards:["Zora's Flippers"],rupee_cost:500,requires_missing_items:["Zora's Flippers"],step_target:2000 /* SPEC §5 side-quest budget */,event_ids:["zora_flippers_obtained"],completes_checklist_ids:["item_flippers"]});
       }
       if(chapter===7&&chapterQuest){
         chapterQuest.missions=Array.isArray(chapterQuest.missions)?chapterQuest.missions:[];

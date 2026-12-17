@@ -48,13 +48,15 @@ async function createSession(playerId: string) {
 async function rateLimit(identifier: string) {
   const identifierHash = await sha256(identifier.toLocaleLowerCase("el-GR"));
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  // Insert first, then count: parallel attempts all record themselves before
+  // counting, so a burst cannot slip past a stale count (race window closed
+  // as far as the table API allows without an RPC).
+  const { error: insertError } = await db.from("zelda_auth_attempts").insert({ identifier_hash: identifierHash });
+  if (insertError) throw insertError;
   const { count, error } = await db.from("zelda_auth_attempts").select("id", { count: "exact", head: true })
     .eq("identifier_hash", identifierHash).gte("attempted_at", since);
   if (error) throw error;
-  if ((count || 0) >= 12) return false;
-  const { error: insertError } = await db.from("zelda_auth_attempts").insert({ identifier_hash: identifierHash });
-  if (insertError) throw insertError;
-  return true;
+  return (count || 0) <= 12;
 }
 const playerView = (p: any) => ({ id: p.id, name: p.display_name, active: p.active });
 
