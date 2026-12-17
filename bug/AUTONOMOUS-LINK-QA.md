@@ -608,3 +608,11 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - A final pass through the boss-loss branch and `js/world/world-travel.js` found that boss defeat changed only `currentAdventureLocation` to Link's House. If optional free-roam was active, `currentLocation()` preferred the stale `worldTravelState.location`, so the map could continue showing the dungeon after Link had returned home.
 - **Fix:** `3bb4f42` now exits free-roam, clears any stale route/recovery state, sets the world-travel location to Link's House and refreshes the map after a boss loss.
 - **Regression:** `2928bc1` asserts that the boss-loss branch updates both story and world-map location state.
+
+
+### Post-boss Chapter 6 gate blocker — artifact 50104047605
+- **Combat progress confirmed:** with the completed-boss classification and corrected approach-step matcher, the autonomous Link defeated five bosses in the same run: Ball and Chain Trooper, Armos Knights, Lanmolas, Moldorm and Agahnim. It passed the earlier Chapter 2 Armos approach loop and reached Chapter 6 after 30 synthetic days.
+- **New stop point:** after Agahnim's victory, Link returned to Chronicle, selected and confirmed the normal route choice, but `#chapterGateContinueBtn` remained hidden. The runner then tapped the final story image repeatedly; no progress occurred. The current final scene is marked as a chapter end, so `advanceStoryScene()` intentionally refuses to advance it; the chapter-access gate must be shown instead.
+- **Current status:** boss attack resolution itself worked in this run. The remaining blocker is chapter-completion / choice / next-chapter gate state after the boss victory, not the attack roll.
+- **Diagnostics added:** commit `b614f2c` extends the autonomous decision snapshot with the current scene's choice IDs/value, boss IDs/defeat status, final-scene state, computed chapter completion, completed chapter set, prior-chapter completion flags, next-chapter unlock result, and chapter gate visibility. This will identify which exact condition keeps the gate hidden.
+- **Do not bypass:** do not force `completedChapters`, synthesize a story choice, or directly set the next chapter. Resolve the real completion condition and add a regression before claiming the chapter transition is fixed.
