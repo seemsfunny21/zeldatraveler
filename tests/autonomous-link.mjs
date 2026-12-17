@@ -392,11 +392,26 @@ async function chooseNextAction(page){
  // navigating back to Chronicle and repeatedly reopening the same gate.
  const bossApproach=page.locator('#bossFightBtn:disabled');
  if(await bossApproach.isVisible().catch(()=>false)){
-  const synced=await syncQaSteps(page);
-  if(!synced)return false;
-  await settle(page);
-  if(!await closeNonGameplayOverlays(page))return false;
-  return true;
+  const bossStatus=await page.evaluate(()=>{
+   const button=document.getElementById('bossFightBtn');
+   return{
+    label:String(button?.textContent||'').trim(),
+    message:String(document.getElementById('bossMessage')?.textContent||'').trim()
+   };
+  });
+  const completed=/ΟΛΟΚΛΗΡΩΘΗΚΕ|COMPLETED/i.test(bossStatus.label);
+  const waitingForSteps=/Απομένουν\\s+[\\d.,]+\\s+βήματα προσέγγισης/i.test(bossStatus.message);
+  // A disabled boss control can mean either "earn approach steps" or
+  // "this chapter's boss is already defeated". Only the former needs sync.
+  // Treating every disabled button as an approach gate caused an infinite
+  // sync loop after a valid boss victory, starving the Chronicle transition.
+  if(!completed&&waitingForSteps){
+   const synced=await syncQaSteps(page);
+   if(!synced)return false;
+   await settle(page);
+   if(!await closeNonGameplayOverlays(page))return false;
+   return true;
+  }
  }
  const activeTab=await page.locator('.nav-btn.active').getAttribute('data-tab').catch(()=>null);
  if(activeTab==='missions'){
