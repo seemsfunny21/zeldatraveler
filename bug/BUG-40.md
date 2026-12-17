@@ -132,3 +132,11 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 
 - **Final validation:** PR CI [49997737504](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49997737504) passed syntax/structure, Settings regression, unit/regression, browser gameplay smoke and pending battle persistence. The three full campaign playthroughs were skipped by design. Main validation [49998003320](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998003320) and Pages deployment [49998005290](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998005290) were triggered by the merge and must finish successfully before marking DEPLOYED.
 - **Android verification:** the in-app cancellation/resume flow still needs a real-device check; CI is browser automation only.
+
+
+## BUG-43 reopened — browser smoke must wait for authoritative cloud restore (17/12/2026)
+
+- Main validation [49998058178](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998058178) and [49998262463](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998262463) reproduced the Light World route arrival failure after a transient local completion.
+- See canonical record [BUG-43.md](./BUG-43.md) and fresh-main PR [#276](https://github.com/seemsfunny21/zeldatraveler/pull/276).
+- The browser fixture now waits for the account cloud-state-ready flag before mutating test state or injecting synthetic Activity rows. This distinguishes a test racing cloud restore from a production route-calculation defect.
+- No live player state, real Activity data, step requirement, route coordinate or cloud record was changed.
