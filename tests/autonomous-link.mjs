@@ -107,6 +107,19 @@ async function click(page,locator,kind){
  const count=await locator.count().catch(()=>0);
  if(!count){const screenshot=await snap(page,'missing-'+kind);write('blocked-action',{kind,reason:'locator-not-found',screenshot});return false;}
  const el=locator.first();
+ // A queued daily reward may arrive between the loop's overlay sweep and this
+ // gameplay tap. Acknowledge that real notice first, then retry the intended UI action.
+ if(kind!=='dismiss-overlay'&&kind!=='dismiss-day-reward-after-virtual-day'){
+  const queuedReward=page.locator('#dailyRewardDialog[open]');
+  if(await queuedReward.isVisible().catch(()=>false)){
+   const rewardClose=page.locator('#dailyRewardCloseBtn');
+   if(await rewardClose.isVisible().catch(()=>false)){
+    const dismissed=await click(page,rewardClose,'dismiss-overlay');
+    if(!dismissed)return false;
+    await page.waitForFunction(()=>document.getElementById('dailyRewardDialog')?.open===false,{timeout:5000});
+   }
+  }
+ }
  const info=await el.evaluate(e=>{const r=e.getBoundingClientRect();return{tag:e.tagName,id:e.id,classes:String(e.className||''),text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,120),rect:{x:r.x,y:r.y,width:r.width,height:r.height},disabled:!!e.disabled};}).catch(e=>({error:e.message}));
  if(info.disabled){const screenshot=await snap(page,'disabled-'+kind);write('blocked-action',{kind,reason:'disabled',target:info,screenshot});return false;}
  const preClick=await inspect(page,'before-'+kind);
