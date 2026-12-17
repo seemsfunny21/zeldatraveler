@@ -538,3 +538,14 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - **Regression contract:** `9d148cb` adds a test asserting the chapter-ending completion checks and that the date marker is persisted before `storySceneSteps` is reset.
 - **Verification status:** Code and regression test are committed to the PR branch. CI has not yet verified this fix. Do not mark the Chapter 2 blocker resolved until the new autonomous artifact shows Link receiving steps in Chapter 2 and progressing beyond it.
 - **Data safety:** No real account, production cloud state, Health Connect data, Activity APK history or physical device was accessed or changed.
+
+
+## 2026-12-17 — Follow-up blocker after Chapter 2 transition fix (CI run 50099781542)
+
+- **Progress:** The chapter-transition fix is effective in the observed run: Link now receives scene steps normally in Chapter 2 scenes 1–4, advancing from scene 1 through scene 4. Each new date's allocator state showed `sceneSteps === sceneTarget` and the date-level applied ledger matched the current story target plus the capped bonus.
+- **New blocker:** Link then stalled at Chapter 2 scene 5, “Η Αναμέτρηση με τους Άρμος Ιππότες και το Μενταγιόν του Θάρρους”. The scene target was 7,550 and the boss approach control was disabled with the message “Απομένουν 7550 βήματα προσέγγισης πριν ανοίξει η μάχη.” The QA runner kept reopening the boss gate from Chronicle, then navigating back from Missions, without invoking the normal step-sync hook for the new virtual date.
+- **Root cause:** In `chooseNextAction()`, the generic “if active tab is Missions, navigate back to Chronicle” branch ran before the generic `syncQaSteps()` fallback. A boss-approach gate is a valid reason to remain in Missions and apply the next day's steps; the runner incorrectly left that tab before syncing.
+- **Fix committed:** `380dbdc` adds a specific branch for visible disabled `#bossFightBtn`: invoke the existing QA step-sync hook, allow normal app allocation and reward UI, then continue. It does not enable the boss control, set scene progress, or bypass preparation.
+- **Regression contract:** `93d40ae` asserts the disabled-boss approach sync runs before the Missions-to-Chronicle navigation branch.
+- **Verification:** This follow-up fix is committed but awaits a fresh CI artifact. The autonomous player has not completed Chapter 2 or the campaign; no playable-ready claim is made.
+- **Safety:** QA identity only. No real player account, production cloud data, Health Connect data, Activity APK history or physical device was changed.
