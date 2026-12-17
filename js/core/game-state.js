@@ -61,7 +61,7 @@
     if (index >= QUESTS.length) return false;
     const chapter = Number(QUESTS[index]?.chapter) || index + 1;
     // The final chapter is deliberately held until the 30th calendar day.
-    if (chapter >= 14 && getCampaignDayNumber() < 30) return false;
+    if (chapter >= 14 && !isLinkQaPlayer() && getCampaignDayNumber() < 30) return false;
     const unlockEvents=Array.isArray(QUESTS[index]?.unlock_events)?QUESTS[index].unlock_events:[];
     if(!unlockEvents.every(eventId=>hasZeldaStoryEvent(eventId)))return false;
     for (let required = 1; required < chapter; required++) {
