@@ -460,3 +460,12 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - **Scope boundary:** This is accelerated test time, not a production gameplay bypass. Daily goals, quest prerequisites, rewards, combat, chapter gates and side-quest completion still go through the game's normal UI and logic. No production player, Health Connect history, real device clock, cloud account or stored progress is modified.
 - **Acceptance:** The accelerated run must still reach the campaign completion flag and complete every visible side quest; existing daily synthetic-step audit and reload-resume checks remain enabled. A faster runner is not itself a PASS, and CI artifacts must be inspected for stalls/errors.
 - **Status:** Implemented on `qa/autonomous-link-player`; awaiting the new CI run. Not merged or deployed.
+
+
+## Operating modes — QA acceleration now, normal player later — 2026-12-17
+
+- **Current mode: accelerated QA only.** The autonomous player must traverse the full real gameplay flow quickly (target about five minutes per complete run) so defects can be reproduced and fixed repeatedly. Virtual dates/steps and short UI settling are test fixtures; every story choice, chapter gate, travel encounter, battle, reward acknowledgement and side-quest action must still use the game's actual UI and gameplay logic.
+- **Future mode: normal player.** Only after the campaign, side quests, persistence, step synchronization and device checks have passed acceptance should Link be switched to ordinary player pacing. In that mode he must obey the same daily step limits, daily mission timing, reward rules, cooldowns and progression prerequisites as a human player.
+- **Hard separation:** Never allow QA virtual time, synthetic steps, accelerated waits or test identity to leak into the real account or production build. Keep the accelerated mode explicitly opt-in and test-only. Do not silently convert the production Link account into a QA identity.
+- **Acceptance before switching:** repeated accelerated full-campaign passes; all visible side quests completed; all choice routes exercised; reload/cloud-resume verified; no unexplained browser errors, failed requests or stalled actions; then physical Android/Activity APK verification. A green short test alone is not sufficient.
+- **Change control:** Any future switch to normal-player mode requires a separate explicit code change and verification that QA acceleration is disabled in production. Until then, keep Link isolated and accelerated.
