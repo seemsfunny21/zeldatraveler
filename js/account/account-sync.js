@@ -270,6 +270,9 @@
     try{
       if(!campaignStartDate){campaignStartDate=zeldaLocalDate();localStorage.setItem("zeldaTravelerCampaignStartDate",campaignStartDate);}
       const today=zeldaLocalDate();
+      const activeQuest=QUESTS[activeQuestIndex];
+      const activeScene=activeQuest?STORY_SCENES.filter(scene=>scene.chapter===activeQuest.chapter)[storySceneIndex]:null;
+      if(activeScene)selectLinkDefaultStoryRoute(activeScene);
       const rows=[...(latestZeldaActivityRows||[])]
         .filter(row=>row&&/^\d{4}-\d{2}-\d{2}$/.test(String(row.activity_date))&&row.activity_date>=campaignStartDate&&row.activity_date<=today)
         .sort((a,b)=>String(a.activity_date).localeCompare(String(b.activity_date)));
@@ -352,7 +355,6 @@
         if(!quest)break;
         const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
         const scene=scenes[storySceneIndex];
-        if(scene)selectLinkDefaultStoryRoute(scene);
         const selectedChoice=scene?String(storyChoiceSelections[scene.id]||""):"";
         const pendingSideQuestChoice=!!sideQuest&&selectedChoice.includes(":pending")&&
           (scene.choices||[]).some(choice=>choice.requires_side_quest===true&&
