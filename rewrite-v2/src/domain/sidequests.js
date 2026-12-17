@@ -15,7 +15,7 @@ export function sideQuestAvailability(state,item){
 export function startSideQuest(state,item){
  const availability=sideQuestAvailability(state,item);
  if(!availability.available)throw new Error(availability.reason);
- return {...state,activeSideQuest:{id:item.id,name:item.name,location:item.location||"",reward:item.reward||"",rewards:item.rewards||[],event_ids:item.event_ids||[],completes_checklist_ids:item.completes_checklist_ids||[],required:Math.min(MAX_OPTIONAL_STEPS,Math.max(1,Number(item.step_target)||MAX_OPTIONAL_STEPS))}};
+ return {...state,activeSideQuest:{id:item.id,name:item.name,location:item.location||"",reward:item.reward||"",rewards:item.rewards||[],event_ids:item.event_ids||[],extra_events:item.extra_events||[],completes_checklist_ids:item.completes_checklist_ids||[],required:Math.min(MAX_OPTIONAL_STEPS,Math.max(1,Number(item.step_target)||MAX_OPTIONAL_STEPS))}};
 }
 export function addSideQuestBonus(state,bonusSteps){
  if(!state.activeSideQuest||bonusSteps<=0)return state;
@@ -41,7 +41,7 @@ export function completeSideQuest(state,item){
   if(/Piece of Heart/i.test(reward)){next.heartPieces=(next.heartPieces||0)+1;if(next.heartPieces>=4){next.heartPieces-=4;next.maxHearts+=1;next.hearts=Math.min(next.maxHearts,next.hearts+1);}continue;}
   next.unlockedItems=[...new Set([...next.unlockedItems,reward])];
  }
- next.completedStoryEvents=[...new Set([...(next.completedStoryEvents||[]),...(item.event_ids||[]),...(item.completes_checklist_ids||[])])];
+ next.completedStoryEvents=[...new Set([...(next.completedStoryEvents||[]),...(item.event_ids||[]),...(item.extra_events||[]),...(item.completes_checklist_ids||[])])];
  return next;
 }
 export {MAX_OPTIONAL_STEPS};
