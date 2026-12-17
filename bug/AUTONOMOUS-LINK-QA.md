@@ -630,3 +630,7 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - [ ] Re-run CI with the enhanced trace and verify Link discovers/resumes the Old Man side quest through the UI.
 - [ ] Continue the full campaign only after this prerequisite is satisfied legitimately; inspect each subsequent chapter's missing unlock events the same way.
 - [ ] Android WebView/device verification remains separate and pending.
+
+
+- Commit `9facab96172877cf8431bc124db89158faaf1844` changes the autonomous decision flow: when the current chapter is complete but the next chapter is held by missing unlock events, Link now opens Missions to inspect and pursue the prerequisite side quest instead of repeatedly tapping the final story image or syncing another day. This uses the real visible UI and does not unlock the chapter directly.
+- CI run `50106951249` is validating the enhanced trace and prerequisite-routing change. At the time of this note, dependency installation is still in progress; no pass/fail conclusion is available yet.
