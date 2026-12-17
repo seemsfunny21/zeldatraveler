@@ -130,6 +130,10 @@ async function chooseNextAction(page){
  if(!await closeNonGameplayOverlays(page))return false;
  const syncFn=await page.evaluate(()=>typeof window.__linkQaSyncSteps==='function');
  if(syncFn){try{await page.evaluate(()=>window.__linkQaSyncSteps());write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});await page.waitForTimeout(300);}catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});}}
+ const actionConfirm=page.locator('#zeldaActionConfirmYes');
+ if(await actionConfirm.isVisible().catch(()=>false))return click(page,actionConfirm,'confirm-game-action');
+ const recoveryTravel=page.locator('#worldTravelStart:not(:disabled)');
+ if(await recoveryTravel.isVisible().catch(()=>false))return click(page,recoveryTravel,'start-recovery-travel');
  const travelContinue=page.locator('#travelEncounterContinueBtn');
  if(await travelContinue.isVisible().catch(()=>false))return click(page,travelContinue,'continue-after-travel-encounter');
  const travelFight=page.locator('#travelFightBtn');
