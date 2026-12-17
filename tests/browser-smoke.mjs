@@ -104,6 +104,10 @@ async function verifySideQuestLifecycle(browser){
   await bottleOption.click();
   await page.locator('#mapSideQuestDetail').waitFor({state:'visible',timeout:5000});
   await page.locator('#mapSideQuestDetail [data-sidequest-detail-close]').click();
+  // Closing the quest detail leaves the parent location explorer open.
+  // Dismiss that preview too before navigating to the Missions tab.
+  await page.locator('#mapTravelConfirmation [data-map-travel-cancel]').click();
+  await page.waitForFunction(()=>document.getElementById('mapTravelConfirmation')?.open===false,{timeout:5000});
   const canceledBeforeStart=await page.evaluate(()=>({
    activeId:activeSideQuestId,
    activeType:activeSideQuestType,
