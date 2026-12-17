@@ -129,3 +129,17 @@ test("boss defeat sends Link home, resets approach steps and records one lost da
  const result=resolveBossBattle(state,boss,{roll:0.99});
  assert.equal(result.location,"Link's House");assert.equal(result.sectionProgress,0);assert.equal(result.lostDays,1);assert.equal(result.hearts,4);assert.equal(state.sectionProgress,4200);
 });
+
+test("every canonical chapter requirement has a source reward, story event, side quest or boss event",()=>{
+ let state={...createInitialState(),unlockedItems:[],completedStoryEvents:[],rupees:0,hearts:3,maxHearts:3};
+ for(const [sectionId,rewards] of Object.entries(metadata.rewardsBySection))state=grantStoryRewards(state,{id:sectionId,rewards,events:metadata.eventsBySection[sectionId]||[]});
+ for(const events of Object.values(metadata.eventsByBoss))state.completedStoryEvents.push(...events);
+ for(const quest of Object.values(metadata.sideQuestChoices))state.completedStoryEvents.push(...(quest.event_ids||[]),...(quest.extra_events||[]),...(quest.completes_checklist_ids||[]));
+ const available=new Set(state.completedStoryEvents);
+ const missing=quest.main_quests.flatMap(chapter=>(chapter.required_events||[]).filter(event=>!available.has(event)).map(event=>chapter.chapter+":"+event));
+ assert.deepEqual(missing,[]);
+});
+test("chapter completion refuses to skip missing mandatory story events",()=>{
+ const state={...createInitialState(),completedChapters:[],completedStoryEvents:[]};
+ assert.throws(()=>completeStoryChapter(state,{chapter:4,required_events:["old_man_route_completed"],completion_events:[]}),/old_man_route_completed/);
+});
