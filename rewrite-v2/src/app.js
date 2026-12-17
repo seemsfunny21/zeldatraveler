@@ -49,6 +49,7 @@ async function bootstrapAccount(){
   if(!player)return;
   setActivePlayer(player);
   accountStatus="Ο λογαριασμός επιβεβαιώθηκε. Η πρόοδος V2 παραμένει ξεχωριστή.";
+  await restoreCloudState();
   await syncActivitySteps();
  }catch(error){
   if(error.status===401)clearInvalidAccountToken();
