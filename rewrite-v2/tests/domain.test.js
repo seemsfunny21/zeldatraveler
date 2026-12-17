@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps} from "../src/domain/progression.js";
+import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps,applyActivityBatch,targetFromMultiplier} from "../src/domain/progression.js";
 import {createInitialState,validateState} from "../src/domain/state.js";
 import {bossSuccessChance,resolveBossBattle} from "../src/domain/combat.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "../src/domain/sidequests.js";
@@ -30,7 +30,7 @@ test("reference catalogs needed by V2 exist and are non-empty",()=>{
 test("adaptive daily goal starts at 5,000 and stays bounded",()=>{
  assert.equal(adaptiveDailyTarget([]),5000);assert.equal(adaptiveDailyTarget([2000]),1800);assert.equal(adaptiveDailyTarget([15000]),11000);assert.ok(adaptiveDailyTarget([100000])<=12000);
 });
-test("section target follows adaptive daily target",()=>{assert.equal(sectionTarget([]),5000);assert.equal(sectionTarget([2000]),1800);});
+test("section target follows and freezes its adaptive multiplier",()=>{assert.equal(targetFromMultiplier(1),5000);assert.equal(targetFromMultiplier(0.36),1800);assert.equal(targetFromMultiplier(9),12000);});
 test("campaign progress clamps at 360,000",()=>{assert.deepEqual(campaignProgress(500000),{total:360000,percent:100,remaining:0});});
 test("30 active days require at least 2,000 steps each",()=>{
  const days=Object.fromEntries(Array.from({length:29},(_,i)=>[`2026-01-${String(i+1).padStart(2,"0")}`,2500]));
@@ -74,4 +74,13 @@ test("optional quest prerequisites are enforced",()=>{
  const quest={id:"locked",requires_items:["Bow"],requires_event:"bow_found"};
  assert.equal(sideQuestAvailability(state,quest).available,false);
  assert.throws(()=>startSideQuest(state,quest));
+});
+
+test("Activity batch ingestion is idempotent and rejects malformed rows",()=>{
+ const state=createInitialState();
+ const rows=[{id:"sample-1",date:"2026-12-17",steps:1200},{id:"sample-1",date:"2026-12-17",steps:1200},{id:"bad",date:"17-12-2026",steps:500},{id:"sample-2",date:"2026-12-17",steps:800}];
+ const first=applyActivityBatch(state,rows);
+ assert.equal(first.appliedSteps,2000);assert.equal(first.state.totalSteps,2000);assert.equal(first.state.dailyStepsByDate["2026-12-17"],2000);
+ const second=applyActivityBatch(first.state,rows);
+ assert.equal(second.appliedSteps,0);assert.equal(second.state.totalSteps,2000);
 });
