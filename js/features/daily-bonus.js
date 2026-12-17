@@ -140,12 +140,27 @@
     showRewardNotices();
   }
   function showRewardNotices(){
-    // Do not open a native modal while the startup shell is hidden: its ::backdrop
-    // occupies the top layer and intercepts taps/scroll even when the dialog has no box.
-    if(document.body.classList.contains("zt-loading"))return;
     const dialog=document.getElementById("dailyRewardDialog");
     const textEl=document.getElementById("dailyRewardText");
-    if(!dialog||!textEl||dialog.open)return;
+    if(!dialog||!textEl)return;
+    // A native modal with a zero-sized box still owns the top layer and blocks
+    // every tap behind it. Recover it before deciding whether it is safe to show.
+    if(dialog.open){
+      const rect=dialog.getBoundingClientRect();
+      if(rect.width>0&&rect.height>0)return;
+      try{dialog.close();}catch(e){}
+      dialog.removeAttribute("open");
+    }
+    const shell=document.querySelector(".app-shell");
+    const shellRect=shell?.getBoundingClientRect();
+    const shellReady=!!shell&&getComputedStyle(shell).visibility!=="hidden"&&!!shellRect&&shellRect.width>0&&shellRect.height>0;
+    const firstVisitOpen=[...document.querySelectorAll(".zt-first-visit-overlay")].some(overlay=>{
+      const style=getComputedStyle(overlay),rect=overlay.getBoundingClientRect();
+      return style.display!=="none"&&style.visibility!=="hidden"&&rect.width>0&&rect.height>0;
+    });
+    const welcome=document.getElementById("welcomeOverlay");
+    const welcomeOpen=!!welcome&&!welcome.hidden&&getComputedStyle(welcome).display!=="none"&&getComputedStyle(welcome).visibility!=="hidden";
+    if(document.body.classList.contains("zt-loading")||!shellReady||firstVisitOpen||welcomeOpen)return;
     let queue=[];
     queue=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
     if(!Array.isArray(queue)||!queue.length)return;
@@ -352,6 +367,10 @@
     enterDarkPath(enter.dataset.date);
   });
   document.addEventListener("ztStartupReady",showRewardNotices,{once:true});
+  // Reward dialogs must wait until the first-visit and welcome overlays close.
+  document.addEventListener("click",event=>{
+    if(event.target?.closest?.(".zt-first-visit-close,#welcomeContinueBtn"))window.setTimeout(showRewardNotices,0);
+  });
   document.getElementById("dailyRewardCloseBtn")?.addEventListener("click",dismissRewardNotice);
   const initialDate=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
   applyReachedRewards();
