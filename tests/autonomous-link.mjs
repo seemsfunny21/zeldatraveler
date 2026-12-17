@@ -13,7 +13,7 @@ fs.mkdirSync(path.join(out,'screenshots'),{recursive:true});
 const runId='link-'+new Date().toISOString().replace(/[:.]/g,'-');
 const logPath=path.join(out,runId+'.jsonl');
 const summaryPath=path.join(out,runId+'-summary.json');
-let seq=0,cloudState=null,cloudVersion=0,browser;
+let seq=0,cloudState=null,cloudVersion=0,browser,pageRef=null;\nconst syntheticByDate=new Map();
 const events=[];
 const write=(type,data={})=>{
  const event={runId,seq:++seq,at:new Date().toISOString(),type,...data};
@@ -49,7 +49,7 @@ async function instrument(page){
    cloudState=body.state;cloudVersion++;
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,version:cloudVersion})});
   }
-  if(body.action==='zeldaPlayerSteps')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,days:qaDays})});
+  if(body.action==='zeldaPlayerSteps'){\n   let current={activity_date:dateOffset(59),steps:7000};\n   try{if(pageRef)current=await pageRef.evaluate(()=>({activity_date:zeldaLocalDate(),steps:getDailyStepGoal()+2000}));}catch(_){}\n   syntheticByDate.set(current.activity_date,{activity_date:current.activity_date,steps:current.steps});\n   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,days:[...syntheticByDate.values()]})});\n  }
   return route.continue();
  });
 }
@@ -103,7 +103,7 @@ async function closeNonGameplayOverlays(page){
 }
 async function chooseNextAction(page){
  await closeNonGameplayOverlays(page);
- const syncFn=await page.evaluate(()=>typeof window.syncZeldaActivitySteps==='function');\n if(syncFn){try{await page.evaluate(()=>window.syncZeldaActivitySteps());write('qa-step-sync',{result:'requested',syntheticDays:qaDays.length,dailySteps:14000});await page.waitForTimeout(300);}catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});}}\n const pending=page.locator('#storyChoiceConfirmYes');
+ const syncFn=await page.evaluate(()=>typeof window.syncZeldaActivitySteps==='function');\n if(syncFn){try{await page.evaluate(()=>window.syncZeldaActivitySteps());write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});await page.waitForTimeout(300);}catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});}}\n const pending=page.locator('#storyChoiceConfirmYes');
  if(await pending.isVisible().catch(()=>false))return click(page,pending,'confirm-story-choice');
  const choice=page.locator('#storyChoicesPanel .story-choice-btn:not(:disabled)').first();
  if(await choice.isVisible().catch(()=>false))return click(page,choice,'select-story-choice');
@@ -137,13 +137,13 @@ try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  await context.clock.install({time:new Date(dateOffset(59)+'T12:00:00')});
- const page=await context.newPage();await instrument(page);
+ const page=await context.newPage();pageRef=page;await instrument(page);
  await page.goto('http://127.0.0.1:'+port+'/?autonomousQA=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:30000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='link-autonomous-qa',{timeout:30000});
  await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:30000});
  await page.locator('#ztBootScreen').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
- write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:qaDays.length,dailySyntheticSteps:7000,extraStepsAboveInitialGoal:2000,virtualDays:60,viewport:{width:390,height:844}});
+ write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:syntheticByDate.size,dailySyntheticSteps:'adaptive goal + 2,000',virtualDays:60,viewport:{width:390,height:844}});
  await inspect(page,'initial');
  for(let i=0;i<maxActions;i++){
   if(i>0)await page.clock.fastForward('24:00:00');
