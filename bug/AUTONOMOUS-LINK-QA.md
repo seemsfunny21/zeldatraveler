@@ -602,3 +602,9 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - The panel also hid itself when leaving a boss scene without explicitly closing an already-open intro dialog.
 - **Fix:** `940339f` closes the intro when the current scene is not a boss encounter, and marks the popup as shown only after `showModal()` succeeds. If another dialog blocks it, the marker is cleared so a later render can retry.
 - **Regression:** `2fe9f38` checks both modal-contention retry and closure on scene exit.
+
+
+### Boss defeat location-state synchronization — 2026-12-17
+- A final pass through the boss-loss branch and `js/world/world-travel.js` found that boss defeat changed only `currentAdventureLocation` to Link's House. If optional free-roam was active, `currentLocation()` preferred the stale `worldTravelState.location`, so the map could continue showing the dungeon after Link had returned home.
+- **Fix:** `3bb4f42` now exits free-roam, clears any stale route/recovery state, sets the world-travel location to Link's House and refreshes the map after a boss loss.
+- **Regression:** `2928bc1` asserts that the boss-loss branch updates both story and world-map location state.
