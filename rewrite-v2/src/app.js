@@ -1,20 +1,20 @@
 import {loadGameData} from "./data/loaders.js";
-import {loadState,saveState,logEvent,createInitialState,SAVE_KEY} from "./domain/state.js";
+import {loadState,saveState,logEvent,createInitialState,validateState,SAVE_KEY} from "./domain/state.js";
 import {adaptiveDailyTarget,targetFromMultiplier,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps,applyActivityDailyRows} from "./domain/progression.js";
 import {resolveBossBattle,requiredBossItems} from "./domain/combat.js";
 import {grantStoryRewards,completeStoryChapter} from "./domain/story-rewards.js";
-import {bootstrapNativeSession,getPlayerToken,authenticate,validatePlayer,fetchPlayerSteps,createActivityPairCode,openActivityPair,logoutPlayer} from "./services/account-service.js";
+import {bootstrapNativeSession,getPlayerToken,authenticate,validatePlayer,fetchPlayerSteps,createActivityPairCode,openActivityPair,logoutPlayer,getV2GameState,saveV2GameState} from "./services/account-service.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "./domain/sidequests.js";
 import {canPurchase,purchaseWare,useBottledPotion} from "./domain/shop.js";
 import {isDestinationUnlocked,startTravelRoute,addTravelSteps,resolveTravelEncounter,DARK_LOCATIONS} from "./domain/travel.js";
 
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let data=null,activeStorageKey=SAVE_KEY+":guest",state=loadState(undefined,activeStorageKey),toastTimer,accountPlayer=null,accountStatus="",activityStatus="",activitySyncBusy=false;
+let data=null,activeStorageKey=SAVE_KEY+":guest",state=loadState(undefined,activeStorageKey),toastTimer,accountPlayer=null,accountStatus="",activityStatus="",activitySyncBusy=false,cloudVersion=0,cloudConflict=null,cloudStatus="",cloudSaveTimer=null,cloudSaveBusy=false;
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens"}).format(new Date());
 const fmt=n=>Math.floor(n||0).toLocaleString("el-GR");
-function commit(next){state=next;saveState(state,undefined,activeStorageKey);render();}
-function setActivePlayer(player){accountPlayer=player||null;const identity=player?.id||player?.player_id||player?.name||"player";activeStorageKey=SAVE_KEY+":"+encodeURIComponent(String(identity));state=loadState(undefined,activeStorageKey);state={...state,playerName:player?.name||"Link"};render();}
-function setGuestPlayer(){accountPlayer=null;activeStorageKey=SAVE_KEY+":guest";state=loadState(undefined,activeStorageKey);render();}
+function commit(next){state=next;saveState(state,undefined,activeStorageKey);if(accountPlayer){localStorage.setItem(activeStorageKey+":dirty","1");scheduleCloudSave();}render();}
+function setActivePlayer(player){accountPlayer=player||null;const identity=player?.id||player?.player_id||player?.name||"player";activeStorageKey=SAVE_KEY+":"+encodeURIComponent(String(identity));state=loadState(undefined,activeStorageKey);state={...state,playerName:player?.name||"Link"};cloudVersion=Number(localStorage.getItem(activeStorageKey+":cloudVersion")||0);cloudConflict=null;cloudStatus="";render();}
+function setGuestPlayer(){accountPlayer=null;activeStorageKey=SAVE_KEY+":guest";state=loadState(undefined,activeStorageKey);cloudVersion=0;cloudConflict=null;cloudStatus="";if(cloudSaveTimer)window.clearTimeout(cloudSaveTimer);render();}
 function notify(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 async function syncActivitySteps(){
  if(!accountPlayer||activitySyncBusy)return false;
