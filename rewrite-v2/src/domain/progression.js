@@ -78,3 +78,24 @@ export function applyActivityBatch(state, records = []) {
     appliedIds: acceptedIds
   };
 }
+
+export function applyActivityDailyRows(state,rows=[]) {
+ const daily={...state.dailyStepsByDate},applied={...(state.appliedActivityStepsByDate||{})};
+ let appliedSteps=0;const appliedByDate={};
+ const ordered=[...rows].sort((a,b)=>String(a.activity_date||"").localeCompare(String(b.activity_date||"")));
+ for(const row of ordered){
+  const date=String(row.activity_date||row.date||"");
+  const total=Math.floor(Number(row.steps));
+  if(!validDate(date)||date>localDateAthens()||(state.campaignStartDate&&date<state.campaignStartDate)||!Number.isFinite(total)||total<0||total>100_000)continue;
+  const previous=Math.max(0,Number(applied[date])||0);
+  if(total<=previous)continue;
+  const delta=total-previous;
+  const accepted=Math.min(delta,Math.max(0,100_000-(daily[date]||0)),Math.max(0,CAMPAIGN_TOTAL_STEPS-state.totalSteps-appliedSteps));
+  applied[date]=total;
+  if(!accepted)continue;
+  daily[date]=(daily[date]||0)+accepted;
+  appliedByDate[date]=(appliedByDate[date]||0)+accepted;
+  appliedSteps+=accepted;
+ }
+ return {state:{...state,dailyStepsByDate:daily,appliedActivityStepsByDate:applied,totalSteps:Math.min(CAMPAIGN_TOTAL_STEPS,state.totalSteps+appliedSteps)},appliedSteps,appliedByDate};
+}
