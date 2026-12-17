@@ -363,9 +363,9 @@ test('a pending Side Quest resolves only after its exact selected mission comple
   assert.equal(ctx.api.match(bound,'checklist','heart_06'),false);
 });
 
-test('the campaign cap and 30-day final unlock remain unchanged', () => {
+test('the campaign progress scale and 30-day final unlock remain unchanged', () => {
   const steps=read('js/core/activity-steps.js'),game=read('js/core/game-state.js'),quest=read('js/inventory/quests-inventory.js');
-  assert.match(steps,/const CAMPAIGN_TOTAL_STEPS = 360000;/);
+  assert.match(steps,/const CAMPAIGN_TOTAL_STEPS = 1000000;/);
   assert.match(steps,/Math\.min\(CAMPAIGN_TOTAL_STEPS/);
   assert.match(game,/chapter >= 14 && getCampaignDayNumber\(\) < 30/);
   assert.match(quest,/chapter>=14/);
