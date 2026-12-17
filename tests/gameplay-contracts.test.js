@@ -2301,3 +2301,12 @@ test('Link auto-progress selects only the preselected main route and preserves p
   assert.match(account, /if\(zeldaActivitySyncBusy\)\{zeldaActivitySyncQueued=true;return;\}/);
   assert.match(account, /if\(zeldaActivitySyncQueued\)\{/);
 });
+
+test('daily reward notices never cover an already open gameplay or settings dialog', () => {
+  const source = read('js/features/daily-bonus.js');
+  const show = source.slice(source.indexOf('function showRewardNotices'), source.indexOf('document.addEventListener("zelda:first-visit-guide-closed"'));
+  assert.match(show, /querySelectorAll\(['"]dialog\[open\]['"]\)/);
+  assert.match(show, /openDialog!==dialog/);
+  assert.match(source, /addEventListener\(['"]close['"],event=>/);
+  assert.match(source, /event\.target\.id!==['"]dailyRewardDialog['"]/);
+});
