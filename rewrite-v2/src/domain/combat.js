@@ -43,7 +43,7 @@ export function resolveBossBattle(state,boss,{useFairy=false,requiredItems=[],ru
  if(win&&boss.id==="agahnim_1")events.push("agahnim_first_defeated");
  if(win&&boss.id==="ganon")events.push("silver_arrows_final_hit");
  const next={...state,hearts:state.hearts,fairies:useFairy?Math.max(0,(state.fairies||0)-1):(state.fairies||0),completedStoryEvents:[...new Set(events)]};
- next.battleLog=[...(state.battleLog||[]),{bossId:boss.id,win,chance,at:new Date().toISOString()}];
+ next.battleLog=[...(state.battleLog||[]),{bossId:boss.id,win,chance,at:new Date().toISOString()}].slice(-200);
  if(win){next.defeatedBosses=[...new Set([...(state.defeatedBosses||[]),boss.id])];next.recovery=null;next.retryFromHome=false;delete next.retryBossId;delete next.retryChapter;}
  else {next.location="Link's House";next.sectionProgress=0;next.lostDays=(state.lostDays||0)+1;next.recovery={type:"boss-death",fromBoss:boss.id,at:new Date().toISOString()};next.retryFromHome=true;next.retryBossId=boss.id;next.retryChapter=boss.chapter;}
  return next;
