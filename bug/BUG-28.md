@@ -23,3 +23,11 @@
 
 - **CI run #49760268364 (latest checked head):** syntax/structure PASS; unit/regression FAIL (13 of 308 assertions); browser gameplay smoke FAIL; **pending battle persistence browser regression PASS**; all 3 full campaign UI playthroughs PASS (71 sections, 14 bosses, 14 reloads per route, zero page errors). This confirms the BUG-28 targeted regression on the updated docs head, not the entire application.
 - **Κατάσταση:** ΔΙΟΡΘΩΘΗΚΕ ΚΑΙ ΕΠΑΛΗΘΕΥΤΗΚΕ για το συγκεκριμένο pending-battle cloud-restore/attack/continue regression. Παραμένουν ανεξάρτητες unit/browser-smoke failures και απαιτείται πραγματική δοκιμή σε Android/διαφορετική συσκευή για cross-device confirmation.
+
+
+## Επαλήθευση συνέχειας — 17/12/2026
+
+- Το PR #265 παραμένει ανοικτό και δεν έχει συγχωνευτεί. Το PR validation run [49892047351](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49892047351) πέρασε, συμπεριλαμβανομένου του pending battle persistence browser regression.
+- Το branch του PR #265 είναι 32 commits πίσω από το σημερινό main (59116ffa027f3ab1dc6085d5436bd0b0323c1377). Δεν συγχωνεύεται αυτούσιο: περιλαμβάνει παλιό cache/service-worker version 20261216-battle-modal-recovery αντί του main 20261217-map-destination-alias1.
+- Το main ήδη περιέχει τη βασική διόρθωση μεταφοράς του #travelEncounterCard στο document.body, και το τρέχον pending-battle regression test περνά στο main validation [49979681050](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979681050).
+- Οι επιπλέον αλλαγές του PR #265 (αναμονή κλεισίματος άλλου native dialog και fallback όταν αποτυγχάνει το showModal()) δεν υπάρχουν στο main. Παραμένουν υπό αξιολόγηση και απαιτούν fresh-main regression και πραγματική Android δοκιμή. Δεν χαρακτηρίζονται ολοκληρωμένες.
