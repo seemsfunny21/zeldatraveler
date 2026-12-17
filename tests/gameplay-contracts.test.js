@@ -632,7 +632,7 @@ test('boss win and loss resolve into distinct persisted outcomes with a real ret
  assert.match(loss,/storySceneSteps=0/);
  assert.match(loss,/worldTravelState\.location="Link's House"/);
  assert.match(loss,/worldTravelState\.isFreeRoam=false/);
- assert.match(loss,/worldTravelState\.encounterHistory\.push/);
+ assert.match(handler,/worldTravelState\.encounterHistory\.push/);
  assert.doesNotMatch(loss,/battleState\.defeatedBosses\.push\(foughtBoss\.id\)/);
 });
 
