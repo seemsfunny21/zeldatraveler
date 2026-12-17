@@ -7,6 +7,7 @@ import {bootstrapNativeSession,getPlayerToken,authenticate,validatePlayer,fetchP
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "./domain/sidequests.js";
 import {canPurchase,purchaseWare,useBottledPotion} from "./domain/shop.js";
 import {isDestinationUnlocked,startTravelRoute,addTravelSteps,resolveTravelEncounter,DARK_LOCATIONS} from "./domain/travel.js";
+import {updateDailyBonusRecord,applyDailyBonusRewards,enterDarkPath,dailyBonusView} from "./domain/daily-bonus.js";
 
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const splashStarted=Date.now();
