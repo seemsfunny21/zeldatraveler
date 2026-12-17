@@ -205,6 +205,19 @@ try{
   }
   const acted=await chooseNextAction(page);
   const after=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
+  if(i===20&&cloudState!==null){
+   const checkpoint={chapter:after.chapter,scene:after.scene,title:after.title,quest:after.quest,completed:after.completed};
+   write('reload-checkpoint-before',checkpoint);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:30000});
+   await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='link-autonomous-qa',{timeout:30000});
+   await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:30000});
+   const restored=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
+   const matched=checkpoint.chapter===restored.chapter&&checkpoint.scene===restored.scene&&checkpoint.quest===restored.quest&&checkpoint.completed===restored.completed;
+   write('reload-checkpoint-after',{...restored,matched});
+   await inspect(page,'after-reload-resume');
+   if(!matched){outcome='BLOCKED';reason='cloud-reload-resume-state-mismatch';await snap(page,'reload-resume-mismatch');break;}
+  }
   const fingerprint=JSON.stringify(after);
   if(!acted){reason='no-legal-visible-action';write('stalled',{before,after});await snap(page,'stalled');break;}
   if(fingerprint===lastFingerprint)write('no-state-change',{actionIndex:i+1,state:after});
@@ -212,9 +225,17 @@ try{
   if(after.completed){outcome='PASS';reason='campaign-completed';break;}
   if(i===maxActions-1)reason='action-limit-reached';
  }
+ const responsiveLayout=[];
+ for(const viewport of [{width:360,height:800},{width:390,height:844},{width:768,height:1024},{width:1280,height:800}]){
+  await page.setViewportSize(viewport);
+  await page.waitForTimeout(100);
+  const report=await inspect(page,'responsive-'+viewport.width+'x'+viewport.height);
+  const screenshot=await snap(page,'responsive-'+viewport.width+'x'+viewport.height);
+  responsiveLayout.push({viewport,horizontalOverflow:report.layout?.horizontalOverflow||false,offViewportControlCount:report.layout?.offViewportControls?.length||0,interceptedCenterCount:report.layout?.interceptedCenters?.length||0,screenshot});
+ }
  const finalState=await inspect(page,'final');
  const dailyAudit=[...syntheticAuditByDate.values()];
- const summary={runId,outcome,reason,actions:seq,chapter:finalState.chapter,sceneIndex:finalState.sceneIndex,sceneTitle:finalState.sceneTitle,activeSideQuest:finalState.activeSideQuest,completed:await page.evaluate(()=>localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'),syntheticDays:dailyAudit.length,dailyStepAudit:dailyAudit,allDaysGoalPlus2000:dailyAudit.length>0&&dailyAudit.every(day=>day.valid&&day.extra===2000),pageErrors,consoleErrors,failedRequests,log:logPath,screenshots:path.join(out,'screenshots')};
+ const summary={runId,outcome,reason,actions:seq,chapter:finalState.chapter,sceneIndex:finalState.sceneIndex,sceneTitle:finalState.sceneTitle,activeSideQuest:finalState.activeSideQuest,completed:await page.evaluate(()=>localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'),syntheticDays:dailyAudit.length,dailyStepAudit:dailyAudit,allDaysGoalPlus2000:dailyAudit.length>0&&dailyAudit.every(day=>day.valid&&day.extra===2000),responsiveLayout,pageErrors,consoleErrors,failedRequests,log:logPath,screenshots:path.join(out,'screenshots')};
  fs.writeFileSync(summaryPath,JSON.stringify(summary,null,2));
  write('run-end',summary);
  console.log(JSON.stringify(summary,null,2));
