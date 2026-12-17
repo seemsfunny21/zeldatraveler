@@ -112,7 +112,7 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 - **Fix:** add an explicit cancel/return control for the active optional quest. It clears only the active quest pointer and, when applicable, releases the matching pending story choice so the player can choose the normal story route again.
 - **Preservation:** partial quest progress and travel progress remain stored. No step ledger, walking-day marker, inventory reward, or completed-quest flag is removed or fabricated. The player can restart the same quest later and continue from the saved progress.
 - **Regression coverage:** add unit coverage for cancel/no-active and pending-choice release with progress preservation, plus a browser lifecycle check for start → partial progress → cancel → resume → complete → duplicate-start rejection → reload and reward persistence.
-- **Status:** implemented on a branch based on current main; awaiting CI.
+- **Status:** FIXED / MERGED. PR #275 merged as `c5a71995b872a27f72cadc9ff70df8e274b34261`.
 
 
 - **Initial browser CI finding:** the new lifecycle fixture reached the map with the automatic side-quest reminder overlay still open, so Playwright correctly refused the map-tab click. The fixture now dismisses the reminder and defers its next display before interacting with the map. This is test setup only; gameplay state is unchanged.
@@ -128,3 +128,7 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 
 
 - **Fifth browser CI finding:** rerendering the Missions list closes its disclosure panels. The cancel action was correctly rendered but remained inside a collapsed details element. The fixture now reopens the relevant mission details after each rerender before interacting with cancel/complete controls. No production UI behavior is changed.
+
+
+- **Final validation:** PR CI [49997737504](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49997737504) passed syntax/structure, Settings regression, unit/regression, browser gameplay smoke and pending battle persistence. The three full campaign playthroughs were skipped by design. Main validation [49998003320](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998003320) and Pages deployment [49998005290](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998005290) were triggered by the merge and must finish successfully before marking DEPLOYED.
+- **Android verification:** the in-app cancellation/resume flow still needs a real-device check; CI is browser automation only.
