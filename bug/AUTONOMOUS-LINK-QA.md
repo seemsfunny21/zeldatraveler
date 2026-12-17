@@ -123,3 +123,22 @@ Do not mark this task complete based on unit tests or the existing simulated pla
 - The offset is persisted in the isolated QA browser and the runner re-exposes its day-advance action after reload. The reload checkpoint asserts the synthetic calendar date and cloud-restored game state both survive.
 - The QA date branch is inactive without the explicit test query flag. It does not change ordinary player dates.
 - A runner fixture scope error (campaign start declared inside the request-instrumentation helper) was corrected; the start date is now shared by the test runner and fixture.
+
+
+## CI run 50020291840 — 2026-12-17 09:27 UTC (diagnostic review)
+
+- Commit under test: `1c48a941277999bbab3749a1a620e3d768424f1e`.
+- Static validation and all 351 unit/regression tests passed.
+- Battle persistence browser regression passed (spawn, item selection, close, Escape, cloud restore, attack, continue).
+- Browser gameplay smoke failed in `verifyDailyRewardModalStartup()` at line 91: after dismissing the first-visit guide, the queued reward modal did not become open and hit-testable within 5 seconds. This is a distinct unresolved startup-notice lifecycle regression; do not weaken the assertion or silently skip it.
+- Autonomous Link runner reached Chapter 1, scene 5 (Ball and Chain Trooper), after 189 logged actions. It did not complete the boss encounter or campaign. The daily-step fixture audit passed for all 20 virtual days: every day matched that day's adaptive goal + exactly 2,000 steps. No page errors or console errors were reported.
+- The runner repeatedly clicked `#bossPopupFightBtn` (visible label: «ΕΠΙΘΕΣΗ (Έτοιμος!)»), but the boss encounter popup remained open and the game state did not change. The 10-action no-progress guard correctly stopped the run. The screenshot `00184-no-game-progress.png` confirms the boss popup is still displayed; the battle action path / touch activation must be traced and fixed, not bypassed by writing game state.
+- Responsive audit found no horizontal overflow at 360, 390, 768 or 1280 px. It did report one off-viewport control and eight intercepted control centers at each viewport; inspect the full diagnostics to distinguish expected background/navigation elements under the open modal from genuine defects.
+- Diagnostics artifact uploaded successfully: [autonomous-link-qa-50020291840](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50020291840/artifacts/17099407332), 28 files, 14-day retention.
+- The workflow is correctly failing; PR #280 remains open and unmerged. Do not merge or deploy until both browser smoke and autonomous Link pass and the screenshots/diagnostics have been reviewed.
+
+### Next investigation order
+
+1. Trace the exact `bossPopupFightBtn` listener, rotated dialog touch/pointer handling, and resulting battle modal/state transitions. Add a focused browser regression that verifies the visible «ΕΠΙΘΕΣΗ» action actually enters the battle and can finish it using visible controls.
+2. Trace the queued reward notice lifecycle from `queueRewardNotice()` through first-visit dismissal. Ensure the queued notice is retried after every blocking startup overlay closes, and add a regression for the exact sequence in `verifyDailyRewardModalStartup()`.
+3. Re-run the focused regressions, then the full CI workflow. Preserve this failure report and append the next run rather than replacing it.
