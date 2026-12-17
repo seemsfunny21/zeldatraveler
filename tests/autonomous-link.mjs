@@ -390,6 +390,36 @@ async function chooseNextAction(page){
    missingUnlockEvents:ids.filter(id=>!hasZeldaStoryEvent(id))
   };
  });
+ // Resume an already-active checklist quest before evaluating the chapter gate.
+ // Checklist cards live in collapsed <details> groups; after startSideQuest()
+ // the UI re-renders and collapses the group, so the active progress/cancel
+ // controls are present in the DOM but cannot be acted on until it is reopened.
+ if(prerequisiteState.activeSideQuestId==='quest_old_man_route'){
+  const activeTab=await page.locator('.nav-btn.active').getAttribute('data-tab').catch(()=>null);
+  if(activeTab!=='missions'){
+   const missions=page.locator('.nav-btn[data-tab="missions"]');
+   if(await missions.isVisible().catch(()=>false))return click(page,missions,'resume-old-man-checklist-open-missions');
+  }
+  const activeControl=page.locator('#sideMissionList .side-quest-active-actions [data-sidequest-complete], #sideMissionList .side-quest-active-actions [data-sidequest-cancel]').first();
+  if(await activeControl.count().catch(()=>0)){
+   const group=activeControl.locator('xpath=ancestor::details[1]');
+   if(await group.count().catch(()=>0)&&!await group.evaluate(e=>e.open).catch(()=>false)){
+    const summary=group.locator(':scope > summary');
+    if(await summary.count())return click(page,summary,'resume-old-man-checklist-expand');
+   }
+   const panel=page.locator('.app-shell > main.parchment-panel');
+   await panel.evaluate(e=>e.scrollTo({top:0,behavior:'instant'})).catch(()=>{});
+   await activeControl.scrollIntoViewIfNeeded({timeout:5000}).catch(()=>{});
+   const complete=page.locator('#sideMissionList .side-quest-active-actions [data-sidequest-complete]').first();
+   if(await complete.isVisible().catch(()=>false)&&await complete.isEnabled().catch(()=>false))return click(page,complete,'complete-old-man-checklist');
+   const cancel=page.locator('#sideMissionList .side-quest-active-actions [data-sidequest-cancel]').first();
+   if(await cancel.isVisible().catch(()=>false)){
+    write('active-old-man-checklist-resume',{action:'sync-real-checklist-progress',control:'cancel-visible',next:'advance synthetic day only through normal step sync'});
+    return syncQaSteps(page);
+   }
+  }
+  write('active-old-man-checklist-ui-missing',{reason:'active quest has no visible progress/cancel control after expanding its group'});
+ }
  if(prerequisiteState.isChapterEnd&&prerequisiteState.chapterComplete&&prerequisiteState.missingUnlockEvents.length&&prerequisiteState.activeSideQuestId!=='quest_old_man_route'){
   const activeTab=await page.locator('.nav-btn.active').getAttribute('data-tab').catch(()=>null);
   if(activeTab!=='missions'){
