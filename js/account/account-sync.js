@@ -683,6 +683,12 @@
       }
     }
   }
+  // Isolated browser QA only: expose the normal step-refresh path when the
+  // explicit autonomousQA query flag is present. Synthetic rows are supplied
+  // only by the Playwright interception, never by production code.
+  if(new URLSearchParams(location.search).get('autonomousQA')==='1'){
+    window.__linkQaSyncSteps=()=>syncZeldaActivitySteps();
+  }
   async function initializeZeldaActivity(){
     if(getZeldaPlayerToken()) await syncZeldaActivitySteps();
     else {
