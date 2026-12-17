@@ -3,10 +3,13 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps,applyActivityBatch,targetFromMultiplier,localDateAthens} from "../src/domain/progression.js";
 import {createInitialState,validateState} from "../src/domain/state.js";
-import {bossSuccessChance,resolveBossBattle} from "../src/domain/combat.js";
+import {bossSuccessChance,resolveBossBattle,requiredBossItems} from "../src/domain/combat.js";
+import {grantStoryRewards,completeStoryChapter} from "../src/domain/story-rewards.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "../src/domain/sidequests.js";
 import {canPurchase,purchaseWare} from "../src/domain/shop.js";
 const story=JSON.parse(readFileSync(new URL("../data/story-sections.json",import.meta.url)));
+const metadata=JSON.parse(readFileSync(new URL("../data/story-metadata.json",import.meta.url)));
+const followups=JSON.parse(readFileSync(new URL("../data/choice-followups.json",import.meta.url)));
 const quest=JSON.parse(readFileSync(new URL("../../data/runtime/quest_index_v2.json",import.meta.url)));
 const map=JSON.parse(readFileSync(new URL("../../data/runtime/world_map_nodes_v1.json",import.meta.url)));
 const shops=JSON.parse(readFileSync(new URL("../../data/runtime/shop_catalog_v1.json",import.meta.url)));
@@ -26,7 +29,7 @@ test("story sections are in strict chapter/section order",()=>{
 test("reference catalogs needed by V2 exist and are non-empty",()=>{
  assert.equal(quest.main_quests.length,14);assert.ok(quest.optional_checklist.length>0);
  assert.ok(map.nodes.length>=15);assert.ok(shops.shops.length>0);assert.ok(battle.bosses.length>=10);
- assert.ok(Object.keys(items).length>=40);
+ assert.ok(Object.keys(items).length>=40);\n assert.equal(Object.keys(metadata.rewardsBySection).length,30);assert.equal(Object.keys(metadata.bossesByChapter).length,13);assert.equal(Object.keys(metadata.sideQuestChoices).length,18);assert.equal(Object.keys(followups).length,40);
 });
 test("adaptive daily goal starts at 5,000 and stays bounded",()=>{
  assert.equal(adaptiveDailyTarget([]),5000);assert.equal(adaptiveDailyTarget([2000]),1800);assert.equal(adaptiveDailyTarget([15000]),11000);assert.ok(adaptiveDailyTarget([100000])<=12000);
@@ -98,4 +101,30 @@ test("shop upgrade rejects an already owned tier",()=>{
  const state={...createInitialState(),rupees:500,unlockedItems:["Fighter's Shield"]};
  const ware={id:"shield",price:50,unlock:"Fighter's Shield"};
  assert.equal(canPurchase(state,ware).ok,false);
+});
+
+test("story rewards unlock exact items, rupees, hearts and story events",()=>{
+ const base={...createInitialState(),unlockedItems:[],completedStoryEvents:[],rupees:0,hearts:3,maxHearts:3};
+ const lamp=grantStoryRewards(base,{id:"1.1",rewards:["Lamp"]});
+ assert.ok(lamp.unlockedItems.includes("Lamp"));
+ const pendant=grantStoryRewards(base,{id:"2.5",rewards:["Pendant of Courage","Heart Container","Rupees 100"]});
+ assert.ok(pendant.unlockedItems.includes("Pendant of Courage"));assert.equal(pendant.rupees,100);assert.equal(pendant.maxHearts,4);assert.equal(pendant.hearts,4);
+ const world=grantStoryRewards(base,{id:"5.5",rewards:["Dark World unlocked"]});
+ assert.equal(world.world,"dark");assert.ok(world.completedStoryEvents.includes("dark_world_unlocked"));
+});
+test("chapter completion records its canonical completion events once",()=>{
+ const state={...createInitialState(),completedChapters:[],completedStoryEvents:[]};
+ const chapter={chapter:1,completion_events:["lamp_obtained","zelda_rescued"]};
+ const done=completeStoryChapter(state,chapter);
+ assert.deepEqual(done.completedChapters,[1]);assert.deepEqual(done.completedStoryEvents,["lamp_obtained","zelda_rescued"]);
+});
+test("boss required item IDs map to actual inventory names",()=>{
+ const boss=battle.bosses.find(x=>x.id==="armos_knights");
+ assert.deepEqual(requiredBossItems(boss),["Bow"]);
+});
+test("boss defeat sends Link home, resets approach steps and records one lost day",()=>{
+ const state={...createInitialState(),hearts:4,sectionProgress:4200,unlockedItems:["Bow"],defeatedBosses:["ball_chain_trooper","lanmolas"],battleLog:[],completedStoryEvents:[],lostDays:0};
+ const boss={id:"blind",chapter:10,heart_target:9,helpful_items:[]};
+ const result=resolveBossBattle(state,boss,{roll:0.99});
+ assert.equal(result.location,"Link's House");assert.equal(result.sectionProgress,0);assert.equal(result.lostDays,1);assert.equal(result.hearts,4);assert.equal(state.sectionProgress,4200);
 });
