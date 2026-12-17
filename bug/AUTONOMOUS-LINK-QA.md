@@ -481,3 +481,14 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - **Regression coverage:** Added a contract test requiring the runner to handle `#bossGateCtaBtn` before `#storySceneImage`; updated the campaign ceiling contract and initial UI label.
 - **Data safety:** QA remains isolated under `link-autonomous-qa` and `?autonomousQA=1`. No real-player identity, step history, local save, cloud save, Activity/Health Connect data or production deployment was touched.
 - **Status:** Changes committed to `qa/autonomous-link-player`; awaiting static CI and a new full accelerated playthrough. Not merged or deployed.
+
+
+## 2026-12-17 — Boss victory was omitted from autonomous stall fingerprint
+
+- **Observed CI run:** `50090195062`, artifact `autonomous-link-qa-50090195062`, run log `link-2026-12-17T15-36-43-248Z`.
+- **Progress after the previous fix:** The Link now correctly pressed `#bossGateCtaBtn`, entered Missions, opened the real Ball and Chain Trooper encounter, and completed the boss fight. The boss button changed to the disabled `ΟΛΟΚΛΗΡΩΘΗΚΕ` state, proving the fight registered.
+- **New root cause:** The runner's no-progress fingerprint tracked chapter, scene, quest, completion, scene steps, travel and side-quest progress, but omitted `battleState.defeatedBosses`. A successful boss victory therefore looked identical to a no-op. The runner accumulated ten unchanged fingerprints and stopped before returning to the Chronicle to choose the next story option.
+- **Fix:** Include the defeated-boss ID list in both before/after snapshots and in the gameplay fingerprint. A registered boss victory now resets the stall counter as genuine gameplay progress; the runner must then continue through the existing Chronicle/story-choice flow.
+- **Regression coverage:** Added a contract test asserting the runner captures defeated bosses and includes them in its fingerprint.
+- **Data safety:** Still isolated to `link-autonomous-qa` / `?autonomousQA=1`; no real player or production data was changed.
+- **Status:** Implemented on the QA branch; a fresh full CI run must verify progress beyond Chapter 1 and continue through all 14 chapters.
