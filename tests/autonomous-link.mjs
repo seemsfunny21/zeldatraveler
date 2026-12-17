@@ -1,0 +1,172 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const port=Number(process.env.PORT||4176);
+const maxActions=Math.max(20,Math.min(5000,Number(process.env.LINK_MAX_ACTIONS)||1200));
+const out=path.resolve(process.env.LINK_ARTIFACT_DIR||'artifacts/autonomous-link');
+fs.mkdirSync(path.join(out,'screenshots'),{recursive:true});
+const runId='link-'+new Date().toISOString().replace(/[:.]/g,'-');
+const logPath=path.join(out,runId+'.jsonl');
+const summaryPath=path.join(out,runId+'-summary.json');
+let seq=0,cloudState=null,cloudVersion=0,browser;
+const events=[];
+const write=(type,data={})=>{
+ const event={runId,seq:++seq,at:new Date().toISOString(),type,...data};
+ events.push(event);fs.appendFileSync(logPath,JSON.stringify(event)+'\n');
+};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.gif':'image/gif','.webmanifest':'application/manifest+json'};
+const server=http.createServer((req,res)=>{
+ const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+ const target=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+ if(!target.startsWith(root+path.sep)&&target!==path.join(root,'index.html')){res.writeHead(403).end();return;}
+ fs.createReadStream(target).on('error',()=>res.writeHead(404).end('Not found')).pipe(res.writeHead(200,{'content-type':mime[path.extname(target)]||'application/octet-stream'}));
+});
+const pageErrors=[],consoleErrors=[],failedRequests=[];
+const dateOffset=(days)=>{const d=new Date();d.setDate(d.getDate()-days);return d.toISOString().slice(0,10);};
+// Synthetic activity history exists only inside this intercepted QA browser context.
+// It never reaches Health Connect, Activity APK, or the real Supabase project.
+const qaDays=Array.from({length:35},(_,i)=>({activity_date:dateOffset(34-i),steps:7000}));
+async function instrument(page){
+ page.on('pageerror',e=>{pageErrors.push(e.message);write('pageerror',{message:e.message});});
+ page.on('console',m=>{if(m.type()==='error'){consoleErrors.push(m.text());write('console-error',{message:m.text()});}});
+ page.on('requestfailed',r=>{failedRequests.push({url:r.url(),error:r.failure()?.errorText});write('request-failed',{url:r.url(),error:r.failure()?.errorText});});
+ await page.addInitScript(()=>{
+  localStorage.setItem('zeldaTravelerFreshStartAppliedV1','2026-12-14-account-system-v1');
+  localStorage.setItem('zeldaTravelerPlayerTokenV1','a'.repeat(64));
+ });
+ await page.route('**/functions/v1/zelda-account',async route=>{
+  const req=route.request();let body={};try{body=req.postDataJSON()||{};}catch(_){}
+  if(body.action==='zeldaPlayerMe')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,player:{id:'link-autonomous-qa',name:'Link QA'}})});
+  if(body.action==='zeldaGetGameState')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,state:cloudState,version:cloudVersion,updatedAt:null})});
+  if(body.action==='zeldaSaveGameState'){
+   const expected=Math.max(0,Number(body.expectedVersion)||0);
+   if(expected!==cloudVersion)return route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'version conflict',state:cloudState,version:cloudVersion})});
+   cloudState=body.state;cloudVersion++;
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,version:cloudVersion})});
+  }
+  if(body.action==='zeldaPlayerSteps')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,days:qaDays})});
+  return route.continue();
+ });
+}
+async function snap(page,reason){
+ const name=String(seq).padStart(5,'0')+'-'+reason.replace(/[^a-z0-9-]/gi,'-')+'.png';
+ await page.screenshot({path:path.join(out,'screenshots',name),fullPage:true,animations:'disabled'}).catch(()=>{});
+ return name;
+}
+async function inspect(page,reason){
+ const data=await page.evaluate(()=>{
+  const rect=e=>{const r=e.getBoundingClientRect();return{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height),right:Math.round(r.right),bottom:Math.round(r.bottom)};};
+  const visible=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>0&&r.height>0;};
+  const dialogs=[...document.querySelectorAll('dialog,[role=dialog],[aria-modal=true],.modal,.overlay,[class*=overlay]')].filter(visible).map(e=>({tag:e.tagName,id:e.id,classes:String(e.className||''),rect:rect(e),z:getComputedStyle(e).zIndex,text:(e.innerText||'').slice(0,180)}));
+  const controls=[...document.querySelectorAll('button,a,[role=button],input,select,textarea,[tabindex]')].filter(visible).map(e=>({tag:e.tagName,id:e.id,classes:String(e.className||''),text:(e.innerText||e.getAttribute('aria-label')||e.value||'').trim().slice(0,100),disabled:!!e.disabled,rect:rect(e),z:getComputedStyle(e).zIndex}));
+  return{url:location.href,title:document.title,viewport:{width:innerWidth,height:innerHeight},scroll:{x:scrollX,y:scrollY,documentHeight:document.documentElement.scrollHeight},activeTab:document.querySelector('.nav-btn.active')?.dataset.tab||null,dialogs,controls,chapter:typeof activeQuestIndex==='number'?QUESTS?.[activeQuestIndex]?.chapter:null,sceneIndex:typeof storySceneIndex==='number'?storySceneIndex:null,sceneTitle:document.getElementById('storySceneTitle')?.innerText||'',activeSideQuest:typeof activeSideQuestId==='string'?activeSideQuestId:null,sideQuestType:typeof activeSideQuestType==='string'?activeSideQuestType:null,stepLabel:document.getElementById('todayStepsTotal')?.innerText||'',campaignProgress:document.getElementById('campaignStepsTotal')?.innerText||''};
+ });
+ write('inspection',{reason,...data});return data;
+}
+async function click(page,locator,kind){
+ const count=await locator.count().catch(()=>0);
+ if(!count){write('blocked-action',{kind,reason:'locator-not-found'});return false;}
+ const el=locator.first();
+ const info=await el.evaluate(e=>{const r=e.getBoundingClientRect();return{tag:e.tagName,id:e.id,classes:String(e.className||''),text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,120),rect:{x:r.x,y:r.y,width:r.width,height:r.height},disabled:!!e.disabled};}).catch(e=>({error:e.message}));
+ if(info.disabled){write('blocked-action',{kind,reason:'disabled',target:info});return false;}
+ await inspect(page,'before-'+kind);
+ try{
+  await el.scrollIntoViewIfNeeded({timeout:3000});
+  await el.click({timeout:5000});
+  write('action',{kind,target:info,result:'clicked'});
+  await page.waitForTimeout(250);
+  const post=await inspect(page,'after-'+kind);
+  const screenshot=await snap(page,'after-'+kind);
+  write('action-result',{kind,screenshot,chapter:post.chapter,sceneIndex:post.sceneIndex,sceneTitle:post.sceneTitle,activeTab:post.activeTab,activeSideQuest:post.activeSideQuest,dialogs:post.dialogs});
+  return true;
+ }catch(error){
+  const screenshot=await snap(page,'failed-'+kind);
+  write('action-failed',{kind,target:info,error:String(error.message||error),screenshot});
+  return false;
+ }
+}
+async function closeNonGameplayOverlays(page){
+ for(let i=0;i<8;i++){
+  const candidates=['.zt-first-visit-close','#welcomeDontShowAgain','#sideQuestReminderLater','#dailyRewardClose','#dailyRewardDismiss','[data-settings-close]'];
+  let acted=false;
+  for(const selector of candidates){
+   const el=page.locator(selector).first();
+   if(await el.isVisible().catch(()=>false)){await click(page,el,'dismiss-overlay');acted=true;break;}
+  }
+  if(!acted)break;
+ }
+}
+async function chooseNextAction(page){
+ await closeNonGameplayOverlays(page);
+ const pending=page.locator('#storyChoiceConfirmYes');
+ if(await pending.isVisible().catch(()=>false))return click(page,pending,'confirm-story-choice');
+ const choice=page.locator('#storyChoicesPanel .story-choice-btn:not(:disabled)').first();
+ if(await choice.isVisible().catch(()=>false))return click(page,choice,'select-story-choice');
+ const fight=page.locator('#bossFightBtn:not(:disabled)');
+ if(await fight.isVisible().catch(()=>false))return click(page,fight,'fight-boss');
+ const complete=page.locator('#sideMissionList [data-sidequest-complete]').first();
+ if(await complete.isVisible().catch(()=>false))return click(page,complete,'complete-sidequest');
+ const active=page.locator('#sideMissionList [data-sidequest-cancel]').first();
+ if(await active.isVisible().catch(()=>false)){
+  // Do not cancel a quest; find legal UI actions and let its actual step target drive completion.
+  const sync=page.locator('#activitySyncBtn,#syncActivityBtn,[data-sync-activity]').first();
+  if(await sync.isVisible().catch(()=>false))return click(page,sync,'sync-qa-steps');
+ }
+ const starts=page.locator('#sideMissionList [data-sidequest-start]:not(:disabled)');
+ if(await starts.count().catch(()=>0)){
+  const target=starts.first();
+  const ok=await click(page,target,'start-sidequest');
+  if(ok)return true;
+ }
+ const sync=page.locator('#activitySyncBtn,#syncActivityBtn,[data-sync-activity]').first();
+ if(await sync.isVisible().catch(()=>false))return click(page,sync,'sync-qa-steps');
+ const image=page.locator('#storySceneImage');
+ if(await image.isVisible().catch(()=>false))return click(page,image,'story-scene-image');
+ const tabs=page.locator('.nav-btn[data-tab="missions"]');
+ if(await tabs.isVisible().catch(()=>false))return click(page,tabs,'open-missions');
+ return false;
+}
+let outcome='BLOCKED',reason='action-limit-or-no-legal-ui-action',lastFingerprint='';
+try{
+ await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));
+ browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ const page=await context.newPage();await instrument(page);
+ await page.goto('http://127.0.0.1:'+port+'/',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:30000});
+ await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='link-autonomous-qa',{timeout:30000});
+ await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:30000});
+ await page.locator('#ztBootScreen').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
+ write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:qaDays.length,dailySyntheticSteps:7000,extraStepsAboveInitialGoal:2000,viewport:{width:390,height:844}});
+ await inspect(page,'initial');
+ for(let i=0;i<maxActions;i++){
+  const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
+  if(before.completed){outcome='PASS';reason='campaign-completed';break;}
+  const acted=await chooseNextAction(page);
+  const after=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
+  const fingerprint=JSON.stringify(after);
+  if(!acted){reason='no-legal-visible-action';write('stalled',{before,after});await snap(page,'stalled');break;}
+  if(fingerprint===lastFingerprint)write('no-state-change',{actionIndex:i+1,state:after});
+  lastFingerprint=fingerprint;
+  if(after.completed){outcome='PASS';reason='campaign-completed';break;}
+  if(i===maxActions-1)reason='action-limit-reached';
+ }
+ const finalState=await inspect(page,'final');
+ const summary={runId,outcome,reason,actions:seq,chapter:finalState.chapter,sceneIndex:finalState.sceneIndex,sceneTitle:finalState.sceneTitle,activeSideQuest:finalState.activeSideQuest,completed:await page.evaluate(()=>localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'),pageErrors,consoleErrors,failedRequests,log:logPath,screenshots:path.join(out,'screenshots')};
+ fs.writeFileSync(summaryPath,JSON.stringify(summary,null,2));
+ write('run-end',summary);
+ console.log(JSON.stringify(summary,null,2));
+ assert.equal(outcome,'PASS','Autonomous Link did not reach campaign completion; see diagnostic artifacts.');
+} catch(error){
+ write('fatal',{error:String(error.stack||error)});
+ const summary={runId,outcome:'ERROR',reason:String(error.message||error),pageErrors,consoleErrors,failedRequests,log:logPath};
+ fs.writeFileSync(summaryPath,JSON.stringify(summary,null,2));console.error(JSON.stringify(summary,null,2));process.exitCode=1;
+} finally {
+ if(browser)await browser.close().catch(()=>{});
+ await new Promise(resolve=>server.close(resolve));
+}
