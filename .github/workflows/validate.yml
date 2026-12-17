@@ -124,7 +124,7 @@ jobs:
         timeout-minutes: 20
         run: npm run test:autonomous-link
       - name: Upload autonomous Link diagnostics
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_autonomous_link
+        if: always() && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.run_autonomous_link))
         uses: actions/upload-artifact@v4
         with:
           name: autonomous-link-qa-${{ github.run_id }}
