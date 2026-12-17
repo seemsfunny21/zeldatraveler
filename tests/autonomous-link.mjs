@@ -169,7 +169,36 @@ try{
  for(let i=0;i<maxActions;i++){
   if(i>0)await page.clock.fastForward('24:00:00');
   const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
-  if(before.completed){outcome='PASS';reason='campaign-completed';break;}
+  if(before.completed){
+   if(before.tab!=='missions'){
+    const missions=page.locator('.nav-btn[data-tab="missions"]');
+    if(await missions.isVisible().catch(()=>false)){await click(page,missions,'post-campaign-open-missions');continue;}
+   }
+   const collapsed=page.locator('#sideMissionList details:not([open]) > summary').first();
+   if(await collapsed.isVisible().catch(()=>false)){await click(page,collapsed,'post-campaign-expand-sidequests');continue;}
+   const sideQuestStatus=await page.evaluate(()=>[...document.querySelectorAll('#sideMissionList .sidequest-card')].map(card=>{
+    const start=card.querySelector('[data-sidequest-start]'),active=card.querySelector('[data-sidequest-cancel]'),complete=card.querySelector('[data-sidequest-complete]');
+    const state=card.querySelector('.side-quest-state')?.textContent?.trim()||'';
+    const title=card.querySelector('.sidequest-card-head strong')?.textContent?.trim()||'unknown';
+    return{title,state,active:!!active,readyToComplete:!!complete,startable:!!start&&!start.disabled,disabled:!!start&&start.disabled,completed:/ΟΛΟΚΛΗΡΩΘΗΚΕ|Η ΑΝΑΒΑΘΜΙΣΗ ΕΧΕΙ ΗΔΗ ΑΠΟΚΤΗΘΕΙ/.test(state)};
+   }));
+   const pending=sideQuestStatus.filter(q=>!q.completed);
+   const activeOrReady=pending.some(q=>q.active||q.readyToComplete||q.startable);
+   if(activeOrReady){
+    const acted=await chooseNextAction(page);
+    if(!acted){reason='sidequest-ui-action-blocked-after-campaign';write('sidequest-blocker',{sideQuestStatus});await snap(page,'sidequest-blocked');break;}
+    continue;
+   }
+   if(pending.length){
+    outcome='BLOCKED';reason='campaign-complete-sidequests-have-unmet-prerequisites';
+    write('sidequest-prerequisite-blockers',{pending,sideQuestStatus});
+    await snap(page,'sidequest-prerequisite-blockers');
+    break;
+   }
+   outcome='PASS';reason='campaign-and-all-visible-sidequests-completed';
+   write('sidequest-acceptance',{total:sideQuestStatus.length,completed:sideQuestStatus.filter(q=>q.completed).length,sideQuestStatus});
+   break;
+  }
   const acted=await chooseNextAction(page);
   const after=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
   const fingerprint=JSON.stringify(after);
