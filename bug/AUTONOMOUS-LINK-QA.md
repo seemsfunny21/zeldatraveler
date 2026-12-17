@@ -164,3 +164,15 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Added explicit runtime-state diagnostics to the browser smoke test in commit `822239d` to capture queue contents, remaining overlays, welcome/loading state, app-shell geometry, reward-dialog geometry, and module readiness immediately after guide dismissal.
 - Next: use the new CI output to fix the remaining reward-modal lifecycle cause; verify popup action actually transitions to the battle panel, then continue the campaign. Do not remove assertions or the no-progress guard.
 - Diagnostics artifact for this run: [autonomous-link-qa-50021640041](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50021640041/artifacts/17101000493).
+
+
+## CI runs 50023497757 / 50023472665 — follow-up diagnostics
+
+- Both runs still fail; the 351 unit/regression tests and battle-persistence browser test pass.
+- Browser smoke logs the startup state after the first-visit guide is dismissed. In run `50023497757`, the reward queue contains `["QA reward notice"]`, all first-visit overlays and the welcome overlay are closed, the app shell is visible (390×766), loading is false, and `ZeldaDailyBonus` is ready — but `dailyRewardDialog.open` remains false. This narrows the defect to the reward-notice retry/open path, not a missing queue or a still-visible startup overlay.
+- The previous `stylePreviewReady` diagnostic checked the wrong global name. The actual API is `setZeldaStylePreviewAccess`; corrected the diagnostic and added a probe that records whether the guide-close event fires and whether `HTMLDialogElement.showModal()` is called, including any exception and resulting geometry. Commit: `c24b4ed25cd0b8be67da8a21c2be5b07119b2755`.
+- The autonomous runner confirms it taps the intended `#bossPopupFightBtn` (tap point hit test succeeds). The action closes/navigates into the Missions tab, where the first-visit Missions guide appears. After dismissing that guide, the underlying `#bossFightBtn` is reported as an unusually transformed 46×637 px target; tapping its center does not enter the battle. The run then stalls at Chapter 1 / scene 5. This is now a production UI transition / transformed battle-control issue to trace, not the previous runner selector-priority issue.
+- All 20 synthetic days still pass the goal +2,000 audit. No page errors or console errors. The runner correctly remains BLOCKED; campaign and side-quest acceptance are not passed.
+- Artifact: [autonomous-link-qa-50023497757](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50023497757/artifacts/17100198042).
+- Next: use the new modal probe output to isolate why the queued reward modal is not opened; inspect the Missions-tab boss panel's transform and handler path after the popup CTA; add focused regressions for both. Do not remove the no-progress guard or weaken the smoke assertion.
+- PR #280 remains open and unmerged; nothing is deployed.
