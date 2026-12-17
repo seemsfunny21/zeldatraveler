@@ -103,5 +103,5 @@ test('global daily reward dialog is detached from hidden tabs and boss CTA stays
   assert.match(js, /rewardDialog&&rewardDialog\.parentElement!==document\.body\)document\.body\.appendChild\(rewardDialog\)/);
   assert.match(css, /#dailyRewardDialog\.real-map-reward-dialog\[open\][\s\S]*?width:min\(92vw,380px\)[\s\S]*?min-height:140px/);
   assert.match(css, /#bossPanel \.boss-action-row\{[\s\S]*?display:flex!important/);
-  assert.match(css, /#bossPanel \.boss-action-btn\{[\s\S]*?writing-mode:horizontal-tb!important[\s\S]*?height:auto!important/);
+  assert.match(css, /#bossPanel \.boss-action-btn\{[\s\S]*?height:auto!important[\s\S]*?writing-mode:horizontal-tb!important/);
 });
