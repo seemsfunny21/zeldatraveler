@@ -6,7 +6,7 @@ import {grantStoryRewards,completeStoryChapter} from "./domain/story-rewards.js"
 import {readActivityBridge} from "./services/activity-adapter.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "./domain/sidequests.js";
 import {canPurchase,purchaseWare,useBottledPotion} from "./domain/shop.js";
-import {isDestinationUnlocked,startTravelRoute,addTravelSteps,resolveTravelEncounter} from "./domain/travel.js";
+import {isDestinationUnlocked,startTravelRoute,addTravelSteps,resolveTravelEncounter,DARK_LOCATIONS} from "./domain/travel.js";
 
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let data=null,state=loadState(),toastTimer;
@@ -104,7 +104,7 @@ function bindView(){
   if((s.bossIds||[]).some(id=>!state.defeatedBosses.includes(id))){notify("Πρέπει πρώτα να νικήσεις όλους τους αρχηγούς του κεφαλαίου.");return;}
   if(s.chapter===14&&!canEnterFinalChapter(state.dailyStepsByDate,state.campaignStartDate)){notify("Χρειάζονται 30 ενεργές ημέρες.");return;}
   const completed=[...new Set([...state.completedSections,s.id])];
-  const nextIndex=state.sectionIndex+1,nextSection=data.story.sections[nextIndex]||null;let next=grantStoryRewards(state,s);next={...next,completedSections:completed,sectionIndex:nextIndex,sectionProgress:Math.max(0,state.sectionProgress-target()),sectionStepMultiplier:null,location:state.isFreeRoam?state.location:storyLocation(nextSection),world:nextSection?.chapter>=7?"dark":next.world,previewLocation:null};if(!nextSection||nextSection.chapter!==s.chapter){try{next=completeStoryChapter(next,data.quests.main_quests[s.chapter-1]);}catch(error){notify(error.message);return;}}
+  const nextIndex=state.sectionIndex+1,nextSection=data.story.sections[nextIndex]||null;let next=grantStoryRewards(state,s);next={...next,completedSections:completed,sectionIndex:nextIndex,sectionProgress:Math.max(0,state.sectionProgress-target()),sectionStepMultiplier:null,location:state.isFreeRoam?state.location:storyLocation(nextSection),world:state.isFreeRoam?(DARK_LOCATIONS.has(state.location)?"dark":"light"):nextSection?.chapter>=7?"dark":"light",previewLocation:null};if(!nextSection||nextSection.chapter!==s.chapter){try{next=completeStoryChapter(next,data.quests.main_quests[s.chapter-1]);}catch(error){notify(error.message);return;}}
   next=logEvent(next,"section-completed",{section:s.id});
   commit(next);notify("Η ενότητα "+s.id+" ολοκληρώθηκε.");
  });
