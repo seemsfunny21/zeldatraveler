@@ -616,6 +616,11 @@ test('boss defeat returns the map marker home and all defeated bosses leave a vi
   const engine=read('js/core/story-engine.js');
   assert.match(engine,/retryAtHome=!!battleState\.retryFromHome/);
   assert.match(engine,/currentAdventureLocation="Link's House"/);
+  const bossFight=engine.slice(engine.indexOf('document.getElementById("bossFightBtn").addEventListener("click"'),engine.indexOf('document.getElementById("bossFightBtn").addEventListener("click"')+9000);
+  assert.match(bossFight,/worldTravelState\.isFreeRoam=false/);
+  assert.match(bossFight,/worldTravelState\.location="Link's House"/);
+  assert.match(bossFight,/worldTravelState\.route=null/);
+  assert.match(bossFight,/window\.ZeldaWorldTravel\?\.render\?\.\(\)/);
   assert.match(engine,/Όλες οι αναμετρήσεις αυτού του κεφαλαίου ολοκληρώθηκαν/);
   assert.match(engine,/art\.hidden=false/);
   assert.match(engine,/storySceneImg\.removeAttribute\("src"\)/);
