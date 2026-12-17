@@ -229,3 +229,12 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Fix in commit `562a5c9`: `chooseNextAction()` now detects and activates the actual `#bossPopupFightBtn` before calling `closeNonGameplayOverlays()`. This preserves the real gameplay choice and prevents a queued reward notice behind the boss dialog from being mistaken for the topmost actionable overlay.
 - Added a static regression test in commit `d76b615` to enforce that ordering. The runner does not bypass the boss, force a win, or alter any production account data.
 - The 352 tests, browser smoke and battle persistence have passed on the pre-fix run; this new ordering fix still requires a fresh CI run, followed by all three full campaign routes. PR #280 remains open/unmerged and nothing is deployed.
+
+
+## 2026-12-17 — boss intro and daily reward native dialogs stacked
+
+- Run [50028992469](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50028992469) passed all 353 unit/regression tests, browser gameplay smoke, and battle-persistence browser regression, but the autonomous runner stopped at Chapter 1 / scene 5 after 156 actions.
+- Artifact [autonomous-link-qa-50028992469](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50028992469/artifacts/17104655342) shows two native dialogs open together: `bossEncounterPopup` is the top-layer modal, while `dailyRewardDialog` remains open underneath. The runner tried to tap `#dailyRewardCloseBtn`; Playwright reported that content inside `bossEncounterPopup` intercepted the pointer. No page or console errors occurred.
+- Root cause: the prior guard looked for `#bossPopupFightBtn`, which is not present in this boss-intro variant. The actual visible intro controls are `#bossPopupPrepBtn` and `#bossPopupCloseBtn`. The correct legal progression is to close the intro with its own visible close button, then dismiss the now-topmost reward notice, and then proceed to the actual boss fight from Missions. This does not bypass the encounter or alter game progress.
+- Fix: autonomous runner now detects `#bossEncounterPopup[open]` and handles its own close/preparation controls before any underlying reward notice. Added regression assertion for this exact modal-stacking order.
+- CI run [50028992469](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50028992469) results: 353/353 tests pass; browser smoke pass; battle persistence pass; autonomous campaign blocked at boss intro. Fresh CI required for this fix. PR #280 remains open/unmerged; nothing deployed.
