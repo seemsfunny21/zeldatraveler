@@ -78,3 +78,14 @@
 - Real Android verification remains outstanding for Activity token/step sync and native dialog behavior.
 - Still open: canonical artwork/map-pin audit, 83 checklist route coordinates, and broader side-quest end-to-end coverage beyond the lifecycle scenario tested in PR #275.
 
+
+
+### BUG-43 follow-up — browser cloud-restore readiness (17/12/2026)
+
+- **PR #276 merged:** `81c1ce29f00675758b173b4aed15876344718c31`.
+- **Root cause:** the browser smoke test injected synthetic Activity rows before the authoritative account cloud restore completed. A late restore could overwrite the transient local route completion.
+- **Correction:** added a read-only `ZeldaAccountSyncState.isCloudStateReady()` hook and made browser smoke wait for cloud readiness before test-state mutations and synthetic Activity injection, including after reload.
+- **PR CI:** [49998665720](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998665720) SUCCESS: syntax/structure, Settings regression, unit/regression, browser gameplay smoke and pending battle persistence. Full campaign playthroughs skipped.
+- **Main validation and Pages deployment:** workflows triggered by merge; verify the latest main runs before marking DEPLOYED.
+- **Scope:** no route requirements, travel calculation, real player data or Activity records changed. This closes the test-readiness race; production route logic was not altered.
+
