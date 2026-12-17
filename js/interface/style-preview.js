@@ -101,6 +101,7 @@
       if (save) markSeen(activePopup);
       overlay.hidden = true;
       activePopup = null;
+      document.dispatchEvent(new CustomEvent("zelda:first-visit-guide-closed"));
     }
 
     closeButton.addEventListener("click", () => close(true));
