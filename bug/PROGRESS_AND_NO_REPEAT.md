@@ -1,8 +1,8 @@
 # Zelda Traveler — Ενιαίο αρχείο προόδου και κανόνες αποφυγής επαναλαμβανόμενων διορθώσεων
 
-**Τελευταία ενημέρωση:** 16/12/2026  
+**Τελευταία ενημέρωση:** 17/12/2026  
 **Κλάδος αναφοράς:** `main`  
-**Τρέχον code head:** `a6f18cf559838a12731942df719d972a23deb354`  
+**Τρέχον code head:** `59116ffa027f3ab1dc6085d5436bd0b0323c1377`  
 **Σκοπός:** Μία πηγή αλήθειας για διορθώσεις, merges, tests, deployments και ανοικτά θέματα. Πριν από κάθε νέα εργασία ελέγχεται πρώτα αυτό το αρχείο και το αντίστοιχο BUG-ID.
 
 ## 1. Αμετάβλητοι κανόνες εργασίας
@@ -170,3 +170,12 @@
 - Main validation [49979396891](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979396891): SUCCESS.
 - GitHub Pages deployment [49979394897](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979394897): SUCCESS.
 - BUG-41 is now **FIXED / MERGED / DEPLOYED**. PR-level CI was 335/335 unit/regression, Settings 21/21, browser gameplay smoke PASS, battle persistence browser regression PASS.
+
+
+## 7. Επαλήθευση συνέχειας — 17/12/2026
+
+- Το main βρίσκεται στο 59116ffa027f3ab1dc6085d5436bd0b0323c1377. Validation [49979681050](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979681050) και Pages deployment [49979679076](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979679076) ολοκληρώθηκαν επιτυχώς.
+- BUG-40 / PR #267 είναι merged (6033d18d2985fa6b13e1288cafbbfe0be6d06ae0). BUG-41 / PR #268 είναι merged (a8d1a10cea578d53fb7e409f97cd98b756a27516). Οι λεπτομέρειες παρατίθενται στα αντίστοιχα BUG files.
+- PR #265 παραμένει open, όχι merged. Το targeted CI [49892047351](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49892047351) πέρασε, αλλά το branch είναι 32 commits πίσω από main. Το cache/service-worker version του PR είναι παλιό και δεν πρέπει να γίνει merge αυτούσιο. Η βασική μεταφορά του pending battle dialog στο body υπάρχει ήδη στο main και το σημερινό regression περνά. Πρόσθετο defer/retry/fallback του PR χρειάζεται fresh-main patch, regression και Android verification.
+- Παραμένουν ανοικτά: map artwork/coordinate audit για μη καρφιτσωμένες τοποθεσίες, 83 checklist route coordinates και Side Quest end-to-end tests. Full campaign παραμένει deferred.
+- Δεν έγινε reset ή διαγραφή λογαριασμού, cookies, site data, localStorage ή προόδου.
