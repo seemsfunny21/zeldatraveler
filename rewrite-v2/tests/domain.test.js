@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps,applyActivityBatch,targetFromMultiplier,localDateAthens} from "../src/domain/progression.js";
+import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps,applyActivityBatch,applyActivityDailyRows,targetFromMultiplier,localDateAthens} from "../src/domain/progression.js";
 import {createInitialState,validateState} from "../src/domain/state.js";
 import {bossSuccessChance,resolveBossBattle,requiredBossItems} from "../src/domain/combat.js";
 import {grantStoryRewards,completeStoryChapter} from "../src/domain/story-rewards.js";
@@ -183,4 +183,21 @@ test("bottled potions restore resources and are consumed",()=>{
  const state={...createInitialState(),hearts:1,magicPower:10,bottledGoods:[{name:"Blue Potion",potion:"blue"}]};
  const next=useBottledPotion(state,0);
  assert.equal(next.hearts,next.maxHearts);assert.equal(next.magicPower,next.maxMagic);assert.equal(next.bottledGoods.length,0);
+});
+
+test("daily Activity totals apply only new cumulative deltas",()=>{
+ const date=localDateAthens(),base=createInitialState();
+ const first=applyActivityDailyRows(base,[{activity_date:date,steps:1000}]);
+ assert.equal(first.appliedSteps,1000);assert.equal(first.state.dailyStepsByDate[date],1000);
+ const duplicate=applyActivityDailyRows(first.state,[{activity_date:date,steps:1000}]);
+ assert.equal(duplicate.appliedSteps,0);
+ const updated=applyActivityDailyRows(duplicate.state,[{activity_date:date,steps:1500}]);
+ assert.equal(updated.appliedSteps,500);assert.equal(updated.state.dailyStepsByDate[date],1500);assert.equal(updated.state.totalSteps,1500);
+});
+test("V2 saves can be isolated by player key without touching the default key",()=>{
+ const values=new Map(),storage={getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};
+ const playerKey=SAVE_KEY+":player-123",state={...createInitialState(),totalSteps:4321};
+ saveState(state,storage,playerKey);
+ assert.equal(loadState(storage,playerKey).totalSteps,4321);
+ assert.equal(values.has(SAVE_KEY),false);
 });
