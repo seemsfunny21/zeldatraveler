@@ -108,6 +108,9 @@ test('global daily reward dialog is detached from hidden tabs and boss CTA stays
 
 
 test('autonomous runner prioritizes the real boss modal over reward notices behind it', () => {
+  const clickHelper = runner.slice(runner.indexOf('async function click'), runner.indexOf('async function closeNonGameplayOverlays'));
+  assert.match(clickHelper, /kind!==\'dismiss-day-reward-after-virtual-day\'\)\s*\{[\s\S]*?if\(kind!==\'open-boss-fight-from-popup-after-sync\'&&kind!==\'close-boss-intro-after-sync\'&&kind!==\'dismiss-day-reward-after-virtual-day\'\)/, 'Dismissing a reward above a boss popup must not recursively re-enter boss priority.');
+
   const runner = read('tests/autonomous-link.mjs');
   const choose = runner.slice(runner.indexOf('async function chooseNextAction'), runner.indexOf('let outcome='));
   assert.match(choose, /const bossPopup=page\.locator\('#bossEncounterPopup\[open\]'\)/);
