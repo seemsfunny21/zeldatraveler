@@ -22,6 +22,7 @@ try{
  const page=await context.newPage();
  const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
  await page.goto("http://127.0.0.1:4173/rewrite-v2/",{waitUntil:"networkidle"});
+ await page.locator("#intro-splash.hidden").waitFor();
  await page.locator("#view .panel").first().waitFor();
  assert.match(await page.locator("#view").innerText(),/ΕΝΟΤΗΤΑ 1\.1/i);
  await page.locator("[data-intro-close]").click();
