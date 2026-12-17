@@ -1,6 +1,6 @@
 const json = async (path) => { const r=await fetch(path,{cache:"no-cache"}); if(!r.ok) throw new Error("Αποτυχία φόρτωσης "+path+" ("+r.status+")"); return r.json(); };
 export async function loadGameData() {
-  const [story,metadata,followups,quests,map,shops,battles,items] = await Promise.all([
+  const [story,metadata,followups,quests,map,shops,battles,travel,items] = await Promise.all([
     json("./data/story-sections.json"),
     json("./data/story-metadata.json"),
     json("./data/choice-followups.json"),
@@ -8,6 +8,7 @@ export async function loadGameData() {
     json("../data/runtime/world_map_nodes_v1.json"),
     json("../data/runtime/shop_catalog_v1.json"),
     json("../data/runtime/battle_system_v1.json"),
+    json("../data/runtime/travel_encounters_v1.json"),
     json("../images/items/manifest.json")
   ]);
   if(story.chapters.length!==14 || story.sections.length!==71) throw new Error("Το story catalog δεν έχει 14 κεφάλαια και 71 ενότητες.");
@@ -22,5 +23,5 @@ export async function loadGameData() {
     });
   }
   for(const boss of battles.bosses) boss.progressionEvents=metadata.eventsByBoss[boss.id]||[];
-  return {story,metadata,followups,quests,map,shops,battles,items};
+  return {story,metadata,followups,quests,map,shops,battles,travel,items};
 }
