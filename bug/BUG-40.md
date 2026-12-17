@@ -122,3 +122,6 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 
 
 - **Third browser CI finding:** navigating from the Map to Missions displays the Missions first-visit guide, which intercepted the quest-start button. The isolated browser fixture now dismisses the Missions guide before clicking the start action. Test setup only; the user-facing first-visit guide remains unchanged.
+
+
+- **Fourth browser CI finding:** the Missions first-visit guide was appearing after the immediate visibility check, so the start button could still be intercepted. Replaced the one-shot checks with a shared helper that waits briefly for each tab's guide, dismisses it if present, and verifies it is hidden. This only stabilizes the isolated browser fixture; user-facing guides are unchanged.
