@@ -87,6 +87,12 @@
     if(rememberDevice){
       const saved=await persistZeldaPlayerTokenInNative(token);
       if(saved)zeldaNativePlayerToken=token;
+      else{
+        // A failed native save must not leave an older Keystore token ahead
+        // of this freshly issued session. Clear the stale native credential;
+        // the new token remains available in localStorage as the fallback.
+        clearZeldaPlayerTokenInNative();
+      }
       return saved;
     }
     clearZeldaPlayerTokenInNative();
