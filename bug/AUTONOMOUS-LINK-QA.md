@@ -272,3 +272,11 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Autonomous artifact [17105440493](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50030960561/artifacts/17105440493), JSONL sequences 204–296 and screenshot `00290-no-game-progress.png`, show no page/console errors and valid synthetic daily step audit for all 20 dates. Link remained at Chapter 1 scene 5, with Missions active and 183,650 / 360,000 campaign steps. After expanding all side-quest categories, the runner kept activating the always-visible generic activity-sync control rather than returning to Chronicle. This consumed the 10-action no-progress guard; it was a runner action-priority defect, not evidence that the game or real account was stuck.
 - Fixed action priority in commit `121259d`: when Missions has no active/startable side quest, return to Chronicle before invoking generic sync. Added a regression assertion in commit `666b4f4`. Existing no-progress guard remains intact; no progress was fabricated and no production game code/data changed.
 - Previous stale comment assertion fixed in `51e141f`. Fresh CI must verify the combined fixes and resume the full campaign. PR #280 remains open/unmerged; nothing deployed.
+
+
+## 2026-12-17 follow-up: side-quest expansion starved gameplay
+- CI run 50032021109 confirmed the prior navigation fix was not reached: the runner expanded one category on every pass while also requesting a synthetic sync first. The no-progress guard stopped the run at 295 actions / Chapter 1 scene 5.
+- The previous regression assertion also had a false positive: it compared the Chronicle click with the first sync-button click in the entire function, including the active-quest branch. It failed despite the final fallback being ordered correctly.
+- Fix: synthetic step sync is now requested only while a side quest is active or after the runner has exhausted actionable story/side-quest controls and returned to the Chronicle. A visible side-quest start is selected before expanding another category.
+- Regression assertions now scope the Chronicle-before-sync rule to the final fallback and separately require active quests to sync.
+- No production game code, real player account, Health Connect data, or real game progress changed. Fresh CI is required to verify full-campaign completion.
