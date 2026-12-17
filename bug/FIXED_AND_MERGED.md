@@ -89,3 +89,18 @@
 - **Main validation and Pages deployment:** workflows triggered by merge; verify the latest main runs before marking DEPLOYED.
 - **Scope:** no route requirements, travel calculation, real player data or Activity records changed. This closes the test-readiness race; production route logic was not altered.
 
+
+
+## 7. Map coverage, map geometry and side-quest contracts — 17/12/2026
+
+| PR | Scope | Merge commit | Verification |
+|---|---|---|---|
+| #277 | Explicitly account for all 26 travel destinations: 20 existing region anchors and six documented world-selector/off-map/sub-area no-pin states. No coordinates added. | `752d263bf49025e39ae440616cad36173acb9123` | PR [49999886197](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49999886197) PASS; main validation [50000414897](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50000414897) and Pages [50000412737](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50000412737) PASS. |
+| #278 | Correct Dark World anchor/fog/Link-marker transform to match the square map image inside the 1.1:1 `object-fit:contain` viewport. Original anchor points unchanged. | `7164df0e28d0e0e4b90cc7663f40872ef03bc6a8` | PR [50001075000](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001075000) PASS; main validation [50001379410](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001379410) and Pages [50001378125](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001378125) PASS. |
+| #279 | Add mission/story detour and event side-quest lifecycle unit regressions: exact choice binding, cancel preserving progress, completion resolving story branch, duplicate reward suppression and event completion. | `a3db01de2f8343fa541a42f3f7cfe16bb4a97377` | PR [50001950921](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001950921) PASS: syntax/structure, Settings, unit/regression, browser gameplay smoke and pending battle persistence. Tests only; no runtime app change. |
+
+### Remaining qualification
+
+- Exact screen/door coordinates for the six unpinned destinations and 83 optional route goals remain unverified. These are not used by current runtime step calculations; the distance adapter remains deferred until the canonical map grid is verified.
+- Side-quest engine paths are covered by checklist browser lifecycle tests (PR #275) and mission/event unit regressions (PR #279). Full-campaign UI playthroughs remain deferred by policy.
+- Real Android verification of Activity APK account persistence, step synchronization and native dialog behavior remains a separate device-level task.
