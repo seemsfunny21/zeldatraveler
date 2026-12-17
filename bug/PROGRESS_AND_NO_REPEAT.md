@@ -106,3 +106,15 @@
 - Αφαιρούνται το script `js/diagnostics/startup-diagnostics.js`, το σχετικό Settings tile/dialog, τα ειδικά tests και το ανεβασμένο αρχείο ZIP από `images/`.
 - Το cache version αλλάζει σε `20261216-diagnostics-removed`, ώστε οι συσκευές να μη συνεχίσουν να φορτώνουν το παλιό διαγνωστικό script από service-worker cache.
 - Δεν αγγίζονται αποθηκευμένη πρόοδος, λογαριασμοί, tokens ή cloud saves.
+
+
+## 4. Audit follow-up — 17/12/2026 (BUG-40)
+
+- **Working branch:** `fix/audit-remaining-2026-12-17` (based on main `405a58473c05ec086b40905c5cbc8048178ee05f`).
+- **Bug register:** [BUG-40.md](./BUG-40.md) records all findings, evidence, status and blocked verification items.
+- **FIX IMPLEMENTED on branch; not merged:** atomic validation of all restored battle item selections before resource deduction; accurate `aria-pressed` for the actual story choice; whitespace-tolerant cloud travel persistence test; explicit CI syntax checks for the five previously omitted JavaScript files.
+- **New regression tests:** `tests/battle-resource-validation.test.js`; story-choice accessibility assertion in `tests/gameplay-contracts.test.js`.
+- **Still OPEN / evidence needed:** map pin/coordinate reconciliation (no guessed coordinates), verification of all 83 checklist route coordinates, browser coverage for optional side quest start/cancel/reload/completion/reward idempotence.
+- **Not a confirmed bug:** provisional Traveler's Charm wear remains disabled pending balancing/playtesting.
+- **No account, localStorage, cookies, site data or game progress was reset. Full-campaign playthroughs remain deferred until focused regressions pass.**
+- **Merge/deployment:** none yet. Do not mark any BUG-40 item FIXED / MERGED until CI, PR review, merge and deployment are confirmed.
