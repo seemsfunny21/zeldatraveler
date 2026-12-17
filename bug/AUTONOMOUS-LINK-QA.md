@@ -647,3 +647,6 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - [ ] Verify CI after commits `4b9512b` and `b411d7b`: unit tests must pass and the Link must start the exact Old Man checklist task.
 - [ ] If the target action is disabled, use the newly recorded requirement/location state to fix only the unmet prerequisite, not to fabricate completion.
 - [ ] Confirm the route travel, 2,000-step objective, Magic Mirror reward, `old_man_route_completed` event, and Chapter 7 unlock through the real UI.
+
+
+- Follow-up static-test diagnosis: the latest boss-handler regression assertion was still stale because encounter history is intentionally appended before the shared win/loss branch, not inside the loss branch. The current handler signature and runner boundary assertions are now aligned with source; commit `82119f08852de5eabe39e48ca325700b7a193abd` moves the history assertion to the complete handler. The next CI run `50110746728` validates this correction.
