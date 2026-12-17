@@ -96,3 +96,11 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 
 
 - **Second CI finding:** the revised unit assertion escaped the brackets in `dialog[open]` twice, so it expected a literal backslash. Corrected the regex to match the actual selector. This is a test-only correction; production code is unchanged.
+
+
+## Follow-up — BUG-43 route activity-row smoke failure (17/12/2026)
+
+- **Initial observation:** main validation [49994807527](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49994807527) intermittently failed the synthetic Light World route-completion assertion after reload; route remained at zero progress.
+- **Reproduction:** not reproduced in the subsequent main validation [49994979501](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49994979501), which passed browser gameplay smoke with no production route change.
+- **Diagnostic safeguard:** PR [#274](https://github.com/seemsfunny21/zeldatraveler/pull/274) adds API/mode/reset-baseline/date/browser-error details to future failure output. Its full CI run [49996131625](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996131625) passed; merged as `7f15bbc16eac72764dcf82b5d79cd534dca016e6`.
+- **Disposition:** closed as a non-reproducible CI flake, not a confirmed gameplay bug. Reopen if observed again. No production code, player step history, or route requirements were changed.
