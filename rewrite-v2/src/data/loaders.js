@@ -1,8 +1,9 @@
 const json = async (path) => { const r=await fetch(path,{cache:"no-cache"}); if(!r.ok) throw new Error("Αποτυχία φόρτωσης "+path+" ("+r.status+")"); return r.json(); };
 export async function loadGameData() {
-  const [story,metadata,quests,map,shops,battles,items] = await Promise.all([
+  const [story,metadata,followups,quests,map,shops,battles,items] = await Promise.all([
     json("./data/story-sections.json"),
     json("./data/story-metadata.json"),
+    json("./data/choice-followups.json"),
     json("../data/runtime/quest_index_v2.json"),
     json("../data/runtime/world_map_nodes_v1.json"),
     json("../data/runtime/shop_catalog_v1.json"),
@@ -19,5 +20,5 @@ export async function loadGameData() {
       return sideQuest ? {...choice,sideQuest:{...sideQuest,id:"story_sidequest_"+section.id.replace(".","_")+"_"+choice.number,name:choice.text,step_target:2000,rewards:sideQuest.rewards||[],...sideQuest}} : choice;
     });
   }
-  return {story,metadata,quests,map,shops,battles,items};
+  return {story,metadata,followups,quests,map,shops,battles,items};
 }
