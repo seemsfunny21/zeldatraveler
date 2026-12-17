@@ -441,3 +441,13 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - The runner does not write synthetic steps or campaign progress to the production Supabase project or the real player's Health Connect/Activity history.
 - No production data, real player progress, credentials, or device settings were changed by this instrumentation.
 - This logging enhancement does not itself prove the gameplay is fixed. It is a diagnostic improvement; the next CI run must exercise it and its artifact must be reviewed.
+
+
+## 2026-12-17 — Autonomous Link: reward dialog blocked the boss encounter
+
+- **Observed CI run:** `50078094517` (artifact `autonomous-link-qa-50078094517`).
+- **Reproduction:** Chapter 2, scene 4, Armos Knights. The boss encounter native dialog was already open when a daily extra-step reward arrived. Both `#bossEncounterPopup` and `#dailyRewardDialog` remained open.
+- **Root cause:** `showRewardNotices()` in `js/features/daily-bonus.js` opened a second native modal without checking whether another native dialog already owned the browser top layer. The reward dialog then intercepted taps intended for the boss dialog; the runner repeatedly attempted to acknowledge a notice that could not safely receive input.
+- **Fix:** Reward notices now remain queued whenever any other native `dialog[open]` exists. A captured native `close` event retries the queue after the blocking dialog closes. This enforces one active native modal at a time without discarding rewards or bypassing the boss encounter.
+- **Regression coverage:** Added a gameplay contract test for the modal exclusion and close-triggered retry. The full autonomous Link browser run must still prove the boss fight, subsequent campaign progression, campaign completion, and all visible side quests.
+- **Data safety:** Fix is application logic only. No real player, account, step history, local storage, Health Connect data, or cloud progress was modified.
