@@ -34,7 +34,7 @@ export function resolveBossBattle(state,boss,{useFairy=false,requiredItems=[],ru
  const required=[...new Set([...requiredBossItems(boss),...requiredItems])];
  const missing=required.filter(item=>!(state.unlockedItems||[]).includes(item));
  if(missing.length)throw new Error("Λείπουν απαραίτητα αντικείμενα: "+missing.join(", "));
- const fairies=useFairy&&state.unlockedItems.includes("Fairy")?1:0;
+ const fairies=useFairy?Math.min(1,Number(state.fairies)||0):0;
  if(useFairy&&!fairies)throw new Error("Δεν υπάρχει διαθέσιμη Νεράιδα.");
  const missingPenalty=(boss.helpful_items||[]).filter(x=>!x.required&&!hasRequirement(state,x.id)).reduce((sum,x)=>sum+Math.max(0,Number(x.penalty)||0),0);
  const chance=bossSuccessChance({hearts:state.hearts,target:boss.heart_target||3,fairies,firstTwo:(state.defeatedBosses||[]).length<Number(rules.intro_bosses_count||2),missingPenalty,equipment:equipmentBonus(state),rules});
@@ -42,7 +42,7 @@ export function resolveBossBattle(state,boss,{useFairy=false,requiredItems=[],ru
  const events=win?[...(state.completedStoryEvents||[]),"boss_"+boss.id+"_defeated",...(boss.progressionEvents||[])]:state.completedStoryEvents||[];
  if(win&&boss.id==="agahnim_1")events.push("agahnim_first_defeated");
  if(win&&boss.id==="ganon")events.push("silver_arrows_final_hit");
- const next={...state,hearts:state.hearts,unlockedItems:useFairy?state.unlockedItems.filter(x=>x!=="Fairy"):state.unlockedItems,completedStoryEvents:[...new Set(events)]};
+ const next={...state,hearts:state.hearts,fairies:useFairy?Math.max(0,(state.fairies||0)-1):(state.fairies||0),completedStoryEvents:[...new Set(events)]};
  next.battleLog=[...(state.battleLog||[]),{bossId:boss.id,win,chance,at:new Date().toISOString()}];
  if(win){next.defeatedBosses=[...new Set([...(state.defeatedBosses||[]),boss.id])];next.recovery=null;next.retryFromHome=false;delete next.retryBossId;delete next.retryChapter;}
  else {next.location="Link's House";next.sectionProgress=0;next.lostDays=(state.lostDays||0)+1;next.recovery={type:"death",fromBoss:boss.id,at:new Date().toISOString()};next.retryFromHome=true;next.retryBossId=boss.id;next.retryChapter=boss.chapter;}
