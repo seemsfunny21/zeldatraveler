@@ -245,6 +245,25 @@
     localStorage.setItem(zeldaAppliedKey("deathLostDays"),JSON.stringify(zeldaDeathLostDays));
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
   }
+  // Link's benchmark account follows the preselected main route automatically.
+  // Existing player choices (including a pending optional detour) are preserved.
+  const LINK_AUTO_PROGRESS_PLAYER_ID="3aaf79d3-8097-48a9-9a6b-0785855ca696";
+  function selectLinkDefaultStoryRoute(scene){
+    if(activeZeldaPlayerId!==LINK_AUTO_PROGRESS_PLAYER_ID||!scene||scene.chapter_end||scene.final_scene)return false;
+    if(String(storyChoiceSelections[scene.id]||""))return false;
+    const choices=Array.isArray(scene.choices)?scene.choices:[];
+    const choice=choices.find(item=>item&&item.requires_side_quest!==true)||null;
+    if(!choice)return false;
+    const choiceId=String(choice.id||"").trim();
+    if(!choiceId)return false;
+    storyChoiceSelections[scene.id]=choiceId;
+    const eventId=String(choice.event_id||("story_choice_"+scene.id+"_"+choiceId)).trim();
+    if(eventId&&eventId.length<=180)completedStoryEvents.add(eventId);
+    localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+    queueGameStateSave();
+    return true;
+  }
   function applyPendingZeldaActivitySteps(){
     if(zeldaApplyingPendingActivitySteps||!QUESTS.length||!STORY_SCENES.length)return;
     zeldaApplyingPendingActivitySteps=true;
@@ -333,6 +352,7 @@
         if(!quest)break;
         const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
         const scene=scenes[storySceneIndex];
+        if(scene)selectLinkDefaultStoryRoute(scene);
         const selectedChoice=scene?String(storyChoiceSelections[scene.id]||""):"";
         const pendingSideQuestChoice=!!sideQuest&&selectedChoice.includes(":pending")&&
           (scene.choices||[]).some(choice=>choice.requires_side_quest===true&&
@@ -539,6 +559,9 @@
       window.hideZeldaAuthGate?.();
       // Authenticated players start directly in the Chronicle after the intro.
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
+      // The first Activity fetch may have raced the cloud restore; fetch again
+      // now that this account's authoritative state is ready.
+      await syncZeldaActivitySteps();
       return true;
     }catch(error){
       if(error.status===401){
@@ -609,8 +632,9 @@
     catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση Activity APK";button.disabled=false;},2500);}
   });
 
+  let zeldaActivitySyncQueued=false;
   async function syncZeldaActivitySteps(){
-    if(zeldaActivitySyncBusy) return;
+    if(zeldaActivitySyncBusy){zeldaActivitySyncQueued=true;return;}
     const playerToken=getZeldaPlayerToken();
     if(!playerToken)return;
     zeldaActivitySyncBusy=true;
@@ -640,7 +664,13 @@
         const status=document.getElementById("activitySyncStatus");
         if(status)status.textContent="Δεν υπάρχει ενεργή σύνδεση Activity. Ο λογαριασμός Zelda παραμένει συνδεδεμένος.";
       }
-    }finally{zeldaActivitySyncBusy=false;}
+    }finally{
+      zeldaActivitySyncBusy=false;
+      if(zeldaActivitySyncQueued){
+        zeldaActivitySyncQueued=false;
+        Promise.resolve().then(()=>syncZeldaActivitySteps()).catch(error=>console.warn("Queued Zelda activity refresh:",error));
+      }
+    }
   }
   async function initializeZeldaActivity(){
     if(getZeldaPlayerToken()) await syncZeldaActivitySteps();
