@@ -1,7 +1,11 @@
 const ACCOUNT_URL="https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/zelda-account";
 const PUBLISHABLE_KEY="sb_publishable_yh7HLMlh_EtnTOxLjqE8ZA_h7n6xSpQ";
-const PLAYER_KEY="zeldaTravelerPlayerTokenV1";
-const SESSION_KEY="zeldaTravelerSessionTokenV1";
+const PLAYER_KEY="zeldaTravelerRewriteV2PlayerToken";
+const SESSION_KEY="zeldaTravelerRewriteV2SessionToken";
+const LOGOUT_KEY="zeldaTravelerRewriteV2LoggedOut";
+const OWN_KEY="zeldaTravelerRewriteV2OwnSession";
+const LEGACY_PLAYER_KEY="zeldaTravelerPlayerTokenV1";
+const LEGACY_SESSION_KEY="zeldaTravelerSessionTokenV1";
 let nativeDeviceToken="",nativePlayerToken="";
 function validToken(value){return /^[0-9a-f]{64}$/.test(String(value||""));}
 export async function bootstrapNativeSession(){
@@ -21,7 +25,30 @@ export async function bootstrapNativeSession(){
   window.setTimeout(()=>{if(!done)bridge.postMessage("getDeviceToken");window.setTimeout(finish,1500);},1000);
  });
 }
-export function getPlayerToken(){return validToken(nativePlayerToken)?nativePlayerToken:(localStorage.getItem(PLAYER_KEY)||sessionStorage.getItem(SESSION_KEY)||"");}
+export function getPlayerToken(){
+ const own=localStorage.getItem(PLAYER_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
+ if(own)return own;
+ if(localStorage.getItem(LOGOUT_KEY)==="1")return "";
+ return validToken(nativePlayerToken)?nativePlayerToken:(localStorage.getItem(LEGACY_PLAYER_KEY)||sessionStorage.getItem(LEGACY_SESSION_KEY)||"");
+}
+export async function setPlayerToken(token,remember=true,owned=true){
+ if(!validToken(token))throw new Error("Μη έγκυρο κλειδί λογαριασμού.");
+ localStorage.removeItem(LOGOUT_KEY);
+ if(remember){localStorage.setItem(PLAYER_KEY,token);sessionStorage.removeItem(SESSION_KEY);}
+ else{sessionStorage.setItem(SESSION_KEY,token);localStorage.removeItem(PLAYER_KEY);}
+ localStorage.setItem(OWN_KEY,owned?"1":"0");
+ return true;
+}
+export async function cacheCurrentPlayerToken(){
+ const token=getPlayerToken();if(!token)return false;
+ const already=localStorage.getItem(PLAYER_KEY)||sessionStorage.getItem(SESSION_KEY);
+ if(already)return true;
+ return setPlayerToken(token,true,false);
+}
+export function clearPlayerToken(){
+ localStorage.removeItem(PLAYER_KEY);sessionStorage.removeItem(SESSION_KEY);
+ localStorage.removeItem(OWN_KEY);localStorage.setItem(LOGOUT_KEY,"1");
+}
 export function getDeviceToken(){return nativeDeviceToken;}
 export async function setPlayerToken(token,remember=true){
  if(!validToken(token))throw new Error("Μη έγκυρο κλειδί λογαριασμού.");
@@ -76,7 +103,9 @@ export async function createActivityPairCode(){
  return data.pairCode;
 }
 export async function logoutPlayer(){
- const token=getPlayerToken();if(token){try{await requestAccount("logoutZeldaPlayer",{},token);}finally{clearPlayerToken();}}else clearPlayerToken();
+ const token=localStorage.getItem(PLAYER_KEY)||sessionStorage.getItem(SESSION_KEY)||"";
+ const owned=localStorage.getItem(OWN_KEY)==="1";
+ try{if(token&&owned)await requestAccount("logoutZeldaPlayer",{},token);}finally{clearPlayerToken();}
 }
 export function openActivityPair(pairCode){
  const url="seemsfunnyactivity://zelda-connect?code="+encodeURIComponent(pairCode);
