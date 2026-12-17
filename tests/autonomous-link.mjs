@@ -168,10 +168,13 @@ async function chooseNextAction(page){
   }
   return click(page,travelFight,'fight-travel-encounter');
  }
- const bossFight=page.locator('#bossFightBtn');
- if(await bossFight.isVisible().catch(()=>false)&&await bossFight.isEnabled().catch(()=>false))return click(page,bossFight,'fight-boss');
+ // The popup is a native modal top-layer element. Its underlying
+ // #bossFightBtn can still report visible/enabled, but is not actionable
+ // while the popup is open. Always activate the top-layer CTA first.
  const bossPopupFight=page.locator('#bossPopupFightBtn');
  if(await bossPopupFight.isVisible().catch(()=>false))return click(page,bossPopupFight,'open-boss-fight-from-popup');
+ const bossFight=page.locator('#bossFightBtn');
+ if(await bossFight.isVisible().catch(()=>false)&&await bossFight.isEnabled().catch(()=>false))return click(page,bossFight,'fight-boss');
  const pending=page.locator('#storyChoiceConfirmYes');
  if(await pending.isVisible().catch(()=>false))return click(page,pending,'confirm-story-choice');
  const choice=page.locator('#storyChoicesPanel .story-choice-btn:not(:disabled)').first();
