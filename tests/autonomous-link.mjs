@@ -168,6 +168,8 @@ async function chooseNextAction(page){
   }
   return click(page,travelFight,'fight-travel-encounter');
  }
+ const bossFight=page.locator('#bossFightBtn');
+ if(await bossFight.isVisible().catch(()=>false)&&await bossFight.isEnabled().catch(()=>false))return click(page,bossFight,'fight-boss');
  const bossPopupFight=page.locator('#bossPopupFightBtn');
  if(await bossPopupFight.isVisible().catch(()=>false))return click(page,bossPopupFight,'open-boss-fight-from-popup');
  const pending=page.locator('#storyChoiceConfirmYes');
