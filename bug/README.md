@@ -5,12 +5,14 @@
 ## Τρέχουσα βάση ελέγχου
 
 - **Branch:** `main`
-- **Τελευταίο merge εφαρμογής:** `1cceaaad560c355e255716e3f18c9ed6e1bdb09a` (BUG-39 / PR #266, Activity account-session persistence); current account-session code head `a6f18cf559838a12731942df719d972a23deb354`.
-- **Latest validation:** [run #49900802333](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49900802333) is running; account-specific tests, Settings regression, browser smoke and pending-battle persistence passed. The unit suite still has one pre-existing failure in `cloud-travel-conflict.test.js:53`, also present on base main run #49894512844.
-- **Pages deployment:** [run #49900799191](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49900799191) completed successfully for the latest Zelda changes.
-- **Activity APK:** signed v1.7 / versionCode 17 published; [download activity.apk](https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk). Signature and Health Connect permission checks passed in [run #49900620645](https://github.com/seemsfunny21/applications/actions/runs/49900620645).
-- **Known CI baseline:** account-specific regression assertions pass. One unrelated pre-existing unit failure remains at `cloud-travel-conflict.test.js:53`; it is also present on base-main run #49894512844.
-- Απομένει πραγματική δοκιμή σε Android APK και Chrome. Μην καθαρίσεις cookies, site data ή πρόοδο.
+- **Τελευταίο code merge:** PR #275 / BUG-40 follow-up, commit `c5a71995b872a27f72cadc9ff70df8e274b34261` (optional side-quest cancel/resume). Documentation-only follow-up is the current HEAD.
+- **Latest focused validation:** PR #275 run [49997737504](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49997737504) passed syntax/structure, Settings regression, unit/regression, browser gameplay smoke and pending-battle persistence. Full campaign playthroughs were skipped by design.
+- **Main validation / Pages after the merge:** [validation #49998056183](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998056183) and [deployment #49998058178](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998058178) are the current runs; do not mark the latest commit deployed until both finish successfully.
+- **Activity APK:** signed v1.7 / versionCode 17 published; [download activity.apk](https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk). Signature and Health Connect permission checks passed in [run #49900620645](https://github.com/seemsfunny21/applications/actions/runs/49900620645). Real-device account/step-sync verification remains pending.
+- **Closed / merged:** BUG-28 pending battle dialog recovery (PR #272), BUG-42 stale native token fallback (PR #270), Link Activity auto-application (PR #271), route-smoke diagnostics (PR #274), optional side-quest cancel/resume (PR #275), plus BUG-40/41 merges #267/#268.
+- **Superseded PRs closed:** #265 by #272; #273 by #275. Documentation PR #269 is superseded by this current-main register update.
+- **Still OPEN:** canonical artwork audit for unpinned map locations; verification of 83 optional checklist route coordinates; broader end-to-end coverage across the remaining side-quest types and routes; real Android device verification. No coordinates are guessed.
+- **Safety:** No account, token, cookie, site data, localStorage or player progress was reset or deleted.
 
 ## Ατομικές καταγραφές
 
@@ -53,6 +55,8 @@
 - [BUG-39 — Activity WebView account handoff / Chronicle landing](./BUG-39.md)
 - [BUG-40 — 17/12/2026 audit: battle validation, map coverage and quest verification](./BUG-40.md)
 - [BUG-41 — Dark World Turtle Rock map pin selects the wrong travel destination](./BUG-41.md)
+- [BUG-42 — stale native Zelda token after failed secure save](./BUG-42.md)
+- [BUG-43 — intermittent route activity-row smoke failure (closed as non-reproducible)](./BUG-43.md)
 
 ## Κανόνας κατάστασης
 
