@@ -254,6 +254,13 @@ async function chooseNextAction(page){
   return false;
  }
  if(!await closeNonGameplayOverlays(page))return false;
+ // A completed chapter exposes a dedicated gate CTA below the final scene.
+ // Resolve it before inspecting story choices: the previous chapter's choices
+ // remain rendered for review and must not be re-selected after completion.
+ const chapterContinue=page.locator('#chapterGateContinueBtn');
+ if(await chapterContinue.isVisible().catch(()=>false)&&await chapterContinue.isEnabled().catch(()=>false)){
+  return click(page,chapterContinue,'continue-to-next-chapter');
+ }
  // A reload restores the active side-quest state but the app intentionally
  // returns to the Chronicle tab. Resume the active mission through its real
  // Missions UI before looking for story actions; otherwise its completion
