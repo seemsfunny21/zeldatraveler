@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
     const state = body.state;
     if (!state || typeof state !== "object" || Array.isArray(state) || state.schemaVersion !== 1)
       return reply({ error: "Η κατάσταση V2 δεν είναι έγκυρη." }, 400);
-    if (encoder.encode(JSON.stringify(state)).length > 120000)
+    if (encoder.encode(JSON.stringify(state)).length > 250000)
       return reply({ error: "Η αποθήκευση V2 υπερβαίνει το όριο μεγέθους." }, 413);
     const expected = Number(body.expectedVersion);
     if (!Number.isSafeInteger(expected) || expected < 0 || expected > 1000000000)
