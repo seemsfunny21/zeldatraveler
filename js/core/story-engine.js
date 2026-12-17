@@ -619,6 +619,8 @@
       document.getElementById("bossPopupTitle").textContent="ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ · "+boss.name;
       if(popup.dataset.bossId!==boss.id){
         popup.dataset.bossId=boss.id;
+        const fightButton=document.getElementById("bossPopupFightBtn");
+        if(fightButton)fightButton.dataset.touchHandled="0";
         const pimg=document.getElementById("bossPopupImage");
         pimg.alt=boss.name;pimg.onerror=()=>{pimg.hidden=true;};pimg.hidden=false;
         pimg.src=boss.image.replace("../","./");
@@ -648,7 +650,22 @@
   document.getElementById("bossUseFairy").addEventListener("change",renderBossPanel);
   ["bossFairyItemBtn","bossPopupFairyBtn"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>{const box=document.getElementById("bossUseFairy");box.checked=!box.checked;renderBossPanel();}));
   ["bossPopupCloseBtn","bossPopupPrepBtn"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>document.getElementById("bossEncounterPopup")?.close()));
-  document.getElementById("bossPopupFightBtn")?.addEventListener("click",()=>{document.getElementById("bossEncounterPopup")?.close();document.querySelector('.nav-btn[data-tab="missions"]')?.click();document.getElementById("bossFightBtn")?.focus();});
+  function openBossFightFromPopup(){
+    const button=document.getElementById("bossPopupFightBtn");
+    if(button?.dataset.touchHandled==="1")return;
+    if(button)button.dataset.touchHandled="1";
+    document.getElementById("bossEncounterPopup")?.close();
+    document.querySelector('.nav-btn[data-tab="missions"]')?.click();
+    document.getElementById("bossFightBtn")?.focus();
+  }
+  const bossPopupFightButton=document.getElementById("bossPopupFightBtn");
+  bossPopupFightButton?.addEventListener("click",openBossFightFromPopup);
+  // Portrait battle dialogs are rotated 90deg. Some Android/WebView touch
+  // paths deliver pointerup but omit the synthesized click on transformed
+  // buttons; bridge that touch only, with a guard against double activation.
+  bossPopupFightButton?.addEventListener("pointerup",event=>{
+    if(event.pointerType==="touch")openBossFightFromPopup();
+  });
   // Boss equipment is read-only here. Items are earned through completed story or side quests.
   document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
     battleState.deferred=true;saveBattleState();
