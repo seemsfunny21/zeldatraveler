@@ -62,8 +62,11 @@ export function resolveTravelEncounter(state,action,config,{roll=Math.random()}=
  if(action==="goldenbee")state={...state,goldenBees:state.goldenBees-1};
  if(action==="magic")state={...state,magicPower:state.magicPower-(Number(combat.magic_cost)||20)};
  used.push(action);log(won?"win":"loss",used);
- if(won)const rewards=Array.isArray(config.reward_rupees)?config.reward_rupees:[Number(config.reward_rupees)||20];const reward=Number(rewards[Math.min(Math.max(0,Number(encounter.difficulty||1)-1),rewards.length-1)])||20;
- return {...state,rupees:(state.rupees||0)+reward,pendingEncounter:null,encounterHistory:history};
+ if(won){
+  const rewards=Array.isArray(config.reward_rupees)?config.reward_rupees:[Number(config.reward_rupees)||20];
+  const reward=Number(rewards[Math.min(Math.max(0,Number(encounter.difficulty||1)-1),rewards.length-1)])||20;
+  return {...state,rupees:(state.rupees||0)+reward,pendingEncounter:null,encounterHistory:history};
+ }
  return {...state,location:"Link's House",world:"light",isFreeRoam:true,pendingEncounter:null,travelRoute:null,recovery:{destination:encounter.destination,progress:0},lostDays:(state.lostDays||0)+1,encounterHistory:history};
 }
 export {DARK_LOCATIONS};
