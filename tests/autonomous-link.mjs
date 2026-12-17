@@ -8,6 +8,11 @@ import { chromium } from 'playwright';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const port=Number(process.env.PORT||4176);
 const maxActions=Math.max(20,Math.min(5000,Number(process.env.LINK_MAX_ACTIONS)||1200));
+// QA-only accelerated calendar: every runner decision advances one synthetic day.
+// Short UI settle windows let the isolated campaign run in minutes without
+// changing production daily limits, rewards, or real player data.
+const settleMs=Math.max(0,Math.min(250,Number(process.env.LINK_SETTLE_MS??100)));
+const settle=page=>page.waitForTimeout(settleMs);
 const out=path.resolve(process.env.LINK_ARTIFACT_DIR||'artifacts/autonomous-link');
 fs.mkdirSync(path.join(out,'screenshots'),{recursive:true});
 const runId='link-'+new Date().toISOString().replace(/[:.]/g,'-');
@@ -118,7 +123,7 @@ async function click(page,locator,kind){
    if(rewardOwnsHit){
     const dismissed=await click(page,rewardClose,'dismiss-day-reward-after-virtual-day');
     if(!dismissed)return false;
-    await page.waitForTimeout(140);
+    await settle(page);
     return true;
    }
   }
@@ -173,7 +178,7 @@ async function click(page,locator,kind){
   write('action-attempt',{kind,target:info,tapPoint:tap.point,tapRect:tap.rect,hitTarget:tap.hitTarget,centerHitBeforeClick:tap.centerHit});
   await el.tap({timeout:5000});
   write('action',{kind,target:info,tapPoint:tap.point,centerHitBeforeClick:tap.centerHit,result:'tapped'});
-  await page.waitForTimeout(250);
+  await settle(page);
   const post=await inspect(page,'after-'+kind);
   const screenshot=await snap(page,'after-'+kind);
   write('action-result',{kind,screenshot,chapter:post.chapter,sceneIndex:post.sceneIndex,sceneTitle:post.sceneTitle,activeTab:post.activeTab,activeSideQuest:post.activeSideQuest,dialogs:post.dialogs});
@@ -224,7 +229,7 @@ async function syncQaSteps(page){
  try{
   await page.evaluate(()=>window.__linkQaSyncSteps());
   write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});
-  await page.waitForTimeout(300);
+  await settle(page);
  }catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});return false;}
  // Step sync can create the real boss intro above the reward notice.
  const bossPopup=page.locator('#bossEncounterPopup[open]');
@@ -360,7 +365,7 @@ async function chooseNextAction(page){
  // A daily reward can be enqueued asynchronously by the production step allocator
  // after the sync hook resolves. Drain that real UI queue before tapping the story;
  // otherwise the native reward dialog intercepts the scene image and every tab.
- await page.waitForTimeout(700);
+ await settle(page);
  if(!await closeNonGameplayOverlays(page))return false;
  const image=page.locator('#storySceneImage');
  if(await image.isVisible().catch(()=>false))return click(page,image,'story-scene-image');
@@ -403,7 +408,7 @@ try{
  assert.equal(qaDateState.offset,0,'QA date offset starts at zero.');
  assert.equal(qaDateState.hasAdvanceHook,true,'Synthetic day-advance hook must be available.');
  syntheticByDate.clear();syntheticAuditByDate.clear();
- write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:syntheticByDate.size,dailySyntheticSteps:'adaptive goal + 2,000',virtualDays:60,viewport:{width:390,height:844},dateOverride:'zeldaLocalDate-only; browser timers and pointer events remain real'});
+ write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:syntheticByDate.size,dailySyntheticSteps:'adaptive goal + 2,000',virtualDays:60,viewport:{width:390,height:844},dateOverride:'zeldaLocalDate-only; browser timers and pointer events remain real',acceleratedQa:true,settleMs});
  await inspect(page,'initial');
  for(let i=0;i<maxActions;i++){
   if(i>0){
@@ -413,7 +418,7 @@ try{
    // virtual date changes. Let that transition settle before tapping story UI;
    // otherwise a reward dialog can appear after the generic overlay check and
    // steal the next story/scene tap.
-   await page.waitForTimeout(600);
+   await settle(page);
    const bossAfterDay=page.locator('#bossEncounterPopup[open]');
    if(!await bossAfterDay.isVisible().catch(()=>false)){
     const rewardAfterDay=page.locator('#dailyRewardDialog[open]');
@@ -427,7 +432,7 @@ try{
       while(drained<25){
        const visible=await page.locator('#dailyRewardDialog[open]').isVisible().catch(()=>false);
        if(!visible){
-        await page.waitForTimeout(180);
+        await settle(page);
         if(!await page.locator('#dailyRewardDialog[open]').isVisible().catch(()=>false))break;
         continue;
        }
@@ -436,7 +441,7 @@ try{
        const dismissed=await click(page,close,'dismiss-day-reward-after-virtual-day');
        if(!dismissed){reason='daily-reward-blocked-after-virtual-day';await snap(page,'daily-reward-blocked');break;}
        drained++;
-       await page.waitForTimeout(120);
+       await settle(page);
       }
       if(reason)break;
       if(await page.locator('#dailyRewardDialog[open]').isVisible().catch(()=>false)){
@@ -517,7 +522,7 @@ try{
  const responsiveLayout=[];
  for(const viewport of [{width:360,height:800},{width:390,height:844},{width:768,height:1024},{width:1280,height:800}]){
   await page.setViewportSize(viewport);
-  await page.waitForTimeout(100);
+  await settle(page);
   const report=await inspect(page,'responsive-'+viewport.width+'x'+viewport.height);
   const screenshot=await snap(page,'responsive-'+viewport.width+'x'+viewport.height);
   responsiveLayout.push({viewport,horizontalOverflow:report.layout?.horizontalOverflow||false,offViewportControlCount:report.layout?.offViewportControls?.length||0,interceptedCenterCount:report.layout?.interceptedCenters?.length||0,screenshot});
