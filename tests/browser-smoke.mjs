@@ -88,6 +88,23 @@ async function verifyDailyRewardModalStartup(browser){
    'an open reward modal must have a real hit-testable box, never an invisible top-layer backdrop');
   if(initial.open)await page.locator('#dailyRewardCloseBtn').click();
   await guide.click();
+  // Capture the exact blocker before waiting so a regression reports whether
+  // the guide, welcome overlay, app shell, queue, or native dialog is at fault.
+  const rewardLifecycle=await page.evaluate(()=>{
+   const d=document.getElementById('dailyRewardDialog'),r=d?.getBoundingClientRect();
+   const shell=document.querySelector('.app-shell'),sr=shell?.getBoundingClientRect();
+   return{
+    queued:localStorage.getItem('zeldaTravelerRewardNoticesV1'),
+    guideOverlays:[...document.querySelectorAll('.zt-first-visit-overlay')].map(e=>({hidden:e.hidden,display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,rect:(()=>{const x=e.getBoundingClientRect();return{x:x.x,y:x.y,width:x.width,height:x.height};})()})),
+    welcome:{hidden:document.getElementById('welcomeOverlay')?.hidden,display:document.getElementById('welcomeOverlay')?getComputedStyle(document.getElementById('welcomeOverlay')).display:null},
+    loading:document.body.classList.contains('zt-loading'),
+    shell:{exists:!!shell,visibility:shell?getComputedStyle(shell).visibility:null,rect:sr?{width:sr.width,height:sr.height}:null},
+    dialog:{open:!!d?.open,rect:r?{width:r.width,height:r.height}:null},
+    dailyBonusReady:!!window.ZeldaDailyBonus,
+    stylePreviewReady:!!window.ZeldaStylePreview
+   };
+  });
+  console.log('Daily reward lifecycle after guide dismissal:',JSON.stringify(rewardLifecycle));
   if(!initial.open)await page.waitForFunction(()=>{
    const d=document.getElementById('dailyRewardDialog'),r=d?.getBoundingClientRect();
    return !!d?.open&&!!r&&r.width>0&&r.height>0;
