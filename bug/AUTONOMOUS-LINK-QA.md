@@ -185,3 +185,11 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - **Boss CTA root cause narrowed:** the autonomous runner sees `#bossFightBtn` as a narrow vertical 46×637 px target after the popup closes and the Missions guide is dismissed. Fix: explicitly lay out the boss action row as a wrapping flex row and constrain each CTA to a normal horizontal, auto-height touch target. This does not bypass any boss prerequisites or battle logic.
 - Added a regression assertion for both structural/layout fixes. The active production Link account was checked read-only: it is active and has recent player-session requests returning HTTP 200, but there are currently no daily-step rows or paired Activity-device record in Supabase. No real player state or steps were modified. The CI runner remains isolated from that account.
 - Next: run CI. Require the startup reward dialog to have a non-zero box and remain open; require the autonomous runner to hit the boss CTA and enter the actual battle panel. Do not merge until the full suite and campaign checks pass.
+
+
+## Regression-test harness correction — 2026-12-17
+
+- The first CI attempt after the modal/boss CSS fixes failed in the newly added static regression test, not in application syntax: the test file is CommonJS and the appended test initially used `import.meta.url` / dynamic module loading. Replaced that with the existing `read()` helper and corrected the CSS assertion to match declaration order.
+- Runs [50026667884](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50026667884) and [50026685347](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50026685347) were started before this harness correction; their failures are not accepted as verification of the final code.
+- Harness correction commits: `019ba71a699a855a4cb04ab99f98419dac8c37bf` and `a37f0c6be47e566f6fdb4ff32f9273592cc03d20`.
+- A fresh CI run on the latest head is required. Do not infer the modal or boss fixes pass until the browser and autonomous tests complete.
