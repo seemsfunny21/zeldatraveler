@@ -1,0 +1,82 @@
+# Autonomous Link QA Player
+
+**Status:** SPECIFICATION RECORDED — implementation and end-to-end verification pending  
+**Recorded:** 2026-12-17  
+**Base reviewed:** `main` at `017c63c49dccad169a7181909a5ce7fde3c0d055`
+
+## Purpose
+
+Create a dedicated autonomous QA player named **Link** that exercises the Zelda Traveler application through its real browser UI. The purpose is to verify campaign progression, optional side quests, daily bonuses, overlays/dialogs, touch targets, responsive layout and persistence, while producing a replayable diagnostic log.
+
+This is a test harness, not a production gameplay bot and not a replacement for the user's real account.
+
+## Non-negotiable isolation and safety
+
+- Use a dedicated synthetic QA player/cloud fixture (for example, `link-autonomous-qa`) with an isolated browser context and isolated mocked/test backend.
+- Never sign in as, mutate, or upload synthetic progress to the user's real player account or the production Supabase project.
+- Never write synthetic steps into real Health Connect, Activity APK history, Strava, or a real player's step ledger.
+- Do not reset, clear, overwrite, or migrate the user's cookies, localStorage, tokens, cloud snapshot, steps, history, or game progress.
+- Do not bypass production chapter, item, story-choice, battle, side-quest, daily, or 30-day/360,000-step gates in the UI test. The harness may advance a virtual test clock and provide synthetic step rows only inside its isolated QA fixture.
+- Use the actual UI controls for navigation, choices, side-quest start/completion, map travel, shop interactions, dialog confirmation and battle actions. Do not mark gameplay as passed by directly assigning production state variables.
+- Keep production gameplay rules and reward amounts unchanged. The requested daily extra-step target is the existing 2,000-step ceiling above the configured daily goal; preserve the game's own milestone/reward logic.
+
+## Autonomous player behavior
+
+1. Read the visible UI and current accessible game state to determine the next legal action.
+2. Select every available optional side quest in turn, respecting its actual chapter, location, item and single-active-quest requirements. Complete it through the UI before selecting another.
+3. For each virtual test day, feed the QA fixture the maximum supported daily step total: the configured daily goal plus the existing 2,000 extra steps. Verify all existing extra-step milestones and rewards exactly once.
+4. Advance story choices through their visible buttons and confirmation dialogs. Record the chosen option and the resulting scene.
+5. Handle map travel, encounters, battles, recovery, inventory and shop flows using visible controls. If a control is disabled or absent, log the blocker instead of forcing the state.
+6. Continue until campaign completion or a reproducible blocker/iteration safety limit is reached. Resume after reload from the isolated QA snapshot.
+
+## Required diagnostics
+
+Write a timestamped JSONL event log and a concise run summary. Each event should include, where available:
+
+- run ID, virtual date, action sequence number and elapsed time;
+- current chapter, scene ID/title, tab, map world/location, active side quest and visible step/goal values;
+- action type, semantic locator, accessible name, DOM tag/id/classes, target bounding box and viewport dimensions;
+- pointer coordinates and whether the target received the click;
+- before/after URL, tab, dialog/overlay state and visible scene fingerprint;
+- all open dialogs, visible overlays, their bounding boxes, z-index, visibility and hit-test result at the intended tap point;
+- console errors, uncaught page errors, failed requests, relevant API action/status and timeout details;
+- screenshot path on every error, timeout, unexpected navigation, blocked action and periodic checkpoints;
+- state checkpoint hash and whether the expected story/quest/day progression occurred.
+
+Capture DOM geometry and hit testing before and after each interaction. This is required to identify invisible modal backdrops, off-screen buttons, overlapping layers, wrong coordinates and controls that receive no pointer event.
+
+Logs must contain no passwords, bearer tokens, session cookies, authorization headers, raw secrets or unnecessary personal data. Use the synthetic QA identity only. Preserve the log and screenshots as a downloadable CI artifact with bounded retention.
+
+## Acceptance criteria
+
+- The run uses an isolated synthetic QA identity and cannot write to the real player's account.
+- Link reaches the campaign ending through the actual UI, with all applicable chapter/day/step gates honored by the test fixture rather than bypassed.
+- Every available side quest is discovered, selected and completed or recorded with a precise unmet prerequisite/blocker.
+- Each virtual day reaches the configured goal plus 2,000 extra steps in the fixture; daily rewards are idempotent on repeated sync/reload.
+- Every UI action is logged with target geometry and result.
+- Hidden/open dialogs, overlays, off-screen elements, pointer interception, layout overflow, console errors and failed network requests are reported.
+- Reload/resume and cloud restore are exercised without touching production data.
+- The run ends with a machine-readable PASS/FAIL summary and an artifact containing logs/screenshots.
+- CI tests pass before merge; a separate Android WebView/device run remains necessary for device-specific touch behavior.
+
+## Existing implementation findings
+
+- `tests/playthrough-ui.mjs` already drives a browser UI but simulates progress by directly assigning internal state, including `storySceneSteps`, `campaignStartDate`, and walking dates. It is useful regression coverage, but it does not satisfy this autonomous-player requirement.
+- `tests/browser-smoke.mjs` has a mocked cloud player and side-quest lifecycle coverage. It is a useful starting point for the isolated fixture.
+- `js/features/daily-bonus.js` already caps displayed extra-step progress at 2,000 and processes 1,000/1,500/2,000 milestones. The harness must use this existing behavior, not invent new rewards.
+- `js/inventory/quests-inventory.js` enforces side-quest chapter/location/prerequisite checks and only one active side quest at a time. The agent must respect these constraints.
+- `js/core/story-engine.js` requires story choices to be committed through the confirmation dialog; the harness must click and confirm through the UI.
+
+## Implementation status
+
+- [x] Requirement and safety specification recorded.
+- [ ] Dedicated autonomous Playwright runner.
+- [ ] UI-driven side-quest discovery and completion loop.
+- [ ] Virtual-day maximum-step fixture and daily bonus assertions.
+- [ ] Story/battle/travel UI progression and reload recovery.
+- [ ] Per-action JSONL diagnostics, geometry/hit-test capture and screenshots.
+- [ ] CI artifact upload and bounded retention.
+- [ ] Full campaign run and review of all findings.
+- [ ] Separate Android WebView/device verification.
+
+Do not mark this task complete based on unit tests or the existing simulated playthrough. Completion requires the acceptance criteria above and a real browser run with retained evidence.
