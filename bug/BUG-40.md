@@ -72,3 +72,8 @@ Workflow run `49902840246` on base commit `405a58473c05ec086b40905c5cbc8048178ee
 - No production map coordinates were guessed.
 - No full-campaign tests were started.
 - Changes on this branch are not live until reviewed, merged and deployed.
+
+
+## Follow-up — BUG-41 resolution
+
+The Dark World Death Mountain/Turtle Rock map node now resolves through `destination_name: "Turtle Rock"`, and its shop is bound to the configured Turtle Rock travel destination. This closes the Turtle Rock-specific destination mismatch from BUG-40. Other unpinned locations and the pending route-coordinate audit remain open; no coordinates were guessed.
