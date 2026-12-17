@@ -6990,3 +6990,45 @@ body.zt-loading .zt-boot-screen{display:block!important}
     -webkit-overflow-scrolling:touch;
   }
 }
+
+
+/* Global reward dialog must not inherit the hidden Map tab's display:none
+   state. daily-bonus.js reparents it to body; give the native modal a
+   measurable, centered box on both desktop and Android WebView. */
+#dailyRewardDialog.real-map-reward-dialog[open]{
+  display:grid!important;
+  position:fixed!important;
+  inset:0!important;
+  margin:auto!important;
+  box-sizing:border-box!important;
+  width:min(92vw,380px)!important;
+  min-width:0!important;
+  min-height:140px!important;
+  height:max-content!important;
+  max-width:92vw!important;
+  max-height:80dvh!important;
+  gap:12px!important;
+  overflow:auto!important;
+  z-index:2147483000;
+}
+#dailyRewardDialog.real-map-reward-dialog[open] p{min-width:0;overflow-wrap:anywhere}
+#bossPanel .boss-action-row{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:flex-start!important;
+  gap:8px!important;
+  width:100%;
+}
+#bossPanel .boss-action-btn{
+  flex:1 1 140px!important;
+  align-self:flex-start!important;
+  box-sizing:border-box!important;
+  width:auto!important;
+  min-width:0!important;
+  min-height:44px!important;
+  height:auto!important;
+  max-height:none!important;
+  writing-mode:horizontal-tb!important;
+  transform:none;
+  white-space:normal!important;
+}
