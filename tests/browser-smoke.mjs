@@ -74,8 +74,8 @@ async function verifyDailyRewardModalStartup(browser){
   await page.locator('#ztBootScreen').waitFor({state:'hidden',timeout:30000});
   const welcome=page.locator('#welcomeOverlay');
   if(await welcome.isVisible().catch(()=>false)){
-   await page.keyboard.press('Escape');
-   await page.waitForFunction(()=>document.getElementById('welcomeOverlay')?.hidden===true,{timeout:5000});
+   await page.locator('#welcomeContinueBtn').click();
+   await welcome.waitFor({state:'hidden',timeout:5000});
   }
   const guide=page.locator('.zt-first-visit-close').first();
   await guide.waitFor({state:'visible',timeout:5000});
