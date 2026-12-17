@@ -549,3 +549,37 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - **Regression contract:** `93d40ae` asserts the disabled-boss approach sync runs before the Missions-to-Chronicle navigation branch.
 - **Verification:** This follow-up fix is committed but awaits a fresh CI artifact. The autonomous player has not completed Chapter 2 or the campaign; no playable-ready claim is made.
 - **Safety:** QA identity only. No real player account, production cloud data, Health Connect data, Activity APK history or physical device was changed.
+
+
+## 2026-12-17 — Full combat-script audit and boss-loop root cause
+
+### Confirmed autonomous Link blocker (artifact 50101872820)
+- The runner successfully clicked the real boss control. The game recorded `defeatedBosses: ["ball_chain_trooper"]`, the boss message reported victory, and the visible button became disabled with label `ΟΛΟΚΛΗΡΩΘΗΚΕ`.
+- The QA runner's later `#bossFightBtn:disabled` branch treated every disabled boss button as "waiting for approach steps". It kept calling step sync instead of returning to the Chronicle and advancing the completed story scene. The artifact records 10 consecutive no-progress actions with that exact completed label.
+- **Root cause confirmed:** QA runner state classification, not a failed boss attack roll or a production story-step allocation error.
+- **Fix:** `72e23ee` checks both the disabled button label and `bossMessage`; it syncs only while the message explicitly says approach steps remain. A completed boss is no longer treated as an approach gate.
+- **Regression:** `1796f7b` asserts that `ΟΛΟΚΛΗΡΩΘΗΚΕ` is excluded from the approach-step sync branch.
+
+### Boss battle UI lifecycle
+- The boss encounter uses `js/core/story-engine.js`: the popup CTA navigates to Missions; the actual `bossFightBtn` handler revalidates the live chapter, scene, boss ID, prior defeat and recovery state before resolving the roll.
+- **Hardening fix:** `e5bf2eb` adds `closeBossEncounterPopup()`, called when no undefeated boss remains and immediately after all live fight preconditions pass. It also resets the popup touch guard, preventing a stale pre-fight dialog from surviving a completed encounter.
+- **Regression:** `ec80638` checks the stale-dialog close path and that the close happens only after the fight preconditions pass.
+
+### Travel encounter / item-selection audit
+- Audited `js/world/world-travel.js` from selection, restore/render, validation and resource deduction through win/loss, retreat, history, persistence and continue.
+- **Confirmed validator gaps:** a restored `boomerang` selection could be accepted without Link owning a Boomerang; a restored Fairy selection could be accepted at full hearts. In addition, stale selected items could remain in saved state while their disabled controls were hidden, causing the later attack to fail validation without a usable control to deselect them.
+- **Fix:** `7423dd3` validates Boomerang ownership and requires missing hearts for Fairy use. The render path removes unavailable restored selections, persists the corrected selection set, and displays a status message.
+- **Probability display parity:** the encounter preview previously omitted the active game-mode `battleWinPenalty`, while the actual resolution subtracted it. `98f86a0` applies the same penalty to the preview (Golden Bee remains a guaranteed win, as in resolution).
+- **Regression coverage:** `2298729` covers ownership/health validation; `34d1b17` checks preview/resolution probability parity.
+
+### Combat surfaces covered
+- Boss probability calculation and live fight guards in `js/core/story-engine.js`.
+- Boss encounter catalog and mandatory item gates in `data/runtime/battle_system_v1.json`.
+- Travel encounter selection, item validation, probability, resource consumption, outcome, retreat, persistence and cloud-restore handling in `js/world/world-travel.js`.
+- Inventory canonical IDs and boss item aliases in `js/inventory/quests-inventory.js`.
+- Existing battle regression suites: `tests/battle-resource-validation.test.js`, `tests/battle-persistence.browser.mjs`, `tests/pending-battle-persistence.test.js`, and the boss contracts in `tests/gameplay-contracts.test.js`.
+
+### Verification status
+- The fixes and regression tests are committed to the isolated PR branch. Fresh CI is required to verify the combined state and then rerun the autonomous campaign.
+- No production account, real Link state, Health Connect data, Activity APK history or physical Android device was changed or used.
+- Do not mark combat or the game playable until CI shows the Link passing multiple boss encounters, including a retry path, and the campaign/side-quest acceptance checks complete.
