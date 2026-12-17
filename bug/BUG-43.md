@@ -33,5 +33,13 @@ Do not bypass route step requirements, invent activity rows in production, clear
 
 ## Status
 
-**CLOSED AS NON-REPRODUCIBLE CI FLAKE — DIAGNOSTICS RETAINED.**  
-Reopen only if the route fails again; the diagnostic output will then capture the missing runtime evidence.
+**REOPENED — INTERMITTENT FAILURE REPRODUCED; TEST READINESS RACE UNDER INVESTIGATION.**
+
+
+## Reopened follow-up — 17/12/2026
+
+- **New evidence:** main validation [49998058178](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998058178) again failed the Light World route arrival assertion. The route was briefly observed as completed by the polling callback, but the immediately following persisted/runtime snapshot had reverted to the original route with zero progress.
+- **Important distinction:** this run does not yet prove that production route math is wrong. The browser test injected synthetic rows after checking app readiness and player ID, but it did not wait for the account's authoritative cloud restore flag. A late cloud restore could overwrite the test route after the polling callback sees the temporary local completion.
+- **Targeted correction on branch `fix/wait-for-cloud-ready-in-browser-smoke`:** expose a read-only `ZeldaAccountSyncState.isCloudStateReady()` readiness hook and make the browser smoke wait for cloud restore before mutating test state or injecting synthetic Activity rows, including after reload.
+- **No gameplay requirements or route calculations changed.** The test still uses synthetic rows only inside isolated Playwright context and still requires the full 2,000-step route.
+- **Status:** awaiting fresh PR CI. If the route still reverts after cloud readiness is confirmed, investigate the production cloud-save conflict path as a separate confirmed cause.
