@@ -616,3 +616,17 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - **Current status:** boss attack resolution itself worked in this run. The remaining blocker is chapter-completion / choice / next-chapter gate state after the boss victory, not the attack roll.
 - **Diagnostics added:** commit `b614f2c` extends the autonomous decision snapshot with the current scene's choice IDs/value, boss IDs/defeat status, final-scene state, computed chapter completion, completed chapter set, prior-chapter completion flags, next-chapter unlock result, and chapter gate visibility. This will identify which exact condition keeps the gate hidden.
 - **Do not bypass:** do not force `completedChapters`, synthesize a story choice, or directly set the next chapter. Resolve the real completion condition and add a regression before claiming the chapter transition is fixed.
+
+
+## Action-by-action trace and Chapter 6 → 7 blocker — 2026-12-17
+
+- Reviewed artifact from CI run `50105581877`, run ID `link-2026-12-17T16-50-02-726Z`. The run completed 30 synthetic days, defeated Agahnim, recorded story choice `1`, and correctly computed Chapter 6 as complete. No page errors or console errors occurred.
+- The next chapter was not unlocked because Chapter 7 declares `unlock_events: ["old_man_route_completed"]`. The event was not satisfied. This is a real progression prerequisite, not a boss attack failure and not evidence that the chapter gate button itself is broken.
+- The actual next gameplay requirement is to complete the Old Man route at Death Mountain (the `story_sidequest_4_1_2` / `quest_old_man_route` completion evidence) and obtain the Magic Mirror through the real side-quest flow. The chapter gate must remain locked until that event is legitimately recorded. Do not fabricate the event or directly unlock Chapter 7.
+- The earlier diagnostic reported `completedChapter=true` and `chapterComplete=true` but only `nextChapterUnlocked=false`; it did not yet expose the exact missing unlock event. This omission is fixed in the QA diagnostics below.
+- Commit `30e755e34759b109ceb9088e22d94b1d9040d9c6` adds per-action before/after story-state capture, ordered visible next-action candidates, the expected next enabled action, and Chapter N+1 unlock-event status (each required event with its satisfied flag). Every successful UI tap now records the resulting next-action plan and gate diagnostics alongside its screenshot.
+- The action history remains JSONL and isolated to `autonomousQA=1`; it records UI target, tap point/hit target, state before, state after, expected next action, candidate controls, chapter/scene, side quest, and unlock prerequisites. It does not record secrets or use the real player.
+- The latest artifact's responsive audit also showed the two story choice controls below the mobile viewport. They are disabled because the choice is already committed; they are not the cause of the missing chapter gate.
+- [ ] Re-run CI with the enhanced trace and verify Link discovers/resumes the Old Man side quest through the UI.
+- [ ] Continue the full campaign only after this prerequisite is satisfied legitimately; inspect each subsequent chapter's missing unlock events the same way.
+- [ ] Android WebView/device verification remains separate and pending.
