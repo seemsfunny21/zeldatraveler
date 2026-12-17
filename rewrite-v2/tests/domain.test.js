@@ -6,7 +6,8 @@ import {createInitialState,validateState} from "../src/domain/state.js";
 import {bossSuccessChance,resolveBossBattle,requiredBossItems} from "../src/domain/combat.js";
 import {grantStoryRewards,completeStoryChapter} from "../src/domain/story-rewards.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "../src/domain/sidequests.js";
-import {canPurchase,purchaseWare} from "../src/domain/shop.js";
+import {canPurchase,purchaseWare,useBottledPotion} from "../src/domain/shop.js";
+import {isDestinationUnlocked,startTravelRoute,addTravelSteps,resolveTravelEncounter} from "../src/domain/travel.js";
 const story=JSON.parse(readFileSync(new URL("../data/story-sections.json",import.meta.url)));
 const metadata=JSON.parse(readFileSync(new URL("../data/story-metadata.json",import.meta.url)));
 const followups=JSON.parse(readFileSync(new URL("../data/choice-followups.json",import.meta.url)));
@@ -14,6 +15,7 @@ const quest=JSON.parse(readFileSync(new URL("../../data/runtime/quest_index_v2.j
 const map=JSON.parse(readFileSync(new URL("../../data/runtime/world_map_nodes_v1.json",import.meta.url)));
 const shops=JSON.parse(readFileSync(new URL("../../data/runtime/shop_catalog_v1.json",import.meta.url)));
 const battle=JSON.parse(readFileSync(new URL("../../data/runtime/battle_system_v1.json",import.meta.url)));
+const travel=JSON.parse(readFileSync(new URL("../../data/runtime/travel_encounters_v1.json",import.meta.url)));
 const items=JSON.parse(readFileSync(new URL("../../images/items/manifest.json",import.meta.url)));
 
 test("canonical story catalog contains all 14 chapters and 71 illustrated sections",()=>{
@@ -142,4 +144,43 @@ test("every canonical chapter requirement has a source reward, story event, side
 test("chapter completion refuses to skip missing mandatory story events",()=>{
  const state={...createInitialState(),completedChapters:[],completedStoryEvents:[]};
  assert.throws(()=>completeStoryChapter(state,{chapter:4,required_events:["old_man_route_completed"],completion_events:[]}),/old_man_route_completed/);
+});
+
+test("world travel enforces unlocks, 2,000-step routes and route completion",()=>{
+ const state=createInitialState();
+ assert.equal(isDestinationUnlocked(state,travel,"Kakariko Village",1),true);
+ assert.equal(isDestinationUnlocked(state,travel,"Eastern Hyrule",1),false);
+ assert.equal(isDestinationUnlocked(state,travel,"Dark World",6),false);
+ const route=startTravelRoute(state,travel,"Kakariko Village",1);
+ assert.equal(route.travelRoute.required,2000);
+ const half=addTravelSteps(route,1000,travel,{roll:0.99});
+ assert.equal(half.location,"Link's House");assert.equal(half.travelRoute.progress,1000);
+ const done=addTravelSteps(half,1000,travel,{roll:0.99});
+ assert.equal(done.location,"Kakariko Village");assert.equal(done.travelRoute,null);assert.equal(done.isFreeRoam,true);
+});
+test("travel encounter can be won, rewarded, or lost with a 100-step return route",()=>{
+ const base={...createInitialState(),location:"Link's House"};
+ const route=startTravelRoute(base,travel,"Kakariko Village",1);
+ const arrival=addTravelSteps(route,2000,travel,{roll:0,enemyIndex:0});
+ assert.ok(arrival.pendingEncounter);
+ const won=resolveTravelEncounter(arrival,"fight",travel,{roll:0});
+ assert.equal(won.pendingEncounter,null);assert.equal(won.rupees,1);
+ const lost=resolveTravelEncounter(arrival,"fight",travel,{roll:0.99});
+ assert.equal(lost.location,"Link's House");assert.equal(lost.lostDays,1);assert.equal(lost.recovery.destination,"Kakariko Village");
+ const returnRoute=startTravelRoute(lost,travel,"Kakariko Village",1);
+ assert.equal(returnRoute.travelRoute.required,100);
+ const returned=addTravelSteps(returnRoute,100,travel,{roll:0});
+ assert.equal(returned.location,"Kakariko Village");assert.equal(returned.recovery,null);assert.equal(returned.pendingEncounter,null);
+});
+test("travel combat consumes only the selected consumable and fairy heals",()=>{
+ const base={...createInitialState(),pendingEncounter:{id:"moblin",name:"Moblin",difficulty:2,origin:"Link's House",destination:"Kakariko Village"},bombCount:1,fairies:1,hearts:1};
+ const healed=resolveTravelEncounter(base,"fairy",travel);
+ assert.equal(healed.hearts,healed.maxHearts);assert.equal(healed.fairies,0);assert.ok(healed.pendingEncounter);
+ const won=resolveTravelEncounter(healed,"bomb",travel,{roll:0});
+ assert.equal(won.bombCount,0);assert.equal(won.pendingEncounter,null);
+});
+test("bottled potions restore resources and are consumed",()=>{
+ const state={...createInitialState(),hearts:1,magicPower:10,bottledGoods:[{name:"Blue Potion",potion:"blue"}]};
+ const next=useBottledPotion(state,0);
+ assert.equal(next.hearts,next.maxHearts);assert.equal(next.magicPower,next.maxMagic);assert.equal(next.bottledGoods.length,0);
 });
