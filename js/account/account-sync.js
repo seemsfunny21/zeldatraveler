@@ -141,6 +141,9 @@
   // Distinguish an authenticated player whose cloud restore failed from a
   // genuinely signed-out player. The cloud gate must not erase the account UI.
   let zeldaPlayerValidatedThisLoad=false;
+  // Activity rows may be fetched in parallel with account startup. Never
+  // allocate them until the player's authoritative cloud state has restored.
+  let zeldaCloudStateReady=false;
   let zeldaAuthGateMessage="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.";
   let zeldaAuthGateIntroReleased=false;
   function presentZeldaAuthGate(){
@@ -242,12 +245,34 @@
     localStorage.setItem(zeldaAppliedKey("deathLostDays"),JSON.stringify(zeldaDeathLostDays));
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
   }
+  // Link's benchmark account follows the preselected main route automatically.
+  // Existing player choices (including a pending optional detour) are preserved.
+  const LINK_AUTO_PROGRESS_PLAYER_ID="3aaf79d3-8097-48a9-9a6b-0785855ca696";
+  function selectLinkDefaultStoryRoute(scene){
+    if(activeZeldaPlayerId!==LINK_AUTO_PROGRESS_PLAYER_ID||!scene||scene.chapter_end||scene.final_scene)return false;
+    if(String(storyChoiceSelections[scene.id]||""))return false;
+    const choices=Array.isArray(scene.choices)?scene.choices:[];
+    const choice=choices.find(item=>item&&item.requires_side_quest!==true)||null;
+    if(!choice)return false;
+    const choiceId=String(choice.id||"").trim();
+    if(!choiceId)return false;
+    storyChoiceSelections[scene.id]=choiceId;
+    const eventId=String(choice.event_id||("story_choice_"+scene.id+"_"+choiceId)).trim();
+    if(eventId&&eventId.length<=180)completedStoryEvents.add(eventId);
+    localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+    queueGameStateSave();
+    return true;
+  }
   function applyPendingZeldaActivitySteps(){
     if(zeldaApplyingPendingActivitySteps||!QUESTS.length||!STORY_SCENES.length)return;
     zeldaApplyingPendingActivitySteps=true;
     try{
       if(!campaignStartDate){campaignStartDate=zeldaLocalDate();localStorage.setItem("zeldaTravelerCampaignStartDate",campaignStartDate);}
       const today=zeldaLocalDate();
+      const activeQuest=QUESTS[activeQuestIndex];
+      const activeScene=activeQuest?STORY_SCENES.filter(scene=>scene.chapter===activeQuest.chapter)[storySceneIndex]:null;
+      if(activeScene)selectLinkDefaultStoryRoute(activeScene);
       const rows=[...(latestZeldaActivityRows||[])]
         .filter(row=>row&&/^\d{4}-\d{2}-\d{2}$/.test(String(row.activity_date))&&row.activity_date>=campaignStartDate&&row.activity_date<=today)
         .sort((a,b)=>String(a.activity_date).localeCompare(String(b.activity_date)));
@@ -467,6 +492,7 @@
       // The login/register response itself issued a valid player session.
       // Keep that authenticated identity visible even if cloud-state restore fails.
       zeldaPlayerValidatedThisLoad=true;
+      zeldaCloudStateReady=false;
       document.getElementById("zeldaPlayerPin").value="";
       // Set the authenticated player ID before cloud initialization; the
       // save layer deliberately refuses to run while the account is legacy.
@@ -476,7 +502,9 @@
       // failure into a false signed-out state.
       try{
         await initializeZeldaCloudState(true);
+        zeldaCloudStateReady=true;
       }catch(cloudError){
+        zeldaCloudStateReady=false;
         status.dataset.error="1";
         status.textContent="Ο λογαριασμός συνδέθηκε, αλλά δεν φορτώθηκε ακόμη η πρόοδος cloud. Η σύνδεση διατηρήθηκε· δοκίμασε ξανά σε λίγο.";
         console.warn("Zelda cloud initialization after login:",cloudError);
@@ -506,6 +534,7 @@
     zeldaLoginButton.addEventListener("click",()=>window.openZeldaLoginDialog?.());
   }
   async function initializeZeldaPlayer(){
+    zeldaCloudStateReady=false;
     showZeldaAuthGate("Έλεγχος λογαριασμού Zelda...");
     await zeldaNativeDeviceTokenReady;
     const token=getZeldaPlayerToken();
@@ -531,10 +560,15 @@
       window.hideZeldaAuthGate?.();
       // Authenticated players start directly in the Chronicle after the intro.
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
+      zeldaCloudStateReady=true;
+      // The first Activity fetch may have raced the cloud restore; fetch again
+      // now that this account's authoritative state is ready.
+      await syncZeldaActivitySteps();
       return true;
     }catch(error){
       if(error.status===401){
         clearZeldaPlayerToken();
+        zeldaCloudStateReady=false;
         renderZeldaAccount(null);
         showZeldaAuthGate("Η σύνδεσή σου έληξε. Συνδέσου ξανά για να συνεχίσεις την αποθηκευμένη πρόοδό σου.");
       }else{
@@ -574,6 +608,7 @@
       }
       localStorage.removeItem("zeldaTravelerGuestProgressV1");
       localStorage.removeItem("zeldaTravelerGuestProgressV1CorruptBackupV1");
+      zeldaCloudStateReady=false;
       clearZeldaPlayerToken();
       zeldaCloudVersion=0;
       renderZeldaAccount(null);
@@ -599,8 +634,9 @@
     catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση Activity APK";button.disabled=false;},2500);}
   });
 
+  let zeldaActivitySyncQueued=false;
   async function syncZeldaActivitySteps(){
-    if(zeldaActivitySyncBusy) return;
+    if(zeldaActivitySyncBusy){zeldaActivitySyncQueued=true;return;}
     const playerToken=getZeldaPlayerToken();
     if(!playerToken)return;
     zeldaActivitySyncBusy=true;
@@ -609,12 +645,16 @@
       const today=zeldaLocalDate();
       const activityRows=data.days||[];
       latestZeldaActivityRows=activityRows;
+      // The Activity poll is the authoritative input for both the daily goals
+      // and the story ledger. Apply it only after this player's cloud snapshot
+      // has been restored; this is idempotent by per-date applied ledgers.
+      if(zeldaCloudStateReady&&zeldaPlayerValidatedThisLoad&&activeZeldaPlayerId!=="legacy"){
+        applyPendingZeldaActivitySteps();
+      }
       const row=activityRows.find(item=>item.activity_date===today);
       latestZeldaTodaySteps=Math.max(0,Math.floor(Number(row&&row.steps)||0));
-      // The 30-second poll updates only the dedicated step-counter panel.
-      // It must not re-render missions, story, bosses, campaign widgets, or
-      // apply pending game progress, because those operations can change layout
-      // while the player is reading and move the active scroll container.
+      // The step counter is refreshed after the idempotent progress allocator.
+      // Story transitions use the existing controlled scene-advance path.
       renderTodayStepProgress();
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
     }catch(error){
@@ -626,7 +666,13 @@
         const status=document.getElementById("activitySyncStatus");
         if(status)status.textContent="Δεν υπάρχει ενεργή σύνδεση Activity. Ο λογαριασμός Zelda παραμένει συνδεδεμένος.";
       }
-    }finally{zeldaActivitySyncBusy=false;}
+    }finally{
+      zeldaActivitySyncBusy=false;
+      if(zeldaActivitySyncQueued){
+        zeldaActivitySyncQueued=false;
+        Promise.resolve().then(()=>syncZeldaActivitySteps()).catch(error=>console.warn("Queued Zelda activity refresh:",error));
+      }
+    }
   }
   async function initializeZeldaActivity(){
     if(getZeldaPlayerToken()) await syncZeldaActivitySteps();

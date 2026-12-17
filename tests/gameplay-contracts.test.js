@@ -2274,3 +2274,30 @@ test('story choice aria-pressed reflects the actual selected choice, not the def
   assert.ok(source.includes("aria-pressed=\"'+(active?'true':'false')+'\""));
   assert.equal(source.includes("aria-pressed=\"'+(isDefault?'true':'false')+'\""), false);
 });
+
+test('verified Activity polling automatically applies daily steps and campaign goals after cloud restore', () => {
+  const account = read('js/account/account-sync.js');
+  assert.match(account, /let zeldaCloudStateReady=false/);
+  assert.match(account, /await initializeZeldaCloudState\(true\);\s*zeldaCloudStateReady=true/);
+  const sync = account.slice(account.indexOf('async function syncZeldaActivitySteps'), account.indexOf('async function initializeZeldaActivity'));
+  assert.match(sync, /latestZeldaActivityRows=activityRows/);
+  assert.match(sync, /if\(zeldaCloudStateReady&&zeldaPlayerValidatedThisLoad&&activeZeldaPlayerId!=="legacy"\)\{\s*applyPendingZeldaActivitySteps\(\);\s*\}/);
+  const processor = account.slice(account.indexOf('function applyPendingZeldaActivitySteps'), account.indexOf('function renderZeldaAccount'));
+  assert.match(processor, /window\.ZeldaDailyBonus\.syncHistory/);
+  assert.match(processor, /window\.ZeldaWorldTravel|renderCampaignProgress\(latestZeldaActivityRows\)/);
+  assert.match(processor, /zeldaStoryAdvancedByDate\[date\]!==true/);
+});
+
+test('Link auto-progress selects only the preselected main route and preserves player choices', () => {
+  const account = read('js/account/account-sync.js');
+  const helper = account.slice(account.indexOf('function selectLinkDefaultStoryRoute'), account.indexOf('function applyPendingZeldaActivitySteps'));
+  assert.match(helper, /activeZeldaPlayerId!==LINK_AUTO_PROGRESS_PLAYER_ID/);
+  assert.match(helper, /if\(String\(storyChoiceSelections\[scene.id\]\|\|""\)\)return false/);
+  assert.match(helper, /choices\.find\(item=>item&&item\.requires_side_quest!==true\)/);
+  assert.match(helper, /storyChoiceSelections\[scene.id\]=choiceId/);
+  assert.match(helper, /completedStoryEvents\.add\(eventId\)/);
+  assert.match(helper, /queueGameStateSave\(\)/);
+  assert.match(account, /if\(activeScene\)selectLinkDefaultStoryRoute\(activeScene\)/);
+  assert.match(account, /if\(zeldaActivitySyncBusy\)\{zeldaActivitySyncQueued=true;return;\}/);
+  assert.match(account, /if\(zeldaActivitySyncQueued\)\{/);
+});
