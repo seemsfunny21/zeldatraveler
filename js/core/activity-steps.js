@@ -52,10 +52,10 @@
   window.setTimeout(finish, 10500);
 
   Promise.all([
-    './assets/logo-intro-video.txt?v=20261217-attack-linkqa',
-    './assets/logo-intro-video-2.txt?v=20261217-attack-linkqa',
-    './assets/logo-intro-video-3.txt?v=20261217-attack-linkqa',
-    './assets/logo-intro-video-4.txt?v=20261217-attack-linkqa'
+    './assets/logo-intro-video.txt?v=20261217-ux-clarity',
+    './assets/logo-intro-video-2.txt?v=20261217-ux-clarity',
+    './assets/logo-intro-video-3.txt?v=20261217-ux-clarity',
+    './assets/logo-intro-video-4.txt?v=20261217-ux-clarity'
   ].map(function (url) {
     return fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('logo video ' + res.status);

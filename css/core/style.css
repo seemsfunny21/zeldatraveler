@@ -7028,3 +7028,10 @@ body.zt-loading .zt-boot-screen{display:block!important}
   #bossPanel .boss-item-tray .battle-item-btn{padding:3px 2px;font-size:9px;line-height:1.15;min-height:44px}
   #bossPanel .boss-item-tray .battle-item-img{width:18px!important;height:18px!important;margin:0 auto 1px}
 }
+
+/* UX clarity 2026-12-17: one clear next step, large tap targets, style01. */
+.ux-next-step{margin:8px 0;padding:9px 12px;border:1px solid rgba(214,178,94,.75);border-radius:10px;background:rgba(43,28,12,.92);color:#f3dfae;font:700 .86rem/1.35 'EB Garamond',serif;text-align:center}
+.world-map-anchor{min-width:44px!important;min-height:44px!important;justify-content:center;touch-action:manipulation}
+#tab-missions summary,#tab-missions .side-quest-action{min-height:48px;cursor:pointer;touch-action:manipulation}
+#tab-missions summary{display:flex;align-items:center}
+button{touch-action:manipulation}
