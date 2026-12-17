@@ -1,7 +1,8 @@
 import {loadGameData} from "./data/loaders.js";
 import {loadState,saveState,logEvent,createInitialState} from "./domain/state.js";
 import {adaptiveDailyTarget,targetFromMultiplier,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps} from "./domain/progression.js";
-import {resolveBossBattle} from "./domain/combat.js";
+import {resolveBossBattle,requiredBossItems} from "./domain/combat.js";
+import {grantStoryRewards,completeStoryChapter} from "./domain/story-rewards.js";
 import {readActivityBridge} from "./services/activity-adapter.js";
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "./domain/sidequests.js";
 import {canPurchase,purchaseWare} from "./domain/shop.js";
@@ -13,6 +14,7 @@ const fmt=n=>Math.floor(n||0).toLocaleString("el-GR");
 function commit(next){state=next;saveState(state);render();}
 function notify(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 function currentSection(){return data.story.sections[state.sectionIndex]||null;}
+function findSideQuestItem(id){return data.story.sections.flatMap(section=>section.choices||[]).map(choice=>choice.sideQuest).find(item=>item?.id===id)||data.quests.optional_checklist.flatMap(group=>group.items||[]).find(item=>item.id===id)||null;}
 function currentChapter(){return currentSection()?.chapter||14;}
 function storyLocation(section){if(!section)return "Ganon's Tower";const ch=section.chapter,idx=section.section-1;if(ch===1)return idx===0?"Link's House":idx>=5?"Sanctuary":"Hyrule Castle";if(ch===5)return idx===0?"Lost Woods":"Hyrule Castle";return ({2:"Kakariko Village",3:"Desert of Mystery",4:"Death Mountain",6:"Hyrule Castle",7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Turtle Rock",14:"Ganon's Tower"})[ch]||state.location;}
 function dailyHistory(){return Object.entries(state.dailyStepsByDate).filter(([date])=>date<today()&&date>=state.campaignStartDate).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v).slice(-7);}
@@ -42,9 +44,13 @@ function renderChronicle(){
  }
  const ch=data.story.chapters[s.chapter-1], image=s.image?"../"+s.image:null, required=target(), progress=Math.min(required,state.sectionProgress), chosen=state.choicesBySection[s.id];
  const isFinalGate=s.chapter===14&&!canEnterFinalChapter(state.dailyStepsByDate,state.campaignStartDate);
- const choices=s.choices.length?`<div class="choice-list"><div class="eyebrow">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div>${s.choices.map(c=>`<button class="choice ${chosen===c.number?"selected":""}" data-choice="${c.number}" ${chosen?"disabled":""}><strong>${c.number}.</strong> ${esc(c.text)}</button>`).join("")}</div>`:"";
- const ready=progress>=required&&(!s.choices.length||!!chosen)&&!isFinalGate;
- return `<section class="panel"><div class="eyebrow">ΧΡΟΝΙΚΟ · ΚΕΦΑΛΑΙΟ ${String(s.chapter).padStart(2,"0")} · ΕΝΟΤΗΤΑ ${s.id}</div><h1>${esc(ch.title)}</h1><h2>${esc(s.title)}</h2>${image?`<img class="story-image" src="${esc(image)}" alt="Εικονογράφηση ${esc(s.title)}" loading="lazy">`:""}<div class="story-text">${esc(s.narrative)}</div>${choices}</section>
+ const mainChoices=s.choices.filter(c=>!c.sideQuest);
+ const choices=s.choices.length?`<div class="choice-list"><div class="eyebrow">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div>${s.choices.map(c=>{if(c.sideQuest){const availability=sideQuestAvailability(state,c.sideQuest);return `<button class="choice" data-start-story-sidequest="${esc(c.sideQuest.id)}" ${availability.available?"":"disabled"}><strong>${c.number}.</strong> ${esc(c.text)}<small>Προαιρετική αποστολή · έως 2.000 επιπλέον βήματα · ${esc(availability.reason||"Δεν χάνεται ημέρα")}</small></button>`;}return `<button class="choice ${chosen===c.number?"selected":""}" data-choice="${c.number}" ${chosen?"disabled":""}><strong>${c.number}.</strong> ${esc(c.text)}</button>`;}).join("")}</div>`:"";
+ const bosses=(s.bossIds||[]).map(id=>data.battles.bosses.find(b=>b.id===id)).filter(Boolean);
+ const bossPanel=bosses.length?`<section class="panel"><div class="eyebrow">ΤΕΛΙΚΗ ΑΝΑΜΕΤΡΗΣΗ ΚΕΦΑΛΑΙΟΥ</div><h2>Αρχηγοί</h2>${bosses.map(boss=>{const defeated=state.defeatedBosses.includes(boss.id),missing=requiredBossItems(boss).filter(x=>!state.unlockedItems.includes(x));return `<article class="quest-card"><div class="row"><img src="../${esc(boss.image)}" alt="" style="width:76px;height:76px;object-fit:contain"><div><strong>${esc(boss.name)}</strong><small>Απαίτηση: ${boss.heart_target} καρδιές · Διαθέτεις: ${state.hearts}</small></div></div>${defeated?'<p class="muted">✓ Νικήθηκε</p>':`<p class="muted">${missing.length?"Απαιτούνται: "+esc(missing.join(", ")):"Έτοιμος για μάχη."}</p><div class="actions"><button class="primary" data-fight-boss="${esc(boss.id)}" ${missing.length?"disabled":""}>Αντιμετώπισε τον αρχηγό</button>${state.unlockedItems.includes("Fairy")?`<button class="secondary" data-fight-boss="${esc(boss.id)}" data-use-fairy="true" ${missing.length?"disabled":""}>Χρήση Νεράιδας & μάχη</button>`:""}</div>`}</article>`;}).join("")}</section>`:"";
+ const isFinalGate=s.chapter===14&&!canEnterFinalChapter(state.dailyStepsByDate,state.campaignStartDate);
+ const ready=progress>=required&&(!mainChoices.length||!!chosen)&&!isFinalGate&&bosses.every(b=>state.defeatedBosses.includes(b.id));
+ return `<section class="panel"><div class="eyebrow">ΧΡΟΝΙΚΟ · ΚΕΦΑΛΑΙΟ ${String(s.chapter).padStart(2,"0")} · ΕΝΟΤΗΤΑ ${s.id}</div><h1>${esc(ch.title)}</h1><h2>${esc(s.title)}</h2>${image?`<img class="story-image" src="${esc(image)}" alt="Εικονογράφηση ${esc(s.title)}" loading="lazy">`:""}<div class="story-text">${esc(s.narrative)}</div>${choices}</section>${bossPanel}
  <section class="panel"><div class="eyebrow">ΠΡΟΟΔΟΣ ΤΗΣ ΕΝΟΤΗΤΑΣ</div><div class="campaign-head"><span>${fmt(progress)} / ${fmt(required)} βήματα</span><strong>${Math.floor(progress/required*100)}%</strong></div><div class="bar"><i style="width:${progress/required*100}%"></i></div><p class="muted">Η απαίτηση προσαρμόζεται σταδιακά στον μέσο όρο των τελευταίων επτά ημερών. Η ολοκλήρωση μιας ενότητας δεν διαγράφει την πρόοδο που περισσεύει.</p>${isFinalGate?'<p class="notice warning">Το 14ο κεφάλαιο ξεκλειδώνει μετά από 30 ενεργές ημέρες με τουλάχιστον 2.000 βήματα ανά ημέρα.</p>':""}<div class="actions"><button class="primary" data-complete-section ${ready?"":"disabled"}>${s.chapter===14&&s.section===5?"Ολοκλήρωση τελικής ενότητας":"Συνέχεια στην επόμενη ενότητα"}</button><button class="secondary" data-tab-jump="settings">Καταχώριση βημάτων δοκιμής</button></div></section>`;
 }
 function renderMap(){
@@ -74,13 +80,16 @@ function renderSettings(){
  <section class="panel"><div class="eyebrow">ΑΣΦΑΛΕΙΑ ΔΕΔΟΜΕΝΩΝ</div><h2>Αποθήκευση</h2><p>Η πρόοδος αυτής της δοκιμαστικής έκδοσης αποθηκεύεται αποκλειστικά στο localStorage του συγκεκριμένου browser με κλειδί <code>zeldaTravelerRewriteV2</code>. Δεν αγγίζει τα δεδομένα του παλιού παιχνιδιού.</p><div class="stat-grid"><div class="stat"><strong>V2</strong><small>Schema 1</small></div><div class="stat"><strong>Local</strong><small>Αποθήκευση</small></div><div class="stat"><strong>OFF</strong><small>Cloud sync</small></div></div></section>`;
 }
 function bindView(){
+ document.querySelectorAll("[data-start-story-sidequest]").forEach(b=>b.addEventListener("click",()=>{const item=findSideQuestItem(b.dataset.startStorySidequest);if(!item)return;try{commit(logEvent(startSideQuest(state,item),"sidequest-started",{id:item.id}));notify("Η προαιρετική αποστολή ξεκίνησε.");}catch(e){notify(e.message);}}));
+ document.querySelectorAll("[data-fight-boss]").forEach(b=>b.addEventListener("click",()=>{const boss=data.battles.bosses.find(x=>x.id===b.dataset.fightBoss);if(!boss)return;try{const next=resolveBossBattle(state,boss,{useFairy:b.dataset.useFairy==="true"});const last=next.battleLog.at(-1);commit(logEvent(next,"boss-battle",{bossId:boss.id,won:last.win,chance:last.chance}));notify(last.win?"Νίκη! Ο αρχηγός ηττήθηκε.":"Η μάχη χάθηκε. Αναπλήρωσε δυνάμεις και δοκίμασε ξανά.");}catch(e){notify(e.message);}}));
  document.querySelectorAll("[data-choice]").forEach(b=>b.addEventListener("click",()=>{const s=currentSection();if(!s||state.choicesBySection[s.id])return;commit(logEvent({...state,choicesBySection:{...state.choicesBySection,[s.id]:Number(b.dataset.choice)}}, "story-choice",{section:s.id,choice:Number(b.dataset.choice)}));}));
  $("[data-complete-section]")?.addEventListener("click",()=>{
   const s=currentSection();if(!s)return;
-  if(state.sectionProgress<target()||(s.choices.length&&!state.choicesBySection[s.id]))return;
+  if(state.sectionProgress<target()||(s.choices.some(c=>!c.sideQuest)&&!state.choicesBySection[s.id]))return;
+  if((s.bossIds||[]).some(id=>!state.defeatedBosses.includes(id))){notify("Πρέπει πρώτα να νικήσεις όλους τους αρχηγούς του κεφαλαίου.");return;}
   if(s.chapter===14&&!canEnterFinalChapter(state.dailyStepsByDate)){notify("Χρειάζονται 30 ενεργές ημέρες.");return;}
   const completed=[...new Set([...state.completedSections,s.id])];
-  const nextIndex=state.sectionIndex+1,nextSection=data.story.sections[nextIndex]||null;let next={...state,completedSections:completed,sectionIndex:nextIndex,sectionProgress:Math.max(0,state.sectionProgress-target()),sectionStepMultiplier:null,location:storyLocation(nextSection),world:nextSection?.chapter>=7?"dark":"light",previewLocation:null};
+  const nextIndex=state.sectionIndex+1,nextSection=data.story.sections[nextIndex]||null;let next=grantStoryRewards(state,s);next={...next,completedSections:completed,sectionIndex:nextIndex,sectionProgress:Math.max(0,state.sectionProgress-target()),sectionStepMultiplier:null,location:storyLocation(nextSection),world:nextSection?.chapter>=7?"dark":next.world,previewLocation:null};if(!nextSection||nextSection.chapter!==s.chapter)next=completeStoryChapter(next,data.quests.main_quests[s.chapter-1]);
   next=logEvent(next,"section-completed",{section:s.id});
   commit(next);notify("Η ενότητα "+s.id+" ολοκληρώθηκε.");
  });
@@ -91,9 +100,9 @@ function bindView(){
   const n=Number($("#test-steps").value),date=$("#test-date").value;try{const previous=state.dailyStepsByDate[date]||0;let next=addDailySteps(state,date,n);const accepted=next.dailyStepsByDate[date]-previous;next.sectionProgress+=accepted;const goal=adaptiveDailyTarget(dailyHistory());const bonus=Math.max(0,Math.min(2000,previous+accepted-goal))-Math.max(0,Math.min(2000,previous-goal));next=addSideQuestBonus(next,bonus);next=logEvent(next,"test-steps-added",{date,steps:accepted,optionalBonusSteps:bonus});commit(next);notify("Προστέθηκαν "+fmt(n)+" δοκιμαστικά βήματα.");}catch(e){notify(e.message);}
  });
  $("[data-reset-v2]")?.addEventListener("click",()=>{if(!confirm("Να διαγραφεί μόνο η τοπική πρόοδος V2 σε αυτή τη συσκευή;"))return;state=createInitialState();saveState(state);render();notify("Επαναφέρθηκε μόνο η πρόοδος V2.");});
- document.querySelectorAll("[data-sidequest-start]").forEach(b=>b.addEventListener("click",()=>{const item=data.quests.optional_checklist.flatMap(g=>g.items||[]).find(x=>x.id===b.dataset.sidequestStart);if(!item)return;try{commit(logEvent(startSideQuest(state,item),"sidequest-started",{id:item.id}));notify("Η αποστολή ξεκίνησε.");}catch(e){notify(e.message);}}));
+ document.querySelectorAll("[data-sidequest-start]").forEach(b=>b.addEventListener("click",()=>{const item=findSideQuestItem(b.dataset.sidequestStart);if(!item)return;try{commit(logEvent(startSideQuest(state,item),"sidequest-started",{id:item.id}));notify("Η αποστολή ξεκίνησε.");}catch(e){notify(e.message);}}));
  $("[data-sidequest-leave]")?.addEventListener("click",()=>{commit(logEvent(leaveSideQuest(state),"sidequest-paused",{id:state.activeSideQuest?.id}));notify("Η πρόοδος της αποστολής διατηρήθηκε.");});
- $("[data-sidequest-complete]")?.addEventListener("click",()=>{const item=data.quests.optional_checklist.flatMap(g=>g.items||[]).find(x=>x.id===state.activeSideQuest?.id);if(!item)return;try{commit(logEvent(completeSideQuest(state,item),"sidequest-completed",{id:item.id}));notify("Η αποστολή και η ανταμοιβή καταχωρίστηκαν.");}catch(e){notify(e.message);}});
+ $("[data-sidequest-complete]")?.addEventListener("click",()=>{const item=findSideQuestItem(state.activeSideQuest?.id);if(!item)return;try{commit(logEvent(completeSideQuest(state,item),"sidequest-completed",{id:item.id}));notify("Η αποστολή και η ανταμοιβή καταχωρίστηκαν.");}catch(e){notify(e.message);}});
  $("[data-activity-check]")?.addEventListener("click",async()=>{const status=$("#activity-status");status.textContent="Έλεγχος…";const result=await readActivityBridge();status.textContent=result.connected?"Βρέθηκε γέφυρα Activity. Η αντιστοίχιση δεδομένων δεν έχει ενεργοποιηθεί.":result.reason;});
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab);});
