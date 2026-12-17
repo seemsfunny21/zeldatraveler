@@ -30,7 +30,7 @@ test('SPEC §4 fog of war clears only around unlocked regions', () => {
   assert.equal(ctx.fog(6), 1, 'beyond small radius solid black');
   assert.equal(ctx.fog(9), 1, 'unvisited areas do not show at all');
   assert.equal(ctx.fog(Infinity), 1, 'nothing visited yet: whole map black');
-  assert.match(source, /node\.world===world&&destinationCard\(node\.name\)&&nodeUnlocked\(node\)/,
+  assert.match(source, /node\.world===world&&destinationCard\(destinationName(node)\)&&nodeUnlocked\(node\)/,
     'anchors and fog reveal use progression unlocks, not mere card presence');
   assert.match(source, /renderFog\(fogNodes\.map/, 'fog is rendered from visited locations only');
 });
