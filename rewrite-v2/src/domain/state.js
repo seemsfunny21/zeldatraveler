@@ -4,7 +4,7 @@ export function createInitialState() {
     schemaVersion: 1, playerName: "Link", activeTab: "chronicle", campaignStartDate: new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens"}).format(new Date()),
     sectionIndex: 0, sectionProgress: 0, sectionStepMultiplier: null, totalSteps: 0,
     dailyStepsByDate: {}, completedDayHistory: [], appliedActivityIds: [],
-    choicesBySection: {}, completedSections: [],
+    choicesBySection: {}, completedSections: [], completedChapters: [], campaignCompleted: false,
     unlockedItems: [], rupees: 0, hearts: 3, maxHearts: 3, heartPieces: 0, bombCount: 0, arrowCount: 0, maxBombs: 30, maxArrows: 30, bottledGoods: [],
     location: "Link's House", previewLocation: null, world: "light",
     activeSideQuest: null, sideQuestProgress: {}, completedSideQuests: [], completedStoryEvents: [], collectedRewards: [],
@@ -20,7 +20,7 @@ export function validateState(value) {
   if (typeof safe.campaignStartDate !== "string" || safe.campaignStartDate.length !== 10) safe.campaignStartDate = base.campaignStartDate;
   safe.sectionProgress = Math.max(0,Math.floor(Number(safe.sectionProgress)||0));
   safe.totalSteps = Math.max(0,Math.min(360000,Math.floor(Number(safe.totalSteps)||0)));
-  for (const key of ["unlockedItems","completedSections","completedSideQuests","completedStoryEvents","collectedRewards","bottledGoods","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory"]) {
+  for (const key of ["unlockedItems","completedSections","completedChapters","completedSideQuests","completedStoryEvents","collectedRewards","bottledGoods","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory"]) {
     if (!Array.isArray(safe[key])) safe[key]=[];
   }
   for (const key of ["dailyStepsByDate","choicesBySection","sideQuestProgress","settings"]) {
