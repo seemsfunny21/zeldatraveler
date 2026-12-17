@@ -57,6 +57,55 @@ async function bootstrapAccount(){
  }
 }
 function clearInvalidAccountToken(){try{localStorage.removeItem("zeldaTravelerPlayerTokenV1");sessionStorage.removeItem("zeldaTravelerSessionTokenV1");window.ZeldaNative?.postMessage?.("clearPlayerToken");}catch{}}
+function hasMeaningfulProgress(value){return Number(value?.totalSteps)>0||(value?.completedSections||[]).length>0||(value?.unlockedItems||[]).length>0||(value?.completedSideQuests||[]).length>0;}
+function scheduleCloudSave(){if(!accountPlayer||cloudConflict)return;if(cloudSaveTimer)window.clearTimeout(cloudSaveTimer);cloudSaveTimer=window.setTimeout(()=>saveCloudState(),1200);}
+async function saveCloudState(){
+ if(!accountPlayer||cloudSaveBusy||cloudConflict)return;
+ cloudSaveBusy=true;const snapshot=JSON.parse(JSON.stringify(state)),expected=cloudVersion;
+ try{
+  const result=await saveV2GameState(snapshot,expected);
+  cloudVersion=Number(result.version)||expected+1;
+  localStorage.setItem(activeStorageKey+":cloudVersion",String(cloudVersion));
+  if(JSON.stringify(state)===JSON.stringify(snapshot)){localStorage.removeItem(activeStorageKey+":dirty");cloudStatus="Η πρόοδος V2 αποθηκεύτηκε στο cloud.";}
+  else{localStorage.setItem(activeStorageKey+":dirty","1");scheduleCloudSave();}
+ }catch(error){
+  if(error.status===409){cloudConflict={state:error.payload?.state??null,version:Number(error.payload?.version)||0};cloudStatus="Εντοπίστηκε διαφορετική πρόοδος σε άλλη συσκευή. Επίλεξε ποια έκδοση θα κρατήσεις.";}
+  else cloudStatus=error.message||"Αποτυχία αποθήκευσης V2 στο cloud.";
+ }finally{cloudSaveBusy=false;render();}
+}
+async function restoreCloudState(){
+ if(!accountPlayer)return;
+ const hasLocal=localStorage.getItem(activeStorageKey)!==null,dirty=localStorage.getItem(activeStorageKey+":dirty")==="1";
+ const localVersion=Number(localStorage.getItem(activeStorageKey+":cloudVersion")||0);
+ try{
+  const remote=await getV2GameState();cloudVersion=Number(remote.version)||0;
+  if(remote.state){
+   if(!hasLocal||(cloudVersion>localVersion&&!dirty)){
+    state=validateState(remote.state);saveState(state,undefined,activeStorageKey);localStorage.setItem(activeStorageKey+":cloudVersion",String(cloudVersion));localStorage.removeItem(activeStorageKey+":dirty");cloudStatus="Η πρόοδος V2 επαναφέρθηκε από το cloud.";
+   }else if(cloudVersion!==localVersion){
+    cloudConflict={state:remote.state,version:cloudVersion};cloudStatus="Υπάρχει διαφορετική πρόοδος σε άλλη συσκευή. Δεν έγινε αυτόματη αντικατάσταση.";
+   }else if(dirty)scheduleCloudSave();
+   else cloudStatus="Η τοπική πρόοδος V2 είναι συγχρονισμένη.";
+  }else if(hasLocal&&hasMeaningfulProgress(state)){cloudVersion=0;localStorage.setItem(activeStorageKey+":dirty","1");scheduleCloudSave();cloudStatus="Η τοπική πρόοδος θα αποθηκευτεί στο cloud.";}
+  else cloudStatus="Έτοιμος νέος χώρος αποθήκευσης V2.";
+ }catch(error){cloudStatus=error.message||"Το cloud V2 δεν είναι προσωρινά διαθέσιμο.";}
+ render();
+}
+function useCloudVersion(){
+ if(!cloudConflict)return;
+ state=cloudConflict.state?validateState(cloudConflict.state):createInitialState();
+ saveState(state,undefined,activeStorageKey);cloudVersion=cloudConflict.version;
+ localStorage.setItem(activeStorageKey+":cloudVersion",String(cloudVersion));localStorage.removeItem(activeStorageKey+":dirty");
+ cloudConflict=null;cloudStatus="Φορτώθηκε η έκδοση cloud.";render();
+}
+async function keepLocalCloudVersion(){
+ if(!cloudConflict)return;
+ try{
+  const result=await saveV2GameState(state,cloudConflict.version);cloudVersion=Number(result.version)||cloudConflict.version+1;
+  localStorage.setItem(activeStorageKey+":cloudVersion",String(cloudVersion));localStorage.removeItem(activeStorageKey+":dirty");
+  cloudConflict=null;cloudStatus="Η τοπική έκδοση αποθηκεύτηκε στο cloud.";render();
+ }catch(error){if(error.status===409)cloudConflict={state:error.payload?.state??null,version:Number(error.payload?.version)||0};cloudStatus=error.message||"Δεν αποθηκεύτηκε η τοπική έκδοση.";render();}
+}
 function currentSection(){return data.story.sections[state.sectionIndex]||null;}
 function currentNarrative(section){const base=section?.narrative||"";const follow=data.followups?.[section?.id];if(!follow)return base;const choice=state.choicesBySection[follow.source_section];const outcome=follow.outcomes?.[String(choice)];return outcome?base+"\n\n"+outcome:base;}
 function findSideQuestItem(id){return data.story.sections.flatMap(section=>section.choices||[]).map(choice=>choice.sideQuest).find(item=>item?.id===id)||data.quests.main_quests.flatMap(chapter=>chapter.missions||[]).find(item=>item.id===id)||data.quests.optional_checklist.flatMap(group=>group.items||[]).find(item=>item.id===id)||null;}
