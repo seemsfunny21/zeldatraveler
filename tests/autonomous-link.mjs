@@ -232,10 +232,28 @@ async function closeNonGameplayOverlays(page){
 async function syncQaSteps(page){
  const syncFn=await page.evaluate(()=>typeof window.__linkQaSyncSteps==='function');
  if(!syncFn){write('qa-step-sync-failed',{reason:'sync-hook-missing'});return false;}
+ const readStepState=()=>page.evaluate(()=>{
+  const date=zeldaLocalDate();
+  const scene=STORY_SCENES.filter(x=>x.chapter===QUESTS?.[activeQuestIndex]?.chapter)[storySceneIndex];
+  const rows=Array.isArray(latestZeldaActivityRows)?latestZeldaActivityRows:[];
+  return{
+   date,chapter:QUESTS?.[activeQuestIndex]?.chapter,sceneIndex:storySceneIndex,
+   sceneId:scene?.id||null,sceneSteps:typeof storySceneSteps==='number'?storySceneSteps:null,
+   sceneTarget:scene&&typeof getSceneStepTarget==='function'?getSceneStepTarget(scene):null,
+   todaySteps:typeof latestZeldaTodaySteps==='number'?latestZeldaTodaySteps:null,
+   appliedSteps:Number(zeldaAppliedByDate?.[date]||0),
+   activityRows:rows.filter(row=>String(row?.activity_date||'')===date).map(row=>({date:row.activity_date,steps:Number(row.steps)||0})),
+   campaignStartDate,storyDayConsumed:zeldaStoryAdvancedByDate?.[date]===true,
+   deathDayConsumed:zeldaDeathLostDays?.[date]===true,
+   sideQuestDayConsumed:zeldaSideQuestOnlyDates?.[date]===true
+  };
+ });
  try{
-  await page.evaluate(()=>window.__linkQaSyncSteps());
-  write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});
+  const before=await readStepState();
+  const result=await page.evaluate(()=>window.__linkQaSyncSteps());
   await settle(page);
+  const after=await readStepState();
+  write('qa-step-sync',{result:'completed',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000',before,after,hookResult:result??null});
  }catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});return false;}
  // Step sync can create the real boss intro above the reward notice.
  const bossPopup=page.locator('#bossEncounterPopup[open]');
