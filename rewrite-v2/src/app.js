@@ -62,17 +62,16 @@ function hasMeaningfulProgress(value){return Number(value?.totalSteps)>0||(value
 function scheduleCloudSave(){if(!accountPlayer||cloudConflict)return;if(cloudSaveTimer)window.clearTimeout(cloudSaveTimer);cloudSaveTimer=window.setTimeout(()=>saveCloudState(),1200);}
 async function saveCloudState(){
  if(!accountPlayer||cloudSaveBusy||cloudConflict)return;
- cloudSaveBusy=true;const snapshot=JSON.parse(JSON.stringify(state)),expected=cloudVersion;
+ cloudSaveBusy=true;const saveKey=activeStorageKey,snapshot=JSON.parse(JSON.stringify(state)),expected=cloudVersion;
  try{
   const result=await saveV2GameState(snapshot,expected);
-  cloudVersion=Number(result.version)||expected+1;
-  localStorage.setItem(activeStorageKey+":cloudVersion",String(cloudVersion));
-  if(JSON.stringify(state)===JSON.stringify(snapshot)){localStorage.removeItem(activeStorageKey+":dirty");cloudStatus="Η πρόοδος V2 αποθηκεύτηκε στο cloud.";}
-  else{localStorage.setItem(activeStorageKey+":dirty","1");scheduleCloudSave();}
+  const savedVersion=Number(result.version)||expected+1;localStorage.setItem(saveKey+":cloudVersion",String(savedVersion));
+  if(activeStorageKey===saveKey){cloudVersion=savedVersion;if(JSON.stringify(state)===JSON.stringify(snapshot)){localStorage.removeItem(saveKey+":dirty");cloudStatus="Η πρόοδος V2 αποθηκεύτηκε στο cloud.";}
+  else{localStorage.setItem(saveKey+":dirty","1");scheduleCloudSave();}}
  }catch(error){
-  if(error.status===409){cloudConflict={state:error.payload?.state??null,version:Number(error.payload?.version)||0};cloudStatus="Εντοπίστηκε διαφορετική πρόοδος σε άλλη συσκευή. Επίλεξε ποια έκδοση θα κρατήσεις.";}
+  if(error.status===409&&activeStorageKey===saveKey){cloudConflict={state:error.payload?.state??null,version:Number(error.payload?.version)||0};cloudStatus="Εντοπίστηκε διαφορετική πρόοδος σε άλλη συσκευή. Επίλεξε ποια έκδοση θα κρατήσεις.";}
   else cloudStatus=error.message||"Αποτυχία αποθήκευσης V2 στο cloud.";
- }finally{cloudSaveBusy=false;render();}
+ }finally{cloudSaveBusy=false;if(activeStorageKey===saveKey)render();}
 }
 async function restoreCloudState(){
  if(!accountPlayer)return;
@@ -186,7 +185,7 @@ function renderCloudConflict(){
  return `<section class="panel style-01"><div class="eyebrow">ΣΥΓΚΡΟΥΣΗ ΑΠΟΘΗΚΕΥΣΗΣ</div><h2>Υπάρχουν δύο εκδόσεις προόδου</h2><p>Cloud έκδοση: ${cloudConflict.version} · Τοπική έκδοση: ${cloudVersion}</p><p class="muted">Δεν αντικαταστάθηκε καμία πρόοδος αυτόματα. Διάλεξε ρητά ποια έκδοση θα κρατήσεις.</p><div class="actions"><button class="secondary" data-cloud-load>Φόρτωση cloud</button><button class="primary" data-cloud-keep>Διατήρηση τοπικής προόδου</button></div></section>`;
 }
 function renderAccountPanel(){
- if(accountPlayer)return `<section class="panel style-01"><div class="eyebrow">ΛΟΓΑΡΙΑΣΜΟΣ ZELDA</div><h2>Συνδεδεμένος παίκτης: ${esc(accountPlayer.name||state.playerName)}</h2><p class="muted">Η πρόοδος V2 αποθηκεύεται σε ξεχωριστό χώρο αυτής της συσκευής και δεν αντικαθιστά το save της κανονικής έκδοσης.</p><div class="actions"><button class="primary" data-account-sync>Συγχρονισμός βημάτων</button><button class="secondary" data-account-pair>Σύνδεση Activity APK</button><button class="danger" data-account-logout>Αποσύνδεση</button></div><p id="account-status" class="muted">${esc(accountStatus||"Ο λογαριασμός είναι συνδεδεμένος.")}</p><p id="cloud-status" class="muted">${esc(cloudStatus)}</p><p id="activity-status" class="muted">${esc(activityStatus)}</p></section>${renderCloudConflict()}`;
+ if(accountPlayer)return `<section class="panel style-01"><div class="eyebrow">ΛΟΓΑΡΙΑΣΜΟΣ ZELDA</div><h2>Συνδεδεμένος παίκτης: ${esc(accountPlayer.name||state.playerName)}</h2><p class="muted">Η πρόοδος V2 αποθηκεύεται σε ξεχωριστό χώρο αυτής της συσκευής και δεν αντικαθιστά το save της κανονικής έκδοσης.</p><div class="actions"><button class="primary" data-account-sync>Συγχρονισμός βημάτων</button><button class="secondary" data-account-pair>Σύνδεση Activity APK</button><button class="danger" data-account-logout ${cloudSaveBusy?"disabled":""}>Αποσύνδεση</button></div><p id="account-status" class="muted">${esc(accountStatus||"Ο λογαριασμός είναι συνδεδεμένος.")}</p><p id="cloud-status" class="muted">${esc(cloudStatus)}</p><p id="activity-status" class="muted">${esc(activityStatus)}</p></section>${renderCloudConflict()}`;
  return `<section class="panel style-01"><div class="eyebrow">ΛΟΓΑΡΙΑΣΜΟΣ ZELDA</div><h2>Σύνδεση ή εγγραφή</h2><p class="muted">Χρησιμοποίησε τον ίδιο λογαριασμό Zelda. Η V2 κρατά ξεχωριστή τοπική πρόοδο.</p><label>Όνομα παίκτη</label><input id="account-name" maxlength="24" autocomplete="username" placeholder="Όνομα παίκτη"><label>Τύπος κωδικού</label><select id="account-credential-type"><option value="pin">PIN (4–8 ψηφία)</option><option value="password">Κωδικός (6–20 γράμματα/αριθμοί)</option></select><label>PIN ή κωδικός</label><input id="account-credential" type="password" autocomplete="current-password" placeholder="PIN ή κωδικός"><div class="actions"><button class="primary" data-account-login>Σύνδεση</button><button class="secondary" data-account-register>Δημιουργία λογαριασμού</button></div><p id="account-status" class="muted">${esc(accountStatus||"Μπορείς να συνεχίσεις και ως επισκέπτης.")}</p><p id="activity-status" class="muted"></p></section>`;
 }
 function renderSettings(){
@@ -208,7 +207,7 @@ function bindAccountControls(){
  $("[data-cloud-keep]")?.addEventListener("click",()=>keepLocalCloudVersion());
  $("[data-account-sync]")?.addEventListener("click",async()=>{activityStatus="Συγχρονισμός...";render();await syncActivitySteps();notify(activityStatus);});
  $("[data-account-pair]")?.addEventListener("click",async()=>{try{const code=await createActivityPairCode();openActivityPair(code);}catch(error){accountStatus=error.message;render();}});
- $("[data-account-logout]")?.addEventListener("click",async()=>{try{await logoutPlayer();}catch(error){accountStatus=error.message||"Η αποσύνδεση δεν επιβεβαιώθηκε.";}setGuestPlayer();accountStatus="Αποσυνδέθηκες. Η τοπική πρόοδος του λογαριασμού παραμένει αποθηκευμένη.";render();});
+ $("[data-account-logout]")?.addEventListener("click",async()=>{if(cloudSaveBusy){notify("Περίμενε να ολοκληρωθεί η αποθήκευση.");return;}try{await logoutPlayer();}catch(error){accountStatus=error.message||"Η αποσύνδεση δεν επιβεβαιώθηκε.";}setGuestPlayer();accountStatus="Αποσυνδέθηκες. Η τοπική πρόοδος του λογαριασμού παραμένει αποθηκευμένη.";render();});
 }
 function bindView(){
  bindAccountControls();
