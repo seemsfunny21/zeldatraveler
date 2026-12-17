@@ -247,7 +247,7 @@
     if(new URLSearchParams(location.search).get("autonomousQA")==="1"){
       const start=String(localStorage.getItem("zeldaTravelerCampaignStartDate")||"");
       const offset=Math.max(0,Number(localStorage.getItem("__linkQaDayOffset"))||0);
-      const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(start);
+      const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(start);
       if(match){
         const date=new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3])+offset,12,0,0));
         const qaParts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Athens",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
