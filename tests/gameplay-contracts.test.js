@@ -614,8 +614,9 @@ test('account activity ledgers are persisted and replay resets the location and 
 
 test('boss win and loss resolve into distinct persisted outcomes with a real retry path',()=>{
  const story=read('js/core/story-engine.js');
- const start=story.indexOf('document.getElementById("bossFightBtn").addEventListener("click"');
- const end=story.indexOf('});',start)+3;
+ const start=story.indexOf('document.getElementById("bossFightBtn").addEventListener("click",()=>{');
+ const end=story.indexOf('\n  });',start)+5;
+ assert.ok(start>=0&&end>start,'boss fight handler must be found using its current event-listener signature');
  const handler=story.slice(start,end);
  const winStart=handler.indexOf('if(won){');
  const lossStart=handler.indexOf('}else{',winStart);
@@ -2395,7 +2396,7 @@ test('autonomous Link syncs approach steps from Missions while a boss fight rema
   const runner=read('tests/autonomous-link.mjs');
   const decision=runner.slice(runner.indexOf('async function chooseNextAction'),runner.indexOf("let outcome='BLOCKED'"));
   const blockedBoss=decision.indexOf("const bossApproach=page.locator('#bossFightBtn:disabled')");
-  const missionsReturn=decision.indexOf("if(activeTab==='missions')");
+  const missionsReturn=decision.indexOf("const activeTab=await page.locator('.nav-btn.active').getAttribute('data-tab')",blockedBoss);
   assert.ok(blockedBoss>=0,'runner must detect the real disabled boss approach control');
   assert.ok(missionsReturn>blockedBoss,'boss approach sync must run before navigating away from Missions');
   assert.match(decision.slice(blockedBoss,missionsReturn),/syncQaSteps\(page\)/);
