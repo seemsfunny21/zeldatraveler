@@ -27,14 +27,23 @@ export function campaignProgress(totalSteps) {
   const total = Math.max(0, Math.min(CAMPAIGN_TOTAL_STEPS, Math.floor(Number(totalSteps)||0)));
   return { total, percent: total / CAMPAIGN_TOTAL_STEPS * 100, remaining: CAMPAIGN_TOTAL_STEPS - total };
 }
-export function activeWalkingDays(days = {}) {
-  return Object.values(days).filter(v => Number(v) >= MIN_WALKING_DAY).length;
+export function localDateAthens() {
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens"}).format(new Date());
 }
-export function canEnterFinalChapter(days = {}) {
-  return activeWalkingDays(days) >= CAMPAIGN_MIN_DAYS;
+function validDate(date) {
+  if (typeof date !== "string" || date.length !== 10) return false;
+  const parsed = Date.parse(date+"T00:00:00Z");
+  return Number.isFinite(parsed) && new Date(parsed).toISOString().slice(0,10) === date;
+}
+export function activeWalkingDays(days = {}, startDate = null) {
+  const today = localDateAthens();
+  return Object.entries(days).filter(([date,value]) => validDate(date) && date <= today && (!startDate || date >= startDate) && Number(value) >= MIN_WALKING_DAY).length;
+}
+export function canEnterFinalChapter(days = {}, startDate = null) {
+  return activeWalkingDays(days,startDate) >= CAMPAIGN_MIN_DAYS;
 }
 export function addDailySteps(state, date, amount) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Μη έγκυρη ημερομηνία.");
+  if (!validDate(date) || date > localDateAthens() || (state.campaignStartDate && date < state.campaignStartDate)) throw new Error("Μη έγκυρη ημερομηνία εκστρατείας.");
   const steps = Math.floor(Number(amount));
   if (!Number.isFinite(steps) || steps <= 0 || steps > 100_000) throw new Error("Μη έγκυρος αριθμός βημάτων.");
   const daily = {...state.dailyStepsByDate};
@@ -57,7 +66,7 @@ export function applyActivityBatch(state, records = []) {
     const date = String(row?.date || row?.activity_date || "");
     const steps = Math.floor(Number(row?.steps));
     if (!id || id.length > 200 || applied.has(id)) continue;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(steps) || steps <= 0 || steps > 100_000) continue;
+    if (!validDate(date) || date > localDateAthens() || (state.campaignStartDate && date < state.campaignStartDate) || !Number.isFinite(steps) || steps <= 0 || steps > 100_000) continue;
     applied.add(id); acceptedIds.push(id);
     const delta = Math.min(steps, Math.max(0,100_000-(daily[date]||0)), Math.max(0,CAMPAIGN_TOTAL_STEPS-state.totalSteps-accepted));
     daily[date] = (daily[date] || 0) + delta;
