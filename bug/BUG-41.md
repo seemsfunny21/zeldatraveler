@@ -37,6 +37,7 @@ The map-node schema assumed that a visual/map-area name always equals the travel
 - Browser gameplay smoke: PASS (including Turtle Rock pin, route completion, Dark World shop and map marker).
 - Pending battle persistence browser regression: PASS.
 - **GitHub Pages deployment:** SUCCESS — run [49979233761](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979233761), commit `87ee1eadb00d1a4a28870dffd3b4fe9ead3c52b7`.
-- Main-branch validation for the documentation follow-up commit is still running; the merged code already passed the PR validation above.
+- **Main-branch validation:** SUCCESS — run [49979396891](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979396891).
+- **Latest GitHub Pages deployment:** SUCCESS — run [49979394897](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979394897) for main commit `300175fb50533943bb3d6ddba1846d63ff56b6b5`.
 
 No map coordinates were invented or changed. The separate map-coordinate audit for the remaining destinations and the 83 pending checklist route coordinates remains open. This fix addresses the confirmed Turtle Rock destination mismatch only.
