@@ -19,10 +19,12 @@ The map-node schema assumed that a visual/map-area name always equals the travel
 ## Fix on branch
 
 - Added optional `destination_name` to the Turtle Rock map node, set to `Turtle Rock`; the original artwork-aligned point and label are unchanged.
+- Rebound the Dark World Death Mountain shop's runtime location from the non-existent Dark World `Death Mountain` travel destination to the configured `Turtle Rock` destination, preserving the shop identity and stock.
 - Added a shared destination-name resolver to map rendering, unlock checks, click targets, and `getPoint/getNode` lookups.
 - Bumped the map JSON query version and app/service-worker cache version to `20261217-map-destination-alias1`.
 - Documented the alias field in `data/README.md`.
-- Added `tests/map-destination-aliases.test.js`, including a cross-check that all runtime map nodes resolve to configured travel destinations and all 93 optional quest/checklist location strings normalize to configured destinations.
+- Updated the fog-of-war regression to resolve aliases, and updated the browser smoke test to unlock chapter 13, select Turtle Rock, complete that route and verify the Dark World shop.
+- Added `tests/map-destination-aliases.test.js`, including a cross-check that all runtime map nodes resolve to configured travel destinations, the Dark World shop uses Turtle Rock, and all 93 optional quest/checklist location strings normalize to configured destinations.
 
 ## Verification status
 
