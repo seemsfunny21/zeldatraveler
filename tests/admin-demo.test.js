@@ -115,4 +115,6 @@ test('autonomous runner prioritizes the real boss modal over reward notices behi
   assert.match(runner, /Closing this intro does not skip the boss/);
   assert.match(choose, /const bossPopupAfterSync=page\.locator\('#bossEncounterPopup\[open\]'\)/);
   assert.ok(choose.indexOf("click(page,bossAttack,'open-boss-fight-from-popup-after-sync')") < choose.indexOf('closeNonGameplayOverlays(page)', choose.indexOf('const bossPopupAfterSync')));
+  const overlayCandidates = runner.slice(runner.indexOf('async function closeNonGameplayOverlays'), runner.indexOf('async function chooseNextAction'));
+  assert.ok(overlayCandidates.indexOf("'#dailyRewardCloseBtn'") < overlayCandidates.indexOf("'.zt-first-visit-close'"), 'Top-layer daily reward must close before the first-visit guide underneath it.');
 });
