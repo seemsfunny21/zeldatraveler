@@ -11,6 +11,14 @@
  if(el.travelEncounterCard&&el.travelEncounterCard.parentElement!==document.body){
   document.body.appendChild(el.travelEncounterCard);
  }
+ // A restored pending encounter may render while the account or another
+ // native dialog is still open. Retry when that blocking dialog closes.
+ document.addEventListener("close",event=>{
+  const closed=event.target;
+  if(closed instanceof HTMLDialogElement&&closed!==el.travelEncounterCard&&worldTravelState?.pendingEncounter){
+   render();
+  }
+ },true);
  let config=null;
  let busy=false;
  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
@@ -136,10 +144,33 @@
   }
   if(el.travelEncounterCard){
    const card=el.travelEncounterCard;
-   if(pending&&!card.open&&typeof card.showModal==="function"){try{card.showModal();}catch(e){card.hidden=false;}}
    card.dataset.dismissed=pending?"false":"true";
-   if(!pending){if(card.open)card.close();card.hidden=true;}
-   else card.hidden=false;
+   if(!pending){
+    if(card.open)card.close();
+    else card.removeAttribute("open");
+    card.hidden=true;
+    delete card.dataset.modalFallback;
+   }else{
+    // Unhide before promoting the dialog to the top layer. If another native
+    // modal is open, defer until its close event rather than hiding the battle.
+    card.hidden=false;
+    if(!card.open){
+     const anotherModalOpen=Array.from(document.querySelectorAll("dialog[open]"))
+      .some(dialog=>dialog!==card&&dialog.open);
+     if(!anotherModalOpen){
+      try{
+       if(typeof card.showModal==="function")card.showModal();
+       else throw new Error("Native modal dialogs are unavailable");
+       delete card.dataset.modalFallback;
+      }catch(error){
+       // Keep the encounter visible and interactive if showModal is rejected.
+       card.setAttribute("open","");
+       card.dataset.modalFallback="true";
+       console.warn("Zelda pending battle dialog fallback:",error);
+      }
+     }
+    }
+   }
    if(pending){
     el.travelEncounterTitle.textContent="ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
     if(el.travelEncounterImage){const enemyImage=(config?.enemies||[]).find(enemy=>enemy.id===pending.id)?.image||("images/enemies/"+pending.id+".svg");el.travelEncounterImage.hidden=false;el.travelEncounterImage.alt=pending.name;el.travelEncounterImage.onerror=()=>{el.travelEncounterImage.hidden=true;};el.travelEncounterImage.src="./"+enemyImage.replace(/^\.\//,"");}
