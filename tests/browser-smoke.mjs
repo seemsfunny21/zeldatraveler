@@ -140,6 +140,7 @@ async function verifySideQuestLifecycle(browser){
    renderMissions();
    return {target,progress:sideQuestProgressById[key],travelRequired:travel.required,travelProgress:travel.progress};
   });
+  await page.evaluate(()=>document.querySelectorAll('#sideMissionList details').forEach(node=>{node.open=true;}));
   const cancel=page.locator('#sideMissionList [data-sidequest-cancel]');
   await cancel.waitFor({state:'visible',timeout:5000});
   await cancel.click();
@@ -164,6 +165,7 @@ async function verifySideQuestLifecycle(browser){
    renderMissions();
    return {target,travelRequired:travel?.required||0};
   },progressState.target);
+  await page.evaluate(()=>document.querySelectorAll('#sideMissionList details').forEach(node=>{node.open=true;}));
   const complete=page.locator('#sideMissionList [data-sidequest-complete]');
   await complete.waitFor({state:'visible',timeout:5000});
   await complete.click();
