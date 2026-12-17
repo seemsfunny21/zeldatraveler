@@ -33,6 +33,16 @@ const dateOffset=(days)=>{const d=new Date();d.setDate(d.getDate()-days);return 
 // Synthetic activity history exists only inside this intercepted QA browser context.
 // It never reaches Health Connect, Activity APK, or the real Supabase project.
 // One synthetic row per virtual day: current adaptive goal plus the 2,000-step bonus ceiling.
+async function exposeQaDayAdvance(page){
+ return page.evaluate(()=>{
+  window.__linkQaAdvanceDay=()=>{
+   const next=Math.max(0,Number(localStorage.getItem('__linkQaDayOffset'))||0)+1;
+   localStorage.setItem('__linkQaDayOffset',String(next));
+   return zeldaLocalDate();
+  };
+  return{currentDate:zeldaLocalDate(),campaignStartDate:localStorage.getItem('zeldaTravelerCampaignStartDate'),offset:Number(localStorage.getItem('__linkQaDayOffset')||0),hasAdvanceHook:typeof window.__linkQaAdvanceDay==='function'};
+ });
+}
 async function instrument(page){
  page.on('pageerror',e=>{pageErrors.push(e.message);write('pageerror',{message:e.message});});
  page.on('console',m=>{if(m.type()==='error'){consoleErrors.push(m.text());write('console-error',{message:m.text()});}});
@@ -213,22 +223,10 @@ try{
   const ok=await click(page,page.locator('.zt-first-visit-close').first(),'initial-first-visit-dismiss');
   assert.equal(ok,true,'First-visit guide must accept a real pointer tap before the virtual clock is installed.');
  }
- const qaDateState=await page.evaluate(startDate=>{
-  let dayOffset=0;
-  const formatDate=date=>{
-   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
-   const part=name=>parts.find(item=>item.type===name)?.value||'00';
-   return part('year')+'-'+part('month')+'-'+part('day');
-  };
-  const base=new Date(startDate+'T12:00:00Z');
-  const current=()=>formatDate(new Date(base.getTime()+dayOffset*86400000));
-  window.zeldaLocalDate=current;
-  window.__linkQaAdvanceDay=()=>{dayOffset++;return current();};
-  return{startDate:current(),overriddenDate:window.zeldaLocalDate(),campaignStartDate:typeof campaignStartDate==='string'?campaignStartDate:localStorage.getItem('zeldaTravelerCampaignStartDate'),hasAdvanceHook:typeof window.__linkQaAdvanceDay==='function'};
- },qaCampaignStartDate);
- assert.equal(qaDateState.startDate,qaCampaignStartDate,'Synthetic date override must start on the QA campaign start date.');
- assert.equal(qaDateState.overriddenDate,qaCampaignStartDate,'Production zeldaLocalDate() must use the synthetic QA date.');
+ const qaDateState=await exposeQaDayAdvance(page);
+ assert.equal(qaDateState.currentDate,qaCampaignStartDate,'Production zeldaLocalDate() must start on the QA campaign date.');
  assert.equal(qaDateState.campaignStartDate,qaCampaignStartDate,'QA campaign start date must match synthetic step history.');
+ assert.equal(qaDateState.offset,0,'QA date offset starts at zero.');
  assert.equal(qaDateState.hasAdvanceHook,true,'Synthetic day-advance hook must be available.');
  syntheticByDate.clear();syntheticAuditByDate.clear();
  write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:syntheticByDate.size,dailySyntheticSteps:'adaptive goal + 2,000',virtualDays:60,viewport:{width:390,height:844},dateOverride:'zeldaLocalDate-only; browser timers and pointer events remain real'});
@@ -270,11 +268,14 @@ try{
   const after=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
   if(i===20&&cloudState!==null){
    const checkpoint={chapter:after.chapter,scene:after.scene,title:after.title,quest:after.quest,completed:after.completed};
-   write('reload-checkpoint-before',checkpoint);
+   const dateBeforeReload=await page.evaluate(()=>zeldaLocalDate());
+   write('reload-checkpoint-before',{...checkpoint,date:dateBeforeReload});
    await page.reload({waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:30000});
    await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='link-autonomous-qa',{timeout:30000});
    await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:30000});
+   const qaDateAfterReload=await exposeQaDayAdvance(page);
+   assert.equal(qaDateAfterReload.currentDate,dateBeforeReload,'Synthetic calendar offset must survive reload.');
    const restored=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
    const matched=checkpoint.chapter===restored.chapter&&checkpoint.scene===restored.scene&&checkpoint.quest===restored.quest&&checkpoint.completed===restored.completed;
    write('reload-checkpoint-after',{...restored,matched});
