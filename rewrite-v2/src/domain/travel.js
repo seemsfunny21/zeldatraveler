@@ -8,7 +8,7 @@ export function isDestinationUnlocked(state,config,destination,chapter=1){
  return chapter>=required||(required>1&&(state.completedChapters||[]).includes(required-1));
 }
 export function startTravelRoute(state,config,destination,chapter=1){
- if(state.travelRoute||state.pendingEncounter)throw new Error("Ολοκλήρωσε πρώτα την ενεργή διαδρομή ή αναμέτρηση.");
+ if(state.travelRoute||state.pendingEncounter||state.activeSideQuest)throw new Error("Ολοκλήρωσε πρώτα την ενεργή αποστολή, διαδρομή ή αναμέτρηση.");
  if(state.recovery?.destination&&state.recovery.destination!==destination)throw new Error("Πρέπει πρώτα να επιστρέψεις στον προορισμό της αποτυχημένης διαδρομής.");
  if(!isDestinationUnlocked(state,config,destination,chapter))throw new Error("Η περιοχή δεν έχει ξεκλειδώσει ακόμη.");
  if(destination===state.location)throw new Error("Ο Link βρίσκεται ήδη σε αυτή την περιοχή.");
