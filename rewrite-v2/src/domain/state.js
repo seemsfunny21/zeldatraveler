@@ -1,7 +1,7 @@
 export const SAVE_KEY = "zeldaTravelerRewriteV2";
 export function createInitialState() {
   return {
-    schemaVersion: 1, playerName: "Link", activeTab: "chronicle",
+    schemaVersion: 1, playerName: "Link", activeTab: "chronicle", campaignStartDate: new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens"}).format(new Date()),
     sectionIndex: 0, sectionProgress: 0, sectionStepMultiplier: null, totalSteps: 0,
     dailyStepsByDate: {}, completedDayHistory: [], appliedActivityIds: [],
     choicesBySection: {}, completedSections: [],
@@ -16,7 +16,7 @@ export function validateState(value) {
   if (!value || typeof value !== "object" || value.schemaVersion !== 1) return createInitialState();
   const base = createInitialState();
   const safe = {...base,...value};
-  safe.sectionIndex = Math.max(0,Math.min(71,Math.floor(Number(safe.sectionIndex)||0)));
+  safe.sectionIndex = Math.max(0,Math.min(71,Math.floor(Number(safe.sectionIndex)||0)));\n  if (typeof safe.campaignStartDate !== "string" || safe.campaignStartDate.length !== 10) safe.campaignStartDate = base.campaignStartDate;
   safe.sectionProgress = Math.max(0,Math.floor(Number(safe.sectionProgress)||0));
   safe.totalSteps = Math.max(0,Math.min(360000,Math.floor(Number(safe.totalSteps)||0)));
   for (const key of ["unlockedItems","completedSections","completedSideQuests","completedStoryEvents","collectedRewards","bottledGoods","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory"]) {
