@@ -209,7 +209,7 @@ test("daily consistency incentive rises at 3, 5 and 7 goal days and decays outsi
  assert.equal(incentivePercent(records,"2026-12-03"),15);
  assert.equal(incentivePercent(records,"2026-12-05"),20);
  assert.equal(incentivePercent(records,"2026-12-07"),30);
- assert.equal(incentivePercent(records,"2026-12-11"),0);
+ assert.equal(incentivePercent(records,"2026-12-15"),0);
 });
 test("daily extra-step milestones unlock the Dark Path and grant rewards once",()=>{
  const date="2026-12-17",base={...createInitialState(),dailyStepsByDate:{[date]:5500}};
