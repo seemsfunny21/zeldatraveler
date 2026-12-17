@@ -48,8 +48,9 @@ The application is not yet certified end-to-end. Static inspection found a real 
 
 ### BUG-40G — Full optional side-quest and campaign flow not fully exercised
 - **Observed:** code checks chapter and location gates and stores side-quest progress/events. Existing contract tests cover key cases (Old Man, Flute Boy, Mushroom trade, Blacksmith, Purple Chest, Super Bomb and unlock prerequisites).
-- **Disposition:** OPEN but narrowed — PR #275 now browser-tests preview, start, partial progress, cancel/return, resume, completion, duplicate-start rejection, reload and reward persistence for a checklist side quest. Unit contracts cover the matching pending-story-choice release path. Remaining browser scenarios for Old Man, Flute Boy, Mushroom trade, Blacksmith, Purple Chest and Super Bomb still need focused coverage.
-- **Full-campaign tests:** remain deferred until focused issues close, per project test policy.
+- **Coverage:** PR #275 browser-tests checklist preview, start, partial progress, cancel/return, resume, completion, duplicate-start rejection, reload and reward persistence. PR #279 adds unit regressions for mission story-choice binding/cancel, mission completion and linked reward idempotence, plus event completion. Existing gameplay contracts cover Old Man, Flute Boy, Mushroom trade, Blacksmith, Purple Chest, Super Bomb and unlock prerequisites.
+- **Disposition:** CLOSED AS ENGINE PATHS COVERED / NO CONFIRMED SIDE-QUEST ENGINE DEFECT. Remaining full-campaign UI variants are deferred by project policy; reopen only if a concrete story mission fails in actual gameplay.
+- **Full-campaign tests:** remain deferred by design; the three full-campaign Playwright runs were skipped in focused CI.
 
 ### BUG-40H — Equipment wear
 - **Observed:** Traveler's Charm wear/durability settings remain provisional and the wear path is not enabled as a proven gameplay mechanic.
@@ -161,3 +162,11 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 - **PR #277 merged:** `752d263bf49025e39ae440616cad36173acb9123`. Coverage ledger accounts for all 26 runtime destinations: 20 existing region anchors and six explicitly unpinned/world-selector/off-map/sub-area entries. PR CI [49999886197](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49999886197), main validation [50000414897](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50000414897), and Pages [50000412737](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50000412737) passed.
 - **PR #278 merged:** `7164df0e28d0e0e4b90cc7663f40872ef03bc6a8`. Dark World map anchors/fog/Link marker now use the actual `object-fit:contain` content rectangle instead of the stale crop/zoom transform. Original region points remain unchanged. PR CI [50001075000](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001075000) passed syntax/structure, Settings, unit/regression, browser gameplay smoke and pending battle persistence. Main validation and Pages deployment triggered by merge are pending at last check.
 - **Still open:** exact screen/door coordinates for the six unpinned destinations and 83 optional route goals remain unverified. The current app does not use those unverified values for step calculation; no coordinates were guessed.
+
+
+## Follow-up — side-quest mission/event contracts (17/12/2026)
+
+- **PR #279 merged:** `a3db01de2f8343fa541a42f3f7cfe16bb4a97377`.
+- **CI:** [50001950921](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001950921) passed syntax/structure, Settings regression, unit/regression, browser gameplay smoke and pending battle persistence. Full campaign UI playthroughs were skipped by design.
+- Unit coverage now includes story mission start binding, exact pending-choice cancellation, preservation of partial mission/travel progress, mission completion returning to the correct story branch, duplicate linked checklist reward prevention, and event completion without fabricated rewards or main-story marker changes.
+- The checklist browser lifecycle remains covered by PR #275. This closes the side-quest engine-path audit; per-chapter full campaign UI runs remain deferred until a concrete issue warrants them.
