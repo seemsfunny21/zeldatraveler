@@ -167,6 +167,11 @@
     const welcomeOpen=!!welcome&&!welcome.hidden&&getComputedStyle(welcome).display!=="none"&&getComputedStyle(welcome).visibility!=="hidden";
     if(document.body.classList.contains("zt-loading"))return;
     if(!shellReady||firstVisitOpen||welcomeOpen)return;
+    // Native dialogs share the browser top layer. Never open a reward notice
+    // over an active gameplay/settings dialog: it would steal every tap while
+    // leaving the underlying action visually present but unreachable.
+    const blockingDialog=[...document.querySelectorAll('dialog[open]')].find(openDialog=>openDialog!==dialog);
+    if(blockingDialog)return;
     let queue=[];
     queue=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
     if(!Array.isArray(queue)||!queue.length)return;
@@ -187,6 +192,11 @@
     const rect=dialog.getBoundingClientRect();
     if(rect.width===0||rect.height===0)dialog.removeAttribute("open");
   }
+  // Retry queued notices when any other native modal closes. This preserves
+  // the queue while ensuring only one modal owns the top layer at a time.
+  document.addEventListener("close",event=>{
+    if(event.target instanceof HTMLDialogElement&&event.target.id!=="dailyRewardDialog")window.setTimeout(showRewardNotices,0);
+  },true);
   document.addEventListener("zelda:first-visit-guide-closed",()=>{showRewardNotices();});
   document.addEventListener("zelda:welcome-closed",()=>{showRewardNotices();});
   function dismissRewardNotice(){
