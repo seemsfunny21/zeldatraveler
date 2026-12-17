@@ -149,6 +149,12 @@ async function closeNonGameplayOverlays(page){
  return true;
 }
 async function chooseNextAction(page){
+ // A boss encounter is a real gameplay modal, not a dismissible notice. Handle
+ // its own visible action before looking for queued reward buttons underneath;
+ // otherwise Playwright sees the reward close button as visible but the native
+ // boss dialog owns the top layer and intercepts the tap.
+ const bossPopupFight=page.locator('#bossPopupFightBtn');
+ if(await bossPopupFight.isVisible().catch(()=>false))return click(page,bossPopupFight,'open-boss-fight-from-popup');
  if(!await closeNonGameplayOverlays(page))return false;
  const syncFn=await page.evaluate(()=>typeof window.__linkQaSyncSteps==='function');
  if(!syncFn){write('qa-step-sync-failed',{reason:'sync-hook-missing'});return false;}
@@ -172,11 +178,8 @@ async function chooseNextAction(page){
   }
   return click(page,travelFight,'fight-travel-encounter');
  }
- // The popup is a native modal top-layer element. Its underlying
- // #bossFightBtn can still report visible/enabled, but is not actionable
- // while the popup is open. Always activate the top-layer CTA first.
- const bossPopupFight=page.locator('#bossPopupFightBtn');
- if(await bossPopupFight.isVisible().catch(()=>false))return click(page,bossPopupFight,'open-boss-fight-from-popup');
+ // The popup CTA is handled before non-gameplay overlays above. Once it is
+ // closed, the underlying fight button can be activated normally.
  const bossFight=page.locator('#bossFightBtn');
  if(await bossFight.isVisible().catch(()=>false)&&await bossFight.isEnabled().catch(()=>false))return click(page,bossFight,'fight-boss');
  const pending=page.locator('#storyChoiceConfirmYes');
