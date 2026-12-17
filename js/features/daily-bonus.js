@@ -182,6 +182,8 @@
     const rect=dialog.getBoundingClientRect();
     if(rect.width===0||rect.height===0)dialog.removeAttribute("open");
   }
+  document.addEventListener("zelda:first-visit-guide-closed",()=>{showRewardNotices();});
+  document.addEventListener("zelda:welcome-closed",()=>{showRewardNotices();});
   function dismissRewardNotice(){
     let queue=[];
     queue=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
