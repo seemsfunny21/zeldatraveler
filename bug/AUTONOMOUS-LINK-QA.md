@@ -114,3 +114,12 @@ Do not mark this task complete based on unit tests or the existing simulated pla
 - Fixed `js/features/daily-bonus.js`: reward notices now wait until the app shell and first-load overlays are ready; an already-open zero-box reward dialog is closed; a newly opened dialog is immediately checked and closed if it has no box; closing the welcome/first-visit overlay retries the queued notice.
 - Added a browser regression for queued reward notices during startup and explicit runner failure diagnostics for any zero-sized open native dialog.
 - The next CI run must verify the guide receives a real tap, the reward dialog opens only with a non-zero box, and the full campaign can continue.
+
+
+## Stable synthetic calendar / reload — 2026-12-17
+
+- Do not use Playwright's frozen browser clock for this mobile runner: it interferes with real pointer/touch hit-testing.
+- The QA-only `autonomousQA=1` branch in `zeldaLocalDate()` now reads the isolated campaign start date and a localStorage day offset. Browser timers and touch events remain real.
+- The offset is persisted in the isolated QA browser and the runner re-exposes its day-advance action after reload. The reload checkpoint asserts the synthetic calendar date and cloud-restored game state both survive.
+- The QA date branch is inactive without the explicit test query flag. It does not change ordinary player dates.
+- A runner fixture scope error (campaign start declared inside the request-instrumentation helper) was corrected; the start date is now shared by the test runner and fixture.
