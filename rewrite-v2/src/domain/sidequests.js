@@ -1,3 +1,4 @@
+import {resolveDarkPath} from "./daily-bonus.js";
 const MAX_OPTIONAL_STEPS = 2000;
 function owns(state,item){return (state.unlockedItems||[]).includes(item);}
 export function sideQuestAvailability(state,item){
@@ -51,7 +52,6 @@ export function completeSideQuest(state,item){
  }
  next.completedStoryEvents=[...new Set([...(next.completedStoryEvents||[]),...(item.event_ids||[]),...(item.extra_events||[]),...(item.completes_event?[item.completes_event]:[]),...(item.completes_checklist_ids||[])])];
  if(state.activeSideQuest.source==="dark-path"){
-  const {resolveDarkPath}=await import("./daily-bonus.js");
   next=resolveDarkPath(next,state.activeSideQuest.sourceDate,item.name||"Η αποστολή ολοκληρώθηκε");
   next.sideQuestSourceById={...(next.sideQuestSourceById||{})};delete next.sideQuestSourceById[item.id];
  }
