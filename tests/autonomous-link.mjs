@@ -116,13 +116,18 @@ async function closeNonGameplayOverlays(page){
   let acted=false;
   for(const selector of candidates){
    const el=page.locator(selector).first();
-   if(await el.isVisible().catch(()=>false)){await click(page,el,'dismiss-overlay');acted=true;break;}
+   if(await el.isVisible().catch(()=>false)){
+    const ok=await click(page,el,'dismiss-overlay');
+    if(!ok){write('overlay-dismiss-blocked',{selector});return false;}
+    acted=true;break;
+   }
   }
   if(!acted)break;
  }
+ return true;
 }
 async function chooseNextAction(page){
- await closeNonGameplayOverlays(page);
+ if(!await closeNonGameplayOverlays(page))return false;
  const syncFn=await page.evaluate(()=>typeof window.__linkQaSyncSteps==='function');
  if(syncFn){try{await page.evaluate(()=>window.__linkQaSyncSteps());write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});await page.waitForTimeout(300);}catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});}}
  const pending=page.locator('#storyChoiceConfirmYes');
@@ -171,7 +176,17 @@ try{
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='link-autonomous-qa',{timeout:30000});
  await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:30000});
  await page.locator('#ztBootScreen').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
- write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:syntheticByDate.size,dailySyntheticSteps:'adaptive goal + 2,000',virtualDays:60,viewport:{width:390,height:844}});
+ // Verify first-load pointer taps before virtual time is installed.
+ if(await page.locator('#welcomeContinueBtn').isVisible().catch(()=>false)){
+  const ok=await click(page,page.locator('#welcomeContinueBtn'),'initial-welcome-dismiss');
+  assert.equal(ok,true,'Welcome overlay must accept a real pointer tap before the virtual clock is installed.');
+ }
+ if(await page.locator('.zt-first-visit-close').isVisible().catch(()=>false)){
+  const ok=await click(page,page.locator('.zt-first-visit-close').first(),'initial-first-visit-dismiss');
+  assert.equal(ok,true,'First-visit guide must accept a real pointer tap before the virtual clock is installed.');
+ }
+ await page.clock.install({time:new Date(qaCampaignStartDate+'T12:00:00')});
+ write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:syntheticByDate.size,dailySyntheticSteps:'adaptive goal + 2,000',virtualDays:60,viewport:{width:390,height:844},clockInstalledAfterInitialTaps:true});
  await inspect(page,'initial');
  for(let i=0;i<maxActions;i++){
   if(i>0)await page.clock.fastForward('24:00:00');
