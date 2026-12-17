@@ -2321,3 +2321,10 @@ test('autonomous Link follows the boss-gate CTA before tapping the story image',
   assert.ok(storyImage > bossGate, 'boss-gate CTA must be handled before the decorative story image');
   assert.match(decision, /click\(page,bossGate,'open-boss-gate-missions'\)/);
 });
+
+
+test('autonomous Link stall detection recognizes boss victories as gameplay progress', () => {
+  const runner = read('tests/autonomous-link.mjs');
+  assert.match(runner, /defeatedBosses:Array\.isArray\(battleState\?\.defeatedBosses\)/);
+  assert.match(runner, /defeatedBosses:after\.defeatedBosses/);
+});
