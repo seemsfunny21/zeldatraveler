@@ -49,7 +49,8 @@ export function sideQuestAvailability(state,item){
 export function startSideQuest(state,item,{source="",date=""}={}){
  const availability=sideQuestAvailability(state,item);if(!availability.available)throw new Error(availability.reason);
  const plan=getSideQuestTravelPlan(state,item),existing=state.sideQuestTravelProgressById?.[item.id];
- const travel=existing&&existing.from===plan.from&&existing.to===plan.to?{...existing,required:plan.required}:{...plan,progress:0};
+ const alreadyArrived=existing&&existing.to===plan.to&&state.location===plan.to&&Number(existing.progress)>=Number(existing.required);
+ const travel=alreadyArrived?{...existing}:existing&&existing.from===plan.from&&existing.to===plan.to?{...existing,required:plan.required}:{...plan,progress:0};
  const staged=Array.isArray(item.step_stages)&&item.step_stages.length?item.step_stages.reduce((sum,stage)=>sum+Math.max(0,Number(stage.target)||0),0):Math.max(1,Number(item.step_target)||MAX_OPTIONAL_STEPS);
  const taskRequired=Math.min(Math.max(0,MAX_OPTIONAL_STEPS-plan.required),Math.max(1,staged));
  const previous=state.sideQuestSourceById?.[item.id]||{},sourceValue=source||previous.source||"";
