@@ -127,8 +127,12 @@ test('autonomous runner prioritizes the real boss modal over reward notices behi
   const finalSync = choose.indexOf("const synced=await syncQaSteps(page)", returnToChronicle);
   const preCampaignMissionSweep = choose.slice(choose.indexOf("const starts=page.locator"), returnToChronicle);
   assert.doesNotMatch(preCampaignMissionSweep, /details:not\(\[open\]\)/, 'Do not expand locked future-chapter checklist categories before returning to the story.');
-  assert.ok(preCampaignMissionSweep.indexOf("const activeTab=await") > -1, 'Return to the Chronicle after no currently actionable side quest remains.');
-  assert.ok(returnToChronicle > -1 && finalSync > returnToChronicle, 'When no side quest is actionable, the runner must return to the Chronicle before requesting another synthetic sync.');
+  assert.ok(returnToChronicle > -1 && choose.indexOf("const activeTab=await", returnToChronicle) > returnToChronicle, 'Return to the Chronicle after no currently actionable side quest remains.');
+  assert.ok(finalSync > returnToChronicle, 'When no side quest is actionable, the runner must return to the Chronicle before requesting another synthetic sync.');
+  const chapterGate = choose.indexOf("const chapterContinue=page.locator('#chapterGateContinueBtn')");
+  const pendingChoice = choose.indexOf("const pending=page.locator('#storyChoiceConfirmYes')");
+  assert.ok(chapterGate > -1 && chapterGate < pendingChoice, 'Continue through a completed chapter gate before revisiting the previous chapter choices.');
+  assert.match(choose.slice(chapterGate, pendingChoice), /continue-to-next-chapter/);
   assert.ok(choose.indexOf("return syncQaSteps(page)") < returnToChronicle, 'An active side quest must receive synthetic steps so it can progress.');
   assert.match(choose, /activeQuestForResume\.id&&activeQuestForResume\.type==='mission'&&activeTabForQuest!=='missions'/, 'A restored active mission must be resumed in the Missions tab after reload.');
   assert.ok(choose.indexOf("click(page,missionsTab,'resume-active-sidequest-open-missions')") < choose.indexOf("const pending=page.locator('#storyChoiceConfirmYes')"), 'Resume the active mission before selecting further story actions.');
