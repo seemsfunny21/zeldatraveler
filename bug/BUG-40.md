@@ -77,3 +77,13 @@ Workflow run `49902840246` on base commit `405a58473c05ec086b40905c5cbc8048178ee
 ## Follow-up — BUG-41 resolution
 
 The Dark World Death Mountain/Turtle Rock map node now resolves through `destination_name: "Turtle Rock"`, and its shop is bound to the configured Turtle Rock travel destination. This closes the Turtle Rock-specific destination mismatch from BUG-40. Other unpinned locations and the pending route-coordinate audit remain open; no coordinates were guessed.
+
+
+## Follow-up — BUG-28 pending battle dialog recovery (17/12/2026)
+
+- **Confirmed:** main already moves the pending battle dialog to `document.body`, but account restore could render the battle while a different native modal was open. Calling `showModal()` in that state can throw; merely removing `hidden` does not open a dialog, so the encounter could remain invisible.
+- **Fresh-main fix:** unhide first; defer opening while another modal is active; retry rendering on that dialog's `close` event; if `showModal()` is unavailable or rejected without another active modal, use a visible `open` fallback.
+- **Regression:** browser test deliberately opens a competing native dialog, verifies the pending encounter remains unhidden, closes the blocker, and verifies the battle automatically opens. It then continues the existing restore/attack/continue checks.
+- **Safety:** no battle resources, steps, account tokens or game progress are changed by the modal presentation fix.
+- **Cache:** app/service-worker cache version bumped together to `20261217-battle-modal-recovery2`.
+- **Status:** implemented on a branch based on current main; awaiting fresh CI. Android device verification remains separate.
