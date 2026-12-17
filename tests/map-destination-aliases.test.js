@@ -23,6 +23,12 @@ test('every runtime map node resolves to a real selectable travel destination', 
   assert.equal(turtleRock.label, 'Turtle Rock');
   assert.deepEqual(turtleRock.point, [78, 17],
     'the existing artwork-aligned position must not be changed by this alias fix');
+  const shops = json('data/runtime/shop_catalog_v1.json');
+  const darkMountainShop = shops.shops.find(shop => shop.id === 'death-mountain-dark');
+  assert.ok(darkMountainShop, 'the Dark World Death Mountain shop must remain configured');
+  assert.equal(darkMountainShop.world, 'dark');
+  assert.deepEqual(darkMountainShop.locations, ['Turtle Rock'],
+    'the Dark World shop must be reachable at the configured Dark World mountain destination');
 });
 
 test('map rendering, unlock checks and point lookups consistently use destination aliases', () => {
