@@ -129,3 +129,13 @@
 - **Still OPEN:** map pins and route coordinates pending canonical artwork verification; 83 optional checklist routes pending coordinate verification; full side-quest end-to-end coverage. No coordinates guessed.
 - **Full campaign tests:** skipped as planned. No account data or player progress reset.
 - **Deployment:** verify the Pages workflow after the merge; do not mark deployed until a successful deployment run is confirmed.
+
+
+## 6. BUG-41 — Turtle Rock map destination mismatch (17/12/2026)
+
+- **Working branch:** `fix/map-destination-aliases-2026-12-17`.
+- The Dark World map node was visually labeled Turtle Rock but internally named Death Mountain. Rendering and unlock logic used the internal name, which resolved the Light World Death Mountain card (chapter 4) instead of the actual Turtle Rock destination (chapter 13).
+- Added `destination_name: "Turtle Rock"` to the existing Dark World map node, preserving its original point `[78,17]`; map rendering, unlock gates, click target, and coordinate lookup now use the destination alias.
+- Bumped app/SW cache version to `20261217-map-destination-alias1`; map JSON request version to `v=4`.
+- Added `tests/map-destination-aliases.test.js`: all map nodes must resolve to configured destinations; Turtle Rock pin must resolve to Turtle Rock; all 93 optional quest/checklist location descriptions must normalize to configured destinations.
+- **Status:** FIX IMPLEMENTED; CI/review pending. Not merged/deployed. No coordinates guessed and no game progress modified.
