@@ -2297,7 +2297,7 @@ test('Link auto-progress selects only the preselected main route and preserves p
   assert.match(helper, /storyChoiceSelections\[scene.id\]=choiceId/);
   assert.match(helper, /completedStoryEvents\.add\(eventId\)/);
   assert.match(helper, /queueGameStateSave\(\)/);
-  assert.match(account, /if\(scene\)selectLinkDefaultStoryRoute\(scene\)/);
+  assert.match(account, /if\(activeScene\)selectLinkDefaultStoryRoute\(activeScene\)/);
   assert.match(account, /if\(zeldaActivitySyncBusy\)\{zeldaActivitySyncQueued=true;return;\}/);
   assert.match(account, /if\(zeldaActivitySyncQueued\)\{/);
 });
