@@ -666,6 +666,13 @@
   bossPopupFightButton?.addEventListener("pointerup",event=>{
     if(event.pointerType==="touch")openBossFightFromPopup();
   });
+  // Some Android WebViews deliver touchend on transformed dialog controls
+  // without a reliable synthesized click/pointerup. Capture the touch at the
+  // document level so the rotated boss action still closes and advances.
+  document.addEventListener("touchend",event=>{
+    const target=event.target instanceof Element?event.target:null;
+    if(target?.closest("#bossPopupFightBtn"))openBossFightFromPopup();
+  },{capture:true,passive:true});
   // Boss equipment is read-only here. Items are earned through completed story or side quests.
   document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
     battleState.deferred=true;saveBattleState();
