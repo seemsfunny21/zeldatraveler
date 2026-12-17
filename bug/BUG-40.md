@@ -1,7 +1,7 @@
 # BUG-40 — 17/12/2026 audit: battle resource validation, map coverage and quest verification
 
 **Audit base:** `main` at `405a58473c05ec086b40905c5cbc8048178ee05f`  
-**Working branch:** `fix/audit-remaining-2026-12-17`  
+**Merged PR:** [#267](https://github.com/seemsfunny21/zeldatraveler/pull/267)  
 **Scope:** optional quests, story events, map/travel destinations, battle resources, equipment, CI and regression coverage.
 
 ## Summary
@@ -14,22 +14,22 @@ The application is not yet certified end-to-end. Static inspection found a real 
 - **Root cause:** `resolveEncounterInner()` deducted a Fairy before validating later selected resources. A restored selection containing a Fairy plus an unavailable Bomb/Arrow/Bee/Magic item could return early after consuming the Fairy.
 - **Change on working branch:** added `encounterItemsAvailable()` to validate the entire selected item set (including item ownership and stock) before any deduction. The resolver now rejects malformed/unknown selections and only then consumes resources.
 - **Regression coverage:** `tests/battle-resource-validation.test.js` covers mixed valid/invalid selections, unknown and malformed values, no mutation during validation, and validation-before-deduction ordering.
-- **Status:** FIX IMPLEMENTED; awaiting CI and review. Not merged.
+- **Status:** FIXED / MERGED in `6033d18d2985fa6b13e1288cafbbfe0be6d06ae0`. Targeted CI passed.
 
 ### BUG-40B — Story-choice aria state reported the default instead of the actual selection
 - **Root cause:** `aria-pressed` was tied to `isDefault`, not the active saved choice.
 - **Change on working branch:** `aria-pressed` now reflects `active`.
 - **Regression coverage:** assertion added to `tests/gameplay-contracts.test.js`.
-- **Status:** FIX IMPLEMENTED; awaiting CI and review. Not merged.
+- **Status:** FIXED / MERGED in `6033d18d2985fa6b13e1288cafbbfe0be6d06ae0`. Targeted CI passed.
 
 ### BUG-40C — Cloud travel persistence test depended on exact whitespace
 - **Root cause:** test regex required `function persist() {`, while production correctly used `function persist(){`. The implementation writes the local snapshot, current location and timestamp synchronously before queuing the cloud save.
 - **Change on working branch:** test now accepts optional whitespace between the function signature and opening brace.
-- **Status:** FIX IMPLEMENTED; awaiting CI. This was a test defect, not a confirmed production persistence defect.
+- **Status:** FIXED / MERGED in `6033d18d2985fa6b13e1288cafbbfe0be6d06ae0`. This was a test defect, not a confirmed production persistence defect.
 
 ### BUG-40D — CI syntax check omitted five JavaScript files
 - **Files added to syntax validation:** `js/account/fresh-start.js`, `js/features/game-modes.js`, `js/interface/admin-demo.js`, `js/interface/new-look.js`, and `sw.js`.
-- **Status:** FIX IMPLEMENTED in workflow on working branch; awaiting CI.
+- **Status:** FIXED / MERGED in `6033d18d2985fa6b13e1288cafbbfe0be6d06ae0`.
 
 ### BUG-40E — Runtime travel destinations and map pins are not one-to-one
 - **Observed:** 26 configured travel destinations versus 20 runtime map nodes. Several names are represented by broader areas or have no dedicated pin (including Dark World, Pyramid Shop, Magic Shop, Zora's Domain, Haunted Grove and Graveyard; Turtle Rock uses a broader Death Mountain representation).
@@ -50,6 +50,17 @@ The application is not yet certified end-to-end. Static inspection found a real 
 ### BUG-40H — Equipment wear
 - **Observed:** Traveler's Charm wear/durability settings remain provisional and the wear path is not enabled as a proven gameplay mechanic.
 - **Disposition:** NOT A CONFIRMED BUG. Keep disabled until balance/playtesting validates a defined wear rule. Do not enable by assumption.
+
+## Verification after PR #267 merge
+
+- **Merge commit:** `6033d18d2985fa6b13e1288cafbbfe0be6d06ae0`.
+- **CI run:** [49975640083](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49975640083) — success.
+- JavaScript syntax / app structure / JSON validation: PASS.
+- Settings regression: 21/21 PASS.
+- Unit and regression tests: 332/332 PASS.
+- Browser gameplay smoke: PASS.
+- Pending battle persistence browser regression: PASS.
+- Full campaign playthroughs: skipped by design; still deferred.
 
 ## CI baseline at audit time
 
