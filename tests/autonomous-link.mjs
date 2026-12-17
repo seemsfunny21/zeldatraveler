@@ -109,7 +109,7 @@ async function click(page,locator,kind){
 }
 async function closeNonGameplayOverlays(page){
  for(let i=0;i<8;i++){
-  const candidates=['.zt-first-visit-close','#welcomeDontShowAgain','#sideQuestReminderLater','#dailyRewardClose','#dailyRewardDismiss','[data-settings-close]'];
+  const candidates=['.zt-first-visit-close','#welcomeContinueBtn','#sideQuestReminderLater','#dailyRewardClose','#dailyRewardDismiss','[data-settings-close]'];
   let acted=false;
   for(const selector of candidates){
    const el=page.locator(selector).first();
