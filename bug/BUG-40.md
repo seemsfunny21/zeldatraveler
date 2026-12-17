@@ -88,7 +88,11 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 - **Cache:** app/service-worker cache version bumped together to `20261217-battle-modal-recovery2`.
 - **Initial CI finding:** syntax, Settings, browser gameplay smoke and the dedicated pending-battle browser test passed. Unit/regression reported 337/338 because `tests/pending-battle-persistence.test.js` still asserted the removed one-line `showModal()` implementation. This was a stale test expectation, not a runtime failure.
 - **Correction:** updated the unit regression to assert unhide-before-open, detection of another open modal, visible fallback and retry on the competing dialog's close event.
-- **Status:** implementation and regression updated on a branch based on current main; fresh CI rerun pending. Android device verification remains separate.
+- **PR:** [#272](https://github.com/seemsfunny21/zeldatraveler/pull/272) merged by squash as `caaa112f4bdea16446ae34fd21529f9a673ed5f8`.
+- **PR CI:** [49994596561](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49994596561) — success. Syntax, Settings, unit/regression, browser gameplay smoke and pending battle persistence browser regression all passed; full campaign tests were skipped by design.
+- **Main validation:** run `49994807527` is still completing browser checks at time of this note.
+- **Pages deployment:** [49994805765](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49994805765) — success.
+- **Status:** FIXED / MERGED / DEPLOYED. Android device verification remains separate.
 
 
 - **Second CI finding:** the revised unit assertion escaped the brackets in `dialog[open]` twice, so it expected a literal backslash. Corrected the regex to match the actual selector. This is a test-only correction; production code is unchanged.
