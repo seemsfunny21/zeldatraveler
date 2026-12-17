@@ -86,4 +86,6 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 - **Regression:** browser test deliberately opens a competing native dialog, verifies the pending encounter remains unhidden, closes the blocker, and verifies the battle automatically opens. It then continues the existing restore/attack/continue checks.
 - **Safety:** no battle resources, steps, account tokens or game progress are changed by the modal presentation fix.
 - **Cache:** app/service-worker cache version bumped together to `20261217-battle-modal-recovery2`.
-- **Status:** implemented on a branch based on current main; awaiting fresh CI. Android device verification remains separate.
+- **Initial CI finding:** syntax, Settings, browser gameplay smoke and the dedicated pending-battle browser test passed. Unit/regression reported 337/338 because `tests/pending-battle-persistence.test.js` still asserted the removed one-line `showModal()` implementation. This was a stale test expectation, not a runtime failure.
+- **Correction:** updated the unit regression to assert unhide-before-open, detection of another open modal, visible fallback and retry on the competing dialog's close event.
+- **Status:** implementation and regression updated on a branch based on current main; fresh CI rerun pending. Android device verification remains separate.
