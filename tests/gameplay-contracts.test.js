@@ -367,7 +367,7 @@ test('the campaign cap and 30-day final unlock remain unchanged', () => {
   const steps=read('js/core/activity-steps.js'),game=read('js/core/game-state.js'),quest=read('js/inventory/quests-inventory.js');
   assert.match(steps,/const CAMPAIGN_TOTAL_STEPS = 360000;/);
   assert.match(steps,/Math\.min\(CAMPAIGN_TOTAL_STEPS/);
-  assert.match(game,/chapter >= 14 && getCampaignDayNumber\(\) < 30/);
+  assert.match(game,/chapter >= 14 && !isLinkQaPlayer\(\) && getCampaignDayNumber\(\) < 30/);
   assert.match(quest,/chapter>=14/);
 });
 
@@ -548,6 +548,7 @@ test('Dark World entry requires the Old Man event, while the final tower still w
     completedChapters:new Set(Array.from({length:13},(_,i)=>i+1)),
     completedStoryEvents:new Set(),
     getCampaignDayNumber:()=>29,
+    isLinkQaPlayer:()=>false,
     hasZeldaStoryEvent:id=>ctx.completedStoryEvents.has(id)
   });
   vm.runInContext(source.slice(start,end)+';globalThis.canUnlock=isZeldaChapterUnlocked;',ctx);
@@ -557,6 +558,9 @@ test('Dark World entry requires the Old Man event, while the final tower still w
   assert.equal(ctx.canUnlock(13),false,'Ganon Tower remains locked before day 30');
   ctx.getCampaignDayNumber=()=>30;
   assert.equal(ctx.canUnlock(13),true,'Ganon Tower unlocks on day 30 after the prior chapters');
+  ctx.getCampaignDayNumber=()=>29;
+  ctx.isLinkQaPlayer=()=>true;
+  assert.equal(ctx.canUnlock(13),true,'Link QA bypasses only the 30-day minimum after prior chapters and story events');
 });
 
 
@@ -1118,7 +1122,9 @@ test('chapter-end scenes can complete without an impossible final story choice',
   // while scenes without printed choices get no invented default choices, so
   // the final section completes without an impossible choice.
   assert.match(story, /const choiceMade=!choiceRequired\|\|\(validChoice&&!choiceValue\.includes\(":pending"\)\)/);
-  assert.match(story, /const canChoose=!advancedToday&&!deathLostToday&&\(scene\.boss_encounter\?bossWon:stepsReady\)&&!worldTravelState\?\.recovery;/);
+  assert.match(story, /const linkQaMode=isLinkQaPlayer\(\);/);
+  assert.match(story, /const canChoose=!advancedToday&&!deathLostToday&&\(scene\.boss_encounter\?bossWon:stepsReady\)&&!recoveryBlocks;/);
+  assert.match(story, /const recoveryBlocks=!!worldTravelState\?\.recovery;/);
   assert.match(story, /if\(!scene\.chapter_end&&\(!Array\.isArray\(scene\.choices\)/);
   assert.match(story, /const isLastScene=!!current\.final_scene\|\|storySceneIndex>=scenes\.length-1/);
 });
@@ -2288,16 +2294,13 @@ test('verified Activity polling automatically applies daily steps and campaign g
   assert.match(processor, /zeldaStoryAdvancedByDate\[date\]!==true/);
 });
 
-test('Link auto-progress selects only the preselected main route and preserves player choices', () => {
+test('Link QA requires real story-choice taps and does not auto-select the main route', () => {
   const account = read('js/account/account-sync.js');
-  const helper = account.slice(account.indexOf('function selectLinkDefaultStoryRoute'), account.indexOf('function applyPendingZeldaActivitySteps'));
-  assert.match(helper, /activeZeldaPlayerId!==LINK_AUTO_PROGRESS_PLAYER_ID/);
-  assert.match(helper, /if\(String\(storyChoiceSelections\[scene.id\]\|\|""\)\)return false/);
-  assert.match(helper, /choices\.find\(item=>item&&item\.requires_side_quest!==true\)/);
-  assert.match(helper, /storyChoiceSelections\[scene.id\]=choiceId/);
-  assert.match(helper, /completedStoryEvents\.add\(eventId\)/);
-  assert.match(helper, /queueGameStateSave\(\)/);
-  assert.match(account, /if\(activeScene\)selectLinkDefaultStoryRoute\(activeScene\)/);
+  const story = read('js/core/story-engine.js');
+  assert.doesNotMatch(account, /selectLinkDefaultStoryRoute|LINK_AUTO_PROGRESS_PLAYER_ID/);
+  assert.match(account, /Link QA choices are intentionally manual/);
+  assert.match(story, /state\?\.choiceRequired&&\(!state\?\.selectedChoice\|\|String\(state\.selectedChoice\)\.includes\(":pending"\)\)/);
+  assert.match(story, /const linkQaMode=isLinkQaPlayer\(\);/);
   assert.match(account, /if\(zeldaActivitySyncBusy\)\{zeldaActivitySyncQueued=true;return;\}/);
   assert.match(account, /if\(zeldaActivitySyncQueued\)\{/);
 });
