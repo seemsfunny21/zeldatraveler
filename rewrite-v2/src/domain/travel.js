@@ -34,7 +34,7 @@ export function addTravelSteps(state,steps,config,{roll=Math.random(),enemyIndex
 export function resolveTravelEncounter(state,action,config,{roll=Math.random()}={}){
  const encounter=state.pendingEncounter;if(!encounter)throw new Error("Δεν υπάρχει ενεργή αναμέτρηση.");
  const items=[...(state.unlockedItems||[])],history=[...(state.encounterHistory||[])];
- const log=(result,used=[])=>history.push({date:new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens"}).format(new Date()),type:"travel",enemyId:encounter.id,name:encounter.name,action,result,origin:encounter.origin,destination:encounter.destination,usedItems:used});
+ const log=(result,used=[])=>history.push({date:new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens"}).format(new Date()),type:"travel",enemyId:encounter.id,name:encounter.name,action,result,origin:encounter.origin,destination:encounter.destination,usedItems:used});if(history.length>200)history.splice(0,history.length-200);
  if(action==="retreat"){log("retreat");return {...state,location:encounter.origin,isFreeRoam:true,world:DARK_LOCATIONS.has(encounter.origin)?"dark":"light",pendingEncounter:null,encounterHistory:history};}
  if(action==="fairy"){
   if((state.fairies||0)<1)throw new Error("Δεν υπάρχει διαθέσιμη Νεράιδα.");
