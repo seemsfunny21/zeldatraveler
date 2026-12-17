@@ -165,8 +165,21 @@
     queue=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
     if(!Array.isArray(queue)||!queue.length)return;
     textEl.textContent=String(queue[0]);
-    if(typeof dialog.showModal==="function"){try{dialog.showModal();return;}catch(e){}}
+    if(typeof dialog.showModal==="function"){
+      try{
+        dialog.showModal();
+        const rect=dialog.getBoundingClientRect();
+        if(rect.width>0&&rect.height>0)return;
+        // Never leave an invisible modal in the top layer; the queued notice
+        // is retried when the startup/first-visit overlays close.
+        try{dialog.close();}catch(e){}
+        dialog.removeAttribute("open");
+        return;
+      }catch(e){}
+    }
     dialog.setAttribute("open","");
+    const rect=dialog.getBoundingClientRect();
+    if(rect.width===0||rect.height===0)dialog.removeAttribute("open");
   }
   function dismissRewardNotice(){
     let queue=[];
