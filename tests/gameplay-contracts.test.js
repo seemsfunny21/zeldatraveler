@@ -2274,3 +2274,16 @@ test('story choice aria-pressed reflects the actual selected choice, not the def
   assert.ok(source.includes("aria-pressed=\"'+(active?'true':'false')+'\""));
   assert.equal(source.includes("aria-pressed=\"'+(isDefault?'true':'false')+'\""), false);
 });
+
+test('verified Activity polling automatically applies daily steps and campaign goals after cloud restore', () => {
+  const account = read('js/account/account-sync.js');
+  assert.match(account, /let zeldaCloudStateReady=false/);
+  assert.match(account, /await initializeZeldaCloudState\(true\);\s*zeldaCloudStateReady=true/);
+  const sync = account.slice(account.indexOf('async function syncZeldaActivitySteps'), account.indexOf('async function initializeZeldaActivity'));
+  assert.match(sync, /latestZeldaActivityRows=activityRows/);
+  assert.match(sync, /if\(zeldaCloudStateReady&&zeldaPlayerValidatedThisLoad&&activeZeldaPlayerId!=="legacy"\)\{\s*applyPendingZeldaActivitySteps\(\);\s*\}/);
+  const processor = account.slice(account.indexOf('function applyPendingZeldaActivitySteps'), account.indexOf('function renderZeldaAccount'));
+  assert.match(processor, /window\.ZeldaDailyBonus\.syncHistory/);
+  assert.match(processor, /window\.ZeldaWorldTravel|renderCampaignProgress\(latestZeldaActivityRows\)/);
+  assert.match(processor, /zeldaStoryAdvancedByDate\[date\]!==true/);
+});
