@@ -38,7 +38,7 @@ export function addDailySteps(state, date, amount) {
   const steps = Math.floor(Number(amount));
   if (!Number.isFinite(steps) || steps <= 0 || steps > 100_000) throw new Error("Μη έγκυρος αριθμός βημάτων.");
   const daily = {...state.dailyStepsByDate};
-  const accepted = Math.min(steps, Math.max(0,100_000-(daily[date]||0)));
+  const accepted = Math.min(steps, Math.max(0,100_000-(daily[date]||0)), Math.max(0,CAMPAIGN_TOTAL_STEPS-state.totalSteps));
   if (!accepted) throw new Error("Το ημερήσιο όριο καταχώρισης έχει συμπληρωθεί.");
   daily[date] = (daily[date]||0) + accepted;
   return {...state, dailyStepsByDate:daily, totalSteps:Math.min(CAMPAIGN_TOTAL_STEPS, state.totalSteps+accepted)};
@@ -59,7 +59,7 @@ export function applyActivityBatch(state, records = []) {
     if (!id || id.length > 200 || applied.has(id)) continue;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(steps) || steps <= 0 || steps > 100_000) continue;
     applied.add(id); acceptedIds.push(id);
-    const delta = Math.min(steps, Math.max(0,100_000-(daily[date]||0)));
+    const delta = Math.min(steps, Math.max(0,100_000-(daily[date]||0)), Math.max(0,CAMPAIGN_TOTAL_STEPS-state.totalSteps-accepted));
     daily[date] = (daily[date] || 0) + delta;
     accepted += delta;
   }
