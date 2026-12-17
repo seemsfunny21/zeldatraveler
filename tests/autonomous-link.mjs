@@ -107,6 +107,22 @@ async function click(page,locator,kind){
  const count=await locator.count().catch(()=>0);
  if(!count){const screenshot=await snap(page,'missing-'+kind);write('blocked-action',{kind,reason:'locator-not-found',screenshot});return false;}
  const el=locator.first();
+ // Native dialog top-layer order can change after a synthetic step sync:
+ // a daily reward may be opened AFTER the boss intro and therefore sit above
+ // it, even though the boss remains the gameplay priority. Resolve whichever
+ // real dialog currently owns the reward-close hit target before the boss CTA.
+ if(kind!=='dismiss-day-reward-after-virtual-day'){
+  const rewardClose=page.locator('#dailyRewardDialog[open] #dailyRewardCloseBtn');
+  if(await rewardClose.isVisible().catch(()=>false)){
+   const rewardOwnsHit=await rewardClose.evaluate(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(Math.round(r.left+r.width/2),Math.round(r.top+r.height/2));return !!h&&(h===e||e.contains(h));}).catch(()=>false);
+   if(rewardOwnsHit){
+    const dismissed=await click(page,rewardClose,'dismiss-day-reward-after-virtual-day');
+    if(!dismissed)return false;
+    await page.waitForTimeout(140);
+    return true;
+   }
+  }
+ }
  // Native dialogs are stacked: the boss intro is modal/topmost and must be
  // resolved before touching a daily reward queued underneath it.
  if(kind!=='open-boss-fight-from-popup-after-sync'){
