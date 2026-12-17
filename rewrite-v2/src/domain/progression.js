@@ -15,7 +15,11 @@ export function adaptiveDailyTarget(history = []) {
   else raw = Math.min(MAX_DAILY_TARGET, 5_000 + (avg - 5_000) * .6);
   return Math.max(MIN_DAILY_TARGET, Math.min(MAX_DAILY_TARGET, Math.round(raw / 50) * 50));
 }
-export function targetFromMultiplier(multiplier = 1) {\n  const safe = Math.max(0.2, Math.min(2.4, Number(multiplier)||1));\n  return Math.max(50, Math.round(BASE_SECTION_STEPS * safe / 50) * 50);\n}\nexport function sectionTarget(history = []) {
+export function targetFromMultiplier(multiplier = 1) {
+  const safe = Math.max(0.2, Math.min(2.4, Number(multiplier)||1));
+  return Math.max(50, Math.round(BASE_SECTION_STEPS * safe / 50) * 50);
+}
+export function sectionTarget(history = []) {
   const multiplier = adaptiveDailyTarget(history) / BASE_SECTION_STEPS;
   return targetFromMultiplier(multiplier);
 }
