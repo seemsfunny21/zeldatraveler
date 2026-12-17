@@ -157,3 +157,9 @@
 - Browser smoke now exercises chapter-13 unlock events, the Turtle Rock map pin, travel completion, Dark World Death Mountain shop availability at Turtle Rock, and the marker after arrival.
 - No coordinates changed or invented. Remaining unpinned locations and route coordinate verification remain OPEN.
 - Main-branch validation and Pages deployment after merge are still pending; deployment must be verified before closing as deployed.
+
+
+### BUG-41 deployment confirmation
+
+- GitHub Pages build and deployment run [49979233761](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979233761) completed successfully for main commit `87ee1eadb00d1a4a28870dffd3b4fe9ead3c52b7`.
+- PR validation remains the authoritative focused app test evidence (335/335 unit/regression, 21/21 Settings, browser smoke and battle persistence all PASS). A follow-up main-branch validation triggered by the bug-ledger documentation commits is still in progress.
