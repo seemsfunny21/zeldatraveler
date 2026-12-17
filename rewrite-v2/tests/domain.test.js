@@ -236,3 +236,18 @@ test("completing a Dark Path side quest closes only that day's portal",()=>{
  assert.equal(next.rupees,20);
  assert.equal(next.activeSideQuest,null);
 });
+
+test("side quests split the 2,000-step budget between travel and the task and resume safely",()=>{
+ const state={...createInitialState(),location:"Link's House",unlockedItems:[],rupees:0};
+ const item={id:"travel-quest",name:"Kakariko Errand",location:"Kakariko Village",step_target:2000,reward:"20 Rupees"};
+ let next=startSideQuest(state,item);
+ assert.equal(next.activeSideQuest.travelRequired,1000);assert.equal(next.activeSideQuest.required,1000);
+ next=addSideQuestBonus(next,500);assert.equal(next.activeSideQuest.travelProgress,500);assert.equal(next.sideQuestProgress[item.id]||0,0);
+ next=leaveSideQuest(next);next=startSideQuest(next,item);
+ assert.equal(next.activeSideQuest.travelProgress,500);
+ next=addSideQuestBonus(next,500);assert.equal(next.location,"Kakariko Village");assert.equal(next.activeSideQuest.travelProgress,1000);
+ next=addSideQuestBonus(next,500);assert.equal(next.sideQuestProgress[item.id],500);
+ assert.throws(()=>completeSideQuest(next,item),/επιπλέον βήματα/);
+ next=addSideQuestBonus(next,500);next=completeSideQuest(next,item);
+ assert.equal(next.rupees,20);assert.equal(next.location,"Kakariko Village");assert.equal(next.lostDays,0);
+});
