@@ -2348,6 +2348,16 @@ test('autonomous Link syncs approach steps from Missions while a boss fight rema
   assert.match(decision.slice(blockedBoss,missionsReturn),/syncQaSteps\(page\)/);
 });
 
+test('autonomous Link does not treat the completed boss button as an approach-step gate', () => {
+  const runner=read('tests/autonomous-link.mjs');
+  const decision=runner.slice(runner.indexOf('async function chooseNextAction'),runner.indexOf("let outcome='BLOCKED'"));
+  const branch=decision.slice(decision.indexOf("const bossApproach=page.locator('#bossFightBtn:disabled')"),decision.indexOf("const activeTab=await page.locator('.nav-btn.active')"));
+  assert.match(branch,/ΟΛΟΚΛΗΡΩΘΗΚΕ\|COMPLETED/);
+  assert.match(branch,/Απομένουν\\s\+\[\\d\.,\]\+\\s\+βήματα προσέγγισης/);
+  assert.match(branch,/if\(!completed&&waitingForSteps\)/);
+  assert.match(branch,/syncQaSteps\(page\)/);
+});
+
 test('autonomous Link stall detection recognizes boss victories as gameplay progress', () => {
   const runner = read('tests/autonomous-link.mjs');
   assert.match(runner, /defeatedBosses:Array\.isArray\(battleState\?\.defeatedBosses\)/);
