@@ -181,13 +181,16 @@ async function click(page,locator,kind){
  try{
   await el.scrollIntoViewIfNeeded({timeout:3000});
   const tap=await el.evaluate(e=>{const r=e.getBoundingClientRect(),x=Math.round(r.left+r.width/2),y=Math.round(r.top+r.height/2),h=document.elementFromPoint(x,y);return{point:{x,y},rect:{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)},hitTarget:h?{tag:h.tagName,id:h.id,classes:String(h.className||'')}:null,centerHit:!!h&&(h===e||e.contains(h))};}).catch(error=>({error:error.message}));
-  write('action-attempt',{kind,target:info,tapPoint:tap.point,tapRect:tap.rect,hitTarget:tap.hitTarget,centerHitBeforeClick:tap.centerHit});
+  const actionBefore=await captureDecisionState(page);
+  const actionTraceId=seq+1;
+  write('action-attempt',{traceId:actionTraceId,kind,target:info,tapPoint:tap.point,tapRect:tap.rect,hitTarget:tap.hitTarget,centerHitBeforeClick:tap.centerHit,stateBefore:{url:actionBefore.url,activeTab:actionBefore.activeTab,chapter:actionBefore.chapter,sceneIndex:actionBefore.sceneIndex,sceneTitle:actionBefore.sceneTitle,activeSideQuest:actionBefore.activeSideQuest,storyGateDiagnostics:actionBefore.storyGateDiagnostics}});
   await el.tap({timeout:5000});
   write('action',{kind,target:info,tapPoint:tap.point,centerHitBeforeClick:tap.centerHit,result:'tapped'});
   await settle(page);
   const post=await inspect(page,'after-'+kind);
+  const next=await captureDecisionState(page);
   const screenshot=await snap(page,'after-'+kind);
-  write('action-result',{kind,screenshot,chapter:post.chapter,sceneIndex:post.sceneIndex,sceneTitle:post.sceneTitle,activeTab:post.activeTab,activeSideQuest:post.activeSideQuest,dialogs:post.dialogs});
+  write('action-result',{kind,screenshot,chapter:post.chapter,sceneIndex:post.sceneIndex,sceneTitle:post.sceneTitle,activeTab:post.activeTab,activeSideQuest:post.activeSideQuest,dialogs:post.dialogs,expectedNextAction:next.storyGateDiagnostics?.expectedNextAction||null,nextActionCandidates:next.storyGateDiagnostics?.nextActionCandidates||[],storyGateDiagnostics:next.storyGateDiagnostics||null});
   return true;
  }catch(error){
   const screenshot=await snap(page,'failed-'+kind);
@@ -299,14 +302,41 @@ async function captureDecisionState(page){
    const isEnd=!!scene.chapter_end||!!scene.final_scene||storySceneIndex>=scenes.length-1;
    const stepsReady=getSceneStepTarget(scene)===0||storySceneSteps>=getSceneStepTarget(scene);
    const chapterComplete=isEnd&&(bossIds.length?bossWon:stepsReady)&&choiceMade;
+   const nextQuest=QUESTS?.[activeQuestIndex+1]||null;
+   const requiredUnlockEvents=Array.isArray(nextQuest?.unlock_events)?nextQuest.unlock_events:[];
+   const unlockEventStatus=requiredUnlockEvents.map(eventId=>({eventId,satisfied:typeof hasZeldaStoryEvent==='function'?hasZeldaStoryEvent(eventId):null}));
+   const gateButton=document.getElementById('chapterGateContinueBtn');
+   const visible=e=>!!e&&(()=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>0&&r.height>0;})();
+   const actionPriority=[
+    ['boss-intro-close','#bossPopupCloseBtn'],['boss-intro-fight','#bossPopupFightBtn'],
+    ['chapter-continue','#chapterGateContinueBtn'],['boss-gate-open','#bossGateCtaBtn'],
+    ['action-confirm','#zeldaActionConfirmYes'],['recovery-travel','#worldTravelStart'],
+    ['travel-continue','#travelEncounterContinueBtn'],['travel-fight','#travelFightBtn'],
+    ['boss-fight','#bossFightBtn'],['story-choice-confirm','#storyChoiceConfirmYes'],
+    ['story-choice-select','#storyChoicesPanel .story-choice-btn:not(:disabled)'],
+    ['sidequest-complete','#sideMissionList [data-sidequest-complete]'],
+    ['sidequest-active','#sideMissionList [data-sidequest-cancel]'],
+    ['sidequest-start','#sideMissionList [data-sidequest-start]:not(:disabled)'],
+    ['chronicle-tab','.nav-btn[data-tab="chronicle"]'],['missions-tab','.nav-btn[data-tab="missions"]'],
+    ['story-scene-image','#storySceneImage']
+   ];
+   const nextActionCandidates=actionPriority.map(([action,selector],priority)=>{
+    const elements=[...document.querySelectorAll(selector)];
+    const candidates=elements.map(e=>({visible:visible(e),enabled:!('disabled'in e)||!e.disabled,text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,90),rect:(()=>{const r=e.getBoundingClientRect();return{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)}})()}));
+    return{action,selector,priority,candidates:candidates.filter(x=>x.visible),present:elements.length};
+   }).filter(x=>x.candidates.length);
+   const expectedNextAction=nextActionCandidates.find(x=>x.candidates.some(item=>item.enabled))||null;
    return{
     sceneId:scene.id,isEnd,choiceIds:choices.map(choice=>({id:String(choice.id),requiresSideQuest:choice.requires_side_quest===true})),
     choiceValue,choiceMade,bossIds,bossWon,stepsReady,chapterComplete,
     completedChapter:completedChapters.has(Number(quest?.chapter)),
     previousChaptersComplete:Array.from({length:Math.max(0,Number(quest?.chapter)-1)},(_,i)=>completedChapters.has(i+1)),
+    nextChapter:nextQuest?Number(nextQuest.chapter)||activeQuestIndex+2:null,
+    requiredUnlockEvents,unlockEventStatus,
     nextChapterUnlocked:typeof isZeldaChapterUnlocked==='function'?isZeldaChapterUnlocked(activeQuestIndex+1):null,
     chapterGateHidden:!!document.getElementById('chapterAccessGate')?.hidden,
-    continueButtonHidden:!!document.getElementById('chapterGateContinueBtn')?.hidden
+    continueButtonHidden:!!gateButton?.hidden,continueButtonVisible:visible(gateButton),
+    expectedNextAction,nextActionCandidates
    };
   })(),
   activeSideQuest:typeof activeSideQuestId==='string'?activeSideQuestId:null,
