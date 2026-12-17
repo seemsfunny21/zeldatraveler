@@ -148,6 +148,26 @@ async function closeNonGameplayOverlays(page){
  }
  return true;
 }
+async function syncQaSteps(page){
+ const syncFn=await page.evaluate(()=>typeof window.__linkQaSyncSteps==='function');
+ if(!syncFn){write('qa-step-sync-failed',{reason:'sync-hook-missing'});return false;}
+ try{
+  await page.evaluate(()=>window.__linkQaSyncSteps());
+  write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});
+  await page.waitForTimeout(300);
+ }catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});return false;}
+ // Step sync can create the real boss intro above the reward notice.
+ const bossPopup=page.locator('#bossEncounterPopup[open]');
+ if(await bossPopup.isVisible().catch(()=>false)){
+  const attack=page.locator('#bossPopupFightBtn');
+  if(await attack.isVisible().catch(()=>false))return click(page,attack,'open-boss-fight-from-popup-after-sync');
+  const close=page.locator('#bossPopupCloseBtn');
+  if(await close.isVisible().catch(()=>false))return click(page,close,'close-boss-intro-after-sync');
+  write('boss-popup-blocked-after-sync',{reason:'open-boss-popup-without-visible-action'});
+  return false;
+ }
+ return true;
+}
 async function chooseNextAction(page){
  // A boss encounter is a real gameplay modal, not a dismissible notice. Its
  // close control must be handled before queued reward buttons underneath it;
@@ -163,25 +183,6 @@ async function chooseNextAction(page){
   write('boss-popup-blocked',{reason:'open-boss-popup-without-visible-action'});
   return false;
  }
- if(!await closeNonGameplayOverlays(page))return false;
- const syncFn=await page.evaluate(()=>typeof window.__linkQaSyncSteps==='function');
- if(!syncFn){write('qa-step-sync-failed',{reason:'sync-hook-missing'});return false;}
- if(syncFn){try{await page.evaluate(()=>window.__linkQaSyncSteps());write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});await page.waitForTimeout(300);}catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});}}
- // Step sync can open the boss intro and the daily reward at the same
- // time. The boss dialog is the native top-layer modal; route through its
- // actual attack CTA first (it closes the intro and opens Missions), then
- // dismiss the reward notice underneath. Checking only before sync misses
- // this exact transition because the boss dialog is created by the sync.
- const bossPopupAfterSync=page.locator('#bossEncounterPopup[open]');
- if(await bossPopupAfterSync.isVisible().catch(()=>false)){
-  const bossAttack=page.locator('#bossPopupFightBtn');
-  if(await bossAttack.isVisible().catch(()=>false))return click(page,bossAttack,'open-boss-fight-from-popup-after-sync');
-  const bossClose=page.locator('#bossPopupCloseBtn');
-  if(await bossClose.isVisible().catch(()=>false))return click(page,bossClose,'close-boss-intro-after-sync');
-  write('boss-popup-blocked-after-sync',{reason:'open-boss-popup-without-visible-action'});
-  return false;
- }
- // Only after the top-layer gameplay modal is handled may queued notices close.
  if(!await closeNonGameplayOverlays(page))return false;
  const actionConfirm=page.locator('#zeldaActionConfirmYes');
  if(await actionConfirm.isVisible().catch(()=>false))return click(page,actionConfirm,'confirm-game-action');
@@ -212,20 +213,19 @@ async function chooseNextAction(page){
  if(await complete.isVisible().catch(()=>false))return click(page,complete,'complete-sidequest');
  const active=page.locator('#sideMissionList [data-sidequest-cancel]').first();
  if(await active.isVisible().catch(()=>false)){
-  // Do not cancel a quest; find legal UI actions and let its actual step target drive completion.
-  const sync=page.locator('#activitySyncBtn,#syncActivityBtn,[data-sync-activity]').first();
-  if(await sync.isVisible().catch(()=>false))return click(page,sync,'sync-qa-steps');
+  // An active quest advances only through its real synthetic step sync.
+  return syncQaSteps(page);
  }
- // Side-quest categories are native <details>; expand them through their
- // visible summary controls before searching for an enabled start action.
- const collapsedGroup=page.locator('#sideMissionList details:not([open]) > summary').first();
- if(await collapsedGroup.isVisible().catch(()=>false))return click(page,collapsedGroup,'expand-sidequest-category');
  const starts=page.locator('#sideMissionList [data-sidequest-start]:not(:disabled):visible');
  if(await starts.count().catch(()=>0)){
   const target=starts.first();
   const ok=await click(page,target,'start-sidequest');
   if(ok)return true;
  }
+ // Expand only until an actionable quest appears; the next pass starts it
+ // before expanding another category.
+ const collapsedGroup=page.locator('#sideMissionList details:not([open]) > summary').first();
+ if(await collapsedGroup.isVisible().catch(()=>false))return click(page,collapsedGroup,'expand-sidequest-category');
  // Once no side quest is active or startable, return to the Chronicle.
  // The generic sync button remains visible in Missions and used to be tapped
  // forever, starving the story tab of the next legal action.
@@ -234,8 +234,8 @@ async function chooseNextAction(page){
   const chronicle=page.locator('.nav-btn[data-tab="chronicle"]');
   if(await chronicle.isVisible().catch(()=>false))return click(page,chronicle,'navigate-chronicle');
  }
- const sync=page.locator('#activitySyncBtn,#syncActivityBtn,[data-sync-activity]').first();
- if(await sync.isVisible().catch(()=>false))return click(page,sync,'sync-qa-steps');
+ const synced=await syncQaSteps(page);
+ if(!synced)return false;
  const image=page.locator('#storySceneImage');
  if(await image.isVisible().catch(()=>false))return click(page,image,'story-scene-image');
  const nextTab=activeTab==='missions'?'chronicle':'missions';
