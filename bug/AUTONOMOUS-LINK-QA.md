@@ -589,3 +589,9 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - The first combined unit-test run exposed an incorrect assertion regex in the new probability-preview regression: it expected an optional chain before `.battleWinPenalty`, while the valid source expression is `getProfile?.().battleWinPenalty`.
 - The production calculation and preview were aligned; only the test's source-pattern matcher was wrong. Corrected in commit `81ee38d`.
 - A fresh run `50103861932` is queued to verify the corrected regression and the full combat fixes together.
+
+
+### QA boss-approach matcher correction — 2026-12-17
+- During a second pass over the new boss-approach guard, the source matcher was found to contain a double-escaped whitespace pattern (`\\s`) inside a JavaScript regex literal. That pattern matched a literal backslash instead of whitespace, so a real message such as “Απομένουν 7.550 βήματα προσέγγισης” would not trigger the intended step sync.
+- Corrected in commit `62cc613` to match actual whitespace and numeric formatting.
+- The existing regression contract checks the exact source pattern; a fresh CI run is required to verify both the approach-step branch and the completed-boss exclusion.
