@@ -2338,6 +2338,16 @@ test('autonomous Link follows the boss-gate CTA before tapping the story image',
 });
 
 
+test('autonomous Link syncs approach steps from Missions while a boss fight remains disabled', () => {
+  const runner=read('tests/autonomous-link.mjs');
+  const decision=runner.slice(runner.indexOf('async function chooseNextAction'),runner.indexOf("let outcome='BLOCKED'"));
+  const blockedBoss=decision.indexOf("const bossApproach=page.locator('#bossFightBtn:disabled')");
+  const missionsReturn=decision.indexOf("if(activeTab==='missions')");
+  assert.ok(blockedBoss>=0,'runner must detect the real disabled boss approach control');
+  assert.ok(missionsReturn>blockedBoss,'boss approach sync must run before navigating away from Missions');
+  assert.match(decision.slice(blockedBoss,missionsReturn),/syncQaSteps\(page\)/);
+});
+
 test('autonomous Link stall detection recognizes boss victories as gameplay progress', () => {
   const runner = read('tests/autonomous-link.mjs');
   assert.match(runner, /defeatedBosses:Array\.isArray\(battleState\?\.defeatedBosses\)/);
