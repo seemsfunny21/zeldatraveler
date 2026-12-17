@@ -55,6 +55,7 @@ async function instrument(page){
   // The isolated QA player starts on the first synthetic day so the normal
   // production allocator accepts the intercepted 60-day step history.
   localStorage.setItem('zeldaTravelerCampaignStartDate',startDate);
+  if(localStorage.getItem('__linkQaDayOffset')===null)localStorage.setItem('__linkQaDayOffset','0');
  },qaCampaignStartDate);
  await page.route('**/functions/v1/zelda-account',async route=>{
   const req=route.request();let body={};try{body=req.postDataJSON()||{};}catch(_){}
