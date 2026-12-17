@@ -2,8 +2,8 @@ export const SAVE_KEY = "zeldaTravelerRewriteV2";
 export function createInitialState() {
   return {
     schemaVersion: 1, playerName: "Link", activeTab: "chronicle",
-    sectionIndex: 0, sectionProgress: 0, totalSteps: 0,
-    dailyStepsByDate: {}, completedDayHistory: [],
+    sectionIndex: 0, sectionProgress: 0, sectionStepMultiplier: null, totalSteps: 0,
+    dailyStepsByDate: {}, completedDayHistory: [], appliedActivityIds: [],
     choicesBySection: {}, completedSections: [],
     unlockedItems: [], rupees: 0, hearts: 3, maxHearts: 3,
     location: "Link's House", world: "light",
@@ -19,7 +19,7 @@ export function validateState(value) {
   safe.sectionIndex = Math.max(0,Math.min(70,Math.floor(Number(safe.sectionIndex)||0)));
   safe.sectionProgress = Math.max(0,Math.floor(Number(safe.sectionProgress)||0));
   safe.totalSteps = Math.max(0,Math.min(360000,Math.floor(Number(safe.totalSteps)||0)));
-  for (const key of ["unlockedItems","completedSections","completedSideQuests","completedStoryEvents","collectedRewards","defeatedBosses","battleLog","eventLog","completedDayHistory"]) {
+  for (const key of ["unlockedItems","completedSections","completedSideQuests","completedStoryEvents","collectedRewards","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory"]) {
     if (!Array.isArray(safe[key])) safe[key]=[];
   }
   for (const key of ["dailyStepsByDate","choicesBySection","sideQuestProgress","settings"]) {
