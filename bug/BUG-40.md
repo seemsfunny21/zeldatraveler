@@ -96,3 +96,12 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 
 
 - **Second CI finding:** the revised unit assertion escaped the brackets in `dialog[open]` twice, so it expected a literal backslash. Corrected the regex to match the actual selector. This is a test-only correction; production code is unchanged.
+
+
+## Follow-up — optional side-quest cancellation and resume (17/12/2026)
+
+- **Confirmed gap:** optional side quests could be started and completed, but there was no in-game action to abandon a currently active detour and return to the Chronicle. A pending story-choice detour could therefore keep the story choice in its `:pending` state.
+- **Fix:** add an explicit cancel/return control for the active optional quest. It clears only the active quest pointer and, when applicable, releases the matching pending story choice so the player can choose the normal story route again.
+- **Preservation:** partial quest progress and travel progress remain stored. No step ledger, walking-day marker, inventory reward, or completed-quest flag is removed or fabricated. The player can restart the same quest later and continue from the saved progress.
+- **Regression coverage:** add unit coverage for cancel/no-active and pending-choice release with progress preservation, plus a browser lifecycle check for start → partial progress → cancel → resume → complete → duplicate-start rejection → reload and reward persistence.
+- **Status:** implemented on a branch based on current main; awaiting CI.
