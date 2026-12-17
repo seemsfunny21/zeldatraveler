@@ -331,9 +331,30 @@ try{
     if(await rewardAfterDay.isVisible().catch(()=>false)){
      const closeReward=page.locator('#dailyRewardCloseBtn');
      if(await closeReward.isVisible().catch(()=>false)){
-      const closed=await click(page,closeReward,'dismiss-day-reward-after-virtual-day');
-      if(!closed){reason='daily-reward-blocked-after-virtual-day';await snap(page,'daily-reward-blocked');break;}
-      await page.waitForFunction(()=>document.getElementById('dailyRewardDialog')?.open===false,{timeout:5000});
+      // Closing one notice can synchronously display the next queued notice.
+      // Do not wait for the native dialog to become closed after a single click:
+      // drain the real visible queue until it stays closed across a short settle.
+      let drained=0;
+      while(drained<25){
+       const visible=await page.locator('#dailyRewardDialog[open]').isVisible().catch(()=>false);
+       if(!visible){
+        await page.waitForTimeout(180);
+        if(!await page.locator('#dailyRewardDialog[open]').isVisible().catch(()=>false))break;
+        continue;
+       }
+       const close=page.locator('#dailyRewardCloseBtn');
+       if(!await close.isVisible().catch(()=>false)){reason='daily-reward-close-control-missing';await snap(page,'daily-reward-close-missing');break;}
+       const dismissed=await click(page,close,drained===0?'dismiss-day-reward-after-virtual-day':'dismiss-queued-day-reward');
+       if(!dismissed){reason='daily-reward-blocked-after-virtual-day';await snap(page,'daily-reward-blocked');break;}
+       drained++;
+       await page.waitForTimeout(120);
+      }
+      if(reason)break;
+      if(await page.locator('#dailyRewardDialog[open]').isVisible().catch(()=>false)){
+       reason='daily-reward-queue-did-not-drain-after-25-notices';
+       await snap(page,'daily-reward-queue-stuck');
+       break;
+      }
      }
     }
    }
