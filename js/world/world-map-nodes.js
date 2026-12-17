@@ -8,6 +8,15 @@
  const destinationCard=name=>Array.from(document.querySelectorAll("#worldTravelDestinations [data-world-destination]")).find(node=>node.dataset.worldDestination===name);
  const escapeText=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
  function activeWorld(){return image()?.dataset.world==="dark"?"dark":"light";}
+ const MAP_IMAGE_DIMENSIONS={light:[1920,1744],dark:[2280,2280]};
+ function mapPointToViewport(x,y,world=activeWorld()){
+  const root=viewport();
+  const [imageWidth,imageHeight]=MAP_IMAGE_DIMENSIONS[world]||MAP_IMAGE_DIMENSIONS.light;
+  const width=Number(root?.clientWidth)||0;
+  const height=Number(root?.clientHeight)||0;
+  const viewportAspect=width>0&&height>0?width/height:1.1;
+  return window.ZeldaMapGeometry?.mapPointToViewport?.(x,y,imageWidth,imageHeight,viewportAspect)||[x,y];
+ }
  // SPEC §4: fog of war. A region is revealed only when story progression has
  // unlocked it; the Dark World map itself stays locked until a Dark World
  // destination unlocks, so neither map can preview gated areas early.
@@ -103,17 +112,17 @@
   const fogNodes=nodes.filter(node=>visited.has(destinationName(node))||destinationName(node)===currentName);
   renderFog(fogNodes.map(node=>{
    const [rawX,rawY]=node.point;
-   return world==="dark"?[rawX*1.1-5,rawY*1.21-10.5]:[rawX,rawY];
+   return mapPointToViewport(rawX,rawY,world);
   }));
   syncMapToggle();
   layer.innerHTML=nodes.map(node=>{
    const card=destinationCard(destinationName(node));
    if(!card)return "";
    const [rawX,rawY]=node.point;
-   // The Dark World image is square and is cropped/zoomed to match the Light World frame.
-   // Keep region anchors registered to that same visible artwork.
-   const x=world==="dark"?rawX*1.1-5:rawX;
-   const y=world==="dark"?rawY*1.21-10.5:rawY;
+   // Points are normalized against the source image itself. Map them through
+   // the actual object-fit:contain content rectangle so the square Dark World
+   // artwork stays aligned inside the 1.1:1 viewport.
+   const [x,y]=mapPointToViewport(rawX,rawY,world);
    const selected=card.classList.contains("is-selected");
    const here=card.classList.contains("is-current")||current.includes("τοποθεσία: "+destinationName(node));
    const seen=visited.has(destinationName(node))||here||destinationName(node)===currentName;
@@ -127,6 +136,7 @@
   getPoint(name){const node=(data?.nodes||[]).find(item=>(item.name===String(name||"")||destinationName(item)===String(name||""))&&item.world===activeWorld());return node?node.point.slice():null;},
   getNode(name){const node=(data?.nodes||[]).find(item=>(item.name===String(name||"")||destinationName(item)===String(name||""))&&item.world===activeWorld());return node?JSON.parse(JSON.stringify(node)):null;},
   list(){return JSON.parse(JSON.stringify(data?.nodes||[]));},
+  toViewportPoint(x,y,world=activeWorld()){return mapPointToViewport(x,y,world);},
   fogCellOpacity,darkWorldUnlocked,
   render:renderAnchors
  };

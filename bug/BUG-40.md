@@ -144,3 +144,13 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 - See canonical record [BUG-43.md](./BUG-43.md) and fresh-main PR [#276](https://github.com/seemsfunny21/zeldatraveler/pull/276).
 - The browser fixture now waits for the account cloud-state-ready flag before mutating test state or injecting synthetic Activity rows. This distinguishes a test racing cloud restore from a production route-calculation defect.
 - No live player state, real Activity data, step requirement, route coordinate or cloud record was changed.
+
+
+## BUG-40E follow-up — dark map anchor geometry (17/12/2026)
+
+- **Confirmed mismatch:** the Light World HD SVG is 1920×1744 (about 1.1009:1), the Dark World HD SVG is 2280×2280 (1:1), and the map viewport is 1.1:1 with `object-fit: contain`.
+- The old Dark World anchor/fog transform (`x*1.1-5`, `y*1.21-10.5`) assumed a crop/zoom layout, which does not match the current `contain` layout. It displaced dark-world pins from the actual displayed image.
+- **Correction on branch:** new pure helper `js/world/map-geometry.js` calculates the actual contained image rectangle. Dark map points are now mapped to the centered visible image bounds (x 4.545%–95.455%, y 0%–100%); Light World points remain effectively full-frame. Fog and Link marker use the same transform.
+- Original map-node points are unchanged. Metadata now states they are source-image percentages and remain unverified regional anchors, not door-level coordinates.
+- Regression `tests/map-geometry.test.js` verifies both aspect ratios, corner/center transforms, invalid points, helper load order, fog/anchor/Link usage, and no return to the stale hard-coded crop transform.
+- **Status:** IMAGE-FIT / ANCHOR ALIGNMENT FIX IMPLEMENTED; awaiting CI. The separate exact screen/door coordinate audit remains open; no new coordinates were guessed.

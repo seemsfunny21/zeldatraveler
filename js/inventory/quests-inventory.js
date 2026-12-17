@@ -805,11 +805,13 @@
     if (event.detail && typeof event.detail.name === "string") unlockItem(event.detail.name);
   });
 
-  // Coordinates are normalized percentages from the verified world-map coordinate dataset.
+  // Input coordinates are normalized against the source map image, not the outer viewport.
+  // Use the same contain-rectangle transform as the region anchors and fog.
   window.ZeldaTraveler.setMapPosition = function(x, y, label) {
     if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) return false;
-    linkMarker.style.left = x + "%";
-    linkMarker.style.top = y + "%";
+    const point=window.ZeldaWorldMapNodes?.toViewportPoint?.(x,y)||[x,y];
+    linkMarker.style.left = point[0] + "%";
+    linkMarker.style.top = point[1] + "%";
     linkMarker.hidden = false;
     mapPositionStatus.textContent = "ΘΕΣΗ LINK: " + (label || "ΤΕΛΕΥΤΑΙΑ ΕΠΙΒΕΒΑΙΩΜΕΝΗ ΘΕΣΗ");
     mapPositionStatus.classList.add("visible");

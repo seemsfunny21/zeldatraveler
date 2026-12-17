@@ -1,10 +1,12 @@
 {
   "schema_version": 2,
   "status": "LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED",
-  "coordinate_system": "Percentages of the complete square in-app map images (0–100). Anchors are aligned to visible geographic regions in the existing Light World and Dark World artwork; they are regional map anchors, not door-level coordinates.",
+  "coordinate_system": "Percentages of the source map image content (0–100). The UI maps these normalized points into the visible object-fit:contain rectangle inside the 1.1:1 viewport. Anchors are regional map anchors, not door-level coordinates.",
   "sources": {
-    "light_world_image": "assets/maps/zelda_map.jpg",
-    "dark_world_image": "images/darkmap.jpg",
+    "light_world_image": "assets/maps/zelda_map_hd.svg",
+    "dark_world_image": "images/darkmap_hd.svg",
+    "legacy_light_world_raster": "assets/maps/zelda_map.jpg",
+    "legacy_dark_world_raster": "images/darkmap.jpg",
     "game_reference": "SNES A Link to the Past region and dungeon names"
   },
   "notes": [
@@ -247,5 +249,6 @@
       "kind": "region"
     }
   ],
-  "anchor_status": "MAP_ART_ALIGNED_REGION_ANCHORS"
+  "anchor_status": "MAP_ART_ALIGNED_REGION_ANCHORS",
+  "image_fit": "contain"
 }
