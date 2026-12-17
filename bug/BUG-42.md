@@ -18,12 +18,12 @@ When a newly issued Zelda player token is saved with “remember this device”,
 
 - `tests/account-intro-gate.test.js` verifies the failed native-save branch clears the stale native credential and leaves the local fallback available.
 - The initial PR CI run [49986284628](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49986284628) found a defect in the test itself: its source slice ended at the earlier `clearZeldaPlayerTokenInNative` declaration and therefore inspected an empty string. The test boundary was corrected to the later `clearZeldaPlayerToken()` declaration.
-- The corrected test and PR must pass fresh CI before merge.
+- Fresh PR CI run [49993506423](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49993506423) passed: syntax/structure, Settings regression, unit/regression, browser gameplay smoke and pending battle persistence browser regression all passed. Full campaign playthroughs were skipped by design.
 
 ## Status
 
-**FIX IMPLEMENTED — REGRESSION TEST REPAIRED — CI PENDING.**  
-Not merged or deployed yet. Android device verification remains required to exercise a real Keystore write failure.
+**FIXED / MERGED / DEPLOYED.**  
+Merged by squash in commit `51f37d29d2a9a652ecda67a0b4cb74ecc9e253aa` (PR #270). Main validation run [49993949361](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49993949361) and GitHub Pages deployment run [49993947766](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49993947766) both succeeded. Android device verification remains required to exercise a real Keystore write failure.
 
 ## Safety
 
