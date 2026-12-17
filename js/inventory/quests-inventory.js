@@ -286,11 +286,13 @@
     const rewardAlreadyOwned=type==="checklist"&&!!item.reward&&(item.requires_missing_items||[]).some(required=>hasUnlockedItem(required));
     if(checked)return '<span class="side-quest-state">✓ ΟΛΟΚΛΗΡΩΘΗΚΕ</span>';
     if(rewardAlreadyOwned)return '<span class="side-quest-state">✓ Η ΑΝΑΒΑΘΜΙΣΗ ΕΧΕΙ ΗΔΗ ΑΠΟΚΤΗΘΕΙ</span>';
-    if(active&&progress>=target&&travelRemaining===0)return '<button type="button" class="side-quest-action complete" data-sidequest-complete="1">ΟΛΟΚΛΗΡΩΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ · '+progress.toLocaleString("el-GR")+' / '+target.toLocaleString("el-GR")+'</button>';
-    let label;
-    if(active&&travelRemaining>0)label='ΜΕΤΑΒΑΣΗ · '+(Number(travel.progress)||0).toLocaleString("el-GR")+' / '+travelRequired.toLocaleString("el-GR")+' ΒΗΜΑΤΑ · ΧΩΡΙΣ ΑΠΩΛΕΙΑ ΗΜΕΡΑΣ';
-    else if(active)label='ΕΝΕΡΓΗ ΑΠΟΣΤΟΛΗ · '+progress.toLocaleString("el-GR")+' / '+target.toLocaleString("el-GR")+' ΒΗΜΑΤΑ';
-    else label=plan.required?'ΕΝΑΡΞΗ · ΜΕΤΑΒΑΣΗ ΜΕ ΒΗΜΑΤΑ':'ΕΝΑΡΞΗ ΑΠΟΣΤΟΛΗΣ';
+    if(active){
+      const progressControl=progress>=target&&travelRemaining===0
+        ?'<button type="button" class="side-quest-action complete" data-sidequest-complete="1">ΟΛΟΚΛΗΡΩΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ · '+progress.toLocaleString("el-GR")+' / '+target.toLocaleString("el-GR")+'</button>'
+        :'<span class="side-quest-state">'+(travelRemaining>0?'ΜΕΤΑΒΑΣΗ · '+(Number(travel.progress)||0).toLocaleString("el-GR")+' / '+travelRequired.toLocaleString("el-GR")+' ΒΗΜΑΤΑ':'ΕΝΕΡΓΗ ΑΠΟΣΤΟΛΗ · '+progress.toLocaleString("el-GR")+' / '+target.toLocaleString("el-GR")+' ΒΗΜΑΤΑ')+' · ΧΩΡΙΣ ΑΠΩΛΕΙΑ ΗΜΕΡΑΣ</span>';
+      return '<div class="side-quest-active-actions">'+progressControl+'<button type="button" class="side-quest-action cancel" data-sidequest-cancel="1">ΑΚΥΡΩΣΗ · ΕΠΙΣΤΡΟΦΗ ΣΤΗΝ ΙΣΤΟΡΙΑ</button></div>';
+    }
+    const label=plan.required?'ΕΝΑΡΞΗ · ΜΕΤΑΒΑΣΗ ΜΕ ΒΗΜΑΤΑ':'ΕΝΑΡΞΗ ΑΠΟΣΤΟΛΗΣ';
     return '<button type="button" class="side-quest-action" data-sidequest-start="'+type+'" data-sidequest-id="'+escapeHtml(id)+'" '+((disabled||!requirementsMet)?'disabled':'')+'>'+label+'</button>';
   }
   function bindPendingStoryChoiceToSideQuest(value,type,id){
@@ -357,6 +359,27 @@
     localStorage.setItem("zeldaTravelerActiveSideQuestType",activeSideQuestType);
     localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
     queueGameStateSave();renderMissions();applyPendingZeldaActivitySteps();return true;
+  }
+  function cancelActiveSideQuest(){
+    if(!activeSideQuestId||!activeSideQuestType)return false;
+    const type=activeSideQuestType,id=activeSideQuestId;
+    let releasedStoryChoice=false;
+    for(const [sceneId,value] of Object.entries(storyChoiceSelections)){
+      if(!isMatchingPendingSideQuest(value,type,id))continue;
+      delete storyChoiceSelections[sceneId];
+      releasedStoryChoice=true;
+    }
+    activeSideQuestId="";activeSideQuestType="";
+    localStorage.setItem("zeldaTravelerActiveSideQuestId","");
+    localStorage.setItem("zeldaTravelerActiveSideQuestType","");
+    if(releasedStoryChoice)localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+    // Keep sideQuestProgressById and sideQuestTravelProgressById intact so
+    // the player can resume later. No steps, day markers or rewards are reset.
+    queueGameStateSave();
+    renderMissions();
+    if(releasedStoryChoice&&typeof renderStoryScene==="function")renderStoryScene();
+    window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
+    return true;
   }
   function grantZeldaRewards(rewards) {
     for(const raw of (Array.isArray(rewards)?rewards:[rewards])) {
@@ -685,6 +708,8 @@
     };
   };
   function handleSideQuestActionClick(event) {
+    const cancel=event.target.closest("[data-sidequest-cancel]");
+    if(cancel){event.preventDefault();cancelActiveSideQuest();return;}
     const complete=event.target.closest("[data-sidequest-complete]");
     if(complete){event.preventDefault();completeActiveSideQuest();return;}
     const start=event.target.closest("[data-sidequest-start]");
@@ -723,6 +748,7 @@
   window.ZeldaTraveler = window.ZeldaTraveler || {};
   window.ZeldaTraveler.unlockItem = unlockItem;
   window.ZeldaTraveler.startSideQuest = startSideQuest;
+  window.ZeldaTraveler.cancelSideQuest = cancelActiveSideQuest;
   window.ZeldaTraveler.listSideQuestsAt = function(location){
     const normalize=value=>String(value||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");
     const target=normalize(location),items=[];
