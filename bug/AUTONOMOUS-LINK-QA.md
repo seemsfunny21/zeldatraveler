@@ -676,3 +676,11 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 
 - CI follow-up: the regression run found one stale `tests/admin-demo.test.js` assertion that only accepted `activeQuestForResume.type==='mission'` even though the runner correctly resumes both `mission` and `checklist` quests. Updated the assertion to cover both types (commit `21b7b32`). A separate existing first-choice playthrough intermittently failed because an open travel encounter dialog intercepted a Chronicle navigation tap; this is unrelated to the Old Man quest and remains a separate UI-test blocker.
 - QA calendar now starts on the current date rather than pre-aging the synthetic player by 179 days. It advances only as the normal per-date gameplay ledger consumes dates; there is no 30-day campaign unlock requirement or finite calendar cap. The date ledger is retained because it is part of the actual daily step-credit model.
+
+
+## Visual QA coverage expansion — 2026-12-17
+
+- The first responsive artifact exposed useful Chronicle and Missions screenshots, but the responsive pass only captured whichever tab was active when the campaign runner stopped. That was insufficient to audit the complete five-tab interface.
+- Added a dedicated 390×844 viewport visual pass that visits and captures **Chronicle, Map, Items, Missions, and Settings** individually after dismissing first-visit guides and queued daily-reward overlays. Each capture records horizontal overflow, off-viewport controls, and intercepted control centers in the JSONL log and summary.
+- Menu captures use viewport screenshots rather than full-page screenshots so fixed bottom navigation is represented at its actual viewport position.
+- This is diagnostic coverage only: it does not change player progress, game state, or production data. Awaiting CI artifact review before recording visual findings or making any appearance changes.
