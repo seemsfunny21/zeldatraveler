@@ -31,12 +31,12 @@ export function validateState(value) {
   safe.maxHearts=Math.max(3,Math.floor(Number(safe.maxHearts)||3));
   return safe;
 }
-export function loadState(storage = globalThis.localStorage) {
-  try { return validateState(JSON.parse(storage?.getItem(SAVE_KEY)||"null")); }
+export function loadState(storage = globalThis.localStorage,key = SAVE_KEY) {
+  try { return validateState(JSON.parse(storage?.getItem(key)||"null")); }
   catch { return createInitialState(); }
 }
-export function saveState(state, storage = globalThis.localStorage) {
-  try { storage?.setItem(SAVE_KEY,JSON.stringify(state)); return true; }
+export function saveState(state, storage = globalThis.localStorage,key = SAVE_KEY) {
+  try { storage?.setItem(key,JSON.stringify(state)); return true; }
   catch { return false; }
 }
 export function logEvent(state, type, detail = {}) {
