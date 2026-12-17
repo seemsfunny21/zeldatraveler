@@ -16,6 +16,30 @@
           : "Το επόμενο κεφάλαιο ξεκλειδώνει όταν ολοκληρωθεί η προηγούμενη αποστολή.";
       return false;
     }
+    // Completing a chapter-ending boss scene can consume today's story
+    // steps without passing through advanceStoryScene(): the chapter gate
+    // calls goToZeldaQuest() directly. Mark that date consumed before the
+    // next chapter resets storySceneSteps, otherwise the date ledger prevents
+    // those same steps being credited to the new scene while the day marker
+    // incorrectly remains open.
+    if(index>activeQuestIndex){
+      const previousQuest=QUESTS[activeQuestIndex];
+      const previousScenes=STORY_SCENES.filter(scene=>scene.chapter===previousQuest?.chapter);
+      const previousScene=previousScenes[storySceneIndex];
+      const encounterIds=Array.isArray(previousScene?.boss_ids)&&previousScene.boss_ids.length
+        ?previousScene.boss_ids:(previousScene?.boss_id?[previousScene.boss_id]:[]);
+      const bossWon=encounterIds.length>0&&encounterIds.every(id=>(battleState.defeatedBosses||[]).includes(id));
+      const target=previousScene?getSceneStepTarget(previousScene):0;
+      const stepsReady=target===0||storySceneSteps>=target;
+      const chapterEnding=!!previousScene&&(!!previousScene.chapter_end||!!previousScene.final_scene||storySceneIndex>=previousScenes.length-1);
+      const chapterComplete=chapterEnding&&stepsReady&&(encounterIds.length?bossWon:true);
+      const date=zeldaLocalDate();
+      const appliedToday=Math.max(0,Math.floor(Number(zeldaAppliedByDate[date])||0));
+      if(chapterComplete&&appliedToday>0&&!isDeathLostDay(date)&&zeldaSideQuestOnlyDates[date]!==true){
+        zeldaStoryAdvancedByDate[date]=true;
+        localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
+      }
+    }
     activeQuestIndex = index;
     worldTravelState.isFreeRoam=false;
     worldTravelState.location="";
