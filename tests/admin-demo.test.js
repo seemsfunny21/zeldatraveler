@@ -125,6 +125,9 @@ test('autonomous runner prioritizes the real boss modal over reward notices behi
   assert.match(overlayCandidates, /rewardStillOpen[\s\S]*?return false/, 'A still-open reward dialog must be reported as a blocker, never ignored before gameplay.');
   const returnToChronicle = choose.indexOf("// Once no side quest is active or startable, return to the Chronicle.");
   const finalSync = choose.indexOf("const synced=await syncQaSteps(page)", returnToChronicle);
+  const preCampaignMissionSweep = choose.slice(choose.indexOf("const starts=page.locator"), returnToChronicle);
+  assert.doesNotMatch(preCampaignMissionSweep, /details:not\(\[open\]\)/, 'Do not expand locked future-chapter checklist categories before returning to the story.');
+  assert.ok(preCampaignMissionSweep.indexOf("const activeTab=await") > -1, 'Return to the Chronicle after no currently actionable side quest remains.');
   assert.ok(returnToChronicle > -1 && finalSync > returnToChronicle, 'When no side quest is actionable, the runner must return to the Chronicle before requesting another synthetic sync.');
   assert.ok(choose.indexOf("return syncQaSteps(page)") < returnToChronicle, 'An active side quest must receive synthetic steps so it can progress.');
   assert.match(choose, /activeQuestForResume\.id&&activeQuestForResume\.type==='mission'&&activeTabForQuest!=='missions'/, 'A restored active mission must be resumed in the Missions tab after reload.');
