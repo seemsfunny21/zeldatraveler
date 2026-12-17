@@ -557,18 +557,18 @@
       // Retry the one-time legacy migration after a reload if the first
       // account initialization was interrupted before the cloud save finished.
       await initializeZeldaCloudState(true);
-      zeldaCloudStateReady=true;
       window.hideZeldaAuthGate?.();
       // Authenticated players start directly in the Chronicle after the intro.
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
+      zeldaCloudStateReady=true;
       // The first Activity fetch may have raced the cloud restore; fetch again
       // now that this account's authoritative state is ready.
       await syncZeldaActivitySteps();
       return true;
     }catch(error){
       if(error.status===401){
-        zeldaCloudStateReady=false;
         clearZeldaPlayerToken();
+        zeldaCloudStateReady=false;
         renderZeldaAccount(null);
         showZeldaAuthGate("Η σύνδεσή σου έληξε. Συνδέσου ξανά για να συνεχίσεις την αποθηκευμένη πρόοδό σου.");
       }else{
