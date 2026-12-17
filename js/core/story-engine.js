@@ -759,8 +759,16 @@
       // earlier completed quests, items and heart upgrades remain intact.
       storySceneSteps=0;
       currentAdventureLocation="Link's House";
+      // Keep the optional world-travel location in sync with the story marker.
+      // Otherwise a previously free-roaming location can override the home
+      // location when the map is opened after a boss defeat.
+      worldTravelState.isFreeRoam=false;
+      worldTravelState.location="Link's House";
+      worldTravelState.route=null;
+      worldTravelState.recovery=null;
       localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
       localStorage.setItem("zeldaTravelerStorySceneSteps","0");
+      window.ZeldaWorldTravel?.render?.();
       saveBattleState();
       queueGameStateSave();
       renderStoryScene();
