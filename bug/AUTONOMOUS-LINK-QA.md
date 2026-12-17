@@ -346,3 +346,12 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Fixed in commit 2b16d5b: before selecting further story actions, the runner now checks the restored active side-quest ID/type and returns to the real Missions tab when an active mission is present. It then uses the existing real completion/start controls and synthetic step sync; no progress is directly assigned.
 - The six recorded synthetic days each met the adaptive goal + exactly 2,000 steps. No page/console errors occurred. The two blob: ERR_ABORTED entries were observed during reload and are not, by themselves, evidence of a gameplay failure.
 - QA-runner correction only. No production player/account, Health Connect data, real step history, or real game progress changed. The new CI run must verify the fix and full campaign/side-quest completion. PR #280 remains open/unmerged; nothing is deployed.
+
+
+## CI run 50042907276 — reward-queue drain falsely terminated the campaign loop
+
+- Static validation, Settings regressions, unit/regression tests, browser gameplay smoke, and battle-persistence browser regression passed. The autonomous runner again stopped after the queued daily rewards were dismissed; the active mission remained persisted and there were no page or console errors.
+- Root cause: the runner initialized its shared `reason` variable to the non-empty fallback string `action-limit-or-no-legal-ui-action`. The daily-reward drain branch uses `if (reason) break` to stop only when a specific drain error has been recorded. Because the default was already non-empty, every normal reward-queue drain incorrectly terminated the campaign loop.
+- Fixed in commit 4ab1e86: initialize `reason` as an empty string and assign the generic blocker fallback only after the gameplay loop ends. Specific reward-drain errors still set their own reason and still stop the run. Added a regression assertion in commit a96581d.
+- Artifact 17111085505 shows valid synthetic step records (adaptive daily goal + exactly 2,000) and no uncaught page/console errors. The earlier active-mission resume fix is present; this newly identified early-exit condition prevented the loop from reaching it.
+- QA-runner-only correction. No production player/account, Health Connect data, real step history, or real game progress changed. The next CI run must confirm the campaign loop continues through queued rewards and completes the campaign and optional quests.
