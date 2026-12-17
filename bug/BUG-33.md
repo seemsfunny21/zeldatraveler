@@ -36,3 +36,12 @@ The uploaded startup diagnostic archive showed:
 - **Still required:** test taps and one-finger scrolling on normal Android Chrome (not only Incognito). Refresh the page once so the updated service worker activates; do not clear saved data.
 
 Do not ask the player to clear cookies, site data, localStorage or reset progress.
+
+
+## Recurrence / coverage extension — 2026-12-17 (PR #280, pending)
+
+- The autonomous QA player reproduced the same zero-box native-modal failure despite the original `body.zt-loading` guard from PR #262.
+- The synthetic activity sync can queue a daily reward while the app shell / first-visit guide is transitioning. The dialog was observed as `open`, `display:block`, `visibility:visible`, but with a 0×0 rectangle; `elementsFromPoint` returned only `HTML`, so the invisible native backdrop intercepted taps.
+- PR #280 extends the original fix: require a measurable visible app shell, defer while welcome/first-visit overlays are visible, close an already-open zero-box dialog, and verify the dialog has a non-zero box immediately after opening. Reward display is retried when the welcome/first-visit overlay closes.
+- Added a browser regression and autonomous-runner diagnostics for open native dialogs with zero-sized boxes.
+- This is an extension of BUG-33, not a new unrelated bug. Do not repeat the original loading-class-only fix. CI and normal Android Chrome verification are still pending.
