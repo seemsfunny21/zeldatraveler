@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {adaptiveDailyTarget,sectionTarget,campaignProgress,activeWalkingDays,canEnterFinalChapter,addDailySteps} from "../src/domain/progression.js";
 import {createInitialState,validateState} from "../src/domain/state.js";
 import {bossSuccessChance,resolveBossBattle} from "../src/domain/combat.js";
+import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "../src/domain/sidequests.js";
 const story=JSON.parse(readFileSync(new URL("../data/story-sections.json",import.meta.url)));
 const quest=JSON.parse(readFileSync(new URL("../../data/runtime/quest_index_v2.json",import.meta.url)));
 const map=JSON.parse(readFileSync(new URL("../../data/runtime/world_map_nodes_v1.json",import.meta.url)));
@@ -55,4 +56,22 @@ test("boss battle records one deterministic outcome without mutating source stat
  const state={hearts:5,unlockedItems:["Bow"],battleLog:[],defeatedBosses:[]};
  const result=resolveBossBattle(state,{id:"armos",chapter:2,heart_target:5,helpful_items:[{name:"Bow",required:true}]},{roll:0.1});
  assert.deepEqual(result.defeatedBosses,["armos"]);assert.equal(state.defeatedBosses.length,0);assert.equal(result.battleLog.length,1);
+});
+
+test("optional quest lifecycle preserves progress on pause and grants rewards once",()=>{
+ const state={...createInitialState(),unlockedItems:[],completedSideQuests:[],sideQuestProgress:{},rupees:0,heartPieces:0,maxHearts:3,hearts:3};
+ const quest={id:"test-quest",name:"Test",step_target:2000,reward:"20 Rupees"};
+ assert.equal(sideQuestAvailability(state,quest).available,true);
+ let next=startSideQuest(state,quest);next=addSideQuestBonus(next,900);next=leaveSideQuest(next);
+ assert.equal(next.sideQuestProgress["test-quest"],900);
+ next=startSideQuest(next,quest);next=addSideQuestBonus(next,1100);
+ next=completeSideQuest(next,quest);
+ assert.equal(next.rupees,20);assert.equal(next.completedSideQuests.includes("test-quest"),true);
+ assert.throws(()=>completeSideQuest(next,quest));
+});
+test("optional quest prerequisites are enforced",()=>{
+ const state={...createInitialState(),unlockedItems:[],completedStoryEvents:[]};
+ const quest={id:"locked",requires_items:["Bow"],requires_event:"bow_found"};
+ assert.equal(sideQuestAvailability(state,quest).available,false);
+ assert.throws(()=>startSideQuest(state,quest));
 });
