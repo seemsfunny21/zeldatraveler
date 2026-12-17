@@ -13,7 +13,8 @@ fs.mkdirSync(path.join(out,'screenshots'),{recursive:true});
 const runId='link-'+new Date().toISOString().replace(/[:.]/g,'-');
 const logPath=path.join(out,runId+'.jsonl');
 const summaryPath=path.join(out,runId+'-summary.json');
-let seq=0,cloudState=null,cloudVersion=0,browser,pageRef=null;\nconst syntheticByDate=new Map();
+let seq=0,cloudState=null,cloudVersion=0,browser,pageRef=null;
+const syntheticByDate=new Map();
 const events=[];
 const write=(type,data={})=>{
  const event={runId,seq:++seq,at:new Date().toISOString(),type,...data};
@@ -30,7 +31,7 @@ const pageErrors=[],consoleErrors=[],failedRequests=[];
 const dateOffset=(days)=>{const d=new Date();d.setDate(d.getDate()-days);return d.toISOString().slice(0,10);};
 // Synthetic activity history exists only inside this intercepted QA browser context.
 // It never reaches Health Connect, Activity APK, or the real Supabase project.
-const qaDays=Array.from({length:60},(_,i)=>({activity_date:dateOffset(59-i),steps:14000}));
+// One synthetic row per virtual day: current adaptive goal plus the 2,000-step bonus ceiling.
 async function instrument(page){
  page.on('pageerror',e=>{pageErrors.push(e.message);write('pageerror',{message:e.message});});
  page.on('console',m=>{if(m.type()==='error'){consoleErrors.push(m.text());write('console-error',{message:m.text()});}});
@@ -49,7 +50,12 @@ async function instrument(page){
    cloudState=body.state;cloudVersion++;
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,version:cloudVersion})});
   }
-  if(body.action==='zeldaPlayerSteps'){\n   let current={activity_date:dateOffset(59),steps:7000};\n   try{if(pageRef)current=await pageRef.evaluate(()=>({activity_date:zeldaLocalDate(),steps:getDailyStepGoal()+2000}));}catch(_){}\n   syntheticByDate.set(current.activity_date,{activity_date:current.activity_date,steps:current.steps});\n   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,days:[...syntheticByDate.values()]})});\n  }
+  if(body.action==='zeldaPlayerSteps'){
+   let current={activity_date:dateOffset(59),steps:7000};
+   try{if(pageRef)current=await pageRef.evaluate(()=>({activity_date:zeldaLocalDate(),steps:getDailyStepGoal()+2000}));}catch(_){}
+   syntheticByDate.set(current.activity_date,{activity_date:current.activity_date,steps:current.steps});
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,days:[...syntheticByDate.values()]})});
+  }
   return route.continue();
  });
 }
