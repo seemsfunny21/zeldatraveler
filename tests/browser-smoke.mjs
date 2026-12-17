@@ -432,7 +432,8 @@ try {
         window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: resetBaseline + baseline + required }]);
       }
       const after = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-      return after.location === 'Hyrule Castle' && !after.route;
+      const runtime = window.ZeldaWorldTravel?.getState?.();
+      return after.location === 'Hyrule Castle' && !after.route && runtime?.location === 'Hyrule Castle' && !runtime.route;
     }, { timeout: 10000 });
   } catch (error) {
     const diagnostic = await page.evaluate(() => {
@@ -446,20 +447,24 @@ try {
     });
     throw new Error('Light World route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; ' + error.message);
   }
-  const lightArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
-  assert.equal(lightArrival.location, 'Hyrule Castle', 'the Light World map route reaches Hyrule Castle');
-  assert.equal(lightArrival.route ?? null, null, 'the completed Light World route is cleared');
+  const lightArrival = await page.evaluate(() => ({ stored: JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'), runtime: window.ZeldaWorldTravel?.getState?.() }));
+  assert.equal(lightArrival.stored.location, 'Hyrule Castle', 'the Light World map route reaches Hyrule Castle: ' + JSON.stringify(lightArrival));
+  assert.equal(lightArrival.stored.route ?? null, null, 'the completed Light World route is cleared');
+  assert.equal(lightArrival.runtime?.location, 'Hyrule Castle', 'the live travel state agrees with persisted Light World arrival: ' + JSON.stringify(lightArrival));
 
   await page.evaluate(() => {
-    for (const chapter of [1, 2, 3, 4, 5, 6]) completedChapters.add(chapter);
+    for (const chapter of Array.from({ length: 12 }, (_, index) => index + 1)) completedChapters.add(chapter);
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
     // Reaching the Dark World requires the canonical Agahnim story event,
     // not merely a manually advanced chapter counter.
     completedStoryEvents.add('agahnim_first_defeated');
+    // Chapter 13's own canonical unlock events are also required before the Turtle Rock pin appears.
+    completedStoryEvents.add('quake_medallion_obtained');
+    completedStoryEvents.add('ice_rod_obtained');
     localStorage.setItem('zeldaTravelerCompletedStoryEvents', JSON.stringify([...completedStoryEvents]));
-    const chapterSevenIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 7);
-    if (chapterSevenIndex < 0) throw new Error('Chapter 7 is missing from the quest data');
-    activeQuestIndex = chapterSevenIndex;
+    const chapterThirteenIndex = QUESTS.findIndex(quest => Number(quest.chapter) === 13);
+    if (chapterThirteenIndex < 0) throw new Error('Chapter 13 is missing from the quest data');
+    activeQuestIndex = chapterThirteenIndex;
     Math.random = () => 0.99;
     window.ZeldaWorldTravel.render();
     window.ZeldaTraveler.refreshWorldMap();
@@ -472,12 +477,12 @@ try {
     await page.locator('#worldMapToggle').click();
   }
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
-  await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Death Mountain"]'));
+  await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Turtle Rock"]'));
   assert.equal(await page.locator('[data-map-anchor="Pyramid Shop"]').count(), 0, 'locations without verified map anchors are not invented');
-  const deathMountainPinState = await page.evaluate(() => {
-    const anchor = document.querySelector('[data-map-anchor="Death Mountain"]');
+  const turtleRockPinState = await page.evaluate(() => {
+    const anchor = document.querySelector('[data-map-anchor="Turtle Rock"]');
     const card = [...document.querySelectorAll('#worldTravelDestinations [data-world-destination]')]
-      .find(node => node.dataset.worldDestination === 'Death Mountain');
+      .find(node => node.dataset.worldDestination === 'Turtle Rock');
     const rect = anchor?.getBoundingClientRect();
     return {
       anchorFound: !!anchor,
@@ -491,13 +496,13 @@ try {
       travelState: JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}')
     };
   });
-  console.log('DARK WORLD DEATH MOUNTAIN PIN STATE', JSON.stringify(deathMountainPinState));
-  assert.equal(deathMountainPinState.anchorFound, true, 'the Dark World Death Mountain pin exists');
-  assert.equal(deathMountainPinState.cardFound, true, 'the canonical Death Mountain destination card exists');
-  assert.equal(deathMountainPinState.cardDisabled, false, 'the canonical Death Mountain destination card is enabled before pin selection');
-  await page.locator('[data-map-anchor="Death Mountain"]').click();
+  console.log('DARK WORLD TURTLE ROCK PIN STATE', JSON.stringify(turtleRockPinState));
+  assert.equal(turtleRockPinState.anchorFound, true, 'the Dark World Turtle Rock pin exists');
+  assert.equal(turtleRockPinState.cardFound, true, 'the canonical Turtle Rock destination card exists');
+  assert.equal(turtleRockPinState.cardDisabled, false, 'the chapter-13 Turtle Rock destination card is enabled before pin selection');
+  await page.locator('[data-map-anchor="Turtle Rock"]').click();
   await page.waitForFunction(() => document.getElementById('mapTravelConfirmation')?.open === true, { timeout: 1500 }).catch(() => {});
-  const deathMountainDialogState = await page.evaluate(() => {
+  const turtleRockDialogState = await page.evaluate(() => {
     const dialog = document.getElementById('mapTravelConfirmation');
     return {
       exists: !!dialog,
@@ -507,11 +512,11 @@ try {
       rect: dialog ? (() => { const r = dialog.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })() : null
     };
   });
-  console.log('DARK WORLD DEATH MOUNTAIN DIALOG STATE', JSON.stringify(deathMountainDialogState));
-  assert.equal(deathMountainDialogState.open, true, 'the Dark World map pin opens the location explorer');
+  console.log('DARK WORLD TURTLE ROCK DIALOG STATE', JSON.stringify(turtleRockDialogState));
+  assert.equal(turtleRockDialogState.open, true, 'the Dark World map pin opens the location explorer');
   await page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="explore"], #mapTravelConfirmation [data-map-location-choice][data-type="shop"]').first().click();
   await page.locator('#mapTravelConfirmation [data-map-travel-confirm]').click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Death Mountain');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}').route?.to === 'Turtle Rock');
   try {
     await page.waitForFunction(() => {
       const state = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
@@ -523,7 +528,8 @@ try {
         window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: resetBaseline + baseline + required }]);
       }
       const after = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-      return after.location === 'Death Mountain' && !after.route;
+      const runtime = window.ZeldaWorldTravel?.getState?.();
+      return after.location === 'Turtle Rock' && !after.route && runtime?.location === 'Turtle Rock' && !runtime.route;
     }, { timeout: 10000 });
   } catch (error) {
     const diagnostic = await page.evaluate(() => {
@@ -535,11 +541,12 @@ try {
         resetBaseline, baseline, required: state.route?.required ?? null,
         earnedForSyntheticRow: Math.max(0, 2000000 - resetBaseline) };
     });
-    throw new Error('Dark World route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; ' + error.message);
+    throw new Error('Turtle Rock route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; ' + error.message);
   }
-  const darkArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
-  assert.equal(darkArrival.location, 'Death Mountain', 'the Dark World map route reaches Death Mountain');
-  assert.equal(darkArrival.route ?? null, null, 'the completed Dark World route is cleared');
+  const darkArrival = await page.evaluate(() => ({ stored: JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'), runtime: window.ZeldaWorldTravel?.getState?.() }));
+  assert.equal(darkArrival.stored.location, 'Turtle Rock', 'the Dark World map route reaches Turtle Rock: ' + JSON.stringify(darkArrival));
+  assert.equal(darkArrival.stored.route ?? null, null, 'the completed Dark World route is cleared');
+  assert.equal(darkArrival.runtime?.location, 'Turtle Rock', 'the live travel state agrees with persisted Turtle Rock arrival: ' + JSON.stringify(darkArrival));
   await page.locator('.nav-btn[data-tab="items"]').click();
   const itemsFirstVisitClose = page.locator('.zt-first-visit-close');
   if (await itemsFirstVisitClose.isVisible()) await itemsFirstVisitClose.click();
@@ -547,7 +554,7 @@ try {
   await page.locator('.nav-btn[data-tab="map"]').click();
   const mapStatus = await page.locator('#mapPositionStatus').textContent();
   const markerHidden = await page.locator('#linkMarker').evaluate(node => node.hidden);
-  assert.match(mapStatus, /Death Mountain/);
+  assert.match(mapStatus, /Turtle Rock/);
   assert.equal(markerHidden, false, 'the map marker follows the selected region anchor');
 
   // Extra-day rewards that upgrade equipment stay pending until Link owns that item.

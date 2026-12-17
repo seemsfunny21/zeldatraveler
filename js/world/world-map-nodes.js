@@ -4,6 +4,7 @@
  const viewport=()=>document.getElementById("mapViewport");
  const image=()=>document.getElementById("worldMapImage");
  const mapToggle=()=>document.getElementById("worldMapToggle");
+ const destinationName=node=>String(node?.destination_name||node?.name||"");
  const destinationCard=name=>Array.from(document.querySelectorAll("#worldTravelDestinations [data-world-destination]")).find(node=>node.dataset.worldDestination===name);
  const escapeText=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
  function activeWorld(){return image()?.dataset.world==="dark"?"dark":"light";}
@@ -12,8 +13,8 @@
  // destination unlocks, so neither map can preview gated areas early.
  const DARK_DESTINATIONS=["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Turtle Rock","Ganon's Tower","Skeleton Forest","Lake of Ill Omen","Ice Lake"];
  function nodeUnlocked(node){
-  if(window.ZeldaWorldTravel&&typeof window.ZeldaWorldTravel.isLocationUnlocked==="function")return window.ZeldaWorldTravel.isLocationUnlocked(node.name);
-  const card=destinationCard(node.name);
+  if(window.ZeldaWorldTravel&&typeof window.ZeldaWorldTravel.isLocationUnlocked==="function")return window.ZeldaWorldTravel.isLocationUnlocked(destinationName(node));
+  const card=destinationCard(destinationName(node));
   return !!card&&!card.disabled;
  }
  function darkWorldUnlocked(){
@@ -92,21 +93,21 @@
   }
   const world=activeWorld();
   const current=String(document.getElementById("mapPositionStatus")?.textContent||"");
-  const nodes=(data.nodes||[]).filter(node=>node.world===world&&destinationCard(node.name)&&nodeUnlocked(node));
+  const nodes=(data.nodes||[]).filter(node=>node.world===world&&destinationCard(destinationName(node))&&nodeUnlocked(node));
   // Fog clears only where Link has actually been (plus current location),
   // not everywhere progression merely unlocked. Real ALttP map artwork and
   // node positions are unchanged.
   const currentName=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
   if(currentName)markVisited(currentName);
   const visited=new Set(visitedLocations());
-  const fogNodes=nodes.filter(node=>visited.has(node.name)||node.name===currentName);
+  const fogNodes=nodes.filter(node=>visited.has(destinationName(node))||destinationName(node)===currentName);
   renderFog(fogNodes.map(node=>{
    const [rawX,rawY]=node.point;
    return world==="dark"?[rawX*1.1-5,rawY*1.21-10.5]:[rawX,rawY];
   }));
   syncMapToggle();
   layer.innerHTML=nodes.map(node=>{
-   const card=destinationCard(node.name);
+   const card=destinationCard(destinationName(node));
    if(!card)return "";
    const [rawX,rawY]=node.point;
    // The Dark World image is square and is cropped/zoomed to match the Light World frame.
@@ -114,17 +115,17 @@
    const x=world==="dark"?rawX*1.1-5:rawX;
    const y=world==="dark"?rawY*1.21-10.5:rawY;
    const selected=card.classList.contains("is-selected");
-   const here=card.classList.contains("is-current")||current.includes("τοποθεσία: "+node.name);
-   const seen=visited.has(node.name)||here||node.name===currentName;
+   const here=card.classList.contains("is-current")||current.includes("τοποθεσία: "+destinationName(node));
+   const seen=visited.has(destinationName(node))||here||destinationName(node)===currentName;
    // Unvisited: no name/area shows (solid fog); only a dim gem remains so
    // travel to a newly unlocked region stays possible.
-   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(node.name)+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%'+(seen?"":";opacity:.45")+'" aria-label="Επιλογή περιοχής '+escapeText(node.label)+'" title="'+(seen?escapeText(node.label):"")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+(seen?'<span class="world-map-anchor-label">'+escapeText(node.label)+'</span>':"")+'</button>';
+   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%'+(seen?"":";opacity:.45")+'" aria-label="Επιλογή περιοχής '+escapeText(node.label)+'" title="'+(seen?escapeText(node.label):"")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+(seen?'<span class="world-map-anchor-label">'+escapeText(node.label)+'</span>':"")+'</button>';
   }).join("");
  }
  window.ZeldaWorldMapNodes={
   status:"LOADING",
-  getPoint(name){const node=(data?.nodes||[]).find(item=>item.name===String(name||"")&&item.world===activeWorld());return node?node.point.slice():null;},
-  getNode(name){const node=(data?.nodes||[]).find(item=>item.name===String(name||"")&&item.world===activeWorld());return node?JSON.parse(JSON.stringify(node)):null;},
+  getPoint(name){const node=(data?.nodes||[]).find(item=>(item.name===String(name||"")||destinationName(item)===String(name||""))&&item.world===activeWorld());return node?node.point.slice():null;},
+  getNode(name){const node=(data?.nodes||[]).find(item=>(item.name===String(name||"")||destinationName(item)===String(name||""))&&item.world===activeWorld());return node?JSON.parse(JSON.stringify(node)):null;},
   list(){return JSON.parse(JSON.stringify(data?.nodes||[]));},
   fogCellOpacity,darkWorldUnlocked,
   render:renderAnchors
@@ -315,7 +316,7 @@
  const mapImage=image();
  if(mapImage)new MutationObserver(()=>{syncMapToggle();renderAnchors();}).observe(mapImage,{attributes:true,attributeFilter:["data-world","src"]});
  syncMapToggle();
- fetch("./data/runtime/world_map_nodes_v1.json?v=3").then(response=>{if(!response.ok)throw new Error("world map anchors");return response.json();}).then(value=>{
+ fetch("./data/runtime/world_map_nodes_v1.json?v=4").then(response=>{if(!response.ok)throw new Error("world map anchors");return response.json();}).then(value=>{
   data=value;
   window.ZeldaWorldMapNodes.status=data.status;
   renderAnchors();

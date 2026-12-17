@@ -199,7 +199,8 @@
       "label": "Turtle Rock",
       "kind": "crystal-dungeon",
       "crystal": 7,
-      "game_area": "Turtle Rock"
+      "game_area": "Turtle Rock",
+      "destination_name": "Turtle Rock"
     },
     {
       "id": "ganons-tower",

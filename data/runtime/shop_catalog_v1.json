@@ -179,9 +179,9 @@
       "id": "death-mountain-dark",
       "name": "Κατάστημα Death Mountain (Dark World)",
       "world": "dark",
-      "region": "Death Mountain",
+      "region": "Turtle Rock",
       "locations": [
-        "Death Mountain"
+        "Turtle Rock"
       ],
       "wares": [
         {
