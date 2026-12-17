@@ -163,3 +163,10 @@
 
 - GitHub Pages build and deployment run [49979233761](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979233761) completed successfully for main commit `87ee1eadb00d1a4a28870dffd3b4fe9ead3c52b7`.
 - PR validation remains the authoritative focused app test evidence (335/335 unit/regression, 21/21 Settings, browser smoke and battle persistence all PASS). A follow-up main-branch validation triggered by the bug-ledger documentation commits is still in progress.
+
+
+### BUG-41 final closure — main validation and deployment
+
+- Main validation [49979396891](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979396891): SUCCESS.
+- GitHub Pages deployment [49979394897](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49979394897): SUCCESS.
+- BUG-41 is now **FIXED / MERGED / DEPLOYED**. PR-level CI was 335/335 unit/regression, Settings 21/21, browser gameplay smoke PASS, battle persistence browser regression PASS.
