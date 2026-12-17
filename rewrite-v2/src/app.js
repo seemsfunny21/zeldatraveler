@@ -9,13 +9,54 @@ import {canPurchase,purchaseWare,useBottledPotion} from "./domain/shop.js";
 import {isDestinationUnlocked,startTravelRoute,addTravelSteps,resolveTravelEncounter,DARK_LOCATIONS} from "./domain/travel.js";
 
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let data=null,activeStorageKey=SAVE_KEY+":guest",state=loadState(undefined,activeStorageKey),toastTimer,accountPlayer=null,accountStatus="";
+let data=null,activeStorageKey=SAVE_KEY+":guest",state=loadState(undefined,activeStorageKey),toastTimer,accountPlayer=null,accountStatus="",activityStatus="",activitySyncBusy=false;
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens"}).format(new Date());
 const fmt=n=>Math.floor(n||0).toLocaleString("el-GR");
 function commit(next){state=next;saveState(state,undefined,activeStorageKey);render();}
 function setActivePlayer(player){accountPlayer=player||null;const identity=player?.id||player?.player_id||player?.name||"player";activeStorageKey=SAVE_KEY+":"+encodeURIComponent(String(identity));state=loadState(undefined,activeStorageKey);state={...state,playerName:player?.name||"Link"};render();}
 function setGuestPlayer(){accountPlayer=null;activeStorageKey=SAVE_KEY+":guest";state=loadState(undefined,activeStorageKey);render();}
 function notify(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
+async function syncActivitySteps(){
+ if(!accountPlayer||activitySyncBusy)return false;
+ activitySyncBusy=true;
+ try{
+  const response=await fetchPlayerSteps(),rows=Array.isArray(response.days)?response.days:[];
+  const before=state.dailyStepsByDate,result=applyActivityDailyRows(state,rows);
+  if(result.appliedSteps>0){
+   let next={...result.state,sectionProgress:state.sectionProgress+result.appliedSteps};
+   let bonus=0;
+   for(const date of Object.keys(result.appliedByDate)){
+    const oldDaily=before[date]||0,newDaily=next.dailyStepsByDate[date]||0;
+    const history=Object.entries(next.dailyStepsByDate).filter(([d])=>d<date&&d>=next.campaignStartDate).map(([,v])=>v);
+    const goal=adaptiveDailyTarget(history);
+    bonus+=Math.max(0,Math.min(2000,newDaily-goal))-Math.max(0,Math.min(2000,oldDaily-goal));
+   }
+   next=addSideQuestBonus(next,bonus);
+   next=addTravelSteps(next,result.appliedSteps,data.travel);
+   next=logEvent(next,"activity-sync",{rows:rows.length,steps:result.appliedSteps,optionalBonusSteps:bonus});
+   commit(next);
+   activityStatus="Συγχρονίστηκαν "+fmt(result.appliedSteps)+" νέα βήματα από το Activity.";
+  }else activityStatus="Τα βήματα είναι ήδη συγχρονισμένα.";
+  return true;
+ }catch(error){activityStatus=error.message||"Αποτυχία συγχρονισμού βημάτων.";return false;}
+ finally{activitySyncBusy=false;render();}
+}
+async function bootstrapAccount(){
+ try{
+  await bootstrapNativeSession();
+  if(!getPlayerToken())return;
+  const player=await validatePlayer();
+  if(!player)return;
+  setActivePlayer(player);
+  accountStatus="Ο λογαριασμός επιβεβαιώθηκε. Η πρόοδος V2 παραμένει ξεχωριστή.";
+  await syncActivitySteps();
+ }catch(error){
+  if(error.status===401)clearInvalidAccountToken();
+  accountStatus=error.message||"Δεν ήταν δυνατή η επαλήθευση του λογαριασμού.";
+  render();
+ }
+}
+function clearInvalidAccountToken(){try{localStorage.removeItem("zeldaTravelerPlayerTokenV1");sessionStorage.removeItem("zeldaTravelerSessionTokenV1");window.ZeldaNative?.postMessage?.("clearPlayerToken");}catch{}}
 function currentSection(){return data.story.sections[state.sectionIndex]||null;}
 function currentNarrative(section){const base=section?.narrative||"";const follow=data.followups?.[section?.id];if(!follow)return base;const choice=state.choicesBySection[follow.source_section];const outcome=follow.outcomes?.[String(choice)];return outcome?base+"\n\n"+outcome:base;}
 function findSideQuestItem(id){return data.story.sections.flatMap(section=>section.choices||[]).map(choice=>choice.sideQuest).find(item=>item?.id===id)||data.quests.main_quests.flatMap(chapter=>chapter.missions||[]).find(item=>item.id===id)||data.quests.optional_checklist.flatMap(group=>group.items||[]).find(item=>item.id===id)||null;}
@@ -91,7 +132,7 @@ function renderMissions(){
  <section class="panel style-01"><div class="eyebrow">ΠΡΟΑΙΡΕΤΙΚΗ ΕΞΕΡΕΥΝΗΣΗ</div><h2>Παράπλευρες αποστολές</h2><p class="muted">Οι προαιρετικές αποστολές διατηρούν την πρόοδό τους όταν τις αφήνεις και δεν καταναλώνουν ημέρες της κύριας εκστρατείας.</p>${optional.map(group=>`<details class="quest-card"><summary><strong>${esc(group.name||group.id)}</strong> · ${group.items?.length||0} στόχοι</summary><div class="quest-grid">${(group.items||[]).map(item=>{const done=state.completedSideQuests.includes(item.id),isActive=active?.id===item.id,avail=sideQuestAvailability(state,item),p=state.sideQuestProgress[item.id]||0;return `<article class="quest-card"><strong>${esc(item.name)}</strong><small>${esc(item.location||"")}</small><p>${esc(item.details||"")}</p><small>Ανταμοιβή: ${esc(item.reward||"—")}</small>${done?'<p class="muted">✓ Ολοκληρώθηκε</p>':isActive?`<p class="muted">Πρόοδος: ${fmt(p)} / ${fmt(active.required||2000)}</p>`:`<p class="muted">${esc(avail.reason||"Προαιρετική αποστολή")}</p><button class="secondary" data-sidequest-start="${esc(item.id)}" ${avail.available?"":"disabled"}>Ανάληψη αποστολής</button>`}</article>`;}).join("")}</div></details>`).join("")}</section>`;
 }
 function renderAccountPanel(){
- if(accountPlayer)return `<section class="panel style-01"><div class="eyebrow">ΛΟΓΑΡΙΑΣΜΟΣ ZELDA</div><h2>Συνδεδεμένος παίκτης: ${esc(accountPlayer.name||state.playerName)}</h2><p class="muted">Η πρόοδος V2 αποθηκεύεται σε ξεχωριστό χώρο αυτής της συσκευής και δεν αντικαθιστά το save της κανονικής έκδοσης.</p><div class="actions"><button class="primary" data-account-sync>Συγχρονισμός βημάτων</button><button class="secondary" data-account-pair>Σύνδεση Activity APK</button><button class="danger" data-account-logout>Αποσύνδεση</button></div><p id="account-status" class="muted">${esc(accountStatus||"Ο λογαριασμός είναι συνδεδεμένος.")}</p><p id="activity-status" class="muted"></p></section>`;
+ if(accountPlayer)return `<section class="panel style-01"><div class="eyebrow">ΛΟΓΑΡΙΑΣΜΟΣ ZELDA</div><h2>Συνδεδεμένος παίκτης: ${esc(accountPlayer.name||state.playerName)}</h2><p class="muted">Η πρόοδος V2 αποθηκεύεται σε ξεχωριστό χώρο αυτής της συσκευής και δεν αντικαθιστά το save της κανονικής έκδοσης.</p><div class="actions"><button class="primary" data-account-sync>Συγχρονισμός βημάτων</button><button class="secondary" data-account-pair>Σύνδεση Activity APK</button><button class="danger" data-account-logout>Αποσύνδεση</button></div><p id="account-status" class="muted">${esc(accountStatus||"Ο λογαριασμός είναι συνδεδεμένος.")}</p><p id="activity-status" class="muted">${esc(activityStatus)}</p></section>`;
  return `<section class="panel style-01"><div class="eyebrow">ΛΟΓΑΡΙΑΣΜΟΣ ZELDA</div><h2>Σύνδεση ή εγγραφή</h2><p class="muted">Χρησιμοποίησε τον ίδιο λογαριασμό Zelda. Η V2 κρατά ξεχωριστή τοπική πρόοδο.</p><label>Όνομα παίκτη</label><input id="account-name" maxlength="24" autocomplete="username" placeholder="Όνομα παίκτη"><label>Τύπος κωδικού</label><select id="account-credential-type"><option value="pin">PIN (4–8 ψηφία)</option><option value="password">Κωδικός (6–20 γράμματα/αριθμοί)</option></select><label>PIN ή κωδικός</label><input id="account-credential" type="password" autocomplete="current-password" placeholder="PIN ή κωδικός"><div class="actions"><button class="primary" data-account-login>Σύνδεση</button><button class="secondary" data-account-register>Δημιουργία λογαριασμού</button></div><p id="account-status" class="muted">${esc(accountStatus||"Μπορείς να συνεχίσεις και ως επισκέπτης.")}</p><p id="activity-status" class="muted"></p></section>`;
 }
 function renderSettings(){
