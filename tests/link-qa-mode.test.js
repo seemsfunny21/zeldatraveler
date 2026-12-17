@@ -25,7 +25,7 @@ test('Link must tap story choices; account sync does not preselect them', () => 
   const account = read('js/account/account-sync.js');
   const story = read('js/core/story-engine.js');
   assert.doesNotMatch(account, /selectLinkDefaultStoryRoute/);
-  assert.match(story, /choiceRequired&&\(!state\?\.selectedChoice\|\|String\(state\.selectedChoice\)\.includes\(":pending"\)\)/);
+  assert.match(story, /state\?\.choiceRequired&&\(!state\?\.selectedChoice\|\|String\(state\.selectedChoice\)\.includes\(":pending"\)\)/);
 });
 
 test('Link side quests complete without steps but retain item and event requirements', () => {
