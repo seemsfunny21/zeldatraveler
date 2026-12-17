@@ -15,9 +15,9 @@ export function adaptiveDailyTarget(history = []) {
   else raw = Math.min(MAX_DAILY_TARGET, 5_000 + (avg - 5_000) * .6);
   return Math.max(MIN_DAILY_TARGET, Math.min(MAX_DAILY_TARGET, Math.round(raw / 50) * 50));
 }
-export function sectionTarget(history = []) {
+export function targetFromMultiplier(multiplier = 1) {\n  const safe = Math.max(0.2, Math.min(2.4, Number(multiplier)||1));\n  return Math.max(50, Math.round(BASE_SECTION_STEPS * safe / 50) * 50);\n}\nexport function sectionTarget(history = []) {
   const multiplier = adaptiveDailyTarget(history) / BASE_SECTION_STEPS;
-  return Math.max(50, Math.round(BASE_SECTION_STEPS * multiplier / 50) * 50);
+  return targetFromMultiplier(multiplier);
 }
 export function campaignProgress(totalSteps) {
   const total = Math.max(0, Math.min(CAMPAIGN_TOTAL_STEPS, Math.floor(Number(totalSteps)||0)));
@@ -39,4 +39,26 @@ export function addDailySteps(state, date, amount) {
 }
 export function currentSectionProgress(state) {
   return Math.max(0, Math.min(sectionTarget(state.completedDayHistory), state.sectionProgress));
+}
+
+export function applyActivityBatch(state, records = []) {
+  const applied = new Set(state.appliedActivityIds || []);
+  const daily = {...state.dailyStepsByDate};
+  let accepted = 0;
+  const acceptedIds = [];
+  for (const row of records) {
+    const id = String(row?.id || row?.recordId || "").trim();
+    const date = String(row?.date || row?.activity_date || "");
+    const steps = Math.floor(Number(row?.steps));
+    if (!id || id.length > 200 || applied.has(id)) continue;
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !Number.isFinite(steps) || steps <= 0 || steps > 100_000) continue;
+    applied.add(id); acceptedIds.push(id);
+    daily[date] = Math.min(100_000, (daily[date] || 0) + steps);
+    accepted += steps;
+  }
+  return {
+    state: {...state,dailyStepsByDate:daily,totalSteps:Math.min(CAMPAIGN_TOTAL_STEPS,state.totalSteps+accepted),appliedActivityIds:[...applied].slice(-10000)},
+    appliedSteps: accepted,
+    appliedIds: acceptedIds
+  };
 }
