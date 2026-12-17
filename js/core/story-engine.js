@@ -353,7 +353,7 @@
     const linkQaMode=isLinkQaPlayer();
     const advancedToday=!linkQaMode&&!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
     const deathLostToday=!linkQaMode&&isDeathLostDay(zeldaLocalDate());
-    const recoveryBlocks=!linkQaMode&&!!worldTravelState?.recovery;
+    const recoveryBlocks=!!worldTravelState?.recovery;
     const canChoose=!advancedToday&&!deathLostToday&&(scene.boss_encounter?bossWon:stepsReady)&&!recoveryBlocks;
     renderStoryChoices(scene,canChoose);
     const ready=!advancedToday&&!deathLostToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade&&!recoveryBlocks;
@@ -396,7 +396,7 @@
   }
   function getStoryAdvanceDecision(state){
     const target=Math.max(0,Number(state?.target)||0),progress=Math.max(0,Number(state?.progress)||0);
-    if((state?.recovery&&!state?.linkQaMode)||state?.isLastScene)return {allowed:false,consume:0,reason:"blocked"};
+    if(state?.recovery||state?.isLastScene)return {allowed:false,consume:0,reason:"blocked"};
     if(!state?.linkQaMode&&state?.alreadyAdvancedToday)return {allowed:false,consume:0,reason:"daily_limit"};
     if(!state?.linkQaMode&&state?.deathLostDay)return {allowed:false,consume:0,reason:"death_day"};
     if(state?.choiceRequired&&(!state?.selectedChoice||String(state.selectedChoice).includes(":pending")))return {allowed:false,consume:0,reason:"choice"};
@@ -406,7 +406,7 @@
   }
 
   function advanceStoryScene(processPending=true,options={}){
-    if(worldTravelState?.recovery&&!isLinkQaPlayer()){
+    if(worldTravelState?.recovery){
       const status=document.getElementById("mapPositionStatus");
       if(status)status.textContent="Ο Link πρέπει πρώτα να επιστρέψει από το σπίτι του στην προηγούμενη περιοχή. Απαιτούνται 100 βήματα διαδρομής.";
       document.querySelector('.nav-btn[data-tab="map"]')?.click();
