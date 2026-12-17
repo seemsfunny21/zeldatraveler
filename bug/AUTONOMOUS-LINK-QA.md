@@ -176,3 +176,12 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Artifact: [autonomous-link-qa-50023497757](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50023497757/artifacts/17100198042).
 - Next: use the new modal probe output to isolate why the queued reward modal is not opened; inspect the Missions-tab boss panel's transform and handler path after the popup CTA; add focused regressions for both. Do not remove the no-progress guard or weaken the smoke assertion.
 - PR #280 remains open and unmerged; nothing is deployed.
+
+
+## 2026-12-17 — recurring GitHub failure, root causes isolated
+
+- Latest CI run [50024396807](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50024396807) still fails in two browser checks. All 351 unit/regression tests pass; battle-persistence browser test passes.
+- **Daily reward modal root cause:** `#dailyRewardDialog` was physically nested inside `#tab-map`. The app starts on another tab, so the dialog's ancestor is `display:none` when reward notices are queued. Calling native `showModal()` moved it to the top layer but it still measured 0×0; the invisible backdrop could intercept all taps. This is the same failure family as BUG-33, but the prior loading-class guard did not cover hidden-tab ancestry. Fix: reparent the global reward dialog directly under `document.body` at daily-bonus module initialization, and give the open dialog an explicit fixed, centered, measurable layout.
+- **Boss CTA root cause narrowed:** the autonomous runner sees `#bossFightBtn` as a narrow vertical 46×637 px target after the popup closes and the Missions guide is dismissed. Fix: explicitly lay out the boss action row as a wrapping flex row and constrain each CTA to a normal horizontal, auto-height touch target. This does not bypass any boss prerequisites or battle logic.
+- Added a regression assertion for both structural/layout fixes. The active production Link account was checked read-only: it is active and has recent player-session requests returning HTTP 200, but there are currently no daily-step rows or paired Activity-device record in Supabase. No real player state or steps were modified. The CI runner remains isolated from that account.
+- Next: run CI. Require the startup reward dialog to have a non-zero box and remain open; require the autonomous runner to hit the boss CTA and enter the actual battle panel. Do not merge until the full suite and campaign checks pass.
