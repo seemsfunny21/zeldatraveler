@@ -122,4 +122,6 @@ test('autonomous runner prioritizes the real boss modal over reward notices behi
   const finalSync = choose.indexOf("const synced=await syncQaSteps(page)", returnToChronicle);
   assert.ok(returnToChronicle > -1 && finalSync > returnToChronicle, 'When no side quest is actionable, the runner must return to the Chronicle before requesting another synthetic sync.');
   assert.ok(choose.indexOf("return syncQaSteps(page)") < returnToChronicle, 'An active side quest must receive synthetic steps so it can progress.');
+  assert.match(choose, /activeQuestForResume\.id&&activeQuestForResume\.type==='mission'&&activeTabForQuest!=='missions'/, 'A restored active mission must be resumed in the Missions tab after reload.');
+  assert.ok(choose.indexOf("click(page,missionsTab,'resume-active-sidequest-open-missions')") < choose.indexOf("const pending=page.locator('#storyChoiceConfirmYes')"), 'Resume the active mission before selecting further story actions.');
 });
