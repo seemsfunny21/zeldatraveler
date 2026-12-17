@@ -36,7 +36,7 @@ const server=http.createServer((req,res)=>{
 const pageErrors=[],consoleErrors=[],failedRequests=[];
 let lastActionKind='';
 const dateOffset=(days)=>{const d=new Date();d.setDate(d.getDate()-days);return d.toISOString().slice(0,10);};
-const qaCampaignStartDate=dateOffset(59);
+const qaCampaignStartDate=dateOffset(179);
 // Synthetic activity history exists only inside this intercepted QA browser context.
 // It never reaches Health Connect, Activity APK, or the real Supabase project.
 // One synthetic row per virtual day: current adaptive goal plus the 2,000-step bonus ceiling.
@@ -80,7 +80,7 @@ async function instrument(page){
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,version:cloudVersion})});
   }
   if(body.action==='zeldaPlayerSteps'){
-   let current={activity_date:dateOffset(59),goal:5000,steps:7000};
+   let current={activity_date:dateOffset(179),goal:5000,steps:7000};
    try{if(pageRef)current=await pageRef.evaluate(()=>{const goal=getDailyStepGoal();return{activity_date:zeldaLocalDate(),goal,steps:goal+2000};});}catch(_){}
    syntheticByDate.set(current.activity_date,{activity_date:current.activity_date,steps:current.steps});
    syntheticAuditByDate.set(current.activity_date,{date:current.activity_date,goal:current.goal,steps:current.steps,extra:current.steps-current.goal,valid:current.steps===current.goal+2000});
@@ -386,10 +386,11 @@ async function chooseNextAction(page){
   return{
    isChapterEnd:!!scene&&(!!scene.chapter_end||!!scene.final_scene||storySceneIndex>=scenes.length-1),
    chapterComplete:!!scene&&completedChapters.has(Number(quest?.chapter)),
+   activeSideQuestId:typeof activeSideQuestId==='string'?activeSideQuestId:'',
    missingUnlockEvents:ids.filter(id=>!hasZeldaStoryEvent(id))
   };
  });
- if(prerequisiteState.isChapterEnd&&prerequisiteState.chapterComplete&&prerequisiteState.missingUnlockEvents.length){
+ if(prerequisiteState.isChapterEnd&&prerequisiteState.chapterComplete&&prerequisiteState.missingUnlockEvents.length&&prerequisiteState.activeSideQuestId!=='quest_old_man_route'){
   const activeTab=await page.locator('.nav-btn.active').getAttribute('data-tab').catch(()=>null);
   if(activeTab!=='missions'){
    const missions=page.locator('.nav-btn[data-tab="missions"]');
@@ -440,7 +441,7 @@ async function chooseNextAction(page){
   id:typeof activeSideQuestId==='string'?activeSideQuestId:'',
   type:typeof activeSideQuestType==='string'?activeSideQuestType:''
  }));
- if(activeQuestForResume.id&&activeQuestForResume.type==='mission'&&activeTabForQuest!=='missions'){
+ if(activeQuestForResume.id&&['mission','checklist'].includes(activeQuestForResume.type)&&activeTabForQuest!=='missions'){
   const missionsTab=page.locator('.nav-btn[data-tab="missions"]');
   if(await missionsTab.isVisible().catch(()=>false))return click(page,missionsTab,'resume-active-sidequest-open-missions');
  }
@@ -573,7 +574,7 @@ try{
  assert.equal(qaDateState.offset,0,'QA date offset starts at zero.');
  assert.equal(qaDateState.hasAdvanceHook,true,'Synthetic day-advance hook must be available.');
  syntheticByDate.clear();syntheticAuditByDate.clear();
- write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:syntheticByDate.size,dailySyntheticSteps:'adaptive goal + 2,000',virtualDays:60,viewport:{width:390,height:844},dateOverride:'zeldaLocalDate-only; browser timers and pointer events remain real',acceleratedQa:true,settleMs});
+ write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:syntheticByDate.size,dailySyntheticSteps:'adaptive goal + 2,000',virtualDays:180,viewport:{width:390,height:844},dateOverride:'zeldaLocalDate-only; browser timers and pointer events remain real',acceleratedQa:true,settleMs});
  await inspect(page,'initial');
  for(let i=0;i<maxActions;i++){
   if(i>0){
