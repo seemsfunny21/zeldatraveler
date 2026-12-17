@@ -210,3 +210,13 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Fix: run the existing `closeNonGameplayOverlays()` routine again immediately after the synthetic step refresh and before selecting any gameplay action. It dismisses only visible UI notices via their actual close buttons; it does not skip or fake story choices.
 - The same run's responsive audit showed no horizontal overflow and only two off-viewport controls (story image/reader control due scroll position), rather than the earlier dozens caused by the hidden modal.
 - Next: verify the runner clears the visible reward notice and reaches the story-choice confirmation; then continue into the actual boss encounter and optional quests.
+
+
+## Verification after hidden-tab modal fix — run 50027058384
+
+- Settings regressions: success.
+- Unit/regression suite: success.
+- Browser gameplay smoke: success.
+- Pending battle persistence browser regression: success.
+- Autonomous runner: still BLOCKED by the visible queued reward modal because this run predates the post-sync overlay-dismiss fix (`d6e7e5d`). This confirms the production modal fix is working and isolates the remaining failure to the runner action order.
+- Latest runner-order fix is being checked separately in run [50027293492](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50027293492).
