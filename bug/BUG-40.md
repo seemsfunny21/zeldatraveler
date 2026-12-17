@@ -89,3 +89,6 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 - **Initial CI finding:** syntax, Settings, browser gameplay smoke and the dedicated pending-battle browser test passed. Unit/regression reported 337/338 because `tests/pending-battle-persistence.test.js` still asserted the removed one-line `showModal()` implementation. This was a stale test expectation, not a runtime failure.
 - **Correction:** updated the unit regression to assert unhide-before-open, detection of another open modal, visible fallback and retry on the competing dialog's close event.
 - **Status:** implementation and regression updated on a branch based on current main; fresh CI rerun pending. Android device verification remains separate.
+
+
+- **Second CI finding:** the revised unit assertion escaped the brackets in `dialog[open]` twice, so it expected a literal backslash. Corrected the regex to match the actual selector. This is a test-only correction; production code is unchanged.
