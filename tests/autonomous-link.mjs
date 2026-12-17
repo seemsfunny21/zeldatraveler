@@ -127,8 +127,10 @@ async function chooseNextAction(page){
  if(await sync.isVisible().catch(()=>false))return click(page,sync,'sync-qa-steps');
  const image=page.locator('#storySceneImage');
  if(await image.isVisible().catch(()=>false))return click(page,image,'story-scene-image');
- const tabs=page.locator('.nav-btn[data-tab="missions"]');
- if(await tabs.isVisible().catch(()=>false))return click(page,tabs,'open-missions');
+ const activeTab=await page.locator('.nav-btn.active').getAttribute('data-tab').catch(()=>null);
+ const nextTab=activeTab==='missions'?'chronicle':'missions';
+ const tabs=page.locator('.nav-btn[data-tab="'+nextTab+'"]');
+ if(await tabs.isVisible().catch(()=>false))return click(page,tabs,'navigate-'+nextTab);
  return false;
 }
 let outcome='BLOCKED',reason='action-limit-or-no-legal-ui-action',lastFingerprint='';
