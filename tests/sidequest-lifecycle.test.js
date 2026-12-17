@@ -86,8 +86,8 @@ test('starting a story mission binds only its matching pending choice and cancel
     'scene-1-2':'2:pending:2026-12-17',
     'scene-unrelated':'1:pending:2026-12-17'
   };
-  const sideQuestProgressById={'mission:'+id:375};
-  const sideQuestTravelProgressById={'mission:'+id:{from:'Hyrule Castle',to:'Hyrule Castle',required:0,progress:0}};
+  const sideQuestProgressById={['mission:'+id]:375};
+  const sideQuestTravelProgressById={['mission:'+id]:{from:'Hyrule Castle',to:'Hyrule Castle',required:0,progress:0}};
   const writes=new Map(),calls={save:0,missions:0,story:0,activity:0,events:[]};
   const context=vm.createContext({
     QUESTS:[{chapter:1,missions:[mission]}],
