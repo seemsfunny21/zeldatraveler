@@ -21,5 +21,6 @@ export async function loadGameData() {
       return sideQuest ? {...choice,sideQuest:{...sideQuest,id:"story_sidequest_"+section.id.replace(".","_")+"_"+choice.number,name:choice.text,step_target:2000,rewards:sideQuest.rewards||[],...sideQuest}} : choice;
     });
   }
+  for(const boss of battles.bosses) boss.progressionEvents=metadata.eventsByBoss[boss.id]||[];
   return {story,metadata,followups,quests,map,shops,battles,items};
 }
