@@ -2,6 +2,11 @@
   "use strict";
   const KEY="zeldaTravelerDailyAdventureV1";
   const EXTRA_STEP_THRESHOLDS=[500,1000,1500,2000];
+  // Reward notices are global native dialogs. This script is loaded while the
+  // Map tab is hidden; a <dialog> left inside that display:none tab can enter
+  // the top layer with a 0x0 box and leave an invisible backdrop over the app.
+  const rewardDialog=document.getElementById("dailyRewardDialog");
+  if(rewardDialog&&rewardDialog.parentElement!==document.body)document.body.appendChild(rewardDialog);
   const panel=document.getElementById("dailyBonusPanel");
   const milestones=document.getElementById("dailyBonusMilestones");
   const summary=document.getElementById("dailyBonusSummary");
