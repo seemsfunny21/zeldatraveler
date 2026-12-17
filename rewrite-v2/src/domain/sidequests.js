@@ -3,7 +3,7 @@ function owns(state,item){return (state.unlockedItems||[]).includes(item);}
 export function sideQuestAvailability(state,item){
  if(!item?.id)return {available:false,reason:"Μη έγκυρη αποστολή."};
  if((state.completedSideQuests||[]).includes(item.id))return {available:false,reason:"Έχει ήδη ολοκληρωθεί."};
- if(state.activeSideQuest && state.activeSideQuest.id!==item.id)return {available:false,reason:"Ολοκλήρωσε ή άφησε πρώτα την ενεργή αποστολή."};
+ if(state.activeSideQuest)return {available:false,reason:state.activeSideQuest.id===item.id?"Η αποστολή είναι ήδη ενεργή.":"Ολοκλήρωσε ή άφησε πρώτα την ενεργή αποστολή."};
  const missing=(item.requires_items||[]).filter(x=>!owns(state,x));
  const alreadyOwned=(item.requires_missing_items||[]).filter(x=>owns(state,x));
  if(alreadyOwned.length)return {available:false,reason:"Δεν είναι διαθέσιμη: έχεις ήδη "+alreadyOwned.join(", ")};
