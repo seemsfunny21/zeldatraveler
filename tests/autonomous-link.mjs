@@ -64,8 +64,8 @@ async function instrument(page){
  await page.addInitScript(startDate=>{
   localStorage.setItem('zeldaTravelerFreshStartAppliedV1','2026-12-14-account-system-v1');
   localStorage.setItem('zeldaTravelerPlayerTokenV1','a'.repeat(64));
-  // The isolated QA player starts on the first synthetic day so the normal
-  // production allocator accepts the intercepted 60-day step history.
+  // The isolated QA player starts 180 days before today. This is a minimum
+   // synthetic history window, never a campaign completion/day cap.
   localStorage.setItem('zeldaTravelerCampaignStartDate',startDate);
   if(localStorage.getItem('__linkQaDayOffset')===null)localStorage.setItem('__linkQaDayOffset','0');
  },qaCampaignStartDate);
@@ -652,7 +652,7 @@ try{
    }
    }
   }
-  const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null,sceneSteps:typeof storySceneSteps==='number'?storySceneSteps:null,sideQuestProgress:worldTravelState?.npcSideQuest?.progress??null,defeatedBosses:Array.isArray(battleState?.defeatedBosses)?[...battleState.defeatedBosses]:[]}));
+  const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true',todaySteps:document.getElementById('todayStepsTotal')?.innerText||'',campaignSteps:document.getElementById('campaignStepsTotal')?.innerText||'',travelProgress:worldTravelState?.route?.progress??worldTravelState?.recovery?.progress??null,sceneSteps:typeof storySceneSteps==='number'?storySceneSteps:null,sideQuestProgress:worldTravelState?.npcSideQuest?.progress??null,activeSideQuestProgress:activeSideQuestId?Number(sideQuestProgressById?.[sideQuestProgressKey(activeSideQuestType,activeSideQuestId)]||0):null,activeSideQuestTravelProgress:activeSideQuestId?Number(sideQuestTravelProgressById?.[sideQuestProgressKey(activeSideQuestType,activeSideQuestId)]?.progress||0):null,defeatedBosses:Array.isArray(battleState?.defeatedBosses)?[...battleState.defeatedBosses]:[]}));
   if(before.completed){
    if(before.tab!=='missions'){
     const missions=page.locator('.nav-btn[data-tab="missions"]');
@@ -702,7 +702,7 @@ try{
    if(!matched){outcome='BLOCKED';reason='cloud-reload-resume-state-mismatch';await snap(page,'reload-resume-mismatch');break;}
   }
   if(!acted){reason='no-legal-visible-action';write('stalled',{before,after});await snap(page,'stalled');break;}
-  const fingerprint=JSON.stringify({chapter:after.chapter,scene:after.scene,quest:after.quest,completed:after.completed,sceneSteps:after.sceneSteps,travelProgress:after.travelProgress,sideQuestProgress:after.sideQuestProgress,defeatedBosses:after.defeatedBosses});
+  const fingerprint=JSON.stringify({chapter:after.chapter,scene:after.scene,quest:after.quest,completed:after.completed,sceneSteps:after.sceneSteps,travelProgress:after.travelProgress,sideQuestProgress:after.sideQuestProgress,activeSideQuestProgress:after.activeSideQuestProgress,activeSideQuestTravelProgress:after.activeSideQuestTravelProgress,defeatedBosses:after.defeatedBosses});
   const nonProgressUiActions=new Set(['dismiss-overlay','initial-welcome-dismiss','initial-daily-reward-dismiss','initial-first-visit-dismiss','post-campaign-open-missions','post-campaign-expand-sidequests','select-travel-battle-item']);
   if(!nonProgressUiActions.has(lastActionKind)){
    if(fingerprint===lastFingerprint)unchangedGameActions++;else unchangedGameActions=0;
