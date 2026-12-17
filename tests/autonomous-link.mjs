@@ -167,9 +167,21 @@ async function chooseNextAction(page){
  const syncFn=await page.evaluate(()=>typeof window.__linkQaSyncSteps==='function');
  if(!syncFn){write('qa-step-sync-failed',{reason:'sync-hook-missing'});return false;}
  if(syncFn){try{await page.evaluate(()=>window.__linkQaSyncSteps());write('qa-step-sync',{result:'requested',syntheticDays:syntheticByDate.size,steps:'adaptive goal + 2,000'});await page.waitForTimeout(300);}catch(error){write('qa-step-sync-failed',{error:String(error.message||error)});}}
- // A valid step sync may queue and open a visible reward notice over an
- // already-open story-choice confirmation. Dismiss queued notices after sync
- // as well as before it, then continue with the underlying legal action.
+ // Step sync can open the boss intro and the daily reward at the same
+ // time. The boss dialog is the native top-layer modal; route through its
+ // actual attack CTA first (it closes the intro and opens Missions), then
+ // dismiss the reward notice underneath. Checking only before sync misses
+ // this exact transition because the boss dialog is created by the sync.
+ const bossPopupAfterSync=page.locator('#bossEncounterPopup[open]');
+ if(await bossPopupAfterSync.isVisible().catch(()=>false)){
+  const bossAttack=page.locator('#bossPopupFightBtn');
+  if(await bossAttack.isVisible().catch(()=>false))return click(page,bossAttack,'open-boss-fight-from-popup-after-sync');
+  const bossClose=page.locator('#bossPopupCloseBtn');
+  if(await bossClose.isVisible().catch(()=>false))return click(page,bossClose,'close-boss-intro-after-sync');
+  write('boss-popup-blocked-after-sync',{reason:'open-boss-popup-without-visible-action'});
+  return false;
+ }
+ // Only after the top-layer gameplay modal is handled may queued notices close.
  if(!await closeNonGameplayOverlays(page))return false;
  const actionConfirm=page.locator('#zeldaActionConfirmYes');
  if(await actionConfirm.isVisible().catch(()=>false))return click(page,actionConfirm,'confirm-game-action');
