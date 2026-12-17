@@ -396,6 +396,33 @@ async function chooseNextAction(page){
    if(await missions.isVisible().catch(()=>false))return click(page,missions,'inspect-missing-chapter-prerequisite');
   }
   write('chapter-prerequisite-blocker',{chapter:decision.chapter,missingUnlockEvents:prerequisiteState.missingUnlockEvents,nextExpected:'find and complete the corresponding optional side quest through Missions UI'});
+  // The Old Man route is a checklist item inside a collapsed <details> group.
+  // Generic :visible selectors can see descendants in the DOM but cannot tap
+  // controls hidden by a closed disclosure. Expand the exact required group,
+  // bring it into the mobile scroll viewport, then use its real start button.
+  if(activeTab==='missions'&&prerequisiteState.missingUnlockEvents.includes('old_man_route_completed')){
+   const oldManStart=page.locator('#sideMissionList [data-sidequest-id="quest_old_man_route"][data-sidequest-start]');
+   if(await oldManStart.count().catch(()=>0)){
+    const group=oldManStart.locator('xpath=ancestor::details[1]');
+    const groupOpen=await group.evaluate(e=>e.open).catch(()=>false);
+    if(!groupOpen){
+     const summary=group.locator(':scope > summary');
+     if(await summary.count())return click(page,summary,'expand-old-man-route-checklist');
+    }
+    const panel=page.locator('.app-shell > main.parchment-panel');
+    await panel.evaluate(e=>e.scrollTo({top:0,behavior:'instant'})).catch(()=>{});
+    await oldManStart.scrollIntoViewIfNeeded({timeout:5000}).catch(()=>{});
+    const state=await oldManStart.evaluate(e=>({disabled:e.disabled,type:e.dataset.sidequestStart,id:e.dataset.sidequestId,detailsOpen:e.closest('details')?.open??null,rect:(()=>{const r=e.getBoundingClientRect();return{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)}})(),text:e.textContent.trim()})).catch(error=>({error:error.message}));
+    write('required-sidequest-target',{...state,expected:'start checklist quest_old_man_route'});
+    if(!state.disabled&&state.detailsOpen)return click(page,oldManStart,'start-required-old-man-route');
+    if(state.disabled){
+     const blocker=await page.evaluate(()=>{const item=(QUEST_DATA.optional_checklist||[]).flatMap(g=>g.items||[]).find(x=>x.id==='quest_old_man_route');return{requirementsMet:sideQuestRequirementsMet(item),locationUnlocked:window.ZeldaWorldTravel?.isLocationUnlocked?.('Death Mountain')??null,hasMagicMirror:hasUnlockedItem('Magic Mirror'),activeSideQuestId,activeSideQuestType};});
+     write('required-sidequest-disabled',{...blocker});
+    }
+   }else{
+    write('required-sidequest-missing-from-ui',{id:'quest_old_man_route',reason:'no rendered checklist action'});
+   }
+  }
  }
  // A boss-gate CTA is the only supported route from a completed story scene
  // into the real boss mission. Prioritize it over the decorative scene image;
@@ -452,8 +479,11 @@ async function chooseNextAction(page){
  const starts=page.locator('#sideMissionList [data-sidequest-start]:not(:disabled):visible');
  if(await starts.count().catch(()=>0)){
   const target=starts.first();
-  const ok=await click(page,target,'start-sidequest');
-  if(ok)return true;
+  const detailsOpen=await target.evaluate(e=>{const d=e.closest('details');return !d||d.open;}).catch(()=>false);
+  if(detailsOpen){
+   const ok=await click(page,target,'start-sidequest');
+   if(ok)return true;
+  }
  }
  // Do not recursively expand every future-chapter checklist while the
  // campaign is still in progress. Most entries are correctly locked by
