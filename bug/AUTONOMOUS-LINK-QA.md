@@ -469,3 +469,15 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - **Hard separation:** Never allow QA virtual time, synthetic steps, accelerated waits or test identity to leak into the real account or production build. Keep the accelerated mode explicitly opt-in and test-only. Do not silently convert the production Link account into a QA identity.
 - **Acceptance before switching:** repeated accelerated full-campaign passes; all visible side quests completed; all choice routes exercised; reload/cloud-resume verified; no unexplained browser errors, failed requests or stalled actions; then physical Android/Activity APK verification. A green short test alone is not sufficient.
 - **Change control:** Any future switch to normal-player mode requires a separate explicit code change and verification that QA acceleration is disabled in production. Until then, keep Link isolated and accelerated.
+
+
+## 2026-12-17 — Agahnim boss-gate CTA stall and campaign progress ceiling
+
+- **Observed CI run:** `50088103440`, artifact `autonomous-link-qa-50088103440`, run log `link-2026-12-17T15-27-04-885Z`.
+- **Observed state:** Chapter 6, scene 4 (Agahnim), scene step target reached at 7,950/7,950; campaign accumulator 359,200/360,000; 37 synthetic days; no JavaScript page or console errors.
+- **Root cause:** `chooseNextAction()` did not recognize `#bossGateCtaBtn`. Once the scene target was complete, it repeatedly tapped `#storySceneImage`, a decorative/non-advancing element, and never entered Missions to start the actual Agahnim fight. The visible CTA was below the Chronicle panel's initial scroll position but is a real enabled button; the click helper scrolls it into view.
+- **Fix:** The isolated runner now prioritizes the enabled boss-gate CTA immediately after the chapter-continuation gate and before story-choice/image fallback. It still uses the real UI click and normal boss mission/fight flow; no battle is skipped.
+- **Campaign progress scale:** Verified 14 canonical chapter headings and 71 numbered story sections in `story/a_link_to_the_past.txt`. The previous 360,000 ceiling was too low for the upper adaptive range. Updated the accumulator/progress scale to 1,000,000 (71 × (12,000 max adaptive section target + 2,000 daily extra steps) = 994,000, rounded up). This changes only the cumulative progress ceiling/display; it does not change daily goals, per-section requirements, minimum active days, story gates, or rewards.
+- **Regression coverage:** Added a contract test requiring the runner to handle `#bossGateCtaBtn` before `#storySceneImage`; updated the campaign ceiling contract and initial UI label.
+- **Data safety:** QA remains isolated under `link-autonomous-qa` and `?autonomousQA=1`. No real-player identity, step history, local save, cloud save, Activity/Health Connect data or production deployment was touched.
+- **Status:** Changes committed to `qa/autonomous-link-player`; awaiting static CI and a new full accelerated playthrough. Not merged or deployed.
