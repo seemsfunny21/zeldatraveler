@@ -185,11 +185,27 @@ try{
   const ok=await click(page,page.locator('.zt-first-visit-close').first(),'initial-first-visit-dismiss');
   assert.equal(ok,true,'First-visit guide must accept a real pointer tap before the virtual clock is installed.');
  }
- await page.clock.install({time:new Date(qaCampaignStartDate+'T12:00:00')});
- write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:syntheticByDate.size,dailySyntheticSteps:'adaptive goal + 2,000',virtualDays:60,viewport:{width:390,height:844},clockInstalledAfterInitialTaps:true});
+ const qaDateState=await page.evaluate(startDate=>{
+  let dayOffset=0;
+  const formatDate=date=>{
+   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+   const part=name=>parts.find(item=>item.type===name)?.value||'00';
+   return part('year')+'-'+part('month')+'-'+part('day');
+  };
+  const base=new Date(startDate+'T12:00:00Z');
+  const current=()=>formatDate(new Date(base.getTime()+dayOffset*86400000));
+  window.zeldaLocalDate=current;
+  window.__linkQaAdvanceDay=()=>{dayOffset++;return current();};
+  return{startDate:current(),campaignStartDate:typeof campaignStartDate==='string'?campaignStartDate:localStorage.getItem('zeldaTravelerCampaignStartDate'),hasAdvanceHook:typeof window.__linkQaAdvanceDay==='function'};
+ },qaCampaignStartDate);
+ assert.equal(qaDateState.startDate,qaCampaignStartDate,'Synthetic date override must start on the QA campaign start date.');
+ assert.equal(qaDateState.campaignStartDate,qaCampaignStartDate,'QA campaign start date must match synthetic step history.');
+ assert.equal(qaDateState.hasAdvanceHook,true,'Synthetic day-advance hook must be available.');
+ syntheticByDate.clear();syntheticAuditByDate.clear();
+ write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:syntheticByDate.size,dailySyntheticSteps:'adaptive goal + 2,000',virtualDays:60,viewport:{width:390,height:844},dateOverride:'zeldaLocalDate-only; browser timers and pointer events remain real'});
  await inspect(page,'initial');
  for(let i=0;i<maxActions;i++){
-  if(i>0)await page.clock.fastForward('24:00:00');
+  if(i>0){const nextDate=await page.evaluate(()=>window.__linkQaAdvanceDay());write('virtual-day-advanced',{date:nextDate,actionIndex:i+1});}
   const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
   if(before.completed){
    if(before.tab!=='missions'){
