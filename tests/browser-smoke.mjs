@@ -86,6 +86,9 @@ async function verifySideQuestLifecycle(browser){
   await page.waitForFunction(()=>window.ZeldaWorldTravel.isLocationUnlocked('Kakariko Village')&&
    window.ZeldaTraveler.listSideQuestsAt('Kakariko Village').some(item=>item.id==='bottle_01'&&item.type==='checklist'&&!item.locked),
    {timeout:10000});
+  const reminderLater=page.locator('#sideQuestReminderLater');
+  if(await reminderLater.isVisible().catch(()=>false))await reminderLater.click();
+  await page.evaluate(()=>window.ZeldaSideQuestReminders?.setState({nextEligibleAt:new Date(Date.now()+86400000).toISOString()}));
   await page.locator('.nav-btn[data-tab="map"]').click();
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({state:'visible',timeout:10000});
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
