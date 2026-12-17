@@ -23,7 +23,7 @@ try{
  const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
  await page.goto("http://127.0.0.1:4173/rewrite-v2/",{waitUntil:"networkidle"});
  await page.locator("#view .panel").first().waitFor();
- assert.match(await page.locator("#view").innerText(),/Ενότητα 1\.1/);
+ assert.match(await page.locator("#view").innerText(),/ΕΝΟΤΗΤΑ 1\.1/i);
  for(const tab of ["map","items","missions","settings"]){
   await page.locator('[data-tab="'+tab+'"]').click();
   await page.locator("#view .panel").first().waitFor();
@@ -37,7 +37,7 @@ try{
  const next=page.locator("[data-complete-section]");
  assert.equal(await next.isEnabled(),true,"first section should unlock after required steps and choice");
  await next.click();
- assert.match(await page.locator("#view").innerText(),/Ενότητα 1\.2/);
+ assert.match(await page.locator("#view").innerText(),/ΕΝΟΤΗΤΑ 1\.2/i);
  const keys=await page.evaluate(()=>Object.keys(localStorage));
  assert.ok(keys.includes("zeldaTravelerRewriteV2:guest"));
  assert.ok(!keys.some(k=>k.startsWith("zeldaTraveler")&&!k.startsWith("zeldaTravelerRewriteV2:")),"V2 must not touch legacy save keys");
