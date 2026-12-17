@@ -21,9 +21,11 @@ The same smoke suite later exercises the Turtle Rock route using the same activi
 - The failed run showed `startedDate: 2026-12-17`, `required: 2000`, `progress: 0`, `lastProcessedByDate: {}`, and no pending encounter.
 - PR #272 CI passed, but the subsequent main validation exposed this independent route-smoke failure.
 
-## Investigation
+## Investigation and disposition
 
-Added diagnostic reporting to the browser smoke failure path: API availability, game mode, reset-baseline binding visibility, date validation, and browser/console errors. This is diagnostic-only; it does not change player progress or route requirements.
+- The next main validation, run [49994979501](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49994979501), passed the same browser gameplay smoke test without a production code change.
+- Added diagnostic reporting to the browser smoke failure path: API availability, game mode, reset-baseline binding visibility, date validation, and browser/console errors. The diagnostics-only PR [#274](https://github.com/seemsfunny21/zeldatraveler/pull/274) passed run [49996131625](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49996131625) and was merged in `7f15bbc16eac72764dcf82b5d79cd534dca016e6`.
+- The failure is therefore **intermittent / not reproduced**, not a confirmed production route-calculation defect. No change was made to route logic or step requirements.
 
 ## Safety
 
@@ -31,5 +33,5 @@ Do not bypass route step requirements, invent activity rows in production, clear
 
 ## Status
 
-**OPEN — ROOT CAUSE NOT YET CONFIRMED.**  
-Do not mark fixed until the new diagnostic CI run identifies the cause, a targeted correction is implemented, and the full relevant checks pass.
+**CLOSED AS NON-REPRODUCIBLE CI FLAKE — DIAGNOSTICS RETAINED.**  
+Reopen only if the route fails again; the diagnostic output will then capture the missing runtime evidence.
