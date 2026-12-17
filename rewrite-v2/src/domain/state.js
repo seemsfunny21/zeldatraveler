@@ -3,7 +3,7 @@ export function createInitialState() {
   return {
     schemaVersion: 1, playerName: "Link", activeTab: "chronicle", campaignStartDate: new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens"}).format(new Date()),
     sectionIndex: 0, sectionProgress: 0, sectionStepMultiplier: null, totalSteps: 0,
-    dailyStepsByDate: {}, appliedActivityStepsByDate: {}, completedDayHistory: [], appliedActivityIds: [],
+    dailyStepsByDate: {}, appliedActivityStepsByDate: {}, dailyAdventureByDate: {}, dailyBonusNotices: [], travelersCharm: null, completedDayHistory: [], appliedActivityIds: [],
     choicesBySection: {}, completedSections: [], completedChapters: [], campaignCompleted: false,
     unlockedItems: [], rupees: 0, hearts: 3, maxHearts: 3, heartPieces: 0, bombCount: 0, arrowCount: 0, bees: 0, goldenBees: 0, fairies: 0, magicPower: 100, maxMagic: 100, bottleCount: 0, maxBombs: 30, maxArrows: 30, bottledGoods: [],
     location: "Link's House", previewLocation: null, isFreeRoam: false, travelRoute: null, pendingEncounter: null, recovery: null, encounterHistory: [], world: "light",
@@ -20,10 +20,10 @@ export function validateState(value) {
   if (typeof safe.campaignStartDate !== "string" || safe.campaignStartDate.length !== 10) safe.campaignStartDate = base.campaignStartDate;
   safe.sectionProgress = Math.max(0,Math.floor(Number(safe.sectionProgress)||0));
   safe.totalSteps = Math.max(0,Math.min(360000,Math.floor(Number(safe.totalSteps)||0)));
-  for (const key of ["unlockedItems","completedSections","completedChapters","completedSideQuests","completedStoryEvents","collectedRewards","bottledGoods","encounterHistory","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory","seenIntroTabs"]) {
+  for (const key of ["unlockedItems","completedSections","completedChapters","completedSideQuests","completedStoryEvents","collectedRewards","bottledGoods","encounterHistory","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory","seenIntroTabs","dailyBonusNotices"]) {
     if (!Array.isArray(safe[key])) safe[key]=[];
   }
-  for (const key of ["dailyStepsByDate","appliedActivityStepsByDate","choicesBySection","sideQuestProgress","settings"]) {
+  for (const key of ["dailyStepsByDate","appliedActivityStepsByDate","dailyAdventureByDate","sideQuestSourceById","choicesBySection","sideQuestProgress","settings"]) {
     if (!safe[key] || typeof safe[key] !== "object" || Array.isArray(safe[key])) safe[key]={};
   }
   safe.rupees=Math.max(0,Math.floor(Number(safe.rupees)||0));
