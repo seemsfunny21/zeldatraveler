@@ -82,8 +82,9 @@ async function inspect(page,reason){
   const pointerAudit=pointerSelectors.map(selector=>{const e=document.querySelector(selector);if(!e)return{selector,missing:true};const s=getComputedStyle(e),r=e.getBoundingClientRect();return{selector,pointerEvents:s.pointerEvents,position:s.position,zIndex:s.zIndex,display:s.display,visibility:s.visibility,opacity:s.opacity,transform:s.transform,inert:!!e.inert,hidden:!!e.hidden,rect:rect(e)};});
   const hitStack=document.elementsFromPoint(Math.round(innerWidth/2),Math.round(innerHeight*.69)).slice(0,8).map(e=>({tag:e.tagName,id:e.id,classes:String(e.className||''),pointerEvents:getComputedStyle(e).pointerEvents}));
   const openDialogs=[...document.querySelectorAll('dialog[open]')].map(e=>({id:e.id,classes:String(e.className||''),display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,pointerEvents:getComputedStyle(e).pointerEvents,rect:rect(e)}));
+  const hiddenOpenDialogs=openDialogs.filter(d=>d.rect.width<=0||d.rect.height<=0);
   const activeElement=document.activeElement?{tag:document.activeElement.tagName,id:document.activeElement.id,classes:String(document.activeElement.className||'')}:null;
-  const layout={documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1,mainPanel:shell?{clientWidth:shell.clientWidth,scrollWidth:shell.scrollWidth,clientHeight:shell.clientHeight,scrollHeight:shell.scrollHeight,scrollTop:shell.scrollTop}:null,offViewportControls:controls.filter(c=>c.offViewport).map(c=>({id:c.id,text:c.text,rect:c.rect})),interceptedCenters:controls.filter(c=>!c.centerHit).map(c=>({id:c.id,text:c.text,center:c.center,hitTarget:c.hitTarget})),pointerAudit,hitStack,openDialogs,activeElement};
+  const layout={documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1,mainPanel:shell?{clientWidth:shell.clientWidth,scrollWidth:shell.scrollWidth,clientHeight:shell.clientHeight,scrollHeight:shell.scrollHeight,scrollTop:shell.scrollTop}:null,offViewportControls:controls.filter(c=>c.offViewport).map(c=>({id:c.id,text:c.text,rect:c.rect})),interceptedCenters:controls.filter(c=>!c.centerHit).map(c=>({id:c.id,text:c.text,center:c.center,hitTarget:c.hitTarget})),pointerAudit,hitStack,openDialogs,hiddenOpenDialogs,activeElement};
   return{url:location.href,title:document.title,viewport:{width:innerWidth,height:innerHeight},scroll:{x:scrollX,y:scrollY,documentHeight:document.documentElement.scrollHeight},layout,activeTab:document.querySelector('.nav-btn.active')?.dataset.tab||null,dialogs,controls,chapter:typeof activeQuestIndex==='number'?QUESTS?.[activeQuestIndex]?.chapter:null,sceneIndex:typeof storySceneIndex==='number'?storySceneIndex:null,sceneTitle:document.getElementById('storySceneTitle')?.innerText||'',activeSideQuest:typeof activeSideQuestId==='string'?activeSideQuestId:null,sideQuestType:typeof activeSideQuestType==='string'?activeSideQuestType:null,stepLabel:document.getElementById('todayStepsTotal')?.innerText||'',campaignProgress:document.getElementById('campaignStepsTotal')?.innerText||''};
  });
  write('inspection',{reason,...data});return data;
@@ -94,7 +95,12 @@ async function click(page,locator,kind){
  const el=locator.first();
  const info=await el.evaluate(e=>{const r=e.getBoundingClientRect();return{tag:e.tagName,id:e.id,classes:String(e.className||''),text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,120),rect:{x:r.x,y:r.y,width:r.width,height:r.height},disabled:!!e.disabled};}).catch(e=>({error:e.message}));
  if(info.disabled){const screenshot=await snap(page,'disabled-'+kind);write('blocked-action',{kind,reason:'disabled',target:info,screenshot});return false;}
- await inspect(page,'before-'+kind);
+ const preClick=await inspect(page,'before-'+kind);
+ if(preClick.layout?.hiddenOpenDialogs?.length){
+  const screenshot=await snap(page,'zero-box-open-dialog-'+kind);
+  write('blocked-action',{kind,reason:'zero-box-open-native-dialog',dialogs:preClick.layout.hiddenOpenDialogs,screenshot});
+  return false;
+ }
  try{
   await el.scrollIntoViewIfNeeded({timeout:3000});
   const tap=await el.evaluate(e=>{const r=e.getBoundingClientRect(),x=Math.round(r.left+r.width/2),y=Math.round(r.top+r.height/2),h=document.elementFromPoint(x,y);return{point:{x,y},rect:{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)},hitTarget:h?{tag:h.tagName,id:h.id,classes:String(h.className||'')}:null,centerHit:!!h&&(h===e||e.contains(h))};}).catch(error=>({error:error.message}));
@@ -198,7 +204,11 @@ try{
  // Verify first-load pointer taps before virtual time is installed.
  if(await page.locator('#welcomeContinueBtn').isVisible().catch(()=>false)){
   const ok=await click(page,page.locator('#welcomeContinueBtn'),'initial-welcome-dismiss');
-  assert.equal(ok,true,'Welcome overlay must accept a real pointer tap before the virtual clock is installed.');
+  assert.equal(ok,true,'Welcome overlay must accept a real pointer tap before the virtual date override is installed.');
+ }
+ if(await page.locator('#dailyRewardCloseBtn').isVisible().catch(()=>false)){
+  const ok=await click(page,page.locator('#dailyRewardCloseBtn'),'initial-daily-reward-dismiss');
+  assert.equal(ok,true,'Visible daily reward modal must be dismissible before gameplay.');
  }
  if(await page.locator('.zt-first-visit-close').isVisible().catch(()=>false)){
   const ok=await click(page,page.locator('.zt-first-visit-close').first(),'initial-first-visit-dismiss');
