@@ -31,8 +31,8 @@ test('map rendering, unlock checks and point lookups consistently use destinatio
   assert.match(source, /isLocationUnlocked\(destinationName\(node\)\)/);
   assert.match(source, /destinationCard\(destinationName\(node\)\)/);
   assert.match(source, /data-map-anchor="[^"]*destinationName\(node\)/);
-  assert.match(source, /getPoint\(name\)[\s\S]*?destinationName\(item\)===String\(name\|\|"\)/);
-  assert.match(source, /getNode\(name\)[\s\S]*?destinationName\(item\)===String\(name\|\|"\)/);
+  assert.match(source, /getPoint\(name\)[\s\S]*?destinationName\(item\)===String\(name\|\|""\)/);
+  assert.match(source, /getNode\(name\)[\s\S]*?destinationName\(item\)===String\(name\|\|""\)/);
   assert.match(source, /world_map_nodes_v1\.json\?v=4/);
 });
 
