@@ -33,7 +33,7 @@ Do not bypass route step requirements, invent activity rows in production, clear
 
 ## Status
 
-**FIX IMPLEMENTED / MERGED — MAIN VALIDATION AND DEPLOYMENT PENDING.**
+**FIXED / MERGED / DEPLOYED.**
 
 
 ## Reopened follow-up — 17/12/2026
@@ -52,4 +52,4 @@ Do not bypass route step requirements, invent activity rows in production, clear
 - **Correction:** added the read-only `ZeldaAccountSyncState.isCloudStateReady()` hook and made the browser fixture wait for cloud readiness before any state mutation or synthetic row injection, both on initial load and after reload.
 - **PR CI:** [49998665720](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998665720) passed syntax/structure, Settings regression, unit/regression, browser gameplay smoke and pending battle persistence. Full campaign playthroughs skipped by design.
 - **Scope:** this corrects the test's startup race; no route step requirement, travel calculation, map coordinate or production player state was changed. The actual Activity-to-game progress path remains protected by the separate Link Activity regression.
-- **Main validation and Pages deployment:** triggered by merge; await their successful completion before marking DEPLOYED.
+- **Main validation and Pages deployment:** main validation [50001379410](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001379410) and Pages [50001378125](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001378125) both passed for main commit `12ab4b0a3f2d8acd09346b201c90300d04841a26`, which includes PR #276 and subsequent map fixes.
