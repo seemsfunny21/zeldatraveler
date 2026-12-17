@@ -116,3 +116,6 @@ The Dark World Death Mountain/Turtle Rock map node now resolves through `destina
 
 
 - **Initial browser CI finding:** the new lifecycle fixture reached the map with the automatic side-quest reminder overlay still open, so Playwright correctly refused the map-tab click. The fixture now dismisses the reminder and defers its next display before interacting with the map. This is test setup only; gameplay state is unchanged.
+
+
+- **Second browser CI finding:** after the side-quest detail preview closed, the parent `mapTravelConfirmation` location explorer remained open and intercepted the Missions tab click. The fixture now explicitly cancels/closes the parent explorer after closing the detail panel, then verifies the dialog is closed before navigation. Test setup only; no gameplay state or player data changes.
