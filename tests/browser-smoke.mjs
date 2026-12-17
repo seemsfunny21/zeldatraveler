@@ -432,7 +432,8 @@ try {
         window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: resetBaseline + baseline + required }]);
       }
       const after = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-      return after.location === 'Hyrule Castle' && !after.route;
+      const runtime = window.ZeldaWorldTravel?.getState?.();
+      return after.location === 'Hyrule Castle' && !after.route && runtime?.location === 'Hyrule Castle' && !runtime.route;
     }, { timeout: 10000 });
   } catch (error) {
     const diagnostic = await page.evaluate(() => {
@@ -446,9 +447,10 @@ try {
     });
     throw new Error('Light World route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; ' + error.message);
   }
-  const lightArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
-  assert.equal(lightArrival.location, 'Hyrule Castle', 'the Light World map route reaches Hyrule Castle');
-  assert.equal(lightArrival.route ?? null, null, 'the completed Light World route is cleared');
+  const lightArrival = await page.evaluate(() => ({ stored: JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'), runtime: window.ZeldaWorldTravel?.getState?.() }));
+  assert.equal(lightArrival.stored.location, 'Hyrule Castle', 'the Light World map route reaches Hyrule Castle: ' + JSON.stringify(lightArrival));
+  assert.equal(lightArrival.stored.route ?? null, null, 'the completed Light World route is cleared');
+  assert.equal(lightArrival.runtime?.location, 'Hyrule Castle', 'the live travel state agrees with persisted Light World arrival: ' + JSON.stringify(lightArrival));
 
   await page.evaluate(() => {
     for (const chapter of Array.from({ length: 12 }, (_, index) => index + 1)) completedChapters.add(chapter);
@@ -526,7 +528,8 @@ try {
         window.ZeldaWorldTravel.updateFromRows([{ activity_date: date, steps: resetBaseline + baseline + required }]);
       }
       const after = JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}');
-      return after.location === 'Turtle Rock' && !after.route;
+      const runtime = window.ZeldaWorldTravel?.getState?.();
+      return after.location === 'Turtle Rock' && !after.route && runtime?.location === 'Turtle Rock' && !runtime.route;
     }, { timeout: 10000 });
   } catch (error) {
     const diagnostic = await page.evaluate(() => {
@@ -540,9 +543,10 @@ try {
     });
     throw new Error('Turtle Rock route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; ' + error.message);
   }
-  const darkArrival = await page.evaluate(() => JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'));
-  assert.equal(darkArrival.location, 'Turtle Rock', 'the Dark World map route reaches Turtle Rock');
-  assert.equal(darkArrival.route ?? null, null, 'the completed Dark World route is cleared');
+  const darkArrival = await page.evaluate(() => ({ stored: JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'), runtime: window.ZeldaWorldTravel?.getState?.() }));
+  assert.equal(darkArrival.stored.location, 'Turtle Rock', 'the Dark World map route reaches Turtle Rock: ' + JSON.stringify(darkArrival));
+  assert.equal(darkArrival.stored.route ?? null, null, 'the completed Dark World route is cleared');
+  assert.equal(darkArrival.runtime?.location, 'Turtle Rock', 'the live travel state agrees with persisted Turtle Rock arrival: ' + JSON.stringify(darkArrival));
   await page.locator('.nav-btn[data-tab="items"]').click();
   const itemsFirstVisitClose = page.locator('.zt-first-visit-close');
   if (await itemsFirstVisitClose.isVisible()) await itemsFirstVisitClose.click();
