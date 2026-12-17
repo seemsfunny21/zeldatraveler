@@ -132,7 +132,7 @@ async function click(page,locator,kind){
  }
  // A queued daily reward may arrive between the loop's overlay sweep and this
  // gameplay tap. Acknowledge that real notice first, then retry the intended UI action.
- if(kind!=='dismiss-overlay'&&kind!=='dismiss-day-reward-after-virtual-day'){
+ if(kind!=='dismiss-overlay'&&kind!=='dismiss-day-reward-after-virtual-day'&&kind!=='open-boss-fight-from-popup-after-sync'&&kind!=='close-boss-intro-after-sync'){
   const queuedReward=page.locator('#dailyRewardDialog[open]');
   if(await queuedReward.isVisible().catch(()=>false)){
    const rewardClose=page.locator('#dailyRewardCloseBtn');
