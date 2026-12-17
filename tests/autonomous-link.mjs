@@ -386,6 +386,18 @@ async function chooseNextAction(page){
  // Once no side quest is active or startable, return to the Chronicle.
  // The generic sync button remains visible in Missions and used to be tapped
  // forever, starving the story tab of the next legal action.
+ // A boss gate can be opened from the Chronicle before its approach-step
+ // target is met. In Missions the real boss control remains disabled until
+ // the approach is complete; sync the next synthetic day here instead of
+ // navigating back to Chronicle and repeatedly reopening the same gate.
+ const bossApproach=page.locator('#bossFightBtn:disabled');
+ if(await bossApproach.isVisible().catch(()=>false)){
+  const synced=await syncQaSteps(page);
+  if(!synced)return false;
+  await settle(page);
+  if(!await closeNonGameplayOverlays(page))return false;
+  return true;
+ }
  const activeTab=await page.locator('.nav-btn.active').getAttribute('data-tab').catch(()=>null);
  if(activeTab==='missions'){
   const chronicle=page.locator('.nav-btn[data-tab="chronicle"]');
