@@ -38,6 +38,19 @@ test('restored battle selections are validated as a complete set before resource
     'validation must not consume or mutate any resource');
 });
 
+test('travel battle probability preview applies the same game-mode penalty as resolution', () => {
+  const source = fs.readFileSync('js/world/world-travel.js', 'utf8');
+  const previewStart = source.indexOf('let demoChance=Number(config.combat.base_win_percent)');
+  const previewEnd = source.indexOf('const heartsEl=', previewStart);
+  const preview = source.slice(previewStart, previewEnd);
+  const resolutionStart = source.indexOf('function resolveEncounterInner(action,enemy)');
+  const resolutionEnd = source.indexOf('if(destinationList)', resolutionStart);
+  const resolution = source.slice(resolutionStart, resolutionEnd);
+  assert.match(preview, /battlePenalty=Number\(window\.ZeldaGameModes\?\.getProfile\?\.\(\)\?\.battleWinPenalty\|\|0\)/);
+  assert.match(preview, /Math\.round\(demoChance-battlePenalty\)/);
+  assert.match(resolution, /chance-=Number\(window\.ZeldaGameModes\?\.getProfile\?\.\(\)\?\.battleWinPenalty\|\|0\)/);
+});
+
 test('battle resolution validates every selected resource before the first deduction', () => {
   const source = fs.readFileSync('js/world/world-travel.js', 'utf8');
   const start = source.indexOf('function resolveEncounterInner(action,enemy)');
