@@ -97,8 +97,8 @@ async function click(page,locator,kind){
   await el.scrollIntoViewIfNeeded({timeout:3000});
   const tap=await el.evaluate(e=>{const r=e.getBoundingClientRect(),x=Math.round(r.left+r.width/2),y=Math.round(r.top+r.height/2),h=document.elementFromPoint(x,y);return{point:{x,y},rect:{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)},hitTarget:h?{tag:h.tagName,id:h.id,classes:String(h.className||'')}:null,centerHit:!!h&&(h===e||e.contains(h))};}).catch(error=>({error:error.message}));
   write('action-attempt',{kind,target:info,tapPoint:tap.point,tapRect:tap.rect,hitTarget:tap.hitTarget,centerHitBeforeClick:tap.centerHit});
-  await el.click({timeout:5000});
-  write('action',{kind,target:info,tapPoint:tap.point,centerHitBeforeClick:tap.centerHit,result:'clicked'});
+  await el.tap({timeout:5000});
+  write('action',{kind,target:info,tapPoint:tap.point,centerHitBeforeClick:tap.centerHit,result:'tapped'});
   await page.waitForTimeout(250);
   const post=await inspect(page,'after-'+kind);
   const screenshot=await snap(page,'after-'+kind);
