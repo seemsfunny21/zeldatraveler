@@ -344,7 +344,7 @@ try{
        }
        const close=page.locator('#dailyRewardCloseBtn');
        if(!await close.isVisible().catch(()=>false)){reason='daily-reward-close-control-missing';await snap(page,'daily-reward-close-missing');break;}
-       const dismissed=await click(page,close,drained===0?'dismiss-day-reward-after-virtual-day':'dismiss-queued-day-reward');
+       const dismissed=await click(page,close,'dismiss-day-reward-after-virtual-day');
        if(!dismissed){reason='daily-reward-blocked-after-virtual-day';await snap(page,'daily-reward-blocked');break;}
        drained++;
        await page.waitForTimeout(120);
