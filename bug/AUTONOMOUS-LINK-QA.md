@@ -355,3 +355,10 @@ The diagnostics above identified two concrete event-lifecycle gaps; fixes have b
 - Fixed in commit 4ab1e86: initialize `reason` as an empty string and assign the generic blocker fallback only after the gameplay loop ends. Specific reward-drain errors still set their own reason and still stop the run. Added a regression assertion in commit a96581d.
 - Artifact 17111085505 shows valid synthetic step records (adaptive daily goal + exactly 2,000) and no uncaught page/console errors. The earlier active-mission resume fix is present; this newly identified early-exit condition prevented the loop from reaching it.
 - QA-runner-only correction. No production player/account, Health Connect data, real step history, or real game progress changed. The next CI run must confirm the campaign loop continues through queued rewards and completes the campaign and optional quests.
+
+
+## CI runs 50043469983 / 50043487950 — regression assertion ordering corrected
+
+- The new Settings/unit regression assertion itself failed because it compared the fallback assignment against the wrong source anchor. The production runner correction is intentionally placed after the gameplay loop and before final responsive diagnostics; the assertion incorrectly expected it to appear after the diagnostics declaration.
+- Corrected the assertion in commit c6d55f1 to require the fallback assignment to occur after the main action loop and before final diagnostics. This is a test-only correction; it does not change application or runner behavior.
+- The next CI run must verify the corrected assertion, then exercise the runner with the empty initial reason and continue campaign progression beyond the daily reward queue.
