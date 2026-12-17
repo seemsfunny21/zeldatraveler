@@ -41,7 +41,7 @@ test("daily steps reject invalid input and count once per action",()=>{
  const state=createInitialState();const date=localDateAthens();const next=addDailySteps(state,date,1250);assert.equal(next.totalSteps,1250);assert.equal(next.dailyStepsByDate[date],1250);assert.throws(()=>addDailySteps(state,"17/12/2026",1));assert.throws(()=>addDailySteps(state,date,-1));assert.throws(()=>addDailySteps(state,"9999-12-31",1));
 });
 test("save validation bounds untrusted state",()=>{
- const state=validateState({schemaVersion:1,totalSteps:999999,sectionIndex:999,rupees:-2,unlockedItems:"bad"});assert.equal(state.totalSteps,360000);assert.equal(state.sectionIndex,70);assert.equal(state.rupees,0);assert.deepEqual(state.unlockedItems,[]);
+ const state=validateState({schemaVersion:1,totalSteps:999999,sectionIndex:999,rupees:-2,unlockedItems:"bad"});assert.equal(state.totalSteps,360000);assert.equal(state.sectionIndex,71);assert.equal(state.rupees,0);assert.deepEqual(state.unlockedItems,[]);
 });
 test("boss battle checks required items before resource deduction",()=>{
  const state={hearts:5,unlockedItems:[],battleLog:[],defeatedBosses:[]};
@@ -51,7 +51,7 @@ test("boss battle checks required items before resource deduction",()=>{
 test("first two bosses use fixed baseline and later boss chance is bounded",()=>{
  assert.equal(bossSuccessChance({hearts:1,target:8,firstTwo:true}),85);
  assert.equal(bossSuccessChance({hearts:0,target:20}),30);
- assert.equal(bossSuccessChance({hearts:20,target:1}),95);
+ assert.equal(bossSuccessChance({hearts:20,target:1,fairies:1}),95);
 });
 test("boss battle records one deterministic outcome without mutating source state",()=>{
  const state={hearts:5,unlockedItems:["Bow"],battleLog:[],defeatedBosses:[]};
