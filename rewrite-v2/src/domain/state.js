@@ -26,7 +26,8 @@ export function validateState(value) {
   for (const key of ["dailyStepsByDate","appliedActivityStepsByDate","choicesBySection","sideQuestProgress","settings"]) {
     if (!safe[key] || typeof safe[key] !== "object" || Array.isArray(safe[key])) safe[key]={};
   }
-  safe.rupees=Math.max(0,Math.floor(Number(safe.rupees)||0));\n  for(const key of ["bombCount","arrowCount","bees","goldenBees","fairies","magicPower","bottleCount","lostDays","heartPieces"])safe[key]=Math.max(0,Math.floor(Number(safe[key])||0));
+  safe.rupees=Math.max(0,Math.floor(Number(safe.rupees)||0));
+  for(const key of ["bombCount","arrowCount","bees","goldenBees","fairies","magicPower","bottleCount","lostDays","heartPieces"])safe[key]=Math.max(0,Math.floor(Number(safe[key])||0));
   safe.hearts=Math.max(0,Math.floor(Number(safe.hearts)||0));
   safe.maxHearts=Math.max(3,Math.floor(Number(safe.maxHearts)||3));
   return safe;
