@@ -252,3 +252,14 @@ test("side quests split the 2,000-step budget between travel and the task and re
  next=addSideQuestBonus(next,500);next=completeSideQuest(next,item);
  assert.equal(next.rupees,20);assert.equal(next.location,"Kakariko Village");assert.equal(next.lostDays,0);
 });
+
+test("boss defeat sends Link home and requires the protected 100-step return route",()=>{
+ const boss={id:"test-warden",chapter:1,heart_target:3,helpful_items:[]};
+ const config={world_locations:["Link's House"],death_return_steps:100,travel_step_cost:2000,encounter_chance_percent:100,enemies:[]};
+ const dead=resolveBossBattle({...createInitialState(),location:"Hyrule Castle" },boss,{roll:0.999999,rules:{intro_boss_base_probability:85}});
+ assert.equal(dead.location,"Link's House");assert.equal(dead.recovery.destination,"Hyrule Castle");assert.equal(dead.lostDays,1);
+ const route=startTravelRoute(dead,config,"Hyrule Castle",1);
+ assert.equal(route.travelRoute.required,100);assert.equal(route.travelRoute.recovery,true);
+ const returned=addTravelSteps(route,100,config,{roll:0});
+ assert.equal(returned.location,"Hyrule Castle");assert.equal(returned.recovery,null);assert.equal(returned.pendingEncounter,null);
+});
