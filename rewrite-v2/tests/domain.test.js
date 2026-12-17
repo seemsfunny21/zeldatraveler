@@ -8,6 +8,7 @@ import {grantStoryRewards,completeStoryChapter} from "../src/domain/story-reward
 import {sideQuestAvailability,startSideQuest,addSideQuestBonus,leaveSideQuest,completeSideQuest} from "../src/domain/sidequests.js";
 import {canPurchase,purchaseWare,useBottledPotion} from "../src/domain/shop.js";
 import {isDestinationUnlocked,startTravelRoute,addTravelSteps,resolveTravelEncounter} from "../src/domain/travel.js";
+import {incentiveStreak,incentivePercent,updateDailyBonusRecord,applyDailyBonusRewards,enterDarkPath,resolveDarkPath} from "../src/domain/daily-bonus.js";
 const story=JSON.parse(readFileSync(new URL("../data/story-sections.json",import.meta.url)));
 const metadata=JSON.parse(readFileSync(new URL("../data/story-metadata.json",import.meta.url)));
 const followups=JSON.parse(readFileSync(new URL("../data/choice-followups.json",import.meta.url)));
@@ -200,4 +201,27 @@ test("V2 saves can be isolated by player key without touching the default key",(
  saveState(state,storage,playerKey);
  assert.equal(loadState(storage,playerKey).totalSteps,4321);
  assert.equal(values.has(SAVE_KEY),false);
+});
+
+test("daily consistency incentive rises at 3, 5 and 7 goal days and decays outside the window",()=>{
+ const records={};for(let i=1;i<=7;i++){const day="2026-12-"+String(i).padStart(2,"0");records[day]={goalSteps:5000,earnedSteps:5000};}
+ assert.equal(incentiveStreak(records,"2026-12-03"),3);
+ assert.equal(incentivePercent(records,"2026-12-03"),15);
+ assert.equal(incentivePercent(records,"2026-12-05"),20);
+ assert.equal(incentivePercent(records,"2026-12-07"),30);
+ assert.equal(incentivePercent(records,"2026-12-11"),0);
+});
+test("daily extra-step milestones unlock the Dark Path and grant rewards once",()=>{
+ const date="2026-12-17",base={...createInitialState(),dailyStepsByDate:{[date]:5500}};
+ const opened=updateDailyBonusRecord(base,date,5000);
+ assert.equal(opened.dailyAdventureByDate[date].darkPathStatus,"available");
+ const entered=enterDarkPath(opened,date);
+ assert.equal(entered.dailyAdventureByDate[date].darkPathStatus,"entered");
+ const resolved=resolveDarkPath(entered,date,"Forest path");
+ assert.equal(resolved.dailyAdventureByDate[date].darkPathStatus,"resolved");
+ const rewardState={...createInitialState(),unlockedItems:["Bombs","Bow"],maxBombs:30,maxArrows:30,rupees:0,dailyAdventureByDate:{[date]:{goalSteps:5000,earnedSteps:7000,extraStepMilestones:[1000,1500,2000],extraStepRewardsApplied:[],darkPathStatus:"resolved"}}};
+ const first=applyDailyBonusRewards(rewardState,date);
+ assert.equal(first.state.maxBombs,35);assert.equal(first.state.maxArrows,35);assert.equal(first.state.travelersCharm.tier,1);
+ const second=applyDailyBonusRewards(first.state,date);
+ assert.equal(second.state.maxBombs,35);assert.equal(second.state.maxArrows,35);assert.equal(second.notices.length,0);
 });
