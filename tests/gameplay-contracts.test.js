@@ -578,6 +578,21 @@ test('activity credit subtracts reset baselines and never advances two story sec
   assert.match(account,/addSteps\(amount,\{recordActivity:false\}\)/);
 });
 
+test('chapter transition consumes a completed boss-scene step day before resetting scene progress', () => {
+  const inventory=read('js/inventory/quests-inventory.js');
+  const start=inventory.indexOf('async function goToZeldaQuest');
+  const end=inventory.indexOf('function renderQuest',start);
+  const transition=inventory.slice(start,end);
+  assert.match(transition,/if\(index>activeQuestIndex\)/);
+  assert.match(transition,/const previousScene=previousScenes\[storySceneIndex\]/);
+  assert.match(transition,/const bossWon=encounterIds\.length>0&&encounterIds\.every/);
+  assert.match(transition,/const chapterComplete=chapterEnding&&stepsReady&&\(encounterIds\.length\?bossWon:true\)/);
+  assert.match(transition,/appliedToday>0&&!isDeathLostDay\(date\)&&zeldaSideQuestOnlyDates\[date\]!==true/);
+  assert.match(transition,/zeldaStoryAdvancedByDate\[date\]=true/);
+  assert.ok(transition.indexOf('zeldaStoryAdvancedByDate[date]=true')<transition.indexOf('storySceneSteps = 0'),
+    'the completed chapter day must be marked before the next scene resets its step progress');
+});
+
 test('direct step additions are recorded and scene advances are guarded against re-entry', () => {
   const account=read('js/account/account-sync.js');
   assert.match(account,/window\.ZeldaTraveler\.addSteps=\(delta,options=\{\}\)/);
