@@ -441,11 +441,16 @@ try {
       const date = state.route?.startedDate || '';
       const baseline = Number(state.lastProcessedByDate?.[date] || 0);
       const resetBaseline = Number(zeldaResetBaselineByDate?.[date] || 0);
+      let baselineType = "unavailable";
+      try { baselineType = typeof zeldaResetBaselineByDate; } catch (error) { baselineType = error.name + ": " + error.message; }
       return { state, apiState: window.ZeldaWorldTravel?.getState?.(), ready: window.ZeldaWorldTravel?.isReady?.(),
-        resetBaseline, baseline, required: state.route?.required ?? null,
-        earnedForSyntheticRow: Math.max(0, 2000000 - resetBaseline) };
+        updateFromRows: typeof window.ZeldaWorldTravel?.updateFromRows,
+        gameMode: window.ZeldaGameModes?.getMode?.(),
+        baselineType, resetBaseline, baseline, required: state.route?.required ?? null,
+        validDate: /^\\d{4}-\\d{2}-\\d{2}$/.test(date),
+        earnedForSyntheticRow: Math.max(0, resetBaseline + baseline + (Number(state.route?.required) || 0) - resetBaseline) };
     });
-    throw new Error('Light World route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; ' + error.message);
+    throw new Error('Light World route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; pageErrors=' + JSON.stringify(pageErrors) + '; consoleErrors=' + JSON.stringify(consoleErrors) + '; ' + error.message);
   }
   const lightArrival = await page.evaluate(() => ({ stored: JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'), runtime: window.ZeldaWorldTravel?.getState?.() }));
   assert.equal(lightArrival.stored.location, 'Hyrule Castle', 'the Light World map route reaches Hyrule Castle: ' + JSON.stringify(lightArrival));
@@ -541,7 +546,7 @@ try {
         resetBaseline, baseline, required: state.route?.required ?? null,
         earnedForSyntheticRow: Math.max(0, 2000000 - resetBaseline) };
     });
-    throw new Error('Turtle Rock route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; ' + error.message);
+    throw new Error('Turtle Rock route did not complete after activity-row retries: ' + JSON.stringify(diagnostic) + '; pageErrors=' + JSON.stringify(pageErrors) + '; consoleErrors=' + JSON.stringify(consoleErrors) + '; ' + error.message);
   }
   const darkArrival = await page.evaluate(() => ({ stored: JSON.parse(localStorage.getItem('zeldaTravelerWorldTravelV1') || '{}'), runtime: window.ZeldaWorldTravel?.getState?.() }));
   assert.equal(darkArrival.stored.location, 'Turtle Rock', 'the Dark World map route reaches Turtle Rock: ' + JSON.stringify(darkArrival));
