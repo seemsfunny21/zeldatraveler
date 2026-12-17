@@ -87,6 +87,16 @@ async function verifyDailyRewardModalStartup(browser){
   assert.ok(initial.open===false||(initial.width>0&&initial.height>0),
    'an open reward modal must have a real hit-testable box, never an invisible top-layer backdrop');
   if(initial.open)await page.locator('#dailyRewardCloseBtn').click();
+  await page.evaluate(()=>{
+   window.__dailyRewardProbe={events:[],showModal:[]};
+   document.addEventListener('zelda:first-visit-guide-closed',()=>window.__dailyRewardProbe.events.push('zelda:first-visit-guide-closed'));
+   const original=HTMLDialogElement.prototype.showModal;
+   HTMLDialogElement.prototype.showModal=function(){
+    const entry={id:this.id};
+    try{const result=original.call(this);const rect=this.getBoundingClientRect();entry.open=this.open;entry.rect={width:rect.width,height:rect.height};entry.display=getComputedStyle(this).display;entry.visibility=getComputedStyle(this).visibility;window.__dailyRewardProbe.showModal.push(entry);return result;}
+    catch(error){entry.error=String(error);window.__dailyRewardProbe.showModal.push(entry);throw error;}
+   };
+  });
   await guide.click();
   // Capture the exact blocker before waiting so a regression reports whether
   // the guide, welcome overlay, app shell, queue, or native dialog is at fault.
@@ -101,7 +111,8 @@ async function verifyDailyRewardModalStartup(browser){
     shell:{exists:!!shell,visibility:shell?getComputedStyle(shell).visibility:null,rect:sr?{width:sr.width,height:sr.height}:null},
     dialog:{open:!!d?.open,rect:r?{width:r.width,height:r.height}:null},
     dailyBonusReady:!!window.ZeldaDailyBonus,
-    stylePreviewReady:!!window.ZeldaStylePreview
+    stylePreviewReady:typeof window.setZeldaStylePreviewAccess==='function',
+    probe:window.__dailyRewardProbe||null
    };
   });
   console.log('Daily reward lifecycle after guide dismissal:',JSON.stringify(rewardLifecycle));
