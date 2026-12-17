@@ -260,6 +260,7 @@ function bindAccountControls(){
 }
 function bindView(){
  bindAccountControls();
+ $("[data-dark-path-enter]")?.addEventListener("click",()=>{try{commit(enterDarkPath(state,today()));notify("Το σκοτεινό μονοπάτι άνοιξε στον Χάρτη.");}catch(error){notify(error.message);}});
  $("[data-intro-close]")?.addEventListener("click",()=>commit({...state,seenIntroTabs:[...new Set([...(state.seenIntroTabs||[]),state.activeTab])]}));
  document.querySelectorAll("[data-setting]").forEach(el=>el.addEventListener("change",()=>commit({...state,settings:{...state.settings,[el.dataset.setting]:el.value}})));
  document.querySelectorAll("[data-setting-toggle]").forEach(el=>el.addEventListener("click",()=>{const key=el.dataset.settingToggle,styles=new Set(state.settings?.textStyles||[]);styles.has(key)?styles.delete(key):styles.add(key);commit({...state,settings:{...state.settings,textStyles:[...styles]}});}));
