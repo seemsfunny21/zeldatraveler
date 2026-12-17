@@ -595,3 +595,10 @@ Do not clear app data, browser storage, cookies, tokens, sessions, Health Connec
 - During a second pass over the new boss-approach guard, the source matcher was found to contain a double-escaped whitespace pattern (`\\s`) inside a JavaScript regex literal. That pattern matched a literal backslash instead of whitespace, so a real message such as “Απομένουν 7.550 βήματα προσέγγισης” would not trigger the intended step sync.
 - Corrected in commit `62cc613` to match actual whitespace and numeric formatting.
 - The existing regression contract checks the exact source pattern; a fresh CI run is required to verify both the approach-step branch and the completed-boss exclusion.
+
+
+### Boss intro modal contention hardening — 2026-12-17
+- A further review of `renderBossPanel()` found that it set `popup.dataset.shownFor` **before** calling `showModal()`. If a daily-reward or other native dialog was already open, `showModal()` could throw; the boss intro was then permanently marked as shown without ever appearing.
+- The panel also hid itself when leaving a boss scene without explicitly closing an already-open intro dialog.
+- **Fix:** `940339f` closes the intro when the current scene is not a boss encounter, and marks the popup as shown only after `showModal()` succeeds. If another dialog blocks it, the marker is cleared so a later render can retry.
+- **Regression:** `2fe9f38` checks both modal-contention retry and closure on scene exit.
