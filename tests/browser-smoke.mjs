@@ -49,6 +49,155 @@ async function mockPlayerCloud(page){
  });
 }
 
+async function dismissFirstVisitGuide(page){
+ const overlay=page.locator('.zt-first-visit-overlay').first();
+ try{await overlay.waitFor({state:'visible',timeout:2000});}catch(_){}
+ if(await overlay.isVisible().catch(()=>false)){
+  const close=overlay.locator('.zt-first-visit-close');
+  await close.waitFor({state:'visible',timeout:3000});
+  await close.click();
+  await overlay.waitFor({state:'hidden',timeout:5000});
+ }
+}
+
+async function verifySideQuestLifecycle(browser){
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ try{
+  await mockPlayerCloud(page);
+  await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.(),{timeout:15000});
+  await page.waitForFunction(()=>!document.body.classList.contains('zt-loading')&&
+   document.getElementById('ztSettingsAccountDialog')?.open===false&&
+   localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
+  await page.locator('#ztBootScreen').waitFor({state:'hidden',timeout:30000});
+  const welcome=page.locator('#welcomeOverlay');
+  if(await welcome.isVisible().catch(()=>false)){
+   await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>document.getElementById('welcomeOverlay')?.hidden===true,{timeout:5000});
+  }
+  await dismissFirstVisitGuide(page);
+  await page.evaluate(async()=>{
+   completedChapters.add(1);
+   activeQuestIndex=1;
+   storySceneIndex=0;
+   currentAdventureLocation='Eastern Hyrule';
+   worldTravelState.isFreeRoam=true;
+   worldTravelState.location='Eastern Hyrule';
+   battleState.bottles=0;
+   localStorage.setItem('zeldaTravelerCompletedChapters',JSON.stringify([...completedChapters]));
+   localStorage.setItem('zeldaTravelerCurrentLocation','Eastern Hyrule');
+   renderMissions();
+   window.ZeldaWorldTravel.render();
+   await queueGameStateSave(true);
+  });
+  await page.waitForFunction(()=>window.ZeldaWorldTravel.isLocationUnlocked('Kakariko Village')&&
+   window.ZeldaTraveler.listSideQuestsAt('Kakariko Village').some(item=>item.id==='bottle_01'&&item.type==='checklist'&&!item.locked),
+   {timeout:10000});
+  const reminderLater=page.locator('#sideQuestReminderLater');
+  if(await reminderLater.isVisible().catch(()=>false))await reminderLater.click();
+  await page.evaluate(()=>window.ZeldaSideQuestReminders?.setState({nextEligibleAt:new Date(Date.now()+86400000).toISOString()}));
+  await page.locator('.nav-btn[data-tab="map"]').click();
+  // Opening Map can display its own first-visit guide even after the initial
+  // guide was dismissed on the previous tab. Close that guide before tapping pins.
+  await dismissFirstVisitGuide(page);
+  await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({state:'visible',timeout:10000});
+  await page.locator('[data-map-anchor="Kakariko Village"]').click();
+  const bottleOption=page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="sidequest"][data-id="bottle_01"][data-sidequest-type="checklist"]');
+  await bottleOption.waitFor({state:'visible',timeout:10000});
+  await bottleOption.click();
+  await page.locator('#mapSideQuestDetail').waitFor({state:'visible',timeout:5000});
+  await page.locator('#mapSideQuestDetail [data-sidequest-detail-close]').click();
+  // Closing the quest detail leaves the parent location explorer open.
+  // Dismiss that preview too before navigating to the Missions tab.
+  await page.locator('#mapTravelConfirmation [data-map-travel-cancel]').click();
+  await page.waitForFunction(()=>document.getElementById('mapTravelConfirmation')?.open===false,{timeout:5000});
+  const canceledBeforeStart=await page.evaluate(()=>({
+   activeId:activeSideQuestId,
+   activeType:activeSideQuestType,
+   route:worldTravelState.route,
+   progress:sideQuestProgressById['checklist:bottle_01']||0
+  }));
+  assert.deepEqual(canceledBeforeStart,{activeId:'',activeType:'',route:null,progress:0},
+   'closing the side-quest detail returns to the map without starting the quest');
+
+  await page.locator('.nav-btn[data-tab="missions"]').click();
+  // Missions has its own first-visit guide; dismiss it before clicking actions.
+  await dismissFirstVisitGuide(page);
+  await page.evaluate(()=>document.querySelectorAll('#sideMissionList details').forEach(node=>{node.open=true;}));
+  const start=page.locator('#sideMissionList [data-sidequest-start="checklist"][data-sidequest-id="bottle_01"]');
+  await start.waitFor({state:'visible',timeout:10000});
+  await start.click();
+  await page.waitForFunction(()=>activeSideQuestId==='bottle_01'&&activeSideQuestType==='checklist',{timeout:5000});
+  const progressState=await page.evaluate(()=>{
+   const key='checklist:bottle_01',item=findSideQuest('checklist','bottle_01');
+   const plan=getSideQuestTravelPlan(item),target=getSideQuestTarget(item,plan.required);
+   const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
+   travel.progress=Math.min(travel.required,Math.floor(travel.required/2));
+   sideQuestTravelProgressById[key]=travel;
+   sideQuestProgressById[key]=Math.max(1,Math.floor(target/2));
+   localStorage.setItem('zeldaTravelerSideQuestTravelProgress',JSON.stringify(sideQuestTravelProgressById));
+   localStorage.setItem('zeldaTravelerSideQuestProgress',JSON.stringify(sideQuestProgressById));
+   renderMissions();
+   return {target,progress:sideQuestProgressById[key],travelRequired:travel.required,travelProgress:travel.progress};
+  });
+  await page.evaluate(()=>document.querySelectorAll('#sideMissionList details').forEach(node=>{node.open=true;}));
+  const cancel=page.locator('#sideMissionList [data-sidequest-cancel]');
+  await cancel.waitFor({state:'visible',timeout:5000});
+  await cancel.click();
+  const afterCancel=await page.evaluate(()=>({
+   activeId:activeSideQuestId,activeType:activeSideQuestType,
+   progress:sideQuestProgressById['checklist:bottle_01']||0,
+   travelProgress:sideQuestTravelProgressById['checklist:bottle_01']?.progress||0,
+   completed:completedOptionalSteps.has('bottle_01')
+  }));
+  assert.deepEqual(afterCancel,{activeId:'',activeType:'',progress:progressState.progress,
+   travelProgress:progressState.travelProgress,completed:false},
+   'cancel returns to the story while preserving partial quest and travel progress');
+
+  const resumed=await page.evaluate(()=>window.ZeldaTraveler.startSideQuest('checklist','bottle_01'));
+  assert.equal(resumed,true,'the same side quest can be resumed');
+  const completionReady=await page.evaluate(target=>{
+   const key='checklist:bottle_01',travel=sideQuestTravelProgressById[key];
+   sideQuestProgressById[key]=target;
+   if(travel)travel.progress=travel.required;
+   localStorage.setItem('zeldaTravelerSideQuestProgress',JSON.stringify(sideQuestProgressById));
+   localStorage.setItem('zeldaTravelerSideQuestTravelProgress',JSON.stringify(sideQuestTravelProgressById));
+   renderMissions();
+   return {target,travelRequired:travel?.required||0};
+  },progressState.target);
+  await page.evaluate(()=>document.querySelectorAll('#sideMissionList details').forEach(node=>{node.open=true;}));
+  const complete=page.locator('#sideMissionList [data-sidequest-complete]');
+  await complete.waitFor({state:'visible',timeout:5000});
+  await complete.click();
+  const completed=await page.evaluate(()=>({
+   activeId:activeSideQuestId,
+   done:completedOptionalSteps.has('bottle_01'),
+   bottles:battleState.bottles
+  }));
+  assert.deepEqual(completed,{activeId:'',done:true,bottles:1},
+   'completion grants the Bottle reward exactly once');
+  const duplicateStart=await page.evaluate(()=>window.ZeldaTraveler.startSideQuest('checklist','bottle_01'));
+  assert.equal(duplicateStart,false,'a completed side quest cannot be started a second time');
+  assert.equal(await page.evaluate(()=>battleState.bottles),1,'duplicate start does not duplicate the reward');
+  await page.evaluate(()=>queueGameStateSave(true));
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&
+   document.getElementById('ztSettingsAccountDialog')?.open===false&&
+   localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
+  const restored=await page.evaluate(()=>({
+   bottles:battleState.bottles,
+   completed:completedOptionalSteps.has('bottle_01'),
+   activeId:activeSideQuestId
+  }));
+  assert.deepEqual(restored,{bottles:1,completed:true,activeId:''},
+   'completed reward and side-quest state survive a cloud-backed reload');
+  console.log('SIDE QUEST LIFECYCLE',JSON.stringify({progressState,afterCancel,completed,restored}));
+ }finally{
+  await page.close();
+ }
+}
+
+
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
   const target = path.resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
@@ -91,6 +240,8 @@ try {
   assert.equal(await lockedPage.locator('#ztSettingsAccountDialog [data-settings-close]').isVisible(), true, 'the account settings dialog is dismissible; authentication is not a blocking modal');
   assert.equal(await lockedPage.locator('#ztSettingsAccountDialog').evaluate(node => node.parentElement?.id === 'tab-settings'), true, 'the account dialog is mounted in Settings');
   await lockedPage.close();
+
+  await verifySideQuestLifecycle(browser);
 
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await mockPlayerCloud(page);
