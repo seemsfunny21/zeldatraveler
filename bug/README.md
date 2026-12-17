@@ -5,13 +5,13 @@
 ## Τρέχουσα βάση ελέγχου
 
 - **Branch:** `main`
-- **Τελευταίο code merge:** PR #276 / BUG-43, commit `81c1ce29f00675758b173b4aed15876344718c31` (browser smoke waits for authoritative cloud restore).
-- **Latest focused validation:** PR #276 run [49998665720](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49998665720) passed syntax/structure, Settings regression, unit/regression, browser gameplay smoke and pending-battle persistence. Full campaign playthroughs were skipped by design.
-- **Main validation / Pages after the latest merge:** the validation and Pages workflows are re-running for the latest main commit; do not mark the latest commit deployed until both finish successfully.
+- **Τελευταίο code merge:** PR #278 / BUG-40E, commit `7164df0e28d0e0e4b90cc7663f40872ef03bc6a8` (map anchors align to actual contained image bounds). Latest test-only merge: PR #279 / `a3db01de2f8343fa541a42f3f7cfe16bb4a97377`.
+- **Latest focused validation:** PR #279 run [50001950921](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001950921) passed syntax/structure, Settings regression, unit/regression, browser gameplay smoke and pending-battle persistence. Full campaign playthroughs were skipped by design.
+- **Main validation / Pages for the latest application-code merge:** [validation #50001379410](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001379410) and [Pages #50001378125](https://github.com/seemsfunny21/zeldatraveler/actions/runs/50001378125) both passed for main commit `12ab4b0a3f2d8acd09346b201c90300d04841a26`, which includes PR #278. PR #279 changes tests/docs only, not runtime app code.
 - **Activity APK:** signed v1.7 / versionCode 17 published; [download activity.apk](https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk). Signature and Health Connect permission checks passed in [run #49900620645](https://github.com/seemsfunny21/applications/actions/runs/49900620645). Real-device account/step-sync verification remains pending.
-- **Closed / merged:** BUG-28 pending battle dialog recovery (PR #272), BUG-42 stale native token fallback (PR #270), Link Activity auto-application (PR #271), route-smoke diagnostics and cloud-readiness guard (PRs #274/#276), optional side-quest cancel/resume (PR #275), plus BUG-40/41 merges #267/#268.
+- **Closed / merged:** BUG-28 pending battle dialog recovery (PR #272), BUG-42 stale native token fallback (PR #270), Link Activity auto-application (PR #271), route-smoke diagnostics and cloud-readiness guard (PRs #274/#276), optional side-quest lifecycle and mission/event contracts (PRs #275/#279), map destination coverage and image geometry (PRs #277/#278), plus BUG-40/41 merges #267/#268.
 - **Superseded PRs closed:** #265 by #272; #273 by #275. Documentation PR #269 is superseded by this current-main register update.
-- **Still OPEN:** canonical artwork audit for unpinned map locations; verification of 83 optional checklist route coordinates; broader end-to-end coverage across the remaining side-quest types and routes; real Android device verification. No coordinates are guessed.
+- **Still OPEN:** canonical artwork audit for unpinned map locations; verification of 83 optional checklist route coordinates; real Android device verification. No coordinates are guessed.
 - **Safety:** No account, token, cookie, site data, localStorage or player progress was reset or deleted.
 
 ## Ατομικές καταγραφές
