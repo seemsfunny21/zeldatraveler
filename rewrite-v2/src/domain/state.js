@@ -8,7 +8,7 @@ export function createInitialState() {
     unlockedItems: [], rupees: 0, hearts: 3, maxHearts: 3, heartPieces: 0, bombCount: 0, arrowCount: 0, bees: 0, goldenBees: 0, fairies: 0, magicPower: 100, maxMagic: 100, bottleCount: 0, maxBombs: 30, maxArrows: 30, bottledGoods: [],
     location: "Link's House", previewLocation: null, isFreeRoam: false, travelRoute: null, pendingEncounter: null, recovery: null, encounterHistory: [], world: "light",
     activeSideQuest: null, sideQuestProgress: {}, completedSideQuests: [], completedStoryEvents: [], collectedRewards: [],
-    defeatedBosses: [], battleLog: [], lostDays: 0, settings: {fontSize:"small",readingBackground:"parchment",lineSpacing:"normal"},
+    defeatedBosses: [], battleLog: [], lostDays: 0, settings: {fontSize:"small",fontFamily:"classic",readingBackground:"parchment",lineSpacing:"normal",textStyles:[]}, seenIntroTabs:[],
     eventLog: [], createdAt: new Date().toISOString()
   };
 }
@@ -20,7 +20,7 @@ export function validateState(value) {
   if (typeof safe.campaignStartDate !== "string" || safe.campaignStartDate.length !== 10) safe.campaignStartDate = base.campaignStartDate;
   safe.sectionProgress = Math.max(0,Math.floor(Number(safe.sectionProgress)||0));
   safe.totalSteps = Math.max(0,Math.min(360000,Math.floor(Number(safe.totalSteps)||0)));
-  for (const key of ["unlockedItems","completedSections","completedChapters","completedSideQuests","completedStoryEvents","collectedRewards","bottledGoods","encounterHistory","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory"]) {
+  for (const key of ["unlockedItems","completedSections","completedChapters","completedSideQuests","completedStoryEvents","collectedRewards","bottledGoods","encounterHistory","appliedActivityIds","defeatedBosses","battleLog","eventLog","completedDayHistory","seenIntroTabs"]) {
     if (!Array.isArray(safe[key])) safe[key]=[];
   }
   for (const key of ["dailyStepsByDate","appliedActivityStepsByDate","choicesBySection","sideQuestProgress","settings"]) {
