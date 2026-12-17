@@ -136,15 +136,17 @@ try{
  await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ await context.clock.install({time:new Date(dateOffset(59)+'T12:00:00')});
  const page=await context.newPage();await instrument(page);
- await page.goto('http://127.0.0.1:'+port+'/',{waitUntil:'domcontentloaded'});
+ await page.goto('http://127.0.0.1:'+port+'/?autonomousQA=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:30000});
  await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='link-autonomous-qa',{timeout:30000});
  await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:30000});
  await page.locator('#ztBootScreen').waitFor({state:'hidden',timeout:30000}).catch(()=>{});
- write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:qaDays.length,dailySyntheticSteps:14000,maximumSupportedDailyGoal:12000,extraStepsAboveMaximumGoal:2000,viewport:{width:390,height:844}});
+ write('run-start',{url:page.url(),qaIdentity:'link-autonomous-qa',syntheticDays:qaDays.length,dailySyntheticSteps:7000,extraStepsAboveInitialGoal:2000,virtualDays:60,viewport:{width:390,height:844}});
  await inspect(page,'initial');
  for(let i=0;i<maxActions;i++){
+  if(i>0)await page.clock.fastForward('24:00:00');
   const before=await page.evaluate(()=>({chapter:QUESTS?.[activeQuestIndex]?.chapter,scene:storySceneIndex,title:document.getElementById('storySceneTitle')?.innerText||'',tab:document.querySelector('.nav-btn.active')?.dataset.tab,quest:activeSideQuestId,completed:localStorage.getItem('zeldaTravelerCampaignCompletedV1')==='true'}));
   if(before.completed){outcome='PASS';reason='campaign-completed';break;}
   const acted=await chooseNextAction(page);
