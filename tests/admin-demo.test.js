@@ -74,7 +74,7 @@ test('real battles keep the faithful horizontal three-column layout', () => {
   assert.match(css, /#travelEncounterCard,#bossEncounterPopup,#bossPanel\{/);
   assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(css, /#travelFightBtn,#bossPopupFightBtn,#bossFightBtn\{/);
-  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.enemy-popup#travelEncounterCard\[open\],\.enemy-popup#bossEncounterPopup\[open\]\{[\s\S]*?width:calc\(100dvh - 16px\);height:calc\(100dvw - 16px\);[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)/);
+  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*?\.enemy-popup#travelEncounterCard\[open\],\.enemy-popup#bossEncounterPopup\[open\]\{[\s\S]*?width:calc\(100dvh - 196px\);height:calc\(100dvw - 16px\);[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)/);
 });
 
 test('real battle Link uses battle-stance image everywhere', () => {

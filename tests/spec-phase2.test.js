@@ -228,6 +228,6 @@ test('recent days that did not pass the main mission help the bonus quest up to 
   // Pool ledger persists locally and in the cloud game state.
   assert.match(sync, /zeldaAppliedKey\("bonusPoolByDate"\)/);
   const game = read('js/core/game-state.js');
-  assert.match(game, /bonusPoolByDate: JSON\.parse\(JSON\.stringify\(zeldaBonusPoolByDate\)\)/);
+  assert.match(game, /bonusPoolByDate: pruneDates\(JSON\.parse\(JSON\.stringify\(zeldaBonusPoolByDate\)\),180\)/);
   assert.match(game, /applied\.bonusPoolByDate/);
 });

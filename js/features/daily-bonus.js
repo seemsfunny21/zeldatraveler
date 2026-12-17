@@ -88,13 +88,14 @@
   function render(date,record){
     if(!panel||!milestones)return;
     panel.hidden=false;
-    const extra=Math.max(0,record.earnedSteps-record.goalSteps);
+    const qa=typeof isLinkQaPlayer==="function"&&isLinkQaPlayer();
+    const extra=qa?2000:Math.max(0,record.earnedSteps-record.goalSteps);
     const shown=Math.min(2000,extra);
     const progressLabel=document.getElementById("dailyBonusExtraProgress");
     const progressFill=document.getElementById("dailyBonusExtraFill");
     if(progressLabel)progressLabel.textContent=shown.toLocaleString("el-GR")+" / 2.000";
     if(progressFill)progressFill.style.width=(shown/2000*100)+"%";
-    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν μία πρόσθετη αναζήτηση ή αναβάθμιση. Στο σκοτεινό μονοπάτι μπαίνεις μόνο όταν πατήσεις εσύ το κουμπί εισόδου. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας και μετρούν στα μπόνους 500/1.000/1.500/2.000 όποια επιλογή ιστορίας κι αν πάτησες."+(Number(record.bonusPercent)>0?" Κίνητρο συνέπειας (τελευταία εβδομάδα): +"+Number(record.bonusPercent)+"% πρόοδος εξερεύνησης σε παράπλευρες αποστολές και διαδρομές.":"");
+    if(summary)summary.textContent=qa?"ΔΟΚΙΜΑΣΤΙΚΟΣ LINK · ΧΩΡΙΣ ΒΗΜΑΤΑ: πάτα όποιο κουτί θέλεις και περνάει αμέσως για δοκιμή. ":"Κάθε 500 επιπλέον βήματα ξεκλειδώνουν μία πρόσθετη αναζήτηση ή αναβάθμιση. Στο σκοτεινό μονοπάτι μπαίνεις μόνο όταν πατήσεις εσύ το κουμπί εισόδου. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας και μετρούν στα μπόνους 500/1.000/1.500/2.000 όποια επιλογή ιστορίας κι αν πάτησες."+(Number(record.bonusPercent)>0?" Κίνητρο συνέπειας (τελευταία εβδομάδα): +"+Number(record.bonusPercent)+"% πρόοδος εξερεύνησης σε παράπλευρες αποστολές και διαδρομές.":"");
     const owned=ownedEquipmentItems();
     const rewards={
       500:"Σκοτεινό μονοπάτι · πάτα για είσοδο",
@@ -116,8 +117,11 @@
       const applied=(record.extraStepRewardsApplied||[]).includes(value)&&!claimableDate;
       const waiting=reached&&!applied&&((value===1000&&!owned.has("Bombs"))||(value===1500&&!owned.has("Bow")));
       const completed=value===500?record.darkPathStatus==="resolved"&&!claimableDate:applied;
-      const status=value===500&&availableDate?"Ξεκλειδώθηκε · πάτα για είσοδο":completed?(value===500?"Ολοκληρώθηκε":"Δόθηκε αυτόματα ✓"):waiting?"Αναμονή εξοπλισμού":reached?"Δίνεται αυτόματα":"Κλειδωμένο";
+      const status=qa&&!completed?"Δοκιμαστικός Link · πάτα, 0 βήματα":value===500&&availableDate?"Ξεκλειδώθηκε · πάτα για είσοδο":completed?(value===500?"Ολοκληρώθηκε":"Δόθηκε αυτόματα ✓"):waiting?"Αναμονή εξοπλισμού":reached?"Δίνεται αυτόματα":"Κλειδωμένο";
       const inner='<strong>'+value.toLocaleString("el-GR")+' βήματα</strong><span>'+status+'</span><small>'+rewards[value]+'</small>';
+      if(qa&&!completed){
+        return '<button type="button" class="daily-bonus-milestone style-01 unlocked" data-qa-extra="'+value+'" style="font:inherit;cursor:pointer;width:100%" aria-label="Δοκιμαστική ενεργοποίηση '+value+' έξτρα βημάτων χωρίς βήματα">'+inner+'</button>';
+      }
       if(value===500&&availableDate){
         const when=availableDate===date?"":" ("+availableDate+")";
         return '<button type="button" class="daily-bonus-milestone style-01 unlocked" data-dark-path-enter data-date="'+availableDate+'" style="font:inherit;cursor:pointer;width:100%" aria-label="Είσοδος στο σκοτεινό μονοπάτι'+when+'">'+inner+'</button>';
@@ -192,8 +196,15 @@
       }
     }
     pending.sort((a,b)=>a[0].localeCompare(b[0])||a[1]-b[1]);
-    for(const [date,value] of pending)claimMilestone(date,value);
-    return changed||pending.length>0;
+    const todayKey=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+    const todayRecord=dayRecord(todayKey);
+    let grantedToday=Math.max(0,Number(todayRecord.pendingRewardsGranted)||0);
+    let grantedNow=0;
+    for(const [date,value] of pending){
+      if(date<todayKey&&grantedToday>=3)break;
+      if(claimMilestone(date,value)){grantedNow++;if(date<todayKey){grantedToday++;todayRecord.pendingRewardsGranted=grantedToday;save();}}
+    }
+    return changed||grantedNow>0;
   }
   function claimMilestone(date,value){
     const record=dailyAdventureState[date];
@@ -304,7 +315,7 @@
         if(typeof saveBattleState==="function")saveBattleState();
       }else if(roll<0.60){
         if(!worldTravelState.npcSideQuest||worldTravelState.npcSideQuest.status==="completed"){
-          worldTravelState.npcSideQuest={status:"offered",destination:"Kakariko Village",reward:20,required:2000};
+          worldTravelState.npcSideQuest={status:"offered",destination:"Kakariko Village",reward:20,required:(typeof isLinkQaPlayer==="function"&&isLinkQaPlayer())?0:2000};
           record.darkPathResult="Ο Link συνάντησε έναν ταξιδιώτη που ζητά βοήθεια. Η αποστολή «Αποστολή από έναν ταξιδιώτη» σε περιμένει στον χάρτη, στο Kakariko Village: πάτα την περιοχή και διάλεξέ την όποτε θέλεις.";
           localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
         }else{
@@ -349,6 +360,16 @@
     render(date,dailyAdventureState[date]||dayRecord(date));
   }
   if(milestones)milestones.addEventListener("click",event=>{
+    const qaExtra=event.target.closest("[data-qa-extra]");
+    if(qaExtra&&typeof isLinkQaPlayer==="function"&&isLinkQaPlayer()){
+      const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+      const record=dayRecord(date),value=Number(qaExtra.dataset.qaExtra);
+      if(!record.extraStepMilestones.includes(value))record.extraStepMilestones.push(value);
+      if(value===500&&record.darkPathStatus==="locked")record.darkPathStatus="available";
+      save();applyReachedRewards();
+      if(value===500)enterDarkPath(date);else render(date,record);
+      return;
+    }
     const enter=event.target.closest("[data-dark-path-enter]");
     if(!enter||enter.disabled)return;
     enter.disabled=true;

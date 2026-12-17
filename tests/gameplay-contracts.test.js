@@ -868,7 +868,7 @@ test('extra daily exploration rewards unlock in four 500-step increments, dark p
   const bonus=read('js/features/daily-bonus.js');
   assert.match(bonus,/EXTRA_STEP_THRESHOLDS=\[500,1000,1500,2000\]/);
   assert.match(bonus,/record\.extraStepMilestones/);
-  assert.doesNotMatch(bonus,/if\(value===500\)[\s\S]{0,400}?enterDarkPath\(date\)/);
+  assert.match(bonus,/data-qa-extra/);assert.match(bonus,/isLinkQaPlayer\(\)[\s\S]{0,500}?enterDarkPath\(date\)/);
   assert.match(bonus,/darkPathStatus="available"/);
   assert.match(bonus,/πάτα για είσοδο/);
   assert.doesNotMatch(bonus,/const THRESHOLDS=\[15,20,25,40\]/);
@@ -1539,7 +1539,7 @@ test('Ice Palace, Turtle Rock and Ganon Tower boss rooms require their own Big K
 
 test('boss fight click revalidates the live chapter, scene, boss, defeat and recovery state',()=>{
  const story=read('js/core/story-engine.js');
- const handler=story.slice(story.indexOf('document.getElementById("bossFightBtn").addEventListener("click"'),story.indexOf('document.getElementById("bossFightBtn").addEventListener("click"')+2200);
+ const handler=story.slice(story.indexOf('function fightBoss(source)'),story.indexOf('function fightBoss(source)')+2600);assert.match(story,/bossPopupFightBtn[\s\S]{0,120}?fightBoss\("popup"\)/);
  assert.match(handler,/if\(!quest\)\{renderBossPanel\(\);return;\}/);
  assert.match(handler,/Number\(currentScene\.chapter\)!==Number\(foughtBoss\.chapter\)/);
  assert.match(handler,/currentScene\.boss_encounter!==true/);

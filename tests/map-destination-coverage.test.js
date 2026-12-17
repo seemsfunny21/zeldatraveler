@@ -46,13 +46,27 @@ test('every configured travel destination has an explicit map-pin coverage statu
   assert.equal(coverage.summary.verified_door_level_coordinates, 0);
 });
 
-test('the six non-pinned destinations remain documented rather than silently disappearing', () => {
+test('all six formerly unpinned destinations now have region anchors', () => {
+  const map = json('data/runtime/world_map_nodes_v1.json');
   const coverage = json('data/reference/map_destination_coverage_v1.json');
   const byName = new Map(coverage.destinations.map(item => [item.destination, item]));
-  assert.equal(byName.get('Dark World').pin_status, 'world_selector');
-  assert.equal(byName.get('Pyramid Shop').pin_status, 'subarea_unverified');
-  assert.equal(byName.get('Magic Shop').pin_status, 'subarea_unverified');
-  assert.equal(byName.get("Zora's Domain").pin_status, 'off_map_area');
-  assert.equal(byName.get('Haunted Grove').pin_status, 'subarea_unverified');
-  assert.equal(byName.get('Graveyard').pin_status, 'subarea_unverified');
+  const nodes = new Map(map.nodes.map(node => [node.id, node]));
+  const expected = {
+    'Dark World':['dark-world',[51,49]], 'Pyramid Shop':['pyramid-shop',[36,44]],
+    'Magic Shop':['magic-shop',[75,34]], "Zora's Domain":['zoras-domain',[88,20]],
+    'Haunted Grove':['haunted-grove-light',[34,70]], 'Graveyard':['graveyard',[57,33]]
+  };
+  for (const [name,[id,point]] of Object.entries(expected)) {
+    assert.equal(byName.get(name).pin_status, 'region_anchor');
+    assert.deepEqual(nodes.get(id).point, point);
+  }
+  assert.deepEqual(nodes.get('haunted-grove-dark').point, [34,70]);
+  assert.deepEqual(nodes.get('sanctuary').point, [46,30]);
+  for (const world of ['light','dark']) {
+    const points=map.nodes.filter(n=>n.world===world);
+    for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){
+      const dx=points[i].point[0]-points[j].point[0],dy=points[i].point[1]-points[j].point[1];
+      assert.ok(Math.hypot(dx,dy)>=8, points[i].id+'/'+points[j].id+' anchors overlap');
+    }
+  }
 });
