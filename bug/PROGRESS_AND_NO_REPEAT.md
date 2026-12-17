@@ -147,3 +147,13 @@
 - Rebound that shop's location and region to `Turtle Rock`, retaining its shop identity and wares.
 - Updated the browser smoke scenario to unlock chapter 13, select the Turtle Rock map pin, complete travel to Turtle Rock, and verify the Dark World shop renders there.
 - Updated the SPEC §4 fog regression assertion to expect alias-based destination lookup. CI must pass before merge.
+
+
+## 7. BUG-41 merged — Turtle Rock map and Dark World shop alignment
+
+- **PR #268 merged:** `a8d1a10cea578d53fb7e409f97cd98b756a27516`.
+- **PR CI run:** [49978929656](https://github.com/seemsfunny21/zeldatraveler/actions/runs/49978929656) — success.
+- JavaScript/app structure PASS; Settings 21/21; unit/regression 335/335; browser gameplay smoke PASS; pending-battle persistence browser regression PASS.
+- Browser smoke now exercises chapter-13 unlock events, the Turtle Rock map pin, travel completion, Dark World Death Mountain shop availability at Turtle Rock, and the marker after arrival.
+- No coordinates changed or invented. Remaining unpinned locations and route coordinate verification remain OPEN.
+- Main-branch validation and Pages deployment after merge are still pending; deployment must be verified before closing as deployed.
