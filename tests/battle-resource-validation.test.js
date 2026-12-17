@@ -46,9 +46,9 @@ test('travel battle probability preview applies the same game-mode penalty as re
   const resolutionStart = source.indexOf('function resolveEncounterInner(action,enemy)');
   const resolutionEnd = source.indexOf('if(destinationList)', resolutionStart);
   const resolution = source.slice(resolutionStart, resolutionEnd);
-  assert.match(preview, /battlePenalty=Number\(window\.ZeldaGameModes\?\.getProfile\?\.\(\)\?\.battleWinPenalty\|\|0\)/);
+  assert.match(preview, /battlePenalty=Number\(window\.ZeldaGameModes\?\.getProfile\?\.\(\)\.battleWinPenalty\|\|0\)/);
   assert.match(preview, /Math\.round\(demoChance-battlePenalty\)/);
-  assert.match(resolution, /chance-=Number\(window\.ZeldaGameModes\?\.getProfile\?\.\(\)\?\.battleWinPenalty\|\|0\)/);
+  assert.match(resolution, /chance-=Number\(window\.ZeldaGameModes\?\.getProfile\?\.\(\)\.battleWinPenalty\|\|0\)/);
 });
 
 test('battle resolution validates every selected resource before the first deduction', () => {
