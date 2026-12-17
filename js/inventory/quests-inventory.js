@@ -257,6 +257,7 @@
   // steps. Existing saves with a larger stored travel requirement simply get
   // a smaller (possibly zero) remaining quest target; progress is preserved.
   function getSideQuestTarget(item, travelRequired=0) {
+    if(isLinkQaPlayer())return 0;
     const budget=Math.max(0,2000 /* SPEC §5 side-quest budget */-Math.max(0,Math.floor(Number(travelRequired)||0)));
     if(!budget)return 0;
     const base=Array.isArray(item?.step_stages)&&item.step_stages.length
@@ -280,7 +281,7 @@
     const progress=Math.min(target,Math.max(0,Number(sideQuestProgressById[key])||0));
     const active=activeSideQuestId===id&&activeSideQuestType===type;
     const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
-    const travelRequired=Number(travel.required??plan.required??0);
+    const travelRequired=isLinkQaPlayer()?0:Number(travel.required??plan.required??0);
     const travelRemaining=Math.max(0,travelRequired-Number(travel.progress||0));
     const requirementsMet=sideQuestRequirementsMet(item)&&sideQuestChapterAvailable(type,id);
     const rewardAlreadyOwned=type==="checklist"&&!!item.reward&&(item.requires_missing_items||[]).some(required=>hasUnlockedItem(required));
@@ -288,7 +289,7 @@
     if(rewardAlreadyOwned)return '<span class="side-quest-state">✓ Η ΑΝΑΒΑΘΜΙΣΗ ΕΧΕΙ ΗΔΗ ΑΠΟΚΤΗΘΕΙ</span>';
     if(active){
       const progressControl=progress>=target&&travelRemaining===0
-        ?'<button type="button" class="side-quest-action complete" data-sidequest-complete="1">ΟΛΟΚΛΗΡΩΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ · '+progress.toLocaleString("el-GR")+' / '+target.toLocaleString("el-GR")+'</button>'
+        ?'<button type="button" class="side-quest-action complete" data-sidequest-complete="1">'+(isLinkQaPlayer()?"ΟΛΟΚΛΗΡΩΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ":"ΟΛΟΚΛΗΡΩΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ · "+progress.toLocaleString("el-GR")+" / "+target.toLocaleString("el-GR"))+'</button>'
         :'<span class="side-quest-state">'+(travelRemaining>0?'ΜΕΤΑΒΑΣΗ · '+(Number(travel.progress)||0).toLocaleString("el-GR")+' / '+travelRequired.toLocaleString("el-GR")+' ΒΗΜΑΤΑ':'ΕΝΕΡΓΗ ΑΠΟΣΤΟΛΗ · '+progress.toLocaleString("el-GR")+' / '+target.toLocaleString("el-GR")+' ΒΗΜΑΤΑ')+' · ΧΩΡΙΣ ΑΠΩΛΕΙΑ ΗΜΕΡΑΣ</span>';
       return '<div class="side-quest-active-actions">'+progressControl+'<button type="button" class="side-quest-action cancel" data-sidequest-cancel="1">ΑΚΥΡΩΣΗ · ΕΠΙΣΤΡΟΦΗ ΣΤΗΝ ΙΣΤΟΡΙΑ</button></div>';
     }
@@ -341,7 +342,7 @@
     }
     const key=sideQuestProgressKey(type,id),plan=getSideQuestTravelPlan(item);
     const existing=sideQuestTravelProgressById[key];
-    sideQuestTravelProgressById[key]=existing&&existing.from===plan.from&&existing.to===plan.to?existing:{from:plan.from,to:plan.to,required:plan.required,progress:0};
+    sideQuestTravelProgressById[key]=isLinkQaPlayer()?{from:plan.from,to:plan.to,required:0,progress:0}:existing&&existing.from===plan.from&&existing.to===plan.to?existing:{from:plan.from,to:plan.to,required:plan.required,progress:0};
     activeSideQuestId=String(id);activeSideQuestType=type;
     const currentStoryScene=STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
     if(currentStoryScene?.id){
