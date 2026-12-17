@@ -118,6 +118,12 @@ async function verifySideQuestLifecycle(browser){
    'closing the side-quest detail returns to the map without starting the quest');
 
   await page.locator('.nav-btn[data-tab="missions"]').click();
+  // Missions has its own first-visit guide; dismiss it before clicking actions.
+  const missionsGuide=page.locator('.zt-first-visit-overlay:visible .zt-first-visit-close');
+  if(await missionsGuide.isVisible().catch(()=>false)){
+   await missionsGuide.click();
+   await page.locator('.zt-first-visit-overlay').waitFor({state:'hidden',timeout:5000});
+  }
   await page.evaluate(()=>document.querySelectorAll('#sideMissionList details').forEach(node=>{node.open=true;}));
   const start=page.locator('#sideMissionList [data-sidequest-start="checklist"][data-sidequest-id="bottle_01"]');
   await start.waitFor({state:'visible',timeout:10000});
