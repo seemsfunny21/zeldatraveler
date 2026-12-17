@@ -14,10 +14,10 @@ function commit(next){state=next;saveState(state);render();}
 function notify(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 function currentSection(){return data.story.sections[state.sectionIndex]||null;}
 function currentChapter(){return currentSection()?.chapter||14;}
-function dailyHistory(){return Object.entries(state.dailyStepsByDate).filter(([date])=>date<today()).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v).slice(-7);}
+function dailyHistory(){return Object.entries(state.dailyStepsByDate).filter(([date])=>date<today()&&date>=state.campaignStartDate).sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v).slice(-7);}
 function target(){if(!Number.isFinite(state.sectionStepMultiplier)){state={...state,sectionStepMultiplier:adaptiveDailyTarget(dailyHistory())/5000};saveState(state);}return targetFromMultiplier(state.sectionStepMultiplier);}
 function refreshHeader(){
- const p=campaignProgress(state.totalSteps),days=activeWalkingDays(state.dailyStepsByDate);
+ const p=campaignProgress(state.totalSteps),days=activeWalkingDays(state.dailyStepsByDate,state.campaignStartDate);
  $("#campaign-total").textContent=fmt(p.total)+" / 360.000";
  $("#campaign-fill").style.width=p.percent+"%";
  $("#campaign-days").textContent="Ημέρες: "+Math.min(days,30)+" / 30";
@@ -40,7 +40,7 @@ function renderChronicle(){
   return `<section class="panel"><div class="eyebrow">ΤΕΛΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</div><h1>Η Hyrule περιμένει την ευχή σου</h1><p>Ολοκληρώθηκαν οι 71 αφηγηματικές ενότητες. Για την ολοκλήρωση της εκστρατείας απομένει ο συνολικός στόχος των 360.000 βημάτων και η ελάχιστη διάρκεια των 30 ενεργών ημερών.</p><div class="stat-grid"><div class="stat"><strong>${fmt(state.totalSteps)}</strong><small>Συνολικά βήματα</small></div><div class="stat"><strong>${activeWalkingDays(state.dailyStepsByDate)}</strong><small>Ενεργές ημέρες</small></div><div class="stat"><strong>${done?"71/71":"—"}</strong><small>Ενότητες</small></div></div><p class="notice ${ready?"":"warning"}">${ready?"Η εκστρατεία πληροί τις βασικές προϋποθέσεις ολοκλήρωσης.":"Η ιστορία ολοκληρώθηκε, αλλά οι στόχοι διάρκειας/βημάτων δεν έχουν ακόμη συμπληρωθεί."}</p></section>`;
  }
  const ch=data.story.chapters[s.chapter-1], image=s.image?"../"+s.image:null, required=target(), progress=Math.min(required,state.sectionProgress), chosen=state.choicesBySection[s.id];
- const isFinalGate=s.chapter===14&&!canEnterFinalChapter(state.dailyStepsByDate);
+ const isFinalGate=s.chapter===14&&!canEnterFinalChapter(state.dailyStepsByDate,state.campaignStartDate);
  const choices=s.choices.length?`<div class="choice-list"><div class="eyebrow">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div>${s.choices.map(c=>`<button class="choice ${chosen===c.number?"selected":""}" data-choice="${c.number}" ${chosen?"disabled":""}><strong>${c.number}.</strong> ${esc(c.text)}</button>`).join("")}</div>`:"";
  const ready=progress>=required&&(!s.choices.length||!!chosen)&&!isFinalGate;
  return `<section class="panel"><div class="eyebrow">ΧΡΟΝΙΚΟ · ΚΕΦΑΛΑΙΟ ${String(s.chapter).padStart(2,"0")} · ΕΝΟΤΗΤΑ ${s.id}</div><h1>${esc(ch.title)}</h1><h2>${esc(s.title)}</h2>${image?`<img class="story-image" src="${esc(image)}" alt="Εικονογράφηση ${esc(s.title)}" loading="lazy">`:""}<div class="story-text">${esc(s.narrative)}</div>${choices}</section>
