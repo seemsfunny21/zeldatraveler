@@ -10,9 +10,9 @@ export function isDestinationUnlocked(state,config,destination,chapter=1){
 export function startTravelRoute(state,config,destination,chapter=1){
  if(state.travelRoute||state.pendingEncounter||state.activeSideQuest)throw new Error("Ολοκλήρωσε πρώτα την ενεργή αποστολή, διαδρομή ή αναμέτρηση.");
  if(state.recovery?.destination&&state.recovery.destination!==destination)throw new Error("Πρέπει πρώτα να επιστρέψεις στον προορισμό της αποτυχημένης διαδρομής.");
- if(!isDestinationUnlocked(state,config,destination,chapter))throw new Error("Η περιοχή δεν έχει ξεκλειδώσει ακόμη.");
- if(destination===state.location)throw new Error("Ο Link βρίσκεται ήδη σε αυτή την περιοχή.");
  const recovery=state.recovery?.destination===destination?state.recovery:null;
+ if(!recovery&&!isDestinationUnlocked(state,config,destination,chapter))throw new Error("Η περιοχή δεν έχει ξεκλειδώσει ακόμη.");
+ if(destination===state.location)throw new Error("Ο Link βρίσκεται ήδη σε αυτή την περιοχή.");
  const route={from:state.location,to:destination,required:recovery?Number(config.death_return_steps)||100:Number(config.travel_step_cost)||2000,progress:recovery?Math.max(0,Number(recovery.progress)||0):0,startedDate:new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Athens"}).format(new Date()),recovery:!!recovery};
  return {...state,travelRoute:route,recovery:recovery?null:state.recovery};
 }
