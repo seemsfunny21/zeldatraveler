@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261218-reading-style01';
+const CACHE_VERSION = '20261218-dialog-close';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -43,6 +43,7 @@ const SHELL = [
   './assets/logo-intro-video-3.txt' + V,
   './assets/logo-intro-video-4.txt' + V,
   './js/interface/style-preview.js' + V,
+  './js/interface/dialog-close-safety.js' + V,
   './js/interface/admin-demo.js' + V,
   './js/interface/new-look.js' + V,
   './data/runtime/battle_system_v1.json',
