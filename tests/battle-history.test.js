@@ -50,7 +50,12 @@ test('battle history groups encounters by enemy with an image and win/loss total
   assert.match(css, /\.battle-history-enemy-image\{/);
 });
 
-const battleHistory = require('../js/core/battle-history.js');
+const helperSource = read('js/core/activity-steps.js');
+const helperCode = helperSource.slice(
+  helperSource.indexOf('// BATTLE-HISTORY-HELPER-START'),
+  helperSource.indexOf('// BATTLE-HISTORY-HELPER-END')
+);
+const battleHistory = (() => { const module = { exports: {} }; eval(helperCode); return module.exports; })();
 
 test('two 1-heart losses from 3 hearts leave 1 heart and do not send Link home', () => {
   const first = battleHistory.applyBattleDamage(3, 1);
@@ -120,7 +125,7 @@ test('recent battles UI shows order, time, chance, damage, hearts and home', () 
   assert.match(source, /normalized\.slice\(0,20\)/);
   assert.match(css, /\.battle-history-heading\{/);
   assert.match(css, /\.battle-history-detail\{/);
-  assert.match(html, /battle-history\.js\?v=20261218-battle-history-detail/);
+  assert.match(read('js/core/activity-steps.js'), /window\.ZeldaBattleHistory|ZeldaBattleHistory = api/);
 });
 
 test('cloud restore preserves battle detail and drops duplicate battleIds', () => {
