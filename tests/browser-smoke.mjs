@@ -241,7 +241,9 @@ try {
   assert.equal(await lockedPage.locator('#zeldaRegisterBtn').isVisible(), true, 'the Account tile offers registration to a fresh visitor');
   assert.equal(await lockedPage.locator('#zeldaLoginBtn').isVisible(), true, 'the Account tile offers login to a fresh visitor');
   assert.equal(await lockedPage.locator('#ztSettingsAccountDialog [data-settings-close]').isVisible(), true, 'the account settings dialog is dismissible; authentication is not a blocking modal');
-  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog').evaluate(node => node.parentElement?.id === 'tab-settings'), true, 'the account dialog is mounted in Settings');
+  // Body-level modal: a native dialog inside a hidden tab renders 0x0 while
+  // its backdrop blocks every tap (guide ΚΑΤΑΛΑΒΑ after login).
+  assert.equal(await lockedPage.locator('#ztSettingsAccountDialog').evaluate(node => node.parentElement === document.body), true, 'the account dialog is mounted at body level so it stays tappable on any tab');
   await lockedPage.close();
 
   await verifySideQuestLifecycle(browser);
