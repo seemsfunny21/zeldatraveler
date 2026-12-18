@@ -16,7 +16,7 @@ test('section choices stay visible during death, recovery and advanced day',()=>
   const story=read('js/core/story-engine.js');
   assert.match(story,/panel\.hidden=!choices\.length/);
   assert.doesNotMatch(story,/panel\.hidden=!canChoose/);
-  assert.match(story,/Οι απαντήσεις είναι εδώ\. Ο Link αναρρώνει/);
+  assert.doesNotMatch(story,/story-choice-blocked|Οι απαντήσεις είναι εδώ/);
   assert.match(story,/allowChoicePreselect/);
   assert.match(story,/todayGoalMet/);
 });

@@ -128,6 +128,12 @@
     const to=normalizeTravelLocation(item?.location||"");
     return {from,to,required:(from&&to&&from!==to?SIDEQUEST_TRAVEL_STEPS:0)};
   }
+  function availableStoryExtraSteps(){
+    const travelExtra=typeof window.ZeldaWorldTravel?.availableExtraToday==="function"?Number(window.ZeldaWorldTravel.availableExtraToday())||0:0;
+    if(travelExtra>0)return travelExtra;
+    const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
+    return Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
+  }
   function renderStoryChoices(scene,canChoose=true,blockedReason="",allowPreselect=false){
     const panel=document.getElementById("storyChoicesPanel");
     const navigation=document.getElementById("storyChoicesOpenMissions");
@@ -148,7 +154,7 @@
     if(!choices.length){panel.innerHTML="";return;}
     const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
     const defaultChoice=choices.find(choice=>choice.requires_side_quest!==true)||choices[0];
-    panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div>'+(blockedReason?'<div class="story-choice-blocked" role="status">'+escapeHtml(blockedReason)+'</div>':'')+'<div class="story-choice-options story-choice-list">'+choices.map(choice=>{
+    panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div><div class="story-choice-options story-choice-list">'+choices.map(choice=>{
       const active=selected===String(choice.id);
       const isDefault=choice===defaultChoice;
       // Playthrough finding (Phase 4): a side-quest choice whose
@@ -164,15 +170,16 @@
       const rewardText=mission&&(mission.rewards||[]).length?" · Κέρδος: "+mission.rewards.join(", "):mission?" · Κέρδος: εξερεύνηση "+String(mission.location||""):"";
       const requiredExtra=choice.requires_side_quest===true&&mission?(typeof getSideQuestTarget==="function"?((typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0)+getSideQuestTarget(mission,(typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0))):Math.min(2000,Number(mission.step_target)||2000)):0;
       const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
-      const availableExtra=Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
+      const availableExtra=availableStoryExtraSteps();
       const missingExtra=Math.max(0,requiredExtra-availableExtra);
       const tradeoff=isDefault?"ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ":choice.requires_side_quest===true?"ΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ "+requiredExtra.toLocaleString("el-GR")+" ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ "+availableExtra.toLocaleString("el-GR")+" · ΛΕΙΠΟΥΝ "+missingExtra.toLocaleString("el-GR")+" · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ"+rewardText:"ΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ";
-      const label=choice.text+(unavailable?" (λείπουν προαπαιτούμενα — δες τις Αποστολές)":(!canChoose&&choice.requires_side_quest===true?" (ξεκινά όταν ξανανοίξει η ιστορία)":""));
-      const blockedChoice=!canChoose&&!(allowPreselect&&choice.requires_side_quest!==true);
-      return '<button type="button" aria-pressed="'+(active?'true':'false')+'" class="story-choice-btn story-choice-option'+(isDefault?' is-default preselected':'')+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+((active||unavailable||blockedChoice)?'disabled':'')+'><span class="story-choice-mark">'+(isDefault?'◆':'◇')+'</span><span>'+escapeHtml(label)+'<small class="story-choice-tradeoff">'+escapeHtml(tradeoff)+'</small></span></button>';
+      const label=choice.text+(unavailable?" (λείπουν προαπαιτούμενα — δες τις Αποστολές)":"");
+      const blockedChoice=false; // Either answer can always be chosen; story gates still control when it advances.
+      return '<button type="button" aria-pressed="'+(active?'true':'false')+'" class="story-choice-btn story-choice-option'+(isDefault?' is-default':'')+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+(unavailable?'disabled':'')+'><span class="story-choice-mark">'+(isDefault?'◆':'◇')+'</span><span>'+escapeHtml(label)+'<small class="story-choice-tradeoff">'+escapeHtml(tradeoff)+'</small></span></button>';
     }).join("")+'</div>';
   }
   let pendingStoryChoice=null;
+  let activatingStoryChoice=false;
   const storyChoiceDialog=document.getElementById("storyChoiceConfirmOverlay");
   function closeStoryChoiceDialog(){
     if(storyChoiceDialog)storyChoiceDialog.hidden=true;
@@ -188,19 +195,31 @@
     const currentScene=STORY_SCENES.filter(scene=>Number(scene.chapter)===activeChapter)[storySceneIndex];
     if(!liveScene||!liveChoice||Number(liveScene.chapter)!==activeChapter||currentScene?.id!==sceneId){closeStoryChoiceDialog();return;}
     const previousValue=String(storyChoiceSelections[sceneId]||"");
-    if(previousValue&&previousValue!==choiceId+":pending"){closeStoryChoiceDialog();return;}
+    const previousChoiceId=previousValue.split(":")[0];
     closeStoryChoiceDialog();
+    if(previousValue&&previousChoiceId!==String(choiceId)){
+      const previousChoice=(liveScene.choices||[]).find(choice=>String(choice.id)===previousChoiceId);
+      const previousEventId=String(previousChoice?.event_id||("story_choice_"+sceneId+"_"+previousChoiceId)).trim();
+      if(previousEventId)completedStoryEvents.delete(previousEventId);
+      if(previousValue.includes(":pending")&&previousChoice?.requires_side_quest===true&&typeof window.ZeldaTraveler?.cancelSideQuest==="function"){
+        window.ZeldaTraveler.cancelSideQuest();
+      }
+      delete storyChoiceSelections[sceneId];
+    }
     if(liveChoice.requires_side_quest===true){
       const sideQuestId=String(liveChoice.side_quest_id||"").trim();
       if(!sideQuestId||sideQuestId.length>180||typeof window.ZeldaTraveler?.startSideQuest!=="function")return;
       storyChoiceSelections[sceneId]=choiceId+":pending:"+(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10));
       localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
       queueGameStateSave();
+      const storyBlocked=!!worldTravelState?.recovery||isDeathLostDay(zeldaLocalDate())||!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
+      if(storyBlocked){renderStoryScene();renderMissions();return;}
       if(!window.ZeldaTraveler.startSideQuest("mission",sideQuestId)){
-        if(String(storyChoiceSelections[sceneId]||"").startsWith(choiceId+":pending"))delete storyChoiceSelections[sceneId];
+        // Keep the accepted answer pending; it starts when the blocking
+        // side quest/story gate clears instead of silently disappearing.
         localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
         queueGameStateSave();
-        renderStoryScene();
+        renderStoryScene();renderMissions();
       }
       return;
     }
@@ -210,6 +229,9 @@
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     queueGameStateSave();
+    if(worldTravelState?.recovery&&typeof window.ZeldaWorldTravel?.availableExtraToday==="function"&&window.ZeldaWorldTravel.availableExtraToday()>=100){
+      window.ZeldaWorldTravel.startRouteTo?.(worldTravelState.recovery.destination);
+    }
     const current=STORY_SCENES.filter(item=>Number(item.chapter)===activeChapter)[storySceneIndex];
     if(current?.id===sceneId){
       const advanced=advanceStoryScene(false);
@@ -234,7 +256,7 @@
         const mission=selectedOption.requires_side_quest===true&&typeof findSideQuest==="function"?findSideQuest("mission",String(selectedOption.side_quest_id||"")):null;
         const requiredExtra=mission?(typeof getSideQuestTarget==="function"?((typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0)+getSideQuestTarget(mission,(typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0))):Math.min(2000,Number(mission.step_target)||2000)):0;
         const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
-        const availableExtra=Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
+        const availableExtra=availableStoryExtraSteps();
         confirmationText.textContent=selectedOption.text+(requiredExtra?"\nΘέλει "+requiredExtra.toLocaleString("el-GR")+" επιπλέον βήματα. Έχεις "+availableExtra.toLocaleString("el-GR")+", λείπουν "+Math.max(0,requiredExtra-availableExtra).toLocaleString("el-GR")+". Αν λείπουν, η αποστολή ξεκινά και τα βήματα μαζεύονται χωρίς να χάνεται ημέρα.":"\nΧωρίς επιπλέον βήματα.");
       }
       if(storyChoiceDialog){
@@ -367,9 +389,19 @@
     const deathLostToday=isDeathLostDay(zeldaLocalDate());
     const recoveryBlocks=!!worldTravelState?.recovery;
     const canChoose=!advancedToday&&!deathLostToday&&(scene.boss_encounter?bossWon:stepsReady)&&!recoveryBlocks;
-    const choiceBlockedReason=canChoose?"":recoveryBlocks?"Οι απαντήσεις είναι εδώ. Ο Link αναρρώνει στο σπίτι του· η επιστροφή των 100 βημάτων καλύπτεται από τα σημερινά έξτρα βήματα αν υπάρχουν, αλλιώς με νέα βήματα. Η κύρια απάντηση μπορεί να αποθηκευτεί τώρα και η ιστορία συνεχίζει αύριο.":deathLostToday?"Οι απαντήσεις είναι εδώ. Σήμερα χάθηκε λόγω ήττας· η κύρια απάντηση μπορεί να αποθηκευτεί τώρα και η ιστορία συνεχίζει αύριο.":advancedToday?"Οι απαντήσεις είναι εδώ. Η σημερινή ενότητα ολοκληρώθηκε· η κύρια απάντηση μπορεί να αποθηκευτεί τώρα για αύριο.":scene.boss_encounter&&!bossWon?"Οι απαντήσεις θα ανοίξουν μετά τη νίκη στον αρχηγό.":"Οι απαντήσεις θα ανοίξουν μόλις συμπληρωθούν τα βήματα της ενότητας ("+Math.min(storySceneSteps,target).toLocaleString("el-GR")+" / "+target.toLocaleString("el-GR")+").";
+    const choiceBlockedReason=""; // No description above the two answers (user request 2026-12-18).
     const todayGoalMet=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0))>=(typeof getDailyStepGoal==="function"?getDailyStepGoal():target);
     const allowChoicePreselect=!canChoose&&((scene.boss_encounter?bossWon:stepsReady)||todayGoalMet)&&(advancedToday||deathLostToday||recoveryBlocks);
+    if(canChoose&&!activatingStoryChoice){
+      const pendingChoice=(scene.choices||[]).find(choice=>String(choice.id)===choiceId&&choice.requires_side_quest===true);
+      if(choiceValue.includes(":pending")&&pendingChoice&&!activeSideQuestId&&typeof window.ZeldaTraveler?.startSideQuest==="function"){
+        activatingStoryChoice=true;
+        try{window.ZeldaTraveler.startSideQuest("mission",String(pendingChoice.side_quest_id||""));}finally{activatingStoryChoice=false;}
+      }else if(choiceMade&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)){
+        activatingStoryChoice=true;
+        try{if(advanceStoryScene(false))return;}finally{activatingStoryChoice=false;}
+      }
+    }
     renderStoryChoices(scene,canChoose,choiceBlockedReason,allowChoicePreselect);
     const ready=!advancedToday&&!deathLostToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade&&!recoveryBlocks;
     storySceneImage.classList.toggle("is-unlocked",ready);
