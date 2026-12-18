@@ -462,7 +462,7 @@ test('crystal and maiden milestones advance in the canonical order', () => {
   assert.match(chapter13,/7ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ/);
   assert.match(chapter13,/Ο έβδομος κρύσταλλος έσπασε/);
   assert.match(chapter13,/τελευταία απόγονο των σοφών/);
-  assert.match(chapter13,/Ζέλντα/);
+  assert.match(chapter13,/τη Zelda/);
   assert.match(chapter13,/έβδομη απόγονος των σοφών/);
   assert.match(chapter13,/Μπλε Χιτώνα/);
   assert.match(chapter11,/Μπλε Χιτώνα/);
