@@ -362,7 +362,6 @@
     }
   }
   document.getElementById("storyChoicesPanel")?.addEventListener("click",handleStoryChoiceClick);
-  document.getElementById("bossGateCtaBtn")?.addEventListener("click",()=>document.querySelector('.nav-btn[data-tab="missions"]')?.click());
   document.getElementById("mainMissionList")?.addEventListener("click",handleStoryChoiceClick);
   document.getElementById("storyChoicesOpenMissions")?.addEventListener("click",()=>{
     const currentScene=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
@@ -524,13 +523,9 @@
     if(worldTravelState?.recovery){
       document.getElementById("stepGateNote").textContent="Ο Link επέστρεψε στο σπίτι του. Πριν συνεχίσει την ιστορία, πρέπει να ολοκληρώσει διαδρομή 100 βημάτων προς "+worldTravelState.recovery.destination+".";
     }
-    const bossCta=document.getElementById("bossGateCta");
-    if(bossCta){
-      const showBossCta=!!scene.boss_encounter&&!bossWon;
-      bossCta.hidden=!showBossCta;
-      const bossCtaText=document.getElementById("bossGateCtaText");
-      if(bossCtaText&&showBossCta)bossCtaText.textContent=stepsReady?"Είσαι έτοιμος για την αναμέτρηση. Η μάχη βρίσκεται στις Αποστολές.":"Η αναμέτρηση ξεκλειδώνει μετά τα βήματα προσέγγισης. Δες εξοπλισμό και μάχη στις Αποστολές.";
-    }
+    // Chronicle shows only the two story choices below the narrative.
+    // Boss preparation/battle stays in Missions as the built horizontal
+    // window on a vertical phone; no white info box is rendered here.
     renderBossPanel();
     renderChapterAccessGate(scene);
   }
