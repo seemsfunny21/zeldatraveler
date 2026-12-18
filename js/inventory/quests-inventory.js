@@ -843,6 +843,12 @@
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.tab;
+      // Safety net: an open native dialog left inside a tab that is about to
+      // hide renders 0x0 while its ::backdrop blocks every tap on the new
+      // tab (guide ΚΑΤΑΛΑΒΑ after login). Keep open dialogs at body level.
+      document.querySelectorAll("dialog[open]").forEach((dialog) => {
+        if (dialog.parentElement !== document.body) document.body.appendChild(dialog);
+      });
       const wasMissions = document.getElementById("tab-missions")?.classList.contains("active");
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
       // All destinations, including the map, are ordinary tabs inside the same content panel.

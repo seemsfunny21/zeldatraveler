@@ -102,7 +102,7 @@
   panel.querySelectorAll("[data-use-potion]").forEach(button=>button.addEventListener("click",()=>usePotion(button.dataset.usePotion)));
  }
  fetch("./data/runtime/shop_catalog_v1.json?v=4").then(r=>{if(!r.ok)throw new Error("shop catalog");return r.json();}).then(data=>{shopData=data;render();}).catch(error=>{console.warn("Zelda shops unavailable",error);if(panel)panel.innerHTML='<p class="town-services-muted">Τα καταστήματα δεν φόρτωσαν. Δοκίμασε ξανά αργότερα.</p>';});
-function openShop(){render();if(dialog&&!dialog.open){try{dialog.showModal();}catch(e){dialog.setAttribute("open","");}}}
+function openShop(){render();if(dialog&&dialog.parentElement!==document.body)document.body.appendChild(dialog);if(dialog&&!dialog.open){try{dialog.showModal();}catch(e){dialog.setAttribute("open","");}}}
  function closeShop(){if(dialog&&dialog.open)dialog.close();else if(dialog)dialog.removeAttribute("open");}
  document.getElementById("townServicesCloseBtn")?.addEventListener("click",closeShop);
  dialog?.addEventListener("click",event=>{if(event.target===dialog)closeShop();});

@@ -6413,9 +6413,11 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
 
 /* First-visit explanations for the five existing main navigation tabs. */
 .zt-first-visit-overlay{
-  position:fixed;inset:0;z-index:12000;display:grid;place-items:center;
+  position:fixed;inset:0;z-index:15000;display:grid;place-items:center;
   padding:18px;background:rgba(2,8,7,.82);backdrop-filter:blur(6px);
+  pointer-events:auto;touch-action:manipulation;
 }
+.zt-first-visit-close{pointer-events:auto;touch-action:manipulation;position:relative;z-index:2}
 .zt-first-visit-overlay[hidden]{display:none!important}
 .zt-first-visit-card{
   width:min(100%,390px);padding:22px 20px 18px;text-align:center;

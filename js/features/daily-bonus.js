@@ -148,7 +148,7 @@
     if(!dialog||!textEl||dialog.open)return;
     if(dialog.parentElement!==document.body)document.body.appendChild(dialog);
     // Never stack a reward window over a battle/video: defer and retry.
-    if(document.querySelector("dialog[open]")||!document.getElementById("bossVideoScreen")?.hidden||["storyChoiceConfirmOverlay","welcomeOverlay","itemDetailOverlay"].some(id=>{const n=document.getElementById(id);return n&&!n.hidden;})){setTimeout(showRewardNotices,1000);return;}
+    if(document.querySelector("dialog[open]")||!document.getElementById("bossVideoScreen")?.hidden||document.querySelector(".zt-first-visit-overlay:not([hidden])")||["storyChoiceConfirmOverlay","welcomeOverlay","itemDetailOverlay","zeldaLoginWizard","zeldaRememberDialog"].some(id=>{const n=document.getElementById(id);return n&&!n.hidden;})){setTimeout(showRewardNotices,1000);return;}
     let queue=[];
     queue=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
     if(!Array.isArray(queue)||!queue.length)return;
