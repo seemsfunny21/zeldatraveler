@@ -70,14 +70,22 @@
 
   const storageKey = "zeldaTravelerFirstVisitGuide:";
   let activePopup = null;
+  let activePlayerKey = "guest";
+
+  // Seen state is per player: one account dismissing a tab guide must not
+  // hide that guide from the next player on the same device.
+  function playerKey() {
+    try { return localStorage.getItem("zeldaTravelerActivePlayerId") || "guest"; }
+    catch (_) { return "guest"; }
+  }
 
   function wasSeen(tab) {
-    try { return localStorage.getItem(storageKey + tab) === "1"; }
+    try { return localStorage.getItem(storageKey + playerKey() + ":" + tab) === "1"; }
     catch (_) { return false; }
   }
 
   function markSeen(tab) {
-    try { localStorage.setItem(storageKey + tab, "1"); }
+    try { localStorage.setItem(storageKey + playerKey() + ":" + tab, "1"); }
     catch (_) {}
   }
 
@@ -104,11 +112,13 @@
     }
 
     closeButton.addEventListener("click", () => close(true));
+    // Tap anywhere else (card or backdrop) also closes and marks this
+    // tab's guide as seen for this player, so it never reappears for them.
     overlay.addEventListener("click", event => {
-      if (event.target === overlay) close(false);
+      if (!event.target.closest(".zt-first-visit-close")) close(true);
     });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !overlay.hidden) close(false);
+      if (event.key === "Escape" && !overlay.hidden) close(true);
     });
     return {
       show(tab) {
@@ -116,7 +126,13 @@
         // Never show the guide under a native modal or the login/remember
         // overlays: the modal backdrop would swallow the ΚΑΤΑΛΑΒΑ tap.
         // Queue and retry until the blocking layer is gone.
-        const blocked = document.querySelector("dialog[open]") ||
+        const awaitingPlayer = (() => {
+          try {
+            return !!localStorage.getItem("zeldaTravelerPlayerTokenV1") &&
+              !localStorage.getItem("zeldaTravelerActivePlayerId");
+          } catch (_) { return false; }
+        })();
+        const blocked = awaitingPlayer || document.querySelector("dialog[open]") ||
           ["welcomeOverlay", "zeldaLoginWizard", "zeldaRememberDialog"].some(id => {
             const node = document.getElementById(id);
             return node && !node.hidden;
@@ -126,6 +142,7 @@
           return;
         }
         activePopup = tab;
+        activePlayerKey = playerKey();
         overlay.querySelector("#ztFirstVisitTitle").textContent = guides[tab].title;
         overlay.querySelector("#ztFirstVisitText").textContent = guides[tab].text;
         overlay.hidden = false;

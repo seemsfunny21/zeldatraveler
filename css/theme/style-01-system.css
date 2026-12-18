@@ -502,3 +502,54 @@ body.reader-underline .zt-settings-dialog .reader-preview-page :is(.reader-previ
   box-shadow:var(--style-01-shadow)!important;font-weight:800;
 }
 .zt-settings-dialog .zelda-account-actions-grid{display:block;width:100%}
+
+/* Reader preview + guest entry at body level (2026-12-18).
+   Dialogs move to <body>; every rule below is parent-independent so size,
+   font, theme and spacing preview instantly and the guest entry buttons
+   never overlap the legacy PIN fields. Style01 dark walnut + gold. */
+.zt-settings-dialog .zelda-account-form{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:9px;width:100%;min-width:0;
+}
+.zt-settings-dialog .account-legacy-fields{display:none!important}
+.zt-settings-dialog .account-entry-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0}
+.zt-settings-dialog .account-entry-actions button{
+  box-sizing:border-box;min-width:0;overflow:hidden;
+}
+.zt-settings-dialog .account-entry-actions button>span:first-child{
+  display:grid;place-items:center;width:32px;height:32px;
+  border:1px solid rgba(255,238,188,.4);border-radius:9px;font-size:18px;
+}
+.zt-settings-dialog .account-entry-actions button>span:nth-child(2){min-width:0}
+.zt-settings-dialog .account-entry-actions button strong{
+  display:block;font:800 12px 'Cinzel',Georgia,serif;letter-spacing:.04em;
+  white-space:normal;overflow-wrap:anywhere;
+}
+.zt-settings-dialog .account-entry-actions button small{
+  display:block;margin-top:3px;font:13px/1.35 'EB Garamond',Georgia,serif;
+  white-space:normal;overflow-wrap:anywhere;
+}
+.zt-settings-dialog .account-entry-actions button>b{
+  font:24px Georgia,serif;text-align:right;
+}
+/* Live preview reacts to every reader choice immediately. */
+body.reader-size-small .zt-settings-dialog .reader-preview-content{font-size:12px!important}
+body.reader-size-normal .zt-settings-dialog .reader-preview-content{font-size:14px!important}
+body.reader-size-large .zt-settings-dialog .reader-preview-content{font-size:17px!important}
+body.reader-size-xlarge .zt-settings-dialog .reader-preview-content{font-size:20px!important}
+body.reader-font-sans .zt-settings-dialog .reader-preview-page :is(.reader-preview-content,.reader-preview-choice){
+  font-family:Arial,Helvetica,sans-serif!important;
+}
+body:not(.reader-font-sans) .zt-settings-dialog .reader-preview-page :is(.reader-preview-content,.reader-preview-choice){
+  font-family:'EB Garamond',Georgia,serif!important;
+}
+body.reader-spacing-normal .zt-settings-dialog .reader-preview-content{line-height:1.5!important}
+body.reader-spacing-relaxed .zt-settings-dialog .reader-preview-content{line-height:1.8!important}
+body.reader-spacing-wide .zt-settings-dialog .reader-preview-content{line-height:2.05!important}
+body.reader-spacing-airy .zt-settings-dialog .reader-preview-content{line-height:2.25!important}
+body.reader-theme-parchment .zt-settings-dialog .reader-preview-page{
+  background:radial-gradient(circle at 20% 12%,rgba(246,215,126,.22),transparent 55%),linear-gradient(180deg,#4a331e 0%,#2b1d11 100%)!important;
+}
+body.reader-theme-night .zt-settings-dialog .reader-preview-page{
+  background:radial-gradient(circle at 20% 12%,rgba(246,215,126,.08),transparent 55%),linear-gradient(180deg,#17110b 0%,#0d0a07 100%)!important;
+}
