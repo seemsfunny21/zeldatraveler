@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261218-battle-history-detail';
+const CACHE_VERSION = '20261218-scenarios-maintenance';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -62,9 +62,17 @@ const SHELL = [
 ];
 
 self.addEventListener('install', event => {
+  // Core shell (page/scripts/styles/data/story) must precache completely;
+  // a half-downloaded update must never replace the working offline cache.
+  // Large optional media may fail and will be cached on first online use.
+  const CORE = SHELL.filter(url => !/logo-intro-video|\.gif$|zelda_map_hd|darkmap_hd|start\.jpg/.test(url));
+  const OPTIONAL = SHELL.filter(url => !CORE.includes(url));
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => Promise.allSettled(SHELL.map(url => cache.add(url))))
+      .then(async cache => {
+        await Promise.all(CORE.map(url => cache.add(url)));
+        await Promise.allSettled(OPTIONAL.map(url => cache.add(url)));
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -92,10 +100,14 @@ self.addEventListener('fetch', event => {
     // precached shell as the offline fallback.
     event.respondWith(
       fetch(request, { cache: 'no-store' })
-        .then(response => {
+        .then(async response => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+            const text = await copy.clone().text().catch(() => '');
+            // Never store a newer index into an older cache (mixed shell).
+            if (text.includes(CACHE_VERSION)) {
+              caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+            }
           }
           return response;
         })
@@ -108,7 +120,7 @@ self.addEventListener('fetch', event => {
   // images, GIFs); successful responses join the versioned cache so areas
   // visited online keep working offline.
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then(cached => {
+    caches.open(CACHE_NAME).then(cache => cache.match(request, { ignoreSearch: !url.searchParams.has('v') })).then(cached => {
       if (cached) return cached;
       return fetch(request).then(response => {
         if (response.ok) {

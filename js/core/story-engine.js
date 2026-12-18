@@ -85,7 +85,7 @@
     const rawPoint=window.ZeldaWorldMapNodes?.getPoint(location)||mapPoints[location]||(roamingLocation?null:mapPoints[darkWorld?(chapterLocations[chapter]||"Dark World"):"Link's House"]);
     // Single walking Link marker (#linkMarker). Dark World artwork is
     // cropped/zoomed, so register the marker like the region anchors/fog.
-    const point=rawPoint&&darkWorld?[rawPoint[0]*1.1-5,rawPoint[1]*1.21-10.5]:rawPoint;
+    const point=rawPoint?(window.ZeldaWorldMapNodes?.toViewportPoint?.(rawPoint[0],rawPoint[1],darkWorld?"dark":"light")||rawPoint):rawPoint;
     if(linkMarker){
       if(point){
         linkMarker.style.left=point[0]+"%";
@@ -159,7 +159,7 @@
       }
       const mission=choice.requires_side_quest===true&&typeof findSideQuest==="function"?findSideQuest("mission",String(choice.side_quest_id||"")):null;
       const rewardText=mission&&(mission.rewards||[]).length?" · Κέρδος: "+mission.rewards.join(", "):mission?" · Κέρδος: εξερεύνηση "+String(mission.location||""):"";
-      const requiredExtra=choice.requires_side_quest===true&&mission?(typeof getSideQuestTarget==="function"?getSideQuestTarget(mission,(typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0)):Math.min(2000,Number(mission.step_target)||2000)):0;
+      const requiredExtra=choice.requires_side_quest===true&&mission?(typeof getSideQuestTarget==="function"?((typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0)+getSideQuestTarget(mission,(typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0))):Math.min(2000,Number(mission.step_target)||2000)):0;
       const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
       const availableExtra=Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
       const missingExtra=Math.max(0,requiredExtra-availableExtra);
@@ -229,7 +229,7 @@
       const confirmationText=document.getElementById("storyChoiceConfirmText");
       if(confirmationText){
         const mission=selectedOption.requires_side_quest===true&&typeof findSideQuest==="function"?findSideQuest("mission",String(selectedOption.side_quest_id||"")):null;
-        const requiredExtra=mission?(typeof getSideQuestTarget==="function"?getSideQuestTarget(mission,(typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0)):Math.min(2000,Number(mission.step_target)||2000)):0;
+        const requiredExtra=mission?(typeof getSideQuestTarget==="function"?((typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0)+getSideQuestTarget(mission,(typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0))):Math.min(2000,Number(mission.step_target)||2000)):0;
         const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
         const availableExtra=Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
         confirmationText.textContent=selectedOption.text+(requiredExtra?"\nΘέλει "+requiredExtra.toLocaleString("el-GR")+" επιπλέον βήματα. Έχεις "+availableExtra.toLocaleString("el-GR")+", λείπουν "+Math.max(0,requiredExtra-availableExtra).toLocaleString("el-GR")+". Αν λείπουν, η αποστολή ξεκινά και τα βήματα μαζεύονται χωρίς να χάνεται ημέρα.":"\nΧωρίς επιπλέον βήματα.");
@@ -826,7 +826,7 @@
     }
     const target=getSceneStepTarget(currentScene);
     const missingRequired=(foughtBoss.helpful_items||[]).filter(item=>item.required&&!hasUnlockedItem(item.id));
-    if(storySceneSteps<target||missingRequired.length||worldTravelState?.recovery){
+    if(storySceneSteps<target||missingRequired.length||worldTravelState?.recovery||isDeathLostDay(zeldaLocalDate())||(worldTravelState?.pendingEncounter&&!worldTravelState.pendingEncounter.resolved)){
       renderBossPanel();
       return;
     }

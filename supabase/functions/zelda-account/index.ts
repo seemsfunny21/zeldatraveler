@@ -218,6 +218,14 @@ Deno.serve(async (req: Request) => {
     if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.action !== "string") return reply({ error: "Μη έγκυρο αίτημα." }, 400);
 
     if (body.action === "zeldaCronLinkDaily") return await runLinkCron(req, body);
+    if (body.action === "zeldaHealth") {
+      // Observe-only maintenance probe: no player names, saves or steps.
+      if (Object.keys(body).some((key) => key !== "action")) return reply({ error: "Μη έγκυρο αίτημα." }, 400);
+      const { data: run } = await db.from("zelda_link_autopilot_runs")
+        .select("run_date,status,attempt_count,error_code,finished_at")
+        .order("run_date", { ascending: false }).limit(1).maybeSingle();
+      return reply({ ok: true, version: "20261218-scenarios-maintenance", link: run || null });
+    }
 
     // Game-state access is player-account-only. Old guest and device clients
     // must not read or write campaign progress without a verified player session.

@@ -473,19 +473,25 @@
     const type=activeSideQuestType,id=activeSideQuestId;
     const item=findSideQuest(type,id);
     if(!item) return false;
+    if((type==="mission"&&completedMissionSteps.has(id))||(type==="checklist"&&completedOptionalSteps.has(id))||(type==="event"&&completedStoryEvents.has(id))){
+      activeSideQuestId="";activeSideQuestType="";
+      localStorage.setItem("zeldaTravelerActiveSideQuestId","");localStorage.setItem("zeldaTravelerActiveSideQuestType","");
+      return false;
+    }
     const key=sideQuestProgressKey(type,id);
     if(!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable(type,id))return false;
     if((Number(sideQuestProgressById[key])||0)<getSideQuestTarget(item,Number(sideQuestTravelProgressById[key]?.required??getSideQuestTravelPlan(item).required))) return false;
-    const rupeeCost=Math.max(0,Math.floor(Number(item.rupee_cost)||0));
+    let rupeeCost=Math.max(0,Math.floor(Number(item.rupee_cost)||0));
+    if(id==="ch01_step_14"&&(completedOptionalSteps.has("bottle_01")||completedStoryEvents.has("bottle_01_obtained")))rupeeCost=0;
     if(rupeeCost&&(Number(battleState.rupees)||0)<rupeeCost){
       const status=document.getElementById("zeldaAccountStatus");
       if(status)status.textContent="Χρειάζεσαι "+rupeeCost.toLocaleString("el-GR")+" Rupees για αυτή την αγορά· έχεις "+(Number(battleState.rupees)||0).toLocaleString("el-GR")+". Η πρόοδος της αποστολής κρατιέται.";
       return false;
     }
-    if(rupeeCost)battleState.rupees=Math.max(0,(Number(battleState.rupees)||0)-rupeeCost);
     const plan=getSideQuestTravelPlan(item);
     const travelState=sideQuestTravelProgressById[key]||{required:plan.required,progress:0};
     if(Number(travelState.progress||0)<Number(travelState.required??plan.required??0))return false;
+    if(rupeeCost)battleState.rupees=Math.max(0,(Number(battleState.rupees)||0)-rupeeCost);
     if(type==="mission") {
       completedMissionSteps.add(id);
       // Alternate entry points for the same canonical collectible must grant
