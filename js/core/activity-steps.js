@@ -133,10 +133,10 @@
   window.setTimeout(finish, 10500);
 
   Promise.all([
-    './assets/logo-intro-video.txt?v=20261218-step-formula',
-    './assets/logo-intro-video-2.txt?v=20261218-step-formula',
-    './assets/logo-intro-video-3.txt?v=20261218-step-formula',
-    './assets/logo-intro-video-4.txt?v=20261218-step-formula'
+    './assets/logo-intro-video.txt?v=20261218-backfill-emergency',
+    './assets/logo-intro-video-2.txt?v=20261218-backfill-emergency',
+    './assets/logo-intro-video-3.txt?v=20261218-backfill-emergency',
+    './assets/logo-intro-video-4.txt?v=20261218-backfill-emergency'
   ].map(function (url) {
     return fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('logo video ' + res.status);
@@ -273,6 +273,19 @@
   }
   let storySceneIndex = readStoredNumber("zeldaTravelerStorySceneIndex",0,10000);
   let storySceneSteps = readStoredNumber("zeldaTravelerStorySceneSteps",0,1000000);
+  // Backfill proof: the calendar date this exact section first became
+  // current. A recorded past day before this date can never advance it.
+  let storySceneOpenedDate = /^\d{4}-\d{2}-\d{2}$/.test(localStorage.getItem("zeldaTravelerStorySceneOpenedDate")||"")
+    ? localStorage.getItem("zeldaTravelerStorySceneOpenedDate") : "";
+  let storySceneOpenedId = String(localStorage.getItem("zeldaTravelerStorySceneOpenedId")||"").slice(0,180);
+  let backfillEmergencyRollback20261218 = localStorage.getItem("zeldaTravelerBackfillEmergencyRollback20261218")==="true";
+  function markStorySceneOpened(date,sceneId){
+    storySceneOpenedDate=/^\d{4}-\d{2}-\d{2}$/.test(String(date||""))?String(date):zeldaLocalDate();
+    storySceneOpenedId=String(sceneId||"").slice(0,180);
+    localStorage.setItem("zeldaTravelerStorySceneOpenedDate",storySceneOpenedDate);
+    localStorage.setItem("zeldaTravelerStorySceneOpenedId",storySceneOpenedId);
+  }
+  window.markStorySceneOpened=markStorySceneOpened;
   let latestZeldaTodaySteps = 0;
   let campaignStartDate = localStorage.getItem("zeldaTravelerCampaignStartDate") || "";
   let activeSideQuestId = String(localStorage.getItem("zeldaTravelerActiveSideQuestId") || "").trim().slice(0,120);

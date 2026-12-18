@@ -284,7 +284,7 @@
       // Backfill the last week of step history before allocating, so the
       // consistency incentive also counts days the app was not opened.
       if(window.ZeldaDailyBonus&&typeof window.ZeldaDailyBonus.syncHistory==="function"){
-        window.ZeldaDailyBonus.syncHistory(allRows.map(row=>({
+        window.ZeldaDailyBonus.syncHistory(rows.map(row=>({
           date:String(row.activity_date),
           earnedSteps:Math.max(0,Math.floor(Number(row.steps)||0)-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)])||0)))
         })),today,getDailyStepGoal());
@@ -348,6 +348,16 @@
         return {quest,scenes,scene:scenes[storySceneIndex]||null,index:storySceneIndex};
       };
       const sceneLabel=(quest,index)=>"Κεφάλαιο "+Number(quest?.chapter||1)+" · ενότητα "+(index+1);
+      // A past recorded day may advance only the section that was already
+      // current on that date. Days before storySceneOpenedDate were already
+      // credited to earlier sections (or before this section existed) and
+      // must never be replayed, however large their step total was.
+      const isBackfillDateEligible=(date,scene)=>{
+        if(date>=today)return date===today;
+        return !!scene&&storySceneOpenedId===String(scene.id||"")&&
+          /^\d{4}-\d{2}-\d{2}$/.test(String(storySceneOpenedDate||""))&&
+          date>=storySceneOpenedDate&&date>=backfillStart;
+      };
       const noteBackfillBlocked=(scene,text)=>{
         if(!backfillSummary.blocked){backfillSummary.blocked=text;backfillSummary.blockedSceneId=String(scene?.id||"");}
       };
@@ -372,7 +382,7 @@
       const tryBackfillAdvance=(date)=>{
         if(date>=today||zeldaStoryAdvancedByDate[date]===true)return false;
         const {quest,scenes,scene,index}=currentBackfillScene();
-        if(!quest||!scene)return false;
+        if(!quest||!scene||!isBackfillDateEligible(date,scene))return false;
         if(worldTravelState?.recovery){
           noteBackfillBlocked(scene,"η επιστροφή των 100 βημάτων από το σπίτι δεν καλύφθηκε ακόμη");
           return false;
@@ -428,7 +438,11 @@
         }
         const isPastDay=date<today;
         const recordedGoal=Math.max(1,Math.floor(Number(dailyAdventureState?.[date]?.goalSteps)||getDailyStepGoal()));
-        const coveredPastDay=isPastDay&&total>=recordedGoal&&(!worldTravelState?.recovery||total-recordedGoal>=100);
+        const rowScene=currentBackfillScene().scene;
+        const backfillEligible=isBackfillDateEligible(date,rowScene);
+        const reservedPoolAtRowStart=Math.min(remaining,bonusPoolAmount(zeldaBonusPoolByDate[date]));
+        const freshRemainingAtRowStart=Math.max(0,remaining-reservedPoolAtRowStart);
+        const coveredPastDay=isPastDay&&backfillEligible&&freshRemainingAtRowStart>0&&total>=recordedGoal&&(!worldTravelState?.recovery||total-recordedGoal>=100);
         if(coveredPastDay&&worldTravelState?.recovery){
           const destination=worldTravelState.recovery.destination;
           worldTravelState.recovery=null;
@@ -472,6 +486,7 @@
         const sceneTarget=scene&&!scene.final_scene?getSceneStepTarget(scene):0;
         const sceneAvailable=Math.max(0,sceneTarget-storySceneSteps);
         const mainCanUseSteps=!!scene&&!scene.final_scene&&sceneTarget>0&&sceneAvailable>0&&
+          (date===today||isBackfillDateEligible(date,scene))&&
           zeldaStoryAdvancedByDate[date]!==true&&!isDeathLostDay(date)&&!pendingSideQuestChoice&&!worldTravelState?.recovery;
         // Reserved bonus-pool steps from an earlier sync may only explore a
         // bonus quest; fresh steps feed the main story first.

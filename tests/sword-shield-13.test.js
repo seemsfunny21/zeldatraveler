@@ -89,7 +89,7 @@ test("client entry, inventory, battle, and shop all use the canonical guard", ()
   assert.match(gameState, /if\(version>=12\)return normalizeZeldaSwordShieldState\(state\)/);
   assert.match(gameState, /return normalizeZeldaSwordShieldState\(next\)/);
   assert.match(story, /storySceneIndex=Math\.max\(0,Math\.min\(storySceneIndex,chapterScenes\.length-1\)\);\s*window\.ensureZeldaSwordShieldForCurrentProgress/);
-  assert.match(story, /storySceneIndex\+\+;\s*window\.ensureZeldaSwordShieldForCurrentProgress/);
+  assert.match(story, /storySceneIndex\+\+;[\s\S]{0,220}window\.ensureZeldaSwordShieldForCurrentProgress/);
   assert.match(inventory, /function renderInventory\(\)\{\s*if\(!QUESTS\.length\)return;\s*window\.ensureZeldaSwordShieldForCurrentProgress/);
   assert.match(inventory, /fightersshield.*ensureZeldaSwordShieldForCurrentProgress/s);
   assert.match(shop, /function canBuy\(ware\)\{\s*window\.ensureZeldaSwordShieldForCurrentProgress/);

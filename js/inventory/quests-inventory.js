@@ -27,6 +27,7 @@
     localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
     storySceneIndex = 0;
     storySceneSteps = 0;
+    markStorySceneOpened(zeldaLocalDate(),STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[index]?.chapter)||index+1)[0]?.id||"");
     storySceneStepMultiplier = getAdaptiveStepMultiplier();
     localStorage.setItem("zeldaTravelerStorySceneStepMultiplier", String(storySceneStepMultiplier));
     localStorage.setItem("zeldaTravelerStorySceneIndex", "0");

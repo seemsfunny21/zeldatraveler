@@ -52,7 +52,7 @@
     if(!validDate(today)||!Array.isArray(rows))return false;
     const goal=Math.max(1,Math.floor(Number(goalSteps)||5000));
     const windowStart=new Date(today+"T12:00:00Z");
-    windowStart.setUTCDate(windowStart.getUTCDate()-7);
+    windowStart.setUTCDate(windowStart.getUTCDate()-6);
     const earliest=windowStart.toISOString().slice(0,10);
     let changed=false;
     for(const row of rows){
@@ -213,9 +213,13 @@
     }
     if(changed)save();
     const owned=ownedEquipmentItems();
+    const rewardToday=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+    const rewardWindowStart=new Date(rewardToday+"T12:00:00Z");
+    rewardWindowStart.setUTCDate(rewardWindowStart.getUTCDate()-6);
+    const rewardEarliest=rewardWindowStart.toISOString().slice(0,10);
     const pending=[];
     for(const [date,record] of Object.entries(dailyAdventureState||{})){
-      if(!validDate(date)||!record||!Array.isArray(record.extraStepMilestones))continue;
+      if(!validDate(date)||date<rewardEarliest||date>rewardToday||!record||!Array.isArray(record.extraStepMilestones))continue;
       for(const value of [1000,1500,2000]){
         if(!record.extraStepMilestones.includes(value))continue;
         if((record.extraStepRewardsApplied||[]).includes(value))continue;
@@ -229,7 +233,7 @@
     // player once that the reward is held, then claimMilestone grants it
     // automatically as soon as Bombs/Bow are owned.
     for(const [date,record] of Object.entries(dailyAdventureState||{})){
-      if(!validDate(date)||!record||!Array.isArray(record.extraStepMilestones))continue;
+      if(!validDate(date)||date<rewardEarliest||date>rewardToday||!record||!Array.isArray(record.extraStepMilestones))continue;
       if(!Array.isArray(record.extraStepRewardHeldNotices))record.extraStepRewardHeldNotices=[];
       for(const [value,item] of [[1000,"Βόμβες"],[1500,"Τόξο"]]){
         if(record.extraStepMilestones.includes(value)&&!(record.extraStepRewardsApplied||[]).includes(value)&&!owned.has(value===1000?"Bombs":"Bow")&&!record.extraStepRewardHeldNotices.includes(value)){
@@ -252,7 +256,7 @@
     // refresh after that battle resolves the rest, with no press needed.
     let darkGranted=0;
     const darkDates=Object.entries(dailyAdventureState||{})
-      .filter(([date,record])=>validDate(date)&&date<=todayKey&&record&&record.darkPathStatus==="available")
+      .filter(([date,record])=>validDate(date)&&date>=rewardEarliest&&date<=todayKey&&record&&record.darkPathStatus==="available")
       .map(([date])=>date).sort();
     for(const date of darkDates){
       if(worldTravelState?.pendingEncounter&&!worldTravelState.pendingEncounter.resolved)break;
