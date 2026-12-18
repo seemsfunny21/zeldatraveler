@@ -362,6 +362,35 @@
     return Math.max(CAMPAIGN_MIN_STAGE_STEPS,
       Math.min(CAMPAIGN_MAX_STAGE_STEPS, Math.round(CAMPAIGN_BASE_STAGE_STEPS * getAdaptiveStepMultiplier())));
   }
+  let lastZeldaWidgetState="";
+  // Android widget bridge: real daily goal/progress, chapter and region for
+  // the signed-in player only. No token, PIN, name or other sensitive data.
+  function sendZeldaWidgetState(){
+    const bridge=window.ZeldaNative;
+    if(!bridge||typeof bridge.postMessage!=="function")return false;
+    let playerId="";
+    try{playerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";}catch(_){}
+    if(!playerId)return false;
+    const today=zeldaLocalDate();
+    const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[today])||0));
+    const todaySteps=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-baseline);
+    const chapter=Math.max(1,Math.min(14,Number(QUESTS?.[activeQuestIndex]?.chapter)||1));
+    const region=String((typeof getCurrentAdventureLocation==="function"?getCurrentAdventureLocation():"")||currentAdventureLocation||"Link's House").slice(0,80);
+    const payload={
+      playerId,
+      dailyGoalSteps:getDailyStepGoal(),
+      todaySteps,
+      chapter,
+      region,
+      updatedAt:new Date().toISOString()
+    };
+    const message="saveWidgetState:"+JSON.stringify(payload);
+    if(message===lastZeldaWidgetState)return true;
+    lastZeldaWidgetState=message;
+    bridge.postMessage(message);
+    return true;
+  }
+  window.sendZeldaWidgetState=sendZeldaWidgetState;
   function renderTodayStepProgress(){
     const total=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0));
     const label=document.getElementById("todayStepsTotal");
@@ -427,4 +456,5 @@
     if (fill) fill.style.width = (total / CAMPAIGN_TOTAL_STEPS * 100) + "%";
     if (day) day.textContent = "Ημέρες περπατήματος: " + Math.min(CAMPAIGN_MIN_DAYS, activeDays) + " / " + CAMPAIGN_MIN_DAYS;
     renderTodayStepProgress();
+    sendZeldaWidgetState();
   }

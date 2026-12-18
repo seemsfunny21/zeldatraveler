@@ -40,3 +40,14 @@ test('cache version bumped for reader preview batch',()=>{
   assert.match(read('sw.js'),/20261218-reader-preview/);
   assert.match(read('index.html'),/style-01-system\.css\?v=20261218-reader-preview/);
 });
+
+test('widget bridge sends real goal chapter region per player without sensitive data',()=>{
+  const js=read('js/core/activity-steps.js');
+  assert.match(js,/saveWidgetState:/);
+  assert.match(js,/dailyGoalSteps:getDailyStepGoal\(\)/);
+  assert.match(js,/chapter,/);
+  assert.match(js,/region,/);
+  assert.match(js,/zeldaTravelerActivePlayerId/);
+  assert.doesNotMatch(js,/saveWidgetState:[^;]*(token|pin|password)/i);
+  assert.match(js,/window\.sendZeldaWidgetState=sendZeldaWidgetState/);
+});
