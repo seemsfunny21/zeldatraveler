@@ -133,6 +133,7 @@
           "event_ids": [
             "heart_piece_02_obtained"
           ],
+          "requires_items": ["Bombs"],
           "step_target": 2000,
           "step_stages": [
             {
@@ -158,6 +159,7 @@
           "event_ids": [
             "heart_piece_03_obtained"
           ],
+          "requires_items": ["Bombs"],
           "step_target": 2000,
           "step_stages": [
             {
@@ -185,6 +187,7 @@
             "bottle_01_obtained",
             "bottle_02_obtained"
           ],
+          "rupee_cost": 100,
           "step_target": 2000,
           "step_stages": [
             {
@@ -214,6 +217,7 @@
             "bug_catching_net_obtained",
             "kakariko_supplies_checked"
           ],
+          "requires_items": ["Bottle"],
           "step_target": 2000,
           "step_stages": [
             {
@@ -236,6 +240,7 @@
           "event_ids": [
             "heart_piece_04_obtained"
           ],
+          "requires_items": ["Bombs", "Pegasus Boots"],
           "step_target": 2000,
           "step_stages": [
             {
@@ -262,6 +267,7 @@
             "mushroom_traded",
             "magic_powder_obtained"
           ],
+          "requires_items": ["Mushroom"],
           "step_target": 2000,
           "step_stages": [
             {
