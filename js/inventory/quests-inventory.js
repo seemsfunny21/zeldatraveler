@@ -333,7 +333,7 @@
     if(type==="mission"&&completedMissionSteps.has(id))return false;
     if(type==="checklist"&&completedOptionalSteps.has(id))return false;
     if(type==="event"&&completedStoryEvents.has(id))return false;
-    if(type==="checklist"&&!item.reward)return false;
+    if(type==="checklist"&&!item.reward&&!(Array.isArray(item.completes_checklist_ids)&&item.completes_checklist_ids.length))return false;
     if(type!=="event"&&!sideQuestRequirementsMet(item))return false;
     if(activeSideQuestId&&(activeSideQuestId!==String(id)||activeSideQuestType!==type)){
       {
@@ -491,11 +491,17 @@
       // it once: skip mission rewards whose linked checklist entry was
       // already completed (and therefore already rewarded) first.
       const rewardBase=value=>String(value||"").toLocaleLowerCase("en").replace(/\s*\d+\/\d+\s*$/,"").trim();
-      const alreadyRewarded=new Set((item.completes_checklist_ids||[])
+      const alreadyRewarded=new Map();
+      (item.completes_checklist_ids||[])
         .filter(linkedId=>completedOptionalSteps.has(String(linkedId)))
         .map(linkedId=>findSideQuest("checklist",String(linkedId))?.reward)
-        .filter(Boolean).map(rewardBase));
-      grantZeldaRewards((item.rewards||[]).filter(reward=>!alreadyRewarded.has(rewardBase(reward))));
+        .filter(Boolean).map(rewardBase)
+        .forEach(base=>alreadyRewarded.set(base,(alreadyRewarded.get(base)||0)+1));
+      grantZeldaRewards((item.rewards||[]).filter(reward=>{
+        const base=rewardBase(reward),count=alreadyRewarded.get(base)||0;
+        if(!count)return true;
+        alreadyRewarded.set(base,count-1);return false;
+      }));
       const missionEvents=[...(Array.isArray(item.event_ids)?item.event_ids:[]),...(Array.isArray(item.events)?item.events:[])];
       if(typeof item.completes_event==="string")missionEvents.push(item.completes_event);
       [...new Set(missionEvents.filter(eventId=>typeof eventId==="string").map(eventId=>eventId.trim()).filter(eventId=>eventId&&eventId.length<=180))].forEach(eventId=>completedStoryEvents.add(eventId));

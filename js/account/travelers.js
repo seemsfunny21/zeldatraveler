@@ -3,6 +3,7 @@
   const dialog=document.getElementById("ztSettingsTravelersDialog");
   const list=document.getElementById("travelersList");
   const summary=document.getElementById("travelersSummary");
+  const autopilotLog=document.getElementById("linkAutopilotLog");
   const profileDialog=document.getElementById("ztTravelerProfileDialog");
   const profile=document.getElementById("travelerProfileContent");
   const title=document.getElementById("travelerProfileTitle");
@@ -51,12 +52,40 @@
     if(profileDialog.parentElement!==document.body)document.body.appendChild(profileDialog);
     if(!profileDialog.open)profileDialog.showModal();
   }
+
+  function renderAutopilot(run){
+    if(!autopilotLog)return;
+    autopilotLog.replaceChildren();
+    const heading=document.createElement("h4");heading.textContent="LINK · ΑΥΤΟΝΟΜΗ ΗΜΕΡΗΣΙΑ ΠΡΟΟΔΟΣ";
+    autopilotLog.append(heading);
+    if(!run||typeof run!=="object"){
+      const empty=document.createElement("p");empty.textContent="Δεν έχει καταγραφεί ακόμη αυτόνομη ημέρα. Ο Link θα παίζει κάθε μέρα με 20.000 βήματα στη «Σίγουρη ήττα».";
+      autopilotLog.append(empty);return;
+    }
+    const status={completed:"Ολοκληρώθηκε",running:"Εκτελείται",failed:"Χρειάζεται επανάληψη"}[run.status]||String(run.status||"");
+    const meta=document.createElement("p");meta.className="link-autopilot-meta";
+    meta.textContent=[run.date,status,"20.000 βήματα","Σίγουρη ήττα"].filter(Boolean).join(" · ");
+    autopilotLog.append(meta);
+    const result=run.result&&typeof run.result==="object"?run.result:{};
+    if(result.summary){
+      const summaryLine=document.createElement("p");summaryLine.className="link-autopilot-summary";summaryLine.textContent=String(result.summary);
+      autopilotLog.append(summaryLine);
+    }
+    const actions=Array.isArray(result.actions)?result.actions.filter(item=>typeof item==="string"&&item.trim()).slice(0,16):[];
+    if(actions.length){
+      const listEl=document.createElement("ul");listEl.className="link-autopilot-actions";
+      actions.forEach(action=>{const li=document.createElement("li");li.textContent=action;listEl.append(li);});
+      autopilotLog.append(listEl);
+    }
+  }
   async function load(){
     list.innerHTML='<div class="traveler-empty">Φόρτωση ταξιδιωτών...</div>';
     summary.textContent="Αναζήτηση παικτών με αποθηκευμένη πρόοδο περιπέτειας.";
+    renderAutopilot(null);
     try{
       const data=await window.zeldaListTravelers?.();
       if(!data||!Array.isArray(data.travelers))throw new Error("Δεν ήταν δυνατή η φόρτωση των ταξιδιωτών.");
+      renderAutopilot(data.linkAutopilot||null);
       const travelers=data.travelers;
       summary.textContent=travelers.length?travelers.length+" ταξιδιώτες έχουν ξεκινήσει την περιπέτεια.":"Δεν υπάρχουν ακόμη ταξιδιώτες με πρόοδο περιπέτειας.";
       list.replaceChildren();

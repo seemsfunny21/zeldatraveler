@@ -1,10 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+// @ts-ignore: plain JS module shared with Node tests; Deno bundles it as-is.
+import { athensDate, LINK_PLAYER_ID, parseLinkGameData, runLinkAutopilotDay } from "./link-autopilot.js";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const headers = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-zelda-cron-secret",
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
 };
@@ -60,6 +62,134 @@ async function rateLimit(identifier: string) {
 }
 const playerView = (p: any) => ({ id: p.id, name: p.display_name, active: p.active });
 
+const LINK_GAME_DATA_BASE = (Deno.env.get("ZELDA_GAME_DATA_BASE_URL") || "https://seemsfunny21.github.io/zeldatraveler/").replace(/\/?$/, "/");
+async function secretMatches(provided: string, expected: string) {
+  if (!provided || !expected) return false;
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(provided)),
+    crypto.subtle.digest("SHA-256", enc.encode(expected)),
+  ]);
+  const left = new Uint8Array(a), right = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < left.length; i++) diff |= left[i] ^ right[i];
+  return diff === 0;
+}
+async function fetchGameText(path: string) {
+  const response = await fetch(new URL(path, LINK_GAME_DATA_BASE), {
+    cache: "no-store",
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error("game_data_fetch_failed");
+  return await response.text();
+}
+async function fetchGameJson(path: string) {
+  return JSON.parse(await fetchGameText(path));
+}
+async function loadLinkGameData() {
+  const [storyText, questData, battleData, shopData, travelData] = await Promise.all([
+    fetchGameText("story/a_link_to_the_past.txt"),
+    fetchGameJson("data/runtime/quest_index_v2.json"),
+    fetchGameJson("data/runtime/battle_system_v1.json"),
+    fetchGameJson("data/runtime/shop_catalog_v1.json"),
+    fetchGameJson("data/runtime/travel_encounters_v1.json"),
+  ]);
+  return parseLinkGameData({ storyText, questData, battleData, shopData, travelData });
+}
+function safeAutopilotRun(row: any) {
+  if (!row || typeof row !== "object") return null;
+  const result = row.result && typeof row.result === "object" && !Array.isArray(row.result) ? row.result : {};
+  const strings = (value: unknown, limit: number) => Array.isArray(value)
+    ? value.filter((item) => typeof item === "string").map((item) => String(item).slice(0, 500)).slice(0, limit)
+    : [];
+  return {
+    date: String(row.run_date || "").slice(0, 10),
+    status: String(row.status || "").slice(0, 24),
+    attemptCount: Math.max(0, Math.min(999, Math.floor(Number(row.attempt_count) || 0))),
+    startedAt: row.started_at || null,
+    finishedAt: row.finished_at || null,
+    result: {
+      summary: String(result.summary || "").slice(0, 500),
+      chapter: Math.max(0, Math.min(14, Math.floor(Number(result.chapter) || 0))),
+      section: String(result.section || "").slice(0, 12),
+      location: String(result.location || "").slice(0, 80),
+      hearts: Math.max(0, Math.min(20, Math.floor(Number(result.hearts) || 0))),
+      maxHearts: Math.max(0, Math.min(20, Math.floor(Number(result.maxHearts) || 0))),
+      rupees: Math.max(0, Math.min(999999, Math.floor(Number(result.rupees) || 0))),
+      actions: strings(result.actions, 24),
+      battles: strings(result.battles, 12),
+      purchases: strings(result.purchases, 12),
+      sideQuests: strings(result.sideQuests, 12),
+      rewards: strings(result.rewards, 24),
+    },
+  };
+}
+async function runLinkCron(req: Request, body: any) {
+  // The cron caller may choose nothing: no player, date, steps or state.
+  if (Object.keys(body).some((key) => key !== "action"))
+    return reply({ error: "Μη έγκυρο αίτημα." }, 400);
+  const expectedSecret = Deno.env.get("ZELDA_CRON_SECRET") || "";
+  if (!expectedSecret) return reply({ error: "Η αυτόνομη ημέρα του Link δεν έχει ρυθμιστεί ακόμη." }, 503);
+  if (!await secretMatches(req.headers.get("x-zelda-cron-secret") || "", expectedSecret))
+    return reply({ error: "Μη εξουσιοδοτημένο αίτημα." }, 401);
+
+  const { data: player, error: playerError } = await db.from("zelda_players")
+    .select("id,display_name,normalized_name,active").eq("id", LINK_PLAYER_ID).maybeSingle();
+  if (playerError) throw playerError;
+  if (!player || !player.active || player.normalized_name !== "link")
+    return reply({ error: "Ο λογαριασμός Link δεν είναι διαθέσιμος για αυτόνομο παιχνίδι." }, 409);
+
+  const runDate = athensDate();
+  const { data: claim, error: claimError } = await db.rpc("zelda_link_autopilot_claim", {
+    p_run_date: runDate,
+    p_player_id: LINK_PLAYER_ID,
+  });
+  if (claimError) throw claimError;
+  if (!claim || typeof claim !== "object") throw new Error("autopilot_claim_failed");
+  if (claim.status === "already_done" || claim.status === "running")
+    return reply({ ok: true, status: claim.status, date: runDate, run: safeAutopilotRun(claim.run) });
+  if (claim.status !== "claimed" || !claim.run_id) throw new Error("autopilot_claim_failed");
+
+  const runId = String(claim.run_id);
+  try {
+    const data = await loadLinkGameData();
+    const { data: saved, error: savedError } = await db.from("zelda_player_game_state")
+      .select("state,version").eq("player_id", LINK_PLAYER_ID).maybeSingle();
+    if (savedError) throw savedError;
+    const expectedVersion = Math.max(0, Math.floor(Number(saved?.version) || 0));
+    const { state, result } = runLinkAutopilotDay({
+      state: saved?.state ?? null,
+      data,
+      today: runDate,
+      playerId: LINK_PLAYER_ID,
+    });
+    if (new TextEncoder().encode(JSON.stringify(state)).length > 120000)
+      throw new Error("autopilot_state_too_large");
+    const { data: committed, error: commitError } = await db.rpc("zelda_link_autopilot_commit", {
+      p_run_id: runId,
+      p_player_id: LINK_PLAYER_ID,
+      p_run_date: runDate,
+      p_expected_version: expectedVersion,
+      p_state: state,
+      p_result: result,
+    });
+    if (commitError) {
+      const conflict = String(commitError.code || "") === "40001" || String(commitError.message || "").includes("version_conflict");
+      await db.rpc("zelda_link_autopilot_fail", {
+        p_run_id: runId,
+        p_error_code: conflict ? "version_conflict" : "commit_failed",
+      });
+      if (conflict) return reply({ ok: false, status: "conflict", date: runDate, error: "Η πρόοδος του Link άλλαξε ταυτόχρονα. Θα γίνει ασφαλής επανάληψη." }, 409);
+      throw commitError;
+    }
+    return reply({ ok: true, status: "completed", date: runDate, version: Number(committed?.version) || null, result });
+  } catch (error) {
+    const code = error instanceof Error && /^[a-z0-9_]{3,80}$/.test(error.message) ? error.message : "autopilot_failed";
+    await db.rpc("zelda_link_autopilot_fail", { p_run_id: runId, p_error_code: code });
+    throw error;
+  }
+}
+
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
@@ -67,6 +197,8 @@ Deno.serve(async (req: Request) => {
     let body: any;
     try { body = await req.json(); } catch { return reply({ error: "Μη έγκυρο αίτημα." }, 400); }
     if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.action !== "string") return reply({ error: "Μη έγκυρο αίτημα." }, 400);
+
+    if (body.action === "zeldaCronLinkDaily") return await runLinkCron(req, body);
 
     // Game-state access is player-account-only. Old guest and device clients
     // must not read or write campaign progress without a verified player session.
@@ -245,7 +377,14 @@ Deno.serve(async (req: Request) => {
           updatedAt: saved.updated_at || null
         }];
       });
-      return reply({ ok: true, travelers });
+      let linkAutopilot = null;
+      const { data: autopilotRows, error: autopilotError } = await db.from("zelda_link_autopilot_runs")
+        .select("run_date,status,attempt_count,started_at,finished_at,result")
+        .eq("job_name", "link_daily").eq("player_id", LINK_PLAYER_ID)
+        .order("run_date", { ascending: false }).limit(1);
+      if (!autopilotError && Array.isArray(autopilotRows) && autopilotRows.length)
+        linkAutopilot = safeAutopilotRun(autopilotRows[0]);
+      return reply({ ok: true, travelers, linkAutopilot });
     }
 
     if (body.action === "createZeldaDevicePairCode") {
