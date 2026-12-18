@@ -127,7 +127,6 @@ test('index.html uses one cache-busting version and keeps the 19-script load ord
     './js/account/travelers.js',
     './js/inventory/item-details.js',
     './js/features/sidequest-reminders.js',
-    './js/interface/style-preview.js',
-    './js/interface/dialog-close-safety.js'
+    './js/interface/style-preview.js'
   ]);
 });

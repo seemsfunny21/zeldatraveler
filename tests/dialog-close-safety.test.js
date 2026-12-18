@@ -5,12 +5,12 @@ const path = require('node:path');
 const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
 test('dialog close safety module is loaded with fresh cache', () => {
-  assert.match(read('index.html'), /dialog-close-safety\.js\?v=20261218-dialog-close/);
+  assert.match(read('index.html'), /style-preview\.js\?v=20261218-dialog-close/);
   assert.match(read('sw.js'), /20261218-dialog-close/);
 });
 
 test('outside tap and logo tap close windows safely', () => {
-  const js = read('js/interface/dialog-close-safety.js');
+  const js = read('js/interface/style-preview.js');
   // Backdrop tap outside the dialog frame.
   assert.match(js, /getBoundingClientRect/);
   assert.match(js, /HTMLDialogElement/);

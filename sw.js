@@ -43,7 +43,6 @@ const SHELL = [
   './assets/logo-intro-video-3.txt' + V,
   './assets/logo-intro-video-4.txt' + V,
   './js/interface/style-preview.js' + V,
-  './js/interface/dialog-close-safety.js' + V,
   './js/interface/admin-demo.js' + V,
   './js/interface/new-look.js' + V,
   './data/runtime/battle_system_v1.json',
