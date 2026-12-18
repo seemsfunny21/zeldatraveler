@@ -52,10 +52,10 @@
   window.setTimeout(finish, 10500);
 
   Promise.all([
-    './assets/logo-intro-video.txt?v=20261217-ux-clarity',
-    './assets/logo-intro-video-2.txt?v=20261217-ux-clarity',
-    './assets/logo-intro-video-3.txt?v=20261217-ux-clarity',
-    './assets/logo-intro-video-4.txt?v=20261217-ux-clarity'
+    './assets/logo-intro-video.txt?v=20261217-battle-symmetry-link',
+    './assets/logo-intro-video-2.txt?v=20261217-battle-symmetry-link',
+    './assets/logo-intro-video-3.txt?v=20261217-battle-symmetry-link',
+    './assets/logo-intro-video-4.txt?v=20261217-battle-symmetry-link'
   ].map(function (url) {
     return fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('logo video ' + res.status);
@@ -318,17 +318,24 @@
     const scaled = Math.round(base * multiplier / 50) * 50;
     return Math.max(1,scaled);
   }
-  // Dedicated QA mode is bound to the authenticated Link account only.
-  // It bypasses movement thresholds without fabricating activity records.
+  // Link is a normal daily player on the hardest difficulty. His only
+  // special rule: every day starts from zero and is automatically filled
+  // with a best-player total; yesterday's steps never carry over.
   const LINK_QA_PLAYER_ID = "3aaf79d3-8097-48a9-9a6b-0785855ca696";
   function isLinkQaPlayer() {
     try { return localStorage.getItem("zeldaTravelerActivePlayerId") === LINK_QA_PLAYER_ID; }
     catch (_) { return false; }
   }
   window.isLinkQaPlayer = isLinkQaPlayer;
+  const LINK_DAILY_STEPS = 20000;
+  window.LINK_DAILY_STEPS = LINK_DAILY_STEPS;
+  function linkDailyActivityRows(today) {
+    return isLinkQaPlayer() ? [{activity_date:today,steps:LINK_DAILY_STEPS}] : null;
+  }
+  window.linkDailyActivityRows = linkDailyActivityRows;
 
   function getSceneStepTarget(scene) {
-    if (!scene || isLinkQaPlayer()) return 0;
+    if (!scene) return 0;
     const multiplier = getCurrentStorySceneStepMultiplier();
     if (Array.isArray(scene.step_stages) && scene.step_stages.length) {
       return scene.step_stages.reduce((sum, stage) => sum + scaleAdaptiveStepTarget(stage.target, multiplier), 0);
@@ -336,7 +343,6 @@
     return scaleAdaptiveStepTarget(scene.step_target, multiplier);
   }
   function getSceneStepStage(scene, progress) {
-    if (isLinkQaPlayer()) return null;
     const stages = Array.isArray(scene?.step_stages) ? scene.step_stages : [];
     if (!stages.length) return null;
     const multiplier = getCurrentStorySceneStepMultiplier();
@@ -357,13 +363,6 @@
       Math.min(CAMPAIGN_MAX_STAGE_STEPS, Math.round(CAMPAIGN_BASE_STAGE_STEPS * getAdaptiveStepMultiplier())));
   }
   function renderTodayStepProgress(){
-    if(isLinkQaPlayer()){
-      const label=document.getElementById("todayStepsTotal");
-      const fill=document.getElementById("todayStepsProgressFill");
-      if(label)label.textContent="ΧΩΡΙΣ ΑΠΑΙΤΗΣΗ ΒΗΜΑΤΩΝ";
-      if(fill)fill.style.width="0%";
-      return;
-    }
     const total=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0));
     const label=document.getElementById("todayStepsTotal");
     const fill=document.getElementById("todayStepsProgressFill");
@@ -374,16 +373,6 @@
     if(fill) fill.style.width=(Math.min(earned,goal)/goal*100)+"%";
   }
   function renderCampaignProgress(rows) {
-    if(isLinkQaPlayer()){
-      const label=document.getElementById("campaignStepsTotal");
-      const fill=document.getElementById("campaignProgressFill");
-      const day=document.getElementById("campaignDayLabel");
-      if(label)label.textContent="ΛΕΙΤΟΥΡΓΙΑ ΔΟΚΙΜΩΝ · ΧΩΡΙΣ ΟΡΙΟ ΒΗΜΑΤΩΝ";
-      if(fill)fill.style.width="0%";
-      if(day)day.textContent="LINK QA · ΧΩΡΙΣ ΟΡΙΟ ΗΜΕΡΩΝ";
-      renderTodayStepProgress();
-      return;
-    }
     if (!campaignStartDate) {
       campaignStartDate = zeldaLocalDate();
       localStorage.setItem("zeldaTravelerCampaignStartDate", campaignStartDate);

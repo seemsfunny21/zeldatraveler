@@ -83,10 +83,12 @@
       const list = win.document.getElementById("sideQuestReminderList");
       const text = win.document.getElementById("sideQuestReminderText");
       if (!overlay || opened) return;
-      const blockers = ["welcomeOverlay", "itemDetailOverlay", "storyChoiceConfirmOverlay", "zeldaActionConfirmOverlay"];
+      const blockers = ["welcomeOverlay", "itemDetailOverlay", "storyChoiceConfirmOverlay", "zeldaActionConfirmOverlay", "zeldaLoginWizard", "zeldaRememberDialog"];
+      if (win.document.querySelector(".zt-first-visit-overlay:not([hidden])")) return;
+      if (win.document.querySelector("dialog[open]")) return;
       if (blockers.some(id => {
         const node = win.document.getElementById(id);
-        return node && !node.hidden;
+        return node && (node.open===true || !node.hidden && node.tagName!=="DIALOG");
       })) return;
       const titles = result.items.map(item => item.title);
       list.replaceChildren(...titles.map(title => {

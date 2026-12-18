@@ -298,3 +298,17 @@
 .chapter-access-actions[hidden],#chapterAccessMemberActions[hidden]{display:none!important}
 #chapterAccessMemberActions{margin-top:10px}
 #chapterGateContinueBtn{width:100%;min-height:48px;font-size:12px;letter-spacing:.6px}
+
+/* Symmetry/touch audit 2026-12-17 (390x844): every visible button at
+   least 44px, equal ΝΑΙ/ΑΚΥΡΩΣΗ, style01 unchanged. */
+.zt-settings-dialog .zt-settings-dialog-close{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px}
+.reader-choice-buttons button{min-height:48px}
+.zt-action-confirm-overlay .zt-action-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zt-action-confirm-overlay .zt-action-confirm-actions button{min-height:52px;width:100%}
+.story-choice-confirm-actions button{min-height:52px}
+#ztSettingsReadingDialog .reader-choice-buttons button{min-height:48px}
+#tab-settings #ztSettingsReadingDialog .reader-choice-buttons button{min-height:48px!important}
+.boss-video-screen{z-index:20000!important}
+#bossPanel:not([hidden]):not(.is-complete){z-index:15000!important}
+#chapterAccessGate:not([hidden]){position:sticky;bottom:84px;z-index:20}
+#chapterAccessGate button{min-height:52px}

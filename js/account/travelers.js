@@ -48,6 +48,7 @@
       '<div class="traveler-vitals"><span class="traveler-heart-row" aria-label="'+hearts+' από '+maxHearts+' καρδιές">'+heartsText+'</span><span>🧚 '+fairies+' νεράιδες</span><span>🧴 '+bottles+'/4 μπουκάλια</span></div>'+
       (potionList.length?'<div class="traveler-inventory-extra"><h4>ΦΙΛΤΡΑ</h4><div class="traveler-extra-grid">'+potionList.map(extraItem).join("")+'</div></div>':'')+
       (other.length?'<div class="traveler-inventory-extra"><h4>ΑΛΛΑ ΞΕΚΛΕΙΔΩΜΕΝΑ ΑΝΤΙΚΕΙΜΕΝΑ</h4><div class="traveler-extra-grid">'+other.map(extraItem).join("")+'</div></div>':'');
+    if(profileDialog.parentElement!==document.body)document.body.appendChild(profileDialog);
     if(!profileDialog.open)profileDialog.showModal();
   }
   async function load(){

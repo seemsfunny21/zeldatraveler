@@ -61,7 +61,7 @@
     if (index >= QUESTS.length) return false;
     const chapter = Number(QUESTS[index]?.chapter) || index + 1;
     // The final chapter is deliberately held until the 30th calendar day.
-    if (chapter >= 14 && !isLinkQaPlayer() && getCampaignDayNumber() < 30) return false;
+    if (chapter >= 14 && getCampaignDayNumber() < 30) return false;
     const unlockEvents=Array.isArray(QUESTS[index]?.unlock_events)?QUESTS[index].unlock_events:[];
     if(!unlockEvents.every(eventId=>hasZeldaStoryEvent(eventId)))return false;
     for (let required = 1; required < chapter; required++) {
@@ -663,7 +663,7 @@
       // but the already-recorded total will not be credited a second time.
       const activityData = await window.zeldaActivityRequest("zeldaPlayerSteps", {}, token);
       const today = zeldaLocalDate();
-      const activityRows = activityData.days || [];
+      const activityRows = window.linkDailyActivityRows?.(today) || activityData.days || [];
       latestZeldaActivityRows = activityRows;
       const todayRow = activityRows.find(item => item.activity_date === today);
       latestZeldaTodaySteps = Math.max(0, Math.floor(Number(todayRow && todayRow.steps) || 0));
@@ -732,6 +732,11 @@
       // date as seen, so reset cannot replay old steps into the new game.
       zeldaAppliedByDate=Object.fromEntries(activityRows.map(row=>[String(row.activity_date),Math.max(0,Math.floor(Number(row.steps)||0))]));
       zeldaResetBaselineByDate={...zeldaResetBaselineByDate,[today]:latestZeldaTodaySteps};
+      if(window.isLinkQaPlayer?.()){
+        // Link's daily total refills after a reset, like a new day.
+        zeldaAppliedByDate[today]=0;
+        zeldaResetBaselineByDate[today]=0;
+      }
       zeldaStoryAdvancedByDate={};
       zeldaSideQuestOnlyDates={};
     zeldaDeathLostDays={};

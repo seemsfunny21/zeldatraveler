@@ -113,6 +113,18 @@
     return {
       show(tab) {
         if (!guides[tab] || wasSeen(tab) || activePopup) return;
+        // Never show the guide under a native modal or the login/remember
+        // overlays: the modal backdrop would swallow the ΚΑΤΑΛΑΒΑ tap.
+        // Queue and retry until the blocking layer is gone.
+        const blocked = document.querySelector("dialog[open]") ||
+          ["welcomeOverlay", "zeldaLoginWizard", "zeldaRememberDialog"].some(id => {
+            const node = document.getElementById(id);
+            return node && !node.hidden;
+          });
+        if (blocked) {
+          setTimeout(() => this.show(tab), 500);
+          return;
+        }
         activePopup = tab;
         overlay.querySelector("#ztFirstVisitTitle").textContent = guides[tab].title;
         overlay.querySelector("#ztFirstVisitText").textContent = guides[tab].text;

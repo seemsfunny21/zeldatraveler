@@ -16,11 +16,13 @@
   const get=type=>parts.find(part=>part.type===type)?.value||"00";
   return {date:get("year")+"-"+get("month")+"-"+get("day"),hour:Number(get("hour")),minute:Number(get("minute"))};
  }
- function state(){const saved=read(MODE_KEY,{});return {mode:MODES[saved.mode]?saved.mode:"story",lastChangedDate:/^\d{4}-\d{2}-\d{2}$/.test(saved.lastChangedDate||"")?saved.lastChangedDate:"",lastDeathDate:/^\d{4}-\d{2}-\d{2}$/.test(saved.lastDeathDate||"")?saved.lastDeathDate:""};}
+ function isLink(){return typeof window.isLinkQaPlayer==="function"&&window.isLinkQaPlayer();}
+ function state(){const saved=read(MODE_KEY,{});return {mode:isLink()?"hardcore":(MODES[saved.mode]?saved.mode:"story"),lastChangedDate:/^\d{4}-\d{2}-\d{2}$/.test(saved.lastChangedDate||"")?saved.lastChangedDate:"",lastDeathDate:/^\d{4}-\d{2}-\d{2}$/.test(saved.lastDeathDate||"")?saved.lastDeathDate:""};}
  function getMode(){return state().mode;}
  function getProfile(){return MODES[getMode()];}
- function canChange(now){const current=clock(now),saved=state();return current.hour*60+current.minute>=5&&saved.lastChangedDate!==current.date&&saved.lastDeathDate!==current.date;}
+ function canChange(now){if(isLink())return false;const current=clock(now),saved=state();return current.hour*60+current.minute>=5&&saved.lastChangedDate!==current.date&&saved.lastDeathDate!==current.date;}
  function lockMessage(now){
+  if(isLink())return "Ο Link παίζει πάντα στη δυσκολία Σίγουρη ήττα.";
   const current=clock(now),saved=state();
   if(current.hour*60+current.minute<5)return "Η αλλαγή δυσκολίας ξεκλειδώνει σήμερα στις 00:05 (ώρα Ελλάδας).";
   if(saved.lastDeathDate===current.date)return "Μετά την ήττα, η αλλαγή δυσκολίας θα είναι διαθέσιμη αύριο στις 00:05.";
@@ -65,7 +67,7 @@
    day.processedSteps=earned;
   }
   const spawn=opts.spawnEncounter||(()=>window.ZeldaWorldTravel?.spawnDarkPathEncounter?.()||false);
-  const pending=opts.hasPendingEncounter||(()=>!!window.ZeldaWorldTravel?.getState?.().pendingEncounter);
+  const pending=opts.hasPendingEncounter||(()=>!!window.ZeldaWorldTravel?.getState?.().pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden);
   const random=opts.random||Math.random;
   let checks=0,spawned=0;
   while(day.nextCheck<=earned&&checks<500){

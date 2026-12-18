@@ -221,6 +221,7 @@
       const finish=value=>{
         if(settled)return;
         settled=true;
+        if(typeof overlay.close==="function"&&overlay.open)overlay.close();
         overlay.hidden=true;
         yes.onclick=null;
         cancel.onclick=null;
@@ -237,6 +238,9 @@
       overlay.onclick=event=>{if(event.target===overlay)finish(false);};
       document.addEventListener("keydown",onKey);
       overlay.hidden=false;
+      // Native modal: stacks above an already-open Settings dialog, so the
+      // reset confirmation is never trapped behind the window that opened it.
+      if(typeof overlay.showModal==="function"&&!overlay.open)overlay.showModal();
       yes.focus();
     });
   };
@@ -254,7 +258,7 @@
     localStorage.setItem(zeldaAppliedKey("deathLostDays"),JSON.stringify(zeldaDeathLostDays));
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
   }
-  // Link QA choices are intentionally manual: the player must tap each option.
+  // Choices are manual for every player, Link included.
   function applyPendingZeldaActivitySteps(){
     if(zeldaApplyingPendingActivitySteps||!QUESTS.length||!STORY_SCENES.length)return;
     zeldaApplyingPendingActivitySteps=true;
@@ -263,7 +267,7 @@
       const today=zeldaLocalDate();
       const activeQuest=QUESTS[activeQuestIndex];
       const activeScene=activeQuest?STORY_SCENES.filter(scene=>scene.chapter===activeQuest.chapter)[storySceneIndex]:null;
-      // Link QA no longer auto-selects story choices; every choice is a real tap.
+      // No auto-selected story choices; every choice is a real tap.
       const rows=[...(latestZeldaActivityRows||[])]
         .filter(row=>row&&/^\d{4}-\d{2}-\d{2}$/.test(String(row.activity_date))&&row.activity_date>=campaignStartDate&&row.activity_date<=today)
         .sort((a,b)=>String(a.activity_date).localeCompare(String(b.activity_date)));
@@ -645,7 +649,9 @@
     try{
       const data=await window.zeldaActivityRequest("zeldaPlayerSteps",{},playerToken);
       const today=zeldaLocalDate();
-      const activityRows=data.days||[];
+      // Link only: yesterday's steps are deleted; today auto-fills to a
+      // best-player total and then flows through every normal rule.
+      const activityRows=window.linkDailyActivityRows?.(today)||data.days||[];
       latestZeldaActivityRows=activityRows;
       // The Activity poll is the authoritative input for both the daily goals
       // and the story ledger. Apply it only after this player's cloud snapshot
