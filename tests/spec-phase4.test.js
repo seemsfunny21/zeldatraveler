@@ -76,7 +76,7 @@ test('legacy local progress is captured once for account migration, never as gue
   assert.match(state, /function storeZeldaGuestProgress\(\) \{[\s\S]*?captureZeldaGameState\(true\)/);
   assert.match(state, /localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)return false/);
   assert.doesNotMatch(state, /function restoreZeldaGuestProgress|initializeZeldaGuestCloudState|zeldaGuestSaveGameState/);
-  assert.match(state, /if\(preserveGuestProgress&&guest&&!localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)/);
+  assert.match(state, /if\(preserveGuestProgress&&guest&&guest\.stateOwnerPlayerId===activePlayerId&&!localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)/);
   assert.match(state, /localStorage\.removeItem\(ZELDA_GUEST_STATE_KEY\)/);
 });
 
@@ -155,7 +155,7 @@ test('playthrough: no game progress is saved or restored without player login', 
   const account = read('js/account/account-sync.js');
   assert.match(account, /showZeldaAuthGate\("Έλεγχος λογαριασμού Zelda/);
   assert.match(account, /showZeldaAuthGate\("Για να παίξεις/);
-  assert.match(source, /if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
+  assert.match(source, /localStorage\.getItem\("zeldaTravelerStateOwnerIdV1"\)!==activePlayerId\)return false/);
   assert.match(source, /if\(applyingZeldaCloudState\|\|!isZeldaLoggedIn\(\)\)return/);
   assert.doesNotMatch(source, /zeldaGuestSaveGameState|initializeZeldaGuestCloudState/);
 });

@@ -20,7 +20,7 @@ test('signed-out player is routed to Settings only after the intro finishes', ()
 
 test('authenticated player lands in Chronicle after cloud state is loaded', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
-  assert.match(account, /await initializeZeldaCloudState\(true\);\s*window\.hideZeldaAuthGate\?\.\(\);\s*\/\/ Authenticated players start directly in the Chronicle after the intro\.\s*document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
+  assert.match(account, /await initializeZeldaCloudState\(false\);\s*window\.hideZeldaAuthGate\?\.\(\);\s*\/\/ Authenticated players start directly in the Chronicle after the intro\.\s*document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
 });
 
 test('cloud restore failure after valid player authentication does not show the signed-out account form', () => {
@@ -29,7 +29,7 @@ test('cloud restore failure after valid player authentication does not show the 
   const gate = account.slice(account.indexOf('function presentZeldaAuthGate'), account.indexOf('function showZeldaAuthGate'));
   assert.match(gate, /if\(zeldaPlayerValidatedThisLoad\)\{[\s\S]*?form\.hidden=true[\s\S]*?active\.hidden=false/);
   const startup = account.slice(account.indexOf('async function initializeZeldaPlayer'), account.indexOf('updateZeldaCredentialField();'));
-  assert.match(startup, /validatedPlayer=data\.player;\s*zeldaPlayerValidatedThisLoad=true;\s*renderZeldaAccount/);
+  assert.match(startup, /validatedPlayer=data\.player;\s*zeldaPlayerValidatedThisLoad=true;\s*window\.clearZeldaLocalStateForAccountSwitch\?\.\(validatedPlayer\?\.id\);\s*renderZeldaAccount/);
   assert.match(startup, /Ο λογαριασμός επιβεβαιώθηκε, αλλά δεν ολοκληρώθηκε η φόρτωση της προόδου cloud/);
   const submit = account.slice(account.indexOf('async function zeldaAccountSubmit'), account.indexOf('window.zeldaAccountSubmit'));
   assert.match(submit, /zeldaPlayerValidatedThisLoad=true;[\s\S]*?renderZeldaAccount\(data\.player\)/);
@@ -76,7 +76,7 @@ test('login and remember-device dialogs provide every required account-dialog co
 test('manual login preserves the authenticated session on cloud outage and returns to Chronicle after success', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const submit = account.slice(account.indexOf('async function zeldaAccountSubmit'), account.indexOf('window.zeldaAccountSubmit'));
-  assert.match(submit, /renderZeldaAccount\(data\.player\);[\s\S]*?try\{\s*await initializeZeldaCloudState\(true\);/);
+  assert.match(submit, /renderZeldaAccount\(data\.player\);[\s\S]*?try\{\s*await initializeZeldaCloudState\(action==="registerZeldaPlayer"\);/);
   assert.match(submit, /Ο λογαριασμός συνδέθηκε, αλλά δεν φορτώθηκε ακόμη η πρόοδος cloud/);
   assert.match(submit, /document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
   assert.doesNotMatch(submit, /catch\(cloudError\)\{[^}]*renderZeldaAccount\(null\)/);

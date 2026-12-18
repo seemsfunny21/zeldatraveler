@@ -502,7 +502,7 @@
       // Keep the account active and the token intact; never turn a cloud-load
       // failure into a false signed-out state.
       try{
-        await initializeZeldaCloudState(true);
+        await initializeZeldaCloudState(action==="registerZeldaPlayer");
         zeldaCloudStateReady=true;
       }catch(cloudError){
         zeldaCloudStateReady=false;
@@ -554,11 +554,11 @@
       const data=await window.zeldaActivityRequest("zeldaPlayerMe",{},token);
       validatedPlayer=data.player;
       zeldaPlayerValidatedThisLoad=true;
-      renderZeldaAccount(validatedPlayer);
       window.clearZeldaLocalStateForAccountSwitch?.(validatedPlayer?.id);
+      renderZeldaAccount(validatedPlayer);
       // Retry the one-time legacy migration after a reload if the first
       // account initialization was interrupted before the cloud save finished.
-      await initializeZeldaCloudState(true);
+      await initializeZeldaCloudState(false);
       window.hideZeldaAuthGate?.();
       // Authenticated players start directly in the Chronicle after the intro.
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
