@@ -134,6 +134,90 @@
     const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
     return Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
   }
+  function earnedTodayStorySteps(){
+    const today=zeldaLocalDate();
+    const row=(latestZeldaActivityRows||[]).find(item=>String(item?.activity_date)===today);
+    const total=Math.max(Math.floor(Number(latestZeldaTodaySteps)||0),Math.floor(Number(row?.steps)||0));
+    return Math.max(0,total-Math.floor(Number(zeldaResetBaselineByDate?.[today])||0));
+  }
+  function getCoveredStoryDayDecision(state){
+    const earnedToday=Math.max(0,Math.floor(Number(state?.earnedToday)||0));
+    const dailyGoal=Math.max(0,Math.floor(Number(state?.dailyGoal)||0));
+    const extraToday=Math.max(0,Math.floor(Number(state?.extraToday)||0));
+    const covered=!state?.alreadyAdvancedToday&&!state?.bossBlocked&&!state?.chapterEnd&&
+      dailyGoal>0&&earnedToday>=dailyGoal&&(!state?.recovery||extraToday>=100);
+    return {covered,waiveDeath:covered&&!!state?.deathLostDay,clearRecovery:covered&&!!state?.recovery,creditScene:covered};
+  }
+  function coveredStoryDayDecision(scene,options={}){
+    const encounterIds=Array.isArray(scene?.boss_ids)&&scene.boss_ids.length?scene.boss_ids:(scene?.boss_id?[scene.boss_id]:[]);
+    const bossBlocked=options.bossBlocked!==undefined?!!options.bossBlocked:
+      !!scene?.boss_encounter&&!(encounterIds.length&&encounterIds.every(id=>(battleState.defeatedBosses||[]).includes(id)));
+    return getCoveredStoryDayDecision({
+      earnedToday:earnedTodayStorySteps(),
+      dailyGoal:typeof getDailyStepGoal==="function"?getDailyStepGoal():0,
+      extraToday:availableStoryExtraSteps(),
+      recovery:!!worldTravelState?.recovery,
+      deathLostDay:isDeathLostDay(zeldaLocalDate()),
+      alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()],
+      bossBlocked,
+      chapterEnd:options.chapterEnd!==undefined?!!options.chapterEnd:!!scene?.chapter_end||!!scene?.final_scene
+    });
+  }
+  // User state 2026-12-18: 20,615 steps, goal 12,000, extra 8,615, section
+  // 1.2 after death/recovery. Pressing Ναι on either answer must move to
+  // the next section: the daily goal covers the section, today's extra
+  // steps cover the 100-step return, and alreadyAdvancedToday prevents
+  // the same steps from advancing a second section.
+  function applyCoveredStoryDay(scene,options={}){
+    const decision=coveredStoryDayDecision(scene,options);
+    if(!decision.covered)return false;
+    let changed=false;
+    if(decision.clearRecovery&&worldTravelState?.recovery){
+      const destination=worldTravelState.recovery.destination;
+      worldTravelState.recovery=null;
+      worldTravelState.isFreeRoam=true;
+      worldTravelState.location=destination;
+      currentAdventureLocation=destination;
+      localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
+      localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
+      changed=true;
+    }
+    if(decision.waiveDeath){
+      delete zeldaDeathLostDays[zeldaLocalDate()];
+      localStorage.setItem(zeldaAppliedKey("deathLostDays"),JSON.stringify(zeldaDeathLostDays));
+      changed=true;
+    }
+    const target=getSceneStepTarget(scene);
+    if(decision.creditScene&&target>0&&storySceneSteps<target){
+      storySceneSteps=target;
+      localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
+      changed=true;
+    }
+    if(changed)queueGameStateSave();
+    return true;
+  }
+  function tryCompleteCoveredSideQuest(){
+    if(!activeSideQuestId||!activeSideQuestType||typeof window.ZeldaTraveler?.completeSideQuest!=="function")return false;
+    const item=typeof findSideQuest==="function"?findSideQuest(activeSideQuestType,activeSideQuestId):null;
+    if(!item)return false;
+    const key=sideQuestProgressKey(activeSideQuestType,activeSideQuestId);
+    const plan=getSideQuestTravelPlan(item);
+    const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
+    const travelRequired=Math.max(0,Number(travel.required??plan.required)||0);
+    const target=getSideQuestTarget(item,travelRequired);
+    const requiredExtra=travelRequired+target;
+    if(earnedTodayStorySteps()>=(typeof getDailyStepGoal==="function"?getDailyStepGoal():0)&&availableStoryExtraSteps()>=requiredExtra){
+      travel.progress=Math.max(Number(travel.progress)||0,travelRequired);
+      sideQuestTravelProgressById[key]=travel;
+      sideQuestProgressById[key]=Math.max(Number(sideQuestProgressById[key])||0,target);
+      localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
+      localStorage.setItem("zeldaTravelerSideQuestProgress",JSON.stringify(sideQuestProgressById));
+    }
+    if((Number(sideQuestProgressById[key])||0)>=target&&Number(travel.progress||0)>=travelRequired){
+      return window.ZeldaTraveler.completeSideQuest();
+    }
+    return false;
+  }
   function renderStoryChoices(scene,canChoose=true,blockedReason="",allowPreselect=false){
     const panel=document.getElementById("storyChoicesPanel");
     const navigation=document.getElementById("storyChoicesOpenMissions");
@@ -172,7 +256,7 @@
       const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
       const availableExtra=availableStoryExtraSteps();
       const missingExtra=Math.max(0,requiredExtra-availableExtra);
-      const tradeoff=isDefault?"ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ":choice.requires_side_quest===true?"ΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ "+requiredExtra.toLocaleString("el-GR")+" ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ "+availableExtra.toLocaleString("el-GR")+" · ΛΕΙΠΟΥΝ "+missingExtra.toLocaleString("el-GR")+" · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ"+rewardText:"ΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ";
+      const tradeoff=isDefault?"ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ":choice.requires_side_quest===true?"ΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ "+requiredExtra.toLocaleString("el-GR")+" ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ "+availableExtra.toLocaleString("el-GR")+(missingExtra?" · ΛΕΙΠΟΥΝ "+missingExtra.toLocaleString("el-GR"):" · ΚΟΣΤΟΣ ΚΑΛΥΠΤΕΤΑΙ · ΜΕ ΤΟ ΝΑΙ ΣΥΝΕΧΙΖΕΙΣ ΣΤΗΝ ΕΠΟΜΕΝΗ ΕΝΟΤΗΤΑ")+" · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ"+rewardText:"ΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ";
       const label=choice.text+(unavailable?" (λείπουν προαπαιτούμενα — δες τις Αποστολές)":"");
       const blockedChoice=false; // Either answer can always be chosen; story gates still control when it advances.
       return '<button type="button" aria-pressed="'+(active?'true':'false')+'" class="story-choice-btn story-choice-option'+(isDefault?' is-default':'')+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+(unavailable?'disabled':'')+'><span class="story-choice-mark">'+(isDefault?'◆':'◇')+'</span><span>'+escapeHtml(label)+'<small class="story-choice-tradeoff">'+escapeHtml(tradeoff)+'</small></span></button>';
@@ -212,9 +296,14 @@
       storyChoiceSelections[sceneId]=choiceId+":pending:"+(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10));
       localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
       queueGameStateSave();
-      const storyBlocked=!!worldTravelState?.recovery||isDeathLostDay(zeldaLocalDate())||!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
+      const coveredDay=applyCoveredStoryDay(liveScene);
+      const storyBlocked=!coveredDay&&(!!worldTravelState?.recovery||isDeathLostDay(zeldaLocalDate())||!!zeldaStoryAdvancedByDate[zeldaLocalDate()]);
       if(storyBlocked){renderStoryScene();renderMissions();return;}
-      if(!window.ZeldaTraveler.startSideQuest("mission",sideQuestId)){
+      if(window.ZeldaTraveler.startSideQuest("mission",sideQuestId)){
+        applyPendingZeldaActivitySteps();
+        if(tryCompleteCoveredSideQuest())return;
+        renderStoryScene();renderMissions();
+      }else{
         // Keep the accepted answer pending; it starts when the blocking
         // side quest/story gate clears instead of silently disappearing.
         localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
@@ -229,9 +318,7 @@
     localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
     localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     queueGameStateSave();
-    if(worldTravelState?.recovery&&typeof window.ZeldaWorldTravel?.availableExtraToday==="function"&&window.ZeldaWorldTravel.availableExtraToday()>=100){
-      window.ZeldaWorldTravel.startRouteTo?.(worldTravelState.recovery.destination);
-    }
+    applyCoveredStoryDay(liveScene);
     const current=STORY_SCENES.filter(item=>Number(item.chapter)===activeChapter)[storySceneIndex];
     if(current?.id===sceneId){
       const advanced=advanceStoryScene(false);
@@ -257,7 +344,8 @@
         const requiredExtra=mission?(typeof getSideQuestTarget==="function"?((typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0)+getSideQuestTarget(mission,(typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0))):Math.min(2000,Number(mission.step_target)||2000)):0;
         const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
         const availableExtra=availableStoryExtraSteps();
-        confirmationText.textContent=selectedOption.text+(requiredExtra?"\nΘέλει "+requiredExtra.toLocaleString("el-GR")+" επιπλέον βήματα. Έχεις "+availableExtra.toLocaleString("el-GR")+", λείπουν "+Math.max(0,requiredExtra-availableExtra).toLocaleString("el-GR")+". Αν λείπουν, η αποστολή ξεκινά και τα βήματα μαζεύονται χωρίς να χάνεται ημέρα.":"\nΧωρίς επιπλέον βήματα.");
+        const coveredDay=coveredStoryDayDecision(selectedScene).covered;
+        confirmationText.textContent=selectedOption.text+(requiredExtra?(availableExtra>=requiredExtra?"\nΘέλει "+requiredExtra.toLocaleString("el-GR")+" επιπλέον βήματα. Έχεις "+availableExtra.toLocaleString("el-GR")+". Κόστος καλύπτεται από τα σημερινά έξτρα βήματα· με το Ναι ολοκληρώνεται η παράκαμψη και συνεχίζεις στην επόμενη ενότητα.":"\nΘέλει "+requiredExtra.toLocaleString("el-GR")+" επιπλέον βήματα. Έχεις "+availableExtra.toLocaleString("el-GR")+", λείπουν "+Math.max(0,requiredExtra-availableExtra).toLocaleString("el-GR")+". Αν λείπουν, η αποστολή ξεκινά και τα βήματα μαζεύονται χωρίς να χάνεται ημέρα."):(coveredDay?"\nΧωρίς επιπλέον βήματα. Στόχος ημέρας και επιστροφή καλύπτονται· με το Ναι συνεχίζεις στην επόμενη ενότητα.":"\nΧωρίς επιπλέον βήματα."));
       }
       if(storyChoiceDialog){
         storyChoiceDialog.hidden=false;
@@ -332,9 +420,10 @@
     const defeatedBossIds=battleState.defeatedBosses||[];
     const encounterBoss=encounterIds.map(id=>(BATTLE_DATA.bosses||[]).find(b=>b.id===id)).find(b=>b&&!defeatedBossIds.includes(b.id))||null;
     const bossWon=encounterIds.length>0&&encounterIds.every(id=>defeatedBossIds.includes(id));
+    const isChapterEndScene=!!scene.chapter_end||!!scene.final_scene||storySceneIndex>=chapterScenes.length-1;
+    applyCoveredStoryDay(scene,{bossBlocked:!!scene.boss_encounter&&!bossWon,chapterEnd:isChapterEndScene});
     const target=getSceneStepTarget(scene);
     const stageInfo=getSceneStepStage(scene,storySceneSteps);
-    const isChapterEndScene=!!scene.chapter_end||!!scene.final_scene||storySceneIndex>=chapterScenes.length-1;
     const stepsReady=target===0||storySceneSteps>=target;
     const choiceRequired=Array.isArray(scene.choices)&&scene.choices.length>0;
     const choiceValue=String(storyChoiceSelections[scene.id]||"");
@@ -394,9 +483,12 @@
     const allowChoicePreselect=!canChoose&&((scene.boss_encounter?bossWon:stepsReady)||todayGoalMet)&&(advancedToday||deathLostToday||recoveryBlocks);
     if(canChoose&&!activatingStoryChoice){
       const pendingChoice=(scene.choices||[]).find(choice=>String(choice.id)===choiceId&&choice.requires_side_quest===true);
-      if(choiceValue.includes(":pending")&&pendingChoice&&!activeSideQuestId&&typeof window.ZeldaTraveler?.startSideQuest==="function"){
+      if(choiceValue.includes(":pending")&&pendingChoice&&typeof window.ZeldaTraveler?.startSideQuest==="function"){
         activatingStoryChoice=true;
-        try{window.ZeldaTraveler.startSideQuest("mission",String(pendingChoice.side_quest_id||""));}finally{activatingStoryChoice=false;}
+        try{
+          const started=activeSideQuestId===String(pendingChoice.side_quest_id||"")||window.ZeldaTraveler.startSideQuest("mission",String(pendingChoice.side_quest_id||""));
+          if(started){applyPendingZeldaActivitySteps();if(tryCompleteCoveredSideQuest())return;}
+        }finally{activatingStoryChoice=false;}
       }else if(choiceMade&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)){
         activatingStoryChoice=true;
         try{if(advanceStoryScene(false))return;}finally{activatingStoryChoice=false;}
@@ -453,13 +545,8 @@
   }
 
   function advanceStoryScene(processPending=true,options={}){
-    if(worldTravelState?.recovery){
-      const status=document.getElementById("mapPositionStatus");
-      if(status)status.textContent="Ο Link πρέπει πρώτα να επιστρέψει από το σπίτι του στην προηγούμενη περιοχή. Απαιτούνται 100 βήματα διαδρομής.";
-      document.querySelector('.nav-btn[data-tab="map"]')?.click();
-      return false;
-    }
     const quest=QUESTS[activeQuestIndex];
+    if(!quest)return false;
     const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     const current=scenes[storySceneIndex];
     if(!current) return false;
@@ -473,6 +560,13 @@
     const encounterIds=Array.isArray(current.boss_ids)&&current.boss_ids.length?current.boss_ids:(current.boss_id?[current.boss_id]:[]);
     const defeatedBosses=battleState.defeatedBosses||[];
     const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
+    if(!options.skipDailyMark)applyCoveredStoryDay(current,{bossBlocked:!!current.boss_encounter&&!bossDefeated,chapterEnd:isLastScene});
+    if(worldTravelState?.recovery){
+      const status=document.getElementById("mapPositionStatus");
+      if(status)status.textContent="Ο Link πρέπει πρώτα να επιστρέψει από το σπίτι του στην προηγούμενη περιοχή. Απαιτούνται 100 βήματα διαδρομής.";
+      document.querySelector('.nav-btn[data-tab="map"]')?.click();
+      return false;
+    }
     const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!options.skipDailyMark&&!!zeldaStoryAdvancedByDate[zeldaLocalDate()],deathLostDay:isDeathLostDay(zeldaLocalDate())});
     if(!decision.allowed)return false;
     if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
