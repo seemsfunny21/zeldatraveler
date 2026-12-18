@@ -40,9 +40,9 @@ test('usable items start dimmed and light up when selected',()=>{
 test('displayed win chance follows selected items immediately',()=>{
  const js=read('js/world/world-travel.js');
  for(const item of ['boomerang','bomb','arrow','bee','magic','goldenbee','fairy']){
-  assert.match(js,new RegExp('selectedBattleItems\\.has\\("'+item+'"\\)'),item);
+  assert.match(js,new RegExp('selected\\.has\\("'+item+'"\\)|selectedBattleItems\\.has\\("'+item+'"\\)'),item);
  }
- assert.match(js,/demoChance=selectedBattleItems\.has\("goldenbee"\)\?100:/);
+ assert.match(js,/return selected\.has\("goldenbee"\)\?100:/);
  assert.match(js,/setText\("travelEncounterChance",demoChance\+"%"\)/);
  // toggle re-renders, so the center probability updates on tap
  assert.match(js,/function toggleBattleItem\(action\)\{[\s\S]*?render\(\);\n \}/);

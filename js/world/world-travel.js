@@ -95,6 +95,27 @@
   }).reverse();
   summary.textContent="Σύνολο αναμετρήσεων: "+normalized.length;
   if(!normalized.length){list.innerHTML='<p class="battle-history-empty">Δεν έχουν καταγραφεί μάχες ακόμη. Οι επόμενες αναμετρήσεις θα εμφανιστούν εδώ.</p>';return;}
+  const resultLabel=result=>result==="win"?"ΝΙΚΗ":result==="retreat"?"ΥΠΟΧΩΡΗΣΗ":"ΗΤΤΑ";
+  const formatWhen=entry=>{
+   const recorded=entry.recordedAt?new Date(entry.recordedAt):null;
+   if(recorded&&Number.isFinite(recorded.getTime()))return recorded.toLocaleString("el-GR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+   return String(entry.date||"");
+  };
+  const detailLine=entry=>{
+   const parts=[];
+   if(entry.chance!==null&&entry.chance!==undefined&&Number.isFinite(Number(entry.chance)))parts.push("Πιθανότητα νίκης: <b>"+Math.round(Number(entry.chance))+"%</b>");
+   if(entry.damage!==null&&entry.damage!==undefined&&Number.isFinite(Number(entry.damage)))parts.push("Ζημιά: <b>"+Math.max(0,Math.floor(Number(entry.damage)))+"</b>");
+   if(entry.heartsBefore!==null&&entry.heartsBefore!==undefined&&entry.heartsAfter!==null&&entry.heartsAfter!==undefined&&Number.isFinite(Number(entry.heartsBefore))&&Number.isFinite(Number(entry.heartsAfter))){
+    parts.push("Καρδιές: <b>"+Math.floor(Number(entry.heartsBefore))+" → "+Math.floor(Number(entry.heartsAfter))+(entry.maxHearts!==null&&entry.maxHearts!==undefined&&Number.isFinite(Number(entry.maxHearts))?"/"+Math.floor(Number(entry.maxHearts)):"")+"</b>");
+   }
+   if(typeof entry.wentHome==="boolean")parts.push(entry.wentHome?"<b>Επέστρεψε σπίτι</b>":"Δεν επέστρεψε σπίτι");
+   return parts.length?parts.join(" · "):"Παλαιότερη εγγραφή χωρίς αναλυτικά στοιχεία";
+  };
+  const recent=normalized.slice(0,20).map(entry=>{
+   const sequence=entry.sequence!==null&&entry.sequence!==undefined&&Number.isFinite(Number(entry.sequence))?"#"+Math.floor(Number(entry.sequence))+" · ":"";
+   const route=entry.origin||entry.destination?'<small>'+escapeText(entry.origin||"")+(entry.destination&&entry.destination!==entry.origin?" → "+escapeText(entry.destination):"")+'</small>':"";
+   return '<article class="battle-history-entry battle-history-recent"><div class="battle-history-entry-head"><strong>'+escapeText(entry.name||entry.enemyId||"Άγνωστος εχθρός")+'</strong><span class="battle-history-result is-'+escapeText(entry.result||"loss")+'">'+resultLabel(entry.result)+'</span></div><p>'+escapeText(sequence+formatWhen(entry))+'</p><div class="battle-history-detail">'+detailLine(entry)+'</div>'+route+'</article>';
+  }).join("");
   const grouped=new Map();
   normalized.forEach(entry=>{
    const key=String(entry.enemyId||entry.name||"unknown");
@@ -102,11 +123,12 @@
    const stats=grouped.get(key);stats.battles++;
    if(entry.result==="win")stats.wins++;else if(entry.result==="retreat")stats.retreats++;else stats.losses++;
   });
-  list.innerHTML=Array.from(grouped.values()).map(enemy=>{
+  const totals=Array.from(grouped.values()).map(enemy=>{
    const source=(config?.enemies||[]).find(item=>String(item.id)===enemy.id)?.image||("images/enemies/"+enemy.id+".svg");
    const image="./"+String(source).replace(/^\.\//,"");
    return '<article class="battle-history-entry battle-history-enemy"><img class="battle-history-enemy-image" src="'+escapeText(image)+'" alt="'+escapeText(enemy.name)+'" loading="lazy" onerror="this.hidden=true"><div class="battle-history-enemy-info"><strong>'+escapeText(enemy.name)+'</strong><div class="battle-history-counts"><span>Μάχες: <b>'+enemy.battles+'</b></span><span class="is-win">Νίκες: <b>'+enemy.wins+'</b></span><span class="is-loss">Ήττες: <b>'+enemy.losses+'</b></span><span>Υποχωρήσεις: <b>'+enemy.retreats+'</b></span></div></div></article>';
   }).join("");
+  list.innerHTML='<h4 class="battle-history-heading">ΠΡΟΣΦΑΤΕΣ ΜΑΧΕΣ</h4>'+recent+'<h4 class="battle-history-heading">ΣΥΝΟΛΑ ΑΝΑ ΕΧΘΡΟ</h4>'+totals;
  }
  document.querySelector('[data-settings-open="battles"]')?.addEventListener("click",renderBattleHistory);
  function getEarned(row){
@@ -121,6 +143,29 @@
   let changed=false;
   [...selectedBattleItems].forEach(item=>{if(!valid[item]){selectedBattleItems.delete(item);changed=true;}});
   if(changed)pending.selectedItems=[...selectedBattleItems];
+ }
+ function calculateEncounterChance(pending,selectedItems){
+  if(!pending||!config)return 0;
+  const selected=selectedItems||selectedBattleItems;
+  let chance=Number(config.combat.base_win_percent)||65;
+  const effectiveHearts=selected.has("fairy")?Number(battleState.maxHearts||battleState.hearts||0):Number(battleState.hearts||0);
+  chance+=(effectiveHearts-pending.difficulty)*Number(config.combat.heart_advantage_points||5);
+  if(unlockedItemNames.has("Master Sword")||unlockedItemNames.has("Tempered Sword")||unlockedItemNames.has("Golden Sword")||unlockedItemNames.has("sword_upgrade"))chance+=Number(config.combat.sword_bonus)||10;
+  if(unlockedItemNames.has("Fighter's Shield")||unlockedItemNames.has("Red Shield")||unlockedItemNames.has("Mirror Shield"))chance+=Number(config.combat.shield_bonus)||5;
+  if(unlockedItemNames.has("Bow"))chance+=Number(config.combat.bow_bonus)||5;
+  const charmTier=Math.max(0,Math.min(3,Number(bonusEquipmentState?.travelers_charm?.tier)||0));
+  if(charmTier>0&&Number(bonusEquipmentState?.travelers_charm?.durability||0)>0)chance+=charmTier*Number(config.combat.traveler_charm_bonus_per_tier||5);
+  if(selected.has("boomerang"))chance+=unlockedItemNames.has("Magical Boomerang")?15:10;
+  if(selected.has("bomb"))chance+=Number(config.combat.bomb_bonus)||20;
+  if(selected.has("arrow"))chance+=Number(config.combat.arrow_bonus)||15;
+  if(selected.has("bee"))chance+=Number(config.combat.bee_bonus)||20;
+  if(selected.has("magic"))chance+=Number(config.combat.magic_bonus)||25;
+  chance-=Number(window.ZeldaGameModes?.getProfile?.().battleWinPenalty||0);
+  return selected.has("goldenbee")?100:Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(chance)));
+ }
+ function ensureBattleId(pending){
+  if(pending&&!pending.battleId)pending.battleId=window.ZeldaBattleHistory.createBattleId("battle");
+  return pending?.battleId||"";
  }
  function render(){
   if(!panel||!config)return;
@@ -185,21 +230,8 @@
     el.travelEncounterTitle.textContent="ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
     if(el.travelEncounterImage){const enemyImage=(config?.enemies||[]).find(enemy=>enemy.id===pending.id)?.image||("images/enemies/"+pending.id+".svg");el.travelEncounterImage.hidden=false;el.travelEncounterImage.alt=pending.name;el.travelEncounterImage.onerror=()=>{el.travelEncounterImage.hidden=true;};el.travelEncounterImage.src="./"+enemyImage.replace(/^\.\//,"");}
     const setText=(id,value)=>{const n=document.getElementById(id);if(n)n.textContent=value;};
-    let demoChance=Number(config.combat.base_win_percent)||65;
-    const effectiveHearts=selectedBattleItems.has("fairy")?Number(battleState.maxHearts||battleState.hearts||0):Number(battleState.hearts||0);
-    demoChance+=(effectiveHearts-pending.difficulty)*Number(config.combat.heart_advantage_points||5);
-    if(unlockedItemNames.has("Master Sword")||unlockedItemNames.has("Tempered Sword")||unlockedItemNames.has("Golden Sword")||unlockedItemNames.has("sword_upgrade"))demoChance+=Number(config.combat.sword_bonus)||10;
-    if(unlockedItemNames.has("Fighter's Shield")||unlockedItemNames.has("Red Shield")||unlockedItemNames.has("Mirror Shield"))demoChance+=Number(config.combat.shield_bonus)||5;
-    if(unlockedItemNames.has("Bow"))demoChance+=Number(config.combat.bow_bonus)||5;
-    const charmTier=Math.max(0,Math.min(3,Number(bonusEquipmentState?.travelers_charm?.tier)||0));
-    if(charmTier>0&&Number(bonusEquipmentState?.travelers_charm?.durability||0)>0)demoChance+=charmTier*Number(config.combat.traveler_charm_bonus_per_tier||5);
-    if(selectedBattleItems.has("boomerang"))demoChance+=unlockedItemNames.has("Magical Boomerang")?15:10;
-    if(selectedBattleItems.has("bomb"))demoChance+=Number(config.combat.bomb_bonus)||20;
-    if(selectedBattleItems.has("arrow"))demoChance+=Number(config.combat.arrow_bonus)||15;
-    if(selectedBattleItems.has("bee"))demoChance+=Number(config.combat.bee_bonus)||20;
-    if(selectedBattleItems.has("magic"))demoChance+=Number(config.combat.magic_bonus)||25;
-    demoChance-=Number(window.ZeldaGameModes?.getProfile?.().battleWinPenalty||0);
-    demoChance=selectedBattleItems.has("goldenbee")?100:Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(demoChance)));
+    ensureBattleId(pending);
+    const demoChance=calculateEncounterChance(pending,selectedBattleItems);
     const heartsEl=document.getElementById("travelEncounterHearts");
     if(heartsEl){const cur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const max=Math.max(cur,Math.min(20,Number(battleState.maxHearts)||cur));heartsEl.innerHTML='<span class="heart-full">♥</span>'.repeat(cur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,max-cur));}
     setText("travelEncounterName",pending.name);
@@ -277,7 +309,7 @@
    const candidates=config.enemies.filter(enemy=>enemy.world===(dark?"dark":"light"));
    const enemy=candidates[Math.floor(Math.random()*candidates.length)];
    if(enemy){
-    worldTravelState.pendingEncounter={id:enemy.id,name:enemy.name,difficulty:enemy.difficulty,world:enemy.world,origin:route.from,destination:route.to};
+    worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),id:enemy.id,name:enemy.name,difficulty:enemy.difficulty,damage:Math.max(1,Number(enemy.damage)||1),world:enemy.world,origin:route.from,destination:route.to};
     if(el.travelEncounterResult)el.travelEncounterResult.textContent="";
    }
   }
@@ -335,7 +367,15 @@
  }
  async function resolveEncounter(action){
   const enemy=worldTravelState.pendingEncounter;
-  if(!enemy||!config||encounterBusy)return;
+  if(!enemy||!config||encounterBusy||enemy.resolved)return;
+  ensureBattleId(enemy);
+  if(window.ZeldaBattleHistory.hasResolvedBattle(worldTravelState.encounterHistory,enemy.battleId)){
+   // This exact battle was already resolved and recorded: never apply
+   // damage, consume items or write a second history entry for it.
+   enemy.resolved=true;
+   render();
+   return;
+  }
   const consumable={bomb:"βόμβα",arrow:"βέλος",bee:"μέλισσα",goldenbee:"Golden Bee",magic:"μαγικό όπλο",fairy:"Fairy"};
   const usedItems=action==="fight"?[...selectedBattleItems]:(consumable[action]||action==="boomerang"?[action]:[]);
   const toConsume=usedItems.filter(item=>consumable[item]);
@@ -374,75 +414,64 @@
   return true;
  }
  function resolveEncounterInner(action,enemy){
+  worldTravelState.encounterHistory=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
+  ensureBattleId(enemy);
+  if(enemy.resolved||window.ZeldaBattleHistory.hasResolvedBattle(worldTravelState.encounterHistory,enemy.battleId)){
+   enemy.resolved=true;
+   return true;
+  }
+  const heartsBefore=Math.max(0,Math.floor(Number(battleState.hearts)||0));
+  const maxHearts=Math.max(heartsBefore,Math.floor(Number(battleState.maxHearts)||heartsBefore));
   if(action==="retreat"){
    const origin=enemy.origin;
+   const chance=calculateEncounterChance(enemy,selectedBattleItems);
    worldTravelState.isFreeRoam=true;
    worldTravelState.location=origin;
    currentAdventureLocation=origin;
    enemy.resolved=true;
    if(el.travelEncounterResult)el.travelEncounterResult.dataset.result="retreat";enemy.result="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
    if(el.travelEncounterResult)el.travelEncounterResult.textContent=enemy.result;
-   worldTravelState.encounterHistory=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
-   worldTravelState.encounterHistory.push({date:today(),enemyId:enemy.id,name:enemy.name,action:"retreat",result:"retreat",origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[]});
+   window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action:"retreat",result:"retreat",chance,damage:0,heartsBefore,heartsAfter:heartsBefore,maxHearts,wentHome:false,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[],resultText:enemy.result});
    const saved=persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return saved;
   }
   const usedItems=Array.isArray(enemy.usedItems)?enemy.usedItems:[];
   // Validate every selected resource before consuming any of them. A restored
   // encounter can contain stale selections after cloud/account reconciliation.
   if(!encounterItemsAvailable(usedItems))return false;
+  const chance=calculateEncounterChance(enemy,new Set(usedItems));
+  const goldenBeeUsed=usedItems.includes("goldenbee");
   if(usedItems.includes("fairy")){
    battleState.fairies=Math.max(0,Number(battleState.fairies)-1);
    battleState.hearts=Number(battleState.maxHearts||battleState.hearts);
   }
-  let chance=Number(config.combat.base_win_percent)||65;
-  const goldenBeeUsed=usedItems.includes("goldenbee");
-  chance+=(Number(battleState.hearts||0)-enemy.difficulty)*Number(config.combat.heart_advantage_points||5);
-  if(unlockedItemNames.has("Master Sword")||unlockedItemNames.has("Tempered Sword")||unlockedItemNames.has("Golden Sword")||unlockedItemNames.has("sword_upgrade"))chance+=Number(config.combat.sword_bonus)||10;
-  if(unlockedItemNames.has("Fighter's Shield")||unlockedItemNames.has("Red Shield")||unlockedItemNames.has("Mirror Shield"))chance+=Number(config.combat.shield_bonus)||5;
-  if(unlockedItemNames.has("Bow"))chance+=Number(config.combat.bow_bonus)||5;
-  const charmTier=Math.max(0,Math.min(3,Number(bonusEquipmentState?.travelers_charm?.tier)||0));
-  const charmDurability=Math.max(0,Number(bonusEquipmentState?.travelers_charm?.durability)||0);
-  if(charmTier>0&&charmDurability>0)chance+=charmTier*Number(config.combat.traveler_charm_bonus_per_tier||5);
-  if(usedItems.includes("boomerang"))chance+=unlockedItemNames.has("Magical Boomerang")?15:10;
-  if(usedItems.includes("bomb")){
-   battleState.bombs=Math.max(0,battleState.bombs-1);
-   chance+=Number(config.combat.bomb_bonus)||20;
-  }
-  if(usedItems.includes("arrow")){
-   battleState.arrows=Math.max(0,battleState.arrows-1);
-   chance+=Number(config.combat.arrow_bonus)||15;
-  }
-  if(usedItems.includes("bee")){
-   battleState.bees=Math.max(0,battleState.bees-1);
-   chance+=Number(config.combat.bee_bonus)||20;
-  }
+  if(usedItems.includes("bomb"))battleState.bombs=Math.max(0,battleState.bombs-1);
+  if(usedItems.includes("arrow"))battleState.arrows=Math.max(0,battleState.arrows-1);
+  if(usedItems.includes("bee"))battleState.bees=Math.max(0,battleState.bees-1);
   if(usedItems.includes("goldenbee")){
    battleState.goldenBees=0;
    unlockedItemNames.delete("Golden Bee");
    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
-   chance=100;
   }
   if(usedItems.includes("magic")){
    const cost=magicCost();
    battleState.magicPower=Math.max(0,Number(battleState.magicPower||0)-cost);
-   chance+=Number(config.combat.magic_bonus)||25;
   }
-  chance-=Number(window.ZeldaGameModes?.getProfile?.().battleWinPenalty||0);
-  chance=Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(chance)));
   const won=goldenBeeUsed||Math.random()*100<chance;
   const message=el.travelEncounterResult;
+  let damage=0,wentHome=false;
   if(won){
    const rewards=config.reward_rupees||[1,5,20];
    const reward=Number(rewards[Math.floor(Math.random()*rewards.length)])||1;
    battleState.rupees=Math.max(0,Number(battleState.rupees)||0)+reward;
    if(message){message.dataset.result="win";message.textContent="Νίκη! Ο Link νίκησε τον "+enemy.name+" και βρήκε "+reward+" Rupees.";}
   }else{
-   const damage=Math.max(1,Number(enemy.damage)||1);
-   battleState.hearts=Math.max(0,Number(battleState.hearts||0)-damage);
-   if(battleState.hearts<=0){
+   damage=Math.max(1,Number(enemy.damage)||1);
+   const outcome=window.ZeldaBattleHistory.applyBattleDamage(battleState.hearts,damage);
+   battleState.hearts=outcome.heartsAfter;
+   wentHome=outcome.wentHome;
+   if(wentHome){
     const destination=enemy.destination;
     worldTravelState.route=null;
-    battleState.hearts=1;
     worldTravelState.isFreeRoam=true;
     worldTravelState.location="Link's House";
     currentAdventureLocation="Link's House";
@@ -452,7 +481,8 @@
     if(message){message.dataset.result="loss";message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";}
    }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+damage+" καρδιά"+(damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
   }
-  worldTravelState.encounterHistory.push({date:today(),enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...usedItems],resultText:message?.textContent||""});
+  const heartsAfter=Math.max(0,Math.floor(Number(battleState.hearts)||0));
+  window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",chance,damage,heartsBefore,heartsAfter,maxHearts,wentHome,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...usedItems],resultText:message?.textContent||""});
   enemy.resolved=true;enemy.selectedItems=[];selectedBattleItems.clear();Object.values(battleItemButtons).forEach(id=>{if(el[id]){el[id].classList.remove("is-selected");el[id].setAttribute("aria-pressed","false");}});
   enemy.result=message?.textContent||"";
   const saved=persist();
@@ -523,7 +553,7 @@
   const enemy=candidates[Math.floor(Math.random()*candidates.length)];
   if(!enemy)return false;
   const profile=window.ZeldaGameModes?.getProfile?.()||{};
-  worldTravelState.pendingEncounter={id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location};
+  worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location};
   persist();render();
   document.querySelector('.nav-btn[data-tab="map"]')?.click();
   return true;
