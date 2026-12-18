@@ -3,7 +3,7 @@ const root=path.join(__dirname,'..');const read=p=>fs.readFileSync(path.join(roo
 const book=read('story/a_link_to_the_past.txt');
 function section(id){const parts=book.split(/^Ενότητα (\d+\.\d+):.*$/m);for(let i=1;i<parts.length;i+=2){if(parts[i]===id)return parts[i+1];}return '';}
 test('story batch2: one consistent name glossary across all 71 sections',()=>{
-  for(const minority of ['Ζέλντα','Άγκαχνιμ','ΑΓΚΑΧΝΙΜ','Χαϊρούλ','ΧΑΪΡΟΥΛ','Γκάνον','ΓΚΑΝΟΝ','Σαχασράλα','Χέλμασαουρ','Άργκους','Μόθουλα']){
+  for(const minority of ['Ζέλντα','Άγκαχνιμ','ΑΓΚΑΧΝΙΜ','Χαϊρούλ','ΧΑΪΡΟΥΛ','Γκάνον','ΓΚΑΝΟΝ','Σαχασράλα','Χάιρουλ','Χέλμασαουρ','Άργκους','Μόθουλα']){
     assert.ok(!book.includes(minority),'minority spelling remains: '+minority);
   }
   assert.equal((book.match(/^Ενότητα \d+\.\d+:/gm)||[]).length,71);
