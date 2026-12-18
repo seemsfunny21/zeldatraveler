@@ -593,8 +593,166 @@
     applyPendingZeldaActivitySteps();
     return true;
   }
+
+  // STEP-FORMULA-HELPER-START
+  // Pure step estimate. Side quests and daily bonuses share the same
+  // extra-step pool, so optional work is charged only for the part that
+  // the simulated daily extra steps cannot cover (never double-counted).
+  function stepFormulaAdaptiveGoal(history, fallbackGoal) {
+    const values=(Array.isArray(history)?history:[]).map(v=>Math.max(0,Number(v)||0)).filter(v=>v>0).slice(-7);
+    if(!values.length)return Math.max(1000,Math.min(12000,Math.round(Number(fallbackGoal)||5000)));
+    const average=values.reduce((a,b)=>a+b,0)/values.length;
+    let raw;
+    if(average<=2000)raw=Math.max(1000,average*0.9);
+    else if(average<=5000)raw=1800+(average-2000)*(3200/3000);
+    else raw=Math.min(12000,5000+(average-5000)*0.6);
+    return Math.max(1000,Math.min(12000,Math.round(raw/50)*50));
+  }
+  function calculateStepFormula(input) {
+    const data=input||{};
+    const already=Math.max(0,Math.floor(Number(data.alreadySteps)||0));
+    const todaySteps=Math.max(0,Math.floor(Number(data.todaySteps)||0));
+    const currentGoal=Math.max(1000,Math.min(12000,Math.round(Number(data.currentGoal)||5000)));
+    const history=(Array.isArray(data.history)?data.history:[]).map(v=>Math.max(0,Math.floor(Number(v)||0))).filter(v=>v>0).slice(-7);
+    const average7=Math.max(0,Math.round(Number(data.average7)||(history.length?history.reduce((a,b)=>a+b,0)/history.length:currentGoal)));
+    const sections=Math.max(0,Math.floor(Number(data.remainingSections)||0));
+    const simulate=mode=>{
+      if(!sections)return {remaining:0,total:already,days:0,extraPool:0};
+      let left=sections,days=0,remaining=0,extraPool=0;
+      let sceneRemaining=Math.max(0,Math.floor(Number(data.currentSectionRemaining)||0))||null;
+      const rolling=history.length?[...history]:[average7||currentGoal];
+      let first=true;
+      while(left>0&&days<1000){
+        const goal=first?currentGoal:stepFormulaAdaptiveGoal(rolling,currentGoal);
+        const target=sceneRemaining===null?goal:sceneRemaining;
+        const planned=mode==="minimum"?goal:mode==="full"?goal+2000:Math.max(1,average7||goal);
+        let effective=planned;
+        if(first&&!data.advancedToday){
+          remaining+=Math.max(0,planned-todaySteps);
+          effective=Math.max(planned,todaySteps);
+        }else remaining+=planned;
+        extraPool+=Math.min(2000,Math.max(0,effective-goal));
+        rolling.push(effective);while(rolling.length>7)rolling.shift();
+        days++;
+        if(effective>=target){left--;sceneRemaining=null;}
+        else sceneRemaining=target-effective;
+        first=false;
+      }
+      const optional=mode==="full"?Math.max(0,Number(data.optionalCost)||0):Math.max(0,Number(data.mandatoryCost)||0);
+      const recovery=Math.max(0,Number(data.recoveryUncovered)||0);
+      remaining+=Math.max(0,optional+recovery-extraPool);
+      remaining=Math.round(remaining/100)*100;
+      return {remaining,total:already+remaining,days,extraPool:Math.round(extraPool)};
+    };
+    return {already,average7,currentGoal,remainingSections:sections,
+      minimum:simulate("minimum"),normal:simulate("normal"),full:simulate("full")};
+  }
+  if(typeof module!=="undefined"&&module.exports)module.exports={calculateStepFormula,stepFormulaAdaptiveGoal};
+  // STEP-FORMULA-HELPER-END
+
+  function stepFormulaTaskCosts() {
+    const requiredEvents=new Set();
+    (QUESTS||[]).forEach(quest=>(quest.required_events||[]).forEach(eventId=>{
+      if(!completedStoryEvents.has(eventId))requiredEvents.add(eventId);
+    }));
+    // Canonical gates that are enforced outside required_events.
+    ["old_man_route_completed","zora_flippers_obtained","ether_medallion_obtained","quake_medallion_obtained"]
+      .forEach(eventId=>{if(!completedStoryEvents.has(eventId))requiredEvents.add(eventId);});
+    const tasks=new Map();
+    const addTask=(type,item,checklistId)=>{
+      if(!item||!item.id)return;
+      const key=checklistId||String(item.id);
+      const existing=tasks.get(key);
+      // A linked mission/checklist pair is one job, not two. Prefer the
+      // mission record because it carries the live progress/travel plan.
+      if(existing&&existing.type==="mission")return;
+      tasks.set(key,{type,item,checklistId:checklistId||""});
+    };
+    (QUESTS||[]).forEach(quest=>(quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>{
+      addTask("mission",item,(item.completes_checklist_ids||[])[0]||"");
+    }));
+    (QUEST_DATA.optional_checklist||[]).forEach(group=>(group.items||[]).forEach(item=>{
+      // Checklist rows with no reward/action are acquisition markers; they
+      // cannot be started as side quests, so they add no walking cost.
+      if(!item.reward&&!(item.completes_checklist_ids||[]).length&&!item.completes_event)return;
+      addTask("checklist",item,String(item.id));
+    }));
+    let mandatoryCost=0,optionalCost=0,mandatoryCount=0,optionalCount=0;
+    tasks.forEach(({type,item,checklistId})=>{
+      const done=(type==="mission"&&completedMissionSteps.has(String(item.id)))||
+        (checklistId&&completedOptionalSteps.has(checklistId))||
+        (type==="checklist"&&completedOptionalSteps.has(String(item.id)))||
+        ((item.requires_missing_items||[]).length>0&&(item.requires_missing_items||[]).some(required=>hasUnlockedItem(required)));
+      if(done)return;
+      const plan=typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(item):{required:0};
+      const travel=sideQuestTravelProgressById[sideQuestProgressKey(type,item.id)]||{};
+      const travelRequired=Math.max(0,Number(travel.required??plan.required)||0);
+      const travelRemaining=Math.max(0,travelRequired-Math.max(0,Number(travel.progress)||0));
+      const target=getSideQuestTarget(item,travelRequired);
+      const progress=Math.min(target,Math.max(0,Number(sideQuestProgressById[sideQuestProgressKey(type,item.id)])||0));
+      const cost=Math.min(2000,travelRemaining+Math.max(0,target-progress));
+      if(cost<=0)return;
+      const events=[...(item.event_ids||[]),item.completes_event].filter(Boolean);
+      const mandatory=events.some(eventId=>requiredEvents.has(eventId));
+      optionalCost+=cost;optionalCount++;
+      if(mandatory){mandatoryCost+=cost;mandatoryCount++;}
+    });
+    return {mandatoryCost,optionalCost,mandatoryCount,optionalCount};
+  }
+
+  function renderStepFormula() {
+    const card=document.getElementById("stepFormulaCard");
+    if(!card||!QUESTS.length||!STORY_SCENES.length)return;
+    const today=zeldaLocalDate();
+    const earned=row=>Math.max(0,Math.floor(Number(row?.steps)||0)-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[String(row?.activity_date)])||0)));
+    const byDate=new Map();
+    (latestZeldaActivityRows||[]).forEach(row=>{
+      const date=String(row?.activity_date||"");
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today)return;
+      if(campaignStartDate&&date<campaignStartDate)return;
+      byDate.set(date,Math.max(byDate.get(date)||0,earned(row)));
+    });
+    const todaySteps=Math.max(byDate.get(today)||0,Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[today])||0))));
+    if(todaySteps>0)byDate.set(today,todaySteps);
+    const already=[...byDate.values()].reduce((a,b)=>a+b,0);
+    const history=[...byDate.entries()].filter(([date])=>date<today).sort((a,b)=>a[0].localeCompare(b[0])).slice(-7).map(([,steps])=>steps);
+    const average7=history.length?Math.round(history.reduce((a,b)=>a+b,0)/history.length):todaySteps;
+    const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
+    const chapterScenes=STORY_SCENES.filter(scene=>Number(scene.chapter)===chapter);
+    const current=chapterScenes[Math.min(storySceneIndex,Math.max(0,chapterScenes.length-1))];
+    const currentFlat=Math.max(0,STORY_SCENES.indexOf(current));
+    const remainingScenes=STORY_SCENES.slice(currentFlat).filter(scene=>!completedMissionSteps.has(scene.id));
+    const advancedToday=zeldaStoryAdvancedByDate[today]===true;
+    const currentGoal=getDailyStepGoal();
+    const costs=stepFormulaTaskCosts();
+    const extraToday=Math.max(0,todaySteps-currentGoal);
+    const recoveryUncovered=worldTravelState?.recovery?Math.max(0,100-extraToday):0;
+    const deaths=Math.max(Object.keys(zeldaDeathLostDays||{}).length,
+      (Array.isArray(battleState?.battleHistory)?battleState.battleHistory.filter(entry=>entry?.wentHome).length:0));
+    const result=calculateStepFormula({
+      alreadySteps:already,todaySteps,currentGoal,average7,history,
+      remainingSections:remainingScenes.length,
+      currentSectionRemaining:current?Math.max(0,getSceneStepTarget(current)-storySceneSteps):0,
+      advancedToday,mandatoryCost:costs.mandatoryCost,optionalCost:costs.optionalCost,recoveryUncovered
+    });
+    const fmt=value=>Math.round(Number(value)||0).toLocaleString("el-GR");
+    const set=(id,text)=>{const el=document.getElementById(id);if(el)el.textContent=text;};
+    set("stepFormulaMeta",(getZeldaDisplayName?getZeldaDisplayName():"Παίκτης")+" · Ενότητα "+(current?.section_number||"—")+" · Στόχος ημέρας "+fmt(currentGoal)+" · Μέσος 7 ημερών "+fmt(average7));
+    set("stepFormulaAlready",fmt(result.already));
+    set("stepFormulaSections",remainingScenes.length?("Απομένουν "+remainingScenes.length+" ενότητες μαζί με την τρέχουσα · Θάνατοι: "+deaths):"Η ιστορία ολοκληρώθηκε · Θάνατοι: "+deaths);
+    set("stepFormulaMinimum","≈ "+fmt(result.minimum.total)+" σύνολο");
+    set("stepFormulaMinimumNote","≈ "+fmt(result.minimum.remaining)+" ακόμη · μόνο στόχος ημέρας + "+costs.mandatoryCount+" υποχρεωτικές αποστολές");
+    set("stepFormulaNormal","≈ "+fmt(result.normal.total)+" σύνολο");
+    set("stepFormulaNormalNote","≈ "+fmt(result.normal.remaining)+" ακόμη · με "+fmt(average7)+" βήματα/ημέρα");
+    set("stepFormulaFull","≈ "+fmt(result.full.total)+" σύνολο");
+    set("stepFormulaFullNote","≈ "+fmt(result.full.remaining)+" ακόμη · όλα bonus + "+costs.optionalCount+" προαιρετικές αποστολές");
+    set("stepFormulaNote","Απομένουν = στόχοι επόμενων ενοτήτων + αποστολές + bonus που δεν καλύπτονται από side quests + 100 ανά θάνατο αν δεν καλύπτεται από έξτρα. Τα ίδια έξτρα βήματα δεν μετριούνται δύο φορές."+(recoveryUncovered?" Τρέχουσα επιστροφή: λείπουν "+fmt(recoveryUncovered)+" βήματα.":""));
+  }
+  window.renderStepFormula=renderStepFormula;
+
   function renderMissions() {
     if(!QUESTS.length||!STORY_SCENES.length)return;
+    renderStepFormula();
     const preserveMissionsScroll=!!document.getElementById("tab-missions")?.classList.contains("active");
     // On mobile the page scrolls inside the parchment panel, not window.
     const missionsScrollContainer=document.querySelector(".app-shell > main.parchment-panel");

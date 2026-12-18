@@ -18,5 +18,5 @@ test('boss video before card in Chronicle and Missions, no stacked reward modal'
  assert.match(js,/missionsVideoFor/);
  assert.match(js,/travelBattleOpen/);
  assert.match(read('js/features/daily-bonus.js'),/dialog\.parentElement!==document\.body/);
- assert.match(read('sw.js'),/20261218-backfill-7d/);
+ assert.match(read('sw.js'),/20261218-step-formula/);
 });
