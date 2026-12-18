@@ -7012,7 +7012,11 @@ body.zt-loading .zt-boot-screen{display:block!important}
 #travelEncounterCard .battle-main-actions{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 2px;background:linear-gradient(180deg,transparent,rgba(4,18,31,.96) 35%)}
 #bossPopupFightBtn,#travelFightBtn{min-height:52px}
 @media (orientation:portrait){
-  #bossPanel:not([hidden]){
+  #bossPanel.is-complete:not([hidden]){
+    position:relative;left:auto;top:auto;width:auto;height:auto;max-width:100%;
+    transform:none;margin:14px 0;overflow:hidden;
+  }
+  #bossPanel:not([hidden]):not(.is-complete){
     width:calc(100dvh - 196px);height:calc(100dvw - 16px);
     max-width:none;box-sizing:border-box;overflow:hidden;padding:8px;
     transform:rotate(90deg);transform-origin:center;

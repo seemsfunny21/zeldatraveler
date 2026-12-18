@@ -130,9 +130,10 @@
   }
   function availableStoryExtraSteps(){
     const travelExtra=typeof window.ZeldaWorldTravel?.availableExtraToday==="function"?Number(window.ZeldaWorldTravel.availableExtraToday())||0:0;
-    if(travelExtra>0)return travelExtra;
     const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
-    return Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
+    const earnedExtra=Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
+    // A stale daily-bonus record must not hide newer synced extra steps.
+    return Math.max(travelExtra,earnedExtra);
   }
   function earnedTodayStorySteps(){
     const today=zeldaLocalDate();
@@ -144,23 +145,21 @@
     const earnedToday=Math.max(0,Math.floor(Number(state?.earnedToday)||0));
     const dailyGoal=Math.max(0,Math.floor(Number(state?.dailyGoal)||0));
     const extraToday=Math.max(0,Math.floor(Number(state?.extraToday)||0));
-    const covered=!state?.alreadyAdvancedToday&&!state?.bossBlocked&&!state?.chapterEnd&&
+    // Boss/chapter-end gates still control the fight/completion itself;
+    // they must not stop a covered goal+return from waiving death/recovery
+    // when the player explicitly presses Ναι, the scene, or ΕΠΙΘΕΣΗ.
+    const covered=!state?.alreadyAdvancedToday&&
       dailyGoal>0&&earnedToday>=dailyGoal&&(!state?.recovery||extraToday>=100);
     return {covered,waiveDeath:covered&&!!state?.deathLostDay,clearRecovery:covered&&!!state?.recovery,creditScene:covered};
   }
   function coveredStoryDayDecision(scene,options={}){
-    const encounterIds=Array.isArray(scene?.boss_ids)&&scene.boss_ids.length?scene.boss_ids:(scene?.boss_id?[scene.boss_id]:[]);
-    const bossBlocked=options.bossBlocked!==undefined?!!options.bossBlocked:
-      !!scene?.boss_encounter&&!(encounterIds.length&&encounterIds.every(id=>(battleState.defeatedBosses||[]).includes(id)));
     return getCoveredStoryDayDecision({
       earnedToday:earnedTodayStorySteps(),
       dailyGoal:typeof getDailyStepGoal==="function"?getDailyStepGoal():0,
       extraToday:availableStoryExtraSteps(),
       recovery:!!worldTravelState?.recovery,
       deathLostDay:isDeathLostDay(zeldaLocalDate()),
-      alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()],
-      bossBlocked,
-      chapterEnd:options.chapterEnd!==undefined?!!options.chapterEnd:!!scene?.chapter_end||!!scene?.final_scene
+      alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]
     });
   }
   // User state 2026-12-18: 20,615 steps, goal 12,000, extra 8,615, section
@@ -422,7 +421,11 @@
     const encounterBoss=encounterIds.map(id=>(BATTLE_DATA.bosses||[]).find(b=>b.id===id)).find(b=>b&&!defeatedBossIds.includes(b.id))||null;
     const bossWon=encounterIds.length>0&&encounterIds.every(id=>defeatedBossIds.includes(id));
     const isChapterEndScene=!!scene.chapter_end||!!scene.final_scene||storySceneIndex>=chapterScenes.length-1;
-    applyCoveredStoryDay(scene,{bossBlocked:!!scene.boss_encounter&&!bossWon,chapterEnd:isChapterEndScene});
+    // Rendering/opening the game must never execute an old pending answer.
+    // A covered death/recovery is applied only by an explicit player action
+    // (answer + Ναι, scene tap for a committed answer, or boss ΕΠΙΘΕΣΗ), so
+    // either answer can still replace the pending one first.
+    if(!worldTravelState?.recovery&&!isDeathLostDay(zeldaLocalDate()))applyCoveredStoryDay(scene);
     const target=getSceneStepTarget(scene);
     const stageInfo=getSceneStepStage(scene,storySceneSteps);
     const stepsReady=target===0||storySceneSteps>=target;
@@ -478,6 +481,7 @@
     const advancedToday=!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
     const deathLostToday=isDeathLostDay(zeldaLocalDate());
     const recoveryBlocks=!!worldTravelState?.recovery;
+    const coveredReady=(deathLostToday||recoveryBlocks)&&coveredStoryDayDecision(scene).covered;
     const canChoose=!advancedToday&&!deathLostToday&&(scene.boss_encounter?bossWon:stepsReady)&&!recoveryBlocks;
     const choiceBlockedReason=""; // No description above the two answers (user request 2026-12-18).
     const todayGoalMet=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0))>=(typeof getDailyStepGoal==="function"?getDailyStepGoal():target);
@@ -514,14 +518,14 @@
     document.getElementById("stepGateTitle").textContent=scene.boss_encounter?"ΒΗΜΑΤΑ ΓΙΑ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ":target?(stageTitle||"ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ"):"ΠΡΟΟΔΟΣ ΙΣΤΟΡΙΑΣ";
     document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":stepsReady?"ΕΤΟΙΜΟΣ":"ΠΡΟΟΔΟΣ"):target?(stepsReady?"ΞΕΚΛΕΙΔΩΣΕ":"ΣΕ ΕΞΕΛΙΞΗ"):"ΧΕΙΡΟΚΙΝΗΤΑ";
     document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΟΛΕΣ ΟΙ ΑΝΑΜΕΤΡΗΣΕΙΣ ΟΛΟΚΛΗΡΩΘΗΚΑΝ":stepsReady?"ΕΤΟΙΜΟΣ ΓΙΑ ΜΑΧΗ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):target?(stepsReady?"ΟΛΟΚΛΗΡΩΘΗΚΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"ΣΥΝΕΧΙΣΕ";
-    document.getElementById("stepGateNote").textContent=deathLostToday?"Ο Link αναρρώνει στο σπίτι του μετά την ήττα. Η σημερινή ημέρα χάθηκε· η ιστορία συνεχίζεται αύριο, χωρίς να χαθούν αντικείμενα ή πρόοδος.":advancedToday?"Η σημερινή ενότητα έχει ήδη ολοκληρωθεί. Η επόμενη θα ξεκλειδώσει αύριο.":scene.boss_encounter?(bossWon?"Ολοκληρώθηκαν οι αναμετρήσεις του κεφαλαίου.":stepsReady?"Ολοκλήρωσες τα "+target.toLocaleString("el-GR")+" βήματα. Ξεκίνα την αναμέτρηση.":"Η αναμέτρηση ξεκλειδώνει μετά από "+target.toLocaleString("el-GR")+" βήματα."):target?(stepsReady?(isChapterEndScene?"Ολοκλήρωσες την τελευταία ενότητα του κεφαλαίου.":"Η ενότητα ολοκληρώθηκε. Πάτησε την εικόνα για να συνεχίσεις."):"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα."):"Η ιστορία συνεχίζεται χωρίς μη επαληθευμένη απόσταση.";
+    document.getElementById("stepGateNote").textContent=coveredReady?(scene.boss_encounter&&!bossWon?"Ο στόχος ημέρας και η επιστροφή καλύπτονται. Πάτησε ΕΠΙΘΕΣΗ για την αναμέτρηση.":"Ο στόχος ημέρας και η επιστροφή καλύπτονται. Διάλεξε όποια απάντηση θέλεις και πάτησε Ναι για να συνεχίσεις."):deathLostToday?"Ο Link αναρρώνει στο σπίτι του μετά την ήττα. Η σημερινή ημέρα χάθηκε· η ιστορία συνεχίζεται αύριο, χωρίς να χαθούν αντικείμενα ή πρόοδος.":advancedToday?"Η σημερινή ενότητα έχει ήδη ολοκληρωθεί. Η επόμενη θα ξεκλειδώσει αύριο.":scene.boss_encounter?(bossWon?"Ολοκληρώθηκαν οι αναμετρήσεις του κεφαλαίου.":stepsReady?"Ολοκλήρωσες τα "+target.toLocaleString("el-GR")+" βήματα. Ξεκίνα την αναμέτρηση.":"Η αναμέτρηση ξεκλειδώνει μετά από "+target.toLocaleString("el-GR")+" βήματα."):target?(stepsReady?(isChapterEndScene?"Ολοκλήρωσες την τελευταία ενότητα του κεφαλαίου.":"Η ενότητα ολοκληρώθηκε. Πάτησε την εικόνα για να συνεχίσεις."):"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα."):"Η ιστορία συνεχίζεται χωρίς μη επαληθευμένη απόσταση.";
     const sectionLabel=document.getElementById("storySceneSectionLabel");
     const sectionCount=document.getElementById("storySceneSectionCount");
     if(sectionLabel)sectionLabel.textContent="Ενότητα "+String(quest.chapter);
     if(sectionCount)sectionCount.textContent=(storySceneIndex+1)+"/"+chapterScenes.length;
     // SPEC §14: no Previous/Next buttons; the two story choices and
     // tapping the scene (advanceStoryScene gate) move the story forward.
-    if(worldTravelState?.recovery){
+    if(worldTravelState?.recovery&&!coveredReady){
       document.getElementById("stepGateNote").textContent="Ο Link επέστρεψε στο σπίτι του. Πριν συνεχίσει την ιστορία, πρέπει να ολοκληρώσει διαδρομή 100 βημάτων προς "+worldTravelState.recovery.destination+".";
     }
     const bossCta=document.getElementById("bossGateCta");
@@ -562,7 +566,14 @@
     const defeatedBosses=battleState.defeatedBosses||[];
     const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
     const advanceDate=/^\d{4}-\d{2}-\d{2}$/.test(String(options.date||""))?String(options.date):zeldaLocalDate();
-    if(!options.skipDailyMark&&!options.backfill)applyCoveredStoryDay(current,{bossBlocked:!!current.boss_encounter&&!bossDefeated,chapterEnd:isLastScene});
+    // A scene tap is explicit only for a committed answer. A pending
+    // side-quest answer still needs its own answer + Ναι, so the player can
+    // replace it instead of the tap silently executing the old route.
+    if(!options.skipDailyMark&&!options.backfill&&!selectedChoiceValue.includes(":pending"))applyCoveredStoryDay(current);
+    if(!options.backfill&&selectedChoiceValue.includes(":pending")&&(worldTravelState?.recovery||isDeathLostDay(zeldaLocalDate()))){
+      renderStoryScene();
+      return false;
+    }
     if(worldTravelState?.recovery){
       if(!options.suppressNavigation){
         const status=document.getElementById("mapPositionStatus");
@@ -802,6 +813,8 @@
       if(bossImg){bossImg.hidden=true;bossImg.removeAttribute("src");}
       const fightButton=document.getElementById("bossFightBtn");
       if(fightButton){fightButton.disabled=true;fightButton.textContent="ΟΛΟΚΛΗΡΩΘΗΚΕ";}
+      const prepareButton=document.getElementById("bossPrepareBtn");
+      if(prepareButton)prepareButton.textContent="ΣΥΝΕΧΕΙΑ";
       const message=document.getElementById("bossMessage");
       if(message){message.dataset.result="win";message.textContent="ΝΙΚΗ! Όλες οι αναμετρήσεις αυτού του κεφαλαίου ολοκληρώθηκαν. Μπορείς να συνεχίσεις την ιστορία.";message.classList.add("visible");}
       return;
@@ -846,17 +859,26 @@
       : "Η πιθανότητα υπολογίζεται από τις καρδιές που διαθέτεις και τις προαιρετικές ενισχύσεις που λείπουν. Τα απαραίτητα αντικείμενα του αυθεντικού μηχανισμού δεν αντικαθίστανται από ποσοστά.";
     const target=getSceneStepTarget(currentScene);
     const stepsReady=storySceneSteps>=target;
-    const canFight=stepsReady&&missingRequired.length===0&&!worldTravelState?.recovery;
+    const pendingTravelBattle=!!worldTravelState?.pendingEncounter&&!worldTravelState.pendingEncounter.resolved;
+    const deathLostToday=isDeathLostDay(zeldaLocalDate());
+    const coveredReady=(deathLostToday||!!worldTravelState?.recovery)&&coveredStoryDayDecision(currentScene).covered;
+    const canFight=stepsReady&&missingRequired.length===0&&!pendingTravelBattle&&(!worldTravelState?.recovery||coveredReady)&&(!deathLostToday||coveredReady);
     const fightButton=document.getElementById("bossFightBtn");
     fightButton.disabled=!canFight;
     fightButton.textContent=canFight?"ΕΠΙΘΕΣΗ":"ΑΠΑΙΤΕΙΤΑΙ ΠΡΟΕΤΟΙΜΑΣΙΑ";
+    const prepareButton=document.getElementById("bossPrepareBtn");
+    if(prepareButton)prepareButton.textContent="ΠΡΟΕΤΟΙΜΑΣΙΑ";
     const message=document.getElementById("bossMessage");
     if(!canFight){
-      const reason=worldTravelState?.recovery
-        ? "Πρέπει πρώτα να ολοκληρώσεις τη διαδρομή επιστροφής των 100 βημάτων προς "+worldTravelState.recovery.destination+"."
-        : missingRequired.length
-          ? "Λείπει απαραίτητος εξοπλισμός: "+missingRequired.map(item=>item.name).join(" · ")+". Ολοκλήρωσε πρώτα την αντίστοιχη αποστολή."
-          : "Απομένουν "+Math.max(0,target-storySceneSteps)+" βήματα προσέγγισης πριν ανοίξει η μάχη.";
+      const reason=pendingTravelBattle
+        ? "Υπάρχει ανοιχτή μάχη διαδρομής με "+(worldTravelState.pendingEncounter.name||"εχθρό")+". Πάτα «⚔ Μάχη — πάτα για άνοιγμα» και ολοκλήρωσέ την πρώτα· μετά ανοίγει η αναμέτρηση με τον αρχηγό."
+        : deathLostToday&&!coveredReady
+          ? "Ο Link αναρρώνει στο σπίτι του μετά την ήττα. Η αναμέτρηση ανοίγει όταν καλυφθούν ο στόχος ημέρας και η επιστροφή, ή αύριο."
+          : worldTravelState?.recovery&&!coveredReady
+            ? "Πρέπει πρώτα να ολοκληρώσεις τη διαδρομή επιστροφής των 100 βημάτων προς "+worldTravelState.recovery.destination+"."
+            : missingRequired.length
+              ? "Λείπει απαραίτητος εξοπλισμός: "+missingRequired.map(item=>item.name).join(" · ")+". Ολοκλήρωσε πρώτα την αντίστοιχη αποστολή."
+              : "Απομένουν "+Math.max(0,target-storySceneSteps)+" βήματα προσέγγισης πριν ανοίξει η μάχη.";
       message.textContent=reason;
       message.classList.add("visible");
     } else {
@@ -928,8 +950,14 @@
   });
   // Boss equipment is read-only here. Items are earned through completed story or side quests.
   document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
-    battleState.deferred=true;saveBattleState();
     const panel=document.getElementById("bossPanel");
+    if(panel?.classList.contains("is-complete")){
+      panel.hidden=true;
+      document.querySelector('[data-tab="chronicle"]')?.click();
+      renderStoryScene();
+      return;
+    }
+    battleState.deferred=true;saveBattleState();
     if(activeBoss&&panel){panel.dataset.dismissedFor=activeBoss.id;panel.hidden=true;}
     const message=document.getElementById("bossMessage");
     message.textContent="Η αναμέτρηση αναβλήθηκε. Μπορείς να συνεχίσεις την εξερεύνηση, να αναζητήσεις καρδιές και αντικείμενα και να επιστρέψεις όταν είσαι έτοιμος.";
@@ -960,10 +988,15 @@
       renderBossPanel();
       return;
     }
+    // ΕΠΙΘΕΣΗ is the explicit action that may apply a covered goal+return
+    // after death/recovery; rendering the boss panel must not do it alone.
+    applyCoveredStoryDay(currentScene);
     const target=getSceneStepTarget(currentScene);
     const missingRequired=(foughtBoss.helpful_items||[]).filter(item=>item.required&&!hasUnlockedItem(item.id));
     if(storySceneSteps<target||missingRequired.length||worldTravelState?.recovery||isDeathLostDay(zeldaLocalDate())||(worldTravelState?.pendingEncounter&&!worldTravelState.pendingEncounter.resolved)){
       renderBossPanel();
+      const blockedMessage=document.getElementById("bossMessage")?.textContent||"Η αναμέτρηση δεν είναι ακόμη διαθέσιμη.";
+      if(popupText&&popup?.open)popupText.textContent=blockedMessage;
       return;
     }
     pruneBossItemSelection();

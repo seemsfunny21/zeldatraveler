@@ -7,7 +7,7 @@ test('boss attack works from chronicle popup and missions panel is rotated in po
  assert.match(story,/bossPopupFightBtn[\s\S]{0,120}?fightBoss\("popup"\)/);
  assert.match(story,/bossFightBtn"\)\.addEventListener\("click",\(\)=>fightBoss\("panel"\)\)/);
  assert.doesNotMatch(story,/bossPopupFightBtn[\s\S]{0,220}?data-tab=\\"missions\\"/);
- assert.match(css,/#bossPanel:not\(\[hidden\]\)\{[\s\S]*?transform:rotate\(90deg\)/);
+ assert.match(css,/#bossPanel:not\(\[hidden\]\):not\(\.is-complete\)\{[\s\S]*?transform:rotate\(90deg\)/);
  assert.match(css,/#travelEncounterCard \.battle-main-actions\{position:sticky/);
  assert.match(html,/boss-item-tray/);
 });
