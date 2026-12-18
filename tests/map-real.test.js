@@ -29,11 +29,11 @@ test('no hearts/collectibles HUD on top of real map; shop popup remains',()=>{
   assert.match(town,/showModal/);
 });
 
-test('dark path stays manual via the 500 extra-step card, no bottom panels',()=>{
+test('dark path resolves automatically via the 500 extra-step card, no bottom panels',()=>{
   assert.doesNotMatch(map,/id="mapDarkBtn"|id="mapDarkPanel"|id="darkPathOffer"|id="darkPathResult"|id="darkPathNpcOffer"|Αποστολή από έναν ταξιδιώτη/);
   const bonusSrc=read('js/features/daily-bonus.js');
-  assert.match(bonusSrc,/data-dark-path-enter/);
-  assert.match(bonusSrc,/πάτα για είσοδο/);
+  assert.doesNotMatch(bonusSrc,/data-dark-path-enter|πάτα για είσοδο/);
+  assert.match(bonusSrc,/enterDarkPath\(date,true\)/);
   const bonus=read('js/features/daily-bonus.js');
   assert.match(bonus,/darkPathStatus="available"/);
   assert.match(bonus,/function enterDarkPath/);

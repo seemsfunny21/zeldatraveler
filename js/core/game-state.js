@@ -426,7 +426,8 @@
             extraStepRewardsApplied: Array.isArray(day.extraStepRewardsApplied) ? [...new Set(day.extraStepRewardsApplied.filter(x => [500,1000,1500,2000].includes(Number(x))).map(Number))] : [],
             darkPathStatus: ["locked","available","resolved"].includes(day.darkPathStatus) ? day.darkPathStatus : "locked",
             darkPathResult: typeof day.darkPathResult === "string" ? day.darkPathResult.slice(0,240) : "",
-            pendingRewardsGranted: Math.max(0,Math.min(3,Math.floor(Number(day.pendingRewardsGranted)||0)))
+            pendingRewardsGranted: Math.max(0,Math.min(3,Math.floor(Number(day.pendingRewardsGranted)||0))),
+            extraStepRewardHeldNotices: Array.isArray(day.extraStepRewardHeldNotices) ? [...new Set(day.extraStepRewardHeldNotices.filter(x => [1000,1500].includes(Number(x))).map(Number))] : []
           }]))
         : {};
       localStorage.setItem("zeldaTravelerDailyAdventureV1", JSON.stringify(dailyAdventureState));
@@ -645,6 +646,7 @@
               unionDaily[date]={...remote,...day,
                 extraStepMilestones:[...new Set([...(remote.extraStepMilestones||[]),...(day.extraStepMilestones||[])])],
                 extraStepRewardsApplied:[...new Set([...(remote.extraStepRewardsApplied||[]),...(day.extraStepRewardsApplied||[])])],
+                extraStepRewardHeldNotices:[...new Set([...(remote.extraStepRewardHeldNotices||[]),...(day.extraStepRewardHeldNotices||[])])],
                 darkPathStatus:(remote.darkPathStatus==="resolved"||day.darkPathStatus==="resolved")?"resolved":(day.darkPathStatus||remote.darkPathStatus||"locked")};
             }
             mergedState.dailyAdventureState=unionDaily;

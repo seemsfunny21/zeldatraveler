@@ -863,13 +863,13 @@ test('story decisions appear directly in the Chronicle and extra-step rewards ap
   assert.match(engine,/sectionLabel\.textContent="Ενότητα "\+String\(quest\.chapter\)/);
 });
 
-test('extra daily exploration rewards unlock in four 500-step increments, dark path manual', () => {
+test('extra daily exploration rewards unlock in four 500-step increments, all automatic', () => {
   const bonus=read('js/features/daily-bonus.js');
   assert.match(bonus,/EXTRA_STEP_THRESHOLDS=\[500,1000,1500,2000\]/);
   assert.match(bonus,/record\.extraStepMilestones/);
-  assert.doesNotMatch(bonus,/data-qa-extra/);assert.match(bonus,/enterDarkPath\(enter\.dataset\.date\)/);
+  assert.doesNotMatch(bonus,/data-qa-extra|data-dark-path-enter/);assert.match(bonus,/enterDarkPath\(date,true\)/);
   assert.match(bonus,/darkPathStatus="available"/);
-  assert.match(bonus,/πάτα για είσοδο/);
+  assert.match(bonus,/αυτόματη ανταμοιβή/);assert.doesNotMatch(bonus,/πάτα για είσοδο/);
   assert.doesNotMatch(bonus,/const THRESHOLDS=\[15,20,25,40\]/);
 });
 
@@ -881,7 +881,7 @@ test('extra-step capacity upgrades require the matching item in Link inventory',
   const account=read('js/account/account-sync.js');
   assert.match(bonus,/owned\.has\("Bombs"\)/);
   assert.match(bonus,/owned\.has\("Bow"\)/);
-  assert.match(bonus,/Αναμονή εξοπλισμού/);
+  assert.match(bonus,/Κρατήθηκε ✓ · αναμονή εξοπλισμού/);assert.match(bonus,/extraStepRewardHeldNotices/);
   assert.match(shops,/unlockedItemNames\.add\("Bombs"\)/);
   assert.match(inventory,/ZeldaDailyBonus\?\.refreshPendingRewards/);
   assert.match(account,/unlockBossItem=id=>[\s\S]*?refreshPendingRewards/);

@@ -94,18 +94,17 @@
     const progressFill=document.getElementById("dailyBonusExtraFill");
     if(progressLabel)progressLabel.textContent=shown.toLocaleString("el-GR")+" / 2.000";
     if(progressFill)progressFill.style.width=(shown/2000*100)+"%";
-    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν μία πρόσθετη αναζήτηση ή αναβάθμιση. Στο σκοτεινό μονοπάτι μπαίνεις μόνο όταν πατήσεις εσύ το κουμπί εισόδου. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας και μετρούν στα μπόνους 500/1.000/1.500/2.000 όποια επιλογή ιστορίας κι αν πάτησες."+(Number(record.bonusPercent)>0?" Κίνητρο συνέπειας (τελευταία εβδομάδα): +"+Number(record.bonusPercent)+"% πρόοδος εξερεύνησης σε παράπλευρες αποστολές και διαδρομές.":"");
+    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν μία πρόσθετη αναζήτηση ή αναβάθμιση. Όλες οι ανταμοιβές δίνονται αυτόματα με παράθυρο μόλις συμπληρωθούν τα βήματα· όσες θέλουν εξοπλισμό κρατιούνται και δίνονται αυτόματα μόλις τον αποκτήσεις. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας και μετρούν στα μπόνους 500/1.000/1.500/2.000 όποια επιλογή ιστορίας κι αν πάτησες."+(Number(record.bonusPercent)>0?" Κίνητρο συνέπειας (τελευταία εβδομάδα): +"+Number(record.bonusPercent)+"% πρόοδος εξερεύνησης σε παράπλευρες αποστολές και διαδρομές.":"");
     const owned=ownedEquipmentItems();
     const rewards={
-      500:"Σκοτεινό μονοπάτι · πάτα για είσοδο",
-      1000:owned.has("Bombs")?"Χωρητικότητα βομβών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Αγόρασε Βόμβες από κατάστημα, π.χ. στην Κακαρίκο",
-      1500:owned.has("Bow")?"Χωρητικότητα βελών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Απόκτησε πρώτα το Τόξο στον εξοπλισμό",
+      500:"Σκοτεινό μονοπάτι · αυτόματη ανταμοιβή",
+      1000:owned.has("Bombs")?"Χωρητικότητα βομβών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Κρατήθηκε · θα δοθεί αυτόματα μόλις πάρεις Βόμβες",
+      1500:owned.has("Bow")?"Χωρητικότητα βελών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Κρατήθηκε · θα δοθεί αυτόματα μόλις πάρεις Τόξο",
       2000:"Traveler's Charm · κίνητρο βημάτων (μη canonical)"
     };
-    // User decision 2026-12-13: «Να πατάω εγώ για να μπω στο σκοτεινό
-    // μονοπάτι». Reaching +500 only makes the path available; the roll and
-    // reward happen exclusively on the player's press of the 500 box,
-    // including for backfilled days of the last week.
+    // User correction 2026-12-18: all four extra-step rewards resolve
+    // automatically when the steps are reached, including the 500 dark
+    // path. No box press is required; the result always arrives as a pop-up.
     const availableDates=Object.entries(dailyAdventureState||{})
       .filter(([day,item])=>validDate(day)&&day<=date&&item&&item.darkPathStatus==="available")
       .map(([day])=>day).sort();
@@ -116,12 +115,8 @@
       const applied=(record.extraStepRewardsApplied||[]).includes(value)&&!claimableDate;
       const waiting=reached&&!applied&&((value===1000&&!owned.has("Bombs"))||(value===1500&&!owned.has("Bow")));
       const completed=value===500?record.darkPathStatus==="resolved"&&!claimableDate:applied;
-      const status=value===500&&availableDate?"Ξεκλειδώθηκε · πάτα για είσοδο":completed?(value===500?"Ολοκληρώθηκε":"Δόθηκε αυτόματα ✓"):waiting?"Αναμονή εξοπλισμού":reached?"Δίνεται αυτόματα":"Κλειδωμένο";
+      const status=value===500&&availableDate?"Δίνεται αυτόματα…":completed?(value===500?"Ολοκληρώθηκε αυτόματα ✓":"Δόθηκε αυτόματα ✓"):waiting?"Κρατήθηκε ✓ · αναμονή εξοπλισμού":reached?"Δίνεται αυτόματα":"Κλειδωμένο";
       const inner='<strong>'+value.toLocaleString("el-GR")+' βήματα</strong><span>'+status+'</span><small>'+rewards[value]+'</small>';
-      if(value===500&&availableDate){
-        const when=availableDate===date?"":" ("+availableDate+")";
-        return '<button type="button" class="daily-bonus-milestone style-01 unlocked" data-dark-path-enter data-date="'+availableDate+'" style="font:inherit;cursor:pointer;width:100%" aria-label="Είσοδος στο σκοτεινό μονοπάτι'+when+'">'+inner+'</button>';
-      }
       return '<div class="daily-bonus-milestone style-01'+(completed||reached?' unlocked':'')+(waiting?' waiting-equipment':'')+'">'+inner+'</div>';
     }).join("");
   }
@@ -206,7 +201,8 @@
     // granted silently. Each reward applies once per day through
     // extraStepRewardsApplied (reload/sync/backfill cannot double-grant),
     // no canonical ALttP item is a reward, and the Golden Bee is never
-    // auto-granted. The dark path at +500 still needs the player's press.
+    // auto-granted. The 500 dark path also resolves automatically; if a
+    // battle is open it is deferred until that battle is resolved.
     let changed=false;
     for(const [date,record] of Object.entries(dailyAdventureState||{})){
       if(!validDate(date)||!record||!Array.isArray(record.extraStepMilestones))continue;
@@ -229,6 +225,20 @@
       }
     }
     pending.sort((a,b)=>a[0].localeCompare(b[0])||a[1]-b[1]);
+    // Equipment-gated milestones are not lost and are not silent: tell the
+    // player once that the reward is held, then claimMilestone grants it
+    // automatically as soon as Bombs/Bow are owned.
+    for(const [date,record] of Object.entries(dailyAdventureState||{})){
+      if(!validDate(date)||!record||!Array.isArray(record.extraStepMilestones))continue;
+      if(!Array.isArray(record.extraStepRewardHeldNotices))record.extraStepRewardHeldNotices=[];
+      for(const [value,item] of [[1000,"Βόμβες"],[1500,"Τόξο"]]){
+        if(record.extraStepMilestones.includes(value)&&!(record.extraStepRewardsApplied||[]).includes(value)&&!owned.has(value===1000?"Bombs":"Bow")&&!record.extraStepRewardHeldNotices.includes(value)){
+          record.extraStepRewardHeldNotices.push(value);changed=true;
+          queueRewardNotice("Για τα "+value.toLocaleString("el-GR")+" έξτρα βήματα η ανταμοιβή κρατήθηκε ✓. Θα δοθεί αυτόματα μόλις αποκτήσεις "+item+".");
+        }
+      }
+    }
+    if(changed)save();
     const todayKey=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
     const todayRecord=dayRecord(todayKey);
     let grantedToday=Math.max(0,Number(todayRecord.pendingRewardsGranted)||0);
@@ -237,7 +247,18 @@
       if(date<todayKey&&grantedToday>=3)break;
       if(claimMilestone(date,value)){grantedNow++;if(date<todayKey){grantedToday++;todayRecord.pendingRewardsGranted=grantedToday;save();}}
     }
-    return changed||grantedNow>0;
+    // 500: resolve every available dark path automatically, oldest first.
+    // Stop if one spawns a battle or a battle is already open; the next
+    // refresh after that battle resolves the rest, with no press needed.
+    let darkGranted=0;
+    const darkDates=Object.entries(dailyAdventureState||{})
+      .filter(([date,record])=>validDate(date)&&date<=todayKey&&record&&record.darkPathStatus==="available")
+      .map(([date])=>date).sort();
+    for(const date of darkDates){
+      if(worldTravelState?.pendingEncounter&&!worldTravelState.pendingEncounter.resolved)break;
+      if(enterDarkPath(date,true)){darkGranted++;if(worldTravelState?.pendingEncounter&&!worldTravelState.pendingEncounter.resolved)break;}
+    }
+    return changed||grantedNow>0||darkGranted>0;
   }
   function claimMilestone(date,value){
     const record=dailyAdventureState[date];
@@ -306,21 +327,21 @@
     applyReachedRewards();
     render(date,record);
   }
-  function enterDarkPath(dateOverride){
-    if(dateOverride&&!validDate(dateOverride))return;
+  function enterDarkPath(dateOverride,automatic=false){
+    if(dateOverride&&!validDate(dateOverride))return false;
     let date=validDate(dateOverride)?dateOverride:"";
-    if(date&&dailyAdventureState[date]?.darkPathStatus!=="available")return;
+    if(date&&dailyAdventureState[date]?.darkPathStatus!=="available")return false;
     if(!date){
       date=Object.entries(dailyAdventureState||{})
         .filter(([day,item])=>validDate(day)&&item&&item.darkPathStatus==="available")
         .map(([day])=>day).sort()[0]||"";
     }
     const record=dailyAdventureState[date];
-    if(!record||record.darkPathStatus!=="available")return;
-    if(date>(typeof zeldaLocalDate==="function"?zeldaLocalDate():date))return;
+    if(!record||record.darkPathStatus!=="available")return false;
+    if(date>(typeof zeldaLocalDate==="function"?zeldaLocalDate():date))return false;
     if(worldTravelState?.pendingEncounter&&!worldTravelState.pendingEncounter.resolved){
-      queueRewardNotice("Σκοτεινό μονοπάτι: ολοκλήρωσε πρώτα την ανοιχτή μάχη. Η ευκαιρία κρατιέται.");
-      return;
+      if(!automatic)queueRewardNotice("Σκοτεινό μονοπάτι: ολοκλήρωσε πρώτα την ανοιχτή μάχη. Η ανταμοιβή κρατιέται και θα δοθεί αυτόματα μετά.");
+      return false;
     }
     const restored=window.ZeldaEquipment&&typeof window.ZeldaEquipment.restoreLowestDurability==="function"
       ?window.ZeldaEquipment.restoreLowestDurability():false;
@@ -374,9 +395,10 @@
     record.extraStepRewardsApplied.sort((a,b)=>a-b);
     save();
     // Result as pop-up (no bottom panel): what the path gave is always told.
-    queueRewardNotice("Σκοτεινό μονοπάτι: "+record.darkPathResult);
+    queueRewardNotice("Για τα 500 έξτρα βήματα: Σκοτεινό μονοπάτι · "+record.darkPathResult);
     const today=typeof zeldaLocalDate==="function"?zeldaLocalDate():date;
     render(today,dayRecord(today));
+    return true;
   }
   function acceptNpcQuest(){
     if(!worldTravelState.npcSideQuest||worldTravelState.npcSideQuest.status!=="offered")return;
@@ -397,12 +419,6 @@
     const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
     render(date,dailyAdventureState[date]||dayRecord(date));
   }
-  if(milestones)milestones.addEventListener("click",event=>{
-    const enter=event.target.closest("[data-dark-path-enter]");
-    if(!enter||enter.disabled)return;
-    enter.disabled=true;
-    enterDarkPath(enter.dataset.date);
-  });
   document.addEventListener("ztStartupReady",showRewardNotices,{once:true});
   document.getElementById("dailyRewardCloseBtn")?.addEventListener("click",dismissRewardNotice);
   const initialDate=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);

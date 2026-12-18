@@ -128,7 +128,7 @@
    const seen=visited.has(destinationName(node))||here||destinationName(node)===currentName;
    // Unvisited: no name/area shows (solid fog); only a dim gem remains so
    // travel to a newly unlocked region stays possible.
-   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%'+(seen?"":";opacity:.45")+'" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Ανεξερεύνητη περιοχή")+'" title="'+(seen?escapeText(node.label):"")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+(seen?'<span class="world-map-anchor-label">'+escapeText(node.label)+'</span>':"")+'</button>';
+   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Διαθέσιμη περιοχή για μετακίνηση")+'" title="'+(seen?escapeText(node.label):"Διαθέσιμη περιοχή")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label">'+escapeText(seen?node.label:"ΔΙΑΘΕΣΙΜΗ · ΠΑΤΑ")+'</span>'+'</button>';
   }).join("");
  }
  window.ZeldaWorldMapNodes={
@@ -161,6 +161,11 @@
     if(!start||start.disabled||!mapSideQuestDetail)return;
     const {item:quest,destination:target}=mapSideQuestDetail;
     const feedback=dialog.querySelector(".map-location-feedback");
+    const travelState=window.ZeldaWorldTravel?.getState?.()||{};
+    if(travelState.recovery&&travelState.recovery.destination!==target){
+     if(feedback)feedback.textContent="Πρώτα επιστροφή στο "+travelState.recovery.destination+" από το σπίτι (100 βήματα, καλύπτονται από σημερινά έξτρα αν υπάρχουν). Μετά ξεκινά η side quest.";
+     return;
+    }
     let started=false;
     if(quest.type==="npc"){
      window.ZeldaDailyBonus?.acceptNpcQuest?.();
@@ -210,7 +215,7 @@
    dialog=document.createElement("dialog");
    dialog.id="mapTravelConfirmation";
    dialog.className="map-travel-confirmation map-location-explorer";
-   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text">Διάλεξε τι θέλεις να κάνεις εδώ: αγόρασε προμήθειες ή ξεκίνα μια προαιρετική αποστολή. Η μετακίνηση γίνεται αφού επιλέξεις.</p><div class="map-location-options"></div><p class="map-location-feedback" role="status"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΑΚΥΡΩΣΗ</button><button type="button" data-map-travel-confirm disabled>ΜΕΤΑΚΙΝΗΣΗ</button></div></div>';
+   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text">Πάτα ΜΕΤΑΚΙΝΗΣΗ για να πας εδώ, ή διάλεξε κατάστημα / side quest. Τα σημερινά έξτρα βήματα μετρούν αμέσως στη διαδρομή.</p><div class="map-location-options"></div><p class="map-location-feedback" role="status"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΑΚΥΡΩΣΗ</button><button type="button" data-map-travel-confirm disabled>ΜΕΤΑΚΙΝΗΣΗ</button></div></div>';
    document.body.appendChild(dialog);
    dialog.addEventListener("click",event=>{
     if(event.target===dialog){dialog.close();return;}
@@ -235,24 +240,41 @@
     if(move){
      const type=dialog.dataset.selectionType||"explore",id=dialog.dataset.selectionId||"",target=dialog.dataset.destination||"";
      const feedback=dialog.querySelector(".map-location-feedback");
+     const travelState=window.ZeldaWorldTravel?.getState?.()||{};
+     if(travelState.pendingEncounter&&!travelState.pendingEncounter.resolved){
+      if(feedback)feedback.textContent="Υπάρχει ανοιχτή μάχη. Ολοκλήρωσέ την πρώτα· μετά η μετακίνηση ανοίγει αμέσως.";
+      return;
+     }
+     if(travelState.route){
+      if(feedback)feedback.textContent="Ήδη ταξιδεύεις: "+travelState.route.from+" → "+travelState.route.to+" ("+Math.min(travelState.route.progress,travelState.route.required).toLocaleString("el-GR")+" / "+travelState.route.required.toLocaleString("el-GR")+" βήματα).";
+      return;
+     }
+     if(travelState.recovery&&travelState.recovery.destination!==target){
+      if(feedback)feedback.textContent="Πρώτα επιστροφή στο "+travelState.recovery.destination+" από το σπίτι: 100 βήματα, καλύπτονται από τα σημερινά έξτρα βήματα αν υπάρχουν. Πάτα εκείνη την περιοχή στον χάρτη.";
+      return;
+     }
      if(type==="sidequest"&& !window.ZeldaTraveler?.startSideQuest?.(dialog.dataset.sidequestType||"checklist",id)){
       if(feedback)feedback.textContent="Δεν ήταν δυνατή η έναρξη της υποαποστολής. Έλεγξε αν έχεις ήδη ενεργή αποστολή ή αν σου λείπει κάποιο αντικείμενο.";
       return;
      }
-     dialog.close();
      const current=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
-     if(current===target){
+     if(current===target&&!travelState.recovery){
       if(type==="shop"){
+       dialog.close();
        window.ZeldaShops?.openShop?.();
        document.querySelectorAll(".town-shop-section").forEach(section=>section.classList.toggle("map-shop-highlight",section.dataset.shopId===id));
       }else if(type==="sidequest"){
+       dialog.close();
        document.querySelector('.nav-btn[data-tab="missions"]')?.click();
        document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
+      }else if(feedback){
+       feedback.textContent="Ο Link βρίσκεται ήδη εδώ. Διάλεξε κατάστημα ή side quest, ή πάτα άλλη διαθέσιμη περιοχή στον χάρτη.";
       }
       return;
      }
      const started=window.ZeldaWorldTravel?.startRouteTo?.(target);
-     if(!started&&feedback)feedback.textContent="Δεν ήταν δυνατή η έναρξη της μετακίνησης. Έλεγξε αν η περιοχή είναι ξεκλειδωμένη.";
+     if(started)dialog.close();
+     else if(feedback)feedback.textContent="Δεν ξεκίνησε η μετακίνηση. Η περιοχή μπορεί να μην έχει ξεκλειδώσει ακόμη από την ιστορία.";
     }
    });
   }
@@ -261,6 +283,15 @@
   const shops=window.ZeldaShops?.getForLocation?.(destination,world)||[];
   const sidequests=window.ZeldaTraveler?.listSideQuestsAt?.(destination)||[];
   const options=[];
+  const travelState=window.ZeldaWorldTravel?.getState?.()||{};
+  const currentLocation=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
+  const isRecoveryTarget=travelState.recovery&&travelState.recovery.destination===destination;
+  const extraToday=window.ZeldaWorldTravel?.availableExtraToday?.()||0;
+  const routeRequired=isRecoveryTarget?100:2000;
+  const routeCovered=Math.min(routeRequired,extraToday);
+  options.push('<section class="map-location-group map-location-group--travel"><h4>ΜΕΤΑΚΙΝΗΣΗ</h4>');
+  options.push('<button type="button" class="map-location-choice map-location-choice--explore is-selected" data-map-location-choice data-type="explore" data-id="explore"><strong>'+(isRecoveryTarget?"Επιστροφή στην περιοχή":currentLocation===destination?"Είσαι ήδη εδώ":"Μετακίνηση / εξερεύνηση εδώ")+'</strong><small>'+(currentLocation===destination&&!isRecoveryTarget?"Διάλεξε κατάστημα ή side quest παρακάτω, ή άλλη περιοχή στον χάρτη.":"Διαδρομή "+routeRequired.toLocaleString("el-GR")+" βήματα · σημερινά έξτρα "+extraToday.toLocaleString("el-GR")+" · καλύπτονται "+routeCovered.toLocaleString("el-GR")+(routeCovered>=routeRequired?" · φτάνεις αμέσως ✓":" · απομένουν "+(routeRequired-routeCovered).toLocaleString("el-GR")+" νέα βήματα"))+'</small></button>');
+  options.push('</section>');
   options.push('<section class="map-location-group map-location-group--shops"><h4>ΜΑΓΑΖΙΑ & ΠΡΟΜΗΘΕΙΕΣ</h4>');
   if(shops.length){
    options.push('<p>Αγόρασε αντικείμενα που βοηθούν στην εξερεύνηση και στις μάχες.</p>');
@@ -284,18 +315,16 @@
    options.push('<p class="map-location-empty">Στην περιοχή δεν υπάρχει κάποια side quest.</p>');
   }
   options.push('</section>');
-  const hasAvailableAction=shops.length>0;
-  if(!hasAvailableAction)options.push('<button type="button" class="map-location-choice" data-map-location-choice data-type="explore" data-id="explore"><strong>Εξερεύνηση τοποθεσίας</strong><small>Συνέχισε τη διαδρομή σου χωρίς να ξεκινήσεις προαιρετική δραστηριότητα.</small></button>');
   dialog._sidequests=sidequests;
   dialog.dataset.destination=destination;
-  dialog.dataset.selectionType="";
-  dialog.dataset.selectionId="";
+  dialog.dataset.selectionType="explore";
+  dialog.dataset.selectionId="explore";
   dialog.dataset.sidequestType="";
   dialog.querySelector(".map-travel-confirmation__title").textContent=destination;
   dialog.querySelector(".map-location-options").innerHTML=options.join("");
-  dialog.querySelectorAll("[data-map-location-choice]").forEach(option=>option.classList.remove("is-selected"));
-  dialog.querySelector(".map-location-feedback").textContent="Διάλεξε κατάστημα, πάτα side quest για πληροφορίες, ή εξερεύνηση.";
-  dialog.querySelector("[data-map-travel-confirm]").disabled=true;
+  dialog.querySelectorAll("[data-map-location-choice]").forEach(option=>option.classList.toggle("is-selected",option.dataset.type==="explore"));
+  dialog.querySelector(".map-location-feedback").textContent=travelState.recovery&&travelState.recovery.destination!==destination?"Πρώτα επιστροφή στο "+travelState.recovery.destination+" (100 βήματα από σημερινά έξτρα αν υπάρχουν).":"Η μετακίνηση είναι προεπιλεγμένη. Πάτα ΜΕΤΑΚΙΝΗΣΗ ή διάλεξε κατάστημα / side quest.";
+  const moveBtn=dialog.querySelector("[data-map-travel-confirm]");moveBtn.disabled=false;moveBtn.textContent=isRecoveryTarget?"ΕΠΙΣΤΡΟΦΗ":"ΜΕΤΑΚΙΝΗΣΗ";
   if(!dialog.open)dialog.showModal();
  }
 
@@ -316,8 +345,10 @@
   const anchor=event.target.closest("[data-map-anchor]");
   if(!anchor)return;
   const card=destinationCard(anchor.dataset.mapAnchor);
-  if(!card||card.disabled)return;
-  card.click();
+  if(!card)return;
+  // Recovery/route/pending disables destination cards, but a map tap must
+  // never be silent: open the explorer with the exact reason/action.
+  if(!card.disabled)card.click();
   renderAnchors();
   openTravelConfirmation(anchor.dataset.mapAnchor);
  });

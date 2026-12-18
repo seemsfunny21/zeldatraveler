@@ -7182,3 +7182,7 @@ button{touch-action:manipulation}
 .admin-popup-close{min-width:44px!important;min-height:44px!important}
 .zt-settings-dialog .zt-settings-dialog-close{min-width:44px!important;flex:0 0 44px}
 .reader-choice-buttons button{min-height:48px!important}
+
+/* Story choices stay visible with the reason they cannot advance yet. */
+.story-choice-blocked{margin:8px 0;padding:9px 11px;border:1px solid rgba(214,178,94,.8);border-radius:10px;background:rgba(43,28,12,.94);color:#f3dfae;font:700 .86rem/1.4 'EB Garamond',serif;text-align:center}
+.story-choice-btn:disabled{opacity:.72}
