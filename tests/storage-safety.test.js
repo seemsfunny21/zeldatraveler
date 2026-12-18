@@ -97,7 +97,7 @@ test('no script parses localStorage JSON directly anymore', () => {
   }
 });
 
-test('index.html uses one cache-busting version and keeps the 19-script load order', () => {
+test('index.html uses one cache-busting version and keeps the 20-script load order', () => {
   const html = read('index.html');
   const sw = read('sw.js');
   const cacheVersion = sw.match(/CACHE_VERSION = '([^']+)'/);
@@ -111,6 +111,7 @@ test('index.html uses one cache-busting version and keeps the 19-script load ord
   assert.deepEqual(scripts, [
     './js/account/fresh-start.js',
     './js/core/activity-steps.js',
+    './js/core/battle-history.js',
     './js/core/story-engine.js',
     './js/account/account-sync.js',
     './js/core/game-state.js',

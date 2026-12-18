@@ -800,7 +800,13 @@
     message.classList.add("visible");
     document.querySelector('[data-tab="missions"]').click();
   });
+  let bossFightInProgress=false;
   function fightBoss(source){
+    if(bossFightInProgress)return false;
+    bossFightInProgress=true;
+    try{return fightBossInner(source);}finally{bossFightInProgress=false;}
+  }
+  function fightBossInner(source){
     const popup=document.getElementById("bossEncounterPopup");
     const popupText=document.getElementById("bossPopupText");
     const popupFight=document.getElementById("bossPopupFightBtn");
@@ -839,9 +845,11 @@
     }
     selectedBossItems.clear();
     document.getElementById("bossUseFairy").checked=false;
+    const heartsBefore=Math.max(0,Math.floor(Number(battleState.hearts)||0));
+    const maxHearts=Math.max(heartsBefore,Math.floor(Number(battleState.maxHearts)||heartsBefore));
     const won=Math.random()*100<chance;
     worldTravelState.encounterHistory=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
-    worldTravelState.encounterHistory.push({date:typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10),type:"boss",enemyId:foughtBoss.id,name:foughtBoss.name,action:"fight",result:won?"win":"loss",origin:currentAdventureLocation||"",destination:currentAdventureLocation||"",usedItems});
+    const battleEntry=window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:window.ZeldaBattleHistory.createBattleId("boss"),date:typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10),type:"boss",enemyId:foughtBoss.id,name:foughtBoss.name,action:"fight",result:won?"win":"loss",chance,damage:0,heartsBefore,heartsAfter:heartsBefore,maxHearts,wentHome:!won,origin:currentAdventureLocation||"",destination:currentAdventureLocation||"",usedItems,resultText:""});
     const message=document.getElementById("bossMessage");
     if(won){
       if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);
@@ -851,9 +859,11 @@
       battleState.retryFromHome=false;
       delete battleState.retryBossId;
       delete battleState.retryChapter;
+      if(battleEntry)battleEntry.resultText="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε την εικόνα της ιστορίας για να συνεχίσεις.";
       saveBattleState();
       queueGameStateSave();
       message.dataset.result="win";message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε την εικόνα της ιστορίας για να συνεχίσεις.";
+      if(battleEntry)battleEntry.resultText=message.textContent;
       message.classList.add("visible");
       renderStoryScene();
       renderBossPanel();
@@ -870,13 +880,15 @@
       currentAdventureLocation="Link's House";
       localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
       localStorage.setItem("zeldaTravelerStorySceneSteps","0");
+      const retryScene=STORY_SCENES.find(scene=>scene.chapter===foughtBoss.chapter&&(scene.boss_id===foughtBoss.id||(scene.boss_ids||[]).includes(foughtBoss.id)));
+      const retryTarget=getSceneStepTarget(retryScene);
+      if(battleEntry)battleEntry.resultText="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       saveBattleState();
       queueGameStateSave();
       renderStoryScene();
       renderBossPanel();
-      const retryScene=STORY_SCENES.find(scene=>scene.chapter===foughtBoss.chapter&&(scene.boss_id===foughtBoss.id||(scene.boss_ids||[]).includes(foughtBoss.id)));
-      const retryTarget=getSceneStepTarget(retryScene);
       message.dataset.result="loss";message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
+      if(battleEntry)battleEntry.resultText=message.textContent;
       message.classList.add("visible");
     }
     if(source==="popup"&&popup){

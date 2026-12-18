@@ -1409,7 +1409,7 @@ test("cloud restore rejects malformed structured encounter history records",()=>
  assert.match(state,/const parsedDate=new Date\(date\+"T00:00:00Z"\)/);
  assert.match(state,/const enemyId=typeof entry\.enemyId==="string"\?entry\.enemyId\.trim\(\):""/);
  assert.ok(state.includes('if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date||!enemyId||!result||!type||!action)return null;'), "malformed structured history is rejected");
- assert.match(state,/\.filter\(Boolean\) : \[\]/);
+ assert.match(state,/\.filter\(Boolean\)\.filter\(\(entry,index,entries\)=>!entry\.battleId/);
  assert.match(state,/if\(typeof entry==="string"&&entry\.trim\(\)\)return entry\.trim\(\)\.slice\(0,120\)/);
 });
 

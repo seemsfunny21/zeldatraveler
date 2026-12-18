@@ -306,6 +306,13 @@
 .battle-history-counts .is-win,.battle-history-counts .is-win b{color:#8fdb9a}
 .battle-history-counts .is-loss,.battle-history-counts .is-loss b{color:#ff9b8e}
 @media(max-width:360px){.battle-history-enemy{gap:9px;padding:9px}.battle-history-enemy-image{width:60px;height:60px;flex-basis:60px}.battle-history-counts{font-size:10px}}
+/* Recent battles: one detailed, verifiable record per fight, newest first. */
+.battle-history-heading{margin:6px 2px 0;color:#f4d98b;font-size:.82rem;font-weight:900;letter-spacing:.08em}
+.battle-history-recent{min-width:0}
+.battle-history-recent .battle-history-entry-head strong{min-width:0;overflow-wrap:anywhere}
+.battle-history-detail{margin:6px 0 4px;color:#e8dfce;font-size:clamp(11px,2.9vw,13px);line-height:1.55;overflow-wrap:anywhere}
+.battle-history-detail b{color:#fff0c8;font-variant-numeric:tabular-nums}
+.battle-history-recent small{display:block;overflow-wrap:anywhere}
 
 /* Chapter gate buttons (mobile screenshot check 2026-12-17): the guest
    actions grid overrode [hidden], so logged-in players saw account

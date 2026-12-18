@@ -37,6 +37,21 @@ const addDays = (date, days) => {
 };
 const normalizeItem = (value) => String(value || "").toLocaleLowerCase("en").replace(/[^a-z0-9]/g, "");
 const uniqueStrings = (values) => [...new Set(asArray(values).filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim()))];
+const nextBattleSequence = (history) => asArray(history).reduce((highest, entry) => {
+  const sequence = int(entry?.sequence);
+  return sequence > highest ? sequence : highest;
+}, 0) + 1;
+const hasResolvedBattle = (history, battleId) => !!battleId &&
+  asArray(history).some((entry) => isObject(entry) && entry.battleId === battleId);
+const recordBattleHistory = (history, fields) => {
+  const entry = { ...fields };
+  if (!entry.battleId) entry.battleId = "link-" + entry.date + "-" + nextBattleSequence(history) + "-" + entry.enemyId;
+  entry.sequence = nextBattleSequence(history);
+  if (!entry.recordedAt) entry.recordedAt = new Date().toISOString();
+  if (hasResolvedBattle(history, entry.battleId)) return null;
+  history.push(entry);
+  return entry;
+};
 
 const ITEM_ALIASES = {
   bow: "Bow", magic_hammer: "Magic Hammer", hookshot: "Hookshot",
@@ -1198,6 +1213,7 @@ class LinkAutopilot {
     if (!candidates.length) return null;
     const enemy = candidates[Math.min(candidates.length - 1, Math.floor(this.random() * candidates.length))];
     const pending = {
+      battleId: "link-" + this.today + "-" + nextBattleSequence(this.state.worldTravelState.encounterHistory) + "-" + enemy.id,
       id: enemy.id, name: enemy.name, difficulty: Math.min(5, int(enemy.difficulty, 1) + 2),
       damage: Math.max(1, int(enemy.damage, 1) + 1), world: enemy.world,
       origin: canonical, destination: canonical, selectedItems: [],
@@ -1247,10 +1263,12 @@ class LinkAutopilot {
   }
   resolveEncounter(enemy) {
     if (!enemy) return false;
-    if (enemy.resolved) {
+    if (enemy.resolved || hasResolvedBattle(this.state.worldTravelState.encounterHistory, enemy.battleId)) {
       this.state.worldTravelState.pendingEncounter = null;
       return true;
     }
+    const heartsBefore = int(this.battle().hearts);
+    const maxHearts = Math.max(heartsBefore, int(this.battle().maxHearts, heartsBefore));
     const battle = this.battle();
     const selected = this.chooseEncounterItems(enemy);
     const chance = this.encounterChance(enemy, selected);
@@ -1259,7 +1277,7 @@ class LinkAutopilot {
     const history = this.state.worldTravelState.encounterHistory;
     if (!shouldFight) {
       const result = "Ο Link υποχώρησε με ασφάλεια από τον " + enemy.name + " (" + chance + "% νίκη). Δεν έχασε βήματα ή αντικείμενα.";
-      history.push({ date: this.today, enemyId: enemy.id, name: enemy.name, action: "retreat", result: "retreat", origin: enemy.origin || "", destination: enemy.destination || "", usedItems: [], resultText: result });
+      recordBattleHistory(history, { battleId: enemy.battleId || "", date: this.today, type: "travel", enemyId: enemy.id, name: enemy.name, action: "retreat", result: "retreat", chance, damage: 0, heartsBefore, heartsAfter: heartsBefore, maxHearts, wentHome: false, origin: enemy.origin || "", destination: enemy.destination || "", usedItems: [], resultText: result });
       this.state.worldTravelState.encounterHistory = history.slice(-200);
       this.state.worldTravelState.pendingEncounter = null;
       this.setLocation(enemy.origin || this.currentLocation(), true);
@@ -1278,15 +1296,18 @@ class LinkAutopilot {
     if (selected.has("magic")) battle.magicPower = Math.max(0, battle.magicPower - this.magicCost());
     const won = selected.has("goldenbee") || this.random() * 100 < chance;
     let result = "";
+    let damage = 0;
+    let wentHome = false;
     if (won) {
       const rewards = asArray(this.data.travelData.reward_rupees).length ? this.data.travelData.reward_rupees : [1, 5, 20];
       const reward = int(rewards[Math.min(rewards.length - 1, Math.floor(this.random() * rewards.length))], 1);
       battle.rupees += reward;
       result = "Νίκη! Ο Link νίκησε τον " + enemy.name + " (" + chance + "%) και βρήκε " + reward + " Rupees.";
     } else {
-      const damage = Math.max(1, int(enemy.damage, 1));
+      damage = Math.max(1, int(enemy.damage, 1));
       battle.hearts = Math.max(0, battle.hearts - damage);
       if (battle.hearts <= 0) {
+        wentHome = true;
         battle.hearts = 1;
         this.state.worldTravelState.route = null;
         this.state.worldTravelState.recovery = { destination: enemy.destination || this.currentLocation(), required: 100, progress: 0 };
@@ -1298,7 +1319,7 @@ class LinkAutopilot {
         result = "Ο " + enemy.name + " χτύπησε τον Link (" + chance + "%). Έχασε " + damage + " καρδιά" + (damage === 1 ? "" : "ες") + ".";
       }
     }
-    history.push({ date: this.today, enemyId: enemy.id, name: enemy.name, action: "fight", result: won ? "win" : "loss", origin: enemy.origin || "", destination: enemy.destination || "", usedItems: [...selected], resultText: result });
+    recordBattleHistory(history, { battleId: enemy.battleId || "", date: this.today, type: "travel", enemyId: enemy.id, name: enemy.name, action: "fight", result: won ? "win" : "loss", chance, damage, heartsBefore, heartsAfter: int(battle.hearts), maxHearts, wentHome, origin: enemy.origin || "", destination: enemy.destination || "", usedItems: [...selected], resultText: result });
     this.state.worldTravelState.encounterHistory = history.slice(-200);
     this.state.worldTravelState.pendingEncounter = null;
     this.battles.push(enemy.name + ": " + (won ? "νίκη" : "ήττα") + " (" + chance + "%)");
@@ -1411,12 +1432,15 @@ class LinkAutopilot {
     }
     if (selected.has("magic")) battle.magicPower = Math.max(0, battle.magicPower - this.magicCost());
     if (selected.has("fairy")) { battle.fairies--; battle.usedFairies++; }
+    const heartsBefore = int(battle.hearts);
+    const maxHearts = Math.max(heartsBefore, int(battle.maxHearts, heartsBefore));
     const won = this.random() * 100 < chance;
     const history = this.state.worldTravelState.encounterHistory;
-    history.push({
+    recordBattleHistory(history, {
       date: this.today, type: "boss", enemyId: boss.id, name: boss.name, action: "fight",
-      result: won ? "win" : "loss", origin: this.currentLocation(), destination: this.currentLocation(),
-      usedItems: [...selected],
+      result: won ? "win" : "loss", chance, damage: 0, heartsBefore, heartsAfter: heartsBefore,
+      maxHearts, wentHome: !won, origin: this.currentLocation(), destination: this.currentLocation(),
+      usedItems: [...selected], resultText: "",
     });
     this.state.worldTravelState.encounterHistory = history.slice(-200);
     this.battles.push(boss.name + ": " + (won ? "νίκη" : "ήττα") + " (" + chance + "%)");

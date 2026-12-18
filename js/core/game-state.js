@@ -447,7 +447,7 @@
           ? {from:travel.route.from,to:travel.route.to,required:Math.max(1,Math.min(20000,Math.floor(Number(travel.route.required)||2000))),progress:Math.max(0,Math.min(20000,Math.floor(Number(travel.route.progress)||0))),startedDate:isValidTravelDate(travel.route.startedDate)?String(travel.route.startedDate):""}
           : null,
         lastProcessedByDate: travel.lastProcessedByDate && typeof travel.lastProcessedByDate === "object" && !Array.isArray(travel.lastProcessedByDate) ? Object.fromEntries(Object.entries(travel.lastProcessedByDate).filter(([date,value])=>isValidTravelDate(date)&&Number.isFinite(Number(value))&&Number(value)>=0).map(([date,value])=>[date,Math.min(1000000,Math.floor(Number(value)))])) : {},
-        pendingEncounter: travel.pendingEncounter && typeof travel.pendingEncounter === "object" && !Array.isArray(travel.pendingEncounter) && ["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"].includes(travel.pendingEncounter.id) && allowedTravelLocations.includes(travel.pendingEncounter.origin) && allowedTravelLocations.includes(travel.pendingEncounter.destination) ? {id:travel.pendingEncounter.id,name:String(travel.pendingEncounter.name||"").slice(0,80),difficulty:Math.max(1,Math.min(5,Math.floor(Number.isFinite(Number(travel.pendingEncounter.difficulty))?Number(travel.pendingEncounter.difficulty):1))),damage:Math.max(1,Math.min(5,Math.floor(Number(travel.pendingEncounter.damage)||1))),world:travel.pendingEncounter.world==="dark"?"dark":"light",origin:travel.pendingEncounter.origin,destination:travel.pendingEncounter.destination,resolved:travel.pendingEncounter.resolved===true,result:typeof travel.pendingEncounter.result==="string"?travel.pendingEncounter.result.slice(0,240):"",selectedItems:Array.isArray(travel.pendingEncounter.selectedItems)?[...new Set(travel.pendingEncounter.selectedItems.filter(item=>["boomerang","bomb","arrow","bee","goldenbee","magic","fairy"].includes(item)))]:[]} : null,
+        pendingEncounter: travel.pendingEncounter && typeof travel.pendingEncounter === "object" && !Array.isArray(travel.pendingEncounter) && ["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"].includes(travel.pendingEncounter.id) && allowedTravelLocations.includes(travel.pendingEncounter.origin) && allowedTravelLocations.includes(travel.pendingEncounter.destination) ? {battleId:typeof travel.pendingEncounter.battleId==="string"?travel.pendingEncounter.battleId.slice(0,120):"",id:travel.pendingEncounter.id,name:String(travel.pendingEncounter.name||"").slice(0,80),difficulty:Math.max(1,Math.min(5,Math.floor(Number.isFinite(Number(travel.pendingEncounter.difficulty))?Number(travel.pendingEncounter.difficulty):1))),damage:Math.max(1,Math.min(5,Math.floor(Number(travel.pendingEncounter.damage)||1))),world:travel.pendingEncounter.world==="dark"?"dark":"light",origin:travel.pendingEncounter.origin,destination:travel.pendingEncounter.destination,resolved:travel.pendingEncounter.resolved===true,result:typeof travel.pendingEncounter.result==="string"?travel.pendingEncounter.result.slice(0,240):"",selectedItems:Array.isArray(travel.pendingEncounter.selectedItems)?[...new Set(travel.pendingEncounter.selectedItems.filter(item=>["boomerang","bomb","arrow","bee","goldenbee","magic","fairy"].includes(item)))]:[]} : null,
         encounterHistory: Array.isArray(travel.encounterHistory) ? travel.encounterHistory.map(entry=>{
           if(typeof entry==="string"&&entry.trim())return entry.trim().slice(0,120);
           if(!entry||typeof entry!=="object"||Array.isArray(entry))return null;
@@ -458,19 +458,30 @@
           const type=entry.type===undefined||entry.type==="travel"?"travel":entry.type==="boss"?"boss":"";
           const action=["fight","retreat"].includes(entry.action)?entry.action:"";
           if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date||!enemyId||!result||!type||!action)return null;
+          const finiteInt=(value,min,max)=>Number.isFinite(Number(value))?Math.max(min,Math.min(max,Math.floor(Number(value)))):null;
+          const recordedAt=typeof entry.recordedAt==="string"&&Number.isFinite(Date.parse(entry.recordedAt))?new Date(entry.recordedAt).toISOString():"";
           return {
+            battleId:typeof entry.battleId==="string"?entry.battleId.slice(0,120):"",
+            sequence:finiteInt(entry.sequence,1,1000000),
+            recordedAt,
             date,
             type,
             enemyId:enemyId.slice(0,120),
             name:String(entry.name||"Άγνωστος εχθρός").slice(0,120),
             action,
             result,
+            chance:finiteInt(entry.chance,0,100),
+            damage:finiteInt(entry.damage,0,20),
+            heartsBefore:finiteInt(entry.heartsBefore,0,20),
+            heartsAfter:finiteInt(entry.heartsAfter,0,20),
+            maxHearts:finiteInt(entry.maxHearts,0,20),
+            wentHome:typeof entry.wentHome==="boolean"?entry.wentHome:null,
             origin:String(entry.origin||"").slice(0,120),
             destination:String(entry.destination||"").slice(0,120),
             usedItems:Array.isArray(entry.usedItems)?entry.usedItems.slice(0,20).map(item=>String(item).slice(0,60)) : [],
             resultText:String(entry.resultText||"").slice(0,500)
           };
-        }).filter(Boolean) : [],
+        }).filter(Boolean).filter((entry,index,entries)=>!entry.battleId||entries.findIndex(other=>other&&other.battleId===entry.battleId)===index) : [],
         recovery: travel.recovery && typeof travel.recovery === "object" && !Array.isArray(travel.recovery) && allowedTravelLocations.includes(travel.recovery.destination) ? {destination:travel.recovery.destination,required:100,progress:Math.max(0,Math.min(100,Math.floor(Number.isFinite(Number(travel.recovery.progress))?Number(travel.recovery.progress):0)))} : null,
         npcSideQuest: travel.npcSideQuest && typeof travel.npcSideQuest === "object" && !Array.isArray(travel.npcSideQuest) && ["offered","accepted","completed"].includes(travel.npcSideQuest.status) ? {status:travel.npcSideQuest.status,destination:"Kakariko Village",reward:20,required:2000} : null
       };

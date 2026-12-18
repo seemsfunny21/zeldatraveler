@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261218-link-autopilot';
+const CACHE_VERSION = '20261218-battle-history-detail';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -22,6 +22,7 @@ const SHELL = [
   './css/theme/settings-popups.css' + V,
   './js/account/fresh-start.js' + V,
   './js/core/activity-steps.js' + V,
+  './js/core/battle-history.js' + V,
   './js/core/story-engine.js' + V,
   './js/account/account-sync.js' + V,
   './js/core/game-state.js' + V,
