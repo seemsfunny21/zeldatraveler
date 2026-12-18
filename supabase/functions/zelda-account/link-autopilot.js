@@ -61,7 +61,7 @@ const ITEM_ALIASES = {
 const ITEM_EVENTS = {
   lamp: ["lamp_obtained"], lantern: ["lamp_obtained"], mushroom: ["mushroom_obtained"],
   magicpowder: ["magic_powder_obtained"], halfmagic: ["half_magic_obtained"],
-  fightersword: ["fighter_sword_obtained"], fightersshield: ["fighter_shield_obtained"],
+  fighterssword: ["fighter_sword_obtained"], fightersshield: ["fighter_shield_obtained"],
   zorasflippers: ["zora_flippers_obtained"], ethermedallion: ["ether_medallion_obtained"],
   quakemedallion: ["quake_medallion_obtained"], bombosmedallion: ["bombos_medallion_obtained"],
   boomerang: ["boomerang_obtained"], firerod: ["fire_rod_obtained"],
@@ -259,6 +259,52 @@ function freshState(today, playerId) {
   };
 }
 
+function reachedSwordShieldSection(state) {
+  const completedChapters = asArray(state.completedChapters).map((x) => int(x));
+  const completedScenes = uniqueStrings(state.completedMissionSteps);
+  if (completedChapters.includes(1) || completedScenes.includes("book_ch01_sec_02") || completedScenes.includes("book_ch01_sec_03")) return true;
+  const chapter = Math.max(int(state.chapter, 1), int(state.activeQuestIndex) + 1);
+  return chapter > 1 || (chapter === 1 && int(state.storySceneIndex) >= 2);
+}
+function normalizeSwordShieldState(state) {
+  const reached = reachedSwordShieldSection(state);
+  const itemKeys = new Set(["fighterssword", "mastersword", "temperedsword", "goldensword", "swordupgrade", "fightersshield", "redshield", "mirrorshield"]);
+  const eventIds = new Set(["fighter_sword_obtained", "fighter_shield_obtained", "master_sword_claimed", "master_sword_obtained", "tempered_sword_obtained", "golden_sword_obtained", "red_shield_obtained", "mirror_shield_obtained"]);
+  const beforeItems = uniqueStrings(state.unlockedItems);
+  const beforeEvents = uniqueStrings(state.completedStoryEvents);
+  const unlocked = [];
+  const seen = new Set();
+  for (const item of beforeItems) {
+    const key = normalizeItem(item);
+    if (!reached && itemKeys.has(key)) continue;
+    const canonical = key === "fighterssword" ? "Fighter's Sword" : key === "fightersshield" ? "Fighter's Shield" : item;
+    const canonicalKey = normalizeItem(canonical);
+    if (seen.has(canonicalKey)) continue;
+    seen.add(canonicalKey);
+    unlocked.push(canonical);
+  }
+  const events = [];
+  const seenEvents = new Set();
+  for (const eventId of beforeEvents) {
+    if (!reached && eventIds.has(eventId)) continue;
+    if (seenEvents.has(eventId)) continue;
+    seenEvents.add(eventId);
+    events.push(eventId);
+  }
+  const added = [];
+  if (reached) {
+    for (const item of ["Fighter's Sword", "Fighter's Shield"]) {
+      if (!seen.has(normalizeItem(item))) { unlocked.push(item); added.push(item); }
+    }
+    for (const eventId of ["fighter_sword_obtained", "fighter_shield_obtained"]) {
+      if (!seenEvents.has(eventId)) events.push(eventId);
+    }
+  }
+  state.unlockedItems = unlocked;
+  state.completedStoryEvents = events;
+  return { reached, added, changed: JSON.stringify(beforeItems) !== JSON.stringify(unlocked) || JSON.stringify(beforeEvents) !== JSON.stringify(events) };
+}
+
 function normalizeState(input, today, playerId) {
   const state = isObject(input) ? clone(input) : freshState(today, playerId);
   if (state.stateOwnerPlayerId && state.stateOwnerPlayerId !== playerId) {
@@ -329,6 +375,7 @@ function normalizeState(input, today, playerId) {
     storyAdvancedByDate: asObject(applied.storyAdvancedByDate), sideQuestOnlyDates: asObject(applied.sideQuestOnlyDates),
     deathLostDays: asObject(applied.deathLostDays), bonusPoolByDate: asObject(applied.bonusPoolByDate),
   };
+  normalizeSwordShieldState(state);
   return state;
 }
 
@@ -1524,6 +1571,8 @@ class LinkAutopilot {
       this.awardScene(scene);
     }
     this.state.storySceneIndex++;
+    const swordShield = normalizeSwordShieldState(this.state);
+    if (swordShield.added.length) this.log("Ο θείος του έδωσε: " + swordShield.added.join(", ") + ".", "item");
     this.state.activityApplied.storyAdvancedByDate[this.today] = true;
     this.storyAdvanced = true;
     this.state.worldTravelState.route = null;

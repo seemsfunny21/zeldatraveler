@@ -24,7 +24,7 @@ function extractFunction(source, name) {
 test('legacy save past Agahnim with Magic Mirror regains the Old Man event, possession alone does not', () => {
   const game = read('js/core/game-state.js');
   const ctx = vm.createContext({});
-  vm.runInContext(extractFunction(game, 'migrateZeldaChapterProgress') + ';globalThis.migrate=migrateZeldaChapterProgress;', ctx);
+  vm.runInContext(extractFunction(game, 'zeldaReachedSwordShieldSection') + extractFunction(game, 'normalizeZeldaSwordShieldState') + extractFunction(game, 'migrateZeldaChapterProgress') + ';globalThis.migrate=migrateZeldaChapterProgress;', ctx);
 
   const stuck = {
     schemaVersion: 12,

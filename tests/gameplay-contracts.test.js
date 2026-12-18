@@ -378,7 +378,7 @@ test('schema 7 player saves migrate chapter indices and completed story scenes w
   let depth=0,end=-1;
   for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
   const vm=require('node:vm'),ctx=vm.createContext({});
-  vm.runInContext(source.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
+  vm.runInContext(source.slice(source.indexOf('function zeldaReachedSwordShieldSection'),source.indexOf('function ensureZeldaSwordShieldForCurrentProgress'))+source.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
   const old={schemaVersion:7,chapter:13,activeQuestIndex:12,completedChapters:[1,9,10,11,12,13],completedMissionSteps:['book_ch10_sec_02','book_ch13_sec_05','ch01_step_17'],storyChoiceSelections:{book_ch10_sec_02:'2:pending',book_ch13_sec_05:'1'},battleState:{retryChapter:13},unlockedItems:['Lamp','Book of Mudora','Power Glove','Moon Pearl','Magic Hammer',"Titan's Mitt",'Hookshot','Pegasus Boots','Magic Mirror',"Zora's Flippers",'Ether Medallion','Quake Medallion','Ice Rod','Fire Rod','Cane of Somaria','Silver Arrows','Ice Palace Big Key','Turtle Rock Big Key',"Ganon's Tower Big Key",'Shovel','Flute',"Fighter's Sword","Fighter's Shield",'Boomerang','Bow','Master Sword','Tempered Sword','Golden Sword','Red Shield','Mirror Shield','Blue Mail','Red Mail','Magical Boomerang','Half Magic','Big Key'],completedOptionalSteps:['quest_super_bomb','quest_blacksmith_reunion'],completedStoryEvents:[]};
   const next=ctx.migrate(old);
   assert.equal(next.schemaVersion,12);
@@ -1263,7 +1263,7 @@ test('cloud restore clears incomplete or unsupported active side quest reference
 
 test('chapter one story rewards record every required progression event',()=>{
  const quests=read('js/inventory/quests-inventory.js');
- for(const [reward,eventId] of [["fightersword","fighter_sword_obtained"],["fightersshield","fighter_shield_obtained"],["boomerang","boomerang_obtained"],["bigkey","big_key_obtained"]]){
+ for(const [reward,eventId] of [["fighterssword","fighter_sword_obtained"],["fightersshield","fighter_shield_obtained"],["boomerang","boomerang_obtained"],["bigkey","big_key_obtained"]]){
   assert.ok(quests.includes(reward+':["'+eventId+'"]'),reward+" event mapping missing");
  }
  for(const [reward,eventId] of [["zelda rescued","zelda_rescued"],["sanctuary reached","sanctuary_reached"]]){
@@ -1437,7 +1437,7 @@ test('permanent weapons and three dungeon Big Keys have distinct acquisition eve
   }
 
   for (const [item, event] of [
-    ['fightersword', 'fighter_sword_obtained'],
+    ['fighterssword', 'fighter_sword_obtained'],
     ['fightersshield', 'fighter_shield_obtained'],
     ['boomerang', 'boomerang_obtained'],
     ['bow', 'bow_obtained'],
@@ -1550,7 +1550,7 @@ test('boss fight click revalidates the live chapter, scene, boss, defeat and rec
 test('permanent item identifiers normalize punctuation and whitespace consistently',()=>{
  const inventory=read('js/inventory/quests-inventory.js');
  assert.match(inventory,/replace\(\/\[\^a-z0-9\]\/g,""\)/);
- assert.match(inventory,/fightersword:\["fighter_sword_obtained"\]/);
+ assert.match(inventory,/fighterssword:\["fighter_sword_obtained"\]/);
  assert.match(inventory,/fightersshield:\["fighter_shield_obtained"\]/);
  assert.match(inventory,/boomerang:\["boomerang_obtained"\]/);
  assert.match(inventory,/bow:\["bow_obtained"\]/);
@@ -2129,12 +2129,12 @@ test('active Side Quest, travel progress and pending story branch are all includ
 });
 
 
-test('newly captured game states use the current schema 12 and skip legacy migration',()=>{
+test('newly captured game states use schema 12 and only normalize opening equipment',()=>{
   const game=read('js/core/game-state.js');
   const capture=game.slice(game.indexOf('function captureZeldaGameState'),game.indexOf('function migrateZeldaChapterProgress'));
   assert.match(capture,/schemaVersion:\s*12/);
   const migration=game.slice(game.indexOf('function migrateZeldaChapterProgress'),game.indexOf('function writeZeldaGameState'));
-  assert.match(migration,/if\(version>=12\)return state/);
+  assert.match(migration,/if\(version>=12\)return normalizeZeldaSwordShieldState\(state\)/);
 });
 
 
@@ -2168,7 +2168,7 @@ test('Old Man and Flute Boy completion events require completed quest evidence, 
   let depth=0,end=-1;
   for(let i=open;i<game.length;i++){if(game[i]==='{')depth++;if(game[i]==='}'&&--depth===0){end=i+1;break;}}
   const vm=require('node:vm'),ctx=vm.createContext({});
-  vm.runInContext(game.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
+  vm.runInContext(game.slice(game.indexOf('function zeldaReachedSwordShieldSection'),game.indexOf('function ensureZeldaSwordShieldForCurrentProgress'))+game.slice(start,end)+';globalThis.migrate=migrateZeldaChapterProgress;',ctx);
   const possessed={schemaVersion:7,unlockedItems:['Magic Mirror','Shovel','Flute'],completedOptionalSteps:[],completedMissionSteps:[],completedStoryEvents:[]};
   const possessionOnly=ctx.migrate(possessed);
   for(const id of ['old_man_route_completed','flute_boy_shovel_given','flute_boy_event_completed']) assert.equal(Array.from(possessionOnly.completedStoryEvents).includes(id),false,id+' must not be inferred from inventory');

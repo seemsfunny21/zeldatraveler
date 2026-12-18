@@ -303,6 +303,43 @@ try {
     img.src = './assets/items/' + src;
   }))), inventoryAssets);
   assert.ok(loadedInventoryAssets.every(item => item.loaded), 'all 44 inventory image assets load successfully');
+  // Uncle gives the opening sword/shield when section 1.3 begins. A fresh
+  // save before 1.3 must show neither; an existing 1.3 save that somehow has
+  // only the shield must immediately gain the sword without duplicates.
+  const openingBefore13 = await inventoryAuditPage.evaluate(() => {
+    activeQuestIndex = 0;
+    storySceneIndex = 1;
+    unlockedItemNames.add("Fighter's Sword");
+    unlockedItemNames.add("Fighter's Shield");
+    renderInventory();
+    return ["Fighter's Sword", "Fighter's Shield"].map(key => {
+      const card = document.querySelector(`.inventory-item-card[data-item-key="${key}"]`);
+      return { key, unlocked: card?.classList.contains('unlocked'), hasImage: !!card?.querySelector('img'), owned: unlockedItemNames.has(key) };
+    });
+  });
+  assert.deepEqual(openingBefore13, [
+    { key: "Fighter's Sword", unlocked: false, hasImage: false, owned: false },
+    { key: "Fighter's Shield", unlocked: false, hasImage: false, owned: false }
+  ], 'before section 1.3 neither opening sword nor shield is visible');
+  const openingAt13 = await inventoryAuditPage.evaluate(() => {
+    storySceneIndex = 2;
+    completedMissionSteps.add('book_ch01_sec_02');
+    unlockedItemNames.add("Fighter's Shield");
+    renderInventory();
+    renderInventory();
+    return {
+      items: [...unlockedItemNames].filter(item => item === "Fighter's Sword" || item === "Fighter's Shield"),
+      cards: ["Fighter's Sword", "Fighter's Shield"].map(key => {
+        const card = document.querySelector(`.inventory-item-card[data-item-key="${key}"]`);
+        return { key, unlocked: card?.classList.contains('unlocked'), state: card?.querySelector('.inventory-item-state')?.textContent.trim(), src: card?.querySelector('img')?.getAttribute('src') };
+      })
+    };
+  });
+  assert.deepEqual([...openingAt13.items].sort(), ["Fighter's Shield", "Fighter's Sword"], 'existing shield-only save gains the sword exactly once at 1.3');
+  assert.deepEqual(openingAt13.cards, [
+    { key: "Fighter's Sword", unlocked: true, state: 'ΑΠΟΚΤΗΘΗΚΕ', src: './images/items/fighters-sword.svg' },
+    { key: "Fighter's Shield", unlocked: true, state: 'ΑΠΟΚΤΗΘΗΚΕ', src: './images/items/fighters-shield.svg' }
+  ], 'from section 1.3 both opening items are visible as acquired');
   for (const key of ["Fighter's Sword", "Fighter's Shield", "Blue Mail", "Golden Bee", "Super Bomb"]) {
     assert.equal(await inventoryAuditPage.evaluate(itemKey => window.ZeldaTraveler.unlockItem(itemKey), key), true, key + ' can be unlocked for its detail audit');
   }
