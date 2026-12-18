@@ -860,10 +860,13 @@ html body #tab-chronicle .story-choices-panel.style-01 .story-choice-btn {
 }
 html body #tab-chronicle .story-choices-panel.style-01 .story-choice-btn .story-choice-mark { color:#f0d17b!important; }
 html body #tab-chronicle .story-choices-panel.style-01 .story-choice-btn.selected {
-  background:linear-gradient(180deg,#3b7048 0%,#214b30 100%)!important;
-  border:2px solid var(--style-01-border)!important;
-  color:#fff6df!important;
+  background:linear-gradient(180deg,#4a2c12 0%,#2a1808 100%)!important;
+  border:2px solid #d5ad59!important;
+  color:#fff0c8!important;
+  box-shadow:inset 0 1px 0 rgba(255,226,138,.35),0 0 0 2px rgba(213,173,89,.28),0 4px 12px rgba(42,24,8,.35)!important;
 }
+html body #tab-chronicle .story-choices-panel.style-01 .story-choice-btn.selected .story-choice-mark,
+html body #tab-chronicle .story-choices-panel.style-01 .story-choice-btn.selected .story-choice-tradeoff { color:#f0d17b!important; }
 html body #tab-chronicle .story-choices-panel.style-01 .story-choice-btn:disabled { opacity:1!important; }
 
 /* MAP — readable location guidance and the same Style 01 frame around daily rewards. */
