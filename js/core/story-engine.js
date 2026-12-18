@@ -560,14 +560,17 @@
     const encounterIds=Array.isArray(current.boss_ids)&&current.boss_ids.length?current.boss_ids:(current.boss_id?[current.boss_id]:[]);
     const defeatedBosses=battleState.defeatedBosses||[];
     const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
-    if(!options.skipDailyMark)applyCoveredStoryDay(current,{bossBlocked:!!current.boss_encounter&&!bossDefeated,chapterEnd:isLastScene});
+    const advanceDate=/^\d{4}-\d{2}-\d{2}$/.test(String(options.date||""))?String(options.date):zeldaLocalDate();
+    if(!options.skipDailyMark&&!options.backfill)applyCoveredStoryDay(current,{bossBlocked:!!current.boss_encounter&&!bossDefeated,chapterEnd:isLastScene});
     if(worldTravelState?.recovery){
-      const status=document.getElementById("mapPositionStatus");
-      if(status)status.textContent="Ο Link πρέπει πρώτα να επιστρέψει από το σπίτι του στην προηγούμενη περιοχή. Απαιτούνται 100 βήματα διαδρομής.";
-      document.querySelector('.nav-btn[data-tab="map"]')?.click();
+      if(!options.suppressNavigation){
+        const status=document.getElementById("mapPositionStatus");
+        if(status)status.textContent="Ο Link πρέπει πρώτα να επιστρέψει από το σπίτι του στην προηγούμενη περιοχή. Απαιτούνται 100 βήματα διαδρομής.";
+        document.querySelector('.nav-btn[data-tab="map"]')?.click();
+      }
       return false;
     }
-    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!options.skipDailyMark&&!!zeldaStoryAdvancedByDate[zeldaLocalDate()],deathLostDay:isDeathLostDay(zeldaLocalDate())});
+    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!options.skipDailyMark&&!!zeldaStoryAdvancedByDate[advanceDate],deathLostDay:isDeathLostDay(advanceDate)});
     if(!decision.allowed)return false;
     if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
     if(current.id){
@@ -577,7 +580,6 @@
       if(firstCompletion)awardMissionRewards(current);
     }
     storySceneIndex++;
-    const advanceDate=zeldaLocalDate();
     if(!options.skipDailyMark)zeldaStoryAdvancedByDate[advanceDate]=true;
     localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
     // The next section receives a fresh difficulty snapshot from the latest
@@ -600,7 +602,7 @@
     renderInventory();
     renderBossPanel();
     if(processPending) applyPendingZeldaActivitySteps();
-    requestAnimationFrame(()=>{
+    if(!options.suppressNavigation)requestAnimationFrame(()=>{
       const panel=document.querySelector(".app-shell > main.parchment-panel");
       if(panel&&panel.scrollHeight>panel.clientHeight)panel.scrollTo({top:0,behavior:"smooth"});
       else window.scrollTo({top:0,behavior:"smooth"});

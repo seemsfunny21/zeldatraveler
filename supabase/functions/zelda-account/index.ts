@@ -224,7 +224,7 @@ Deno.serve(async (req: Request) => {
       const { data: run } = await db.from("zelda_link_autopilot_runs")
         .select("run_date,status,attempt_count,error_code,finished_at")
         .order("run_date", { ascending: false }).limit(1).maybeSingle();
-      return reply({ ok: true, version: "20261218-choice-advance", link: run || null });
+      return reply({ ok: true, version: "20261218-backfill-7d", link: run || null });
     }
 
     // Game-state access is player-account-only. Old guest and device clients
