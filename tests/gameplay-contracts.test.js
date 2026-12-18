@@ -2282,7 +2282,7 @@ test('story choice aria-pressed reflects the actual selected choice, not the def
 test('verified Activity polling automatically applies daily steps and campaign goals after cloud restore', () => {
   const account = read('js/account/account-sync.js');
   assert.match(account, /let zeldaCloudStateReady=false/);
-  assert.match(account, /await initializeZeldaCloudState\(true\);\s*zeldaCloudStateReady=true/);
+  assert.match(account, /await initializeZeldaCloudState\(action==="registerZeldaPlayer"\);\s*zeldaCloudStateReady=true/);
   const sync = account.slice(account.indexOf('async function syncZeldaActivitySteps'), account.indexOf('async function initializeZeldaActivity'));
   assert.match(sync, /latestZeldaActivityRows=activityRows/);
   assert.match(sync, /if\(zeldaCloudStateReady&&zeldaPlayerValidatedThisLoad&&activeZeldaPlayerId!=="legacy"\)\{\s*applyPendingZeldaActivitySteps\(\);\s*\}/);

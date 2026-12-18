@@ -52,10 +52,10 @@
   window.setTimeout(finish, 10500);
 
   Promise.all([
-    './assets/logo-intro-video.txt?v=20261218-reader-preview',
-    './assets/logo-intro-video-2.txt?v=20261218-reader-preview',
-    './assets/logo-intro-video-3.txt?v=20261218-reader-preview',
-    './assets/logo-intro-video-4.txt?v=20261218-reader-preview'
+    './assets/logo-intro-video.txt?v=20261218-account-isolation',
+    './assets/logo-intro-video-2.txt?v=20261218-account-isolation',
+    './assets/logo-intro-video-3.txt?v=20261218-account-isolation',
+    './assets/logo-intro-video-4.txt?v=20261218-account-isolation'
   ].map(function (url) {
     return fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('logo video ' + res.status);
@@ -370,18 +370,56 @@
     if(!bridge||typeof bridge.postMessage!=="function")return false;
     let playerId="";
     try{playerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";}catch(_){}
-    if(!playerId)return false;
+    // Per-player only: never publish the previous player's map/battle/story
+    // while a freshly signed-in account is still loading its cloud state.
+    if(!playerId||localStorage.getItem("zeldaTravelerStateOwnerIdV1")!==playerId||
+       window.ZeldaAccountSyncState?.isCloudStateReady?.()!==true)return false;
     const today=zeldaLocalDate();
     const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[today])||0));
     const todaySteps=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-baseline);
     const chapter=Math.max(1,Math.min(14,Number(QUESTS?.[activeQuestIndex]?.chapter)||1));
     const region=String((typeof getCurrentAdventureLocation==="function"?getCurrentAdventureLocation():"")||currentAdventureLocation||"Link's House").slice(0,80);
+    const visited=(typeof readStoredArray==="function"?readStoredArray("zeldaTravelerVisitedLocationsV1"):[])
+      .filter(x=>typeof x==="string"&&x.length<=80).slice(-80);
+    const nodes=window.ZeldaWorldMapNodes?.list?.()||[];
+    const node=nodes.find(item=>(item.name===region||item.destination_name===region)&&item.world===(chapter>=7?"dark":"light"))||
+      nodes.find(item=>item.name===region||item.destination_name===region)||null;
+    const mapWorld=node?.world==="dark"?"dark":"light";
+    const mapX=Array.isArray(node?.point)?Math.max(0,Math.min(100,Number(node.point[0])||0)):50;
+    const mapY=Array.isArray(node?.point)?Math.max(0,Math.min(100,Number(node.point[1])||0)):50;
+    const bonusClaimed=[...new Set((dailyAdventureState?.[today]?.extraStepRewardsApplied||[])
+      .map(Number).filter(value=>[500,1000,1500,2000].includes(value)))].sort((a,b)=>a-b);
+    const pending=(typeof worldTravelState!=="undefined"&&worldTravelState?.pendingEncounter&&!worldTravelState.pendingEncounter.resolved)
+      ?worldTravelState.pendingEncounter:null;
+    const bossPopup=document.getElementById("bossEncounterPopup");
+    const bossActive=!!bossPopup?.open;
+    const battleActive=!!pending||bossActive;
+    const battleEnemy=String(pending?.name||(bossActive?document.getElementById("bossPopupName")?.textContent:"")||"").slice(0,80);
+    const chanceText=pending?document.getElementById("travelEncounterChance")?.textContent:
+      bossActive?document.getElementById("bossPopupChance")?.textContent:"";
+    const battleChance=battleActive?Math.max(0,Math.min(100,parseInt(chanceText,10)||0)):-1;
+    const battleTarget=pending?"map":bossActive?"chronicle":"chronicle";
+    const scene=(typeof STORY_SCENES!=="undefined"&&Array.isArray(STORY_SCENES))
+      ?STORY_SCENES.filter(item=>item.chapter===chapter)[storySceneIndex]:null;
+    const chronicleTitle=String(scene?.title||document.getElementById("storySceneTitle")?.textContent||"").slice(0,100);
+    const chronicleExcerpt=String(scene?.story||"").replace(/\s+/g," ").trim().slice(0,240);
     const payload={
       playerId,
       dailyGoalSteps:getDailyStepGoal(),
       todaySteps,
       chapter,
       region,
+      visited,
+      mapWorld,
+      mapX,
+      mapY,
+      bonusClaimed,
+      battleActive,
+      battleEnemy,
+      battleChance,
+      battleTarget,
+      chronicleTitle,
+      chronicleExcerpt,
       updatedAt:new Date().toISOString()
     };
     const message="saveWidgetState:"+JSON.stringify(payload);

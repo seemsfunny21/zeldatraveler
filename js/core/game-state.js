@@ -98,6 +98,7 @@
     if(worldTravelSnapshot.pendingEncounter)delete worldTravelSnapshot.pendingEncounter.cloudSyncPending;
     return {
       schemaVersion: 12,
+      stateOwnerPlayerId: localStorage.getItem("zeldaTravelerStateOwnerIdV1")||"",
       sideQuestReminderState: window.ZeldaSideQuestReminders?.getState?.() || null,
       chapter,
       activeQuestIndex,
@@ -142,7 +143,9 @@
   function zeldaLocalPlayerSnapshotKey(playerId){return ZELDA_LOCAL_PLAYER_STATE_KEY+":"+String(playerId||"");}
   function persistZeldaLocalPlayerSnapshot(state, version) {
     const playerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
-    if(!playerId||!isZeldaLoggedIn()||!state||typeof state!=="object")return false;
+    if(!playerId||!isZeldaLoggedIn()||!state||typeof state!=="object"||
+       localStorage.getItem("zeldaTravelerStateOwnerIdV1")!==playerId||
+       (state.stateOwnerPlayerId&&state.stateOwnerPlayerId!==playerId))return false;
     try{
       localStorage.setItem(zeldaLocalPlayerSnapshotKey(playerId),JSON.stringify({
         schemaVersion:1,playerId,updatedAt:Math.max(0,Number(version)||Date.now()),
@@ -197,9 +200,10 @@
   // history, items, fog or notices. Cloud + per-player snapshots keep every
   // player's real progress intact.
   function clearZeldaLocalStateForAccountSwitch(nextPlayerId){
+    // ActivePlayerId is not ownership proof: renderZeldaAccount may already
+    // have switched it before this runs. Unknown owner must clear shared keys.
     const owner=localStorage.getItem("zeldaTravelerStateOwnerIdV1")||
-      localStorage.getItem("zeldaTravelerCloudPlayerIdV1")||
-      localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+      localStorage.getItem("zeldaTravelerCloudPlayerIdV1")||"";
     if(nextPlayerId&&owner&&owner===String(nextPlayerId))return false;
     if(zeldaCloudSaveTimer){clearTimeout(zeldaCloudSaveTimer);zeldaCloudSaveTimer=null;}
     zeldaCloudSaveQueued=false;
@@ -568,7 +572,9 @@
     // All game-state writes belong to a verified player account. A native
     // pairing token or a guest credential can never authorize a game save.
     const token=getZeldaPlayerToken();
-    if(!token||!isZeldaLoggedIn()||applyingZeldaCloudState)return false;
+    const activePlayerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+    if(!token||!isZeldaLoggedIn()||applyingZeldaCloudState||
+       !activePlayerId||localStorage.getItem("zeldaTravelerStateOwnerIdV1")!==activePlayerId)return false;
     if(zeldaCloudSaveBusy){zeldaCloudSaveQueued=true;return false;}
     zeldaCloudSaveBusy=true;
     const localStateVersion=Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1"))||Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
@@ -609,7 +615,8 @@
           // not exist yet. The account-scoped local snapshot is also authoritative
           // proof of ownership and was written synchronously before the request.
           const localPlayerSnapshot=readZeldaLocalPlayerSnapshot(activePlayerId);
-          const localBelongsToPlayer=!!activePlayerId&&(
+          const localBelongsToPlayer=!!activePlayerId&&
+            localStorage.getItem("zeldaTravelerStateOwnerIdV1")===activePlayerId&&(
             localStorage.getItem("zeldaTravelerCloudPlayerIdV1")===activePlayerId||
             localPlayerSnapshot?.playerId===activePlayerId
           );
@@ -864,6 +871,7 @@
     // Persist the complete player state synchronously before any debounced
     // network request, so closing/reloading cannot leave only a timestamp.
     persistZeldaLocalPlayerSnapshot(captureZeldaGameState(false),localVersion);
+    window.sendZeldaWidgetState?.();
     if(immediate){
       if(zeldaCloudSaveTimer)clearTimeout(zeldaCloudSaveTimer);
       zeldaCloudSaveTimer=null;
@@ -891,7 +899,8 @@
     const cloudSyncedTravelVersion = Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt")) || 0;
     const localStateVersion = Math.max(Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1"))||0,Number(storedLocalSnapshot?.updatedAt)||0,localTravelVersion);
     const cloudSyncedStateVersion = Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1")) || 0;
-    const localBelongsToPlayer = !!activePlayerId && (
+    const localBelongsToPlayer = !!activePlayerId &&
+      localStorage.getItem("zeldaTravelerStateOwnerIdV1")===activePlayerId && (
       storedLocalSnapshot?.playerId===activePlayerId ||
       localStorage.getItem("zeldaTravelerCloudPlayerIdV1") === activePlayerId
     );
@@ -967,7 +976,7 @@
         // A missing cloud row must not erase this account's persisted local
         // snapshot. The in-memory globals are only defaults after a reload.
         initial=localGameSnapshot;
-      } else if(preserveGuestProgress&&guest&&!localStorage.getItem("zeldaTravelerCloudPlayerIdV1")){
+      } else if(preserveGuestProgress&&guest&&guest.stateOwnerPlayerId===activePlayerId&&!localStorage.getItem("zeldaTravelerCloudPlayerIdV1")){
         initial=guest;
       }else{
         latestZeldaActivityRows=[];
@@ -1036,6 +1045,7 @@
       if (remote.state && version > zeldaCloudVersion) {
         const playerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "";
         const localBelongsToPlayer = !!playerId &&
+          localStorage.getItem("zeldaTravelerStateOwnerIdV1") === playerId &&
           localStorage.getItem("zeldaTravelerCloudPlayerIdV1") === playerId;
         const localVersion = Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1")) ||
           Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt")) || 0;

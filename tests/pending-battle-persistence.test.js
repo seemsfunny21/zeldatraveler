@@ -66,8 +66,8 @@ test('gameplay requires an authenticated player and guest cloud sessions are dis
   assert.doesNotMatch(account,/dialog\.showModal\(\)/);
  assert.match(state,/function storeZeldaGuestProgress\(\) \{[\s\S]*?captureZeldaGameState\(true\)/);
  assert.doesNotMatch(state,/initializeZeldaGuestCloudState|zeldaGuestSaveGameState/);
- assert.match(state,/async function saveZeldaCloudStateNow\(\) \{[\s\S]*?if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
- assert.match(state,/if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
+ assert.match(state,/async function saveZeldaCloudStateNow\(\) \{[\s\S]*?localStorage\.getItem\("zeldaTravelerStateOwnerIdV1"\)!==activePlayerId\)return false/);
+ assert.match(state,/localStorage\.getItem\("zeldaTravelerStateOwnerIdV1"\)!==activePlayerId\)return false/);
 });
 
 test('world travel battle changes request an immediate cloud save',()=>{
@@ -85,7 +85,7 @@ test('Activity APK device pairing does not bypass the required player login',()=
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
  assert.match(account,/await zeldaNativeDeviceTokenReady/);
  assert.match(account,/const token=getZeldaPlayerToken\(\);\s*if\(!token\)\{/);
- assert.match(state,/if\(!token\|\|!isZeldaLoggedIn\(\)\|\|applyingZeldaCloudState\)return false/);
+ assert.match(state,/localStorage\.getItem\("zeldaTravelerStateOwnerIdV1"\)!==activePlayerId\)return false/);
  assert.match(state,/window\.zeldaActivityRequest\("zeldaSaveGameState"/);
  assert.doesNotMatch(state,/zeldaDeviceSaveGameState/);
 });
@@ -121,11 +121,11 @@ test('successful cloud retry clears the previous sync error indicator',()=>{
  assert.match(state,/delete status\.dataset\.error/);
 });
 
-test('account login and registration migrate guest progress only when the player cloud state is empty',()=>{
+test('registration migrates only provably owned guest progress into empty cloud',()=>{
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
  const game=fs.readFileSync('js/core/game-state.js','utf8');
- assert.match(account,/await initializeZeldaCloudState\(true\)/);
- assert.match(game,/if\(preserveGuestProgress&&guest&&!localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)\{\s*initial=guest/);
+ assert.match(account,/await initializeZeldaCloudState\(action==="registerZeldaPlayer"\)/);
+ assert.match(game,/if\(preserveGuestProgress&&guest&&guest\.stateOwnerPlayerId===activePlayerId&&!localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)\{\s*initial=guest/);
  assert.match(game,/if \(remote\.state\)\s*\{/);
 });
 test('login establishes player identity before loading the account cloud state',()=>{
@@ -134,16 +134,16 @@ test('login establishes player identity before loading the account cloud state',
  const submit=account.slice(account.indexOf('async function zeldaAccountSubmit'),account.indexOf('window.zeldaAccountSubmit='));
  assert.match(activity,/let activeZeldaPlayerId = "legacy"/);
  assert.doesNotMatch(account,/let activeZeldaPlayerId/);
- assert.ok(submit.indexOf('renderZeldaAccount(data.player)')<submit.indexOf('await initializeZeldaCloudState(true)'));
+ assert.ok(submit.indexOf('renderZeldaAccount(data.player)')<submit.indexOf('await initializeZeldaCloudState(action==="registerZeldaPlayer")'));
 });
-test('verified startup retries legacy migration before unlocking the game',()=>{
+test('verified startup never migrates unowned guest progress',()=>{
  const account=fs.readFileSync('js/account/account-sync.js','utf8');
  const init=account.slice(account.indexOf('async function initializeZeldaPlayer'),account.indexOf('window.initializeZeldaPlayer='));
- assert.match(init,/await initializeZeldaCloudState\(true\)/);
+ assert.match(init,/await initializeZeldaCloudState\(false\)/);
 });
-test('legacy guest progress is migrated only into an empty first player account',()=>{
- assert.match(fs.readFileSync('js/account/account-sync.js','utf8'),/await initializeZeldaCloudState\(true\)/);
- assert.match(state,/if\(preserveGuestProgress&&guest&&!localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)/);
+test('legacy guest progress requires owner proof',()=>{
+ assert.match(fs.readFileSync('js/account/account-sync.js','utf8'),/await initializeZeldaCloudState\(action==="registerZeldaPlayer"\)/);
+ assert.match(state,/if\(preserveGuestProgress&&guest&&guest\.stateOwnerPlayerId===activePlayerId&&!localStorage\.getItem\("zeldaTravelerCloudPlayerIdV1"\)\)/);
  assert.match(state,/localStorage\.removeItem\(ZELDA_GUEST_STATE_KEY\)/);
 });
 test('login restore preserves unsynced local state for the same player',()=>{
