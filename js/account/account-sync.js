@@ -491,6 +491,10 @@
       zeldaPlayerValidatedThisLoad=true;
       zeldaCloudStateReady=false;
       document.getElementById("zeldaPlayerPin").value="";
+      // Account isolation: wipe any previous player's on-screen/local state
+      // before this account becomes active, so their history/items/fog can
+      // never appear (or be saved) under the new player.
+      window.clearZeldaLocalStateForAccountSwitch?.(data.player?.id);
       // Set the authenticated player ID before cloud initialization; the
       // save layer deliberately refuses to run while the account is legacy.
       renderZeldaAccount(data.player);
@@ -551,6 +555,7 @@
       validatedPlayer=data.player;
       zeldaPlayerValidatedThisLoad=true;
       renderZeldaAccount(validatedPlayer);
+      window.clearZeldaLocalStateForAccountSwitch?.(validatedPlayer?.id);
       // Retry the one-time legacy migration after a reload if the first
       // account initialization was interrupted before the cloud save finished.
       await initializeZeldaCloudState(true);
@@ -565,6 +570,7 @@
     }catch(error){
       if(error.status===401){
         clearZeldaPlayerToken();
+        window.clearZeldaLocalStateForAccountSwitch?.("");
         zeldaCloudStateReady=false;
         renderZeldaAccount(null);
         showZeldaAuthGate("Η σύνδεσή σου έληξε. Συνδέσου ξανά για να συνεχίσεις την αποθηκευμένη πρόοδό σου.");
@@ -614,6 +620,9 @@
       }
       localStorage.removeItem("zeldaTravelerGuestProgressV1");
       localStorage.removeItem("zeldaTravelerGuestProgressV1CorruptBackupV1");
+      // The signed-out device must not keep showing this player's battle
+      // history, items or fog to whoever opens the game next.
+      window.clearZeldaLocalStateForAccountSwitch?.("");
       zeldaCloudStateReady=false;
       clearZeldaPlayerToken();
       zeldaCloudVersion=0;

@@ -131,12 +131,42 @@
   }
 
   const NOTICE_KEY="zeldaTravelerRewardNoticesV1";
+  // Reward notices belong to one player only: the queue is keyed by the
+  // active player id, so a notice earned by link can never pop up for
+  // seemsfunny (or a guest) on the same device.
+  function noticeKey(){
+    const playerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+    return playerId?NOTICE_KEY+":"+playerId:null;
+  }
+  function readNoticeQueue(){
+    const key=noticeKey();
+    if(!key)return [];
+    let queue=(typeof readStoredArray==="function")?readStoredArray(key):[];
+    if(!Array.isArray(queue)||!queue.length){
+      // One-time migration of the legacy shared queue, only when the local
+      // state provably belongs to this same player.
+      const owner=localStorage.getItem("zeldaTravelerStateOwnerIdV1")||
+        localStorage.getItem("zeldaTravelerCloudPlayerIdV1")||"";
+      if(owner&&owner===(localStorage.getItem("zeldaTravelerActivePlayerId")||"")){
+        const legacy=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
+        if(Array.isArray(legacy)&&legacy.length){
+          queue=legacy;
+          try{localStorage.setItem(key,JSON.stringify(queue));localStorage.removeItem(NOTICE_KEY);}catch(e){}
+        }
+      }
+    }
+    return Array.isArray(queue)?queue:[];
+  }
+  function writeNoticeQueue(queue){
+    const key=noticeKey();
+    if(!key)return;
+    try{localStorage.setItem(key,JSON.stringify(queue.slice(-100)));}catch(e){}
+  }
   function queueRewardNotice(text){
-    let queue=[];
-    queue=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
-    if(!Array.isArray(queue))queue=[];
+    if(!noticeKey())return;
+    const queue=readNoticeQueue();
     queue.push(String(text));
-    try{localStorage.setItem(NOTICE_KEY,JSON.stringify(queue.slice(-100)));}catch(e){}
+    writeNoticeQueue(queue);
     showRewardNotices();
   }
   function showRewardNotices(){
@@ -149,18 +179,21 @@
     if(dialog.parentElement!==document.body)document.body.appendChild(dialog);
     // Never stack a reward window over a battle/video: defer and retry.
     if(document.querySelector("dialog[open]")||!document.getElementById("bossVideoScreen")?.hidden||document.querySelector(".zt-first-visit-overlay:not([hidden])")||["storyChoiceConfirmOverlay","welcomeOverlay","itemDetailOverlay","zeldaLoginWizard","zeldaRememberDialog"].some(id=>{const n=document.getElementById(id);return n&&!n.hidden;})){setTimeout(showRewardNotices,1000);return;}
-    let queue=[];
-    queue=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
-    if(!Array.isArray(queue)||!queue.length)return;
+    // Only the signed-in player's own notices, and only after their cloud
+    // state has loaded, may pop up.
+    if(window.ZeldaAccountSyncState?.isCloudStateReady?.()!==true)return;
+    const queue=readNoticeQueue();
+    if(!queue.length)return;
     textEl.textContent=String(queue[0]);
     if(typeof dialog.showModal==="function"){try{dialog.showModal();return;}catch(e){setTimeout(showRewardNotices,1000);return;}}
     dialog.setAttribute("open","");
   }
   function dismissRewardNotice(){
-    let queue=[];
-    queue=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
-    if(Array.isArray(queue))queue.shift();
-    try{localStorage.setItem(NOTICE_KEY,JSON.stringify(queue));}catch(e){}
+    const dialogEl=document.getElementById("dailyRewardDialog");
+    if(!dialogEl||!dialogEl.open)return;
+    const queue=readNoticeQueue();
+    queue.shift();
+    writeNoticeQueue(queue);
     const dialog=document.getElementById("dailyRewardDialog");
     if(dialog&&dialog.open)dialog.close();else if(dialog)dialog.removeAttribute("open");
     showRewardNotices();
