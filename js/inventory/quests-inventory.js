@@ -169,6 +169,7 @@
   }
   function renderInventory(){
     if(!QUESTS.length)return;
+    window.ensureZeldaSwordShieldForCurrentProgress?.();
     const allItems=inventoryArtSlots;
     unlockedItemsStrip.innerHTML='<div class="inventory-item-grid">'+allItems.map(item=>{
       const unlocked=inventoryItemUnlocked(item);
@@ -194,7 +195,7 @@
     mushroom:["mushroom_obtained"],
     magicpowder:["magic_powder_obtained"],
     halfmagic:["half_magic_obtained"],
-    fightersword:["fighter_sword_obtained"],
+    fighterssword:["fighter_sword_obtained"],
     fightersshield:["fighter_shield_obtained"],
     zorasflippers:["zora_flippers_obtained"],
     ethermedallion:["ether_medallion_obtained"],
@@ -233,6 +234,7 @@
   }
   function hasUnlockedItem(itemId) {
     const key=normalizeZeldaItemId(itemId);
+    if(["fighterssword","mastersword","temperedsword","goldensword","swordupgrade","fightersshield","redshield","mirrorshield"].includes(key))window.ensureZeldaSwordShieldForCurrentProgress?.();
     if(key==="bottle"&&Number(battleState.bottles||0)>0)return true;
     const matches=value=>normalizeZeldaItemId(value)===key;
     const alias=Object.entries(bossItemAliases).find(([name,canonical])=>matches(name)||matches(canonical));

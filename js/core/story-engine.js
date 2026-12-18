@@ -408,6 +408,7 @@
     const chapterScenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
     if(!chapterScenes.length) return;
     storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
+    window.ensureZeldaSwordShieldForCurrentProgress?.();
     const scene=chapterScenes[storySceneIndex];
     if(scene&&!scene.chapter_end&&(!Array.isArray(scene.choices)||!scene.choices.length)){
       scene.choices=[
@@ -580,6 +581,7 @@
       if(firstCompletion)awardMissionRewards(current);
     }
     storySceneIndex++;
+    window.ensureZeldaSwordShieldForCurrentProgress?.();
     if(!options.skipDailyMark)zeldaStoryAdvancedByDate[advanceDate]=true;
     localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
     // The next section receives a fresh difficulty snapshot from the latest
