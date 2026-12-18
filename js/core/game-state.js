@@ -200,6 +200,7 @@
   // history, items, fog or notices. Cloud + per-player snapshots keep every
   // player's real progress intact.
   function clearZeldaLocalStateForAccountSwitch(nextPlayerId){
+    window.clearZeldaWidgetState?.();
     // ActivePlayerId is not ownership proof: renderZeldaAccount may already
     // have switched it before this runs. Unknown owner must clear shared keys.
     const owner=localStorage.getItem("zeldaTravelerStateOwnerIdV1")||
@@ -807,6 +808,7 @@
       // date as seen, so reset cannot replay old steps into the new game.
       zeldaAppliedByDate=Object.fromEntries(activityRows.map(row=>[String(row.activity_date),Math.max(0,Math.floor(Number(row.steps)||0))]));
       zeldaResetBaselineByDate={...zeldaResetBaselineByDate,[today]:latestZeldaTodaySteps};
+      zeldaAppliedByDate[today]=0; // earned-after-baseline space: new steps today still count
       if(window.isLinkQaPlayer?.()){
         // Link's daily total refills after a reset, like a new day.
         zeldaAppliedByDate[today]=0;
@@ -1117,7 +1119,7 @@
     zeldaWalkingDates={};
     const replayToday=zeldaLocalDate();
     const replayTodaySteps=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0));
-    zeldaAppliedByDate={[replayToday]:replayTodaySteps};
+    zeldaAppliedByDate={[replayToday]:0};
     zeldaResetBaselineByDate={[replayToday]:replayTodaySteps};
     zeldaStoryAdvancedByDate={};
     zeldaSideQuestOnlyDates={};

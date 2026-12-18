@@ -1663,6 +1663,7 @@ class LinkAutopilot {
     this.addVisited(this.state.currentAdventureLocation);
     const prune = (object, keep) => Object.fromEntries(Object.entries(asObject(object)).sort((a, b) => a[0].localeCompare(b[0])).slice(-keep));
     this.state.dailyAdventureState = prune(this.state.dailyAdventureState, 120);
+    this.state.walkingDates = prune(this.state.walkingDates, 180);
     this.state.activityApplied.byDate = prune(this.state.activityApplied.byDate, 180);
     this.state.activityApplied.bonusPoolByDate = prune(this.state.activityApplied.bonusPoolByDate, 180);
     this.state.worldTravelState.encounterHistory = this.state.worldTravelState.encounterHistory.slice(-200);

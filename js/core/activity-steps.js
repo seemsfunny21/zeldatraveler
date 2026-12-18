@@ -133,10 +133,10 @@
   window.setTimeout(finish, 10500);
 
   Promise.all([
-    './assets/logo-intro-video.txt?v=20261218-battle-history-detail',
-    './assets/logo-intro-video-2.txt?v=20261218-battle-history-detail',
-    './assets/logo-intro-video-3.txt?v=20261218-battle-history-detail',
-    './assets/logo-intro-video-4.txt?v=20261218-battle-history-detail'
+    './assets/logo-intro-video.txt?v=20261218-scenarios-maintenance',
+    './assets/logo-intro-video-2.txt?v=20261218-scenarios-maintenance',
+    './assets/logo-intro-video-3.txt?v=20261218-scenarios-maintenance',
+    './assets/logo-intro-video-4.txt?v=20261218-scenarios-maintenance'
   ].map(function (url) {
     return fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('logo video ' + res.status);
@@ -191,7 +191,15 @@
     const originalSetItem = localStorage.setItem.bind(localStorage);
     localStorage.setItem = (key, value) => {
       try { originalSetItem(key, value); }
-      catch (_) { /* storage full/unavailable: keep playing, retry next save */ }
+      catch (_) {
+        // Never lose progress silently: warn once, keep playing, retry next save.
+        if(!window.__zeldaStorageWriteFailed){
+          window.__zeldaStorageWriteFailed=true;
+          console.warn("Zelda local storage write failed; progress may not persist on this device.");
+          const status=document.getElementById("activitySyncStatus");
+          if(status)status.textContent="Προειδοποίηση: η τοπική αποθήκευση απέτυχε. Η πρόοδος κρατιέται στη μνήμη και θα ξαναδοκιμαστεί.";
+        }
+      }
     };
   } catch (_) { /* localStorage itself unavailable */ }
   // SPEC §16.4: offline λειτουργία. Guarded so the Android WebView and
@@ -503,13 +511,15 @@
       chronicleExcerpt,
       updatedAt:new Date().toISOString()
     };
+    const dedupKey=JSON.stringify({...payload,updatedAt:""});
+    if(dedupKey===lastZeldaWidgetState)return true;
+    lastZeldaWidgetState=dedupKey;
     const message="saveWidgetState:"+JSON.stringify(payload);
-    if(message===lastZeldaWidgetState)return true;
-    lastZeldaWidgetState=message;
     bridge.postMessage(message);
     return true;
   }
   window.sendZeldaWidgetState=sendZeldaWidgetState;
+  window.clearZeldaWidgetState=()=>{lastZeldaWidgetState="";try{window.ZeldaNative?.postMessage?.("clearWidgetState");}catch(_){}};
   function renderTodayStepProgress(){
     const total=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0));
     const label=document.getElementById("todayStepsTotal");

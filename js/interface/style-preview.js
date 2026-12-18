@@ -247,13 +247,16 @@
     }
     const entries=Object.entries(parsed.data).filter(([k,v])=>allowedKey(k)&&typeof v==="string"&&v.length<2000000);
     if(!entries.length||entries.length>200||entries.reduce((sum,[,v])=>sum+v.length,0)>4000000){say("Το αντίγραφο είναι άδειο ή υπερβολικά μεγάλο. Η πρόοδός σου δεν άλλαξε.");return;}
+    if(localStorage.getItem("zeldaTravelerActivePlayerId")){say("Αποσυνδέσου πρώτα: όσο είσαι συνδεδεμένος, η πρόοδος cloud θα αντικαθιστούσε την εισαγωγή.");return;}
     if(typeof confirm==="function"&&!confirm("Εισαγωγή αντιγράφου; Η τρέχουσα πρόοδος θα αντικατασταθεί."))return;
     const previous=collect();
     try{localStorage.setItem("zeldaTravelerPreImportBackupV1",JSON.stringify(previous));}catch(e){}
+    if(localStorage.getItem("zeldaTravelerPreImportBackupV1")!==JSON.stringify(previous)){say("Δεν δημιουργήθηκε ασφαλές αντίγραφο πριν την εισαγωγή. Η πρόοδός σου δεν άλλαξε.");return;}
     const importedKeys=new Set(entries.map(([k])=>k));
     let failed=false;
     entries.forEach(([k,v])=>{try{localStorage.setItem(k,v);if(localStorage.getItem(k)!==v)failed=true;}catch(e){failed=true;}});
     if(failed){
+      entries.forEach(([k])=>{if(!(k in previous.data)){try{localStorage.removeItem(k);}catch(e){}}});
       Object.entries(previous.data).forEach(([k,v])=>{try{localStorage.setItem(k,v);}catch(e){}});
       say("Η εισαγωγή απέτυχε (χώρος αποθήκευσης). Η πρόοδός σου αποκαταστάθηκε.");return;
     }

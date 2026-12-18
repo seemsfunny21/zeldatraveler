@@ -199,6 +199,7 @@
     showRewardNotices();
   }
   function applyReachedRewards(){
+    if(window.ZeldaAccountSyncState?.isCloudStateReady?.()!==true)return;
     // User decision 2026-12-13 (map screen): the 4 extra-step rewards are
     // given automatically, but a window always opens saying what was won
     // («για τα σημερινά χχχ έξτρα βήματα κέρδισες αυτό»), so nothing is
@@ -241,7 +242,7 @@
   function claimMilestone(date,value){
     const record=dailyAdventureState[date];
     const threshold=Number(value);
-    if(!validDate(date)||!record||![1000,1500,2000].includes(threshold))return false;
+    if(!validDate(date)||date>(typeof zeldaLocalDate==="function"?zeldaLocalDate():date)||!record||![1000,1500,2000].includes(threshold))return false;
     if(!Array.isArray(record.extraStepMilestones)||!record.extraStepMilestones.includes(threshold))return false;
     if(!Array.isArray(record.extraStepRewardsApplied))record.extraStepRewardsApplied=[];
     if(record.extraStepRewardsApplied.includes(threshold))return false;
@@ -249,12 +250,12 @@
     let result="";
     if(threshold===1000){
       if(!owned.has("Bombs"))return false;
-      battleState.maxBombs=Math.min(50,(Number(battleState.maxBombs)||10)+5);
-      result="χωρητικότητα βομβών +5";
+      if((Number(battleState.maxBombs)||10)>=50){battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;result="20 Rupees (χωρητικότητα βομβών ήδη στο μέγιστο)";}
+      else{battleState.maxBombs=Math.min(50,(Number(battleState.maxBombs)||10)+5);result="χωρητικότητα βομβών +5";}
     }else if(threshold===1500){
       if(!owned.has("Bow"))return false;
-      battleState.maxArrows=Math.min(70,(Number(battleState.maxArrows)||30)+5);
-      result="χωρητικότητα βελών +5";
+      if((Number(battleState.maxArrows)||30)>=70){battleState.rupees=Math.max(0,Number(battleState.rupees||0))+20;result="20 Rupees (χωρητικότητα βελών ήδη στο μέγιστο)";}
+      else{battleState.maxArrows=Math.min(70,(Number(battleState.maxArrows)||30)+5);result="χωρητικότητα βελών +5";}
     }else{
       const charm=bonusEquipmentState.travelers_charm;
       if(!charm||Number(charm.tier||0)<=0){
@@ -316,6 +317,11 @@
     }
     const record=dailyAdventureState[date];
     if(!record||record.darkPathStatus!=="available")return;
+    if(date>(typeof zeldaLocalDate==="function"?zeldaLocalDate():date))return;
+    if(worldTravelState?.pendingEncounter&&!worldTravelState.pendingEncounter.resolved){
+      queueRewardNotice("Σκοτεινό μονοπάτι: ολοκλήρωσε πρώτα την ανοιχτή μάχη. Η ευκαιρία κρατιέται.");
+      return;
+    }
     const restored=window.ZeldaEquipment&&typeof window.ZeldaEquipment.restoreLowestDurability==="function"
       ?window.ZeldaEquipment.restoreLowestDurability():false;
     if(restored){

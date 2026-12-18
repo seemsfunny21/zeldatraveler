@@ -455,7 +455,13 @@
   }
   renderSavedZeldaPlayers();
 
+  let zeldaAccountSubmitBusy=false;
   async function zeldaAccountSubmit(action){
+    if(zeldaAccountSubmitBusy)return;
+    zeldaAccountSubmitBusy=true;
+    try{return await zeldaAccountSubmitInner(action);}finally{zeldaAccountSubmitBusy=false;}
+  }
+  async function zeldaAccountSubmitInner(action){
     const nameInput=document.getElementById("zeldaPlayerName");
     const name=nameInput.value.trim().normalize("NFC");
     const credential=document.getElementById("zeldaPlayerPin").value;
@@ -654,13 +660,20 @@
     if(zeldaActivitySyncBusy){zeldaActivitySyncQueued=true;return;}
     const playerToken=getZeldaPlayerToken();
     if(!playerToken)return;
+    const syncPlayerId=activeZeldaPlayerId;
     zeldaActivitySyncBusy=true;
     try{
       const data=await window.zeldaActivityRequest("zeldaPlayerSteps",{},playerToken);
+      // Account race guard: a late response for the previous player must
+      // never apply steps to whoever signed in meanwhile.
+      if(getZeldaPlayerToken()!==playerToken||activeZeldaPlayerId!==syncPlayerId)return;
       const today=zeldaLocalDate();
       // Link only: yesterday's steps are deleted; today auto-fills to a
       // best-player total and then flows through every normal rule.
-      const activityRows=window.linkDailyActivityRows?.(today)||data.days||[];
+      const rawRows=window.linkDailyActivityRows?.(today)||data.days||[];
+      const byDate=new Map();
+      for(const row of rawRows){const d=String(row?.activity_date||"");if(!d)continue;const prev=byDate.get(d);if(!prev||Number(row.steps)>Number(prev.steps))byDate.set(d,row);}
+      const activityRows=[...byDate.values()];
       latestZeldaActivityRows=activityRows;
       // The Activity poll is the authoritative input for both the daily goals
       // and the story ledger. Apply it only after this player's cloud snapshot

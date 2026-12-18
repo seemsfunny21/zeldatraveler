@@ -61,14 +61,7 @@
       "image": "images/bosses/moldorm.svg",
       "heart_target": 7,
       "phase": "adaptive",
-      "helpful_items": [
-        {
-          "id": "sword_upgrade",
-          "name": "Αναβάθμιση σπαθιού",
-          "penalty": 7,
-          "role": "Προαιρετική ενίσχυση"
-        }
-      ]
+      "helpful_items": []
     },
     {
       "id": "agahnim_1",

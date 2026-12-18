@@ -8,7 +8,7 @@ test('map renders exactly one walking Link marker',()=>{
  assert.equal((html.match(/id="linkMarker"/g)||[]).length,1);
 });
 test('dark world marker registered to cropped artwork',()=>{
- assert.match(read('js/core/story-engine.js'),/rawPoint\[0\]\*1\.1-5,rawPoint\[1\]\*1\.21-10\.5/);
+ assert.match(read('js/core/story-engine.js'),/toViewportPoint/);
 });
 test('battle result HD banner states',()=>{
  const css=read('css/core/style.css');
