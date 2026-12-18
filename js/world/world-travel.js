@@ -24,6 +24,19 @@
  const validDate=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));if(!m)return false;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];};
  const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
  const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
+ // Steps already walked above today's goal are real exploration steps.
+ // They immediately cover a recovery/route started later the same day
+ // (e.g. 14,415 steps, goal 12,000, extra 2,000: the 100-step return home
+ // is already covered and must not demand 100 brand-new steps).
+ function availableExtraToday(rows){
+  const date=today();
+  const record=(typeof dailyAdventureState!=="undefined"&&dailyAdventureState)?dailyAdventureState[date]:null;
+  if(record&&Number(record.earnedSteps)>0)return Math.max(0,Math.floor(Number(record.earnedSteps)||0)-Math.max(1,Math.floor(Number(record.goalSteps)||5000)));
+  const row=(rows||latestZeldaActivityRows||[]).find(item=>String(item.activity_date)===date);
+  if(!row)return 0;
+  const goal=typeof getDailyStepGoal==="function"?getDailyStepGoal():5000;
+  return Math.max(0,getEarned(row)-goal);
+ }
  const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Pyramid of Power","Ice Palace","Ice Lake","Lake of Ill Omen","Skeleton Forest","Misery Mire","Turtle Rock","Ganon's Tower"].includes(location);
  const currentChapter=()=>{const index=typeof activeQuestIndex!=="undefined"?activeQuestIndex:0;return typeof QUESTS!=="undefined"&&QUESTS[index]?Number(QUESTS[index].chapter)||1:1;};
  // Half Magic (Mad Batter) halves magic costs once earned.
@@ -187,7 +200,11 @@
     el.worldTravelDestination.value=route?.to||el.worldTravelDestination.value;
    }
   }
-  if(worldTravelState.recovery&&!route&&el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link βρίσκεται στο σπίτι του. Για να επιστρέψει στο "+worldTravelState.recovery.destination+" χρειάζεται να ολοκληρώσει διαδρομή 100 βημάτων. Η πρόοδος της ιστορίας διατηρείται." ;
+  if(worldTravelState.recovery&&!route&&el.worldTravelDescription){
+   const extra=availableExtraToday();
+   const covered=Math.min(100,Math.max(Number(worldTravelState.recovery.progress)||0,extra));
+   el.worldTravelDescription.textContent="Ο Link βρίσκεται στο σπίτι του. Επιστροφή στο "+worldTravelState.recovery.destination+": "+covered.toLocaleString("el-GR")+" / 100 βήματα"+(covered>=100?" · καλύφθηκε από τα σημερινά έξτρα βήματα ✓":" · απομένουν "+(100-covered).toLocaleString("el-GR")+" νέα βήματα")+". Πάτα την περιοχή στον χάρτη για επιστροφή. Η πρόοδος της ιστορίας διατηρείται.";
+  }
   if(el.worldTravelStart){
    const selected=String(el.worldTravelDestination?.value||"");
    el.worldTravelStart.disabled=!!route||!!pending||busy||!selected||!destinationUnlocked(selected)||(!worldTravelState.recovery&&selected===location);
@@ -278,10 +295,13 @@
   const processed={};
   rows.forEach(row=>{if(validDate(row.activity_date))processed[row.activity_date]=getEarned(row);});
   const recovery=worldTravelState.recovery&&worldTravelState.recovery.destination===destination?worldTravelState.recovery:null;
-  worldTravelState.route={from,to:destination,required:(recovery?100:Math.max(1,Number(config.travel_step_cost)||2000)),progress:(recovery?Math.max(0,Number(recovery.progress)||0):0),startedDate:today()};
+  const required=recovery?100:Math.max(1,Number(config.travel_step_cost)||2000);
+  const alreadyWalked=Math.min(required,Math.max(recovery?Math.max(0,Number(recovery.progress)||0):0,availableExtraToday(rows)));
+  worldTravelState.route={from,to:destination,required,progress:alreadyWalked,startedDate:today()};
   worldTravelState.lastProcessedByDate=processed;
   worldTravelState.pendingEncounter=null;
   persist();
+  if(alreadyWalked>=required){finishRoute();return;}
   render();
  }
  function finishRoute(){
@@ -326,7 +346,15 @@
  function updateFromRows(rows){
   if(!config||busy)return;
   if(window.ZeldaGameModes?.processActivityRows)window.ZeldaGameModes.processActivityRows(rows,getEarned);
-  if(worldTravelState.pendingEncounter)return;
+  if(worldTravelState.pendingEncounter&&!worldTravelState.pendingEncounter.resolved)return;
+  if(!worldTravelState.route&&worldTravelState.recovery){
+   // Recovery is a route, not a dead end: start it from synced steps and
+   // credit today's extra steps immediately (100 already covered at
+   // extra >=100). Death still costs the story day; only travel clears.
+   if(el.worldTravelDestination)el.worldTravelDestination.value=worldTravelState.recovery.destination;
+   startRoute();
+   return;
+  }
   if(!worldTravelState.route)return;
   busy=true;
   try{
@@ -572,5 +600,5 @@
    "desert palace":"Desert of Mystery","thieves' town":"Village of Outcasts","swamp palace":"Great Swamp",
    "flute boy / haunted grove":"Haunted Grove","eastern palace":"Eastern Hyrule",
    "well south of the blacksmith":"Kakariko Village","blacksmith":"Kakariko Village",
-   "blacksmiths — sword tempering":"Kakariko Village","waterfall of wishing":"Zora's Domain"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";if(from&&to&&from!==to)window.ZeldaTraveler?.refreshSideQuests?.();},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),isReady:()=>!!config,render,renderBattleHistory};
+   "blacksmiths — sword tempering":"Kakariko Village","waterfall of wishing":"Zora's Domain"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";if(from&&to&&from!==to)window.ZeldaTraveler?.refreshSideQuests?.();},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,availableExtraToday,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),isReady:()=>!!config,render,renderBattleHistory};
 })();

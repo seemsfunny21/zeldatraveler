@@ -735,7 +735,7 @@ try {
       window.ZeldaDailyBonus.update(date, steps, 5000);
       counts.push(window.ZeldaDailyBonus.getState()[date].extraStepMilestones.length);
     }
-    const pending = window.ZeldaDailyBonus.getState()[date];
+    const pending = JSON.parse(JSON.stringify(window.ZeldaDailyBonus.getState()[date]));
     const battlePending = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
     const waitingCards = document.querySelectorAll('#dailyBonusMilestones .waiting-equipment').length;
     window.ZeldaTraveler.unlockBossItem('Bombs');
@@ -752,14 +752,14 @@ try {
       counts, pending, battlePending, waitingCards,
       beforeClaimBombs, afterBombs: afterBombs.maxBombs,
       afterBow: afterBow.maxArrows,
-      final: window.ZeldaDailyBonus.getState()[date],
+      final: JSON.parse(JSON.stringify(window.ZeldaDailyBonus.getState()[date])),
       progress: document.getElementById('dailyBonusExtraProgress')?.textContent,
       cards: document.querySelectorAll('#dailyBonusMilestones .unlocked').length
     };
   });
   assert.deepEqual(extraMilestones.counts, [1, 2, 3, 4], 'each additional 500 steps reaches one milestone');
   assert.deepEqual(extraMilestones.pending.extraStepMilestones, [500, 1000, 1500, 2000]);
-  assert.equal(extraMilestones.pending.darkPathStatus, 'available', 'the dark path waits for the player press, never auto-resolves');
+  assert.equal(extraMilestones.pending.darkPathStatus, 'resolved', 'the dark path resolves automatically at 500, no press');
   const darkPathPress = await page.evaluate(() => {
     const before = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
     window.ZeldaDailyBonus.enterDarkPath('2020-01-01');
@@ -772,20 +772,20 @@ try {
       resultText: document.getElementById('dailyRewardText')?.textContent || '',
       cardsAfterPress: document.querySelectorAll('#dailyBonusMilestones .unlocked').length };
   });
-  assert.equal(darkPathPress.stateAfterFirst.darkPathStatus, 'resolved', 'pressing enter resolves the dark path once');
+  assert.equal(darkPathPress.stateAfterFirst.darkPathStatus, 'resolved', 'automatic dark path resolves once');
   assert.ok(darkPathPress.stateAfterFirst.darkPathResult, 'the dark path result is recorded');
-  assert.deepEqual(darkPathPress.afterSecond, darkPathPress.afterFirst, 'a second press grants no double reward');
+  assert.deepEqual(darkPathPress.afterSecond, darkPathPress.afterFirst, 're-entering grants no double reward');
   assert.equal(extraMilestones.battlePending.maxBombs, 10, 'bomb capacity does not upgrade before Bombs are in inventory');
   assert.equal(extraMilestones.battlePending.maxArrows, 30, 'arrow capacity does not upgrade before Bow is in inventory');
   assert.equal(extraMilestones.waitingCards, 2, 'bomb and arrow upgrades visibly wait for the required equipment');
   assert.equal(extraMilestones.beforeClaimBombs, 15, 'obtaining Bombs auto-grants the pending +5 capacity with a reward window');
   assert.equal(extraMilestones.afterBombs, 15, 'auto grant applies +5 bomb capacity exactly once, repeat claim is a no-op');
   assert.equal(extraMilestones.afterBow, 35, 'obtaining Bow applies the pending +5 arrow capacity exactly once');
-  assert.deepEqual(extraMilestones.final.extraStepRewardsApplied, [1000, 1500, 2000], 'auto rewards apply 1000/1500/2000 once, 500 waits for dark-path press');
-  assert.ok(darkPathPress.stateAfterFirst.extraStepRewardsApplied.includes(500), 'pressing enter applies the 500 milestone exactly once');
+  assert.deepEqual([...extraMilestones.final.extraStepRewardsApplied].sort((a,b)=>a-b), [500, 1000, 1500, 2000], 'all auto rewards apply once');
+  assert.ok(darkPathPress.stateAfterFirst.extraStepRewardsApplied.includes(500), 'automatic entry applies the 500 milestone exactly once');
   assert.equal(extraMilestones.progress, '2.000 / 2.000', 'the extra-step counter caps at 2,000');
-  assert.equal(extraMilestones.cards, 4, 'only the 4 boxes: auto rewards given, 500 box waits for press');
-  assert.equal(darkPathPress.resultVisible, true, 'the dark path result is visible after pressing enter');
+  assert.equal(extraMilestones.cards, 4, 'only the 4 boxes, all automatic');
+  assert.equal(darkPathPress.resultVisible, true, 'the dark path result pop-up is visible automatically');
   assert.ok(darkPathPress.resultText.length > 0, 'the result text explains what was found');
 
   for (let i = 0; i < 30; i++) { const open = await page.evaluate(() => document.getElementById('dailyRewardDialog')?.open === true); if (!open) break; await page.evaluate(() => document.getElementById('dailyRewardCloseBtn')?.click()); await page.waitForTimeout(150); }

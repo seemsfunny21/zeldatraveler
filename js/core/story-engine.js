@@ -128,7 +128,7 @@
     const to=normalizeTravelLocation(item?.location||"");
     return {from,to,required:(from&&to&&from!==to?SIDEQUEST_TRAVEL_STEPS:0)};
   }
-  function renderStoryChoices(scene,canChoose=true){
+  function renderStoryChoices(scene,canChoose=true,blockedReason="",allowPreselect=false){
     const panel=document.getElementById("storyChoicesPanel");
     const navigation=document.getElementById("storyChoicesOpenMissions");
     if(navigation)navigation.hidden=true;
@@ -139,13 +139,16 @@
         {id:"careful-exploration",text:"Ο Link εξερευνά προσεκτικά την περιοχή."}
       ];
     }
-    const choices=scene.choices.slice();
+    const choices=Array.isArray(scene.choices)?scene.choices.slice():[];
     if(!panel)return;
-    panel.hidden=!canChoose;
-    if(!canChoose){panel.innerHTML="";return;}
+    // The two answers always stay visible at the end of the section, even
+    // on a death/recovery/already-advanced day. Hiding them made section
+    // 1.2 look like it had no way forward; the reason is shown instead.
+    panel.hidden=!choices.length;
+    if(!choices.length){panel.innerHTML="";return;}
     const selected=String(storyChoiceSelections[scene.id]||"").split(":")[0];
     const defaultChoice=choices.find(choice=>choice.requires_side_quest!==true)||choices[0];
-    panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div><div class="story-choice-options story-choice-list">'+choices.map(choice=>{
+    panel.innerHTML='<div class="story-choice-prompt">ΤΙ ΘΑ ΚΑΝΕΙ Ο LINK;</div>'+(blockedReason?'<div class="story-choice-blocked" role="status">'+escapeHtml(blockedReason)+'</div>':'')+'<div class="story-choice-options story-choice-list">'+choices.map(choice=>{
       const active=selected===String(choice.id);
       const isDefault=choice===defaultChoice;
       // Playthrough finding (Phase 4): a side-quest choice whose
@@ -164,8 +167,9 @@
       const availableExtra=Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
       const missingExtra=Math.max(0,requiredExtra-availableExtra);
       const tradeoff=isDefault?"ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ":choice.requires_side_quest===true?"ΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ "+requiredExtra.toLocaleString("el-GR")+" ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ "+availableExtra.toLocaleString("el-GR")+" · ΛΕΙΠΟΥΝ "+missingExtra.toLocaleString("el-GR")+" · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ"+rewardText:"ΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ";
-      const label=choice.text+(unavailable?" (λείπουν προαπαιτούμενα — δες τις Αποστολές)":"");
-      return '<button type="button" aria-pressed="'+(active?'true':'false')+'" class="story-choice-btn story-choice-option'+(isDefault?' is-default preselected':'')+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+((active||unavailable)?'disabled':'')+'><span class="story-choice-mark">'+(isDefault?'◆':'◇')+'</span><span>'+escapeHtml(label)+'<small class="story-choice-tradeoff">'+escapeHtml(tradeoff)+'</small></span></button>';
+      const label=choice.text+(unavailable?" (λείπουν προαπαιτούμενα — δες τις Αποστολές)":(!canChoose&&choice.requires_side_quest===true?" (ξεκινά όταν ξανανοίξει η ιστορία)":""));
+      const blockedChoice=!canChoose&&!(allowPreselect&&choice.requires_side_quest!==true);
+      return '<button type="button" aria-pressed="'+(active?'true':'false')+'" class="story-choice-btn story-choice-option'+(isDefault?' is-default preselected':'')+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+((active||unavailable||blockedChoice)?'disabled':'')+'><span class="story-choice-mark">'+(isDefault?'◆':'◇')+'</span><span>'+escapeHtml(label)+'<small class="story-choice-tradeoff">'+escapeHtml(tradeoff)+'</small></span></button>';
     }).join("")+'</div>';
   }
   let pendingStoryChoice=null;
@@ -208,7 +212,6 @@
     queueGameStateSave();
     const current=STORY_SCENES.filter(item=>Number(item.chapter)===activeChapter)[storySceneIndex];
     if(current?.id===sceneId){
-      renderStoryChoices(current);
       const advanced=advanceStoryScene(false);
       if(advanced){
         applyPendingZeldaActivitySteps();
@@ -364,7 +367,10 @@
     const deathLostToday=isDeathLostDay(zeldaLocalDate());
     const recoveryBlocks=!!worldTravelState?.recovery;
     const canChoose=!advancedToday&&!deathLostToday&&(scene.boss_encounter?bossWon:stepsReady)&&!recoveryBlocks;
-    renderStoryChoices(scene,canChoose);
+    const choiceBlockedReason=canChoose?"":recoveryBlocks?"Οι απαντήσεις είναι εδώ. Ο Link αναρρώνει στο σπίτι του· η επιστροφή των 100 βημάτων καλύπτεται από τα σημερινά έξτρα βήματα αν υπάρχουν, αλλιώς με νέα βήματα. Η κύρια απάντηση μπορεί να αποθηκευτεί τώρα και η ιστορία συνεχίζει αύριο.":deathLostToday?"Οι απαντήσεις είναι εδώ. Σήμερα χάθηκε λόγω ήττας· η κύρια απάντηση μπορεί να αποθηκευτεί τώρα και η ιστορία συνεχίζει αύριο.":advancedToday?"Οι απαντήσεις είναι εδώ. Η σημερινή ενότητα ολοκληρώθηκε· η κύρια απάντηση μπορεί να αποθηκευτεί τώρα για αύριο.":scene.boss_encounter&&!bossWon?"Οι απαντήσεις θα ανοίξουν μετά τη νίκη στον αρχηγό.":"Οι απαντήσεις θα ανοίξουν μόλις συμπληρωθούν τα βήματα της ενότητας ("+Math.min(storySceneSteps,target).toLocaleString("el-GR")+" / "+target.toLocaleString("el-GR")+").";
+    const todayGoalMet=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0))>=(typeof getDailyStepGoal==="function"?getDailyStepGoal():target);
+    const allowChoicePreselect=!canChoose&&((scene.boss_encounter?bossWon:stepsReady)||todayGoalMet)&&(advancedToday||deathLostToday||recoveryBlocks);
+    renderStoryChoices(scene,canChoose,choiceBlockedReason,allowChoicePreselect);
     const ready=!advancedToday&&!deathLostToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade&&!recoveryBlocks;
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");

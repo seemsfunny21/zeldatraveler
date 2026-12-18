@@ -110,25 +110,20 @@ test('storage writes are quota-safe and never crash gameplay', () => {
   assert.match(steps, /localStorage\.setItem = \(key, value\) => \{[\s\S]*?catch \(_\)/);
 });
 
-test('dark path is manual: +500 available without reward, press resolves once', () => {
+test('dark path is automatic: +500 resolves once with a pop-up, no press', () => {
   const bonus = read('js/features/daily-bonus.js');
   const html = read('index.html');
-  // applyReachedRewards/backfill never auto-enters.
   const apply = bonus.slice(bonus.indexOf('function applyReachedRewards'), bonus.indexOf('function update('));
-  assert.doesNotMatch(apply, /enterDarkPath\(/);
+  assert.match(apply, /enterDarkPath\(date,true\)/);
   assert.match(apply, /darkPathStatus="available"/);
-  // Button exists, starts hidden, press handler guards double press.
   assert.doesNotMatch(html, /id="darkPathOffer"|id="darkPathResult"|id="darkPathNpcOffer"/);
-  assert.match(bonus, /data-dark-path-enter/);
-  assert.match(bonus, /enter\.disabled=true;\s*enterDarkPath\(enter\.dataset\.date\)/);
-  // Resolved only inside enterDarkPath, applied milestone recorded once.
+  assert.doesNotMatch(bonus, /data-dark-path-enter|πάτα για είσοδο/);
   assert.match(bonus, /record\.darkPathStatus="resolved";[\s\S]*?extraStepRewardsApplied\.push\(500\)/);
-  assert.match(bonus, /Σκοτεινό μονοπάτι · πάτα για είσοδο/);
-  assert.doesNotMatch(bonus, /Αυτόματη εξερεύνηση/);
-  // Backfilled past-day availability stays on the 500 box (with its date);
-  // the result arrives as a pop-up, no bottom panel.
-  assert.match(bonus, /availableDate===date\?"":" \("\+availableDate\+"\)"/);
-  assert.match(bonus, /queueRewardNotice\("Σκοτεινό μονοπάτι: "\+record\.darkPathResult\)/);
+  assert.match(bonus, /Σκοτεινό μονοπάτι · αυτόματη ανταμοιβή/);
+  assert.match(bonus, /queueRewardNotice\("Για τα 500 έξτρα βήματα: Σκοτεινό μονοπάτι · "\+record\.darkPathResult\)/);
+  // Equipment-gated rewards are held visibly, never lost or silent.
+  assert.match(bonus, /extraStepRewardHeldNotices/);
+  assert.match(bonus, /η ανταμοιβή κρατήθηκε ✓/);
 });
 
 test('acceptance score is recorded honestly in FINDINGS, not 22/22', () => {
