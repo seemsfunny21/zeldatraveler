@@ -107,6 +107,7 @@ function safeAutopilotRun(row: any) {
     attemptCount: Math.max(0, Math.min(999, Math.floor(Number(row.attempt_count) || 0))),
     startedAt: row.started_at || null,
     finishedAt: row.finished_at || null,
+    errorCode: String(row.error_code || "").replace(/[^a-z0-9_]/g, "_").slice(0, 80),
     result: {
       summary: String(result.summary || "").slice(0, 500),
       chapter: Math.max(0, Math.min(14, Math.floor(Number(result.chapter) || 0))),
@@ -120,6 +121,24 @@ function safeAutopilotRun(row: any) {
       purchases: strings(result.purchases, 12),
       sideQuests: strings(result.sideQuests, 12),
       rewards: strings(result.rewards, 24),
+      errors: strings(result.errors, 24),
+      logEntries: Array.isArray(result.logEntries) ? result.logEntries.slice(0, 80).flatMap((entry: any) => {
+        if (!entry || typeof entry !== "object" || Array.isArray(entry)) return [];
+        const category = String(entry.category || "action").slice(0, 24);
+        if (!["choice", "battle", "item", "bonus", "side_quest", "travel", "warning", "story", "action"].includes(category)) return [];
+        return [{
+          seq: Math.max(1, Math.min(999, Math.floor(Number(entry.seq) || 1))),
+          date: String(entry.date || row.run_date || "").slice(0, 10),
+          category,
+          message: String(entry.message || "").slice(0, 500),
+          chapter: Math.max(0, Math.min(14, Math.floor(Number(entry.chapter) || 0))),
+          section: String(entry.section || "").slice(0, 12),
+          location: String(entry.location || "").slice(0, 80),
+          hearts: Math.max(0, Math.min(20, Math.floor(Number(entry.hearts) || 0))),
+          maxHearts: Math.max(0, Math.min(20, Math.floor(Number(entry.maxHearts) || 0))),
+          rupees: Math.max(0, Math.min(999999, Math.floor(Number(entry.rupees) || 0))),
+        }];
+      }) : [],
     },
   };
 }
@@ -379,7 +398,7 @@ Deno.serve(async (req: Request) => {
       });
       let linkAutopilot = null;
       const { data: autopilotRows, error: autopilotError } = await db.from("zelda_link_autopilot_runs")
-        .select("run_date,status,attempt_count,started_at,finished_at,result")
+        .select("run_date,status,attempt_count,started_at,finished_at,result,error_code")
         .eq("job_name", "link_daily").eq("player_id", LINK_PLAYER_ID)
         .order("run_date", { ascending: false }).limit(1);
       if (!autopilotError && Array.isArray(autopilotRows) && autopilotRows.length)

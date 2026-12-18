@@ -146,3 +146,25 @@ test("two-bottle mission grants the missing bottle once when the other was alrea
   assert.match(inventory, /alreadyRewarded=new Map\(\)/);
   assert.match(inventory, /alreadyRewarded\.set\(base,count-1\)/);
 });
+
+test("daily movement log is structured, visible, exportable, and secret-free", () => {
+  const { result } = autopilot.runLinkAutopilotDay({
+    state: null, data, today: "2026-12-18", random: seedRandom(7),
+  });
+  assert.ok(Array.isArray(result.logEntries));
+  assert.ok(result.logEntries.length >= result.actions.length - 1);
+  assert.ok(result.logEntries.every((entry, index) => entry.seq === index + 1 && entry.date === "2026-12-18" && entry.message));
+  assert.ok(result.logEntries.some((entry) => ["choice", "story"].includes(entry.category)));
+  assert.ok(result.logEntries.some((entry) => ["bonus", "side_quest", "item", "battle"].includes(entry.category)));
+  assert.ok(Array.isArray(result.errors));
+  const serialized = JSON.stringify(result);
+  assert.doesNotMatch(serialized, /cron.?secret|service.?role|publishable|playerToken|pin_hash|token_hash/i);
+  const edge = read("supabase/functions/zelda-account/index.ts");
+  const travelers = read("js/account/travelers.js");
+  assert.match(edge, /errorCode:/);
+  assert.match(edge, /logEntries:/);
+  assert.match(travelers, /ΛΗΨΗ LOG/);
+  assert.match(travelers, /ΑΝΤΙΓΡΑΦΗ LOG/);
+  assert.match(travelers, /link-autopilot-/);
+  assert.doesNotMatch(travelers, /cron.?secret|service.?role|publishable|playerToken/i);
+});

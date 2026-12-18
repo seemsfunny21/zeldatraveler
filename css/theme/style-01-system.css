@@ -249,6 +249,12 @@
 .link-autopilot-summary{margin-top:6px!important;color:#fff0c8}
 .link-autopilot-actions{margin:8px 0 0;padding-left:20px;max-height:210px;overflow-y:auto;line-height:1.42;font-size:.83rem}
 .link-autopilot-actions li{margin:3px 0;overflow-wrap:anywhere}
+.link-autopilot-error{margin-top:7px!important;padding:7px 8px;border:1px solid rgba(255,119,119,.55);border-radius:8px;background:rgba(90,0,0,.28);color:#ffd2d2;font-weight:800}
+.link-autopilot-actions strong{color:#f6d77e}
+.link-autopilot-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.link-autopilot-tools button{flex:1 1 130px;min-height:42px;border:1px solid rgba(218,174,79,.7);border-radius:9px;background:rgba(0,0,0,.42);color:#f6d77e;font-weight:900;letter-spacing:.035em}
+.link-autopilot-tools button:active{transform:translateY(1px)}
+
 
 /* Travelers visual refinement: one frame for the directory, battle-style
    three-column profile that stays horizontal on portrait mobile screens. */

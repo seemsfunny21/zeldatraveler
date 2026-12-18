@@ -324,6 +324,8 @@ class LinkAutopilot {
     this.today = today;
     this.random = typeof random === "function" ? random : Math.random;
     this.actions = [];
+    this.logEntries = [];
+    this.errors = [];
     this.battles = [];
     this.purchases = [];
     this.sideQuests = [];
@@ -337,7 +339,35 @@ class LinkAutopilot {
     this.sectionBefore = this.currentScene()?.section || "";
   }
 
-  log(text) { if (text) this.actions.push(String(text)); }
+  log(text, category = "") {
+    if (!text) return;
+    const message = String(text).slice(0, 500);
+    this.actions.push(message);
+    const inferred = category || (
+      /Επέλεξε|επιλογή|διαδρομή στην ενότητα/i.test(message) ? "choice" :
+      /Νίκησε|Έχασε|υποχώρη|μάχη|χτύπησε|εξαντλήθηκε/i.test(message) ? "battle" :
+      /Αγόρασε|Χρησιμοποίησε .*Potion/i.test(message) ? "item" :
+      /Μπόνους|Σκοτεινό μονοπάτι|Traveler's Charm/i.test(message) ? "bonus" :
+      /παράπλευρη αποστολή|αποστολή του ταξιδιώτη/i.test(message) ? "side_quest" :
+      /Ταξίδεψε|διαδρομή προς|διαδρομή επιστροφής/i.test(message) ? "travel" :
+      /Δεν ξεκίνησε|χρειάζεται ακόμη|περιμένει|χάθηκε|συνεχίζεται χωρίς/i.test(message) ? "warning" :
+      /ενότητα|Κεφάλαιο|Triforce|βήματα στην ενότητα/i.test(message) ? "story" : "action"
+    );
+    const entry = {
+      seq: this.logEntries.length + 1,
+      date: this.today,
+      category: inferred,
+      message,
+      chapter: this.currentChapter(),
+      section: this.currentScene()?.section || "",
+      location: this.currentLocation(),
+      hearts: this.battle().hearts,
+      maxHearts: this.battle().maxHearts,
+      rupees: this.battle().rupees,
+    };
+    this.logEntries.push(entry);
+    if (inferred === "warning") this.errors.push(message);
+  }
   battle() { return this.state.battleState; }
   quest(index = this.state.activeQuestIndex) { return this.data.quests[index] || null; }
   currentChapter() { return int(this.quest()?.chapter, this.state.chapter || 1); }
@@ -1622,7 +1652,7 @@ class LinkAutopilot {
       chapter: this.currentChapter(), section: scene?.section || "", location: this.currentLocation(),
       hearts: this.battle().hearts, maxHearts: this.battle().maxHearts, rupees: this.battle().rupees,
       completedChapters: [...this.state.completedChapters], campaignCompleted: this.state.campaignCompleted,
-      actions: this.actions, battles: this.battles, purchases: this.purchases,
+      actions: this.actions, logEntries: this.logEntries, errors: this.errors, battles: this.battles, purchases: this.purchases,
       sideQuests: this.sideQuests, rewards: this.rewards, summary,
     };
   }

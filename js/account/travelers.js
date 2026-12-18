@@ -53,6 +53,36 @@
     if(!profileDialog.open)profileDialog.showModal();
   }
 
+  function autopilotExport(run){
+    const result=run.result&&typeof run.result==="object"?run.result:{};
+    return {
+      exportedAt:new Date().toISOString(),
+      player:"link",
+      date:String(run.date||""),
+      status:String(run.status||""),
+      attemptCount:Number(run.attemptCount)||0,
+      startedAt:run.startedAt||null,
+      finishedAt:run.finishedAt||null,
+      errorCode:String(run.errorCode||""),
+      steps:20000,
+      difficulty:"Σίγουρη ήττα",
+      summary:String(result.summary||""),
+      chapter:Number(result.chapter)||0,
+      section:String(result.section||""),
+      location:String(result.location||""),
+      hearts:Number(result.hearts)||0,
+      maxHearts:Number(result.maxHearts)||0,
+      rupees:Number(result.rupees)||0,
+      choices:(Array.isArray(result.logEntries)?result.logEntries:[]).filter(entry=>entry?.category==="choice"),
+      battles:Array.isArray(result.battles)?result.battles:[],
+      purchases:Array.isArray(result.purchases)?result.purchases:[],
+      sideQuests:Array.isArray(result.sideQuests)?result.sideQuests:[],
+      rewards:Array.isArray(result.rewards)?result.rewards:[],
+      errors:Array.isArray(result.errors)?result.errors:[],
+      logEntries:Array.isArray(result.logEntries)?result.logEntries:[],
+      actions:Array.isArray(result.actions)?result.actions:[]
+    };
+  }
   function renderAutopilot(run){
     if(!autopilotLog)return;
     autopilotLog.replaceChildren();
@@ -71,12 +101,51 @@
       const summaryLine=document.createElement("p");summaryLine.className="link-autopilot-summary";summaryLine.textContent=String(result.summary);
       autopilotLog.append(summaryLine);
     }
-    const actions=Array.isArray(result.actions)?result.actions.filter(item=>typeof item==="string"&&item.trim()).slice(0,16):[];
-    if(actions.length){
-      const listEl=document.createElement("ul");listEl.className="link-autopilot-actions";
-      actions.forEach(action=>{const li=document.createElement("li");li.textContent=action;listEl.append(li);});
-      autopilotLog.append(listEl);
+    if(run.errorCode){
+      const errorLine=document.createElement("p");errorLine.className="link-autopilot-error";
+      errorLine.textContent="Σφάλμα για έλεγχο: "+String(run.errorCode)+" · προσπάθεια "+(Number(run.attemptCount)||1);
+      autopilotLog.append(errorLine);
     }
+    const labels={choice:"ΕΠΙΛΟΓΗ",battle:"ΜΑΧΗ",item:"ITEM/SHOP",bonus:"BONUS",side_quest:"SIDE QUEST",travel:"ΤΑΞΙΔΙ",warning:"ΠΡΟΣΟΧΗ",story:"ΙΣΤΟΡΙΑ",action:"ΚΙΝΗΣΗ"};
+    const entries=Array.isArray(result.logEntries)?result.logEntries.filter(entry=>entry&&typeof entry.message==="string").slice(0,80):[];
+    if(entries.length){
+      const listEl=document.createElement("ol");listEl.className="link-autopilot-actions";
+      entries.forEach(entry=>{
+        const li=document.createElement("li");
+        const badge=document.createElement("strong");badge.textContent=(labels[entry.category]||"ΚΙΝΗΣΗ")+" · ";
+        li.append(badge,document.createTextNode(entry.message));
+        listEl.append(li);
+      });
+      autopilotLog.append(listEl);
+    }else{
+      const actions=Array.isArray(result.actions)?result.actions.filter(item=>typeof item==="string"&&item.trim()).slice(0,24):[];
+      if(actions.length){
+        const listEl=document.createElement("ul");listEl.className="link-autopilot-actions";
+        actions.forEach(action=>{const li=document.createElement("li");li.textContent=action;listEl.append(li);});
+        autopilotLog.append(listEl);
+      }
+    }
+    const tools=document.createElement("div");tools.className="link-autopilot-tools";
+    const download=document.createElement("button");download.type="button";download.textContent="ΛΗΨΗ LOG";
+    download.addEventListener("click",()=>{
+      const payload=JSON.stringify(autopilotExport(run),null,2);
+      const blob=new Blob([payload],{type:"application/json;charset=utf-8"});
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement("a");link.href=url;link.download="link-autopilot-"+(run.date||"log")+".json";
+      document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    });
+    const copy=document.createElement("button");copy.type="button";copy.textContent="ΑΝΤΙΓΡΑΦΗ LOG";
+    copy.addEventListener("click",async()=>{
+      const payload=JSON.stringify(autopilotExport(run),null,2);
+      try{await navigator.clipboard.writeText(payload);copy.textContent="ΑΝΤΙΓΡΑΦΗΚΕ";}
+      catch{
+        const area=document.createElement("textarea");area.value=payload;area.style.position="fixed";area.style.opacity="0";
+        document.body.append(area);area.select();document.execCommand("copy");area.remove();copy.textContent="ΑΝΤΙΓΡΑΦΗΚΕ";
+      }
+      setTimeout(()=>{copy.textContent="ΑΝΤΙΓΡΑΦΗ LOG";},1800);
+    });
+    tools.append(download,copy);autopilotLog.append(tools);
   }
   async function load(){
     list.innerHTML='<div class="traveler-empty">Φόρτωση ταξιδιωτών...</div>';
