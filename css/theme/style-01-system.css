@@ -338,3 +338,167 @@
 #travelEncounterCard[data-resolved="true"] #travelEncounterText{display:none!important}
 #travelEncounterContinueBtn{min-height:52px;padding:14px 28px;font-weight:800}
 #travelEncounterResult{text-align:center;line-height:1.5}
+
+/* Body-level dialogs keep Style01 (2026-12-18 visual audit).
+   Settings dialogs are moved to <body> so they stay visible/tappable on any
+   tab; that move dropped every #tab-settings-scoped rule, leaving green
+   panels, a cream-on-cream unreadable reading preview, and a save textarea
+   overlapping its label. These rules are parent-independent: dark walnut +
+   gold everywhere, symmetric equal buttons, readable preview. */
+.zt-settings-dialog>.reader-settings-panel,
+.zt-settings-dialog>.zelda-account-panel{
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+  padding:14px;border:1.5px solid var(--style-01-border-soft);border-radius:14px;
+  background:var(--style-01-background-deep)!important;
+  color:var(--style-01-text)!important;
+}
+.zt-settings-dialog .reader-settings-heading{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  margin:0 0 12px;padding:2px 2px 12px;border-bottom:1px solid rgba(226,184,91,.38);
+}
+.zt-settings-dialog .reader-settings-heading h3{margin:0 0 7px;color:#f6d77e!important;line-height:1.3;overflow-wrap:anywhere}
+.zt-settings-dialog .reader-settings-heading p{margin:0;color:var(--style-01-muted-text)!important;line-height:1.45}
+.zt-settings-dialog .reader-live-indicator{
+  flex:0 0 auto;padding:4px 9px;border:1.5px solid var(--style-01-border);border-radius:20px;
+  background:var(--style-01-button-active)!important;color:#ffe49a!important;
+  font:800 9px 'Cinzel',serif;letter-spacing:.1em;
+}
+.zt-settings-dialog .reader-choice-group{
+  width:100%;min-width:0;box-sizing:border-box;margin:0;padding:10px;
+  border:1px solid var(--style-01-border-soft);border-radius:11px;
+  background:rgba(0,0,0,.28)!important;
+}
+.zt-settings-dialog .reader-choice-label{margin:0 0 8px;color:#f6d77e!important;font-weight:800;line-height:1.35}
+.zt-settings-dialog .reader-settings-controls{display:grid;gap:12px;width:100%;min-width:0}
+.zt-settings-dialog .reader-choice-buttons{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;
+}
+.zt-settings-dialog .reader-choice-buttons button{
+  width:100%;min-width:0;min-height:48px;padding:8px 6px;
+  font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;
+}
+.zt-settings-dialog .reader-choice-buttons button[aria-pressed="true"]{
+  background:var(--style-01-button-active)!important;border-color:var(--style-01-focus)!important;color:#fff6df!important;
+}
+/* Live preview: dark Style01 page, cream text — never white/black. */
+.zt-settings-dialog .reader-preview-wrap{width:100%;min-width:0;margin-top:14px}
+.zt-settings-dialog .reader-preview-page{
+  width:100%;min-width:0;box-sizing:border-box;padding:16px 15px;
+  border:1.5px solid var(--style-01-border);border-radius:11px;
+  background:radial-gradient(circle at 20% 12%,rgba(246,215,126,.16),transparent 55%),linear-gradient(180deg,#3b2818 0%,#21160d 100%)!important;
+  color:#fff3d6!important;box-shadow:inset 0 1px 0 rgba(255,245,205,.14),0 5px 14px rgba(0,0,0,.35);
+}
+.zt-settings-dialog .reader-preview-page h4{margin:0 0 8px;color:#f6d77e!important;font-size:15px}
+.zt-settings-dialog .reader-preview-page :is(.reader-preview-content,.reader-preview-choice){
+  color:#fff3d6!important;line-height:1.6;overflow-wrap:anywhere;
+}
+.zt-settings-dialog .reader-preview-rule{color:#e6cfa3!important;text-align:center;margin:10px 0}
+body.reader-bold .zt-settings-dialog .reader-preview-page :is(.reader-preview-content,.reader-preview-choice){font-weight:800!important}
+body.reader-italic .zt-settings-dialog .reader-preview-page :is(.reader-preview-content,.reader-preview-choice){font-style:italic!important}
+body.reader-underline .zt-settings-dialog .reader-preview-page :is(.reader-preview-content,.reader-preview-choice){text-decoration:underline!important;text-underline-offset:3px}
+/* Save dialog: label above, textarea full width below — no overlap. */
+#ztSettingsSaveDialog .zelda-account-actions-active{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin:12px 0;
+}
+#ztSettingsSaveDialog .zelda-account-actions-active>button{
+  width:100%;min-width:0;min-height:52px;margin:0;padding:10px 7px;box-sizing:border-box;
+  white-space:normal;overflow-wrap:anywhere;
+}
+#ztSettingsSaveDialog label[for="zeldaSaveTransferText"]{
+  display:block;margin:14px 0 7px;color:#f6d77e!important;font-weight:800;line-height:1.35;
+}
+#ztSettingsSaveDialog #zeldaSaveTransferText{
+  display:block;width:100%!important;min-width:0;max-width:100%!important;min-height:116px;
+  box-sizing:border-box;margin:0;padding:11px 12px;resize:vertical;
+  font:14px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+#ztSettingsSaveDialog #zeldaSaveTransferStatus{margin:9px 0 0;line-height:1.4;overflow-wrap:anywhere}
+/* Account dialog: equal symmetric actions, gold not green. */
+.zt-settings-dialog .zelda-account-status{
+  border:1px solid var(--style-01-border-soft);border-radius:11px;
+  background:rgba(0,0,0,.28)!important;color:var(--style-01-text)!important;padding:11px 12px;line-height:1.5;
+}
+.zt-settings-dialog .zelda-account-actions-active{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;
+}
+.zt-settings-dialog .zelda-account-actions-active>button,
+.zt-settings-dialog .zelda-activity-link{
+  display:grid;place-items:center;width:100%;min-width:0;min-height:52px;margin:0;
+  padding:10px 7px;box-sizing:border-box;text-align:center;white-space:normal;overflow-wrap:anywhere;
+}
+.zt-settings-dialog .zelda-activity-link{margin-top:8px;text-decoration:none}
+.zt-settings-dialog .account-entry-actions{display:grid;gap:9px}
+.zt-settings-dialog .account-entry-actions button{
+  display:grid;grid-template-columns:34px minmax(0,1fr) 18px;align-items:center;gap:9px;
+  width:100%;min-height:60px;padding:9px 11px;text-align:left;
+  background:var(--style-01-button)!important;color:#f3d47d!important;
+}
+.zt-settings-dialog .account-entry-actions button :is(strong,small,b,span){color:#f3d47d!important}
+/* Difficulty: four equal options. */
+.zt-settings-dialog .zt-difficulty-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;
+}
+.zt-settings-dialog .zt-difficulty-option{
+  width:100%;min-width:0;min-height:76px;padding:10px 8px;box-sizing:border-box;
+  display:grid;align-content:center;gap:5px;text-align:center;overflow-wrap:anywhere;
+}
+.zt-settings-dialog .zt-difficulty-option[aria-pressed="true"]{
+  background:var(--style-01-button-active)!important;border-color:var(--style-01-focus)!important;
+}
+.zt-settings-dialog :is(.zt-difficulty-lock,.zt-difficulty-current){
+  color:var(--style-01-muted-text)!important;text-align:center;line-height:1.5;overflow-wrap:anywhere;
+}
+/* Travelers / battle history empty states on dark gold. */
+.zt-settings-dialog .traveler-empty{
+  color:var(--style-01-muted-text);border:1px dashed var(--style-01-border-soft);
+  background:rgba(0,0,0,.28);border-radius:11px;
+}
+
+/* Map extra-step boxes: 4 full-width horizontal rows, stacked, symmetric
+   and readable (2026-12-18). The old 4 narrow columns clipped the 500
+   card text. Same tap behaviour: the 500 row is still the dark-path press. */
+#dailyBonusPanel .daily-bonus-milestones{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:1fr;gap:8px!important;width:100%;
+}
+#dailyBonusPanel .daily-bonus-milestone{
+  display:grid!important;
+  grid-template-columns:minmax(84px,.8fr) minmax(96px,.9fr) minmax(0,2fr)!important;
+  align-items:center!important;column-gap:10px!important;row-gap:0!important;
+  width:100%;height:100%;min-width:0;min-height:56px;box-sizing:border-box;
+  padding:9px 11px!important;text-align:left!important;overflow-wrap:anywhere;
+}
+#dailyBonusPanel .daily-bonus-milestone strong{
+  display:block;margin:0;color:#f5d77d!important;
+  font:800 13px/1.25 'Cinzel',Georgia,serif;white-space:normal;overflow-wrap:anywhere;
+}
+#dailyBonusPanel .daily-bonus-milestone span{
+  display:block;margin:0;color:#fff0c8!important;
+  font:700 12px/1.3 'Cinzel',Georgia,serif;text-align:center;overflow-wrap:anywhere;
+}
+#dailyBonusPanel .daily-bonus-milestone small{
+  display:block;margin:0;color:#e7d5b1!important;
+  font:14px/1.35 'EB Garamond',Georgia,serif;text-align:left;overflow-wrap:anywhere;
+}
+#dailyBonusPanel .daily-bonus-milestone.unlocked{
+  border-color:#e0bd69!important;background:linear-gradient(180deg,#59401f 0%,#332315 100%)!important;
+}
+#dailyBonusPanel button.daily-bonus-milestone{cursor:pointer;font:inherit}
+@media(max-width:420px){
+  #dailyBonusPanel .daily-bonus-milestone{
+    grid-template-columns:minmax(72px,.75fr) minmax(82px,.85fr) minmax(0,2fr)!important;
+    column-gap:7px!important;padding:8px!important;
+  }
+  #dailyBonusPanel .daily-bonus-milestone strong{font-size:11px}
+  #dailyBonusPanel .daily-bonus-milestone span{font-size:10px}
+  #dailyBonusPanel .daily-bonus-milestone small{font-size:13px}
+  .zt-settings-dialog>.reader-settings-panel,
+  .zt-settings-dialog>.zelda-account-panel{padding:12px}
+}
+.zt-settings-dialog #zeldaLogoutBtn{grid-column:1/-1}
+.zt-settings-dialog .zelda-activity-link{
+  width:100%!important;box-sizing:border-box;
+  background:var(--style-01-button)!important;border:1.5px solid var(--style-01-border)!important;
+  border-radius:var(--style-01-radius)!important;color:var(--style-01-text)!important;
+  box-shadow:var(--style-01-shadow)!important;font-weight:800;
+}
+.zt-settings-dialog .zelda-account-actions-grid{display:block;width:100%}
