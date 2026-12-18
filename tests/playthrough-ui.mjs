@@ -73,12 +73,12 @@ try {
 
 
   async function closeOverlays() {
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 80; i++) {
       const close = page.locator('.zt-first-visit-close');
-      if (await close.isVisible().catch(() => false)) { await close.press('Enter'); await page.waitForTimeout(60); continue; }
+      if (await close.isVisible().catch(() => false)) { await page.evaluate(() => document.querySelector('.zt-first-visit-close')?.click()); await page.waitForTimeout(120); continue; }
       const reminder = page.locator('#sideQuestReminderLater');
       const rewardClose = page.locator('#dailyRewardCloseBtn');
-      if (await rewardClose.isVisible().catch(() => false)) { await rewardClose.click(); await page.waitForTimeout(60); continue; }
+      if (await page.evaluate(() => document.getElementById('dailyRewardDialog')?.open === true).catch(() => false)) { await rewardClose.click({ timeout: 2000 }).catch(() => page.evaluate(() => document.getElementById('dailyRewardCloseBtn')?.click())); await page.waitForTimeout(120); continue; }
       const videoScreen = page.locator('#bossVideoScreen:not([hidden])');
       if (await videoScreen.isVisible().catch(() => false)) { await videoScreen.click({ position: { x: 195, y: 400 } }).catch(() => {}); await page.waitForTimeout(300); continue; }
       const closedPopup = await page.evaluate(() => { let c=false; for (const id of ['bossEncounterPopup','travelEncounterCard']) { const d=document.getElementById(id); if (d && d.open) { d.close(); if(id==='travelEncounterCard'){d.dataset.dismissed='1';d.hidden=true;} c=true; } } return c; }).catch(() => false);
@@ -87,7 +87,7 @@ try {
       break;
     }
   }
-  async function clickTab(tab) { await closeOverlays(); await page.locator(`.nav-btn[data-tab="${tab}"]`).click(); await page.waitForTimeout(60); await closeOverlays(); }
+  async function clickTab(tab) { for (let attempt = 0; attempt < 3; attempt++) { await closeOverlays(); try { await page.locator(`.nav-btn[data-tab="${tab}"]`).click({ timeout: 5000 }); break; } catch (e) { if (attempt === 2) throw e; } } await page.waitForTimeout(60); await closeOverlays(); }
 
   // The first-visit guide is the topmost overlay, so dismiss it before
   // interacting with the lower welcome reminder.

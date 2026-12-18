@@ -788,8 +788,11 @@ try {
   assert.equal(darkPathPress.resultVisible, true, 'the dark path result is visible after pressing enter');
   assert.ok(darkPathPress.resultText.length > 0, 'the result text explains what was found');
 
-  await page.evaluate(() => { for (let i = 0; i < 10; i++) document.getElementById('dailyRewardCloseBtn')?.click(); });
+  for (let i = 0; i < 30; i++) { const open = await page.evaluate(() => document.getElementById('dailyRewardDialog')?.open === true); if (!open) break; await page.evaluate(() => document.getElementById('dailyRewardCloseBtn')?.click()); await page.waitForTimeout(150); }
   // Exercise the advisory popup without mutating actual quest progress.
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await page.waitForTimeout(1300);
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await page.evaluate(() => {
     window.ZeldaSideQuestReminders.setState({});
     window.ZeldaTraveler.getSideQuestReminderContext = () => ({

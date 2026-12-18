@@ -52,10 +52,10 @@
   window.setTimeout(finish, 10500);
 
   Promise.all([
-    './assets/logo-intro-video.txt?v=20261217-battle-symmetry-link',
-    './assets/logo-intro-video-2.txt?v=20261217-battle-symmetry-link',
-    './assets/logo-intro-video-3.txt?v=20261217-battle-symmetry-link',
-    './assets/logo-intro-video-4.txt?v=20261217-battle-symmetry-link'
+    './assets/logo-intro-video.txt?v=20261218-final-check',
+    './assets/logo-intro-video-2.txt?v=20261218-final-check',
+    './assets/logo-intro-video-3.txt?v=20261218-final-check',
+    './assets/logo-intro-video-4.txt?v=20261218-final-check'
   ].map(function (url) {
     return fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('logo video ' + res.status);

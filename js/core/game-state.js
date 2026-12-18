@@ -137,14 +137,18 @@
     };
   }
   const ZELDA_LOCAL_PLAYER_STATE_KEY = "zeldaTravelerLocalPlayerGameStateV1";
+  // Snapshots are stored per player: switching accounts on one device must
+  // never overwrite or expose the previous player's local progress.
+  function zeldaLocalPlayerSnapshotKey(playerId){return ZELDA_LOCAL_PLAYER_STATE_KEY+":"+String(playerId||"");}
   function persistZeldaLocalPlayerSnapshot(state, version) {
     const playerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
     if(!playerId||!isZeldaLoggedIn()||!state||typeof state!=="object")return false;
     try{
-      localStorage.setItem(ZELDA_LOCAL_PLAYER_STATE_KEY,JSON.stringify({
+      localStorage.setItem(zeldaLocalPlayerSnapshotKey(playerId),JSON.stringify({
         schemaVersion:1,playerId,updatedAt:Math.max(0,Number(version)||Date.now()),
         baseCloudVersion:Math.max(0,Number(zeldaCloudVersion)||0),state
       }));
+      localStorage.setItem("zeldaTravelerStateOwnerIdV1",playerId);
       return true;
     }catch(error){
       console.warn("Zelda local player snapshot could not be stored:",error);
@@ -154,12 +158,65 @@
   function readZeldaLocalPlayerSnapshot(playerId) {
     if(!playerId)return null;
     try{
-      const saved=readStoredJson(ZELDA_LOCAL_PLAYER_STATE_KEY,null);
+      let saved=readStoredJson(zeldaLocalPlayerSnapshotKey(playerId),null);
+      if(!saved||saved.playerId!==playerId){
+        // One-time migration of the legacy single-slot snapshot, only when
+        // it provably belongs to this same player.
+        const legacy=readStoredJson(ZELDA_LOCAL_PLAYER_STATE_KEY,null);
+        if(legacy&&legacy.schemaVersion===1&&legacy.playerId===playerId&&legacy.state){
+          saved=legacy;
+          try{localStorage.setItem(zeldaLocalPlayerSnapshotKey(playerId),JSON.stringify(legacy));}catch(_){}
+        }
+      }
       if(!saved||saved.schemaVersion!==1||saved.playerId!==playerId||
          !saved.state||typeof saved.state!=="object"||Array.isArray(saved.state))return null;
       return saved;
     }catch(_){return null;}
   }
+  function freshZeldaGameState(){
+    const today=zeldaLocalDate();
+    return {
+      schemaVersion:12,sideQuestReminderState:null,chapter:1,activeQuestIndex:0,
+      storySceneIndex:0,storySceneSteps:0,storySceneStepMultiplier:null,
+      campaignStartDate:today,walkingDates:{},activeSideQuestId:"",activeSideQuestType:"",
+      sideQuestProgressById:{},sideQuestTravelProgressById:{},
+      currentAdventureLocation:typeof getChapterTravelLocation==="function"?getChapterTravelLocation(1,0):"Link's House",
+      storyChoiceSelections:{},
+      battleState:{hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false},
+      bonusEquipmentState:{},dailyAdventureState:{},
+      worldTravelState:{isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null},
+      unlockedItems:["Green Tunic"],completedMissionSteps:[],completedOptionalSteps:[],
+      completedChapters:[],completedStoryEvents:[],campaignCompleted:false,
+      visitedLocations:["Link's House"],gameModeState:null,gameModeActivity:null,
+      activityApplied:{byDate:{},resetBaselineByDate:{},storyAdvancedByDate:{},sideQuestOnlyDates:{},deathLostDays:{},bonusPoolByDate:{}}
+    };
+  }
+  // Account isolation: the shared in-memory/local game keys always belong to
+  // exactly one player. On logout or account switch they are reset to a
+  // fresh state so the next player never sees the previous player's battle
+  // history, items, fog or notices. Cloud + per-player snapshots keep every
+  // player's real progress intact.
+  function clearZeldaLocalStateForAccountSwitch(nextPlayerId){
+    const owner=localStorage.getItem("zeldaTravelerStateOwnerIdV1")||
+      localStorage.getItem("zeldaTravelerCloudPlayerIdV1")||
+      localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+    if(nextPlayerId&&owner&&owner===String(nextPlayerId))return false;
+    if(zeldaCloudSaveTimer){clearTimeout(zeldaCloudSaveTimer);zeldaCloudSaveTimer=null;}
+    zeldaCloudSaveQueued=false;
+    zeldaCloudVersion=0;
+    try{latestZeldaActivityRows=[];latestZeldaTodaySteps=0;}catch(_){}
+    writeZeldaGameState(freshZeldaGameState(),{save:false});
+    for(const key of ["zeldaTravelerLocalUpdatedAtV1","zeldaTravelerCloudSyncedAtV1",
+      "zeldaTravelerWorldTravelLocalUpdatedAt","zeldaTravelerWorldTravelCloudSyncedAt",
+      "zeldaTravelerCloudPlayerIdV1","zeldaTravelerCampaignCompletedV1"]){
+      localStorage.removeItem(key);
+    }
+    if(nextPlayerId)localStorage.setItem("zeldaTravelerStateOwnerIdV1",String(nextPlayerId));
+    else localStorage.removeItem("zeldaTravelerStateOwnerIdV1");
+    window.ZeldaWorldTravel?.renderBattleHistory?.();
+    return true;
+  }
+  window.clearZeldaLocalStateForAccountSwitch=clearZeldaLocalStateForAccountSwitch;
   function migrateZeldaChapterProgress(state){
     if(!state||typeof state!=="object")return state;
     const version=Number(state.schemaVersion)||0;
@@ -798,6 +855,10 @@
   function queueGameStateSave(immediate=false) {
     // No guest or device-only game writes: a verified player login is mandatory.
     if(applyingZeldaCloudState||!isZeldaLoggedIn())return false;
+    // Never persist the on-screen state under a freshly signed-in account
+    // before that account's own cloud state has loaded: the screen may still
+    // hold the previous player's progress.
+    if(typeof zeldaCloudStateReady!=="undefined"&&!zeldaCloudStateReady)return false;
     const localVersion=Date.now();
     localStorage.setItem("zeldaTravelerLocalUpdatedAtV1",String(localVersion));
     // Persist the complete player state synchronously before any debounced
@@ -818,6 +879,7 @@
     // cloud snapshot is applied. Cloud writes are debounced, so an app closed
     // immediately after an encounter can have a newer local battle than cloud.
     const activePlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "";
+    clearZeldaLocalStateForAccountSwitch(activePlayerId);
     const storedLocalSnapshot = readZeldaLocalPlayerSnapshot(activePlayerId);
     // The in-memory state starts at chapter 1 on every page load. Prefer the
     // account-scoped snapshot written synchronously before each cloud save.
@@ -944,8 +1006,16 @@
         initial.activityApplied={
           byDate:{},
           resetBaselineByDate:{},
-          storyAdvancedByDate:{}
+          storyAdvancedByDate:{},
+          sideQuestOnlyDates:{},
+          deathLostDays:{},
+          bonusPoolByDate:{}
         };
+        initial.visitedLocations=["Link's House"];
+        initial.gameModeState=null;
+        initial.gameModeActivity=null;
+        initial.sideQuestReminderState=null;
+        initial.campaignCompleted=false;
       }
       // Keep remote.version even when the state row is empty; it is still the
       // optimistic-lock version expected by the player save endpoint.
