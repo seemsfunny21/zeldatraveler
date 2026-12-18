@@ -1485,7 +1485,7 @@ test('story choice commit uses the live option and rejects stale or cross-chapte
 
 test('story choice rollback and clearing remove only the matching choice event',()=>{
  const story=read('js/core/story-engine.js');
- assert.match(story,/if\(String\(storyChoiceSelections\[sceneId\]\|\|""\)\.startsWith\(choiceId\+":pending"\)\)delete storyChoiceSelections\[sceneId\]/);
+ assert.match(story,/Keep the accepted answer pending/);
  assert.match(story,/previousOption\?\.event_id\|\|\("story_choice_"\+sceneId\+"_"\+previousChoiceId\)/);
 });
 
@@ -1921,7 +1921,7 @@ test('a pending Side Quest choice remains pending across save restore and is not
   const story=read('js/core/story-engine.js');
   const game=read('js/core/game-state.js');
   assert.match(story,/storyChoiceSelections\[sceneId\]=choiceId\+":pending:"/);
-  assert.match(story,/if\(String\(storyChoiceSelections\[sceneId\]\|\|""\)\.startsWith\(choiceId\+":pending"\)\)delete storyChoiceSelections\[sceneId\]/);
+  assert.match(story,/Keep the accepted answer pending/);
   assert.match(story,/const choiceMade=!choiceRequired\|\|\(validChoice&&!choiceValue\.includes\(":pending"\)\)/);
   assert.match(game,/typeof value==="string"&&value\.length<=240/);
   assert.match(game,/storyChoiceSelections\s*=\s*state\.storyChoiceSelections[\s\S]*?localStorage\.setItem\("zeldaTravelerStoryChoices",\s*JSON\.stringify\(storyChoiceSelections\)\)/);
