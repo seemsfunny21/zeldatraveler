@@ -319,6 +319,7 @@
       const active=Number(QUESTS[activeQuestIndex]?.chapter)||1;
       if((Number(owner.chapter)||1)>active)return false;
     }
+    if(type==="checklist"&&Number(item.min_chapter)>0&&(Number(QUESTS[activeQuestIndex]?.chapter)||1)<Number(item.min_chapter))return false;
     const location=String(item.location||"").trim();
     if(location){
       const canonical=typeof normalizeTravelLocation==="function"?normalizeTravelLocation(location):location;

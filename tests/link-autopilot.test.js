@@ -168,3 +168,18 @@ test("daily movement log is structured, visible, exportable, and secret-free", (
   assert.match(travelers, /link-autopilot-/);
   assert.doesNotMatch(travelers, /cron.?secret|service.?role|publishable|playerToken/i);
 });
+
+test("checklist duplicates cannot bypass canonical chapter gates", () => {
+  const questData = readJson("data/runtime/quest_index_v2.json");
+  const checklist = questData.optional_checklist.flatMap((group) => group.items);
+  const byId = (id) => checklist.find((item) => item.id === id);
+  assert.equal(byId("item_flippers").min_chapter, 7);
+  assert.equal(byId("item_ice_rod").min_chapter, 11);
+  assert.equal(byId("item_shovel").min_chapter, 7);
+  assert.equal(byId("quest_flute_boy").min_chapter, 7);
+  assert.equal(byId("medallion_ether").min_chapter, 11);
+  assert.equal(byId("medallion_quake").min_chapter, 12);
+  assert.deepEqual(byId("item_bug_net").requires_items, ["Bottle"]);
+  assert.match(read("js/inventory/quests-inventory.js"), /item\.min_chapter/);
+  assert.match(read("supabase/functions/zelda-account/link-autopilot.js"), /int\(item\.min_chapter\) > this\.currentChapter\(\)/);
+});
