@@ -70,11 +70,16 @@
   const pending=opts.hasPendingEncounter||(()=>!!window.ZeldaWorldTravel?.getState?.().pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden);
   const random=opts.random||Math.random;
   let checks=0,spawned=0;
+  // Steps often arrive in one bulk sync. Backlogged thresholds must not
+  // queue back-to-back battles: once a battle is pending or has just
+  // spawned, consume every threshold up to the current total so the next
+  // check needs genuinely new steps beyond it.
+  const skipBacklog=()=>{day.nextCheck=Math.max(day.nextCheck,(Math.floor(earned/profile.interval)+1)*profile.interval);};
   while(day.nextCheck<=earned&&checks<500){
-   if(pending())break;
+   if(pending()){skipBacklog();break;}
    checks++;
    if(day.encounters<profile.dailyCap&&random()*100<profile.chance){
-    if(spawn()){day.encounters++;spawned++;}
+    if(spawn()){day.encounters++;spawned++;skipBacklog();break;}
    }
    day.nextCheck+=profile.interval;
   }

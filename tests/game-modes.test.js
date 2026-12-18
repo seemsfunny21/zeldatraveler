@@ -47,6 +47,21 @@ const at=(iso)=>new Date(iso);
   spawnEncounter:()=>{spawned++;return true;},hasPendingEncounter:()=>pending
  });
  assert.equal(spawned,1,'pending encounter prevents duplicates and old thresholds are consumed');
+ // Resolving the battle and syncing again with no new steps must not
+ // immediately spawn the next backlogged battle (three in a row bug).
+ pending=false;
+ api.processActivityRows([{activity_date:'2026-12-14',steps:4000}],row=>row.steps,{
+  now:at('2026-12-14T09:05:00+02:00'),random:()=>0,
+  spawnEncounter:()=>{spawned++;pending=true;return true;},hasPendingEncounter:()=>pending
+ });
+ assert.equal(spawned,1,'no consecutive battle from backlogged thresholds after resolving');
+ // Genuinely new steps beyond the synced total can trigger the next check.
+ pending=false;
+ api.processActivityRows([{activity_date:'2026-12-14',steps:5000}],row=>row.steps,{
+  now:at('2026-12-14T10:00:00+02:00'),random:()=>0,
+  spawnEncounter:()=>{spawned++;pending=true;return true;},hasPendingEncounter:()=>pending
+ });
+ assert.equal(spawned,2,'new steps past the next threshold can spawn again');
 }
 {
  const {api,context}=boot();
