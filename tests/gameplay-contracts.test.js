@@ -367,7 +367,7 @@ test('the campaign cap and 30-day final unlock remain unchanged', () => {
   const steps=read('js/core/activity-steps.js'),game=read('js/core/game-state.js'),quest=read('js/inventory/quests-inventory.js');
   assert.match(steps,/const CAMPAIGN_TOTAL_STEPS = 360000;/);
   assert.match(steps,/Math\.min\(CAMPAIGN_TOTAL_STEPS/);
-  assert.match(game,/chapter >= 14 && !isLinkQaPlayer\(\) && getCampaignDayNumber\(\) < 30/);
+  assert.match(game,/chapter >= 14 && getCampaignDayNumber\(\) < 30/);
   assert.match(quest,/chapter>=14/);
 });
 
@@ -559,8 +559,7 @@ test('Dark World entry requires the Old Man event, while the final tower still w
   ctx.getCampaignDayNumber=()=>30;
   assert.equal(ctx.canUnlock(13),true,'Ganon Tower unlocks on day 30 after the prior chapters');
   ctx.getCampaignDayNumber=()=>29;
-  ctx.isLinkQaPlayer=()=>true;
-  assert.equal(ctx.canUnlock(13),true,'Link QA bypasses only the 30-day minimum after prior chapters and story events');
+  assert.equal(ctx.canUnlock(13),false,'Link also waits until day 30 like every player');
 });
 
 
@@ -868,7 +867,7 @@ test('extra daily exploration rewards unlock in four 500-step increments, dark p
   const bonus=read('js/features/daily-bonus.js');
   assert.match(bonus,/EXTRA_STEP_THRESHOLDS=\[500,1000,1500,2000\]/);
   assert.match(bonus,/record\.extraStepMilestones/);
-  assert.match(bonus,/data-qa-extra/);assert.match(bonus,/isLinkQaPlayer\(\)[\s\S]{0,500}?enterDarkPath\(date\)/);
+  assert.doesNotMatch(bonus,/data-qa-extra/);assert.match(bonus,/enterDarkPath\(enter\.dataset\.date\)/);
   assert.match(bonus,/darkPathStatus="available"/);
   assert.match(bonus,/πάτα για είσοδο/);
   assert.doesNotMatch(bonus,/const THRESHOLDS=\[15,20,25,40\]/);
@@ -1122,7 +1121,6 @@ test('chapter-end scenes can complete without an impossible final story choice',
   // while scenes without printed choices get no invented default choices, so
   // the final section completes without an impossible choice.
   assert.match(story, /const choiceMade=!choiceRequired\|\|\(validChoice&&!choiceValue\.includes\(":pending"\)\)/);
-  assert.match(story, /const linkQaMode=isLinkQaPlayer\(\);/);
   assert.match(story, /const canChoose=!advancedToday&&!deathLostToday&&\(scene\.boss_encounter\?bossWon:stepsReady\)&&!recoveryBlocks;/);
   assert.match(story, /const recoveryBlocks=!!worldTravelState\?\.recovery;/);
   assert.match(story, /if\(!scene\.chapter_end&&\(!Array\.isArray\(scene\.choices\)/);
@@ -2294,13 +2292,12 @@ test('verified Activity polling automatically applies daily steps and campaign g
   assert.match(processor, /zeldaStoryAdvancedByDate\[date\]!==true/);
 });
 
-test('Link QA requires real story-choice taps and does not auto-select the main route', () => {
+test('Link requires real story-choice taps and does not auto-select the main route', () => {
   const account = read('js/account/account-sync.js');
   const story = read('js/core/story-engine.js');
   assert.doesNotMatch(account, /selectLinkDefaultStoryRoute|LINK_AUTO_PROGRESS_PLAYER_ID/);
-  assert.match(account, /Link QA choices are intentionally manual/);
+  assert.match(account, /Choices are manual for every player, Link included/);
   assert.match(story, /state\?\.choiceRequired&&\(!state\?\.selectedChoice\|\|String\(state\.selectedChoice\)\.includes\(":pending"\)\)/);
-  assert.match(story, /const linkQaMode=isLinkQaPlayer\(\);/);
   assert.match(account, /if\(zeldaActivitySyncBusy\)\{zeldaActivitySyncQueued=true;return;\}/);
   assert.match(account, /if\(zeldaActivitySyncQueued\)\{/);
 });

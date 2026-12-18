@@ -86,7 +86,7 @@
       const blockers = ["welcomeOverlay", "itemDetailOverlay", "storyChoiceConfirmOverlay", "zeldaActionConfirmOverlay"];
       if (blockers.some(id => {
         const node = win.document.getElementById(id);
-        return node && !node.hidden;
+        return node && (node.open===true || !node.hidden && node.tagName!=="DIALOG");
       })) return;
       const titles = result.items.map(item => item.title);
       list.replaceChildren(...titles.map(title => {

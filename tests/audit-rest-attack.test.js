@@ -19,10 +19,9 @@ test('boss battle items are selectable, affect chance and are consumed once',()=
  assert.match(story,/usedItems\.includes\("bomb"\)/);
  assert.match(story,/selectedBossItems\.clear\(\)/);
 });
-test('second choice shows exact extra steps and Link QA passes with zero',()=>{
+test('second choice shows exact extra steps for every player including Link',()=>{
  const story=read('js/core/story-engine.js'),bonus=read('js/features/daily-bonus.js');
  assert.match(story,/ΘΕΛΕΙ .* ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ .* · ΛΕΙΠΟΥΝ/);
- assert.match(story,/ΔΟΚΙΜΑΣΤΙΚΟΣ LINK · 0 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΠΕΡΝΑΕΙ ΑΜΕΣΑ/);
- assert.match(bonus,/data-qa-extra/);
- assert.match(bonus,/Δοκιμαστικός Link · πάτα, 0 βήματα/);
+ assert.doesNotMatch(story,/ΔΟΚΙΜΑΣΤΙΚΟΣ LINK · 0/);
+ assert.doesNotMatch(bonus,/data-qa-extra/);
 });

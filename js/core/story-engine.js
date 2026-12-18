@@ -126,7 +126,7 @@
   function getSideQuestTravelPlan(item){
     const from=normalizeTravelLocation(getCurrentAdventureLocation());
     const to=normalizeTravelLocation(item?.location||"");
-    return {from,to,required:isLinkQaPlayer()?0:(from&&to&&from!==to?SIDEQUEST_TRAVEL_STEPS:0)};
+    return {from,to,required:(from&&to&&from!==to?SIDEQUEST_TRAVEL_STEPS:0)};
   }
   function renderStoryChoices(scene,canChoose=true){
     const panel=document.getElementById("storyChoicesPanel");
@@ -159,12 +159,11 @@
       }
       const mission=choice.requires_side_quest===true&&typeof findSideQuest==="function"?findSideQuest("mission",String(choice.side_quest_id||"")):null;
       const rewardText=mission&&(mission.rewards||[]).length?" · Κέρδος: "+mission.rewards.join(", "):mission?" · Κέρδος: εξερεύνηση "+String(mission.location||""):"";
-      const qa=isLinkQaPlayer();
       const requiredExtra=choice.requires_side_quest===true&&mission?(typeof getSideQuestTarget==="function"?getSideQuestTarget(mission,(typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0)):Math.min(2000,Number(mission.step_target)||2000)):0;
       const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
       const availableExtra=Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
       const missingExtra=Math.max(0,requiredExtra-availableExtra);
-      const tradeoff=qa?"ΔΟΚΙΜΑΣΤΙΚΟΣ LINK · 0 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΠΕΡΝΑΕΙ ΑΜΕΣΑ"+rewardText:isDefault?"ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ":choice.requires_side_quest===true?"ΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ "+requiredExtra.toLocaleString("el-GR")+" ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ "+availableExtra.toLocaleString("el-GR")+" · ΛΕΙΠΟΥΝ "+missingExtra.toLocaleString("el-GR")+" · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ"+rewardText:"ΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ";
+      const tradeoff=isDefault?"ΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ":choice.requires_side_quest===true?"ΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ "+requiredExtra.toLocaleString("el-GR")+" ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ "+availableExtra.toLocaleString("el-GR")+" · ΛΕΙΠΟΥΝ "+missingExtra.toLocaleString("el-GR")+" · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ"+rewardText:"ΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ";
       const label=choice.text+(unavailable?" (λείπουν προαπαιτούμενα — δες τις Αποστολές)":"");
       return '<button type="button" aria-pressed="'+(active?'true':'false')+'" class="story-choice-btn story-choice-option'+(isDefault?' is-default preselected':'')+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+((active||unavailable)?'disabled':'')+'><span class="story-choice-mark">'+(isDefault?'◆':'◇')+'</span><span>'+escapeHtml(label)+'<small class="story-choice-tradeoff">'+escapeHtml(tradeoff)+'</small></span></button>';
     }).join("")+'</div>';
@@ -233,7 +232,7 @@
         const requiredExtra=mission?(typeof getSideQuestTarget==="function"?getSideQuestTarget(mission,(typeof getSideQuestTravelPlan==="function"?getSideQuestTravelPlan(mission).required:0)):Math.min(2000,Number(mission.step_target)||2000)):0;
         const earnedToday=Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)-Math.floor(Number(zeldaResetBaselineByDate?.[zeldaLocalDate()])||0));
         const availableExtra=Math.max(0,earnedToday-(typeof getDailyStepGoal==="function"?getDailyStepGoal():0));
-        confirmationText.textContent=selectedOption.text+(isLinkQaPlayer()?"\nΔοκιμαστικός Link: 0 επιπλέον βήματα, περνάει αμέσως.":requiredExtra?"\nΘέλει "+requiredExtra.toLocaleString("el-GR")+" επιπλέον βήματα. Έχεις "+availableExtra.toLocaleString("el-GR")+", λείπουν "+Math.max(0,requiredExtra-availableExtra).toLocaleString("el-GR")+". Αν λείπουν, η αποστολή ξεκινά και τα βήματα μαζεύονται χωρίς να χάνεται ημέρα.":"\nΧωρίς επιπλέον βήματα.");
+        confirmationText.textContent=selectedOption.text+(requiredExtra?"\nΘέλει "+requiredExtra.toLocaleString("el-GR")+" επιπλέον βήματα. Έχεις "+availableExtra.toLocaleString("el-GR")+", λείπουν "+Math.max(0,requiredExtra-availableExtra).toLocaleString("el-GR")+". Αν λείπουν, η αποστολή ξεκινά και τα βήματα μαζεύονται χωρίς να χάνεται ημέρα.":"\nΧωρίς επιπλέον βήματα.");
       }
       if(storyChoiceDialog){
         storyChoiceDialog.hidden=false;
@@ -361,9 +360,8 @@
       storySceneImg.onerror=()=>{storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent=missingImageText;storySceneImage.classList.remove("has-image");};
       storySceneImg.loading="lazy";storySceneImg.decoding="async";storySceneImg.alt=scene.image_caption||scene.title||"";storySceneImg.src=imagePath;
     }
-    const linkQaMode=isLinkQaPlayer();
-    const advancedToday=!linkQaMode&&!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
-    const deathLostToday=!linkQaMode&&isDeathLostDay(zeldaLocalDate());
+    const advancedToday=!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
+    const deathLostToday=isDeathLostDay(zeldaLocalDate());
     const recoveryBlocks=!!worldTravelState?.recovery;
     const canChoose=!advancedToday&&!deathLostToday&&(scene.boss_encounter?bossWon:stepsReady)&&!recoveryBlocks;
     renderStoryChoices(scene,canChoose);
@@ -385,7 +383,7 @@
     document.getElementById("stepGateTitle").textContent=scene.boss_encounter?"ΒΗΜΑΤΑ ΓΙΑ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ":target?(stageTitle||"ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ"):"ΠΡΟΟΔΟΣ ΙΣΤΟΡΙΑΣ";
     document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":stepsReady?"ΕΤΟΙΜΟΣ":"ΠΡΟΟΔΟΣ"):target?(stepsReady?"ΞΕΚΛΕΙΔΩΣΕ":"ΣΕ ΕΞΕΛΙΞΗ"):"ΧΕΙΡΟΚΙΝΗΤΑ";
     document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΟΛΕΣ ΟΙ ΑΝΑΜΕΤΡΗΣΕΙΣ ΟΛΟΚΛΗΡΩΘΗΚΑΝ":stepsReady?"ΕΤΟΙΜΟΣ ΓΙΑ ΜΑΧΗ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):target?(stepsReady?"ΟΛΟΚΛΗΡΩΘΗΚΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"ΣΥΝΕΧΙΣΕ";
-    document.getElementById("stepGateNote").textContent=linkQaMode?"ΛΕΙΤΟΥΡΓΙΑ ΔΟΚΙΜΩΝ LINK · ΧΩΡΙΣ ΒΗΜΑΤΑ Ή ΑΝΑΜΟΝΗ ΗΜΕΡΩΝ.":deathLostToday?"Ο Link αναρρώνει στο σπίτι του μετά την ήττα. Η σημερινή ημέρα χάθηκε· η ιστορία συνεχίζεται αύριο, χωρίς να χαθούν αντικείμενα ή πρόοδος.":advancedToday?"Η σημερινή ενότητα έχει ήδη ολοκληρωθεί. Η επόμενη θα ξεκλειδώσει αύριο.":scene.boss_encounter?(bossWon?"Ολοκληρώθηκαν οι αναμετρήσεις του κεφαλαίου.":stepsReady?"Ολοκλήρωσες τα "+target.toLocaleString("el-GR")+" βήματα. Ξεκίνα την αναμέτρηση.":"Η αναμέτρηση ξεκλειδώνει μετά από "+target.toLocaleString("el-GR")+" βήματα."):target?(stepsReady?(isChapterEndScene?"Ολοκλήρωσες την τελευταία ενότητα του κεφαλαίου.":"Η ενότητα ολοκληρώθηκε. Πάτησε την εικόνα για να συνεχίσεις."):"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα."):"Η ιστορία συνεχίζεται χωρίς μη επαληθευμένη απόσταση.";
+    document.getElementById("stepGateNote").textContent=deathLostToday?"Ο Link αναρρώνει στο σπίτι του μετά την ήττα. Η σημερινή ημέρα χάθηκε· η ιστορία συνεχίζεται αύριο, χωρίς να χαθούν αντικείμενα ή πρόοδος.":advancedToday?"Η σημερινή ενότητα έχει ήδη ολοκληρωθεί. Η επόμενη θα ξεκλειδώσει αύριο.":scene.boss_encounter?(bossWon?"Ολοκληρώθηκαν οι αναμετρήσεις του κεφαλαίου.":stepsReady?"Ολοκλήρωσες τα "+target.toLocaleString("el-GR")+" βήματα. Ξεκίνα την αναμέτρηση.":"Η αναμέτρηση ξεκλειδώνει μετά από "+target.toLocaleString("el-GR")+" βήματα."):target?(stepsReady?(isChapterEndScene?"Ολοκλήρωσες την τελευταία ενότητα του κεφαλαίου.":"Η ενότητα ολοκληρώθηκε. Πάτησε την εικόνα για να συνεχίσεις."):"Πρόοδος "+Math.min(storySceneSteps,target)+" / "+target+" βήματα."):"Η ιστορία συνεχίζεται χωρίς μη επαληθευμένη απόσταση.";
     const sectionLabel=document.getElementById("storySceneSectionLabel");
     const sectionCount=document.getElementById("storySceneSectionCount");
     if(sectionLabel)sectionLabel.textContent="Ενότητα "+String(quest.chapter);
@@ -408,11 +406,11 @@
   function getStoryAdvanceDecision(state){
     const target=Math.max(0,Number(state?.target)||0),progress=Math.max(0,Number(state?.progress)||0);
     if(state?.recovery||state?.isLastScene)return {allowed:false,consume:0,reason:"blocked"};
-    if(!state?.linkQaMode&&state?.alreadyAdvancedToday)return {allowed:false,consume:0,reason:"daily_limit"};
-    if(!state?.linkQaMode&&state?.deathLostDay)return {allowed:false,consume:0,reason:"death_day"};
+    if(state?.alreadyAdvancedToday)return {allowed:false,consume:0,reason:"daily_limit"};
+    if(state?.deathLostDay)return {allowed:false,consume:0,reason:"death_day"};
     if(state?.choiceRequired&&(!state?.selectedChoice||String(state.selectedChoice).includes(":pending")))return {allowed:false,consume:0,reason:"choice"};
     if(state?.bossEncounter&&!state?.bossDefeated)return {allowed:false,consume:0,reason:"boss"};
-    if(!state?.linkQaMode&&progress<target)return {allowed:false,consume:0,reason:"steps"};
+    if(progress<target)return {allowed:false,consume:0,reason:"steps"};
     return {allowed:true,consume:target,reason:"ready"};
   }
 
@@ -437,7 +435,7 @@
     const encounterIds=Array.isArray(current.boss_ids)&&current.boss_ids.length?current.boss_ids:(current.boss_id?[current.boss_id]:[]);
     const defeatedBosses=battleState.defeatedBosses||[];
     const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>defeatedBosses.includes(id));
-    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!options.skipDailyMark&&!!zeldaStoryAdvancedByDate[zeldaLocalDate()],deathLostDay:isDeathLostDay(zeldaLocalDate()),linkQaMode:isLinkQaPlayer()});
+    const decision=getStoryAdvanceDecision({target,progress:storySceneSteps,choiceRequired:requiredChoices.length>0,selectedChoice,bossEncounter:!!current.boss_encounter,bossDefeated,recovery:!!worldTravelState?.recovery,isLastScene,alreadyAdvancedToday:!options.skipDailyMark&&!!zeldaStoryAdvancedByDate[zeldaLocalDate()],deathLostDay:isDeathLostDay(zeldaLocalDate())});
     if(!decision.allowed)return false;
     if(decision.consume>0)storySceneSteps=Math.max(0,storySceneSteps-decision.consume);
     if(current.id){
@@ -594,17 +592,21 @@
     trinexx:"trinexx",
     agahnim_2:"agahnim-2"
   };
+  let bossVideoPlaying=false;
   function playBossVideoThen(boss,done){
+    if(bossVideoPlaying){done();return;}
+    bossVideoPlaying=true;
     const slug=BOSS_VIDEO_FILES[boss&&boss.id];
     const screen=document.getElementById("bossVideoScreen");
     const video=document.getElementById("bossVideo");
     const soundBtn=document.getElementById("bossVideoSound");
     let finished=false;
-    const finish=()=>{if(finished)return;finished=true;
+    const finish=()=>{if(finished)return;finished=true;bossVideoPlaying=false;
       if(video){try{video.pause();}catch(e){} video.removeAttribute("src"); try{video.load();}catch(e){}}
       if(screen){screen.hidden=true;screen.classList.remove("boss-video-playing","boss-video-muted");}
       done();};
     if(!slug||!screen||!video){finish();return;}
+    if(screen.parentElement!==document.body)document.body.appendChild(screen);
     const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData=!!(navigator.connection&&navigator.connection.saveData);
     const canPlayMp4=!!(video.canPlayType&&video.canPlayType('video/mp4; codecs="avc1.640028"'));
@@ -646,6 +648,7 @@
 
   function renderBossPanel(){
     const panel=document.getElementById("bossPanel");
+    if(panel&&panel.parentElement!==document.body)document.body.appendChild(panel);
     if(!QUESTS.length || !BATTLE_DATA.bosses.length){panel.hidden=true;return;}
     const quest=QUESTS[activeQuestIndex];
     const currentScene=STORY_SCENES.filter(s=>s.chapter===quest.chapter)[storySceneIndex];
@@ -655,7 +658,8 @@
     const boss=encounterIds.map(id=>(BATTLE_DATA.bosses||[]).find(b=>b.id===id)).find(b=>b&&!defeatedBossIds.includes(b.id)) || (!encounterIds.length?bossForChapter(quest.chapter):null);
     if(!boss){
       activeBoss=null;
-      panel.hidden=false;
+      panel.classList.add("is-complete");
+      panel.hidden=!document.getElementById("tab-missions")?.classList.contains("active");
       const art=document.getElementById("bossArt");
       const bossImg=document.getElementById("bossImage");
       if(art){art.hidden=true;art.style.display="none";}
@@ -667,7 +671,8 @@
       return;
     }
     activeBoss=boss;
-    panel.hidden=false;
+    panel.classList.remove("is-complete");
+    panel.hidden=panel.dataset.dismissedFor===boss.id||!document.getElementById("tab-missions")?.classList.contains("active");
     const bossImg=document.getElementById("bossImage");
     const art=document.getElementById("bossArt");
     art.hidden=false;
@@ -708,7 +713,7 @@
     const canFight=stepsReady&&missingRequired.length===0&&!worldTravelState?.recovery;
     const fightButton=document.getElementById("bossFightBtn");
     fightButton.disabled=!canFight;
-    fightButton.textContent=canFight?"ΞΕΚΙΝΑ ΤΗ ΜΑΧΗ":"ΑΠΑΙΤΕΙΤΑΙ ΠΡΟΕΤΟΙΜΑΣΙΑ";
+    fightButton.textContent=canFight?"ΕΠΙΘΕΣΗ":"ΑΠΑΙΤΕΙΤΑΙ ΠΡΟΕΤΟΙΜΑΣΙΑ";
     const message=document.getElementById("bossMessage");
     if(!canFight){
       const reason=worldTravelState?.recovery
@@ -724,7 +729,17 @@
     // Boss encounter pop-up (style01 boss card): shown once per boss per
     // session when the fight is ready; closing keeps all progress.
     const popup=document.getElementById("bossEncounterPopup");
-    if(popup&&canFight){
+    const missionsActive=!!document.getElementById("tab-missions")?.classList.contains("active");
+    const travelBattleOpen=!!document.getElementById("travelEncounterCard")?.open;
+    // Where a boss video exists it always plays first, then the battle
+    // card: Chronicle popup and Missions panel alike. Tap-skip inside
+    // playBossVideoThen; attack is clickable only on the card after it.
+    if(missionsActive&&canFight&&!travelBattleOpen&&BOSS_VIDEO_FILES[boss.id]&&panel.dataset.missionsVideoFor!==boss.id&&panel.dataset.dismissedFor!==boss.id){
+      panel.dataset.missionsVideoFor=boss.id;
+      panel.hidden=true;
+      playBossVideoThen(boss,()=>renderBossPanel());
+    }
+    if(popup&&canFight&&!missionsActive&&!travelBattleOpen){
       // Refresh hearts/items/quantities on every render, not only first open,
       // so the popup always shows what Link has at that moment.
       document.getElementById("bossPopupTitle").textContent="ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ · "+boss.name;
@@ -741,7 +756,7 @@
       document.getElementById("bossPopupFairies").textContent=battleState.fairies;
       document.getElementById("bossPopupRupees").textContent="🪙 "+Number(battleState.rupees||0);
       document.getElementById("bossPopupItems").textContent=ownedBattleItemChips(boss).join(" · ")||"Βασικός εξοπλισμός";
-      document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Πάτα ΕΠΙΘΕΣΗ εδώ για μάχη τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο."+(isLinkQaPlayer()?" Δοκιμαστικός Link: χωρίς απαίτηση βημάτων.":"");
+      document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Πάτα ΕΠΙΘΕΣΗ εδώ για μάχη τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
       const popupFight=document.getElementById("bossPopupFightBtn");if(popupFight&&!popup.open){popupFight.disabled=false;popupFight.textContent="ΕΠΙΘΕΣΗ (Έτοιμος!)";}
       if(popup.dataset.shownFor!==boss.id&&!popup.open){
         popup.dataset.shownFor=boss.id;
@@ -778,6 +793,8 @@
   // Boss equipment is read-only here. Items are earned through completed story or side quests.
   document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
     battleState.deferred=true;saveBattleState();
+    const panel=document.getElementById("bossPanel");
+    if(activeBoss&&panel){panel.dataset.dismissedFor=activeBoss.id;panel.hidden=true;}
     const message=document.getElementById("bossMessage");
     message.textContent="Η αναμέτρηση αναβλήθηκε. Μπορείς να συνεχίσεις την εξερεύνηση, να αναζητήσεις καρδιές και αντικείμενα και να επιστρέψεις όταν είσαι έτοιμος.";
     message.classList.add("visible");

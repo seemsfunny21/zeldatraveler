@@ -151,7 +151,7 @@ try {
         title: document.getElementById('storySceneTitle')?.textContent || '',
         completed: localStorage.getItem('zeldaTravelerCampaignCompletedV1') === 'true',
         choices: document.querySelectorAll('#tab-chronicle #storyChoicesPanel .story-choice-btn:not(:disabled)').length,
-        fight: (() => { const b = document.getElementById('bossFightBtn'); return !!b && !b.disabled && !document.getElementById('bossPanel')?.hidden; })(),
+        fight: (() => { const b = document.getElementById('bossFightBtn'); return !!scene?.boss_encounter && !!b && !b.disabled && (scene.boss_ids||[scene.boss_id]).some(id=>!(battleState.defeatedBosses||[]).includes(id)); })(),
         pending: Object.values(storyChoiceSelections).some(v => String(v).includes(':pending')),
         chapterComplete: completedChapters.has(Number(quest.chapter)),
         items: [...unlockedItemNames].length,
@@ -291,7 +291,7 @@ try {
       await page.evaluate(() => renderStoryScene());
       continue;
     }
-    if (state.fight) { bosses++; await clickTab('missions'); await closeOverlays(); await page.locator('#bossFightBtn').click({ timeout: 8000 }); await clickTab('chronicle'); continue; }
+    if (state.fight) { bosses++; await clickTab('missions'); await closeOverlays(); await page.locator('#bossFightBtn').click({ timeout: 8000 }); await closeOverlays(); const prep=page.locator('#bossPrepareBtn'); if(await prep.isVisible().catch(()=>false)) await prep.click().catch(()=>{}); await clickTab('chronicle'); continue; }
     if (state.choices > 0) {
       const idx = route === 'second' ? state.choices - 1 : route === 'alternate' ? sections % state.choices : 0;
       await closeOverlays();
@@ -336,7 +336,7 @@ try {
           break;
         }
       }
-      await page.locator('#storyChoiceConfirmYes').click();
+      await closeOverlays(); await page.locator('#storyChoiceConfirmYes').click();
       await page.waitForFunction(() => document.getElementById('storyChoiceConfirmOverlay')?.hidden === true);
       continue;
     }
