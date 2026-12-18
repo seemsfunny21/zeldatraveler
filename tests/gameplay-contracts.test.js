@@ -2296,7 +2296,7 @@ test('Link requires real story-choice taps and does not auto-select the main rou
   const account = read('js/account/account-sync.js');
   const story = read('js/core/story-engine.js');
   assert.doesNotMatch(account, /selectLinkDefaultStoryRoute|LINK_AUTO_PROGRESS_PLAYER_ID/);
-  assert.match(account, /Choices are manual for every player, Link included/);
+  assert.match(account, /Today's choice is manual for every player, Link included/);
   assert.match(story, /state\?\.choiceRequired&&\(!state\?\.selectedChoice\|\|String\(state\.selectedChoice\)\.includes\(":pending"\)\)/);
   assert.match(account, /if\(zeldaActivitySyncBusy\)\{zeldaActivitySyncQueued=true;return;\}/);
   assert.match(account, /if\(zeldaActivitySyncQueued\)\{/);

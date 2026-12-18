@@ -244,7 +244,7 @@
     let grantedToday=Math.max(0,Number(todayRecord.pendingRewardsGranted)||0);
     let grantedNow=0;
     for(const [date,value] of pending){
-      if(date<todayKey&&grantedToday>=3)break;
+      if(date<todayKey&&grantedToday>=21)break; // 7 recorded days x 3 equipment/charm milestones; dark paths resolve separately.
       if(claimMilestone(date,value)){grantedNow++;if(date<todayKey){grantedToday++;todayRecord.pendingRewardsGranted=grantedToday;save();}}
     }
     // 500: resolve every available dark path automatically, oldest first.
@@ -425,5 +425,5 @@
   applyReachedRewards();
   render(initialDate,dayRecord(initialDate));
   showRewardNotices();
-  window.ZeldaDailyBonus={update,syncHistory,enterDarkPath,acceptNpcQuest,claimMilestone,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
+  window.ZeldaDailyBonus={update,syncHistory,enterDarkPath,acceptNpcQuest,claimMilestone,queueNotice:queueRewardNotice,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
 })();

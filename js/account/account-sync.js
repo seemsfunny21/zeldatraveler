@@ -258,7 +258,9 @@
     localStorage.setItem(zeldaAppliedKey("deathLostDays"),JSON.stringify(zeldaDeathLostDays));
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
   }
-  // Choices are manual for every player, Link included.
+  // Today's choice is manual for every player, Link included. For a past
+  // recorded day the player never opened, backfill uses the preselected
+  // main answer only when they had not already chosen an answer.
   function applyPendingZeldaActivitySteps(){
     if(zeldaApplyingPendingActivitySteps||!QUESTS.length||!STORY_SCENES.length)return;
     zeldaApplyingPendingActivitySteps=true;
@@ -268,13 +270,21 @@
       const activeQuest=QUESTS[activeQuestIndex];
       const activeScene=activeQuest?STORY_SCENES.filter(scene=>scene.chapter===activeQuest.chapter)[storySceneIndex]:null;
       // No auto-selected story choices; every choice is a real tap.
-      const rows=[...(latestZeldaActivityRows||[])]
+      const allRows=[...(latestZeldaActivityRows||[])]
         .filter(row=>row&&/^\d{4}-\d{2}-\d{2}$/.test(String(row.activity_date))&&row.activity_date>=campaignStartDate&&row.activity_date<=today)
         .sort((a,b)=>String(a.activity_date).localeCompare(String(b.activity_date)));
+      // Activity keeps seven calendar days including today. Older server
+      // rows must not suddenly advance more than that recorded window.
+      const backfillStart=addDaysToDateString(today,-6);
+      const rows=allRows.filter(row=>String(row.activity_date)>=backfillStart);
+      const backfillSummary={advances:[],autoChoices:[],notes:[],blocked:"",blockedSceneId:""};
+      const rewardSnapshot=()=>new Set(Object.entries(dailyAdventureState||{}).flatMap(([date,record])=>
+        (record?.extraStepRewardsApplied||[]).map(value=>date+":"+value)));
+      const rewardsBefore=rewardSnapshot();
       // Backfill the last week of step history before allocating, so the
       // consistency incentive also counts days the app was not opened.
       if(window.ZeldaDailyBonus&&typeof window.ZeldaDailyBonus.syncHistory==="function"){
-        window.ZeldaDailyBonus.syncHistory(rows.map(row=>({
+        window.ZeldaDailyBonus.syncHistory(allRows.map(row=>({
           date:String(row.activity_date),
           earnedSteps:Math.max(0,Math.floor(Number(row.steps)||0)-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)])||0)))
         })),today,getDailyStepGoal());
@@ -330,6 +340,76 @@
         else delete zeldaBonusPoolByDate[date];
         zeldaAppliedByDate[date]=Math.max(0,total-pool);
       };
+
+      const currentBackfillScene=()=>{
+        const quest=QUESTS[activeQuestIndex];
+        if(!quest)return {quest:null,scenes:[],scene:null,index:storySceneIndex};
+        const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
+        return {quest,scenes,scene:scenes[storySceneIndex]||null,index:storySceneIndex};
+      };
+      const sceneLabel=(quest,index)=>"Κεφάλαιο "+Number(quest?.chapter||1)+" · ενότητα "+(index+1);
+      const noteBackfillBlocked=(scene,text)=>{
+        if(!backfillSummary.blocked){backfillSummary.blocked=text;backfillSummary.blockedSceneId=String(scene?.id||"");}
+      };
+      const ensureBackfillDefaultChoice=(scene,date)=>{
+        if(date>=today||!scene||scene.chapter_end)return false;
+        const choices=Array.isArray(scene.choices)?scene.choices:[];
+        if(!choices.length)return true;
+        const existing=String(storyChoiceSelections[scene.id]||"");
+        const existingId=existing.split(":")[0];
+        if(choices.some(choice=>String(choice.id)===existingId))return !existing.includes(":pending");
+        const choice=choices.find(item=>item.requires_side_quest!==true)||choices[0];
+        if(!choice||choice.requires_side_quest===true)return false;
+        storyChoiceSelections[scene.id]=String(choice.id);
+        const eventId=String(choice.event_id||("story_choice_"+scene.id+"_"+choice.id)).trim();
+        if(eventId&&eventId.length<=180)completedStoryEvents.add(eventId);
+        localStorage.setItem("zeldaTravelerStoryChoices",JSON.stringify(storyChoiceSelections));
+        localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+        backfillSummary.autoChoices.push(date+" · "+sceneLabel(QUESTS[activeQuestIndex],storySceneIndex));
+        queueGameStateSave();
+        return true;
+      };
+      const tryBackfillAdvance=(date)=>{
+        if(date>=today||zeldaStoryAdvancedByDate[date]===true)return false;
+        const {quest,scenes,scene,index}=currentBackfillScene();
+        if(!quest||!scene)return false;
+        if(worldTravelState?.recovery){
+          noteBackfillBlocked(scene,"η επιστροφή των 100 βημάτων από το σπίτι δεν καλύφθηκε ακόμη");
+          return false;
+        }
+        if(isDeathLostDay(date)){
+          backfillSummary.notes.push(date+" · ημέρα ήττας, χωρίς πρόοδο ιστορίας");
+          return false;
+        }
+        const target=scene.final_scene?0:getSceneStepTarget(scene);
+        if(target>0&&storySceneSteps<target)return false;
+        const encounterIds=Array.isArray(scene.boss_ids)&&scene.boss_ids.length?scene.boss_ids:(scene.boss_id?[scene.boss_id]:[]);
+        const bossDefeated=encounterIds.length>0&&encounterIds.every(id=>(battleState.defeatedBosses||[]).includes(id));
+        if(scene.boss_encounter&&!bossDefeated){
+          noteBackfillBlocked(scene,"περιμένει μάχη boss στην "+sceneLabel(quest,index));
+          return false;
+        }
+        if(scene.final_scene||scene.chapter_end||index>=scenes.length-1){
+          noteBackfillBlocked(scene,"περιμένει άνοιγμα επόμενου κεφαλαίου μετά την "+sceneLabel(quest,index));
+          return false;
+        }
+        const existing=String(storyChoiceSelections[scene.id]||"");
+        if(existing.includes(":pending")){
+          noteBackfillBlocked(scene,"περιμένει την επιλεγμένη παράκαμψη στην "+sceneLabel(quest,index));
+          return false;
+        }
+        if(!ensureBackfillDefaultChoice(scene,date)){
+          noteBackfillBlocked(scene,"περιμένει επιλογή στην "+sceneLabel(quest,index));
+          return false;
+        }
+        const from=sceneLabel(quest,index);
+        const advanced=advanceStoryScene(false,{date,backfill:true,suppressNavigation:true});
+        if(advanced){
+          const next=currentBackfillScene();
+          backfillSummary.advances.push(date+" · "+from+" → "+sceneLabel(next.quest,next.index));
+        }
+        return advanced;
+      };
       for(const row of rows){
         const date=String(row.activity_date);
         const sourceTotal=Math.max(0,Math.floor(Number(row.steps)||0));
@@ -337,8 +417,6 @@
         const total=Math.max(0,sourceTotal-baseline);
         let appliedToday=Math.min(total,Math.max(0,Math.floor(Number(zeldaAppliedByDate[date])||0)));
         let remaining=Math.max(0,total-appliedToday);
-        if(!remaining)continue;
-
         let sideQuest=null;
         if(activeSideQuestId&&activeSideQuestType){
           sideQuest=findSideQuest(activeSideQuestType,activeSideQuestId);
@@ -348,6 +426,40 @@
             localStorage.setItem("zeldaTravelerActiveSideQuestType","");
           }
         }
+        const isPastDay=date<today;
+        const recordedGoal=Math.max(1,Math.floor(Number(dailyAdventureState?.[date]?.goalSteps)||getDailyStepGoal()));
+        const coveredPastDay=isPastDay&&total>=recordedGoal&&(!worldTravelState?.recovery||total-recordedGoal>=100);
+        if(coveredPastDay&&worldTravelState?.recovery){
+          const destination=worldTravelState.recovery.destination;
+          worldTravelState.recovery=null;
+          worldTravelState.isFreeRoam=true;
+          worldTravelState.location=destination;
+          currentAdventureLocation=destination;
+          localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
+          localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
+          backfillSummary.notes.push(date+" · επιστροφή 100 βημάτων καλύφθηκε");
+        }
+        if(coveredPastDay&&isDeathLostDay(date)){
+          delete zeldaDeathLostDays[date];
+          backfillSummary.notes.push(date+" · στόχος και επιστροφή κάλυψαν την ημέρα ήττας");
+        }
+        if(!remaining){
+          tryBackfillAdvance(date);
+          persistZeldaActivityLedgers();queueGameStateSave();
+          continue;
+        }
+        // A section filled on an earlier recorded day advances on this
+        // recorded day, before this day's surplus is reserved as bonus.
+        if(tryBackfillAdvance(date)){
+          if(sideQuest){
+            const result=allocateToSideQuest(sideQuest,remaining,date);
+            reserveBonusPool(date,total,result.remaining);
+            renderMissions();
+          }else reserveBonusPool(date,total,remaining);
+          persistZeldaActivityLedgers();queueGameStateSave();
+          continue;
+        }
+
         const quest=QUESTS[activeQuestIndex];
         if(!quest)break;
         const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
@@ -360,13 +472,14 @@
         const sceneTarget=scene&&!scene.final_scene?getSceneStepTarget(scene):0;
         const sceneAvailable=Math.max(0,sceneTarget-storySceneSteps);
         const mainCanUseSteps=!!scene&&!scene.final_scene&&sceneTarget>0&&sceneAvailable>0&&
-          zeldaStoryAdvancedByDate[date]!==true&&!isDeathLostDay(date)&&!pendingSideQuestChoice;
+          zeldaStoryAdvancedByDate[date]!==true&&!isDeathLostDay(date)&&!pendingSideQuestChoice&&!worldTravelState?.recovery;
         // Reserved bonus-pool steps from an earlier sync may only explore a
         // bonus quest; fresh steps feed the main story first.
         const bonusPool=Math.min(remaining,bonusPoolAmount(zeldaBonusPoolByDate[date]));
         let fresh=remaining-bonusPool;
 
         if(!mainCanUseSteps){
+          tryBackfillAdvance(date);
           // The main story cannot use these steps (section already advanced
           // that day, death-lost day, waiting at a gate, final scene, or the
           // chosen detour): they help the bonus quest up to its 2,000-step
@@ -383,12 +496,15 @@
           continue;
         }
         const amount=Math.min(fresh,sceneAvailable);
-        const previousQuestIndex=activeQuestIndex;
-        const previousSceneIndex=storySceneIndex;
         if(amount>0&&!window.ZeldaTraveler.addSteps(amount,{recordActivity:false}))continue;
-        const sceneAdvanced=activeQuestIndex!==previousQuestIndex||storySceneIndex!==previousSceneIndex;
         appliedToday+=amount;fresh-=amount;
-        if(sceneAdvanced)zeldaStoryAdvancedByDate[date]=true;
+        // A completed recorded day covers its section even when the
+        // adaptive section target is above that day's goal.
+        if(coveredPastDay&&sceneTarget>0&&storySceneSteps<sceneTarget){
+          storySceneSteps=sceneTarget;
+          localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
+        }
+        tryBackfillAdvance(date);
         if(zeldaSideQuestOnlyDates[date]===true)delete zeldaSideQuestOnlyDates[date];
         // Surplus never leaks into the next story section; it explores the
         // active bonus quest or stays reserved (up to 2,000) for one.
@@ -403,6 +519,23 @@
         queueGameStateSave();
       }
       localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),JSON.stringify(zeldaSideQuestOnlyDates));
+      window.ZeldaDailyBonus?.refreshPendingRewards?.();
+      const rewardsAfter=rewardSnapshot();
+      const newRewards=[...rewardsAfter].filter(key=>!rewardsBefore.has(key)&&key.slice(0,10)<today);
+      const blockedSignature=backfillSummary.blockedSceneId+"|"+backfillSummary.blocked;
+      const blockedKey=zeldaAppliedKey("backfillBlockedSummary");
+      const showBlocked=!!backfillSummary.blocked&&localStorage.getItem(blockedKey)!==blockedSignature;
+      if(backfillSummary.advances.length||showBlocked){
+        const lines=["Συγχρονίστηκαν καταγεγραμμένα βήματα έως 7 ημερών."];
+        if(backfillSummary.advances.length)lines.push("Πρόοδος: "+backfillSummary.advances.join(" · ")+".");
+        if(backfillSummary.autoChoices.length)lines.push("Χρησιμοποιήθηκε η προεπιλεγμένη κύρια απάντηση: "+backfillSummary.autoChoices.join(" · ")+".");
+        if(newRewards.length)lines.push("Ανταμοιβές έξτρα βημάτων που δόθηκαν: "+newRewards.length+".");
+        if(backfillSummary.notes.length)lines.push([...new Set(backfillSummary.notes)].join(" · ")+".");
+        if(backfillSummary.blocked)lines.push("Σταμάτησε γιατί "+backfillSummary.blocked+".");
+        window.ZeldaDailyBonus?.queueNotice?.(lines.join("\n"));
+        if(backfillSummary.blocked)localStorage.setItem(blockedKey,blockedSignature);
+        else localStorage.removeItem(blockedKey);
+      }
       renderCampaignProgress(latestZeldaActivityRows);
     }finally{
       zeldaApplyingPendingActivitySteps=false;
@@ -732,7 +865,7 @@
     renderStoryScene();
     const choiceReady=!Array.isArray(currentScene.choices)||!currentScene.choices.length||
       (!!storyChoiceSelections[currentScene.id]&&!String(storyChoiceSelections[currentScene.id]).includes(":pending"));
-    if(storySceneSteps>=currentTarget&&choiceReady&&!currentScene.boss_encounter&&!currentScene.boss_id&&
+    if(!zeldaApplyingPendingActivitySteps&&storySceneSteps>=currentTarget&&choiceReady&&!currentScene.boss_encounter&&!currentScene.boss_id&&
       !(Array.isArray(currentScene.boss_ids)&&currentScene.boss_ids.length)){
       const previousQuestIndex=activeQuestIndex,previousSceneIndex=storySceneIndex;
       const wasApplyingPending=zeldaApplyingPendingActivitySteps;
