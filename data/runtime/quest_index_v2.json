@@ -1412,6 +1412,7 @@
         },
         {
           "id": "item_flippers",
+          "min_chapter": 7,
           "name": "Zora's Flippers",
           "location": "Zora's Domain",
           "details": "Αγόρασε τις Zora's Flippers από τον King Zora στο Zora's Domain. Είναι απαραίτητες για να διασχίσεις τα νερά και να μπεις στο Swamp Palace.",
@@ -1463,6 +1464,7 @@
         },
         {
           "id": "item_shovel",
+          "min_chapter": 7,
           "name": "Shovel",
           "location": "Flute Boy / Haunted Grove",
           "details": "Ο Flute Boy στο Haunted Grove του Φωτεινού Κόσμου σου εμπιστεύεται το Shovel για να αναζητήσεις τη χαμένη Φλογέρα.",
@@ -1607,6 +1609,7 @@
         },
         {
           "id": "item_ice_rod",
+          "min_chapter": 11,
           "name": "Ice Rod",
           "location": "Cave east of Lake Hylia",
           "details": "Μπες στη σπηλιά ανατολικά της Lake Hylia και άνοιξε το σεντούκι. Το Ice Rod είναι απαραίτητο για να αντιμετωπίσεις τη φωτιά του Trinexx στο Turtle Rock.",
@@ -1725,6 +1728,7 @@
               "target": 2000
             }
           ],
+          "requires_items": ["Bottle"],
           "reward": "Bug-Catching Net",
           "requires_missing_items": [
             "Bug-Catching Net"
@@ -1800,6 +1804,7 @@
         },
         {
           "id": "medallion_ether",
+          "min_chapter": 11,
           "name": "Ether Medallion",
           "location": "Broken bridge west of Tower of Hera",
           "details": "Στο σπασμένο γεφύρι δυτικά του Tower of Hera, χρησιμοποίησε το Book of Mudora μαζί με το Master Sword για να διαβάσεις την αρχαία επιγραφή και να αποκτήσεις το Ether Medallion.",
@@ -1823,6 +1828,7 @@
         },
         {
           "id": "medallion_quake",
+          "min_chapter": 12,
           "name": "Quake Medallion",
           "location": "Northeast Dark World — circle of stones",
           "details": "Μετά το άνοιγμα του Dark World, ρίξε ένα αντικείμενο στον κύκλο από πέτρες στα βορειοανατολικά και μίλησε στον Quake Fish για να αποκτήσεις το Quake Medallion.",
@@ -2251,6 +2257,7 @@
       "items": [
         {
           "id": "quest_old_man_route",
+          "min_chapter": 4,
           "name": "Ο γέροντας του Death Mountain και το Magic Mirror",
           "location": "Death Mountain",
           "details": "Βρες τον ηλικιωμένο στο μονοπάτι του Death Mountain, συνόδευσέ τον στο σπήλαιο και βοήθησέ τον να επιστρέψει με ασφάλεια. Όταν ολοκληρωθεί η συνοδεία, θα σου εμπιστευτεί το Magic Mirror.",
@@ -2313,6 +2320,7 @@
         },
         {
           "id": "quest_flute_boy",
+          "min_chapter": 7,
           "name": "Η τελευταία επιθυμία του Flute Boy",
           "location": "Haunted Grove — Light World",
           "details": "Συνάντησε τον Flute Boy στο Haunted Grove του Φωτεινού Κόσμου. Εκείνος θα σου εμπιστευτεί το Shovel. Σκάψε στο σημείο που σου υπέδειξε, βρες τη χαμένη Flute και επέστρεψε για να εκπληρώσεις την τελευταία του επιθυμία. Τέλος, παίξε τη Flute στον ανεμοδείκτη της Κακαρίκο για να ελευθερώσεις το μαγικό πουλί.",

@@ -575,6 +575,7 @@ class LinkAutopilot {
     } else {
       if (this.state.completedOptionalSteps.includes(item.id)) return false;
       if (!item.reward && !asArray(item.completes_checklist_ids).length) return false;
+      if (int(item.min_chapter) > this.currentChapter()) return false;
     }
     if (!this.sideQuestRequirementsMet(item)) return false;
     if (item.location && !this.locationUnlocked(item.location)) return false;
@@ -1254,7 +1255,7 @@ class LinkAutopilot {
     const selected = this.chooseEncounterItems(enemy);
     const chance = this.encounterChance(enemy, selected);
     const deathRisk = battle.hearts <= int(enemy.damage, 1) && !selected.has("fairy");
-    const shouldFight = selected.has("goldenbee") || chance >= 75 || (!deathRisk && battle.hearts >= 5 && chance >= 65);
+    const shouldFight = !deathRisk && chance >= 90 && battle.hearts > int(enemy.damage, 1);
     const history = this.state.worldTravelState.encounterHistory;
     if (!shouldFight) {
       const result = "Ο Link υποχώρησε με ασφάλεια από τον " + enemy.name + " (" + chance + "% νίκη). Δεν έχασε βήματα ή αντικείμενα.";
@@ -1380,7 +1381,7 @@ class LinkAutopilot {
     const defs = this.bossItemDefs();
     const boomerang = defs.find((item) => item.id === "boomerang");
     if (boomerang?.available) selected.add("boomerang");
-    const order = ["arrow", "magic", "bomb", "bee", "fairy", "goldenbee"];
+    const order = ["magic", "arrow", "bomb", "bee", "fairy", "goldenbee"];
     for (const id of order) {
       if (this.bossChance(boss, selected) >= 95) break;
       const item = defs.find((entry) => entry.id === id);
