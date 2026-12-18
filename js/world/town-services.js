@@ -25,6 +25,7 @@
   return (shopData?.shops||[]).filter(shop=>shop.locations.includes(location)).filter(shop=>shop.world===world).filter(shop=>Array.isArray(shop.wares)&&shop.wares.length>0);
  }
  function canBuy(ware){
+  window.ensureZeldaSwordShieldForCurrentProgress?.();
   const price=Math.floor(Number(ware.price));
   if(!Number.isFinite(price)||price<=0)return "Μη έγκυρη τιμή.";
   if(Math.floor(Number(battleState.rupees||0))<price)return "Δεν έχεις αρκετά Rupees.";

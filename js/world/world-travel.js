@@ -158,6 +158,7 @@
   if(changed)pending.selectedItems=[...selectedBattleItems];
  }
  function calculateEncounterChance(pending,selectedItems){
+  window.ensureZeldaSwordShieldForCurrentProgress?.();
   if(!pending||!config)return 0;
   const selected=selectedItems||selectedBattleItems;
   let chance=Number(config.combat.base_win_percent)||65;

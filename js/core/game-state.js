@@ -89,14 +89,15 @@
     return !!(bossMatch && (battleState.defeatedBosses || []).includes(bossMatch[1]));
   }
   function captureZeldaGameState(guestOnly = false) {
-    const chapter = Math.max(1, Number(QUESTS[activeQuestIndex]?.chapter) || 1);
+    ensureZeldaSwordShieldForCurrentProgress();
+    const chapter = Math.max(1, Number(QUESTS[activeQuestIndex]?.chapter) || activeQuestIndex + 1);
     const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
     const sceneIndex = storySceneIndex;
     const worldTravelSnapshot=JSON.parse(JSON.stringify(worldTravelState));
     if(Array.isArray(worldTravelSnapshot.encounterHistory))worldTravelSnapshot.encounterHistory=worldTravelSnapshot.encounterHistory.slice(-200);
     const pruneDates=(obj,keep)=>Object.fromEntries(Object.entries(obj||{}).sort((a,b)=>a[0].localeCompare(b[0])).slice(-keep));
     if(worldTravelSnapshot.pendingEncounter)delete worldTravelSnapshot.pendingEncounter.cloudSyncPending;
-    return {
+    return normalizeZeldaSwordShieldState({
       schemaVersion: 12,
       stateOwnerPlayerId: localStorage.getItem("zeldaTravelerStateOwnerIdV1")||"",
       sideQuestReminderState: window.ZeldaSideQuestReminders?.getState?.() || null,
@@ -135,7 +136,7 @@
         deathLostDays: JSON.parse(JSON.stringify(zeldaDeathLostDays)),
         bonusPoolByDate: pruneDates(JSON.parse(JSON.stringify(zeldaBonusPoolByDate)),180)
       }
-    };
+    });
   }
   const ZELDA_LOCAL_PLAYER_STATE_KEY = "zeldaTravelerLocalPlayerGameStateV1";
   // Snapshots are stored per player: switching accounts on one device must
@@ -222,6 +223,86 @@
     return true;
   }
   window.clearZeldaLocalStateForAccountSwitch=clearZeldaLocalStateForAccountSwitch;
+  // Canonical opening equipment: Uncle gives Fighter's Sword and Fighter's
+  // Shield when section 1.3 begins, not at the start and not only after 1.3
+  // is completed. Existing saves can contain just the shield from an older
+  // reward path, so normalize from story progress on every restore/capture.
+  function zeldaReachedSwordShieldSection(state){
+    if(!state||typeof state!=="object")return false;
+    const completedChapters=new Set((Array.isArray(state.completedChapters)?state.completedChapters:[]).map(Number));
+    const completedScenes=new Set((Array.isArray(state.completedMissionSteps)?state.completedMissionSteps:[]).map(String));
+    if(completedChapters.has(1)||completedScenes.has("book_ch01_sec_02")||completedScenes.has("book_ch01_sec_03"))return true;
+    const chapter=Math.max(Number(state.chapter)||1,(Math.max(0,Math.floor(Number(state.activeQuestIndex)||0)))+1);
+    if(chapter>1)return true;
+    return chapter===1&&Math.max(0,Math.floor(Number(state.storySceneIndex)||0))>=2;
+  }
+  function normalizeZeldaSwordShieldState(state){
+    if(!state||typeof state!=="object")return state;
+    const reached=zeldaReachedSwordShieldSection(state);
+    const swordShieldKeys=new Set(["fighterssword","mastersword","temperedsword","goldensword","swordupgrade","fightersshield","redshield","mirrorshield"]);
+    const swordShieldEvents=new Set(["fighter_sword_obtained","fighter_shield_obtained","master_sword_claimed","master_sword_obtained","tempered_sword_obtained","golden_sword_obtained","red_shield_obtained","mirror_shield_obtained"]);
+    const itemKey=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const unlocked=[];
+    const seen=new Set();
+    for(const item of (Array.isArray(state.unlockedItems)?state.unlockedItems:[])){
+      if(typeof item!=="string"||!item.trim())continue;
+      const key=itemKey(item);
+      if(!reached&&swordShieldKeys.has(key))continue;
+      // Canonicalize the two opening items so spelling variants cannot
+      // create duplicates or leave one slot invisible.
+      const canonical=key==="fighterssword"?"Fighter's Sword":key==="fightersshield"?"Fighter's Shield":item.trim();
+      const canonicalKey=itemKey(canonical);
+      if(seen.has(canonicalKey))continue;
+      seen.add(canonicalKey);
+      unlocked.push(canonical);
+    }
+    const events=[];
+    const seenEvents=new Set();
+    for(const eventId of (Array.isArray(state.completedStoryEvents)?state.completedStoryEvents:[])){
+      if(typeof eventId!=="string"||!eventId.trim())continue;
+      const clean=eventId.trim();
+      if(!reached&&swordShieldEvents.has(clean))continue;
+      if(seenEvents.has(clean))continue;
+      seenEvents.add(clean);
+      events.push(clean);
+    }
+    if(reached){
+      for(const item of ["Fighter's Sword","Fighter's Shield"]){
+        if(!seen.has(itemKey(item)))unlocked.push(item);
+      }
+      for(const eventId of ["fighter_sword_obtained","fighter_shield_obtained"]){
+        if(!seenEvents.has(eventId))events.push(eventId);
+      }
+    }
+    const sameItems=Array.isArray(state.unlockedItems)&&state.unlockedItems.length===unlocked.length&&state.unlockedItems.every((item,index)=>item===unlocked[index]);
+    const sameEvents=Array.isArray(state.completedStoryEvents)&&state.completedStoryEvents.length===events.length&&state.completedStoryEvents.every((eventId,index)=>eventId===events[index]);
+    if(sameItems&&sameEvents)return state;
+    return {...state,unlockedItems:unlocked,completedStoryEvents:events};
+  }
+  function ensureZeldaSwordShieldForCurrentProgress(){
+    const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||activeQuestIndex+1;
+    const normalized=normalizeZeldaSwordShieldState({
+      chapter,activeQuestIndex,storySceneIndex,
+      completedMissionSteps:[...completedMissionSteps],
+      completedChapters:[...completedChapters],
+      unlockedItems:[...unlockedItemNames],
+      completedStoryEvents:[...completedStoryEvents]
+    });
+    const beforeItems=[...unlockedItemNames].join("\u0000");
+    const beforeEvents=[...completedStoryEvents].join("\u0000");
+    const afterItems=normalized.unlockedItems.join("\u0000");
+    const afterEvents=normalized.completedStoryEvents.join("\u0000");
+    if(beforeItems===afterItems&&beforeEvents===afterEvents)return false;
+    unlockedItemNames.clear();
+    normalized.unlockedItems.forEach(item=>unlockedItemNames.add(item));
+    completedStoryEvents.clear();
+    normalized.completedStoryEvents.forEach(eventId=>completedStoryEvents.add(eventId));
+    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+    if(!applyingZeldaCloudState)queueGameStateSave();
+    return true;
+  }
+  window.ensureZeldaSwordShieldForCurrentProgress=ensureZeldaSwordShieldForCurrentProgress;
   function migrateZeldaChapterProgress(state){
     if(!state||typeof state!=="object")return state;
     const version=Number(state.schemaVersion)||0;
@@ -238,10 +319,10 @@
         ||(Array.isArray(state.battleState?.defeatedBosses)?state.battleState.defeatedBosses:[]).map(String).includes("agahnim_1")
         ||(Array.isArray(state.completedMissionSteps)?state.completedMissionSteps:[]).map(String).includes("book_ch06_sec_05");
       if(ownsMirror&&pastAgahnim&&!events.has("old_man_route_completed")){
-        return {...state,completedStoryEvents:[...events,"old_man_route_completed"]};
+        return normalizeZeldaSwordShieldState({...state,completedStoryEvents:[...events,"old_man_route_completed"]});
       }
     }
-    if(version>=12)return state;
+    if(version>=12)return normalizeZeldaSwordShieldState(state);
     const next={...state};
     if(version<8){
       const shiftChapter=value=>{
@@ -327,7 +408,7 @@
     if(completedScenes.has("book_ch03_sec_01")||[...completedChapters].some(chapter=>chapter>=3))events.add("book_of_mudora_used");
     next.completedStoryEvents=[...events];
     next.schemaVersion=12;
-    return next;
+    return normalizeZeldaSwordShieldState(next);
   }
 
   function writeZeldaGameState(state, options = {}) {
