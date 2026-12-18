@@ -843,12 +843,12 @@
       readerTheme: "theme",
       readerSpacing: "spacing"
     };
-    root.querySelectorAll("[data-reader-target]").forEach(button => {
+    document.querySelectorAll("[data-reader-target]").forEach(button => {
       const active = controls[groups[button.dataset.readerTarget]]?.value === button.dataset.value;
       button.classList.toggle("selected", !!active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
-    root.querySelectorAll("[data-reader-toggle]").forEach(button => {
+    document.querySelectorAll("[data-reader-toggle]").forEach(button => {
       const active = !!controls[button.dataset.readerToggle]?.checked;
       button.classList.toggle("selected", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
@@ -883,10 +883,12 @@
     syncButtons();
   }
 
-  root.addEventListener("click", event => {
+  // The reading dialog is moved to <body> so it stays tappable on any tab;
+  // delegate at document level or every preview button is silently ignored.
+  document.addEventListener("click", event => {
     const target = event.target instanceof Element ? event.target : null;
     const button = target?.closest("button[data-reader-target], button[data-reader-toggle], #readerReset");
-    if (!button || !root.contains(button)) return;
+    if (!button || !button.closest("#ztSettingsReadingDialog")) return;
 
     if (button.id === "readerReset") {
       reset();
