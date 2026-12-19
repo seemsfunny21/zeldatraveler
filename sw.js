@@ -135,7 +135,7 @@ self.addEventListener('fetch', event => {
           }
           return response;
         })
-        .catch(() => caches.match(url.pathname.endsWith('/desktop.html') ? './desktop.html' : './index.html', { ignoreSearch: true }))
+        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then(fallback => url.pathname.endsWith('/desktop.html') ? caches.match('./desktop.html', { ignoreSearch: true }).then(desktop => desktop || fallback) : fallback))
     );
     return;
   }
