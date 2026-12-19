@@ -848,51 +848,6 @@
   window.ZeldaTraveler = window.ZeldaTraveler || {};
   // Refresh location-gated optional missions after world travel completes.
   window.ZeldaTraveler.refreshSideQuests = () => renderMissions();
-  window.ZeldaTraveler.getSideQuestReminderContext = function() {
-    if(!Array.isArray(QUESTS)||!QUESTS.length||!QUEST_DATA)return {ready:false};
-    const chapter=Math.max(1,Number(QUESTS[activeQuestIndex]?.chapter)||1);
-    const candidates=[];
-    QUESTS.forEach((quest,index)=>{
-      if(Number(quest.chapter)>chapter||!isZeldaChapterUnlocked(index))return;
-      (quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>{
-        if(completedMissionSteps.has(item.id)||!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("mission",String(item.id)))return;
-        if(activeSideQuestType==="mission"&&activeSideQuestId===String(item.id))return;
-        const rewards=Array.isArray(item.rewards)?item.rewards.filter(Boolean):[];
-        if(!rewards.length)return;
-        candidates.push({
-          id:String(item.id),type:"mission",title:String(item.title||"Παράπλευρη αποστολή"),
-          rewards:rewards.map(String),location:String(item.location||""),
-          category:/sword|shield|mail|upgrade|armor|boots|glove|hammer|bow|hookshot/i.test(rewards.join(" "))?"upgrade":"equipment",
-          target:getSideQuestTarget(item,getSideQuestTravelPlan(item).required),
-          progress:Math.max(0,Number(sideQuestProgressById[sideQuestProgressKey("mission",item.id)])||0)
-        });
-      });
-    });
-    const reminderChecklistGroups = new Set(["magic_medallions","equipment_upgrades","heart_containers"]);
-    (QUEST_DATA.optional_checklist||[]).forEach(group=>{
-      if(!reminderChecklistGroups.has(group.id))return;
-      (group.items||[]).forEach(item=>{
-        if(completedOptionalSteps.has(item.id)||!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("checklist",String(item.id)))return;
-        if(activeSideQuestType==="checklist"&&activeSideQuestId===String(item.id))return;
-        const reward=String(item.reward||item.name||"").trim();
-        if(!reward)return;
-        candidates.push({
-          id:String(item.id),type:"checklist",title:String(item.name||item.title||"Παράπλευρη αποστολή"),
-          rewards:[reward],location:String(item.location||""),
-          category:/sword|shield|mail|upgrade|armor|boots|glove|hammer|bow|hookshot|magic/i.test(reward+" "+group.id)?"upgrade":"equipment",
-          target:getSideQuestTarget(item,getSideQuestTravelPlan(item).required),
-          progress:Math.max(0,Number(sideQuestProgressById[sideQuestProgressKey("checklist",item.id)])||0)
-        });
-      });
-    });
-    return {
-      ready:true,
-      chapter,
-      storyReady:chapter>1||completedChapters.has(1),
-      activeSideQuest:!!activeSideQuestId,
-      pending:candidates
-    };
-  };
   function handleSideQuestActionClick(event) {
     const cancel=event.target.closest("[data-sidequest-cancel]");
     if(cancel){event.preventDefault();cancelActiveSideQuest();return;}
@@ -1020,7 +975,7 @@
       const target = btn.dataset.tab;
       // Safety net: an open native dialog left inside a tab that is about to
       // hide renders 0x0 while its ::backdrop blocks every tap on the new
-      // tab (guide ΚΑΤΑΛΑΒΑ after login). Keep open dialogs at body level.
+      // tab (settings dialog after login). Keep open dialogs at body level.
       document.querySelectorAll("dialog[open]").forEach((dialog) => {
         if (dialog.parentElement !== document.body) document.body.appendChild(dialog);
       });
