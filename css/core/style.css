@@ -6952,7 +6952,7 @@ body.reader-comfort-mode #tab-chronicle .story-choices-panel{
 /* Zelda Traveler — fullscreen opening logo video only (2026-12-14).
    The previous boot card/logo/texts are gone; the video fills the whole
    screen (portrait phone and desktop) with no bars and no distortion. */
-.zt-boot-screen{padding:0!important;background:#000!important}
+.zt-boot-screen{padding:0!important;background:#000!important;touch-action:none!important;overscroll-behavior:contain!important}
 body.zt-loading .zt-boot-screen{display:block!important}
 .zt-boot-screen .zt-boot-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border:0;border-radius:0;box-shadow:none;background:#000;pointer-events:none;opacity:0}
 /* Android WebView shows a broken-file placeholder for an empty <video>;

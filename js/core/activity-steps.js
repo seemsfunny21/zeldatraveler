@@ -111,15 +111,35 @@
     return;
   }
 
-  /* Skip με πάτημα/πλήκτρο οποιαδήποτε στιγμή. */
-  /* Capture taps before the video surface can consume them in Android WebView.
-     The video itself is also pointer-events:none in CSS, so the boot screen
-     remains the touch target while the intro keeps playing. */
-  screen.addEventListener('pointerdown', finish, true);
-  screen.addEventListener('touchstart', finish, { capture: true, passive: true });
+  /* Skip με πάτημα χωρίς click-through, ακόμη κι αν το loading τελειώσει
+     ανάμεσα στο pointerdown και στο synthetic click του Android WebView. */
+  var suppressIntroClickUntil = 0;
+  function swallowIntroTap(event) {
+    if (!document.body.classList.contains('zt-loading')) return;
+    if (event.cancelable) event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    suppressIntroClickUntil = Date.now() + 850;
+    window.setTimeout(function () {
+      if (Date.now() >= suppressIntroClickUntil) suppressIntroClickUntil = 0;
+    }, 900);
+    finish();
+  }
+  function blockIntroClickThrough(event) {
+    if (Date.now() > suppressIntroClickUntil) return;
+    if (event.cancelable) event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    if (event.type === 'click') suppressIntroClickUntil = 0;
+  }
+  document.addEventListener('pointerdown', swallowIntroTap, true);
+  document.addEventListener('touchstart', swallowIntroTap, { capture: true, passive: false });
+  document.addEventListener('pointerup', blockIntroClickThrough, true);
+  document.addEventListener('touchend', blockIntroClickThrough, true);
+  document.addEventListener('click', blockIntroClickThrough, true);
   document.addEventListener('keydown', function (event) {
     if (document.body.classList.contains('zt-loading')) finish();
-  });
+  }, true);
 
   video.addEventListener('playing', function () {
     screen.classList.add('zt-logo-playing');
@@ -133,10 +153,10 @@
   window.setTimeout(finish, 10500);
 
   Promise.all([
-    './assets/logo-intro-video.txt?v=20261219-map-progress-fonts',
-    './assets/logo-intro-video-2.txt?v=20261219-map-progress-fonts',
-    './assets/logo-intro-video-3.txt?v=20261219-map-progress-fonts',
-    './assets/logo-intro-video-4.txt?v=20261219-map-progress-fonts'
+    './assets/logo-intro-video.txt?v=20261219-intro-tap-isolation',
+    './assets/logo-intro-video-2.txt?v=20261219-intro-tap-isolation',
+    './assets/logo-intro-video-3.txt?v=20261219-intro-tap-isolation',
+    './assets/logo-intro-video-4.txt?v=20261219-intro-tap-isolation'
   ].map(function (url) {
     return fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('logo video ' + res.status);
