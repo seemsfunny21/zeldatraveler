@@ -13,6 +13,7 @@ let state = null;
 let stepDays = [];
 let scenes = [];
 let chapters = [];
+let mapNodes = [];
 
 function token() { return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(SESSION_KEY) || ''; }
 async function api(action, payload = {}, useToken = true) {
@@ -58,9 +59,16 @@ function parseStory(text) {
   scenes = chapters.flatMap(chapter => chapter.scenes);
 }
 async function loadStory() {
-  const response = await fetch('../story/a_link_to_the_past.txt', {cache:'no-cache'});
+  const [response, nodesResponse] = await Promise.all([
+    fetch('../story/a_link_to_the_past.txt', {cache:'no-cache'}),
+    fetch('../data/runtime/world_map_nodes_v1.json?v=5', {cache:'no-cache'}).catch(() => null)
+  ]);
   if (!response.ok) throw new Error('Δεν φορτώθηκε η ιστορία.');
   parseStory(await response.text());
+  if (nodesResponse?.ok) {
+    const data = await nodesResponse.json().catch(() => null);
+    mapNodes = Array.isArray(data?.nodes) ? data.nodes : [];
+  }
 }
 function currentChapter() {
   const number = Math.max(1, Math.min(14, num(state?.chapter, num(state?.activeQuestIndex) + 1 || 1)));
@@ -139,6 +147,7 @@ function renderChronicle() {
   const location = state?.currentAdventureLocation || chapter.title || 'HYRULE';
   $('topLocation').textContent = `HYRULE — ${String(location).toUpperCase()}`;
   $('sceneLocation').textContent = String(location).toUpperCase();
+  $('chronicleHead').textContent = scene ? `ΕΝΟΤΗΤΑ ${scene.section} · ${String(location).toUpperCase()}` : 'ΠΡΟΒΟΛΗ';
   if (!scene) {
     $('sceneTitle').textContent = state ? 'Η ιστορία δεν είναι διαθέσιμη.' : 'Συνδέσου για να δεις την πρόοδό σου.';
     $('sceneText').textContent = '';
@@ -156,20 +165,82 @@ function renderChronicle() {
       <span>ΕΠΙΛΟΓΗ ${index === 0 ? 'A' : 'B'}${String(selected) === String(index + 1) ? ' · ΕΠΙΛΕΓΜΕΝΗ' : ''}</span>
     </article>`).join('') || '<article class="choice"><small>◉ ΠΡΟΒΟΛΗ</small><strong>Δεν υπάρχουν επιλογές σε αυτή την ενότητα.</strong></article>';
 }
+const MAP_DIMENSIONS = {light:[1920,1744], dark:[2280,2280]};
+function mapPoint(point, dark) {
+  const wrap = $('mapWrap');
+  const [imageWidth, imageHeight] = MAP_DIMENSIONS[dark ? 'dark' : 'light'];
+  const width = wrap?.clientWidth || 1100;
+  const height = wrap?.clientHeight || 700;
+  const viewportAspect = width / Math.max(1, height);
+  const imageAspect = imageWidth / imageHeight;
+  let widthPct = 100, heightPct = 100;
+  if (imageAspect > viewportAspect) heightPct = viewportAspect / imageAspect * 100;
+  else widthPct = imageAspect / viewportAspect * 100;
+  return [(100 - widthPct) / 2 + num(point?.[0]) * widthPct / 100,
+          (100 - heightPct) / 2 + num(point?.[1]) * heightPct / 100];
+}
+function fogOpacity(distance) {
+  if (!Number.isFinite(distance)) return 1;
+  if (distance <= 13) return 0;
+  if (distance >= 19) return 1;
+  return Math.round((distance - 13) / 6 * 100) / 100;
+}
 function renderMap() {
-  const dark = num(state?.chapter, 1) >= 7;
+  const locationForWorld = state?.currentAdventureLocation || '';
+  const currentWorldNode = mapNodes.find(node => String(node.destination_name || node.name || '') === locationForWorld || node.name === locationForWorld);
+  const dark = currentWorldNode ? currentWorldNode.world === 'dark' : num(state?.chapter, 1) >= 7;
   $('mapImage').src = dark ? '../images/darkmap_hd.svg' : '../assets/maps/zelda_map_hd.svg';
   const location = state?.currentAdventureLocation || 'Μη διαθέσιμη';
   $('mapLocation').textContent = location;
-  const visited = Array.isArray(state?.visitedLocations) ? state.visitedLocations : [];
+  const visited = Array.isArray(state?.visitedLocations) ? state.visitedLocations.filter(item => typeof item === 'string') : [];
+  const seen = new Set([...visited, location]);
+  const world = dark ? 'dark' : 'light';
+  const nodes = mapNodes.filter(node => node?.world === world && Array.isArray(node.point));
+  const destination = node => String(node.destination_name || node.name || '');
+  const revealed = nodes.filter(node => seen.has(destination(node)) || seen.has(String(node.name || '')));
+  const points = revealed.map(node => mapPoint(node.point, dark));
+  // Same fog as mobile: terrain clear to 13, gradient to 19, solid beyond,
+  // only around places Link has actually visited plus the current place.
+  let fog = '';
+  for (let row = 0; row < 32; row++) for (let col = 0; col < 40; col++) {
+    const cx = (col + .5) * 100 / 40, cy = (row + .5) * 100 / 32;
+    const nearest = points.length ? Math.min(...points.map(([x,y]) => Math.hypot(cx - x, (cy - y) * .82))) : Infinity;
+    const opacity = fogOpacity(nearest);
+    if (opacity > 0) fog += `<span style="left:${col * 100 / 40}%;top:${row * 100 / 32}%;opacity:${opacity}"></span>`;
+  }
+  $('mapFog').innerHTML = fog;
+  $('mapLabels').innerHTML = revealed.map(node => {
+    const [x,y] = mapPoint(node.point, dark);
+    const current = destination(node) === location || node.name === location;
+    return `<span class="map-label${current ? ' current' : ''}" style="left:${x}%;top:${y}%">${esc(node.label || destination(node))}</span>`;
+  }).join('');
+  const currentNode = nodes.find(node => destination(node) === location || node.name === location);
+  const marker = $('mapMarker');
+  if (currentNode) {
+    const [x,y] = mapPoint(currentNode.point, dark);
+    marker.style.left = x + '%'; marker.style.top = y + '%'; marker.hidden = false;
+  } else marker.hidden = true;
   $('mapInfo').innerHTML = [
     ['ΤΡΕΧΟΥΣΑ ΤΟΠΟΘΕΣΙΑ', location],
     ['ΚΟΣΜΟΣ', dark ? 'Σκοτεινός χάρτης' : 'Φωτεινός χάρτης'],
     ['ΕΠΙΣΚΕΦΘΕΝΤΑ ΜΕΡΗ', visited.length ? visited.slice(-6).join(' · ') : 'Δεν έχουν καταγραφεί ακόμη']
   ].map(([label, value]) => `<div class="info-card"><small>${label}</small><strong>${esc(value)}</strong></div>`).join('');
 }
+function bestGear(items, order) { return order.find(name => items.includes(name)) || null; }
+function gearSlot(label, name) {
+  return `<div class="gear-slot${name ? '' : ' empty'}">${name ? `<img src="${itemIcon(name)}" alt="" onerror="this.remove()">` : ''}<div><small>${label}</small><strong>${esc(name || 'Δεν αποκτήθηκε ακόμη')}</strong></div></div>`;
+}
 function renderItems() {
   const items = unlockedItems();
+  const armor = bestGear(items, ['Red Mail','Blue Mail','Green Tunic']) || 'Green Tunic';
+  const sword = bestGear(items, ['Golden Sword','Tempered Sword','Master Sword',"Fighter's Sword"]);
+  const shield = bestGear(items, ['Mirror Shield','Red Shield',"Fighter's Shield"]);
+  const bow = items.includes('Silver Arrows') ? 'Silver Arrows' : items.includes('Bow') ? 'Bow' : null;
+  const armorClass = armor === 'Blue Mail' ? ' armor-blue' : armor === 'Red Mail' ? ' armor-red' : '';
+  $('itemsHero').innerHTML = `
+    <div class="gear-side">${gearSlot('ΠΑΝΟΠΛΙΑ', armor)}${gearSlot('ΣΠΑΘΙ', sword)}</div>
+    <div class="link-stage${armorClass}"><img src="../images/link-battle.svg" alt="Link"><strong>LINK</strong><small>${esc(armor.toUpperCase())}</small></div>
+    <div class="gear-side right">${gearSlot('ΑΣΠΙΔΑ', shield)}${gearSlot('ΤΟΞΟ', bow)}</div>`;
   $('itemsCount').textContent = state ? `${items.length} ΑΠΟΚΤΗΘΗΚΑΝ` : '—';
   $('itemsGrid').innerHTML = items.length ? items.map(name => `
     <article class="item-card"><img src="${itemIcon(name)}" alt="" onerror="this.remove()"><strong>${esc(name)}</strong><small>ΑΠΟΚΤΗΘΗΚΕ</small></article>`).join('')
@@ -221,10 +292,12 @@ async function loadPlayer() {
   $('loginOverlay').hidden = true;
   renderAll();
 }
+window.addEventListener('resize', () => renderMap());
 document.querySelectorAll('.side-nav button[data-view]').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelectorAll('.side-nav button[data-view]').forEach(item => item.classList.toggle('active', item === button));
     document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + button.dataset.view));
+    if (button.dataset.view === 'map') requestAnimationFrame(renderMap);
   });
 });
 $('loginForm').addEventListener('submit', async event => {

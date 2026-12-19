@@ -34,8 +34,29 @@ test('mobile entry routes wide screens to the desktop view', () => {
 
 test('service worker precaches only the new desktop view assets', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261219-desktop-compact', './desktop/app.js?v=20261219-desktop-compact', './desktop/route.js']) {
+  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261219-desktop-layout-fog-link', './desktop/app.js?v=20261219-desktop-layout-fog-link', './desktop/route.js']) {
     assert.ok(sw.includes("'" + path + "'"), 'missing precache entry ' + path);
   }
   assert.doesNotMatch(sw, /desktop\/styles\/|desktop\/desktop\.|desktop\/interface\//);
+});
+
+test('desktop sections share one header size, map fog and central Link gear', () => {
+  const html = fs.readFileSync('desktop/index.html', 'utf8');
+  const css = fs.readFileSync('desktop/style.css', 'utf8');
+  const js = fs.readFileSync('desktop/app.js', 'utf8');
+  assert.equal((html.match(/class="panel-head"/g) || []).length, 5, 'every desktop section has the same horizontal header bar');
+  assert.match(css, /\.panel-head\{[^}]*flex:0 0 74px;height:74px[^}]*font-size:20px/);
+  assert.match(css, /#view-chronicle\.active\{display:grid;[^}]*grid-template-rows:74px minmax\(0,1fr\) auto/);
+  assert.match(html, /id="mapFog"/);
+  assert.match(html, /<img class="map-marker" id="mapMarker" src="\.\.\/images\/link-battle\.svg"/);
+  assert.doesNotMatch(html, /class="map-marker"[^>]*>◆/);
+  assert.match(js, /world_map_nodes_v1\.json\?v=5/);
+  assert.match(js, /distance <= 13/);
+  assert.match(js, /distance >= 19/);
+  assert.match(js, /visitedLocations/);
+  assert.match(html, /id="itemsHero"/);
+  assert.match(js, /Red Mail','Blue Mail','Green Tunic/);
+  assert.match(js, /armor-blue/);
+  assert.match(js, /Silver Arrows/);
+  assert.match(css, /\.link-stage\.armor-blue/);
 });
