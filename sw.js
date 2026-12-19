@@ -10,7 +10,6 @@ const SHELL = [
   './',
   './index.html',
   './desktop.html',
-  './desktop/',
   './desktop/index.html',
   './desktop/style.css?v=20261219-desktop-view',
   './desktop/app.js?v=20261219-desktop-view',
