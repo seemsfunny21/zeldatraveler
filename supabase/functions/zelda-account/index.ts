@@ -224,7 +224,7 @@ Deno.serve(async (req: Request) => {
       const { data: run } = await db.from("zelda_link_autopilot_runs")
         .select("run_date,status,attempt_count,error_code,finished_at")
         .order("run_date", { ascending: false }).limit(1).maybeSingle();
-      return reply({ ok: true, version: "20261219-map-progress-fonts", link: run || null });
+      return reply({ ok: true, version: "20261219-phasec-party", link: run || null });
     }
 
     // Game-state access is player-account-only. Old guest and device clients
@@ -412,6 +412,115 @@ Deno.serve(async (req: Request) => {
       if (!autopilotError && Array.isArray(autopilotRows) && autopilotRows.length)
         linkAutopilot = safeAutopilotRun(autopilotRows[0]);
       return reply({ ok: true, travelers, linkAutopilot });
+    }
+
+
+    // Phase C party: small aggregates only, fetched on open/map open.
+    if (body.action === "zeldaPartyInvite") {
+      const toPlayer = String(body.toPlayer || "");
+      if (!/^[0-9a-f-]{36}$/i.test(toPlayer) || toPlayer === player.id)
+        return reply({ error: "Μη έγκυρος παίκτης για πρόσκληση." }, 400);
+      const { data: target } = await db.from("zelda_players").select("id,active").eq("id", toPlayer).maybeSingle();
+      if (!target || !target.active) return reply({ error: "Ο παίκτης δεν είναι διαθέσιμος." }, 404);
+      const { error } = await db.from("zelda_party_invites")
+        .insert({ from_player: player.id, to_player: toPlayer });
+      if (error && error.code !== "23505") throw error;
+      return reply({ ok: true, invited: true });
+    }
+    if (body.action === "zeldaPartyRespond") {
+      const inviteId = String(body.inviteId || "");
+      const accept = body.accept === true;
+      const { data: invite, error } = await db.from("zelda_party_invites")
+        .select("id,from_player,to_player,status,expires_at").eq("id", inviteId).maybeSingle();
+      if (error) throw error;
+      if (!invite || invite.to_player !== player.id || invite.status !== "pending" ||
+          new Date(invite.expires_at).getTime() < Date.now())
+        return reply({ error: "Η πρόσκληση δεν είναι πλέον διαθέσιμη." }, 404);
+      await db.from("zelda_party_invites").update({ status: accept ? "accepted" : "declined" }).eq("id", inviteId);
+      if (!accept) return reply({ ok: true, accepted: false });
+      const { data: mine } = await db.from("zelda_party_members").select("party_id").eq("player_id", player.id).maybeSingle();
+      const { data: theirs } = await db.from("zelda_party_members").select("party_id").eq("player_id", invite.from_player).maybeSingle();
+      let partyId = mine?.party_id || theirs?.party_id || null;
+      if (!partyId) {
+        const { data: party, error: partyError } = await db.from("zelda_parties").insert({}).select("id").single();
+        if (partyError) throw partyError;
+        partyId = party.id;
+      }
+      await db.from("zelda_party_members").upsert([
+        { player_id: player.id, party_id: partyId },
+        { player_id: invite.from_player, party_id: partyId },
+      ], { onConflict: "player_id" });
+      return reply({ ok: true, accepted: true, partyId });
+    }
+    if (body.action === "zeldaPartyTransfer") {
+      const toPlayer = String(body.toPlayer || "");
+      const steps = Math.floor(Number(body.steps) || 0);
+      const today = new Date().toISOString().slice(0, 10);
+      if (!/^[0-9a-f-]{36}$/i.test(toPlayer) || toPlayer === player.id || steps < 1 || steps > 2000)
+        return reply({ error: "Μη έγκυρη μεταφορά βημάτων." }, 400);
+      const { data: sent } = await db.from("zelda_party_transfers")
+        .select("steps").eq("from_player", player.id).eq("transfer_date", today);
+      const already = (sent || []).reduce((sum: number, row: any) => sum + Number(row.steps || 0), 0);
+      if (already + steps > 2000) return reply({ error: "Το ημερήσιο όριο μεταφοράς είναι 2.000 βήματα." }, 400);
+      const { error } = await db.from("zelda_party_transfers")
+        .insert({ from_player: player.id, to_player: toPlayer, transfer_date: today, steps });
+      if (error) throw error;
+      return reply({ ok: true, transferred: steps, remainingToday: 2000 - already - steps });
+    }
+    if (body.action === "zeldaPartyState") {
+      const today = new Date().toISOString().slice(0, 10);
+      const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+      const [{ data: member }, { data: invites }, { data: received }, { data: weekSteps }] = await Promise.all([
+        db.from("zelda_party_members").select("party_id").eq("player_id", player.id).maybeSingle(),
+        db.from("zelda_party_invites").select("id,from_player,expires_at")
+          .eq("to_player", player.id).eq("status", "pending").gt("expires_at", new Date().toISOString()).limit(10),
+        db.from("zelda_party_transfers").select("from_player,steps")
+          .eq("to_player", player.id).eq("transfer_date", today),
+        db.from("zelda_player_daily_steps").select("player_id,steps")
+          .gte("activity_date", weekAgo).limit(500),
+      ]);
+      let members: any[] = [], hiddenSpots: string[] = [], partyWeekSteps = 0;
+      if (member?.party_id) {
+        const { data: rows } = await db.from("zelda_party_members")
+          .select("player_id").eq("party_id", member.party_id).limit(20);
+        const ids = (rows || []).map((row: any) => row.player_id);
+        const { data: players } = await db.from("zelda_players")
+          .select("id,display_name").in("id", ids);
+        members = (players || []).map((row: any) => ({ id: row.id, name: row.display_name }));
+        const { data: spots } = await db.from("zelda_party_hidden_spots")
+          .select("spot").eq("party_id", member.party_id).limit(50);
+        hiddenSpots = (spots || []).map((row: any) => String(row.spot).slice(0, 80));
+        partyWeekSteps = (weekSteps || []).filter((row: any) => ids.includes(row.player_id))
+          .reduce((sum: number, row: any) => sum + Number(row.steps || 0), 0);
+      }
+      const totals = new Map<string, number>();
+      for (const row of weekSteps || []) totals.set(row.player_id, (totals.get(row.player_id) || 0) + Number(row.steps || 0));
+      const topIds = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const { data: topPlayers } = topIds.length
+        ? await db.from("zelda_players").select("id,display_name").in("id", topIds.map(([id]) => id))
+        : { data: [] };
+      const nameById = new Map((topPlayers || []).map((row: any) => [row.id, row.display_name]));
+      const inviteFromIds = (invites || []).map((row: any) => row.from_player);
+      const { data: invitePlayers } = inviteFromIds.length
+        ? await db.from("zelda_players").select("id,display_name").in("id", inviteFromIds)
+        : { data: [] };
+      const inviteNames = new Map((invitePlayers || []).map((row: any) => [row.id, row.display_name]));
+      return reply({ ok: true,
+        partyId: member?.party_id || null, members, hiddenSpots,
+        partyGoal: { target: 50000, progress: partyWeekSteps },
+        invites: (invites || []).map((row: any) => ({ id: row.id, fromPlayer: row.from_player,
+          fromName: inviteNames.get(row.from_player) || "Παίκτης", expiresAt: row.expires_at })),
+        receivedStepsToday: (received || []).reduce((sum: number, row: any) => sum + Number(row.steps || 0), 0),
+        leaderboard: topIds.map(([id, steps]) => ({ id, name: nameById.get(id) || "Παίκτης", steps })),
+      });
+    }
+    if (body.action === "zeldaPartyHiddenSpot") {
+      const spot = String(body.spot || "").slice(0, 80);
+      const { data: member } = await db.from("zelda_party_members").select("party_id").eq("player_id", player.id).maybeSingle();
+      if (!member?.party_id || !spot) return reply({ ok: true, shared: false });
+      await db.from("zelda_party_hidden_spots")
+        .upsert({ party_id: member.party_id, spot, found_by: player.id }, { onConflict: "party_id,spot" });
+      return reply({ ok: true, shared: true });
     }
 
     if (body.action === "createZeldaDevicePairCode") {

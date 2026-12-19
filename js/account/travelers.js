@@ -180,3 +180,92 @@
   dialog.addEventListener("close",()=>{if(profileDialog.open)profileDialog.close();});
   document.querySelector('[data-settings-open="travelers"]')?.addEventListener("click",load);
 })();
+// Phase C party UI: travelers on map (gif + name right), tap name -> profile
+// with invite button, invite popup accept/decline, party panel, transfer,
+// weekly leaderboard, in-game notifications. Fetches only on open/map open.
+(function(){
+"use strict";
+const esc=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let partyState=null,travelersCache=[];
+async function loadParty(){
+ try{partyState=await window.zeldaParty?.("zeldaPartyState",{});}catch(_){partyState=null;}
+ renderParty();showInvite();return partyState;
+}
+function showInvite(){
+ const invite=partyState?.invites?.[0];if(!invite||document.getElementById("partyInviteDialog"))return;
+ const dialog=document.createElement("dialog");dialog.id="partyInviteDialog";dialog.className="style-01 interactive-day-panel";
+ dialog.innerHTML="<h3>Πρόσκληση ομάδας</h3><p>Ο χρήστης "+esc(invite.fromName)+" σε κάλεσε στην ομάδα του.</p>"+
+  '<div class="interactive-route"><button type="button" id="partyAccept">Αποδοχή</button><button type="button" id="partyDecline">Όχι</button></div>';
+ document.body.appendChild(dialog);
+ const respond=async accept=>{try{await window.zeldaParty("zeldaPartyRespond",{inviteId:invite.id,accept});}catch(_){}
+  dialog.close();dialog.remove();loadParty();};
+ dialog.querySelector("#partyAccept").addEventListener("click",()=>respond(true));
+ dialog.querySelector("#partyDecline").addEventListener("click",()=>respond(false));
+ dialog.addEventListener("click",event=>{if(event.target===dialog)respond(false);});
+ dialog.addEventListener("cancel",event=>{event.preventDefault();respond(false);});
+ dialog.showModal();
+}
+function renderParty(){
+ let panel=document.getElementById("partyPanel");
+ const missions=document.getElementById("tab-missions");if(!missions)return;
+ if(!panel){panel=document.createElement("section");panel.id="partyPanel";
+  panel.className="interactive-day-panel style-01";missions.appendChild(panel);}
+ if(!partyState){panel.innerHTML="<h3>ΟΜΑΔΑ & ΚΑΤΑΤΑΞΗ</h3><p>Η ομάδα θα εμφανιστεί όταν συνδεθείς. Πάτα όνομα παίκτη στον χάρτη για πρόσκληση.</p>";return;}
+ const members=(partyState.members||[]).map(m=>esc(m.name)).join(", ")||"Δεν είσαι ακόμη σε ομάδα.";
+ const board=(partyState.leaderboard||[]).map((row,i)=>(i+1)+". "+esc(row.name)+" · "+Number(row.steps).toLocaleString("el-GR")).join("<br>")||"—";
+ panel.innerHTML="<h3>ΟΜΑΔΑ & ΚΑΤΑΤΑΞΗ ΕΒΔΟΜΑΔΑΣ</h3><p>Μέλη: "+members+"</p>"+
+  "<p>Κοινός στόχος: "+Number(partyState.partyGoal?.progress||0).toLocaleString("el-GR")+" / "+
+  Number(partyState.partyGoal?.target||50000).toLocaleString("el-GR")+" βήματα</p>"+
+  "<p>Βήματα που έλαβες σήμερα από ομάδα: "+Number(partyState.receivedStepsToday||0).toLocaleString("el-GR")+"</p>"+
+  (partyState.hiddenSpots?.length?"<p>Κρυμμένα σημεία ομάδας: "+partyState.hiddenSpots.map(esc).join(", ")+"</p>":"")+
+  "<h4>Κατάταξη εβδομάδας</h4><p>"+board+"</p>"+
+  '<div class="interactive-route"><button type="button" id="partyRefresh">Ανανέωση ομάδας</button></div>';
+ panel.querySelector("#partyRefresh")?.addEventListener("click",loadParty);
+}
+async function loadTravelersOnMap(){
+ const viewport=document.getElementById("mapViewport");if(!viewport)return;
+ try{const data=await window.zeldaListTravelers?.();travelersCache=data?.travelers||[];}catch(_){travelersCache=[];}
+ let layer=document.getElementById("travelerMarkers");
+ if(!layer){layer=document.createElement("div");layer.id="travelerMarkers";viewport.appendChild(layer);}
+ const myName=String(document.getElementById("linkMarkerName")?.textContent||"");
+ layer.innerHTML=travelersCache.filter(p=>p.name!==myName).map((player,index)=>{
+  const point=window.ZeldaWorldMapNodes?.getPoint?.(player.location)||[20+index*12,30+index*8];
+  const offset=(index%3)*4;
+  return '<button type="button" class="traveler-map-marker" data-traveler="'+esc(player.id)+'" style="left:'+(point[0]+offset)+'%;top:'+(point[1]+offset)+'%">'+
+   '<img src="./gifs/linkrunningtransparent.gif" alt=""><span>'+esc(player.name)+"</span></button>";
+ }).join("");
+ layer.querySelectorAll("[data-traveler]").forEach(button=>button.addEventListener("click",()=>{
+  const player=travelersCache.find(p=>String(p.id)===button.dataset.traveler);if(player)openProfile(player);
+ }));
+}
+function openProfile(player){
+ let dialog=document.getElementById("partyProfileDialog");
+ if(dialog)dialog.remove();
+ dialog=document.createElement("dialog");dialog.id="partyProfileDialog";dialog.className="style-01 interactive-day-panel";
+ const hearts=Number(player.battle?.hearts||0),max=Number(player.battle?.maxHearts||3);
+ dialog.innerHTML="<h3>"+esc(player.name)+"</h3><p>Κεφάλαιο "+esc(player.chapter||1)+
+  (player.location?" · "+esc(player.location):"")+"</p><p>Καρδιές: "+"♥".repeat(hearts)+"♡".repeat(Math.max(0,max-hearts))+"</p>"+
+  '<div class="interactive-route"><button type="button" id="partyInviteBtn">Πρόσκληση στην ομάδα</button>'+
+  '<button type="button" id="partyTransferBtn">Στείλε 500 παραπάνω βήματα</button>'+
+  '<button type="button" id="partyProfileClose">Κλείσιμο</button></div><p id="partyProfileMsg"></p>';
+ document.body.appendChild(dialog);
+ dialog.querySelector("#partyProfileClose").addEventListener("click",()=>{dialog.close();dialog.remove();});
+ dialog.addEventListener("click",event=>{if(event.target===dialog){dialog.close();dialog.remove();}});
+ dialog.querySelector("#partyInviteBtn").addEventListener("click",async()=>{
+  const msg=dialog.querySelector("#partyProfileMsg");
+  try{await window.zeldaParty("zeldaPartyInvite",{toPlayer:player.id});msg.textContent="Η πρόσκληση στάλθηκε.";}
+  catch(error){msg.textContent=error.message||"Δεν στάλθηκε η πρόσκληση.";}
+ });
+ dialog.querySelector("#partyTransferBtn").addEventListener("click",async()=>{
+  const msg=dialog.querySelector("#partyProfileMsg");
+  try{const r=await window.zeldaParty("zeldaPartyTransfer",{toPlayer:player.id,steps:500});
+   msg.textContent="Στάλθηκαν 500 βήματα. Απομένουν σήμερα: "+r.remainingToday;}
+  catch(error){msg.textContent=error.message||"Δεν έγινε η μεταφορά.";}
+ });
+ dialog.showModal();
+}
+document.querySelector('[data-tab="map"]')?.addEventListener("click",()=>{loadTravelersOnMap();loadParty();});
+document.querySelector('[data-tab="missions"]')?.addEventListener("click",loadParty);
+window.ZeldaPartyUI={loadParty,loadTravelersOnMap,openProfile};
+setTimeout(loadParty,4000);
+})();
