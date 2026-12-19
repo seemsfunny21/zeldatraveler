@@ -12,7 +12,12 @@ test('desktop folder is a standalone read-only view matching the approved layout
   }
   assert.match(html, /\.\/style\.css/);
   assert.match(html, /\.\/app\.js/);
-  assert.match(css, /grid-template-columns:292px minmax\(760px,1fr\) 410px/);
+  assert.match(css, /\.layout\{grid-template-columns:clamp\(220px,15vw,292px\) minmax\(0,1fr\) clamp\(300px,21vw,410px\);width:100%\}/);
+  assert.match(css, /scrollbar-color:#a87c28 #04101f/);
+  assert.match(css, /::-webkit-scrollbar-thumb/);
+  assert.match(css, /\.link-stage:before\{width:178px;height:178px;border-radius:14px/);
+  assert.match(css, /grid-auto-rows:172px/);
+  assert.match(css, /\.item-card\{height:172px/);
   assert.match(css, /#view-chronicle\.active\{display:grid;grid-template-columns:minmax\(300px,40%\) 1fr/);
   assert.ok(html.indexOf('class="choices"') > html.indexOf('class="story-copy"'), 'choices sit below the compact scene and story row');
   assert.match(js, /zeldaGetGameState/);
@@ -34,7 +39,7 @@ test('mobile entry routes wide screens to the desktop view', () => {
 
 test('service worker precaches only the new desktop view assets', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261219-desktop-layout-fog-link', './desktop/app.js?v=20261219-desktop-layout-fog-link', './desktop/route.js']) {
+  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261219-desktop-items-width', './desktop/app.js?v=20261219-desktop-items-width', './desktop/route.js']) {
     assert.ok(sw.includes("'" + path + "'"), 'missing precache entry ' + path);
   }
   assert.doesNotMatch(sw, /desktop\/styles\/|desktop\/desktop\.|desktop\/interface\//);
