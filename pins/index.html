@@ -96,6 +96,19 @@ try {
   var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
   if (saved && Array.isArray(saved.light) && Array.isArray(saved.dark)) state = saved;
 } catch (e) {}
+// Preload the game's verified region pins when this device has none yet,
+// so numbered pins start from the correct places and can be fine-tuned.
+if (!state.light.length && !state.dark.length) {
+  fetch('../data/runtime/world_map_nodes_v1.json?v=6').then(function (r) { return r.json(); }).then(function (data) {
+    if (state.light.length || state.dark.length) return;
+    (data.nodes || []).forEach(function (node) {
+      if (state[node.world] && Array.isArray(node.point)) {
+        state[node.world].push({ x: node.point[0], y: node.point[1], name: node.name });
+      }
+    });
+    save(); render();
+  }).catch(function () {});
+}
 var current = 'light';
 var zoom = 1;
 var selected = -1;

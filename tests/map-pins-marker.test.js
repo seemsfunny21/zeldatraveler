@@ -30,5 +30,5 @@ test('map pins are per-player state, toggleable, fog-respecting, shown desktop+m
 });
 
 test('map pins cache version bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261219-map-pins-marker'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261219-pins-enemies'/);
 });
