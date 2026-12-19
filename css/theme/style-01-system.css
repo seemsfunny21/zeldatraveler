@@ -748,3 +748,22 @@ body.reader-theme-night .zt-settings-dialog .reader-preview-page{
   #itemDetailOverlay .item-detail-meta{font-size:12px!important}
 }
 
+
+/* Interactive day / party boxes: disabled state must stay readable (Style01). */
+.style-01.interactive-day-panel :is(button,.button):disabled,
+.interactive-day-panel :is(.interactive-route,.interactive-activities) button:disabled {
+  opacity: 1 !important;
+  filter: none !important;
+  color: var(--style-01-muted-text) !important;
+  background: var(--style-01-background-deep) !important;
+  border-color: var(--style-01-border-soft) !important;
+  cursor: not-allowed;
+}
+.style-01.interactive-day-panel :is(button,.button) {
+  color: var(--style-01-text) !important;
+}
+.style-01.interactive-day-panel :is(button,.button)[aria-pressed="true"] {
+  background: var(--style-01-button-active) !important;
+  border-color: var(--style-01-focus) !important;
+  color: var(--style-01-text) !important;
+}
