@@ -253,6 +253,7 @@ function freshState(today, playerId) {
     worldTravelState: { isFreeRoam: false, location: "", route: null, lastProcessedByDate: {}, pendingEncounter: null, encounterHistory: [], recovery: null, npcSideQuest: null, heartRecoveryByDate: {} },
     unlockedItems: ["Green Tunic"], completedMissionSteps: [], completedOptionalSteps: [],
     completedChapters: [], completedStoryEvents: [], campaignCompleted: false,
+    endgameState: { mode: "story", expansionReady: false, expansionId: "", roamDays: 0, lastRoamDate: "", lastRoute: [] },
     visitedLocations: ["Link's House"], gameModeState: { mode: "hardcore", lastChangedDate: "", lastDeathDate: "" },
     gameModeActivity: null,
     activityApplied: { byDate: {}, resetBaselineByDate: {}, storyAdvancedByDate: {}, sideQuestOnlyDates: {}, deathLostDays: {}, bonusPoolByDate: {} },
@@ -369,6 +370,17 @@ function normalizeState(input, today, playerId) {
   state.completedChapters = [...new Set(asArray(state.completedChapters).map((x) => int(x)).filter((x) => x >= 1 && x <= 14))].sort((a, b) => a - b);
   state.completedStoryEvents = uniqueStrings(state.completedStoryEvents);
   state.campaignCompleted = state.campaignCompleted === true || state.completedStoryEvents.includes("triforce_reached");
+  const endgame = asObject(state.endgameState);
+  state.endgameState = {
+    mode: state.campaignCompleted ? "free_roam" : "story",
+    // Expansion-ready: inventory/progress are preserved untouched; a future
+    // post-Triforce expansion only flips expansionId/status, never resets.
+    expansionReady: state.campaignCompleted,
+    expansionId: state.campaignCompleted ? String(endgame.expansionId || "post_triforce") : "",
+    roamDays: Math.max(0, int(endgame.roamDays)),
+    lastRoamDate: validDate(endgame.lastRoamDate) ? endgame.lastRoamDate : "",
+    lastRoute: uniqueStrings(endgame.lastRoute).slice(-6),
+  };
   state.visitedLocations = uniqueStrings(state.visitedLocations).slice(-80);
   state.gameModeState = { mode: "hardcore", lastChangedDate: String(state.gameModeState?.lastChangedDate || ""), lastDeathDate: String(state.gameModeState?.lastDeathDate || "") };
   state.gameModeActivity = isObject(state.gameModeActivity) ? state.gameModeActivity : null;
@@ -879,9 +891,23 @@ class LinkAutopilot {
     return asArray(this.data.shopData.shops).filter((shop) =>
       shop.world === world && asArray(shop.locations).includes(location));
   }
+  wareFit(ware) {
+    const battle = this.battle();
+    if (ware.bombs) return Math.max(0, Math.min(int(ware.bombs), battle.maxBombs - battle.bombs));
+    if (ware.arrows) return Math.max(0, Math.min(int(ware.arrows), battle.maxArrows - battle.arrows));
+    if (ware.bee) return Math.max(0, Math.min(int(ware.bee), 4 - battle.bees));
+    return 1;
+  }
+  warePrice(ware) {
+    // Cap rule: charge only for what actually fits, never the full pack.
+    const pack = int(ware.bombs) || int(ware.arrows) || int(ware.bee) || 1;
+    const fit = this.wareFit(ware);
+    if (fit <= 0) return int(ware.price);
+    return Math.max(1, Math.ceil(int(ware.price) * fit / pack));
+  }
   canBuy(ware) {
     const battle = this.battle();
-    const price = int(ware.price);
+    const price = this.warePrice(ware);
     if (price <= 0 || battle.rupees < price) return false;
     if (ware.arrows && !this.hasItem("Bow")) return false;
     if (asArray(ware.requiresItems).some((item) => !this.hasItem(item))) return false;
@@ -899,7 +925,7 @@ class LinkAutopilot {
   buy(ware, shop) {
     if (!this.canBuy(ware)) return false;
     const battle = this.battle();
-    const price = int(ware.price);
+    const price = this.warePrice(ware);
     battle.rupees -= price;
     if (ware.potion) battle.potions[ware.potion] = int(battle.potions[ware.potion]) + 1;
     if (ware.bombs) {
@@ -999,7 +1025,7 @@ class LinkAutopilot {
     };
     const affordable = (ware, allowReserve = false) => {
       const reserve = allowReserve ? 0 : this.rupeeReserve();
-      return battle.rupees - int(ware.price) >= reserve;
+      return battle.rupees - this.warePrice(ware) >= reserve;
     };
     const tryBuy = (id, condition = true, allowReserve = false) => {
       if (!condition) return false;
@@ -1754,10 +1780,67 @@ class LinkAutopilot {
       chapterBefore: this.chapterBefore, sectionBefore: this.sectionBefore,
       chapter: this.currentChapter(), section: scene?.section || "", location: this.currentLocation(),
       hearts: this.battle().hearts, maxHearts: this.battle().maxHearts, rupees: this.battle().rupees,
-      completedChapters: [...this.state.completedChapters], campaignCompleted: this.state.campaignCompleted,
+      completedChapters: [...this.state.completedChapters], campaignCompleted: this.state.campaignCompleted, endgame: { ...this.state.endgameState },
       actions: this.actions, logEntries: this.logEntries, errors: this.errors, battles: this.battles, purchases: this.purchases,
       sideQuests: this.sideQuests, rewards: this.rewards, summary,
     };
+  }
+  runEndgameRoam() {
+    // Post-Triforce free roam (Άγγελος 2026-12-19): Link keeps touring
+    // Hyrule daily, stays the top player with the best upgrades, and is
+    // expansion-ready. No story section advances, nothing is reset, and a
+    // same-day rerun never roams twice.
+    if (!this.state.campaignCompleted) return false;
+    const endgame = this.state.endgameState;
+    if (endgame.lastRoamDate === this.today) {
+      this.log("Η σημερινή βόλτα μετά το Triforce έχει ήδη γίνει· παραμένει κορυφαίος και έτοιμος για expansion.");
+      return false;
+    }
+    const battle = this.battle();
+    // Stay at maximum: full hearts/magic, best supplies topped up below.
+    battle.hearts = battle.maxHearts;
+    battle.magicPower = battle.maxMagic;
+    battle.retryFromHome = false;
+    this.state.worldTravelState.recovery = null;
+    this.state.worldTravelState.pendingEncounter = null;
+    const stops = ["Kakariko Village", "Lake Hylia", "Lost Woods", "Death Mountain",
+      "Zora's Domain", "Eastern Hyrule", "Desert of Mystery", "Village of Outcasts",
+      "Pyramid Shop", "Skull Woods", "Great Swamp", "Hyrule Castle", "Link's House"]
+      .filter((location) => this.locationUnlocked(location));
+    const seed = [...this.today].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+    const route = [];
+    for (let i = 0; i < Math.min(3, stops.length); i++) {
+      const stop = stops[(seed + endgame.roamDays * 3 + i * 4) % stops.length];
+      if (!route.includes(stop)) route.push(stop);
+    }
+    for (const stop of route) {
+      this.setLocation(stop, true);
+      this.log("Βόλτα μετά το Triforce: πέρασε από " + stop + " με πλήρεις καρδιές και τον καλύτερο εξοπλισμό.", "travel");
+      this.buyBestSupplies();
+    }
+    // Top up consumables to the cap when rupees allow (cap-fit pricing).
+    if (battle.bombs < battle.maxBombs || battle.arrows < battle.maxArrows) {
+      const shopStop = route.find((stop) => this.shopsAt(stop).length) || "Kakariko Village";
+      if (this.locationUnlocked(shopStop)) {
+        this.setLocation(shopStop, true);
+        for (const wareId of ["bombs_10", "arrows_10"]) {
+          for (let guard = 0; guard < 8; guard++) {
+            const found = this.shopsAt().flatMap((shop) => asArray(shop.wares).map((ware) => ({ shop, ware })))
+              .find(({ ware }) => ware.id === wareId);
+            if (!found || this.wareFit(found.ware) <= 0 || !this.buy(found.ware, found.shop)) break;
+          }
+        }
+      }
+    }
+    endgame.mode = "free_roam";
+    endgame.expansionReady = true;
+    endgame.expansionId = endgame.expansionId || "post_triforce";
+    endgame.roamDays += 1;
+    endgame.lastRoamDate = this.today;
+    endgame.lastRoute = route;
+    this.log("Παραμένει ο κορυφαίος παίκτης: " + battle.hearts + "/" + battle.maxHearts +
+      " καρδιές, " + battle.rupees + " Rupees, έτοιμος για το επόμενο expansion.", "story");
+    return true;
   }
   run() {
     this.prepareDailyBonus();
@@ -1765,6 +1848,7 @@ class LinkAutopilot {
     this.shopPlan();
     this.usePotionIfNeeded(false);
     this.runStory();
+    this.runEndgameRoam();
     this.runSideQuests(4);
     this.buyBestSupplies();
     this.claimDailyRewards();

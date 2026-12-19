@@ -40,6 +40,6 @@ test('interactive battle items: toggle glow, image name effect, unavailable hidd
 test('interactive Zelda shop selection glow confirm no double charge',()=>{
  const js=read('js/world/town-services.js'),css=read('css/core/style.css'),html=read('index.html');
  assert.match(js,/selectedWare/);assert.match(js,/wareImages/);
- assert.match(js,/confirm\("Αγορά:/);assert.match(js,/if\(buying\)return/);
+ assert.match(js,/askZeldaConfirm\("Αγορά:/);assert.doesNotMatch(js,/[^.]confirm\(/);assert.match(js,/if\(buying\)return/);
  assert.match(css,/shop-ware-card\.is-selected/);assert.match(js,/shop-ware-img/);assert.doesNotMatch(html,/data-admin-window="shop"/);
 });
