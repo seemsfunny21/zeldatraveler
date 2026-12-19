@@ -1,0 +1,20 @@
+const test=require("node:test");const assert=require("node:assert");const fs=require("node:fs");
+test("party server actions, caps, expiry, no realtime",()=>{
+ const edge=fs.readFileSync("supabase/functions/zelda-account/index.ts","utf8");
+ for(const action of ["zeldaPartyInvite","zeldaPartyRespond","zeldaPartyTransfer","zeldaPartyState","zeldaPartyHiddenSpot"])
+  assert.match(edge,new RegExp(action));
+ assert.match(edge,/already \+ steps > 2000/);
+ assert.match(edge,/expires_at/);
+ assert.doesNotMatch(edge,/realtime|websocket/i);
+ const migration=fs.readFileSync("supabase/migrations/20261219000100_party.sql","utf8");
+ assert.match(migration,/enable row level security/);
+ assert.match(migration,/steps <= 2000/);
+});
+test("party client: map name tap, invite popup accept/decline, leaderboard",()=>{
+ const ui=fs.readFileSync("js/account/travelers.js","utf8");
+ assert.match(ui,/Πρόσκληση στην ομάδα/);
+ assert.match(ui,/σε κάλεσε στην ομάδα του/);
+ assert.match(ui,/Αποδοχή/);assert.match(ui,/linkrunningtransparent\.gif/);
+ assert.match(ui,/Κατάταξη εβδομάδας/);
+ assert.doesNotMatch(ui,/setInterval/);
+});

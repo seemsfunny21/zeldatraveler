@@ -6,3 +6,5 @@
 .interactive-activities button:disabled{opacity:.55}
 .interactive-fairy{position:absolute;transform:translate(18px,-26px);font-size:20px;pointer-events:none;z-index:6;filter:drop-shadow(0 0 6px #ffd966)}
 .interactive-day-panel p,.interactive-day-panel li{color:#f3dfae!important}
+.traveler-map-marker{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:4px;background:rgba(23,16,8,.82);border:1px solid #c9a227;border-radius:999px;color:#ffd966;padding:2px 8px 2px 2px;z-index:5}
+.traveler-map-marker img{width:26px;height:26px;object-fit:contain}
