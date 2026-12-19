@@ -13,16 +13,16 @@
 <meta property="og:description" content="Μια ελληνική περιπέτεια βημάτων και ιστορίας: περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
 <meta property="og:image" content="./images/start.jpg" />
 
-<link rel="preload" href="./assets/logo-intro-video.txt?v=20261218-chronicle-choices-only" as="fetch" crossorigin />
-<link rel="stylesheet" href="./css/core/style.css?v=20261218-chronicle-choices-only" />
+<link rel="preload" href="./assets/logo-intro-video.txt?v=20261219-map-hearts-estimate" as="fetch" crossorigin />
+<link rel="stylesheet" href="./css/core/style.css?v=20261219-map-hearts-estimate" />
 
-  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261218-chronicle-choices-only">
-  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261218-chronicle-choices-only">
-  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261218-chronicle-choices-only">
-  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261218-chronicle-choices-only">
-  <link rel="stylesheet" href="./css/theme/settings-popups.css?v=20261218-chronicle-choices-only" />
-  <link rel="stylesheet" href="./css/theme/reference-polish.css?v=20261218-chronicle-choices-only" />
-  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261218-chronicle-choices-only">
+  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261219-map-hearts-estimate">
+  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261219-map-hearts-estimate">
+  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261219-map-hearts-estimate">
+  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261219-map-hearts-estimate">
+  <link rel="stylesheet" href="./css/theme/settings-popups.css?v=20261219-map-hearts-estimate" />
+  <link rel="stylesheet" href="./css/theme/reference-polish.css?v=20261219-map-hearts-estimate" />
+  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261219-map-hearts-estimate">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-label="Zelda Traveler">
@@ -229,23 +229,6 @@
       <div class="quest-banner">
         <h2>ΑΠΟΣΤΟΛΕΣ & ΠΡΟΟΔΟΣ</h2>
       </div>
-      <section class="step-formula-card style-01" id="stepFormulaCard" aria-labelledby="stepFormulaTitle">
-        <div class="step-formula-head">
-          <h3 id="stepFormulaTitle">ΕΚΤΙΜΗΣΗ ΒΗΜΑΤΩΝ</h3>
-          <p id="stepFormulaMeta">Υπολογισμός από την τρέχουσα πρόοδο…</p>
-        </div>
-        <div class="step-formula-current">
-          <span>Έχεις ήδη περπατήσει</span>
-          <strong id="stepFormulaAlready">—</strong>
-          <small id="stepFormulaSections">—</small>
-        </div>
-        <div class="step-formula-grid">
-          <article><span>ΕΛΑΧΙΣΤΑ</span><strong id="stepFormulaMinimum">—</strong><small id="stepFormulaMinimumNote">Μόνο στόχος ημέρας + υποχρεωτικές αποστολές</small></article>
-          <article><span>ΚΑΝΟΝΙΚΑ</span><strong id="stepFormulaNormal">—</strong><small id="stepFormulaNormalNote">Με τον μέσο όρο των τελευταίων 7 ημερών</small></article>
-          <article><span>ΠΛΗΡΗ ΟΛΑ</span><strong id="stepFormulaFull">—</strong><small id="stepFormulaFullNote">Όλα bonus + όλες οι προαιρετικές αποστολές</small></article>
-        </div>
-        <p class="step-formula-note" id="stepFormulaNote">Απομένουν = στόχοι επόμενων ενοτήτων + αποστολές + bonus που δεν καλύπτονται από side quests + 100 ανά θάνατο αν δεν καλύπτεται από έξτρα. Τα ίδια έξτρα βήματα δεν μετριούνται δύο φορές.</p>
-      </section>
       <section class="boss-panel" id="bossPanel" hidden>
         <div class="boss-panel-head">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>
         
@@ -317,7 +300,32 @@
         <button type="button" class="zt-settings-tile" data-settings-open="reading" aria-haspopup="dialog" aria-controls="ztSettingsReadingDialog">
           <span class="zt-settings-tile-icon" aria-hidden="true">📖</span><span class="zt-settings-tile-copy"><strong>Άνεση ανάγνωσης</strong><small>Γραμματοσειρά και εμφάνιση</small></span><span class="zt-settings-arrow">›</span>
         </button>
+        <button type="button" class="zt-settings-tile" data-settings-open="estimate" aria-haspopup="dialog" aria-controls="ztSettingsStepFormulaDialog">
+          <span class="zt-settings-tile-icon" aria-hidden="true">👣</span><span class="zt-settings-tile-copy"><strong>Εκτίμηση βημάτων</strong><small>Ελάχιστα · Νορμάλ · Μέγιστα</small></span><span class="zt-settings-arrow">›</span>
+        </button>
       </section>
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsStepFormulaDialog" aria-labelledby="stepFormulaTitle">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+      <section class="step-formula-card style-01" id="stepFormulaCard" aria-labelledby="stepFormulaTitle">
+        <div class="step-formula-head">
+          <h3 id="stepFormulaTitle">ΕΚΤΙΜΗΣΗ ΒΗΜΑΤΩΝ</h3>
+          <p id="stepFormulaMeta">Υπολογισμός από την τρέχουσα πρόοδο…</p>
+        </div>
+        <div class="step-formula-current">
+          <span>Έχεις ήδη περπατήσει</span>
+          <strong id="stepFormulaAlready">—</strong>
+          <small id="stepFormulaSections">—</small>
+        </div>
+        <div class="step-formula-grid">
+          <article><span>ΕΛΑΧΙΣΤΑ</span><strong id="stepFormulaMinimum">—</strong><small id="stepFormulaMinimumNote">Μόνο στόχος ημέρας + υποχρεωτικές αποστολές</small></article>
+          <article><span>ΝΟΡΜΑΛ</span><strong id="stepFormulaNormal">—</strong><small id="stepFormulaNormalNote">Με τον μέσο όρο των τελευταίων 7 ημερών</small></article>
+          <article><span>ΜΕΓΙΣΤΑ</span><strong id="stepFormulaFull">—</strong><small id="stepFormulaFullNote">Όλα bonus + όλες οι προαιρετικές αποστολές</small></article>
+        </div>
+        <p class="step-formula-note" id="stepFormulaNote">Απομένουν = στόχοι επόμενων ενοτήτων + αποστολές + bonus που δεν καλύπτονται από side quests + 100 ανά θάνατο αν δεν καλύπτεται από έξτρα. Τα ίδια έξτρα βήματα δεν μετριούνται δύο φορές.</p>
+      </section>
+      </dialog>
+
 
       <dialog class="zt-settings-dialog style-01" id="ztSettingsTravelersDialog" aria-labelledby="travelersTitle">
         <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
@@ -626,23 +634,28 @@
     <p id="dailyRewardText"></p>
     <button type="button" id="dailyRewardCloseBtn">ΝΑΙ</button>
   </dialog>
-<script src="./js/account/fresh-start.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/core/activity-steps.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/core/story-engine.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/account/account-sync.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/core/game-state.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/inventory/quests-inventory.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/inventory/equipment-system.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/features/daily-bonus.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/world/town-services.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/world/world-travel.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/features/game-modes.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/world/map-geometry.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/world/world-map-nodes.js?v=20261218-chronicle-choices-only"></script>
+  <dialog class="real-map-reward-dialog style-01" id="heartRecoveryDialog" aria-labelledby="heartRecoveryTitle">
+    <strong id="heartRecoveryTitle">❤️ Μια καρδιά αναπληρώθηκε</strong>
+    <p id="heartRecoveryText"></p>
+    <button type="button" id="heartRecoveryCloseBtn">ΝΑΙ</button>
+  </dialog>
+<script src="./js/account/fresh-start.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/core/activity-steps.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/core/story-engine.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/account/account-sync.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/core/game-state.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/inventory/quests-inventory.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/inventory/equipment-system.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/features/daily-bonus.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/world/town-services.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/world/world-travel.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/features/game-modes.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/world/map-geometry.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/world/world-map-nodes.js?v=20261219-map-hearts-estimate"></script>
 
-<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/account/account-dialogs.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/account/travelers.js?v=20261218-chronicle-choices-only"></script>
+<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/account/account-dialogs.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/account/travelers.js?v=20261219-map-hearts-estimate"></script>
 
 <div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
   <section class="item-detail-panel">
@@ -654,9 +667,9 @@
     </div>
   </section>
 </div>
-<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/features/sidequest-reminders.js?v=20261218-chronicle-choices-only"></script>
-<script src="./js/interface/style-preview.js?v=20261218-chronicle-choices-only"></script>
+<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/features/sidequest-reminders.js?v=20261219-map-hearts-estimate"></script>
+<script src="./js/interface/style-preview.js?v=20261219-map-hearts-estimate"></script>
 
   <div id="bossVideoScreen" class="boss-video-screen" hidden role="status" aria-label="Βίντεο αρχηγού">
     <video id="bossVideo" class="boss-video" muted playsinline preload="auto" aria-label="Μάχη αρχηγού"></video>

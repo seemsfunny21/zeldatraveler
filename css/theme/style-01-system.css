@@ -577,48 +577,60 @@ body.reader-theme-night .zt-settings-dialog .reader-preview-page{
   background:radial-gradient(circle at 20% 12%,rgba(246,215,126,.08),transparent 55%),linear-gradient(180deg,#17110b 0%,#0d0a07 100%)!important;
 }
 
-/* Step formula estimate at the top of Missions (2026-12-18): style01
-   dark walnut + gold, symmetric three-column summary on mobile. */
-#tab-missions .step-formula-card{
+/* Step formula estimate dialog from Settings (2026-12-19): style01
+   dark walnut + gold, compact horizontal scenario rows on mobile. */
+#ztSettingsStepFormulaDialog .step-formula-card{
   margin:10px 0 14px;padding:14px;box-sizing:border-box;
   background:linear-gradient(180deg,#3a2817 0%,#24180e 100%)!important;
   border:1.5px solid #c9a24d!important;border-radius:14px;
   box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,238,188,.18);
   color:#fff0c8!important;
 }
-#tab-missions .step-formula-head{text-align:center;margin-bottom:10px}
-#tab-missions .step-formula-head h3{
+#ztSettingsStepFormulaDialog .step-formula-head{text-align:center;margin-bottom:10px}
+#ztSettingsStepFormulaDialog .step-formula-head h3{
   margin:0;color:#f5d77d!important;font:800 18px/1.25 'Cinzel',Georgia,serif;letter-spacing:.04em;
 }
-#tab-missions .step-formula-head p{
+#ztSettingsStepFormulaDialog .step-formula-head p{
   margin:4px 0 0;color:#e7d5b1!important;font:14px/1.4 'EB Garamond',Georgia,serif;overflow-wrap:anywhere;
 }
-#tab-missions .step-formula-current,
-#tab-missions .step-formula-grid article{
+#ztSettingsStepFormulaDialog .step-formula-current,
+#ztSettingsStepFormulaDialog .step-formula-grid article{
   background:linear-gradient(180deg,#4a331e 0%,#2e2013 100%)!important;
   border:1px solid rgba(224,189,105,.75)!important;border-radius:11px;box-sizing:border-box;
 }
-#tab-missions .step-formula-current{
+#ztSettingsStepFormulaDialog .step-formula-current{
   display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;
   padding:10px 12px;margin-bottom:9px;
 }
-#tab-missions .step-formula-current span{color:#fff0c8!important;font:700 14px/1.3 'EB Garamond',Georgia,serif}
-#tab-missions .step-formula-current strong{color:#f5d77d!important;font:800 22px/1.1 'Cinzel',Georgia,serif;text-align:right}
-#tab-missions .step-formula-current small{grid-column:1/-1;color:#e7d5b1!important;font:13px/1.35 'EB Garamond',Georgia,serif}
-#tab-missions .step-formula-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#tab-missions .step-formula-grid article{padding:10px 8px;text-align:center;min-width:0}
-#tab-missions .step-formula-grid span{display:block;color:#f5d77d!important;font:800 11px/1.25 'Cinzel',Georgia,serif;letter-spacing:.03em}
-#tab-missions .step-formula-grid strong{display:block;margin:6px 0;color:#fff0c8!important;font:800 15px/1.25 'Cinzel',Georgia,serif;overflow-wrap:anywhere}
-#tab-missions .step-formula-grid small{display:block;color:#e7d5b1!important;font:13px/1.35 'EB Garamond',Georgia,serif;overflow-wrap:anywhere}
-#tab-missions .step-formula-note{
+#ztSettingsStepFormulaDialog .step-formula-current span{color:#fff0c8!important;font:700 14px/1.3 'EB Garamond',Georgia,serif}
+#ztSettingsStepFormulaDialog .step-formula-current strong{color:#f5d77d!important;font:800 22px/1.1 'Cinzel',Georgia,serif;text-align:right}
+#ztSettingsStepFormulaDialog .step-formula-current small{grid-column:1/-1;color:#e7d5b1!important;font:13px/1.35 'EB Garamond',Georgia,serif}
+#ztSettingsStepFormulaDialog .step-formula-grid{display:grid;grid-template-columns:1fr;gap:7px}
+#ztSettingsStepFormulaDialog .step-formula-grid article{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:10px;align-items:center;padding:9px 11px;text-align:left;min-width:0}
+#ztSettingsStepFormulaDialog .step-formula-grid span{display:block;color:#f5d77d!important;font:800 11px/1.25 'Cinzel',Georgia,serif;letter-spacing:.03em}
+#ztSettingsStepFormulaDialog .step-formula-grid strong{display:block;margin:0;color:#fff0c8!important;font:800 15px/1.25 'Cinzel',Georgia,serif;overflow-wrap:anywhere}
+#ztSettingsStepFormulaDialog .step-formula-grid small{grid-column:2;display:block;color:#e7d5b1!important;font:13px/1.35 'EB Garamond',Georgia,serif;overflow-wrap:anywhere}
+#ztSettingsStepFormulaDialog .step-formula-note{
   margin:10px 0 0;padding:9px 10px;color:#e7d5b1!important;
   background:rgba(0,0,0,.24);border:1px solid rgba(224,189,105,.45);border-radius:10px;
   font:13px/1.45 'EB Garamond',Georgia,serif;
 }
 @media(max-width:420px){
-  #tab-missions .step-formula-card{padding:11px}
-  #tab-missions .step-formula-grid{gap:6px}
-  #tab-missions .step-formula-grid article{padding:9px 5px}
-  #tab-missions .step-formula-grid strong{font-size:12.5px}
-  #tab-missions .step-formula-grid small{font-size:12px}
+  #ztSettingsStepFormulaDialog .step-formula-card{padding:11px}
+  #ztSettingsStepFormulaDialog .step-formula-grid{gap:6px}
+  #ztSettingsStepFormulaDialog .step-formula-grid article{padding:9px 5px}
+  #ztSettingsStepFormulaDialog .step-formula-grid strong{font-size:12.5px}
+  #ztSettingsStepFormulaDialog .step-formula-grid small{font-size:12px}
+}
+
+#heartRecoveryDialog.real-map-reward-dialog{
+  margin:auto;
+  background:linear-gradient(180deg,#3a2817,#24180e)!important;color:#fff0c8!important;
+  border:1.5px solid #c9a24d!important;box-shadow:0 18px 48px rgba(0,0,0,.55);
+}
+#heartRecoveryDialog.real-map-reward-dialog strong{color:#f5d77d!important}
+#heartRecoveryDialog.real-map-reward-dialog p{color:#fff0c8!important;line-height:1.5}
+#heartRecoveryDialog.real-map-reward-dialog button{
+  min-width:150px;min-height:52px;background:linear-gradient(180deg,#5a3d1e,#3a2817)!important;
+  color:#fff0c8!important;border:1.5px solid #d5ad59!important;
 }

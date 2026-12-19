@@ -250,7 +250,7 @@ function freshState(today, playerId) {
     storyChoiceSelections: {},
     battleState: { hearts: 3, maxHearts: 3, fairies: 0, usedFairies: 0, heartPieces: 0, bottles: 0, rupees: 0, magicPower: 100, maxMagic: 100, potions: { red: 0, green: 0, blue: 0 }, bombs: 0, maxBombs: 10, arrows: 0, maxArrows: 30, bees: 0, goldenBees: 0, defeatedBosses: [], retryFromHome: false, deferred: false },
     bonusEquipmentState: {}, dailyAdventureState: {},
-    worldTravelState: { isFreeRoam: false, location: "", route: null, lastProcessedByDate: {}, pendingEncounter: null, encounterHistory: [], recovery: null, npcSideQuest: null },
+    worldTravelState: { isFreeRoam: false, location: "", route: null, lastProcessedByDate: {}, pendingEncounter: null, encounterHistory: [], recovery: null, npcSideQuest: null, heartRecoveryByDate: {} },
     unlockedItems: ["Green Tunic"], completedMissionSteps: [], completedOptionalSteps: [],
     completedChapters: [], completedStoryEvents: [], campaignCompleted: false,
     visitedLocations: ["Link's House"], gameModeState: { mode: "hardcore", lastChangedDate: "", lastDeathDate: "" },
@@ -1078,6 +1078,20 @@ class LinkAutopilot {
       if (current.extraStepMilestones.includes(500) && current.darkPathStatus === "locked") current.darkPathStatus = "available";
       if (current.darkPathStatus === "resolved" && !current.extraStepRewardsApplied.includes(500)) current.extraStepRewardsApplied.push(500);
     }
+    // Heart recovery: every 500 extra steps above the goal restores one
+    // heart until full; full hearts grant nothing and log nothing.
+    const battle = this.battle();
+    if (!isObject(this.state.worldTravelState.heartRecoveryByDate)) this.state.worldTravelState.heartRecoveryByDate = {};
+    const dueHearts = Math.floor(Math.max(0, record.earnedSteps - record.goalSteps) / 500);
+    let processedHearts = Math.max(0, int(this.state.worldTravelState.heartRecoveryByDate[this.today]));
+    while (processedHearts < dueHearts) {
+      processedHearts++;
+      if (battle.hearts < battle.maxHearts) {
+        battle.hearts++;
+        this.log("Στη διαδρομή βρήκε ένα μονοπάτι και αναπληρώθηκε μία καρδιά (" + battle.hearts + "/" + battle.maxHearts + ").");
+      }
+    }
+    this.state.worldTravelState.heartRecoveryByDate[this.today] = processedHearts;
     record.bonusPercent = this.incentivePercent();
     for (const item of Object.values(this.state.bonusEquipmentState)) {
       if (isObject(item) && int(item.tier) > 0) {
@@ -1391,7 +1405,14 @@ class LinkAutopilot {
       let spawned = null;
       while (nextCheck <= LINK_DAILY_STEPS) {
         if (this.random() * 100 < 75) {
-          spawned = this.spawnEncounter(this.currentLocation());
+          const battle = this.battle();
+          if (battle.hearts < battle.maxHearts) {
+            battle.hearts++;
+            this.log("Αντί για μάχη στη διαδρομή βρήκε κάτι και αναπληρώθηκε μία καρδιά (" + battle.hearts + "/" + battle.maxHearts + ").");
+            spawned = { heartRecovery: true };
+          } else {
+            spawned = this.spawnEncounter(this.currentLocation());
+          }
           if (spawned) {
             activity.encounters = int(activity.encounters) + 1;
             break;
@@ -1400,7 +1421,7 @@ class LinkAutopilot {
         nextCheck += 300;
       }
       activity.nextCheck = (Math.floor(LINK_DAILY_STEPS / 300) + 1) * 300;
-      if (spawned) this.resolveEncounter(spawned);
+      if (spawned && !spawned.heartRecovery) this.resolveEncounter(spawned);
     } else {
       activity.nextCheck = Math.max(int(activity.nextCheck, 20100), 20100);
     }

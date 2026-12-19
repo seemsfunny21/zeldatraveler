@@ -11,13 +11,18 @@ const moduleBox = { exports: {} };
 new Function('module', 'exports', helper)(moduleBox, moduleBox.exports);
 const { calculateStepFormula, stepFormulaAdaptiveGoal } = moduleBox.exports;
 
-test('step formula card is at the top of Missions in style01', () => {
+test('step estimate is a Settings button opening compact horizontal rows', () => {
   const html = read('index.html');
-  const missions = html.indexOf('id="tab-missions"');
+  const settings = html.indexOf('id="tab-settings"');
+  const button = html.indexOf('data-settings-open="estimate"');
+  const dialog = html.indexOf('id="ztSettingsStepFormulaDialog"');
   const card = html.indexOf('id="stepFormulaCard"');
-  const boss = html.indexOf('id="bossPanel"');
-  assert.ok(missions < card && card < boss);
-  assert.match(html, /ΕΛΑΧΙΣΤΑ[\s\S]*ΚΑΝΟΝΙΚΑ[\s\S]*ΠΛΗΡΗ ΟΛΑ/);
+  assert.ok(settings < button && button < dialog && dialog < card);
+  assert.match(html, /Εκτίμηση βημάτων/);
+  assert.match(html, /ΕΛΑΧΙΣΤΑ[\s\S]*ΝΟΡΜΑΛ[\s\S]*ΜΕΓΙΣΤΑ/);
+  assert.doesNotMatch(html.slice(html.indexOf('id="tab-missions"'), settings), /stepFormulaCard/);
+  assert.match(read('js/account/account-dialogs.js'), /estimate: "ztSettingsStepFormulaDialog"/);
+  assert.match(read('css/theme/style-01-system.css'), /step-formula-grid\{display:grid;grid-template-columns:1fr/);
   assert.match(read('css/theme/style-01-system.css'), /\.step-formula-card[\s\S]*#3a2817[\s\S]*#c9a24d/);
   assert.match(source, /renderStepFormula\(\);\n    const preserveMissionsScroll/);
 });
