@@ -20,6 +20,11 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.match(js, /saveData/);
   assert.match(js, /canPlayType/);
   assert.match(js, /pointerdown/);
+  assert.match(js, /function swallowIntroTap\\(event\\)/);
+  assert.match(js, /event\\.preventDefault\\(\\)/);
+  assert.match(js, /event\\.stopImmediatePropagation\\(\\)/);
+  assert.match(js, /passive: false/);
+  assert.match(js, /document\\.addEventListener\\('click', swallowIntroTap, true\\)/);
   assert.match(js, /'ended'/);
   assert.match(js, /video\.play\(\)/);
   assert.match(js, /tryPlay\(true\)/, 'sound autoplay attempted first');
