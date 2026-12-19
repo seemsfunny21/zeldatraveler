@@ -491,7 +491,7 @@
   const consumable={bomb:"βόμβα",arrow:"βέλος",bee:"μέλισσα",goldenbee:"Golden Bee",magic:"μαγικό όπλο",fairy:"Fairy"};
   const usedItems=action==="fight"?[...selectedBattleItems]:(consumable[action]||action==="boomerang"?[action]:[]);
   const toConsume=usedItems.filter(item=>consumable[item]);
-  if(toConsume.length&&typeof confirm==="function"&&!confirm("Επίθεση με: "+toConsume.map(item=>consumable[item]).join(", ")+"; Θα καταναλωθούν."))return;
+  if(toConsume.length&&typeof window.askZeldaConfirm==="function"&&!(await window.askZeldaConfirm("Επίθεση με: "+toConsume.map(item=>consumable[item]).join(", ")+"; Θα καταναλωθούν.")))return;
   enemy.usedItems=usedItems;
   enemy.selectedItems=[...selectedBattleItems];
   enemy.cloudSyncPending=true;
