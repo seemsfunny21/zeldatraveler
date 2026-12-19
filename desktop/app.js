@@ -61,7 +61,7 @@ function parseStory(text) {
 async function loadStory() {
   const [response, nodesResponse] = await Promise.all([
     fetch('../story/a_link_to_the_past.txt', {cache:'no-cache'}),
-    fetch('../data/runtime/world_map_nodes_v1.json?v=6', {cache:'no-cache'}).catch(() => null)
+    fetch('../data/runtime/world_map_nodes_v1.json?v=7', {cache:'no-cache'}).catch(() => null)
   ]);
   if (!response.ok) throw new Error('Δεν φορτώθηκε η ιστορία.');
   parseStory(await response.text());
@@ -185,14 +185,50 @@ function fogOpacity(distance) {
   if (distance >= 19) return 1;
   return Math.round((distance - 13) / 6 * 100) / 100;
 }
+function normalizeMapLocation(location) {
+  const value = String(location || '').toLocaleLowerCase('el-GR');
+  if (/pyramid|bomb shop/.test(value)) return 'Pyramid Shop';
+  if (/ganon/.test(value)) return "Ganon's Tower";
+  if (/ice lake/.test(value)) return 'Ice Lake';
+  if (/ice palace/.test(value)) return 'Ice Palace';
+  if (/misery mire|swamp of evil/.test(value)) return 'Misery Mire';
+  if (/turtle rock/.test(value)) return 'Turtle Rock';
+  if (/palace of darkness/.test(value)) return 'Palace of Darkness';
+  if (/village of outcasts|thieves/.test(value)) return 'Village of Outcasts';
+  if (/skull woods|skeleton forest/.test(value)) return 'Skull Woods';
+  if (/great swamp|swamp palace/.test(value)) return 'Great Swamp';
+  if (/dark world/.test(value)) return 'Dark World';
+  if (/death mountain|tower of hera/.test(value)) return 'Death Mountain';
+  if (/lost woods|lumberjack/.test(value)) return 'Lost Woods';
+  if (/kakariko|blacksmith/.test(value)) return 'Kakariko Village';
+  if (/magic shop/.test(value)) return 'Magic Shop';
+  if (/haunted grove|flute boy/.test(value)) return 'Haunted Grove';
+  if (/zora|waterfall of wishing/.test(value)) return "Zora's Domain";
+  if (/lake hylia|pond of happiness/.test(value)) return 'Lake Hylia';
+  if (/eastern/.test(value)) return 'Eastern Hyrule';
+  if (/desert/.test(value)) return 'Desert of Mystery';
+  if (/hyrule castle|castle|κάστρο/.test(value)) return 'Hyrule Castle';
+  if (/sanctuary/.test(value)) return 'Sanctuary';
+  if (/graveyard/.test(value)) return 'Graveyard';
+  if (/link.?s house|opening|σπίτι/.test(value)) return "Link's House";
+  return String(location || '').trim().split(/[→/—-]/)[0].trim();
+}
+function chapterMapLocation() {
+  const chapter = Math.max(1, Math.min(14, num(state?.chapter, 1)));
+  const section = Math.max(0, num(state?.storySceneIndex));
+  if (chapter === 1) return section >= 5 ? 'Sanctuary' : section === 0 ? "Link's House" : 'Hyrule Castle';
+  return ({2:'Kakariko Village',3:'Desert of Mystery',4:'Death Mountain',5:'Hyrule Castle',6:'Hyrule Castle',7:'Palace of Darkness',8:'Great Swamp',9:'Skull Woods',10:'Village of Outcasts',11:'Ice Palace',12:'Misery Mire',13:'Turtle Rock',14:"Ganon's Tower"})[chapter] || "Link's House";
+}
+const FALLBACK_MAP_POINTS = {"Link's House":[54,69],'Hyrule Castle':[50,48],'Sanctuary':[44,31],'Kakariko Village':[17,50],'Eastern Hyrule':[81,48],'Desert of Mystery':[15,82],'Death Mountain':[55,14],'Lost Woods':[14,18],'Lake Hylia':[74,84],'Palace of Darkness':[81,48],'Great Swamp':[50,84],'Skull Woods':[14,18],'Village of Outcasts':[17,50],'Ice Palace':[74,84],'Misery Mire':[18,82],'Turtle Rock':[85,14],"Ganon's Tower":[55,12],'Dark World':[50,47],'Pyramid Shop':[54,69]};
 function renderMap() {
-  const locationForWorld = state?.currentAdventureLocation || '';
+  const visitedRaw = Array.isArray(state?.visitedLocations) ? state.visitedLocations.filter(item => typeof item === 'string') : [];
+  const locationForWorld = normalizeMapLocation(state?.worldTravelState?.isFreeRoam && state?.worldTravelState?.location ? state.worldTravelState.location : (state?.currentAdventureLocation || visitedRaw.at(-1) || chapterMapLocation()));
   const currentWorldNode = mapNodes.find(node => String(node.destination_name || node.name || '') === locationForWorld || node.name === locationForWorld);
-  const dark = currentWorldNode ? currentWorldNode.world === 'dark' : num(state?.chapter, 1) >= 7;
+  const dark = currentWorldNode ? currentWorldNode.world === 'dark' : ['Palace of Darkness','Great Swamp','Skull Woods','Village of Outcasts','Ice Palace','Misery Mire','Turtle Rock',"Ganon's Tower",'Dark World','Pyramid Shop'].includes(locationForWorld) || num(state?.chapter, 1) >= 7;
   $('mapImage').src = dark ? '../images/darkmap_hd.svg' : '../assets/maps/zelda_map_hd.svg';
-  const location = state?.currentAdventureLocation || 'Μη διαθέσιμη';
+  const location = locationForWorld || chapterMapLocation();
   $('mapLocation').textContent = location;
-  const visited = Array.isArray(state?.visitedLocations) ? state.visitedLocations.filter(item => typeof item === 'string') : [];
+  const visited = visitedRaw.map(normalizeMapLocation).filter(Boolean);
   const seen = new Set([...visited, location]);
   const world = dark ? 'dark' : 'light';
   const nodes = mapNodes.filter(node => node?.world === world && Array.isArray(node.point));
@@ -215,15 +251,18 @@ function renderMap() {
     const current = destination(node) === location || node.name === location;
     return `<span class="map-label${current ? ' current' : ''}" style="left:${x}%;top:${y}%">${pins.has(destination(node)) ? '📌 ' : ''}${esc(node.label || destination(node))}</span>`;
   }).join('');
-  const currentNode = nodes.find(node => destination(node) === location || node.name === location);
+  const currentNode = nodes.find(node => destination(node) === location || node.name === location)
+    || nodes.find(node => destination(node) === chapterMapLocation() || node.name === chapterMapLocation());
   const marker = $('mapMarker');
   if (marker && marker.parentElement) marker.parentElement.appendChild(marker);
-  if (currentNode) {
-    const [x,y] = mapPoint(currentNode.point, dark);
+  if (state) {
+    const point = currentNode?.point || FALLBACK_MAP_POINTS[location] || FALLBACK_MAP_POINTS[chapterMapLocation()] || FALLBACK_MAP_POINTS["Link's House"];
+    const [x,y] = mapPoint(point, dark);
     marker.style.left = x + '%'; marker.style.top = y + '%';
     marker.classList.toggle('marker-name-left', x > 72);
     $('mapMarkerName').textContent = player?.name || 'Link';
     marker.hidden = false;
+    marker.removeAttribute('hidden');
   } else marker.hidden = true;
   $('mapInfo').innerHTML = [
     ['ΤΡΕΧΟΥΣΑ ΤΟΠΟΘΕΣΙΑ', location],

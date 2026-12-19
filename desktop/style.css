@@ -26,7 +26,6 @@ button{font:inherit;color:inherit}
 .side-nav{display:flex;flex-direction:column;padding:18px 0}
 .side-nav button{position:relative;display:flex;align-items:center;gap:18px;margin:0 0 4px;padding:24px 28px;background:transparent;border:0;border-bottom:1px solid rgba(217,173,85,.22);font-size:23px;text-align:left;cursor:pointer}
 .side-nav button span{width:34px;text-align:center;color:#d8e2ea;font-size:28px}
-.side-nav button i{margin-left:auto;color:var(--gold);font-style:normal;font-size:13px;opacity:.75}
 .side-nav button:hover{background:rgba(217,173,85,.08)}
 .side-nav button.active{background:linear-gradient(90deg,rgba(217,173,85,.34),rgba(217,173,85,.08));box-shadow:inset 0 0 0 1px var(--gold),0 0 24px rgba(217,173,85,.28);color:#fff2cf}
 .nav-foot{margin:auto 18px 0;border:1px solid rgba(217,173,85,.35);padding:24px 16px;text-align:center;background:radial-gradient(circle at 50% 0,rgba(217,173,85,.18),transparent 65%)}
@@ -170,3 +169,23 @@ body{overflow-x:hidden}
 .map-marker.marker-name-left{transform:translate(calc(-100% + 32px),-50%)}
 .map-marker img{width:64px;height:64px;box-sizing:border-box;object-fit:cover;object-position:50% 72%;background:radial-gradient(circle at 50% 38%,rgba(255,240,184,.34),rgba(20,12,4,.9) 68%);border:3px solid #ffe066;box-shadow:0 0 0 4px rgba(255,224,102,.55),0 0 26px 9px rgba(255,224,102,.85),0 6px 14px rgba(0,0,0,.85)}
 .map-marker-name{padding:5px 12px;border:2px solid #ffe066;background:rgba(20,12,4,.94);color:#fff6df;font-size:15px;box-shadow:0 0 16px rgba(255,224,102,.75),0 3px 8px rgba(0,0,0,.8)}
+
+/* Desktop marker/menu/choices polish (2026-12-19): Link unmistakable above fog,
+   no decorative diamonds in the main menu, compact decision boxes and a
+   wider, calmer story column so reading needs far less scrolling. */
+.map-fog{z-index:2!important}.map-labels{z-index:3!important}
+.map-marker{z-index:999!important;opacity:1!important;visibility:visible!important}
+.map-marker:not([hidden]){display:flex!important}
+.map-marker img{width:72px;height:72px;border-radius:50%;overflow:hidden;object-fit:cover;object-position:50% 58%;transform:scale(1.22);transform-origin:50% 58%;background:radial-gradient(circle at 50% 42%,#fff3bd 0,#6b4a16 52%,#170d03 78%);border:4px solid #ffe066;box-shadow:0 0 0 5px rgba(255,224,102,.65),0 0 34px 12px rgba(255,224,102,.95),0 8px 18px rgba(0,0,0,.9)}
+#view-chronicle.active{grid-template-columns:minmax(260px,34%) 1fr}
+.story-copy{padding:20px 30px 16px;scrollbar-color:#c9a227 #120b06}
+.story-copy h1{font-size:31px;line-height:1.15;margin:0 0 12px}
+.scene-text{font-size:19px;line-height:1.58}
+.scene-text p{margin:0 0 11px}
+.choices{gap:14px;padding:12px 28px 16px}
+.choice{min-height:0;padding:13px 18px 12px}
+.choice small{top:9px;right:13px;font-size:12px}
+.choice strong{font-size:18px;line-height:1.32;padding-right:82px}
+.choice span{margin-top:9px;padding:3px 10px;font-size:12px}
+
+.map-marker-name{position:relative;z-index:2;margin-left:10px}
