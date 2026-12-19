@@ -97,7 +97,7 @@ test('no script parses localStorage JSON directly anymore', () => {
   }
 });
 
-test('index.html uses one cache-busting version and keeps the 20-script load order', () => {
+test('index.html uses one cache-busting version and keeps the 19-script load order', () => {
   const html = read('index.html');
   const sw = read('sw.js');
   const cacheVersion = sw.match(/CACHE_VERSION = '([^']+)'/);
@@ -121,7 +121,6 @@ test('index.html uses one cache-busting version and keeps the 20-script load ord
     './js/world/town-services.js',
     './js/world/world-travel.js',
     './js/features/game-modes.js',
-    './js/features/interactive-day.js',
     './js/world/map-geometry.js',
     './js/world/world-map-nodes.js',
     './js/account/register-wizard.js',
