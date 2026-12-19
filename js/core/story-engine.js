@@ -90,6 +90,9 @@
       if(point){
         linkMarker.style.left=point[0]+"%";
         linkMarker.style.top=point[1]+"%";
+        linkMarker.classList.toggle("marker-name-left",point[0]>72);
+        const markerName=document.getElementById("linkMarkerName");
+        if(markerName&&typeof getZeldaDisplayName==="function")markerName.textContent=getZeldaDisplayName();
         linkMarker.hidden=false;
       }else{
         linkMarker.hidden=true;

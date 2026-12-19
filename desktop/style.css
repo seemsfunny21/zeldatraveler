@@ -59,7 +59,7 @@ button{font:inherit;color:inherit}
 .map-fog span{position:absolute;width:2.5%;height:3.125%;background:#000}
 .map-label{position:absolute;transform:translate(-50%,-50%);padding:5px 10px;border:1px solid rgba(244,217,138,.65);border-radius:999px;background:rgba(2,12,22,.78);color:#fff0c8;font-size:15px;letter-spacing:1px;white-space:nowrap}
 .map-label.current{border-color:var(--gold2);box-shadow:0 0 18px rgba(244,217,138,.45)}
-.map-marker{position:absolute;width:54px;height:54px;object-fit:contain;transform:translate(-50%,-82%);filter:drop-shadow(0 4px 8px #000) drop-shadow(0 0 12px rgba(244,217,138,.65));pointer-events:none;z-index:3}
+.map-marker{position:absolute;display:flex;align-items:center;gap:5px;transform:translate(-14px,-50%);pointer-events:none;z-index:3}.map-marker[hidden]{display:none}.map-marker img{width:34px;height:34px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 5px #000)}.map-marker-name{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 9px;border:1px solid rgba(201,162,39,.85);border-radius:999px;background:rgba(18,11,6,.88);color:#f7e4b4;font:800 14px/1.25 Cinzel,serif;box-shadow:0 2px 8px rgba(0,0,0,.55)}.map-marker.marker-name-left{flex-direction:row-reverse;transform:translate(calc(-100% + 14px),-50%)}
 .info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:20px 28px}
 .info-card,.settings-card{border:1px solid rgba(217,173,85,.4);background:rgba(7,28,45,.75);padding:18px}
 .info-card small{display:block;color:var(--muted);letter-spacing:2px}.info-card strong{display:block;margin-top:8px;font-size:20px;color:#fff0c8}
@@ -123,9 +123,9 @@ button{font:inherit;color:inherit}
 .link-stage{position:relative;display:grid;place-items:center;text-align:center}
 .link-stage:before{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(244,217,138,.55);border-radius:50%;background:radial-gradient(circle,rgba(244,217,138,.20),rgba(217,173,85,.05) 58%,transparent 72%);box-shadow:0 0 34px rgba(217,173,85,.28)}
 .link-stage img{position:relative;width:168px;height:168px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.65))}
-.link-stage.armor-blue:before{background:radial-gradient(circle,rgba(64,145,255,.42),rgba(20,70,160,.16) 58%,transparent 72%);border-color:#7db8ff;box-shadow:0 0 38px rgba(64,145,255,.55)}
+.link-stage.armor-blue:before{background:radial-gradient(circle,rgba(64,145,255,.42),rgba(20,70,160,.16) 58%,transparent 72%);border:none;box-shadow:none}
 .link-stage.armor-blue img{filter:drop-shadow(0 0 18px rgba(64,145,255,.85)) drop-shadow(0 12px 18px rgba(0,0,0,.65))}
-.link-stage.armor-red:before{background:radial-gradient(circle,rgba(255,82,82,.42),rgba(150,25,25,.16) 58%,transparent 72%);border-color:#ff9a9a;box-shadow:0 0 38px rgba(255,82,82,.55)}
+.link-stage.armor-red:before{background:radial-gradient(circle,rgba(255,82,82,.42),rgba(150,25,25,.16) 58%,transparent 72%);border:none;box-shadow:none}
 .link-stage.armor-red img{filter:drop-shadow(0 0 18px rgba(255,82,82,.85)) drop-shadow(0 12px 18px rgba(0,0,0,.65))}
 .link-stage strong{position:relative;margin-top:2px;color:#fff0c8;font-size:20px;letter-spacing:1px}
 .link-stage small{position:relative;color:var(--gold2);letter-spacing:2px}
@@ -149,8 +149,8 @@ body{overflow-x:hidden}
 .topbar{grid-template-columns:clamp(220px,15vw,292px) minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1fr) clamp(320px,21vw,410px);width:100%}
 .layout{grid-template-columns:clamp(220px,15vw,292px) minmax(0,1fr) clamp(300px,21vw,410px);width:100%}
 .center-panel,.side-nav,.right-rail{min-width:0}
-.link-stage:before{width:178px;height:178px;border-radius:14px;top:0}
-.link-stage img{width:168px;height:168px;border:1px solid rgba(244,217,138,.65);border-radius:12px;background:rgba(4,20,35,.72);padding:6px}
+.link-stage:before{width:190px;height:190px;border:none;border-radius:50%;top:0;box-shadow:none}
+.link-stage img{width:168px;height:168px;border:none;border-radius:0;background:transparent;padding:0}
 #view-items .items-grid{flex:1;min-height:0;align-content:start;grid-auto-rows:172px}
 .item-card{height:172px;min-height:172px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 10px}
 .item-card img{width:56px;height:56px;flex:0 0 auto}

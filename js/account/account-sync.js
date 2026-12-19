@@ -568,6 +568,8 @@
       recoveryButton.hidden=!player||!backup||!backup.state||backup.playerId!==String(player.id);
     }
     if(goalDisplay)goalDisplay.textContent=getZeldaDisplayName();
+    const linkMarkerNameEl=document.getElementById("linkMarkerName");
+    if(linkMarkerNameEl)linkMarkerNameEl.textContent=getZeldaDisplayName();
     renderMissions();
     renderChapterAccessGate(STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter || 1))[storySceneIndex]);
   }

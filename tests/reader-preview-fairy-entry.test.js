@@ -37,8 +37,8 @@ test('first-visit guide tap anywhere marks seen per player',()=>{
 });
 
 test('cache version bumped for reader preview batch',()=>{
-  assert.match(read('sw.js'),/20261219-password-only-login/);
-  assert.match(read('index.html'),/style-01-system\.css\?v=20261219-password-only-login/);
+  assert.match(read('sw.js'),/20261219-phasea-map-pins/);
+  assert.match(read('index.html'),/style-01-system\.css\?v=20261219-phasea-map-pins/);
 });
 
 test('widget bridge sends real goal chapter region per player without sensitive data',()=>{

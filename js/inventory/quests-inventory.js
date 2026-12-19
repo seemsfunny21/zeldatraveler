@@ -48,6 +48,8 @@
     const bookTitle=bookScenes[0]?.chapter_title||quest.banner;
     stepsDisplay.textContent = Math.max(0,Math.floor(Number(latestZeldaTodaySteps)||0)).toLocaleString("el-GR");
     goalDisplay.textContent = getZeldaDisplayName();
+    const linkMarkerNameEl = document.getElementById("linkMarkerName");
+    if (linkMarkerNameEl) linkMarkerNameEl.textContent = getZeldaDisplayName();
     stageDisplay.textContent = String(quest.chapter).padStart(2, "0");
     questBannerText.textContent = bookTitle;
     if(!bookScenes.length){
@@ -999,6 +1001,9 @@
     const point=window.ZeldaWorldMapNodes?.toViewportPoint?.(x,y)||[x,y];
     linkMarker.style.left = point[0] + "%";
     linkMarker.style.top = point[1] + "%";
+    linkMarker.classList.toggle("marker-name-left", point[0] > 72);
+    const markerName = document.getElementById("linkMarkerName");
+    if (markerName && typeof getZeldaDisplayName === "function") markerName.textContent = getZeldaDisplayName();
     linkMarker.hidden = false;
     mapPositionStatus.textContent = "ΘΕΣΗ LINK: " + (label || "ΤΕΛΕΥΤΑΙΑ ΕΠΙΒΕΒΑΙΩΜΕΝΗ ΘΕΣΗ");
     mapPositionStatus.classList.add("visible");
