@@ -28,7 +28,7 @@ test('boss video plays before the boss battle card, fullscreen with sound fallba
   assert.match(css, /\.boss-video-screen\{position:fixed;inset:0;z-index:9999;background:#000\}/);
   assert.match(css, /\.boss-video\{[^}]*object-fit:cover[^}]*opacity:0\}/, 'black until playing');
   assert.match(css, /\.boss-video-playing \.boss-video\{opacity:1\}/);
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261219-desktop-marker-menu'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261219-howto-guide'/);
 });
 
 test('twelve boss video assets are real mp4s with audio, carried as base64 text', () => {

@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261219-desktop-marker-menu';
+const CACHE_VERSION = '20261219-howto-guide';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -11,15 +11,14 @@ const SHELL = [
   './index.html',
   './desktop.html',
   './desktop/index.html',
-  './desktop/style.css?v=20261219-desktop-marker-menu',
-  './css/components/interactive-day.css?v=20261219-desktop-marker-menu',
-  './desktop/app.js?v=20261219-desktop-marker-menu',
+  './desktop/style.css?v=20261219-howto-guide',
+  './css/components/interactive-day.css?v=20261219-howto-guide',
+  './desktop/app.js?v=20261219-howto-guide',
   './desktop/route.js',
   './pins/index.html',
   './manifest.webmanifest',
   './css/core/style.css' + V,
   './css/account/account-ui.css' + V,
-  './css/components/sidequest-reminders.css' + V,
   './css/theme/design-styles.css' + V,
   './css/previews/style-preview.css' + V,
   './css/components/admin-demo.css' + V,
@@ -44,7 +43,6 @@ const SHELL = [
   './js/account/account-dialogs.js' + V,
   './js/account/travelers.js' + V,
   './js/inventory/item-details.js' + V,
-  './js/features/sidequest-reminders.js' + V,
   './assets/logo-intro-video.txt' + V,
   './assets/logo-intro-video-2.txt' + V,
   './assets/logo-intro-video-3.txt' + V,
@@ -58,6 +56,7 @@ const SHELL = [
   './data/runtime/travel_encounters_v1.json',
   './data/runtime/world_map_nodes_v1.json',
   './story/a_link_to_the_past.txt',
+  './docs/HOW_TO.md' + V,
   './images/start.jpg',
   './images/logo-intro-poster.svg' + V,
   './assets/maps/zelda_map_hd.svg',
