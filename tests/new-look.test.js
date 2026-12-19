@@ -10,11 +10,11 @@ test('Settings has production categories plus Admin and no legacy demo controls'
   const end = html.indexOf('</main>', start);
   assert.ok(start > -1 && end > start);
   const settings = html.slice(start, end);
-  for (const category of ['account', 'difficulty', 'save', 'battles', 'travelers', 'reading', 'estimate', 'admin']) {
+  for (const category of ['account', 'difficulty', 'save', 'battles', 'travelers', 'reading', 'estimate', 'admin', 'guide']) {
     assert.match(settings, new RegExp('data-settings-open="' + category + '"'));
   }
-  assert.equal((settings.match(/data-settings-open=/g) || []).length, 8);
-  for (const dialog of ['ztSettingsAccountDialog', 'ztSettingsDifficultyDialog', 'ztSettingsSaveDialog', 'ztSettingsBattleHistoryDialog', 'ztSettingsTravelersDialog', 'ztSettingsReadingDialog', 'ztSettingsStepFormulaDialog', 'ztSettingsAdminDialog']) {
+  assert.equal((settings.match(/data-settings-open=/g) || []).length, 9);
+  for (const dialog of ['ztSettingsAccountDialog', 'ztSettingsDifficultyDialog', 'ztSettingsSaveDialog', 'ztSettingsBattleHistoryDialog', 'ztSettingsTravelersDialog', 'ztSettingsReadingDialog', 'ztSettingsStepFormulaDialog', 'ztSettingsAdminDialog', 'ztSettingsGuideDialog']) {
     assert.match(html, new RegExp('id="' + dialog + '"'));
   }
   assert.doesNotMatch(html, /id="adminDemoToggle"|id="newLookToggle"/);
@@ -36,7 +36,7 @@ test('new look preview covers every game function with virtual data', () => {
     'Master Sword', 'Golden Bee', 'Flippers',
     'ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ', 'SIDE QUEST', 'ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ',
     'Εμφάνιση ανάγνωσης', 'Live preview', 'Λογαριασμός',
-    'Health Connect', 'Αντίγραφο προόδου', 'NAVI', 'ΑΔΜΙΝ', 'ΝΕΑ ΕΜΦΑΝΙΣΗ',
+    'Health Connect', 'Αντίγραφο προόδου', 'ΑΔΜΙΝ', 'ΝΕΑ ΕΜΦΑΝΙΣΗ',
     'Κίνητρο συνέπειας (τελευταία εβδομάδα)'
   ]) assert.ok(js.includes(text), text);
 });
