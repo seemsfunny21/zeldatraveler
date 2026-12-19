@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#04101f">
+<title>Zelda Traveler — Υπολογιστής</title>
+<meta name="description" content="Zelda Traveler σε υπολογιστή: προβολή μόνο, χωρίς εισαγωγή βημάτων.">
+<link rel="icon" type="image/jpeg" href="../images/start.jpg">
+<link rel="stylesheet" href="./style.css?v=20261219-desktop-view">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="brand"><span class="triforce" aria-hidden="true">▲</span><div><strong>ZELDA</strong><small>TRAVELER</small></div></div>
+  <div class="top-meta chapter-meta"><span class="meta-icon">▤</span><div><small id="chapterKicker">ΚΕΦΑΛΑΙΟ —</small><strong id="chapterTitle">Φόρτωση…</strong></div></div>
+  <div class="top-meta"><span class="meta-icon">▦</span><div><small id="dayKicker">ΗΜΕΡΑ —</small><strong id="dayTitle">ΠΡΟΒΟΛΗ</strong></div></div>
+  <div class="top-location" id="topLocation">HYRULE</div>
+  <div class="player-card">
+    <img src="../images/link-battle.svg" alt="">
+    <div><small>Ταξιδιώτης</small><strong id="playerName">Μη συνδεδεμένος</strong><span id="playerLevel">—</span></div>
+    <span class="view-only">◉ ΠΡΟΒΟΛΗ ΜΟΝΟ</span>
+  </div>
+</header>
+
+<main class="layout">
+  <nav class="side-nav" aria-label="Ενότητες">
+    <button type="button" data-view="chronicle" class="active"><span>▤</span>Χρονικό<i>◆</i></button>
+    <button type="button" data-view="map"><span>⌖</span>Χάρτης<i>◆</i></button>
+    <button type="button" data-view="items"><span>♟</span>Αντικείμενα<i>◆</i></button>
+    <button type="button" data-view="missions"><span>⚔</span>Αποστολές<i>◆</i></button>
+    <button type="button" data-view="settings"><span>⚙</span>Ρυθμίσεις<i>◆</i></button>
+    <div class="nav-foot"><span class="triforce small">▲</span><strong>Η διαδρομή συνεχίζεται…</strong><small>Καταγραφή περιπέτειας</small><em>◉ Χωρίς εισαγωγή</em></div>
+  </nav>
+
+  <section class="center-panel" aria-live="polite">
+    <div id="view-chronicle" class="view active">
+      <div class="scene-wrap">
+        <img id="sceneImage" src="../images/start.jpg" alt="Εικόνα τρέχουσας ενότητας">
+        <span class="scene-tag left">✎ ΧΡΟΝΙΚΟ · ΚΑΤΑΓΡΑΦΗ</span>
+        <span class="scene-tag right" id="sceneLocation">HYRULE</span>
+      </div>
+      <div class="story-copy">
+        <h1 id="sceneTitle">Φόρτωση ιστορίας…</h1>
+        <div id="sceneText" class="scene-text">Συνδέσου για να δεις την πρόοδό σου.</div>
+        <div class="choices" id="sceneChoices"></div>
+      </div>
+    </div>
+
+    <div id="view-map" class="view">
+      <div class="panel-head"><span>⌖ ΧΑΡΤΗΣ</span><strong id="mapLocation">—</strong></div>
+      <div class="map-wrap"><img id="mapImage" src="../assets/maps/zelda_map_hd.svg" alt="Χάρτης της Hyrule"><span class="map-marker" aria-hidden="true">◆</span></div>
+      <div class="info-grid" id="mapInfo"></div>
+    </div>
+
+    <div id="view-items" class="view">
+      <div class="panel-head"><span>♟ ΑΝΤΙΚΕΙΜΕΝΑ</span><strong id="itemsCount">—</strong></div>
+      <div class="items-grid" id="itemsGrid"></div>
+    </div>
+
+    <div id="view-missions" class="view">
+      <div class="panel-head"><span>⚔ ΑΠΟΣΤΟΛΕΣ</span><strong id="missionsCount">—</strong></div>
+      <div class="missions-list" id="missionsList"></div>
+    </div>
+
+    <div id="view-settings" class="view">
+      <div class="panel-head"><span>⚙ ΡΥΘΜΙΣΕΙΣ</span><strong>ΠΡΟΒΟΛΗ ΜΟΝΟ</strong></div>
+      <div class="settings-card" id="settingsCard"></div>
+    </div>
+  </section>
+
+  <aside class="right-rail">
+    <div class="vitals"><div class="hearts" id="hearts" aria-label="Καρδιές"></div><div class="rupees"><span>◆</span><strong id="rupees">—</strong><small>ΡΟΥΠΙΑ</small></div></div>
+    <h2>♟ ΑΝΤΙΚΕΙΜΕΝΑ</h2>
+    <div class="rail-items" id="railItems"></div>
+    <div class="progress-block">
+      <div class="progress-label"><span>☀ ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ</span><strong id="dayPercent">—</strong></div>
+      <div class="bar"><i id="dayBar"></i></div>
+      <div class="bar-scale"><span>ΑΥΓΗ</span><span>ΜΕΣΗΜΕΡΙ</span><span>ΝΥΧΤΑ</span></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-label"><span>▲ ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</span><strong id="adventurePercent">—</strong></div>
+      <div class="bar"><i id="adventureBar"></i></div>
+      <div class="bar-scale"><span>ΑΡΧΗ</span><span>HYRULE</span><span>ΤΕΛΟΣ</span></div>
+    </div>
+    <h2>◷ ΠΡΟΣΦΑΤΗ ΔΡΑΣΤΗΡΙΟΤΗΤΑ</h2>
+    <div class="activity" id="activityLog"></div>
+    <div class="rail-foot">◉ Λειτουργία προβολής — Χωρίς εισαγωγή</div>
+  </aside>
+</main>
+
+<div class="login-overlay" id="loginOverlay" hidden>
+  <form class="login-card" id="loginForm">
+    <span class="triforce">▲</span>
+    <h2>ZELDA TRAVELER</h2>
+    <p>Συνδέσου για να δεις την πρόοδό σου στον υπολογιστή. Η έκδοση αυτή είναι μόνο για προβολή: δεν δέχεται βήματα και δεν αλλάζει το παιχνίδι.</p>
+    <label>Όνομα παίκτη<input id="loginName" autocomplete="username" maxlength="24" required></label>
+    <label>PIN ή κωδικός<input id="loginCredential" type="password" autocomplete="current-password" maxlength="20" required></label>
+    <label class="remember"><input id="loginRemember" type="checkbox" checked> Να με θυμάσαι σε αυτόν τον υπολογιστή</label>
+    <button type="submit" id="loginSubmit">ΣΥΝΔΕΣΗ</button>
+    <p class="login-error" id="loginError" role="alert"></p>
+  </form>
+</div>
+<script src="./app.js?v=20261219-desktop-view"></script>
+</body>
+</html>
