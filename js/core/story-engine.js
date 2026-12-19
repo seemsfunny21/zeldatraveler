@@ -592,6 +592,8 @@
       if(firstCompletion)awardMissionRewards(current);
     }
     storySceneIndex++;
+    const nextScene=scenes[storySceneIndex]||null;
+    markStorySceneOpened(options.backfill?addDaysToDateString(advanceDate,1):advanceDate,nextScene?.id||"");
     window.ensureZeldaSwordShieldForCurrentProgress?.();
     if(!options.skipDailyMark)zeldaStoryAdvancedByDate[advanceDate]=true;
     localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
