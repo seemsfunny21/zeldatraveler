@@ -218,7 +218,10 @@ function renderMap() {
   const marker = $('mapMarker');
   if (currentNode) {
     const [x,y] = mapPoint(currentNode.point, dark);
-    marker.style.left = x + '%'; marker.style.top = y + '%'; marker.hidden = false;
+    marker.style.left = x + '%'; marker.style.top = y + '%';
+    marker.classList.toggle('marker-name-left', x > 72);
+    $('mapMarkerName').textContent = player?.name || 'Link';
+    marker.hidden = false;
   } else marker.hidden = true;
   $('mapInfo').innerHTML = [
     ['ΤΡΕΧΟΥΣΑ ΤΟΠΟΘΕΣΙΑ', location],
