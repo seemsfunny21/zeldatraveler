@@ -4,6 +4,9 @@
   const list=document.getElementById("travelersList");
   const summary=document.getElementById("travelersSummary");
   const autopilotLog=document.getElementById("linkAutopilotLog");
+  const adminDialog=document.getElementById("ztSettingsAdminDialog");
+  const adminTile=document.getElementById("ztSettingsAdminTile");
+  const adminStatus=document.getElementById("adminPanelStatus");
   const profileDialog=document.getElementById("ztTravelerProfileDialog");
   const profile=document.getElementById("travelerProfileContent");
   const title=document.getElementById("travelerProfileTitle");
@@ -83,7 +86,7 @@
       actions:Array.isArray(result.actions)?result.actions:[]
     };
   }
-  function renderAutopilot(run){
+  function renderAutopilot(run,runs){
     if(!autopilotLog)return;
     autopilotLog.replaceChildren();
     const heading=document.createElement("h4");heading.textContent="LINK · ΑΥΤΟΝΟΜΗ ΗΜΕΡΗΣΙΑ ΠΡΟΟΔΟΣ";
@@ -125,6 +128,19 @@
         autopilotLog.append(listEl);
       }
     }
+    const previous=Array.isArray(runs)?runs.filter(item=>item&&item!==run&&item.date!==run.date).slice(0,6):[];
+    if(previous.length){
+      const history=document.createElement("div");history.className="link-autopilot-history";
+      const historyTitle=document.createElement("h5");historyTitle.textContent="ΠΡΟΗΓΟΥΜΕΝΕΣ ΗΜΕΡΕΣ ΣΤΟΝ SERVER";history.append(historyTitle);
+      previous.forEach(item=>{
+        const line=document.createElement("p");
+        const itemStatus={completed:"Ολοκληρώθηκε",running:"Εκτελείται",failed:"Χρειάζεται επανάληψη"}[item.status]||String(item.status||"");
+        const itemResult=item.result&&typeof item.result==="object"?item.result:{};
+        line.textContent=[item.date,itemStatus,itemResult.section?"ενότητα "+itemResult.section:"",itemResult.location||""].filter(Boolean).join(" · ");
+        history.append(line);
+      });
+      autopilotLog.append(history);
+    }
     const tools=document.createElement("div");tools.className="link-autopilot-tools";
     const download=document.createElement("button");download.type="button";download.textContent="ΛΗΨΗ LOG";
     download.addEventListener("click",()=>{
@@ -150,11 +166,9 @@
   async function load(){
     list.innerHTML='<div class="traveler-empty">Φόρτωση ταξιδιωτών...</div>';
     summary.textContent="Αναζήτηση παικτών με αποθηκευμένη πρόοδο περιπέτειας.";
-    renderAutopilot(null);
     try{
       const data=await window.zeldaListTravelers?.();
       if(!data||!Array.isArray(data.travelers))throw new Error("Δεν ήταν δυνατή η φόρτωση των ταξιδιωτών.");
-      renderAutopilot(data.linkAutopilot||null);
       const travelers=data.travelers;
       summary.textContent=travelers.length?travelers.length+" ταξιδιώτες έχουν ξεκινήσει την περιπέτεια.":"Δεν υπάρχουν ακόμη ταξιδιώτες με πρόοδο περιπέτειας.";
       list.replaceChildren();
@@ -175,6 +189,28 @@
       summary.textContent="Δεν ήταν δυνατή η εμφάνιση της λίστας.";
     }
   }
+  function syncAdminTile(){
+    if(!adminTile)return;
+    const name=String(localStorage.getItem("zeldaTravelerActivePlayerName")||"").trim().toLocaleLowerCase("el-GR");
+    adminTile.hidden=name!=="seemsfunny";
+  }
+  async function loadAdmin(){
+    syncAdminTile();
+    if(adminStatus)adminStatus.textContent="Φόρτωση log Link από τον server…";
+    if(autopilotLog)autopilotLog.replaceChildren();
+    try{
+      const data=await window.zeldaAdminLinkLog?.();
+      if(!data||data.ok!==true)throw new Error("Δεν ήταν δυνατή η φόρτωση του log.");
+      const runs=Array.isArray(data.runs)?data.runs:(data.linkAutopilot?[data.linkAutopilot]:[]);
+      renderAutopilot(runs[0]||null,runs);
+      if(adminStatus)adminStatus.textContent=runs.length?"Το log φορτώθηκε από τον server. Εμφανίζεται μόνο στο Admin panel.":"Δεν υπάρχει ακόμη καταγεγραμμένη ημέρα στον server.";
+    }catch(error){
+      if(adminStatus)adminStatus.textContent=error?.message||"Δεν ήταν δυνατή η φόρτωση του log.";
+    }
+  }
+  syncAdminTile();
+  document.querySelector('.nav-btn[data-tab="settings"]')?.addEventListener("click",syncAdminTile);
+  adminTile?.addEventListener("click",loadAdmin);
   close.addEventListener("click",()=>profileDialog.close());
   profileDialog.addEventListener("click",event=>{if(event.target===profileDialog)profileDialog.close();});
   dialog.addEventListener("close",()=>{if(profileDialog.open)profileDialog.close();});
@@ -237,6 +273,8 @@ async function loadTravelersOnMap(){
  layer.querySelectorAll("[data-traveler]").forEach(button=>button.addEventListener("click",()=>{
   const player=travelersCache.find(p=>String(p.id)===button.dataset.traveler);if(player)openProfile(player);
  }));
+ const ownMarker=document.getElementById("linkMarker");
+ if(ownMarker&&ownMarker.parentElement===viewport)viewport.appendChild(ownMarker);
 }
 function openProfile(player){
  let dialog=document.getElementById("partyProfileDialog");

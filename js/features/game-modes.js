@@ -272,7 +272,7 @@ function renderFairy(){
  if(!fairy){fairy=document.createElement("span");fairy.id="interactiveFairy";fairy.className="interactive-fairy";
   fairy.textContent="🧚";fairy.title="Νεράιδα συνοδός";viewport.appendChild(fairy);}
  const marker=document.getElementById("linkMarker");
- if(marker){fairy.style.left=marker.style.left;fairy.style.top=marker.style.top;}
+ if(marker){fairy.style.left=marker.style.left;fairy.style.top=marker.style.top;viewport.appendChild(marker);}
 }
 function positionOnRoute(){
  const travel=window.ZeldaWorldTravel?.getState?.()||{};const route=travel.route;

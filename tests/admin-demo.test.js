@@ -4,17 +4,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('Settings shows seven compact categories and no admin/demo clutter', () => {
+test('Settings shows compact categories plus management-only Admin and no demo clutter', () => {
   const html = read('index.html');
   const start = html.indexOf('id="tab-settings"');
   const end = html.indexOf('</main>', start);
   const settings = html.slice(start, end);
   assert.ok(start > -1 && end > start);
-  assert.equal((settings.match(/data-settings-open=/g) || []).length, 7);
-  for (const id of ['account','difficulty','save','battles','travelers','reading','estimate']) {
+  assert.equal((settings.match(/data-settings-open=/g) || []).length, 8);
+  for (const id of ['account','difficulty','save','battles','travelers','reading','estimate','admin']) {
     assert.match(settings, new RegExp(`data-settings-open="${id}"`));
   }
-  for (const old of ['adminDemoToggle','adminDemoPanel','ΑΔΜΙΝ','personalUseNote','ztStyleLab']) {
+  for (const old of ['adminDemoToggle','adminDemoPanel','personalUseNote','ztStyleLab']) {
     assert.doesNotMatch(settings, new RegExp(old));
   }
   assert.match(settings, /<h2>ΡΥΘΜΙΣΕΙΣ<\/h2>/);
@@ -22,10 +22,10 @@ test('Settings shows seven compact categories and no admin/demo clutter', () => 
 
 test('each settings category opens in its own accessible modal', () => {
   const html = read('index.html');
-  for (const id of ['Account','Difficulty','Save','BattleHistory','Travelers','Reading','StepFormula']) {
+  for (const id of ['Account','Difficulty','Save','BattleHistory','Travelers','Reading','StepFormula','Admin']) {
     assert.match(html, new RegExp(`<dialog class="zt-settings-dialog style-01" id="ztSettings${id}Dialog"`));
   }
-  assert.equal((html.match(/data-settings-close/g) || []).length, 7);
+  assert.equal((html.match(/data-settings-close/g) || []).length, 8);
   const handlers = read('js/account/account-dialogs.js');
   assert.match(handlers, /showModal\(\)/);
   assert.match(handlers, /closest\("dialog"\)\?\.close\(\)/);

@@ -767,3 +767,74 @@ body.reader-theme-night .zt-settings-dialog .reader-preview-page{
   border-color: var(--style-01-focus) !important;
   color: var(--style-01-text) !important;
 }
+
+/* Admin panel + plain-language estimate + readable mission text
+   (2026-12-19). Reader contrast themes must never turn explanatory text
+   inside dark style01 panels black/brown again. */
+body main.parchment-panel .interactive-day-panel.style-01,
+body main.parchment-panel dialog.interactive-day-panel.style-01,
+body dialog.interactive-day-panel.style-01{
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)!important;
+  color:#fff6df!important;border-color:#c8963e!important;
+}
+body main.parchment-panel .interactive-day-panel.style-01 :is(p,li,small,span,strong,b,label,div),
+body dialog.interactive-day-panel.style-01 :is(p,li,small,span,strong,b,label,div){
+  color:#fff6df!important;text-shadow:0 1px 2px rgba(0,0,0,.65);
+}
+body main.parchment-panel .interactive-day-panel.style-01 :is(h3,h4,h5),
+body dialog.interactive-day-panel.style-01 :is(h3,h4,h5){color:#ffd966!important}
+body main.parchment-panel .interactive-day-panel.style-01 button,
+body dialog.interactive-day-panel.style-01 button{
+  color:#fff6df!important;background:linear-gradient(180deg,#5a3d1e,#332211)!important;
+  border-color:#c8963e!important;opacity:1!important;
+}
+body main.parchment-panel .interactive-day-panel.style-01 button:disabled,
+body dialog.interactive-day-panel.style-01 button:disabled{
+  color:#e6cfa3!important;background:linear-gradient(180deg,#3b2818,#21160d)!important;opacity:1!important;
+}
+body main.parchment-panel .interactive-day-panel.style-01 button[aria-pressed="true"],
+body dialog.interactive-day-panel.style-01 button[aria-pressed="true"]{
+  color:#fff6df!important;background:linear-gradient(180deg,#80602c,#4b311b)!important;border-color:#f0d17b!important;
+}
+.admin-panel{padding:16px;border:1.5px solid #c9a24d;border-radius:14px;background:linear-gradient(180deg,#3a2817,#24180e);color:#fff6df!important}
+.admin-panel-head{text-align:center;margin-bottom:12px}
+.admin-panel-head span{color:#f0d17b!important;font:800 11px/1.3 Cinzel,serif;letter-spacing:.14em}
+.admin-panel-head h3{margin:4px 0;color:#ffd966!important;font:800 22px/1.2 Cinzel,serif;letter-spacing:.06em}
+.admin-panel-head p,.admin-panel-status{color:#fff6df!important;line-height:1.55}
+.admin-panel-status{padding:9px 11px;border:1px solid rgba(224,189,105,.55);border-radius:10px;background:rgba(0,0,0,.24)}
+.link-autopilot-history{margin-top:12px;padding:10px 12px;border:1px solid rgba(224,189,105,.5);border-radius:10px;background:rgba(0,0,0,.22)}
+.link-autopilot-history h5{margin:0 0 7px;color:#ffd966!important;font:800 12px/1.3 Cinzel,serif;letter-spacing:.05em}
+.link-autopilot-history p{margin:5px 0;color:#fff6df!important;line-height:1.45}
+#ztSettingsStepFormulaDialog .step-formula-card{padding:18px}
+#ztSettingsStepFormulaDialog .step-formula-kicker{display:block;color:#f0d17b!important;font:800 11px/1.3 Cinzel,serif;letter-spacing:.16em;margin-bottom:5px}
+#ztSettingsStepFormulaDialog .step-formula-head h3{font-size:23px}
+#ztSettingsStepFormulaDialog .step-formula-intro{margin:0 0 12px;padding:12px 13px;border-left:4px solid #d5ad59;border-radius:10px;background:rgba(0,0,0,.24);color:#fff6df!important;font:16px/1.55 'EB Garamond',Georgia,serif}
+#ztSettingsStepFormulaDialog .step-formula-current{padding:13px 14px;margin-bottom:11px;box-shadow:inset 0 1px 0 rgba(255,238,188,.16)}
+#ztSettingsStepFormulaDialog .step-formula-grid{gap:10px}
+#ztSettingsStepFormulaDialog .step-formula-scenario{grid-template-columns:104px minmax(0,1fr);padding:13px 12px;border-left:5px solid #c9a24d!important;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+#ztSettingsStepFormulaDialog .step-formula-scenario.is-normal{border-left-color:#ffe066!important;background:linear-gradient(180deg,#5a3d1e,#332211)!important}
+#ztSettingsStepFormulaDialog .step-formula-scenario.is-full{border-left-color:#f0d17b!important}
+#ztSettingsStepFormulaDialog .step-formula-grid span{font-size:12px;color:#ffd966!important}
+#ztSettingsStepFormulaDialog .step-formula-grid strong{font-size:18px;color:#fff6df!important}
+#ztSettingsStepFormulaDialog .step-formula-grid small{font-size:14px;line-height:1.45;color:#fff0c8!important}
+#ztSettingsStepFormulaDialog .step-formula-explain{margin-top:13px;padding:13px 14px;border:1px solid rgba(224,189,105,.55);border-radius:12px;background:rgba(0,0,0,.24)}
+#ztSettingsStepFormulaDialog .step-formula-explain h4{margin:0 0 9px;color:#ffd966!important;font:800 16px/1.3 Cinzel,serif}
+#ztSettingsStepFormulaDialog .step-formula-explain p{margin:8px 0;color:#fff6df!important;font:15px/1.55 'EB Garamond',Georgia,serif}
+#ztSettingsStepFormulaDialog .step-formula-explain strong{color:#ffd966!important}
+#ztSettingsStepFormulaDialog .step-formula-note{color:#fff0c8!important;font-size:14px;line-height:1.55}
+@media(max-width:420px){
+  #ztSettingsStepFormulaDialog .step-formula-card{padding:13px}
+  #ztSettingsStepFormulaDialog .step-formula-scenario{grid-template-columns:92px minmax(0,1fr);padding:11px 9px}
+  #ztSettingsStepFormulaDialog .step-formula-grid strong{font-size:15px}
+  #ztSettingsStepFormulaDialog .step-formula-grid small{font-size:13px}
+}
+/* Specificity guard: reader-theme :is(...) contains classes, so mission
+   panels need the tab id to keep cream text in every reader theme. */
+html body main.parchment-panel #tab-missions .interactive-day-panel.style-01 :is(p,li,small,span,strong,b,label,div),
+html body dialog.interactive-day-panel.style-01 :is(p,li,small,span,strong,b,label,div){color:#fff6df!important}
+html body main.parchment-panel #tab-missions .interactive-day-panel.style-01 :is(h3,h4,h5),
+html body dialog.interactive-day-panel.style-01 :is(h3,h4,h5){color:#ffd966!important}
+html body main.parchment-panel #tab-missions .interactive-day-panel.style-01 button,
+html body dialog.interactive-day-panel.style-01 button{color:#fff6df!important;opacity:1!important}
+html body main.parchment-panel #tab-missions .interactive-day-panel.style-01 button:disabled,
+html body dialog.interactive-day-panel.style-01 button:disabled{color:#e6cfa3!important;opacity:1!important}

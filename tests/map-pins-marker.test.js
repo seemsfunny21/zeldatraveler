@@ -6,11 +6,11 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
 test('Link marker is large, ringed and above fog/anchors on mobile and desktop', () => {
   const css = read('css/core/style.css');
-  assert.match(css, /#mapViewport \.link-marker:not\(\[hidden\]\)\{z-index:30!important/);
-  assert.match(css, /\.link-marker-sprite\{width:44px!important;height:44px!important/);
+  assert.match(css, /#mapViewport \.link-marker:not\(\[hidden\]\)\{[^}]*z-index:60!important/);
+  assert.match(css, /\.link-marker-sprite\{[^}]*width:60px!important;height:60px!important/);
   const desktop = read('desktop/style.css');
-  assert.match(desktop, /\.map-marker\{[^}]*z-index:10\}/);
-  assert.match(desktop, /\.map-marker img\{width:48px;height:48px/);
+  assert.match(desktop, /\.map-marker\{z-index:60!important/);
+  assert.match(desktop, /\.map-marker img\{width:64px;height:64px/);
 });
 
 test('map pins are per-player state, toggleable, fog-respecting, shown desktop+mobile', () => {
@@ -30,5 +30,5 @@ test('map pins are per-player state, toggleable, fog-respecting, shown desktop+m
 });
 
 test('map pins cache version bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261219-pins-enemies'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261219-admin-estimate-marker'/);
 });

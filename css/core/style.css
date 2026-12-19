@@ -7156,3 +7156,40 @@ button{touch-action:manipulation}
 #mapViewport .link-marker .link-marker-sprite{width:44px!important;height:44px!important;background:rgba(20,12,4,.72);border:2px solid #f0d17b;border-radius:50%;box-shadow:0 0 0 3px rgba(240,209,123,.35),0 4px 10px rgba(0,0,0,.7)}
 #mapViewport .link-marker .marker-arrow{border-left-width:9px;border-right-width:9px;border-top:14px solid #ffe066}
 .world-map-pin{font-size:15px;line-height:1;filter:drop-shadow(0 2px 3px #000)}
+
+/* Link marker top layer (2026-12-19 follow-up): fog, anchors, traveler
+   markers and the fairy are appended after the static marker, and the
+   transparent GIF has large empty margins. Keep a big bright medallion
+   above every map layer so the current/visited position is unmistakable. */
+#mapViewport .world-map-fog{z-index:7!important}
+#mapViewport .world-map-anchors{z-index:8!important}
+#mapViewport #travelerMarkers{position:absolute;inset:0;z-index:9;pointer-events:none}
+#mapViewport #travelerMarkers .traveler-map-marker{pointer-events:auto;z-index:9}
+#mapViewport .interactive-fairy{z-index:10!important}
+#mapViewport .link-marker:not([hidden]){
+  position:absolute!important;z-index:60!important;pointer-events:none;
+  display:flex!important;flex-direction:column;align-items:flex-start;
+  opacity:1!important;visibility:visible!important;
+  transform:translate(-30px,-50%)!important;
+  filter:drop-shadow(0 0 10px rgba(255,224,102,.95)) drop-shadow(0 4px 8px rgba(0,0,0,.8));
+}
+#mapViewport .link-marker.link-marker-flip:not([hidden]){
+  align-items:flex-end;transform:translate(calc(-100% + 30px),-50%)!important;
+}
+#mapViewport .link-marker .marker-arrow{
+  margin:0 0 3px 20px;border-left-width:11px;border-right-width:11px;
+  border-top:17px solid #ffe066;filter:drop-shadow(0 0 7px #ffe066) drop-shadow(0 2px 3px #000);
+}
+#mapViewport .link-marker.link-marker-flip .marker-arrow{margin:0 20px 3px 0}
+#mapViewport .link-marker-row{position:relative;z-index:61}
+#mapViewport .link-marker .link-marker-sprite{
+  width:60px!important;height:60px!important;box-sizing:border-box;
+  object-fit:cover!important;object-position:50% 72%!important;
+  background:radial-gradient(circle at 50% 38%,rgba(255,240,184,.34),rgba(20,12,4,.9) 68%)!important;
+  border:3px solid #ffe066!important;border-radius:50%!important;
+  box-shadow:0 0 0 4px rgba(255,224,102,.55),0 0 24px 8px rgba(255,224,102,.85),0 6px 14px rgba(0,0,0,.85)!important;
+}
+#mapViewport .link-marker-name{
+  padding:4px 10px;border:2px solid #ffe066;background:rgba(20,12,4,.94);
+  color:#fff6df;font-size:13px;box-shadow:0 0 16px rgba(255,224,102,.75),0 3px 8px rgba(0,0,0,.8);
+}

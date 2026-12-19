@@ -23,7 +23,7 @@ test('interactive day boxes are readable Style01 in every state', () => {
 });
 
 test('contrast boxes cache version is live-bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261219-pins-enemies'/);
-  assert.match(read('index.html'), /interactive-day\.css\?v=20261219-pins-enemies/);
-  assert.match(read('index.html'), /style-01-system\.css\?v=20261219-pins-enemies/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261219-admin-estimate-marker'/);
+  assert.match(read('index.html'), /interactive-day\.css\?v=20261219-admin-estimate-marker/);
+  assert.match(read('index.html'), /style-01-system\.css\?v=20261219-admin-estimate-marker/);
 });

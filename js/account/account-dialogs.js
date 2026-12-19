@@ -45,6 +45,7 @@
     battles: "ztSettingsBattleHistoryDialog",
     travelers: "ztSettingsTravelersDialog",
     estimate: "ztSettingsStepFormulaDialog",
+    admin: "ztSettingsAdminDialog",
   };
   document.addEventListener("click", (event) => {
     const target = event.target;

@@ -633,8 +633,24 @@
           const type=entry.type===undefined||entry.type==="travel"?"travel":entry.type==="boss"?"boss":"";
           const action=["fight","retreat"].includes(entry.action)?entry.action:"";
           if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==date||!enemyId||!result||!type||!action)return null;
-          const finiteInt=(value,min,max)=>Number.isFinite(Number(value))?Math.max(min,Math.min(max,Math.floor(Number(value)))):null;
+          // Missing detail must stay unknown. Number(null) and Number("")
+          // are both 0, which used to turn old entries into fake
+          // "#1 · 0% · damage 0 · hearts 0 -> 0/0" rows on every restore.
+          const finiteInt=(value,min,max)=>{
+            if(value===null||value===undefined||typeof value==="boolean")return null;
+            if(typeof value==="string"&&!value.trim())return null;
+            const number=Number(value);
+            if(!Number.isFinite(number))return null;
+            const integer=Math.floor(number);
+            return integer<min||integer>max?null:integer;
+          };
           const recordedAt=typeof entry.recordedAt==="string"&&Number.isFinite(Date.parse(entry.recordedAt))?new Date(entry.recordedAt).toISOString():"";
+          const chance=finiteInt(entry.chance,1,100);
+          const damage=finiteInt(entry.damage,0,20);
+          const heartsBefore=finiteInt(entry.heartsBefore,1,20);
+          const heartsAfter=finiteInt(entry.heartsAfter,0,20);
+          const maxHearts=finiteInt(entry.maxHearts,1,20);
+          const impossibleZeroBundle=chance===null&&damage===0&&heartsBefore===null&&heartsAfter===0&&maxHearts===null;
           return {
             battleId:typeof entry.battleId==="string"?entry.battleId.slice(0,120):"",
             sequence:finiteInt(entry.sequence,1,1000000),
@@ -645,18 +661,24 @@
             name:String(entry.name||"Άγνωστος εχθρός").slice(0,120),
             action,
             result,
-            chance:finiteInt(entry.chance,0,100),
-            damage:finiteInt(entry.damage,0,20),
-            heartsBefore:finiteInt(entry.heartsBefore,0,20),
-            heartsAfter:finiteInt(entry.heartsAfter,0,20),
-            maxHearts:finiteInt(entry.maxHearts,0,20),
+            chance,
+            damage:impossibleZeroBundle?null:damage,
+            heartsBefore,
+            heartsAfter:impossibleZeroBundle?null:heartsAfter,
+            maxHearts,
             wentHome:typeof entry.wentHome==="boolean"?entry.wentHome:null,
             origin:String(entry.origin||"").slice(0,120),
             destination:String(entry.destination||"").slice(0,120),
             usedItems:Array.isArray(entry.usedItems)?entry.usedItems.slice(0,20).map(item=>String(item).slice(0,60)) : [],
             resultText:String(entry.resultText||"").slice(0,500)
           };
-        }).filter(Boolean).filter((entry,index,entries)=>!entry.battleId||entries.findIndex(other=>other&&other.battleId===entry.battleId)===index) : [],
+        }).filter(Boolean).filter((entry,index,entries)=>!entry.battleId||entries.findIndex(other=>other&&other.battleId===entry.battleId)===index)
+          .map((entry,index,entries)=>{
+            if(typeof entry!=="object"||entry.sequence===null||entry.sequence===undefined)return entry;
+            // The old null-to-zero bug stamped many old battles as #1.
+            // Keep the first real sequence and mark later duplicates unknown.
+            return entries.findIndex(other=>other&&typeof other==="object"&&other.sequence===entry.sequence)===index?entry:{...entry,sequence:null};
+          }) : [],
         recovery: travel.recovery && typeof travel.recovery === "object" && !Array.isArray(travel.recovery) && allowedTravelLocations.includes(travel.recovery.destination) ? {destination:travel.recovery.destination,required:100,progress:Math.max(0,Math.min(100,Math.floor(Number.isFinite(Number(travel.recovery.progress))?Number(travel.recovery.progress):0)))} : null,
         npcSideQuest: travel.npcSideQuest && typeof travel.npcSideQuest === "object" && !Array.isArray(travel.npcSideQuest) && ["offered","accepted","completed"].includes(travel.npcSideQuest.status) ? {status:travel.npcSideQuest.status,destination:"Kakariko Village",reward:20,required:2000} : null,
         heartRecoveryByDate: travel.heartRecoveryByDate && typeof travel.heartRecoveryByDate === "object" && !Array.isArray(travel.heartRecoveryByDate) ? Object.fromEntries(Object.entries(travel.heartRecoveryByDate).filter(([date,value])=>isValidTravelDate(date)&&Number.isFinite(Number(value))&&Number(value)>=0).slice(-30).map(([date,value])=>[date,Math.min(200,Math.floor(Number(value)))])) : {}

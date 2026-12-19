@@ -740,16 +740,16 @@
     });
     const fmt=value=>Math.round(Number(value)||0).toLocaleString("el-GR");
     const set=(id,text)=>{const el=document.getElementById(id);if(el)el.textContent=text;};
-    set("stepFormulaMeta",(getZeldaDisplayName?getZeldaDisplayName():"Παίκτης")+" · Ενότητα "+(current?.section_number||"—")+" · Στόχος ημέρας "+fmt(currentGoal)+" · Μέσος 7 ημερών "+fmt(average7));
+    set("stepFormulaMeta",(getZeldaDisplayName?getZeldaDisplayName():"Παίκτης")+" · είσαι στην ενότητα "+(current?.section_number||"—")+". Σήμερα ο στόχος σου είναι "+fmt(currentGoal)+" βήματα και τις τελευταίες ημέρες περπατάς περίπου "+fmt(average7)+" βήματα την ημέρα.");
     set("stepFormulaAlready",fmt(result.already));
-    set("stepFormulaSections",remainingScenes.length?("Απομένουν "+remainingScenes.length+" ενότητες μαζί με την τρέχουσα · Θάνατοι: "+deaths):"Η ιστορία ολοκληρώθηκε · Θάνατοι: "+deaths);
+    set("stepFormulaSections",remainingScenes.length?("Μπροστά σου έχεις ακόμη "+remainingScenes.length+" ενότητες μαζί με αυτή που διαβάζεις τώρα. Μέχρι σήμερα έχεις επιστρέψει σπίτι από μάχη "+deaths+(deaths===1?" φορά.":" φορές.")):"Η ιστορία ολοκληρώθηκε. Συγχαρητήρια για όλο το ταξίδι!");
     set("stepFormulaMinimum","≈ "+fmt(result.minimum.total)+" σύνολο");
-    set("stepFormulaMinimumNote","≈ "+fmt(result.minimum.remaining)+" ακόμη · μόνο στόχος ημέρας + "+costs.mandatoryCount+" υποχρεωτικές αποστολές");
+    set("stepFormulaMinimumNote","Θα χρειαστείς περίπου "+fmt(result.minimum.remaining)+" ακόμη βήματα, σε περίπου "+result.minimum.days+" ημέρες, αν κάνεις μόνο όσα χρειάζονται για να προχωρήσει η ιστορία.");
     set("stepFormulaNormal","≈ "+fmt(result.normal.total)+" σύνολο");
-    set("stepFormulaNormalNote","≈ "+fmt(result.normal.remaining)+" ακόμη · με "+fmt(average7)+" βήματα/ημέρα");
+    set("stepFormulaNormalNote","Θα χρειαστείς περίπου "+fmt(result.normal.remaining)+" ακόμη βήματα, σε περίπου "+result.normal.days+" ημέρες, αν συνεχίσεις με τον ρυθμό που έχεις τώρα.");
     set("stepFormulaFull","≈ "+fmt(result.full.total)+" σύνολο");
-    set("stepFormulaFullNote","≈ "+fmt(result.full.remaining)+" ακόμη · όλα bonus + "+costs.optionalCount+" προαιρετικές αποστολές");
-    set("stepFormulaNote","Απομένουν = στόχοι επόμενων ενοτήτων + αποστολές + bonus που δεν καλύπτονται από side quests + 100 ανά θάνατο αν δεν καλύπτεται από έξτρα. Τα ίδια έξτρα βήματα δεν μετριούνται δύο φορές."+(recoveryUncovered?" Τρέχουσα επιστροφή: λείπουν "+fmt(recoveryUncovered)+" βήματα.":""));
+    set("stepFormulaFullNote","Θα χρειαστείς περίπου "+fmt(result.full.remaining)+" ακόμη βήματα, σε περίπου "+result.full.days+" ημέρες, αν θέλεις να κάνεις όλες τις προαιρετικές αποστολές και να πάρεις όλα τα καθημερινά bonus.");
+    set("stepFormulaNote","Δεν υπάρχει σωστός ή λάθος τρόπος. Μπορείς να πας γρήγορα στην ιστορία ή να απολαύσεις κάθε παράκαμψη. Η εκτίμηση απλώς σου δείχνει πόσο μεγάλο μπορεί να γίνει το ταξίδι."+(recoveryUncovered?" Για την τωρινή επιστροφή σου λείπουν ακόμη "+fmt(recoveryUncovered)+" βήματα.":""));
   }
   window.renderStepFormula=renderStepFormula;
 

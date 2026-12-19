@@ -123,7 +123,7 @@ test("server cron is link-only, idempotent, and visibly logged", () => {
   assert.doesNotMatch(migration, /service_role_key|sb_publishable_|ZELDA_CRON_SECRET\s*=/i);
   assert.match(config, /verify_jwt = false/);
   assert.match(html, /id="linkAutopilotLog"/);
-  assert.match(travelers, /renderAutopilot\(data\.linkAutopilot/);
+  assert.doesNotMatch(travelers, /renderAutopilot\(data\.linkAutopilot/); assert.match(travelers, /zeldaAdminLinkLog/); assert.match(edge, /zeldaAdminLinkLog/); assert.match(edge, /normalizedName.*seemsfunny/);
   assert.match(css, /\.link-autopilot-log\{/);
 });
 
