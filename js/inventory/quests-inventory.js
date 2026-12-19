@@ -1067,34 +1067,6 @@
     }
   }
 
-  function initializeWelcomeMessage(){
-    const overlay=document.getElementById("welcomeOverlay");
-    const dontShowAgain=document.getElementById("welcomeDontShowAgain");
-    const continueButton=document.getElementById("welcomeContinueBtn");
-    if(!overlay||!dontShowAgain){
-      console.error("Guest welcome overlay is missing required elements.");
-      return;
-    }
-    if(getZeldaPlayerToken()||isZeldaLoggedIn()||localStorage.getItem("zeldaTravelerWelcomeDismissed")){
-      overlay.hidden=true;
-      return;
-    }
-    const dismiss=remember=>{
-      if(remember||dontShowAgain.checked)localStorage.setItem("zeldaTravelerWelcomeDismissed","1");
-      overlay.hidden=true;
-    };
-    overlay.hidden=false;
-    continueButton?.addEventListener("click",()=>dismiss(false),{once:true});
-    dontShowAgain.addEventListener("change",()=>{
-      if(dontShowAgain.checked)dismiss(true);
-    },{once:true});
-    overlay.addEventListener("click",event=>{
-      if(event.target===overlay)dismiss(false);
-    },{once:true});
-    document.addEventListener("keydown",event=>{
-      if(event.key==="Escape"&&!overlay.hidden)dismiss(false);
-    },{once:true});
-  }
   (async()=>{
     let dataTimedOut=false;
     try{
@@ -1104,7 +1076,6 @@
         Promise.all([loadQuestIndex(),loadBattleAndScenes()]),
         new Promise(resolve=>window.setTimeout(()=>{dataTimedOut=true;resolve();},12000))
       ]);
-      initializeWelcomeMessage();
       window.__ztWelcomeReady = true;
       document.dispatchEvent(new Event("ztWelcomeReady"));
       Promise.resolve().then(()=>initializeZeldaPlayer()).catch(error=>{

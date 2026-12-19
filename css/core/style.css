@@ -1362,35 +1362,6 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 .inventory-item-card.unlocked .inventory-item-state{color:#356239}
 @media(max-width:380px){.inventory-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* First-visit player name prompt. */
-.welcome-overlay{
-  position:fixed;inset:0;z-index:2000;
-  display:grid;place-items:center;
-  padding:18px;
-  background:rgba(2,8,14,.82);
-  backdrop-filter:blur(3px);
-}
-.welcome-overlay[hidden]{display:none!important}
-.welcome-card{
-  width:min(100%,390px);
-  padding:0;
-  overflow:hidden;
-  border:1px solid rgba(224,183,91,.65);
-  border-radius:12px;
-  background:#050505;
-  color:#fff1c8;
-  text-align:center;
-  box-shadow:0 18px 55px rgba(0,0,0,.72),0 0 22px rgba(215,156,53,.12);
-}
-.welcome-note{margin:12px 0;color:#5e4723;font:13px/1.45 'EB Garamond',serif}
-.welcome-dismiss{display:flex;align-items:center;justify-content:center;gap:7px;margin:9px 0 13px;color:#5b431e;font:12px 'EB Garamond',serif}
-.welcome-dismiss input{accent-color:#426b43}
-.welcome-start-btn{
-  width:100%;min-height:44px;border:1px solid #e6c36e;border-radius:9px;
-  background:linear-gradient(180deg,#315f48,#173b2b);color:#fff3d1;
-  font:800 10px 'Cinzel',serif;cursor:pointer
-}
-@media(prefers-reduced-motion:reduce){.welcome-overlay{backdrop-filter:none}}
 
 
 .inventory-item-art svg{display:block;width:35px;height:35px}
@@ -1434,28 +1405,6 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 @media(prefers-reduced-motion:reduce){#mapViewport .link-sprite-dot,#mapViewport .link-sprite-dot::after{animation-duration:1.6s!important}}
 
 
-/* First-visit reminder without the obsolete artwork. Keep the existing welcome action. */
-.welcome-card{
-  padding:18px 16px 16px!important;
-  background:#050505!important;
-}
-.welcome-intro-black{
-  margin:0;
-  padding:0;
-  background:transparent;
-  color:#fff1c8;
-  border:0;
-}
-.welcome-intro-black .welcome-note{
-  margin:0 0 12px;
-  color:#fff1c8;
-  font:600 14px/1.5 'EB Garamond',Georgia,serif;
-}
-.welcome-intro-black .welcome-dismiss{
-  margin:8px 0 14px;
-  color:#f0dba9;
-  font:12px/1.35 'EB Garamond',Georgia,serif;
-}
 
 
 /* Compact map footer and navigation; the map itself remains the visual focus. */
