@@ -140,6 +140,10 @@
    // travel to a newly unlocked region stays possible.
    return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Διαθέσιμη περιοχή για μετακίνηση")+'" title="'+(seen?escapeText(node.label):"Διαθέσιμη περιοχή")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label">'+escapeText(seen?node.label:"ΔΙΑΘΕΣΙΜΗ · ΠΑΤΑ")+'</span>'+(seen&&pins.has(destinationName(node))?'<span class="world-map-pin" aria-label="Πινέζα">📌</span>':'')+'</button>';
   }).join("");
+  // Fog/anchors are appended after the static marker. Re-append Link last
+  // so DOM order and z-index both keep him above every map layer.
+  const marker=document.getElementById("linkMarker");
+  if(marker&&marker.parentElement===root)root.appendChild(marker);
  }
  window.ZeldaWorldMapNodes={
   status:"LOADING",

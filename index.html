@@ -15,17 +15,17 @@
 <meta property="og:description" content="Μια ελληνική περιπέτεια βημάτων και ιστορίας: περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
 <meta property="og:image" content="./images/start.jpg" />
 
-<link rel="preload" href="./assets/logo-intro-video.txt?v=20261219-pins-enemies" as="fetch" crossorigin />
-<link rel="stylesheet" href="./css/core/style.css?v=20261219-pins-enemies" />
+<link rel="preload" href="./assets/logo-intro-video.txt?v=20261219-admin-estimate-marker" as="fetch" crossorigin />
+<link rel="stylesheet" href="./css/core/style.css?v=20261219-admin-estimate-marker" />
 
-  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261219-pins-enemies">
-  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261219-pins-enemies">
-  <link rel="stylesheet" href="./css/components/interactive-day.css?v=20261219-pins-enemies">
-  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261219-pins-enemies">
-  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261219-pins-enemies">
-  <link rel="stylesheet" href="./css/theme/settings-popups.css?v=20261219-pins-enemies" />
-  <link rel="stylesheet" href="./css/theme/reference-polish.css?v=20261219-pins-enemies" />
-  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261219-pins-enemies">
+  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261219-admin-estimate-marker">
+  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261219-admin-estimate-marker">
+  <link rel="stylesheet" href="./css/components/interactive-day.css?v=20261219-admin-estimate-marker">
+  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261219-admin-estimate-marker">
+  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261219-admin-estimate-marker">
+  <link rel="stylesheet" href="./css/theme/settings-popups.css?v=20261219-admin-estimate-marker" />
+  <link rel="stylesheet" href="./css/theme/reference-polish.css?v=20261219-admin-estimate-marker" />
+  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261219-admin-estimate-marker">
 </head>
 <body class="zt-loading">
 <div id="ztBootScreen" class="zt-boot-screen" role="status" aria-label="Zelda Traveler">
@@ -118,7 +118,7 @@
 
       <div class="link-marker" id="linkMarker" aria-label="Η θέση του Link στον χάρτη">
         <div class="marker-arrow"></div>
-        <span class="link-marker-row"><img class="world-map-link-marker link-marker-sprite" src="./gifs/linkrunningtransparent.gif" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="link-marker-name" id="linkMarkerName">Link</span></span>
+        <span class="link-marker-row"><img class="world-map-link-marker link-marker-sprite" src="./gifs/linkrunningtransparent.gif" alt="" aria-hidden="true" loading="eager" fetchpriority="high" decoding="async"><span class="link-marker-name" id="linkMarkerName">Link</span></span>
       </div>
     </div>
   </section>
@@ -306,26 +306,39 @@
         <button type="button" class="zt-settings-tile" data-settings-open="estimate" aria-haspopup="dialog" aria-controls="ztSettingsStepFormulaDialog">
           <span class="zt-settings-tile-icon" aria-hidden="true">👣</span><span class="zt-settings-tile-copy"><strong>Εκτίμηση βημάτων</strong><small>Ελάχιστα · Νορμάλ · Μέγιστα</small></span><span class="zt-settings-arrow">›</span>
         </button>
+        <button type="button" class="zt-settings-tile zt-settings-admin-tile" id="ztSettingsAdminTile" data-settings-open="admin" aria-haspopup="dialog" aria-controls="ztSettingsAdminDialog" hidden>
+          <span class="zt-settings-tile-icon" aria-hidden="true">🛠</span><span class="zt-settings-tile-copy"><strong>Admin</strong><small>Log Link και έλεγχοι διαχείρισης</small></span><span class="zt-settings-arrow">›</span>
+        </button>
       </section>
 
       <dialog class="zt-settings-dialog style-01" id="ztSettingsStepFormulaDialog" aria-labelledby="stepFormulaTitle">
         <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
       <section class="step-formula-card style-01" id="stepFormulaCard" aria-labelledby="stepFormulaTitle">
         <div class="step-formula-head">
+          <span class="step-formula-kicker">Η ΠΕΡΙΠΕΤΕΙΑ ΣΕ ΒΗΜΑΤΑ</span>
           <h3 id="stepFormulaTitle">ΕΚΤΙΜΗΣΗ ΒΗΜΑΤΩΝ</h3>
           <p id="stepFormulaMeta">Υπολογισμός από την τρέχουσα πρόοδο…</p>
         </div>
+        <p class="step-formula-intro">Αυτή είναι μια εκτίμηση για να ξέρεις περίπου πόσο δρόμο έχεις ακόμη μπροστά σου. Δεν είναι υποχρέωση και δεν χρειάζεται να κυνηγάς έναν αριθμό. Όσο περπατάς όπως μέχρι τώρα, η εικόνα θα γίνεται όλο και πιο ακριβής.</p>
         <div class="step-formula-current">
           <span>Έχεις ήδη περπατήσει</span>
           <strong id="stepFormulaAlready">—</strong>
           <small id="stepFormulaSections">—</small>
         </div>
         <div class="step-formula-grid">
-          <article><span>ΕΛΑΧΙΣΤΑ</span><strong id="stepFormulaMinimum">—</strong><small id="stepFormulaMinimumNote">Μόνο στόχος ημέρας + υποχρεωτικές αποστολές</small></article>
-          <article><span>ΝΟΡΜΑΛ</span><strong id="stepFormulaNormal">—</strong><small id="stepFormulaNormalNote">Με τον μέσο όρο των τελευταίων 7 ημερών</small></article>
-          <article><span>ΜΕΓΙΣΤΑ</span><strong id="stepFormulaFull">—</strong><small id="stepFormulaFullNote">Όλα bonus + όλες οι προαιρετικές αποστολές</small></article>
+          <article class="step-formula-scenario is-minimum"><span>🌱 ΕΛΑΧΙΣΤΑ</span><strong id="stepFormulaMinimum">—</strong><small id="stepFormulaMinimumNote">Αν κάνεις μόνο τα απαραίτητα για την ιστορία.</small></article>
+          <article class="step-formula-scenario is-normal"><span>👣 ΝΟΡΜΑΛ</span><strong id="stepFormulaNormal">—</strong><small id="stepFormulaNormalNote">Αν συνεχίσεις περίπου όπως περπατάς τώρα.</small></article>
+          <article class="step-formula-scenario is-full"><span>🏆 ΜΕΓΙΣΤΑ</span><strong id="stepFormulaFull">—</strong><small id="stepFormulaFullNote">Αν θέλεις να τα κάνεις όλα και να πάρεις όλα τα bonus.</small></article>
         </div>
-        <p class="step-formula-note" id="stepFormulaNote">Απομένουν = στόχοι επόμενων ενοτήτων + αποστολές + bonus που δεν καλύπτονται από side quests + 100 ανά θάνατο αν δεν καλύπτεται από έξτρα. Τα ίδια έξτρα βήματα δεν μετριούνται δύο φορές.</p>
+        <div class="step-formula-explain">
+          <h4>Τι σημαίνουν αυτά με απλά λόγια;</h4>
+          <p><strong>Ελάχιστα:</strong> ακολουθείς την κύρια ιστορία και κάνεις μόνο όσα χρειάζονται για να προχωρήσεις. Είναι ο πιο σύντομος δρόμος μέχρι το τέλος.</p>
+          <p><strong>Νορμάλ:</strong> συνεχίζεις με τον ρυθμό που έχεις δείξει τις τελευταίες ημέρες. Για τους περισσότερους παίκτες, αυτή είναι η πιο ρεαλιστική εικόνα.</p>
+          <p><strong>Μέγιστα:</strong> κάνεις και τις προαιρετικές αποστολές και παίρνεις όλα τα καθημερινά bonus. Θα περπατήσεις περισσότερο, αλλά θα δεις και θα κερδίσεις περισσότερα στην πορεία.</p>
+          <p>Τα έξτρα βήματα που κάνεις σε μια ημέρα βοηθούν ταυτόχρονα όπου μπορούν. Δεν σου ζητείται να περπατήσεις το ίδιο πράγμα δύο φορές.</p>
+          <p>Ο ημερήσιος στόχος προσαρμόζεται σιγά-σιγά στον δικό σου ρυθμό. Αν κάποια ημέρα χάσεις σε μάχη, η επιστροφή είναι μικρή και συνήθως καλύπτεται από τα έξτρα βήματα που ήδη έκανες.</p>
+        </div>
+        <p class="step-formula-note" id="stepFormulaNote">Η εκτίμηση αλλάζει όσο προχωράς, επειδή αλλάζουν οι ενότητες που απομένουν και ο ρυθμός σου.</p>
       </section>
       </dialog>
 
@@ -336,8 +349,15 @@
           <h3 id="travelersTitle">ΤΑΞΙΔΙΩΤΕΣ</h3>
         </div>
         <p id="travelersSummary" class="travelers-summary" role="status" aria-live="polite">Φόρτωση ταξιδιωτών...</p>
-        <section id="linkAutopilotLog" class="link-autopilot-log" aria-live="polite" aria-label="Ημερήσια πρόοδος Link"></section>
         <div id="travelersList" class="travelers-list" aria-live="polite"></div>
+      </dialog>
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsAdminDialog" aria-labelledby="adminPanelTitle">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <section class="admin-panel style-01" aria-labelledby="adminPanelTitle">
+          <div class="admin-panel-head"><span>ΜΟΝΟ ΓΙΑ ΔΙΑΧΕΙΡΙΣΗ</span><h3 id="adminPanelTitle">ADMIN PANEL</h3><p>Οι καθημερινές κινήσεις του Link δεν φαίνονται στους Ταξιδιώτες. Το log κρατιέται στον server και εμφανίζεται μόνο εδώ, στον λογαριασμό διαχείρισης.</p></div>
+          <p id="adminPanelStatus" class="admin-panel-status" role="status" aria-live="polite">Άνοιξε το panel για να φορτώσει το log.</p>
+          <section id="linkAutopilotLog" class="link-autopilot-log" aria-live="polite" aria-label="Log αυτόνομης ημερήσιας προόδου Link"></section>
+        </section>
       </dialog>
       <dialog class="zt-settings-dialog style-01 traveler-profile-dialog" id="ztTravelerProfileDialog" aria-labelledby="travelerProfileTitle">
         <button type="button" id="travelerProfileClose" class="zt-settings-dialog-close" aria-label="Κλείσιμο προφίλ">×</button>
@@ -630,23 +650,23 @@
     <p id="heartRecoveryText"></p>
     <button type="button" id="heartRecoveryCloseBtn">ΝΑΙ</button>
   </dialog>
-<script src="./js/account/fresh-start.js?v=20261219-pins-enemies"></script>
-<script src="./js/core/activity-steps.js?v=20261219-pins-enemies"></script>
-<script src="./js/core/story-engine.js?v=20261219-pins-enemies"></script>
-<script src="./js/account/account-sync.js?v=20261219-pins-enemies"></script>
-<script src="./js/core/game-state.js?v=20261219-pins-enemies"></script>
-<script src="./js/inventory/quests-inventory.js?v=20261219-pins-enemies"></script>
-<script src="./js/inventory/equipment-system.js?v=20261219-pins-enemies"></script>
-<script src="./js/features/daily-bonus.js?v=20261219-pins-enemies"></script>
-<script src="./js/world/town-services.js?v=20261219-pins-enemies"></script>
-<script src="./js/world/world-travel.js?v=20261219-pins-enemies"></script>
-<script src="./js/features/game-modes.js?v=20261219-pins-enemies"></script>
-<script src="./js/world/map-geometry.js?v=20261219-pins-enemies"></script>
-<script src="./js/world/world-map-nodes.js?v=20261219-pins-enemies"></script>
+<script src="./js/account/fresh-start.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/core/activity-steps.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/core/story-engine.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/account/account-sync.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/core/game-state.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/inventory/quests-inventory.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/inventory/equipment-system.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/features/daily-bonus.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/world/town-services.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/world/world-travel.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/features/game-modes.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/world/map-geometry.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/world/world-map-nodes.js?v=20261219-admin-estimate-marker"></script>
 
-<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261219-pins-enemies"></script>
-<script src="./js/account/account-dialogs.js?v=20261219-pins-enemies"></script>
-<script src="./js/account/travelers.js?v=20261219-pins-enemies"></script>
+<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/account/account-dialogs.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/account/travelers.js?v=20261219-admin-estimate-marker"></script>
 
 <div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
   <section class="item-detail-panel">
@@ -658,9 +678,9 @@
     </div>
   </section>
 </div>
-<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261219-pins-enemies"></script>
-<script src="./js/features/sidequest-reminders.js?v=20261219-pins-enemies"></script>
-<script src="./js/interface/style-preview.js?v=20261219-pins-enemies"></script>
+<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/features/sidequest-reminders.js?v=20261219-admin-estimate-marker"></script>
+<script src="./js/interface/style-preview.js?v=20261219-admin-estimate-marker"></script>
 
   <div id="bossVideoScreen" class="boss-video-screen" hidden role="status" aria-label="Βίντεο αρχηγού">
     <video id="bossVideo" class="boss-video" muted playsinline preload="auto" aria-label="Μάχη αρχηγού"></video>

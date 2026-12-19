@@ -34,11 +34,11 @@ async function authenticate(req: Request) {
   if (error) throw error;
   if (!session) return null;
   const { data: player, error: playerError } = await db.from("zelda_players")
-    .select("id,display_name,active").eq("id", session.player_id).maybeSingle();
+    .select("id,display_name,normalized_name,active").eq("id", session.player_id).maybeSingle();
   if (playerError) throw playerError;
   if (!player || !player.active) return null;
   await db.from("zelda_player_sessions").update({ last_used_at: new Date().toISOString() }).eq("token_hash", tokenHash);
-  return { id: player.id, name: player.display_name, tokenHash };
+  return { id: player.id, name: player.display_name, normalizedName: player.normalized_name, tokenHash };
 }
 async function createSession(playerId: string) {
   const token = randomHex();
@@ -224,7 +224,7 @@ Deno.serve(async (req: Request) => {
       const { data: run } = await db.from("zelda_link_autopilot_runs")
         .select("run_date,status,attempt_count,error_code,finished_at")
         .order("run_date", { ascending: false }).limit(1).maybeSingle();
-      return reply({ ok: true, version: "20261219-map-pins-marker", link: run || null });
+      return reply({ ok: true, version: "20261219-admin-estimate-marker", link: run || null });
     }
 
     // Game-state access is player-account-only. Old guest and device clients
@@ -404,14 +404,21 @@ Deno.serve(async (req: Request) => {
           updatedAt: saved.updated_at || null
         }];
       });
-      let linkAutopilot = null;
+      // Daily Link movements are management data: they stay in the server
+      // log and are never returned with the public travelers directory.
+      return reply({ ok: true, travelers });
+    }
+
+    if (body.action === "zeldaAdminLinkLog") {
+      if (String(player.normalizedName || "").toLocaleLowerCase("el-GR") !== "seemsfunny")
+        return reply({ error: "Το Admin panel είναι διαθέσιμο μόνο στον λογαριασμό διαχείρισης." }, 403);
       const { data: autopilotRows, error: autopilotError } = await db.from("zelda_link_autopilot_runs")
         .select("run_date,status,attempt_count,started_at,finished_at,result,error_code")
         .eq("job_name", "link_daily").eq("player_id", LINK_PLAYER_ID)
-        .order("run_date", { ascending: false }).limit(1);
-      if (!autopilotError && Array.isArray(autopilotRows) && autopilotRows.length)
-        linkAutopilot = safeAutopilotRun(autopilotRows[0]);
-      return reply({ ok: true, travelers, linkAutopilot });
+        .order("run_date", { ascending: false }).limit(7);
+      if (autopilotError) throw autopilotError;
+      const runs = (autopilotRows || []).map((row: any) => safeAutopilotRun(row));
+      return reply({ ok: true, runs, linkAutopilot: runs[0] || null });
     }
 
 

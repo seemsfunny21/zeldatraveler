@@ -132,8 +132,8 @@ test('cloud restore preserves battle detail and drops duplicate battleIds', () =
   const source = read('js/core/game-state.js');
   assert.match(source, /battleId:typeof travel\.pendingEncounter\.battleId==="string"/);
   assert.match(source, /sequence:finiteInt\(entry\.sequence,1,1000000\)/);
-  assert.match(source, /chance:finiteInt\(entry\.chance,0,100\)/);
-  assert.match(source, /heartsBefore:finiteInt\(entry\.heartsBefore,0,20\)/);
+  assert.match(source, /chance=finiteInt\(entry\.chance,1,100\)/);
+  assert.match(source, /heartsBefore=finiteInt\(entry\.heartsBefore,1,20\)/);
   assert.match(source, /wentHome:typeof entry\.wentHome==="boolean"\?entry\.wentHome:null/);
   assert.match(source, /findIndex\(other=>other&&other\.battleId===entry\.battleId\)===index/);
 });

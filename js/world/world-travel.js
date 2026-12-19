@@ -115,17 +115,31 @@
    return String(entry.date||"");
   };
   const detailLine=entry=>{
+   const known=(value,min,max)=>{
+    if(value===null||value===undefined||typeof value==="boolean")return null;
+    if(typeof value==="string"&&!value.trim())return null;
+    const number=Number(value);if(!Number.isFinite(number))return null;
+    const integer=Math.floor(number);return integer<min||integer>max?null:integer;
+   };
+   const chance=known(entry.chance,1,100),damage=known(entry.damage,0,20);
+   const heartsBefore=known(entry.heartsBefore,1,20),heartsAfter=known(entry.heartsAfter,0,20),maxHearts=known(entry.maxHearts,1,20);
+   const impossibleZeroBundle=chance===null&&damage===0&&heartsBefore===null&&heartsAfter===0&&maxHearts===null;
    const parts=[];
-   if(entry.chance!==null&&entry.chance!==undefined&&Number.isFinite(Number(entry.chance)))parts.push("Πιθανότητα νίκης: <b>"+Math.round(Number(entry.chance))+"%</b>");
-   if(entry.damage!==null&&entry.damage!==undefined&&Number.isFinite(Number(entry.damage)))parts.push("Ζημιά: <b>"+Math.max(0,Math.floor(Number(entry.damage)))+"</b>");
-   if(entry.heartsBefore!==null&&entry.heartsBefore!==undefined&&entry.heartsAfter!==null&&entry.heartsAfter!==undefined&&Number.isFinite(Number(entry.heartsBefore))&&Number.isFinite(Number(entry.heartsAfter))){
-    parts.push("Καρδιές: <b>"+Math.floor(Number(entry.heartsBefore))+" → "+Math.floor(Number(entry.heartsAfter))+(entry.maxHearts!==null&&entry.maxHearts!==undefined&&Number.isFinite(Number(entry.maxHearts))?"/"+Math.floor(Number(entry.maxHearts)):"")+"</b>");
+   if(chance!==null)parts.push("Πιθανότητα νίκης: <b>"+chance+"%</b>");
+   if(damage!==null&&!impossibleZeroBundle)parts.push("Ζημιά: <b>"+damage+"</b>");
+   if(heartsBefore!==null&&heartsAfter!==null&&!impossibleZeroBundle){
+    parts.push("Καρδιές: <b>"+heartsBefore+" → "+heartsAfter+(maxHearts!==null?"/"+maxHearts:"")+"</b>");
    }
    if(typeof entry.wentHome==="boolean")parts.push(entry.wentHome?"<b>Επέστρεψε σπίτι</b>":"Δεν επέστρεψε σπίτι");
-   return parts.length?parts.join(" · "):"Παλαιότερη εγγραφή χωρίς αναλυτικά στοιχεία";
+   if(!parts.length||impossibleZeroBundle||(chance===null&&damage===null&&heartsBefore===null)){
+    const home=typeof entry.wentHome==="boolean"?(entry.wentHome?" · <b>Επέστρεψε σπίτι</b>":" · Δεν επέστρεψε σπίτι"):"";
+    return "Παλαιότερη εγγραφή χωρίς αναλυτικά στοιχεία"+home;
+   }
+   return parts.join(" · ");
   };
   const recent=normalized.slice(0,20).map(entry=>{
-   const sequence=entry.sequence!==null&&entry.sequence!==undefined&&Number.isFinite(Number(entry.sequence))?"#"+Math.floor(Number(entry.sequence))+" · ":"";
+   const sequenceValue=entry.sequence===null||entry.sequence===undefined||entry.sequence===""?null:Math.floor(Number(entry.sequence));
+   const sequence=Number.isFinite(sequenceValue)&&sequenceValue>0&&normalized.filter(other=>Math.floor(Number(other.sequence))===sequenceValue).length===1?"#"+sequenceValue+" · ":"";
    const route=entry.origin||entry.destination?'<small>'+escapeText(entry.origin||"")+(entry.destination&&entry.destination!==entry.origin?" → "+escapeText(entry.destination):"")+'</small>':"";
    return '<article class="battle-history-entry battle-history-recent"><div class="battle-history-entry-head"><strong>'+escapeText(entry.name||entry.enemyId||"Άγνωστος εχθρός")+'</strong><span class="battle-history-result is-'+escapeText(entry.result||"loss")+'">'+resultLabel(entry.result)+'</span></div><p>'+escapeText(sequence+formatWhen(entry))+'</p><div class="battle-history-detail">'+detailLine(entry)+'</div>'+route+'</article>';
   }).join("");

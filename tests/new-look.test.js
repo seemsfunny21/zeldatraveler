@@ -4,17 +4,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('Settings has seven production categories and no legacy demo controls', () => {
+test('Settings has production categories plus Admin and no legacy demo controls', () => {
   const html = read('index.html');
   const start = html.indexOf('id="tab-settings"');
   const end = html.indexOf('</main>', start);
   assert.ok(start > -1 && end > start);
   const settings = html.slice(start, end);
-  for (const category of ['account', 'difficulty', 'save', 'battles', 'travelers', 'reading', 'estimate']) {
+  for (const category of ['account', 'difficulty', 'save', 'battles', 'travelers', 'reading', 'estimate', 'admin']) {
     assert.match(settings, new RegExp('data-settings-open="' + category + '"'));
   }
-  assert.equal((settings.match(/data-settings-open=/g) || []).length, 7);
-  for (const dialog of ['ztSettingsAccountDialog', 'ztSettingsDifficultyDialog', 'ztSettingsSaveDialog', 'ztSettingsBattleHistoryDialog', 'ztSettingsTravelersDialog', 'ztSettingsReadingDialog', 'ztSettingsStepFormulaDialog']) {
+  assert.equal((settings.match(/data-settings-open=/g) || []).length, 8);
+  for (const dialog of ['ztSettingsAccountDialog', 'ztSettingsDifficultyDialog', 'ztSettingsSaveDialog', 'ztSettingsBattleHistoryDialog', 'ztSettingsTravelersDialog', 'ztSettingsReadingDialog', 'ztSettingsStepFormulaDialog', 'ztSettingsAdminDialog']) {
     assert.match(html, new RegExp('id="' + dialog + '"'));
   }
   assert.doesNotMatch(html, /id="adminDemoToggle"|id="newLookToggle"/);

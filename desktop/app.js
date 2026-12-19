@@ -217,6 +217,7 @@ function renderMap() {
   }).join('');
   const currentNode = nodes.find(node => destination(node) === location || node.name === location);
   const marker = $('mapMarker');
+  if (marker && marker.parentElement) marker.parentElement.appendChild(marker);
   if (currentNode) {
     const [x,y] = mapPoint(currentNode.point, dark);
     marker.style.left = x + '%'; marker.style.top = y + '%';

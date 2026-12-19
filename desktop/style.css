@@ -163,3 +163,10 @@ body{overflow-x:hidden}
 .gear-slot{min-width:0}.gear-slot>div{min-width:0}.gear-slot strong{overflow-wrap:anywhere}
 @media(max-width:1500px){.player-card img{width:48px;height:48px}.player-card strong{font-size:18px}}
 @media(max-width:1250px){.view-only{font-size:11px;padding:4px 7px;letter-spacing:0}.player-card strong{font-size:16px}.gear-slot strong{font-size:16px}.gear-slot img{width:42px;height:42px}.items-hero{grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr)}}
+
+/* Link marker above fog/labels with a bright medallion (2026-12-19). */
+.map-fog{z-index:2}.map-labels{z-index:3}
+.map-marker{z-index:60!important;transform:translate(-32px,-50%);filter:drop-shadow(0 0 12px rgba(255,224,102,.95)) drop-shadow(0 4px 8px rgba(0,0,0,.8))}
+.map-marker.marker-name-left{transform:translate(calc(-100% + 32px),-50%)}
+.map-marker img{width:64px;height:64px;box-sizing:border-box;object-fit:cover;object-position:50% 72%;background:radial-gradient(circle at 50% 38%,rgba(255,240,184,.34),rgba(20,12,4,.9) 68%);border:3px solid #ffe066;box-shadow:0 0 0 4px rgba(255,224,102,.55),0 0 26px 9px rgba(255,224,102,.85),0 6px 14px rgba(0,0,0,.85)}
+.map-marker-name{padding:5px 12px;border:2px solid #ffe066;background:rgba(20,12,4,.94);color:#fff6df;font-size:15px;box-shadow:0 0 16px rgba(255,224,102,.75),0 3px 8px rgba(0,0,0,.8)}
