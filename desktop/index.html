@@ -7,7 +7,7 @@
 <title>Zelda Traveler — Υπολογιστής</title>
 <meta name="description" content="Zelda Traveler σε υπολογιστή: προβολή μόνο, χωρίς εισαγωγή βημάτων.">
 <link rel="icon" type="image/svg+xml" href="../images/link-battle.svg">
-<link rel="stylesheet" href="./style.css?v=20261219-map-marker-name">
+<link rel="stylesheet" href="./style.css?v=20261219-phasea-map-pins">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -50,7 +50,7 @@
 
     <div id="view-map" class="view">
       <div class="panel-head"><span>⌖ ΧΑΡΤΗΣ</span><strong id="mapLocation">—</strong></div>
-      <div class="map-wrap" id="mapWrap"><img id="mapImage" src="../assets/maps/zelda_map_hd.svg" alt="Χάρτης της Hyrule"><div class="map-fog" id="mapFog" aria-hidden="true"></div><div class="map-labels" id="mapLabels" aria-hidden="true"></div><img class="map-marker" id="mapMarker" src="../images/link-battle.svg" alt="" aria-hidden="true" hidden></div>
+      <div class="map-wrap" id="mapWrap"><img id="mapImage" src="../assets/maps/zelda_map_hd.svg" alt="Χάρτης της Hyrule"><div class="map-fog" id="mapFog" aria-hidden="true"></div><div class="map-labels" id="mapLabels" aria-hidden="true"></div><div class="map-marker" id="mapMarker" hidden><img src="../gifs/linkrunningtransparent.gif" alt="" aria-hidden="true"><span class="map-marker-name" id="mapMarkerName">Link</span></div></div>
       <div class="info-grid" id="mapInfo"></div>
     </div>
 
@@ -103,6 +103,6 @@
     <p class="login-error" id="loginError" role="alert"></p>
   </form>
 </div>
-<script src="./app.js?v=20261219-map-marker-name"></script>
+<script src="./app.js?v=20261219-phasea-map-pins"></script>
 </body>
 </html>
