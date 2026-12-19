@@ -3,39 +3,35 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('desktop shell is isolated and shares the existing game modules', () => {
-  const html = fs.readFileSync('desktop.html', 'utf8');
-  assert.match(html, /class="zt-loading zt-desktop"/);
-  assert.match(html, /\.\/desktop\/desktop\.css/);
-  assert.match(html, /\.\/desktop\/desktop\.js/);
-  assert.match(html, /js\/core\/game-state\.js/);
-  assert.match(html, /js\/account\/account-sync\.js/);
-  assert.doesNotMatch(html, /desktop\/route\.js/);
+test('desktop folder is a standalone read-only view matching the approved layout', () => {
+  const html = fs.readFileSync('desktop/index.html', 'utf8');
+  const css = fs.readFileSync('desktop/style.css', 'utf8');
+  const js = fs.readFileSync('desktop/app.js', 'utf8');
+  for (const label of ['Χρονικό', 'Χάρτης', 'Αντικείμενα', 'Αποστολές', 'Ρυθμίσεις', 'ΠΡΟΒΟΛΗ ΜΟΝΟ', 'ΠΡΟΣΦΑΤΗ ΔΡΑΣΤΗΡΙΟΤΗΤΑ']) {
+    assert.ok(html.includes(label), 'missing desktop label ' + label);
+  }
+  assert.match(html, /\.\/style\.css/);
+  assert.match(html, /\.\/app\.js/);
+  assert.match(css, /grid-template-columns:292px minmax\(760px,1fr\) 410px/);
+  assert.match(js, /zeldaGetGameState/);
+  assert.match(js, /zeldaPlayerSteps/);
+  assert.doesNotMatch(js, /zeldaSaveGameState|zeldaDeviceSync|registerZeldaPlayer/);
 });
 
-test('mobile entry loads the external early router before app styles', () => {
+test('mobile entry routes wide screens to the desktop view', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const route = fs.readFileSync('desktop/route.js', 'utf8');
+  const legacy = fs.readFileSync('desktop.html', 'utf8');
   assert.match(html, /<script src="\.\/desktop\/route\.js"><\/script>/);
-  assert.match(route, /matchMedia\("\(min-width: 1100px\)"\)/);
-  assert.match(route, /location\.replace\("\.\/desktop\.html"\)/);
-  assert.ok(html.indexOf('desktop/route.js') < html.indexOf('<link rel="stylesheet" href="./css/core/style.css'));
+  assert.match(route, /matchMedia\('\(min-width: 1100px\)'\)/);
+  assert.match(route, /location\.replace\('\.\/desktop\/'\)/);
+  assert.match(legacy, /url=\.\/desktop\//);
 });
 
-test('desktop layout keeps map and inventory visible while left tabs switch', () => {
-  const css = fs.readFileSync('desktop/desktop.css', 'utf8');
-  const js = fs.readFileSync('desktop/desktop.js', 'utf8');
-  assert.match(css, /grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/);
-  assert.match(css, /#tab-map/);
-  assert.match(css, /#tab-items/);
-  assert.match(js, /setView\("map", true\)/);
-  assert.match(js, /setView\("items", true\)/);
-  assert.match(js, /chronicle.*missions.*settings/s);
-});
-
-test('service worker precaches the separate desktop shell and assets', () => {
+test('service worker precaches only the new desktop view assets', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  for (const path of ['./desktop.html', './desktop/desktop.css', './desktop/desktop.js', './desktop/route.js']) {
+  for (const path of ['./desktop.html', './desktop/', './desktop/index.html', './desktop/style.css?v=20261219-desktop-view', './desktop/app.js?v=20261219-desktop-view', './desktop/route.js']) {
     assert.ok(sw.includes("'" + path + "'"), 'missing precache entry ' + path);
   }
+  assert.doesNotMatch(sw, /desktop\/styles\/|desktop\/desktop\.|desktop\/interface\//);
 });

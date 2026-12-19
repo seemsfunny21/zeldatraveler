@@ -1,0 +1,255 @@
+'use strict';
+/* Zelda Traveler desktop: read-only view. This file never saves game state,
+   never submits steps and never advances story, battles or purchases. */
+const API_URL = 'https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/zelda-account';
+const PUBLISHABLE_KEY = 'sb_publishable_yh7HLMlh_EtnTOxLjqE8ZA_h7n6xSpQ';
+const TOKEN_KEY = 'zeldaTravelerPlayerTokenV1';
+const SESSION_KEY = 'zeldaTravelerSessionTokenV1';
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+let player = null;
+let state = null;
+let stepDays = [];
+let scenes = [];
+let chapters = [];
+
+function token() { return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(SESSION_KEY) || ''; }
+async function api(action, payload = {}, useToken = true) {
+  const headers = {'Content-Type':'application/json', apikey:PUBLISHABLE_KEY};
+  if (useToken && token()) headers.Authorization = 'Bearer ' + token();
+  const response = await fetch(API_URL, {method:'POST', headers, cache:'no-store', body:JSON.stringify({action, ...payload})});
+  let data = {};
+  try { data = await response.json(); } catch (_) {}
+  if (!response.ok || data.error) throw new Error(data.error || 'Δεν ήταν δυνατή η επικοινωνία με τον λογαριασμό Zelda.');
+  return data;
+}
+function athensDate() {
+  const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const part = name => parts.find(item => item.type === name)?.value || '00';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+function parseStory(text) {
+  const chapterHeads = [...text.matchAll(/^ΚΕΦΑΛΑΙΟ\s+(\d+):\s*(.+)$/gim)];
+  chapters = chapterHeads.map((match, index) => {
+    const start = match.index;
+    const end = index + 1 < chapterHeads.length ? chapterHeads[index + 1].index : text.length;
+    const body = text.slice(start, end);
+    const sceneHeads = [...body.matchAll(/^Ενότητα\s+(\d+)\.(\d+):\s*(.+)$/gim)];
+    const chapterScenes = sceneHeads.map((sceneMatch, sceneIndex) => {
+      const sceneStart = sceneMatch.index;
+      const sceneEnd = sceneIndex + 1 < sceneHeads.length ? sceneHeads[sceneIndex + 1].index : body.length;
+      const raw = body.slice(sceneStart, sceneEnd);
+      const choiceAt = raw.search(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:/i);
+      const narrative = (choiceAt >= 0 ? raw.slice(0, choiceAt) : raw)
+        .replace(/^Ενότητα[^\n]*\n?/, '').replace(/^[-=]{3,}$/gm, '').trim();
+      const choices = choiceAt >= 0
+        ? [...raw.slice(choiceAt).matchAll(/^\s*(\d+)\.\s*(.+?)\s*$/gm)].map(item => item[2].replace(/\s*\(Side Quest\)\s*/i,'').trim())
+        : [];
+      return {
+        id:`book_ch${String(match[1]).padStart(2,'0')}_sec_${String(sceneIndex + 1).padStart(2,'0')}`,
+        chapter:Number(match[1]), section:`${sceneMatch[1]}.${sceneMatch[2]}`,
+        title:sceneMatch[3].trim(), narrative, choices,
+        image:`../images/scenes/chapter-${String(match[1]).padStart(2,'0')}/section-${String(sceneIndex + 1).padStart(2,'0')}.svg`
+      };
+    });
+    return {number:Number(match[1]), title:match[2].trim(), scenes:chapterScenes};
+  });
+  scenes = chapters.flatMap(chapter => chapter.scenes);
+}
+async function loadStory() {
+  const response = await fetch('../story/a_link_to_the_past.txt', {cache:'no-cache'});
+  if (!response.ok) throw new Error('Δεν φορτώθηκε η ιστορία.');
+  parseStory(await response.text());
+}
+function currentChapter() {
+  const number = Math.max(1, Math.min(14, num(state?.chapter, num(state?.activeQuestIndex) + 1 || 1)));
+  return chapters.find(chapter => chapter.number === number) || chapters[0] || {number, title:'—', scenes:[]};
+}
+function currentScene() {
+  const chapter = currentChapter();
+  const index = Math.max(0, Math.min(chapter.scenes.length - 1, num(state?.storySceneIndex)));
+  return chapter.scenes[index] || null;
+}
+function campaignDay() {
+  const start = state?.campaignStartDate;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '')) return null;
+  const diff = Math.floor((Date.parse(athensDate() + 'T12:00:00Z') - Date.parse(start + 'T12:00:00Z')) / 86400000);
+  return Math.max(1, diff + 1);
+}
+function slug(name) { return String(name || '').toLowerCase().replace(/['’]/g,'').replace(/×/g,'x').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+function itemIcon(name) { return `../images/items/${slug(name)}.svg`; }
+function unlockedItems() { return Array.isArray(state?.unlockedItems) ? state.unlockedItems.filter(item => typeof item === 'string') : []; }
+function renderRail() {
+  const battle = state?.battleState || {};
+  const hearts = Math.max(0, Math.min(20, num(battle.hearts, 3)));
+  const maxHearts = Math.max(3, Math.min(20, num(battle.maxHearts, 3)));
+  $('hearts').innerHTML = Array.from({length:maxHearts}, (_, i) => `<span class="${i < hearts ? '' : 'lost'}">♥</span>`).join('');
+  $('rupees').textContent = state ? num(battle.rupees).toLocaleString('el-GR') : '—';
+  const supplies = [
+    ...(num(battle.bottles) ? [{name:'Bottle', count:num(battle.bottles)}] : []),
+    ...(num(battle.bombs) ? [{name:'Bombs', count:num(battle.bombs)}] : []),
+    ...(num(battle.arrows) ? [{name:'Arrows', count:num(battle.arrows)}] : []),
+    ...(num(battle.fairies) ? [{name:'Fairy', count:num(battle.fairies)}] : []),
+    ...unlockedItems().filter(name => !['Green Tunic'].includes(name)).map(name => ({name, count:1}))
+  ];
+  const seen = new Set();
+  const rail = supplies.filter(item => !seen.has(item.name) && seen.add(item.name)).slice(0, 8);
+  $('railItems').innerHTML = Array.from({length:8}, (_, i) => rail[i]
+    ? `<div class="rail-item" title="${esc(rail[i].name)}"><img src="${itemIcon(rail[i].name)}" alt="" onerror="this.remove()"><b>x${rail[i].count}</b></div>`
+    : '<div class="rail-item empty">◆</div>').join('');
+
+  const today = athensDate();
+  const day = state?.dailyAdventureState?.[today] || {};
+  const todaySteps = num(stepDays.find(row => row.activity_date === today)?.steps);
+  const earned = num(day.earnedSteps, todaySteps);
+  const goal = Math.max(1, num(day.goalSteps, 5000));
+  const dayPercent = state ? Math.max(0, Math.min(100, Math.round(earned / goal * 100))) : null;
+  $('dayPercent').textContent = dayPercent === null ? '—' : dayPercent + '%';
+  $('dayBar').style.width = (dayPercent || 0) + '%';
+  const completed = new Set(Array.isArray(state?.completedMissionSteps) ? state.completedMissionSteps : []);
+  const adventurePercent = state && scenes.length ? Math.round(completed.size / scenes.length * 100) : null;
+  $('adventurePercent').textContent = adventurePercent === null ? '—' : adventurePercent + '%';
+  $('adventureBar').style.width = (adventurePercent || 0) + '%';
+  renderActivity();
+}
+function renderActivity() {
+  const rows = [];
+  const encounters = Array.isArray(state?.worldTravelState?.encounterHistory) ? state.worldTravelState.encounterHistory.slice(-4).reverse() : [];
+  encounters.forEach(item => rows.push({icon:'⚔', text:String(item?.enemyName || item?.name || item?.enemy || 'Μάχη στο μονοπάτι'), when:String(item?.date || '')}));
+  const completedChapters = Array.isArray(state?.completedChapters) ? state.completedChapters : [];
+  completedChapters.slice(-2).reverse().forEach(chapter => rows.push({icon:'▲', text:`Ολοκληρώθηκε το κεφάλαιο ${chapter}`, when:''}));
+  const choices = state?.storyChoiceSelections && typeof state.storyChoiceSelections === 'object' ? Object.keys(state.storyChoiceSelections) : [];
+  if (choices.length) rows.push({icon:'✎', text:`${choices.length} επιλογές ιστορίας καταγεγραμμένες`, when:''});
+  const today = athensDate();
+  const todaySteps = stepDays.find(row => row.activity_date === today);
+  if (todaySteps) rows.unshift({icon:'◆', text:`${num(todaySteps.steps).toLocaleString('el-GR')} βήματα σήμερα από το κινητό`, when:today});
+  $('activityLog').innerHTML = rows.length
+    ? rows.slice(0, 5).map(row => `<div><span>${row.icon}</span><strong>${esc(row.text)}</strong><small>${esc(row.when)}</small></div>`).join('')
+    : '<div><span>◉</span><strong>Δεν υπάρχει ακόμη καταγεγραμμένη δραστηριότητα.</strong><small></small></div>';
+}
+function renderChronicle() {
+  const chapter = currentChapter();
+  const scene = currentScene();
+  $('chapterKicker').textContent = `ΚΕΦΑΛΑΙΟ ${chapter.number}`;
+  $('chapterTitle').textContent = chapter.title || '—';
+  const day = campaignDay();
+  $('dayKicker').textContent = day ? `ΗΜΕΡΑ ${day}` : 'ΗΜΕΡΑ —';
+  $('dayTitle').textContent = scene ? `ΕΝΟΤ. ${scene.section}` : 'ΠΡΟΒΟΛΗ';
+  const location = state?.currentAdventureLocation || chapter.title || 'HYRULE';
+  $('topLocation').textContent = `HYRULE — ${String(location).toUpperCase()}`;
+  $('sceneLocation').textContent = String(location).toUpperCase();
+  if (!scene) {
+    $('sceneTitle').textContent = state ? 'Η ιστορία δεν είναι διαθέσιμη.' : 'Συνδέσου για να δεις την πρόοδό σου.';
+    $('sceneText').textContent = '';
+    $('sceneChoices').innerHTML = '';
+    return;
+  }
+  $('sceneImage').src = scene.image;
+  $('sceneImage').onerror = event => { event.currentTarget.onerror = null; event.currentTarget.src = '../images/start.jpg'; };
+  $('sceneTitle').textContent = scene.title;
+  $('sceneText').innerHTML = scene.narrative.split(/\n\s*\n/).filter(Boolean).map(paragraph => `<p>${esc(paragraph.trim())}</p>`).join('');
+  const selected = state?.storyChoiceSelections?.[scene.id] ?? state?.storyChoiceSelections?.[scene.section];
+  $('sceneChoices').innerHTML = scene.choices.slice(0, 2).map((choice, index) => `
+    <article class="choice ${String(selected) === String(index + 1) ? 'selected' : ''}">
+      <small>◉ ΠΡΟΒΟΛΗ</small><strong>${esc(choice)}</strong>
+      <span>ΕΠΙΛΟΓΗ ${index === 0 ? 'A' : 'B'}${String(selected) === String(index + 1) ? ' · ΕΠΙΛΕΓΜΕΝΗ' : ''}</span>
+    </article>`).join('') || '<article class="choice"><small>◉ ΠΡΟΒΟΛΗ</small><strong>Δεν υπάρχουν επιλογές σε αυτή την ενότητα.</strong></article>';
+}
+function renderMap() {
+  const dark = num(state?.chapter, 1) >= 7;
+  $('mapImage').src = dark ? '../images/darkmap_hd.svg' : '../assets/maps/zelda_map_hd.svg';
+  const location = state?.currentAdventureLocation || 'Μη διαθέσιμη';
+  $('mapLocation').textContent = location;
+  const visited = Array.isArray(state?.visitedLocations) ? state.visitedLocations : [];
+  $('mapInfo').innerHTML = [
+    ['ΤΡΕΧΟΥΣΑ ΤΟΠΟΘΕΣΙΑ', location],
+    ['ΚΟΣΜΟΣ', dark ? 'Σκοτεινός χάρτης' : 'Φωτεινός χάρτης'],
+    ['ΕΠΙΣΚΕΦΘΕΝΤΑ ΜΕΡΗ', visited.length ? visited.slice(-6).join(' · ') : 'Δεν έχουν καταγραφεί ακόμη']
+  ].map(([label, value]) => `<div class="info-card"><small>${label}</small><strong>${esc(value)}</strong></div>`).join('');
+}
+function renderItems() {
+  const items = unlockedItems();
+  $('itemsCount').textContent = state ? `${items.length} ΑΠΟΚΤΗΘΗΚΑΝ` : '—';
+  $('itemsGrid').innerHTML = items.length ? items.map(name => `
+    <article class="item-card"><img src="${itemIcon(name)}" alt="" onerror="this.remove()"><strong>${esc(name)}</strong><small>ΑΠΟΚΤΗΘΗΚΕ</small></article>`).join('')
+    : '<article class="item-card locked"><strong>Δεν υπάρχουν ακόμη αντικείμενα.</strong></article>';
+}
+function renderMissions() {
+  const completed = new Set(Array.isArray(state?.completedMissionSteps) ? state.completedMissionSteps : []);
+  const current = currentScene();
+  $('missionsCount').textContent = scenes.length ? `${completed.size}/${scenes.length} ΕΝΟΤΗΤΕΣ` : '—';
+  $('missionsList').innerHTML = chapters.map(chapter => {
+    const done = chapter.scenes.filter(scene => completed.has(scene.id)).length;
+    const isCurrent = current && chapter.number === current.chapter;
+    const status = done === chapter.scenes.length && chapter.scenes.length ? 'ΟΛΟΚΛΗΡΩΘΗΚΕ' : isCurrent ? 'ΤΡΕΧΟΝ' : done ? 'ΣΕ ΕΞΕΛΙΞΗ' : 'ΚΛΕΙΔΩΜΕΝΟ';
+    return `<article class="mission"><b>ΚΕΦ. ${chapter.number}</b><div><strong>${esc(chapter.title)}</strong><small>${done}/${chapter.scenes.length} ενότητες${isCurrent && current ? ' · Τώρα: Ενότητα ' + esc(current.section) + ' — ' + esc(current.title) : ''}</small></div><em>${status}</em></article>`;
+  }).join('');
+}
+function renderSettings() {
+  const difficulty = state?.gameModeState?.difficulty || state?.gameModeState?.mode || 'Δεν έχει καταγραφεί';
+  $('settingsCard').innerHTML = `
+    <p><strong>Παίκτης:</strong> ${esc(player?.name || 'Μη συνδεδεμένος')}</p>
+    <p><strong>Δυσκολία:</strong> ${esc(difficulty)}</p>
+    <p>Η έκδοση υπολογιστή είναι μόνο για προβολή. Δεν δέχεται βήματα, δεν αλλάζει επιλογές, μάχες, αγορές ή αποθήκευση. Όλα αυτά γίνονται από το κινητό.</p>
+    <button type="button" id="refreshView">ΑΝΑΝΕΩΣΗ ΠΡΟΒΟΛΗΣ</button>
+    ${player ? '<button type="button" id="logoutView">ΑΠΟΣΥΝΔΕΣΗ</button>' : ''}`;
+  $('refreshView').addEventListener('click', () => loadPlayer().catch(showError));
+  $('logoutView')?.addEventListener('click', async () => {
+    try { await api('logoutZeldaPlayer'); } catch (_) {}
+    localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(SESSION_KEY);
+    player = null; state = null; stepDays = []; renderAll(); $('loginOverlay').hidden = false;
+  });
+}
+function renderAll() {
+  $('playerName').textContent = player?.name || 'Μη συνδεδεμένος';
+  $('playerLevel').textContent = state ? `ΚΕΦΑΛΑΙΟ ${num(state.chapter, 1)}` : '—';
+  renderChronicle(); renderMap(); renderItems(); renderMissions(); renderSettings(); renderRail();
+}
+function showError(error) {
+  $('loginError').textContent = error?.message || 'Κάτι πήγε στραβά.';
+  $('loginOverlay').hidden = false;
+}
+async function loadPlayer() {
+  if (!token()) { renderAll(); $('loginOverlay').hidden = false; return; }
+  const [me, saved, steps] = await Promise.all([
+    api('zeldaPlayerMe'), api('zeldaGetGameState'), api('zeldaPlayerSteps').catch(() => ({days:[]}))
+  ]);
+  player = me.player;
+  state = saved.state || null;
+  stepDays = Array.isArray(steps.days) ? steps.days : [];
+  $('loginOverlay').hidden = true;
+  renderAll();
+}
+document.querySelectorAll('.side-nav button[data-view]').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.side-nav button[data-view]').forEach(item => item.classList.toggle('active', item === button));
+    document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + button.dataset.view));
+  });
+});
+$('loginForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const name = $('loginName').value.trim().normalize('NFC');
+  const credential = $('loginCredential').value;
+  const credentialType = /^\d{4,8}$/.test(credential) ? 'pin' : 'password';
+  $('loginSubmit').disabled = true;
+  $('loginError').textContent = '';
+  try {
+    const data = await api('loginZeldaPlayer', {name, credential, credentialType}, false);
+    localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(SESSION_KEY);
+    ($('loginRemember').checked ? localStorage : sessionStorage)
+      .setItem($('loginRemember').checked ? TOKEN_KEY : SESSION_KEY, data.playerToken);
+    await loadPlayer();
+  } catch (error) {
+    $('loginError').textContent = error.message;
+  } finally {
+    $('loginSubmit').disabled = false;
+  }
+});
+(async () => {
+  try { await loadStory(); } catch (error) { console.warn(error); }
+  try { await loadPlayer(); } catch (error) {
+    localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(SESSION_KEY);
+    player = null; state = null; renderAll(); showError(error);
+  }
+})();
