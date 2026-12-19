@@ -20,6 +20,14 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.match(js, /saveData/);
   assert.match(js, /canPlayType/);
   assert.match(js, /pointerdown/);
+  assert.match(js, /function consumeIntroTap\(event\)/, 'intro taps are explicitly consumed');
+  assert.match(js, /event\.preventDefault\(\)/, 'intro tap default action is prevented');
+  assert.match(js, /event\.stopImmediatePropagation\(\)/, 'intro tap cannot reach the underlying app');
+  assert.match(js, /document\.addEventListener\('click', blockIntroClickThrough, true\)/, 'synthetic click is blocked even if the overlay hides on pointerdown');
+  assert.match(js, /document\.addEventListener\('pointerup', blockIntroClickThrough, true\)/);
+  assert.match(js, /document\.addEventListener\('touchend', blockIntroClickThrough, true\)/);
+  assert.match(css, /\.zt-boot-screen\{[^}]*touch-action:none!important;overscroll-behavior:contain!important\}/);
+
   assert.match(js, /'ended'/);
   assert.match(js, /video\.play\(\)/);
   assert.match(js, /tryPlay\(true\)/, 'sound autoplay attempted first');
