@@ -850,10 +850,8 @@ try {
     });
     window.ZeldaSideQuestReminders.refresh();
   });
-  assert.equal(await page.locator('#sideQuestReminderOverlay').isVisible(), true, 'eligible side quests open the reminder dialog');
-  assert.equal(await page.locator('#sideQuestReminderList li').count(), 2, 'reminder lists the available reward-bearing side quests');
-  await page.locator('#sideQuestReminderLater').click();
-  assert.equal(await page.locator('#sideQuestReminderOverlay').isVisible(), false, 'later closes the reminder');
+  assert.equal(await page.locator('#sideQuestReminderOverlay').count(), 0, 'Navi reminder popup removed; guide replaces it');
+  assert.equal(await page.locator('.zt-first-visit-overlay').count(), 0, 'first-visit tour removed');
   const reminderState = await page.evaluate(() => window.ZeldaSideQuestReminders.getState());
   assert.ok(Date.parse(reminderState.nextEligibleAt) > Date.now(), 'later stores a future reminder date');
 

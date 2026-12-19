@@ -44,7 +44,7 @@ test('signed-out player sees the account tile and cannot start guest gameplay', 
   assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
   assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
 });
-test('first-entry signup reminder is removed without affecting startup readiness or tab guides', () => {
+test('first-entry signup reminder is removed without affecting startup readiness; guide replaces tab tour', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const startup = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
   const css = fs.readFileSync('css/core/style.css', 'utf8');
@@ -54,11 +54,8 @@ test('first-entry signup reminder is removed without affecting startup readiness
   assert.match(startup, /window\.__ztWelcomeReady = true/);
   assert.match(startup, /dispatchEvent\(new Event\("ztWelcomeReady"\)\)/);
   const guides = fs.readFileSync('js/interface/style-preview.js', 'utf8');
-  for (const tab of ['chronicle', 'map', 'items', 'missions', 'settings']) {
-    assert.match(guides, new RegExp(tab + ':\\s*\\{'));
-  }
-  assert.match(guides, /zt-first-visit-overlay/);
-  assert.match(guides, /ΜΙΑ ΜΙΚΡΗ ΞΕΝΑΓΗΣΗ/);
+  assert.doesNotMatch(guides, /zt-first-visit|ΜΙΑ ΜΙΚΡΗ ΞΕΝΑΓΗΣΗ|ΚΑΤΑΛΑΒΑ/);
+  assert.match(guides, /ΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ|docs\/HOW_TO\.md/);
 });
 test('login and remember-device dialogs provide every required account-dialog control', () => {
   const html = fs.readFileSync('index.html', 'utf8');
@@ -103,7 +100,7 @@ test('failed cloud reset restores the pre-reset game snapshot', () => {
   const reset = state.slice(state.indexOf('async function resetZeldaGameProgress'), state.indexOf('function scheduleZeldaCloudSave'));
   assert.match(reset, /const preResetState = captureZeldaGameState\(false\)/);
   assert.match(reset, /if \(error\.status !== 409\)\s*\{\s*writeZeldaGameState\(preResetState\)/);
-  assert.match(reset, /window\.ZeldaSideQuestReminders\?\.reset\?\.\(\);[\s\S]*?saveZeldaCloudStateNow\(\)/);
+  assert.doesNotMatch(reset, /ZeldaSideQuestReminders/); assert.match(reset, /saveZeldaCloudStateNow\(\)/);
 });
 
 test('Activity pairing opens the APK with the registered Zelda deep-link host', () => {

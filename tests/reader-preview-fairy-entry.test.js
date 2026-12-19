@@ -28,17 +28,15 @@ test('guest entry buttons never overlap legacy PIN fields',()=>{
   assert.match(css,/\.zt-settings-dialog \.account-legacy-fields\{display:none!important\}/);
 });
 
-test('first-visit guide tap anywhere marks seen per player',()=>{
+test('no first-visit tour; guide opens only from Settings',()=>{
   const js=read('js/interface/style-preview.js');
-  assert.match(js,/zeldaTravelerActivePlayerId/);
-  assert.match(js,/storageKey \+ playerKey\(\) \+ ":" \+ tab/);
-  assert.match(js,/storageKey \+ playerKey\(\) \+ ":" \+ tab/);
-  assert.match(js,/if \(!event\.target\.closest\("\.zt-first-visit-close"\)\) close\(true\)/);
+  assert.doesNotMatch(js,/zt-first-visit|ΚΑΤΑΛΑΒΑ|zeldaTravelerFirstVisitGuide/);
+  assert.match(js,/data-settings-open="guide"/);
 });
 
 test('cache version bumped for reader preview batch',()=>{
-  assert.match(read('sw.js'),/20261219-desktop-marker-menu/);
-  assert.match(read('index.html'),/style-01-system\.css\?v=20261219-desktop-marker-menu/);
+  assert.match(read('sw.js'),/20261219-howto-guide/);
+  assert.match(read('index.html'),/style-01-system\.css\?v=20261219-howto-guide/);
 });
 
 test('widget bridge sends real goal chapter region per player without sensitive data',()=>{

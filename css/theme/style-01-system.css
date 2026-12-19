@@ -838,3 +838,28 @@ html body main.parchment-panel #tab-missions .interactive-day-panel.style-01 but
 html body dialog.interactive-day-panel.style-01 button{color:#fff6df!important;opacity:1!important}
 html body main.parchment-panel #tab-missions .interactive-day-panel.style-01 button:disabled,
 html body dialog.interactive-day-panel.style-01 button:disabled{color:#e6cfa3!important;opacity:1!important}
+
+
+/* ΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ — last Settings tile + style01 guide dialog. */
+.zt-guide-dialog{width:min(96vw,680px);max-height:92dvh;padding:0!important;overflow:hidden}
+.zt-guide-panel{max-height:92dvh;overflow:auto;padding:22px 18px 18px;background:linear-gradient(160deg,#3b2615,#241407 62%,#180d03);color:#fff6df;border:2px solid #c9a24d;border-radius:14px;box-shadow:inset 0 0 0 2px rgba(255,235,190,.08)}
+.zt-guide-head{text-align:center;margin-bottom:14px}
+.zt-guide-head span{color:#f0d17b;font:800 10px Cinzel,serif;letter-spacing:.14em}
+.zt-guide-head h3{margin:6px 0;color:#ffe5a0;font:900 22px Cinzel,serif;text-shadow:0 2px 8px #000}
+.zt-guide-head p{margin:0;color:#f1e4c9;font-size:15px;line-height:1.5}
+.zt-guide-search-label{display:block;margin:0 0 6px;color:#f0d17b;font:800 11px Cinzel,serif;letter-spacing:.08em}
+.zt-guide-search{width:100%;min-height:48px;padding:10px 12px;border:2px solid #c9a24d;border-radius:9px;background:#180d03;color:#fff6df;font-size:16px;box-sizing:border-box}
+.zt-guide-search::placeholder{color:#d8c49a}
+.zt-guide-status{margin:10px 0;color:#f1e4c9;text-align:center;font-size:14px}
+.zt-guide-categories{display:grid;gap:10px}
+.zt-guide-category{border:1.5px solid #a97f35;border-radius:10px;background:rgba(0,0,0,.24);overflow:hidden}
+.zt-guide-category[hidden]{display:none!important}
+.zt-guide-category summary{min-height:48px;display:flex;align-items:center;padding:10px 12px;cursor:pointer;color:#ffe5a0;font:800 15px Cinzel,serif;background:linear-gradient(180deg,#654321,#3b2615)}
+.zt-guide-body{padding:12px 14px;color:#fff6df;font-size:15.5px;line-height:1.65}
+.zt-guide-body h4{margin:16px 0 6px;color:#f0d17b;font:800 15px Cinzel,serif}
+.zt-guide-body p{margin:0 0 10px}
+.zt-guide-body ul{margin:0 0 10px;padding-left:20px}
+.zt-guide-body li{margin:0 0 6px}
+.zt-guide-body code{color:#ffe5a0;background:rgba(0,0,0,.35);padding:1px 4px;border-radius:4px}
+.zt-guide-table-row{border-left:3px solid #c9a24d;padding-left:9px;background:rgba(255,235,190,.05)}
+@media(max-width:430px){.zt-guide-panel{padding:18px 12px 14px}.zt-guide-head h3{font-size:19px}.zt-guide-body{font-size:15px}}

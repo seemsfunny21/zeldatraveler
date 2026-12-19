@@ -175,7 +175,7 @@
     if(!dialog||!textEl||dialog.open)return;
     if(dialog.parentElement!==document.body)document.body.appendChild(dialog);
     // Never stack a reward window over a battle/video: defer and retry.
-    if(document.querySelector("dialog[open]")||!document.getElementById("bossVideoScreen")?.hidden||document.querySelector(".zt-first-visit-overlay:not([hidden])")||["storyChoiceConfirmOverlay","welcomeOverlay","itemDetailOverlay","zeldaLoginWizard","zeldaRememberDialog"].some(id=>{const n=document.getElementById(id);return n&&!n.hidden;})){setTimeout(showRewardNotices,1000);return;}
+    if(document.querySelector("dialog[open]")||!document.getElementById("bossVideoScreen")?.hidden||["storyChoiceConfirmOverlay","itemDetailOverlay","zeldaLoginWizard","zeldaRememberDialog"].some(id=>{const n=document.getElementById(id);return n&&!n.hidden;})){setTimeout(showRewardNotices,1000);return;}
     // Only the signed-in player's own notices, and only after their cloud
     // state has loaded, may pop up.
     if(window.ZeldaAccountSyncState?.isCloudStateReady?.()!==true)return;

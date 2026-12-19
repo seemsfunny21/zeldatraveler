@@ -116,7 +116,6 @@
         '<button type="button" class="nl-setting" data-nl="account"><span>♟ Λογαριασμός<small>Νέος παίκτης ή συνέχεια της περιπέτειας</small></span><b>›</b></button>' +
         '<button type="button" class="nl-setting" data-nl="steps"><span>👣 Βήματα &amp; συγχρονισμός<small>Health Connect, αυτόματα κάθε 6 ώρες</small></span><b>›</b></button>' +
         '<button type="button" class="nl-setting" data-nl="save"><span>💾 Αντίγραφο προόδου<small>Εξαγωγή / εισαγωγή, με backup πριν την εισαγωγή</small></span><b>›</b></button>' +
-        '<button type="button" class="nl-setting" data-nl="navi"><span>🧚 Υπενθύμιση Navi<small>Παράθυρα βοήθειας και επιβεβαιώσεις ΝΑΙ / ΑΚΥΡΩΣΗ</small></span><b>›</b></button>' +
         '<p class="nl-note">Προσωπική, μη εμπορική χρήση για μικρή ομάδα 5-8 ατόμων.</p></div>' +
       '</section>' +
       '</main>' +
@@ -283,7 +282,6 @@
     else if (key === 'account') toast('Λογαριασμός: νέος παίκτης ή σύνδεση — στην προεπισκόπηση δεν αλλάζει τίποτα.');
     else if (key === 'steps') toast('Βήματα: Health Connect με αυτόματο συγχρονισμό κάθε 6 ώρες, κατά ελληνική ημερομηνία.');
     else if (key === 'save') toast('Αντίγραφο προόδου: εξαγωγή/εισαγωγή με backup πριν την εισαγωγή.');
-    else if (key === 'navi') sheet('<div class="nl-eyebrow">ΜΙΑ ΣΥΜΒΟΥΛΗ ΑΠΟ ΤΗ NAVI</div><h2 class="nl-h">Ανακάλυψε όσα κρύβει η Hyrule</h2><p class="nl-note">Οι παράπλευρες αποστολές δίνουν χρήσιμα αντικείμενα. Δεν είναι υποχρεωτικές — η κύρια ιστορία σε περιμένει.</p><button type="button" class="nl-btn" data-nl="sheet-close">ΠΡΟΒΟΛΗ ΑΠΟΣΤΟΛΩΝ</button><button type="button" class="nl-btn ghost" data-nl="sheet-close">ΙΣΩΣ ΑΡΓΟΤΕΡΑ</button>');
     else if (key === 'admin-row') toast('ΑΔΜΙΝ: επίδειξη όλων των παραθύρων, τέρμα κάτω στις Ρυθμίσεις.');
     else if (key === 'newlook-row') toast('ΝΕΑ ΕΜΦΑΝΙΣΗ: αυτή η προεπισκόπηση. Το πραγματικό παιχνίδι μένει όπως είναι.');
   });
