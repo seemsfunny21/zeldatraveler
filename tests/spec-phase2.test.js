@@ -25,10 +25,11 @@ test('SPEC §4 fog of war clears only around unlocked regions', () => {
   const ctx = vm.createContext({});
   vm.runInContext(extract(source, 'function fogCellOpacity(') + '\nglobalThis.fog = fogCellOpacity;', ctx);
   assert.equal(ctx.fog(0), 0, 'unlocked region centre is fully revealed');
-  assert.equal(ctx.fog(2.5), 0);
-  assert.ok(ctx.fog(4) > 0.4, 'small clear radius only');
-  assert.equal(ctx.fog(6), 1, 'beyond small radius solid black');
-  assert.equal(ctx.fog(9), 1, 'unvisited areas do not show at all');
+  assert.equal(ctx.fog(8), 0, 'real terrain visible around visited/current');
+  assert.equal(ctx.fog(13), 0);
+  assert.ok(ctx.fog(16) > 0.4 && ctx.fog(16) < 0.6, 'fog gradient');
+  assert.equal(ctx.fog(19), 1, 'beyond revealed radius solid black');
+  assert.equal(ctx.fog(30), 1, 'unvisited areas do not show at all');
   assert.equal(ctx.fog(Infinity), 1, 'nothing visited yet: whole map black');
   assert.match(source, /node\.world===world&&destinationCard\(destinationName\(node\)\)&&nodeUnlocked\(node\)/,
     'anchors and fog reveal use progression unlocks, not mere card presence');

@@ -73,7 +73,7 @@ test('updates reach the phone: no HTTP-cache stale shell',()=>{
 test('real map matches ADMIN presentation; map window removed from ADMIN',()=>{
   const css=read('css/core/style.css');
   assert.match(css,/Πραγματικός χάρτης όπως το σωστό παράθυρο ΑΔΜΙΝ/);
-  assert.match(css,/filter:blur\(7px\)/);
+  assert.match(css,/filter:blur\(3px\)/);
   assert.doesNotMatch(html,/data-admin-window="map"/);
   assert.doesNotMatch(html,/adminDemoMapImg/);
 });

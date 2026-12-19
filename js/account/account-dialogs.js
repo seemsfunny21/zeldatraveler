@@ -44,6 +44,7 @@
     reading: "ztSettingsReadingDialog",
     battles: "ztSettingsBattleHistoryDialog",
     travelers: "ztSettingsTravelersDialog",
+    estimate: "ztSettingsStepFormulaDialog",
   };
   document.addEventListener("click", (event) => {
     const target = event.target;

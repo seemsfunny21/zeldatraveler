@@ -31,13 +31,14 @@
   return DARK_DESTINATIONS.some(name=>window.ZeldaWorldTravel?.isLocationUnlocked?.(name));
  }
  function fogCellOpacity(distance){
-  // User 2026-12-14: unvisited areas must not show at all. Fog is solid
-  // black beyond a small radius around visited/current locations.
+  // Fog stays solid over unvisited Hyrule, but the real terrain around
+  // visited/current locations must actually be visible (2026-12-19: the
+  // old 2.5-unit clear radius left the whole map black except labels).
   const d=Number(distance);
   if(!Number.isFinite(d))return 1;
-  if(d<=2.5)return 0;
-  if(d>=5.5)return 1;
-  return Math.round((d-2.5)/3*100)/100;
+  if(d<=13)return 0;
+  if(d>=19)return 1;
+  return Math.round((d-13)/6*100)/100;
  }
  function visitedLocations(){
   const v=(typeof readStoredArray==="function")?readStoredArray("zeldaTravelerVisitedLocationsV1"):[];return Array.isArray(v)?v.filter(x=>typeof x==="string"):[];
