@@ -13,7 +13,6 @@ const SHELL = [
   './desktop/index.html',
   './desktop/style.css?v=20261219-phaseb-interactive',
   './css/components/interactive-day.css?v=20261219-phaseb-interactive',
-  './js/features/interactive-day.js?v=20261219-phaseb-interactive',
   './desktop/app.js?v=20261219-phaseb-interactive',
   './desktop/route.js',
   './pins/index.html',
