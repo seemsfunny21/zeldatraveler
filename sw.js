@@ -10,9 +10,29 @@ const SHELL = [
   './',
   './index.html',
   './desktop.html',
+  './desktop/route.js',
   './desktop/desktop.css',
   './desktop/desktop.js',
-  './desktop/route.js',
+  './desktop/interface/style-preview.js',
+  './desktop/styles/core.css',
+  './desktop/styles/account-ui.css',
+  './desktop/styles/sidequest-reminders.css',
+  './desktop/styles/design-styles.css',
+  './desktop/styles/style-preview.css',
+  './desktop/styles/settings-popups.css',
+  './desktop/styles/reference-polish.css',
+  './desktop/styles/style-01-system.css',
+  './desktop/desktop.css?v=20261219-desktop-isolation',
+  './desktop/desktop.js?v=20261219-desktop-isolation',
+  './desktop/interface/style-preview.js?v=20261219-desktop-isolation',
+  './desktop/styles/core.css?v=20261219-desktop-isolation',
+  './desktop/styles/account-ui.css?v=20261219-desktop-isolation',
+  './desktop/styles/sidequest-reminders.css?v=20261219-desktop-isolation',
+  './desktop/styles/design-styles.css?v=20261219-desktop-isolation',
+  './desktop/styles/style-preview.css?v=20261219-desktop-isolation',
+  './desktop/styles/settings-popups.css?v=20261219-desktop-isolation',
+  './desktop/styles/reference-polish.css?v=20261219-desktop-isolation',
+  './desktop/styles/style-01-system.css?v=20261219-desktop-isolation',
   './manifest.webmanifest',
   './css/core/style.css' + V,
   './css/account/account-ui.css' + V,
@@ -115,7 +135,7 @@ self.addEventListener('fetch', event => {
           }
           return response;
         })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }))
+        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then(fallback => url.pathname.endsWith('/desktop.html') ? caches.match('./desktop.html', { ignoreSearch: true }).then(desktop => desktop || fallback) : fallback))
     );
     return;
   }
