@@ -116,7 +116,9 @@
       const waiting=reached&&!applied&&((value===1000&&!owned.has("Bombs"))||(value===1500&&!owned.has("Bow")));
       const completed=value===500?record.darkPathStatus==="resolved"&&!claimableDate:applied;
       const status=value===500&&availableDate?"Δίνεται αυτόματα…":completed?(value===500?"Ολοκληρώθηκε αυτόματα ✓":"Δόθηκε αυτόματα ✓"):waiting?"Κρατήθηκε ✓ · αναμονή εξοπλισμού":reached?"Δίνεται αυτόματα":"Κλειδωμένο";
-      const inner='<strong>'+value.toLocaleString("el-GR")+' βήματα</strong><span>'+status+'</span><small>'+rewards[value]+'</small>';
+      const current=Math.min(value,extra);
+      const percent=Math.max(0,Math.min(100,Math.round(current/value*100)));
+      const inner='<strong>'+value.toLocaleString("el-GR")+' βήματα</strong><span>'+status+'</span><small>'+rewards[value]+'</small><div class="daily-bonus-step-progress"><div class="daily-bonus-step-numbers"><b>'+current.toLocaleString("el-GR")+' / '+value.toLocaleString("el-GR")+'</b><em>'+percent+'%</em></div><div class="daily-bonus-step-track" role="progressbar" aria-label="Πρόοδος προς '+value.toLocaleString("el-GR")+' έξτρα βήματα" aria-valuemin="0" aria-valuemax="'+value+'" aria-valuenow="'+current+'"><i style="width:'+percent+'%"></i></div></div>';
       return '<div class="daily-bonus-milestone style-01'+(completed||reached?' unlocked':'')+(waiting?' waiting-equipment':'')+'">'+inner+'</div>';
     }).join("");
   }
