@@ -153,10 +153,10 @@
   window.setTimeout(finish, 10500);
 
   Promise.all([
-    './assets/logo-intro-video.txt?v=20261219-phasea-map-pins',
-    './assets/logo-intro-video-2.txt?v=20261219-phasea-map-pins',
-    './assets/logo-intro-video-3.txt?v=20261219-phasea-map-pins',
-    './assets/logo-intro-video-4.txt?v=20261219-phasea-map-pins'
+    './assets/logo-intro-video.txt?v=20261219-phaseb-interactive',
+    './assets/logo-intro-video-2.txt?v=20261219-phaseb-interactive',
+    './assets/logo-intro-video-3.txt?v=20261219-phaseb-interactive',
+    './assets/logo-intro-video-4.txt?v=20261219-phaseb-interactive'
   ].map(function (url) {
     return fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('logo video ' + res.status);

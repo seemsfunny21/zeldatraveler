@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261219-phasea-map-pins';
+const CACHE_VERSION = '20261219-phaseb-interactive';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -11,8 +11,9 @@ const SHELL = [
   './index.html',
   './desktop.html',
   './desktop/index.html',
-  './desktop/style.css?v=20261219-phasea-map-pins',
-  './desktop/app.js?v=20261219-phasea-map-pins',
+  './desktop/style.css?v=20261219-phaseb-interactive',
+  './css/components/interactive-day.css?v=20261219-phaseb-interactive',
+  './desktop/app.js?v=20261219-phaseb-interactive',
   './desktop/route.js',
   './pins/index.html',
   './manifest.webmanifest',

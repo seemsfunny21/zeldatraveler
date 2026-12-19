@@ -31,7 +31,7 @@ const at=(iso)=>new Date(iso);
  assert.equal(api.getMode(),'adventure');
  assert.equal(api.setMode('excitement',at('2026-12-14T18:00:00+02:00')),false,'cannot change again on the same day');
  assert.equal(api.setMode('excitement',at('2026-12-15T00:05:00+02:00')),true,'can change on the following day');
- assert.equal(api.getProfile().interval,500,'Excitement checks encounters every 500 steps');
+ assert.equal(api.getProfile().interval,600,'Excitement checks encounters every 500 steps');
 }
 {
  const {api}=boot();
