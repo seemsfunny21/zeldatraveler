@@ -3,16 +3,25 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261219-desktop-full-width';
+const CACHE_VERSION = '20261219-desktop-isolation';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
   './',
   './index.html',
   './desktop.html',
-  './desktop/desktop.css',
-  './desktop/desktop.js',
   './desktop/route.js',
+  './desktop/desktop.css?v=20261219-desktop-isolation',
+  './desktop/desktop.js?v=20261219-desktop-isolation',
+  './desktop/interface/style-preview.js?v=20261219-desktop-isolation',
+  './desktop/styles/core.css?v=20261219-desktop-isolation',
+  './desktop/styles/account-ui.css?v=20261219-desktop-isolation',
+  './desktop/styles/sidequest-reminders.css?v=20261219-desktop-isolation',
+  './desktop/styles/design-styles.css?v=20261219-desktop-isolation',
+  './desktop/styles/style-preview.css?v=20261219-desktop-isolation',
+  './desktop/styles/settings-popups.css?v=20261219-desktop-isolation',
+  './desktop/styles/reference-polish.css?v=20261219-desktop-isolation',
+  './desktop/styles/style-01-system.css?v=20261219-desktop-isolation',
   './manifest.webmanifest',
   './css/core/style.css' + V,
   './css/account/account-ui.css' + V,
@@ -115,7 +124,7 @@ self.addEventListener('fetch', event => {
           }
           return response;
         })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }))
+        .catch(() => caches.match(url.pathname.endsWith('/desktop.html') ? './desktop.html' : './index.html', { ignoreSearch: true }))
     );
     return;
   }
