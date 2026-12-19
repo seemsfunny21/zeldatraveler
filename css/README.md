@@ -4,7 +4,6 @@ The stylesheets are grouped by responsibility. Their load order in the root `ind
 
 1. `core/style.css` — primary application layout and visual system.
 2. `account/account-ui.css` — account and registration UI.
-3. `components/sidequest-reminders.css` — side-quest reminder components.
 4. `theme/design-styles.css` — shared design treatments, including Style 01.
 5. `previews/style-preview.css` — preview-specific styling.
 
