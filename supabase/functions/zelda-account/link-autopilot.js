@@ -244,7 +244,7 @@ export function parseLinkGameData(data) {
 function freshState(today, playerId) {
   return {
     schemaVersion: 12, stateOwnerPlayerId: playerId, sideQuestReminderState: null,
-    chapter: 1, activeQuestIndex: 0, storySceneIndex: 0, storySceneSteps: 0, storySceneStepMultiplier: 1,
+    chapter: 1, activeQuestIndex: 0, storySceneIndex: 0, storySceneSteps: 0, storySceneOpenedDate: today, storySceneOpenedId: "book_ch01_sec_01", backfillEmergencyRollback20261218: false, storySceneStepMultiplier: 1,
     campaignStartDate: today, walkingDates: {}, activeSideQuestId: "", activeSideQuestType: "",
     sideQuestProgressById: {}, sideQuestTravelProgressById: {}, currentAdventureLocation: "Link's House",
     storyChoiceSelections: {},
@@ -316,6 +316,9 @@ function normalizeState(input, today, playerId) {
   state.activeQuestIndex = clamp(int(state.activeQuestIndex, state.chapter - 1), 0, 13);
   state.storySceneIndex = Math.max(0, int(state.storySceneIndex));
   state.storySceneSteps = Math.max(0, int(state.storySceneSteps));
+  state.storySceneOpenedDate = validDate(state.storySceneOpenedDate) ? state.storySceneOpenedDate : today;
+  state.storySceneOpenedId = String(state.storySceneOpenedId || "").slice(0, 180);
+  state.backfillEmergencyRollback20261218 = state.backfillEmergencyRollback20261218 === true;
   state.storySceneStepMultiplier = 1;
   state.campaignStartDate = validDate(state.campaignStartDate) ? state.campaignStartDate : today;
   state.walkingDates = asObject(state.walkingDates);
@@ -1571,6 +1574,8 @@ class LinkAutopilot {
       this.awardScene(scene);
     }
     this.state.storySceneIndex++;
+    this.state.storySceneOpenedDate = this.today;
+    this.state.storySceneOpenedId = this.currentScene()?.id || "";
     const swordShield = normalizeSwordShieldState(this.state);
     if (swordShield.added.length) this.log("Ο θείος του έδωσε: " + swordShield.added.join(", ") + ".", "item");
     this.state.activityApplied.storyAdvancedByDate[this.today] = true;
@@ -1609,6 +1614,8 @@ class LinkAutopilot {
     this.state.chapter = int(this.quest().chapter, nextIndex + 1);
     this.state.storySceneIndex = 0;
     this.state.storySceneSteps = 0;
+    this.state.storySceneOpenedDate = this.today;
+    this.state.storySceneOpenedId = this.currentScene()?.id || "";
     this.state.worldTravelState.route = null;
     this.setLocation(chapterLocation(this.state.chapter, 0), false);
     this.log("Προχώρησε στο Κεφάλαιο " + this.state.chapter + ".");

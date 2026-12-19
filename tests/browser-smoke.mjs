@@ -759,7 +759,14 @@ try {
 
   // Extra-day rewards that upgrade equipment stay pending until Link owns that item.
   const extraMilestones = await page.evaluate(() => {
-    const date = '2020-01-01';
+    // Emergency backfill rule: rewards may only be granted for the latest
+    // seven calendar days. Use yesterday (Europe/Athens), not an old date
+    // whose bonuses must now stay ungranted.
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const part = name => parts.find(item => item.type === name)?.value || '00';
+    const cursor = new Date(`${part('year')}-${part('month')}-${part('day')}T12:00:00Z`);
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+    const date = cursor.toISOString().slice(0, 10);
     const owned = JSON.parse(localStorage.getItem('zeldaTravelerUnlockedItems') || '[]')
       .filter(item => item !== 'Bombs' && item !== 'Bow');
     localStorage.setItem('zeldaTravelerUnlockedItems', JSON.stringify(owned));
@@ -786,7 +793,7 @@ try {
     const afterBow = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
     window.ZeldaDailyBonus.update(date, 7000, 5000);
     return {
-      counts, pending, battlePending, waitingCards,
+      date, counts, pending, battlePending, waitingCards,
       beforeClaimBombs, afterBombs: afterBombs.maxBombs,
       afterBow: afterBow.maxArrows,
       final: JSON.parse(JSON.stringify(window.ZeldaDailyBonus.getState()[date])),
@@ -797,18 +804,18 @@ try {
   assert.deepEqual(extraMilestones.counts, [1, 2, 3, 4], 'each additional 500 steps reaches one milestone');
   assert.deepEqual(extraMilestones.pending.extraStepMilestones, [500, 1000, 1500, 2000]);
   assert.equal(extraMilestones.pending.darkPathStatus, 'resolved', 'the dark path resolves automatically at 500, no press');
-  const darkPathPress = await page.evaluate(() => {
+  const darkPathPress = await page.evaluate(date => {
     const before = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
-    window.ZeldaDailyBonus.enterDarkPath('2020-01-01');
+    window.ZeldaDailyBonus.enterDarkPath(date);
     const afterFirst = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
-    const stateAfterFirst = window.ZeldaDailyBonus.getState()['2020-01-01'];
-    window.ZeldaDailyBonus.enterDarkPath('2020-01-01');
+    const stateAfterFirst = window.ZeldaDailyBonus.getState()[date];
+    window.ZeldaDailyBonus.enterDarkPath(date);
     const afterSecond = JSON.parse(localStorage.getItem('zeldaTravelerBattleState') || '{}');
     return { before, afterFirst, afterSecond, stateAfterFirst,
       resultVisible: !!document.getElementById('dailyRewardDialog')?.open,
       resultText: document.getElementById('dailyRewardText')?.textContent || '',
       cardsAfterPress: document.querySelectorAll('#dailyBonusMilestones .unlocked').length };
-  });
+  }, extraMilestones.date);
   assert.equal(darkPathPress.stateAfterFirst.darkPathStatus, 'resolved', 'automatic dark path resolves once');
   assert.ok(darkPathPress.stateAfterFirst.darkPathResult, 'the dark path result is recorded');
   assert.deepEqual(darkPathPress.afterSecond, darkPathPress.afterFirst, 're-entering grants no double reward');

@@ -105,6 +105,9 @@
       activeQuestIndex,
       storySceneIndex: Math.max(0, Number(sceneIndex) || 0),
       storySceneSteps: Math.max(0, Number(storySceneSteps) || 0),
+      storySceneOpenedDate: /^\d{4}-\d{2}-\d{2}$/.test(String(storySceneOpenedDate||"")) ? storySceneOpenedDate : zeldaLocalDate(),
+      storySceneOpenedId: String(storySceneOpenedId||"").slice(0,180),
+      backfillEmergencyRollback20261218: backfillEmergencyRollback20261218===true,
       storySceneStepMultiplier: Number.isFinite(Number(storySceneStepMultiplier)) && Number(storySceneStepMultiplier) > 0
         ? Math.max(0.2, Math.min(2.4, Number(storySceneStepMultiplier))) : null,
       campaignStartDate: campaignStartDate || zeldaLocalDate(),
@@ -181,7 +184,7 @@
     const today=zeldaLocalDate();
     return {
       schemaVersion:12,sideQuestReminderState:null,chapter:1,activeQuestIndex:0,
-      storySceneIndex:0,storySceneSteps:0,storySceneStepMultiplier:null,
+      storySceneIndex:0,storySceneSteps:0,storySceneOpenedDate:today,storySceneOpenedId:"book_ch01_sec_01",backfillEmergencyRollback20261218:false,storySceneStepMultiplier:null,
       campaignStartDate:today,walkingDates:{},activeSideQuestId:"",activeSideQuestType:"",
       sideQuestProgressById:{},sideQuestTravelProgressById:{},
       currentAdventureLocation:typeof getChapterTravelLocation==="function"?getChapterTravelLocation(1,0):"Link's House",
@@ -303,8 +306,83 @@
     return true;
   }
   window.ensureZeldaSwordShieldForCurrentProgress=ensureZeldaSwordShieldForCurrentProgress;
+
+  function zeldaCurrentSceneIdForState(state){
+    const chapter=Math.max(1,Number(state?.chapter)||((Math.max(0,Math.floor(Number(state?.activeQuestIndex)||0)))+1));
+    const index=Math.max(0,Math.floor(Number(state?.storySceneIndex)||0));
+    if(typeof STORY_SCENES!=="undefined"&&Array.isArray(STORY_SCENES)){
+      const scene=STORY_SCENES.filter(item=>Number(item.chapter)===chapter)[index];
+      if(scene?.id)return String(scene.id);
+    }
+    return "book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(index+1).padStart(2,"0");
+  }
+  // Emergency repair for the 2026-12-18 backfill incident. The first
+  // backfill release reused already-credited days from the previous week
+  // and moved seemsfunny 1.3 -> 1.6 in one sync. Restore exactly the
+  // section he had legitimately reached that day (1.3, sword+shield from
+  // his uncle), remove only the illegal 1.4 Boomerang/completions/choices,
+  // and stamp the section-opened date so old days can never be reused.
+  // The marker makes this one-time: later legitimate progress to 1.6 is
+  // never rolled back again.
+  function normalizeZeldaBackfillEmergencyState(state){
+    if(!state||typeof state!=="object")return state;
+    let next=state;
+    const today=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+    const activeName=typeof localStorage!=="undefined"?String(localStorage.getItem("zeldaTravelerActivePlayerName")||""):"";
+    const activeId=typeof localStorage!=="undefined"?String(localStorage.getItem("zeldaTravelerActivePlayerId")||""):"";
+    const ownerMatches=!next.stateOwnerPlayerId||!activeId||String(next.stateOwnerPlayerId)===activeId;
+    const advanced=next.activityApplied?.storyAdvancedByDate||{};
+    const illegalPastAdvances=["2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17"]
+      .filter(date=>advanced[date]===true);
+    const completed=new Set((Array.isArray(next.completedMissionSteps)?next.completedMissionSteps:[]).map(String));
+    const chapter=Math.max(Number(next.chapter)||1,(Math.max(0,Math.floor(Number(next.activeQuestIndex)||0)))+1);
+    const sceneIndex=Math.max(0,Math.floor(Number(next.storySceneIndex)||0));
+    if(activeName.toLocaleLowerCase("el-GR")==="seemsfunny"&&ownerMatches&&
+       next.backfillEmergencyRollback20261218!==true&&chapter===1&&sceneIndex>=3&&
+       completed.has("book_ch01_sec_03")&&completed.has("book_ch01_sec_04")&&completed.has("book_ch01_sec_05")&&
+       advanced["2026-12-18"]===true&&illegalPastAdvances.length>=2&&
+       !(Array.isArray(next.completedChapters)&&next.completedChapters.map(Number).includes(1))){
+      const illegalScenes=new Set(["book_ch01_sec_03","book_ch01_sec_04","book_ch01_sec_05"]);
+      const choices={...(next.storyChoiceSelections&&typeof next.storyChoiceSelections==="object"&&!Array.isArray(next.storyChoiceSelections)?next.storyChoiceSelections:{})};
+      illegalScenes.forEach(id=>delete choices[id]);
+      const events=(Array.isArray(next.completedStoryEvents)?next.completedStoryEvents:[])
+        .filter(eventId=>eventId!=="boomerang_obtained"&&
+          ![...illegalScenes].some(id=>String(eventId).startsWith("story_choice_"+id+"_")));
+      const visited=(Array.isArray(next.visitedLocations)?next.visitedLocations:[])
+        .filter(location=>location!=="Sanctuary");
+      next={...next,
+        chapter:1,activeQuestIndex:0,storySceneIndex:2,storySceneSteps:0,
+        storySceneOpenedDate:"2026-12-18",storySceneOpenedId:"book_ch01_sec_03",
+        backfillEmergencyRollback20261218:true,
+        currentAdventureLocation:"Hyrule Castle",
+        storyChoiceSelections:choices,
+        completedMissionSteps:[...completed].filter(id=>!illegalScenes.has(id)),
+        completedStoryEvents:events,
+        unlockedItems:(Array.isArray(next.unlockedItems)?next.unlockedItems:[])
+          .filter(item=>String(item||"").toLowerCase().replace(/[^a-z0-9]/g,"")!=="boomerang"),
+        visitedLocations:visited
+      };
+      if(next.worldTravelState&&typeof next.worldTravelState==="object"){
+        next.worldTravelState={...next.worldTravelState,isFreeRoam:false,location:"",route:null};
+      }
+    }
+    const currentSceneId=zeldaCurrentSceneIdForState(next);
+    const openedDate=/^\d{4}-\d{2}-\d{2}$/.test(String(next.storySceneOpenedDate||""))?String(next.storySceneOpenedDate):"";
+    const openedId=String(next.storySceneOpenedId||"");
+    // Existing saves have no proof when the current section opened. The
+    // safe migration is today: future missed days backfill normally, but
+    // already-credited old days are never replayed into this section.
+    if(!openedDate||openedId!==currentSceneId){
+      next={...next,storySceneOpenedDate:today,storySceneOpenedId:currentSceneId};
+    }
+    if(typeof next.backfillEmergencyRollback20261218!=="boolean"){
+      next={...next,backfillEmergencyRollback20261218:false};
+    }
+    return next;
+  }
   function migrateZeldaChapterProgress(state){
     if(!state||typeof state!=="object")return state;
+    if(typeof normalizeZeldaBackfillEmergencyState==="function")state=normalizeZeldaBackfillEmergencyState(state);
     const version=Number(state.schemaVersion)||0;
     // Schema-12 rescue: a save that already owns the Magic Mirror AND has
     // already passed Agahnim/chapter 6 must have done the Old Man route
@@ -584,6 +662,19 @@
       if (firstChapterScenes.length && activeQuestIndex === 0) storySceneIndex = Math.min(storySceneIndex, firstChapterScenes.length - 1);
       const currentScenes = STORY_SCENES.filter(scene => scene.chapter === Number(QUESTS[activeQuestIndex]?.chapter || 1));
       if (currentScenes.length) storySceneIndex = Math.min(storySceneIndex, currentScenes.length - 1);
+      const restoredScene=currentScenes[storySceneIndex]||null;
+      if(/^\d{4}-\d{2}-\d{2}$/.test(String(state.storySceneOpenedDate||""))&&
+         String(state.storySceneOpenedId||"")===String(restoredScene?.id||"")){
+        storySceneOpenedDate=String(state.storySceneOpenedDate);
+        storySceneOpenedId=String(state.storySceneOpenedId);
+      }else{
+        storySceneOpenedDate=zeldaLocalDate();
+        storySceneOpenedId=String(restoredScene?.id||"");
+      }
+      localStorage.setItem("zeldaTravelerStorySceneOpenedDate",storySceneOpenedDate);
+      localStorage.setItem("zeldaTravelerStorySceneOpenedId",storySceneOpenedId);
+      backfillEmergencyRollback20261218=state.backfillEmergencyRollback20261218===true;
+      localStorage.setItem("zeldaTravelerBackfillEmergencyRollback20261218",String(backfillEmergencyRollback20261218));
       localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState));
       localStorage.setItem("zeldaTravelerStorySceneIndex", String(storySceneIndex));
       localStorage.setItem("zeldaTravelerStorySceneSteps", String(storySceneSteps));
@@ -841,6 +932,9 @@
       activeQuestIndex = 0;
       storySceneIndex = 0;
       storySceneSteps = 0;
+      markStorySceneOpened(zeldaLocalDate(),"book_ch01_sec_01");
+      backfillEmergencyRollback20261218=false;
+      localStorage.setItem("zeldaTravelerBackfillEmergencyRollback20261218","false");
       storySceneStepMultiplier = null;
       localStorage.removeItem("zeldaTravelerStorySceneStepMultiplier");
       // A full reset must also return Link and the story choices to the opening scene.
@@ -1090,6 +1184,9 @@
         initial.activeQuestIndex=0;
         initial.storySceneIndex=0;
         initial.storySceneSteps=0;
+        initial.storySceneOpenedDate=today;
+        initial.storySceneOpenedId="book_ch01_sec_01";
+        initial.backfillEmergencyRollback20261218=false;
         initial.storySceneStepMultiplier=null;
         initial.campaignStartDate=today;
         initial.walkingDates={};
@@ -1185,6 +1282,7 @@
     activeQuestIndex = 0;
     storySceneIndex = 0;
     storySceneSteps = 0;
+    markStorySceneOpened(zeldaLocalDate(),"book_ch01_sec_01");
     storySceneStepMultiplier = null;
     localStorage.removeItem("zeldaTravelerStorySceneStepMultiplier");
     battleState = {hearts:3,maxHearts:3,fairies:0,usedFairies:0,heartPieces:0,bottles:0,rupees:0,magicPower:100,maxMagic:100,potions:{red:0,green:0,blue:0},bombs:0,maxBombs:10,arrows:0,maxArrows:30,bees:0,goldenBees:0,defeatedBosses:[],retryFromHome:false,deferred:false};

@@ -8,7 +8,8 @@ test('Activity backfill is limited to seven recorded calendar days including tod
   const account = read('js/account/account-sync.js');
   assert.match(account, /const backfillStart=addDaysToDateString\(today,-6\)/);
   assert.match(account, /const rows=allRows\.filter\(row=>String\(row\.activity_date\)>=backfillStart\)/);
-  assert.match(account, /syncHistory\(allRows\.map/);
+  assert.match(account, /syncHistory\(rows\.map/);
+  assert.doesNotMatch(account, /syncHistory\(allRows\.map/);
 });
 
 test('past recorded days advance one section per date with preselected main answer only if none chosen', () => {
@@ -47,4 +48,87 @@ test('seven days of old bonus milestones are not capped at three rewards', () =>
   const bonus = read('js/features/daily-bonus.js');
   assert.match(bonus, /grantedToday>=21/);
   assert.doesNotMatch(bonus, /grantedToday>=3/);
+});
+
+
+function emergencyNormalizer(playerName = "seemsfunny") {
+  const source = read('js/core/game-state.js');
+  const start = source.indexOf('function zeldaCurrentSceneIdForState');
+  const end = source.indexOf('function migrateZeldaChapterProgress', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const localStorage = {
+    getItem: key => key === 'zeldaTravelerActivePlayerName' ? playerName :
+      key === 'zeldaTravelerActivePlayerId' ? 'player-1' : null,
+  };
+  return new Function('localStorage', 'zeldaLocalDate',
+    source.slice(start, end) + '; return normalizeZeldaBackfillEmergencyState;')(
+      localStorage, () => '2026-12-19');
+}
+
+test('emergency rollback restores seemsfunny 1.6 incident to 1.3 exactly once', () => {
+  const normalize = emergencyNormalizer();
+  const incident = {
+    schemaVersion: 12, stateOwnerPlayerId: 'player-1', chapter: 1, activeQuestIndex: 0,
+    storySceneIndex: 5, storySceneSteps: 12000,
+    currentAdventureLocation: 'Sanctuary',
+    unlockedItems: ['Green Tunic', 'Lamp', "Fighter's Sword", "Fighter's Shield", 'Boomerang'],
+    completedMissionSteps: ['book_ch01_sec_01','book_ch01_sec_02','book_ch01_sec_03','book_ch01_sec_04','book_ch01_sec_05'],
+    completedChapters: [],
+    completedStoryEvents: ['fighter_sword_obtained','fighter_shield_obtained','boomerang_obtained','story_choice_book_ch01_sec_03_1'],
+    storyChoiceSelections: { book_ch01_sec_02: '1', book_ch01_sec_03: '1', book_ch01_sec_04: '1', book_ch01_sec_05: '1' },
+    visitedLocations: ["Link's House", 'Hyrule Castle', 'Sanctuary'],
+    battleState: { hearts: 1, maxHearts: 3, rupees: 123 },
+    activityApplied: { storyAdvancedByDate: {
+      '2026-12-12': true, '2026-12-13': true, '2026-12-14': true, '2026-12-18': true,
+    } },
+  };
+  const restored = normalize(incident);
+  assert.equal(restored.storySceneIndex, 2, 'back to section 1.3');
+  assert.equal(restored.storySceneSteps, 0);
+  assert.equal(restored.storySceneOpenedDate, '2026-12-18');
+  assert.equal(restored.storySceneOpenedId, 'book_ch01_sec_03');
+  assert.equal(restored.backfillEmergencyRollback20261218, true);
+  assert.deepEqual(restored.completedMissionSteps, ['book_ch01_sec_01','book_ch01_sec_02']);
+  assert.ok(restored.unlockedItems.includes("Fighter's Sword"));
+  assert.ok(restored.unlockedItems.includes("Fighter's Shield"));
+  assert.equal(restored.unlockedItems.includes('Boomerang'), false);
+  assert.equal(restored.completedStoryEvents.includes('boomerang_obtained'), false);
+  assert.deepEqual(restored.storyChoiceSelections, { book_ch01_sec_02: '1' });
+  assert.deepEqual(restored.battleState, incident.battleState, 'hearts/rupees preserved');
+  assert.deepEqual(normalize(restored), restored, 'idempotent on reload/cloud');
+
+  const laterLegit = { ...restored, storySceneIndex: 5,
+    completedMissionSteps: [...restored.completedMissionSteps,'book_ch01_sec_03','book_ch01_sec_04','book_ch01_sec_05'],
+    unlockedItems: [...restored.unlockedItems, 'Boomerang'] };
+  assert.equal(normalize(laterLegit).storySceneIndex, 5, 'marker prevents rolling back later legitimate 1.6');
+
+  const other = emergencyNormalizer('otherplayer')(incident);
+  assert.equal(other.storySceneIndex, 5, 'another player is never rolled back');
+});
+
+test('past days before the section opened cannot advance it; sequential missed days can', () => {
+  const account = read('js/account/account-sync.js');
+  const story = read('js/core/story-engine.js');
+  const game = read('js/core/game-state.js');
+  assert.match(account, /date>=storySceneOpenedDate&&date>=backfillStart/);
+  assert.match(account, /storySceneOpenedId===String\(scene\.id\|\|""\)/);
+  assert.match(account, /freshRemainingAtRowStart>0/);
+  assert.match(account, /\(date===today\|\|isBackfillDateEligible\(date,scene\)\)/);
+  assert.match(story, /markStorySceneOpened\(options\.backfill\?addDaysToDateString\(advanceDate,1\):advanceDate,nextScene\?\.id/);
+  assert.match(game, /storySceneOpenedDate:today,storySceneOpenedId:"book_ch01_sec_01"/);
+  // Behaviour model of the eligibility rule: 1.2 today -> only 1.3 today;
+  // the six old high-step days are all before 1.3 opened and are rejected.
+  const eligible = (date, opened) => date >= opened;
+  assert.equal(['2026-12-12','2026-12-13','2026-12-14','2026-12-15','2026-12-16','2026-12-17']
+    .some(date => eligible(date, '2026-12-18')), false);
+  assert.equal(eligible('2026-12-19', '2026-12-19'), true, 'first truly missed day after opening');
+});
+
+test('daily bonus history and pending rewards stay inside seven days including today', () => {
+  const bonus = read('js/features/daily-bonus.js');
+  assert.match(bonus, /windowStart\.setUTCDate\(windowStart\.getUTCDate\(\)-6\)/);
+  assert.match(bonus, /rewardWindowStart\.setUTCDate\(rewardWindowStart\.getUTCDate\(\)-6\)/);
+  assert.match(bonus, /date<rewardEarliest\|\|date>rewardToday/);
+  assert.match(bonus, /date>=rewardEarliest&&date<=todayKey/);
 });
