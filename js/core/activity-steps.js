@@ -111,12 +111,34 @@
     return;
   }
 
-  /* Skip με πάτημα/πλήκτρο οποιαδήποτε στιγμή. */
-  /* Capture taps before the video surface can consume them in Android WebView.
-     The video itself is also pointer-events:none in CSS, so the boot screen
-     remains the touch target while the intro keeps playing. */
-  screen.addEventListener('pointerdown', finish, true);
-  screen.addEventListener('touchstart', finish, { capture: true, passive: true });
+  /* Skip με πάτημα/πλήκτρο οποιαδήποτε στιγμή, χωρίς click-through στην εφαρμογή.
+     Το finish() μπορεί να κρύψει το overlay πριν ο browser στείλει click·
+     γι' αυτό καταναλώνουμε ολόκληρη την ακολουθία αφής στο document capture. */
+  var suppressIntroClickUntil = 0;
+  function consumeIntroTap(event) {
+    if (event && event.cancelable) event.preventDefault();
+    if (event) {
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    }
+    suppressIntroClickUntil = Date.now() + 850;
+    window.setTimeout(function () {
+      if (Date.now() >= suppressIntroClickUntil) suppressIntroClickUntil = 0;
+    }, 900);
+    finish();
+  }
+  function blockIntroClickThrough(event) {
+    if (Date.now() > suppressIntroClickUntil) return;
+    if (event.cancelable) event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    if (event.type === 'click') suppressIntroClickUntil = 0;
+  }
+  screen.addEventListener('pointerdown', consumeIntroTap, true);
+  screen.addEventListener('touchstart', consumeIntroTap, { capture: true, passive: false });
+  document.addEventListener('pointerup', blockIntroClickThrough, true);
+  document.addEventListener('touchend', blockIntroClickThrough, true);
+  document.addEventListener('click', blockIntroClickThrough, true);
   document.addEventListener('keydown', function (event) {
     if (document.body.classList.contains('zt-loading')) finish();
   });
