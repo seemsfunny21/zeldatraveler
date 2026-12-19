@@ -91,6 +91,7 @@
         linkMarker.style.left=point[0]+"%";
         linkMarker.style.top=point[1]+"%";
         linkMarker.hidden=false;
+        if(typeof syncLinkMarkerName==="function")syncLinkMarkerName();
       }else{
         linkMarker.hidden=true;
       }

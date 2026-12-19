@@ -1000,6 +1000,7 @@
     linkMarker.style.left = point[0] + "%";
     linkMarker.style.top = point[1] + "%";
     linkMarker.hidden = false;
+    if(typeof syncLinkMarkerName==="function")syncLinkMarkerName();
     mapPositionStatus.textContent = "ΘΕΣΗ LINK: " + (label || "ΤΕΛΕΥΤΑΙΑ ΕΠΙΒΕΒΑΙΩΜΕΝΗ ΘΕΣΗ");
     mapPositionStatus.classList.add("visible");
     return true;
