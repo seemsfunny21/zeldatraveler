@@ -634,3 +634,48 @@ body.reader-theme-night .zt-settings-dialog .reader-preview-page{
   min-width:150px;min-height:52px;background:linear-gradient(180deg,#5a3d1e,#3a2817)!important;
   color:#fff0c8!important;border:1.5px solid #d5ad59!important;
 }
+
+/* Heart recovery centered + larger extra-step boxes (2026-12-19). */
+#heartRecoveryDialog.real-map-reward-dialog{
+  position:fixed!important;inset:0!important;margin:auto!important;
+  width:min(92vw,400px);height:fit-content;max-height:calc(100dvh - 32px);
+  box-sizing:border-box;text-align:center;
+}
+#heartRecoveryDialog.real-map-reward-dialog::backdrop{background:rgba(2,8,4,.78);backdrop-filter:blur(3px)}
+#dailyBonusPanel .daily-bonus-extra-progress{padding:14px!important}
+#dailyBonusPanel .daily-bonus-extra-head strong{font-size:15px!important}
+#dailyBonusPanel .daily-bonus-extra-head span{font-size:17px!important;font-weight:800}
+#dailyBonusPanel .daily-bonus-extra-track{height:14px!important;margin-top:9px!important}
+#dailyBonusPanel .daily-bonus-milestones{gap:10px!important}
+#dailyBonusPanel .daily-bonus-milestone{
+  grid-template-columns:minmax(92px,.8fr) minmax(104px,.9fr) minmax(0,2fr)!important;
+  min-height:86px;padding:13px 14px!important;row-gap:10px!important;
+}
+#dailyBonusPanel .daily-bonus-milestone strong{font-size:16px!important}
+#dailyBonusPanel .daily-bonus-milestone span{font-size:13px!important}
+#dailyBonusPanel .daily-bonus-milestone small{font-size:15px!important}
+#dailyBonusPanel .daily-bonus-step-progress{grid-column:1/-1;width:100%}
+#dailyBonusPanel .daily-bonus-step-numbers{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px;
+  color:#fff0c8;font:800 14px/1.2 'Cinzel',Georgia,serif;
+}
+#dailyBonusPanel .daily-bonus-step-numbers em{color:#f5d77d;font-style:normal}
+#dailyBonusPanel .daily-bonus-step-track{
+  height:12px;overflow:hidden;border:1px solid rgba(224,189,105,.65);border-radius:999px;
+  background:rgba(0,0,0,.42);box-shadow:inset 0 2px 5px rgba(0,0,0,.55);
+}
+#dailyBonusPanel .daily-bonus-step-track i{
+  display:block;height:100%;border-radius:inherit;
+  background:linear-gradient(90deg,#8a6428,#d5ad59 58%,#ffe28a);
+  transition:width .35s ease;
+}
+@media(max-width:420px){
+  #dailyBonusPanel .daily-bonus-milestone{
+    grid-template-columns:minmax(78px,.75fr) minmax(88px,.85fr) minmax(0,2fr)!important;
+    min-height:82px;padding:11px!important;
+  }
+  #dailyBonusPanel .daily-bonus-milestone strong{font-size:13px!important}
+  #dailyBonusPanel .daily-bonus-milestone span{font-size:11px!important}
+  #dailyBonusPanel .daily-bonus-milestone small{font-size:14px!important}
+}
+#dailyBonusPanel .daily-bonus-extra-track span{background:linear-gradient(90deg,#8a6428,#d5ad59 58%,#ffe28a)!important}
