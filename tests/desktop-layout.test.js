@@ -18,6 +18,8 @@ test('desktop folder is a standalone read-only view matching the approved layout
   assert.match(js, /zeldaGetGameState/);
   assert.match(js, /zeldaPlayerSteps/);
   assert.doesNotMatch(js, /zeldaSaveGameState|zeldaDeviceSync|registerZeldaPlayer/);
+  assert.doesNotMatch(html + js, /start\.jpg/, 'no old SNES image anywhere in the desktop view');
+  assert.match(html, /<div class="login-overlay" id="loginOverlay">/, 'clean login screen is visible from first paint, no flash of old content');
 });
 
 test('mobile entry routes wide screens to the desktop view', () => {
