@@ -6503,6 +6503,15 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
 .enemy-popup img{display:block;width:100%;max-height:46dvh;object-fit:cover;border:1px solid #c9a24b;border-radius:10px;margin:10px 0}
 .enemy-popup-close{float:right;width:44px;height:44px;border-radius:50%;border:1px solid #c9a24b;background:#07130d;color:#ffe9a8;font-size:20px;cursor:pointer}
 .link-marker-sprite{width:30px;height:30px}
+/* Running Link gif + player name on its right (style01 dark+gold). The
+   gif stays anchored on the map point; the name sits beside it. */
+#mapViewport .link-marker:not([hidden]){align-items:flex-start;transform:translate(-15px,-50%)}
+#mapViewport .link-marker .marker-arrow{margin:0 0 2px 8px}
+.link-marker-row{display:flex;align-items:center;gap:4px}
+.link-marker-name{white-space:nowrap;padding:2px 7px;border:1px solid #c9a24b;border-radius:999px;background:rgba(20,12,4,.88);color:#ffe9a8;font:800 11px/1.35 Cinzel,serif;letter-spacing:.03em;text-shadow:0 1px 2px #000;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+#mapViewport .link-marker.link-marker-flip:not([hidden]){align-items:flex-end;transform:translate(calc(-100% + 15px),-50%)}
+#mapViewport .link-marker.link-marker-flip .marker-arrow{margin:0 8px 2px 0}
+.link-marker-flip .link-marker-row{flex-direction:row-reverse}
 
 .battle-card-body{display:grid;grid-template-columns:minmax(120px,42%) 1fr;gap:14px;align-items:start}
 .battle-card-body img{margin:0;height:100%;min-height:160px}

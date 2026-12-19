@@ -56,6 +56,17 @@
     return !!getZeldaPlayerToken() && activeZeldaPlayerId !== "legacy";
   }
   function getZeldaDisplayName(){return isZeldaLoggedIn()?(localStorage.getItem("zeldaTravelerActivePlayerName")||"Link"):(localStorage.getItem("zeldaTravelerGuestName")||"Link");}
+  // Running Link gif on the map with the player's name on its right, so
+  // everyone can see who is where. Near the right edge the name flips to
+  // the left of the gif instead of being cut off.
+  function syncLinkMarkerName(){
+    const marker=document.getElementById("linkMarker");
+    const label=document.getElementById("linkMarkerName");
+    if(!marker||!label)return;
+    label.textContent=getZeldaDisplayName();
+    const left=parseFloat(marker.style.left);
+    marker.classList.toggle("link-marker-flip",Number.isFinite(left)&&left>72);
+  }
   function isZeldaChapterUnlocked(index) {
     if (index <= 0) return true;
     if (index >= QUESTS.length) return false;
