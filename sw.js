@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261219-desktop-isolation';
+const CACHE_VERSION = '20261219-password-only-login';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -11,6 +11,17 @@ const SHELL = [
   './index.html',
   './desktop.html',
   './desktop/route.js',
+  './desktop/desktop.css',
+  './desktop/desktop.js',
+  './desktop/interface/style-preview.js',
+  './desktop/styles/core.css',
+  './desktop/styles/account-ui.css',
+  './desktop/styles/sidequest-reminders.css',
+  './desktop/styles/design-styles.css',
+  './desktop/styles/style-preview.css',
+  './desktop/styles/settings-popups.css',
+  './desktop/styles/reference-polish.css',
+  './desktop/styles/style-01-system.css',
   './desktop/desktop.css?v=20261219-desktop-isolation',
   './desktop/desktop.js?v=20261219-desktop-isolation',
   './desktop/interface/style-preview.js?v=20261219-desktop-isolation',
