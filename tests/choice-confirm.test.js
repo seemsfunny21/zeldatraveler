@@ -35,9 +35,22 @@ test('covered daily goal and recovery advance either 1.2 answer once',()=>{
   assert.equal(decide({...exact,alreadyAdvancedToday:true}).covered,false,'same steps cannot advance a second section');
   assert.equal(decide({...exact,extraToday:99}).covered,false,'recovery still needs its 100 steps');
   assert.equal(decide({...exact,earnedToday:11999}).covered,false,'daily goal still gates the section');
+  assert.equal(decide({...exact,bossBlocked:true,chapterEnd:true}).covered,true,
+    'boss/chapter-end gates do not block covered death/recovery waiver on explicit action');
+  assert.match(story,/Rendering\/opening the game must never execute an old pending answer/);
+  assert.match(story,/if\(!worldTravelState\?\.recovery&&!isDeathLostDay\(zeldaLocalDate\(\)\)\)applyCoveredStoryDay\(scene\);/);
+  assert.match(story,/!selectedChoiceValue\.includes\(":pending"\)\)applyCoveredStoryDay\(current\);/);
+  assert.match(story,/ΕΠΙΘΕΣΗ is the explicit action/);
   assert.match(story,/applyCoveredStoryDay\(liveScene\)/);
   assert.match(story,/tryCompleteCoveredSideQuest/);
   assert.match(story,/Κόστος καλύπτεται/);
+  assert.match(story,/const pendingTravelBattle=.*pendingEncounter/);
+  assert.match(story,/Υπάρχει ανοιχτή μάχη διαδρομής/);
+  assert.match(story,/!pendingTravelBattle/);
+  assert.match(story,/prepareButton\.textContent="ΣΥΝΕΧΕΙΑ"/);
+  assert.match(story,/panel\?\.classList\.contains\("is-complete"\)/);
+  const core=read('css/core/style.css');
+  assert.match(core,/#bossPanel\.is-complete:not\(\[hidden\]\)\{[^}]*transform:none/);
 });
 
 test('selected story answer is style01 dark brown and gold, never light green',()=>{
