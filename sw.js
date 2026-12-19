@@ -9,6 +9,10 @@ const V = '?v=' + CACHE_VERSION;
 const SHELL = [
   './',
   './index.html',
+  './desktop.html',
+  './desktop/desktop.css',
+  './desktop/desktop.js',
+  './desktop/route.js',
   './manifest.webmanifest',
   './css/core/style.css' + V,
   './css/account/account-ui.css' + V,

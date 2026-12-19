@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+
+<meta name="theme-color" content="#000000" />
+<title>Zelda Traveler — Desktop</title>
+<meta name="description" content="Zelda Traveler: μια ελληνική περιπέτεια βημάτων και ιστορίας εμπνευσμένη από το A Link to the Past. Περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
+<link rel="icon" type="image/jpeg" href="./images/start.jpg" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Zelda Traveler — Step by Step... A Legendary Journey" />
+<meta property="og:description" content="Μια ελληνική περιπέτεια βημάτων και ιστορίας: περπάτα, ξεκλείδωσε κεφάλαια και ολοκλήρωσε αποστολές." />
+<meta property="og:image" content="./images/start.jpg" />
+
+<link rel="preload" href="./assets/logo-intro-video.txt?v=20261219-password-only-login" as="fetch" crossorigin />
+<link rel="stylesheet" href="./css/core/style.css?v=20261219-password-only-login" />
+
+  <link rel="stylesheet" href="./css/account/account-ui.css?v=20261219-password-only-login">
+  <link rel="stylesheet" href="./css/components/sidequest-reminders.css?v=20261219-password-only-login">
+  <link rel="stylesheet" href="./css/theme/design-styles.css?v=20261219-password-only-login">
+  <link rel="stylesheet" href="./css/previews/style-preview.css?v=20261219-password-only-login">
+  <link rel="stylesheet" href="./css/theme/settings-popups.css?v=20261219-password-only-login" />
+  <link rel="stylesheet" href="./css/theme/reference-polish.css?v=20261219-password-only-login" />
+  <link rel="stylesheet" href="./css/theme/style-01-system.css?v=20261219-password-only-login">
+  <link rel="stylesheet" href="./desktop/desktop.css">
+</head>
+<body class="zt-loading zt-desktop">
+<div id="ztBootScreen" class="zt-boot-screen" role="status" aria-label="Zelda Traveler">
+  <video id="ztBootVideo" class="zt-boot-video" autoplay muted playsinline preload="auto" aria-label="Λογότυπο Zelda Traveler"></video>
+</div>
+
+<div class="app-shell">
+  <svg class="leaf tl" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/><path d="M8,38 C12,24 24,18 36,20 C28,30 20,38 8,38 Z" fill="#52a33b" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf tr" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/><path d="M8,38 C12,24 24,18 36,20 C28,30 20,38 8,38 Z" fill="#52a33b" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf ml" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf mr" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf bl" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf br" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="emblem-plaque">
+      <svg class="triforce-mini" viewBox="0 0 60 50">
+        <polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#7a4e08" stroke-width="2"/>
+        <polygon points="17,25 4,47 30,47" fill="#f5be36" stroke="#7a4e08" stroke-width="2"/>
+        <polygon points="43,25 30,47 56,47" fill="#f5be36" stroke="#7a4e08" stroke-width="2"/>
+      </svg>
+      <div class="logo-zelda">ZELDA</div>
+      <div class="logo-traveler">TRAVELER</div>
+    </div>
+
+    <div class="subtitle-box">
+      <p>Step by Step...<br/><strong>A Legendary Journey</strong></p>
+      <svg class="fairy-orb" viewBox="0 0 64 64" role="img" aria-label="Navi, the white fairy companion of Link">
+        <path d="M32,30 C16,14 4,18 10,32 C14,38 24,35 32,32 Z" fill="rgba(180,240,255,0.75)"/>
+        <path d="M32,30 C48,14 60,18 54,32 C50,38 40,35 32,32 Z" fill="rgba(180,240,255,0.75)"/>
+        <path d="M32,34 C20,38 14,48 22,52 C27,54 30,44 32,36 Z" fill="rgba(150,230,255,0.6)"/>
+        <path d="M32,34 C44,38 50,48 42,52 C37,54 34,44 32,36 Z" fill="rgba(150,230,255,0.6)"/>
+        <circle cx="32" cy="32" r="15" fill="rgba(88,213,255,0.20)" stroke="rgba(255,255,255,.65)" stroke-width="1"/>
+        <circle cx="32" cy="32" r="8" fill="#ffffff"/>
+        <circle cx="29" cy="29" r="3" fill="#ffffff" opacity=".95"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- BOTTOM DYNAMIC PARCHMENT CARD -->
+  <main class="parchment-panel">
+  <div class="tab-view map-home-panel" id="tab-map">
+  <div class="quest-banner map-position-status" id="mapPositionStatus" role="status" aria-live="polite">Ο Link ξεκινά την περιπέτειά του από το σπίτι του.</div>
+  <section class="world-travel-panel" id="worldTravelPanel">
+    <div class="world-travel-heading style-01">
+      <button type="button" id="worldMapToggle" class="world-map-toggle style-01" data-world="light" aria-pressed="false" aria-label="Εναλλαγή χάρτη">Φωτεινός χάρτης</button>
+    </div>
+    <p class="ux-next-step" id="worldTravelDescription">Πάτα μια φωτεινή περιοχή στον χάρτη για καταστήματα και αποστολές. Οι σκοτεινές περιοχές δεν έχουν ξεκλειδώσει ακόμη.</p>
+    <div id="worldTravelDestinations" class="world-travel-destinations" aria-label="Διαθέσιμες περιοχές της Hyrule" hidden></div>
+    <div class="world-travel-controls" hidden>
+      <select id="worldTravelDestination" aria-label="Προορισμός διαδρομής" hidden></select>
+      <button type="button" id="worldTravelStart">ΕΝΑΡΞΗ ΔΙΑΔΡΟΜΗΣ</button>
+    </div>
+    <div class="world-travel-progress" id="worldTravelProgress" hidden></div>
+    <dialog class="travel-encounter-card enemy-popup style-01" id="travelEncounterCard" aria-live="polite" aria-labelledby="travelEncounterTitle">
+      <button type="button" class="enemy-popup-close" id="travelEncounterCloseBtn" aria-label="Η μάχη παραμένει ανοιχτή μέχρι να επιλέξεις επίθεση ή υποχώρηση" title="Η μάχη δεν μπορεί να κλείσει πριν από απόφαση">×</button>
+      <h4 id="travelEncounterTitle">ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ</h4>
+      <div class="battle-card-body battle-landscape"><img class="battle-enemy-img" id="travelEncounterImage" loading="lazy" decoding="async" alt="" hidden>
+      <div class="battle-card-info">
+        <p class="battle-card-role">ΕΧΘΡΟΣ</p>
+        <p class="battle-card-name" id="travelEncounterName"></p>
+        <p>Πιθανότητα νίκης: <strong id="travelEncounterChance"></strong></p>
+        <p>Fairies σε μπουκάλια: <strong id="travelEncounterFairies"></strong></p>
+        <p>Rupees: <strong id="travelEncounterRupees"></strong></p>
+        <p>Προμήθειες: <strong id="travelEncounterSupplies"></strong></p>
+        <p id="travelEncounterText"></p>
+        <div class="battle-main-actions"><button type="button" id="travelFightBtn">ΕΠΙΘΕΣΗ</button><button type="button" id="travelRetreatBtn">ΥΠΟΧΩΡΗΣΗ</button></div>
+      </div><div class="battle-link-side"><div class="battle-hearts" id="travelEncounterHearts" aria-label="Καρδιές Link"></div><img class="battle-link-img" src="./images/link-battle.svg" alt="Link σε στάση μάχης" loading="lazy"><p class="battle-link-name">LINK</p><div class="battle-item-tray" id="travelEncounterActions" aria-label="Αντικείμενα μάχης"><button type="button" class="battle-item-btn" id="travelBoomerangBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/boomerang.svg" alt="" loading="lazy"><span>BOOMERANG</span><small>+10% νίκη · δεν καταναλώνεται</small></button><button type="button" class="battle-item-btn" id="travelBombBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/bombs.svg" alt="" loading="lazy"><span>ΒΟΜΒΑ</span><small>+20% νίκη · καταναλώνεται</small></button><button type="button" class="battle-item-btn" id="travelArrowBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/bow.svg" alt="" loading="lazy"><span>ΤΟΞΟ</span><small>+15% νίκη · 1 βέλος</small></button><button type="button" class="battle-item-btn" id="travelBeeBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/bee.svg" alt="" loading="lazy"><span>ΜΕΛΙΣΣΑΚΙ</span><small>+20% νίκη · καταναλώνεται</small></button><button type="button" class="battle-item-btn" id="travelGoldenBeeBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/golden-bee.svg" alt="" loading="lazy"><span>GOLDEN BEE</span><small>Σίγουρη νίκη · καταναλώνεται</small></button><button type="button" class="battle-item-btn" id="travelMagicBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/fire-rod.svg" alt="" loading="lazy"><span>ΜΑΓΙΚΟ ΟΠΛΟ</span><small>+25% νίκη · μαγεία</small></button><button type="button" class="battle-item-btn" id="travelFairyBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/fairy.svg" alt="" loading="lazy"><span>FAIRY</span><small>Γεμίζει καρδιές · καταναλώνεται</small></button></div></div></div>
+      
+      <button type="button" id="travelEncounterContinueBtn" hidden>ΣΥΝΕΧΕΙΑ</button>
+      <p id="travelEncounterResult" role="status"></p>
+    </dialog>
+  </section>
+    <!-- TOP MAP FRAME -->
+  <section class="parchment-panel">
+    <div class="map-viewport" id="mapViewport">
+      <img class="world-map-img" id="worldMapImage" loading="lazy" decoding="async" src="./assets/maps/zelda_map_hd.svg" alt="Φωτεινός χάρτης της Hyrule" data-world="light" />
+      <svg class="route-svg" id="routeSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline id="routeLine" points="" fill="none" stroke="#ffe066" stroke-width="1.3" stroke-dasharray="2.4,1.6" stroke-linecap="round" />
+      </svg>
+      <svg class="compass-rose" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="24" fill="rgba(42,27,10,0.55)" stroke="#f7cf68" stroke-width="2"/>
+        <polygon points="32,6 37,27 32,32 27,27" fill="#ffd966"/>
+        <polygon points="32,58 37,37 32,32 27,37" fill="#b88428"/>
+        <polygon points="6,32 27,27 32,32 27,37" fill="#b88428"/>
+        <polygon points="58,32 37,27 32,32 37,37" fill="#ffd966"/>
+        <circle cx="32" cy="32" r="4" fill="#fff0b8" stroke="#634008" stroke-width="1.5"/>
+      </svg>
+
+      <div class="link-marker" id="linkMarker" aria-label="Η θέση του Link στον χάρτη">
+        <div class="marker-arrow"></div>
+        <img class="world-map-link-marker link-marker-sprite" src="./gifs/linkrunningtransparent.gif" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </section>
+
+  <!-- COMBINED MAP STATUS + CAMPAIGN PROGRESS -->
+  <section class="stats-ribbon combined-stats-ribbon">
+    <div class="stats-main-row">
+      <div class="stat-cell"><svg width="24" height="24" viewBox="0 0 32 32"><path d="M5,22 L27,22 L27,25 L5,25 Z" fill="#d9c39e"/><path d="M6,22 L8,11 L15,11 L19,16 L26,18 L27,22 Z" fill="#9c6b3b" stroke="#3b230d" stroke-width="1.5"/></svg><div><div class="stat-big" id="stepsDisplay">—</div><div class="stat-sub">Βήματα σήμερα</div><div class="stat-sub" id="activitySyncStatus">Αναμονή σύνδεσης Activity</div></div></div>
+      <div class="stat-cell center"><svg width="24" height="20" viewBox="0 0 60 50"><polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#663e06" stroke-width="2"/><polygon points="17,25 4,47 30,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/><polygon points="43,25 30,47 56,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/></svg><div><div class="stat-sub">Παίκτης</div><div class="stat-big" id="goalDisplay">Link</div></div></div>
+      <div class="stat-cell right"><div><div class="stat-sub">Κεφάλαιο</div><div class="stat-big" id="stageDisplay">01</div></div></div>
+    </div>
+    <section class="campaign-progress" aria-label="Συνολική πρόοδος περιπέτειας">
+      <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ</strong><span id="campaignStepsTotal">0 / 360.000</span></div>
+      <div class="campaign-progress-track"><span id="campaignProgressFill"></span></div>
+      <div class="campaign-progress-day">
+        <div class="campaign-progress-head"><strong>ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ</strong><span id="todayStepsTotal">0 / 5.000</span></div>
+        <div class="campaign-progress-track"><span id="todayStepsProgressFill"></span></div>
+      </div>
+      <div class="campaign-progress-foot"><span id="campaignDayLabel">Ημέρες περιπέτειας: 0 / 30</span><span>Μία ενεργή ημέρα από 2.000 βήματα</span></div>
+    </section>
+  </section>
+
+      <section class="daily-bonus-panel style-01" id="dailyBonusPanel" hidden aria-live="polite">
+        <div class="daily-bonus-extra-progress style-01">
+          <div class="daily-bonus-extra-head"><strong>ΕΞΤΡΑ ΒΗΜΑΤΑ ΗΜΕΡΑΣ</strong><span id="dailyBonusExtraProgress">0 / 2.000</span></div>
+          <div class="daily-bonus-extra-track"><span id="dailyBonusExtraFill"></span></div>
+        </div>
+        <div class="daily-bonus-milestones" id="dailyBonusMilestones"></div>
+      </section>
+
+
+  <!-- Link status, shops and equipment belong to the Map tab, below both progress bars. -->
+  <button type="button" id="mapShopsBtn" class="real-map-shops-btn style-01" aria-haspopup="dialog">🏪 Καταστήματα</button>
+  <dialog id="townServicesPanel" class="town-services-panel town-services-dialog style-01" aria-live="polite" aria-label="Καταστήματα περιοχής">
+    <button type="button" class="town-services-close" id="townServicesCloseBtn" aria-label="Κλείσιμο καταστημάτων">×</button>
+    <div id="townServicesContent"></div>
+  </dialog>
+  <div id="bonusEquipmentPanel" class="bonus-equipment-panel style-01" hidden></div>
+
+  </div>
+    <div class="tab-view active" id="tab-chronicle">
+      <div class="quest-banner">
+        <h2 id="questBannerText">ΚΕΦΑΛΑΙΟ 01 – Η ΔΙΑΣΩΣΗ ΤΗΣ ZELDA</h2>
+      </div>
+
+      <div class="quest-split story-only">
+      <figure class="story-scene-card">
+        <div class="story-scene-image" id="storySceneImage">
+          <span id="storySceneFallback">ΣΥΝΕΧΕΙΑ ΤΗΣ ΙΣΤΟΡΙΑΣ</span>
+          <img id="storySceneImg" loading="lazy" decoding="async" alt="Στιγμιότυπο από την τρέχουσα σκηνή του A Link to the Past" hidden />
+        </div>
+        <figcaption class="story-scene-caption" id="storySceneCaption">ΣΥΝΕΧΕΙΑ ΤΗΣ ΙΣΤΟΡΙΑΣ</figcaption>
+      </figure>
+        <div class="story-copy">
+          <div>
+            <button type="button" class="story-reader-toggle" id="storyReaderToggle" aria-label="Ενεργοποίηση άνετης ανάγνωσης" aria-pressed="false" title="Εναλλαγή τρόπου ανάγνωσης"><img src="./gifs/navifinal.gif" alt="" aria-hidden="true" draggable="false" /></button>
+            <h3 id="storySceneTitle" class="story-scene-title"></h3>
+            <p id="storySceneLocation" class="story-scene-location"></p>
+            <p class="ux-next-step">Πάτησε στην άσπρη νεράιδα που πετάει για να αλλάξει η διάταξη και το μέγεθος του κειμένου.</p>
+            <section class="story-chapter-summary" id="storyChapterSummaryPanel" hidden>
+              <span>ΠΕΡΙΛΗΨΗ ΚΕΦΑΛΑΙΟΥ</span>
+              <p id="storyChapterSummary"></p>
+            </section>
+            <p id="storyLine1" class="story-narrative">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
+            <section class="story-choices-panel style-01" id="storyChoicesPanel" hidden aria-label="Επιλογές για τον Link"></section>
+
+            <div class="story-objective-panel" id="storyObjectivePanel" hidden>
+              <span class="story-objective-label">ΣΤΟΧΟΣ ΣΚΗΝΗΣ</span>
+              <p id="storyLine2"></p>
+              <small id="storyCompletionLine" hidden></small>
+            </div>
+          </div>
+          <div class="divider-ornament">── ◇ ──</div>
+        </div>
+      </div>
+
+      <section class="chapter-access-gate" id="chapterAccessGate" hidden aria-live="polite">
+        <h3 id="chapterAccessTitle">ΟΛΟΚΛΗΡΩΣΕΣ ΤΟ ΠΡΩΤΟ ΚΕΦΑΛΑΙΟ</h3>
+        <p id="chapterAccessText">Η συνέχεια της περιπέτειας ξεκλειδώνει με δωρεάν λογαριασμό. Η πρόοδός σου θα αποθηκευτεί και θα είναι διαθέσιμη από κάθε συσκευή.</p>
+        <div class="chapter-access-actions" id="chapterAccessGuestActions">
+          <button type="button" class="primary" id="chapterGateRegisterBtn">ΔΗΜΙΟΥΡΓΙΑ ΛΟΓΑΡΙΑΣΜΟΥ</button>
+          <button type="button" id="chapterGateLoginBtn">ΕΧΩ ΛΟΓΑΡΙΑΣΜΟ</button>
+          <button type="button" id="chapterGateReplayBtn" class="chapter-gate-replay-btn">ΕΠΑΝΑΛΗΨΗ ΚΕΦΑΛΑΙΟΥ 01</button>
+        </div>
+        <div id="chapterAccessMemberActions" hidden>
+          <button type="button" class="primary" id="chapterGateContinueBtn">ΣΥΝΕΧΕΙΑ ΣΤΟ ΚΕΦΑΛΑΙΟ 02</button>
+        </div>
+      </section>
+
+      <div class="story-scene-controls">
+        <span id="storySceneCounter" class="story-scene-counter"><span id="storySceneSectionLabel">Ενότητα 1</span><strong id="storySceneSectionCount">1/1</strong></span>
+      </div>
+
+
+
+    </div>
+
+    <div class="tab-view" id="tab-items">
+      <div class="quest-banner">
+        <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
+      </div>
+      <div class="inv-wrapper">
+        <div class="inventory-art-board" id="inventoryArtBoard" aria-label="Συλλογή αντικειμένων του Link">
+          <div class="inventory-art-lights" id="inventoryArtLights" aria-hidden="true"></div>
+        </div>
+        <div class="unlocked-strip" id="unlockedItemsStrip"></div>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-missions">
+      <div class="quest-banner">
+        <h2>ΑΠΟΣΤΟΛΕΣ & ΠΡΟΟΔΟΣ</h2>
+      </div>
+      <section class="boss-panel" id="bossPanel" hidden>
+        <div class="boss-panel-head">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>
+        
+        <div class="boss-battle-landscape battle-landscape">
+        <div class="boss-art" id="bossArt">
+          <div class="boss-art-fallback" id="bossArtFallback">ΑΡΧΗΓΟΣ</div>
+          <img id="bossImage" loading="lazy" decoding="async" alt="Εικόνα αρχηγού" hidden />
+        </div>
+        <div class="boss-battle-info">
+        <div class="boss-probability">
+          <div class="boss-probability-value" id="bossProbability">—%</div>
+          <div class="boss-probability-label">ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ</div>
+          <div class="boss-probability-track"><div class="boss-probability-fill" id="bossProbabilityFill"></div></div>
+        </div>
+        <div class="boss-details">
+          <div class="boss-stat-row"><span>Καρδιές Link</span><strong id="bossHeartSummary">—</strong></div>
+          <div class="boss-stat-row"><span>Υποστηρικτικά αντικείμενα</span><strong id="bossItemSummary">—</strong></div>
+          <div class="battle-item-chips" id="bossBattleItemChips" aria-label="Αντικείμενα που έχεις τώρα"></div>
+          <div class="boss-stat-row"><span>Fairies σε μπουκάλια</span><strong id="bossFairySummary">0</strong></div>
+          <div class="boss-prep">
+            <h3>ΠΡΟΕΤΟΙΜΑΣΙΑ LINK</h3>
+            <label class="boss-heart-control"><span>Καρδιές που έχεις</span><input id="bossCurrentHearts" type="number" min="1" max="20" value="3" readonly aria-readonly="true" title="Οι καρδιές κερδίζονται στην περιπέτεια" /></label>
+            <div id="bossItemChecklist"></div>
+            <div class="boss-fairy-control"><span>Fairies σε μπουκάλια</span><div class="boss-fairy-actions"><button class="boss-mini-btn" id="bossFairyMinus" type="button" disabled aria-hidden="true" tabindex="-1">−</button><strong id="bossFairyCount">0</strong><button class="boss-mini-btn" id="bossFairyPlus" type="button" disabled aria-hidden="true" tabindex="-1">+</button></div></div>
+            <input id="bossUseFairy" type="checkbox" hidden aria-hidden="true" tabindex="-1" />
+          </div>
+          <div class="boss-caveat" id="bossDifficultyNote"></div>
+          <div class="boss-action-row">
+            <button class="boss-action-btn" id="bossFightBtn" type="button">ΕΠΙΤΙΘΕΜΑΙ</button>
+            <button class="boss-action-btn secondary" id="bossPrepareBtn" type="button">ΠΡΟΕΤΟΙΜΑΣΙΑ</button>
+          </div>
+          <div class="boss-message" id="bossMessage" role="status" aria-live="polite"></div>
+        </div>
+        </div>
+        <div class="battle-link-side"><div class="battle-hearts" id="bossHearts" aria-label="Καρδιές Link"></div><img class="battle-link-img" src="./images/link-battle.svg" alt="Link σε στάση μάχης" loading="lazy"><p class="battle-link-name">LINK</p><div class="battle-item-tray boss-item-tray" aria-label="Αντικείμενα μάχης"><button type="button" class="battle-item-btn" id="bossFairyItemBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/fairy.svg" alt="" loading="lazy"><span>FAIRY</span><small>+5% νίκη · καταναλώνεται</small></button></div></div>
+        </div>
+      </section>
+      <section class="step-gate" id="stepGate">
+        <div class="step-gate-top"><span id="stepGateTitle">ΣΚΗΝΗ ΙΣΤΟΡΙΑΣ</span><span id="stepGateStatus">ΠΡΟΕΠΙΣΚΟΠΗΣΗ</span></div>
+        <div class="step-gate-number"><span id="stepGateRemaining">—</span></div>
+        <div class="step-gate-note" id="stepGateNote">Η αφήγηση προβάλλεται ανά σκηνή. Η πρόοδος με πραγματικά βήματα θα ενεργοποιηθεί μετά την επαλήθευση των διαδρομών.</div>
+      </section>
+      <div class="mission-list" id="mainMissionList"></div>
+      <section class="side-quest-section">
+        <div class="quest-banner"><h2>ΥΠΟΑΠΟΣΤΟΛΕΣ · EXTRA ΑΝΤΙΚΕΙΜΕΝΑ</h2></div>
+        <div id="sideMissionList"></div>
+      </section>
+    </div>
+
+    <div class="tab-view" id="tab-settings">
+      <div class="quest-banner"><h2>ΡΥΘΜΙΣΕΙΣ</h2></div>
+
+      <section class="zt-settings-grid" aria-label="Κατηγορίες ρυθμίσεων">
+        <button type="button" class="zt-settings-tile" data-settings-open="account" aria-haspopup="dialog" aria-controls="ztSettingsAccountDialog">
+          <span class="zt-settings-tile-icon" aria-hidden="true">♟</span><span class="zt-settings-tile-copy"><strong>Λογαριασμός</strong><small>Σύνδεση, εγγραφή και Activity</small></span><span class="zt-settings-arrow">›</span>
+        </button>
+        <button type="button" class="zt-settings-tile" data-settings-open="difficulty" aria-haspopup="dialog" aria-controls="ztSettingsDifficultyDialog">
+          <span class="zt-settings-tile-icon" aria-hidden="true">⚔</span><span class="zt-settings-tile-copy"><strong>Τρόπος παιχνιδιού</strong><small>Επίλεξε επίπεδο δυσκολίας</small></span><span class="zt-settings-arrow">›</span>
+        </button>
+        <button type="button" class="zt-settings-tile" data-settings-open="save" aria-haspopup="dialog" aria-controls="ztSettingsSaveDialog">
+          <span class="zt-settings-tile-icon" aria-hidden="true">💾</span><span class="zt-settings-tile-copy"><strong>Αντίγραφο προόδου</strong><small>Εξαγωγή ή εισαγωγή</small></span><span class="zt-settings-arrow">›</span>
+        </button>
+        <button type="button" class="zt-settings-tile" data-settings-open="battles" aria-haspopup="dialog" aria-controls="ztSettingsBattleHistoryDialog">
+          <span class="zt-settings-tile-icon" aria-hidden="true">⚔</span><span class="zt-settings-tile-copy"><strong>Ιστορικό μαχών</strong><small>Όλες οι αναμετρήσεις και τα αποτελέσματα</small></span><span class="zt-settings-arrow">›</span>
+        </button>
+        <button type="button" class="zt-settings-tile" data-settings-open="travelers" aria-haspopup="dialog" aria-controls="ztSettingsTravelersDialog">
+          <span class="zt-settings-tile-icon" aria-hidden="true">🧝</span><span class="zt-settings-tile-copy"><strong>Ταξιδιώτες</strong><small>Οι παίκτες που ξεκίνησαν την περιπέτεια</small></span><span class="zt-settings-arrow">›</span>
+        </button>
+        <button type="button" class="zt-settings-tile" data-settings-open="reading" aria-haspopup="dialog" aria-controls="ztSettingsReadingDialog">
+          <span class="zt-settings-tile-icon" aria-hidden="true">📖</span><span class="zt-settings-tile-copy"><strong>Άνεση ανάγνωσης</strong><small>Γραμματοσειρά και εμφάνιση</small></span><span class="zt-settings-arrow">›</span>
+        </button>
+        <button type="button" class="zt-settings-tile" data-settings-open="estimate" aria-haspopup="dialog" aria-controls="ztSettingsStepFormulaDialog">
+          <span class="zt-settings-tile-icon" aria-hidden="true">👣</span><span class="zt-settings-tile-copy"><strong>Εκτίμηση βημάτων</strong><small>Ελάχιστα · Νορμάλ · Μέγιστα</small></span><span class="zt-settings-arrow">›</span>
+        </button>
+      </section>
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsStepFormulaDialog" aria-labelledby="stepFormulaTitle">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+      <section class="step-formula-card style-01" id="stepFormulaCard" aria-labelledby="stepFormulaTitle">
+        <div class="step-formula-head">
+          <h3 id="stepFormulaTitle">ΕΚΤΙΜΗΣΗ ΒΗΜΑΤΩΝ</h3>
+          <p id="stepFormulaMeta">Υπολογισμός από την τρέχουσα πρόοδο…</p>
+        </div>
+        <div class="step-formula-current">
+          <span>Έχεις ήδη περπατήσει</span>
+          <strong id="stepFormulaAlready">—</strong>
+          <small id="stepFormulaSections">—</small>
+        </div>
+        <div class="step-formula-grid">
+          <article><span>ΕΛΑΧΙΣΤΑ</span><strong id="stepFormulaMinimum">—</strong><small id="stepFormulaMinimumNote">Μόνο στόχος ημέρας + υποχρεωτικές αποστολές</small></article>
+          <article><span>ΝΟΡΜΑΛ</span><strong id="stepFormulaNormal">—</strong><small id="stepFormulaNormalNote">Με τον μέσο όρο των τελευταίων 7 ημερών</small></article>
+          <article><span>ΜΕΓΙΣΤΑ</span><strong id="stepFormulaFull">—</strong><small id="stepFormulaFullNote">Όλα bonus + όλες οι προαιρετικές αποστολές</small></article>
+        </div>
+        <p class="step-formula-note" id="stepFormulaNote">Απομένουν = στόχοι επόμενων ενοτήτων + αποστολές + bonus που δεν καλύπτονται από side quests + 100 ανά θάνατο αν δεν καλύπτεται από έξτρα. Τα ίδια έξτρα βήματα δεν μετριούνται δύο φορές.</p>
+      </section>
+      </dialog>
+
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsTravelersDialog" aria-labelledby="travelersTitle">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <div class="traveler-directory-heading">
+          <h3 id="travelersTitle">ΤΑΞΙΔΙΩΤΕΣ</h3>
+        </div>
+        <p id="travelersSummary" class="travelers-summary" role="status" aria-live="polite">Φόρτωση ταξιδιωτών...</p>
+        <section id="linkAutopilotLog" class="link-autopilot-log" aria-live="polite" aria-label="Ημερήσια πρόοδος Link"></section>
+        <div id="travelersList" class="travelers-list" aria-live="polite"></div>
+      </dialog>
+      <dialog class="zt-settings-dialog style-01 traveler-profile-dialog" id="ztTravelerProfileDialog" aria-labelledby="travelerProfileTitle">
+        <button type="button" id="travelerProfileClose" class="zt-settings-dialog-close" aria-label="Κλείσιμο προφίλ">×</button>
+        <h3 id="travelerProfileTitle">ΤΑΞΙΔΙΩΤΗΣ</h3>
+        <div id="travelerProfileContent"></div>
+      </dialog>
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsBattleHistoryDialog" aria-labelledby="battleHistoryTitle">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <section class="reader-settings-panel zt-settings-accordion" aria-labelledby="battleHistoryTitle">
+          <div class="reader-settings-heading"><div><h3 id="battleHistoryTitle">ΙΣΤΟΡΙΚΟ ΜΑΧΩΝ</h3><p>Πρόσφατες μάχες με σειρά, ώρα, πιθανότητα, ζημιά και καρδιές, και σύνολα ανά εχθρό.</p></div></div>
+          <p id="battleHistorySummary" class="battle-history-summary" role="status" aria-live="polite">Δεν έχουν καταγραφεί μάχες ακόμη.</p>
+          <div id="battleHistoryList" class="battle-history-list" aria-live="polite"></div>
+        </section>
+      </dialog>
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsAccountDialog" aria-labelledby="zeldaAccountTitle">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <section class="zelda-account-panel" aria-labelledby="zeldaAccountTitle">
+        <div class="zelda-account-heading">
+          <span class="zelda-account-emblem" aria-hidden="true">♟</span>
+          <div><h3 id="zeldaAccountTitle">ΛΟΓΑΡΙΑΣΜΟΣ ΠΑΙΚΤΗ</h3><span class="zelda-account-kicker">ΔΙΑΧΕΙΡΙΣΗ ΛΟΓΑΡΙΑΣΜΟΥ</span></div>
+        </div>
+        <p id="zeldaAccountStatus" class="zelda-account-status">Για να ξεκινήσεις ή να συνεχίσεις, συνδέσου ή δημιούργησε λογαριασμό. Η πρόοδός σου αποθηκεύεται στον λογαριασμό cloud.</p>
+        <div id="zeldaAccountForm" class="zelda-account-form">
+          <div class="account-entry-actions">
+            <button type="button" class="account-action-primary" id="zeldaRegisterBtn"><span>✧</span><span><strong>ΝΕΟΣ ΠΑΙΚΤΗΣ</strong><small>Δημιουργία δωρεάν λογαριασμού</small></span><b>›</b></button>
+            <button type="button" class="account-action-secondary" id="zeldaLoginBtn"><span>♜</span><span><strong>ΕΧΩ ΛΟΓΑΡΙΑΣΜΟ</strong><small>Συνέχεια της περιπέτειάς μου</small></span><b>›</b></button>
+          </div>
+          <div class="account-legacy-fields" aria-hidden="true">
+            <input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" list="zeldaSavedPlayers"><datalist id="zeldaSavedPlayers"></datalist>
+            <select id="zeldaCredentialType" class="zelda-credential-select"><option value="pin">PIN</option><option value="password">Κωδικός</option></select>
+            <label for="zeldaPlayerPin" id="zeldaCredentialLabel">PIN</label><input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="new-password">
+            <p class="zelda-credential-hint" id="zeldaCredentialHint">Το PIN ή ο κωδικός αφορά μόνο τον λογαριασμό Zelda.</p>
+          </div>
+        </div>
+        <div id="zeldaRegisterWizard" class="zelda-register-wizard" hidden>
+          <div class="zelda-register-dialog" role="dialog" aria-modal="true" aria-labelledby="zeldaWizardTitle">
+            <div class="zelda-wizard-top"><span>✦ ΝΕΟΣ ΠΑΙΚΤΗΣ ✦</span><button type="button" id="zeldaWizardClose" aria-label="Κλείσιμο">×</button></div>
+            <div class="zelda-wizard-progress"><span id="zeldaWizardProgress"></span></div>
+            <section id="zeldaWizardStepName" class="zelda-wizard-step">
+              <h3 id="zeldaWizardTitle">Πώς σε λένε;</h3>
+              <p>Διάλεξε ένα όνομα παίκτη. Θα εμφανίζεται στην περιπέτειά σου.</p>
+              <label for="zeldaWizardName">ΤΟ ΟΝΟΜΑ ΣΟΥ</label>
+              <input id="zeldaWizardName" type="text" maxlength="24" autocomplete="username" placeholder="Γράψε το όνομά σου">
+              <small>Μία λέξη, χωρίς κενά. Έως 24 χαρακτήρες.</small>
+              <p id="zeldaWizardNameError" class="zelda-wizard-error" aria-live="polite"></p>
+              <button type="button" class="zelda-wizard-primary" id="zeldaWizardNext">ΕΠΟΜΕΝΟ →</button>
+            </section>
+            <section id="zeldaWizardStepCredential" class="zelda-wizard-step" hidden>
+              <h3>Προστάτευσε τον λογαριασμό σου</h3>
+              <p>Διάλεξε αν θέλεις να συνδέεσαι με PIN ή με κωδικό. Το σύστημα θα αποθηκεύσει αυτόματα την επιλογή σου.</p>
+              <label for="zeldaWizardType">ΤΡΟΠΟΣ ΣΥΝΔΕΣΗΣ</label>
+              <select id="zeldaWizardType" class="zelda-credential-select">
+                <option value="pin">PIN · 4 έως 8 ψηφία</option>
+                <option value="password">Κωδικός · 6 έως 20 χαρακτήρες</option>
+              </select>
+              <label id="zeldaWizardCredentialLabel" for="zeldaWizardCredential">ΤΟ PIN ΣΟΥ</label>
+              <input id="zeldaWizardCredential" type="password" inputmode="numeric" maxlength="8" minlength="4" autocomplete="new-password" placeholder="Πληκτρολόγησε 4–8 ψηφία">
+              <small id="zeldaWizardCredentialHint">Χρησιμοποίησε 4 έως 8 αριθμούς.</small>
+              <p id="zeldaWizardCredentialError" class="zelda-wizard-error" aria-live="polite"></p>
+              <div class="zelda-wizard-actions"><button type="button" class="zelda-wizard-secondary" id="zeldaWizardBack">← ΠΙΣΩ</button><button type="button" class="zelda-wizard-primary" id="zeldaWizardCreate">ΔΗΜΙΟΥΡΓΙΑ ΛΟΓΑΡΙΑΣΜΟΥ</button></div>
+            </section>
+          </div>
+        </div>
+        <div class="zelda-account-actions-grid">
+          <div id="zeldaAccountActive" class="zelda-account-active" hidden>
+            <p id="zeldaPlayerWelcome" class="zelda-player-welcome"></p>
+            <div class="zelda-account-actions-active">
+              <button type="button" class="demo-btn" id="zeldaConnectActivityBtn">Σύνδεση Activity APK</button>
+              <button type="button" class="demo-btn" id="zeldaRestoreConflictBtn" hidden>Ανάκτηση τοπικής προόδου</button>
+              <button type="button" class="demo-btn" id="zeldaResetProgressBtn">Επαναφορά προόδου</button>
+              <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
+            </div>
+          </div>
+          <a class="demo-btn zelda-activity-link" href="https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk" download>↓ ΛΗΨΗ ACTIVITY APK</a>
+        </div>
+      </section>
+      </dialog>
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsDifficultyDialog" aria-labelledby="ztDifficultyTitle">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <section class="reader-settings-panel zt-game-mode-panel" aria-labelledby="ztDifficultyTitle">
+        <div class="reader-settings-heading"><div><h3 id="ztDifficultyTitle">ΤΡΟΠΟΣ ΠΑΙΧΝΙΔΙΟΥ</h3><p>Επίλεξε πόσο ενεργή και απαιτητική θέλεις να είναι η περιπέτεια.</p></div><span class="reader-live-indicator">4 MODES</span></div>
+        <div class="zt-difficulty-grid" role="group" aria-label="Επιλογή τρόπου παιχνιδιού">
+          <button type="button" class="zt-difficulty-option" data-game-mode="story" aria-pressed="true"><strong>ΙΣΤΟΡΙΑ</strong><small>Ήρεμη αφήγηση · αραιές μάχες</small></button>
+          <button type="button" class="zt-difficulty-option" data-game-mode="adventure" aria-pressed="false"><strong>ΠΕΡΙΠΕΤΕΙΑ</strong><small>Περισσότερες συναντήσεις</small></button>
+          <button type="button" class="zt-difficulty-option" data-game-mode="excitement" aria-pressed="false"><strong>ΕΝΘΟΥΣΙΑΣΜΟΣ</strong><small>Συχνές και απαιτητικές μάχες</small></button>
+          <button type="button" class="zt-difficulty-option" data-game-mode="hardcore" aria-pressed="false"><strong>ΣΙΓΟΥΡΗ ΗΤΤΑ</strong><small>Ακραία δυσκολία · αυστηρή ποινή</small></button>
+        </div>
+        <p id="ztDifficultyLock" class="zt-difficulty-lock" role="status" aria-live="polite">Η αλλαγή δυσκολίας ξεκλειδώνει στις 00:05.</p>
+        <p class="zt-difficulty-current" id="ztDifficultyCurrent">Τρέχουσα λειτουργία: Ιστορία</p>
+      </section>
+      </dialog>
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsSaveDialog" aria-labelledby="saveTransferTitle">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <section class="reader-settings-panel zt-settings-accordion" aria-labelledby="saveTransferTitle">
+        <div class="reader-settings-heading"><div><h3 id="saveTransferTitle">ΑΝΤΙΓΡΑΦΟ ΠΡΟΟΔΟΥ</h3><p>Εξαγωγή ή εισαγωγή αποθηκευμένης προόδου.</p></div></div>
+        <div class="zelda-account-actions-active">
+          <button type="button" class="demo-btn" id="zeldaExportSaveBtn">ΕΞΑΓΩΓΗ ΠΡΟΟΔΟΥ</button>
+          <button type="button" class="demo-btn" id="zeldaImportSaveBtn">ΕΙΣΑΓΩΓΗ ΠΡΟΟΔΟΥ</button>
+          <input type="file" id="zeldaImportSaveFile" accept=".json,application/json,text/plain" hidden>
+        </div>
+        <label for="zeldaSaveTransferText">Κείμενο αντιγράφου προόδου</label>
+        <textarea id="zeldaSaveTransferText" rows="4" placeholder="Εδώ εμφανίζεται η εξαγωγή ή επικόλλησε αντίγραφο για εισαγωγή"></textarea>
+        <p id="zeldaSaveTransferStatus" role="status" aria-live="polite"></p>
+      </section>
+      </dialog>
+
+      <dialog class="zt-settings-dialog style-01" id="ztSettingsReadingDialog" aria-labelledby="readerSettingsTitle">
+        <button type="button" class="zt-settings-dialog-close" data-settings-close aria-label="Κλείσιμο">×</button>
+        <section class="reader-settings-panel zt-settings-accordion" aria-labelledby="readerSettingsTitle">
+        <div class="reader-settings-heading"><div><h3 id="readerSettingsTitle">ΕΜΦΑΝΙΣΗ & ΑΝΕΣΗ ΑΝΑΓΝΩΣΗΣ</h3><p>Γραμματοσειρά · φόντο · διάστιχο · μορφοποίηση.</p></div><span class="reader-live-indicator">LIVE</span></div>
+        <div class="reader-settings-controls">
+          <div class="reader-choice-group" data-reader-group="size">
+            <div class="reader-choice-label">Μέγεθος γραμμάτων</div>
+            <div class="reader-choice-buttons" role="group" aria-label="Μέγεθος γραμμάτων">
+              <button type="button" data-reader-target="readerTextSize" data-value="small">Μικρό</button>
+              <button type="button" data-reader-target="readerTextSize" data-value="normal">Μεσαίο</button>
+              <button type="button" data-reader-target="readerTextSize" data-value="large">Μεγάλο</button>
+              <button type="button" data-reader-target="readerTextSize" data-value="xlarge">Πολύ μεγάλο</button>
+            </div>
+            <select id="readerTextSize" hidden aria-hidden="true" tabindex="-1"><option value="small" selected>Μικρό</option><option value="normal">Μεσαίο</option><option value="large">Μεγάλο</option><option value="xlarge">Πολύ μεγάλο</option></select>
+          </div>
+          <div class="reader-choice-group" data-reader-group="font">
+            <div class="reader-choice-label">Γραμματοσειρά</div>
+            <div class="reader-choice-buttons two" role="group" aria-label="Γραμματοσειρά">
+              <button type="button" data-reader-target="readerFont" data-value="sans">Απλή</button>
+              <button type="button" data-reader-target="readerFont" data-value="serif">Κλασική</button>
+            </div>
+            <select id="readerFont" hidden aria-hidden="true" tabindex="-1"><option value="sans" selected>Απλή</option><option value="serif">Κλασική</option></select>
+          </div>
+          <div class="reader-choice-group" data-reader-group="theme">
+            <div class="reader-choice-label">Φόντο ανάγνωσης</div>
+            <div class="reader-choice-buttons two" role="group" aria-label="Φόντο ανάγνωσης">
+              <button type="button" data-reader-target="readerTheme" data-value="parchment">Περγαμηνή</button>
+              <button type="button" data-reader-target="readerTheme" data-value="night">Νυχτερινό</button>
+              
+            </div>
+            <select id="readerTheme" hidden aria-hidden="true" tabindex="-1"><option value="parchment" selected>Περγαμηνή</option><option value="night">Νυχτερινό</option></select>
+          </div>
+          <div class="reader-choice-group" data-reader-group="spacing">
+            <div class="reader-choice-label">Απόσταση γραμμών</div>
+            <div class="reader-choice-buttons" role="group" aria-label="Απόσταση γραμμών">
+              <button type="button" data-reader-target="readerSpacing" data-value="normal">Κανονική</button>
+              <button type="button" data-reader-target="readerSpacing" data-value="relaxed">Άνετη</button>
+              <button type="button" data-reader-target="readerSpacing" data-value="wide">Μεγάλη</button>
+              <button type="button" data-reader-target="readerSpacing" data-value="airy">Ευρύχωρη</button>
+            </div>
+            <select id="readerSpacing" hidden aria-hidden="true" tabindex="-1"><option value="normal" selected>Κανονική</option><option value="relaxed">Άνετη</option><option value="wide">Μεγάλη</option><option value="airy">Ευρύχωρη</option></select>
+          </div>
+          <div class="reader-choice-group" data-reader-group="writing">
+            <div class="reader-choice-label">Επιλογή γραφής</div>
+            <div class="reader-choice-buttons" role="group" aria-label="Επιλογή γραφής">
+              <button type="button" data-reader-toggle="readerBold" aria-pressed="true">Έντονα</button>
+              <button type="button" data-reader-toggle="readerItalic" aria-pressed="false">Πλάγια</button>
+              <button type="button" data-reader-toggle="readerUnderline" aria-pressed="false">Υπογραμμισμένα</button>
+              <button type="button" class="reader-reset-btn" id="readerReset">Επαναφορά εμφάνισης</button>
+            </div>
+            <input id="readerBold" type="checkbox" checked hidden>
+            <input id="readerItalic" type="checkbox" hidden>
+            <input id="readerUnderline" type="checkbox" hidden>
+          </div>
+        </div>
+        <div class="reader-preview-wrap">
+          <article class="reader-preview-page">
+            <h4>Μια νύχτα στο Hyrule</h4>
+            <p class="reader-preview-content">Η βροχή χτυπούσε απαλά τη στέγη του μικρού σπιτιού, όταν ο Link άνοιξε τα μάτια του. Έξω, οι αστραπές φώτιζαν για μια στιγμή τα βουνά και τα δέντρα. Τότε, μια αχνή φωνή ακούστηκε μέσα στη νύχτα, σαν να ερχόταν από πολύ μακριά. Η Zelda ζητούσε βοήθεια και ο Link κατάλαβε πως αυτή δεν θα ήταν μια συνηθισμένη νύχτα.</p>
+            <div class="reader-preview-rule">✦ ✧ ✦</div>
+            <p class="reader-preview-choice">«Θα ακολουθήσω τη φωνή», σκέφτηκε ο Link.</p>
+          </article>
+        </div>
+      </section>
+      </dialog>
+
+      
+    </div>
+  </main>
+</div>
+
+<!-- PINNED BOTTOM NAVIGATION -->
+<div class="bottom-nav-wrap">
+  <nav class="bottom-nav">
+<button class="nav-btn active" data-tab="chronicle">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M8,6 L24,6 L24,25 L8,25 Z" fill="#f3dfb3" stroke="#5c3a10" stroke-width="2"/><line x1="11" y1="11" x2="21" y2="11" stroke="#7a4e16" stroke-width="2"/><line x1="11" y1="16" x2="21" y2="16" stroke="#7a4e16" stroke-width="2"/><line x1="11" y1="21" x2="17" y2="21" stroke="#7a4e16" stroke-width="2"/></svg>
+      <span>ΧΡΟΝΙΚΟ</span>
+    </button>
+
+<button class="nav-btn" data-tab="map">
+      <svg class="nav-icon" viewBox="0 0 32 32"><polygon points="5,8 12,6 20,9 27,7 27,24 20,26 12,23 5,25" fill="#e5c88b" stroke="#4a2e08" stroke-width="2"/><path d="M10,14 Q16,11 22,17" fill="none" stroke="#b8291c" stroke-width="2" stroke-dasharray="2,2"/></svg>
+      <span>ΧΑΡΤΗΣ</span>
+    </button>
+
+<button class="nav-btn" data-tab="items">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M11,10 L21,10 L25,18 C25,24 21,27 16,27 C11,27 7,24 7,18 Z" fill="#c79546" stroke="#4a2e08" stroke-width="2"/><path d="M12,7 L20,7 L18,10 L14,10 Z" fill="#e5b869" stroke="#4a2e08" stroke-width="1.5"/></svg>
+      <span>ΑΝΤΙΚΕΙΜΕΝΑ</span>
+    </button>
+
+<button class="nav-btn" data-tab="missions">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M7 5h18v22H7z" fill="#f3dfb3" stroke="#5c3a10" stroke-width="2"/><path d="M11 11h10M11 16h10M11 21h7" stroke="#7a4e16" stroke-width="2" stroke-linecap="round"/><path d="m21 22 2 2 4-5" fill="none" stroke="#2f8a42" stroke-width="2"/></svg>
+      <span>ΑΠΟΣΤΟΛΕΣ</span>
+    </button>
+
+<button class="nav-btn" data-tab="settings">
+      <svg class="nav-icon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="#d99e32" stroke="#4a2e08" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="#2c1d0d"/><path d="M16,4 L16,8 M16,24 L16,28 M4,16 L8,16 M24,16 L28,16 M8,8 L11,11 M21,21 L24,24 M24,8 L21,11 M11,21 L8,24" stroke="#f7cf68" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>ΡΥΘΜΙΣΕΙΣ</span>
+    </button>
+  </nav>
+</div>
+
+<div class="item-detail-overlay story-choice-confirm-overlay" id="storyChoiceConfirmOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="storyChoiceConfirmTitle">
+  <section class="item-detail-panel story-choice-confirm-panel">
+    <div class="item-detail-heading" id="storyChoiceConfirmTitle">Επιβεβαίωση επιλογής</div>
+    <div class="story-choice-confirm-emblem" aria-hidden="true">✦</div>
+    <div class="item-detail-copy story-choice-confirm-copy"><p id="storyChoiceConfirmText"></p></div>
+    <div class="story-choice-confirm-actions">
+      <button type="button" class="story-choice-confirm-yes" id="storyChoiceConfirmYes">ΝΑΙ</button>
+      <button type="button" class="story-choice-confirm-cancel" id="storyChoiceConfirmCancel">ΟΧΙ</button>
+    </div>
+  </section>
+</div>
+
+<dialog id="zeldaActionConfirmOverlay" class="zt-action-confirm-overlay" aria-labelledby="zeldaActionConfirmTitle">
+  <section class="zt-action-confirm-card">
+    <h3 id="zeldaActionConfirmTitle">ΕΠΙΒΕΒΑΙΩΣΗ ΕΝΕΡΓΕΙΑΣ</h3>
+    <p id="zeldaActionConfirmText"></p>
+    <div class="zt-action-confirm-actions">
+      <button type="button" id="zeldaActionConfirmCancel">ΑΚΥΡΩΣΗ</button>
+      <button type="button" id="zeldaActionConfirmYes" class="primary">ΝΑΙ</button>
+    </div>
+  </section>
+</dialog>
+
+<div class="sidequest-reminder-overlay" id="sideQuestReminderOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="sideQuestReminderTitle">
+  <section class="sidequest-reminder-card">
+    <button class="sidequest-reminder-close" id="sideQuestReminderClose" type="button" aria-label="Κλείσιμο">×</button>
+    <div class="sidequest-reminder-art"><img loading="lazy" decoding="async" src="./images/start.jpg" alt="Η περιπέτεια του Link στη Hyrule"></div>
+    <div class="sidequest-reminder-content">
+      <span class="sidequest-reminder-eyebrow">ΜΙΑ ΣΥΜΒΟΥΛΗ ΑΠΟ ΤΗ NAVI</span>
+      <h2 id="sideQuestReminderTitle">Ανακάλυψε όσα κρύβει η Hyrule</h2>
+      <p id="sideQuestReminderText">Κάποιες παράπλευρες αποστολές μπορούν να σου προσφέρουν χρήσιμα αντικείμενα και αναβαθμίσεις.</p>
+      <ul id="sideQuestReminderList" class="sidequest-reminder-list"></ul>
+      <p class="sidequest-reminder-note">Δεν είναι υποχρεωτικό να τις ολοκληρώσεις όλες. Η κύρια ιστορία σε περιμένει όποτε θελήσεις.</p>
+      <div class="sidequest-reminder-actions">
+        <button type="button" class="sidequest-reminder-primary" id="sideQuestReminderView">ΠΡΟΒΟΛΗ ΑΠΟΣΤΟΛΩΝ</button>
+        <button type="button" class="sidequest-reminder-secondary" id="sideQuestReminderLater">ΙΣΩΣ ΑΡΓΟΤΕΡΑ</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Login and remember-device dialogs required by account-dialogs.js. -->
+<div id="zeldaLoginWizard" class="account-dialog-overlay" hidden>
+  <section class="account-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="zeldaLoginTitle">
+    <button type="button" class="account-dialog-close" data-account-close aria-label="Κλείσιμο">×</button>
+    <div class="account-dialog-emblem account-login-triforce" aria-hidden="true">✦</div>
+    <span class="account-dialog-eyebrow">ΚΑΛΩΣ ΗΡΘΕΣ ΠΙΣΩ</span>
+    <h3 id="zeldaLoginTitle">ΣΥΝΔΕΣΗ ΠΑΙΚΤΗ</h3>
+    <p class="account-dialog-lead">Συνδέσου για να συνεχίσεις από εκεί που σταμάτησες.</p>
+    <label for="zeldaLoginName">ΟΝΟΜΑ ΠΑΙΚΤΗ</label>
+    <input id="zeldaLoginName" type="text" maxlength="24" autocomplete="username" list="zeldaSavedPlayers" placeholder="Το όνομα του λογαριασμού σου">
+    <label for="zeldaLoginCredential" id="zeldaLoginCredentialLabel">ΚΩΔΙΚΟΣ ΠΡΟΣΒΑΣΗΣ</label>
+    <input id="zeldaLoginCredential" type="password" autocomplete="current-password" maxlength="20" minlength="6" placeholder="Πληκτρολόγησε τον κωδικό σου">
+    <p id="zeldaLoginError" class="account-dialog-error" role="alert" aria-live="polite"></p>
+    <button type="button" class="account-dialog-primary" id="zeldaLoginSubmit">ΣΥΝΔΕΣΗ ΣΤΟΝ ΛΟΓΑΡΙΑΣΜΟ</button>
+    <p class="account-dialog-foot">Τα στοιχεία σύνδεσης χρησιμοποιούνται μόνο για τον λογαριασμό Zelda.</p>
+  </section>
+</div>
+
+<div id="zeldaRememberDialog" class="account-dialog-overlay" hidden>
+  <section class="account-dialog-panel account-remember-panel" role="dialog" aria-modal="true" aria-labelledby="zeldaRememberTitle">
+    <div class="account-dialog-emblem" aria-hidden="true">✦</div>
+    <span class="account-dialog-eyebrow">ΑΣΦΑΛΗΣ ΣΥΝΔΕΣΗ</span>
+    <h3 id="zeldaRememberTitle">ΝΑ ΘΥΜΑΜΑΙ ΑΥΤΗ ΤΗ ΣΥΣΚΕΥΗ;</h3>
+    <p class="account-dialog-lead">Θέλεις να παραμείνεις συνδεδεμένος σε αυτή τη συσκευή για τις επόμενες επισκέψεις;</p>
+    <button type="button" class="account-dialog-primary" id="zeldaRememberYes">ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ</button>
+    <button type="button" class="account-dialog-secondary" id="zeldaRememberNo">ΟΧΙ, ΜΟΝΟ ΓΙΑ ΑΥΤΗ ΤΗ ΦΟΡΑ</button>
+  </section>
+</div>
+
+<!-- Zelda application logic: keep these classic scripts in this exact order. -->
+  <dialog class="real-map-reward-dialog style-01" id="dailyRewardDialog" aria-labelledby="dailyRewardTitle">
+    <strong id="dailyRewardTitle">🎁 Αμοιβή έξτρα βημάτων</strong>
+    <p id="dailyRewardText"></p>
+    <button type="button" id="dailyRewardCloseBtn">ΝΑΙ</button>
+  </dialog>
+  <dialog class="real-map-reward-dialog style-01" id="heartRecoveryDialog" aria-labelledby="heartRecoveryTitle">
+    <strong id="heartRecoveryTitle">❤️ Μια καρδιά αναπληρώθηκε</strong>
+    <p id="heartRecoveryText"></p>
+    <button type="button" id="heartRecoveryCloseBtn">ΝΑΙ</button>
+  </dialog>
+<script src="./js/account/fresh-start.js?v=20261219-password-only-login"></script>
+<script src="./js/core/activity-steps.js?v=20261219-password-only-login"></script>
+<script src="./js/core/story-engine.js?v=20261219-password-only-login"></script>
+<script src="./js/account/account-sync.js?v=20261219-password-only-login"></script>
+<script src="./js/core/game-state.js?v=20261219-password-only-login"></script>
+<script src="./js/inventory/quests-inventory.js?v=20261219-password-only-login"></script>
+<script src="./js/inventory/equipment-system.js?v=20261219-password-only-login"></script>
+<script src="./js/features/daily-bonus.js?v=20261219-password-only-login"></script>
+<script src="./js/world/town-services.js?v=20261219-password-only-login"></script>
+<script src="./js/world/world-travel.js?v=20261219-password-only-login"></script>
+<script src="./js/features/game-modes.js?v=20261219-password-only-login"></script>
+<script src="./js/world/map-geometry.js?v=20261219-password-only-login"></script>
+<script src="./js/world/world-map-nodes.js?v=20261219-password-only-login"></script>
+
+<script id="zt-register-wizard-script" src="./js/account/register-wizard.js?v=20261219-password-only-login"></script>
+<script src="./js/account/account-dialogs.js?v=20261219-password-only-login"></script>
+<script src="./js/account/travelers.js?v=20261219-password-only-login"></script>
+
+<div class="item-detail-overlay" id="itemDetailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="itemDetailTitle">
+  <section class="item-detail-panel">
+    <button class="item-detail-close" id="itemDetailClose" type="button" aria-label="Κλείσιμο">×</button>
+    <h3 class="item-detail-heading" id="itemDetailTitle">Πληροφορίες αντικειμένου</h3>
+    <div class="item-detail-layout">
+      <div class="item-detail-art" id="itemDetailArt"></div>
+      <div class="item-detail-copy"><p id="itemDetailDescription"></p><div class="item-detail-meta" id="itemDetailLocation"></div><span class="item-detail-state" id="itemDetailState"></span></div>
+    </div>
+  </section>
+</div>
+<script id="zt-item-details-behavior" src="./js/inventory/item-details.js?v=20261219-password-only-login"></script>
+<script src="./js/features/sidequest-reminders.js?v=20261219-password-only-login"></script>
+<script src="./js/interface/style-preview.js?v=20261219-password-only-login"></script>
+
+  <div id="bossVideoScreen" class="boss-video-screen" hidden role="status" aria-label="Βίντεο αρχηγού">
+    <video id="bossVideo" class="boss-video" muted playsinline preload="auto" aria-label="Μάχη αρχηγού"></video>
+    <button type="button" id="bossVideoSound" class="boss-video-sound" aria-label="Ενεργοποίηση ήχου">🔊 Ήχος</button>
+  </div>
+
+  <dialog class="enemy-popup boss-popup style-01" id="bossEncounterPopup" aria-labelledby="bossPopupTitle">
+    <button type="button" class="enemy-popup-close" id="bossPopupCloseBtn" aria-label="Κλείσιμο, προετοιμασία">×</button>
+    <h4 id="bossPopupTitle">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</h4>
+    
+    <div class="battle-card-body battle-landscape">
+      <img class="battle-enemy-img" id="bossPopupImage" loading="lazy" decoding="async" alt="">
+      <div class="battle-card-info">
+        <p class="battle-card-role" id="bossPopupRole">ΑΡΧΗΓΟΣ</p>
+        <p class="battle-card-name" id="bossPopupName"></p>
+        <p>Πιθανότητα νίκης: <strong id="bossPopupChance"></strong></p>
+        <p>Fairies σε μπουκάλια: <strong id="bossPopupFairies"></strong></p>
+        <p>Rupees: <strong id="bossPopupRupees"></strong></p>
+        <p>Εξοπλισμός: <strong id="bossPopupItems"></strong></p>
+        <p id="bossPopupText"></p>
+        <div class="battle-item-chips" id="bossPopupItemChips" aria-label="Ξεκλειδωμένα αντικείμενα μάχης"></div>
+      </div>
+      <div class="battle-link-side"><div class="battle-hearts" id="bossPopupHearts" aria-label="Καρδιές Link"></div><img class="battle-link-img" src="./images/link-battle.svg" alt="Link σε στάση μάχης" loading="lazy"><p class="battle-link-name">LINK</p><div class="battle-item-tray boss-item-tray" aria-label="Αντικείμενα μάχης"><button type="button" class="battle-item-btn" id="bossPopupFairyBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/fairy.svg" alt="" loading="lazy"><span>FAIRY</span><small>+5% νίκη · καταναλώνεται</small></button></div></div>
+    </div>
+    <div class="travel-encounter-actions">
+      <button type="button" id="bossPopupFightBtn">ΕΠΙΘΕΣΗ (Έτοιμος!)</button>
+      <button type="button" id="bossPopupPrepBtn">Προετοιμασία / Extra Βήματα</button>
+    </div>
+  </dialog>
+  <script src="./desktop/desktop.js"></script>
+</body>
+</html>
