@@ -28,7 +28,7 @@ test('road enemies by location and chapter, fallback world, sure-death 20 kept',
  assert.match(read('js/features/game-modes.js'),/20/,'sure-death encounter count unchanged');
 });
 test('pins tool preloads verified pins, desktop same nodes, cache bumped',()=>{
- assert.match(read('pins/index.html'),/world_map_nodes_v1\.json\?v=6/);
- assert.match(read('desktop/app.js'),/world_map_nodes_v1\.json\?v=6/);
- assert.match(read('sw.js'),/CACHE_VERSION = '20261219-endgame-link'/);
+ assert.match(read('pins/index.html'),/world_map_nodes_v1\.json\?v=7/);
+ assert.match(read('desktop/app.js'),/world_map_nodes_v1\.json\?v=7/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20261219-desktop-marker-menu'/);
 });

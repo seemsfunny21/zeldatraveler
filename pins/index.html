@@ -99,7 +99,7 @@ try {
 // Preload the game's verified region pins when this device has none yet,
 // so numbered pins start from the correct places and can be fine-tuned.
 if (!state.light.length && !state.dark.length) {
-  fetch('../data/runtime/world_map_nodes_v1.json?v=6').then(function (r) { return r.json(); }).then(function (data) {
+  fetch('../data/runtime/world_map_nodes_v1.json?v=7').then(function (r) { return r.json(); }).then(function (data) {
     if (state.light.length || state.dark.length) return;
     (data.nodes || []).forEach(function (node) {
       if (state[node.world] && Array.isArray(node.point)) {
