@@ -140,6 +140,7 @@
       completedStoryEvents: [...completedStoryEvents],
       campaignCompleted: localStorage.getItem("zeldaTravelerCampaignCompletedV1") === "true" || completedStoryEvents.has("triforce_reached"),
       visitedLocations: (typeof readStoredArray==="function"?readStoredArray("zeldaTravelerVisitedLocationsV1"):[]).filter(x=>typeof x==="string").slice(-80),
+      mapPins: (typeof readStoredArray==="function"?readStoredArray("zeldaTravelerMapPinsV1"):[]).filter(x=>typeof x==="string"&&x.length<=80).slice(-40),
       gameModeState: (typeof readStoredObject==="function"?readStoredObject("zeldaTravelerGameModeV1"):null)||null,
       gameModeActivity: (typeof readStoredObject==="function"?readStoredObject("zeldaTravelerGameModeActivityV1"):null)||null,
       activityApplied: {
@@ -205,7 +206,7 @@
       worldTravelState:{isFreeRoam:false,location:"",route:null,lastProcessedByDate:{},pendingEncounter:null,encounterHistory:[],recovery:null,npcSideQuest:null,heartRecoveryByDate:{}},
       unlockedItems:["Green Tunic"],completedMissionSteps:[],completedOptionalSteps:[],
       completedChapters:[],completedStoryEvents:[],campaignCompleted:false,
-      visitedLocations:["Link's House"],gameModeState:null,gameModeActivity:null,
+      visitedLocations:["Link's House"],mapPins:[],gameModeState:null,gameModeActivity:null,
       activityApplied:{byDate:{},resetBaselineByDate:{},storyAdvancedByDate:{},sideQuestOnlyDates:{},deathLostDays:{},bonusPoolByDate:{}}
     };
   }
@@ -603,6 +604,8 @@
       localStorage.setItem("zeldaTravelerDailyAdventureV1", JSON.stringify(dailyAdventureState));
       const visited=Array.isArray(state.visitedLocations)?[...new Set(state.visitedLocations.filter(x=>typeof x==="string"&&x.length<=80))].slice(-80):[];
       localStorage.setItem("zeldaTravelerVisitedLocationsV1",JSON.stringify(visited));
+      const mapPins=Array.isArray(state.mapPins)?[...new Set(state.mapPins.filter(x=>typeof x==="string"&&x.trim()&&x.length<=80).map(x=>x.trim()))].slice(-40):[];
+      localStorage.setItem("zeldaTravelerMapPinsV1",JSON.stringify(mapPins));
       const modeState=state.gameModeState&&typeof state.gameModeState==="object"&&!Array.isArray(state.gameModeState)?state.gameModeState:null;
       if(modeState&&["story","adventure","excitement","hardcore"].includes(modeState.mode))localStorage.setItem("zeldaTravelerGameModeV1",JSON.stringify({mode:modeState.mode,lastChangedDate:/^\d{4}-\d{2}-\d{2}$/.test(modeState.lastChangedDate||"")?modeState.lastChangedDate:"",lastDeathDate:/^\d{4}-\d{2}-\d{2}$/.test(modeState.lastDeathDate||"")?modeState.lastDeathDate:""}));
       else localStorage.removeItem("zeldaTravelerGameModeV1");

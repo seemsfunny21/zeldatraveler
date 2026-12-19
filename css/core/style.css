@@ -7148,3 +7148,11 @@ button{touch-action:manipulation}
 /* Story choices stay visible with the reason they cannot advance yet. */
 .story-choice-blocked{margin:8px 0;padding:9px 11px;border:1px solid rgba(214,178,94,.8);border-radius:10px;background:rgba(43,28,12,.94);color:#f3dfae;font:700 .86rem/1.4 'EB Garamond',serif;text-align:center}
 .story-choice-btn:disabled{opacity:.72}
+
+/* Link marker must be unmistakable on the fogged map (2026-12-19: it was
+   tiny and hidden under the current-region anchor box). Bigger sprite,
+   gold ring, above anchors/fog, name pill beside it. */
+#mapViewport .link-marker:not([hidden]){z-index:30!important;pointer-events:none}
+#mapViewport .link-marker .link-marker-sprite{width:44px!important;height:44px!important;background:rgba(20,12,4,.72);border:2px solid #f0d17b;border-radius:50%;box-shadow:0 0 0 3px rgba(240,209,123,.35),0 4px 10px rgba(0,0,0,.7)}
+#mapViewport .link-marker .marker-arrow{border-left-width:9px;border-right-width:9px;border-top:14px solid #ffe066}
+.world-map-pin{font-size:15px;line-height:1;filter:drop-shadow(0 2px 3px #000)}

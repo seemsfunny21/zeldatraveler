@@ -209,10 +209,11 @@ function renderMap() {
     if (opacity > 0) fog += `<span style="left:${col * 100 / 40}%;top:${row * 100 / 32}%;opacity:${opacity}"></span>`;
   }
   $('mapFog').innerHTML = fog;
+  const pins = new Set(Array.isArray(state?.mapPins) ? state.mapPins.filter(x => typeof x === 'string') : []);
   $('mapLabels').innerHTML = revealed.map(node => {
     const [x,y] = mapPoint(node.point, dark);
     const current = destination(node) === location || node.name === location;
-    return `<span class="map-label${current ? ' current' : ''}" style="left:${x}%;top:${y}%">${esc(node.label || destination(node))}</span>`;
+    return `<span class="map-label${current ? ' current' : ''}" style="left:${x}%;top:${y}%">${pins.has(destination(node)) ? '📌 ' : ''}${esc(node.label || destination(node))}</span>`;
   }).join('');
   const currentNode = nodes.find(node => destination(node) === location || node.name === location);
   const marker = $('mapMarker');
