@@ -7,7 +7,7 @@
 <title>Zelda Traveler — Υπολογιστής</title>
 <meta name="description" content="Zelda Traveler σε υπολογιστή: προβολή μόνο, χωρίς εισαγωγή βημάτων.">
 <link rel="icon" type="image/svg+xml" href="../images/link-battle.svg">
-<link rel="stylesheet" href="./style.css?v=20261219-desktop-compact">
+<link rel="stylesheet" href="./style.css?v=20261219-desktop-layout-fog-link">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -35,6 +35,7 @@
 
   <section class="center-panel" aria-live="polite">
     <div id="view-chronicle" class="view active">
+      <div class="panel-head"><span>▤ ΧΡΟΝΙΚΟ</span><strong id="chronicleHead">—</strong></div>
       <div class="scene-wrap">
         <img id="sceneImage" alt="Εικόνα τρέχουσας ενότητας">
         <span class="scene-tag left">✎ ΧΡΟΝΙΚΟ · ΚΑΤΑΓΡΑΦΗ</span>
@@ -49,12 +50,13 @@
 
     <div id="view-map" class="view">
       <div class="panel-head"><span>⌖ ΧΑΡΤΗΣ</span><strong id="mapLocation">—</strong></div>
-      <div class="map-wrap"><img id="mapImage" src="../assets/maps/zelda_map_hd.svg" alt="Χάρτης της Hyrule"><span class="map-marker" aria-hidden="true">◆</span></div>
+      <div class="map-wrap" id="mapWrap"><img id="mapImage" src="../assets/maps/zelda_map_hd.svg" alt="Χάρτης της Hyrule"><div class="map-fog" id="mapFog" aria-hidden="true"></div><div class="map-labels" id="mapLabels" aria-hidden="true"></div><img class="map-marker" id="mapMarker" src="../images/link-battle.svg" alt="" aria-hidden="true" hidden></div>
       <div class="info-grid" id="mapInfo"></div>
     </div>
 
     <div id="view-items" class="view">
       <div class="panel-head"><span>♟ ΑΝΤΙΚΕΙΜΕΝΑ</span><strong id="itemsCount">—</strong></div>
+      <div class="items-hero" id="itemsHero"></div>
       <div class="items-grid" id="itemsGrid"></div>
     </div>
 
@@ -101,6 +103,6 @@
     <p class="login-error" id="loginError" role="alert"></p>
   </form>
 </div>
-<script src="./app.js?v=20261219-desktop-compact"></script>
+<script src="./app.js?v=20261219-desktop-layout-fog-link"></script>
 </body>
 </html>
