@@ -146,7 +146,7 @@ function renderChronicle() {
     return;
   }
   $('sceneImage').src = scene.image;
-  $('sceneImage').onerror = event => { event.currentTarget.onerror = null; event.currentTarget.src = '../images/start.jpg'; };
+  $('sceneImage').onerror = event => { event.currentTarget.onerror = null; event.currentTarget.removeAttribute('src'); };
   $('sceneTitle').textContent = scene.title;
   $('sceneText').innerHTML = scene.narrative.split(/\n\s*\n/).filter(Boolean).map(paragraph => `<p>${esc(paragraph.trim())}</p>`).join('');
   const selected = state?.storyChoiceSelections?.[scene.id] ?? state?.storyChoiceSelections?.[scene.section];
