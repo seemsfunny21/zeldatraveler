@@ -61,7 +61,7 @@ test('popup audit: tour/reminder removed, necessary gameplay popups remain', () 
   const js = read('js/interface/style-preview.js');
   assert.doesNotMatch(html, /sideQuestReminderOverlay|ΚΑΤΑΛΑΒΑ|welcomeOverlay/);
   assert.doesNotMatch(js, /zt-first-visit|ΚΑΤΑΛΑΒΑ|sideQuestReminderOverlay|welcomeOverlay/);
-  assert.equal(fs.existsSync(new URL('../js/features/sidequest-reminders.js', import.meta.url)), false);
+  assert.match(read('js/features/sidequest-reminders.js'), /no-op stub/); assert.doesNotMatch(read('js/features/sidequest-reminders.js'), /sideQuestReminderOverlay|addEventListener/);
   assert.equal(fs.existsSync(new URL('../css/components/sidequest-reminders.css', import.meta.url)), false);
   for (const id of ['storyChoiceConfirmOverlay', 'zeldaActionConfirmOverlay', 'travelEncounterCard', 'bossEncounterPopup', 'dailyRewardDialog', 'zeldaLoginWizard', 'zeldaRememberDialog']) {
     assert.ok(html.includes(id), id);

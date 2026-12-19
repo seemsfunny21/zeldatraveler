@@ -47,6 +47,7 @@ const SHELL = [
   './assets/logo-intro-video-2.txt' + V,
   './assets/logo-intro-video-3.txt' + V,
   './assets/logo-intro-video-4.txt' + V,
+  './js/features/sidequest-reminders.js' + V,
   './js/interface/style-preview.js' + V,
   './js/interface/admin-demo.js' + V,
   './js/interface/new-look.js' + V,
