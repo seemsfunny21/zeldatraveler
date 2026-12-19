@@ -714,3 +714,37 @@ body.reader-theme-night .zt-settings-dialog .reader-preview-page{
   height:10px!important;
   margin-top:7px!important;
 }
+
+/* INVENTORY TYPOGRAPHY — match the readable scale used by the map's daily progress.
+   Presentation only: item cards and the item-detail dialog keep their existing layout and behavior. */
+#tab-items .inventory-item-card .inventory-item-name{
+  font-size:14px!important;
+  line-height:1.3!important;
+}
+#tab-items .inventory-item-card .inventory-item-state{
+  font-size:12px!important;
+  line-height:1.3!important;
+}
+#itemDetailOverlay .item-detail-heading{
+  font-size:17px!important;
+  line-height:1.3!important;
+}
+#itemDetailOverlay .item-detail-copy{
+  font-size:15px!important;
+  line-height:1.6!important;
+}
+#itemDetailOverlay .item-detail-meta{
+  font-size:13px!important;
+  line-height:1.5!important;
+}
+#itemDetailOverlay .item-detail-state{
+  font-size:12px!important;
+  line-height:1.3!important;
+}
+@media(max-width:380px){
+  #tab-items .inventory-item-card .inventory-item-name{font-size:13px!important}
+  #tab-items .inventory-item-card .inventory-item-state{font-size:11px!important}
+  #itemDetailOverlay .item-detail-copy{font-size:14px!important}
+  #itemDetailOverlay .item-detail-meta{font-size:12px!important}
+}
+
