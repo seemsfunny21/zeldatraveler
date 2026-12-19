@@ -44,22 +44,21 @@ test('signed-out player sees the account tile and cannot start guest gameplay', 
   assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
   assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
 });
-test('guest welcome overlay has an explicit touch-friendly continue action', () => {
+test('first-entry signup reminder is removed without affecting startup readiness or tab guides', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const startup = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
-  const welcome = html.slice(html.indexOf('id="welcomeOverlay"'), html.indexOf('<!-- PINNED BOTTOM NAVIGATION -->'));
-  assert.doesNotMatch(welcome, /<img\b|welcome-start-art|images\/start\.jpg/, 'the obsolete first-visit artwork is removed');
+  const css = fs.readFileSync('css/core/style.css', 'utf8');
+  assert.doesNotMatch(html, /welcomeOverlay|welcomeDontShowAgain|welcomeContinueBtn|Υπενθύμιση εγγραφής/);
+  assert.doesNotMatch(startup, /initializeWelcomeMessage|welcomeOverlay|welcomeDontShowAgain|welcomeContinueBtn/);
+  assert.doesNotMatch(css, /welcome-overlay|welcome-card|welcome-note|welcome-dismiss|welcome-start-btn/);
+  assert.match(startup, /window\.__ztWelcomeReady = true/);
+  assert.match(startup, /dispatchEvent\(new Event\("ztWelcomeReady"\)\)/);
   const guides = fs.readFileSync('js/interface/style-preview.js', 'utf8');
   for (const tab of ['chronicle', 'map', 'items', 'missions', 'settings']) {
     assert.match(guides, new RegExp(tab + ':\\s*\\{'));
   }
   assert.match(guides, /zt-first-visit-overlay/);
   assert.match(guides, /ΜΙΑ ΜΙΚΡΗ ΞΕΝΑΓΗΣΗ/);
-  assert.ok(html.includes('id="welcomeContinueBtn">ΣΥΝΕΧΕΙΑ ΣΤΗΝ ΠΕΡΙΠΕΤΕΙΑ'));
-  assert.ok(startup.includes('const continueButton=document.getElementById("welcomeContinueBtn")'));
-  assert.ok(startup.includes('continueButton?.addEventListener("click",()=>dismiss(false),{once:true})'));
-  assert.ok(startup.includes('if(remember||dontShowAgain.checked)localStorage.setItem("zeldaTravelerWelcomeDismissed","1")'));
-  assert.ok(startup.includes('if(event.target===overlay)dismiss(false)'));
 });
 test('login and remember-device dialogs provide every required account-dialog control', () => {
   const html = fs.readFileSync('index.html', 'utf8');
