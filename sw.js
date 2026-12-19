@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261219-admin-estimate-marker';
+const CACHE_VERSION = '20261219-endgame-link';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -11,9 +11,9 @@ const SHELL = [
   './index.html',
   './desktop.html',
   './desktop/index.html',
-  './desktop/style.css?v=20261219-admin-estimate-marker',
-  './css/components/interactive-day.css?v=20261219-admin-estimate-marker',
-  './desktop/app.js?v=20261219-admin-estimate-marker',
+  './desktop/style.css?v=20261219-endgame-link',
+  './css/components/interactive-day.css?v=20261219-endgame-link',
+  './desktop/app.js?v=20261219-endgame-link',
   './desktop/route.js',
   './pins/index.html',
   './manifest.webmanifest',
