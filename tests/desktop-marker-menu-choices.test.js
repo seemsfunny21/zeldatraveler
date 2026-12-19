@@ -24,6 +24,13 @@ test('desktop choices are compact and story column is wider/calmer', () => {
   assert.match(css, /\.scene-text\{font-size:19px;line-height:1\.58\}/);
 });
 test('desktop marker menu cache version is current', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261219-desktop-marker-menu'/);
-  assert.match(read('desktop/index.html'), /style\.css\?v=20261219-desktop-marker-menu/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261219-desktop-chronicle-tag'/);
+  assert.match(read('desktop/index.html'), /style\.css\?v=20261219-desktop-chronicle-tag/);
+});
+test('desktop chronicle has single header bar, no duplicate photo tag', () => {
+  const html = read('desktop/index.html');
+  assert.doesNotMatch(html, /ΧΡΟΝΙΚΟ · ΚΑΤΑΓΡΑΦΗ/);
+  assert.doesNotMatch(html, /scene-tag left/);
+  assert.match(html, /<div class="panel-head"><span>▤ ΧΡΟΝΙΚΟ<\/span><strong id="chronicleHead">/);
+  assert.match(read('desktop/app.js'), /chronicleHead'\)\.textContent = scene \? `ΕΝΟΤΗΤΑ \$\{scene\.section\} · \$\{String\(location\)\.toUpperCase\(\)\}`/);
 });
