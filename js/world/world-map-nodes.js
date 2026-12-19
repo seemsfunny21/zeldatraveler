@@ -43,6 +43,15 @@
  function visitedLocations(){
   const v=(typeof readStoredArray==="function")?readStoredArray("zeldaTravelerVisitedLocationsV1"):[];return Array.isArray(v)?v.filter(x=>typeof x==="string"):[];
  }
+ function mapPins(){const v=(typeof readStoredArray==="function")?readStoredArray("zeldaTravelerMapPinsV1"):[];return Array.isArray(v)?v.filter(x=>typeof x==="string"):[];}
+ function togglePin(name){
+  if(!name)return false;
+  const pins=mapPins();const i=pins.indexOf(name);
+  if(i>=0)pins.splice(i,1);else pins.push(name);
+  try{localStorage.setItem("zeldaTravelerMapPinsV1",JSON.stringify(pins.slice(-40)));}catch(e){}
+  if(typeof queueGameStateSave==="function")queueGameStateSave();
+  renderAnchors();return pins.includes(name);
+ }
  function markVisited(name){
   if(!name)return;
   const v=visitedLocations();
@@ -109,7 +118,7 @@
   // node positions are unchanged.
   const currentName=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
   if(currentName)markVisited(currentName);
-  const visited=new Set(visitedLocations());
+  const visited=new Set(visitedLocations());const pins=new Set(mapPins());
   const fogNodes=nodes.filter(node=>visited.has(destinationName(node))||destinationName(node)===currentName);
   renderFog(fogNodes.map(node=>{
    const [rawX,rawY]=node.point;
@@ -129,7 +138,7 @@
    const seen=visited.has(destinationName(node))||here||destinationName(node)===currentName;
    // Unvisited: no name/area shows (solid fog); only a dim gem remains so
    // travel to a newly unlocked region stays possible.
-   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Διαθέσιμη περιοχή για μετακίνηση")+'" title="'+(seen?escapeText(node.label):"Διαθέσιμη περιοχή")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label">'+escapeText(seen?node.label:"ΔΙΑΘΕΣΙΜΗ · ΠΑΤΑ")+'</span>'+'</button>';
+   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Διαθέσιμη περιοχή για μετακίνηση")+'" title="'+(seen?escapeText(node.label):"Διαθέσιμη περιοχή")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label">'+escapeText(seen?node.label:"ΔΙΑΘΕΣΙΜΗ · ΠΑΤΑ")+'</span>'+(seen&&pins.has(destinationName(node))?'<span class="world-map-pin" aria-label="Πινέζα">📌</span>':'')+'</button>';
   }).join("");
  }
  window.ZeldaWorldMapNodes={
@@ -138,7 +147,7 @@
   getNode(name){const node=(data?.nodes||[]).find(item=>(item.name===String(name||"")||destinationName(item)===String(name||""))&&item.world===activeWorld());return node?JSON.parse(JSON.stringify(node)):null;},
   list(){return JSON.parse(JSON.stringify(data?.nodes||[]));},
   toViewportPoint(x,y,world=activeWorld()){return mapPointToViewport(x,y,world);},
-  fogCellOpacity,darkWorldUnlocked,
+  fogCellOpacity,darkWorldUnlocked,mapPins,togglePin,
   render:renderAnchors
  };
  let mapSideQuestDetail=null;
@@ -216,10 +225,21 @@
    dialog=document.createElement("dialog");
    dialog.id="mapTravelConfirmation";
    dialog.className="map-travel-confirmation map-location-explorer";
-   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text">Πάτα ΜΕΤΑΚΙΝΗΣΗ για να πας εδώ, ή διάλεξε κατάστημα / side quest. Τα σημερινά έξτρα βήματα μετρούν αμέσως στη διαδρομή.</p><div class="map-location-options"></div><p class="map-location-feedback" role="status"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΑΚΥΡΩΣΗ</button><button type="button" data-map-travel-confirm disabled>ΜΕΤΑΚΙΝΗΣΗ</button></div></div>';
+   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text">Πάτα ΜΕΤΑΚΙΝΗΣΗ για να πας εδώ, ή διάλεξε κατάστημα / side quest. Τα σημερινά έξτρα βήματα μετρούν αμέσως στη διαδρομή.</p><div class="map-location-options"></div><p class="map-location-feedback" role="status"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΑΚΥΡΩΣΗ</button><button type="button" data-map-pin-toggle>📌 ΠΙΝΕΖΑ</button><button type="button" data-map-travel-confirm disabled>ΜΕΤΑΚΙΝΗΣΗ</button></div></div>';
    document.body.appendChild(dialog);
    dialog.addEventListener("click",event=>{
     if(event.target===dialog){dialog.close();return;}
+    const pinBtn=event.target.closest("[data-map-pin-toggle]");
+    if(pinBtn){
+     const target=dialog.dataset.destination||"";
+     const seen=visitedLocations().includes(target)||String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim()===target;
+     const feedback=dialog.querySelector(".map-location-feedback");
+     if(!seen){if(feedback)feedback.textContent="Η πινέζα μπαίνει όταν επισκεφθείς την περιοχή, ώστε να μη χαλάει η ομίχλη του χάρτη.";return;}
+     const pinned=togglePin(target);
+     pinBtn.textContent=pinned?"📌 ΑΦΑΙΡΕΣΕ ΠΙΝΕΖΑ":"📌 ΒΑΛΕ ΠΙΝΕΖΑ";
+     if(feedback)feedback.textContent=pinned?"Η πινέζα μπήκε στην περιοχή. Θα τη βλέπεις σε κινητό και υπολογιστή.":"Η πινέζα αφαιρέθηκε.";
+     return;
+    }
     const cancel=event.target.closest("[data-map-travel-cancel]");
     if(cancel){dialog.close();return;}
     const option=event.target.closest("[data-map-location-choice]");
@@ -325,6 +345,7 @@
   dialog.querySelector(".map-location-options").innerHTML=options.join("");
   dialog.querySelectorAll("[data-map-location-choice]").forEach(option=>option.classList.toggle("is-selected",option.dataset.type==="explore"));
   dialog.querySelector(".map-location-feedback").textContent=travelState.recovery&&travelState.recovery.destination!==destination?"Πρώτα επιστροφή στο "+travelState.recovery.destination+" (100 βήματα από σημερινά έξτρα αν υπάρχουν).":"Η μετακίνηση είναι προεπιλεγμένη. Πάτα ΜΕΤΑΚΙΝΗΣΗ ή διάλεξε κατάστημα / side quest.";
+  const pinBtn=dialog.querySelector("[data-map-pin-toggle]");if(pinBtn)pinBtn.textContent=mapPins().includes(destination)?"📌 ΑΦΑΙΡΕΣΕ ΠΙΝΕΖΑ":"📌 ΒΑΛΕ ΠΙΝΕΖΑ";
   const moveBtn=dialog.querySelector("[data-map-travel-confirm]");moveBtn.disabled=false;moveBtn.textContent=isRecoveryTarget?"ΕΠΙΣΤΡΟΦΗ":"ΜΕΤΑΚΙΝΗΣΗ";
   if(!dialog.open)dialog.showModal();
  }
