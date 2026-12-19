@@ -63,10 +63,12 @@ test('first-entry signup reminder is removed without affecting startup readiness
 test('login and remember-device dialogs provide every required account-dialog control', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const dialogs = fs.readFileSync('js/account/account-dialogs.js', 'utf8');
-  for (const id of ['zeldaLoginWizard','zeldaRememberDialog','zeldaLoginName','zeldaLoginType','zeldaLoginCredentialLabel','zeldaLoginCredential','zeldaLoginError','zeldaLoginSubmit','zeldaRememberYes','zeldaRememberNo']) {
+  for (const id of ['zeldaLoginWizard','zeldaRememberDialog','zeldaLoginName','zeldaLoginCredentialLabel','zeldaLoginCredential','zeldaLoginError','zeldaLoginSubmit','zeldaRememberYes','zeldaRememberNo']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing account dialog element: ' + id);
   }
+  assert.ok(!html.includes('id="zeldaLoginType"'), 'login dialog must not show a PIN/password selector');
   assert.ok(html.indexOf('id="zeldaLoginWizard"') < html.indexOf('src="./js/account/account-dialogs.js'));
+  assert.match(dialogs, /zeldaCredentialType.*?password/);
   assert.ok(dialogs.includes('window.openZeldaLoginDialog=function(){document.getElementById("ztSettingsAccountDialog")?.close();'));
   assert.ok(dialogs.indexOf('document.getElementById("ztSettingsAccountDialog")?.close()') < dialogs.indexOf('login.hidden=false'));
   assert.ok(dialogs.includes('window.askZeldaRememberDevice=function()'));
