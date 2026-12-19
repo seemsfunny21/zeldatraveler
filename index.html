@@ -597,10 +597,8 @@
     <p class="account-dialog-lead">Συνδέσου για να συνεχίσεις από εκεί που σταμάτησες.</p>
     <label for="zeldaLoginName">ΟΝΟΜΑ ΠΑΙΚΤΗ</label>
     <input id="zeldaLoginName" type="text" maxlength="24" autocomplete="username" list="zeldaSavedPlayers" placeholder="Το όνομα του λογαριασμού σου">
-    <label for="zeldaLoginType">ΤΡΟΠΟΣ ΣΥΝΔΕΣΗΣ</label>
-    <select id="zeldaLoginType"><option value="pin">PIN</option><option value="password">Κωδικός</option></select>
-    <label for="zeldaLoginCredential" id="zeldaLoginCredentialLabel">PIN (4–8 ψηφία)</label>
-    <input id="zeldaLoginCredential" type="password" autocomplete="current-password" inputmode="numeric" maxlength="8" placeholder="Πληκτρολόγησε το PIN σου">
+    <label for="zeldaLoginCredential" id="zeldaLoginCredentialLabel">ΚΩΔΙΚΟΣ ΠΡΟΣΒΑΣΗΣ</label>
+    <input id="zeldaLoginCredential" type="password" autocomplete="current-password" maxlength="20" minlength="6" placeholder="Πληκτρολόγησε τον κωδικό σου">
     <p id="zeldaLoginError" class="account-dialog-error" role="alert" aria-live="polite"></p>
     <button type="button" class="account-dialog-primary" id="zeldaLoginSubmit">ΣΥΝΔΕΣΗ ΣΤΟΝ ΛΟΓΑΡΙΑΣΜΟ</button>
     <p class="account-dialog-foot">Τα στοιχεία σύνδεσης χρησιμοποιούνται μόνο για τον λογαριασμό Zelda.</p>
