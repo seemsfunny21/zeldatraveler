@@ -1,0 +1,734 @@
+/* Private Style Lab previews. These classes are intentionally scoped and do not alter live game screens. */
+.zt-style-lab{margin:18px 0 8px;padding:14px;border:1px solid rgba(200,150,62,.55);border-radius:15px;background:linear-gradient(145deg,#102033,#091522);color:#f5e8c7;box-shadow:0 8px 22px rgba(0,0,0,.24)}
+.zt-style-lab[hidden]{display:none!important}
+.zt-style-lab-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.zt-style-lab-eyebrow{color:#d8b967;font:800 9px 'Cinzel',serif;letter-spacing:.14em}
+.zt-style-lab-heading h3{margin:4px 0;color:#f5d98f;font:900 15px 'Cinzel',serif}
+.zt-style-lab-heading p{margin:0;color:#d4c6a5;font-size:12px;line-height:1.45}
+.zt-style-lab-lock{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #c8963e;border-radius:50%;color:#f5d98f;font-size:20px}
+.zt-style-lab-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px}
+.zt-style-lab-tabs button{min-height:42px;padding:8px;border:1px solid #94713a;border-radius:9px;background:#17283a;color:#e8d7b1;font:800 10px 'Cinzel',serif;cursor:pointer}
+.zt-style-lab-tabs button.is-active{border-color:#f0d17b;background:linear-gradient(145deg,#735529,#3c2b19);color:#fff3ce;box-shadow:0 0 0 1px rgba(240,209,123,.2)}
+.zt-style-preview-card{padding:12px;border-radius:12px;min-height:220px}
+.zt-preview-caption{margin-bottom:10px;font:900 10px 'Cinzel',serif;letter-spacing:.1em}
+.zt-preview-ribbon{padding:12px;border-radius:9px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.zt-preview-ribbon strong{font:900 10px 'Cinzel',serif;letter-spacing:.04em}
+.zt-preview-ribbon>span{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.zt-preview-track{grid-column:1/-1;height:8px;overflow:hidden;border-radius:20px}
+.zt-preview-track i{display:block;width:50%;height:100%;border-radius:inherit}
+.zt-preview-milestones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+.zt-preview-milestones>div{display:grid;gap:4px;align-content:start;padding:9px 7px;text-align:center;border-radius:8px}
+.zt-preview-milestones b{font:900 13px 'Cinzel',serif}
+.zt-preview-milestones strong{font-size:11px;line-height:1.3}
+.zt-preview-milestones small{font-size:10px;line-height:1.3}
+.zt-style-preview-card.style01{background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%);border:2.5px solid #c8963e;color:#fff6df;box-shadow:0 5px 13px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,205,.2)}
+.zt-style-preview-card.style01 .zt-preview-caption{color:#e6cfa3}
+.zt-style-preview-card.style01 .zt-preview-ribbon{border:1px solid rgba(200,150,62,.65);background:rgba(0,0,0,.17);color:#fff6df}
+.zt-style-preview-card.style01 .zt-preview-track{background:rgba(0,0,0,.3);border:1px solid rgba(200,150,62,.45)}
+.zt-style-preview-card.style01 .zt-preview-track i{background:linear-gradient(90deg,#2c8a60,#72efdd)}
+.zt-style-preview-card.style01 .zt-preview-milestones>div{background:rgba(0,0,0,.16);border:1px solid #c8963e;color:#fff6df}
+.zt-style-preview-card.style01 .zt-preview-milestones small{color:#e6cfa3}
+.zt-style-preview-card.style02{background:#e3c88e;border:1px solid #c69a43;color:#30210f;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 13px rgba(55,34,10,.18)}
+.zt-style-preview-card.style02 .zt-preview-caption{color:#76501a}
+.zt-preview-story-page{padding:13px;border:1px solid rgba(153,111,42,.4);border-radius:9px;background:linear-gradient(180deg,#ead3a0,#dfc184);color:#30210f}
+.zt-preview-story-kicker{color:#76501a;font:900 9px 'Cinzel',serif;letter-spacing:.08em}
+.zt-preview-story-page h4{margin:7px 0 5px;color:#30210f;font:900 17px 'Cinzel',serif}
+.zt-preview-story-page p{margin:0;color:#30210f;font:15px/1.55 'EB Garamond',Georgia,serif}
+.zt-preview-choice-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.zt-preview-choice-list button{min-height:58px;padding:9px;border:1px solid rgba(131,94,37,.55);border-radius:9px;background:#ead3a0;color:#30210f;text-align:left;font:14px/1.35 'EB Garamond',Georgia,serif}
+.zt-preview-choice-list button:last-child{border-color:#547d47;background:linear-gradient(135deg,#dce8c8,#ead3a0)}
+.zt-style-lab-note{margin:9px 2px 0;color:#cdbf9e;font-size:11px;line-height:1.45}
+@media(max-width:420px){.zt-style-lab{padding:11px}.zt-style-preview-card{padding:9px}.zt-preview-choice-list{grid-template-columns:1fr}}
+
+
+/* Identical map viewport with artwork normalized to the same visible scale.
+   The Dark World source is square and has a wider outer margin; crop that margin
+   instead of stretching its pixels to the Light World aspect ratio. */
+#tab-map.map-home-panel .map-viewport {
+  width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  flex:0 0 auto !important;
+  aspect-ratio:1.1 / 1 !important;
+  overflow:hidden !important;
+}
+#tab-map.map-home-panel .map-viewport img.world-map-img {
+  display:block;
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+  object-position:center;
+  transform-origin:center center;
+}
+#tab-map.map-home-panel #worldMapImage[data-world="dark"] {
+  transform:scale(1.1);
+}
+/* Keep map routes and the Link marker registered to the cropped Dark World art. */
+#tab-map.map-home-panel #worldMapImage[data-world="dark"] ~ .route-svg {
+  transform:scale(1.1,1.21);
+  transform-origin:center center;
+}
+#tab-map.map-home-panel #worldMapImage[data-world="dark"] ~ .link-marker {
+  left:55.5% !important;
+  top:70.6% !important;
+}
+@media(max-width:600px) {
+  #tab-map.map-home-panel .map-viewport {
+    aspect-ratio:1.1 / 1 !important;
+    min-height:0 !important;
+    height:auto !important;
+  }
+}
+
+/* One uninterrupted Style 01 panel: remove the two inner separator rules. */
+.bonus-equipment-panel.style-01 {
+  background:var(--style-01-background) !important;
+  border:2.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+.bonus-equipment-panel.style-01 .equipment-panel-title {
+  margin:0 0 8px;
+  padding:0 0 8px;
+  border-bottom:0 !important;
+  color:var(--style-01-text) !important;
+  font-family:'Cinzel',Georgia,serif;
+  font-size:.82rem;
+  letter-spacing:.07em;
+  text-align:center;
+}
+.bonus-equipment-panel.style-01 .equipment-durability-card {
+  background:transparent !important;
+  border-top:0 !important;
+  color:var(--style-01-text) !important;
+}
+.bonus-equipment-panel.style-01 .equipment-durability-heading,
+.bonus-equipment-panel.style-01 .equipment-durability-heading strong,
+.bonus-equipment-panel.style-01 .equipment-durability-heading span,
+.bonus-equipment-panel.style-01 .equipment-durability-footer,
+.bonus-equipment-panel.style-01 .equipment-durability-footer span {
+  color:var(--style-01-text) !important;
+}
+.bonus-equipment-panel.style-01 .equipment-durability-heading span,
+.bonus-equipment-panel.style-01 .equipment-durability-footer span:last-child {
+  color:var(--style-01-muted-text) !important;
+}
+.bonus-equipment-panel.style-01 .equipment-durability-track {
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(200,150,62,.38);
+}
+
+
+/* SETTINGS — unify every panel, inset frame, control and button in Style 01.
+   Keep the existing IDs and data attributes untouched so all settings behavior remains intact. */
+#tab-settings .zelda-account-panel,
+#tab-settings .reader-settings-panel,
+#tab-settings .settings-info-copy,
+#tab-settings .zt-style-lab,
+#tab-settings .reader-preview-wrap,
+#tab-settings .reader-preview-page,
+#tab-settings .account-intro-card,
+#tab-settings .zelda-account-status,
+#tab-settings .reader-choice-group,
+#tab-settings .reader-setting-row,
+#tab-settings .zt-style-preview-card,
+#tab-settings .zt-preview-ribbon,
+#tab-settings .zt-preview-milestones > div {
+  background:var(--style-01-background) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+#tab-settings .zelda-account-panel,
+#tab-settings .reader-settings-panel,
+#tab-settings .settings-info-copy,
+#tab-settings .zt-style-lab {
+  padding:13px !important;
+}
+#tab-settings .zelda-account-heading,
+#tab-settings .reader-settings-heading,
+#tab-settings .zt-style-lab-heading {
+  border-color:rgba(200,150,62,.55) !important;
+}
+#tab-settings .zelda-account-heading h3,
+#tab-settings .reader-settings-heading h3,
+#tab-settings .zt-style-lab-heading h3,
+#tab-settings .zt-style-lab-heading .zt-style-lab-eyebrow,
+#tab-settings .reader-settings-heading p,
+#tab-settings .zelda-account-kicker,
+#tab-settings .zelda-account-status,
+#tab-settings .account-intro-card strong,
+#tab-settings .account-intro-card p,
+#tab-settings .settings-info-copy p,
+#tab-settings .settings-info-copy strong,
+#tab-settings .reader-choice-label,
+#tab-settings .reader-setting-row,
+#tab-settings .reader-preview-top,
+#tab-settings .reader-preview-chapter,
+#tab-settings .reader-preview-page h4,
+#tab-settings .reader-preview-content,
+#tab-settings .reader-preview-choice,
+#tab-settings .reader-preview-caption,
+#tab-settings .zt-style-lab-note {
+  color:var(--style-01-text) !important;
+}
+#tab-settings .zelda-account-heading h3,
+#tab-settings .reader-settings-heading h3,
+#tab-settings .zt-style-lab-heading h3,
+#tab-settings .reader-preview-chapter,
+#tab-settings .reader-preview-page h4,
+#tab-settings .reader-preview-top {
+  font-family:'Cinzel',Georgia,serif !important;
+}
+#tab-settings .zelda-account-kicker,
+#tab-settings .reader-settings-heading p,
+#tab-settings .account-intro-card p,
+#tab-settings .settings-info-copy p,
+#tab-settings .reader-preview-caption,
+#tab-settings .zt-style-lab-note {
+  color:var(--style-01-muted-text) !important;
+}
+#tab-settings .account-intro-mark,
+#tab-settings .zelda-account-emblem,
+#tab-settings .zt-style-lab-lock,
+#tab-settings .reader-live-indicator {
+  background:linear-gradient(145deg,#735229,#3a2614) !important;
+  border:1px solid var(--style-01-border) !important;
+  color:#fff0bd !important;
+  box-shadow:inset 0 1px rgba(255,245,205,.18),0 3px 8px rgba(0,0,0,.35) !important;
+}
+
+/* Every visible settings button shares the same wood-and-gold treatment. */
+#tab-settings button,
+#tab-settings .account-dialog-panel button,
+#tab-settings .zelda-register-dialog button,
+#tab-settings .reader-choice-buttons button,
+#tab-settings .account-entry-actions button,
+#tab-settings .zelda-account-actions-active button,
+#tab-settings .zelda-activity-link {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  border-radius:9px !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+#tab-settings button:hover,
+#tab-settings .zelda-activity-link:hover {
+  border-color:#f0d17b !important;
+  filter:brightness(1.12);
+}
+#tab-settings button:focus-visible,
+#tab-settings .zelda-activity-link:focus-visible {
+  outline:2px solid #f0d17b !important;
+  outline-offset:2px;
+}
+#tab-settings button:disabled {
+  opacity:.48;
+  filter:saturate(.55);
+  cursor:not-allowed;
+}
+#tab-settings .account-entry-actions button {
+  text-align:left;
+}
+#tab-settings .account-entry-actions button strong,
+#tab-settings .account-entry-actions button small,
+#tab-settings .account-entry-actions button>b,
+#tab-settings .account-entry-actions button>span:first-child {
+  color:var(--style-01-text) !important;
+}
+#tab-settings .zelda-account-actions-active {
+  display:grid;
+  gap:8px;
+}
+#tab-settings .zelda-account-actions-active button,
+#tab-settings .zelda-activity-link {
+  min-height:42px;
+  padding:9px 12px;
+}
+#tab-settings .reader-choice-buttons button {
+  min-height:38px;
+  padding:7px 9px;
+  font:700 10px 'Cinzel',Georgia,serif !important;
+}
+#tab-settings .reader-choice-buttons button[aria-pressed="true"],
+#tab-settings .reader-choice-buttons button.is-active,
+#tab-settings .zt-style-lab-tabs button.is-active {
+  background:linear-gradient(180deg,#80602c 0%,#4b311b 100%) !important;
+  border-color:#f0d17b !important;
+  color:#fff6df !important;
+  box-shadow:inset 0 0 0 1px rgba(255,240,185,.2),0 0 0 1px rgba(240,209,123,.22) !important;
+}
+#tab-settings .reader-reset-btn {
+  width:100%;
+  min-height:42px;
+  margin-top:8px;
+}
+
+/* Inputs, selectors and toggles are styled consistently without changing their values or handlers. */
+#tab-settings input:not([type="checkbox"]),
+#tab-settings select,
+#tab-settings textarea {
+  background:linear-gradient(180deg,#3b2818 0%,#21160d 100%) !important;
+  border:1.5px solid rgba(200,150,62,.85) !important;
+  border-radius:8px !important;
+  color:var(--style-01-text) !important;
+  accent-color:#d6ad55;
+  box-shadow:inset 0 1px 5px rgba(0,0,0,.38) !important;
+}
+#tab-settings input::placeholder,
+#tab-settings textarea::placeholder {
+  color:var(--style-01-muted-text) !important;
+  opacity:.8;
+}
+#tab-settings input:focus,
+#tab-settings select:focus,
+#tab-settings textarea:focus {
+  outline:2px solid rgba(240,209,123,.55) !important;
+  outline-offset:1px;
+}
+#tab-settings input[type="checkbox"] {
+  accent-color:#c8963e;
+}
+#tab-settings .reader-setting-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 11px;
+}
+#tab-settings .reader-setting-row input {
+  flex:0 0 auto;
+}
+
+/* Registration/login dialogs use the same Style 01 wood rather than parchment or green. */
+#tab-settings .zelda-register-dialog,
+#tab-settings .account-dialog-panel {
+  background:var(--style-01-background) !important;
+  border:2.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow),0 18px 55px rgba(0,0,0,.72) !important;
+}
+#tab-settings .zelda-wizard-top,
+#tab-settings .zelda-wizard-progress {
+  border-color:rgba(200,150,62,.55) !important;
+}
+#tab-settings .zelda-wizard-top,
+#tab-settings .zelda-wizard-top span,
+#tab-settings .zelda-wizard-step h3,
+#tab-settings .zelda-wizard-step p,
+#tab-settings .zelda-wizard-step label,
+#tab-settings .zelda-wizard-step small,
+#tab-settings .account-dialog-eyebrow,
+#tab-settings .account-dialog-panel h3,
+#tab-settings .account-dialog-lead,
+#tab-settings .account-dialog-panel label,
+#tab-settings .account-dialog-foot,
+#tab-settings .zelda-wizard-error,
+#tab-settings .account-dialog-error {
+  color:var(--style-01-text) !important;
+}
+#tab-settings .zelda-wizard-step small,
+#tab-settings .account-dialog-foot {
+  color:var(--style-01-muted-text) !important;
+}
+#tab-settings .account-dialog-emblem,
+#tab-settings .account-login-triforce {
+  background:linear-gradient(145deg,#735229,#3a2614) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  color:#fff0bd !important;
+}
+#tab-settings .zelda-register-wizard,
+#tab-settings .account-dialog-overlay {
+  background:rgba(0,0,0,.82) !important;
+  backdrop-filter:blur(5px);
+}
+
+/* Preview content remains a preview, but no longer introduces a competing palette. */
+#tab-settings .zt-style-preview-card.style01,
+#tab-settings .zt-style-preview-card.style02 {
+  background:var(--style-01-background) !important;
+  border:2.5px solid var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+}
+#tab-settings .zt-style-preview-card *,
+#tab-settings .zt-preview-story-page,
+#tab-settings .zt-preview-story-page h4,
+#tab-settings .zt-preview-story-page p {
+  color:var(--style-01-text) !important;
+}
+#tab-settings .zt-preview-story-page {
+  background:rgba(0,0,0,.18) !important;
+  border:1px solid rgba(200,150,62,.55) !important;
+}
+
+
+/* FINAL SETTINGS STYLE 01 CASCADE FIX
+   This block intentionally uses a higher scoped specificity than legacy theme rules
+   in style.css and account-ui.css. It changes presentation only; no behavior or markup. */
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-panel,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-settings-panel,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-choice-group,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-row,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-field,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-preview-wrap,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-preview-page,
+html body:not(#zt-style01-specificity-guard) #tab-settings .settings-info-copy,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-status,
+html body:not(#zt-style01-specificity-guard) #tab-settings .account-intro-card,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-credential-hint {
+  background:var(--style-01-background) !important;
+  border-color:var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-panel,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-settings-panel,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-choice-group,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-row,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-field,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-preview-wrap,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-preview-page,
+html body:not(#zt-style01-specificity-guard) #tab-settings .settings-info-copy,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-status,
+html body:not(#zt-style01-specificity-guard) #tab-settings .account-intro-card,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-credential-hint {
+  border-radius:var(--style-01-radius) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(h3,strong,.reader-choice-label,.reader-preview-chapter,.reader-preview-page h4,.reader-preview-top,.reader-preview-caption,.zelda-account-kicker),
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(p,small,label,.reader-setting-row,.reader-setting-field,.reader-preview-content,.reader-preview-choice,.settings-info-copy,.zelda-account-status,.zelda-account-foot,.zelda-credential-hint) {
+  color:var(--style-01-text) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(.zelda-account-kicker,.reader-settings-heading p,.reader-preview-caption,.zt-style-lab-note) {
+  color:var(--style-01-muted-text) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(button,.account-entry-actions button,.zelda-account-actions-active button,.reader-choice-buttons button,.reader-reset-btn,.zelda-activity-link),
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(#zeldaRegisterBtn,#zeldaLoginBtn,#zeldaResetProgressBtn) {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  border-radius:9px !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings .account-entry-actions button :is(strong,small,b,span),
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-actions-active button,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-activity-link {
+  color:var(--style-01-text) !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-choice-buttons button.selected,
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-choice-buttons button[aria-pressed="true"],
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-choice-buttons button.is-active {
+  background:linear-gradient(180deg,#80602c 0%,#4b311b 100%) !important;
+  border-color:#f0d17b !important;
+  color:#fff6df !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(input:not([type="checkbox"]),select,textarea),
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-field select,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-panel input,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-account-panel select {
+  background:linear-gradient(180deg,#3b2818 0%,#21160d 100%) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+  accent-color:#d6ad55 !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings input::placeholder,
+html body:not(#zt-style01-specificity-guard) #tab-settings textarea::placeholder {
+  color:var(--style-01-muted-text) !important;
+  opacity:1 !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings .reader-setting-row input[type="checkbox"] {
+  accent-color:#d6ad55 !important;
+}
+html body:not(#zt-style01-specificity-guard) #tab-settings :is(button,input,select,textarea):focus-visible {
+  outline:2px solid #f0d17b !important;
+  outline-offset:2px !important;
+}
+html body:not(#zt-style01-specificity-guard) .account-dialog-panel,
+html body:not(#zt-style01-specificity-guard) #tab-settings .zelda-register-dialog {
+  background:linear-gradient(180deg,#4b311b 0%,#21160d 100%) !important;
+  border:2px solid var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+html body:not(#zt-style01-specificity-guard) :is(.account-dialog-panel,.zelda-register-dialog) :is(h3,p,label,small,.account-dialog-eyebrow,.account-dialog-lead,.account-dialog-foot,.zelda-wizard-top,.zelda-wizard-step) {
+  color:var(--style-01-text) !important;
+}
+html body:not(#zt-style01-specificity-guard) :is(.account-dialog-panel,.zelda-register-dialog) :is(input,select,textarea) {
+  background:linear-gradient(180deg,#3b2818 0%,#21160d 100%) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+}
+html body:not(#zt-style01-specificity-guard) :is(.account-dialog-panel,.zelda-register-dialog) button {
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:1.5px solid var(--style-01-border) !important;
+  color:var(--style-01-text) !important;
+}
+
+
+/* SETTINGS BUTTON SYMMETRY
+   Equal control sizing and aligned button groups across the Settings tab. */
+html body:not(#zt-settings-symmetry-guard) #tab-settings button {
+  box-sizing:border-box;
+  min-width:0;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .reader-choice-buttons {
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:stretch;
+  gap:8px;
+  width:100%;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .reader-choice-buttons.two {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .reader-choice-buttons.three {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .reader-choice-buttons button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:42px;
+  height:100%;
+  padding:8px 6px;
+  line-height:1.2;
+  text-align:center;
+  white-space:normal;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .account-entry-actions {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:10px;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .account-entry-actions button {
+  display:grid;
+  grid-template-columns:28px minmax(0,1fr) 12px;
+  align-items:center;
+  width:100%;
+  min-width:0;
+  min-height:76px;
+  height:100%;
+  padding:10px 9px;
+  gap:7px;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .account-entry-actions button small {
+  display:block;
+  line-height:1.25;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-active {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:9px;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-active button {
+  width:100%;
+  min-height:44px;
+  height:100%;
+  padding:9px 8px;
+  text-align:center;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-activity-link {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:44px;
+  text-align:center;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zt-style-lab-tabs {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:8px;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zt-style-lab-tabs button {
+  width:100%;
+  min-height:42px;
+  height:100%;
+  padding:8px 6px;
+  text-align:center;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-wizard-actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:9px;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-wizard-actions button,
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-wizard-primary,
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-wizard-secondary {
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  height:100%;
+  padding:9px 8px;
+  text-align:center;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .reader-reset-btn,
+html body:not(#zt-settings-symmetry-guard) #tab-settings #zeldaLoginSubmit,
+html body:not(#zt-settings-symmetry-guard) #tab-settings .account-dialog-panel > button:not(.account-dialog-close) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:44px;
+  text-align:center;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-wizard-top button,
+html body:not(#zt-settings-symmetry-guard) #tab-settings .account-dialog-close {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 40px;
+  width:40px;
+  height:40px;
+  min-height:40px;
+  padding:0;
+}
+@media (max-width:420px) {
+  html body:not(#zt-settings-symmetry-guard) #tab-settings .reader-choice-buttons {
+    gap:6px;
+  }
+  html body:not(#zt-settings-symmetry-guard) #tab-settings .reader-choice-buttons button {
+    min-height:40px;
+    padding:7px 4px;
+    font-size:9px !important;
+  }
+  html body:not(#zt-settings-symmetry-guard) #tab-settings .account-entry-actions {
+    gap:7px;
+  }
+  html body:not(#zt-settings-symmetry-guard) #tab-settings .account-entry-actions button {
+    grid-template-columns:22px minmax(0,1fr) 9px;
+    min-height:80px;
+    padding:8px 6px;
+    gap:5px;
+  }
+  html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-active {
+    gap:7px;
+  }
+  html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-active button {
+    padding:8px 5px;
+    font-size:10px;
+  }
+}
+
+/* PLAYER ACTIONS: five equally sized account / Activity controls. */
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:9px;
+  width:100%;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings #zeldaAccountActive{
+  display:contents!important;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings #zeldaAccountActive[hidden]{display:none!important}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-active{
+  display:contents!important;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-active[hidden]{display:none!important}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-player-welcome{grid-column:1/-1}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid [hidden]{display:none!important}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid :is(button,.zelda-activity-link){
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:68px;
+  height:100%;
+  margin:0;
+  padding:9px 7px;
+  text-align:center;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+html body:not(#zt-settings-symmetry-guard) #tab-settings #zeldaConnectActivityBtn{grid-column:auto!important}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid .zelda-activity-link{font-size:10px;text-decoration:none}
+html body:not(#zt-settings-symmetry-guard) #tab-settings .reader-choice-buttons button.reader-reset-btn{
+  width:100%;
+  min-height:42px;
+  height:100%;
+  margin:0;
+  padding:7px 5px;
+}
+@media(max-width:420px){
+  html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid{gap:7px}
+  html body:not(#zt-settings-symmetry-guard) #tab-settings .zelda-account-actions-grid :is(button,.zelda-activity-link){min-height:64px;padding:7px 5px;font-size:9px}
+}
+
+
+/* Reader preview: one visible frame only. The wrapper is structural; the page is the frame. */
+html body:not(#zt-reader-preview-single-frame-guard) #tab-settings .reader-preview-wrap {
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+html body:not(#zt-reader-preview-single-frame-guard) #tab-settings .reader-preview-page {
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+}
+
+
+/* Compact Settings refresh — retain the existing Style 01 wood-and-gold language. */
+#tab-settings .zt-game-mode-panel { padding:11px !important; margin:9px 0 !important; }
+#tab-settings .zt-game-mode-panel .reader-settings-heading { margin:0 0 9px; padding:0 0 8px; }
+#tab-settings .zt-difficulty-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+#tab-settings .zt-difficulty-option {
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  gap:4px; min-height:62px; padding:9px 10px; text-align:left;
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%) !important;
+  border:1.5px solid var(--style-01-border) !important; border-radius:9px !important;
+  color:var(--style-01-text) !important; box-shadow:var(--style-01-shadow) !important;
+}
+#tab-settings .zt-difficulty-option strong { color:#f5d77d !important; font:700 10px 'Cinzel',Georgia,serif; letter-spacing:.045em; }
+#tab-settings .zt-difficulty-option small { color:var(--style-01-muted-text) !important; font-size:10px; line-height:1.25; }
+#tab-settings .zt-difficulty-option[aria-pressed="true"] {
+  background:linear-gradient(180deg,#80602c 0%,#4b311b 100%) !important;
+  border-color:#f0d17b !important; box-shadow:inset 0 0 0 1px rgba(255,240,185,.2),0 0 0 1px rgba(240,209,123,.22) !important;
+}
+#tab-settings .zt-difficulty-option:disabled { opacity:.58; cursor:not-allowed; }
+#tab-settings .zt-difficulty-lock,#tab-settings .zt-difficulty-current {
+  margin:8px 2px 0; color:var(--style-01-muted-text) !important; font-size:10px; line-height:1.4;
+}
+#tab-settings .zt-settings-accordion { padding:0 !important; margin:8px 0 !important; overflow:hidden; }
+#tab-settings .zt-settings-accordion > summary {
+  display:flex; align-items:center; gap:9px; min-height:46px; padding:9px 11px;
+  cursor:pointer; list-style:none; user-select:none;
+}
+#tab-settings .zt-settings-accordion > summary::-webkit-details-marker { display:none; }
+#tab-settings .zt-settings-accordion > summary > div { flex:1; min-width:0; }
+#tab-settings .zt-settings-accordion > summary h3 { margin:0; font-size:11px; }
+#tab-settings .zt-settings-accordion > summary p { margin:3px 0 0; font-size:10px; line-height:1.3; }
+#tab-settings .zt-settings-chevron { color:#f0d17b; font-size:19px; line-height:1; transition:transform .18s ease; }
+#tab-settings .zt-settings-accordion[open] > summary { border-bottom:1px solid rgba(200,150,62,.42); }
+#tab-settings .zt-settings-accordion[open] > summary .zt-settings-chevron { transform:rotate(180deg); }
+#tab-settings .zt-settings-accordion[open] > :not(summary) { margin-left:10px; margin-right:10px; }
+#tab-settings .zt-settings-accordion[open] > .reader-settings-controls { margin-top:9px; }
+#tab-settings .zt-settings-accordion[open] > .reader-preview-wrap { margin-top:9px; margin-bottom:10px; }
+#tab-settings .zt-settings-accordion .reader-choice-group { padding:8px !important; margin:7px 0 !important; }
+#tab-settings .zt-settings-accordion .reader-choice-label { margin-bottom:6px; font-size:10px; }
+#tab-settings .zt-settings-accordion .reader-choice-buttons { gap:6px; }
+#tab-settings .zt-settings-accordion .reader-choice-buttons button { min-height:35px; padding:6px 4px; font-size:9px !important; }
+#tab-settings .zelda-account-panel { padding:11px !important; margin-bottom:9px !important; }
+#tab-settings .zelda-account-heading { margin-bottom:8px; padding-bottom:7px; }
+#tab-settings .account-intro-card { padding:8px !important; margin-bottom:8px; }
+#tab-settings .account-entry-actions { gap:7px !important; }
+#tab-settings .account-entry-actions button { min-height:64px !important; padding:8px 7px !important; }
+@media(max-width:360px) {
+  #tab-settings .zt-difficulty-option { min-height:68px; padding:8px 7px; }
+  #tab-settings .zt-difficulty-option strong { font-size:9px; }
+  #tab-settings .zt-difficulty-option small { font-size:9px; }
+  #tab-settings .zt-settings-accordion .reader-choice-buttons button { font-size:8px !important; }
+}
