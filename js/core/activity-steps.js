@@ -111,19 +111,32 @@
     return;
   }
 
-  /* Skip με πάτημα, χωρίς να ενεργοποιείται κανένα στοιχείο από πίσω.
-     Το finish() μπορεί να ξεκλειδώσει την εφαρμογή πριν φτάσει το click,
-     γι' αυτό ακυρώνουμε το αρχικό gesture στο capture phase. */
+  /* Skip με πάτημα χωρίς click-through, ακόμη κι αν το loading τελειώσει
+     ανάμεσα στο pointerdown και στο synthetic click του Android WebView. */
+  var suppressIntroClickUntil = 0;
   function swallowIntroTap(event) {
     if (!document.body.classList.contains('zt-loading')) return;
     if (event.cancelable) event.preventDefault();
     event.stopPropagation();
     if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    suppressIntroClickUntil = Date.now() + 850;
+    window.setTimeout(function () {
+      if (Date.now() >= suppressIntroClickUntil) suppressIntroClickUntil = 0;
+    }, 900);
     finish();
+  }
+  function blockIntroClickThrough(event) {
+    if (Date.now() > suppressIntroClickUntil) return;
+    if (event.cancelable) event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    if (event.type === 'click') suppressIntroClickUntil = 0;
   }
   document.addEventListener('pointerdown', swallowIntroTap, true);
   document.addEventListener('touchstart', swallowIntroTap, { capture: true, passive: false });
-  document.addEventListener('click', swallowIntroTap, true);
+  document.addEventListener('pointerup', blockIntroClickThrough, true);
+  document.addEventListener('touchend', blockIntroClickThrough, true);
+  document.addEventListener('click', blockIntroClickThrough, true);
   document.addEventListener('keydown', function (event) {
     if (document.body.classList.contains('zt-loading')) finish();
   }, true);
