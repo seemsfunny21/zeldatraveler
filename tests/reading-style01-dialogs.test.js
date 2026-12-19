@@ -32,6 +32,6 @@ test('map extra-step boxes are 4 full-width horizontal rows', () => {
 });
 
 test('cache version bumped for the visual fix', () => {
-  assert.match(read('sw.js'), /20261219-phasec-party/);
-  assert.match(read('index.html'), /style-01-system\.css\?v=20261219-phasec-party/);
+  assert.match(read('sw.js'), /20261219-contrast-boxes/);
+  assert.match(read('index.html'), /style-01-system\.css\?v=20261219-contrast-boxes/);
 });

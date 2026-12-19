@@ -1,10 +1,11 @@
-.interactive-day-panel{margin:14px;padding:16px;border:1px solid #c9a227;border-radius:14px;background:#171008;color:#f3dfae!important}
-.interactive-day-panel h3,.interactive-day-panel h4{color:#ffd966;margin:0 0 8px}
-.interactive-route,.interactive-activities{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.interactive-route button,.interactive-activities button{flex:1 1 42%;padding:10px;border:1px solid #c9a227;border-radius:10px;background:#2a1c08;color:#f3dfae!important}
-.interactive-route button[aria-pressed="true"]{background:#4a320d;color:#ffd966}
-.interactive-activities button:disabled{opacity:.55}
+/* Interactive day / party panels — Style01 walnut & gold, readable in every state. */
+.interactive-day-panel{margin:14px;padding:16px;border:1.5px solid #c8963e;border-radius:12px;background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%);color:#fff6df!important}
+.interactive-day-panel h3,.interactive-day-panel h4{color:#ffd966!important;margin:0 0 8px}
+.interactive-day-panel p,.interactive-day-panel li{color:#fff6df!important}
+.interactive-route,.interactive-activities{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.interactive-route button,.interactive-activities button{min-height:52px;padding:10px;border:1.5px solid #c8963e;border-radius:9px;background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%);color:#fff6df!important;font-weight:700;line-height:1.3}
+.interactive-route button[aria-pressed="true"]{background:linear-gradient(180deg,#80602c 0%,#4b311b 100%);color:#fff6df!important;border-color:#f0d17b}
+.interactive-activities button:disabled{opacity:1;color:#e6cfa3!important;background:linear-gradient(180deg,#3b2818 0%,#21160d 100%)}
 .interactive-fairy{position:absolute;transform:translate(18px,-26px);font-size:20px;pointer-events:none;z-index:6;filter:drop-shadow(0 0 6px #ffd966)}
-.interactive-day-panel p,.interactive-day-panel li{color:#f3dfae!important}
 .traveler-map-marker{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:4px;background:rgba(23,16,8,.82);border:1px solid #c9a227;border-radius:999px;color:#ffd966;padding:2px 8px 2px 2px;z-index:5}
 .traveler-map-marker img{width:26px;height:26px;object-fit:contain}
