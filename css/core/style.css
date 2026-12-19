@@ -6003,7 +6003,7 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   padding:2px 3px;
   border:0;
   border-radius:5px;
-  background:rgba(4,18,11,.74);
+  background:rgba(4,18,11,.30);
   color:#fff0bd;
   font:700 8px/1.1 'Cinzel',serif;
   text-shadow:0 1px 2px #000;
@@ -6029,11 +6029,11 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   box-shadow:0 0 7px rgba(112,220,255,.95);
 }
 .world-map-anchor.is-selected {
-  background:rgba(99,66,15,.92);
+  background:rgba(99,66,15,.48);
   outline:1px solid #ffe18a;
 }
 .world-map-anchor.is-current {
-  background:rgba(74,44,18,.96);
+  background:rgba(74,44,18,.58);
   outline:1.5px solid #d5ad59;
 }
 .world-map-anchor:focus-visible {
