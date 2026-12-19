@@ -3,10 +3,10 @@
  const MODE_KEY="zeldaTravelerGameModeV1";
  const ACTIVITY_KEY="zeldaTravelerGameModeActivityV1";
  const MODES={
-  story:{label:"Ιστορία",interval:0,chance:0,dailyCap:0,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
-  adventure:{label:"Περιπέτεια",interval:1000,chance:35,dailyCap:3,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
-  excitement:{label:"Ενθουσιασμός",interval:500,chance:55,dailyCap:5,enemyDifficultyBonus:1,enemyDamageBonus:0,battleWinPenalty:10,bossWinPenalty:10},
-  hardcore:{label:"Σίγουρη ήττα",interval:300,chance:75,dailyCap:7,enemyDifficultyBonus:2,enemyDamageBonus:1,battleWinPenalty:25,bossWinPenalty:25}
+  story:{label:"Ιστορία",interval:2500,chance:100,dailyCap:2,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
+  adventure:{label:"Περιπέτεια",interval:1250,chance:100,dailyCap:4,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
+  excitement:{label:"Ενθουσιασμός",interval:600,chance:100,dailyCap:9,enemyDifficultyBonus:1,enemyDamageBonus:0,battleWinPenalty:10,bossWinPenalty:10},
+  hardcore:{label:"Σίγουρη ήττα",interval:250,chance:100,dailyCap:20,enemyDifficultyBonus:2,enemyDamageBonus:1,battleWinPenalty:25,bossWinPenalty:25}
  };
  function read(key,fallback){try{const value=typeof readStoredObject==="function"?readStoredObject(key):fallback;return value&&typeof value==="object"&&!Array.isArray(value)?value:fallback;}catch(_){return fallback;}}
  function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(_){}}
@@ -56,7 +56,7 @@
  function readActivity(){const saved=read(ACTIVITY_KEY,{});return saved&&typeof saved==="object"?saved:{};}
  function processActivityRows(rows,getEarned,options){
   const mode=getMode(),profile=MODES[mode];
-  if(mode==="story"||!profile.interval||typeof getEarned!=="function")return false;
+  if(!profile.interval||typeof getEarned!=="function")return false;
   const opts=options||{},now=opts.now||new Date(),today=clock(now).date;
   const row=(rows||[]).filter(item=>String(item?.activity_date||"")===today).sort((a,b)=>Number(b.steps||0)-Number(a.steps||0))[0];
   if(!row)return false;
