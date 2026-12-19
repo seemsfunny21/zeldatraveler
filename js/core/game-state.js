@@ -111,7 +111,7 @@
     return normalizeZeldaSwordShieldState({
       schemaVersion: 12,
       stateOwnerPlayerId: localStorage.getItem("zeldaTravelerStateOwnerIdV1")||"",
-      sideQuestReminderState: window.ZeldaSideQuestReminders?.getState?.() || null,
+      sideQuestReminderState: null,
       chapter,
       activeQuestIndex,
       storySceneIndex: Math.max(0, Number(sceneIndex) || 0),
@@ -522,7 +522,6 @@
         : {};
       localStorage.setItem(zeldaAppliedKey("walkingDays"), JSON.stringify(zeldaWalkingDates));
       activeSideQuestId = typeof state.activeSideQuestId === "string" ? state.activeSideQuestId.trim().slice(0,120) : "";
-      window.ZeldaSideQuestReminders?.setState?.(state.sideQuestReminderState || {});
       activeSideQuestType = ["mission","checklist","event"].includes(state.activeSideQuestType) ? state.activeSideQuestType : "";
       if(!activeSideQuestId||!activeSideQuestType){activeSideQuestId="";activeSideQuestType="";}
       sideQuestProgressById = state.sideQuestProgressById && typeof state.sideQuestProgressById === "object" && !Array.isArray(state.sideQuestProgressById)
@@ -1048,7 +1047,6 @@
       // Move the viewport back to the beginning as well as resetting game state.
       window.scrollTo({ top: 0, behavior: "smooth" });
 
-      window.ZeldaSideQuestReminders?.reset?.();
       const saved = await saveZeldaCloudStateNow();
       if (!saved) throw new Error("Η αποθήκευση της επαναφοράς δεν επιβεβαιώθηκε. Η προηγούμενη πρόοδος θα επανέλθει τοπικά.");
       status.dataset.error = "";

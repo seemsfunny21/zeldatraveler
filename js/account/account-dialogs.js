@@ -46,6 +46,7 @@
     travelers: "ztSettingsTravelersDialog",
     estimate: "ztSettingsStepFormulaDialog",
     admin: "ztSettingsAdminDialog",
+    guide: "ztSettingsGuideDialog",
   };
   document.addEventListener("click", (event) => {
     const target = event.target;
@@ -54,7 +55,7 @@
     if (opener) {
       const dialog = document.getElementById(ids[opener.dataset.settingsOpen]);
       // Native modal inside a hidden tab renders 0x0 while its ::backdrop
-      // still blocks every tap (e.g. guide ΚΑΤΑΛΑΒΑ after login). Body-level
+      // still blocks every tap. Body-level
       // dialogs stay visible and tappable on any tab.
       if (dialog && dialog.parentElement !== document.body) document.body.appendChild(dialog);
       if (dialog && !dialog.open && typeof dialog.showModal === "function") dialog.showModal();

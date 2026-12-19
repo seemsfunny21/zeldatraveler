@@ -10,8 +10,8 @@ test('Settings shows compact categories plus management-only Admin and no demo c
   const end = html.indexOf('</main>', start);
   const settings = html.slice(start, end);
   assert.ok(start > -1 && end > start);
-  assert.equal((settings.match(/data-settings-open=/g) || []).length, 8);
-  for (const id of ['account','difficulty','save','battles','travelers','reading','estimate','admin']) {
+  assert.equal((settings.match(/data-settings-open=/g) || []).length, 9);
+  for (const id of ['account','difficulty','save','battles','travelers','reading','estimate','admin','guide']) {
     assert.match(settings, new RegExp(`data-settings-open="${id}"`));
   }
   for (const old of ['adminDemoToggle','adminDemoPanel','personalUseNote','ztStyleLab']) {
@@ -22,10 +22,10 @@ test('Settings shows compact categories plus management-only Admin and no demo c
 
 test('each settings category opens in its own accessible modal', () => {
   const html = read('index.html');
-  for (const id of ['Account','Difficulty','Save','BattleHistory','Travelers','Reading','StepFormula','Admin']) {
-    assert.match(html, new RegExp(`<dialog class="zt-settings-dialog style-01" id="ztSettings${id}Dialog"`));
+  for (const id of ['Account','Difficulty','Save','BattleHistory','Travelers','Reading','StepFormula','Admin','Guide']) {
+    assert.match(html, new RegExp(`<dialog class="zt-settings-dialog style-01[^"]*" id="ztSettings${id}Dialog"`));
   }
-  assert.equal((html.match(/data-settings-close/g) || []).length, 8);
+  assert.equal((html.match(/data-settings-close/g) || []).length, 9);
   const handlers = read('js/account/account-dialogs.js');
   assert.match(handlers, /showModal\(\)/);
   assert.match(handlers, /closest\("dialog"\)\?\.close\(\)/);

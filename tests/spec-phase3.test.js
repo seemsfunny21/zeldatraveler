@@ -70,16 +70,13 @@ test('SPEC §14 story-choice confirmation uses ΝΑΙ / ΟΧΙ', () => {
   assert.doesNotMatch(html, /id="zeldaActionConfirmYes"[^>]*>ΣΥΝΕΧΕΙΑ</);
 });
 
-test('SPEC §14 first-visit pop-ups cover all five sections in style01', () => {
+test('SPEC §14 guide replaces first-visit pop-ups in style01', () => {
   const js = read('js/interface/style-preview.js');
-  for (const tab of ['chronicle', 'map', 'items', 'missions', 'settings']) {
-    assert.match(js, new RegExp(tab + ': \\{\\s*title:'), 'guide missing for ' + tab);
-  }
-  assert.match(js, /zt-first-visit-card style-01/);
-  assert.match(js, /zt-first-visit-close style-01/);
-  assert.match(js, /zeldaTravelerFirstVisitGuide:/);
-  const css = read('css/core/style.css');
-  assert.match(css, /\.zt-first-visit-card\.style-01 p \{\s*font-size:clamp\(16px/);
+  const html = read('index.html');
+  assert.doesNotMatch(js, /zt-first-visit|ΚΑΤΑΛΑΒΑ|zeldaTravelerFirstVisitGuide/);
+  assert.match(html, /ΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ/);
+  assert.match(html, /id="ztSettingsGuideDialog"/);
+  assert.match(js, /docs\/HOW_TO\.md/);
 });
 
 test('SPEC §15 intro: fullscreen portrait logo video only, no old boot card', () => {

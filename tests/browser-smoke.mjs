@@ -833,29 +833,12 @@ try {
   assert.ok(darkPathPress.resultText.length > 0, 'the result text explains what was found');
 
   for (let i = 0; i < 30; i++) { const open = await page.evaluate(() => document.getElementById('dailyRewardDialog')?.open === true); if (!open) break; await page.evaluate(() => document.getElementById('dailyRewardCloseBtn')?.click()); await page.waitForTimeout(150); }
-  // Exercise the advisory popup without mutating actual quest progress.
+  // Explanatory pop-ups removed: no Navi reminder, no first-visit tour.
   await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await page.waitForTimeout(1300);
-  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
-  await page.evaluate(() => {
-    window.ZeldaSideQuestReminders.setState({});
-    window.ZeldaTraveler.getSideQuestReminderContext = () => ({
-      ready: true,
-      storyReady: true,
-      activeSideQuest: false,
-      pending: [
-        { id: 'reminder-a', title: 'Piece of Heart', rewards: ['Piece of Heart'] },
-        { id: 'reminder-b', title: 'Bottle', rewards: ['Bottle'] }
-      ]
-    });
-    window.ZeldaSideQuestReminders.refresh();
-  });
-  assert.equal(await page.locator('#sideQuestReminderOverlay').isVisible(), true, 'eligible side quests open the reminder dialog');
-  assert.equal(await page.locator('#sideQuestReminderList li').count(), 2, 'reminder lists the available reward-bearing side quests');
-  await page.locator('#sideQuestReminderLater').click();
-  assert.equal(await page.locator('#sideQuestReminderOverlay').isVisible(), false, 'later closes the reminder');
-  const reminderState = await page.evaluate(() => window.ZeldaSideQuestReminders.getState());
-  assert.ok(Date.parse(reminderState.nextEligibleAt) > Date.now(), 'later stores a future reminder date');
+  assert.equal(await page.locator('#sideQuestReminderOverlay').count(), 0, 'Navi reminder popup removed; guide replaces it');
+  assert.equal(await page.locator('.zt-first-visit-overlay').count(), 0, 'first-visit tour removed');
+  assert.equal(await page.evaluate(() => typeof window.ZeldaSideQuestReminders), 'undefined', 'reminder controller removed');
 
   // SPEC §16.4 offline: after the service worker controls the page, a
   // reload with the network off must still open the game from cache.
