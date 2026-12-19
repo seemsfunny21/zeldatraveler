@@ -24,7 +24,9 @@ test('fullscreen portrait logo video only, skippable, no old boot card', () => {
   assert.ok(js.includes('event.preventDefault()'));
   assert.ok(js.includes('event.stopImmediatePropagation()'));
   assert.ok(js.includes('passive: false'));
-  assert.ok(js.includes("document.addEventListener('click', swallowIntroTap, true)"));
+  assert.ok(js.includes("document.addEventListener('click', blockIntroClickThrough, true)"));
+  assert.ok(js.includes("document.addEventListener('pointerup', blockIntroClickThrough, true)"));
+  assert.ok(js.includes("document.addEventListener('touchend', blockIntroClickThrough, true)"));
   assert.match(js, /'ended'/);
   assert.match(js, /video\.play\(\)/);
   assert.match(js, /tryPlay\(true\)/, 'sound autoplay attempted first');
