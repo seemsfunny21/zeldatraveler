@@ -39,7 +39,7 @@ test('mobile entry routes wide screens to the desktop view', () => {
 
 test('service worker precaches only the new desktop view assets', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261219-map-pins-marker', './desktop/app.js?v=20261219-map-pins-marker', './desktop/route.js']) {
+  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261219-pins-enemies', './desktop/app.js?v=20261219-pins-enemies', './desktop/route.js']) {
     assert.ok(sw.includes("'" + path + "'"), 'missing precache entry ' + path);
   }
   assert.doesNotMatch(sw, /desktop\/styles\/|desktop\/desktop\.|desktop\/interface\//);
@@ -55,7 +55,7 @@ test('desktop sections share one header size, map fog and central Link gear', ()
   assert.match(html, /id="mapFog"/);
   assert.match(html, /<div class="map-marker" id="mapMarker" hidden><img src="\.\.\/gifs\/linkrunningtransparent\.gif"/);
   assert.doesNotMatch(html, /class="map-marker"[^>]*>◆/);
-  assert.match(js, /world_map_nodes_v1\.json\?v=5/);
+  assert.match(js, /world_map_nodes_v1\.json\?v=6/);
   assert.match(js, /distance <= 13/);
   assert.match(js, /distance >= 19/);
   assert.match(js, /visitedLocations/);

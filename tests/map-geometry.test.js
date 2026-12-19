@@ -60,6 +60,6 @@ test('map node metadata describes source-image percentages and keeps door-level 
   const map = JSON.parse(read('data/runtime/world_map_nodes_v1.json'));
   assert.match(map.coordinate_system, /source map image content/);
   assert.equal(map.image_fit, 'contain');
-  assert.equal(map.status, 'LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED');
-  assert.equal(map.anchor_status, 'MAP_ART_ALIGNED_REGION_ANCHORS');
+  assert.equal(map.status, 'VERIFIED_AGAINST_VGMAPS_AND_MAPGENIE_20261219');
+  assert.equal(map.anchor_status, 'MAP_ART_ALIGNED_REGION_ANCHORS_VERIFIED');
 });

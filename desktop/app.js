@@ -61,7 +61,7 @@ function parseStory(text) {
 async function loadStory() {
   const [response, nodesResponse] = await Promise.all([
     fetch('../story/a_link_to_the_past.txt', {cache:'no-cache'}),
-    fetch('../data/runtime/world_map_nodes_v1.json?v=5', {cache:'no-cache'}).catch(() => null)
+    fetch('../data/runtime/world_map_nodes_v1.json?v=6', {cache:'no-cache'}).catch(() => null)
   ]);
   if (!response.ok) throw new Error('Δεν φορτώθηκε η ιστορία.');
   parseStory(await response.text());

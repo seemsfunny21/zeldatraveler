@@ -344,6 +344,14 @@
  document.addEventListener("close",event=>{
   if(event.target instanceof HTMLDialogElement&&event.target.id!=="heartRecoveryDialog")setTimeout(showNextHeartRecovery,0);
  },true);
+ function pickRoadEnemy(locationNames,dark){
+  const chapter=currentChapter();
+  const eligible=(config?.enemies||[]).filter(enemy=>chapter>=(Number(enemy.min_chapter)||1));
+  const names=(locationNames||[]).filter(Boolean);
+  const byLocation=eligible.filter(enemy=>Array.isArray(enemy.locations)&&enemy.locations.some(name=>names.includes(name)));
+  const candidates=byLocation.length?byLocation:eligible.filter(enemy=>enemy.world===(dark?"dark":"light"));
+  return candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:null;
+ }
  function startRoute(){
   if(!config||worldTravelState.route||worldTravelState.pendingEncounter)return;
   const destination=String(el.worldTravelDestination?.value||"");
@@ -388,8 +396,7 @@
    // Missing hearts: discovery instead of a travel battle.
   }else if(shouldEncounter){
    const dark=isDarkLocation(route.to);
-   const candidates=config.enemies.filter(enemy=>enemy.world===(dark?"dark":"light"));
-   const enemy=candidates[Math.floor(Math.random()*candidates.length)];
+   const enemy=pickRoadEnemy([route.from,route.to],dark);
    if(enemy){
     worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),id:enemy.id,name:enemy.name,difficulty:enemy.difficulty,damage:Math.max(1,Number(enemy.damage)||1),world:enemy.world,origin:route.from,destination:route.to};
     if(el.travelEncounterResult)el.travelEncounterResult.textContent="";
@@ -630,7 +637,7 @@
  if(el.travelEncounterCard)el.travelEncounterCard.addEventListener("cancel",event=>{event.preventDefault();});
  const encounterCloseBtn=document.getElementById("travelEncounterCloseBtn");
  if(encounterCloseBtn)encounterCloseBtn.addEventListener("click",event=>{event.preventDefault();if(el.travelEncounterResult)el.travelEncounterResult.textContent="Η αναμέτρηση παραμένει ανοιχτή. Επίλεξε ΕΠΙΘΕΣΗ ή ΥΠΟΧΩΡΗΣΗ για να συνεχίσεις.";});
- fetch("./data/runtime/travel_encounters_v1.json?v=4").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
+ fetch("./data/runtime/travel_encounters_v1.json?v=5").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
   config=data;
   render();
   window.dispatchEvent(new Event("zelda:travel-config-ready"));
@@ -642,8 +649,7 @@
   if(grantHeartRecovery("encounter"))return true;
   if(!config)return false;
   const location=currentLocation(),dark=isDarkLocation(location);
-  const candidates=config.enemies.filter(enemy=>enemy.world===(dark?"dark":"light"));
-  const enemy=candidates[Math.floor(Math.random()*candidates.length)];
+  const enemy=pickRoadEnemy([location],dark);
   if(!enemy)return false;
   const profile=window.ZeldaGameModes?.getProfile?.()||{};
   worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location};

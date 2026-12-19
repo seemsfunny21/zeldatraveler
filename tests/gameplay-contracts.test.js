@@ -35,7 +35,7 @@ test('travel destinations are rendered as cards and gated by story progression',
 test('unverified legacy map percentages are not presented as canonical coordinates', () => {
   const map = json('data/runtime/world_map_nodes_v1.json');
   const story = read('js/core/story-engine.js');
-  assert.equal(map.status, 'LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED');
+  assert.equal(map.status, 'VERIFIED_AGAINST_VGMAPS_AND_MAPGENIE_20261219');
   assert.match(story, /roamingLocation\?null/);
   assert.match(story, /Δεν υπάρχει επαληθευμένη θέση στον χάρτη/);
 });

@@ -39,7 +39,15 @@
       "world": "light",
       "difficulty": 1,
       "damage": 1,
-      "image": "images/enemies/octorok.svg"
+      "image": "images/enemies/octorok.svg",
+      "min_chapter": 1,
+      "locations": [
+        "Link's House",
+        "Hyrule Castle",
+        "Eastern Hyrule",
+        "Lake Hylia",
+        "Kakariko Village"
+      ]
     },
     {
       "id": "moblin",
@@ -47,7 +55,16 @@
       "world": "light",
       "difficulty": 2,
       "damage": 1,
-      "image": "images/enemies/moblin.svg"
+      "image": "images/enemies/moblin.svg",
+      "min_chapter": 1,
+      "locations": [
+        "Lost Woods",
+        "Kakariko Village",
+        "Haunted Grove",
+        "Sanctuary",
+        "Skeleton Forest",
+        "Village of Outcasts"
+      ]
     },
     {
       "id": "zora",
@@ -55,7 +72,13 @@
       "world": "light",
       "difficulty": 2,
       "damage": 1,
-      "image": "images/enemies/zora.svg"
+      "image": "images/enemies/zora.svg",
+      "min_chapter": 2,
+      "locations": [
+        "Zora's Domain",
+        "Lake Hylia",
+        "Magic Shop"
+      ]
     },
     {
       "id": "leever",
@@ -63,7 +86,12 @@
       "world": "light",
       "difficulty": 2,
       "damage": 1,
-      "image": "images/enemies/leever.svg"
+      "image": "images/enemies/leever.svg",
+      "min_chapter": 3,
+      "locations": [
+        "Desert of Mystery",
+        "Misery Mire"
+      ]
     },
     {
       "id": "hinox",
@@ -71,7 +99,16 @@
       "world": "dark",
       "difficulty": 3,
       "damage": 1,
-      "image": "images/enemies/hinox.svg"
+      "image": "images/enemies/hinox.svg",
+      "min_chapter": 7,
+      "locations": [
+        "Village of Outcasts",
+        "Skeleton Forest",
+        "Skull Woods",
+        "Great Swamp",
+        "Dark World",
+        "Pyramid Shop"
+      ]
     },
     {
       "id": "pikit",
@@ -79,7 +116,14 @@
       "world": "dark",
       "difficulty": 3,
       "damage": 1,
-      "image": "images/enemies/pikit.svg"
+      "image": "images/enemies/pikit.svg",
+      "min_chapter": 7,
+      "locations": [
+        "Village of Outcasts",
+        "Skeleton Forest",
+        "Haunted Grove",
+        "Dark World"
+      ]
     },
     {
       "id": "stalfos",
@@ -87,7 +131,15 @@
       "world": "dark",
       "difficulty": 3,
       "damage": 1,
-      "image": "images/enemies/stalfos.svg"
+      "image": "images/enemies/stalfos.svg",
+      "min_chapter": 7,
+      "locations": [
+        "Skull Woods",
+        "Village of Outcasts",
+        "Skeleton Forest",
+        "Palace of Darkness",
+        "Ganon's Tower"
+      ]
     },
     {
       "id": "gibdo",
@@ -95,7 +147,14 @@
       "world": "dark",
       "difficulty": 4,
       "damage": 2,
-      "image": "images/enemies/gibdo.svg"
+      "image": "images/enemies/gibdo.svg",
+      "min_chapter": 9,
+      "locations": [
+        "Skull Woods",
+        "Ice Palace",
+        "Misery Mire",
+        "Ice Lake"
+      ]
     }
   ],
   "combat": {
