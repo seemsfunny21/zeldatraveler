@@ -679,3 +679,38 @@ body.reader-theme-night .zt-settings-dialog .reader-preview-page{
   #dailyBonusPanel .daily-bonus-milestone small{font-size:14px!important}
 }
 #dailyBonusPanel .daily-bonus-extra-track span{background:linear-gradient(90deg,#8a6428,#d5ad59 58%,#ffe28a)!important}
+
+
+/* Map progress typography: match the readable size of "Extra steps today".
+   Presentation only; progression values, controls and gameplay are unchanged. */
+#tab-map .combined-stats-ribbon .stat-big{
+  font-size:17px!important;
+  line-height:1.2!important;
+}
+#tab-map .combined-stats-ribbon .stat-sub{
+  font-size:14px!important;
+  line-height:1.25!important;
+}
+#tab-map .combined-stats-ribbon #activitySyncStatus{
+  font-size:12px!important;
+  line-height:1.25!important;
+}
+#tab-map .combined-stats-ribbon .campaign-progress-head{
+  font-size:15px!important;
+  line-height:1.3!important;
+}
+#tab-map .combined-stats-ribbon .campaign-progress-head strong{
+  font-size:15px!important;
+}
+#tab-map .combined-stats-ribbon .campaign-progress-head span{
+  font-size:17px!important;
+  line-height:1.2!important;
+}
+#tab-map .combined-stats-ribbon .campaign-progress-foot{
+  font-size:14px!important;
+  line-height:1.35!important;
+}
+#tab-map .combined-stats-ribbon .campaign-progress-track{
+  height:10px!important;
+  margin-top:7px!important;
+}
