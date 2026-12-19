@@ -10,14 +10,16 @@ test('desktop shell is isolated and shares the existing game modules', () => {
   assert.match(html, /\.\/desktop\/desktop\.js/);
   assert.match(html, /js\/core\/game-state\.js/);
   assert.match(html, /js\/account\/account-sync\.js/);
-  assert.doesNotMatch(html, /location\.replace\("\.\/desktop\.html"\)/);
+  assert.doesNotMatch(html, /desktop\/route\.js/);
 });
 
-test('mobile entry routes only wide screens to the desktop shell', () => {
+test('mobile entry loads the external early router before app styles', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.match(html, /matchMedia\("\(min-width: 1100px\)"\)/);
-  assert.match(html, /location\.replace\("\.\/desktop\.html"\)/);
-  assert.ok(html.indexOf('location.replace("./desktop.html")') < html.indexOf('<link rel="stylesheet" href="./css/core/style.css'));
+  const route = fs.readFileSync('desktop/route.js', 'utf8');
+  assert.match(html, /<script src="\.\/desktop\/route\.js"><\/script>/);
+  assert.match(route, /matchMedia\("\(min-width: 1100px\)"\)/);
+  assert.match(route, /location\.replace\("\.\/desktop\.html"\)/);
+  assert.ok(html.indexOf('desktop/route.js') < html.indexOf('<link rel="stylesheet" href="./css/core/style.css'));
 });
 
 test('desktop layout keeps map and inventory visible while left tabs switch', () => {
@@ -33,7 +35,7 @@ test('desktop layout keeps map and inventory visible while left tabs switch', ()
 
 test('service worker precaches the separate desktop shell and assets', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  for (const path of ['./desktop.html', './desktop/desktop.css', './desktop/desktop.js']) {
+  for (const path of ['./desktop.html', './desktop/desktop.css', './desktop/desktop.js', './desktop/route.js']) {
     assert.ok(sw.includes("'" + path + "'"), 'missing precache entry ' + path);
   }
 });
