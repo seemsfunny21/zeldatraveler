@@ -80,6 +80,13 @@ try {
       const reminder = page.locator('#sideQuestReminderLater');
       const rewardClose = page.locator('#dailyRewardCloseBtn');
       if (await page.evaluate(() => document.getElementById('dailyRewardDialog')?.open === true).catch(() => false)) { await rewardClose.click({ timeout: 2000 }).catch(() => page.evaluate(() => document.getElementById('dailyRewardCloseBtn')?.click())); await page.waitForTimeout(120); continue; }
+      // Heart recovery is a user-facing reward dialog. Dismiss it like a real
+      // player before navigating; queued recoveries may open one after another.
+      if (await page.evaluate(() => document.getElementById('heartRecoveryDialog')?.open === true).catch(() => false)) {
+        await page.locator('#heartRecoveryCloseBtn').click({ timeout: 2000 }).catch(() => page.evaluate(() => document.getElementById('heartRecoveryCloseBtn')?.click()));
+        await page.waitForTimeout(120);
+        continue;
+      }
       const videoScreen = page.locator('#bossVideoScreen:not([hidden])');
       if (await videoScreen.isVisible().catch(() => false)) { await videoScreen.click({ position: { x: 195, y: 400 } }).catch(() => {}); await page.waitForTimeout(300); continue; }
       const travelBattle = await page.evaluate(() => ({
