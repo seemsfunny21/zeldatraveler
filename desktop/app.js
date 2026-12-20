@@ -111,12 +111,22 @@ function renderRail() {
   const day = state?.dailyAdventureState?.[today] || {};
   const todaySteps = num(stepDays.find(row => row.activity_date === today)?.steps);
   const earned = num(day.earnedSteps, todaySteps);
-  const goal = Math.max(1, num(day.goalSteps, 5000));
-  const dayPercent = state ? Math.max(0, Math.min(100, Math.round(earned / goal * 100))) : null;
+  // Locked day math, same as mobile: the counted day is 12,000 steps
+  // (5,000 story + 2,000 bonus + 5,000 exploration), never adaptive.
+  const dayPercent = state ? Math.max(0, Math.min(100, Math.round(Math.min(earned, 12000) / 12000 * 100))) : null;
   $('dayPercent').textContent = dayPercent === null ? '—' : dayPercent + '%';
   $('dayBar').style.width = (dayPercent || 0) + '%';
   const completed = new Set(Array.isArray(state?.completedMissionSteps) ? state.completedMissionSteps : []);
-  const adventurePercent = state && scenes.length ? Math.round(completed.size / scenes.length * 100) : null;
+  // Same rule as mobile adventureProgressSteps: only story sections
+  // count (side-quest ids never inflate it) and the reached current
+  // section counts as its adventure day, so 1.3 shows 3/71 days
+  // (36,000 / 852,000 on mobile). Edges: 0 before the start, 100% at
+  // 71/71 sections, never 72 days.
+  const completedScenes = scenes.filter(scene => completed.has(scene.id)).length;
+  const adventureDays = !scenes.length ? 0
+    : completedScenes >= scenes.length ? scenes.length
+    : (completedScenes > 0 || earned > 0) ? Math.min(scenes.length, completedScenes + 1) : 0;
+  const adventurePercent = state && scenes.length ? Math.round(adventureDays / scenes.length * 100) : null;
   $('adventurePercent').textContent = adventurePercent === null ? '—' : adventurePercent + '%';
   $('adventureBar').style.width = (adventurePercent || 0) + '%';
   renderActivity();
@@ -293,7 +303,8 @@ function renderItems() {
 function renderMissions() {
   const completed = new Set(Array.isArray(state?.completedMissionSteps) ? state.completedMissionSteps : []);
   const current = currentScene();
-  $('missionsCount').textContent = scenes.length ? `${completed.size}/${scenes.length} ΕΝΟΤΗΤΕΣ` : '—';
+  const completedScenes = scenes.filter(scene => completed.has(scene.id)).length;
+  $('missionsCount').textContent = scenes.length ? `${completedScenes}/${scenes.length} ΕΝΟΤΗΤΕΣ` : '—';
   $('missionsList').innerHTML = chapters.map(chapter => {
     const done = chapter.scenes.filter(scene => completed.has(scene.id)).length;
     const isCurrent = current && chapter.number === current.chapter;

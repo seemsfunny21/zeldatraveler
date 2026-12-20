@@ -153,10 +153,10 @@
   window.setTimeout(finish, 10500);
 
   Promise.all([
-    './assets/logo-intro-video.txt?v=20261220-formula-map-zelda',
-    './assets/logo-intro-video-2.txt?v=20261220-formula-map-zelda',
-    './assets/logo-intro-video-3.txt?v=20261220-formula-map-zelda',
-    './assets/logo-intro-video-4.txt?v=20261220-formula-map-zelda'
+    './assets/logo-intro-video.txt?v=20261220-sitemap-steps-zelda',
+    './assets/logo-intro-video-2.txt?v=20261220-sitemap-steps-zelda',
+    './assets/logo-intro-video-3.txt?v=20261220-sitemap-steps-zelda',
+    './assets/logo-intro-video-4.txt?v=20261220-sitemap-steps-zelda'
   ].map(function (url) {
     return fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('logo video ' + res.status);
@@ -494,17 +494,18 @@
   function getDailyStepGoal() {
     return DAILY_STORY_GOAL_STEPS;
   }
-  // Adventure progress counts only steps actually given to the game,
-  // reconstructed from story progress instead of raw activity history:
-  // every completed section is worth one full counted day (12,000) and
-  // the current section adds today's counted allocation, capped at
-  // 12,000. A player at section 1.3 (1.1 and 1.2 completed) therefore
-  // shows 24,000 + today / 852,000, whatever their raw step history
-  // says. If today's section already advanced, today's counted steps
-  // belong to that completed section, so they are not added twice.
-  // Returns null while STORY_SCENES has not loaded yet, so the UI never
-  // shows a wrong total. Pure read: no save/item/heart/rupee is touched,
-  // and re-running it always yields the same number (idempotent).
+  // Adventure progress is reconstructed from story progress, never from
+  // raw activity history (Άγγελος, 2026-12-20): the section the player
+  // has reached counts as that adventure day, worth one full counted
+  // day (12,000 = 5,000 story + 2,000 bonus + 5,000 exploration). A
+  // player at section 1.3 (1.1 and 1.2 completed, 1.3 current) therefore
+  // shows exactly 3 x 12,000 = 36,000 / 852,000, whatever today's steps
+  // or the raw history (e.g. 93,599) say. Edges stay exact: 0 before
+  // the adventure starts (no completed section and no steps today) and
+  // 852,000 at the end (71 sections x 12,000, never 72 x 12,000: the
+  // current section is the last counted day, completing it adds no
+  // extra day). Pure read: no save/item/heart/rupee is touched, and
+  // re-running it always yields the same number (idempotent).
   function adventureProgressSteps(todayEarnedSteps, advancedToday) {
     if (!Array.isArray(STORY_SCENES) || !STORY_SCENES.length) return null;
     const sceneIds = new Set(STORY_SCENES.map(scene => String(scene && scene.id)));
@@ -516,12 +517,14 @@
       }
     } catch (_) { /* completed set not ready yet: show today only */ }
     completed = Math.min(STORY_SECTION_COUNT, completed);
-    const todayCounted = Math.min(DAILY_COUNTED_CAP_STEPS,
-      Math.max(0, Math.floor(Number(todayEarnedSteps) || 0)));
-    const base = advancedToday && completed > 0
-      ? (completed - 1) * DAILY_COUNTED_CAP_STEPS + todayCounted
-      : completed * DAILY_COUNTED_CAP_STEPS + (completed >= STORY_SECTION_COUNT ? 0 : todayCounted);
-    return Math.max(0, Math.min(CAMPAIGN_TOTAL_STEPS, base));
+    const todayEarned = Math.max(0, Math.floor(Number(todayEarnedSteps) || 0));
+    if (completed >= STORY_SECTION_COUNT) return CAMPAIGN_TOTAL_STEPS;
+    // Before the first section is reached with any steps, show 0; once
+    // the adventure has started, the current section is the counted day.
+    const started = completed > 0 || todayEarned > 0 || advancedToday === true;
+    if (!started) return 0;
+    const adventureDays = Math.min(STORY_SECTION_COUNT, completed + 1);
+    return Math.min(CAMPAIGN_TOTAL_STEPS, adventureDays * DAILY_COUNTED_CAP_STEPS);
   }
   let lastZeldaWidgetState="";
   // Android widget bridge: real daily goal/progress, chapter and region for
@@ -649,9 +652,9 @@
     }
     const adaptiveLabel = document.getElementById("adaptiveStepTarget");
     if (adaptiveLabel) adaptiveLabel.textContent = adaptiveTarget.toLocaleString("el-GR") + " βήματα";
-    // Adventure progress is reconstructed from completed sections plus
-    // today's counted allocation (see adventureProgressSteps), never
-    // from raw activity history. Until STORY_SCENES loads, show a dash
+    // Adventure progress counts the reached section as its adventure
+    // day (see adventureProgressSteps), never raw activity history.
+    // Until STORY_SCENES loads, show a dash
     // instead of a wrong total.
     const total = adventureProgressSteps(todayEarned, zeldaStoryAdvancedByDate[today] === true);
     const label = document.getElementById("campaignStepsTotal");

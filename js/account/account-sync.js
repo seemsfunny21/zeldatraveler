@@ -303,7 +303,7 @@
         const travelTarget=Math.max(0,Number(travel.required)||0);
         // SPEC §9 consistency incentive: exploration credit only. Real steps
         // are consumed once (ceil of credit used); the bonus never inflates
-        // the main story or the 360,000 real-step campaign total.
+        // the main story or the 852,000 counted-step campaign total.
         const percent=Math.max(0,Math.min(30,Number(window.ZeldaDailyBonus?.getIncentivePercent?.(date))||0));
         const realRemaining=Math.max(0,Math.floor(Number(remaining)||0));
         const incentiveTotal=realRemaining*percent+(Number(travel.incentiveRemainder)||0);
@@ -516,7 +516,7 @@
         if(amount>0&&!window.ZeldaTraveler.addSteps(amount,{recordActivity:false}))continue;
         appliedToday+=amount;fresh-=amount;
         // A completed recorded day covers its section even when the
-        // adaptive section target is above that day's goal.
+        // fixed section target is above that day's recorded goal.
         if(coveredPastDay&&sceneTarget>0&&storySceneSteps<sceneTarget){
           storySceneSteps=sceneTarget;
           localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
