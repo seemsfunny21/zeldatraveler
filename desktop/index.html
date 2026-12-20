@@ -29,6 +29,7 @@
     <button type="button" data-view="map"><span>⌖</span>Χάρτης</button>
     <button type="button" data-view="items"><span>♟</span>Αντικείμενα</button>
     <button type="button" data-view="missions"><span>⚔</span>Αποστολές</button>
+    <button type="button" data-view="travelers"><span>♙</span>Ταξιδιώτες</button>
     <button type="button" data-view="settings"><span>⚙</span>Ρυθμίσεις</button>
     <div class="nav-foot"><span class="triforce small">▲</span><strong>Η διαδρομή συνεχίζεται…</strong><small>Καταγραφή περιπέτειας</small><em>◉ Χωρίς εισαγωγή</em></div>
   </nav>
@@ -62,6 +63,12 @@
     <div id="view-missions" class="view">
       <div class="panel-head"><span>⚔ ΑΠΟΣΤΟΛΕΣ</span><strong id="missionsCount">—</strong></div>
       <div class="missions-list" id="missionsList"></div>
+    </div>
+
+    <div id="view-travelers" class="view">
+      <div class="panel-head"><span>♙ ΤΑΞΙΔΙΩΤΕΣ</span><strong id="travelersCount">—</strong></div>
+      <div class="travelers-toolbar"><p>Οι ταξιδιώτες που έχουν ξεκινήσει την περιπέτειά τους.</p><button type="button" id="refreshTravelers">ΑΝΑΝΕΩΣΗ</button></div>
+      <div class="travelers-grid" id="travelersList"><div class="travelers-empty">Συνδέσου για να εμφανιστούν οι ταξιδιώτες.</div></div>
     </div>
 
     <div id="view-settings" class="view">
