@@ -926,6 +926,8 @@ body {
   min-height:0;
   padding:7px;
 }
+/* Vertical gestures over the map must scroll the page, never pan the map. */
+#tab-map .map-viewport { touch-action: pan-y; overscroll-behavior: auto; }
 #tab-map.map-home-panel .map-viewport {
   width:100%;
   aspect-ratio:1.1 / 1;
