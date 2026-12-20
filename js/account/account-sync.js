@@ -157,6 +157,8 @@
   window.ZeldaAccountSyncState.isCloudStateReady=()=>zeldaCloudStateReady;
   let zeldaAuthGateMessage="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.";
   let zeldaAuthGateIntroReleased=false;
+  let zeldaAuthGateOpenAccount=false;
+  let zeldaAuthGateAccountPresented=false;
   function presentZeldaAuthGate(){
     if(!zeldaAuthGateRequested)return;
     // Wait until all tab handlers are attached before routing a signed-out player.
@@ -181,12 +183,21 @@
       if(form)form.hidden=false;
       if(active)active.hidden=true;
     }
-    // Unauthenticated players land on Settings after the intro. No blocking
-    // account modal is shown; the Account tile exposes login and registration.
+    // First opening and every later opening without a remembered login:
+    // land in Settings with the Account category itself open, so the
+    // player immediately sees registration/login instead of only tiles.
+    // It remains dismissible; closing it never starts guest progress.
     document.querySelector('.nav-btn[data-tab="settings"]')?.click();
+    if(zeldaAuthGateOpenAccount&&!zeldaAuthGateAccountPresented){
+      zeldaAuthGateAccountPresented=true;
+      const dialog=document.getElementById("ztSettingsAccountDialog");
+      if(dialog&&dialog.parentElement!==document.body)document.body.appendChild(dialog);
+      if(dialog&&!dialog.open&&typeof dialog.showModal==="function")dialog.showModal();
+    }
   }
-  function showZeldaAuthGate(message="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.") {
+  function showZeldaAuthGate(message="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.",openAccount=false) {
     zeldaAuthGateRequested=true;
+    if(openAccount)zeldaAuthGateOpenAccount=true;
     zeldaAuthGateMessage=message||zeldaAuthGateMessage;
     const introDone=window.__ztLogoIntroDone;
     if(!introDone||zeldaAuthGateIntroReleased||!document.body.classList.contains("zt-loading")){
@@ -206,6 +217,10 @@
   }
   function hideZeldaAuthGate(){
     zeldaAuthGateRequested=false;
+    zeldaAuthGateOpenAccount=false;
+    zeldaAuthGateAccountPresented=false;
+    const dialog=document.getElementById("ztSettingsAccountDialog");
+    if(dialog?.open)dialog.close();
   }
   window.showZeldaAuthGate=showZeldaAuthGate;
   window.hideZeldaAuthGate=hideZeldaAuthGate;
@@ -703,7 +718,7 @@
       if(!localStorage.getItem("zeldaTravelerCloudPlayerIdV1")){
         try{storeZeldaGuestProgress();}catch(error){console.warn("Legacy progress migration snapshot:",error);}
       }
-      showZeldaAuthGate("Για να παίξεις, χρειάζεται να συνδεθείς ή να δημιουργήσεις λογαριασμό. Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος.");
+      showZeldaAuthGate("Για να παίξεις, χρειάζεται να συνδεθείς ή να δημιουργήσεις λογαριασμό. Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος.",true);
       return false;
     }
     let validatedPlayer=null;
@@ -730,7 +745,7 @@
         window.clearZeldaLocalStateForAccountSwitch?.("");
         zeldaCloudStateReady=false;
         renderZeldaAccount(null);
-        showZeldaAuthGate("Η σύνδεσή σου έληξε. Συνδέσου ξανά για να συνεχίσεις την αποθηκευμένη πρόοδό σου.");
+        showZeldaAuthGate("Η σύνδεσή σου έληξε. Συνδέσου ξανά για να συνεχίσεις την αποθηκευμένη πρόοδό σου.",true);
       }else{
         // A network/cloud outage is not proof that the stored token is invalid.
         // Preserve the token and cached account identity while keeping gameplay gated.
@@ -738,7 +753,7 @@
         const cachedName=localStorage.getItem("zeldaTravelerActivePlayerName")||"Παίκτης";
         if(validatedPlayer)renderZeldaAccount(validatedPlayer);
         else if(cachedId&&cachedId!=="legacy")renderZeldaAccount({id:cachedId,name:cachedName,active:true});
-        showZeldaAuthGate("Ο λογαριασμός επιβεβαιώθηκε, αλλά δεν ολοκληρώθηκε η φόρτωση της προόδου cloud. Η σύνδεση παραμένει ενεργή. Λεπτομέρεια: "+String(error?.message||"άγνωστο σφάλμα").slice(0,180));
+        showZeldaAuthGate("Ο λογαριασμός επιβεβαιώθηκε, αλλά δεν ολοκληρώθηκε η φόρτωση της προόδου cloud. Η σύνδεση παραμένει ενεργή. Λεπτομέρεια: "+String(error?.message||"άγνωστο σφάλμα").slice(0,180),true);
       }
       return false;
     }
@@ -784,7 +799,7 @@
       clearZeldaPlayerToken();
       zeldaCloudVersion=0;
       renderZeldaAccount(null);
-      window.showZeldaAuthGate?.("Έγινε αποσύνδεση. Για να συνεχίσεις την περιπέτεια, συνδέσου ξανά στον λογαριασμό σου.");
+      window.showZeldaAuthGate?.("Έγινε αποσύνδεση. Για να συνεχίσεις την περιπέτεια, συνδέσου ξανά στον λογαριασμό σου.",true);
       latestZeldaTodaySteps=0;
       stepsDisplay.textContent="—";
       renderTodayStepProgress();

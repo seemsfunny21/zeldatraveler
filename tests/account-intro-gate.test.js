@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('signed-out player is routed to Settings only after the intro finishes', () => {
+test('signed-out player is routed to Settings with Account open only after the intro finishes', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const intro = fs.readFileSync('js/core/activity-steps.js', 'utf8');
   const navigation = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
@@ -14,8 +14,8 @@ test('signed-out player is routed to Settings only after the intro finishes', ()
   assert.match(navigation, /window\.__ztNavigationReady=true/);
   assert.match(navigation, /dispatchEvent\(new Event\("ztNavigationReady"\)\)/);
   assert.match(account, /document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
-  assert.doesNotMatch(account, /dialog\.showModal\(\)/);
-  assert.match(account, /function hideZeldaAuthGate\(\)\{\s*zeldaAuthGateRequested=false;/);
+  assert.match(account, /ztSettingsAccountDialog[\s\S]*?dialog\.showModal\(\)/);
+  assert.match(account, /function hideZeldaAuthGate\(\)\{\s*zeldaAuthGateRequested=false;[\s\S]*?dialog\.close\(\)/);
 });
 
 test('authenticated player lands in Chronicle after cloud state is loaded', () => {
@@ -35,7 +35,7 @@ test('cloud restore failure after valid player authentication does not show the 
   assert.match(submit, /zeldaPlayerValidatedThisLoad=true;[\s\S]*?renderZeldaAccount\(data\.player\)/);
 });
 
-test('signed-out player sees the account tile and cannot start guest gameplay', () => {
+test('signed-out player sees Account category open and cannot start guest gameplay', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   assert.match(html, /data-settings-open="account"/);
@@ -129,4 +129,16 @@ test('failed Android secure token save clears stale native credentials and keeps
   assert.match(save, /setItem\(rememberDevice\?ZELDA_PLAYER_TOKEN_KEY:ZELDA_SESSION_TOKEN_KEY,token\)/);
   assert.match(save, /if\(saved\)zeldaNativePlayerToken=token;[\s\S]*?else\{[\s\S]*?clearZeldaPlayerTokenInNative\(\)/);
   assert.match(save, /new token remains available in localStorage as the fallback/);
+});
+
+test('remembered login opens Chronicle; no remembered login opens Account', () => {
+  const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
+  assert.match(account, /showZeldaAuthGate\("Για να παίξεις[\s\S]*?",true\)/);
+  assert.match(account, /showZeldaAuthGate\("Η σύνδεσή σου έληξε[\s\S]*?",true\)/);
+  assert.match(account, /Έγινε αποσύνδεση[\s\S]*?",true\)/);
+  assert.match(account, /zeldaNativePlayerToken\|\|localStorage\.getItem\(ZELDA_PLAYER_TOKEN_KEY\)\|\|\s*sessionStorage\.getItem\(ZELDA_SESSION_TOKEN_KEY\)/);
+  assert.match(account, /Authenticated players start directly in the Chronicle[\s\S]*?data-tab="chronicle"/);
+  const guide = fs.readFileSync('docs/HOW_TO.md', 'utf8');
+  assert.match(guide, /κατηγορία \*\*Λογαριασμός\*\* ήδη ανοιχτή/);
+  assert.match(guide, /ανοίγει κατευθείαν το \*\*Χρονικό\*\*/);
 });

@@ -192,3 +192,9 @@ body{overflow-x:hidden}
 /* Clean desktop map player: GIF + name only. */
 .map-marker{filter:none!important}.map-marker img{width:52px;height:52px;object-fit:contain;background:none;border:0;border-radius:0;box-shadow:none;transform:none}
 .map-marker-name{padding:0;border:0;background:none;box-shadow:none;color:#fff6df;text-shadow:0 1px 3px #000,0 0 6px #000}
+
+/* Zoomed live map camera (2026-12-20): same existing real map, larger
+   around Link; fog/labels/marker use the identical JS transform. */
+.map-wrap{overflow:hidden;--zt-map-zoom:1.55;--zt-map-offset-x:-27.5%;--zt-map-offset-y:-27.5%}
+.map-wrap>img#mapImage{transform-origin:0 0;transform:translate(var(--zt-map-offset-x),var(--zt-map-offset-y)) scale(var(--zt-map-zoom));will-change:transform}
+.map-fog span{width:2%;height:2.5%}

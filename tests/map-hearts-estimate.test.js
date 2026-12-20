@@ -7,7 +7,7 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 
 test('fog reveals real terrain around visited/current, solid far away',()=>{
   const src=read('js/world/world-map-nodes.js');
-  const fn=src.match(/function fogCellOpacity\(distance\)\{[\s\S]*?\n \}/)[0];
+  const fn=src.match(/function fogCellOpacity\(distance,zoom=1\)\{[\s\S]*?\n \}/)[0];
   const box={};new Function(fn+'\nthis.f=fogCellOpacity;').call(box);
   assert.equal(box.f(0),0);assert.equal(box.f(8),0);assert.equal(box.f(13),0);
   assert.ok(box.f(16)>0&&box.f(16)<1);assert.equal(box.f(19),1);assert.equal(box.f(40),1);

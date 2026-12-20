@@ -41,9 +41,10 @@
 @media(max-width:420px){.zt-style-lab{padding:11px}.zt-style-preview-card{padding:9px}.zt-preview-choice-list{grid-template-columns:1fr}}
 
 
-/* Identical map viewport with artwork normalized to the same visible scale.
-   The Dark World source is square and has a wider outer margin; crop that margin
-   instead of stretching its pixels to the Light World aspect ratio. */
+/* Zoomed live map camera (2026-12-20): existing real ALttP artwork only,
+   drawn larger around Link. JS sets the same offset/zoom variables used by
+   anchors, fog, travelers and the Link marker, so every layer stays
+   registered in both worlds. Contain geometry matches map-geometry.js. */
 #tab-map.map-home-panel .map-viewport {
   width:100% !important;
   height:auto !important;
@@ -52,26 +53,24 @@
   flex:0 0 auto !important;
   aspect-ratio:1.1 / 1 !important;
   overflow:hidden !important;
+  --zt-map-zoom:1.8;
+  --zt-map-offset-x:-40%;
+  --zt-map-offset-y:-40%;
 }
-#tab-map.map-home-panel .map-viewport img.world-map-img {
+#tab-map.map-home-panel .map-viewport img.world-map-img,
+#tab-map.map-home-panel .map-viewport .route-svg {
   display:block;
   width:100% !important;
   height:100% !important;
-  object-fit:cover !important;
+  object-fit:contain !important;
   object-position:center;
-  transform-origin:center center;
+  transform-origin:0 0 !important;
+  transform:translate(var(--zt-map-offset-x),var(--zt-map-offset-y)) scale(var(--zt-map-zoom)) !important;
+  will-change:transform;
 }
-#tab-map.map-home-panel #worldMapImage[data-world="dark"] {
-  transform:scale(1.1);
-}
-/* Keep map routes and the Link marker registered to the cropped Dark World art. */
-#tab-map.map-home-panel #worldMapImage[data-world="dark"] ~ .route-svg {
-  transform:scale(1.1,1.21);
-  transform-origin:center center;
-}
-#tab-map.map-home-panel #worldMapImage[data-world="dark"] ~ .link-marker {
-  left:55.5% !important;
-  top:70.6% !important;
+#tab-map.map-home-panel .world-map-anchor-label {
+  font-size:9px;
+  line-height:1.15;
 }
 @media(max-width:600px) {
   #tab-map.map-home-panel .map-viewport {
@@ -732,3 +731,15 @@ html body:not(#zt-reader-preview-single-frame-guard) #tab-settings .reader-previ
   #tab-settings .zt-difficulty-option small { font-size:9px; }
   #tab-settings .zt-settings-accordion .reader-choice-buttons button { font-size:8px !important; }
 }
+
+/* Keep the running Link visible above the current-region tap label. */
+#tab-map.map-home-panel .world-map-anchor.is-current{transform:translate(-50%,26px)}
+
+#tab-map.map-home-panel .map-viewport{touch-action:none;cursor:grab}
+#tab-map.map-home-panel .map-viewport:active{cursor:grabbing}
+#tab-map.map-home-panel .map-reset-focus-btn{position:absolute;left:8px;bottom:8px;z-index:70;min-height:40px;padding:7px 12px;border:2px solid #d5ad59;border-radius:999px;background:rgba(20,12,4,.9);color:#fff6df;font:800 13px Cinzel,serif;box-shadow:0 4px 12px rgba(0,0,0,.65);touch-action:manipulation}
+
+#tab-map.map-home-panel .map-viewport{--zt-map-pan-dx:0%;--zt-map-pan-dy:0%}
+#tab-map.map-home-panel .map-viewport.is-map-panning :is(.world-map-fog,.world-map-anchors,#travelerMarkers,.interactive-fairy,.link-marker){translate:var(--zt-map-pan-dx) var(--zt-map-pan-dy)}
+
+#tab-map.map-home-panel .map-viewport img{-webkit-user-drag:none;user-select:none}

@@ -276,8 +276,9 @@ async function loadTravelersOnMap(){
  if(!layer){layer=document.createElement("div");layer.id="travelerMarkers";viewport.appendChild(layer);}
  const myName=String(document.getElementById("linkMarkerName")?.textContent||"");
  layer.innerHTML=travelersCache.filter(p=>p.name!==myName).map((player,index)=>{
-  const point=window.ZeldaWorldMapNodes?.getPoint?.(player.location)||[20+index*12,30+index*8];
-  const offset=(index%3)*4;
+  const rawPoint=window.ZeldaWorldMapNodes?.getPoint?.(player.location)||[20+index*12,30+index*8];
+  const point=window.ZeldaWorldMapNodes?.toViewportPoint?.(rawPoint[0],rawPoint[1])||rawPoint;
+  const offset=(index%3)*2.5;
   return '<button type="button" class="traveler-map-marker" data-traveler="'+esc(player.id)+'" style="left:'+(point[0]+offset)+'%;top:'+(point[1]+offset)+'%">'+
    '<img src="./gifs/linkrunningtransparent.gif" alt=""><span>'+esc(player.name)+"</span></button>";
  }).join("");
