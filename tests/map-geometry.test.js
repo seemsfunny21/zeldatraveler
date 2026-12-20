@@ -63,3 +63,33 @@ test('map node metadata describes source-image percentages and keeps door-level 
   assert.equal(map.status, 'VERIFIED_AGAINST_VGMAPS_AND_MAPGENIE_20261219');
   assert.equal(map.anchor_status, 'MAP_ART_ALIGNED_REGION_ANCHORS_VERIFIED');
 });
+
+test('zoom camera centres Link and clamps pan so real map covers frame', () => {
+  const centre = geometry.getMapZoomTransform([50, 48], 1.8);
+  closeTo(centre.offsetX, -40); closeTo(centre.offsetY, -36.4);
+  assert.deepEqual(geometry.applyMapZoom([50, 48], centre), [50, 50]);
+  const edge = geometry.getMapZoomTransform([14, 18], 1.8);
+  assert.equal(edge.offsetX, 0); assert.equal(edge.offsetY, 0);
+  const far = geometry.getMapZoomTransform([85, 84], 1.8);
+  assert.equal(far.offsetX, -80); assert.equal(far.offsetY, -80);
+  assert.throws(() => geometry.getMapZoomTransform([50,50], .5), /at least 1/);
+});
+
+test('mobile and desktop use zoomed real maps with registered fog and markers', () => {
+  const nodes = read('js/world/world-map-nodes.js');
+  const css = read('css/previews/style-preview.css');
+  const travelers = read('js/account/travelers.js');
+  const desktop = read('desktop/app.js');
+  const desktopCss = read('desktop/style.css');
+  assert.match(nodes, /const MAP_ZOOM=1\.8/);
+  assert.match(nodes, /fogCellOpacity\(nearest,MAP_ZOOM\)/);
+  assert.match(nodes, /setMapZoomFocusByName\(currentName,world\)/);
+  assert.match(css, /--zt-map-zoom:1\.8/);
+  assert.match(css, /translate\(var\(--zt-map-offset-x\),var\(--zt-map-offset-y\)\) scale\(var\(--zt-map-zoom\)\)/);
+  assert.doesNotMatch(css, /left:55\.5% !important/);
+  assert.match(travelers, /toViewportPoint\?\.\(rawPoint\[0\],rawPoint\[1\]\)/);
+  assert.match(desktop, /DESKTOP_MAP_ZOOM = 1\.55/);
+  assert.match(desktop, /13 \* DESKTOP_MAP_ZOOM/);
+  assert.match(desktopCss, /\.map-wrap\{overflow:hidden;--zt-map-zoom:1\.55/);
+  assert.match(read('docs/HOW_TO.md'), /μεγαλύτερο zoom γύρω από την τρέχουσα θέση του Link/);
+});

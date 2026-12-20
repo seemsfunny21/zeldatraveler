@@ -63,7 +63,7 @@ test('gameplay requires an authenticated player and guest cloud sessions are dis
   assert.match(account,/function presentZeldaAuthGate\(\)/);
   assert.match(account,/document\.querySelector\([^)]*data-tab="settings"[^)]*\)\?\.click\(\)/);
   assert.match(account,/window\.__ztNavigationReady!==true/);
-  assert.doesNotMatch(account,/dialog\.showModal\(\)/);
+  assert.match(account,/ztSettingsAccountDialog[\s\S]*?dialog\.showModal\(\)/);
  assert.match(state,/function storeZeldaGuestProgress\(\) \{[\s\S]*?captureZeldaGameState\(true\)/);
  assert.doesNotMatch(state,/initializeZeldaGuestCloudState|zeldaGuestSaveGameState/);
  assert.match(state,/async function saveZeldaCloudStateNow\(\) \{[\s\S]*?localStorage\.getItem\("zeldaTravelerStateOwnerIdV1"\)!==activePlayerId\)return false/);

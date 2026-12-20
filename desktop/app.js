@@ -22,7 +22,7 @@ async function api(action, payload = {}, useToken = true) {
   const response = await fetch(API_URL, {method:'POST', headers, cache:'no-store', body:JSON.stringify({action, ...payload})});
   let data = {};
   try { data = await response.json(); } catch (_) {}
-  if (!response.ok || data.error) throw new Error(data.error || 'Δεν ήταν δυνατή η επικοινωνία με τον λογαριασμό Zelda.');
+  if (!response.ok || data.error) { const error = new Error(data.error || 'Δεν ήταν δυνατή η επικοινωνία με τον λογαριασμό Zelda.'); error.status = response.status; throw error; }
   return data;
 }
 function athensDate() {
@@ -176,7 +176,9 @@ function renderChronicle() {
     </article>`).join('') || '<article class="choice"><small>◉ ΠΡΟΒΟΛΗ</small><strong>Δεν υπάρχουν επιλογές σε αυτή την ενότητα.</strong></article>';
 }
 const MAP_DIMENSIONS = {light:[1920,1744], dark:[2280,2280]};
-function mapPoint(point, dark) {
+const DESKTOP_MAP_ZOOM = 1.55;
+let desktopMapZoomTransform = {zoom:DESKTOP_MAP_ZOOM, offsetX:-27.5, offsetY:-27.5};
+function containedMapPoint(point, dark) {
   const wrap = $('mapWrap');
   const [imageWidth, imageHeight] = MAP_DIMENSIONS[dark ? 'dark' : 'light'];
   const width = wrap?.clientWidth || 1100;
@@ -189,11 +191,33 @@ function mapPoint(point, dark) {
   return [(100 - widthPct) / 2 + num(point?.[0]) * widthPct / 100,
           (100 - heightPct) / 2 + num(point?.[1]) * heightPct / 100];
 }
+function setDesktopMapZoomFocus(point, dark) {
+  const [fx, fy] = containedMapPoint(point, dark);
+  const clampOffset = value => Math.min(0, Math.max(100 - 100 * DESKTOP_MAP_ZOOM, value));
+  desktopMapZoomTransform = {
+    zoom: DESKTOP_MAP_ZOOM,
+    offsetX: clampOffset(50 - DESKTOP_MAP_ZOOM * fx),
+    offsetY: clampOffset(50 - DESKTOP_MAP_ZOOM * fy)
+  };
+  const wrap = $('mapWrap');
+  if (wrap) {
+    wrap.style.setProperty('--zt-map-zoom', String(desktopMapZoomTransform.zoom));
+    wrap.style.setProperty('--zt-map-offset-x', desktopMapZoomTransform.offsetX + '%');
+    wrap.style.setProperty('--zt-map-offset-y', desktopMapZoomTransform.offsetY + '%');
+    wrap.dataset.mapZoom = String(desktopMapZoomTransform.zoom);
+  }
+  return desktopMapZoomTransform;
+}
+function mapPoint(point, dark) {
+  const [x, y] = containedMapPoint(point, dark);
+  return [desktopMapZoomTransform.offsetX + desktopMapZoomTransform.zoom * x,
+          desktopMapZoomTransform.offsetY + desktopMapZoomTransform.zoom * y];
+}
 function fogOpacity(distance) {
   if (!Number.isFinite(distance)) return 1;
-  if (distance <= 13) return 0;
-  if (distance >= 19) return 1;
-  return Math.round((distance - 13) / 6 * 100) / 100;
+  if (distance <= 13 * DESKTOP_MAP_ZOOM) return 0;
+  if (distance >= 19 * DESKTOP_MAP_ZOOM) return 1;
+  return Math.round((distance - 13 * DESKTOP_MAP_ZOOM) / (6 * DESKTOP_MAP_ZOOM) * 100) / 100;
 }
 function normalizeMapLocation(location) {
   const value = String(location || '').toLocaleLowerCase('el-GR');
@@ -244,15 +268,18 @@ function renderMap() {
   const nodes = mapNodes.filter(node => node?.world === world && Array.isArray(node.point));
   const destination = node => String(node.destination_name || node.name || '');
   const revealed = nodes.filter(node => seen.has(destination(node)) || seen.has(String(node.name || '')));
+  const focusNode = nodes.find(node => destination(node) === location || node.name === location)
+    || nodes.find(node => destination(node) === chapterMapLocation() || node.name === chapterMapLocation());
+  setDesktopMapZoomFocus(focusNode?.point || FALLBACK_MAP_POINTS[location] || FALLBACK_MAP_POINTS[chapterMapLocation()] || FALLBACK_MAP_POINTS["Link's House"], dark);
   const points = revealed.map(node => mapPoint(node.point, dark));
   // Same fog as mobile: terrain clear to 13, gradient to 19, solid beyond,
   // only around places Link has actually visited plus the current place.
   let fog = '';
-  for (let row = 0; row < 32; row++) for (let col = 0; col < 40; col++) {
-    const cx = (col + .5) * 100 / 40, cy = (row + .5) * 100 / 32;
+  for (let row = 0; row < 45; row++) for (let col = 0; col < 56; col++) {
+    const cx = (col + .5) * 100 / 56, cy = (row + .5) * 100 / 45;
     const nearest = points.length ? Math.min(...points.map(([x,y]) => Math.hypot(cx - x, (cy - y) * .82))) : Infinity;
     const opacity = fogOpacity(nearest);
-    if (opacity > 0) fog += `<span style="left:${col * 100 / 40}%;top:${row * 100 / 32}%;opacity:${opacity}"></span>`;
+    if (opacity > 0) fog += `<span style="left:${col * 100 / 56}%;top:${row * 100 / 45}%;opacity:${opacity}"></span>`;
   }
   $('mapFog').innerHTML = fog;
   const pins = new Set(Array.isArray(state?.mapPins) ? state.mapPins.filter(x => typeof x === 'string') : []);
@@ -377,7 +404,9 @@ $('loginForm').addEventListener('submit', async event => {
 (async () => {
   try { await loadStory(); } catch (error) { console.warn(error); }
   try { await loadPlayer(); } catch (error) {
-    localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(SESSION_KEY);
+    // Only an expired/invalid session is signed out. A temporary network
+    // failure keeps the remembered login for the next opening.
+    if (error?.status === 401) { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(SESSION_KEY); }
     player = null; state = null; renderAll(); showError(error);
   }
 })();

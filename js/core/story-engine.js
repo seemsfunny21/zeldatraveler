@@ -83,6 +83,7 @@
       "Misery Mire":[18,78],"Turtle Rock":[78,17],"Ganon's Tower":[52,48]
     };
     const rawPoint=window.ZeldaWorldMapNodes?.getPoint(location)||mapPoints[location]||(roamingLocation?null:mapPoints[darkWorld?(chapterLocations[chapter]||"Dark World"):"Link's House"]);
+    if(rawPoint)window.ZeldaWorldMapNodes?.setFocusPoint?.(rawPoint,darkWorld?"dark":"light");
     // Single walking Link marker (#linkMarker). Dark World artwork is
     // cropped/zoomed, so register the marker like the region anchors/fog.
     const point=rawPoint?(window.ZeldaWorldMapNodes?.toViewportPoint?.(rawPoint[0],rawPoint[1],darkWorld?"dark":"light")||rawPoint):rawPoint;

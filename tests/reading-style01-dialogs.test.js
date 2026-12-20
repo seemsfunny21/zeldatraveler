@@ -32,6 +32,6 @@ test('map extra-step boxes are 4 full-width horizontal rows', () => {
 });
 
 test('cache version bumped for the visual fix', () => {
-  assert.match(read('sw.js'), /20261220-scroll-reading-apk/);
-  assert.match(read('index.html'), /style-01-system\.css\?v=20261220-scroll-reading-apk/);
+  assert.match(read('sw.js'), /20261220-login-mapzoom/);
+  assert.match(read('index.html'), /style-01-system\.css\?v=20261220-login-mapzoom/);
 });

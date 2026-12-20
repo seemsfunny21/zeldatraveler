@@ -102,6 +102,14 @@ async function verifySideQuestLifecycle(browser){
   // guide was dismissed on the previous tab. Close that guide before tapping pins.
   await dismissFirstVisitGuide(page);
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({state:'visible',timeout:10000});
+  // Zoomed camera starts on Link; drag the real map to reveal Kakariko,
+  // proving off-frame regions remain reachable by pan.
+  const mapBox = await page.locator('#mapViewport').boundingBox();
+  await page.mouse.move(mapBox.x + mapBox.width * .35, mapBox.y + mapBox.height * .55);
+  await page.mouse.down();
+  await page.mouse.move(mapBox.x + mapBox.width * .9, mapBox.y + mapBox.height * .55, {steps:12});
+  await page.mouse.up();
+  await page.waitForTimeout(450);
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
   const bottleOption=page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="sidequest"][data-id="bottle_01"][data-sidequest-type="checklist"]');
   await bottleOption.waitFor({state:'visible',timeout:10000});
@@ -233,6 +241,9 @@ try {
   }
   const firstVisitGuide = lockedPage.locator('.zt-first-visit-close');
   if (await firstVisitGuide.isVisible().catch(() => false)) await firstVisitGuide.press('Enter');
+  await lockedPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === true, { timeout: 10000 });
+  await lockedPage.locator('#ztSettingsAccountDialog [data-settings-close]').click();
+  await lockedPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false, { timeout: 10000 });
   const accountTile = lockedPage.locator('#tab-settings [data-settings-open="account"]');
   await accountTile.waitFor({ state: 'visible', timeout: 10000 });
   await accountTile.click();
@@ -503,7 +514,8 @@ try {
     return { width: Math.round(rect.width), height: Math.round(rect.height) };
   });
   const lightMapFit = await page.locator('#worldMapImage').evaluate(node => getComputedStyle(node).objectFit);
-  assert.equal(lightMapFit, 'cover', 'the Light World artwork preserves its proportions inside the shared frame');
+  assert.equal(lightMapFit, 'contain', 'zoomed Light World artwork uses contain geometry so anchors/fog stay registered');
+  assert.equal(await page.locator('#mapViewport').evaluate(node => node.dataset.mapZoom), '1.8', 'mobile map uses larger zoom around Link');
   // Simulate late-game progression so a Dark World destination unlocks and
   // the Dark World map toggle becomes available for the frame comparison.
   await page.evaluate(() => {
@@ -529,8 +541,8 @@ try {
     transform: getComputedStyle(node).transform
   }));
   assert.deepEqual(darkMapFrame, lightMapFrame, 'Light and Dark World artwork shares the exact same viewport');
-  assert.equal(darkMapStyle.objectFit, 'cover', 'the Dark World artwork preserves its proportions instead of stretching');
-  assert.notEqual(darkMapStyle.transform, 'none', 'the Dark World outer margin is normalized to match the Light World map scale');
+  assert.equal(darkMapStyle.objectFit, 'contain', 'zoomed Dark World artwork uses contain geometry so anchors/fog stay registered');
+  assert.match(darkMapStyle.transform, /matrix\(1\.8/, 'Dark World uses the same larger zoom camera');
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Σκοτεινός χάρτης', 'the map toggle switches to the Dark World map');
   await page.evaluate(() => window.ZeldaEquipment.registerUpgrade('style-smoke', { name: "Traveler's Chart", tier: 1 }));
   const equipmentStyle = await page.locator('#bonusEquipmentPanel').evaluate(node => ({
@@ -559,6 +571,12 @@ try {
   // prerequisite Light World route, otherwise the Dark World diagnostic is never reached.
   await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({ state: 'visible' });
+  const villageMapBox = await page.locator('#mapViewport').boundingBox();
+  await page.mouse.move(villageMapBox.x + villageMapBox.width * .35, villageMapBox.y + villageMapBox.height * .55);
+  await page.mouse.down();
+  await page.mouse.move(villageMapBox.x + villageMapBox.width * .95, villageMapBox.y + villageMapBox.height * .55, {steps:12});
+  await page.mouse.up();
+  await page.waitForTimeout(450);
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
   const villageExplorerText = await page.locator('#mapTravelConfirmation').textContent();
   assert.match(villageExplorerText, /Κατάστημα/, 'the location explorer lists shops at Kakariko');
@@ -696,6 +714,12 @@ try {
   assert.equal(turtleRockPinState.anchorFound, true, 'the Dark World Turtle Rock pin exists');
   assert.equal(turtleRockPinState.cardFound, true, 'the canonical Turtle Rock destination card exists');
   assert.equal(turtleRockPinState.cardDisabled, false, 'the chapter-13 Turtle Rock destination card is enabled before pin selection');
+  const turtleMapBox = await page.locator('#mapViewport').boundingBox();
+  await page.mouse.move(turtleMapBox.x + turtleMapBox.width * .8, turtleMapBox.y + turtleMapBox.height * .3);
+  await page.mouse.down();
+  await page.mouse.move(turtleMapBox.x + turtleMapBox.width * .2, turtleMapBox.y + turtleMapBox.height * .8, {steps:12});
+  await page.mouse.up();
+  await page.waitForTimeout(450);
   await page.locator('[data-map-anchor="Turtle Rock"]').click();
   await page.waitForFunction(() => document.getElementById('mapTravelConfirmation')?.open === true, { timeout: 1500 }).catch(() => {});
   const turtleRockDialogState = await page.evaluate(() => {

@@ -951,6 +951,7 @@
   // Use the same contain-rectangle transform as the region anchors and fog.
   window.ZeldaTraveler.setMapPosition = function(x, y, label) {
     if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) return false;
+    window.ZeldaWorldMapNodes?.setFocusPoint?.([x,y]);
     const point=window.ZeldaWorldMapNodes?.toViewportPoint?.(x,y)||[x,y];
     linkMarker.style.left = point[0] + "%";
     linkMarker.style.top = point[1] + "%";
