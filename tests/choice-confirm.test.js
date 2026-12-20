@@ -20,7 +20,7 @@ test('accepted side-quest answer waits only when goal or recovery is not covered
   assert.match(story,/const storyBlocked=!coveredDay&&\(\!\!worldTravelState\?\.recovery\|\|isDeathLostDay\(zeldaLocalDate\(\)\)\|\|\!\!zeldaStoryAdvancedByDate\[zeldaLocalDate\(\)\]\);/);
   assert.match(story,/Keep the accepted answer pending/);
   assert.match(story,/activatingStoryChoice/);
-  assert.match(story,/extraToday>=100/);
+  assert.match(story,/recoveryRequired/);
 });
 
 test('covered daily goal and recovery advance either 1.2 answer once',()=>{

@@ -177,7 +177,7 @@
     const feedback=dialog.querySelector(".map-location-feedback");
     const travelState=window.ZeldaWorldTravel?.getState?.()||{};
     if(travelState.recovery&&travelState.recovery.destination!==target){
-     if(feedback)feedback.textContent="Πρώτα επιστροφή στο "+travelState.recovery.destination+" από το σπίτι (100 βήματα, καλύπτονται από σημερινά έξτρα αν υπάρχουν). Μετά ξεκινά η side quest.";
+     if(feedback)feedback.textContent="Πρώτα επιστροφή στο "+travelState.recovery.destination+" από το σπίτι (βήματα επιστροφής από την εξερεύνηση). Μετά ξεκινά η side quest.";
      return;
     }
     let started=false;
@@ -229,7 +229,7 @@
    dialog=document.createElement("dialog");
    dialog.id="mapTravelConfirmation";
    dialog.className="map-travel-confirmation map-location-explorer";
-   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text">Πάτα ΜΕΤΑΚΙΝΗΣΗ για να πας εδώ, ή διάλεξε κατάστημα / side quest. Τα σημερινά έξτρα βήματα μετρούν αμέσως στη διαδρομή.</p><div class="map-location-options"></div><p class="map-location-feedback" role="status"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΑΚΥΡΩΣΗ</button><button type="button" data-map-pin-toggle>📌 ΠΙΝΕΖΑ</button><button type="button" data-map-travel-confirm disabled>ΜΕΤΑΚΙΝΗΣΗ</button></div></div>';
+   dialog.innerHTML='<div class="map-travel-confirmation__panel"><p class="map-travel-confirmation__eyebrow">ΕΞΕΡΕΥΝΗΣΗ ΤΗΣ HYRULE</p><h3 class="map-travel-confirmation__title"></h3><p class="map-travel-confirmation__text">Πάτα ΜΕΤΑΚΙΝΗΣΗ για να πας εδώ, ή διάλεξε κατάστημα / side quest. Τα βήματα εξερεύνησης βήματα μετρούν αμέσως στη διαδρομή.</p><div class="map-location-options"></div><p class="map-location-feedback" role="status"></p><div class="map-travel-confirmation__actions"><button type="button" data-map-travel-cancel>ΑΚΥΡΩΣΗ</button><button type="button" data-map-pin-toggle>📌 ΠΙΝΕΖΑ</button><button type="button" data-map-travel-confirm disabled>ΜΕΤΑΚΙΝΗΣΗ</button></div></div>';
    document.body.appendChild(dialog);
    dialog.addEventListener("click",event=>{
     if(event.target===dialog){dialog.close();return;}
@@ -246,6 +246,8 @@
     }
     const cancel=event.target.closest("[data-map-travel-cancel]");
     if(cancel){dialog.close();return;}
+    const userBtn=event.target.closest("[data-map-user]");
+    if(userBtn){window.ZeldaPartyUI?.openTraveler?.(userBtn.dataset.mapUser);return;}
     const option=event.target.closest("[data-map-location-choice]");
     if(option&&option.dataset.type==="sidequest"){
      const quest=(dialog._sidequests||[]).find(item=>String(item.id)===option.dataset.id&&String(item.type)===option.dataset.sidequestType);
@@ -275,7 +277,7 @@
       return;
      }
      if(travelState.recovery&&travelState.recovery.destination!==target){
-      if(feedback)feedback.textContent="Πρώτα επιστροφή στο "+travelState.recovery.destination+" από το σπίτι: 100 βήματα, καλύπτονται από τα σημερινά έξτρα βήματα αν υπάρχουν. Πάτα εκείνη την περιοχή στον χάρτη.";
+      if(feedback)feedback.textContent="Πρώτα επιστροφή στο "+travelState.recovery.destination+" από το σπίτι από τα βήματα εξερεύνησης. Πάτα εκείνη την περιοχή στον χάρτη.";
       return;
      }
      if(type==="sidequest"&& !window.ZeldaTraveler?.startSideQuest?.(dialog.dataset.sidequestType||"checklist",id)){
@@ -285,6 +287,7 @@
      const current=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
      if(current===target&&!travelState.recovery){
       if(type==="shop"){
+       window.ZeldaWorldTravel?.chooseExploration?.();
        dialog.close();
        window.ZeldaShops?.openShop?.();
        document.querySelectorAll(".town-shop-section").forEach(section=>section.classList.toggle("map-shop-highlight",section.dataset.shopId===id));
@@ -297,6 +300,7 @@
       }
       return;
      }
+     window.ZeldaWorldTravel?.chooseExploration?.(false);
      const started=window.ZeldaWorldTravel?.startRouteTo?.(target);
      if(started)dialog.close();
      else if(feedback)feedback.textContent="Δεν ξεκίνησε η μετακίνηση. Η περιοχή μπορεί να μην έχει ξεκλειδώσει ακόμη από την ιστορία.";
@@ -311,11 +315,11 @@
   const travelState=window.ZeldaWorldTravel?.getState?.()||{};
   const currentLocation=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
   const isRecoveryTarget=travelState.recovery&&travelState.recovery.destination===destination;
-  const extraToday=window.ZeldaWorldTravel?.availableExtraToday?.()||0;
-  const routeRequired=isRecoveryTarget?100:2000;
+  const extraToday=window.ZeldaWorldTravel?.flowToday?.().exploration||0;
+  const routeRequired=isRecoveryTarget?Math.max(100,Number(travelState.recovery.required)||100):2000;
   const routeCovered=Math.min(routeRequired,extraToday);
   options.push('<section class="map-location-group map-location-group--travel"><h4>ΜΕΤΑΚΙΝΗΣΗ</h4>');
-  options.push('<button type="button" class="map-location-choice map-location-choice--explore is-selected" data-map-location-choice data-type="explore" data-id="explore"><strong>'+(isRecoveryTarget?"Επιστροφή στην περιοχή":currentLocation===destination?"Είσαι ήδη εδώ":"Μετακίνηση / εξερεύνηση εδώ")+'</strong><small>'+(currentLocation===destination&&!isRecoveryTarget?"Διάλεξε κατάστημα ή side quest παρακάτω, ή άλλη περιοχή στον χάρτη.":"Διαδρομή "+routeRequired.toLocaleString("el-GR")+" βήματα · σημερινά έξτρα "+extraToday.toLocaleString("el-GR")+" · καλύπτονται "+routeCovered.toLocaleString("el-GR")+(routeCovered>=routeRequired?" · φτάνεις αμέσως ✓":" · απομένουν "+(routeRequired-routeCovered).toLocaleString("el-GR")+" νέα βήματα"))+'</small></button>');
+  options.push('<button type="button" class="map-location-choice map-location-choice--explore is-selected" data-map-location-choice data-type="explore" data-id="explore"><strong>'+(isRecoveryTarget?"Επιστροφή στην περιοχή":currentLocation===destination?"Είσαι ήδη εδώ":"Μετακίνηση / εξερεύνηση εδώ")+'</strong><small>'+(currentLocation===destination&&!isRecoveryTarget?"Διάλεξε κατάστημα ή side quest παρακάτω, ή άλλη περιοχή στον χάρτη.":"Διαδρομή "+routeRequired.toLocaleString("el-GR")+" βήματα · βήματα εξερεύνησης "+extraToday.toLocaleString("el-GR")+" · καλύπτονται "+routeCovered.toLocaleString("el-GR")+(routeCovered>=routeRequired?" · φτάνεις αμέσως ✓":" · απομένουν "+(routeRequired-routeCovered).toLocaleString("el-GR")+" νέα βήματα"))+'</small></button>');
   options.push('</section>');
   options.push('<section class="map-location-group map-location-group--shops"><h4>ΜΑΓΑΖΙΑ & ΠΡΟΜΗΘΕΙΕΣ</h4>');
   if(shops.length){
@@ -340,6 +344,11 @@
    options.push('<p class="map-location-empty">Στην περιοχή δεν υπάρχει κάποια side quest.</p>');
   }
   options.push('</section>');
+  const usersHere=window.ZeldaPartyUI?.getTravelersAt?.(destination)||[];
+  options.push('<section class="map-location-group map-location-group--users"><h4>ΧΡΗΣΤΕΣ ΣΤΗΝ ΠΕΡΙΟΧΗ</h4>');
+  if(usersHere.length)usersHere.forEach(user=>options.push('<button type="button" class="map-location-choice map-location-choice--user" data-map-user="'+escapeText(user.id)+'"><strong>'+escapeText(user.name)+'</strong><small>Κεφάλαιο '+escapeText(user.chapter||1)+' · πάτα για προφίλ / ομάδα</small></button>'));
+  else options.push('<p class="map-location-empty">Δεν υπάρχει άλλος χρήστης εδώ τώρα.</p>');
+  options.push('</section>');
   dialog._sidequests=sidequests;
   dialog.dataset.destination=destination;
   dialog.dataset.selectionType="explore";
@@ -348,7 +357,7 @@
   dialog.querySelector(".map-travel-confirmation__title").textContent=destination;
   dialog.querySelector(".map-location-options").innerHTML=options.join("");
   dialog.querySelectorAll("[data-map-location-choice]").forEach(option=>option.classList.toggle("is-selected",option.dataset.type==="explore"));
-  dialog.querySelector(".map-location-feedback").textContent=travelState.recovery&&travelState.recovery.destination!==destination?"Πρώτα επιστροφή στο "+travelState.recovery.destination+" (100 βήματα από σημερινά έξτρα αν υπάρχουν).":"Η μετακίνηση είναι προεπιλεγμένη. Πάτα ΜΕΤΑΚΙΝΗΣΗ ή διάλεξε κατάστημα / side quest.";
+  dialog.querySelector(".map-location-feedback").textContent=travelState.recovery&&travelState.recovery.destination!==destination?"Πρώτα επιστροφή στο "+travelState.recovery.destination+" (βήματα επιστροφής).":"Η μετακίνηση είναι προεπιλεγμένη. Πάτα ΜΕΤΑΚΙΝΗΣΗ ή διάλεξε κατάστημα / side quest.";
   const pinBtn=dialog.querySelector("[data-map-pin-toggle]");if(pinBtn)pinBtn.textContent=mapPins().includes(destination)?"📌 ΑΦΑΙΡΕΣΕ ΠΙΝΕΖΑ":"📌 ΒΑΛΕ ΠΙΝΕΖΑ";
   const moveBtn=dialog.querySelector("[data-map-travel-confirm]");moveBtn.disabled=false;moveBtn.textContent=isRecoveryTarget?"ΕΠΙΣΤΡΟΦΗ":"ΜΕΤΑΚΙΝΗΣΗ";
   if(!dialog.open)dialog.showModal();

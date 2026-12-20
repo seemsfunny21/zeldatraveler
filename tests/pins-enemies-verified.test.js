@@ -23,12 +23,11 @@ test('road enemies by location and chapter, fallback world, sure-death 20 kept',
  for(const e of travel.enemies){assert.ok(Array.isArray(e.locations)&&e.locations.length,e.id);assert.ok(e.min_chapter>=1,e.id);}
  const src=read('js/world/world-travel.js');
  assert.match(src,/function pickRoadEnemy\(locationNames,dark\)/);
- assert.match(src,/pickRoadEnemy\(\[route\.from,route\.to\],dark\)/);
  assert.match(src,/pickRoadEnemy\(\[location\],dark\)/);
  assert.match(read('js/features/game-modes.js'),/20/,'sure-death encounter count unchanged');
 });
 test('pins tool preloads verified pins, desktop same nodes, cache bumped',()=>{
  assert.match(read('pins/index.html'),/world_map_nodes_v1\.json\?v=7/);
  assert.match(read('desktop/app.js'),/world_map_nodes_v1\.json\?v=7/);
- assert.match(read('sw.js'),/CACHE_VERSION = '20261219-howto-guide'/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20261220-flow-battles-map'/);
 });

@@ -3,10 +3,10 @@
  const MODE_KEY="zeldaTravelerGameModeV1";
  const ACTIVITY_KEY="zeldaTravelerGameModeActivityV1";
  const MODES={
-  story:{label:"Ιστορία",interval:2500,chance:100,dailyCap:2,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
-  adventure:{label:"Περιπέτεια",interval:1250,chance:100,dailyCap:4,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
-  excitement:{label:"Ενθουσιασμός",interval:600,chance:100,dailyCap:9,enemyDifficultyBonus:1,enemyDamageBonus:0,battleWinPenalty:10,bossWinPenalty:10},
-  hardcore:{label:"Σίγουρη ήττα",interval:250,chance:100,dailyCap:20,enemyDifficultyBonus:2,enemyDamageBonus:1,battleWinPenalty:25,bossWinPenalty:25}
+  story:{label:"Ιστορία",interval:7500,battleSteps:7500,chance:100,dailyCap:2,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
+  adventure:{label:"Περιπέτεια",interval:3750,battleSteps:3750,chance:100,dailyCap:4,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
+  excitement:{label:"Ενθουσιασμός",interval:1667,battleSteps:1667,chance:100,dailyCap:9,enemyDifficultyBonus:1,enemyDamageBonus:0,battleWinPenalty:10,bossWinPenalty:10},
+  hardcore:{label:"Σίγουρη ήττα",interval:1000,battleSteps:1000,chance:100,dailyCap:20,enemyDifficultyBonus:2,enemyDamageBonus:1,battleWinPenalty:25,bossWinPenalty:25}
  };
  function read(key,fallback){try{const value=typeof readStoredObject==="function"?readStoredObject(key):fallback;return value&&typeof value==="object"&&!Array.isArray(value)?value:fallback;}catch(_){return fallback;}}
  function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(_){}}
@@ -54,39 +54,31 @@
   return true;
  }
  function readActivity(){const saved=read(ACTIVITY_KEY,{});return saved&&typeof saved==="object"?saved:{};}
+ function battleTarget(mode,totalSteps){const profile=MODES[mode]||MODES.story;return Math.min(profile.dailyCap,Math.floor(Math.max(0,Number(totalSteps)||0)/profile.battleSteps));}
+ function flowAllocation(totalSteps,goalSteps){const total=Math.max(0,Math.floor(Number(totalSteps)||0));const goal=Math.max(1,Math.floor(Number(goalSteps)||5000));const story=Math.min(total,goal);const bonus=Math.min(2000,Math.max(0,total-goal));return {total,goal,story,bonus,exploration:Math.max(0,total-goal-2000),goalDone:story>=goal,bonusDone:bonus>=2000};}
  function processActivityRows(rows,getEarned,options){
   const mode=getMode(),profile=MODES[mode];
-  if(!profile.interval||typeof getEarned!=="function")return false;
+  if(!profile.battleSteps||typeof getEarned!=="function")return false;
   const opts=options||{},now=opts.now||new Date(),today=clock(now).date;
   const row=(rows||[]).filter(item=>String(item?.activity_date||"")===today).sort((a,b)=>Number(b.steps||0)-Number(a.steps||0))[0];
   if(!row)return false;
   const earned=Math.max(0,Math.floor(Number(getEarned(row))||0));
+  const goal=Math.max(1,Math.floor(Number(opts.goalSteps)||Number(typeof dailyAdventureState!=="undefined"?dailyAdventureState?.[today]?.goalSteps:0)||5000));
+  const flow=flowAllocation(earned,goal),target=battleTarget(mode,earned);
   const activity=readActivity();
-  let day=activity.date===today?activity:{date:today,processedSteps:0,nextCheck:profile.interval,encounters:0};
-  if(earned<day.processedSteps){
-   day.processedSteps=earned;
-  }
-  const spawn=opts.spawnEncounter||(()=>window.ZeldaWorldTravel?.spawnDarkPathEncounter?.()||false);
+  let day=activity.date===today?activity:{date:today,processedSteps:0,encounters:0,target:0,explorationChosen:false};
+  day.target=target;day.processedSteps=earned;day.flow=flow;
+  if(opts.explorationChosen===true)day.explorationChosen=true;
+  const spawn=opts.spawnEncounter||(()=>window.ZeldaWorldTravel?.spawnQueuedEncounter?.()||false);
   const pending=opts.hasPendingEncounter||(()=>!!window.ZeldaWorldTravel?.getState?.().pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden);
-  const random=opts.random||Math.random;
-  let checks=0,spawned=0;
-  // Steps often arrive in one bulk sync. Backlogged thresholds must not
-  // queue back-to-back battles: once a battle is pending or has just
-  // spawned, consume every threshold up to the current total so the next
-  // check needs genuinely new steps beyond it.
-  const skipBacklog=()=>{day.nextCheck=Math.max(day.nextCheck,(Math.floor(earned/profile.interval)+1)*profile.interval);};
-  while(day.nextCheck<=earned&&checks<500){
-   if(pending()){skipBacklog();break;}
-   checks++;
-   if(day.encounters<profile.dailyCap&&random()*100<profile.chance){
-    if(spawn()){day.encounters++;spawned++;skipBacklog();break;}
-   }
-   day.nextCheck+=profile.interval;
-  }
-  if(day.encounters>=profile.dailyCap&&day.nextCheck<=earned)day.nextCheck=(Math.floor(earned/profile.interval)+1)*profile.interval;
-  day.processedSteps=earned;
+  const resolved=Number.isFinite(Number(opts.resolvedEncounters))?Math.max(0,Math.floor(Number(opts.resolvedEncounters))):Math.max(0,Math.floor(Number(day.encounters)||0));
+  day.encounters=resolved;
+  let spawned=false;
+  // One popup at a time, but no owed battle is skipped: bulk sync queues
+  // every due battle and resolving one lets the caller spawn the next.
+  if(flow.exploration>0&&day.explorationChosen&&!pending()&&resolved<target&&spawn()){day.encounters=resolved+1;spawned=true;}
   write(ACTIVITY_KEY,day);
-  return spawned>0;
+  return spawned;
  }
  function recordDeath(now){const current=clock(now);const saved=state();write(MODE_KEY,{mode:saved.mode,lastChangedDate:saved.lastChangedDate,lastDeathDate:current.date});render();return current.date;}
  function applyDeathPenalty(){
@@ -114,9 +106,9 @@
   const mode=button.dataset.gameMode;
   if(!setMode(mode))render();
  }));
- window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage};
+ window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,battleTarget,flowAllocation,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage};
  if(typeof window.addEventListener==="function"){window.addEventListener("focus",render);window.addEventListener("pageshow",render);}
- if(typeof window.setInterval==="function")window.setInterval(render,30000);
+ if(typeof window.setInterval==="function")window.setInterval(()=>{if(document.visibilityState!=="hidden")render();},60000);
  render();
 })();(function(){
 "use strict";
@@ -233,37 +225,29 @@ function complete(id){
  const activity=ACTIVITIES.find(item=>item.id===id);
  if(activity?.stat)state.stats[activity.stat]=(Number(state.stats[activity.stat])||0)+1;
  if(id==="hidden"){const spot="Κρυμμένο σημείο "+todayKey();if(!state.hiddenSpots.includes(spot))state.hiddenSpots.push(spot);}
- state.diary.push((activity?.label||id)+" ολοκληρώθηκε · +"+reward+" Rupees");
- write(state);grantRupees(reward);render();return true;
+ state.diary.push((activity?.label||id)+" ολοκληρώθηκε");
+ write(state);render();return true;
 }
 function render(){
- const host=document.getElementById("interactiveDayPanel");if(!host)return;
- const state=ensureToday(read());const split=splitDay(dailyGoal());const steps=todaySteps();
+ const host=document.getElementById("interactiveDayPanel");if(!host||document.visibilityState==="hidden")return;
+ const state=ensureToday(read());const steps=todaySteps();const goal=dailyGoal();
+ const flow=window.ZeldaGameModes?.flowAllocation?.(steps,goal)||{story:Math.min(steps,goal),bonus:Math.min(2000,Math.max(0,steps-goal)),exploration:Math.max(0,steps-goal-2000)};
  const mode=window.ZeldaGameModes?.getMode?.()||"story";
+ const target=window.ZeldaGameModes?.battleTarget?.(mode,steps)||0;
+ const travel=window.ZeldaWorldTravel?.getState?.()||{};const queue=travel.encounterQueue||{};
+ const resolved=queue.date===todayKey()?Math.max(0,Number(queue.resolved)||0):0;
  const part=dayPart(new Date().getHours());const offer=shopOffer(todayKey());
- const enemies=enemyCount(mode,todayKey()+playerKey())+(part.enemyBonus?1:0);
- const need=thresholds(split);
  host.innerHTML=
-  '<h3>ΗΜΕΡΑ ΠΕΡΙΠΕΤΕΙΑΣ · '+part.label+' · '+weatherFor(todayKey())+'</h3>'+
-  '<p>Στόχος '+split.total.toLocaleString("el-GR")+' = αποστολή '+split.mission.toLocaleString("el-GR")+
-  ' + βόλτα '+split.walk.toLocaleString("el-GR")+' + κατάστημα '+split.shop.toLocaleString("el-GR")+
-  ' + εχθρός '+split.enemy.toLocaleString("el-GR")+'. Σήμερα: '+steps.toLocaleString("el-GR")+' βήματα.</p>'+
-  '<p>Εχθροί στον δρόμο σήμερα: '+enemies+' · Προσφορά ημέρας: '+offer.ware+' -'+offer.discount+'%'+
-  (part.shopsOpen?"":" · Τα καταστήματα είναι κλειστά τη νύχτα")+'</p>'+
-  '<div class="interactive-route"><button type="button" data-route="short" aria-pressed="'+(state.route!=="long")+'">Σύντομη με εχθρούς</button>'+
-  '<button type="button" data-route="long" aria-pressed="'+(state.route==="long")+'">Μακρά ασφαλής · καλύτερη αμοιβή</button></div>'+
-  '<div class="interactive-activities">'+ACTIVITIES.map(activity=>{
-    const done=!!state.done[activity.id];const ready=steps>=(need[activity.id]||0);
-    return '<button type="button" data-activity="'+activity.id+'" '+(done||!ready?"disabled":"")+'>'+
-     activity.label+' · '+(done?"Ολοκληρώθηκε":ready?"Έτοιμο":Math.min(steps,need[activity.id]).toLocaleString("el-GR")+" / "+need[activity.id].toLocaleString("el-GR"))+'</button>';
-  }).join("")+'</div>'+
-  '<p>🧚 Η νεράιδα σε ακολουθεί στον χάρτη, δείχνει κρυμμένα σημεία και προειδοποιεί για εχθρούς.</p>'+
+  '<h3>ΡΟΗ ΗΜΕΡΑΣ · '+part.label+' · '+weatherFor(todayKey())+'</h3>'+
+  '<p>1. Ενότητα: '+flow.story.toLocaleString("el-GR")+' / '+goal.toLocaleString("el-GR")+' βήματα</p>'+
+  '<p>2. Bonus: '+flow.bonus.toLocaleString("el-GR")+' / 2.000 έξτρα βήματα</p>'+
+  '<p>3. Εξερεύνηση / μαγαζί: '+flow.exploration.toLocaleString("el-GR")+' βήματα διαθέσιμα</p>'+
+  '<p>Μάχες δρόμου: '+resolved+' / '+target+' ολοκληρωμένες'+(flow.exploration>0&&target>resolved?' · διάλεξε περιοχή ή μαγαζί στον χάρτη για να εμφανιστούν μία-μία':'')+'</p>'+
+  '<p>Προσφορά ημέρας: '+offer.ware+' -'+offer.discount+'%'+(part.shopsOpen?"":" · Τα καταστήματα είναι κλειστά τη νύχτα")+'</p>'+
+  '<div class="interactive-route"><button type="button" data-flow-map>Χάρτης · εξερεύνηση / μαγαζί</button></div>'+
   (achievements(state.stats).length?'<p>Επιτεύγματα: '+achievements(state.stats).join(" · ")+'</p>':"")+
   (state.diary.length?'<h4>Ημερολόγιο ημέρας</h4><ul>'+state.diary.map(line=>"<li>"+line+"</li>").join("")+"</ul>":"");
- host.querySelectorAll("[data-route]").forEach(button=>button.addEventListener("click",()=>{
-   const next=ensureToday(read());next.route=button.dataset.route;write(next);render();
- }));
- host.querySelectorAll("[data-activity]").forEach(button=>button.addEventListener("click",()=>complete(button.dataset.activity)));
+ host.querySelector("[data-flow-map]")?.addEventListener("click",()=>document.querySelector('[data-tab="map"]')?.click());
  renderFairy();
 }
 function renderFairy(){
@@ -289,7 +273,7 @@ function init(){
   panel.id="interactiveDayPanel";panel.className="interactive-day-panel style-01";
   missions.appendChild(panel);
  }
- render();if(typeof setInterval==="function")setInterval(render,30000);
+ render();if(typeof setInterval==="function")setInterval(()=>{if(document.visibilityState!=="hidden")render();},60000);
 }
 window.ZeldaInteractiveDay={splitDay,enemyRange,enemyCount,routeChoice,dayPart,weatherFor,shopOffer,
  achievements,interpolate,complete,render,positionOnRoute,read:()=>ensureToday(read())};

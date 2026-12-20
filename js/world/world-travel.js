@@ -37,6 +37,14 @@
   const goal=typeof getDailyStepGoal==="function"?getDailyStepGoal():5000;
   return Math.max(0,getEarned(row)-goal);
  }
+ function todayGoal(){const record=(typeof dailyAdventureState!=="undefined"&&dailyAdventureState)?dailyAdventureState[today()]:null;return Math.max(1,Math.floor(Number(record?.goalSteps)||(typeof getDailyStepGoal==="function"?getDailyStepGoal():5000)));}
+ function todayTotal(rows){const record=(typeof dailyAdventureState!=="undefined"&&dailyAdventureState)?dailyAdventureState[today()]:null;if(record&&Number(record.earnedSteps)>0)return Math.floor(Number(record.earnedSteps)||0);const row=(rows||latestZeldaActivityRows||[]).find(item=>String(item.activity_date)===today());return row?getEarned(row):0;}
+ function flowToday(rows){return window.ZeldaGameModes?.flowAllocation?.(todayTotal(rows),todayGoal())||{total:todayTotal(rows),goal:todayGoal(),story:0,bonus:Math.min(2000,availableExtraToday(rows)),exploration:Math.max(0,availableExtraToday(rows)-2000)};}
+ function ensureQueue(){const date=today();if(!worldTravelState.encounterQueue||worldTravelState.encounterQueue.date!==date)worldTravelState.encounterQueue={date,resolved:0,explorationChosen:false,returnDebt:0,returnDestination:""};return worldTravelState.encounterQueue;}
+ function returnCost(destination){if(["Link's House","Hyrule Castle","Sanctuary"].includes(destination))return 100;if(["Kakariko Village","Eastern Hyrule","Lost Woods","Haunted Grove","Graveyard","Magic Shop"].includes(destination))return 500;return 1000;}
+ function chooseExploration(persistNow=true){const q=ensureQueue();if(!q.explorationChosen){q.explorationChosen=true;if(persistNow)persist();}return processEncounterQueue();}
+ function processEncounterQueue(rows){const q=ensureQueue();const flow=flowToday(rows);if(q.returnDebt>0){const paid=Math.min(q.returnDebt,flow.exploration);if(paid>0){q.returnDebt-=paid;persist();}if(q.returnDebt>0)return false;if(q.returnDestination){worldTravelState.location=q.returnDestination;currentAdventureLocation=q.returnDestination;worldTravelState.isFreeRoam=true;q.returnDestination="";worldTravelState.recovery=null;persist();window.ZeldaTraveler?.refreshWorldMap?.();}}
+  if(!window.ZeldaGameModes?.processActivityRows)return false;const total=flow.total;return window.ZeldaGameModes.processActivityRows([{activity_date:today(),steps:total}],row=>row.steps,{goalSteps:flow.goal,explorationChosen:q.explorationChosen,resolvedEncounters:q.resolved,spawnEncounter:()=>spawnQueuedEncounter(),hasPendingEncounter:()=>!!worldTravelState.pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden});}
  const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Pyramid of Power","Ice Palace","Ice Lake","Lake of Ill Omen","Skeleton Forest","Misery Mire","Turtle Rock","Ganon's Tower"].includes(location);
  const currentChapter=()=>{const index=typeof activeQuestIndex!=="undefined"?activeQuestIndex:0;return typeof QUESTS!=="undefined"&&QUESTS[index]?Number(QUESTS[index].chapter)||1:1;};
  // Half Magic (Mad Batter) halves magic costs once earned.
@@ -217,8 +225,8 @@
   }
   if(worldTravelState.recovery&&!route&&el.worldTravelDescription){
    const extra=availableExtraToday();
-   const covered=Math.min(100,Math.max(Number(worldTravelState.recovery.progress)||0,extra));
-   el.worldTravelDescription.textContent="Ο Link βρίσκεται στο σπίτι του. Επιστροφή στο "+worldTravelState.recovery.destination+": "+covered.toLocaleString("el-GR")+" / 100 βήματα"+(covered>=100?" · καλύφθηκε από τα σημερινά έξτρα βήματα ✓":" · απομένουν "+(100-covered).toLocaleString("el-GR")+" νέα βήματα")+". Πάτα την περιοχή στον χάρτη για επιστροφή. Η πρόοδος της ιστορίας διατηρείται.";
+   const requiredRecovery=Math.max(100,Number(worldTravelState.recovery.required)||100);const covered=Math.min(requiredRecovery,Math.max(Number(worldTravelState.recovery.progress)||0,flowToday().exploration));
+   el.worldTravelDescription.textContent="Ο Link βρίσκεται στο σπίτι του. Επιστροφή στο "+worldTravelState.recovery.destination+": "+covered.toLocaleString("el-GR")+" / "+requiredRecovery.toLocaleString("el-GR")+" βήματα"+(covered>=requiredRecovery?" · καλύφθηκε από τα βήματα εξερεύνησης ✓":" · απομένουν "+(requiredRecovery-covered).toLocaleString("el-GR")+" νέα βήματα")+". Πάτα την περιοχή στον χάρτη για επιστροφή. Η πρόοδος της ιστορίας διατηρείται.";
   }
   if(el.worldTravelStart){
    const selected=String(el.worldTravelDestination?.value||"");
@@ -339,7 +347,7 @@
   const date=today();
   if(!worldTravelState.heartRecoveryByDate||typeof worldTravelState.heartRecoveryByDate!=="object")worldTravelState.heartRecoveryByDate={};
   const extra=availableExtraToday(rows);
-  const due=Math.floor(extra/500);
+  const due=Math.floor(Math.min(2000,extra)/500);
   let processed=Math.max(0,Math.floor(Number(worldTravelState.heartRecoveryByDate[date])||0));
   if(due<=processed)return 0;
   let granted=0;
@@ -377,9 +385,9 @@
   const processed={};
   rows.forEach(row=>{if(validDate(row.activity_date))processed[row.activity_date]=getEarned(row);});
   const recovery=worldTravelState.recovery&&worldTravelState.recovery.destination===destination?worldTravelState.recovery:null;
-  const required=recovery?100:Math.max(1,Number(config.travel_step_cost)||2000);
-  const alreadyWalked=Math.min(required,Math.max(recovery?Math.max(0,Number(recovery.progress)||0):0,availableExtraToday(rows)));
-  worldTravelState.route={from,to:destination,required,progress:alreadyWalked,startedDate:today()};
+  const required=recovery?Math.max(100,Number(recovery.required)||returnCost(destination)):Math.max(1,Number(config.travel_step_cost)||2000);
+  const alreadyWalked=Math.min(required,Math.max(recovery?Math.max(0,Number(recovery.progress)||0):0,flowToday(rows).exploration));
+  ensureQueue().explorationChosen=true;worldTravelState.route={from,to:destination,required,progress:alreadyWalked,startedDate:today()};
   worldTravelState.lastProcessedByDate=processed;
   worldTravelState.pendingEncounter=null;
   persist();
@@ -401,21 +409,7 @@
    if(el.worldTravelDescription)el.worldTravelDescription.textContent="Ο Link ολοκλήρωσε την αποστολή του ταξιδιώτη και έλαβε "+npcQuest.reward+" Rupees.";
    if(typeof saveBattleState==="function")saveBattleState();
   }
-  // Story mode keeps the original 20% route-completion encounter.
-  // Active modes use the step-based encounter scheduler instead, avoiding duplicate rolls.
-  const activeMode=window.ZeldaGameModes?.getMode?.()||"story";
-  const encounterChance=activeMode==="story"?Math.max(0,Math.min(100,Number(config.encounter_chance_percent)||0)):0;
-  const shouldEncounter=Math.random()*100<encounterChance;
-  if(shouldEncounter&&grantHeartRecovery("route-encounter")){
-   // Missing hearts: discovery instead of a travel battle.
-  }else if(shouldEncounter){
-   const dark=isDarkLocation(route.to);
-   const enemy=pickRoadEnemy([route.from,route.to],dark);
-   if(enemy){
-    worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),id:enemy.id,name:enemy.name,difficulty:enemy.difficulty,damage:Math.max(1,Number(enemy.damage)||1),world:enemy.world,origin:route.from,destination:route.to};
-    if(el.travelEncounterResult)el.travelEncounterResult.textContent="";
-   }
-  }
+  ensureQueue().explorationChosen=true;
   worldTravelState.encounterHistory=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
   persist();
   window.ZeldaTraveler?.refreshWorldMap?.();
@@ -424,19 +418,19 @@
   if(worldTravelState.pendingEncounter){
    document.querySelector('.nav-btn[data-tab="map"]')?.click();
   }
-  render();
+  render();processEncounterQueue();
  }
  function updateFromRows(rows){
   if(!config||busy)return;
   processHeartRecovery(rows);
-  if(window.ZeldaGameModes?.processActivityRows)window.ZeldaGameModes.processActivityRows(rows,getEarned);
+  processEncounterQueue(rows);
   if(worldTravelState.pendingEncounter&&!worldTravelState.pendingEncounter.resolved)return;
   if(!worldTravelState.route&&worldTravelState.recovery){
    // Recovery is a route, not a dead end: start it from synced steps and
    // credit today's extra steps immediately (100 already covered at
    // extra >=100). Death still costs the story day; only travel clears.
    if(el.worldTravelDestination)el.worldTravelDestination.value=worldTravelState.recovery.destination;
-   startRoute();
+   if(ensureQueue().returnDebt<=0)startRoute();
    return;
   }
   if(!worldTravelState.route)return;
@@ -460,6 +454,7 @@
     }
     worldTravelState.lastProcessedByDate[date]=Math.max(previous,earned);
    }
+   route.progress=Math.min(route.required,Math.max(route.progress,Math.min(route.required,flowToday(rows).exploration)));
    if(changed)persist();
    if(route.progress>=route.required){finishRoute();return;}
    render();
@@ -525,6 +520,7 @@
   }
   return true;
  }
+ function markQueueResolved(enemy){if(enemy?.queueBattle&&!enemy.queueCounted){enemy.queueCounted=true;ensureQueue().resolved++;}}
  function resolveEncounterInner(action,enemy){
   worldTravelState.encounterHistory=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
   ensureBattleId(enemy);
@@ -544,7 +540,7 @@
    if(el.travelEncounterResult)el.travelEncounterResult.dataset.result="retreat";enemy.result="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
    if(el.travelEncounterResult)el.travelEncounterResult.textContent=enemy.result;
    window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action:"retreat",result:"retreat",chance,damage:0,heartsBefore,heartsAfter:heartsBefore,maxHearts,wentHome:false,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[],resultText:enemy.result});
-   const saved=persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return saved;
+   markQueueResolved(enemy);const saved=persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return saved;
   }
   const usedItems=Array.isArray(enemy.usedItems)?enemy.usedItems:[];
   // Validate every selected resource before consuming any of them. A restored
@@ -587,15 +583,15 @@
     worldTravelState.isFreeRoam=true;
     worldTravelState.location="Link's House";
     currentAdventureLocation="Link's House";
-    worldTravelState.recovery={destination,required:100,progress:0};
+    const cost=returnCost(destination);const flow=flowToday();const paid=Math.min(cost,flow.exploration);const debt=cost-paid;const q=ensureQueue();q.returnDebt=debt;q.returnDestination=debt>0?destination:"";worldTravelState.recovery={destination,required:cost,progress:paid};if(debt===0){worldTravelState.location=destination;currentAdventureLocation=destination;worldTravelState.recovery=null;}
     const modePenalty=window.ZeldaGameModes?.applyDeathPenalty?.()||"";
     const deathLostDate=typeof registerDeathDayLoss==="function"?registerDeathDayLoss():"";
-    if(message){message.dataset.result="loss";message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Χρειάζεται διαδρομή 100 βημάτων για να επιστρέψει στην περιοχή.";}
+    if(message){message.dataset.result="loss";message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Έχασες "+cost.toLocaleString("el-GR")+" βήματα για την επιστροφή σου λόγω ήττας"+(debt>0?" · απομένουν "+debt.toLocaleString("el-GR")+" βήματα επιστροφής":" · επέστρεψες στο σημείο της μάχης") +".";}
    }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+damage+" καρδιά"+(damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
   }
   const heartsAfter=Math.max(0,Math.floor(Number(battleState.hearts)||0));
   window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",chance,damage,heartsBefore,heartsAfter,maxHearts,wentHome,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...usedItems],resultText:message?.textContent||""});
-  enemy.resolved=true;enemy.selectedItems=[];selectedBattleItems.clear();Object.values(battleItemButtons).forEach(id=>{if(el[id]){el[id].classList.remove("is-selected");el[id].setAttribute("aria-pressed","false");}});
+  markQueueResolved(enemy);enemy.resolved=true;enemy.selectedItems=[];selectedBattleItems.clear();Object.values(battleItemButtons).forEach(id=>{if(el[id]){el[id].classList.remove("is-selected");el[id].setAttribute("aria-pressed","false");}});
   enemy.result=message?.textContent||"";
   const saved=persist();
   if(typeof saveBattleState==="function")saveBattleState();
@@ -637,7 +633,7 @@
    console.error("Battle completion cloud save was not confirmed:",error);
   }finally{
    encounterBusy=false;
-   render();
+   render();processEncounterQueue();
   }
  });
  if(el.travelBoomerangBtn)el.travelBoomerangBtn.addEventListener("click",()=>toggleBattleItem("boomerang"));
@@ -658,18 +654,20 @@
   if(worldTravelState.pendingEncounter)document.querySelector('.nav-btn[data-tab="map"]')?.click();
   window.ZeldaTraveler?.refreshWorldMap?.();
  }).catch(error=>{console.warn("Zelda travel system unavailable",error);if(panel)panel.hidden=true;});
- function spawnDarkPathEncounter(){
-  if(worldTravelState.pendingEncounter)return false;
-  if(grantHeartRecovery("encounter"))return true;
-  if(!config)return false;
+ function spawnQueuedEncounter(){
+  if(worldTravelState.pendingEncounter||!config)return false;
   const location=currentLocation(),dark=isDarkLocation(location);
-  const enemy=pickRoadEnemy([location],dark);
-  if(!enemy)return false;
+  const enemy=pickRoadEnemy([location],dark);if(!enemy)return false;
   const profile=window.ZeldaGameModes?.getProfile?.()||{};
-  worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location};
-  persist();render();
-  document.querySelector('.nav-btn[data-tab="map"]')?.click();
-  return true;
+  worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),queueBattle:true,id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location};
+  persist();render();document.querySelector('.nav-btn[data-tab="map"]')?.click();return true;
+ }
+ function spawnDarkPathEncounter(){
+  // Dark-path enemy is one of today's queued road battles, never an extra
+  // battle on top of the difficulty count. Heart recovery comes from the
+  // bonus allocation, so it does not silently replace a queued popup.
+  ensureQueue().explorationChosen=true;
+  return spawnQueuedEncounter();
  }
  window.ZeldaWorldTravel={updateFromRows,isLocationUnlocked(location){const aliases={"pond of happiness":"Lake Hylia","mysterious pond — pyramid of power":"Pyramid Shop","mysterious pond - pyramid of power":"Pyramid Shop",
    // Playthrough finding (Phase 4): canonical sub-locations in the quest
@@ -685,5 +683,5 @@
    "desert palace":"Desert of Mystery","thieves' town":"Village of Outcasts","swamp palace":"Great Swamp",
    "flute boy / haunted grove":"Haunted Grove","eastern palace":"Eastern Hyrule",
    "well south of the blacksmith":"Kakariko Village","blacksmith":"Kakariko Village",
-   "blacksmiths — sword tempering":"Kakariko Village","waterfall of wishing":"Zora's Domain"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";if(from&&to&&from!==to)window.ZeldaTraveler?.refreshSideQuests?.();},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,availableExtraToday,processHeartRecovery,grantHeartRecovery,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),isReady:()=>!!config,render,renderBattleHistory};
+   "blacksmiths — sword tempering":"Kakariko Village","waterfall of wishing":"Zora's Domain"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";if(from&&to&&from!==to)window.ZeldaTraveler?.refreshSideQuests?.();},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,spawnQueuedEncounter,chooseExploration,processEncounterQueue,flowToday,returnCost,availableExtraToday,processHeartRecovery,grantHeartRecovery,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),isReady:()=>!!config,render,renderBattleHistory};
 })();

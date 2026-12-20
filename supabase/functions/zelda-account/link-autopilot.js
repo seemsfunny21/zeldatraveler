@@ -359,7 +359,7 @@ function normalizeState(input, today, playerId) {
   travel.route = isObject(travel.route) ? travel.route : null;
   travel.lastProcessedByDate = asObject(travel.lastProcessedByDate);
   travel.pendingEncounter = isObject(travel.pendingEncounter) ? travel.pendingEncounter : null;
-  travel.encounterHistory = asArray(travel.encounterHistory).slice(-200);
+  travel.encounterHistory = asArray(travel.encounterHistory).slice(-100);
   travel.recovery = isObject(travel.recovery) ? travel.recovery : null;
   travel.npcSideQuest = isObject(travel.npcSideQuest) ? travel.npcSideQuest : null;
   state.worldTravelState = travel;
@@ -1108,7 +1108,7 @@ class LinkAutopilot {
     // heart until full; full hearts grant nothing and log nothing.
     const battle = this.battle();
     if (!isObject(this.state.worldTravelState.heartRecoveryByDate)) this.state.worldTravelState.heartRecoveryByDate = {};
-    const dueHearts = Math.floor(Math.max(0, record.earnedSteps - record.goalSteps) / 500);
+    const dueHearts = Math.floor(Math.min(2000, Math.max(0, record.earnedSteps - record.goalSteps)) / 500);
     let processedHearts = Math.max(0, int(this.state.worldTravelState.heartRecoveryByDate[this.today]));
     while (processedHearts < dueHearts) {
       processedHearts++;
@@ -1368,7 +1368,7 @@ class LinkAutopilot {
     if (!shouldFight) {
       const result = "Ο Link υποχώρησε με ασφάλεια από τον " + enemy.name + " (" + chance + "% νίκη). Δεν έχασε βήματα ή αντικείμενα.";
       recordBattleHistory(history, { battleId: enemy.battleId || "", date: this.today, type: "travel", enemyId: enemy.id, name: enemy.name, action: "retreat", result: "retreat", chance, damage: 0, heartsBefore, heartsAfter: heartsBefore, maxHearts, wentHome: false, origin: enemy.origin || "", destination: enemy.destination || "", usedItems: [], resultText: result });
-      this.state.worldTravelState.encounterHistory = history.slice(-200);
+      this.state.worldTravelState.encounterHistory = history.slice(-100);
       this.state.worldTravelState.pendingEncounter = null;
       this.setLocation(enemy.origin || this.currentLocation(), true);
       this.battles.push(enemy.name + ": υποχώρηση (" + chance + "%)");
@@ -1400,17 +1400,19 @@ class LinkAutopilot {
         wentHome = true;
         battle.hearts = 1;
         this.state.worldTravelState.route = null;
-        this.state.worldTravelState.recovery = { destination: enemy.destination || this.currentLocation(), required: 100, progress: 0 };
+        const destination = enemy.destination || this.currentLocation();
+        const cost = ["Link's House","Hyrule Castle","Sanctuary"].includes(destination) ? 100 : ["Kakariko Village","Eastern Hyrule","Lost Woods","Haunted Grove","Graveyard","Magic Shop"].includes(destination) ? 500 : 1000;
+        this.state.worldTravelState.recovery = { destination, required: cost, progress: cost };
         const penalty = this.deathPenalty();
         const lostDate = this.registerDeathDay();
         this.setLocation("Link's House", true);
-        result = "Ο Link εξαντλήθηκε από τον " + enemy.name + " (" + chance + "%), επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού (" + lostDate + "). " + penalty;
+        result = "Ο Link εξαντλήθηκε από τον " + enemy.name + " (" + chance + "%), επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού (" + lostDate + "). Έχασε " + cost.toLocaleString("el-GR") + " βήματα για την επιστροφή του λόγω ήττας. " + penalty;
       } else {
         result = "Ο " + enemy.name + " χτύπησε τον Link (" + chance + "%). Έχασε " + damage + " καρδιά" + (damage === 1 ? "" : "ες") + ".";
       }
     }
     recordBattleHistory(history, { battleId: enemy.battleId || "", date: this.today, type: "travel", enemyId: enemy.id, name: enemy.name, action: "fight", result: won ? "win" : "loss", chance, damage, heartsBefore, heartsAfter: int(battle.hearts), maxHearts, wentHome, origin: enemy.origin || "", destination: enemy.destination || "", usedItems: [...selected], resultText: result });
-    this.state.worldTravelState.encounterHistory = history.slice(-200);
+    this.state.worldTravelState.encounterHistory = history.slice(-100);
     this.state.worldTravelState.pendingEncounter = null;
     this.battles.push(enemy.name + ": " + (won ? "νίκη" : "ήττα") + " (" + chance + "%)");
     this.log(result);
@@ -1418,43 +1420,22 @@ class LinkAutopilot {
   }
   processEncounterScheduler() {
     const existing = this.state.worldTravelState.pendingEncounter;
-    if (existing) {
-      this.resolveEncounter(existing);
-      return;
-    }
+    if (existing) this.resolveEncounter(existing);
     let activity = this.state.gameModeActivity;
-    if (!activity || activity.date !== this.today) {
-      activity = { date: this.today, processedSteps: 0, nextCheck: 300, encounters: 0 };
-    }
-    if (int(activity.processedSteps) < LINK_DAILY_STEPS && int(activity.encounters) < 7) {
-      let nextCheck = Math.max(300, int(activity.nextCheck, 300));
-      let spawned = null;
-      while (nextCheck <= LINK_DAILY_STEPS) {
-        if (this.random() * 100 < 75) {
-          const battle = this.battle();
-          if (battle.hearts < battle.maxHearts) {
-            battle.hearts++;
-            this.log("Αντί για μάχη στη διαδρομή βρήκε κάτι και αναπληρώθηκε μία καρδιά (" + battle.hearts + "/" + battle.maxHearts + ").");
-            spawned = { heartRecovery: true };
-          } else {
-            spawned = this.spawnEncounter(this.currentLocation());
-          }
-          if (spawned) {
-            activity.encounters = int(activity.encounters) + 1;
-            break;
-          }
-        }
-        nextCheck += 300;
-      }
-      activity.nextCheck = (Math.floor(LINK_DAILY_STEPS / 300) + 1) * 300;
-      if (spawned && !spawned.heartRecovery) this.resolveEncounter(spawned);
-    } else {
-      activity.nextCheck = Math.max(int(activity.nextCheck, 20100), 20100);
+    if (!activity || activity.date !== this.today) activity = { date: this.today, processedSteps: 0, encounters: 0, target: 20, explorationChosen: true };
+    const target = Math.min(20, Math.floor(LINK_DAILY_STEPS / 1000));
+    activity.target = target; activity.explorationChosen = true;
+    while (int(activity.encounters) < target) {
+      const spawned = this.spawnEncounter(this.currentLocation());
+      if (!spawned) break;
+      activity.encounters = int(activity.encounters) + 1;
+      this.resolveEncounter(spawned);
+      if (this.state.worldTravelState.recovery) break;
     }
     activity.processedSteps = LINK_DAILY_STEPS;
     this.state.gameModeActivity = activity;
+    this.state.worldTravelState.encounterQueue = { date: this.today, resolved: int(activity.encounters), explorationChosen: true, returnDebt: 0, returnDestination: "" };
   }
-
   bossItemDefs() {
     const battle = this.battle();
     return [
@@ -1539,7 +1520,7 @@ class LinkAutopilot {
       maxHearts, wentHome: !won, origin: this.currentLocation(), destination: this.currentLocation(),
       usedItems: [...selected], resultText: "",
     });
-    this.state.worldTravelState.encounterHistory = history.slice(-200);
+    this.state.worldTravelState.encounterHistory = history.slice(-100);
     this.battles.push(boss.name + ": " + (won ? "νίκη" : "ήττα") + " (" + chance + "%)");
     if (won) {
       if (!battle.defeatedBosses.includes(boss.id)) battle.defeatedBosses.push(boss.id);
