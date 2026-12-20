@@ -10,11 +10,11 @@ test('Settings has production categories plus Admin and no legacy demo controls'
   const end = html.indexOf('</main>', start);
   assert.ok(start > -1 && end > start);
   const settings = html.slice(start, end);
-  for (const category of ['account', 'difficulty', 'save', 'battles', 'travelers', 'reading', 'estimate', 'admin', 'guide']) {
+  for (const category of ['account', 'difficulty', 'steps', 'save', 'battles', 'travelers', 'reading', 'estimate', 'admin', 'guide']) {
     assert.match(settings, new RegExp('data-settings-open="' + category + '"'));
   }
-  assert.equal((settings.match(/data-settings-open=/g) || []).length, 9);
-  for (const dialog of ['ztSettingsAccountDialog', 'ztSettingsDifficultyDialog', 'ztSettingsSaveDialog', 'ztSettingsBattleHistoryDialog', 'ztSettingsTravelersDialog', 'ztSettingsReadingDialog', 'ztSettingsStepFormulaDialog', 'ztSettingsAdminDialog', 'ztSettingsGuideDialog']) {
+  assert.equal((settings.match(/data-settings-open=/g) || []).length, 10);
+  for (const dialog of ['ztSettingsAccountDialog', 'ztSettingsDifficultyDialog', 'ztSettingsStepsDialog', 'ztSettingsSaveDialog', 'ztSettingsBattleHistoryDialog', 'ztSettingsTravelersDialog', 'ztSettingsReadingDialog', 'ztSettingsStepFormulaDialog', 'ztSettingsAdminDialog', 'ztSettingsGuideDialog']) {
     assert.match(html, new RegExp('id="' + dialog + '"'));
   }
   assert.doesNotMatch(html, /id="adminDemoToggle"|id="newLookToggle"/);
@@ -32,7 +32,7 @@ test('new look preview covers every game function with virtual data', () => {
     'Φωτεινός χάρτης', 'Σκοτεινός χάρτης', 'Ομίχλη πολέμου',
     'ΚΑΤΑΣΤΗΜΑΤΑ ΠΕΡΙΟΧΗΣ', 'Στην περιοχή δεν υπάρχει κάποιο κατάστημα',
     'ΣΚΟΤΕΙΝΟ ΜΟΝΟΠΑΤΙ', 'ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ',
-    'Πρόοδος περιπέτειας', '84.500 / 360.000', 'Έξτρα βήματα ημέρας',
+    'Πρόοδος περιπέτειας', '24.000 / 852.000', 'Έξτρα βήματα ημέρας',
     'Master Sword', 'Golden Bee', 'Flippers',
     'ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ', 'SIDE QUEST', 'ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ',
     'Εμφάνιση ανάγνωσης', 'Live preview', 'Λογαριασμός',

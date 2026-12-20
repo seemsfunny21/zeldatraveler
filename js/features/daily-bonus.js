@@ -18,7 +18,7 @@
   // never decays before it ends (while today is not met yet, the window
   // is the last seven completed days). The bonus only adds exploration
   // credit (side quests / travel routes); real steps, the main story and
-  // the 360,000-step campaign total are never inflated.
+  // the 852,000-step campaign total are never inflated.
   function incentivePercentForStreak(streak){
     const days=Math.max(0,Math.floor(Number(streak)||0));
     if(days>=7)return 30;
@@ -50,7 +50,11 @@
   // history use the current adaptive goal as the approximation.
   function syncHistory(rows,today,goalSteps){
     if(!validDate(today)||!Array.isArray(rows))return false;
-    const goal=Math.max(1,Math.floor(Number(goalSteps)||5000));
+    // Locked math: the story goal is a fixed 5,000. Records written
+    // under the old adaptive goal are normalized to 5,000 below, so
+    // their bonus milestones recompute from the same fixed goal;
+    // already-applied rewards stay applied (idempotent migration).
+    const goal=5000;
     const windowStart=new Date(today+"T12:00:00Z");
     windowStart.setUTCDate(windowStart.getUTCDate()-6);
     const earliest=windowStart.toISOString().slice(0,10);
@@ -59,9 +63,8 @@
       const date=String(row&&(row.date||row.activity_date)||"");
       if(!validDate(date)||date<earliest||date>today)continue;
       const earned=Math.max(0,Math.floor(Number(row.earnedSteps??row.steps)||0));
-      const existed=!!dailyAdventureState[date];
       const record=dayRecord(date);
-      if(!existed&&record.goalSteps!==goal){record.goalSteps=goal;changed=true;}
+      if(record.goalSteps!==goal){record.goalSteps=goal;changed=true;}
       if(earned>record.earnedSteps){record.earnedSteps=earned;changed=true;}
       // Daily bonus milestones (extra steps up to 2,000) also count days
       // the app was not opened; rewards stay idempotent through
@@ -316,7 +319,7 @@
     const todayLimit=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
     if(!validDate(date)||date>todayLimit)return;
     const earned=Math.max(0,Math.floor(Number(earnedSteps)||0));
-    const goal=Math.max(1,Math.floor(Number(goalSteps)||5000));
+    const goal=5000; // fixed story goal, never adaptive (locked math)
     const record=dayRecord(date);
     let changed=false;
     const nextEarned=Math.max(record.earnedSteps,earned);

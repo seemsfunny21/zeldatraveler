@@ -19,44 +19,27 @@ function extract(source, signature) {
   throw new Error('Unclosed: ' + signature);
 }
 
-test('SPEC §3 daily goal starts at 5,000, adapts to pace and stays bounded', () => {
+test('locked math: fixed 5,000 story goal, 12,000 counted day, 852,000 adventure', () => {
   const source = read('js/core/activity-steps.js');
   const ctx = vm.createContext({
-    latestZeldaActivityRows: [],
-    zeldaSideQuestOnlyDates: {},
-    zeldaResetBaselineByDate: {},
-    campaignStartDate: '2026-12-01',
-    zeldaLocalDate: () => '2026-12-09',
-    CAMPAIGN_BASE_STAGE_STEPS: 5000,
-    CAMPAIGN_MIN_STAGE_STEPS: 1000,
-    CAMPAIGN_MAX_STAGE_STEPS: 12000,
+    DAILY_STORY_GOAL_STEPS: 5000,
     localStorage: { setItem() {} }
   });
   vm.runInContext([
-    extract(source, 'function getAdaptiveStepMultiplier()'),
     extract(source, 'function getDailyStepGoal()'),
-    'globalThis.goal = getDailyStepGoal;'
+    extract(source, 'function scaleAdaptiveStepTarget('),
+    extract(source, 'function getSceneStepTarget(scene)'),
+    'globalThis.api = { goal: getDailyStepGoal, scale: scaleAdaptiveStepTarget, sceneTarget: getSceneStepTarget };'
   ].join('\n'), ctx);
-  assert.equal(ctx.goal(), 5000, 'no history yet: goal starts at the SPEC baseline');
-  const rows = average => Array.from({ length: 7 }, (_, i) => ({
-    activity_date: `2026-12-0${8 - i}`, steps: average
-  }));
-  ctx.latestZeldaActivityRows = rows(2000);
-  assert.equal(ctx.goal(), 1800, 'quiet week lowers the goal so progress stays possible');
-  ctx.latestZeldaActivityRows = rows(5000);
-  assert.equal(ctx.goal(), 5000);
-  ctx.latestZeldaActivityRows = rows(15000);
-  assert.equal(ctx.goal(), 11000, 'active week raises the challenge');
-  ctx.latestZeldaActivityRows = rows(100000);
-  assert.equal(ctx.goal(), 12000, 'goal is capped, never punishing');
-  ctx.latestZeldaActivityRows = rows(100);
-  assert.equal(ctx.goal(), 1000, 'goal has a floor');
-  // Today's partial total never changes today's goal.
-  ctx.latestZeldaActivityRows = [...rows(5000), { activity_date: '2026-12-09', steps: 30000 }];
-  assert.equal(ctx.goal(), 5000);
-  assert.match(source, /const CAMPAIGN_TOTAL_STEPS = 360000;/);
-  assert.match(source, /const CAMPAIGN_MIN_DAYS = 30;/);
-  assert.match(source, /const goal=getDailyStepGoal\(\);/, 'today bar shows the adaptive goal, not a fixed 5,000');
+  assert.equal(ctx.api.goal(), 5000, 'story goal is always 5,000, never adaptive');
+  assert.equal(ctx.api.scale(5000), 5000, 'targets are never scaled by pace');
+  assert.equal(ctx.api.scale(2000), 2000, 'side-quest budget stays 2,000');
+  assert.equal(ctx.api.sceneTarget({ step_target: 5000, step_stages: [{ target: 5000 }] }), 5000);
+  assert.match(source, /const DAILY_COUNTED_CAP_STEPS = DAILY_STORY_GOAL_STEPS \+ DAILY_BONUS_STEPS \+ DAILY_EXPLORATION_STEPS;/);
+  assert.match(source, /const STORY_SECTION_COUNT = 71;/);
+  assert.match(source, /const CAMPAIGN_TOTAL_STEPS = STORY_SECTION_COUNT \* DAILY_COUNTED_CAP_STEPS; \/\/ 852,000/);
+  assert.match(source, /const CAMPAIGN_MIN_DAYS = 30;/, '30 walking-day final gate unchanged');
+  assert.match(source, /counted\.toLocaleString\("el-GR"\)\+" \/ 12\.000"/, 'today bar shows counted day 0/12,000');
 });
 
 test('SPEC §6.7 death consumes exactly one game day and preserves progress', () => {

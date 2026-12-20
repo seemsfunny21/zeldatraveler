@@ -2,11 +2,20 @@
  "use strict";
  const MODE_KEY="zeldaTravelerGameModeV1";
  const ACTIVITY_KEY="zeldaTravelerGameModeActivityV1";
+ // Locked step math (Άγγελος, 2026-12-20): one day counts at most 12,000
+ // steps = 5,000 story + 2,000 bonus (500/1,000/1,500/2,000) + 5,000
+ // exploration. Road battles are owed from the exploration steps only and
+ // reach their difficulty cap at the full 5,000 exploration steps:
+ // story 2, adventure 4, excitement 9, hardcore 20. interval/battleSteps
+ // below are exploration steps per battle (ceil(5000/cap)).
+ const STORY_GOAL_STEPS=5000,BONUS_STEPS=2000,EXPLORATION_STEPS=5000;
+ const DAILY_COUNTED_CAP=STORY_GOAL_STEPS+BONUS_STEPS+EXPLORATION_STEPS; // 12,000
+ const AUTO_START_MINUTES=23*60+30; // 23:30 Europe/Athens
  const MODES={
-  story:{label:"Ιστορία",interval:7500,battleSteps:7500,chance:100,dailyCap:2,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
-  adventure:{label:"Περιπέτεια",interval:3750,battleSteps:3750,chance:100,dailyCap:4,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
-  excitement:{label:"Ενθουσιασμός",interval:1667,battleSteps:1667,chance:100,dailyCap:9,enemyDifficultyBonus:1,enemyDamageBonus:0,battleWinPenalty:10,bossWinPenalty:10},
-  hardcore:{label:"Σίγουρη ήττα",interval:1000,battleSteps:1000,chance:100,dailyCap:20,enemyDifficultyBonus:2,enemyDamageBonus:1,battleWinPenalty:25,bossWinPenalty:25}
+  story:{label:"Ιστορία",interval:2500,battleSteps:2500,chance:100,dailyCap:2,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
+  adventure:{label:"Περιπέτεια",interval:1250,battleSteps:1250,chance:100,dailyCap:4,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
+  excitement:{label:"Ενθουσιασμός",interval:556,battleSteps:556,chance:100,dailyCap:9,enemyDifficultyBonus:1,enemyDamageBonus:0,battleWinPenalty:10,bossWinPenalty:10},
+  hardcore:{label:"Σίγουρη ήττα",interval:250,battleSteps:250,chance:100,dailyCap:20,enemyDifficultyBonus:2,enemyDamageBonus:1,battleWinPenalty:25,bossWinPenalty:25}
  };
  function read(key,fallback){try{const value=typeof readStoredObject==="function"?readStoredObject(key):fallback;return value&&typeof value==="object"&&!Array.isArray(value)?value:fallback;}catch(_){return fallback;}}
  function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(_){}}
@@ -54,30 +63,161 @@
   return true;
  }
  function readActivity(){const saved=read(ACTIVITY_KEY,{});return saved&&typeof saved==="object"?saved:{};}
- function battleTarget(mode,totalSteps){const profile=MODES[mode]||MODES.story;return Math.min(profile.dailyCap,Math.floor(Math.max(0,Number(totalSteps)||0)/profile.battleSteps));}
- function flowAllocation(totalSteps,goalSteps){const total=Math.max(0,Math.floor(Number(totalSteps)||0));const goal=Math.max(1,Math.floor(Number(goalSteps)||5000));const story=Math.min(total,goal);const bonus=Math.min(2000,Math.max(0,total-goal));return {total,goal,story,bonus,exploration:Math.max(0,total-goal-2000),goalDone:story>=goal,bonusDone:bonus>=2000};}
+ // Daily allocation of the locked math. The second argument is accepted for
+ // call-site compatibility but ignored: the story goal is always 5,000,
+ // never adaptive. counted=min(total,12000); story+bonus+exploration is
+ // exactly counted, so no step is counted twice and none is lost below
+ // the cap; steps above 12,000 simply do not count into the game day.
+ function flowAllocation(totalSteps){
+  const total=Math.max(0,Math.floor(Number(totalSteps)||0));
+  const counted=Math.min(total,DAILY_COUNTED_CAP);
+  const story=Math.min(counted,STORY_GOAL_STEPS);
+  const bonus=Math.min(BONUS_STEPS,Math.max(0,counted-STORY_GOAL_STEPS));
+  const exploration=Math.min(EXPLORATION_STEPS,Math.max(0,counted-STORY_GOAL_STEPS-BONUS_STEPS));
+  return {total,counted,goal:STORY_GOAL_STEPS,story,bonus,exploration,
+   goalDone:story>=STORY_GOAL_STEPS,bonusDone:bonus>=BONUS_STEPS,explorationDone:exploration>=EXPLORATION_STEPS};
+ }
+ // Owed road battles from exploration steps only. The full 5,000
+ // exploration steps owe exactly the difficulty cap (2/4/9/20); partial
+ // exploration owes floor(exploration*cap/5000), never above the cap.
+ function battleTarget(mode,explorationSteps){
+  const profile=MODES[mode]||MODES.story;
+  const exploration=Math.min(EXPLORATION_STEPS,Math.max(0,Math.floor(Number(explorationSteps)||0)));
+  return Math.min(profile.dailyCap,Math.floor(exploration*profile.dailyCap/EXPLORATION_STEPS));
+ }
+ // Per-day battle ledger, stored inside the existing gameModeActivity save
+ // field (restored whole by game-state), so owed battles survive reload,
+ // offline reopening and cloud restore with their date. spawned counts
+ // battles already presented (including a still-open popup), resolved
+ // counts finished ones; a battle is owed while resolved<target and the
+ // next popup may open while spawned<target and none is pending. That
+ // split makes every step idempotent: re-syncing never re-queues a battle
+ // and resolving never loses the next one.
+ const validDay=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||""));
+ function normalizeDay(entry,date){
+  const e=entry&&typeof entry==="object"?entry:{};
+  const mode=MODES[e.mode]?e.mode:getMode();
+  const cap=MODES[mode].dailyCap;
+  const target=Math.max(0,Math.min(cap,Math.floor(Number(e.target)||0)));
+  const resolved=Math.max(0,Math.min(target,Math.floor(Number(e.resolved??e.encounters)||0)));
+  const spawned=Math.max(resolved,Math.min(target,Math.floor(Number(e.spawned??e.encounters)||0)));
+  return {date,mode,target,resolved,spawned,
+   explorationChosen:e.explorationChosen===true,autoStarted:e.autoStarted===true,
+   processedSteps:Math.max(0,Math.floor(Number(e.processedSteps)||0)),
+   explorationSteps:Math.min(EXPLORATION_STEPS,Math.max(0,Math.floor(Number(e.explorationSteps)||0)))};
+ }
+ function readLedger(){
+  const saved=readActivity();const days={};
+  if(saved.days&&typeof saved.days==="object"&&!Array.isArray(saved.days)){
+   for(const [date,entry] of Object.entries(saved.days))if(validDay(date))days[date]=normalizeDay(entry,date);
+  }else if(validDay(saved.date)){
+   // Legacy single-day shape {date,target,encounters,explorationChosen}:
+   // encounters counted presented battles, so it seeds spawned (and
+   // resolved, which can only make the X/X label one ahead while a popup
+   // is open; the spawn gate uses spawned, so no battle is lost/doubled).
+   days[saved.date]=normalizeDay(saved,saved.date);
+  }
+  return days;
+ }
+ function writeLedger(days,today,flow){
+  const dates=Object.keys(days).sort();
+  // Keep every day that still owes battles; drop settled days older than
+  // the newest 14 entries so the save stays small.
+  const settled=dates.filter(date=>days[date].resolved>=days[date].target);
+  while(settled.length>14)delete days[settled.shift()];
+  const entry=days[today]||normalizeDay({},today);
+  write(ACTIVITY_KEY,{date:today,days,target:entry.target,encounters:entry.spawned,
+   explorationChosen:entry.explorationChosen,processedSteps:entry.processedSteps,flow:flow||null});
+ }
+ function owedBattles(now){
+  const today=clock(now||new Date()).date;const days=readLedger();
+  return Object.values(days)
+   .filter(entry=>entry.date<=today&&entry.explorationChosen&&entry.resolved<entry.target)
+   .sort((a,b)=>a.date.localeCompare(b.date))
+   .map(entry=>({date:entry.date,target:entry.target,resolved:entry.resolved,
+    spawned:entry.spawned,remaining:entry.target-entry.resolved,carry:entry.date<today}));
+ }
+ function recordQueueResolved(date){
+  const days=readLedger();
+  let entry=validDay(date)?days[date]:null;
+  if(!entry){
+   // A restored popup may have lost its queue date in the cloud
+   // sanitizer; credit the oldest day that still owes a presented battle.
+   entry=Object.values(days).filter(item=>item.explorationChosen&&item.resolved<item.spawned)
+    .sort((a,b)=>a.date.localeCompare(b.date))[0]||null;
+  }
+  if(!entry||entry.resolved>=entry.target)return false;
+  entry.resolved+=1;entry.spawned=Math.max(entry.spawned,entry.resolved);
+  writeLedger(days,clock(new Date()).date,null);
+  return true;
+ }
+ function previousDate(date){
+  const parsed=new Date(String(date)+"T12:00:00Z");
+  if(Number.isNaN(parsed.getTime()))return "";
+  parsed.setUTCDate(parsed.getUTCDate()-1);
+  return parsed.toISOString().slice(0,10);
+ }
  function processActivityRows(rows,getEarned,options){
-  const mode=getMode(),profile=MODES[mode];
-  if(!profile.battleSteps||typeof getEarned!=="function")return false;
-  const opts=options||{},now=opts.now||new Date(),today=clock(now).date;
-  const row=(rows||[]).filter(item=>String(item?.activity_date||"")===today).sort((a,b)=>Number(b.steps||0)-Number(a.steps||0))[0];
-  if(!row)return false;
-  const earned=Math.max(0,Math.floor(Number(getEarned(row))||0));
-  const goal=Math.max(1,Math.floor(Number(opts.goalSteps)||Number(typeof dailyAdventureState!=="undefined"?dailyAdventureState?.[today]?.goalSteps:0)||5000));
-  const flow=flowAllocation(earned,goal),target=battleTarget(mode,earned);
-  const activity=readActivity();
-  let day=activity.date===today?activity:{date:today,processedSteps:0,encounters:0,target:0,explorationChosen:false};
-  day.target=target;day.processedSteps=earned;day.flow=flow;
-  if(opts.explorationChosen===true)day.explorationChosen=true;
-  const spawn=opts.spawnEncounter||(()=>window.ZeldaWorldTravel?.spawnQueuedEncounter?.()||false);
+  if(typeof getEarned!=="function")return false;
+  const opts=options||{},now=opts.now||new Date(),current=clock(now),today=current.date;
+  const minutes=current.hour*60+current.minute;
+  const days=readLedger();
+  const yesterday=previousDate(today);
+  let todayFlow=null;
+  // Ingest today and yesterday only. Yesterday is what can become owed
+  // overnight (23:30 auto-start, or first sync the next morning after an
+  // offline day); older ledger days keep whatever they already owe and
+  // are never re-created from history, so no backlog can appear.
+  const byDate={};
+  for(const row of rows||[]){
+   const date=String(row?.activity_date||"");
+   if(date!==today&&date!==yesterday)continue;
+   const earned=Math.max(0,Math.floor(Number(getEarned(row))||0));
+   if(byDate[date]===undefined||earned>byDate[date])byDate[date]=earned;
+  }
+  for(const date of [yesterday,today]){
+   if(byDate[date]===undefined&&date!==today&&!days[date])continue;
+   const earned=byDate[date]!==undefined?byDate[date]:(days[date]?.processedSteps||0);
+   const flow=flowAllocation(earned);
+   if(date===today)todayFlow=flow;
+   const entry=days[date]||normalizeDay({mode:getMode()},date);
+   entry.processedSteps=Math.max(entry.processedSteps,earned);
+   entry.explorationSteps=Math.max(entry.explorationSteps,flow.exploration);
+   // Target is monotonic: a later, fuller sync can only add owed
+   // battles, a smaller re-sync can never take one away.
+   entry.target=Math.max(entry.target,battleTarget(entry.mode,entry.explorationSteps));
+   if(date===today&&opts.explorationChosen===true)entry.explorationChosen=true;
+   // 23:30 Europe/Athens: if no exploration/shop/side quest was chosen,
+   // exploration auto-starts with the day's steps and its battles queue.
+   // The same rule applied retroactively to yesterday covers opening
+   // the game the next day (offline or not): yesterday's battles are
+   // owed as carry-over, dated yesterday, before any of today's.
+   const autoDue=entry.explorationSteps>0&&(date<today||minutes>=AUTO_START_MINUTES);
+   if(autoDue&&!entry.explorationChosen){entry.explorationChosen=true;entry.autoStarted=true;}
+   days[date]=entry;
+  }
+  const todayEntry=days[today];
+  if(todayEntry&&Number.isFinite(Number(opts.resolvedEncounters))){
+   const resolved=Math.max(0,Math.floor(Number(opts.resolvedEncounters)));
+   todayEntry.resolved=Math.max(todayEntry.resolved,Math.min(todayEntry.target,resolved));
+   todayEntry.spawned=Math.max(todayEntry.spawned,todayEntry.resolved);
+  }
+  const spawn=opts.spawnEncounter||(meta=>window.ZeldaWorldTravel?.spawnQueuedEncounter?.(meta)||false);
   const pending=opts.hasPendingEncounter||(()=>!!window.ZeldaWorldTravel?.getState?.().pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden);
-  const resolved=Number.isFinite(Number(opts.resolvedEncounters))?Math.max(0,Math.floor(Number(opts.resolvedEncounters))):Math.max(0,Math.floor(Number(day.encounters)||0));
-  day.encounters=resolved;
   let spawned=false;
-  // One popup at a time, but no owed battle is skipped: bulk sync queues
-  // every due battle and resolving one lets the caller spawn the next.
-  if(flow.exploration>0&&day.explorationChosen&&!pending()&&resolved<target&&spawn()){day.encounters=resolved+1;spawned=true;}
-  write(ACTIVITY_KEY,day);
+  // One popup at a time, oldest owed day first: carry-over battles from
+  // yesterday open before today's, none skipped, none doubled.
+  if(!pending()){
+   const next=Object.values(days)
+    .filter(entry=>entry.date<=today&&entry.explorationChosen&&entry.spawned<entry.target&&(!opts.onlyCarry||entry.date<today))
+    .sort((a,b)=>a.date.localeCompare(b.date))[0];
+   if(next){
+    const meta={date:next.date,index:next.spawned+1,total:next.target,carry:next.date<today,
+     label:next.date<today?"Χθεσινές μάχες "+(next.spawned+1)+"/"+next.target:""};
+    if(spawn(meta)){next.spawned+=1;spawned=true;}
+   }
+  }
+  writeLedger(days,today,todayFlow);
   return spawned;
  }
  function recordDeath(now){const current=clock(now);const saved=state();write(MODE_KEY,{mode:saved.mode,lastChangedDate:saved.lastChangedDate,lastDeathDate:current.date});render();return current.date;}
@@ -106,9 +246,18 @@
   const mode=button.dataset.gameMode;
   if(!setMode(mode))render();
  }));
- window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,battleTarget,flowAllocation,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage};
+ window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,battleTarget,flowAllocation,owedBattles,recordQueueResolved,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage,STORY_GOAL_STEPS,BONUS_STEPS,EXPLORATION_STEPS,DAILY_COUNTED_CAP,AUTO_START_MINUTES};
  if(typeof window.addEventListener==="function"){window.addEventListener("focus",render);window.addEventListener("pageshow",render);}
- if(typeof window.setInterval==="function")window.setInterval(()=>{if(document.visibilityState!=="hidden")render();},60000);
+ if(typeof window.setInterval==="function")window.setInterval(()=>{
+  if(document.visibilityState==="hidden")return;
+  render();
+  // 23:30 auto-start and next-morning carry-over must fire even when no
+  // new step sync arrives; processEncounterQueue is idempotent (sticky
+  // choice, spawned gate, one pending popup), so retrying is harmless.
+  const current=clock(new Date());
+  if(current.hour*60+current.minute>=AUTO_START_MINUTES||owedBattles().some(item=>item.carry))
+   window.ZeldaWorldTravel?.processEncounterQueue?.();
+ },60000);
  render();
 })();(function(){
 "use strict";
@@ -191,11 +340,7 @@ function todaySteps(){
  if(match)return Number(match[1]);
  return Math.max(0,Math.floor(Number(window.latestZeldaTodaySteps)||0));
 }
-function dailyGoal(){
- const label=document.getElementById("todayStepsTotal")?.textContent||"";
- const match=label.replace(/\./g,"").match(/\/\s*(\d+)/);
- return match?Number(match[1]):5000;
-}
+function dailyGoal(){return 5000;}
 function grantRupees(amount){
  try{
   if(typeof battleState!=="undefined"&&battleState){battleState.rupees=Math.max(0,Math.floor(Number(battleState.rupees)||0))+amount;
@@ -229,25 +374,10 @@ function complete(id){
  write(state);render();return true;
 }
 function render(){
- const host=document.getElementById("interactiveDayPanel");if(!host||document.visibilityState==="hidden")return;
- const state=ensureToday(read());const steps=todaySteps();const goal=dailyGoal();
- const flow=window.ZeldaGameModes?.flowAllocation?.(steps,goal)||{story:Math.min(steps,goal),bonus:Math.min(2000,Math.max(0,steps-goal)),exploration:Math.max(0,steps-goal-2000)};
- const mode=window.ZeldaGameModes?.getMode?.()||"story";
- const target=window.ZeldaGameModes?.battleTarget?.(mode,steps)||0;
- const travel=window.ZeldaWorldTravel?.getState?.()||{};const queue=travel.encounterQueue||{};
- const resolved=queue.date===todayKey()?Math.max(0,Number(queue.resolved)||0):0;
- const part=dayPart(new Date().getHours());const offer=shopOffer(todayKey());
- host.innerHTML=
-  '<h3>ΡΟΗ ΗΜΕΡΑΣ · '+part.label+' · '+weatherFor(todayKey())+'</h3>'+
-  '<p>1. Ενότητα: '+flow.story.toLocaleString("el-GR")+' / '+goal.toLocaleString("el-GR")+' βήματα</p>'+
-  '<p>2. Bonus: '+flow.bonus.toLocaleString("el-GR")+' / 2.000 έξτρα βήματα</p>'+
-  '<p>3. Εξερεύνηση / μαγαζί: '+flow.exploration.toLocaleString("el-GR")+' βήματα διαθέσιμα</p>'+
-  '<p>Μάχες δρόμου: '+resolved+' / '+target+' ολοκληρωμένες'+(flow.exploration>0&&target>resolved?' · διάλεξε περιοχή ή μαγαζί στον χάρτη για να εμφανιστούν μία-μία':'')+'</p>'+
-  '<p>Προσφορά ημέρας: '+offer.ware+' -'+offer.discount+'%'+(part.shopsOpen?"":" · Τα καταστήματα είναι κλειστά τη νύχτα")+'</p>'+
-  '<div class="interactive-route"><button type="button" data-flow-map>Χάρτης · εξερεύνηση / μαγαζί</button></div>'+
-  (achievements(state.stats).length?'<p>Επιτεύγματα: '+achievements(state.stats).join(" · ")+'</p>':"")+
-  (state.diary.length?'<h4>Ημερολόγιο ημέρας</h4><ul>'+state.diary.map(line=>"<li>"+line+"</li>").join("")+"</ul>":"");
- host.querySelector("[data-flow-map]")?.addEventListener("click",()=>document.querySelector('[data-tab="map"]')?.click());
+ // User decision 2026-12-20: the «Ροή ημέρας» panel is removed entirely
+ // (not moved). Remove any panel an older cached build left in the DOM;
+ // the fairy companion on the map is separate and stays.
+ document.getElementById("interactiveDayPanel")?.remove();
  renderFairy();
 }
 function renderFairy(){
@@ -267,12 +397,6 @@ function positionOnRoute(){
  return interpolate(from,to,Number(route.progress)/Number(route.required));
 }
 function init(){
- const missions=document.getElementById("tab-missions");
- if(missions&&!document.getElementById("interactiveDayPanel")){
-  const panel=document.createElement("section");
-  panel.id="interactiveDayPanel";panel.className="interactive-day-panel style-01";
-  missions.appendChild(panel);
- }
  render();if(typeof setInterval==="function")setInterval(()=>{if(document.visibilityState!=="hidden")render();},60000);
 }
 window.ZeldaInteractiveDay={splitDay,enemyRange,enemyCount,routeChoice,dayPart,weatherFor,shopOffer,

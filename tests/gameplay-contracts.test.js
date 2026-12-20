@@ -112,21 +112,14 @@ test('conflict recovery cannot be exposed across different player accounts', () 
   assert.match(game, /backup\.playerId !== activePlayerId/);
 });
 
-test('adaptive step target is frozen for the active story section and saved across devices', () => {
+test('locked math: story target is fixed 5,000 and never adaptive', () => {
   const activity = read('js/core/activity-steps.js');
-  const story = read('js/core/story-engine.js');
-  const game = read('js/core/game-state.js');
-  const chapters = read('js/inventory/quests-inventory.js');
-  assert.match(activity, /function getCurrentStorySceneStepMultiplier\(\)/);
-  assert.match(activity, /scaleAdaptiveStepTarget\(stage\.target, multiplier\)/);
-  assert.match(game, /storySceneStepMultiplier:/);
-  assert.match(game, /state\.storySceneStepMultiplier/);
-  assert.match(story, /storySceneStepMultiplier = getAdaptiveStepMultiplier\(\)/);
-  assert.match(story, /zeldaTravelerStorySceneStepMultiplier/);
-  assert.match(chapters, /storySceneStepMultiplier = getAdaptiveStepMultiplier\(\)/);
+  assert.match(activity, /function getDailyStepGoal\(\) \{\s+return DAILY_STORY_GOAL_STEPS;/);
+  assert.doesNotMatch(activity, /scaleAdaptiveStepTarget\(stage\.target, multiplier\)/);
+  assert.match(activity, /function adventureProgressSteps\(todayEarnedSteps, advancedToday\)/);
 });
 
-test('adaptive target uses seven completed days and stays fixed until the next section', () => {
+test('locked math: scaleAdaptiveStepTarget is identity for every pace', () => {
   const vm = require('node:vm');
   const source = read('js/core/activity-steps.js');
   const extract = signature => {
@@ -140,43 +133,12 @@ test('adaptive target uses seven completed days and stays fixed until the next s
     }
     throw new Error(`Unclosed function: ${signature}`);
   };
-  const ctx = vm.createContext({
-    latestZeldaActivityRows: [],
-    zeldaSideQuestOnlyDates: {},
-    zeldaResetBaselineByDate: {},
-    campaignStartDate: '2026-12-01',
-    zeldaLocalDate: () => '2026-12-09',
-    CAMPAIGN_BASE_STAGE_STEPS: 5000,
-    CAMPAIGN_MIN_STAGE_STEPS: 1000,
-    CAMPAIGN_MAX_STAGE_STEPS: 12000,
-    localStorage: { values: {}, setItem(k,v) { this.values[k] = v; } }
-  });
-  vm.runInContext(`
-    let storySceneStepMultiplier = null;
-    ${extract('function getAdaptiveStepMultiplier()')}
-    ${extract('function getCurrentStorySceneStepMultiplier()')}
-    ${extract('function scaleAdaptiveStepTarget(')}
-    globalThis.api = {
-      current: () => getCurrentStorySceneStepMultiplier(),
-      target: value => scaleAdaptiveStepTarget(value),
-      nextSection: () => { storySceneStepMultiplier = getAdaptiveStepMultiplier(); },
-      historyTarget: () => getAdaptiveStepMultiplier()
-    };
-  `, ctx);
-  const rows = average => Array.from({ length: 8 }, (_, i) => ({
-    activity_date: `2026-12-${String(8-i).padStart(2,'0')}`,
-    steps: average
-  }));
-  ctx.latestZeldaActivityRows = rows(2000);
-  assert.equal(ctx.api.historyTarget(), 0.36);
-  assert.equal(ctx.api.current(), 0.36);
-  assert.equal(ctx.api.target(5000), 1800);
-  ctx.latestZeldaActivityRows = rows(5000);
-  assert.equal(ctx.api.historyTarget(), 1);
-  assert.equal(ctx.api.current(), 0.36, 'active section must retain its original multiplier');
-  ctx.api.nextSection();
-  assert.equal(ctx.api.current(), 1, 'next section adopts the updated activity average');
-  assert.equal(ctx.api.target(5000), 5000);
+  const ctx = vm.createContext({});
+  vm.runInContext(extract('function scaleAdaptiveStepTarget(') +
+    ';globalThis.target = scaleAdaptiveStepTarget;', ctx);
+  assert.equal(ctx.target(5000), 5000);
+  assert.equal(ctx.target(2000), 2000);
+  assert.equal(ctx.target(0), 0);
 });
 
 
@@ -363,9 +325,9 @@ test('a pending Side Quest resolves only after its exact selected mission comple
   assert.equal(ctx.api.match(bound,'checklist','heart_06'),false);
 });
 
-test('the campaign cap and 30-day final unlock remain unchanged', () => {
+test('the campaign cap is 852,000 counted steps and the 30-day final unlock remains unchanged', () => {
   const steps=read('js/core/activity-steps.js'),game=read('js/core/game-state.js'),quest=read('js/inventory/quests-inventory.js');
-  assert.match(steps,/const CAMPAIGN_TOTAL_STEPS = 360000;/);
+  assert.match(steps,/const CAMPAIGN_TOTAL_STEPS = STORY_SECTION_COUNT \* DAILY_COUNTED_CAP_STEPS; \/\/ 852,000/);
   assert.match(steps,/Math\.min\(CAMPAIGN_TOTAL_STEPS/);
   assert.match(game,/chapter >= 14 && getCampaignDayNumber\(\) < 30/);
   assert.match(quest,/chapter>=14/);

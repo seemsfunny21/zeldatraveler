@@ -68,7 +68,7 @@
         '<div class="nl-card"><div class="nl-eyebrow">ΧΑΡΤΗΣ</div><h2 class="nl-h" data-nl-map-title>Φωτεινός χάρτης</h2>' +
         '<p class="nl-note">Ομίχλη πολέμου: φαίνεται μόνο όπου έχει πάει ο Link. Ο Σκοτεινός Κόσμος ξεκλειδώνει στην ώρα του.</p>' +
         '<button type="button" class="nl-btn ghost" data-nl="map-toggle">ΕΝΑΛΛΑΓΗ ΦΩΤΕΙΝΟΥ / ΣΚΟΤΕΙΝΟΥ ΧΑΡΤΗ</button></div>' +
-        '<div class="nl-card"><div class="nl-row"><strong>Πρόοδος περιπέτειας</strong><span>84.500 / 360.000</span></div>' +
+        '<div class="nl-card"><div class="nl-row"><strong>Πρόοδος περιπέτειας</strong><span>24.000 / 852.000</span></div>' +
         '<div class="nl-track"><div class="nl-fill" style="width:23%"></div></div><p class="nl-note">Ημέρες περιπέτειας: 9 / 30 · Κεφάλαιο 03</p>' +
         '<div class="nl-row"><strong>Έξτρα βήματα ημέρας</strong><span>1.250 / 2.000</span></div>' +
         '<div class="nl-rewards">' +
