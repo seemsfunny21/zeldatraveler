@@ -656,7 +656,10 @@
     // day (see adventureProgressSteps), never raw activity history.
     // Until STORY_SCENES loads, show a dash
     // instead of a wrong total.
-    const total = adventureProgressSteps(todayEarned, zeldaStoryAdvancedByDate[today] === true);
+    const sectionTotal = adventureProgressSteps(todayEarned, zeldaStoryAdvancedByDate[today] === true);
+    // Add today's counted activity on top of the reached-section baseline.
+    // Daily contribution is capped at the same 12,000-step campaign limit.
+    const total = sectionTotal === null ? null : Math.min(CAMPAIGN_TOTAL_STEPS, sectionTotal + Math.min(DAILY_COUNTED_CAP_STEPS, todayEarned));
     const label = document.getElementById("campaignStepsTotal");
     const fill = document.getElementById("campaignProgressFill");
     const day = document.getElementById("campaignDayLabel");
