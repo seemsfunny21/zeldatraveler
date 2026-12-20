@@ -16,9 +16,6 @@
  let mapZoomTransform={zoom:MAP_ZOOM,offsetX:-40,offsetY:-40,focus:[50,50]};
  let mapZoomFocusName="";
  let mapZoomFocusKey="";
- let mapPanKey="";
- let mapDrag=null;
- let suppressMapAnchorClickUntil=0;
  function containedMapPoint(x,y,world=activeWorld()){
   const root=viewport();
   const [imageWidth,imageHeight]=MAP_IMAGE_DIMENSIONS[world]||MAP_IMAGE_DIMENSIONS.light;
@@ -39,7 +36,7 @@
   if(!Array.isArray(rawPoint))return mapZoomTransform;
   const focusKey=world+":"+rawPoint[0]+","+rawPoint[1];
   if(!force&&focusKey===mapZoomFocusKey){applyMapZoomCss();return mapZoomTransform;}
-  mapZoomFocusKey=focusKey;mapPanKey="";
+  mapZoomFocusKey=focusKey;
   const contained=containedMapPoint(rawPoint[0],rawPoint[1],world);
   if(!contained)return mapZoomTransform;
   mapZoomTransform=window.ZeldaMapGeometry?.getMapZoomTransform?.(contained,MAP_ZOOM)||mapZoomTransform;
@@ -153,69 +150,21 @@
    root.appendChild(button);
    button.addEventListener("click",event=>{
     event.stopPropagation();
-    mapPanKey="";
     const name=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
     if(name)setMapZoomFocusByName(name,activeWorld(),true);
     renderAnchors();
     window.ZeldaPartyUI?.loadTravelersOnMap?.();
    });
   }else if(button.parentElement!==root)root.appendChild(button);
-  root.dataset.mapPan=currentName&&mapPanKey===world+":"+currentName?"1":"0";
- }
- function clampMapPan(){
-  const min=100-100*MAP_ZOOM;
-  mapZoomTransform.offsetX=Math.min(0,Math.max(min,mapZoomTransform.offsetX));
-  mapZoomTransform.offsetY=Math.min(0,Math.max(min,mapZoomTransform.offsetY));
+  root.dataset.mapPan="0";
  }
  function bindMapPan(){
   const root=viewport();
-  if(!root||root.dataset.mapPanBound==="1")return;
-  root.dataset.mapPanBound="1";
+  if(!root)return;
+  // The map is a display surface, not a nested scrolling/dragging area.
+  // Let the browser route vertical touch gestures to the page scroller.
+  root.style.touchAction="pan-y";
   root.querySelectorAll("img").forEach(img=>{img.draggable=false;});
-  root.addEventListener("pointerdown",event=>{
-   if(event.target.closest("#mapResetFocusBtn"))return;
-   if(event.pointerType==="mouse"&&event.button!==0)return;
-   if(!event.target.closest("button"))event.preventDefault();
-   mapDrag={id:event.pointerId,startX:event.clientX,startY:event.clientY,offsetX:mapZoomTransform.offsetX,offsetY:mapZoomTransform.offsetY,moved:false};
-  });
-  root.addEventListener("pointermove",event=>{
-   if(!mapDrag||event.pointerId!==mapDrag.id)return;
-   const dx=event.clientX-mapDrag.startX,dy=event.clientY-mapDrag.startY;
-   if(!mapDrag.moved&&Math.hypot(dx,dy)<6)return;
-   if(!mapDrag.moved)root.setPointerCapture?.(event.pointerId);
-   mapDrag.moved=true;
-   const width=Math.max(1,root.clientWidth),height=Math.max(1,root.clientHeight);
-   mapZoomTransform.offsetX=mapDrag.offsetX+dx/width*100;
-   mapZoomTransform.offsetY=mapDrag.offsetY+dy/height*100;
-   clampMapPan();applyMapZoomCss();
-   const currentName=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
-   mapPanKey=activeWorld()+":"+currentName;
-   // Do not rebuild anchors/fog mid-drag: replacing the pointer target can
-   // cancel pointer capture. CSS translates every layer by the pan delta;
-   // release re-registers exact coordinates.
-   root.style.setProperty("--zt-map-pan-dx",(mapZoomTransform.offsetX-mapDrag.offsetX)+"%");
-   root.style.setProperty("--zt-map-pan-dy",(mapZoomTransform.offsetY-mapDrag.offsetY)+"%");
-   root.classList.add("is-map-panning");
-  });
-  const finish=event=>{
-   if(!mapDrag||event.pointerId!==mapDrag.id)return;
-   const moved=mapDrag.moved;mapDrag=null;
-   if(moved){
-    suppressMapAnchorClickUntil=Date.now()+350;
-    root.classList.remove("is-map-panning");
-    root.style.setProperty("--zt-map-pan-dx","0%");
-    root.style.setProperty("--zt-map-pan-dy","0%");
-    renderAnchors();
-    window.ZeldaPartyUI?.loadTravelersOnMap?.();
-   }
-  };
-  root.addEventListener("pointerup",finish);
-  root.addEventListener("pointercancel",finish);
-  root.addEventListener("click",event=>{
-   if(Date.now()<suppressMapAnchorClickUntil&&event.target.closest("[data-map-anchor]")){
-    event.preventDefault();event.stopPropagation();
-   }
-  },true);
  }
  function renderAnchors(){
   const root=viewport();
@@ -238,9 +187,9 @@
   const currentName=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
   if(currentName)markVisited(currentName);
   const visited=new Set(visitedLocations());const pins=new Set(mapPins());
-  // Camera follows the current region before any layer is positioned,
-  // unless the player has panned this same view to inspect another area.
-  if(currentName&&mapPanKey!==world+":"+currentName)setMapZoomFocusByName(currentName,world);else applyMapZoomCss();
+  // Camera always follows Link; manual map dragging is disabled so vertical
+  // swipes over the central map scroll the page instead.
+  if(currentName)setMapZoomFocusByName(currentName,world);else applyMapZoomCss();
   ensureMapPanControls(root,currentName,world);
   const fogNodes=nodes.filter(node=>visited.has(destinationName(node))||destinationName(node)===currentName);
   renderFog(fogNodes.map(node=>{
