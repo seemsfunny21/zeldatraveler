@@ -5,8 +5,8 @@ const path = require('node:path');
 const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
 test('dialog close safety module is loaded with fresh cache', () => {
-  assert.match(read('index.html'), /style-preview\.js\?v=20261220-sitemap-steps-zelda/);
-  assert.match(read('sw.js'), /20261220-sitemap-steps-zelda/);
+  assert.match(read('index.html'), /style-preview\.js\?v=20261220-scroll-reading-apk/);
+  assert.match(read('sw.js'), /20261220-scroll-reading-apk/);
 });
 
 test('outside tap and logo tap close windows safely', () => {

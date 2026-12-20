@@ -89,11 +89,55 @@
     if (event.target.closest?.('[data-settings-open="steps"]')) refresh();
     if (event.target.id === "ztStepsOpenHealthBtn") {
       const note = document.getElementById("ztStepsNote");
-      if (window.ZeldaNative?.postMessage) {
-        window.ZeldaNative.postMessage("openHealthConnectSettings");
-        if (note) note.textContent = "Άνοιγμα ρυθμίσεων Health Connect…";
-      } else if (note) {
-        note.textContent = "Άνοιξε την εφαρμογή Ζelda στο κινητό για να δώσεις πρόσβαση στο Health Connect.";
+      const button = event.target;
+      button.disabled = true;
+      if (note) note.textContent = "Ζητείται άδεια ανάγνωσης βημάτων από το Health Connect…";
+      let answered = false;
+      const finish = (message) => {
+        if (answered) return;
+        answered = true;
+        button.disabled = false;
+        if (note) note.textContent = message;
+        refresh();
+      };
+      const bridge = window.ZeldaNative;
+      if (bridge?.postMessage) {
+        const previousOnMessage = bridge.onmessage;
+        bridge.onmessage = (messageEvent) => {
+          const data = String(messageEvent?.data || "");
+          if (data === "healthPermissionGranted") {
+            bridge.onmessage = previousOnMessage;
+            finish("✓ Η άδεια βημάτων δόθηκε. Ο συγχρονισμός ξεκινά.");
+            return;
+          }
+          if (data === "healthPermissionDenied") {
+            bridge.onmessage = previousOnMessage;
+            finish("Δεν δόθηκε άδεια βημάτων. Πάτα ξανά το κουμπί για να την επιτρέψεις.");
+            return;
+          }
+          if (data === "healthSettingsOpened") {
+            bridge.onmessage = previousOnMessage;
+            finish("Άνοιξε η εφαρμογή για την άδεια βημάτων. Επίτρεψε την ανάγνωση βημάτων και τον παρασκηνιακό συγχρονισμό.");
+            return;
+          }
+          previousOnMessage?.(messageEvent);
+        };
+        bridge.postMessage("openHealthConnectSettings");
+        // Activity v2.2 does not know this bridge message and never replies,
+        // which left the note stuck on "Άνοιγμα…". Fall back to the deep
+        // link that version already handles: it requests the steps
+        // permission before syncing Zelda.
+        window.setTimeout(() => {
+          if (answered) return;
+          bridge.onmessage = previousOnMessage;
+          finish("Άνοιγμα Activity για άδεια βημάτων… Αν δεν ανοίξει, κατέβασε το zelda.apk από τον Λογαριασμό.");
+          window.location.href = "seemsfunnyactivity://steps?module=zelda";
+        }, 900);
+      } else if (/Android/i.test(navigator.userAgent || "")) {
+        finish("Άνοιγμα Activity για άδεια βημάτων… Αν δεν ανοίξει, κατέβασε το zelda.apk από τον Λογαριασμό.");
+        window.location.href = "seemsfunnyactivity://steps?module=zelda";
+      } else {
+        finish("Η άδεια βημάτων δίνεται μέσα στην εφαρμογή Ζelda στο κινητό. Κατέβασε το zelda.apk από τον Λογαριασμό.");
       }
     }
   });

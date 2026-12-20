@@ -863,3 +863,83 @@ html body dialog.interactive-day-panel.style-01 button:disabled{color:#e6cfa3!im
 .zt-guide-body code{color:#ffe5a0;background:rgba(0,0,0,.35);padding:1px 4px;border-radius:4px}
 .zt-guide-table-row{border-left:3px solid #c9a24d;padding-left:9px;background:rgba(255,235,190,.05)}
 @media(max-width:430px){.zt-guide-panel{padding:18px 12px 14px}.zt-guide-head h3{font-size:19px}.zt-guide-body{font-size:15px}}
+
+/* Common writing system (2026-12-20): the Settings reading choices drive
+   every main category, settings tile, dialog and sub-menu, not only the
+   Chronicle. One scale, one font stack, one line rhythm everywhere. */
+html body{--zt-ui-size:16px;--zt-ui-small:14px;--zt-ui-title:18px;--zt-ui-heading:21px}
+html body.reader-size-small{--zt-ui-size:16px;--zt-ui-small:14px;--zt-ui-title:18px;--zt-ui-heading:21px}
+html body.reader-size-normal{--zt-ui-size:17px;--zt-ui-small:15px;--zt-ui-title:19px;--zt-ui-heading:22px}
+html body.reader-size-large{--zt-ui-size:19px;--zt-ui-small:16px;--zt-ui-title:21px;--zt-ui-heading:24px}
+html body.reader-size-xlarge{--zt-ui-size:21px;--zt-ui-small:18px;--zt-ui-title:23px;--zt-ui-heading:26px}
+html body.reader-spacing-normal{--zt-ui-line:1.45}
+html body.reader-spacing-relaxed{--zt-ui-line:1.65}
+html body.reader-spacing-wide{--zt-ui-line:1.9}
+html body.reader-spacing-airy{--zt-ui-line:2.1}
+html body,
+html body main.parchment-panel,
+html body main.parchment-panel .tab-view,
+html body dialog,
+html body .zt-settings-dialog{
+  font-family:var(--zt-reader-font,'EB Garamond',Georgia,serif)!important;
+  font-size:var(--zt-ui-size)!important;
+  line-height:var(--zt-ui-line,1.5)!important;
+}
+html body main.parchment-panel .tab-view :is(p,li,label,span,div,td,th),
+html body dialog :is(p,li,label,span,div,td,th),
+html body .zt-settings-dialog :is(p,li,label,span,div){
+  font-family:inherit!important;
+  line-height:var(--zt-ui-line,1.5)!important;
+}
+html body main.parchment-panel .tab-view :is(p,li,label),
+html body dialog :is(p,li,label),
+html body .zt-settings-dialog :is(p,li,label){
+  font-size:var(--zt-ui-size)!important;
+}
+html body main.parchment-panel .tab-view small,
+html body dialog small,
+html body .zt-settings-dialog small{
+  font-size:var(--zt-ui-small)!important;
+  line-height:1.4!important;
+}
+html body main.parchment-panel .tab-view :is(h1,h2),
+html body dialog :is(h1,h2){font-size:calc(var(--zt-ui-heading) + 3px)!important;line-height:1.25!important}
+html body main.parchment-panel .tab-view h3,
+html body dialog h3{font-size:var(--zt-ui-heading)!important;line-height:1.3!important}
+html body main.parchment-panel .tab-view :is(h4,h5,h6),
+html body dialog :is(h4,h5,h6){font-size:var(--zt-ui-title)!important;line-height:1.35!important}
+html body main.parchment-panel .tab-view :is(button,a,input,select,textarea),
+html body dialog :is(button,a,input,select,textarea),
+html body .zt-settings-dialog :is(button,a,input,select,textarea){
+  font-family:inherit!important;
+  font-size:var(--zt-ui-size)!important;
+  line-height:1.35!important;
+}
+html body.reader-bold main.parchment-panel .tab-view :is(p,li,label,button,a),
+html body.reader-bold dialog :is(p,li,label,button,a){font-weight:700!important}
+html body:not(.reader-bold) main.parchment-panel .tab-view :is(p,li,label),
+html body:not(.reader-bold) dialog :is(p,li,label){font-weight:400!important}
+html body.reader-italic main.parchment-panel .tab-view :is(p,li,label),
+html body.reader-italic dialog :is(p,li,label){font-style:italic!important}
+html body.reader-underline main.parchment-panel .tab-view :is(p,li),
+html body.reader-underline dialog :is(p,li){text-decoration:underline!important;text-underline-offset:3px}
+/* Settings tiles and every settings sub-menu share the same readable scale. */
+html body #tab-settings .zt-settings-grid>button.zt-settings-tile{min-height:88px!important;padding:14px 15px!important}
+html body #tab-settings .zt-settings-grid .zt-settings-tile-copy strong{font-size:var(--zt-ui-title)!important;line-height:1.3!important}
+html body #tab-settings .zt-settings-grid .zt-settings-tile-copy small{font-size:var(--zt-ui-small)!important;line-height:1.4!important}
+html body .zt-settings-dialog .reader-settings-heading h3{font-size:var(--zt-ui-heading)!important}
+html body .zt-settings-dialog .reader-settings-heading p{font-size:var(--zt-ui-size)!important}
+html body .zt-settings-dialog .reader-choice-label{font-size:var(--zt-ui-title)!important}
+html body .zt-settings-dialog .reader-choice-buttons button{min-height:52px!important;font-size:var(--zt-ui-size)!important}
+html body .zt-guide-body,html body .zt-guide-head p{font-size:var(--zt-ui-size)!important;line-height:var(--zt-ui-line,1.55)!important}
+html body .zt-guide-category summary{font-size:var(--zt-ui-title)!important;min-height:52px!important}
+html body .admin-panel p,html body .admin-panel-status{font-size:var(--zt-ui-size)!important}
+html body #ztSettingsStepFormulaDialog :is(.step-formula-intro,.step-formula-explain p,.step-formula-note){font-size:var(--zt-ui-size)!important;line-height:var(--zt-ui-line,1.55)!important}
+html body #ztSettingsStepFormulaDialog .step-formula-grid small{font-size:var(--zt-ui-small)!important}
+/* Bottom navigation stays compact enough for five labels on a phone. */
+html body .nav-btn{font-size:min(var(--zt-ui-small),15px)!important;line-height:1.25!important}
+html body #tab-items .inventory-item-card .inventory-item-name{font-size:var(--zt-ui-size)!important}
+html body #tab-items .inventory-item-card .inventory-item-state{font-size:var(--zt-ui-small)!important}
+@media(max-width:420px){
+  html body #tab-settings .zt-settings-grid>button.zt-settings-tile{min-height:84px!important;padding:12px!important}
+}
