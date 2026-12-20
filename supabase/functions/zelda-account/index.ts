@@ -394,6 +394,7 @@ Deno.serve(async (req: Request) => {
             maxHearts: Math.max(3, Math.min(20, Math.floor(Number(battle.maxHearts) || 3))),
             fairies: Math.max(0, Math.min(99, Math.floor(Number(battle.fairies) || 0))),
             bottles: Math.max(0, Math.min(4, Math.floor(Number(battle.bottles) || 0))),
+            rupees: Math.max(0, Math.min(9999999, Math.floor(Number(battle.rupees) || 0))),
             potions: {
               red: Math.max(0, Math.min(99, Math.floor(Number(battle.potions?.red) || 0))),
               green: Math.max(0, Math.min(99, Math.floor(Number(battle.potions?.green) || 0))),
