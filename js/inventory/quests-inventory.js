@@ -993,7 +993,19 @@
       });
       if(target==="missions"&&!wasMissions)delete document.getElementById("bossPanel")?.dataset.dismissedFor;
       if(typeof renderBossPanel==="function")renderBossPanel();
-      // Tab navigation only switches views; it must not move the page or inner scroll panel.
+      // Every main category starts at its own top. The five tabs share one
+      // page scroller, so without this reset the previous tab's scroll
+      // position leaked into the next category.
+      const resetCategoryScroll=()=>{
+        window.scrollTo(0,0);
+        document.documentElement.scrollTop=0;
+        document.body.scrollTop=0;
+        document.querySelector("main.parchment-panel")?.scrollTo?.(0,0);
+        const view=document.getElementById("tab-"+target);
+        if(view){view.scrollTop=0;view.querySelectorAll("*").forEach(el=>{if(el.scrollTop)el.scrollTop=0;});}
+      };
+      resetCategoryScroll();
+      requestAnimationFrame(resetCategoryScroll);
     });
   });
 
