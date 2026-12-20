@@ -12,7 +12,7 @@
  // Larger live zoom around Link (2026-12-20): the existing real ALttP maps
  // stay unchanged; only the camera moves closer so terrain and fog read
  // clearly on a phone. Every layer uses this same transform.
- const MAP_ZOOM=1.8;
+ const MAP_ZOOM=1.98;
  let mapZoomTransform={zoom:MAP_ZOOM,offsetX:-40,offsetY:-40,focus:[50,50]};
  let mapZoomFocusName="";
  let mapZoomFocusKey="";
