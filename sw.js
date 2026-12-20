@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261220-flow-battles-map';
+const CACHE_VERSION = '20261220-formula-map-zelda';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -11,9 +11,9 @@ const SHELL = [
   './index.html',
   './desktop.html',
   './desktop/index.html',
-  './desktop/style.css?v=20261220-flow-battles-map',
-  './css/components/interactive-day.css?v=20261220-flow-battles-map',
-  './desktop/app.js?v=20261220-flow-battles-map',
+  './desktop/style.css?v=20261220-formula-map-zelda',
+  './css/components/interactive-day.css?v=20261220-formula-map-zelda',
+  './desktop/app.js?v=20261220-formula-map-zelda',
   './desktop/route.js',
   './pins/index.html',
   './manifest.webmanifest',

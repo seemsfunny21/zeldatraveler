@@ -153,10 +153,10 @@
   window.setTimeout(finish, 10500);
 
   Promise.all([
-    './assets/logo-intro-video.txt?v=20261220-flow-battles-map',
-    './assets/logo-intro-video-2.txt?v=20261220-flow-battles-map',
-    './assets/logo-intro-video-3.txt?v=20261220-flow-battles-map',
-    './assets/logo-intro-video-4.txt?v=20261220-flow-battles-map'
+    './assets/logo-intro-video.txt?v=20261220-formula-map-zelda',
+    './assets/logo-intro-video-2.txt?v=20261220-formula-map-zelda',
+    './assets/logo-intro-video-3.txt?v=20261220-formula-map-zelda',
+    './assets/logo-intro-video-4.txt?v=20261220-formula-map-zelda'
   ].map(function (url) {
     return fetch(url, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) throw new Error('logo video ' + res.status);
@@ -369,8 +369,16 @@
     }
   } catch (_) { zeldaAppliedByDate = {}; }
   let zeldaActivitySyncBusy = false;
+  // Locked step math (Άγγελος, 2026-12-20): one game day counts at most
+  // 12,000 steps = 5,000 story + 2,000 bonus + 5,000 exploration, and the
+  // adventure is 71 story sections, so 71 x 12,000 = 852,000 counted steps.
   const CAMPAIGN_BASE_STAGE_STEPS = 5000;
-  const CAMPAIGN_TOTAL_STEPS = 360000;
+  const DAILY_STORY_GOAL_STEPS = 5000;
+  const DAILY_BONUS_STEPS = 2000;
+  const DAILY_EXPLORATION_STEPS = 5000;
+  const DAILY_COUNTED_CAP_STEPS = DAILY_STORY_GOAL_STEPS + DAILY_BONUS_STEPS + DAILY_EXPLORATION_STEPS;
+  const STORY_SECTION_COUNT = 71;
+  const CAMPAIGN_TOTAL_STEPS = STORY_SECTION_COUNT * DAILY_COUNTED_CAP_STEPS; // 852,000
   const CAMPAIGN_MIN_DAYS = 30;
   // SPEC §5: one optional exploration choice costs at most 2,000 extra steps
   // in total, travel included.
@@ -434,11 +442,14 @@
     }
     return Math.max(0.2, Math.min(2.4, Number(storySceneStepMultiplier)));
   }
-  function scaleAdaptiveStepTarget(value, multiplier = getCurrentStorySceneStepMultiplier()) {
-    const base = Math.max(0,Number(value)||0);
-    if (!base) return 0;
-    const scaled = Math.round(base * multiplier / 50) * 50;
-    return Math.max(1,scaled);
+  // Locked math: story/side-quest step targets are fixed, never scaled by
+  // an adaptive pace multiplier. The name stays for existing call sites
+  // (quests-inventory side-quest budget); it now returns the target as-is.
+  // Consistency incentives (+15/+20/+30% exploration credit in
+  // daily-bonus.js) are separate and remain.
+  function scaleAdaptiveStepTarget(value) {
+    const base = Math.max(0, Math.floor(Number(value) || 0));
+    return base;
   }
   // Link is a normal daily player on the hardest difficulty. His only
   // special rule: every day starts from zero and is automatically filled
@@ -458,19 +469,18 @@
 
   function getSceneStepTarget(scene) {
     if (!scene) return 0;
-    const multiplier = getCurrentStorySceneStepMultiplier();
+    // Fixed story target (5,000 for every section), never adaptive.
     if (Array.isArray(scene.step_stages) && scene.step_stages.length) {
-      return scene.step_stages.reduce((sum, stage) => sum + scaleAdaptiveStepTarget(stage.target, multiplier), 0);
+      return scene.step_stages.reduce((sum, stage) => sum + Math.max(0, Math.floor(Number(stage.target) || 0)), 0);
     }
-    return scaleAdaptiveStepTarget(scene.step_target, multiplier);
+    return Math.max(0, Math.floor(Number(scene.step_target) || 0));
   }
   function getSceneStepStage(scene, progress) {
     const stages = Array.isArray(scene?.step_stages) ? scene.step_stages : [];
     if (!stages.length) return null;
-    const multiplier = getCurrentStorySceneStepMultiplier();
     let offset = 0;
     for (const stage of stages) {
-      const target = scaleAdaptiveStepTarget(stage.target, multiplier);
+      const target = Math.max(0, Math.floor(Number(stage.target) || 0));
       if (progress < offset + target) {
         return { title: stage.title || "Επόμενο βήμα", target, progress: Math.max(0, Math.min(target, progress - offset)), remaining: Math.max(0, offset + target - progress) };
       }
@@ -478,11 +488,40 @@
     }
     return { title: stages[stages.length - 1].title || "Ολοκληρώθηκε", target: 0, progress: 0, remaining: 0 };
   }
-  // SPEC §3: the daily goal starts at 5,000 and adapts to the player's pace
-  // (seven completed days, bounded 1,000-12,000; see getAdaptiveStepMultiplier).
+  // Locked math: the daily story goal is a fixed 5,000 steps for every
+  // player and every day (no adaptive goal). The other 7,000 counted
+  // steps of the day are the 2,000 bonus and 5,000 exploration.
   function getDailyStepGoal() {
-    return Math.max(CAMPAIGN_MIN_STAGE_STEPS,
-      Math.min(CAMPAIGN_MAX_STAGE_STEPS, Math.round(CAMPAIGN_BASE_STAGE_STEPS * getAdaptiveStepMultiplier())));
+    return DAILY_STORY_GOAL_STEPS;
+  }
+  // Adventure progress counts only steps actually given to the game,
+  // reconstructed from story progress instead of raw activity history:
+  // every completed section is worth one full counted day (12,000) and
+  // the current section adds today's counted allocation, capped at
+  // 12,000. A player at section 1.3 (1.1 and 1.2 completed) therefore
+  // shows 24,000 + today / 852,000, whatever their raw step history
+  // says. If today's section already advanced, today's counted steps
+  // belong to that completed section, so they are not added twice.
+  // Returns null while STORY_SCENES has not loaded yet, so the UI never
+  // shows a wrong total. Pure read: no save/item/heart/rupee is touched,
+  // and re-running it always yields the same number (idempotent).
+  function adventureProgressSteps(todayEarnedSteps, advancedToday) {
+    if (!Array.isArray(STORY_SCENES) || !STORY_SCENES.length) return null;
+    const sceneIds = new Set(STORY_SCENES.map(scene => String(scene && scene.id)));
+    let completed = 0;
+    try {
+      const done = typeof completedMissionSteps !== "undefined" ? completedMissionSteps : null;
+      if (done && typeof done.forEach === "function") {
+        done.forEach(id => { if (sceneIds.has(String(id))) completed += 1; });
+      }
+    } catch (_) { /* completed set not ready yet: show today only */ }
+    completed = Math.min(STORY_SECTION_COUNT, completed);
+    const todayCounted = Math.min(DAILY_COUNTED_CAP_STEPS,
+      Math.max(0, Math.floor(Number(todayEarnedSteps) || 0)));
+    const base = advancedToday && completed > 0
+      ? (completed - 1) * DAILY_COUNTED_CAP_STEPS + todayCounted
+      : completed * DAILY_COUNTED_CAP_STEPS + (completed >= STORY_SECTION_COUNT ? 0 : todayCounted);
+    return Math.max(0, Math.min(CAMPAIGN_TOTAL_STEPS, base));
   }
   let lastZeldaWidgetState="";
   // Android widget bridge: real daily goal/progress, chapter and region for
@@ -559,9 +598,9 @@
     const fill=document.getElementById("todayStepsProgressFill");
     const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[zeldaLocalDate()])||0));
     const earned=Math.max(0,total-baseline);
-    const goal=getDailyStepGoal();
-    if(label) label.textContent=Math.min(earned,goal).toLocaleString("el-GR")+" / "+goal.toLocaleString("el-GR");
-    if(fill) fill.style.width=(Math.min(earned,goal)/goal*100)+"%";
+    const counted=Math.min(earned,12000);
+    if(label) label.textContent=counted.toLocaleString("el-GR")+" / 12.000";
+    if(fill) fill.style.width=(counted/12000*100)+"%";
   }
   function renderCampaignProgress(rows) {
     if (!campaignStartDate) {
@@ -572,7 +611,6 @@
     const today = zeldaLocalDate();
     const campaignRows = (rows || []).filter(row => row.activity_date >= campaignStartDate && row.activity_date <= today);
     const stepsEarnedSinceReset = row => Math.max(0, Math.floor(Number(row.steps) || 0) - Math.max(0, Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)]) || 0)));
-    const total = Math.min(CAMPAIGN_TOTAL_STEPS, campaignRows.reduce((sum, row) => sum + stepsEarnedSinceReset(row), 0));
     let walkingDaysChanged = false;
     for (const row of campaignRows) {
       const date = String(row.activity_date);
@@ -590,7 +628,7 @@
       queueGameStateSave();
     }
     const activeDays = getCampaignDayNumber();
-    const adaptiveTarget = getDailyStepGoal();
+    const adaptiveTarget = getDailyStepGoal(); // fixed 5,000 story goal
     const todayRow = campaignRows.find(row => String(row.activity_date) === today);
     const todayEarned = todayRow ? stepsEarnedSinceReset(todayRow) : Math.max(0, Math.floor(Number(latestZeldaTodaySteps)||0) - Math.max(0, Math.floor(Number(zeldaResetBaselineByDate[today])||0)));
     if (window.ZeldaEquipment && typeof window.ZeldaEquipment.recordDailyStatus === "function") {
@@ -611,11 +649,16 @@
     }
     const adaptiveLabel = document.getElementById("adaptiveStepTarget");
     if (adaptiveLabel) adaptiveLabel.textContent = adaptiveTarget.toLocaleString("el-GR") + " βήματα";
+    // Adventure progress is reconstructed from completed sections plus
+    // today's counted allocation (see adventureProgressSteps), never
+    // from raw activity history. Until STORY_SCENES loads, show a dash
+    // instead of a wrong total.
+    const total = adventureProgressSteps(todayEarned, zeldaStoryAdvancedByDate[today] === true);
     const label = document.getElementById("campaignStepsTotal");
     const fill = document.getElementById("campaignProgressFill");
     const day = document.getElementById("campaignDayLabel");
-    if (label) label.textContent = total.toLocaleString("el-GR") + " / " + CAMPAIGN_TOTAL_STEPS.toLocaleString("el-GR");
-    if (fill) fill.style.width = (total / CAMPAIGN_TOTAL_STEPS * 100) + "%";
+    if (label) label.textContent = (total === null ? "—" : total.toLocaleString("el-GR")) + " / " + CAMPAIGN_TOTAL_STEPS.toLocaleString("el-GR");
+    if (fill) fill.style.width = ((total || 0) / CAMPAIGN_TOTAL_STEPS * 100) + "%";
     if (day) day.textContent = "Ημέρες περπατήματος: " + Math.min(CAMPAIGN_MIN_DAYS, activeDays) + " / " + CAMPAIGN_MIN_DAYS;
     renderTodayStepProgress();
     if(typeof renderStepFormula==="function")renderStepFormula();

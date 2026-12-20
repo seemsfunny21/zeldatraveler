@@ -110,12 +110,13 @@ test('SPEC §9 streak counts last-week step history without app-open days', () =
   // Rows older than the last week are ignored entirely.
   assert.equal(ctx.api.syncHistory([{ date: '2026-11-20', earnedSteps: 9000 }], '2026-12-07', 5000), false);
   assert.equal(ctx.api.state()['2026-11-20'], undefined);
-  // A goal recorded on the day itself wins over the current adaptive goal.
+  // Locked math: a goal recorded under the old adaptive system is
+  // normalized to the fixed 5,000 story goal on sync.
   ctx.api.state()['2026-12-06'].goalSteps = 8000;
   ctx.api.syncHistory([{ date: '2026-12-06', earnedSteps: 6500 }], '2026-12-07', 5000);
-  assert.equal(ctx.api.state()['2026-12-06'].goalSteps, 8000);
-  assert.equal(ctx.api.incentivePercent(ctx.api.state(), '2026-12-07'), 20,
-    'six goal days in the week after the recorded-goal day drops out');
+  assert.equal(ctx.api.state()['2026-12-06'].goalSteps, 5000);
+  assert.equal(ctx.api.incentivePercent(ctx.api.state(), '2026-12-07'), 30,
+    'all seven days meet the fixed 5,000 goal');
   // Daily bonus milestones backfill too: 6,000 earned vs 5,000 goal is
   // 1,000 extra steps, so the 500 and 1,000 milestones unlock retroactively.
   assert.deepEqual([...ctx.api.state()['2026-12-07'].extraStepMilestones], [500, 1000]);
@@ -134,7 +135,7 @@ test('SPEC §9 incentive credit never inflates real steps or the main story', ()
   assert.match(travel, /worldTravelState\.lastProcessedByDate\[date\]=Math\.max\(previous,earned\);/,
     'route ledger still tracks real steps, so reloads cannot double-count');
   const activity = read('js/core/activity-steps.js');
-  assert.match(activity, /const CAMPAIGN_TOTAL_STEPS = 360000;/, 'campaign total stays real steps');
+  assert.match(activity, /const CAMPAIGN_TOTAL_STEPS = STORY_SECTION_COUNT \* DAILY_COUNTED_CAP_STEPS; \/\/ 852,000/, 'campaign total is 71 sections x 12,000 counted steps');
 });
 
 test('SPEC §7/§8 shop purchases check balance and item prerequisites', () => {

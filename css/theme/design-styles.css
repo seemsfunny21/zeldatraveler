@@ -1012,3 +1012,139 @@ html body #tab-chronicle.tab-view .story-copy .story-dialogue {
   color:#f0d9a8!important;
   font-style:italic!important;
 }
+
+/* MAP ORDER 2026-12-20 — 1 progress, 2 light/dark, 3 map, 4 extra steps,
+   5 shops frame, 6 equipment upgrades, then compact party + weekly ranking.
+   The old position banner and the "choose an unlocked area" line are gone. */
+html body #tab-map #mapPositionStatus,
+html body #tab-map #mapPositionStatus.visible,
+html body #tab-map #worldTravelDescription {
+  display:none !important;
+}
+html body #tab-map .combined-stats-ribbon .campaign-progress {
+  margin:0 !important;
+  padding:0 !important;
+  border-top:0 !important;
+}
+html body #tab-map .combined-stats-ribbon .stats-main-row {
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px solid rgba(200,150,62,.3);
+}
+html body #tab-map #worldTravelPanel {
+  margin:12px 0 10px !important;
+  padding:10px !important;
+}
+html body #tab-map #worldTravelPanel .world-travel-heading.style-01 {
+  margin:0 !important;
+  padding:0 !important;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+html body #tab-map #worldMapToggle.world-map-toggle.style-01 {
+  width:100%;
+  min-height:44px;
+  text-align:center;
+}
+/* Shops: inline frame on the map, same Style 01 surface as daily rewards. */
+html body #tab-map #townServicesPanel.town-services-frame.style-01 {
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  margin:12px 0 16px !important;
+  padding:12px !important;
+  scroll-margin-top:12px;
+}
+html body #tab-map #townServicesPanel .town-services-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 8px;
+}
+html body #tab-map #townServicesPanel .town-services-heading h3 { margin:0; }
+html body #tab-map #townServicesPanel .town-services-location {
+  margin:0 0 8px;
+  text-align:left;
+}
+html body #tab-map #townServicesPanel .town-no-shop {
+  margin:0;
+  padding:14px 10px;
+  text-align:center;
+  font-size:15px;
+  line-height:1.45;
+}
+html body #tab-map #townServicesPanel .town-shop-section:first-of-type { margin-top:0; }
+html body #tab-map #bonusEquipmentPanel.bonus-equipment-panel.style-01 {
+  margin:0 0 16px !important;
+  padding:12px !important;
+  background:var(--style-01-background) !important;
+  border:2.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+/* Compact party + weekly ranking on the map (moved from Missions). */
+html body #tab-map #partyPanel.party-panel-compact {
+  margin:0 0 16px !important;
+  padding:12px !important;
+  background:var(--style-01-background) !important;
+  border:2.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  color:var(--style-01-text) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+html body #tab-map #partyPanel.party-panel-compact h3 {
+  margin:0 0 8px !important;
+  font-size:15px;
+  text-align:center;
+  color:#ffd966 !important;
+}
+html body #tab-map #partyPanel.party-panel-compact h4 {
+  margin:0 0 6px !important;
+  font-size:13px;
+  color:#ffd966 !important;
+}
+html body #tab-map #partyPanel.party-panel-compact p {
+  margin:0 0 5px !important;
+  font-size:13px;
+  line-height:1.4;
+  color:var(--style-01-text) !important;
+}
+html body #tab-map #partyPanel .party-compact-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:12px;
+}
+html body #tab-map #partyPanel .party-compact-col { min-width:0; }
+html body #tab-map #partyPanel .party-board-row {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  padding:2px 0;
+  font-size:13px;
+  line-height:1.35;
+  color:var(--style-01-text) !important;
+}
+html body #tab-map #partyPanel .party-board-row span {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+html body #tab-map #partyPanel .party-refresh-row { margin-top:10px; }
+html body #tab-map #partyPanel .party-refresh-row button { width:100%; min-height:40px; }
+@media (max-width:420px) {
+  html body #tab-map #partyPanel .party-compact-grid { grid-template-columns:minmax(0,1fr); gap:10px; }
+}
+/* Style 01 gold fills + toggle frame (no teal/green remnants on the map). */
+html body #tab-map .combined-stats-ribbon .campaign-progress-track span {
+  background:linear-gradient(90deg,#8a6428,#d5ad59 58%,#ffe28a) !important;
+}
+html body #tab-map #worldTravelPanel {
+  background:var(--style-01-background) !important;
+  border:2.5px solid var(--style-01-border) !important;
+  border-radius:var(--style-01-radius) !important;
+  box-shadow:var(--style-01-shadow) !important;
+}
+html body #tab-map #partyPanel .party-refresh-row { display:flex !important; }
+html body #tab-map #partyPanel .party-refresh-row button { flex:1 1 auto !important; width:100% !important; }

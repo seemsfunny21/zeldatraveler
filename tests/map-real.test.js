@@ -5,28 +5,43 @@ const read=p=>fs.readFileSync(p,'utf8');
 const html=read('index.html');
 const map=html.slice(html.indexOf('id="tab-map"'),html.indexOf('id="tab-chronicle"'));
 
-test('map restored to pre-hearts layout, in order',()=>{
-  const order=['worldMapToggle','worldMapImage','stats-ribbon','ΠΡΟΟΔΟΣ ΠΕΡΙΠΕΤΕΙΑΣ','ΠΡΟΟΔΟΣ ΗΜΕΡΑΣ','dailyBonusPanel','dailyBonusMilestones','mapShopsBtn','townServicesPanel','bonusEquipmentPanel'];
+test('map order: progress, light/dark, map, extra steps, shops frame, upgrades, party',()=>{
+  const order=['campaignStepsTotal','0 / 852.000','todayStepsTotal','0 / 12.000','worldMapToggle','worldMapImage','dailyBonusPanel','dailyBonusExtraProgress','townServicesPanel','bonusEquipmentPanel','partyPanel'];
   let last=-1;
   for(const marker of order){const i=map.indexOf(marker);assert.ok(i>last,marker+' out of order');last=i;}
   assert.match(map,/>Φωτεινός χάρτης<\/button>/);
-  assert.match(map,/🏪 Καταστήματα/);
-  assert.doesNotMatch(map,/id="mapDarkBtn"/);
-  assert.match(map,/<dialog id="townServicesPanel"[^>]*style-01/);
+  assert.doesNotMatch(map,/id="mapDarkBtn"|id="mapShopsBtn"/);
+  // Shops are an inline frame on the map, not a dialog behind a button.
+  assert.match(map,/<section id="townServicesPanel" class="town-services-panel town-services-frame style-01"/);
+  assert.doesNotMatch(map,/<dialog id="townServicesPanel"/);
+  assert.match(map,/Στην περιοχή δεν υπάρχει κάποιο κατάστημα\./);
   assert.doesNotMatch(map,/real-map-hud/);
   assert.match(map,/combined-stats-ribbon/); assert.doesNotMatch(map,/real-map-progress-frame|real-map-hearts20|real-map-collectibles/);
-  assert.match(map,/ΕΞΤΡΑ ΒΗΜΑΤΑ/);
-  assert.doesNotMatch(map,/map-explorer-hint/); assert.match(map,/quest-banner map-position-status/);
+  // Position banner + "choose an unlocked area" line removed (hidden nodes only).
+  assert.doesNotMatch(map,/Ο Link ξεκινά|Πάτα μια φωτεινή περιοχή|Επίλεξε μια ξεκλειδωμένη/);
+  assert.match(map,/id="mapPositionStatus" hidden/);
+  assert.match(map,/id="worldTravelDescription" hidden/);
+  const css=read('css/theme/design-styles.css');
+  assert.match(css,/#tab-map #mapPositionStatus\.visible,[\s\S]*?display:none !important/);
+  assert.doesNotMatch(map,/Ροή ημέρας|ΡΟΗ ΗΜΕΡΑΣ/);
 });
 
-test('no hearts/collectibles HUD on top of real map; shop popup remains',()=>{
+test('no hearts/collectibles HUD on top of real map; shops frame inline',()=>{
   const town=read('js/world/town-services.js');
   assert.doesNotMatch(map,/mapHearts20|mapCollectibles|real-map-head/);
   assert.doesNotMatch(town,/renderMapStatus/);
   const beforeMap=map.slice(0,map.indexOf('id="worldTravelPanel"'));assert.doesNotMatch(beforeMap,/♥|hearts|collectibles/i);
   assert.match(town,/Στην περιοχή δεν υπάρχει κάποιο κατάστημα/);
   assert.match(town,/function openShop/);
-  assert.match(town,/showModal/);
+  assert.match(town,/scrollIntoView/);
+  assert.doesNotMatch(town,/showModal/);
+  // Clean empty state and full shop cards with prices inside the frame.
+  assert.match(town,/if\(!shops\.length\)/);
+  assert.match(town,/shop-ware-price/);
+  // Frame refreshes on map open / world toggle / location change, no polling.
+  assert.match(town,/data-tab="map"/);
+  assert.match(town,/MutationObserver/);
+  assert.doesNotMatch(town,/setInterval/);
 });
 
 test('dark path resolves automatically via the 500 extra-step card, no bottom panels',()=>{
@@ -93,4 +108,16 @@ test('fog solid black unvisited; region popup shops/side quests; side quest deta
   const bonus=read('js/features/daily-bonus.js');
   assert.doesNotMatch(bonus,/darkPathOffer|darkPathNpcOffer|getElementById\("darkPathResult"\)/);
   assert.match(bonus,/Δόθηκε αυτόματα/);
+});
+
+test('party + weekly ranking compact on map, not in missions; missions keep locked sections',()=>{
+  const missions=html.slice(html.indexOf('id="tab-missions"'),html.indexOf('id="tab-settings"'));
+  assert.doesNotMatch(missions,/partyPanel|Ροή ημέρας|ΡΟΗ ΗΜΕΡΑΣ/);
+  assert.match(missions,/id="mainMissionList"/);
+  assert.match(missions,/id="sideMissionList"/);
+  const travelers=read('js/account/travelers.js');
+  assert.match(travelers,/getElementById\("tab-map"\)/);
+  assert.doesNotMatch(travelers,/getElementById\("tab-missions"\)/);
+  assert.match(travelers,/party-panel-compact/);
+  assert.match(travelers,/Κατάταξη εβδομάδας/);
 });

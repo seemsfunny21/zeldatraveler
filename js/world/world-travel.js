@@ -31,20 +31,29 @@
  function availableExtraToday(rows){
   const date=today();
   const record=(typeof dailyAdventureState!=="undefined"&&dailyAdventureState)?dailyAdventureState[date]:null;
-  if(record&&Number(record.earnedSteps)>0)return Math.max(0,Math.floor(Number(record.earnedSteps)||0)-Math.max(1,Math.floor(Number(record.goalSteps)||5000)));
+  if(record&&Number(record.earnedSteps)>0)return Math.max(0,Math.floor(Number(record.earnedSteps)||0)-5000);
   const row=(rows||latestZeldaActivityRows||[]).find(item=>String(item.activity_date)===date);
   if(!row)return 0;
-  const goal=typeof getDailyStepGoal==="function"?getDailyStepGoal():5000;
+  const goal=5000; // fixed story goal (locked math), never adaptive
   return Math.max(0,getEarned(row)-goal);
  }
- function todayGoal(){const record=(typeof dailyAdventureState!=="undefined"&&dailyAdventureState)?dailyAdventureState[today()]:null;return Math.max(1,Math.floor(Number(record?.goalSteps)||(typeof getDailyStepGoal==="function"?getDailyStepGoal():5000)));}
+ function todayGoal(){return 5000;} // fixed story goal (locked math)
  function todayTotal(rows){const record=(typeof dailyAdventureState!=="undefined"&&dailyAdventureState)?dailyAdventureState[today()]:null;if(record&&Number(record.earnedSteps)>0)return Math.floor(Number(record.earnedSteps)||0);const row=(rows||latestZeldaActivityRows||[]).find(item=>String(item.activity_date)===today());return row?getEarned(row):0;}
  function flowToday(rows){return window.ZeldaGameModes?.flowAllocation?.(todayTotal(rows),todayGoal())||{total:todayTotal(rows),goal:todayGoal(),story:0,bonus:Math.min(2000,availableExtraToday(rows)),exploration:Math.max(0,availableExtraToday(rows)-2000)};}
  function ensureQueue(){const date=today();if(!worldTravelState.encounterQueue||worldTravelState.encounterQueue.date!==date)worldTravelState.encounterQueue={date,resolved:0,explorationChosen:false,returnDebt:0,returnDestination:""};return worldTravelState.encounterQueue;}
  function returnCost(destination){if(["Link's House","Hyrule Castle","Sanctuary"].includes(destination))return 100;if(["Kakariko Village","Eastern Hyrule","Lost Woods","Haunted Grove","Graveyard","Magic Shop"].includes(destination))return 500;return 1000;}
  function chooseExploration(persistNow=true){const q=ensureQueue();if(!q.explorationChosen){q.explorationChosen=true;if(persistNow)persist();}return processEncounterQueue();}
- function processEncounterQueue(rows){const q=ensureQueue();const flow=flowToday(rows);if(q.returnDebt>0){const paid=Math.min(q.returnDebt,flow.exploration);if(paid>0){q.returnDebt-=paid;persist();}if(q.returnDebt>0)return false;if(q.returnDestination){worldTravelState.location=q.returnDestination;currentAdventureLocation=q.returnDestination;worldTravelState.isFreeRoam=true;q.returnDestination="";worldTravelState.recovery=null;persist();window.ZeldaTraveler?.refreshWorldMap?.();}}
-  if(!window.ZeldaGameModes?.processActivityRows)return false;const total=flow.total;return window.ZeldaGameModes.processActivityRows([{activity_date:today(),steps:total}],row=>row.steps,{goalSteps:flow.goal,explorationChosen:q.explorationChosen,resolvedEncounters:q.resolved,spawnEncounter:()=>spawnQueuedEncounter(),hasPendingEncounter:()=>!!worldTravelState.pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden});}
+ function processEncounterQueue(rows){const q=ensureQueue();const flow=flowToday(rows);
+  if(!window.ZeldaGameModes?.processActivityRows)return false;
+  // Real rows (today + yesterday) so yesterday's exploration can become
+  // owed carry-over battles; fall back to today's synced total.
+  const activityRows=Array.isArray(rows)&&rows.length?rows:[{activity_date:today(),steps:flow.total,earnedSteps:flow.total}];
+  const run=onlyCarry=>window.ZeldaGameModes.processActivityRows(activityRows,row=>Number.isFinite(Number(row.earnedSteps))&&row.activity_date===today()&&!Array.isArray(rows)?Number(row.earnedSteps):getEarned(row),{explorationChosen:q.explorationChosen,resolvedEncounters:q.resolved,onlyCarry:onlyCarry===true,spawnEncounter:meta=>spawnQueuedEncounter(meta),hasPendingEncounter:()=>!!worldTravelState.pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden});
+  // Yesterday's owed battles open before the new day, even while a
+  // death-return debt is still being paid from today's exploration.
+  if(run(true))return true;
+  if(q.returnDebt>0){const paid=Math.min(q.returnDebt,flow.exploration);if(paid>0){q.returnDebt-=paid;persist();}if(q.returnDebt>0)return false;if(q.returnDestination){worldTravelState.location=q.returnDestination;currentAdventureLocation=q.returnDestination;worldTravelState.isFreeRoam=true;q.returnDestination="";worldTravelState.recovery=null;persist();window.ZeldaTraveler?.refreshWorldMap?.();}}
+  return run(false);}
  const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Pyramid of Power","Ice Palace","Ice Lake","Lake of Ill Omen","Skeleton Forest","Misery Mire","Turtle Rock","Ganon's Tower"].includes(location);
  const currentChapter=()=>{const index=typeof activeQuestIndex!=="undefined"?activeQuestIndex:0;return typeof QUESTS!=="undefined"&&QUESTS[index]?Number(QUESTS[index].chapter)||1:1;};
  // Half Magic (Mad Batter) halves magic costs once earned.
@@ -267,7 +276,7 @@
     }
    }
    if(pending){
-    el.travelEncounterTitle.textContent="ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
+    el.travelEncounterTitle.textContent=(pending.queueLabel?pending.queueLabel+" · ":"")+"ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
     if(el.travelEncounterImage){const enemyImage=(config?.enemies||[]).find(enemy=>enemy.id===pending.id)?.image||("images/enemies/"+pending.id+".svg");el.travelEncounterImage.hidden=false;el.travelEncounterImage.alt=pending.name;el.travelEncounterImage.onerror=()=>{el.travelEncounterImage.hidden=true;};el.travelEncounterImage.src="./"+enemyImage.replace(/^\.\//,"");}
     const setText=(id,value)=>{const n=document.getElementById(id);if(n)n.textContent=value;};
     ensureBattleId(pending);
@@ -520,7 +529,11 @@
   }
   return true;
  }
- function markQueueResolved(enemy){if(enemy?.queueBattle&&!enemy.queueCounted){enemy.queueCounted=true;ensureQueue().resolved++;}}
+ function markQueueResolved(enemy){if(enemy?.queueBattle&&!enemy.queueCounted){enemy.queueCounted=true;
+  // Carry-over battles belong to their own date in the game-modes
+  // ledger and must not inflate today's queue count.
+  if(!enemy.queueDate||enemy.queueDate===today())ensureQueue().resolved++;
+  window.ZeldaGameModes?.recordQueueResolved?.(enemy.queueDate||today());}}
  function resolveEncounterInner(action,enemy){
   worldTravelState.encounterHistory=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
   ensureBattleId(enemy);
@@ -654,12 +667,12 @@
   if(worldTravelState.pendingEncounter)document.querySelector('.nav-btn[data-tab="map"]')?.click();
   window.ZeldaTraveler?.refreshWorldMap?.();
  }).catch(error=>{console.warn("Zelda travel system unavailable",error);if(panel)panel.hidden=true;});
- function spawnQueuedEncounter(){
+ function spawnQueuedEncounter(meta){
   if(worldTravelState.pendingEncounter||!config)return false;
   const location=currentLocation(),dark=isDarkLocation(location);
   const enemy=pickRoadEnemy([location],dark);if(!enemy)return false;
   const profile=window.ZeldaGameModes?.getProfile?.()||{};
-  worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),queueBattle:true,id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location};
+  worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),queueBattle:true,queueDate:meta?.date||today(),queueIndex:meta?.index||0,queueTotal:meta?.total||0,queueLabel:meta?.label||"",id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location};
   persist();render();document.querySelector('.nav-btn[data-tab="map"]')?.click();return true;
  }
  function spawnDarkPathEncounter(){

@@ -10,8 +10,8 @@ test('Settings shows compact categories plus management-only Admin and no demo c
   const end = html.indexOf('</main>', start);
   const settings = html.slice(start, end);
   assert.ok(start > -1 && end > start);
-  assert.equal((settings.match(/data-settings-open=/g) || []).length, 9);
-  for (const id of ['account','difficulty','save','battles','travelers','reading','estimate','admin','guide']) {
+  assert.equal((settings.match(/data-settings-open=/g) || []).length, 10);
+  for (const id of ['account','difficulty','steps','save','battles','travelers','reading','estimate','admin','guide']) {
     assert.match(settings, new RegExp(`data-settings-open="${id}"`));
   }
   for (const old of ['adminDemoToggle','adminDemoPanel','personalUseNote','ztStyleLab']) {
@@ -22,10 +22,10 @@ test('Settings shows compact categories plus management-only Admin and no demo c
 
 test('each settings category opens in its own accessible modal', () => {
   const html = read('index.html');
-  for (const id of ['Account','Difficulty','Save','BattleHistory','Travelers','Reading','StepFormula','Admin','Guide']) {
+  for (const id of ['Account','Difficulty','Steps','Save','BattleHistory','Travelers','Reading','StepFormula','Admin','Guide']) {
     assert.match(html, new RegExp(`<dialog class="zt-settings-dialog style-01[^"]*" id="ztSettings${id}Dialog"`));
   }
-  assert.equal((html.match(/data-settings-close/g) || []).length, 9);
+  assert.equal((html.match(/data-settings-close/g) || []).length, 10);
   const handlers = read('js/account/account-dialogs.js');
   assert.match(handlers, /showModal\(\)/);
   assert.match(handlers, /closest\("dialog"\)\?\.close\(\)/);
@@ -88,7 +88,7 @@ test('settings controls use equal two-column geometry for symmetry', () => {
   const start = html.indexOf('id="tab-settings"');
   const end = html.indexOf('</main>', start);
   const settings = html.slice(start, end);
-  assert.equal((settings.match(/class="zt-settings-tile"/g) || []).length, 7);
+  assert.equal((settings.match(/class="zt-settings-tile"/g) || []).length, 8);
   assert.match(settings, /reader-choice-buttons two/);
   assert.match(css, /#tab-settings section\.zt-settings-grid\{display:flex!important;flex-direction:column!important/);
   assert.match(css, /\.zt-difficulty-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);

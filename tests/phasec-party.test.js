@@ -18,3 +18,17 @@ test("party client: map name tap, invite popup accept/decline, leaderboard",()=>
  assert.match(ui,/Κατάταξη εβδομάδας/);
  assert.doesNotMatch(ui,/setInterval/);
 });
+
+test("settings travelers tap opens same party profile as map, no double pending invite",()=>{
+ const ui=fs.readFileSync("js/account/travelers.js","utf8");
+ // Settings list: player id kept, shared cache fed, same openProfile popup.
+ assert.match(ui,/dataset\.travelerId/);
+ assert.match(ui,/setTravelers\?\.\(travelers\)/);
+ assert.match(ui,/party\?\.openProfile\)party\.openProfile\(player\)/);
+ assert.match(ui,/setTravelers\(list\)/);
+ // Invite button: double-tap guard + pending message keeps it closed.
+ assert.match(ui,/if\(button\.disabled\)return/);
+ assert.match(ui,/Εκκρεμεί πρόσκληση/);
+ assert.match(ui,/Πρόσκληση στην ομάδα/);
+ assert.match(ui,/Στείλε 500 παραπάνω βήματα/);
+});

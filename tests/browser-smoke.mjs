@@ -491,13 +491,9 @@ try {
   assert.equal(await page.locator('#tab-map .map-explorer-hint').count(), 0, 'real map matches clean ADMIN presentation, no hint line');
   assert.equal(await page.locator('#mapHearts20').count(), 0, 'no hearts HUD on top of the real map');
   assert.equal(await page.locator('#mapCollectibles').count(), 0, 'no collectibles HUD on top of the real map');
-  assert.equal(await page.locator('#mapShopsBtn').isVisible(), true, 'shops box sits below the map');
+  assert.equal(await page.locator('#townServicesPanel').isVisible(), true, 'shops frame sits below the map');
   assert.equal(await page.locator('#mapDarkBtn').count(), 0, 'no separate dark path button; the 500 extra-step card covers it');
-  await page.locator('#mapShopsBtn').click();
-  assert.equal(await page.locator('#townServicesPanel').evaluate(node => node.open), true, 'shops button opens the shop popup');
-  assert.match(await page.locator('#townServicesContent').textContent(), /Στην περιοχή δεν υπάρχει κάποιο κατάστημα|Καταστήματα & προμήθειες/, 'shop popup shows shop or no-shop message');
-  await page.locator('#townServicesCloseBtn').click();
-  assert.equal(await page.locator('#townServicesPanel').evaluate(node => node.open), false, 'shop popup closes');
+  assert.match(await page.locator('#townServicesContent').textContent(), /Στην περιοχή δεν υπάρχει κάποιο κατάστημα|ΚΑΤΑΣΤΗΜΑΤΑ/, 'shops frame shows shop or no-shop message');
   await page.waitForFunction(() => {
     const image = document.getElementById('worldMapImage');
     return !!image && image.complete && image.naturalWidth > 0;

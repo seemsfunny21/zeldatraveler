@@ -15,7 +15,7 @@ test('settings, traveler and shop dialogs move to body before showModal', () => 
   const travelers = read('js/account/travelers.js');
   assert.match(travelers, /profileDialog\.parentElement!==document\.body\)document\.body\.appendChild\(profileDialog\)/);
   const town = read('js/world/town-services.js');
-  assert.match(town, /dialog\.parentElement!==document\.body\)document\.body\.appendChild\(dialog\)/);
+  assert.match(town, /inline frame on the Map tab/);assert.doesNotMatch(town,/showModal/);
 });
 
 test('tab navigation rescues open dialogs from hidden tabs', () => {

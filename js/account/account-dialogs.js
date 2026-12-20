@@ -40,6 +40,7 @@
   const ids = {
     account: "ztSettingsAccountDialog",
     difficulty: "ztSettingsDifficultyDialog",
+    steps: "ztSettingsStepsDialog",
     save: "ztSettingsSaveDialog",
     reading: "ztSettingsReadingDialog",
     battles: "ztSettingsBattleHistoryDialog",
@@ -69,5 +70,31 @@
     dialog?.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
     });
+  });
+})();
+
+/* Steps settings: status mirrors the map sync label; native app opens
+   Health Connect permission flow through the ZeldaNative bridge. */
+(function () {
+  "use strict";
+  function refresh() {
+    const status = document.getElementById("ztStepsStatus");
+    const today = document.getElementById("ztStepsToday");
+    const sync = document.getElementById("activitySyncStatus")?.textContent || "";
+    const steps = document.getElementById("stepsDisplay")?.textContent || "—";
+    if (status) status.textContent = "Κατάσταση συγχρονισμού: " + (sync || "—");
+    if (today) today.textContent = "Βήματα σήμερα: " + steps + " / 12.000";
+  }
+  document.addEventListener("click", (event) => {
+    if (event.target.closest?.('[data-settings-open="steps"]')) refresh();
+    if (event.target.id === "ztStepsOpenHealthBtn") {
+      const note = document.getElementById("ztStepsNote");
+      if (window.ZeldaNative?.postMessage) {
+        window.ZeldaNative.postMessage("openHealthConnectSettings");
+        if (note) note.textContent = "Άνοιγμα ρυθμίσεων Health Connect…";
+      } else if (note) {
+        note.textContent = "Άνοιξε την εφαρμογή Ζelda στο κινητό για να δώσεις πρόσβαση στο Health Connect.";
+      }
+    }
   });
 })();
