@@ -25,7 +25,7 @@
         '<div class="nl-banner"><span class="nl-banner-corner tl"></span><span class="nl-banner-corner tr"></span>' +
         '<h1>ΚΕΦΑΛΑΙΟ 01 — ΝΥΧΤΑ ΤΗΣ HYRULE</h1>' +
         '<div class="nl-banner-sub"><span>Η βροχερή νύχτα · Νύχτα · Αυρόρα</span>' +
-        '<span class="nl-daychip">ΗΜΕΡΑ 9 / 30<small>Πρόοδος 23%</small><span class="nl-track mini"><span class="nl-fill" style="width:23%"></span></span></span></div></div>' +
+        '<span class="nl-daychip">ΗΜΕΡΑ 3 / 71<small>Πρόοδος 4%</small><span class="nl-track mini"><span class="nl-fill" style="width:4%"></span></span></span></div></div>' +
         '<figure class="nl-hero"><img src="./images/scenes/chapter-01/section-01.svg" alt="Η βροχερή νύχτα στη Hyrule"><figcaption>ΚΕΦΑΛΑΙΟ 01 · Η ΒΡΟΧΕΡΗ ΝΥΧΤΑ</figcaption></figure>' +
         '<article class="nl-card nl-narration"><div class="nl-plaque">ΑΦΗΓΗΣΗ</div><div class="nl-eyebrow">ΧΡΟΝΙΚΟ · ΕΝΟΤΗΤΑ 1.1</div><h2 class="nl-h">Η φωνή μέσα στη βροχή</h2>' +
         '<div class="nl-story-wrap"><span class="nl-story-icon" aria-hidden="true">✦☾</span>' +
@@ -68,8 +68,8 @@
         '<div class="nl-card"><div class="nl-eyebrow">ΧΑΡΤΗΣ</div><h2 class="nl-h" data-nl-map-title>Φωτεινός χάρτης</h2>' +
         '<p class="nl-note">Ομίχλη πολέμου: φαίνεται μόνο όπου έχει πάει ο Link. Ο Σκοτεινός Κόσμος ξεκλειδώνει στην ώρα του.</p>' +
         '<button type="button" class="nl-btn ghost" data-nl="map-toggle">ΕΝΑΛΛΑΓΗ ΦΩΤΕΙΝΟΥ / ΣΚΟΤΕΙΝΟΥ ΧΑΡΤΗ</button></div>' +
-        '<div class="nl-card"><div class="nl-row"><strong>Πρόοδος περιπέτειας</strong><span>24.000 / 852.000</span></div>' +
-        '<div class="nl-track"><div class="nl-fill" style="width:23%"></div></div><p class="nl-note">Ημέρες περιπέτειας: 9 / 30 · Κεφάλαιο 03</p>' +
+        '<div class="nl-card"><div class="nl-row"><strong>Πρόοδος περιπέτειας</strong><span>36.000 / 852.000</span></div>' +
+        '<div class="nl-track"><div class="nl-fill" style="width:4%"></div></div><p class="nl-note">Ημέρες περιπέτειας: 3 / 71 · Κεφάλαιο 01</p>' +
         '<div class="nl-row"><strong>Έξτρα βήματα ημέρας</strong><span>1.250 / 2.000</span></div>' +
         '<div class="nl-rewards">' +
           '<div class="nl-reward is-won"><b>500</b>Σκοτεινό μονοπάτι ✓</div>' +
@@ -114,7 +114,7 @@
         '<div class="nl-card"><div class="nl-eyebrow">ΡΥΘΜΙΣΕΙΣ</div><h2 class="nl-h">Η δική σου Hyrule</h2>' +
         '<button type="button" class="nl-setting" data-nl="reading"><span>📖 Εμφάνιση ανάγνωσης<small>Γραμματοσειρά, μέγεθος, φόντο — με live preview</small></span><b>›</b></button>' +
         '<button type="button" class="nl-setting" data-nl="account"><span>♟ Λογαριασμός<small>Νέος παίκτης ή συνέχεια της περιπέτειας</small></span><b>›</b></button>' +
-        '<button type="button" class="nl-setting" data-nl="steps"><span>👣 Βήματα &amp; συγχρονισμός<small>Health Connect, αυτόματα κάθε 6 ώρες</small></span><b>›</b></button>' +
+        '<button type="button" class="nl-setting" data-nl="steps"><span>👣 Βήματα &amp; συγχρονισμός<small>Health Connect, συγχρονισμός βημάτων</small></span><b>›</b></button>' +
         '<button type="button" class="nl-setting" data-nl="save"><span>💾 Αντίγραφο προόδου<small>Εξαγωγή / εισαγωγή, με backup πριν την εισαγωγή</small></span><b>›</b></button>' +
         '<p class="nl-note">Προσωπική, μη εμπορική χρήση για μικρή ομάδα 5-8 ατόμων.</p></div>' +
       '</section>' +
@@ -280,7 +280,7 @@
     else if (key === 'read-relaxed') root.querySelector('[data-nl-reading-preview]').classList.toggle('nl-relaxed');
     else if (key === 'read-reset') root.querySelector('[data-nl-reading-preview]').className = 'nl-story';
     else if (key === 'account') toast('Λογαριασμός: νέος παίκτης ή σύνδεση — στην προεπισκόπηση δεν αλλάζει τίποτα.');
-    else if (key === 'steps') toast('Βήματα: Health Connect με αυτόματο συγχρονισμό κάθε 6 ώρες, κατά ελληνική ημερομηνία.');
+    else if (key === 'steps') toast('Βήματα: Health Connect, συγχρονισμός κατά ελληνική ημερομηνία.');
     else if (key === 'save') toast('Αντίγραφο προόδου: εξαγωγή/εισαγωγή με backup πριν την εισαγωγή.');
     else if (key === 'admin-row') toast('ΑΔΜΙΝ: επίδειξη όλων των παραθύρων, τέρμα κάτω στις Ρυθμίσεις.');
     else if (key === 'newlook-row') toast('ΝΕΑ ΕΜΦΑΝΙΣΗ: αυτή η προεπισκόπηση. Το πραγματικό παιχνίδι μένει όπως είναι.');

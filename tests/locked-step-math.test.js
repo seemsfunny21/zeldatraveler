@@ -99,26 +99,35 @@ function adventureApi(completedIds, sceneCount = 71) {
   return ctx.progress;
 }
 
-test("adventure progress reconstruction: 1.3 shows 24,000 + today / 852,000", () => {
-  // Section 1.3 current: 1.1 and 1.2 completed, raw history irrelevant.
+test("adventure progress: reached section counts as its day, 1.3 shows 36,000 / 852,000", () => {
+  // Άγγελος at section 1.3: 1.1 and 1.2 completed, 1.3 current.
+  // 3 sections x 12,000 = 36,000, whatever today or raw history say.
   const progress = adventureApi(["scene_1", "scene_2"]);
-  assert.equal(progress(0, false), 24000);
-  assert.equal(progress(7000, false), 31000);
+  assert.equal(progress(0, false), 36000, "1.3 with no steps today yet");
+  assert.equal(progress(7000, false), 36000, "not 24,000 + today");
   assert.equal(progress(12000, false), 36000);
-  assert.equal(progress(93599, false), 36000, "today capped at 12,000 counted");
+  assert.equal(progress(93599, false), 36000, "raw history 93,599 never inflates it");
+  assert.equal(progress(7000, true), 36000, "advanced into 1.3 today: same 36,000");
+  assert.equal(progress(0, true), 36000);
   assert.equal(progress(7000, false), progress(7000, false), "idempotent");
-  // Advanced today: today's counted steps belong to the completed
-  // section and are not added a second time.
-  assert.equal(progress(7000, true), 19000);
-  assert.equal(progress(12000, true), 24000);
-  // Non-scene ids in the completed set never inflate progress.
-  assert.equal(adventureApi(["scene_1", "side_quest_x", "junk"])(0, false), 12000);
-  // Start and end of the adventure.
-  assert.equal(adventureApi([])(0, false), 0);
-  assert.equal(adventureApi(Array.from({ length: 71 }, (_, i) => `scene_${i + 1}`))(12000, false), 852000);
+  // Non-scene ids never inflate: 1 completed scene + current = 2 days.
+  assert.equal(adventureApi(["scene_1", "side_quest_x", "junk"])(0, false), 24000);
+  // Edges: 0 before start, 852,000 at end, never 72 x 12,000.
+  assert.equal(adventureApi([])(0, false), 0, "start edge");
+  assert.equal(adventureApi([])(5000, false), 12000, "first section reached with steps = day 1");
+  assert.equal(adventureApi(Array.from({ length: 70 }, (_, i) => `scene_${i + 1}`))(0, false), 852000,
+    "on the 71st section the bar is already 71 x 12,000");
+  assert.equal(adventureApi(Array.from({ length: 71 }, (_, i) => `scene_${i + 1}`))(12000, false), 852000, "end edge");
   assert.equal(adventureApi(Array.from({ length: 71 }, (_, i) => `scene_${i + 1}`))(12000, true), 852000);
+  assert.equal(adventureApi(Array.from({ length: 71 }, (_, i) => `scene_${i + 1}`))(93599, false), 852000);
   // Scenes not loaded yet: no wrong total.
   assert.equal(adventureApi(["scene_1"], 0)(7000, false), null);
+  // Desktop uses the same rule and counts only story sections.
+  const desktop = read("desktop/app.js");
+  assert.match(desktop, /completedScenes \+ 1/, "desktop current section counts as its day");
+  assert.match(desktop, /Math\.min\(earned, 12000\) \/ 12000/, "desktop day progress is /12,000");
+  assert.doesNotMatch(desktop, /completed\.size \/ scenes\.length/);
+  assert.doesNotMatch(desktop, /\$\{completed\.size\}/);
 });
 
 test("23:29 no auto-start, 23:30 exploration auto-starts and queues battles", () => {

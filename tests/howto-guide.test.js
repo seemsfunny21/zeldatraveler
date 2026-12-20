@@ -34,8 +34,18 @@ test('HOW_TO guide covers every requested category in Greek', () => {
     'Τεχνική σύνοψη project για συντήρηση',
     'Γρήγορη κάρτα αναφοράς',
   ]) assert.match(guide, new RegExp(heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), heading);
-  for (const fact of ['852.000', '500', '1.000', '1.500', '2.000', 'Σίγουρη ήττα', '20.000', 'ΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ', 'δεν προστίθενται αυτόματα στην κύρια ενότητα']) {
+  for (const fact of ['852.000', '36.000 / 852.000', '500', '1.000', '1.500', '2.000', 'Σίγουρη ήττα', '20.000', 'ΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ', 'δεν προστίθενται αυτόματα στην κύρια ενότητα']) {
     assert.ok(guide.includes(fact), fact);
+  }
+  assert.doesNotMatch(guide, /360\.000|Προσαρμοστικός ημερήσιος στόχος|στόχος δεν είναι ίδιος για όλους/);
+  assert.match(guide, /Δεν υπάρχει πλέον ξεχωριστός πίνακας «Ροή ημέρας»/);
+  assert.match(guide, /\| \*\*Βήματα\*\* \| Κατάσταση συγχρονισμού/);
+  const spec = read('docs/SPEC.md');
+  assert.doesNotMatch(spec, /360\.000|προσαρμόζεται ανάλογα/);
+  assert.match(spec, /852\.000 = 71 ενότητες/);
+  const sitemap = read('docs/SITEMAP.md');
+  for (const fact of ['ΧΡΟΝΙΚΟ', 'ΧΑΡΤΗΣ', 'ΑΝΤΙΚΕΙΜΕΝΑ', 'ΑΠΟΣΤΟΛΕΣ', 'ΡΥΘΜΙΣΕΙΣ', 'ΠΡΟΒΟΛΗ ΜΟΝΟ', 'Πρόσκληση ομάδας', '36.000 / 852.000']) {
+    assert.ok(sitemap.includes(fact), fact);
   }
 });
 
@@ -47,7 +57,7 @@ test('guide is last Settings button, style01, categories from HOW_TO with search
   assert.match(html, /id="ztSettingsGuideDialog"[^>]*zt-guide-dialog|zt-guide-dialog[^>]*id="ztSettingsGuideDialog"/);
   assert.match(html, /id="ztGuideSearch"[^>]*type="search"/);
   const js = read('js/interface/style-preview.js');
-  assert.match(js, /fetch\("\.\/docs\/HOW_TO\.md\?v=20261220-formula-map-zelda"/);
+  assert.match(js, /fetch\("\.\/docs\/HOW_TO\.md\?v=20261220-sitemap-steps-zelda"/);
   assert.match(js, /zt-guide-category/);
   assert.match(read('js/account/account-dialogs.js'), /guide: "ztSettingsGuideDialog"/);
   assert.match(read('sw.js'), /docs\/HOW_TO\.md/);

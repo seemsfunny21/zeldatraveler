@@ -6,5 +6,5 @@ test("flow queue death map clean marker",()=>{
  assert.match(travel,/Έχασες/);assert.match(travel,/returnCost/);assert.match(travel,/processEncounterQueue/);
  assert.match(map,/ΧΡΗΣΤΕΣ ΣΤΗΝ ΠΕΡΙΟΧΗ/);assert.ok(map.indexOf("ΜΑΓΑΖΙΑ")<map.indexOf("ΧΡΗΣΤΕΣ ΣΤΗΝ ΠΕΡΙΟΧΗ"));
  assert.match(users,/getTravelersAt/);assert.match(css,/pointer-events:none!important/);assert.match(css,/border:0!important/);
- assert.match(how,/Χθεσινές μάχες/);assert.match(how,/23:30/);assert.match(read("sw.js"),/20261220-formula-map-zelda/);
+ assert.match(how,/Χθεσινές μάχες/);assert.match(how,/23:30/);assert.match(read("sw.js"),/20261220-sitemap-steps-zelda/);
 });
