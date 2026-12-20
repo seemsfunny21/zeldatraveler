@@ -352,16 +352,29 @@ function renderTravelers() {
     $('travelersList').innerHTML = '<div class="travelers-empty">Δεν υπάρχουν ακόμη ταξιδιώτες με καταγεγραμμένη πρόοδο.</div>';
     return;
   }
+  const weaponNames = ["Golden Sword","Tempered Sword","Master Sword","Fighter's Sword","Silver Arrows","Bow","Magical Boomerang","Boomerang","Hookshot","Magic Hammer","Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna","Bombs","Shovel","Bug-Catching Net"];
+  const armorNames = ["Red Mail","Blue Mail","Green Tunic"];
+  const shieldNames = ["Mirror Shield","Red Shield","Fighter's Shield"];
+  const best = (items, names) => names.find(name => items.some(value => String(value).toLowerCase() === name.toLowerCase())) || "";
   $('travelersList').innerHTML = travelers.map(item => {
-    const hearts = Math.max(0, Math.min(20, num(item.battle?.hearts)));
-    const maxHearts = Math.max(3, Math.min(20, num(item.battle?.maxHearts, 3)));
-    const items = Array.isArray(item.unlockedItems) ? item.unlockedItems.slice(0, 5) : [];
+    const battle = item.battle || {};
+    const hearts = Math.max(0, Math.min(20, num(battle.hearts)));
+    const maxHearts = Math.max(3, Math.min(20, num(battle.maxHearts, 3)));
+    const items = Array.isArray(item.unlockedItems) ? item.unlockedItems : [];
+    const weapon = best(items, weaponNames.slice(0,4));
+    const armor = best(items, armorNames) || "Green Tunic";
+    const shield = best(items, shieldNames);
+    const extras = items.filter(name => !weaponNames.includes(name) && !armorNames.includes(name) && !shieldNames.includes(name)).slice(0,8);
     const updated = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString('el-GR') : '—';
+    const icon = name => `<img src="../images/items/${slug(name)}.svg" alt="" title="${esc(name)}" loading="lazy">`;
     return `<article class="traveler-card">
-      <div class="traveler-card-head"><span class="traveler-avatar">♙</span><div><strong>${esc(item.name)}</strong><small>ΚΕΦΑΛΑΙΟ ${num(item.chapter,1)}</small></div></div>
-      <div class="traveler-location"><small>ΤΟΠΟΘΕΣΙΑ</small><strong>${esc(item.location || 'Άγνωστη περιοχή')}</strong></div>
-      <div class="traveler-vitals"><span class="traveler-hearts">${'♥'.repeat(hearts)}<i>${'♥'.repeat(Math.max(0,maxHearts-hearts))}</i></span><span>${hearts}/${maxHearts}</span></div>
-      <div class="traveler-items">${items.length ? items.map(name=>`<span>${esc(name)}</span>`).join('') : '<span>Χωρίς αντικείμενα</span>'}</div>
+      <div class="traveler-card-head"><img class="traveler-link-avatar" src="../images/link-battle.svg" alt="Link"><div><strong>${esc(item.name)}</strong><small>ΚΕΦΑΛΑΙΟ ${num(item.chapter,1)} · ${esc(item.location || 'Άγνωστη περιοχή')}</small></div></div>
+      <div class="traveler-showcase">
+        <div class="traveler-showcase-link"><img src="../images/link-battle.svg" alt="Link"><div>${weapon ? icon(weapon) : ''}${icon(armor)}${shield ? icon(shield) : ''}</div></div>
+        <div class="traveler-vitals"><span class="traveler-hearts">${'♥'.repeat(hearts)}<i>${'♡'.repeat(Math.max(0,maxHearts-hearts))}</i></span><span>${hearts}/${maxHearts}</span></div>
+        <div class="traveler-resources"><span>◆ ${num(battle.rupees).toLocaleString('el-GR')} Ρουπίες</span><span>🧚 ${num(battle.fairies)} Νεράιδες</span><span>🧴 ${num(battle.bottles)}/4 Μπουκάλια</span></div>
+      </div>
+      <div class="traveler-items traveler-item-icons">${extras.length ? extras.map(name=>icon(name)).join('') : '<small>Δεν υπάρχουν άλλα αντικείμενα</small>'}</div>
       <small class="traveler-updated">Τελευταία ενημέρωση: ${esc(updated)}</small>
     </article>`;
   }).join('');
