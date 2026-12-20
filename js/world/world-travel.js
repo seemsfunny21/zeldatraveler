@@ -42,7 +42,7 @@
  function flowToday(rows){return window.ZeldaGameModes?.flowAllocation?.(todayTotal(rows),todayGoal())||{total:todayTotal(rows),goal:todayGoal(),story:0,bonus:Math.min(2000,availableExtraToday(rows)),exploration:Math.max(0,availableExtraToday(rows)-2000)};}
  function ensureQueue(){const date=today();if(!worldTravelState.encounterQueue||worldTravelState.encounterQueue.date!==date)worldTravelState.encounterQueue={date,resolved:0,explorationChosen:false,returnDebt:0,returnDestination:""};return worldTravelState.encounterQueue;}
  function returnCost(destination){if(["Link's House","Hyrule Castle","Sanctuary"].includes(destination))return 100;if(["Kakariko Village","Eastern Hyrule","Lost Woods","Haunted Grove","Graveyard","Magic Shop"].includes(destination))return 500;return 1000;}
- function chooseExploration(){const q=ensureQueue();if(!q.explorationChosen){q.explorationChosen=true;persist();}return processEncounterQueue();}
+ function chooseExploration(persistNow=true){const q=ensureQueue();if(!q.explorationChosen){q.explorationChosen=true;if(persistNow)persist();}return processEncounterQueue();}
  function processEncounterQueue(rows){const q=ensureQueue();const flow=flowToday(rows);if(q.returnDebt>0){const paid=Math.min(q.returnDebt,flow.exploration);if(paid>0){q.returnDebt-=paid;persist();}if(q.returnDebt>0)return false;if(q.returnDestination){worldTravelState.location=q.returnDestination;currentAdventureLocation=q.returnDestination;worldTravelState.isFreeRoam=true;q.returnDestination="";worldTravelState.recovery=null;persist();window.ZeldaTraveler?.refreshWorldMap?.();}}
   if(!window.ZeldaGameModes?.processActivityRows)return false;const total=flow.total;return window.ZeldaGameModes.processActivityRows([{activity_date:today(),steps:total}],row=>row.steps,{goalSteps:flow.goal,explorationChosen:q.explorationChosen,resolvedEncounters:q.resolved,spawnEncounter:()=>spawnQueuedEncounter(),hasPendingEncounter:()=>!!worldTravelState.pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden});}
  const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Pyramid of Power","Ice Palace","Ice Lake","Lake of Ill Omen","Skeleton Forest","Misery Mire","Turtle Rock","Ganon's Tower"].includes(location);
@@ -667,7 +667,7 @@
   // battle on top of the difficulty count. Heart recovery comes from the
   // bonus allocation, so it does not silently replace a queued popup.
   ensureQueue().explorationChosen=true;
-  return processEncounterQueue();
+  return spawnQueuedEncounter();
  }
  window.ZeldaWorldTravel={updateFromRows,isLocationUnlocked(location){const aliases={"pond of happiness":"Lake Hylia","mysterious pond — pyramid of power":"Pyramid Shop","mysterious pond - pyramid of power":"Pyramid Shop",
    // Playthrough finding (Phase 4): canonical sub-locations in the quest

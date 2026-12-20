@@ -300,7 +300,7 @@
       }
       return;
      }
-     window.ZeldaWorldTravel?.chooseExploration?.();
+     window.ZeldaWorldTravel?.chooseExploration?.(false);
      const started=window.ZeldaWorldTravel?.startRouteTo?.(target);
      if(started)dialog.close();
      else if(feedback)feedback.textContent="Δεν ξεκίνησε η μετακίνηση. Η περιοχή μπορεί να μην έχει ξεκλειδώσει ακόμη από την ιστορία.";
