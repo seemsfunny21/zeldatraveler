@@ -290,12 +290,31 @@ function openProfile(player){
  let dialog=document.getElementById("partyProfileDialog");
  if(dialog)dialog.remove();
  dialog=document.createElement("dialog");dialog.id="partyProfileDialog";dialog.className="style-01 interactive-day-panel";
- const hearts=Number(player.battle?.hearts||0),max=Number(player.battle?.maxHearts||3);
- dialog.innerHTML="<h3>"+esc(player.name)+"</h3><p>Κεφάλαιο "+esc(player.chapter||1)+
-  (player.location?" · "+esc(player.location):"")+"</p><p>Καρδιές: "+"♥".repeat(hearts)+"♡".repeat(Math.max(0,max-hearts))+"</p>"+
+ const items=Array.isArray(player.unlockedItems)?player.unlockedItems:[];
+ const weaponNames=["Golden Sword","Tempered Sword","Master Sword","Fighter's Sword","Silver Arrows","Bow","Magical Boomerang","Boomerang","Hookshot","Magic Hammer","Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna","Bombs","Shovel","Bug-Catching Net"];
+ const armorNames=["Red Mail","Blue Mail","Green Tunic"],shieldNames=["Mirror Shield","Red Shield","Fighter's Shield"];
+ const has=(name)=>items.some(value=>String(value).toLowerCase()===name.toLowerCase());
+ const best=(names)=>names.find(has)||"";
+ const weapon=best(weaponNames.slice(0,4)),armor=best(armorNames)||"Green Tunic",shield=best(shieldNames);
+ const battle=player.battle||{},hearts=Math.max(0,Math.min(20,Number(battle.hearts)||0)),max=Math.max(3,Math.min(20,Number(battle.maxHearts)||3));
+ const asset=name=>"./images/items/"+String(name).toLowerCase().replace(/['’]/g,"").replace(/×/g,"x").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".svg";
+ const gear=(name,equipped)=>'<div class="traveler-gear-item '+(equipped?'is-equipped':'')+'"><img src="'+asset(name)+'" alt=""><span>'+esc(name)+(equipped?' · ΕΜΦΑΝΙΣΗ':'')+'</span></div>';
+ const extras=items.filter(name=>!weaponNames.includes(name)&&!armorNames.includes(name)&&!shieldNames.includes(name)&&!/^Bottle/.test(name)&&!["Fairy","Fairy Bottle"].includes(name));
+ const potions=["red","green","blue"].filter(color=>Number(battle.potions?.[color])>0).map(color=>({red:"Red Potion",green:"Green Potion",blue:"Blue Potion"}[color]));
+ dialog.innerHTML='<h3>'+esc(player.name)+'</h3><p class="traveler-profile-meta">Κεφάλαιο '+esc(player.chapter||1)+(player.location?' · '+esc(player.location):'')+'</p>'+
+  '<div class="traveler-showcase"><div class="traveler-gear-column"><p class="traveler-gear-heading">ΟΠΛΑ</p>'+
+  (weaponNames.filter(has).length?weaponNames.filter(has).map(name=>gear(name,name===weapon)).join(""):'<p class="traveler-profile-meta">Δεν έχει ξεκλειδώσει όπλα.</p>')+
+  '</div><div><div class="traveler-avatar-stage"><img src="./images/link-battle.svg" alt="Link"><div class="traveler-equipped-badges">'+
+  (weapon?'<img src="'+asset(weapon)+'" alt="'+esc(weapon)+'">':'')+'<img src="'+asset(armor)+'" alt="'+esc(armor)+'">'+(shield?'<img src="'+asset(shield)+'" alt="'+esc(shield)+'">':'')+
+  '</div></div><p class="traveler-avatar-caption">ΕΜΦΑΝΙΣΗ LINK · ΚΑΛΥΤΕΡΗ ΞΕΚΛΕΙΔΩΜΕΝΗ ΒΑΘΜΙΔΑ</p></div>'+
+  '<div class="traveler-gear-column"><p class="traveler-gear-heading">ΠΑΝΟΠΛΙΑ & ΑΣΠΙΔΕΣ</p>'+
+  armorNames.filter(name=>name==="Green Tunic"||has(name)).map(name=>gear(name,name===armor)).join("")+
+  (shieldNames.filter(has).length?shieldNames.filter(has).map(name=>gear(name,name===shield)).join(""):'<p class="traveler-profile-meta">Δεν έχει ξεκλειδώσει ασπίδα.</p>')+
+  '</div></div><div class="traveler-vitals"><span class="traveler-heart-row">'+("♥".repeat(hearts)+"♡".repeat(Math.max(0,max-hearts)))+'</span><span>◆ '+Number(battle.rupees||0).toLocaleString("el-GR")+' ρουπίες</span><span>🧚 '+Number(battle.fairies||0)+' νεράιδες</span><span>🧴 '+Number(battle.bottles||0)+'/4 μπουκάλια</span></div>'+
+  (potions.length?'<div class="traveler-inventory-extra"><h4>ΦΙΛΤΡΑ</h4><div class="traveler-extra-grid">'+potions.map(name=>'<span class="traveler-extra-chip"><img src="'+asset(name)+'" alt="">'+esc(name)+'</span>').join("")+'</div></div>':'')+
+  (extras.length?'<div class="traveler-inventory-extra"><h4>ΑΛΛΑ ΞΕΚΛΕΙΔΩΜΕΝΑ ΑΝΤΙΚΕΙΜΕΝΑ</h4><div class="traveler-extra-grid">'+extras.map(name=>'<span class="traveler-extra-chip"><img src="'+asset(name)+'" alt="">'+esc(name)+'</span>').join("")+'</div></div>':'')+
   '<div class="interactive-route"><button type="button" id="partyInviteBtn">Πρόσκληση στην ομάδα</button>'+
-  '<button type="button" id="partyTransferBtn">Στείλε 500 παραπάνω βήματα</button>'+
-  '<button type="button" id="partyProfileClose">Κλείσιμο</button></div><p id="partyProfileMsg"></p>';
+  '<button type="button" id="partyTransferBtn">Στείλε 500 βήματα</button><button type="button" id="partyProfileClose">Κλείσιμο</button></div><p id="partyProfileMsg"></p>';
  document.body.appendChild(dialog);
  dialog.querySelector("#partyProfileClose").addEventListener("click",()=>{dialog.close();dialog.remove();});
  dialog.addEventListener("click",event=>{if(event.target===dialog){dialog.close();dialog.remove();}});
