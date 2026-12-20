@@ -47,7 +47,7 @@ test('guide is last Settings button, style01, categories from HOW_TO with search
   assert.match(html, /id="ztSettingsGuideDialog"[^>]*zt-guide-dialog|zt-guide-dialog[^>]*id="ztSettingsGuideDialog"/);
   assert.match(html, /id="ztGuideSearch"[^>]*type="search"/);
   const js = read('js/interface/style-preview.js');
-  assert.match(js, /fetch\("\.\/docs\/HOW_TO\.md\?v=20261219-howto-guide"/);
+  assert.match(js, /fetch\("\.\/docs\/HOW_TO\.md\?v=20261220-flow-battles-map"/);
   assert.match(js, /zt-guide-category/);
   assert.match(read('js/account/account-dialogs.js'), /guide: "ztSettingsGuideDialog"/);
   assert.match(read('sw.js'), /docs\/HOW_TO\.md/);

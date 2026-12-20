@@ -189,3 +189,6 @@ body{overflow-x:hidden}
 .choice span{margin-top:9px;padding:3px 10px;font-size:12px}
 
 .map-marker-name{position:relative;z-index:2;margin-left:10px}
+/* Clean desktop map player: GIF + name only. */
+.map-marker{filter:none!important}.map-marker img{width:52px;height:52px;object-fit:contain;background:none;border:0;border-radius:0;box-shadow:none;transform:none}
+.map-marker-name{padding:0;border:0;background:none;box-shadow:none;color:#fff6df;text-shadow:0 1px 3px #000,0 0 6px #000}

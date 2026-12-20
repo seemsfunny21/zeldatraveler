@@ -222,9 +222,10 @@
 (function(){
 "use strict";
 const esc=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let partyState=null,travelersCache=[];
-async function loadParty(){
- try{partyState=await window.zeldaParty?.("zeldaPartyState",{});}catch(_){partyState=null;}
+let partyState=null,travelersCache=[],partyLoadedAt=0,travelersLoadedAt=0;
+async function loadParty(force=false){
+ if(!force&&partyState&&Date.now()-partyLoadedAt<60000){renderParty();return partyState;}
+ try{partyState=await window.zeldaParty?.("zeldaPartyState",{});partyLoadedAt=Date.now();}catch(_){partyState=null;}
  renderParty();showInvite();return partyState;
 }
 function showInvite(){
@@ -234,7 +235,7 @@ function showInvite(){
   '<div class="interactive-route"><button type="button" id="partyAccept">Αποδοχή</button><button type="button" id="partyDecline">Όχι</button></div>';
  document.body.appendChild(dialog);
  const respond=async accept=>{try{await window.zeldaParty("zeldaPartyRespond",{inviteId:invite.id,accept});}catch(_){}
-  dialog.close();dialog.remove();loadParty();};
+  dialog.close();dialog.remove();loadParty(true);};
  dialog.querySelector("#partyAccept").addEventListener("click",()=>respond(true));
  dialog.querySelector("#partyDecline").addEventListener("click",()=>respond(false));
  dialog.addEventListener("click",event=>{if(event.target===dialog)respond(false);});
@@ -256,11 +257,11 @@ function renderParty(){
   (partyState.hiddenSpots?.length?"<p>Κρυμμένα σημεία ομάδας: "+partyState.hiddenSpots.map(esc).join(", ")+"</p>":"")+
   "<h4>Κατάταξη εβδομάδας</h4><p>"+board+"</p>"+
   '<div class="interactive-route"><button type="button" id="partyRefresh">Ανανέωση ομάδας</button></div>';
- panel.querySelector("#partyRefresh")?.addEventListener("click",loadParty);
+ panel.querySelector("#partyRefresh")?.addEventListener("click",()=>loadParty(true));
 }
 async function loadTravelersOnMap(){
  const viewport=document.getElementById("mapViewport");if(!viewport)return;
- try{const data=await window.zeldaListTravelers?.();travelersCache=data?.travelers||[];}catch(_){travelersCache=[];}
+ if(!travelersCache.length||Date.now()-travelersLoadedAt>=60000){try{const data=await window.zeldaListTravelers?.();travelersCache=data?.travelers||[];travelersLoadedAt=Date.now();}catch(_){travelersCache=[];}}
  let layer=document.getElementById("travelerMarkers");
  if(!layer){layer=document.createElement("div");layer.id="travelerMarkers";viewport.appendChild(layer);}
  const myName=String(document.getElementById("linkMarkerName")?.textContent||"");
@@ -270,9 +271,7 @@ async function loadTravelersOnMap(){
   return '<button type="button" class="traveler-map-marker" data-traveler="'+esc(player.id)+'" style="left:'+(point[0]+offset)+'%;top:'+(point[1]+offset)+'%">'+
    '<img src="./gifs/linkrunningtransparent.gif" alt=""><span>'+esc(player.name)+"</span></button>";
  }).join("");
- layer.querySelectorAll("[data-traveler]").forEach(button=>button.addEventListener("click",()=>{
-  const player=travelersCache.find(p=>String(p.id)===button.dataset.traveler);if(player)openProfile(player);
- }));
+ 
  const ownMarker=document.getElementById("linkMarker");
  if(ownMarker&&ownMarker.parentElement===viewport)viewport.appendChild(ownMarker);
 }
@@ -304,6 +303,5 @@ function openProfile(player){
 }
 document.querySelector('[data-tab="map"]')?.addEventListener("click",()=>{loadTravelersOnMap();loadParty();});
 document.querySelector('[data-tab="missions"]')?.addEventListener("click",loadParty);
-window.ZeldaPartyUI={loadParty,loadTravelersOnMap,openProfile};
-setTimeout(loadParty,4000);
+window.ZeldaPartyUI={loadParty,loadTravelersOnMap,openProfile,getTravelersAt(location){return travelersCache.filter(p=>String(p.location||"")===String(location||""));},openTraveler(id){const player=travelersCache.find(p=>String(p.id)===String(id));if(player)openProfile(player);return !!player;}};
 })();

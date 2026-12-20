@@ -9,3 +9,12 @@
 .interactive-fairy{position:absolute;transform:translate(18px,-26px);font-size:20px;pointer-events:none;z-index:6;filter:drop-shadow(0 0 6px #ffd966)}
 .traveler-map-marker{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:4px;background:rgba(23,16,8,.82);border:1px solid #c9a227;border-radius:999px;color:#ffd966;padding:2px 8px 2px 2px;z-index:5}
 .traveler-map-marker img{width:26px;height:26px;object-fit:contain}
+/* Clean map players: GIF + name only, no ring/pill/frame. Markers never steal region taps. */
+#mapViewport .link-marker{pointer-events:none!important;filter:none!important}
+#mapViewport .link-marker .marker-arrow{display:none!important}
+#mapViewport .link-marker .link-marker-sprite{width:44px!important;height:44px!important;object-fit:contain!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#mapViewport .link-marker-name{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#fff6df!important;text-shadow:0 1px 3px #000,0 0 6px #000!important}
+#mapViewport #travelerMarkers{pointer-events:none!important}
+.traveler-map-marker{pointer-events:none!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:#fff6df!important;text-shadow:0 1px 3px #000,0 0 6px #000!important}
+.traveler-map-marker img{width:36px;height:36px;object-fit:contain}
+@media (prefers-reduced-motion:reduce){.world-map-link-marker,.traveler-map-marker img{animation:none!important}}

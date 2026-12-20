@@ -31,37 +31,37 @@ const at=(iso)=>new Date(iso);
  assert.equal(api.getMode(),'adventure');
  assert.equal(api.setMode('excitement',at('2026-12-14T18:00:00+02:00')),false,'cannot change again on the same day');
  assert.equal(api.setMode('excitement',at('2026-12-15T00:05:00+02:00')),true,'can change on the following day');
- assert.equal(api.getProfile().interval,600,'Excitement checks encounters every 500 steps');
+ assert.equal(api.getProfile().interval,1667,'Excitement battle every 1667 steps');assert.equal(api.battleTarget('hardcore',15000),15);assert.deepEqual({...api.flowAllocation(15000,5000)},{total:15000,goal:5000,story:5000,bonus:2000,exploration:8000,goalDone:true,bonusDone:true});
 }
 {
  const {api}=boot();
  api.setMode('adventure',at('2026-12-14T00:05:00+02:00'));
  let spawned=0,pending=false;
- api.processActivityRows([{activity_date:'2026-12-14',steps:2500}],row=>row.steps,{
-  now:at('2026-12-14T08:00:00+02:00'),random:()=>0,
+ api.processActivityRows([{activity_date:'2026-12-14',steps:15000}],row=>row.steps,{
+  now:at('2026-12-14T08:00:00+02:00'),goalSteps:1000,explorationChosen:true,random:()=>0,
   spawnEncounter:()=>{spawned++;pending=true;return true;},hasPendingEncounter:()=>pending
  });
- assert.equal(spawned,1,'one encounter is spawned while the first pending battle is active');
- api.processActivityRows([{activity_date:'2026-12-14',steps:4000}],row=>row.steps,{
+ assert.equal(spawned,1,'one popup at a time from bulk sync');
+ api.processActivityRows([{activity_date:'2026-12-14',steps:15000}],row=>row.steps,{
   now:at('2026-12-14T09:00:00+02:00'),random:()=>0,
   spawnEncounter:()=>{spawned++;return true;},hasPendingEncounter:()=>pending
  });
- assert.equal(spawned,1,'pending encounter prevents duplicates and old thresholds are consumed');
+ assert.equal(spawned,1,'pending encounter prevents duplicate popup');
  // Resolving the battle and syncing again with no new steps must not
  // immediately spawn the next backlogged battle (three in a row bug).
  pending=false;
- api.processActivityRows([{activity_date:'2026-12-14',steps:4000}],row=>row.steps,{
+ api.processActivityRows([{activity_date:'2026-12-14',steps:15000}],row=>row.steps,{
   now:at('2026-12-14T09:05:00+02:00'),random:()=>0,
   spawnEncounter:()=>{spawned++;pending=true;return true;},hasPendingEncounter:()=>pending
  });
- assert.equal(spawned,1,'no consecutive battle from backlogged thresholds after resolving');
+ assert.equal(spawned,2,'next owed battle opens after resolving, none skipped');
  // Genuinely new steps beyond the synced total can trigger the next check.
  pending=false;
- api.processActivityRows([{activity_date:'2026-12-14',steps:5000}],row=>row.steps,{
+ api.processActivityRows([{activity_date:'2026-12-14',steps:15000}],row=>row.steps,{
   now:at('2026-12-14T10:00:00+02:00'),random:()=>0,
   spawnEncounter:()=>{spawned++;pending=true;return true;},hasPendingEncounter:()=>pending
  });
- assert.equal(spawned,2,'new steps past the next threshold can spawn again');
+ assert.equal(spawned,3,'queue continues one by one');
 }
 {
  const {api,context}=boot();

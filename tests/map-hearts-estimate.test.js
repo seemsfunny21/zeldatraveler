@@ -13,18 +13,17 @@ test('fog reveals real terrain around visited/current, solid far away',()=>{
   assert.ok(box.f(16)>0&&box.f(16)<1);assert.equal(box.f(19),1);assert.equal(box.f(40),1);
 });
 
-test('heart recovery: 500 extra steps per heart, ledger, full silent, battle converted',()=>{
+test('heart recovery: 500 extra steps per heart, ledger, full silent, bonus allocation',()=>{
   const travel=read('js/world/world-travel.js');
-  assert.match(travel,/Math\.floor\(extra\/500\)/);
+  assert.match(travel,/Math\.min\(2000,extra\)\/500/);
   assert.match(travel,/heartRecoveryByDate\[date\]=processed/);
   assert.match(travel,/if\(current>=max\)return false/);
   assert.match(travel,/κρυμμένο μονοπάτι και μια καρδιά αναπληρώθηκε/);
-  assert.match(travel,/grantHeartRecovery\("encounter"\)/);
-  assert.match(travel,/grantHeartRecovery\("route-encounter"\)/);
-  assert.match(travel,/processHeartRecovery\(rows\);\s*if\(window\.ZeldaGameModes/);
+  assert.doesNotMatch(travel,/grantHeartRecovery\("encounter"\)/);
+  assert.match(travel,/processHeartRecovery\(rows\);\s*processEncounterQueue\(rows\);/);
   const html=read('index.html');
   assert.match(html,/id="heartRecoveryDialog"/);
   assert.match(read('js/core/game-state.js'),/heartRecoveryByDate/);
   const link=read('supabase/functions/zelda-account/link-autopilot.js');
-  assert.match(link,/dueHearts/);assert.match(link,/Αντί για μάχη στη διαδρομή/);
+  assert.match(link,/dueHearts/);assert.doesNotMatch(link,/Αντί για μάχη στη διαδρομή/);
 });

@@ -150,15 +150,15 @@
     // they must not stop a covered goal+return from waiving death/recovery
     // when the player explicitly presses Ναι, the scene, or ΕΠΙΘΕΣΗ.
     const covered=!state?.alreadyAdvancedToday&&
-      dailyGoal>0&&earnedToday>=dailyGoal&&(!state?.recovery||extraToday>=100);
+      dailyGoal>0&&earnedToday>=dailyGoal&&(!state?.recovery||extraToday>=Math.max(100,Number(state?.recoveryRequired)||100));
     return {covered,waiveDeath:covered&&!!state?.deathLostDay,clearRecovery:covered&&!!state?.recovery,creditScene:covered};
   }
   function coveredStoryDayDecision(scene,options={}){
     return getCoveredStoryDayDecision({
       earnedToday:earnedTodayStorySteps(),
       dailyGoal:typeof getDailyStepGoal==="function"?getDailyStepGoal():0,
-      extraToday:availableStoryExtraSteps(),
-      recovery:!!worldTravelState?.recovery,
+      extraToday:window.ZeldaWorldTravel?.flowToday?.().exploration??availableStoryExtraSteps(),
+      recovery:!!worldTravelState?.recovery,recoveryRequired:Number(worldTravelState?.recovery?.required)||100,
       deathLostDay:isDeathLostDay(zeldaLocalDate()),
       alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]
     });
@@ -1044,17 +1044,18 @@
       // The failed encounter sends Link home. The boss approach must be earned again;
       // earlier completed quests, items and heart upgrades remain intact.
       storySceneSteps=0;
+      const bossReturnCost=window.ZeldaWorldTravel?.returnCost?.(currentAdventureLocation)||1000;
       currentAdventureLocation="Link's House";
       localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
       localStorage.setItem("zeldaTravelerStorySceneSteps","0");
       const retryScene=STORY_SCENES.find(scene=>scene.chapter===foughtBoss.chapter&&(scene.boss_id===foughtBoss.id||(scene.boss_ids||[]).includes(foughtBoss.id)));
       const retryTarget=getSceneStepTarget(retryScene);
-      if(battleEntry)battleEntry.resultText="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
+      if(battleEntry)battleEntry.resultText="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Έχασες "+bossReturnCost.toLocaleString("el-GR")+" βήματα για την επιστροφή σου λόγω ήττας. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       saveBattleState();
       queueGameStateSave();
       renderStoryScene();
       renderBossPanel();
-      message.dataset.result="loss";message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
+      message.dataset.result="loss";message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Έχασες "+bossReturnCost.toLocaleString("el-GR")+" βήματα για την επιστροφή σου λόγω ήττας. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       if(battleEntry)battleEntry.resultText=message.textContent;
       message.classList.add("visible");
     }
