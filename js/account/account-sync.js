@@ -55,6 +55,38 @@
   });
   function getZeldaDeviceCloudToken(){return zeldaNativeDeviceToken;}
   window.getZeldaDeviceCloudToken=getZeldaDeviceCloudToken;
+  const ZELDA_AUTO_DEVICE_PLAYER_KEY="zeldaTravelerAutoDevicePlayerV1";
+  let zeldaAutoDevicePairBusy=false;
+  let zeldaAutoDevicePairAttempted=false;
+  async function ensureZeldaDevicePairing(){
+    const bridge=window.ZeldaNative;
+    if(!bridge||typeof bridge.postMessage!=="function"||zeldaAutoDevicePairBusy||zeldaAutoDevicePairAttempted)return false;
+    await zeldaNativeDeviceTokenReady;
+    const playerToken=getZeldaPlayerToken();
+    const playerId=String(activeZeldaPlayerId||"");
+    if(!playerToken||!playerId||playerId==="legacy")return false;
+    if(getZeldaDeviceCloudToken()&&localStorage.getItem(ZELDA_AUTO_DEVICE_PLAYER_KEY)===playerId)return true;
+    zeldaAutoDevicePairBusy=true;
+    zeldaAutoDevicePairAttempted=true;
+    try{
+      const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},playerToken);
+      if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός σύνδεσης Zelda.");
+      // Remember which account owns this device pairing. A later account
+      // switch must create a fresh device token for the newly authenticated player.
+      localStorage.setItem(ZELDA_AUTO_DEVICE_PLAYER_KEY,playerId);
+      const status=document.getElementById("activitySyncStatus");
+      if(status)status.textContent="Ο λογαριασμός συνδέθηκε. Ολοκληρώνεται αυτόματα η σύνδεση με το Health Connect...";
+      window.location.href="seemsfunnyactivity://zelda-connect?code="+encodeURIComponent(data.pairCode);
+      return true;
+    }catch(error){
+      const status=document.getElementById("activitySyncStatus");
+      if(status)status.textContent="Ο λογαριασμός συνδέθηκε, αλλά δεν ολοκληρώθηκε αυτόματα η σύνδεση της συσκευής. Μπορείς να επιλέξεις «Σύνδεση Activity APK».";
+      console.warn("Automatic Zelda device pairing:",error);
+      return false;
+    }finally{
+      zeldaAutoDevicePairBusy=false;
+    }
+  }
   function getZeldaPlayerToken(){
     // In the Activity APK, the Keystore-backed session is authoritative.
     // Browser storage remains the fallback for Chrome and older APK builds.
@@ -696,6 +728,9 @@
         if(activityStatus)activityStatus.textContent="Ο λογαριασμός και η πρόοδος φορτώθηκαν. Ο συγχρονισμός βημάτων θα επαναληφθεί.";
         console.warn("Zelda step refresh after login:",stepError);
       }
+      // If this is the native Zelda APK, pair its Health Connect device automatically
+      // after account authentication; browsers keep the existing manual/native-free flow.
+      void ensureZeldaDevicePairing();
       // Chronicle navigation already happened before the optional step refresh.
     }
     catch(error){renderZeldaAccount(null);status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
@@ -738,6 +773,9 @@
       // The first Activity fetch may have raced the cloud restore; fetch again
       // now that this account's authoritative state is ready.
       await syncZeldaActivitySteps();
+      // Existing APK users who signed in before automatic pairing was added are
+      // paired on their next authenticated launch, without another settings tap.
+      void ensureZeldaDevicePairing();
       return true;
     }catch(error){
       if(error.status===401){
@@ -861,6 +899,7 @@
         // An expired/unpaired Activity session must never sign the player out.
         const status=document.getElementById("activitySyncStatus");
         if(status)status.textContent="Δεν υπάρχει ενεργή σύνδεση Activity. Ο λογαριασμός Zelda παραμένει συνδεδεμένος.";
+        if(window.ZeldaNative&&localStorage.getItem(ZELDA_AUTO_DEVICE_PLAYER_KEY)===String(syncPlayerId||""))localStorage.removeItem(ZELDA_AUTO_DEVICE_PLAYER_KEY);
       }
     }finally{
       zeldaActivitySyncBusy=false;
