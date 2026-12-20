@@ -14,6 +14,8 @@ let stepDays = [];
 let scenes = [];
 let chapters = [];
 let mapNodes = [];
+let travelers = [];
+let travelersLoaded = false;
 
 function token() { return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(SESSION_KEY) || ''; }
 async function api(action, payload = {}, useToken = true) {
@@ -339,6 +341,40 @@ function renderMissions() {
     return `<article class="mission"><b>ΚΕΦ. ${chapter.number}</b><div><strong>${esc(chapter.title)}</strong><small>${done}/${chapter.scenes.length} ενότητες${isCurrent && current ? ' · Τώρα: Ενότητα ' + esc(current.section) + ' — ' + esc(current.title) : ''}</small></div><em>${status}</em></article>`;
   }).join('');
 }
+
+function renderTravelers() {
+  $('travelersCount').textContent = travelersLoaded ? `${travelers.length} ΤΑΞΙΔΙΩΤΕΣ` : '—';
+  if (!travelersLoaded) {
+    $('travelersList').innerHTML = '<div class="travelers-empty">Επίλεξε «Ανανέωση» για να φορτώσεις τη λίστα ταξιδιωτών.</div>';
+    return;
+  }
+  if (!travelers.length) {
+    $('travelersList').innerHTML = '<div class="travelers-empty">Δεν υπάρχουν ακόμη ταξιδιώτες με καταγεγραμμένη πρόοδο.</div>';
+    return;
+  }
+  $('travelersList').innerHTML = travelers.map(item => {
+    const hearts = Math.max(0, Math.min(20, num(item.battle?.hearts)));
+    const maxHearts = Math.max(3, Math.min(20, num(item.battle?.maxHearts, 3)));
+    const items = Array.isArray(item.unlockedItems) ? item.unlockedItems.slice(0, 5) : [];
+    const updated = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString('el-GR') : '—';
+    return `<article class="traveler-card">
+      <div class="traveler-card-head"><span class="traveler-avatar">♙</span><div><strong>${esc(item.name)}</strong><small>ΚΕΦΑΛΑΙΟ ${num(item.chapter,1)}</small></div></div>
+      <div class="traveler-location"><small>ΤΟΠΟΘΕΣΙΑ</small><strong>${esc(item.location || 'Άγνωστη περιοχή')}</strong></div>
+      <div class="traveler-vitals"><span class="traveler-hearts">${'♥'.repeat(hearts)}<i>${'♥'.repeat(Math.max(0,maxHearts-hearts))}</i></span><span>${hearts}/${maxHearts}</span></div>
+      <div class="traveler-items">${items.length ? items.map(name=>`<span>${esc(name)}</span>`).join('') : '<span>Χωρίς αντικείμενα</span>'}</div>
+      <small class="traveler-updated">Τελευταία ενημέρωση: ${esc(updated)}</small>
+    </article>`;
+  }).join('');
+}
+async function loadTravelers() {
+  if (!token()) throw new Error('Συνδέσου πρώτα για να δεις τους ταξιδιώτες.');
+  $('travelersList').innerHTML = '<div class="travelers-empty">Φόρτωση ταξιδιωτών…</div>';
+  const result = await api('zeldaListTravelers');
+  travelers = Array.isArray(result.travelers) ? result.travelers : [];
+  travelersLoaded = true;
+  renderTravelers();
+}
+
 function renderSettings() {
   const difficulty = state?.gameModeState?.difficulty || state?.gameModeState?.mode || 'Δεν έχει καταγραφεί';
   $('settingsCard').innerHTML = `
@@ -351,13 +387,13 @@ function renderSettings() {
   $('logoutView')?.addEventListener('click', async () => {
     try { await api('logoutZeldaPlayer'); } catch (_) {}
     localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(SESSION_KEY);
-    player = null; state = null; stepDays = []; renderAll(); $('loginOverlay').hidden = false;
+    player = null; state = null; stepDays = []; travelers = []; travelersLoaded = false; renderAll(); $('loginOverlay').hidden = false;
   });
 }
 function renderAll() {
   $('playerName').textContent = player?.name || 'Μη συνδεδεμένος';
   $('playerLevel').textContent = state ? `ΚΕΦΑΛΑΙΟ ${num(state.chapter, 1)}` : '—';
-  renderChronicle(); renderMap(); renderItems(); renderMissions(); renderSettings(); renderRail();
+  renderChronicle(); renderMap(); renderItems(); renderMissions(); renderTravelers(); renderSettings(); renderRail();
 }
 function showError(error) {
   $('loginError').textContent = error?.message || 'Κάτι πήγε στραβά.';
@@ -375,11 +411,13 @@ async function loadPlayer() {
   renderAll();
 }
 window.addEventListener('resize', () => renderMap());
+$('refreshTravelers')?.addEventListener('click', () => loadTravelers().catch(error => { $('travelersList').innerHTML = `<div class="travelers-empty error">${esc(error.message)}</div>`; }));
 document.querySelectorAll('.side-nav button[data-view]').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelectorAll('.side-nav button[data-view]').forEach(item => item.classList.toggle('active', item === button));
     document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + button.dataset.view));
     if (button.dataset.view === 'map') requestAnimationFrame(renderMap);
+    if (button.dataset.view === 'travelers') loadTravelers().catch(error => { $('travelersList').innerHTML = `<div class="travelers-empty error">${esc(error.message)}</div>`; });
   });
 });
 $('loginForm').addEventListener('submit', async event => {
