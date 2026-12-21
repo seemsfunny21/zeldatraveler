@@ -52,7 +52,7 @@ test('travel and recovery rules are wired to the configured step costs', () => {
   const travel = json('data/runtime/travel_encounters_v1.json');
   const source = read('js/world/world-travel.js');
   assert.equal(travel.travel_step_cost, 2000);
-  assert.equal(travel.death_return_steps, 100);
+  assert.deepEqual(travel.death_return_cost_steps, { near: 100, medium: 500, far: 1000 });
   for (const fn of ['startRoute', 'finishRoute', 'updateFromRows', 'resolveEncounter']) {
     assert.match(source, new RegExp(`function ${fn}\\s*\\(`), `Missing travel flow: ${fn}`);
   }
