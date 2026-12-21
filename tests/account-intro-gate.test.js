@@ -6,7 +6,7 @@ test('signed-out player stays in Chronicle and sees Account modal only after the
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const intro = fs.readFileSync('js/core/activity-steps.js', 'utf8');
   const navigation = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
-  assert.match(intro, /window\.__ztLogoIntroDone = new Promise/);
+  assert.match(intro, /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
   assert.match(account, /const introDone=window\.__ztLogoIntroDone/);
   assert.match(account, /Promise\.resolve\(introDone\)\.then\(\(\)=>\{/);
   assert.match(account, /window\.__ztNavigationReady!==true/);
@@ -15,6 +15,9 @@ test('signed-out player stays in Chronicle and sees Account modal only after the
   assert.match(navigation, /dispatchEvent\(new Event\("ztNavigationReady"\)\)/);
   assert.match(account, /document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
   assert.doesNotMatch(account, /document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
+  const gameState = fs.readFileSync('js/core/game-state.js', 'utf8');
+  const accountActions = gameState.slice(gameState.indexOf('function openZeldaAccountSettings'), gameState.indexOf('function ', gameState.indexOf('function openZeldaAccountSettings') + 10));
+  assert.doesNotMatch(accountActions, /data-tab="settings"|settingsButton\.click/);
   assert.match(account, /ztSettingsAccountDialog[\s\S]*?dialog\.showModal\(\)/);
   assert.match(account, /function hideZeldaAuthGate\(\)\{\s*zeldaAuthGateRequested=false;[\s\S]*?dialog\.close\(\)/);
 });
@@ -141,7 +144,7 @@ test('remembered login opens Chronicle; no remembered login opens Account', () =
   assert.match(account, /Authenticated players start directly in the Chronicle[\s\S]*?data-tab="chronicle"/);
   const guide = fs.readFileSync('docs/HOW_TO.md', 'utf8');
   assert.match(guide, /παράθυρο \*\*Λογαριασμού\*\* με τις επιλογές/);
-  assert.match(guide, /συνεχίζεις κανονικά στο \*\*Χρονικό\*\*/);
+  assert.match(guide, /συνεχίζεις κανονικά στο Χρονικό/);
 });
 
 
