@@ -246,7 +246,6 @@
   "encounters": {
     "runtime": "js/world-travel.js",
     "catalog": "data/travel_encounters_v1.json",
-    "chance_percent": 20,
     "chance_status": "DISABLED_NOT_USED_BY_STEP_BASED_RUNTIME",
     "combat_inputs": [
       "current hearts",
