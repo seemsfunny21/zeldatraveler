@@ -55,7 +55,7 @@
   // Yesterday's owed battles open before the new day, even while a
   // death-return debt is still being paid from today's exploration.
   if(run(true)){syncNativeBattleReminders();return true;}
-  if(q.returnDebt>0){const paid=Math.min(q.returnDebt,flow.exploration);if(paid>0){q.returnDebt-=paid;persist();}if(q.returnDebt>0)return false;if(q.returnDestination){worldTravelState.location=q.returnDestination;currentAdventureLocation=q.returnDestination;worldTravelState.isFreeRoam=true;q.returnDestination="";worldTravelState.recovery=null;persist();window.ZeldaTraveler?.refreshWorldMap?.();}}
+  if(q.returnDebt>0){const paid=Math.min(q.returnDebt,flow.exploration);if(paid>0){q.returnDebt-=paid;persist();}if(q.returnDebt>0){syncNativeBattleReminders();return false;}if(q.returnDestination){worldTravelState.location=q.returnDestination;currentAdventureLocation=q.returnDestination;worldTravelState.isFreeRoam=true;q.returnDestination="";worldTravelState.recovery=null;persist();window.ZeldaTraveler?.refreshWorldMap?.();}}
   const spawned=run(false);syncNativeBattleReminders();return spawned;}
  const isDarkLocation=location=>["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Pyramid of Power","Ice Palace","Ice Lake","Lake of Ill Omen","Skeleton Forest","Misery Mire","Turtle Rock","Ganon's Tower"].includes(location);
  const currentChapter=()=>{const index=typeof activeQuestIndex!=="undefined"?activeQuestIndex:0;return typeof QUESTS!=="undefined"&&QUESTS[index]?Number(QUESTS[index].chapter)||1:1;};
