@@ -1414,8 +1414,7 @@
     }
   }
   function openZeldaAccountSettings(mode) {
-    const settingsButton = document.querySelector('.nav-btn[data-tab="settings"]');
-    if (settingsButton) settingsButton.click();
+    // Account actions launched from the Chronicle must not switch tabs.
     if (mode === "register") {
       window.openZeldaRegisterWizard?.();
       return;
