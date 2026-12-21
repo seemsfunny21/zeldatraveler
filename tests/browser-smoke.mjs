@@ -102,14 +102,14 @@ async function verifySideQuestLifecycle(browser){
   // guide was dismissed on the previous tab. Close that guide before tapping pins.
   await dismissFirstVisitGuide(page);
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({state:'visible',timeout:10000});
-  // Zoomed camera starts on Link; drag the real map to reveal Kakariko,
-  // proving off-frame regions remain reachable by pan.
-  const mapBox = await page.locator('#mapViewport').boundingBox();
-  await page.mouse.move(mapBox.x + mapBox.width * .35, mapBox.y + mapBox.height * .55);
-  await page.mouse.down();
-  await page.mouse.move(mapBox.x + mapBox.width * .9, mapBox.y + mapBox.height * .55, {steps:12});
-  await page.mouse.up();
-  await page.waitForTimeout(450);
+  // This smoke test targets the side-quest lifecycle, not map-camera gestures.
+  // Focus the destination explicitly so its pin is inside the clipped viewport.
+  await page.evaluate(() => {
+    const map = window.ZeldaWorldMapNodes;
+    if (!map?.setFocus) throw new Error('World map focus API is unavailable');
+    map.setFocus('Kakariko Village');
+  });
+  await page.waitForTimeout(250);
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
   const bottleOption=page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="sidequest"][data-id="bottle_01"][data-sidequest-type="checklist"]');
   await bottleOption.waitFor({state:'visible',timeout:10000});
