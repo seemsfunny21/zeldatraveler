@@ -277,6 +277,15 @@ test("legacy single-day ledger migrates without losing or doubling battles", () 
     "the one remaining legacy battle carries over, the presented one does not repeat");
 });
 
+test("Health Connect activity polling feeds the automatic road-battle queue", () => {
+  const account = read("js/account/account-sync.js");
+  const travel = read("js/world/world-travel.js");
+  assert.match(account, /window\\.ZeldaWorldTravel\\?\\.updateFromRows\\?\\.\\(activityRows\\)/,
+    "each validated activity sync passes its authoritative rows to world travel");
+  assert.match(travel, /if\\(Array\\.isArray\\(latestZeldaActivityRows\\)\\)updateFromRows\\(latestZeldaActivityRows\\)/,
+    "if travel configuration loads after the first sync, the latest rows are replayed");
+});
+
 test("«Ροή ημέρας» panel is removed entirely, not moved", () => {
   const modes = read("js/features/game-modes.js");
   assert.doesNotMatch(modes, /ΡΟΗ ΗΜΕΡΑΣ/);
