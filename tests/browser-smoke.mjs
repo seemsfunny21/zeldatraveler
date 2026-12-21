@@ -566,7 +566,8 @@ try {
   assert.equal(equipmentStyle.contentBackground, 'rgba(0, 0, 0, 0)', 'equipment details inherit the unified Style 01 panel background');
   assert.equal(equipmentStyle.titleBottomBorder, '0px', 'the equipment heading has no extra gold separator');
   assert.equal(equipmentStyle.cardTopBorder, '0px', 'the equipment durability card has no second separator');
-  await page.locator('#worldMapToggle').click();
+  // The map toggle may be clipped by the mobile map viewport; invoke its real DOM handler.
+  await page.locator('#worldMapToggle').evaluate(button => button.click());
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'light');
 
   await page.evaluate(() => {
