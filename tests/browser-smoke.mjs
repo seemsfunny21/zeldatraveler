@@ -531,6 +531,12 @@ try {
     image.dataset.world = 'light';
   });
   await page.waitForFunction(() => !document.getElementById('worldMapToggle').disabled, { timeout: 10000 });
+  // Earlier browser scenarios may leave the active tab elsewhere. Re-select
+  // Map and wait for its panel before exercising the visible toggle.
+  await page.locator('.nav-btn[data-tab="map"]').click();
+  await page.locator('#tab-map').waitFor({ state: 'visible', timeout: 5000 });
+  await page.locator('#worldMapToggle').scrollIntoViewIfNeeded();
+  await page.locator('#worldMapToggle').waitFor({ state: 'visible', timeout: 5000 });
   await page.locator('#worldMapToggle').click();
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
   await page.waitForFunction(() => {
