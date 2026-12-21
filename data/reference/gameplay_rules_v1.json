@@ -10,14 +10,19 @@
   },
   "campaign": {
     "minimum_active_days": 30,
-    "daily_goal_source": "user_adaptive",
-    "adaptive_history_days": 7,
-    "adaptive_target_update": "gradual",
+    "daily_goal_source": "fixed_5000_story_goal",
     "daily_goal_success_prevents_decay": true,
     "side_quests_consume_campaign_days": false,
     "side_quest_travel_consumes_campaign_days": false,
     "side_quest_progress_is_independent": true,
-    "resume_incomplete_side_quests": true
+    "resume_incomplete_side_quests": true,
+    "daily_goal_steps": 5000,
+    "daily_step_allocation": {
+      "story": 5000,
+      "bonus": 2000,
+      "exploration": 5000,
+      "total_counted_cap": 12000
+    }
   },
   "motivation": {
     "bonus_thresholds_percent": [
@@ -40,7 +45,7 @@
     "reward_claims": "Each milestone reward is granted once per player per date; the daily state prevents repeated claims on sync refresh."
   },
   "equipment_wear": {
-    "enabled": true,
+    "enabled": false,
     "visible_in_inventory": true,
     "track_each_upgrade_independently": true,
     "wear_starts_after_consecutive_inactive_days": 3,
@@ -50,7 +55,8 @@
     "base_story_items_are_permanent": true,
     "durability_percent_per_item_is_configured_in_equipment_catalog": true,
     "exact_decay_rate": null,
-    "note": "The decay rate and per-item lifetimes must be play-tested before enabling automatic degradation in production."
+    "note": "Automatic durability loss is disabled in runtime until the 5% inactive-day rule is explicitly play-tested and approved. Traveler's Charm may still provide its earned bonus; permanent SNES story items never decay.",
+    "status": "DISABLED_PENDING_PLAYTEST"
   },
   "dark_path": {
     "enabled": true,
@@ -89,7 +95,42 @@
     "death_returns_link_home": true,
     "death_return_trip_campaign_day_cost": 1,
     "completed_story_progress_is_preserved": true,
-    "encounters_must_not_be_unwinnable_by_design": true
+    "encounters_must_not_be_unwinnable_by_design": true,
+    "death_return_cost_steps": {
+      "near": 100,
+      "medium": 500,
+      "far": 1000
+    },
+    "death_return_cost_destination_groups": {
+      "near": [
+        "Link's House",
+        "Hyrule Castle",
+        "Sanctuary"
+      ],
+      "medium": [
+        "Kakariko Village",
+        "Eastern Hyrule",
+        "Lost Woods",
+        "Haunted Grove",
+        "Graveyard",
+        "Magic Shop"
+      ],
+      "far": "All other configured travel destinations"
+    },
+    "death_penalty": {
+      "hardcore_only": true,
+      "rupees_lost_percent": 50,
+      "random_consumable_lost": 1,
+      "applies_only_when_hearts_reach_zero": true,
+      "ordinary_battle_loss_without_death_loses_rupees": false
+    },
+    "heart_recovery": {
+      "source": "extra_steps",
+      "steps_per_heart": 500,
+      "daily_extra_step_cap": 2000,
+      "max_hearts_recovered_per_day": 4,
+      "automatic_heal_on_home_return": false
+    }
   },
   "economy": {
     "rupees_are_persistent_player_currency": true,
@@ -117,8 +158,10 @@
     "magic_power_state": true,
     "consumable_capacity": {
       "bottles": 4,
-      "bombs": 30,
-      "arrows": 30
+      "bombs_initial": 10,
+      "arrows_initial": 30,
+      "bombs_max": 50,
+      "arrows_max": 70
     }
   },
   "world_map": {
@@ -204,7 +247,7 @@
     "runtime": "js/world-travel.js",
     "catalog": "data/travel_encounters_v1.json",
     "chance_percent": 20,
-    "chance_status": "PROVISIONAL_APPLICATION_BALANCE",
+    "chance_status": "DISABLED_NOT_USED_BY_STEP_BASED_RUNTIME",
     "combat_inputs": [
       "current hearts",
       "enemy difficulty",
@@ -214,7 +257,7 @@
       "optional bomb"
     ],
     "retreat": "Return to route origin without losing steps or story progress.",
-    "defeat": "Return to Link's House; preserve completed story and items; 100-step return route to the prior destination.",
+    "defeat": "On zero hearts, return Link to Link's House; preserve completed story and unlocked items; apply the location-based 100/500/1000-step return cost; consume one campaign day. Hardcore additionally loses 50% Rupees and one random available consumable.",
     "reward_currency_denominations": [
       1,
       5,
@@ -222,13 +265,46 @@
     ],
     "magic_cost": 20,
     "magic_bonus_percent": 25,
-    "note": "Magic weapon attacks consume the app magic meter; cost and bonus are provisional playtest values."
+    "note": "Magic weapon attacks consume the app magic meter; cost and bonus are provisional playtest values.",
+    "generation": "step_based_exploration_queue",
+    "exploration_steps_only": true,
+    "daily_exploration_step_cap": 5000,
+    "mode_daily_battle_caps": {
+      "story": 2,
+      "adventure": 4,
+      "excitement": 9,
+      "hardcore": 20
+    },
+    "win_probability_min_percent": 10,
+    "win_probability_max_percent": 95,
+    "chance_enabled": false,
+    "legacy_chance_percent": 20,
+    "consumable_requirements_by_enemy_difficulty": {
+      "1": {
+        "arrows": 1,
+        "bombs": 1
+      },
+      "2": {
+        "arrows": 2,
+        "bombs": 1
+      },
+      "3": {
+        "arrows": 3,
+        "bombs": 2
+      },
+      "4": {
+        "arrows": 4,
+        "bombs": 3
+      }
+    }
   },
   "equipment": {
-    "wear_rate_status": "PROVISIONAL_PLAYTEST",
+    "wear_rate_status": "DISABLED_PENDING_PLAYTEST",
     "wear_percent_per_inactive_day": 5,
     "bonus_upgrade_catalog": "data/equipment_v1.json",
     "application_bonus_item": "Traveler's Charm",
-    "permanent_story_items_never_decay": true
+    "permanent_story_items_never_decay": true,
+    "wear_enabled": false,
+    "note": "Durability loss is disabled in runtime. Existing Traveler's Charm tier/durability data is preserved; its battle bonus remains available while durability is above zero."
   }
 }
