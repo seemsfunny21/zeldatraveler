@@ -721,12 +721,25 @@ try {
   assert.equal(turtleRockPinState.anchorFound, true, 'the Dark World Turtle Rock pin exists');
   assert.equal(turtleRockPinState.cardFound, true, 'the canonical Turtle Rock destination card exists');
   assert.equal(turtleRockPinState.cardDisabled, false, 'the chapter-13 Turtle Rock destination card is enabled before pin selection');
-  const turtleMapBox = await page.locator('#mapViewport').boundingBox();
-  await page.mouse.move(turtleMapBox.x + turtleMapBox.width * .8, turtleMapBox.y + turtleMapBox.height * .3);
-  await page.mouse.down();
-  await page.mouse.move(turtleMapBox.x + turtleMapBox.width * .2, turtleMapBox.y + turtleMapBox.height * .8, {steps:12});
-  await page.mouse.up();
-  await page.waitForTimeout(450);
+  // Manual dragging is disabled in production so vertical gestures can scroll the page.
+  // Use the supported camera-focus API to bring the remote destination into the viewport.
+  await page.evaluate(() => window.ZeldaWorldMapNodes.setFocus('Turtle Rock', 'dark'));
+  const turtlePinHitTest = await page.evaluate(() => {
+    const pin = document.querySelector('[data-map-anchor="Turtle Rock"]');
+    const viewport = document.getElementById('mapViewport');
+    const r = pin.getBoundingClientRect();
+    const v = viewport.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return {
+      pinInsideViewport: r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom,
+      pinReceivesPointer: hit === pin || pin.contains(hit),
+      pinRect: { x:r.x, y:r.y, width:r.width, height:r.height },
+      hitTag: hit?.tagName || null,
+      hitId: hit?.id || null
+    };
+  });
+  assert.equal(turtlePinHitTest.pinInsideViewport, true, 'camera focus brings Turtle Rock fully inside the map viewport: ' + JSON.stringify(turtlePinHitTest));
+  assert.equal(turtlePinHitTest.pinReceivesPointer, true, 'the Turtle Rock pin is the actual pointer target: ' + JSON.stringify(turtlePinHitTest));
   await page.locator('[data-map-anchor="Turtle Rock"]').click();
   await page.waitForFunction(() => document.getElementById('mapTravelConfirmation')?.open === true, { timeout: 1500 }).catch(() => {});
   const turtleRockDialogState = await page.evaluate(() => {
