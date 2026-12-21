@@ -29,6 +29,6 @@ test("regression seemsfunny 1.3 state untouched by module load",()=>{
  const state={section:"1.3",choice:"a",hearts:2};const before=JSON.stringify(state);load();
  assert.equal(JSON.stringify(state),before);
  const html=fs.readFileSync("index.html","utf8");
- assert.match(html,/interactive-day\.css\?v=20261220-login-mapzoom/);
+ assert.match(html,/interactive-day\.css\?v=20261221-battle-quantity-controls/);
  assert.doesNotMatch(fs.readFileSync("css/components/interactive-day.css","utf8"),/#0f0|white|green/i);
 });
