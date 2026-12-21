@@ -123,3 +123,222 @@
 .zt-settings-dialog.zelda-auth-gate .zelda-wizard-step label{color:#f3d47d}
 .zt-settings-dialog.zelda-auth-gate .zelda-wizard-step input,
 .zt-settings-dialog.zelda-auth-gate .zelda-wizard-step select{width:100%;min-height:44px;padding:10px;border:1px solid #c99e45;border-radius:9px;background:#153a29;color:#f4d782}
+
+
+/* NEW PLAYER WIZARD — clean, centered, mobile-first layout.
+   Keep the existing registration markup and behavior; only normalize geometry. */
+#ztSettingsAccountDialog .zelda-register-wizard{
+  position:fixed!important;
+  inset:0!important;
+  z-index:10020!important;
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:100%!important;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom))!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  background:rgba(2,8,5,.86)!important;
+  -webkit-backdrop-filter:blur(7px);
+  backdrop-filter:blur(7px);
+}
+#ztSettingsAccountDialog .zelda-register-wizard[hidden]{
+  display:none!important;
+}
+#ztSettingsAccountDialog .zelda-register-dialog{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  width:min(100%,420px)!important;
+  min-width:0!important;
+  max-height:calc(100dvh - max(32px, env(safe-area-inset-top) + env(safe-area-inset-bottom)))!important;
+  margin:auto!important;
+  padding:clamp(17px,4vw,23px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  border:1.5px solid #d5ad55!important;
+  border-radius:18px!important;
+  background:linear-gradient(155deg,#234b32 0%,#153722 56%,#0d2618 100%)!important;
+  color:#f4ecd8!important;
+  box-shadow:0 22px 65px rgba(0,0,0,.72),inset 0 1px rgba(255,235,174,.15)!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-top{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  min-height:36px!important;
+  margin:0 0 2px!important;
+  color:#f0d17b!important;
+  font:800 11px/1.3 Cinzel,Georgia,serif!important;
+  letter-spacing:1.15px!important;
+}
+#ztSettingsAccountDialog #zeldaWizardClose{
+  flex:0 0 36px!important;
+  width:36px!important;
+  height:36px!important;
+  min-height:36px!important;
+  margin:0!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:50%!important;
+  font:700 23px/1 Georgia,serif!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-progress{
+  flex:0 0 5px!important;
+  width:100%!important;
+  height:5px!important;
+  margin:12px 0 22px!important;
+  overflow:hidden!important;
+  border:1px solid #8e713a!important;
+  border-radius:99px!important;
+  background:#06140f!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-progress span{
+  display:block!important;
+  height:100%!important;
+  border-radius:inherit!important;
+  background:linear-gradient(90deg,#9b7838,#f0d17b)!important;
+  transition:width .2s ease!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-step{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  min-width:0;
+  gap:0;
+}
+#ztSettingsAccountDialog .zelda-wizard-step[hidden]{
+  display:none!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-step h3{
+  margin:0 0 9px!important;
+  color:#f7df9b!important;
+  font:800 clamp(17px,4.5vw,20px)/1.3 Cinzel,Georgia,serif!important;
+  text-align:center!important;
+  text-wrap:balance;
+}
+#ztSettingsAccountDialog .zelda-wizard-step p:not(.zelda-wizard-error){
+  margin:0 0 18px!important;
+  color:#e7ddc5!important;
+  font:14px/1.55 'Noto Serif',Georgia,serif!important;
+  text-align:center!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-step label{
+  display:block!important;
+  margin:0 0 7px!important;
+  color:#f0d17b!important;
+  font:800 10px/1.4 Cinzel,Georgia,serif!important;
+  letter-spacing:.65px!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-step input,
+#ztSettingsAccountDialog .zelda-wizard-step select{
+  box-sizing:border-box!important;
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:49px!important;
+  margin:0!important;
+  padding:12px 14px!important;
+  border:1.5px solid #c99e45!important;
+  border-radius:11px!important;
+  background:linear-gradient(145deg,#214b35,#153a29 58%,#0d2b1e)!important;
+  color:#fff0c4!important;
+  font:16px/1.35 'EB Garamond',Georgia,serif!important;
+  box-shadow:inset 0 1px rgba(255,239,190,.12),inset 0 2px 6px rgba(0,0,0,.28)!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-step input::placeholder{
+  color:#d0b66f!important;
+  opacity:.82!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-step input:focus,
+#ztSettingsAccountDialog .zelda-wizard-step select:focus{
+  outline:2px solid rgba(240,209,123,.48)!important;
+  outline-offset:2px!important;
+  border-color:#f0d17b!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-step small{
+  display:block!important;
+  margin:8px 2px 0!important;
+  color:#d9c99f!important;
+  font:12px/1.45 'EB Garamond',Georgia,serif!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-step .zelda-wizard-error{
+  min-height:18px!important;
+  margin:7px 0 0!important;
+  color:#ffb5a8!important;
+  font:700 12px/1.4 'EB Garamond',Georgia,serif!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-primary,
+#ztSettingsAccountDialog .zelda-wizard-secondary{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:0!important;
+  min-height:48px!important;
+  margin:0!important;
+  padding:11px 12px!important;
+  border:1.5px solid #d5ad55!important;
+  border-radius:11px!important;
+  background:linear-gradient(180deg,#28563d 0%,#19432e 55%,#102d20 100%)!important;
+  color:#f5d77e!important;
+  box-shadow:inset 0 1px rgba(255,235,170,.2),0 3px 8px rgba(0,0,0,.3)!important;
+  font:800 10px/1.35 Cinzel,Georgia,serif!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+}
+#ztSettingsAccountDialog #zeldaWizardNext{
+  width:100%!important;
+  margin-top:17px!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-actions{
+  display:grid!important;
+  grid-template-columns:minmax(88px,.75fr) minmax(0,1.55fr)!important;
+  align-items:stretch!important;
+  gap:9px!important;
+  width:100%!important;
+  margin:16px 0 0!important;
+}
+#ztSettingsAccountDialog .zelda-wizard-actions #zeldaWizardCreate{
+  min-height:52px!important;
+}
+@media(max-width:380px){
+  #ztSettingsAccountDialog .zelda-register-dialog{
+    width:100%!important;
+    padding:16px 14px!important;
+    border-radius:15px!important;
+  }
+  #ztSettingsAccountDialog .zelda-wizard-progress{
+    margin:10px 0 18px!important;
+  }
+  #ztSettingsAccountDialog .zelda-wizard-actions{
+    grid-template-columns:1fr!important;
+    gap:8px!important;
+  }
+  #ztSettingsAccountDialog .zelda-wizard-actions #zeldaWizardCreate{
+    grid-row:1;
+  }
+  #ztSettingsAccountDialog .zelda-wizard-actions #zeldaWizardBack{
+    grid-row:2;
+  }
+}
+@media(max-height:560px){
+  #ztSettingsAccountDialog .zelda-register-dialog{
+    max-height:calc(100dvh - 20px)!important;
+    padding-top:13px!important;
+    padding-bottom:13px!important;
+  }
+  #ztSettingsAccountDialog .zelda-wizard-progress{
+    margin:8px 0 13px!important;
+  }
+  #ztSettingsAccountDialog .zelda-wizard-step p:not(.zelda-wizard-error){
+    margin-bottom:11px!important;
+  }
+}
