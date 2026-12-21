@@ -309,8 +309,8 @@
     const setBtn=(btn,name,small)=>{if(!btn)return;const n=btn.querySelector("span"),s=btn.querySelector("small");if(n&&name)n.textContent=name;if(s)s.textContent=small;};
     const magicWeapons=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].filter(item=>unlockedItemNames.has(item));
     setBtn(el.travelBoomerangBtn,unlockedItemNames.has("Magical Boomerang")?"MAGICAL BOOMERANG":"BOOMERANG",(unlockedItemNames.has("Magical Boomerang")?"+15%":"+10%")+" νίκη · δεν καταναλώνεται");
-    setBtn(el.travelBombBtn,"ΒΟΜΒΑ","×"+Number(battleState.bombs||0)+" · +20% νίκη · καταναλώνεται");
-    setBtn(el.travelArrowBtn,"ΤΟΞΟ","Βέλη ×"+Number(battleState.arrows||0)+" · +15% νίκη");
+    setBtn(el.travelBombBtn,"ΒΟΜΒΑ","Απόθεμα ×"+Number(battleState.bombs||0)+" · έως +20% · καταναλώνεται");
+    setBtn(el.travelArrowBtn,"ΤΟΞΟ","Απόθεμα βελών ×"+Number(battleState.arrows||0)+" · έως +15%");
     setBtn(el.travelBeeBtn,"ΜΕΛΙΣΣΑΚΙ","×"+Number(battleState.bees||0)+" · +20% νίκη · καταναλώνεται");
     setBtn(el.travelGoldenBeeBtn,"GOLDEN BEE","×"+Number(battleState.goldenBees||0)+" · Σίγουρη νίκη · καταναλώνεται");
     setBtn(el.travelMagicBtn,magicWeapons[0]?magicWeapons[0].toUpperCase():"ΜΑΓΙΚΟ ΟΠΛΟ","Μαγεία "+Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100)+" · +25% νίκη");
@@ -483,9 +483,12 @@
  const selectedBattleItems=new Set((Array.isArray(worldTravelState.pendingEncounter?.selectedItems)?worldTravelState.pendingEncounter.selectedItems:[]).filter(item=>allowedBattleItems.includes(item)));
  const battleItemButtons={boomerang:"travelBoomerangBtn",bomb:"travelBombBtn",arrow:"travelArrowBtn",bee:"travelBeeBtn",goldenbee:"travelGoldenBeeBtn",magic:"travelMagicBtn",fairy:"travelFairyBtn"};
  const supplyRequirements={1:{arrow:1,bomb:1},2:{arrow:2,bomb:1},3:{arrow:3,bomb:2},4:{arrow:4,bomb:3}};
- function battleSupplyLimits(pending){
+ function battleSupplyRequirements(pending){
   const difficulty=Math.max(1,Math.min(4,Math.floor(Number(pending?.difficulty)||1)));
-  const required=supplyRequirements[difficulty];
+  return supplyRequirements[difficulty];
+ }
+ function battleSupplyLimits(pending){
+  const required=battleSupplyRequirements(pending);
   return {arrow:unlockedItemNames.has("Bow")?Math.min(required.arrow,Math.max(0,Math.floor(Number(battleState.arrows)||0))):0,bomb:Math.min(required.bomb,Math.max(0,Math.floor(Number(battleState.bombs)||0)))};
  }
  function availableBattleItem(action){
@@ -552,11 +555,11 @@
     control.innerHTML='<button type="button" data-battle-qty="'+action+'" data-delta="-1" aria-label="Μείωση ποσότητας">−</button><span data-battle-qty-value="'+action+'"></span><button type="button" data-battle-qty="'+action+'" data-delta="1" aria-label="Αύξηση ποσότητας">+</button>';
     button.after(control);
    }
-   const limits=battleSupplyLimits(pending),value=Math.max(0,Math.floor(Number(pending.selectedQuantities?.[action])||0));
+   const limits=battleSupplyLimits(pending),requirements=battleSupplyRequirements(pending),value=Math.max(0,Math.floor(Number(pending.selectedQuantities?.[action])||0));
    control.hidden=button.hidden||!!pending.resolved;
    if(button.parentElement?.classList.contains("battle-item-group"))button.parentElement.hidden=button.hidden;
    const valueNode=control.querySelector("[data-battle-qty-value]");
-   if(valueNode)valueNode.textContent=value+" / "+limits[action];
+   if(valueNode)valueNode.textContent=value+" / "+requirements[action];
    control.querySelectorAll("button").forEach(controlButton=>{
     const delta=Number(controlButton.dataset.delta);
     controlButton.disabled=!!pending.resolved||(delta<0?value<=0:value>=limits[action]);
