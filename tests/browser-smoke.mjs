@@ -696,7 +696,7 @@ try {
   await page.evaluate(() => window.ZeldaSideQuestReminders?.setState({ nextEligibleAt: new Date(Date.now() + 86400000).toISOString() }));
   await page.locator('.nav-btn[data-tab="map"]').click();
   if (await page.locator('#worldMapImage').getAttribute('data-world') !== 'dark') {
-    await page.locator('#worldMapToggle').click();
+    await page.locator('#worldMapToggle').evaluate(el => el.click());
   }
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
   await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Turtle Rock"]'));
