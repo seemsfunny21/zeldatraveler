@@ -39,7 +39,7 @@ test('mobile entry routes wide screens to the desktop view', () => {
 
 test('service worker precaches only the new desktop view assets', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261220-login-mapzoom', './desktop/app.js?v=20261220-login-mapzoom', './desktop/route.js']) {
+  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261220-traveler-profiles', './desktop/app.js?v=20261220-traveler-profiles', './desktop/route.js']) {
     assert.ok(sw.includes("'" + path + "'"), 'missing precache entry ' + path);
   }
   assert.doesNotMatch(sw, /desktop\/styles\/|desktop\/desktop\.|desktop\/interface\//);
@@ -49,7 +49,7 @@ test('desktop sections share one header size, map fog and central Link gear', ()
   const html = fs.readFileSync('desktop/index.html', 'utf8');
   const css = fs.readFileSync('desktop/style.css', 'utf8');
   const js = fs.readFileSync('desktop/app.js', 'utf8');
-  assert.equal((html.match(/class="panel-head"/g) || []).length, 5, 'every desktop section has the same horizontal header bar');
+  assert.equal((html.match(/class="panel-head"/g) || []).length, 6, 'all six desktop panels, including Travelers, have a horizontal header bar');
   assert.match(css, /\.panel-head\{[^}]*flex:0 0 74px;height:74px[^}]*font-size:20px/);
   assert.match(css, /#view-chronicle\.active\{display:grid;[^}]*grid-template-rows:74px minmax\(0,1fr\) auto/);
   assert.match(html, /id="mapFog"/);

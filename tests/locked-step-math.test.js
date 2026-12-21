@@ -279,10 +279,13 @@ test("legacy single-day ledger migrates without losing or doubling battles", () 
 
 test("Health Connect activity polling feeds the automatic road-battle queue", () => {
   const account = read("js/account/account-sync.js");
+  const activity = read("js/core/activity-steps.js");
   const travel = read("js/world/world-travel.js");
-  assert.match(account, /window\\.ZeldaWorldTravel\\?\\.updateFromRows\\?\\.\\(activityRows\\)/,
-    "each validated activity sync passes its authoritative rows to world travel");
-  assert.match(travel, /if\\(Array\\.isArray\\(latestZeldaActivityRows\\)\\)updateFromRows\\(latestZeldaActivityRows\\)/,
+  assert.match(account, /window\.ZeldaWorldTravel\?\.updateFromRows\?\.\(activityRows\)/,
+    "each validated account activity sync passes authoritative rows to world travel");
+  assert.match(activity, /window\.ZeldaWorldTravel && typeof window\.ZeldaWorldTravel\.updateFromRows === "function"[\s\S]*?updateFromRows\(campaignRows\)/,
+    "the step-flow refresh also forwards the campaign rows used by the daily ledger");
+  assert.match(travel, /if\(Array\.isArray\(latestZeldaActivityRows\)\)updateFromRows\(latestZeldaActivityRows\)/,
     "if travel configuration loads after the first sync, the latest rows are replayed");
 });
 
