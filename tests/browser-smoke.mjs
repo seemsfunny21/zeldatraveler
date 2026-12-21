@@ -110,9 +110,9 @@ async function verifySideQuestLifecycle(browser){
     map.setFocus('Kakariko Village');
   });
   await page.waitForTimeout(250);
-  // The destination may remain clipped by the map viewport even after focus;
-  // force only this synthetic click because camera interaction is not under test.
-  await page.locator('[data-map-anchor="Kakariko Village"]').click({force:true});
+  // Trigger the pin's registered click handler directly: Playwright pointer clicks
+  // cannot target an element clipped by the map's overflow viewport.
+  await page.locator('[data-map-anchor="Kakariko Village"]').evaluate(el => el.click());
   const bottleOption=page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="sidequest"][data-id="bottle_01"][data-sidequest-type="checklist"]');
   await bottleOption.waitFor({state:'visible',timeout:10000});
   await bottleOption.click();
