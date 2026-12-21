@@ -525,7 +525,7 @@ try {
   });
   const lightMapFit = await page.locator('#worldMapImage').evaluate(node => getComputedStyle(node).objectFit);
   assert.equal(lightMapFit, 'contain', 'zoomed Light World artwork uses contain geometry so anchors/fog stay registered');
-  assert.equal(await page.locator('#mapViewport').evaluate(node => node.dataset.mapZoom), '1.8', 'mobile map uses larger zoom around Link');
+  assert.equal(await page.locator('#mapViewport').evaluate(node => node.dataset.mapZoom), '1.98', 'mobile map uses larger zoom around Link');
   // Simulate late-game progression so a Dark World destination unlocks and
   // the Dark World map toggle becomes available for the frame comparison.
   await page.evaluate(() => {
