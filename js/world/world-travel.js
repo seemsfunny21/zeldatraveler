@@ -679,7 +679,7 @@
    const cost=magicCost();
    battleState.magicPower=Math.max(0,Number(battleState.magicPower||0)-cost);
   }
-  const won=goldenBeeUsed||Math.random()*100<chance;
+  const won=Math.random()*100<chance;
   const message=el.travelEncounterResult;
   let damage=0,wentHome=false;
   if(won){
