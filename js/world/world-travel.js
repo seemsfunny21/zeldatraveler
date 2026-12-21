@@ -662,7 +662,6 @@
   // encounter can contain stale selections after cloud/account reconciliation.
   if(!encounterItemsAvailable(usedItems,usedQuantities))return false;
   const chance=calculateEncounterChance(enemy,new Set(usedItems),usedQuantities);
-  const goldenBeeUsed=usedItems.includes("goldenbee");
   if(usedItems.includes("fairy")){
    battleState.fairies=Math.max(0,Number(battleState.fairies)-1);
    battleState.hearts=Number(battleState.maxHearts||battleState.hearts);
