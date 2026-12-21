@@ -12,7 +12,7 @@ const SHELL = [
   './desktop.html',
   './desktop/index.html',
   './desktop/style.css?v=20261220-login-mapzoom',
-  './css/components/interactive-day.css?v=20261220-login-mapzoom',
+  './css/components/interactive-day.css?v=20261221-battle-quantity-controls',
   './desktop/app.js?v=20261220-login-mapzoom',
   './desktop/route.js',
   './pins/index.html',
