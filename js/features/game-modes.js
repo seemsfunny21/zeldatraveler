@@ -10,7 +10,6 @@
  // below are exploration steps per battle (ceil(5000/cap)).
  const STORY_GOAL_STEPS=5000,BONUS_STEPS=2000,EXPLORATION_STEPS=5000;
  const DAILY_COUNTED_CAP=STORY_GOAL_STEPS+BONUS_STEPS+EXPLORATION_STEPS; // 12,000
- const AUTO_START_MINUTES=23*60+30; // 23:30 Europe/Athens
  const MODES={
   story:{label:"Ιστορία",interval:2500,battleSteps:2500,chance:100,dailyCap:2,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
   adventure:{label:"Περιπέτεια",interval:1250,battleSteps:1250,chance:100,dailyCap:4,enemyDifficultyBonus:0,enemyDamageBonus:0,battleWinPenalty:0,bossWinPenalty:0},
@@ -160,13 +159,12 @@
  function processActivityRows(rows,getEarned,options){
   if(typeof getEarned!=="function")return false;
   const opts=options||{},now=opts.now||new Date(),current=clock(now),today=current.date;
-  const minutes=current.hour*60+current.minute;
   const days=readLedger();
   const yesterday=previousDate(today);
   let todayFlow=null;
   // Ingest today and yesterday only. Yesterday is what can become owed
-  // overnight (23:30 auto-start, or first sync the next morning after an
-  // offline day); older ledger days keep whatever they already owe and
+  // overnight when the app was offline; older ledger days keep whatever
+  // they already owe and
   // are never re-created from history, so no backlog can appear.
   const byDate={};
   for(const row of rows||[]){
@@ -246,17 +244,15 @@
   const mode=button.dataset.gameMode;
   if(!setMode(mode))render();
  }));
- window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,battleTarget,flowAllocation,owedBattles,recordQueueResolved,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage,STORY_GOAL_STEPS,BONUS_STEPS,EXPLORATION_STEPS,DAILY_COUNTED_CAP,AUTO_START_MINUTES};
+ window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,battleTarget,flowAllocation,owedBattles,recordQueueResolved,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage,STORY_GOAL_STEPS,BONUS_STEPS,EXPLORATION_STEPS,DAILY_COUNTED_CAP};
  if(typeof window.addEventListener==="function"){window.addEventListener("focus",render);window.addEventListener("pageshow",render);}
  if(typeof window.setInterval==="function")window.setInterval(()=>{
   if(document.visibilityState==="hidden")return;
   render();
-  // 23:30 auto-start and next-morning carry-over must fire even when no
-  // new step sync arrives; processEncounterQueue is idempotent (sticky
-  // choice, spawned gate, one pending popup), so retrying is harmless.
-  const current=clock(new Date());
-  if(current.hour*60+current.minute>=AUTO_START_MINUTES||owedBattles().some(item=>item.carry))
-   window.ZeldaWorldTravel?.processEncounterQueue?.();
+  // Today's battles are started by each 30-second activity sync as soon as
+  // a difficulty threshold is reached. This timer only retries older
+  // carry-over battles; the queue remains idempotent and one-at-a-time.
+  if(owedBattles().some(item=>item.carry))window.ZeldaWorldTravel?.processEncounterQueue?.();
  },60000);
  render();
 })();(function(){
