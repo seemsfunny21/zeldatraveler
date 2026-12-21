@@ -141,7 +141,7 @@ test('remembered login opens Chronicle; no remembered login opens Account', () =
   assert.match(account, /Authenticated players start directly in the Chronicle[\s\S]*?data-tab="chronicle"/);
   const guide = fs.readFileSync('docs/HOW_TO.md', 'utf8');
   assert.match(guide, /παράθυρο \\*\\*Λογαριασμού\\*\\* με τις επιλογές/);
-  assert.match(guide, /ανοίγει κατευθείαν το \*\*Χρονικό\*\*/);
+  assert.match(guide, /συνεχίζεις κανονικά στο \*\*Χρονικό\*\*/);
 });
 
 
