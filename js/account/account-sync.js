@@ -890,6 +890,11 @@
       // Story transitions use the existing controlled scene-advance path.
       renderTodayStepProgress();
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
+      // Queue road battles from the same authoritative Health Connect rows
+      // used by story progress, but only after this player's cloud state is restored.
+      if(zeldaCloudStateReady&&zeldaPlayerValidatedThisLoad&&activeZeldaPlayerId!=="legacy"){
+        window.ZeldaWorldTravel?.updateFromRows?.(activityRows);
+      }
     }catch(error){
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent=error.message||"Αποτυχία λήψης βημάτων από Activity";
