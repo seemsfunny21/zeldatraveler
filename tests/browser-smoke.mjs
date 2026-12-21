@@ -549,7 +549,7 @@ try {
   }));
   assert.deepEqual(darkMapFrame, lightMapFrame, 'Light and Dark World artwork shares the exact same viewport');
   assert.equal(darkMapStyle.objectFit, 'contain', 'zoomed Dark World artwork uses contain geometry so anchors/fog stay registered');
-  assert.match(darkMapStyle.transform, /matrix\(1\.8/, 'Dark World uses the same larger zoom camera');
+  assert.match(darkMapStyle.transform, /matrix\(1\.98/, 'Dark World uses the same larger zoom camera');
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Σκοτεινός χάρτης', 'the map toggle switches to the Dark World map');
   await page.evaluate(() => window.ZeldaEquipment.registerUpgrade('style-smoke', { name: "Traveler's Chart", tier: 1 }));
   const equipmentStyle = await page.locator('#bonusEquipmentPanel').evaluate(node => ({
