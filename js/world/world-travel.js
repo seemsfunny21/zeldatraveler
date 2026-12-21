@@ -210,6 +210,7 @@
   if(selected.has("bomb"))chance+=(Number(config.combat.bomb_bonus)||20)*Math.min(1,Math.max(0,Number(quantities.bomb)||0)/requirements.bomb);
   if(selected.has("arrow"))chance+=(Number(config.combat.arrow_bonus)||15)*Math.min(1,Math.max(0,Number(quantities.arrow)||0)/requirements.arrow);
   if(selected.has("bee"))chance+=Number(config.combat.bee_bonus)||20;
+  if(selected.has("goldenbee"))chance+=Number(config.combat.goldenbee_bonus)||30;
   if(selected.has("magic"))chance+=Number(config.combat.magic_bonus)||25;
   chance-=Number(window.ZeldaGameModes?.getProfile?.().battleWinPenalty||0);
   return Math.max(Number(config.combat.min_percent)||10,Math.min(95,Math.min(Number(config.combat.max_percent)||95,Math.round(chance))));
@@ -535,6 +536,11 @@
   persist();render();
  }
  function renderBattleQuantityControls(pending){
+  if(!document.getElementById("battleQuantityControlStyles")){
+   const style=document.createElement("style");style.id="battleQuantityControlStyles";
+   style.textContent=".battle-quantity-control{display:flex;align-items:center;justify-content:center;gap:8px;margin:-3px 0 7px;padding:3px 6px;border:1px solid rgba(247,207,104,.45);border-radius:8px;background:rgba(42,27,10,.72);color:#fff0b8;font-size:12px}.battle-quantity-control button{min-width:28px;min-height:26px;padding:0 7px;border:1px solid #c99a3b;border-radius:6px;background:#38240d;color:#ffe08a;font-size:18px;font-weight:700;line-height:1}.battle-quantity-control button:disabled{opacity:.35}.battle-quantity-control span{min-width:42px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}";
+   document.head.appendChild(style);
+  }
   const specs=[["arrow",el.travelArrowBtn],["bomb",el.travelBombBtn]];
   specs.forEach(([action,button])=>{
    if(!button||!button.parentElement)return;
