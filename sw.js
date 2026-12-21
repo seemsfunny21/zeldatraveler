@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261220-login-mapzoom';
+const CACHE_VERSION = '20261221-no-intro-video';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -43,10 +43,6 @@ const SHELL = [
   './js/account/account-dialogs.js' + V,
   './js/account/travelers.js' + V,
   './js/inventory/item-details.js' + V,
-  './assets/logo-intro-video.txt' + V,
-  './assets/logo-intro-video-2.txt' + V,
-  './assets/logo-intro-video-3.txt' + V,
-  './assets/logo-intro-video-4.txt' + V,
   './js/features/sidequest-reminders.js' + V,
   './js/interface/style-preview.js' + V,
   './js/interface/admin-demo.js' + V,
@@ -59,7 +55,6 @@ const SHELL = [
   './story/a_link_to_the_past.txt',
   './docs/HOW_TO.md' + V,
   './images/start.jpg',
-  './images/logo-intro-poster.svg' + V,
   './assets/maps/zelda_map_hd.svg',
   './images/darkmap_hd.svg',
   './gifs/linkrunningtransparent.gif',
