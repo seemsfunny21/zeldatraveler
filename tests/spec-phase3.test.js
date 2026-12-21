@@ -79,16 +79,13 @@ test('SPEC §14 guide replaces first-visit pop-ups in style01', () => {
   assert.match(js, /docs\/HOW_TO\.md/);
 });
 
-test('SPEC §15 intro: fullscreen portrait logo video only, no old boot card', () => {
+test('SPEC §15 startup: no obsolete boot-video overlay or tap-to-skip flow', () => {
   const html = read('index.html');
-  const boot = html.slice(html.indexOf('id="ztBootScreen"'), html.indexOf('class="app-shell"'));
-  assert.match(boot, /<video id="ztBootVideo"[^>]*autoplay muted playsinline/);
-  assert.doesNotMatch(boot, /poster=/, 'no poster image before the video: zero title flash');
-  assert.doesNotMatch(boot, /zt-boot-card|zt-boot-title|ztBootMessage|zt-boot-track|zt-boot-runner|zt-boot-ganon|Πάτα για παράλειψη/);
-  assert.match(read('js/core/activity-steps.js'), /__ztLogoIntroDone/);
+  assert.doesNotMatch(html, /ztBootScreen|ztBootVideo|logo-intro-video/);
+  const activity = read('js/core/activity-steps.js');
+  assert.match(activity, /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
+  assert.doesNotMatch(activity, /video\.play\(|swallowIntroTap|assets\/logo-intro-video/);
   assert.match(read('js/inventory/quests-inventory.js'), /__ztLogoIntroDone/);
-  const css = read('css/core/style.css');
-  assert.match(css, /\.zt-boot-screen \.zt-boot-video\{position:absolute;inset:0;width:100%;height:100%;object-fit:cover/);
 });
 
 test('SPEC §12 style01 is the single base system, loaded last', () => {
