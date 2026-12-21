@@ -195,6 +195,9 @@
   window.ensureZeldaSwordShieldForCurrentProgress?.();
   if(!pending||!config)return 0;
   const selected=selectedItems||selectedBattleItems;
+  const quantities=arguments.length>2&&arguments[2]&&typeof arguments[2]==="object"?arguments[2]:(pending?.selectedQuantities||{});
+  const difficulty=Math.max(1,Math.min(4,Math.floor(Number(pending.difficulty)||1)));
+  const requirements=supplyRequirements[difficulty];
   let chance=Number(config.combat.base_win_percent)||65;
   const effectiveHearts=selected.has("fairy")?Number(battleState.maxHearts||battleState.hearts||0):Number(battleState.hearts||0);
   chance+=(effectiveHearts-pending.difficulty)*Number(config.combat.heart_advantage_points||5);
@@ -204,12 +207,12 @@
   const charmTier=Math.max(0,Math.min(3,Number(bonusEquipmentState?.travelers_charm?.tier)||0));
   if(charmTier>0&&Number(bonusEquipmentState?.travelers_charm?.durability||0)>0)chance+=charmTier*Number(config.combat.traveler_charm_bonus_per_tier||5);
   if(selected.has("boomerang"))chance+=unlockedItemNames.has("Magical Boomerang")?15:10;
-  if(selected.has("bomb"))chance+=Number(config.combat.bomb_bonus)||20;
-  if(selected.has("arrow"))chance+=Number(config.combat.arrow_bonus)||15;
+  if(selected.has("bomb"))chance+=(Number(config.combat.bomb_bonus)||20)*Math.min(1,Math.max(0,Number(quantities.bomb)||0)/requirements.bomb);
+  if(selected.has("arrow"))chance+=(Number(config.combat.arrow_bonus)||15)*Math.min(1,Math.max(0,Number(quantities.arrow)||0)/requirements.arrow);
   if(selected.has("bee"))chance+=Number(config.combat.bee_bonus)||20;
   if(selected.has("magic"))chance+=Number(config.combat.magic_bonus)||25;
   chance-=Number(window.ZeldaGameModes?.getProfile?.().battleWinPenalty||0);
-  return selected.has("goldenbee")?100:Math.max(Number(config.combat.min_percent)||10,Math.min(Number(config.combat.max_percent)||95,Math.round(chance)));
+  return Math.max(Number(config.combat.min_percent)||10,Math.min(95,Math.min(Number(config.combat.max_percent)||95,Math.round(chance))));
  }
  function ensureBattleId(pending){
   if(pending&&!pending.battleId)pending.battleId=window.ZeldaBattleHistory.createBattleId("battle");
@@ -219,6 +222,7 @@
   if(!panel||!config)return;
   const route=worldTravelState.route;
   const pending=worldTravelState.pendingEncounter;
+  if(pending&&!pending.resolved)ensureBattleLoadout(pending);
   selectedBattleItems.clear();
   (Array.isArray(pending?.selectedItems)?pending.selectedItems:[]).filter(item=>allowedBattleItems.includes(item)).forEach(item=>selectedBattleItems.add(item));
   pruneInvalidBattleSelections(pending);
@@ -283,7 +287,7 @@
     if(el.travelEncounterImage){const enemyImage=(config?.enemies||[]).find(enemy=>enemy.id===pending.id)?.image||("images/enemies/"+pending.id+".svg");el.travelEncounterImage.hidden=false;el.travelEncounterImage.alt=pending.name;el.travelEncounterImage.onerror=()=>{el.travelEncounterImage.hidden=true;};el.travelEncounterImage.src="./"+enemyImage.replace(/^\.\//,"");}
     const setText=(id,value)=>{const n=document.getElementById(id);if(n)n.textContent=value;};
     ensureBattleId(pending);
-    const demoChance=calculateEncounterChance(pending,selectedBattleItems);
+    const demoChance=calculateEncounterChance(pending,selectedBattleItems,pending.selectedQuantities);
     const heartsEl=document.getElementById("travelEncounterHearts");
     if(heartsEl){const cur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const max=Math.max(cur,Math.min(20,Number(battleState.maxHearts)||cur));heartsEl.innerHTML='<span class="heart-full">♥</span>'.repeat(cur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,max-cur));}
     setText("travelEncounterName",pending.name);
@@ -311,6 +315,7 @@
     setBtn(el.travelMagicBtn,magicWeapons[0]?magicWeapons[0].toUpperCase():"ΜΑΓΙΚΟ ΟΠΛΟ","Μαγεία "+Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100)+" · +25% νίκη");
     setBtn(el.travelFairyBtn,"FAIRY","×"+Number(battleState.fairies||0)+" · Γεμίζει καρδιές · καταναλώνεται");
     [el.travelBoomerangBtn,el.travelBombBtn,el.travelArrowBtn,el.travelBeeBtn,el.travelGoldenBeeBtn,el.travelMagicBtn,el.travelFairyBtn].forEach(btn=>{if(btn)btn.hidden=btn.disabled;});
+    renderBattleQuantityControls(pending);
     el.travelFightBtn.disabled=!!pending.resolved;
     el.travelRetreatBtn.disabled=!!pending.resolved;
     if(el.travelEncounterActions)el.travelEncounterActions.hidden=!!pending.resolved;
@@ -476,13 +481,90 @@
  const allowedBattleItems=["boomerang","bomb","arrow","bee","goldenbee","magic","fairy"];
  const selectedBattleItems=new Set((Array.isArray(worldTravelState.pendingEncounter?.selectedItems)?worldTravelState.pendingEncounter.selectedItems:[]).filter(item=>allowedBattleItems.includes(item)));
  const battleItemButtons={boomerang:"travelBoomerangBtn",bomb:"travelBombBtn",arrow:"travelArrowBtn",bee:"travelBeeBtn",goldenbee:"travelGoldenBeeBtn",magic:"travelMagicBtn",fairy:"travelFairyBtn"};
- function toggleBattleItem(action){
-  if(selectedBattleItems.has(action))selectedBattleItems.delete(action);else selectedBattleItems.add(action);
-  const btn=el[battleItemButtons[action]];
-  if(btn){btn.classList.toggle("is-selected",selectedBattleItems.has(action));btn.setAttribute("aria-pressed",String(selectedBattleItems.has(action)));}
-  if(worldTravelState.pendingEncounter)worldTravelState.pendingEncounter.selectedItems=[...selectedBattleItems];
+ const supplyRequirements={1:{arrow:1,bomb:1},2:{arrow:2,bomb:1},3:{arrow:3,bomb:2},4:{arrow:4,bomb:3}};
+ function battleSupplyLimits(pending){
+  const difficulty=Math.max(1,Math.min(4,Math.floor(Number(pending?.difficulty)||1)));
+  const required=supplyRequirements[difficulty];
+  return {arrow:unlockedItemNames.has("Bow")?Math.min(required.arrow,Math.max(0,Math.floor(Number(battleState.arrows)||0))):0,bomb:Math.min(required.bomb,Math.max(0,Math.floor(Number(battleState.bombs)||0)))};
+ }
+ function availableBattleItem(action){
+  if(action==="boomerang")return unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang");
+  if(action==="bee")return Number(battleState.bees||0)>0;
+  if(action==="goldenbee")return Number(battleState.goldenBees||0)>0;
+  if(action==="magic")return ["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item))&&Number(battleState.magicPower||0)>=magicCost();
+  if(action==="fairy")return Number(battleState.fairies||0)>0&&Number(battleState.hearts||0)<Number(battleState.maxHearts||0);
+  return false;
+ }
+ function ensureBattleLoadout(pending){
+  if(!pending||pending.resolved)return;
+  const limits=battleSupplyLimits(pending);
+  if(!pending.selectedQuantities||typeof pending.selectedQuantities!=="object"){
+   pending.selectedQuantities={arrow:limits.arrow,bomb:limits.bomb};
+  }else{
+   pending.selectedQuantities.arrow=Math.max(0,Math.min(limits.arrow,Math.floor(Number(pending.selectedQuantities.arrow)||0)));
+   pending.selectedQuantities.bomb=Math.max(0,Math.min(limits.bomb,Math.floor(Number(pending.selectedQuantities.bomb)||0)));
+  }
+  if(!pending.loadoutInitialized){
+   const initial=new Set(Array.isArray(pending.selectedItems)?pending.selectedItems.filter(item=>allowedBattleItems.includes(item)):[]);
+   ["boomerang","bee","goldenbee","magic","fairy"].forEach(item=>{if(availableBattleItem(item))initial.add(item);});
+   pending.selectedItems=[...initial];
+   pending.loadoutInitialized=true;
+  }
+  const chosen=new Set(Array.isArray(pending.selectedItems)?pending.selectedItems:[]);
+  if(pending.selectedQuantities.arrow>0)chosen.add("arrow");else chosen.delete("arrow");
+  if(pending.selectedQuantities.bomb>0)chosen.add("bomb");else chosen.delete("bomb");
+  ["boomerang","bee","goldenbee","magic","fairy"].forEach(item=>{if(!availableBattleItem(item))chosen.delete(item);});
+  pending.selectedItems=[...chosen];
+ }
+ function saveBattleSelection(){
+  const pending=worldTravelState.pendingEncounter;
+  if(!pending)return;
+  pending.selectedItems=[...selectedBattleItems];
   persist();
-  render();
+ }
+ function adjustBattleQuantity(action,delta){
+  const pending=worldTravelState.pendingEncounter;
+  if(!pending||pending.resolved||encounterBusy)return;
+  ensureBattleLoadout(pending);
+  const limits=battleSupplyLimits(pending);
+  const current=Math.max(0,Math.floor(Number(pending.selectedQuantities?.[action])||0));
+  pending.selectedQuantities[action]=Math.max(0,Math.min(limits[action],current+delta));
+  const next=pending.selectedQuantities[action];
+  if(next>0)selectedBattleItems.add(action);else selectedBattleItems.delete(action);
+  pending.selectedItems=[...selectedBattleItems];
+  persist();render();
+ }
+ function renderBattleQuantityControls(pending){
+  const specs=[["arrow",el.travelArrowBtn],["bomb",el.travelBombBtn]];
+  specs.forEach(([action,button])=>{
+   if(!button||!button.parentElement)return;
+   let control=button.nextElementSibling;
+   if(!control||!control.classList.contains("battle-quantity-control")){
+    control=document.createElement("div");
+    control.className="battle-quantity-control";
+    control.innerHTML='<button type="button" data-battle-qty="'+action+'" data-delta="-1" aria-label="Μείωση ποσότητας">−</button><span data-battle-qty-value="'+action+'"></span><button type="button" data-battle-qty="'+action+'" data-delta="1" aria-label="Αύξηση ποσότητας">+</button>';
+    button.after(control);
+   }
+   const limits=battleSupplyLimits(pending),value=Math.max(0,Math.floor(Number(pending.selectedQuantities?.[action])||0));
+   control.hidden=button.hidden||!!pending.resolved;
+   const valueNode=control.querySelector("[data-battle-qty-value]");
+   if(valueNode)valueNode.textContent=value+" / "+limits[action];
+   control.querySelectorAll("button").forEach(controlButton=>{
+    const delta=Number(controlButton.dataset.delta);
+    controlButton.disabled=!!pending.resolved||(delta<0?value<=0:value>=limits[action]);
+   });
+  });
+ }
+ function toggleBattleItem(action){
+  const pending=worldTravelState.pendingEncounter;
+  if(action==="arrow"||action==="bomb"){
+   if(!pending)return;
+   ensureBattleLoadout(pending);
+   const limits=battleSupplyLimits(pending),current=Number(pending.selectedQuantities?.[action])||0;
+   pending.selectedQuantities[action]=current>0?0:limits[action];
+   if(pending.selectedQuantities[action]>0)selectedBattleItems.add(action);else selectedBattleItems.delete(action);
+  }else if(selectedBattleItems.has(action))selectedBattleItems.delete(action);else if(availableBattleItem(action))selectedBattleItems.add(action);
+  saveBattleSelection();render();
  }
  async function resolveEncounter(action){
   const enemy=worldTravelState.pendingEncounter;
@@ -497,9 +579,16 @@
   }
   const consumable={bomb:"βόμβα",arrow:"βέλος",bee:"μέλισσα",goldenbee:"Golden Bee",magic:"μαγικό όπλο",fairy:"Fairy"};
   const usedItems=action==="fight"?[...selectedBattleItems]:(consumable[action]||action==="boomerang"?[action]:[]);
+  const usedQuantities=action==="fight"?{arrow:Math.max(0,Math.floor(Number(enemy.selectedQuantities?.arrow)||0)),bomb:Math.max(0,Math.floor(Number(enemy.selectedQuantities?.bomb)||0))}:{arrow:0,bomb:0};
   const toConsume=usedItems.filter(item=>consumable[item]);
-  if(toConsume.length&&typeof window.askZeldaConfirm==="function"&&!(await window.askZeldaConfirm("Επίθεση με: "+toConsume.map(item=>consumable[item]).join(", ")+"; Θα καταναλωθούν.")))return;
+  const supplySummary=[];
+  if(usedQuantities.arrow>0)supplySummary.push(usedQuantities.arrow+" βέλη");
+  if(usedQuantities.bomb>0)supplySummary.push(usedQuantities.bomb+" βόμβες");
+  const otherSummary=toConsume.filter(item=>item!=="arrow"&&item!=="bomb").map(item=>consumable[item]);
+  const summary=[...supplySummary,...otherSummary];
+  if(summary.length&&typeof window.askZeldaConfirm==="function"&&!(await window.askZeldaConfirm("Επίθεση με: "+summary.join(", ")+"; Θα καταναλωθούν.")))return;
   enemy.usedItems=usedItems;
+  enemy.usedQuantities=usedQuantities;
   enemy.selectedItems=[...selectedBattleItems];
   enemy.cloudSyncPending=true;
   encounterBusy=true;
@@ -516,14 +605,15 @@
    render();
   }
  }
- function encounterItemsAvailable(usedItems){
+ function encounterItemsAvailable(usedItems,quantities={}){
   if(!Array.isArray(usedItems))return false;
   const allowed=new Set(["fairy","boomerang","bomb","arrow","bee","goldenbee","magic"]);
   if(usedItems.some(item=>!allowed.has(item)))return false;
   if(usedItems.includes("fairy")&&(Number(battleState.fairies||0)<1||Number(battleState.hearts||0)>=Number(battleState.maxHearts||0)))return false;
   if(usedItems.includes("boomerang")&&!(unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang")))return false;
-  if(usedItems.includes("bomb")&&Number(battleState.bombs||0)<1)return false;
-  if(usedItems.includes("arrow")&&(Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow")))return false;
+  const bombCount=Math.max(0,Math.floor(Number(quantities.bomb)||0)),arrowCount=Math.max(0,Math.floor(Number(quantities.arrow)||0));
+  if(usedItems.includes("bomb")&&(bombCount<1||Number(battleState.bombs||0)<bombCount))return false;
+  if(usedItems.includes("arrow")&&(arrowCount<1||Number(battleState.arrows||0)<arrowCount||!unlockedItemNames.has("Bow")))return false;
   if(usedItems.includes("bee")&&Number(battleState.bees||0)<1)return false;
   if(usedItems.includes("goldenbee")&&Number(battleState.goldenBees||0)<1)return false;
   if(usedItems.includes("magic")){
@@ -559,17 +649,18 @@
    markQueueResolved(enemy);const saved=persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return saved;
   }
   const usedItems=Array.isArray(enemy.usedItems)?enemy.usedItems:[];
+  const usedQuantities=enemy.usedQuantities&&typeof enemy.usedQuantities==="object"?enemy.usedQuantities:{arrow:usedItems.includes("arrow")?1:0,bomb:usedItems.includes("bomb")?1:0};
   // Validate every selected resource before consuming any of them. A restored
   // encounter can contain stale selections after cloud/account reconciliation.
-  if(!encounterItemsAvailable(usedItems))return false;
-  const chance=calculateEncounterChance(enemy,new Set(usedItems));
+  if(!encounterItemsAvailable(usedItems,usedQuantities))return false;
+  const chance=calculateEncounterChance(enemy,new Set(usedItems),usedQuantities);
   const goldenBeeUsed=usedItems.includes("goldenbee");
   if(usedItems.includes("fairy")){
    battleState.fairies=Math.max(0,Number(battleState.fairies)-1);
    battleState.hearts=Number(battleState.maxHearts||battleState.hearts);
   }
-  if(usedItems.includes("bomb"))battleState.bombs=Math.max(0,battleState.bombs-1);
-  if(usedItems.includes("arrow"))battleState.arrows=Math.max(0,battleState.arrows-1);
+  if(usedItems.includes("bomb"))battleState.bombs=Math.max(0,Number(battleState.bombs||0)-Math.max(1,Math.floor(Number(usedQuantities.bomb)||0)));
+  if(usedItems.includes("arrow"))battleState.arrows=Math.max(0,Number(battleState.arrows||0)-Math.max(1,Math.floor(Number(usedQuantities.arrow)||0)));
   if(usedItems.includes("bee"))battleState.bees=Math.max(0,battleState.bees-1);
   if(usedItems.includes("goldenbee")){
    battleState.goldenBees=0;
@@ -606,7 +697,7 @@
    }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+damage+" καρδιά"+(damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
   }
   const heartsAfter=Math.max(0,Math.floor(Number(battleState.hearts)||0));
-  window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",chance,damage,heartsBefore,heartsAfter,maxHearts,wentHome,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...usedItems],resultText:message?.textContent||""});
+  window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",chance,damage,heartsBefore,heartsAfter,maxHearts,wentHome,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...usedItems],usedQuantities:{...usedQuantities},resultText:message?.textContent||""});
   markQueueResolved(enemy);enemy.resolved=true;enemy.selectedItems=[];selectedBattleItems.clear();Object.values(battleItemButtons).forEach(id=>{if(el[id]){el[id].classList.remove("is-selected");el[id].setAttribute("aria-pressed","false");}});
   enemy.result=message?.textContent||"";
   const saved=persist();
@@ -660,6 +751,12 @@
  });
  if(el.travelBoomerangBtn)el.travelBoomerangBtn.addEventListener("click",()=>toggleBattleItem("boomerang"));
  if(el.travelBombBtn)el.travelBombBtn.addEventListener("click",()=>toggleBattleItem("bomb"));
+ if(el.travelEncounterActions)el.travelEncounterActions.addEventListener("click",event=>{
+  const control=event.target.closest("[data-battle-qty]");
+  if(!control||control.disabled)return;
+  event.preventDefault();event.stopPropagation();
+  adjustBattleQuantity(control.dataset.battleQty,Number(control.dataset.delta)||0);
+ });
  if(el.travelArrowBtn)el.travelArrowBtn.addEventListener("click",()=>toggleBattleItem("arrow"));
  if(el.travelBeeBtn)el.travelBeeBtn.addEventListener("click",()=>toggleBattleItem("bee"));
  if(el.travelGoldenBeeBtn)el.travelGoldenBeeBtn.addEventListener("click",()=>toggleBattleItem("goldenbee"));
