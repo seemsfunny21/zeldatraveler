@@ -581,12 +581,17 @@ try {
   // prerequisite Light World route, otherwise the Dark World diagnostic is never reached.
   await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({ state: 'visible' });
-  const villageMapBox = await page.locator('#mapViewport').boundingBox();
-  await page.mouse.move(villageMapBox.x + villageMapBox.width * .35, villageMapBox.y + villageMapBox.height * .55);
-  await page.mouse.down();
-  await page.mouse.move(villageMapBox.x + villageMapBox.width * .95, villageMapBox.y + villageMapBox.height * .55, {steps:12});
-  await page.mouse.up();
-  await page.waitForTimeout(450);
+  // Manual dragging is intentionally disabled: the live camera follows Link.
+  // Use the same public focus API as the map's own camera controls.
+  await page.evaluate(() => window.ZeldaWorldMapNodes?.setFocus('Kakariko Village', 'light'));
+  await page.waitForFunction(() => {
+    const pin = document.querySelector('[data-map-anchor="Kakariko Village"]');
+    const frame = document.getElementById('mapViewport');
+    if (!pin || !frame) return false;
+    const p = pin.getBoundingClientRect(), f = frame.getBoundingClientRect();
+    return p.width > 0 && p.height > 0 && p.left >= f.left && p.right <= f.right &&
+      p.top >= f.top && p.bottom <= f.bottom;
+  }, { timeout: 5000 });
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
   const villageExplorerText = await page.locator('#mapTravelConfirmation').textContent();
   assert.match(villageExplorerText, /Κατάστημα/, 'the location explorer lists shops at Kakariko');
