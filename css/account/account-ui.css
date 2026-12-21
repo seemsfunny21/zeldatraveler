@@ -153,6 +153,7 @@
   -webkit-backdrop-filter:blur(7px);
   backdrop-filter:blur(7px);
 }
+#zeldaRegisterWizard:not([open]){display:none!important;}
 #zeldaRegisterWizard .zelda-register-dialog{
   box-sizing:border-box!important;
   display:flex!important;
