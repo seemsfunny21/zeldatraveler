@@ -310,7 +310,7 @@
     const magicWeapons=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].filter(item=>unlockedItemNames.has(item));
     setBtn(el.travelBoomerangBtn,unlockedItemNames.has("Magical Boomerang")?"MAGICAL BOOMERANG":"BOOMERANG",(unlockedItemNames.has("Magical Boomerang")?"+15%":"+10%")+" νίκη · δεν καταναλώνεται");
     setBtn(el.travelBombBtn,"ΒΟΜΒΑ","Απόθεμα ×"+Number(battleState.bombs||0)+" · έως +20% · καταναλώνεται");
-    setBtn(el.travelArrowBtn,"ΤΟΞΟ","Απόθεμα βελών ×"+Number(battleState.arrows||0)+" · έως +15%");
+    setBtn(el.travelArrowBtn,"ΤΟΞΟ","Βέλη ×"+Number(battleState.arrows||0)+" · έως +15%");
     setBtn(el.travelBeeBtn,"ΜΕΛΙΣΣΑΚΙ","×"+Number(battleState.bees||0)+" · +20% νίκη · καταναλώνεται");
     setBtn(el.travelGoldenBeeBtn,"GOLDEN BEE","×"+Number(battleState.goldenBees||0)+" · Σίγουρη νίκη · καταναλώνεται");
     setBtn(el.travelMagicBtn,magicWeapons[0]?magicWeapons[0].toUpperCase():"ΜΑΓΙΚΟ ΟΠΛΟ","Μαγεία "+Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100)+" · +25% νίκη");
