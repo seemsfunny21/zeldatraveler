@@ -16,6 +16,8 @@
  let mapZoomTransform={zoom:MAP_ZOOM,offsetX:-40,offsetY:-40,focus:[50,50]};
  let mapZoomFocusName="";
  let mapZoomFocusKey="";
+ let mapZoomFocusOverride=null;
+ let lastCameraLocation=null;
  function containedMapPoint(x,y,world=activeWorld()){
   const root=viewport();
   const [imageWidth,imageHeight]=MAP_IMAGE_DIMENSIONS[world]||MAP_IMAGE_DIMENSIONS.light;
@@ -151,6 +153,7 @@
    button.addEventListener("click",event=>{
     event.stopPropagation();
     const name=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
+    mapZoomFocusOverride=null;
     if(name)setMapZoomFocusByName(name,activeWorld(),true);
     renderAnchors();
     window.ZeldaPartyUI?.loadTravelersOnMap?.();
@@ -185,11 +188,15 @@
   // not everywhere progression merely unlocked. Real ALttP map artwork and
   // node positions are unchanged.
   const currentName=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
+  if(currentName!==lastCameraLocation){mapZoomFocusOverride=null;lastCameraLocation=currentName;}
   if(currentName)markVisited(currentName);
   const visited=new Set(visitedLocations());const pins=new Set(mapPins());
   // Camera always follows Link; manual map dragging is disabled so vertical
   // swipes over the central map scroll the page instead.
-  if(currentName)setMapZoomFocusByName(currentName,world);else applyMapZoomCss();
+  const cameraFocus=mapZoomFocusOverride&&mapZoomFocusOverride.world===world?mapZoomFocusOverride:null;
+  if(cameraFocus?.point)setMapZoomFocus(cameraFocus.point,world,"",true);
+  else if(cameraFocus?.name)setMapZoomFocusByName(cameraFocus.name,world,true);
+  else if(currentName)setMapZoomFocusByName(currentName,world);else applyMapZoomCss();
   ensureMapPanControls(root,currentName,world);
   const fogNodes=nodes.filter(node=>visited.has(destinationName(node))||destinationName(node)===currentName);
   renderFog(fogNodes.map(node=>{
@@ -233,8 +240,8 @@
   getNode(name){const node=(data?.nodes||[]).find(item=>(item.name===String(name||"")||destinationName(item)===String(name||""))&&item.world===activeWorld());return node?JSON.parse(JSON.stringify(node)):null;},
   list(){return JSON.parse(JSON.stringify(data?.nodes||[]));},
   toViewportPoint(x,y,world=activeWorld()){return mapPointToViewport(x,y,world);},
-  setFocus(name,world=activeWorld()){const t=setMapZoomFocusByName(name,world);renderAnchors();return t;},
-  setFocusPoint(point,world=activeWorld()){const t=setMapZoomFocus(point,world);renderAnchors();return t;},
+  setFocus(name,world=activeWorld()){mapZoomFocusOverride={name:String(name||""),world};renderAnchors();return {...mapZoomTransform};},
+  setFocusPoint(point,world=activeWorld()){mapZoomFocusOverride={point:Array.isArray(point)?point.slice():null,world};renderAnchors();return {...mapZoomTransform};},
   getZoomTransform(){return {...mapZoomTransform,focus:mapZoomTransform.focus.slice(),focusName:mapZoomFocusName};},
   zoom:MAP_ZOOM,
   fogCellOpacity,darkWorldUnlocked,mapPins,togglePin,
