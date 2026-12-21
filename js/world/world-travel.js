@@ -671,11 +671,13 @@
  if(encounterCloseBtn)encounterCloseBtn.addEventListener("click",event=>{event.preventDefault();if(el.travelEncounterResult)el.travelEncounterResult.textContent="Η αναμέτρηση παραμένει ανοιχτή. Επίλεξε ΕΠΙΘΕΣΗ ή ΥΠΟΧΩΡΗΣΗ για να συνεχίσεις.";});
  fetch("./data/runtime/travel_encounters_v1.json?v=5").then(response=>{if(!response.ok)throw new Error("travel config");return response.json();}).then(data=>{
   config=data;
+  scheduleBrowserBattleReminder(nextBattleReminderAt());
   render();
   window.dispatchEvent(new Event("zelda:travel-config-ready"));
   // The first Health Connect poll may finish before encounter data loads.
   // Replay the latest authoritative rows now that queued battles can spawn.
   if(Array.isArray(latestZeldaActivityRows))updateFromRows(latestZeldaActivityRows);
+  syncNativeBattleReminders();
   if(worldTravelState.pendingEncounter)document.querySelector('.nav-btn[data-tab="map"]')?.click();
   window.ZeldaTraveler?.refreshWorldMap?.();
  }).catch(error=>{console.warn("Zelda travel system unavailable",error);if(panel)panel.hidden=true;});
