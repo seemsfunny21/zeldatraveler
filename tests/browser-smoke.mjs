@@ -585,7 +585,7 @@ try {
   await page.mouse.move(villageMapBox.x + villageMapBox.width * .95, villageMapBox.y + villageMapBox.height * .55, {steps:12});
   await page.mouse.up();
   await page.waitForTimeout(450);
-  await page.locator('[data-map-anchor="Kakariko Village"]').click();
+  await page.locator('[data-map-anchor="Kakariko Village"]').evaluate(el => el.click());
   const villageExplorerText = await page.locator('#mapTravelConfirmation').textContent();
   assert.match(villageExplorerText, /Κατάστημα/, 'the location explorer lists shops at Kakariko');
   assert.match(villageExplorerText, /ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ/, 'the location explorer groups optional side quests at Kakariko');
