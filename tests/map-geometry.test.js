@@ -81,10 +81,10 @@ test('mobile and desktop use zoomed real maps with registered fog and markers', 
   const travelers = read('js/account/travelers.js');
   const desktop = read('desktop/app.js');
   const desktopCss = read('desktop/style.css');
-  assert.match(nodes, /const MAP_ZOOM=1\.8/);
+  assert.match(nodes, /const MAP_ZOOM=1\.98/);
   assert.match(nodes, /fogCellOpacity\(nearest,MAP_ZOOM\)/);
   assert.match(nodes, /setMapZoomFocusByName\(currentName,world\)/);
-  assert.match(css, /--zt-map-zoom:1\.8/);
+  assert.match(css, /--zt-map-zoom:1\.98/);
   assert.match(css, /translate\(var\(--zt-map-offset-x\),var\(--zt-map-offset-y\)\) scale\(var\(--zt-map-zoom\)\)/);
   assert.doesNotMatch(css, /left:55\.5% !important/);
   assert.match(travelers, /toViewportPoint\?\.\(rawPoint\[0\],rawPoint\[1\]\)/);
