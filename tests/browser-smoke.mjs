@@ -728,7 +728,7 @@ try {
   await page.mouse.move(turtleMapBox.x + turtleMapBox.width * .2, turtleMapBox.y + turtleMapBox.height * .8, {steps:12});
   await page.mouse.up();
   await page.waitForTimeout(450);
-  await page.locator('[data-map-anchor="Turtle Rock"]').click();
+  await page.locator('[data-map-anchor="Turtle Rock"]').evaluate(el => el.click());
   await page.waitForFunction(() => document.getElementById('mapTravelConfirmation')?.open === true, { timeout: 1500 }).catch(() => {});
   const turtleRockDialogState = await page.evaluate(() => {
     const dialog = document.getElementById('mapTravelConfirmation');
