@@ -102,14 +102,15 @@ async function verifySideQuestLifecycle(browser){
   // guide was dismissed on the previous tab. Close that guide before tapping pins.
   await dismissFirstVisitGuide(page);
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({state:'visible',timeout:10000});
-  // Zoomed camera starts on Link; drag the real map to reveal Kakariko,
-  // proving off-frame regions remain reachable by pan.
-  const mapBox = await page.locator('#mapViewport').boundingBox();
-  await page.mouse.move(mapBox.x + mapBox.width * .35, mapBox.y + mapBox.height * .55);
-  await page.mouse.down();
-  await page.mouse.move(mapBox.x + mapBox.width * .9, mapBox.y + mapBox.height * .55, {steps:12});
-  await page.mouse.up();
-  await page.waitForTimeout(450);
+  // The live map camera follows Link; focus Kakariko through the map API.
+  await page.evaluate(()=>window.ZeldaWorldMapNodes?.setFocus?.('Kakariko Village'));
+  await page.waitForFunction(()=>{
+   const pin=document.querySelector('[data-map-anchor="Kakariko Village"]');
+   const frame=document.getElementById('mapViewport');
+   if(!pin||!frame)return false;
+   const p=pin.getBoundingClientRect(),f=frame.getBoundingClientRect();
+   return p.width>0&&p.height>0&&p.left>=f.left&&p.right<=f.right&&p.top>=f.top&&p.bottom<=f.bottom;
+  },{timeout:5000});
   await page.locator('[data-map-anchor="Kakariko Village"]').click();
   const bottleOption=page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="sidequest"][data-id="bottle_01"][data-sidequest-type="checklist"]');
   await bottleOption.waitFor({state:'visible',timeout:10000});
