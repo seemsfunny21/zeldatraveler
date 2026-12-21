@@ -19,7 +19,7 @@ test('pending travel battle cannot be dismissed before a player decision',()=>{
 
 test('pending battle and selected battle items survive save/restore',()=>{
  assert.match(travel,/pendingEncounter\?\.selectedItems/);
- assert.match(travel,/pendingEncounter\.selectedItems=\[\.\.\.selectedBattleItems\]/);
+ assert.match(travel,/pending\.selectedItems=\[\.\.\.selectedBattleItems\]/);
  assert.match(state,/selectedItems:Array\.isArray\(travel\.pendingEncounter\.selectedItems\)/);
  assert.match(state,/window\.ZeldaWorldTravel\?\.render\?\.\(\)/);
 });
