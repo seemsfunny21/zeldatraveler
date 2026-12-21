@@ -186,14 +186,14 @@
    // Target is monotonic: a later, fuller sync can only add owed
    // battles, a smaller re-sync can never take one away.
    entry.target=Math.max(entry.target,battleTarget(entry.mode,entry.explorationSteps));
-   if(date===today&&opts.explorationChosen===true)entry.explorationChosen=true;
-   // 23:30 Europe/Athens: if no exploration/shop/side quest was chosen,
-   // exploration auto-starts with the day's steps and its battles queue.
-   // The same rule applied retroactively to yesterday covers opening
-   // the game the next day (offline or not): yesterday's battles are
-   // owed as carry-over, dated yesterday, before any of today's.
-   const autoDue=entry.explorationSteps>0&&(date<today||minutes>=AUTO_START_MINUTES);
-   if(autoDue&&!entry.explorationChosen){entry.explorationChosen=true;entry.autoStarted=true;}
+   // Exploration battles begin automatically once steps enter the
+   // exploration allocation, after 5,000 story + 2,000 bonus steps.
+   // No manual choice or 23:30 wait is required. This also restores
+   // yesterday's owed battles after an offline day.
+   if(entry.explorationSteps>0&&!entry.explorationChosen){
+    entry.explorationChosen=true;
+    entry.autoStarted=true;
+   }
    days[date]=entry;
   }
   const todayEntry=days[today];
