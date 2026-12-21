@@ -506,8 +506,9 @@
    pending.selectedQuantities.bomb=Math.max(0,Math.min(limits.bomb,Math.floor(Number(pending.selectedQuantities.bomb)||0)));
   }
   if(!pending.loadoutInitialized){
+   // Arrows and bombs are the automatic default loadout. Rare or situational
+   // items (Golden Bee, Fairy, magic, bees and boomerang) remain opt-in.
    const initial=new Set(Array.isArray(pending.selectedItems)?pending.selectedItems.filter(item=>allowedBattleItems.includes(item)):[]);
-   ["boomerang","bee","goldenbee","magic","fairy"].forEach(item=>{if(availableBattleItem(item))initial.add(item);});
    pending.selectedItems=[...initial];
    pending.loadoutInitialized=true;
   }
