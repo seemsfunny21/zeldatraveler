@@ -21,6 +21,9 @@ test('pending battle and selected battle items survive save/restore',()=>{
  assert.match(travel,/pendingEncounter\?\.selectedItems/);
  assert.match(travel,/pending\.selectedItems=\[\.\.\.selectedBattleItems\]/);
  assert.match(state,/selectedItems:Array\.isArray\(travel\.pendingEncounter\.selectedItems\)/);
+ assert.match(state,/selectedQuantities:\{arrow:Math\.max/);
+ assert.match(state,/usedQuantities:\{arrow:Math\.max/);
+ assert.match(state,/usedQuantities:\{arrow:Math\.max\(0,Math\.min\(4,Math\.floor\(Number\(entry\.usedQuantities/);
  assert.match(state,/window\.ZeldaWorldTravel\?\.render\?\.\(\)/);
 });
 
