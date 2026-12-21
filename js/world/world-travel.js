@@ -664,6 +664,9 @@
   config=data;
   render();
   window.dispatchEvent(new Event("zelda:travel-config-ready"));
+  // The first Health Connect poll may finish before encounter data loads.
+  // Replay the latest authoritative rows now that queued battles can spawn.
+  if(Array.isArray(latestZeldaActivityRows))updateFromRows(latestZeldaActivityRows);
   if(worldTravelState.pendingEncounter)document.querySelector('.nav-btn[data-tab="map"]')?.click();
   window.ZeldaTraveler?.refreshWorldMap?.();
  }).catch(error=>{console.warn("Zelda travel system unavailable",error);if(panel)panel.hidden=true;});
