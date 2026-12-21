@@ -49,7 +49,7 @@ test('desktop sections share one header size, map fog and central Link gear', ()
   const html = fs.readFileSync('desktop/index.html', 'utf8');
   const css = fs.readFileSync('desktop/style.css', 'utf8');
   const js = fs.readFileSync('desktop/app.js', 'utf8');
-  assert.equal((html.match(/class="panel-head"/g) || []).length, 5, 'every desktop section has the same horizontal header bar');
+  assert.equal((html.match(/class="panel-head"/g) || []).length, 6, 'every desktop section has the same horizontal header bar');
   assert.match(css, /\.panel-head\{[^}]*flex:0 0 74px;height:74px[^}]*font-size:20px/);
   assert.match(css, /#view-chronicle\.active\{display:grid;[^}]*grid-template-rows:74px minmax\(0,1fr\) auto/);
   assert.match(html, /id="mapFog"/);
