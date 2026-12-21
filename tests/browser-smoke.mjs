@@ -888,7 +888,7 @@ try {
   await desktop.waitForFunction(() => location.pathname.endsWith('/desktop/'), { timeout: 15000 });
   await desktop.waitForFunction(() => document.getElementById('playerName')?.textContent === 'Test Player', { timeout: 15000 });
   const desktopTabs = await desktop.locator('.side-nav button[data-view]').evaluateAll(nodes => nodes.map(node => node.dataset.view));
-  assert.deepEqual(desktopTabs, ['chronicle', 'map', 'items', 'missions', 'settings'], 'desktop keeps the five sections in order');
+  assert.deepEqual(desktopTabs, ['chronicle', 'map', 'items', 'missions', 'travelers', 'settings'], 'desktop keeps all six sections in order');
   assert.equal(await desktop.evaluate(() => !!window.ZeldaWorldTravel), false, 'desktop view does not load playable game modules');
   await desktop.close();
 
