@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 test('restored battle selections are validated as a complete set before resource consumption', () => {
   const source = fs.readFileSync('js/world/world-travel.js', 'utf8');
-  const match = source.match(/function encounterItemsAvailable\(usedItems\)\s*\{[\s\S]*?\n \}/);
+  const match = source.match(/function encounterItemsAvailable\(usedItems,quantities=\{\}\)\s*\{[\s\S]*?\n \}/);
   assert.ok(match, 'the pure battle resource validator must exist');
 
   const battleState = {
