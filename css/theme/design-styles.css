@@ -1148,3 +1148,14 @@ html body #tab-map #worldTravelPanel {
 }
 html body #tab-map #partyPanel .party-refresh-row { display:flex !important; }
 html body #tab-map #partyPanel .party-refresh-row button { flex:1 1 auto !important; width:100% !important; }
+
+/* Keep the map's interactive pins above the preceding travel controls if their
+   painted boxes touch after responsive layout or camera movement. */
+html body #tab-map #worldTravelPanel {
+  position:relative;
+  z-index:0;
+}
+html body #tab-map > .parchment-panel {
+  position:relative;
+  z-index:1;
+}
