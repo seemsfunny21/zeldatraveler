@@ -2,13 +2,14 @@
   const wizard=document.getElementById("zeldaRegisterWizard");
   if(!wizard)return;
   const nameInput=document.getElementById("zeldaWizardName");
-  const typeInput=document.getElementById("zeldaWizardType");
   const credentialInput=document.getElementById("zeldaWizardCredential");
   const nameStep=document.getElementById("zeldaWizardStepName");
   const credentialStep=document.getElementById("zeldaWizardStepCredential");
   const progress=document.getElementById("zeldaWizardProgress");
   const nameError=document.getElementById("zeldaWizardNameError");
   const credentialError=document.getElementById("zeldaWizardCredentialError");
+  const credentialLabel=document.getElementById("zeldaWizardCredentialLabel");
+  const credentialHint=document.getElementById("zeldaWizardCredentialHint");
   const originalName=document.getElementById("zeldaPlayerName");
   const originalType=document.getElementById("zeldaCredentialType");
   const originalCredential=document.getElementById("zeldaPlayerPin");
@@ -19,22 +20,20 @@
     progress.style.width=first?"50%":"100%";
     if(first)nameInput.focus();else credentialInput.focus();
   }
-  function updateWizardCredential(){
-    const pin=typeInput.value==="pin";
-    document.getElementById("zeldaWizardCredentialLabel").textContent=pin?"ΤΟ PIN ΣΟΥ":"Ο ΚΩΔΙΚΟΣ ΣΟΥ";
-    document.getElementById("zeldaWizardCredentialHint").textContent=pin?"Χρησιμοποίησε 4 έως 8 αριθμούς.":"Χρησιμοποίησε 6 έως 20 γράμματα ή αριθμούς, χωρίς κενά.";
-    credentialInput.inputMode=pin?"numeric":"text";
-    credentialInput.maxLength=pin?8:20;
-    credentialInput.minLength=pin?4:6;
-    credentialInput.placeholder=pin?"Πληκτρολόγησε 4–8 ψηφία":"Πληκτρολόγησε 6–20 χαρακτήρες";
+  function resetCredentialField(){
+    credentialLabel.textContent="PIN Ή ΚΩΔΙΚΟΣ";
+    credentialHint.textContent="4–8 ψηφία για PIN ή 6–20 γράμματα/αριθμοί για κωδικό.";
+    credentialInput.inputMode="text";
+    credentialInput.maxLength=20;
+    credentialInput.minLength=4;
+    credentialInput.placeholder="Πληκτρολόγησε PIN ή κωδικό";
     credentialInput.value="";
     credentialError.textContent="";
   }
   window.openZeldaRegisterWizard=function(){
     nameInput.value=originalName.value||"";
-    typeInput.value=originalType.value||"pin";
     nameError.textContent="";credentialError.textContent="";
-    updateWizardCredential();setWizardStep(1);if(!wizard.open)wizard.showModal();
+    resetCredentialField();setWizardStep(1);if(!wizard.open)wizard.showModal();
   };
   function closeWizard(){if(wizard.open)wizard.close();}
   document.getElementById("zeldaWizardClose").addEventListener("click",closeWizard);
@@ -46,15 +45,15 @@
     nameInput.value=name;nameError.textContent="";setWizardStep(2);
   });
   document.getElementById("zeldaWizardBack").addEventListener("click",()=>setWizardStep(1));
-  typeInput.addEventListener("change",updateWizardCredential);
   document.getElementById("zeldaWizardCreate").addEventListener("click",async()=>{
     const name=nameInput.value.trim().normalize("NFC");
     const credential=credentialInput.value;
-    const pin=typeInput.value==="pin";
-    if(pin?!/^\d{4,8}$/.test(credential):!/^[\p{L}\p{N}]{6,20}$/u.test(credential)){
-      credentialError.textContent=pin?"Το PIN πρέπει να έχει 4 έως 8 ψηφία.":"Ο κωδικός πρέπει να έχει 6 έως 20 γράμματα ή αριθμούς.";credentialInput.focus();return;
+    const pin=/^\d{4,8}$/.test(credential);
+    const valid=pin||/^[\p{L}\p{N}]{6,20}$/u.test(credential);
+    if(!valid){
+      credentialError.textContent="Βάλε PIN 4–8 ψηφίων ή κωδικό 6–20 γραμμάτων/αριθμών.";credentialInput.focus();return;
     }
-    originalName.value=name;originalType.value=typeInput.value;originalCredential.value=credential;
+    originalName.value=name;originalType.value=pin?"pin":"password";originalCredential.value=credential;
     document.getElementById("zeldaRegisterBtn").disabled=true;
     document.getElementById("zeldaWizardCreate").disabled=true;
     try{
