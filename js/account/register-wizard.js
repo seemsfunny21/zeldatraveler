@@ -34,9 +34,9 @@
     nameInput.value=originalName.value||"";
     typeInput.value=originalType.value||"pin";
     nameError.textContent="";credentialError.textContent="";
-    updateWizardCredential();setWizardStep(1);wizard.hidden=false;
+    updateWizardCredential();setWizardStep(1);if(!wizard.open)wizard.showModal();
   };
-  function closeWizard(){wizard.hidden=true;}
+  function closeWizard(){if(wizard.open)wizard.close();}
   document.getElementById("zeldaWizardClose").addEventListener("click",closeWizard);
   document.getElementById("zeldaWizardNext").addEventListener("click",()=>{
     const name=nameInput.value.trim().normalize("NFC");
@@ -68,5 +68,5 @@
     }
   });
   wizard.addEventListener("click",event=>{if(event.target===wizard)closeWizard();});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!wizard.hidden)closeWizard();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&wizard.open){event.preventDefault();closeWizard();}});
 })();
