@@ -5,14 +5,11 @@ const fs = require('node:fs');
 test('signed-out player stays in Chronicle and sees Account modal only after the intro finishes', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const intro = fs.readFileSync('js/core/activity-steps.js', 'utf8');
-  const navigation = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
   assert.match(intro, /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
   assert.match(account, /const introDone=window\.__ztLogoIntroDone/);
   assert.match(account, /Promise\.resolve\(introDone\)\.then\(\(\)=>\{/);
-  assert.match(account, /window\.__ztNavigationReady!==true/);
-  assert.match(account, /addEventListener\("ztNavigationReady"/);
-  assert.match(navigation, /window\.__ztNavigationReady=true/);
-  assert.match(navigation, /dispatchEvent\(new Event\("ztNavigationReady"\)\)/);
+  const gate = account.slice(account.indexOf('function presentZeldaAuthGate'), account.indexOf('function showZeldaAuthGate'));
+  assert.match(gate, /document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
   assert.match(account, /document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
   assert.doesNotMatch(account, /document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
   const gameState = fs.readFileSync('js/core/game-state.js', 'utf8');
