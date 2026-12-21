@@ -577,13 +577,14 @@ try {
     localStorage.setItem('zeldaTravelerCompletedChapters', JSON.stringify([...completedChapters]));
     window.ZeldaWorldTravel.render();
   });
-  // Wait for the asynchronous travel configuration before starting the
-  // prerequisite Light World route, otherwise the Dark World diagnostic is never reached.
+  // Wait for both travel configuration and the independently loaded map-node
+  // dataset. The focus API is a no-op until world_map_nodes_v1.json has loaded.
   await page.waitForFunction(() => !!window.ZeldaWorldTravel?.isReady?.(), { timeout: 15000 });
+  await page.waitForFunction(() => window.ZeldaWorldMapNodes?.status === 'VERIFIED_AGAINST_VGMAPS_AND_MAPGENIE_20261219', { timeout: 15000 });
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({ state: 'visible' });
   // Manual dragging is intentionally disabled: the live camera follows Link.
-  // Use the same public focus API as the map's own camera controls.
-  await page.evaluate(() => window.ZeldaWorldMapNodes?.setFocus('Kakariko Village', 'light'));
+  // Focus the pin using the same API as the map's own camera controls.
+  await page.evaluate(() => window.ZeldaWorldMapNodes.setFocus('Kakariko Village', 'light'));
   await page.waitForFunction(() => {
     const pin = document.querySelector('[data-map-anchor="Kakariko Village"]');
     const frame = document.getElementById('mapViewport');
