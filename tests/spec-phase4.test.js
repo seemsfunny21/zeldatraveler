@@ -61,14 +61,15 @@ test('offline registration is guarded for WebView and manifest is valid', () => 
   assert.ok(exists(manifest.icons[0].src));
 });
 
-test('heavy below-the-fold artwork lazy-loads, boot intro stays eager', () => {
+test('heavy below-the-fold artwork lazy-loads while startup remains video-free', () => {
   const html = read('index.html');
   for (const id of ['worldMapImage', 'storySceneImg', 'bossImage']) {
     const tag = html.match(new RegExp('<img[^>]*id="' + id + '"[^>]*>'))[0];
     assert.match(tag, /loading="lazy"/, id + ' lazy');
     assert.match(tag, /decoding="async"/, id + ' async decoding');
   }
-  assert.match(html, /<video id="ztBootVideo"[^>]*preload="auto"/);
+  assert.doesNotMatch(html, /ztBootScreen|ztBootVideo|logo-intro-video/);
+  assert.match(read('js/core/activity-steps.js'), /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
 });
 
 test('legacy local progress is captured once for account migration, never as guest gameplay', () => {
