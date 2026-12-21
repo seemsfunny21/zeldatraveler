@@ -33,7 +33,7 @@ test('usable items start dimmed and light up when selected',()=>{
  assert.match(block,/\.battle-item-tray \.battle-item-btn\{[^}]*opacity:\.45;filter:saturate\(\.35\) brightness\(\.75\)/);
  assert.match(block,/\.battle-item-tray \.battle-item-btn\.is-selected\{opacity:1;filter:brightness\(1\.35\)[^}]*box-shadow:0 0 18px/);
  const js=read('js/world/world-travel.js');
- assert.match(js,/classList\.toggle\("is-selected",selectedBattleItems\.has\(action\)\)/);
+ assert.match(js,/classList\.toggle\("is-selected",selected\)/);
  assert.match(js,/aria-pressed/);
 });
 
@@ -42,7 +42,8 @@ test('displayed win chance follows selected items immediately',()=>{
  for(const item of ['boomerang','bomb','arrow','bee','magic','goldenbee','fairy']){
   assert.match(js,new RegExp('selected\\.has\\("'+item+'"\\)|selectedBattleItems\\.has\\("'+item+'"\\)'),item);
  }
- assert.match(js,/return selected\.has\("goldenbee"\)\?100:/);
+ assert.match(js,/if\(selected\.has\("goldenbee"\)\)chance\+=Number\(config\.combat\.goldenbee_bonus\)\|\|30/);
+ assert.match(js,/Math\.min\(95,/);
  assert.match(js,/setText\("travelEncounterChance",demoChance\+"%"\)/);
  // toggle re-renders, so the center probability updates on tap
  assert.match(js,/function toggleBattleItem\(action\)\{[\s\S]*?render\(\);\n \}/);
