@@ -142,3 +142,17 @@ test('remembered login opens Chronicle; no remembered login opens Account', () =
   assert.match(guide, /κατηγορία \*\*Λογαριασμός\*\* ήδη ανοιχτή/);
   assert.match(guide, /ανοίγει κατευθείαν το \*\*Χρονικό\*\*/);
 });
+
+
+test('new-player registration uses Style01 and detects PIN or password without a type selector', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const css = fs.readFileSync('css/account/account-ui.css', 'utf8');
+  const wizard = fs.readFileSync('js/account/register-wizard.js', 'utf8');
+  const markup = html.slice(html.indexOf('id="zeldaRegisterWizard"'), html.indexOf('id="ztSettingsDifficultyDialog"'));
+  assert.doesNotMatch(markup, /zeldaWizardType|ΤΡΟΠΟΣ ΣΥΝΔΕΣΗΣ/);
+  assert.match(markup, /PIN Ή ΚΩΔΙΚΟΣ/);
+  assert.match(css, /#zeldaRegisterWizard \.zelda-register-dialog[\s\S]*?background:linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)!important/);
+  assert.match(wizard, /const pin=\/\^\\d\{4,8\}\$\//);
+  assert.match(wizard, /originalType\.value=pin\?"pin":"password"/);
+  assert.doesNotMatch(wizard, /zeldaWizardType|typeInput/);
+});
