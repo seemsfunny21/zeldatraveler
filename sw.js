@@ -67,7 +67,7 @@ self.addEventListener('install', event => {
   // Core shell (page/scripts/styles/data/story) must precache completely;
   // a half-downloaded update must never replace the working offline cache.
   // Large optional media may fail and will be cached on first online use.
-  const CORE = SHELL.filter(url => !/logo-intro-video|\.gif$|zelda_map_hd|darkmap_hd|start\.jpg/.test(url));
+  const CORE = SHELL.filter(url => !/\.gif$|zelda_map_hd|darkmap_hd|start\.jpg/.test(url));
   const OPTIONAL = SHELL.filter(url => !CORE.includes(url));
   event.waitUntil(
     caches.open(CACHE_NAME)
