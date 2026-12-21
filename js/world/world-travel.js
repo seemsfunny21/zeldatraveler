@@ -539,7 +539,7 @@
  function renderBattleQuantityControls(pending){
   if(!document.getElementById("battleQuantityControlStyles")){
    const style=document.createElement("style");style.id="battleQuantityControlStyles";
-   style.textContent=".battle-quantity-control{display:flex;align-items:center;justify-content:center;gap:8px;margin:-3px 0 7px;padding:3px 6px;border:1px solid rgba(247,207,104,.45);border-radius:8px;background:rgba(42,27,10,.72);color:#fff0b8;font-size:12px}.battle-quantity-control button{min-width:28px;min-height:26px;padding:0 7px;border:1px solid #c99a3b;border-radius:6px;background:#38240d;color:#ffe08a;font-size:18px;font-weight:700;line-height:1}.battle-quantity-control button:disabled{opacity:.35}.battle-quantity-control span{min-width:42px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}";
+   style.textContent=".battle-item-group{min-width:0;display:flex;flex-direction:column;align-items:stretch}.battle-item-group>.battle-item-btn{width:100%}.battle-quantity-control{display:flex;align-items:center;justify-content:center;gap:8px;margin:-3px 0 7px;padding:3px 6px;border:1px solid rgba(247,207,104,.45);border-radius:8px;background:rgba(42,27,10,.72);color:#fff0b8;font-size:12px}.battle-quantity-control button{min-width:28px;min-height:26px;padding:0 7px;border:1px solid #c99a3b;border-radius:6px;background:#38240d;color:#ffe08a;font-size:18px;font-weight:700;line-height:1}.battle-quantity-control button:disabled{opacity:.35}.battle-quantity-control span{min-width:42px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}";
    document.head.appendChild(style);
   }
   const specs=[["arrow",el.travelArrowBtn],["bomb",el.travelBombBtn]];
@@ -554,6 +554,7 @@
    }
    const limits=battleSupplyLimits(pending),value=Math.max(0,Math.floor(Number(pending.selectedQuantities?.[action])||0));
    control.hidden=button.hidden||!!pending.resolved;
+   if(button.parentElement?.classList.contains("battle-item-group"))button.parentElement.hidden=button.hidden;
    const valueNode=control.querySelector("[data-battle-qty-value]");
    if(valueNode)valueNode.textContent=value+" / "+limits[action];
    control.querySelectorAll("button").forEach(controlButton=>{
