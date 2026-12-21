@@ -130,36 +130,40 @@ test("adventure progress: reached section counts as its day, 1.3 shows 36,000 / 
   assert.doesNotMatch(desktop, /\$\{completed\.size\}/);
 });
 
-test("23:29 no auto-start, 23:30 exploration auto-starts and queues battles", () => {
+test("hardcore battles start at every 250 exploration steps as soon as synced, one popup at a time", () => {
   const { api, values } = bootModes();
-  api.setMode("story", at("2026-12-20T00:05:00+02:00"));
-  const rows = [{ activity_date: "2026-12-20", steps: 12000 }];
+  api.setMode("hardcore", at("2026-12-20T00:05:00+02:00"));
+  let rows = [{ activity_date: "2026-12-20", steps: 7250 }]; // 5,000 story + 2,000 bonus + 250 exploration
+  let pending = false;
   const spawned = [];
-  const opts = now => ({
-    now, explorationChosen: false,
-    spawnEncounter: meta => { spawned.push(meta); return true; },
-    hasPendingEncounter: () => false
+  const run = () => api.processActivityRows(rows, r => r.steps, {
+    now: at("2026-12-20T10:00:00+02:00"),
+    spawnEncounter: meta => { spawned.push(meta); pending = true; return true; },
+    hasPendingEncounter: () => pending
   });
-  assert.equal(api.processActivityRows(rows, r => r.steps, opts(at("2026-12-20T23:29:00+02:00"))), false,
-    "before 23:30 nothing auto-starts");
-  assert.equal(api.owedBattles(at("2026-12-20T23:29:00+02:00")).length, 0);
-  assert.equal(api.processActivityRows(rows, r => r.steps, opts(at("2026-12-20T23:30:00+02:00"))), true,
-    "at 23:30 exploration auto-starts with the day steps");
-  assert.equal(spawned.length, 1);
-  assert.deepEqual([spawned[0].date, spawned[0].index, spawned[0].total, spawned[0].carry],
-    ["2026-12-20", 1, 2, false]);
-  const ledger = JSON.parse(values.get("zeldaTravelerGameModeActivityV1"));
+
+  assert.equal(run(), true, "the first battle starts as soon as 250 exploration steps are synced");
+  assert.deepEqual([spawned[0].index, spawned[0].total], [1, 1]);
+  let ledger = JSON.parse(values.get("zeldaTravelerGameModeActivityV1"));
   assert.equal(ledger.days["2026-12-20"].explorationChosen, true);
   assert.equal(ledger.days["2026-12-20"].autoStarted, true);
-  // Re-processing the same sync spawns the next owed battle only after
-  // the first is resolved; it never doubles the first.
+
+  rows = [{ activity_date: "2026-12-20", steps: 7500 }]; // second 250-step block
+  assert.equal(run(), false, "new steps are recorded, but the open battle blocks another popup");
   assert.equal(api.recordQueueResolved("2026-12-20"), true);
-  assert.equal(api.processActivityRows(rows, r => r.steps, opts(at("2026-12-20T23:45:00+02:00"))), true);
-  assert.equal(spawned[1].index, 2);
+  pending = false;
+  assert.equal(run(), true, "the second battle opens immediately after the first is completed");
+  assert.deepEqual([spawned[1].index, spawned[1].total], [2, 2]);
+
+  rows = [{ activity_date: "2026-12-20", steps: 7750 }];
+  assert.equal(run(), false, "the third battle waits while the second popup is open");
   assert.equal(api.recordQueueResolved("2026-12-20"), true);
-  assert.equal(api.processActivityRows(rows, r => r.steps, opts(at("2026-12-20T23:50:00+02:00"))), false,
-    "both owed battles presented and resolved: nothing left, nothing doubled");
-  assert.equal(api.owedBattles(at("2026-12-20T23:50:00+02:00")).length, 0);
+  pending = false;
+  assert.equal(run(), true);
+  assert.deepEqual([spawned[2].index, spawned[2].total], [3, 3]);
+  ledger = JSON.parse(values.get("zeldaTravelerGameModeActivityV1"));
+  assert.equal(ledger.days["2026-12-20"].target, 3);
+  assert.equal(ledger.days["2026-12-20"].spawned, 3);
 });
 
 test("chosen exploration queues battles during the day, one popup at a time", () => {
@@ -239,7 +243,7 @@ test("offline all day: first sync next morning still owes yesterday's battles (0
     spawnEncounter: meta => { metas.push(meta); pending = true; return true; },
     hasPendingEncounter: () => pending
   });
-  assert.equal(run(), true, "yesterday auto-started retroactively at its 23:30");
+  assert.equal(run(), true, "yesterday's owed battles start on the first sync after an offline day");
   assert.deepEqual([metas[0].date, metas[0].index, metas[0].total, metas[0].label],
     ["2026-12-20", 1, 4, "Χθεσινές μάχες 1/4"]);
   for (let i = 2; i <= 4; i++) {
