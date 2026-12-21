@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('signed-out player is routed to Settings with Account open only after the intro finishes', () => {
+test('signed-out player stays in Chronicle and sees Account modal only after the intro finishes', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const intro = fs.readFileSync('js/core/activity-steps.js', 'utf8');
   const navigation = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
@@ -35,10 +35,10 @@ test('cloud restore failure after valid player authentication does not show the 
   assert.match(submit, /zeldaPlayerValidatedThisLoad=true;[\s\S]*?renderZeldaAccount\(data\.player\)/);
 });
 
-test('signed-out player sees Account category open and cannot start guest gameplay', () => {
+test('signed-out player sees the account modal over Chronicle and cannot start guest gameplay', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
-  assert.match(html, /data-settings-open="account"/);
+  assert.match(html, /id="ztSettingsAccountDialog"/);
   assert.match(html, /ΝΕΟΣ ΠΑΙΚΤΗΣ/);
   assert.match(html, /ΕΧΩ ΛΟΓΑΡΙΑΣΜΟ/);
   assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
