@@ -102,8 +102,14 @@ async function verifySideQuestLifecycle(browser){
   // guide was dismissed on the previous tab. Close that guide before tapping pins.
   await dismissFirstVisitGuide(page);
   await page.locator('[data-map-anchor="Kakariko Village"]').waitFor({state:'visible',timeout:10000});
-  // The live map camera follows Link; focus Kakariko through the map API.
-  await page.evaluate(()=>window.ZeldaWorldMapNodes?.setFocus?.('Kakariko Village'));
+  // The live map camera follows Link. Move the simulated player to Kakariko
+  // so the normal camera-follow behavior places its pin inside the viewport.
+  await page.evaluate(()=>{
+   localStorage.setItem('zeldaTravelerCurrentLocation','Kakariko Village');
+   currentAdventureLocation='Kakariko Village';
+   worldTravelState.location='Kakariko Village';
+   window.ZeldaWorldMapNodes?.render?.();
+  });
   await page.waitForFunction(()=>{
    const pin=document.querySelector('[data-map-anchor="Kakariko Village"]');
    const frame=document.getElementById('mapViewport');
