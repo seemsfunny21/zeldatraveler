@@ -1149,11 +1149,17 @@ html body #tab-map #worldTravelPanel {
 html body #tab-map #partyPanel .party-refresh-row { display:flex !important; }
 html body #tab-map #partyPanel .party-refresh-row button { flex:1 1 auto !important; width:100% !important; }
 
-/* Keep the world toggle compact: a full-width button can cover map pins
-   when the responsive map and travel panel share the same visual row. */
-html body #tab-map #worldTravelPanel #worldMapToggle.world-map-toggle {
-  width:min(220px,100%) !important;
-  max-width:220px !important;
-  flex:0 1 220px !important;
-  margin:0 auto 0 0 !important;
+/* The map viewport must paint above the travel header when the responsive
+   flex layout compresses the two adjacent panels into overlapping space. */
+html body #tab-map #worldTravelPanel {
+  position:relative !important;
+  z-index:0 !important;
+}
+html body #tab-map > section.parchment-panel:has(#mapViewport) {
+  position:relative !important;
+  z-index:20 !important;
+}
+html body #tab-map #mapViewport {
+  position:relative;
+  z-index:1;
 }
