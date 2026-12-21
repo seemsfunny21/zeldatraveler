@@ -1149,22 +1149,3 @@ html body #tab-map #worldTravelPanel {
 html body #tab-map #partyPanel .party-refresh-row { display:flex !important; }
 html body #tab-map #partyPanel .party-refresh-row button { flex:1 1 auto !important; width:100% !important; }
 
-/* Keep the travel toggle and map in separate, non-shrinking flex rows.
-   The map panel may grow, but neither sibling is allowed to collapse into
-   the other's hit area on short/mobile viewports. */
-html body #tab-map > #worldTravelPanel {
-  position:relative !important;
-  flex:0 0 auto !important;
-  min-height:max-content !important;
-  z-index:auto !important;
-}
-html body #tab-map > section.parchment-panel:has(#mapViewport) {
-  position:relative !important;
-  flex:1 0 auto !important;
-  min-height:346px !important;
-  z-index:auto !important;
-}
-html body #tab-map #mapViewport {
-  position:relative;
-  min-height:330px;
-}
