@@ -30,5 +30,5 @@ test("settings travelers tap opens same party profile as map, no double pending 
  assert.match(ui,/if\(button\.disabled\)return/);
  assert.match(ui,/Εκκρεμεί πρόσκληση/);
  assert.match(ui,/Πρόσκληση στην ομάδα/);
- assert.match(ui,/Στείλε 500 παραπάνω βήματα/);
+ assert.match(ui,/Στείλε 500 βήματα/);
 });
