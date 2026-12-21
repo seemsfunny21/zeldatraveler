@@ -230,7 +230,7 @@ try {
   await lockedPage.waitForFunction(() => window.__ztWelcomeReady === true, { timeout: 20000 });
   await lockedPage.waitForFunction(() =>
     !document.body.classList.contains('zt-loading') &&
-    document.querySelector('.nav-btn[data-tab="settings"]')?.classList.contains('active'),
+    document.querySelector('.nav-btn[data-tab="chronicle"]')?.classList.contains('active'),
     { timeout: 30000 }
   );
   assert.equal(await lockedPage.evaluate(() => localStorage.getItem('zeldaTravelerPlayerTokenV1')), null, 'a fresh visitor has no player token');
@@ -242,8 +242,11 @@ try {
   const firstVisitGuide = lockedPage.locator('.zt-first-visit-close');
   if (await firstVisitGuide.isVisible().catch(() => false)) await firstVisitGuide.press('Enter');
   await lockedPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === true, { timeout: 10000 });
+  assert.equal(await lockedPage.locator('#tab-chronicle').evaluate(el => el.classList.contains('active')), true, 'the signed-out visitor stays on the Chronicle behind the account modal');
   await lockedPage.locator('#ztSettingsAccountDialog [data-settings-close]').click();
   await lockedPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false, { timeout: 10000 });
+  assert.equal(await lockedPage.locator('.nav-btn[data-tab="chronicle"]').evaluate(el => el.classList.contains('active')), true, 'closing the account modal does not redirect to Settings');
+  await lockedPage.locator('.nav-btn[data-tab="settings"]').click();
   const accountTile = lockedPage.locator('#tab-settings [data-settings-open="account"]');
   await accountTile.waitFor({ state: 'visible', timeout: 10000 });
   await accountTile.click();

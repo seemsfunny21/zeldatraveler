@@ -215,11 +215,10 @@
       if(form)form.hidden=false;
       if(active)active.hidden=true;
     }
-    // First opening and every later opening without a remembered login:
-    // land in Settings with the Account category itself open, so the
-    // player immediately sees registration/login instead of only tiles.
+    // Keep the player in the Chronicle. The account dialog is shown above
+    // the current story instead of redirecting the player to the Settings tab.
     // It remains dismissible; closing it never starts guest progress.
-    document.querySelector('.nav-btn[data-tab="settings"]')?.click();
+    document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
     if(zeldaAuthGateOpenAccount&&!zeldaAuthGateAccountPresented){
       zeldaAuthGateAccountPresented=true;
       const dialog=document.getElementById("ztSettingsAccountDialog");

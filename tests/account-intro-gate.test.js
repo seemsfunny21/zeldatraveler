@@ -2,18 +2,22 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('signed-out player is routed to Settings with Account open only after the intro finishes', () => {
+test('signed-out player stays in Chronicle and sees Account modal only after the intro finishes', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const intro = fs.readFileSync('js/core/activity-steps.js', 'utf8');
   const navigation = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
-  assert.match(intro, /window\.__ztLogoIntroDone = new Promise/);
+  assert.match(intro, /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
   assert.match(account, /const introDone=window\.__ztLogoIntroDone/);
   assert.match(account, /Promise\.resolve\(introDone\)\.then\(\(\)=>\{/);
   assert.match(account, /window\.__ztNavigationReady!==true/);
   assert.match(account, /addEventListener\("ztNavigationReady"/);
   assert.match(navigation, /window\.__ztNavigationReady=true/);
   assert.match(navigation, /dispatchEvent\(new Event\("ztNavigationReady"\)\)/);
-  assert.match(account, /document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
+  assert.match(account, /document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
+  assert.doesNotMatch(account, /document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
+  const gameState = fs.readFileSync('js/core/game-state.js', 'utf8');
+  const accountActions = gameState.slice(gameState.indexOf('function openZeldaAccountSettings'), gameState.indexOf('function ', gameState.indexOf('function openZeldaAccountSettings') + 10));
+  assert.doesNotMatch(accountActions, /data-tab="settings"|settingsButton\.click/);
   assert.match(account, /ztSettingsAccountDialog[\s\S]*?dialog\.showModal\(\)/);
   assert.match(account, /function hideZeldaAuthGate\(\)\{\s*zeldaAuthGateRequested=false;[\s\S]*?dialog\.close\(\)/);
 });
@@ -35,10 +39,10 @@ test('cloud restore failure after valid player authentication does not show the 
   assert.match(submit, /zeldaPlayerValidatedThisLoad=true;[\s\S]*?renderZeldaAccount\(data\.player\)/);
 });
 
-test('signed-out player sees Account category open and cannot start guest gameplay', () => {
+test('signed-out player sees the account modal over Chronicle and cannot start guest gameplay', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
-  assert.match(html, /data-settings-open="account"/);
+  assert.match(html, /id="ztSettingsAccountDialog"/);
   assert.match(html, /ΝΕΟΣ ΠΑΙΚΤΗΣ/);
   assert.match(html, /ΕΧΩ ΛΟΓΑΡΙΑΣΜΟ/);
   assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
@@ -139,8 +143,8 @@ test('remembered login opens Chronicle; no remembered login opens Account', () =
   assert.match(account, /zeldaNativePlayerToken\|\|localStorage\.getItem\(ZELDA_PLAYER_TOKEN_KEY\)\|\|\s*sessionStorage\.getItem\(ZELDA_SESSION_TOKEN_KEY\)/);
   assert.match(account, /Authenticated players start directly in the Chronicle[\s\S]*?data-tab="chronicle"/);
   const guide = fs.readFileSync('docs/HOW_TO.md', 'utf8');
-  assert.match(guide, /κατηγορία \*\*Λογαριασμός\*\* ήδη ανοιχτή/);
-  assert.match(guide, /ανοίγει κατευθείαν το \*\*Χρονικό\*\*/);
+  assert.match(guide, /παράθυρο \*\*Λογαριασμού\*\* με τις επιλογές/);
+  assert.match(guide, /συνεχίζεις κανονικά στο Χρονικό/);
 });
 
 

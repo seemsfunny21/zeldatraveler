@@ -61,7 +61,8 @@ test('gameplay requires an authenticated player and guest cloud sessions are dis
  assert.match(account,/showZeldaAuthGate\("Για να παίξεις/);
  assert.match(account,/if\(!token\)\{[\s\S]*?showZeldaAuthGate/);
   assert.match(account,/function presentZeldaAuthGate\(\)/);
-  assert.match(account,/document\.querySelector\([^)]*data-tab="settings"[^)]*\)\?\.click\(\)/);
+  assert.match(account,/document\.querySelector\([^)]*data-tab="chronicle"[^)]*\)\?\.click\(\)/);
+  assert.doesNotMatch(account,/document\.querySelector\([^)]*data-tab="settings"[^)]*\)\?\.click\(\)/);
   assert.match(account,/window\.__ztNavigationReady!==true/);
   assert.match(account,/ztSettingsAccountDialog[\s\S]*?dialog\.showModal\(\)/);
  assert.match(state,/function storeZeldaGuestProgress\(\) \{[\s\S]*?captureZeldaGameState\(true\)/);
