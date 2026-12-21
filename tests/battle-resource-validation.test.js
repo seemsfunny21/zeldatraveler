@@ -21,9 +21,9 @@ test('restored battle selections are validated as a complete set before resource
 
   assert.equal(context.validateItems(['fairy', 'bomb']), false,
     'an unavailable bomb must invalidate the entire restored selection');
-  assert.equal(context.validateItems(['fairy', 'arrow', 'bee']), true);
+  assert.equal(context.validateItems(['fairy', 'arrow', 'bee'], { arrow: 1 }), true);
   assert.equal(context.validateItems(['magic', 'goldenbee']), true);
-  assert.equal(context.validateItems(['arrow']), true);
+  assert.equal(context.validateItems(['arrow'], { arrow: 1 }), true);
   assert.equal(context.validateItems(['unknown-item']), false);
   assert.equal(context.validateItems('fairy'), false);
   assert.deepEqual(battleState, before,
@@ -36,7 +36,7 @@ test('battle resolution validates every selected resource before the first deduc
   const end = source.indexOf('if(destinationList)', start);
   assert.ok(start >= 0 && end > start, 'battle resolution function must be present');
   const body = source.slice(start, end);
-  const validation = body.indexOf('if(!encounterItemsAvailable(usedItems))return false;');
+  const validation = body.indexOf('if(!encounterItemsAvailable(usedItems,usedQuantities))return false;');
   const firstDeduction = body.indexOf('battleState.fairies=Math.max');
   assert.ok(validation >= 0 && firstDeduction > validation,
     'the full selection must be validated before the Fairy or any other item is consumed');
