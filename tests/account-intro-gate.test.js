@@ -13,7 +13,8 @@ test('signed-out player stays in Chronicle and sees Account modal only after the
   assert.match(account, /addEventListener\("ztNavigationReady"/);
   assert.match(navigation, /window\.__ztNavigationReady=true/);
   assert.match(navigation, /dispatchEvent\(new Event\("ztNavigationReady"\)\)/);
-  assert.match(account, /document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
+  assert.match(account, /document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
+  assert.doesNotMatch(account, /document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
   assert.match(account, /ztSettingsAccountDialog[\s\S]*?dialog\.showModal\(\)/);
   assert.match(account, /function hideZeldaAuthGate\(\)\{\s*zeldaAuthGateRequested=false;[\s\S]*?dialog\.close\(\)/);
 });
@@ -139,7 +140,7 @@ test('remembered login opens Chronicle; no remembered login opens Account', () =
   assert.match(account, /zeldaNativePlayerToken\|\|localStorage\.getItem\(ZELDA_PLAYER_TOKEN_KEY\)\|\|\s*sessionStorage\.getItem\(ZELDA_SESSION_TOKEN_KEY\)/);
   assert.match(account, /Authenticated players start directly in the Chronicle[\s\S]*?data-tab="chronicle"/);
   const guide = fs.readFileSync('docs/HOW_TO.md', 'utf8');
-  assert.match(guide, /κατηγορία \*\*Λογαριασμός\*\* ήδη ανοιχτή/);
+  assert.match(guide, /παράθυρο \*\*Λογαριασμού\*\* με τις επιλογές/);
   assert.match(guide, /ανοίγει κατευθείαν το \*\*Χρονικό\*\*/);
 });
 
