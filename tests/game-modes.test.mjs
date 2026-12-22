@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=fs.readFileSync(path.join(root,'js/features/game-modes.js'),'utf8');
-function boot(){
- const values=new Map();
+function boot(initial={}){
+ const values=new Map(Object.entries(initial));
  const localStorage={getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value))};
  const readStoredObject=key=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value&&typeof value==="object"&&!Array.isArray(value)?value:{};}catch(_){return {};}};
  const listeners={};
