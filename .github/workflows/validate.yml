@@ -12,6 +12,14 @@ on:
         required: true
         type: boolean
         default: false
+      run_screenview:
+        description: 'Run the full Screenview visual audit (mobile + desktop)'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
 
 jobs:
   static-validation:
@@ -52,6 +60,7 @@ jobs:
           node --check js/account/fresh-start.js
           node --check js/features/game-modes.js
           node --check js/interface/admin-demo.js
+          node --check tests/screenview-visual-audit.mjs
           node --check js/interface/new-look.js
           node --check sw.js
           node <<'NODE'
@@ -131,6 +140,42 @@ jobs:
         if: always() && github.event_name == 'workflow_dispatch' && inputs.run_full_campaign
         timeout-minutes: 10
         run: ROUTE=alternate node tests/playthrough-ui.mjs
+
+      - name: Run Screenview visual audit
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_screenview
+        timeout-minutes: 10
+        run: node tests/screenview-visual-audit.mjs
+
+      - name: Upload Screenview screenshots
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_screenview
+        uses: actions/upload-artifact@v4
+        with:
+          name: zelda-screenview-screenshots
+          path: |
+            screenview/mobile/
+            screenview/desktop/
+            screenview/manifest.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish screenshots to the screenview branch
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.run_screenview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin screenview >/dev/null 2>&1; then
+            git fetch origin screenview
+            git checkout -B screenview origin/screenview
+          else
+            git checkout -B screenview
+          fi
+          git add screenview/mobile/ screenview/desktop/ screenview/manifest.json
+          if git diff --cached --quiet; then
+            echo "No screenshot changes to publish."
+          else
+            git commit -m "Update Screenview visual audit screenshots"
+            git push origin screenview
+          fi
 
       - name: Upload campaign screenshots
         if: always() && github.event_name == 'workflow_dispatch' && inputs.run_full_campaign
