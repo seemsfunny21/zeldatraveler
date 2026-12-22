@@ -435,16 +435,30 @@ try {
       }
       const needsSuperBomb = await page.evaluate(() => QUESTS[activeQuestIndex].chapter >= 13 && !unlockedItemNames.has('Super Bomb') && !completedStoryEvents.has('super_bomb_delivered'));
       if (needsSuperBomb) {
-        await page.evaluate(() => { battleState.rupees = Math.max(battleState.rupees, 500); currentAdventureLocation = 'Bomb Shop'; const img2=document.getElementById('worldMapImage'); if(img2) img2.dataset.world='dark'; window.ZeldaShops?.render(); });
+        // Navigate first, then apply the deterministic Bomb Shop fixture:
+        // opening the Map tab can refresh the current location and world.
         await clickTab('map');
-        await page.evaluate(() => window.ZeldaShops?.openShop());
+        await page.waitForFunction(() => window.ZeldaShops?.getForLocation('Bomb Shop', 'dark')?.some(shop => shop.wares.some(ware => ware.id === 'super_bomb')), { timeout: 10000 });
+        await page.evaluate(() => {
+          battleState.rupees = Math.max(Number(battleState.rupees) || 0, 500);
+          currentAdventureLocation = 'Bomb Shop';
+          const img = document.getElementById('worldMapImage');
+          if (img) img.dataset.world = 'dark';
+          window.ZeldaShops?.render();
+          window.ZeldaShops?.openShop();
+        });
         const superBombCard = page.locator('[data-select-ware="super_bomb"]:visible').first();
         await superBombCard.waitFor({state:'visible',timeout:5000});
         await superBombCard.click();
         const buySuper = page.locator('[data-buy-ware="super_bomb"]:visible:not(:disabled)').first();
         await buySuper.waitFor({state:'visible',timeout:5000});
-        page.once('dialog', dialog => dialog.accept());
         await buySuper.click();
+        // Shop purchases use the app's custom confirmation overlay.
+        const confirmOverlay = page.locator('#zeldaActionConfirmOverlay');
+        await confirmOverlay.waitFor({ state: 'visible', timeout: 5000 });
+        await page.locator('#zeldaActionConfirmYes').click();
+        await confirmOverlay.waitFor({ state: 'hidden', timeout: 5000 });
+        await page.waitForFunction(() => unlockedItemNames.has('Super Bomb'), { timeout: 5000 });
         const superBombOwned = await page.evaluate(() => unlockedItemNames.has('Super Bomb'));
         assert.equal(superBombOwned,true,'buying the Super Bomb unlocks the final optional quest');
         await page.evaluate(() => window.ZeldaShops?.closeShop());
