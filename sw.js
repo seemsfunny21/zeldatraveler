@@ -12,7 +12,7 @@ const SHELL = [
   './desktop.html',
   './desktop/index.html',
   './desktop/style.css?v=20261220-traveler-profiles',
-  './css/components/interactive-day.css?v=20261221-gameplay-rules-final',
+  './css/components/interactive-day.css' + V,
   './desktop/app.js?v=20261220-traveler-profiles',
   './desktop/route.js',
   './pins/index.html',
