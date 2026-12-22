@@ -115,7 +115,7 @@ test('SPEC §5 side quests cost at most 2,000 extra steps in total and never blo
   assert.ok(optionalTargets.every(target => target <= 2000), 'every optional target within SPEC budget');
   const story = read('js/core/story-engine.js');
   assert.match(story, /step_target:2000 \/\* SPEC §5 side-quest budget \*\/,event_ids:\[\.\.\.\(definition\.event_ids/);
-  assert.match(story, /step_target:5000,\n          step_stages/, 'main story sections keep the 5,000 base');
+  assert.match(story, /step_target:sectionNumber==="1\\.6"\\?0:5000,\n          step_stages:\[\{title:"Πρόοδος ενότητας",target:sectionNumber==="1\\.6"\\?0:5000\}\]/, 'chapter 1 section 1.6 opens its boss fight immediately; other main story sections keep the 5,000 base');
   assert.match(story, /const SIDEQUEST_TRAVEL_STEPS=1000;/);
   // At most four exploration options are ever offered in one section.
   const book = read('story/a_link_to_the_past.txt');
