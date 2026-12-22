@@ -85,14 +85,7 @@ async function runDevice(browser, device, viewport) {
     await nav.click({timeout:8000});
     await page.waitForTimeout(180);
     await shot(tab,'default-view');
-    const scrollHeight=await page.locator(`#tab-${tab}`).evaluate(el=>el.scrollHeight).catch(()=>0);
-    const viewportHeight=viewport.height;
-    for(let y=viewportHeight;y<scrollHeight;y+=Math.max(300,Math.floor(viewportHeight*0.75))){
-      await page.locator(`#tab-${tab}`).evaluate((el,top)=>el.scrollTo(0,top),y);
-      await page.waitForTimeout(100);
-      await shot(tab,`scroll-${y}`);
-    }
-    await page.locator(`#tab-${tab}`).evaluate(el=>el.scrollTo(0,0)).catch(()=>{});
+    const scrollHeight=await page.evaluate(()=>document.documentElement.scrollHeight);\n    const viewportHeight=viewport.height;\n    for(let y=viewportHeight;y<scrollHeight;y+=Math.max(300,Math.floor(viewportHeight*0.75))){\n      await page.evaluate(top=>window.scrollTo(0,top),y);\n      await page.waitForTimeout(100);\n      await shot(tab,`scroll-${y}`);\n    }\n    await page.evaluate(()=>window.scrollTo(0,0));
   }
 
   // Capture every settings category and its dialog without activating any
