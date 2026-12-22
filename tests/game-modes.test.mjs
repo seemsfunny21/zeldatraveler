@@ -84,10 +84,10 @@ const at=(iso)=>new Date(iso);
 
 {
  const date='2026-12-22';
- const {api,values}=boot({
-  zeldaTravelerGameModeV1:JSON.stringify({mode:'excitement',lastChangedDate:date,lastDeathDate:''}),
-  zeldaTravelerGameModeActivityV1:JSON.stringify({date,days:{[date]:{date,mode:'hardcore',target:20,spawned:5,resolved:5,explorationChosen:true,processedSteps:12000,explorationSteps:5000}}})
- });
+ const {api,values}=boot();
+ assert.equal(api.setMode('excitement',at('2026-12-22T00:05:00+02:00')),true,'third difficulty can be selected for today');
+ values.set('zeldaTravelerGameModeActivityV1',JSON.stringify({date,days:{[date]:{date,mode:'hardcore',target:20,spawned:5,resolved:5,explorationChosen:true,processedSteps:12000,explorationSteps:5000}}}));
+ assert.equal(api.getMode(),'excitement','selected difficulty is stored');
  api.processActivityRows([{activity_date:date,steps:12530}],row=>row.steps,{
   now:at('2026-12-22T18:00:00+02:00'),
   spawnEncounter:()=>true,hasPendingEncounter:()=>false
