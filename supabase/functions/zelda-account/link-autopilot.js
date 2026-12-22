@@ -138,7 +138,7 @@ const BOSS_BY_CHAPTER = {
 };
 const REWARDS_BY_SECTION = {
   "1.1": ["Lamp"], "1.3": ["Fighter's Sword", "Fighter's Shield"], "1.4": ["Boomerang"],
-  "1.6": ["Big Key", "Zelda rescued"], "2.4": ["Big Key", "Bow"],
+  "1.7": ["Big Key", "Zelda rescued"], "2.4": ["Big Key", "Bow"],
   "2.5": ["Pendant of Courage", "Heart Container", "Rupees 100"], "3.1": ["Book of Mudora"],
   "3.4": ["Big Key", "Power Glove"], "3.5": ["Pendant of Power", "Heart Container", "Rupees 100"],
   "4.4": ["Big Key", "Moon Pearl"], "4.5": ["Pendant of Wisdom", "Heart Container", "Rupees 100"],
@@ -155,7 +155,7 @@ const REWARDS_BY_SECTION = {
 };
 const SIDE_QUEST_DEFINITIONS = {
   "1.2:2": { location: "Hyrule Castle", rewards: ["Rupees 50"] },
-  "1.6:2": { location: "Kakariko Village", rewards: ["Fairy"] },
+  "1.7:2": { location: "Kakariko Village", rewards: ["Fairy"] },
   "2.1:2": { location: "Eastern Hyrule", requires_items: ["Bottle"], rewards: ["Fairy"] },
   "2.5:2": { location: "Kakariko Village", requires_missing_items: ["Pegasus Boots"], rewards: ["Pegasus Boots"] },
   "3.1:2": { location: "Desert of Mystery", rewards: ["Rupees 50"] },
@@ -466,7 +466,7 @@ class LinkAutopilot {
     if (eventId === "agahnim_first_defeated" && this.battle().defeatedBosses.includes("agahnim_1")) return true;
     if (eventId === "zelda_delivered_to_sanctuary" && this.state.completedChapters.includes(1)) return true;
     const missionMap = {
-      zelda_delivered_to_sanctuary: "book_ch01_sec_06", desert_palace_first_section: "book_ch03_sec_01",
+      zelda_delivered_to_sanctuary: "book_ch01_sec_07", desert_palace_first_section: "book_ch03_sec_01",
       master_sword_claimed: "book_ch05_sec_03", turtle_rock_region_reached: "book_ch13_sec_01",
       turtle_rock_outer_ledge_reached: "book_ch13_sec_02",
     };
