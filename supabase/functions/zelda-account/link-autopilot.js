@@ -1616,7 +1616,7 @@ class LinkAutopilot {
     this.state.activityApplied.storyAdvancedByDate[this.today] = true;
     this.storyAdvanced = true;
     this.state.worldTravelState.route = null;
-    this.setLocation(chapterLocation(this.currentChapter(), this.state.storySceneIndex), false);
+    this.setLocation(chapterLocation(this.currentChapter(), this.state.storySceneIndex, this.battle().defeatedBosses), false);
     const next = this.currentScene();
     this.log("Ολοκλήρωσε την ενότητα " + scene.section + " και προχώρησε στην " + (next?.section || "επόμενη") + ".");
     return true;
