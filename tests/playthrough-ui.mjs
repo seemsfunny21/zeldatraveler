@@ -234,7 +234,22 @@ try {
     await choices.nth(index).scrollIntoViewIfNeeded();
     await choices.nth(index).dispatchEvent('click');
     await page.locator('#storyChoiceConfirmOverlay').waitFor({ state: 'visible', timeout: 5000 });
-    await page.locator('#storyChoiceConfirmYes').click();
+    const confirmYes = page.locator('#storyChoiceConfirmYes');
+    let confirmed = false;
+    for (let attempt = 0; attempt < 8 && !confirmed; attempt++) {
+      // A daily reward can be queued asynchronously after the choice dialog
+      // opens. Dismiss it before tapping the underlying confirmation button.
+      await closeOverlays();
+      await page.waitForFunction(() => document.getElementById('dailyRewardDialog')?.open !== true, { timeout: 3000 });
+      try {
+        await confirmYes.click({ timeout: 2000 });
+        confirmed = true;
+      } catch (error) {
+        const rewardOpen = await page.evaluate(() => document.getElementById('dailyRewardDialog')?.open === true);
+        if (!rewardOpen || attempt === 7) throw error;
+      }
+    }
+    assert.equal(confirmed, true, 'story choice confirmation can be tapped after queued rewards are dismissed');
     await page.waitForFunction(() => document.getElementById('storyChoiceConfirmOverlay')?.hidden === true);
     await closeOverlays();
     return page.evaluate(() => ({
