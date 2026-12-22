@@ -52,6 +52,7 @@ jobs:
           node --check js/account/fresh-start.js
           node --check js/features/game-modes.js
           node --check js/interface/admin-demo.js
+          node --check tests/screenview-visual-audit.mjs
           node --check js/interface/new-look.js
           node --check sw.js
           node <<'NODE'
