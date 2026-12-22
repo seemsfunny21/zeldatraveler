@@ -370,6 +370,7 @@
   const due=Math.floor(Math.min(2000,extra)/500);
   let processed=Math.max(0,Math.floor(Number(worldTravelState.heartRecoveryByDate[date])||0));
   if(due<=processed)return 0;
+  const initialProcessed=processed;
   let granted=0;
   while(processed<due){
    // Keep an earned recovery credit pending while Link is already at full hearts.
@@ -378,6 +379,7 @@
    processed++;
    granted++;
   }
+  if(processed===initialProcessed)return 0;
   worldTravelState.heartRecoveryByDate[date]=processed;
   const dates=Object.keys(worldTravelState.heartRecoveryByDate).sort();
   while(dates.length>30)delete worldTravelState.heartRecoveryByDate[dates.shift()];
