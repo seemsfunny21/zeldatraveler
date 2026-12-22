@@ -204,7 +204,11 @@ try {
         nextSceneId: scenes[2].id,
         sceneIndex: storySceneIndex,
         goal: getDailyStepGoal(),
-        extra: availableStoryExtraSteps(),
+        extraAfterStory: availableStoryExtraSteps(),
+        allocation: (() => {
+          const flow = window.ZeldaWorldTravel.flowToday();
+          return { counted: flow.counted, bonus: flow.bonus, exploration: flow.exploration };
+        })(),
         death: isDeathLostDay(today),
         recovery: !!worldTravelState.recovery,
         selection: storyChoiceSelections[scene.id] || '',
@@ -236,7 +240,9 @@ try {
 
   const pendingSetup = await setupDeathRecoveryChoice('pending-second');
   assert.equal(pendingSetup.goal, 5000, 'mock story goal matches the fixed 5,000-step story allocation');
-  assert.equal(pendingSetup.extra, 8615, 'mock extra steps match the reported state');
+  assert.equal(pendingSetup.extraAfterStory, 15615, 'raw extra steps are measured after the 5,000-step story goal');
+  assert.deepEqual(pendingSetup.allocation, { counted: 12000, bonus: 2000, exploration: 5000 },
+    'the daily game allocation counts only 12,000 steps: 5,000 story + 2,000 bonus + 5,000 exploration');
   assert.equal(pendingSetup.sceneIndex, 1, 'render does not auto-execute the old pending second answer');
   assert.match(pendingSetup.selection, /:pending:/, 'old second answer is still pending before the player chooses');
   const pendingSelectedStyle = await page.locator('#tab-chronicle #storyChoicesPanel .story-choice-btn.selected').evaluate(node => {
