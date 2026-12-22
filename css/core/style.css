@@ -7200,6 +7200,18 @@ button{touch-action:manipulation}
    travel encounters when the phone itself remains in portrait orientation.
    Keep this last so legacy boss-panel rules cannot override the dialog. */
 @media (orientation:portrait){
+  #bossPanel:not([hidden]):not(.is-complete){
+    position:fixed!important;left:50%!important;top:50%!important;z-index:15000!important;margin:0!important;
+    width:calc(100dvh - 16px)!important;height:calc(100dvw - 16px)!important;
+    max-width:none!important;max-height:none!important;padding:10px!important;overflow:hidden!important;
+    display:flex!important;flex-direction:column!important;gap:10px!important;
+    transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center!important;
+  }
+  #bossPanel:not([hidden]):not(.is-complete) .boss-battle-landscape{
+    flex:1 1 auto!important;min-height:0!important;display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important;
+  }
+  #bossPanel:not([hidden]):not(.is-complete) .boss-battle-landscape>*{min-width:0!important;min-height:0!important}
   dialog.enemy-popup.boss-popup[open]{
     position:fixed!important;
     left:50%!important;top:50%!important;margin:0!important;
