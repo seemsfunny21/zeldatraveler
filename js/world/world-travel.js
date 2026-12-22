@@ -322,7 +322,7 @@
     el.travelFightBtn.disabled=!!pending.resolved;
     el.travelRetreatBtn.disabled=!!pending.resolved;
     if(el.travelEncounterActions)el.travelEncounterActions.hidden=!!pending.resolved;
-    if(el.travelEncounterContinueBtn){el.travelEncounterContinueBtn.hidden=!pending.resolved;el.travelEncounterContinueBtn.textContent=pending.cloudSyncPending?"ΕΠΑΝΑΛΗΨΗ ΑΠΟΘΗΚΕΥΣΗΣ":"ΣΥΝΕΧΕΙΑ";}
+    if(el.travelEncounterContinueBtn){el.travelEncounterContinueBtn.hidden=!pending.resolved;el.travelEncounterContinueBtn.textContent="ΣΥΝΕΧΕΙΑ";el.travelEncounterContinueBtn.disabled=!!pending.cloudSyncPending;}
     if(el.travelEncounterResult)el.travelEncounterResult.textContent=pending.result||"";
    }
   }
