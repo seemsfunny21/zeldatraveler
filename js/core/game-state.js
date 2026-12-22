@@ -798,7 +798,15 @@
     const activePlayerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
     if(!token||!isZeldaLoggedIn()||applyingZeldaCloudState||
        !activePlayerId||localStorage.getItem("zeldaTravelerStateOwnerIdV1")!==activePlayerId)return false;
-    if(zeldaCloudSaveBusy){zeldaCloudSaveQueued=true;return false;}
+    // Serialize immediate callers instead of reporting a false save failure
+    // when an earlier cloud write is already in flight.
+    if(zeldaCloudSaveBusy){
+      zeldaCloudSaveQueued=true;
+      while(zeldaCloudSaveBusy)await new Promise(resolve=>setTimeout(resolve,50));
+      if(zeldaCloudSaveTimer){clearTimeout(zeldaCloudSaveTimer);zeldaCloudSaveTimer=null;}
+      zeldaCloudSaveQueued=false;
+      return saveZeldaCloudStateNow();
+    }
     zeldaCloudSaveBusy=true;
     const localStateVersion=Number(localStorage.getItem("zeldaTravelerLocalUpdatedAtV1"))||Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
     const localTravelVersion=Number(localStorage.getItem("zeldaTravelerWorldTravelLocalUpdatedAt"))||0;
