@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
  if(!target.startsWith(root+path.sep)&&target!==path.join(root,'index.html')){res.writeHead(403).end();return;}
  fs.createReadStream(target).on('error',()=>res.writeHead(404).end('Not found')).pipe(res.writeHead(200,{'content-type':mime[path.extname(target)]||'application/octet-stream'}));
 });
-let playerCloudState=null,playerCloudVersion=0;
+let playerCloudState=null,playerCloudVersion=0,failNextCloudSave=false;
 async function mockPlayerCloud(page){
  await page.addInitScript(()=>{
   localStorage.setItem("zeldaTravelerFreshStartAppliedV1","2026-12-14-account-system-v1");
@@ -32,6 +32,7 @@ async function mockPlayerCloud(page){
    await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({ok:true,days:[]})});return;
   }
   if(body.action==="zeldaSaveGameState"){
+   if(failNextCloudSave){failNextCloudSave=false;await route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({error:"temporary cloud outage"})});return;}
    const expected=Math.max(0,Number(body.expectedVersion)||0);
    if(expected!==playerCloudVersion){await route.fulfill({status:409,contentType:"application/json",body:JSON.stringify({error:"version conflict",state:playerCloudState,version:playerCloudVersion})});return;}
    playerCloudState=body.state;playerCloudVersion++;
@@ -145,6 +146,7 @@ try{
  await page.waitForFunction(()=>document.getElementById('travelEncounterCard')?.open===true,{timeout:5000});
  await page.evaluate(()=>document.getElementById('testRestoreBlockingDialog')?.remove());
  assert.equal(await page.evaluate(()=>battleState.bombs),3,'pending encounter does not consume an item before resolution');
+ failNextCloudSave=true; // first result save fails; background retry must recover silently
  await page.evaluate(()=>{Math.random=()=>0;});
  await page.locator('#travelFightBtn').click();
  await page.waitForFunction(()=>document.getElementById('zeldaActionConfirmOverlay')?.open===true,{timeout:5000});
@@ -153,6 +155,8 @@ try{
  assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved),true,'attack resolves the encounter');
  assert.equal(await page.evaluate(()=>battleState.bombs),2,'the selected bomb is consumed exactly once on attack');
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true&&state?.battleState?.bombs===2,'attack result and consumed item uploaded to cloud');
+ assert.equal(await page.locator('#travelEncounterContinueBtn').textContent(),'ΣΥΝΕΧΕΙΑ','successful background retry never exposes a retry-save action');
+ assert.equal(await page.locator('#travelEncounterContinueBtn').isDisabled(),false,'continue unlocks after silent cloud retry succeeds');
  await page.waitForFunction(()=>document.querySelector('#travelEncounterContinueBtn')?.disabled===false,{timeout:5000});
  await page.locator('#travelEncounterContinueBtn').click();
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:5000});
