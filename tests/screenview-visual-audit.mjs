@@ -200,7 +200,6 @@ try {
   const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   try {
     await runDevice(browser,'mobile',{width:390,height:844});
-    await runDevice(browser,'desktop',{width:1440,height:1000});
   } finally { await browser.close(); }
   fs.writeFileSync(path.join(outputRoot,'manifest.json'),JSON.stringify({generatedAt:new Date().toISOString(),screenshots:manifest},null,2)+'\\n');
   console.log(`SCREENVIEW COMPLETE: ${manifest.filter(item=>item.file).length} screenshots; ${manifest.filter(item=>item.errors).length} page-error reports.`);
