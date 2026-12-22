@@ -94,12 +94,14 @@ test('Activity APK device pairing does not bypass the required player login',()=
  assert.doesNotMatch(state,/zeldaDeviceSaveGameState/);
 });
 
-test('resolved battle cannot be continued until the cloud save is confirmed',()=>{
+test('resolved battle waits for automatic silent background cloud save',()=>{
  assert.match(travel,/enemy\.cloudSyncPending=true/);
  assert.match(travel,/const saved=await resolveEncounterInner\(action,enemy\)/);
  assert.match(travel,/const cleared=await persist\(\)/);
- assert.match(travel,/if\(retrySaved!==true\)/);
- assert.match(travel,/textContent=pending\.cloudSyncPending\?"ΕΠΑΝΑΛΗΨΗ ΑΠΟΘΗΚΕΥΣΗΣ":"ΣΥΝΕΧΕΙΑ"/);
+ assert.match(travel,/scheduleBattleCloudRetry\(enemy\)/);
+ assert.match(travel,/if\(completed\.cloudSyncPending\)\{encounterBusy=false;render\(\);return;\}/);
+ assert.match(travel,/textContent="ΣΥΝΕΧΕΙΑ";el\.travelEncounterContinueBtn\.disabled=!!pending\.cloudSyncPending/);
+ assert.doesNotMatch(travel,/ΕΠΑΝΑΛΗΨΗ ΑΠΟΘΗΚΕΥΣΗΣ/);
 });
 
 test('player cloud recovery restores battle hearts and inventory with the pending encounter',()=>{
