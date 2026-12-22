@@ -6,7 +6,7 @@
   "name": "zelda-traveler",
   "private": true,
   "scripts": {
-    "test": "node --test tests/*.test.js",
+    "test": "node --test tests/*.test.js tests/*.test.mjs",
     "test:browser": "node tests/browser-smoke.mjs",
     "test:playthrough": "node tests/playthrough-ui.mjs"
   }

@@ -107,7 +107,7 @@ jobs:
 
       - name: Run unit and regression tests
         if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
-        run: node --test tests/*.test.js
+        run: node --test tests/*.test.js tests/*.test.mjs
 
       - name: Run browser gameplay smoke test
         if: always()
