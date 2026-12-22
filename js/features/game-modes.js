@@ -128,6 +128,16 @@
   write(ACTIVITY_KEY,{date:today,days,target:entry.target,encounters:entry.spawned,
    explorationChosen:entry.explorationChosen,processedSteps:entry.processedSteps,flow:flow||null});
  }
+ function syncChangedDifficultyForToday(entry,date,today){
+  const saved=state();
+  // A mode change is allowed once per day. If today's battle ledger was
+  // created before that change, migrate only the still-owed target to the
+  // selected mode; battles already spawned/resolved are never removed.
+  if(date!==today||saved.lastChangedDate!==today||!MODES[saved.mode]||entry.mode===saved.mode)return false;
+  entry.mode=saved.mode;
+  entry.target=Math.max(entry.spawned,entry.resolved,battleTarget(saved.mode,entry.explorationSteps));
+  return true;
+ }
  function owedBattles(now){
   const today=clock(now||new Date()).date;const days=readLedger();
   return Object.values(days)
@@ -179,6 +189,7 @@
    const flow=flowAllocation(earned);
    if(date===today)todayFlow=flow;
    const entry=days[date]||normalizeDay({mode:getMode()},date);
+   if(date===today)syncChangedDifficultyForToday(entry,date,today);
    entry.processedSteps=Math.max(entry.processedSteps,earned);
    entry.explorationSteps=Math.max(entry.explorationSteps,flow.exploration);
    // Target is monotonic: a later, fuller sync can only add owed
