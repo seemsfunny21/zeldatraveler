@@ -21,6 +21,8 @@ import { chromium } from 'playwright';
 
 const route = process.env.ROUTE || 'first';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const screenshotRoot = path.resolve(root, process.env.CAMPAIGN_SCREENSHOT_DIR || 'artifacts/campaign-screenshots', route);
+fs.mkdirSync(screenshotRoot, { recursive: true });
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 async function mockPlayerCloud(page){
  let state=null,version=0;
@@ -71,6 +73,17 @@ try {
   await page.waitForFunction(() => !!window.ZeldaWorldTravel, { timeout: 15000 });
   await page.waitForFunction(() => !document.body.classList.contains('zt-loading'), { timeout: 15000 });
   await page.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false && localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'test-player', { timeout: 15000 });
+
+  let screenshotSequence = 0;
+  async function captureCampaignScreenshot(label, meta = {}) {
+    const safe = String(label || 'step').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'step';
+    const chapter = String(meta.chapter || 'start').padStart(2, '0');
+    const scene = String(meta.scene || 'initial').replace(/[^a-z0-9-]+/gi, '-').slice(0, 32);
+    const filename = `${String(++screenshotSequence).padStart(4, '0')}-ch${chapter}-${scene}-${safe}.png`;
+    await page.screenshot({ path: path.join(screenshotRoot, filename), animations: 'disabled' });
+  }
+  await captureCampaignScreenshot('loaded');
+
 
 
   async function closeOverlays() {
@@ -363,6 +376,7 @@ try {
         scene: { boss: scene?.boss_encounter, bossId: scene?.boss_id, bossIds: scene?.boss_ids, chapterEnd: scene?.chapter_end, choices: scene?.choices?.length }
       };
     });
+    await captureCampaignScreenshot('campaign-step', { chapter: state.chapter, scene: state.sceneId });
     if (state.sceneId) visitedSections.add(state.sceneId);
     if (state.chapter) visitedChapters.add(Number(state.chapter));
     if (state.completed) { console.log(`FINISHED chapter=${state.chapter} scene=${state.sceneId}`); break; }
