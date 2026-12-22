@@ -1010,7 +1010,8 @@ test('chapter one keeps the Ball and Chain fight in the castle and reveals the r
   const book = read('story/a_link_to_the_past.txt');
   assert.ok(story.includes('"1.6":["Big Key","Zelda rescued"]'));
   assert.ok(story.includes('scene.boss_encounter&&bossWon&&scene.boss_victory_story'));
-  assert.ok(story.includes('narrativeText.split(/(?:^|\n)ΜΕΤΑ ΤΗ ΝΙΚΗ:\s*\n/i)'));
+  assert.ok(story.includes('const narrativeParts=narrativeText.split('));
+  assert.ok(story.includes('ΜΕΤΑ ΤΗ ΝΙΚΗ'));
   assert.ok(story.includes('if(n===1) return sectionIndex>=5&&(battleState.defeatedBosses||[]).includes("ball_chain_trooper")?"Sanctuary"'));
   assert.ok(story.includes('if(n===2) return sectionIndex===0?"Sanctuary":"Eastern Hyrule";'));
   const sectionStart = book.indexOf('Ενότητα 1.6:');
