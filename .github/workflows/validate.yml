@@ -159,7 +159,7 @@ jobs:
           retention-days: 30
 
       - name: Publish screenshots to the screenview branch
-        if: success() && github.event_name == 'workflow_dispatch' && inputs.run_screenview
+        if: success() && github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
