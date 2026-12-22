@@ -112,7 +112,7 @@ test('battle information text is readable and the center column scrolls on portr
 });
 
 
-test('every boss popup uses landscape rotation on portrait phones',()=>{
+test('boss panel and every boss popup use landscape rotation on portrait phones',()=>{
  const css=read('css/core/style.css');
  assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\][\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)!important/);
  assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\] \.battle-card-body[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\))!important/);
