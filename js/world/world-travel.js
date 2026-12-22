@@ -630,7 +630,7 @@
   if(usedItems.includes("fairy")&&(Number(battleState.fairies||0)<1||Number(battleState.hearts||0)>=Number(battleState.maxHearts||0)))return false;
   if(usedItems.includes("boomerang")&&!(unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang")))return false;
   const bombCount=Math.max(0,Math.floor(Number(quantities.bomb)||0)),arrowCount=Math.max(0,Math.floor(Number(quantities.arrow)||0));
-  if(usedItems.includes("bomb")&&(bombCount<1||Number(battleState.bombs||0)<bombCount))return false;
+  if(usedItems.includes("bomb")&&(!unlockedItemNames.has("Bombs")||bombCount<1||Number(battleState.bombs||0)<bombCount))return false;
   if(usedItems.includes("arrow")&&(arrowCount<1||Number(battleState.arrows||0)<arrowCount||!unlockedItemNames.has("Bow")))return false;
   if(usedItems.includes("bee")&&Number(battleState.bees||0)<1)return false;
   if(usedItems.includes("goldenbee")&&Number(battleState.goldenBees||0)<1)return false;
