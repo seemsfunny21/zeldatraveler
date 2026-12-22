@@ -458,7 +458,12 @@
     const storySceneLocation=document.getElementById("storySceneLocation");
     if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
-    const sceneNarrative=scene.boss_encounter&&bossWon&&scene.boss_victory_story?String(scene.story||"")+"\n\n"+String(scene.boss_victory_story):scene.story||scene.title||"";
+    // Boss sections are battle-first: reveal no Chronicle prose until
+    // the required boss has actually been defeated. After victory, show
+    // the complete scene, including the aftermath stored after the marker.
+    const sceneNarrative=scene.boss_encounter
+      ? (bossWon?[scene.story,scene.boss_victory_story].filter(value=>String(value||"").trim()).join("\n\n"): "")
+      : scene.story||scene.title||"";
     storyLine1.innerHTML=renderStoryEmphasis(sceneNarrative);
     const previousScene=chapterScenes[storySceneIndex-1];
     const previousChoiceId=String(previousScene?storyChoiceSelections[previousScene.id]||"": "").split(":")[0];
@@ -1030,6 +1035,14 @@
       battleState.retryFromHome=false;
       delete battleState.retryBossId;
       delete battleState.retryChapter;
+      if(foughtBoss.id==="ball_chain_trooper"){
+        currentAdventureLocation="Sanctuary";
+        localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
+        if(worldTravelState?.isFreeRoam){
+          worldTravelState.location="Sanctuary";
+          localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
+        }
+      }
       if(battleEntry)battleEntry.resultText="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε την εικόνα της ιστορίας για να συνεχίσεις.";
       saveBattleState();
       queueGameStateSave();
@@ -1293,7 +1306,9 @@
         const match=heading.line.match(/^Ενότητα\s+(\d+)\.(\d+):/);
         const sectionNumber=match[1]+"."+match[2];
         const last=index===group.length-1;
-        const bossIds=last?(bossByChapter[chapter]||[]):[];
+        // The Ball and Chain Trooper is the immediate gate at the start of
+        // section 1.6; do not rely on chapter-last inference for this fight.
+        const bossIds=sectionNumber==="1.6"?(bossByChapter[1]||[]):last?(bossByChapter[chapter]||[]):[];
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
@@ -1334,8 +1349,8 @@
           choices,
           event_ids:last&&Array.isArray(chapterQuest?.completion_events)?chapterQuest.completion_events:[],
           objective:"",
-          step_target:5000,
-          step_stages:[{title:"Πρόοδος ενότητας",target:5000}],
+          step_target:sectionNumber==="1.6"?0:5000,
+          step_stages:[{title:"Πρόοδος ενότητας",target:sectionNumber==="1.6"?0:5000}],
           boss_encounter:bossIds.length>0,
           chapter_end:last,
           image_caption:cleanStoryHeading(heading.line),
