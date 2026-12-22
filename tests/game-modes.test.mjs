@@ -81,4 +81,21 @@ const at=(iso)=>new Date(iso);
  assert.equal(api.canChange(at('2026-12-14T18:00:00+02:00')),false,'a defeat locks difficulty changes until the following day');
  assert.equal(api.canChange(at('2026-12-15T00:05:00+02:00')),true,'the difficulty can be changed the day after a defeat');
 }
-console.log('Game modes: 5 test groups passed.');
+
+{
+ const date='2026-12-22';
+ const {api,values}=boot({
+  zeldaTravelerGameModeV1:JSON.stringify({mode:'excitement',lastChangedDate:date,lastDeathDate:''}),
+  zeldaTravelerGameModeActivityV1:JSON.stringify({date,days:{[date]:{date,mode:'hardcore',target:20,spawned:5,resolved:5,explorationChosen:true,processedSteps:12000,explorationSteps:5000}}})
+ });
+ api.processActivityRows([{activity_date:date,steps:12530}],row=>row.steps,{
+  now:at('2026-12-22T18:00:00+02:00'),
+  spawnEncounter:()=>true,hasPendingEncounter:()=>false
+ });
+ const ledger=JSON.parse(values.get('zeldaTravelerGameModeActivityV1'));
+ assert.equal(ledger.days[date].mode,'excitement','today adopts the selected third difficulty');
+ assert.equal(ledger.days[date].target,9,'today uses the excitement cap instead of the stale hardcore cap');
+ assert.equal(ledger.days[date].spawned,6,'already spawned battles remain intact and the queue advances one at a time');
+ assert.equal(api.owedBattles(at('2026-12-22T18:00:00+02:00'))[0].remaining,4,'only four battles remain after five were already resolved');
+}
+console.log('Game modes: 6 test groups passed.');
