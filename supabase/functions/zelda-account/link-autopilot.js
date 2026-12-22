@@ -1104,20 +1104,9 @@ class LinkAutopilot {
       if (current.extraStepMilestones.includes(500) && current.darkPathStatus === "locked") current.darkPathStatus = "available";
       if (current.darkPathStatus === "resolved" && !current.extraStepRewardsApplied.includes(500)) current.extraStepRewardsApplied.push(500);
     }
-    // Heart recovery: every 500 extra steps above the goal restores one
-    // heart until full; full hearts grant nothing and log nothing.
-    const battle = this.battle();
+    // Link-only recovery credits are reserved for the intervals between
+    // encounters. Do not consume them here while hearts may still be full.
     if (!isObject(this.state.worldTravelState.heartRecoveryByDate)) this.state.worldTravelState.heartRecoveryByDate = {};
-    const dueHearts = Math.floor(Math.min(2000, Math.max(0, record.earnedSteps - record.goalSteps)) / 500);
-    let processedHearts = Math.max(0, int(this.state.worldTravelState.heartRecoveryByDate[this.today]));
-    while (processedHearts < dueHearts) {
-      processedHearts++;
-      if (battle.hearts < battle.maxHearts) {
-        battle.hearts++;
-        this.log("Στη διαδρομή βρήκε ένα μονοπάτι και αναπληρώθηκε μία καρδιά (" + battle.hearts + "/" + battle.maxHearts + ").");
-      }
-    }
-    this.state.worldTravelState.heartRecoveryByDate[this.today] = processedHearts;
     record.bonusPercent = this.incentivePercent();
     for (const item of Object.values(this.state.bonusEquipmentState)) {
       if (isObject(item) && int(item.tier) > 0) {
@@ -1418,9 +1407,25 @@ class LinkAutopilot {
     this.log(result);
     return won;
   }
+  recoverLinkHeartBetweenBattles() {
+    const battle = this.battle();
+    if (battle.hearts >= battle.maxHearts) return false;
+    if (!isObject(this.state.worldTravelState.heartRecoveryByDate)) this.state.worldTravelState.heartRecoveryByDate = {};
+    const record = this.dayRecord(this.today);
+    const available = Math.floor(Math.min(2000, Math.max(0, record.earnedSteps - record.goalSteps)) / 500);
+    const used = Math.max(0, int(this.state.worldTravelState.heartRecoveryByDate[this.today]));
+    if (used >= Math.min(4, available)) return false;
+    battle.hearts = Math.min(battle.maxHearts, battle.hearts + 1);
+    this.state.worldTravelState.heartRecoveryByDate[this.today] = used + 1;
+    this.log("Στο διάστημα ανάμεσα στις μάχες αναπληρώθηκε μία καρδιά (" + battle.hearts + "/" + battle.maxHearts + ").", "battle");
+    return true;
+  }
   processEncounterScheduler() {
     const existing = this.state.worldTravelState.pendingEncounter;
-    if (existing) this.resolveEncounter(existing);
+    if (existing) {
+      this.resolveEncounter(existing);
+      this.recoverLinkHeartBetweenBattles();
+    }
     let activity = this.state.gameModeActivity;
     if (!activity || activity.date !== this.today) activity = { date: this.today, processedSteps: 0, encounters: 0, target: 20, explorationChosen: true };
     const target = Math.min(20, Math.floor(LINK_DAILY_STEPS / 1000));
@@ -1430,6 +1435,7 @@ class LinkAutopilot {
       if (!spawned) break;
       activity.encounters = int(activity.encounters) + 1;
       this.resolveEncounter(spawned);
+      this.recoverLinkHeartBetweenBattles();
       if (this.state.worldTravelState.recovery) break;
     }
     activity.processedSteps = LINK_DAILY_STEPS;
