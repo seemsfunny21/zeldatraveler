@@ -1035,8 +1035,10 @@ test('chapter one keeps the Ball and Chain fight in the castle and reveals the r
   assert.ok(story.includes('"1.6":["Big Key","Zelda rescued"]'));
   assert.ok(story.includes('const bossIds=sectionNumber==="1.6"?(bossByChapter[1]||[]):last?(bossByChapter[chapter]||[]):[];'));
   assert.ok(story.includes('step_target:sectionNumber==="1.6"?0:5000'));
-  assert.ok(story.includes('const sceneNarrative=scene.boss_encounter'));
-  assert.ok(story.includes('? (bossWon?[scene.story,scene.boss_victory_story]'));
+  assert.ok(story.includes('const inlineChronicleBoss=scene.section_number==="1.6"&&scene.boss_encounter;'));
+  assert.ok(story.includes('const sceneNarrative=inlineChronicleBoss'));
+  assert.ok(story.includes('data-open-chronicle-boss'));
+  assert.ok(story.includes('if(!chronicleInlineBoss&&popup.dataset.shownFor!==boss.id&&!popup.open)'));
   assert.ok(story.includes('if(foughtBoss.id==="ball_chain_trooper")'));
   assert.ok(story.includes('currentAdventureLocation="Sanctuary"'));
   assert.ok(story.includes('const narrativeParts=narrativeText.split('));
