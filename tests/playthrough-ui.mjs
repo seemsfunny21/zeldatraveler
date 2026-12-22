@@ -402,10 +402,19 @@ try {
       // Canonical prerequisite: Ice Rod cave needs Bombs, bought in a shop.
       const needsBombs = await page.evaluate(() => !unlockedItemNames.has('Bombs'));
       if (needsBombs) {
-        await page.evaluate(() => { battleState.rupees = Math.max(battleState.rupees, 500); battleState.bombs = 0; currentAdventureLocation = 'Kakariko Village'; const img=document.getElementById('worldMapImage'); if(img) img.dataset.world='light'; window.ZeldaShops?.render(); });
+        // Open the Map tab first: its navigation/render hooks can refresh the
+        // current location. Apply the deterministic shop fixture afterwards.
         await clickTab('map');
-        // The shop lives in a modal: open it before interacting with its cards.
-        await page.evaluate(() => window.ZeldaShops?.openShop());
+        await page.waitForFunction(() => window.ZeldaShops?.getForLocation('Kakariko Village', 'light')?.some(shop => shop.wares.some(ware => ware.id === 'bombs_10')), { timeout: 10000 });
+        await page.evaluate(() => {
+          battleState.rupees = Math.max(battleState.rupees, 500);
+          battleState.bombs = 0;
+          currentAdventureLocation = 'Kakariko Village';
+          const img = document.getElementById('worldMapImage');
+          if (img) img.dataset.world = 'light';
+          window.ZeldaShops?.render();
+          window.ZeldaShops?.openShop();
+        });
         const bombsCard = page.locator('[data-select-ware="bombs_10"]:visible').first();
         await bombsCard.waitFor({state:'visible',timeout:5000});
         await bombsCard.click();
