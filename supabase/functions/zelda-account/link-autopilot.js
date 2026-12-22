@@ -120,9 +120,9 @@ export function normalizeTravelLocation(location) {
   return String(location || "").trim().split(/[→/—-]/)[0].trim();
 }
 
-function chapterLocation(chapter, sceneIndex = 0) {
+function chapterLocation(chapter, sceneIndex = 0, defeatedBosses = []) {
   const n = int(chapter, 1);
-  if (n === 1) return sceneIndex >= 6 ? "Sanctuary" : sceneIndex === 0 ? "Link's House" : "Hyrule Castle";
+  if (n === 1) return sceneIndex >= 5 && asArray(defeatedBosses).includes("ball_chain_trooper") ? "Sanctuary" : sceneIndex === 0 ? "Link's House" : "Hyrule Castle";
   if (n === 2) return sceneIndex === 0 ? "Sanctuary" : "Eastern Hyrule";
   if (n === 5) return sceneIndex === 0 ? "Lost Woods" : "Hyrule Castle";
   return ({
@@ -137,10 +137,9 @@ const BOSS_BY_CHAPTER = {
   6: ["agahnim_1"], 7: ["helmasaur_king"], 8: ["arrghus"], 9: ["mothula"], 10: ["blind"],
   11: ["kholdstare"], 12: ["vitreous"], 13: ["trinexx"], 14: ["agahnim_2", "ganon"],
 };
-const BOSS_SECTION_BY_CHAPTER = { 1: "1.6" };
 const REWARDS_BY_SECTION = {
   "1.1": ["Lamp"], "1.3": ["Fighter's Sword", "Fighter's Shield"], "1.4": ["Boomerang"],
-  "1.7": ["Big Key", "Zelda rescued"], "2.4": ["Big Key", "Bow"],
+  "1.6": ["Big Key", "Zelda rescued"], "2.4": ["Big Key", "Bow"],
   "2.5": ["Pendant of Courage", "Heart Container", "Rupees 100"], "3.1": ["Book of Mudora"],
   "3.4": ["Big Key", "Power Glove"], "3.5": ["Pendant of Power", "Heart Container", "Rupees 100"],
   "4.4": ["Big Key", "Moon Pearl"], "4.5": ["Pendant of Wisdom", "Heart Container", "Rupees 100"],
@@ -157,7 +156,7 @@ const REWARDS_BY_SECTION = {
 };
 const SIDE_QUEST_DEFINITIONS = {
   "1.2:2": { location: "Hyrule Castle", rewards: ["Rupees 50"] },
-  "1.7:2": { location: "Kakariko Village", rewards: ["Fairy"] },
+  "1.6:2": { location: "Kakariko Village", rewards: ["Fairy"] },
   "2.1:2": { location: "Eastern Hyrule", requires_items: ["Bottle"], rewards: ["Fairy"] },
   "2.5:2": { location: "Kakariko Village", requires_missing_items: ["Pegasus Boots"], rewards: ["Pegasus Boots"] },
   "3.1:2": { location: "Desert of Mystery", rewards: ["Rupees 50"] },
@@ -222,7 +221,7 @@ export function parseLinkGameData(data) {
         chapter, section, title: String(match[3] || "").trim(), choices,
         rewards: [...(REWARDS_BY_SECTION[section] || [])],
         event_ids: last ? [...asArray(quest?.completion_events)] : (section === "3.1" ? ["book_of_mudora_used"] : []),
-        boss_ids: (BOSS_SECTION_BY_CHAPTER[chapter] ? section === BOSS_SECTION_BY_CHAPTER[chapter] : last) ? [...(BOSS_BY_CHAPTER[chapter] || [])] : [],
+        boss_ids: last ? [...(BOSS_BY_CHAPTER[chapter] || [])] : [],
         chapter_end: last,
       };
     });
@@ -330,7 +329,7 @@ function normalizeState(input, today, playerId) {
   if (!state.activeSideQuestId || !state.activeSideQuestType) { state.activeSideQuestId = ""; state.activeSideQuestType = ""; }
   state.sideQuestProgressById = asObject(state.sideQuestProgressById);
   state.sideQuestTravelProgressById = asObject(state.sideQuestTravelProgressById);
-  state.currentAdventureLocation = String(state.currentAdventureLocation || chapterLocation(state.chapter, state.storySceneIndex));
+  state.currentAdventureLocation = String(state.currentAdventureLocation || chapterLocation(state.chapter, state.storySceneIndex, asArray(state.battleState?.defeatedBosses)));
   state.storyChoiceSelections = asObject(state.storyChoiceSelections);
   const battle = asObject(state.battleState);
   battle.maxHearts = clamp(int(battle.maxHearts, Math.max(3, int(battle.hearts, 3))), 3, 20);
@@ -468,7 +467,7 @@ class LinkAutopilot {
     if (eventId === "agahnim_first_defeated" && this.battle().defeatedBosses.includes("agahnim_1")) return true;
     if (eventId === "zelda_delivered_to_sanctuary" && this.state.completedChapters.includes(1)) return true;
     const missionMap = {
-      zelda_delivered_to_sanctuary: "book_ch01_sec_07", desert_palace_first_section: "book_ch03_sec_01",
+      zelda_delivered_to_sanctuary: "book_ch01_sec_06", desert_palace_first_section: "book_ch03_sec_01",
       master_sword_claimed: "book_ch05_sec_03", turtle_rock_region_reached: "book_ch13_sec_01",
       turtle_rock_outer_ledge_reached: "book_ch13_sec_02",
     };
@@ -511,7 +510,7 @@ class LinkAutopilot {
     const travel = this.state.worldTravelState;
     if (this.battle().retryFromHome) return "Link's House";
     if (travel.isFreeRoam && travel.location) return travel.location;
-    return chapterLocation(this.currentChapter(), this.state.storySceneIndex);
+    return chapterLocation(this.currentChapter(), this.state.storySceneIndex, this.battle().defeatedBosses);
   }
   setLocation(location, freeRoam = false) {
     const canonical = normalizeTravelLocation(location);
@@ -1653,7 +1652,7 @@ class LinkAutopilot {
     this.state.storySceneOpenedDate = this.today;
     this.state.storySceneOpenedId = this.currentScene()?.id || "";
     this.state.worldTravelState.route = null;
-    this.setLocation(chapterLocation(this.state.chapter, 0), false);
+    this.setLocation(chapterLocation(this.state.chapter, 0, this.battle().defeatedBosses), false);
     this.log("Προχώρησε στο Κεφάλαιο " + this.state.chapter + ".");
     return true;
   }
