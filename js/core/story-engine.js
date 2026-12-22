@@ -458,13 +458,16 @@
     const storySceneLocation=document.getElementById("storySceneLocation");
     if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
-    // Boss sections are battle-first: reveal no Chronicle prose until
-    // the required boss has actually been defeated. After victory, show
-    // the complete scene, including the aftermath stored after the marker.
-    const sceneNarrative=scene.boss_encounter
-      ? (bossWon?[scene.story,scene.boss_victory_story].filter(value=>String(value||"").trim()).join("\n\n"): "")
-      : scene.story||scene.title||"";
-    storyLine1.innerHTML=renderStoryEmphasis(sceneNarrative);
+    // Section 1.6 keeps its opening prose visible and places the encounter
+    // action immediately after Link dodges the first attack. Victory reveals
+    // the remaining narration; other boss scenes retain their existing gate.
+    const inlineChronicleBoss=scene.section_number==="1.6"&&scene.boss_encounter;
+    const sceneNarrative=inlineChronicleBoss
+      ? (bossWon?[scene.story,scene.boss_victory_story].filter(value=>String(value||"").trim()).join("\n\n"):scene.story||"")
+      : scene.boss_encounter
+        ? (bossWon?[scene.story,scene.boss_victory_story].filter(value=>String(value||"").trim()).join("\n\n"):"")
+        : scene.story||scene.title||"";
+    storyLine1.innerHTML=renderStoryEmphasis(sceneNarrative)+(inlineChronicleBoss&&!bossWon?'<div class="story-boss-action-wrap"><button type="button" class="story-choice-btn story-boss-action" data-open-chronicle-boss>ΑΝΤΙΜΕΤΩΠΙΣΕ ΤΟΝ BALL AND CHAIN TROOPER</button></div>':"");
     const previousScene=chapterScenes[storySceneIndex-1];
     const previousChoiceId=String(previousScene?storyChoiceSelections[previousScene.id]||"": "").split(":")[0];
     const choiceFollowupSourceMatches=!!previousScene&&previousScene.id===scene.choice_followup_source_id;
@@ -923,7 +926,8 @@
       document.getElementById("bossPopupItems").textContent=ownedBattleItemChips(boss).join(" · ")||"Βασικός εξοπλισμός";
       document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Πάτα ΕΠΙΘΕΣΗ εδώ για μάχη τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
       const popupFight=document.getElementById("bossPopupFightBtn");if(popupFight&&!popup.open){popupFight.disabled=false;popupFight.textContent="ΕΠΙΘΕΣΗ (Έτοιμος!)";}
-      if(popup.dataset.shownFor!==boss.id&&!popup.open){
+      const chronicleInlineBoss=currentScene.section_number==="1.6"&&!!document.getElementById("tab-chronicle")?.classList.contains("active");
+      if(!chronicleInlineBoss&&popup.dataset.shownFor!==boss.id&&!popup.open){
         popup.dataset.shownFor=boss.id;
         playBossVideoThen(boss,()=>{try{if(!popup.open)popup.showModal();}catch(e){}});
       }
@@ -952,9 +956,23 @@
   document.addEventListener("click",event=>{
     const target=event.target instanceof Element?event.target:null;
     if(!target)return;
+    const chronicleBossButton=target.closest("[data-open-chronicle-boss]");
+    if(chronicleBossButton){
+      event.preventDefault();
+      event.stopPropagation();
+      renderBossPanel();
+      const popup=document.getElementById("bossEncounterPopup");
+      if(!popup||!activeBoss)return;
+      const openPopup=()=>{try{if(!popup.open)popup.showModal();}catch(e){}};
+      if(popup.dataset.shownFor!==activeBoss.id){
+        popup.dataset.shownFor=activeBoss.id;
+        playBossVideoThen(activeBoss,openPopup);
+      }else openPopup();
+      return;
+    }
     if(target.closest("#bossPopupFightBtn")){fightBoss("popup");return;}
     if(target.closest("#bossPopupCloseBtn,#bossPopupPrepBtn"))document.getElementById("bossEncounterPopup")?.close();
-  });
+  },true);
   // Boss equipment is read-only here. Items are earned through completed story or side quests.
   document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
     const panel=document.getElementById("bossPanel");
@@ -1337,6 +1355,14 @@
         });
         const narrativeText=choiceMatch?rawSectionText.slice(0,choiceMatch.index).trim():rawSectionText;
         const narrativeParts=narrativeText.split(/(?:^|\n)ΜΕΤΑ ΤΗ ΝΙΚΗ:\s*\n/i);
+        // Section 1.6 pauses the readable Chronicle at the exact moment
+        // Link dodges the Trooper's first attack. The rest is revealed only
+        // after the player wins the encounter.
+        const firstPart=String(narrativeParts[0]||"");
+        const bossIntroMatch=sectionNumber==="1.6"?firstPart.match(/^[\s\S]*?Εκείνος πρόλαβε να τραβηχτεί\./i):null;
+        if(sectionNumber==="1.6"&&!bossIntroMatch)throw new Error("Section 1.6 is missing the Ball and Chain Trooper intro split point.");
+        const bossIntroText=bossIntroMatch?bossIntroMatch[0]:firstPart;
+        const bossAfterDodgeText=bossIntroMatch?firstPart.slice(bossIntroMatch[0].length).trim():"";
         const scene={
           id:"book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(index+1).padStart(2,"0"),
           chapter,
@@ -1344,8 +1370,8 @@
           section_label:"Ενότητα "+sectionNumber,
           title:cleanStoryHeading(heading.line),
           source_story:rawSectionText,
-          story:cleanStoryNarrative(narrativeParts[0]||""),
-          boss_victory_story:cleanStoryNarrative(narrativeParts.slice(1).join("\n").trim()),
+          story:cleanStoryNarrative(sectionNumber==="1.6"?bossIntroText:firstPart),
+          boss_victory_story:cleanStoryNarrative([bossAfterDodgeText,...narrativeParts.slice(1)].filter(value=>String(value||"").trim()).join("\n\n")),
           choices,
           event_ids:last&&Array.isArray(chapterQuest?.completion_events)?chapterQuest.completion_events:[],
           objective:"",
