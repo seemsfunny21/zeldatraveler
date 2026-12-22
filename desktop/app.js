@@ -252,7 +252,8 @@ function normalizeMapLocation(location) {
 function chapterMapLocation() {
   const chapter = Math.max(1, Math.min(14, num(state?.chapter, 1)));
   const section = Math.max(0, num(state?.storySceneIndex));
-  if (chapter === 1) return section >= 5 ? 'Sanctuary' : section === 0 ? "Link's House" : 'Hyrule Castle';
+  if (chapter === 1) return section >= 5 && (state?.battleState?.defeatedBosses || []).includes('ball_chain_trooper') ? 'Sanctuary' : section === 0 ? "Link's House" : 'Hyrule Castle';
+  if (chapter === 2) return section === 0 ? 'Sanctuary' : 'Eastern Hyrule';
   return ({2:'Kakariko Village',3:'Desert of Mystery',4:'Death Mountain',5:'Hyrule Castle',6:'Hyrule Castle',7:'Palace of Darkness',8:'Great Swamp',9:'Skull Woods',10:'Village of Outcasts',11:'Ice Palace',12:'Misery Mire',13:'Turtle Rock',14:"Ganon's Tower"})[chapter] || "Link's House";
 }
 const FALLBACK_MAP_POINTS = {"Link's House":[54,69],'Hyrule Castle':[50,48],'Sanctuary':[44,31],'Kakariko Village':[17,50],'Eastern Hyrule':[81,48],'Desert of Mystery':[15,82],'Death Mountain':[55,14],'Lost Woods':[14,18],'Lake Hylia':[74,84],'Palace of Darkness':[81,48],'Great Swamp':[50,84],'Skull Woods':[14,18],'Village of Outcasts':[17,50],'Ice Palace':[74,84],'Misery Mire':[18,82],'Turtle Rock':[85,14],"Ganon's Tower":[55,12],'Dark World':[50,47],'Pyramid Shop':[54,69]};
