@@ -153,7 +153,7 @@ jobs:
           name: zelda-screenview-screenshots
           path: |
             screenview/mobile/
-            screenview/desktop/
+
             screenview/manifest.json
           if-no-files-found: error
           retention-days: 30
@@ -169,7 +169,7 @@ jobs:
           else
             git checkout -B screenview
           fi
-          git add screenview/mobile/ screenview/desktop/ screenview/manifest.json
+          git add screenview/mobile/  screenview/manifest.json
           if git diff --cached --quiet; then
             echo "No screenshot changes to publish."
           else
