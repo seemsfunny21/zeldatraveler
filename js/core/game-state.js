@@ -81,7 +81,7 @@
     return true;
   }
   const storyEventMissionMap = {
-    zelda_delivered_to_sanctuary: "book_ch01_sec_07",
+    zelda_delivered_to_sanctuary: "book_ch01_sec_06",
     desert_palace_first_section: "book_ch03_sec_01",
     master_sword_claimed: "book_ch05_sec_03",
     turtle_rock_region_reached: "book_ch13_sec_01",
