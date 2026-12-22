@@ -420,8 +420,14 @@ try {
         await bombsCard.click();
         const buyBombs = page.locator('[data-buy-ware="bombs_10"]:visible:not(:disabled)').first();
         await buyBombs.waitFor({state:'visible',timeout:5000});
-        page.once('dialog', dialog => dialog.accept());
         await buyBombs.click();
+        // Shop purchases use the app's custom confirmation overlay, not a
+        // native browser dialog. Accept it as a real player would.
+        const confirmOverlay = page.locator('#zeldaActionConfirmOverlay');
+        await confirmOverlay.waitFor({ state: 'visible', timeout: 5000 });
+        await page.locator('#zeldaActionConfirmYes').click();
+        await confirmOverlay.waitFor({ state: 'hidden', timeout: 5000 });
+        await page.waitForFunction(() => unlockedItemNames.has('Bombs') && battleState.bombs >= 10, { timeout: 5000 });
         const bombsOwned = await page.evaluate(() => unlockedItemNames.has('Bombs') && battleState.bombs >= 10);
         assert.equal(bombsOwned,true,'buying bombs unlocks the Ice Rod side quest prerequisite');
         await page.evaluate(() => window.ZeldaShops?.closeShop());
