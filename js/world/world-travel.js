@@ -186,7 +186,7 @@
  function pruneInvalidBattleSelections(pending){
   if(!pending||pending.resolved)return;
   const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
-  const valid={boomerang:unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang"),bomb:Number(battleState.bombs||0)>=1,arrow:Number(battleState.arrows||0)>=1&&unlockedItemNames.has("Bow"),bee:Number(battleState.bees||0)>=1,goldenbee:Number(battleState.goldenBees||0)>=1,magic:magicAvailable&&Number(battleState.magicPower||0)>=magicCost(),fairy:Number(battleState.fairies||0)>=1&&Number(battleState.hearts||0)<Number(battleState.maxHearts||0)};
+  const valid={boomerang:unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang"),bomb:unlockedItemNames.has("Bombs")&&Number(battleState.bombs||0)>=1,arrow:Number(battleState.arrows||0)>=1&&unlockedItemNames.has("Bow"),bee:Number(battleState.bees||0)>=1,goldenbee:Number(battleState.goldenBees||0)>=1,magic:magicAvailable&&Number(battleState.magicPower||0)>=magicCost(),fairy:Number(battleState.fairies||0)>=1&&Number(battleState.hearts||0)<Number(battleState.maxHearts||0)};
   let changed=false;
   [...selectedBattleItems].forEach(item=>{if(!valid[item]){selectedBattleItems.delete(item);changed=true;}});
   if(changed)pending.selectedItems=[...selectedBattleItems];
@@ -298,8 +298,10 @@
     setText("travelEncounterSupplies","Βόμβες "+Number(battleState.bombs||0)+" · Βέλη "+Number(battleState.arrows||0)+" · Μαγεία "+Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100));
     el.travelEncounterText.textContent="Ο Link συνάντησε "+pending.name+" στη διαδρομή από "+pending.origin+" προς "+pending.destination+". Δυσκολία "+pending.difficulty+"/5. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα τη σπάνια Golden Bee ή μαγικό όπλο για πλεονέκτημα ή να υποχωρήσει.";
     if(el.travelBoomerangBtn)el.travelBoomerangBtn.disabled=!(unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang"));
-    el.travelBombBtn.disabled=Number(battleState.bombs||0)<1;
-    el.travelArrowBtn.disabled=Number(battleState.arrows||0)<1||!unlockedItemNames.has("Bow");
+    el.travelBombBtn.hidden=!unlockedItemNames.has("Bombs")||Number(battleState.bombs||0)<1;
+    el.travelBombBtn.disabled=el.travelBombBtn.hidden;
+    el.travelArrowBtn.hidden=!unlockedItemNames.has("Bow")||Number(battleState.arrows||0)<1;
+    el.travelArrowBtn.disabled=el.travelArrowBtn.hidden;
     el.travelBeeBtn.disabled=Number(battleState.bees||0)<1;
     el.travelGoldenBeeBtn.disabled=Number(battleState.goldenBees||0)<1;
     const magicAvailable=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].some(item=>unlockedItemNames.has(item));
@@ -489,7 +491,7 @@
  }
  function battleSupplyLimits(pending){
   const required=battleSupplyRequirements(pending);
-  return {arrow:unlockedItemNames.has("Bow")?Math.min(required.arrow,Math.max(0,Math.floor(Number(battleState.arrows)||0))):0,bomb:Math.min(required.bomb,Math.max(0,Math.floor(Number(battleState.bombs)||0)))};
+  return {arrow:unlockedItemNames.has("Bow")?Math.min(required.arrow,Math.max(0,Math.floor(Number(battleState.arrows)||0))):0,bomb:unlockedItemNames.has("Bombs")?Math.min(required.bomb,Math.max(0,Math.floor(Number(battleState.bombs)||0))):0};
  }
  function availableBattleItem(action){
   if(action==="boomerang")return unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang");
@@ -509,11 +511,16 @@
    pending.selectedQuantities.bomb=Math.max(0,Math.min(limits.bomb,Math.floor(Number(pending.selectedQuantities.bomb)||0)));
   }
   if(!pending.loadoutInitialized){
-   // Arrows and bombs are the automatic default loadout. Rare or situational
-   // items (Golden Bee, Fairy, magic, bees and boomerang) remain opt-in.
+   // Supplies are selected by default only after their corresponding item is unlocked.
    const initial=new Set(Array.isArray(pending.selectedItems)?pending.selectedItems.filter(item=>allowedBattleItems.includes(item)):[]);
+   if(availableBattleItem("boomerang"))initial.add("boomerang");
    pending.selectedItems=[...initial];
    pending.loadoutInitialized=true;
+  }
+  // Migrate encounters created before the automatic boomerang default.
+  if(Number(pending.loadoutVersion)||0)<2){
+   if(availableBattleItem("boomerang"))pending.selectedItems=[...new Set([...(pending.selectedItems||[]),"boomerang"])];
+   pending.loadoutVersion=2;
   }
   const chosen=new Set(Array.isArray(pending.selectedItems)?pending.selectedItems:[]);
   if(pending.selectedQuantities.arrow>0)chosen.add("arrow");else chosen.delete("arrow");
