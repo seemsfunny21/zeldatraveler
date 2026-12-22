@@ -25,5 +25,9 @@ test('heart recovery: 500 extra steps per heart, ledger, full silent, bonus allo
   assert.match(html,/id="heartRecoveryDialog"/);
   assert.match(read('js/core/game-state.js'),/heartRecoveryByDate/);
   const link=read('supabase/functions/zelda-account/link-autopilot.js');
-  assert.match(link,/dueHearts/);assert.doesNotMatch(link,/Αντί για μάχη στη διαδρομή/);
+  assert.match(link,/recoverLinkHeartBetweenBattles\(\)/);
+  assert.match(link,/Math\.min\(4, available\)/);
+  assert.match(link,/heartRecoveryByDate\[this\.today\] = used \+ 1/);
+  assert.doesNotMatch(link,/dueHearts/);
+  assert.doesNotMatch(link,/Αντί για μάχη στη διαδρομή/);
 });
