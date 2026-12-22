@@ -182,6 +182,15 @@ try {
       battleState.hearts = 1;
       battleState.maxHearts = 3;
       campaignStartDate = '2026-11-01';
+      // Keep the daily-bonus ledger and Activity mock on the same step total.
+      // flowToday() prefers dailyAdventureState over latestZeldaTodaySteps.
+      if (typeof dailyAdventureState === 'object' && dailyAdventureState) {
+        dailyAdventureState[today] = {
+          ...(dailyAdventureState[today] || {}),
+          earnedSteps: earnedToday,
+          goalSteps: 5000
+        };
+      }
       latestZeldaTodaySteps = earnedToday;
       latestZeldaActivityRows = [
         { activity_date: today, steps: earnedToday },
