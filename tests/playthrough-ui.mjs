@@ -157,7 +157,8 @@ try {
   await clickTab('chronicle');
 
   // Exact reported state, reproduced with a mock save (not the real save):
-  // section 1.2, 20,615 steps, 12,000 goal, hearts 1/3, death/recovery and
+  // section 1.2, 20,615 steps, 5,000 story goal (within the 12,000-step
+  // total daily allocation), hearts 1/3, death/recovery and
   // an old pending second answer. Opening/rendering must not execute that
   // pending answer before the player can replace it with the first answer.
   async function setupDeathRecoveryChoice(selection, earnedToday = 20615) {
@@ -234,7 +235,7 @@ try {
   }
 
   const pendingSetup = await setupDeathRecoveryChoice('pending-second');
-  assert.equal(pendingSetup.goal, 12000, 'mock daily goal matches the reported state');
+  assert.equal(pendingSetup.goal, 5000, 'mock story goal matches the fixed 5,000-step story allocation');
   assert.equal(pendingSetup.extra, 8615, 'mock extra steps match the reported state');
   assert.equal(pendingSetup.sceneIndex, 1, 'render does not auto-execute the old pending second answer');
   assert.match(pendingSetup.selection, /:pending:/, 'old second answer is still pending before the player chooses');
