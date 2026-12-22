@@ -57,6 +57,24 @@ test("autopilot is restricted to the link player and mirrors link daily rules", 
   assert.equal(state.dailyAdventureState["2026-12-18"].darkPathStatus, "resolved");
 });
 
+test("Link recovery credits are spent only after a battle when a heart is missing", () => {
+  const source = read("supabase/functions/zelda-account/link-autopilot.js");
+  const prepareStart = source.indexOf("  prepareDailyBonus() {");
+  const schedulerStart = source.indexOf("  recoverLinkHeartBetweenBattles() {");
+  const recoveryStart = source.indexOf("  recoverLinkHeartBetweenBattles() {");
+  const schedulerEnd = source.indexOf("  bossItemDefs() {", schedulerStart);
+  assert.ok(prepareStart >= 0 && schedulerStart > prepareStart && schedulerEnd > schedulerStart);
+  const preparation = source.slice(prepareStart, schedulerStart);
+  const recovery = source.slice(recoveryStart, schedulerEnd);
+  assert.doesNotMatch(preparation, /processedHearts|heartRecoveryByDate\[this\.today\]\s*=/);
+  assert.match(recovery, /if \(battle\.hearts >= battle\.maxHearts\) return false/);
+  assert.match(recovery, /Math\.min\(4, available\)/);
+  assert.match(recovery, /battle\.hearts = Math\.min\(battle\.maxHearts, battle\.hearts \+ 1\)/);
+  assert.match(recovery, /heartRecoveryByDate\[this\.today\] = used \+ 1/);
+  assert.match(recovery, /this\.recoverLinkHeartBetweenBattles\(\)/);
+  assert.equal(autopilot.LINK_DAILY_STEPS, 20000);
+});
+
 test("same-day rerun does not advance a second section or duplicate rewards", () => {
   const first = autopilot.runLinkAutopilotDay({
     state: null, data, today: "2026-12-18", random: seedRandom(11),
