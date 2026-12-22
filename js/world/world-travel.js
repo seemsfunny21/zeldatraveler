@@ -372,8 +372,11 @@
   if(due<=processed)return 0;
   let granted=0;
   while(processed<due){
+   // Keep an earned recovery credit pending while Link is already at full hearts.
+   // It is consumed only when a heart is actually restored.
+   if(!grantHeartRecovery("extra-steps"))break;
    processed++;
-   if(grantHeartRecovery("extra-steps"))granted++;
+   granted++;
   }
   worldTravelState.heartRecoveryByDate[date]=processed;
   const dates=Object.keys(worldTravelState.heartRecoveryByDate).sort();
