@@ -7195,3 +7195,36 @@ button{touch-action:manipulation}
   padding:4px 10px;border:2px solid #ffe066;background:rgba(20,12,4,.94);
   color:#fff6df;font-size:13px;box-shadow:0 0 16px rgba(255,224,102,.75),0 3px 8px rgba(0,0,0,.8);
 }
+
+/* Ball and Chain Chronicle boss: force the same landscape card geometry as
+   travel encounters when the phone itself remains in portrait orientation.
+   Keep this last so legacy boss-panel rules cannot override the dialog. */
+@media (orientation:portrait){
+  dialog#bossEncounterPopup.enemy-popup.boss-popup[open]{
+    position:fixed!important;
+    left:50%!important;top:50%!important;margin:0!important;
+    width:calc(100dvh - 196px)!important;
+    height:calc(100dvw - 16px)!important;
+    max-width:none!important;max-height:none!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+    padding:10px!important;
+    display:flex!important;flex-direction:column!important;
+    transform:translate(-50%,-50%) rotate(90deg)!important;
+    transform-origin:center!important;
+  }
+  dialog#bossEncounterPopup.enemy-popup.boss-popup[open] .battle-card-body{
+    flex:1 1 auto!important;min-height:0!important;
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:10px!important;align-items:stretch!important;
+  }
+  dialog#bossEncounterPopup.enemy-popup.boss-popup[open] .battle-card-body>*{
+    min-width:0!important;min-height:0!important;
+  }
+  dialog#bossEncounterPopup.enemy-popup.boss-popup[open] .travel-encounter-actions{
+    flex:0 0 auto!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr)!important;
+    gap:10px!important;margin:0!important;
+  }
+}
