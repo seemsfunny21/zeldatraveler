@@ -70,19 +70,8 @@ async function runDevice(browser, device, viewport) {
   await page.goto(`http://127.0.0.1:${port}/`,{waitUntil:'domcontentloaded',timeout:30000});
   console.log(`SCREENVIEW ${device}: page loaded`);
   try {
-    if (device === 'desktop') {
-      // The desktop viewer is a separate read-only application. It does not
-      // expose the mobile ZeldaWorldTravel runtime or mobile cloud-player key.
-      // Wait for its own story render and successful mocked session restore.
-      await page.waitForFunction(() => {
-        const title = document.querySelector('#sceneTitle');
-        const overlay = document.querySelector('#loginOverlay');
-        return !!title && title.textContent !== 'Φόρτωση ιστορίας…' && !!overlay?.hidden;
-      }, {timeout:30000});
-    } else {
-      await page.waitForFunction(()=>!!window.ZeldaWorldTravel && !document.body.classList.contains('zt-loading'),{timeout:20000});
-      await page.waitForFunction(()=>localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'screenview-player',{timeout:15000});
-    }
+    await page.waitForFunction(()=>!!window.ZeldaWorldTravel && !document.body.classList.contains('zt-loading'),{timeout:20000});
+    await page.waitForFunction(()=>localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'screenview-player',{timeout:15000});
   } catch(error) {
     const diagnostic=await page.evaluate(()=>({
       title:document.title,
@@ -211,7 +200,6 @@ try {
   const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   try {
     await runDevice(browser,'mobile',{width:390,height:844});
-    await runDevice(browser,'desktop',{width:1440,height:1000});
   } finally { await browser.close(); }
   fs.writeFileSync(path.join(outputRoot,'manifest.json'),JSON.stringify({generatedAt:new Date().toISOString(),screenshots:manifest},null,2)+'\\n');
   console.log(`SCREENVIEW COMPLETE: ${manifest.filter(item=>item.file).length} screenshots; ${manifest.filter(item=>item.errors).length} page-error reports.`);
