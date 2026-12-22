@@ -12,10 +12,22 @@ const outputRoot = path.join(root, 'screenview');
 const port = Number(process.env.PORT || 4175);
 const mime = { '.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.gif':'image/gif','.txt':'text/plain; charset=utf-8','.webmanifest':'application/manifest+json' };
 const server = http.createServer((req,res) => {
-  const pathname = decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname); }
+  catch { res.writeHead(400).end(); return; }
   const target = path.resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
   if (!target.startsWith(root + path.sep) && target !== path.join(root,'index.html')) { res.writeHead(403).end(); return; }
-  fs.createReadStream(target).on('error',()=>res.writeHead(404).end()).pipe(res.writeHead(200,{'content-type':mime[path.extname(target)] || 'application/octet-stream'}));
+  const stream = fs.createReadStream(target);
+  stream.once('open',() => {
+    if (res.destroyed) { stream.destroy(); return; }
+    res.writeHead(200,{'content-type':mime[path.extname(target)] || 'application/octet-stream'});
+    stream.pipe(res);
+  });
+  stream.once('error',() => {
+    if (res.headersSent) { res.destroy(); return; }
+    res.writeHead(404).end();
+  });
+  res.once('close',() => { if (!res.writableEnded) stream.destroy(); });
 });
 
 async function mockPlayerCloud(page) {
