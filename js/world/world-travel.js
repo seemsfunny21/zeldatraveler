@@ -21,6 +21,8 @@
  },true);
  let config=null;
  let busy=false;
+ let battleCloudRetryTimer=null;
+ let battleCloudRetryDelay=2000;
  const validDate=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));if(!m)return false;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];};
  const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
  const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
@@ -117,6 +119,26 @@
   if(typeof queueGameStateSave==="function")return queueGameStateSave(true);
   return Promise.resolve(true);
  }
+ function scheduleBattleCloudRetry(enemy,delay=battleCloudRetryDelay){
+  if(!enemy||worldTravelState.pendingEncounter!==enemy||!enemy.resolved||!enemy.cloudSyncPending||battleCloudRetryTimer)return;
+  battleCloudRetryTimer=setTimeout(async()=>{
+   battleCloudRetryTimer=null;
+   if(worldTravelState.pendingEncounter!==enemy||!enemy.resolved||!enemy.cloudSyncPending)return;
+   try{
+    enemy.cloudSyncPending=false;
+    const saved=await (typeof queueGameStateSave==="function"?queueGameStateSave(true):Promise.resolve(false));
+    if(saved===true){battleCloudRetryDelay=2000;render();return;}
+    enemy.cloudSyncPending=true;
+   }catch(error){enemy.cloudSyncPending=true;console.warn("Background battle save retry failed:",error);}
+   battleCloudRetryDelay=Math.min(60000,Math.max(2000,battleCloudRetryDelay*2));
+   scheduleBattleCloudRetry(enemy,battleCloudRetryDelay);
+  },Math.max(1000,delay));
+ }
+ window.addEventListener("online",()=>{
+  if(battleCloudRetryTimer){clearTimeout(battleCloudRetryTimer);battleCloudRetryTimer=null;}
+  battleCloudRetryDelay=1000;
+  scheduleBattleCloudRetry(worldTravelState.pendingEncounter,1000);
+ });
  function renderBattleHistory(){
   const list=document.getElementById("battleHistoryList"),summary=document.getElementById("battleHistorySummary");
   if(!list||!summary)return;
@@ -626,6 +648,7 @@
   }finally{
    encounterBusy=false;
    render();
+   if(enemy.resolved&&enemy.cloudSyncPending)scheduleBattleCloudRetry(enemy);
   }
  }
  function encounterItemsAvailable(usedItems,quantities={}){
@@ -743,11 +766,7 @@
   if(!completed?.resolved||encounterBusy)return;
   encounterBusy=true;render();
   try{
-   if(completed.cloudSyncPending){
-    const retrySaved=await (typeof queueGameStateSave==="function"?queueGameStateSave(true):Promise.resolve(false));
-    if(retrySaved!==true){encounterBusy=false;render();return;}
-    completed.cloudSyncPending=false;
-   }
+   if(completed.cloudSyncPending){encounterBusy=false;render();return;}
    const previousDelay=nextBattleReminderAt();
    worldTravelState.pendingEncounter=null;
    if(completed.queueBattle){
@@ -768,7 +787,9 @@
    console.error("Battle completion cloud save was not confirmed:",error);
   }finally{
    encounterBusy=false;
-   render();processEncounterQueue();syncNativeBattleReminders();
+   render();
+   if(completed.cloudSyncPending)scheduleBattleCloudRetry(completed);
+   else{if(battleCloudRetryTimer){clearTimeout(battleCloudRetryTimer);battleCloudRetryTimer=null;}battleCloudRetryDelay=2000;processEncounterQueue();syncNativeBattleReminders();}
   }
  });
  if(el.travelBoomerangBtn)el.travelBoomerangBtn.addEventListener("click",()=>toggleBattleItem("boomerang"));
@@ -792,6 +813,7 @@
   config=data;
   scheduleBrowserBattleReminder(nextBattleReminderAt());
   render();
+  if(worldTravelState.pendingEncounter?.resolved&&worldTravelState.pendingEncounter.cloudSyncPending)scheduleBattleCloudRetry(worldTravelState.pendingEncounter,1000);
   window.dispatchEvent(new Event("zelda:travel-config-ready"));
   // The first Health Connect poll may finish before encounter data loads.
   // Replay the latest authoritative rows now that queued battles can spawn.
