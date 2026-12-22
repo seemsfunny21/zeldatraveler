@@ -308,6 +308,30 @@ test('story parser preserves the printed choice number when source choices are o
   assert.ok(sideQuestChoice.event_id.endsWith("_1"),"keep existing event IDs stable");
 });
 
+test('section 1.6 shows its opening narration before the inline Ball and Chain battle',()=>{
+  const book=read('story/a_link_to_the_past.txt');
+  const source=read('js/core/story-engine.js');
+  const vm=require('node:vm');
+  const start=source.indexOf('function parseStoryBookSections('),open=source.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  assert.notEqual(end,-1);
+  const quests=Array.from({length:14},(_,i)=>({chapter:i+1,missions:[],completion_events:[]}));
+  const ctx=vm.createContext({QUESTS:quests,cleanStoryChoiceText:value=>String(value||''),cleanStoryHeading:value=>String(value||''),cleanStoryNarrative:value=>String(value||'').trim()});
+  vm.runInContext(source.slice(start,end)+';globalThis.parse=parseStoryBookSections;',ctx);
+  const scene=ctx.parse(book).flatMap(chapter=>chapter.scenes).find(item=>item.section_number==='1.6');
+  assert.ok(scene,'section 1.6 must exist');
+  assert.match(scene.story,/Εκείνος πρόλαβε να τραβηχτεί\./);
+  assert.doesNotMatch(scene.story,/Η μπάλα χτύπησε στο δάπεδο/);
+  assert.match(scene.boss_victory_story,/Η μπάλα χτύπησε στο δάπεδο/);
+  assert.match(scene.boss_victory_story,/Η μάχη είχε τελειώσει/);
+  assert.equal(scene.choices.length,2,'both existing story choices remain after the victory text');
+  assert.match(source,/data-open-chronicle-boss/);
+  assert.match(source,/chronicleInlineBoss/);
+  assert.match(source,/if\(!chronicleInlineBoss&&popup\.dataset\.shownFor/);
+});
+
 test('a pending Side Quest resolves only after its exact selected mission completes', () => {
   const source=read('js/inventory/quests-inventory.js');
   const extract=signature=>{
