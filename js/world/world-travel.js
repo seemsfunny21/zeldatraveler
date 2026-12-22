@@ -518,7 +518,7 @@
    pending.loadoutInitialized=true;
   }
   // Migrate encounters created before the automatic boomerang default.
-  if(Number(pending.loadoutVersion)||0)<2){
+  if((Number(pending.loadoutVersion)||0)<2){
    if(availableBattleItem("boomerang"))pending.selectedItems=[...new Set([...(pending.selectedItems||[]),"boomerang"])];
    pending.loadoutVersion=2;
   }
