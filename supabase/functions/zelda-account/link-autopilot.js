@@ -122,10 +122,11 @@ export function normalizeTravelLocation(location) {
 
 function chapterLocation(chapter, sceneIndex = 0) {
   const n = int(chapter, 1);
-  if (n === 1) return sceneIndex >= 5 ? "Sanctuary" : sceneIndex === 0 ? "Link's House" : "Hyrule Castle";
+  if (n === 1) return sceneIndex >= 6 ? "Sanctuary" : sceneIndex === 0 ? "Link's House" : "Hyrule Castle";
+  if (n === 2) return sceneIndex === 0 ? "Sanctuary" : "Eastern Hyrule";
   if (n === 5) return sceneIndex === 0 ? "Lost Woods" : "Hyrule Castle";
   return ({
-    2: "Kakariko Village", 3: "Desert of Mystery", 4: "Death Mountain", 6: "Hyrule Castle",
+    3: "Desert of Mystery", 4: "Death Mountain", 6: "Hyrule Castle",
     7: "Palace of Darkness", 8: "Great Swamp", 9: "Skull Woods", 10: "Village of Outcasts",
     11: "Ice Palace", 12: "Misery Mire", 13: "Turtle Rock", 14: "Ganon's Tower",
   })[n] || "Link's House";
@@ -136,6 +137,7 @@ const BOSS_BY_CHAPTER = {
   6: ["agahnim_1"], 7: ["helmasaur_king"], 8: ["arrghus"], 9: ["mothula"], 10: ["blind"],
   11: ["kholdstare"], 12: ["vitreous"], 13: ["trinexx"], 14: ["agahnim_2", "ganon"],
 };
+const BOSS_SECTION_BY_CHAPTER = { 1: "1.6" };
 const REWARDS_BY_SECTION = {
   "1.1": ["Lamp"], "1.3": ["Fighter's Sword", "Fighter's Shield"], "1.4": ["Boomerang"],
   "1.7": ["Big Key", "Zelda rescued"], "2.4": ["Big Key", "Bow"],
@@ -220,7 +222,7 @@ export function parseLinkGameData(data) {
         chapter, section, title: String(match[3] || "").trim(), choices,
         rewards: [...(REWARDS_BY_SECTION[section] || [])],
         event_ids: last ? [...asArray(quest?.completion_events)] : (section === "3.1" ? ["book_of_mudora_used"] : []),
-        boss_ids: last ? [...(BOSS_BY_CHAPTER[chapter] || [])] : [],
+        boss_ids: (BOSS_SECTION_BY_CHAPTER[chapter] ? section === BOSS_SECTION_BY_CHAPTER[chapter] : last) ? [...(BOSS_BY_CHAPTER[chapter] || [])] : [],
         chapter_end: last,
       };
     });
