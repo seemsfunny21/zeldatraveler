@@ -61,13 +61,32 @@ async function runDevice(browser, device, viewport) {
   fs.mkdirSync(deviceRoot,{recursive:true});
   const context = await browser.newContext({viewport,deviceScaleFactor:1,isMobile:device==='mobile',hasTouch:device==='mobile'});
   const page = await context.newPage();
-  const errors=[];
-  page.on('pageerror',error=>errors.push(error.message));
+  const errors=[], consoleErrors=[], failedRequests=[];
+  page.on('pageerror',error=>errors.push(error.stack || error.message));
+  page.on('console',message=>{if(message.type()==='error') consoleErrors.push(message.text());});
+  page.on('requestfailed',request=>failedRequests.push({url:request.url(),error:request.failure()?.errorText || 'request failed'}));
   await mockPlayerCloud(page);
   await page.goto(`http://127.0.0.1:${port}/`,{waitUntil:'domcontentloaded',timeout:30000});
   console.log(`SCREENVIEW ${device}: page loaded`);
-  await page.waitForFunction(()=>!!window.ZeldaWorldTravel && !document.body.classList.contains('zt-loading'),{timeout:20000});
-  await page.waitForFunction(()=>localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'screenview-player',{timeout:15000});
+  try {
+    await page.waitForFunction(()=>!!window.ZeldaWorldTravel && !document.body.classList.contains('zt-loading'),{timeout:20000});
+    await page.waitForFunction(()=>localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'screenview-player',{timeout:15000});
+  } catch(error) {
+    const diagnostic=await page.evaluate(()=>({
+      title:document.title,
+      readyState:document.readyState,
+      bodyClass:document.body?.className || '',
+      worldTravelType:typeof window.ZeldaWorldTravel,
+      loadingOverlay:!!document.querySelector('.zt-loading'),
+      playerId:localStorage.getItem('zeldaTravelerCloudPlayerIdV1'),
+      scripts:[...document.scripts].map(script=>({src:script.src,loaded:!!script.dataset.loaded})),
+      bodyText:(document.body?.innerText || '').slice(0,1200)
+    })).catch(e=>({evaluationError:e.message}));
+    const debugPath=path.join(deviceRoot,'debug-readiness.png');
+    await page.screenshot({path:debugPath,fullPage:false}).catch(()=>{});
+    console.error(`SCREENVIEW ${device}: readiness diagnostics ${JSON.stringify({diagnostic,pageErrors:errors,consoleErrors,failedRequests})}`);
+    throw new Error(`Screenview ${device} readiness failed: ${error.message}; diagnostic state logged above`);
+  }
 
   async function shot(category,label) {
     const folder=path.join(deviceRoot,slug(category));
