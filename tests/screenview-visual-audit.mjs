@@ -1,6 +1,6 @@
 // Visual inventory of the Zelda Traveler interface.
 // Runs against a mocked player account; never connects to or mutates a real account.
-// Screenshots are written under screenview/generated/<device>/...
+// Screenshots are written under screenview/<device>/...
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -44,6 +44,7 @@ async function mockPlayerCloud(page) {
 const manifest = [];
 const slug = value => String(value || 'screen').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60) || 'screen';
 async function runDevice(browser, device, viewport) {
+  console.log(`SCREENVIEW START ${device} ${viewport.width}x${viewport.height}`);
   const deviceRoot = path.join(outputRoot,device);
   fs.mkdirSync(deviceRoot,{recursive:true});
   const context = await browser.newContext({viewport,deviceScaleFactor:1,isMobile:device==='mobile',hasTouch:device==='mobile'});
@@ -51,7 +52,8 @@ async function runDevice(browser, device, viewport) {
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   await mockPlayerCloud(page);
-  await page.goto(`http://127.0.0.1:${port}/`,{waitUntil:'domcontentloaded'});
+  await page.goto(`http://127.0.0.1:${port}/`,{waitUntil:'domcontentloaded',timeout:30000});
+  console.log(`SCREENVIEW ${device}: page loaded`);
   await page.waitForFunction(()=>!!window.ZeldaWorldTravel && !document.body.classList.contains('zt-loading'),{timeout:20000});
   await page.waitForFunction(()=>localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'screenview-player',{timeout:15000});
 
@@ -62,6 +64,7 @@ async function runDevice(browser, device, viewport) {
     const relative=path.relative(root,path.join(folder,filename)).split(path.sep).join('/');
     await page.screenshot({path:path.join(root,relative),fullPage:false,animations:'disabled'});
     manifest.push({device,category,label,file:relative,viewport});
+    console.log(`SCREENVIEW ${device}: ${category}/${label}`);
   }
   async function dismissKnownOverlays() {
     for(let i=0;i<12;i++){
@@ -82,7 +85,7 @@ async function runDevice(browser, device, viewport) {
     await dismissKnownOverlays();
     const nav=page.locator(`.nav-btn[data-tab="${tab}"]`).first();
     if(!(await nav.count())) continue;
-    await nav.click({timeout:8000});
+    await nav.click({timeout:2500});
     await page.waitForTimeout(180);
     await shot(tab,'default-view');
     const scrollHeight=await page.evaluate(()=>document.documentElement.scrollHeight);
@@ -105,7 +108,7 @@ async function runDevice(browser, device, viewport) {
     const tile=tiles.nth(i);
     const key=await tile.getAttribute('data-settings-open');
     const title=(await tile.innerText().catch(()=>key)) || key;
-    await tile.click({timeout:5000});
+    await tile.click({timeout:2500});
     await page.waitForTimeout(220);
     const dialog=page.locator('dialog[open]').last();
     const dialogId=await dialog.getAttribute('id').catch(()=>null);
@@ -140,10 +143,11 @@ async function runDevice(browser, device, viewport) {
   await page.waitForTimeout(150);
   const itemTriggers=page.locator('#tab-items [data-item-id], #tab-items [data-item-detail], #tab-items .inventory-item-card');
   const itemCount=Math.min(await itemTriggers.count(),100);
+  console.log(`SCREENVIEW ${device}: inspecting ${itemCount} item detail triggers`);
   for(let i=0;i<itemCount;i++){
     const trigger=itemTriggers.nth(i);
     const label=(await trigger.getAttribute('data-item-id')) || (await trigger.innerText().catch(()=>'')) || `item-${i+1}`;
-    await trigger.click().catch(()=>{});
+    await trigger.click({timeout:1500}).catch(()=>{});
     await page.waitForTimeout(100);
     const overlay=page.locator('#itemDetailOverlay:visible');
     if(await overlay.count()){
@@ -159,6 +163,7 @@ async function runDevice(browser, device, viewport) {
 }
 
 try {
+  console.log('SCREENVIEW: starting local server');
   await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));
   const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   try {
