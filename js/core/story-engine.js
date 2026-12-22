@@ -45,8 +45,9 @@
   }
   function getChapterTravelLocation(chapter,sectionIndex=0){
     const n=Number(chapter)||1;
-    if(n===1) return sectionIndex>=5?"Sanctuary":sectionIndex===0?"Link's House":"Hyrule Castle";
-    return ({2:"Kakariko Village",3:"Desert of Mystery",4:"Death Mountain",5:"Hyrule Castle",6:"Hyrule Castle",7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Turtle Rock",14:"Ganon's Tower"})[n]||"";
+    if(n===1) return sectionIndex>=6?"Sanctuary":sectionIndex===0?"Link's House":"Hyrule Castle";
+    if(n===2) return sectionIndex===0?"Sanctuary":"Eastern Hyrule";
+    return ({3:"Desert of Mystery",4:"Death Mountain",5:"Hyrule Castle",6:"Hyrule Castle",7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Turtle Rock",14:"Ganon's Tower"})[n]||"";
   }
 
   // Switch maps at the canonical story transition into the Dark World (chapter 7).
@@ -70,7 +71,7 @@
       localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
     }
     let location=retryAtHome?"Link's House":(roamingLocation||canonicalStoryLocation||normalizeTravelLocation(currentAdventureLocation));
-    if(!roamingLocation&&chapter===1) location=storySceneIndex===0?"Link's House":storySceneIndex>=5?"Sanctuary":"Hyrule Castle";
+    if(!roamingLocation&&chapter===1) location=storySceneIndex===0?"Link's House":storySceneIndex>=6?"Sanctuary":"Hyrule Castle";
     if(!roamingLocation&&chapter===5) location=storySceneIndex===0?"Lost Woods":"Hyrule Castle";
     const chapterLocations={7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Death Mountain",14:"Ganon's Tower"};
     if(darkWorld && !roamingLocation && (!location || location==="Dark World")) location=chapterLocations[chapter]||"Dark World";
@@ -101,7 +102,8 @@
       const chapterScenes=STORY_SCENES.filter(scene=>Number(scene.chapter)===chapter);
       const sectionIndex=Math.max(0,Math.min(storySceneIndex,Math.max(0,chapterScenes.length-1)));
       const locationAt=(chapterNumber,index)=>{
-        if(chapterNumber===1) return index>=5?"Sanctuary":index===0?"Link's House":"Hyrule Castle";
+        if(chapterNumber===1) return index>=6?"Sanctuary":index===0?"Link's House":"Hyrule Castle";
+        if(chapterNumber===2) return index===0?"Sanctuary":"Eastern Hyrule";
         if(chapterNumber===5) return index===0?"Lost Woods":"Hyrule Castle";
         return normalizeTravelLocation(getChapterTravelLocation(chapterNumber,index));
       };
@@ -1176,8 +1178,9 @@
     const headings=lines.map((line,index)=>({line:line.trim(),index}))
       .filter(item=>/^Ενότητα\s+\d+\.\d+:/i.test(item.line));
     const bossByChapter={1:["ball_chain_trooper"],2:["armos_knights"],3:["lanmolas"],4:["moldorm"],6:["agahnim_1"],7:["helmasaur_king"],8:["arrghus"],9:["mothula"],10:["blind"],11:["kholdstare"],12:["vitreous"],13:["trinexx"],14:["agahnim_2","ganon"]};
+    const bossSectionByChapter={1:"1.6"};
     const rewardsBySection={
-      "1.1":["Lamp"],"1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.6":["Big Key","Zelda rescued"],
+      "1.1":["Lamp"],"1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.7":["Big Key","Zelda rescued"],
       "2.4":["Big Key","Bow"],"2.5":["Pendant of Courage","Heart Container","Rupees 100"],
       "3.1":["Book of Mudora"],"3.4":["Big Key","Power Glove"],"3.5":["Pendant of Power","Heart Container","Rupees 100"],
       "4.4":["Big Key","Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container","Rupees 100"],
@@ -1189,7 +1192,7 @@
     };
     const sideQuestDefinitions={
       "1.2:2":{location:"Hyrule Castle",rewards:["Rupees 50"]},
-      "1.6:2":{location:"Kakariko Village",rewards:["Fairy"]},
+      "1.7:2":{location:"Kakariko Village",rewards:["Fairy"]},
       "2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]},
       "2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]},
       "3.1:2":{location:"Desert of Mystery",rewards:["Rupees 50"]},
@@ -1221,6 +1224,10 @@
       "1.6":{source_section:"1.5",outcomes:{
         "1":"Ο Link έλεγξε πρώτα τα πιθάρια για προμήθειες πριν περάσει στην επόμενη αίθουσα.",
         "2":"Ο Link πλησίασε τη σιδερένια πόρτα και αναζήτησε το κλειδί που θα την άνοιγε."
+      }},
+      "1.7":{source_section:"1.6",outcomes:{
+        "1":"Ο Link πλησίασε τον πεσμένο δεσμοφύλακα, πήρε το Μεγάλο Κλειδί και κατευθύνθηκε προς την πόρτα του κελιού.",
+        "2":"Αφού βεβαιώθηκε πως ο διάδρομος ήταν ασφαλής, ο Link πήρε το Μεγάλο Κλειδί και πλησίασε την πόρτα του κελιού."
       }},
       "2.3":{source_section:"2.2",outcomes:{
         "1":"Ο Link ακολούθησε τον δεξιό διάδρομο προς την αίθουσα των τοξοτών, κρατώντας τον χάρτη της περιοχής στο μυαλό του.",
@@ -1290,7 +1297,7 @@
         const match=heading.line.match(/^Ενότητα\s+(\d+)\.(\d+):/);
         const sectionNumber=match[1]+"."+match[2];
         const last=index===group.length-1;
-        const bossIds=last?(bossByChapter[chapter]||[]):[];
+        const bossIds=(bossSectionByChapter[chapter]?sectionNumber===bossSectionByChapter[chapter]:last)?(bossByChapter[chapter]||[]):[];
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
