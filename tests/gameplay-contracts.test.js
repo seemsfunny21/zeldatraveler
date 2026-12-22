@@ -1009,7 +1009,12 @@ test('chapter one keeps the Ball and Chain fight in the castle and reveals the r
   const story = read('js/core/story-engine.js');
   const book = read('story/a_link_to_the_past.txt');
   assert.ok(story.includes('"1.6":["Big Key","Zelda rescued"]'));
-  assert.ok(story.includes('scene.boss_encounter&&bossWon&&scene.boss_victory_story'));
+  assert.ok(story.includes('const bossIds=sectionNumber==="1.6"?(bossByChapter[1]||[]):last?(bossByChapter[chapter]||[]):[];'));
+  assert.ok(story.includes('step_target:sectionNumber==="1.6"?0:5000'));
+  assert.ok(story.includes('const sceneNarrative=scene.boss_encounter'));
+  assert.ok(story.includes('? (bossWon?[scene.story,scene.boss_victory_story]'));
+  assert.ok(story.includes('if(foughtBoss.id==="ball_chain_trooper")'));
+  assert.ok(story.includes('currentAdventureLocation="Sanctuary"'));
   assert.ok(story.includes('const narrativeParts=narrativeText.split('));
   assert.ok(story.includes('ΜΕΤΑ ΤΗ ΝΙΚΗ'));
   assert.ok(story.includes('if(n===1) return sectionIndex>=5&&(battleState.defeatedBosses||[]).includes("ball_chain_trooper")?"Sanctuary"'));
