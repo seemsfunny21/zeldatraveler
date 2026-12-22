@@ -15,7 +15,8 @@ const server = http.createServer((req,res) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname); }
   catch { res.writeHead(400).end(); return; }
-  const target = path.resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
+  const requestPath = pathname.endsWith('/') ? `${pathname}index.html` : pathname;
+  const target = path.resolve(root, `.${requestPath === '/' ? '/index.html' : requestPath}`);
   if (!target.startsWith(root + path.sep) && target !== path.join(root,'index.html')) { res.writeHead(403).end(); return; }
   const stream = fs.createReadStream(target);
   stream.once('open',() => {
