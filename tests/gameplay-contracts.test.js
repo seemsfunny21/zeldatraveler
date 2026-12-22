@@ -1005,16 +1005,27 @@ test('existing reader preferences migrate once to bold enabled and later user ch
 });
 
 
-test('chapter one grants its Big Key only after the Ball and Chain Trooper victory scene', () => {
+test('chapter one keeps the Ball and Chain fight in Hyrule Castle and narrates the rescue only after victory', () => {
   const story = read('js/core/story-engine.js');
   const book = read('story/a_link_to_the_past.txt');
-  assert.match(story, /"1\.6":\["Big Key","Zelda rescued"\]/);
-  assert.doesNotMatch(story, /"1\.5":\["Big Key"\]/);
-  const chapterOneEnd = book.indexOf('Ενότητα 1.6:');
-  const bossDefeated = book.indexOf('Ο Ball and Chain Trooper σωριάστηκε',chapterOneEnd);
-  const keyCollected = book.indexOf('πήρε το Μεγάλο Κλειδί από τη ζώνη του',chapterOneEnd);
-  assert.ok(bossDefeated>chapterOneEnd,'the Ball and Chain Trooper victory is narrated');
-  assert.ok(keyCollected>bossDefeated,'the key pickup follows the boss defeat');
+  assert.match(story, /"1\\.7":\\["Big Key","Zelda rescued"\\]/);
+  assert.doesNotMatch(story, /"1\\.6":\\["Big Key","Zelda rescued"\\]/);
+  assert.match(story, /const bossSectionByChapter=\\{1:"1\\.6"\\};/);
+  assert.match(story, /if\\(n===1\\) return sectionIndex>=6\\?"Sanctuary":sectionIndex===0\\?"Link's House":"Hyrule Castle";/);
+  assert.match(story, /if\\(n===2\\) return sectionIndex===0\\?"Sanctuary":"Eastern Hyrule";/);
+  const battleStart = book.indexOf('Ενότητα 1.6:');
+  const rescueStart = book.indexOf('Ενότητα 1.7:');
+  const chapterTwoStart = book.indexOf('ΚΕΦΑΛΑΙΟ 2:');
+  const battleText = book.slice(battleStart, rescueStart);
+  const rescueText = book.slice(rescueStart, chapterTwoStart);
+  assert.ok(battleStart >= 0 && rescueStart > battleStart && chapterTwoStart > rescueStart);
+  assert.match(battleText, /Ball and Chain Trooper/);
+  assert.doesNotMatch(battleText, /σωριάστηκε στο πέτρινο δάπεδο|Πίσω από τα κάγκελα βρισκόταν η πριγκίπισσα Zelda/);
+  assert.ok(rescueText.indexOf('Ο Ball and Chain Trooper σωριάστηκε') > rescueStart);
+  assert.ok(rescueText.indexOf('πήρε το Μεγάλο Κλειδί από τη ζώνη του') > rescueText.indexOf('Ο Ball and Chain Trooper σωριάστηκε'));
+  assert.ok(rescueText.indexOf('Η Zelda οδήγησε τον Link') > rescueText.indexOf('πήρε το Μεγάλο Κλειδί από τη ζώνη του'));
+  assert.match(story, /"1\\.7":\\{source_section:"1\\.6"/);
+  assert.match(story, /"1\\.7:2":\\{location:"Kakariko Village"/);
 });
 
 test('the three late-game Big Keys and four missing permanent items have acquisition rewards', () => {
