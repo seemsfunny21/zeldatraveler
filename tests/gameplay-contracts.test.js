@@ -1008,11 +1008,11 @@ test('existing reader preferences migrate once to bold enabled and later user ch
 test('chapter one keeps the Ball and Chain fight in the castle and reveals the rescue only after victory', () => {
   const story = read('js/core/story-engine.js');
   const book = read('story/a_link_to_the_past.txt');
-  assert.match(story, /"1\\.6":\\["Big Key","Zelda rescued"\\]/);
-  assert.match(story, /scene\\.boss_encounter&&bossWon&&scene\\.boss_victory_story/);
+  assert.ok(story.includes('"1.6":["Big Key","Zelda rescued"]'));
+  assert.ok(story.includes('scene.boss_encounter&&bossWon&&scene.boss_victory_story'));
   assert.ok(story.includes('narrativeText.split(/(?:^|\n)ΜΕΤΑ ΤΗ ΝΙΚΗ:\s*\n/i)'));
-  assert.match(story, /if\\(n===1\\) return sectionIndex>=5&&\\(battleState\\.defeatedBosses\\|\\|\\[\\]\\)\\.includes\\("ball_chain_trooper"\\)\\?"Sanctuary"/);
-  assert.match(story, /if\\(n===2\\) return sectionIndex===0\\?"Sanctuary":"Eastern Hyrule";/);
+  assert.ok(story.includes('if(n===1) return sectionIndex>=5&&(battleState.defeatedBosses||[]).includes("ball_chain_trooper")?"Sanctuary"'));
+  assert.ok(story.includes('if(n===2) return sectionIndex===0?"Sanctuary":"Eastern Hyrule";'));
   const sectionStart = book.indexOf('Ενότητα 1.6:');
   const chapterTwoStart = book.indexOf('ΚΕΦΑΛΑΙΟ 2:');
   const section = book.slice(sectionStart, chapterTwoStart);
