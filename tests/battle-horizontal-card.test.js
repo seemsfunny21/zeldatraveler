@@ -110,3 +110,13 @@ test('battle information text is readable and the center column scrolls on portr
  assert.match(theme,/height:100%!important;[\s\S]*?overflow-y:auto!important/);
  assert.match(theme,/\.battle-main-actions\s*\{[\s\S]*?position:sticky/);
 });
+
+
+test('boss panel and every boss popup use landscape rotation on portrait phones',()=>{
+ const css=read('css/core/style.css');
+ assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\][\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)!important/);
+ assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\] \.battle-card-body[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+ assert.match(css,/#bossPanel:not\(\[hidden\]\):not\(\.is-complete\)[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)!important/);
+ assert.match(css,/#bossPanel:not\(\[hidden\]\):not\(\.is-complete\) \.boss-battle-landscape[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+ assert.doesNotMatch(css,/dialog#bossEncounterPopup\.enemy-popup\.boss-popup\[open\]/);
+});

@@ -79,8 +79,8 @@ test('real battles keep the faithful horizontal three-column layout', () => {
 
 test('Ball and Chain boss popup is forced into the horizontal three-column layout in portrait',()=>{
  const css=read('css/core/style.css');
- assert.match(css,/dialog#bossEncounterPopup\.enemy-popup\.boss-popup\[open\][\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)!important/);
- assert.match(css,/dialog#bossEncounterPopup\.enemy-popup\.boss-popup\[open\] \.battle-card-body[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+ assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\][\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)!important/);
+ assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\] \.battle-card-body[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
 });
 test('real battle Link uses battle-stance image everywhere', () => {
   const html = read('index.html');
