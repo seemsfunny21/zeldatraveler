@@ -189,6 +189,59 @@ async function runDevice(browser, device, viewport) {
     }
   }
 
+
+  // Inventory every native dialog declared by the application, including
+  // battle, boss, account, reward, recovery, traveler and settings dialogs.
+  // Opening the dialog shell is read-only: no action button is activated.
+  const dialogIds = [
+    'travelEncounterCard','ztSettingsStepsDialog','ztSettingsStepFormulaDialog',
+    'ztSettingsTravelersDialog','ztSettingsAdminDialog','ztSettingsGuideDialog',
+    'ztTravelerProfileDialog','ztSettingsBattleHistoryDialog','ztSettingsAccountDialog',
+    'zeldaRegisterWizard','ztSettingsDifficultyDialog','ztSettingsSaveDialog',
+    'ztSettingsReadingDialog','zeldaActionConfirmOverlay','dailyRewardDialog',
+    'heartRecoveryDialog','bossEncounterPopup'
+  ];
+  for (const id of dialogIds) {
+    const dialog = page.locator('#' + id).first();
+    if (!(await dialog.count())) continue;
+    const wasOpen = await dialog.evaluate(node => node.open).catch(() => false);
+    if (wasOpen) await dialog.evaluate(node => node.close()).catch(() => {});
+    await dialog.evaluate(node => {
+      if (node.parentElement !== document.body) document.body.appendChild(node);
+      if (typeof node.showModal === 'function') node.showModal();
+      else node.setAttribute('open','');
+    }).catch(() => {});
+    await page.waitForTimeout(100);
+    if (await dialog.isVisible().catch(() => false)) await shot('dialogs', 'dialog-' + id);
+    await dialog.evaluate(node => {
+      if (node.open && typeof node.close === 'function') node.close();
+      else node.removeAttribute('open');
+    }).catch(() => {});
+  }
+
+  // Capture non-native overlay templates as separate states, then restore
+  // their original visibility without changing game state.
+  for (const id of ['storyChoiceConfirmOverlay','zeldaActionConfirmOverlay','itemDetailOverlay']) {
+    const overlay = page.locator('#' + id).first();
+    if (!(await overlay.count())) continue;
+    const previous = await overlay.evaluate(node => ({
+      hidden: node.hidden, display: node.style.display,
+      visibility: node.style.visibility, ariaHidden: node.getAttribute('aria-hidden')
+    }));
+    await overlay.evaluate(node => {
+      node.hidden = false; node.style.display = 'block';
+      node.style.visibility = 'visible'; node.setAttribute('aria-hidden','false');
+    });
+    await page.waitForTimeout(80);
+    if (await overlay.isVisible().catch(() => false)) await shot('overlays', 'overlay-' + id);
+    await overlay.evaluate((node, old) => {
+      node.hidden = old.hidden; node.style.display = old.display;
+      node.style.visibility = old.visibility;
+      if (old.ariaHidden === null) node.removeAttribute('aria-hidden');
+      else node.setAttribute('aria-hidden',old.ariaHidden);
+    }, previous).catch(() => {});
+  }
+
   // Record page-level errors as an audit note; errors do not get hidden.
   if(errors.length) manifest.push({device,category:'audit',label:'page-errors',errors});
   await context.close();
@@ -201,6 +254,6 @@ try {
   try {
     await runDevice(browser,'mobile',{width:390,height:844});
   } finally { await browser.close(); }
-  fs.writeFileSync(path.join(outputRoot,'manifest.json'),JSON.stringify({generatedAt:new Date().toISOString(),screenshots:manifest},null,2)+'\\n');
-  console.log(`SCREENVIEW COMPLETE: ${manifest.filter(item=>item.file).length} screenshots; ${manifest.filter(item=>item.errors).length} page-error reports.`);
+  fs.writeFileSync(path.join(outputRoot,'manifest.json'),JSON.stringify({generatedAt:new Date().toISOString(),device:'mobile',viewport:{width:390,height:844},coverage:{tabs:['chronicle','map','items','missions','settings'],settingsSubmenus:true,itemDetails:true,nativeDialogs:true,overlayTemplates:true,scrollStates:true},screenshots:manifest},null,2)+'\\n');
+  console.log(`SCREENVIEW COMPLETE: ${manifest.filter(item=>item.file).length} mobile screenshots; ${manifest.filter(item=>item.errors).length} page-error reports.`);
 } finally { await new Promise(resolve=>server.close(resolve)); }
