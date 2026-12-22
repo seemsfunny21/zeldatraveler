@@ -733,7 +733,7 @@ html body:not(#zt-reader-preview-single-frame-guard) #tab-settings .reader-previ
 }
 
 /* Keep the running Link visible above the current-region tap label. */
-#tab-map.map-home-panel .world-map-anchor.is-current{transform:translate(-50%,26px)}
+#tab-map.map-home-panel .world-map-anchor.is-current{transform:translate(-50%,36px)}
 
 #tab-map.map-home-panel .map-viewport{touch-action:none;cursor:grab}
 #tab-map.map-home-panel .map-viewport:active{cursor:grabbing}
