@@ -1117,7 +1117,7 @@ test('all story side-quest choices use explicit locations, rewards and item prer
   const story=read('js/core/story-engine.js');
   const expected=[
     '"1.2:2":{location:"Hyrule Castle"',
-    '"1.6:2":{location:"Kakariko Village",rewards:["Fairy"]}',
+    '"1.7:2":{location:"Kakariko Village",rewards:["Fairy"]}',
     '"2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]}',
     '"2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]}',
     '"3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]}',
