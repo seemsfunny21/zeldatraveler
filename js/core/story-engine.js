@@ -459,7 +459,7 @@
     if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
     // Section 1.6 keeps its opening prose visible and places the encounter
-    // action immediately after Link dodges the first attack. Victory reveals
+    // action immediately after Link dodges the first attack. Closing the dialog leaves it available. Victory reveals
     // the remaining narration; other boss scenes retain their existing gate.
     const inlineChronicleBoss=scene.section_number==="1.6"&&scene.boss_encounter;
     const sceneNarrative=inlineChronicleBoss
