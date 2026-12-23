@@ -129,12 +129,21 @@ test('action confirmation rotates to landscape on portrait phones',()=>{
  assert.match(css,/dialog\.zt-action-confirm-overlay\[open\][\s\S]*?height:calc\(100dvw - 32px\)!important/);
 });
 
+test('travel battle loadout uses icon-only expandable weapon grid',()=>{
+ const js=read('js/world/world-travel.js');
+ assert.match(js,/#travelEncounterActions \\.battle-item-btn span,#travelEncounterActions \\.battle-item-btn small\\{display:none!important\\}/);
+ assert.match(js,/#travelEncounterActions\\{max-height:210px;overflow-y:auto/);
+ assert.match(js,/#travelEncounterActions \\.battle-item-img\\{width:34px!important;height:34px!important/);
+ assert.match(js,/btn\\.setAttribute\\("aria-label",name\\)/);
+ assert.match(js,/btn\\.title=name/);
+});
+ 
 test('battle plus/minus controls sit below equipment cards with readable tap targets',()=>{
  const js=read('js/world/world-travel.js');
  assert.match(js,/\.battle-item-group\{[^"]*display:flex;flex-direction:column/);
  assert.match(js,/\.battle-quantity-control\{position:static/);
  assert.match(js,/min-height:30px/);
- assert.match(js,/min-width:22px;min-height:26px/);
+ assert.match(js,/min-width:22px;min-height:30px/);
  assert.match(js,/min-width:34px;text-align:center/);
  assert.doesNotMatch(js,/\.battle-quantity-control\{position:absolute/);
 });
