@@ -305,6 +305,7 @@
     localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),JSON.stringify(zeldaSideQuestOnlyDates));
     localStorage.setItem(zeldaAppliedKey("deathLostDays"),JSON.stringify(zeldaDeathLostDays));
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
+    localStorage.setItem(zeldaAppliedKey("sideQuestStepsByDate"),JSON.stringify(zeldaSideQuestStepsByDate));
   }
   // Today's choice is manual for every player, Link included. For a past
   // recorded day the player never opened, backfill uses the preselected
@@ -351,7 +352,8 @@
         // are consumed once (ceil of credit used); the bonus never inflates
         // the main story or the 852,000 counted-step campaign total.
         const percent=Math.max(0,Math.min(30,Number(window.ZeldaDailyBonus?.getIncentivePercent?.(date))||0));
-        const realRemaining=Math.max(0,Math.floor(Number(remaining)||0));
+        const sourceRemaining=Math.max(0,Math.floor(Number(remaining)||0));
+        const realRemaining=Math.min(sourceRemaining,sideQuestBudgetRemaining(date));
         const incentiveTotal=realRemaining*percent+(Number(travel.incentiveRemainder)||0);
         let pool=realRemaining+Math.floor(incentiveTotal/100);
         travel.incentiveRemainder=incentiveTotal%100;
@@ -373,9 +375,10 @@
           localStorage.setItem("zeldaTravelerSideQuestProgress",JSON.stringify(sideQuestProgressById));
         }
         const consumed=Math.min(realRemaining,Math.ceil(creditUsed/(1+percent/100)));
+        if(consumed>0)zeldaSideQuestStepsByDate[date]=sideQuestBudgetUsed(date)+consumed;
         const complete=(Number(sideQuestProgressById[key])||0)>=target &&
           Number(sideQuestTravelProgressById[key]?.progress||0)>=travelTarget;
-        return {consumed,remaining:realRemaining-consumed,complete};
+        return {consumed,remaining:sourceRemaining-consumed,complete};
       };
       // Steps a day did not credit to the main story are not lost: up to
       // 2,000 stay reserved for the daily bonus / side quest (user decision
@@ -383,7 +386,7 @@
       // so re-syncing the same week re-offers only the pool, never steps
       // already credited to the story or a bonus quest.
       const reserveBonusPool=(date,total,leftover)=>{
-        const pool=bonusPoolAmount(leftover);
+        const pool=Math.min(bonusPoolAmount(leftover),sideQuestBudgetRemaining(date));
         if(pool>0)zeldaBonusPoolByDate[date]=pool;
         else delete zeldaBonusPoolByDate[date];
         zeldaAppliedByDate[date]=Math.max(0,total-pool);
