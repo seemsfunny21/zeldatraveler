@@ -215,13 +215,22 @@ async function runDevice(browser, device, viewport) {
   // exposes an explicit item-detail trigger. No inventory/equipment is changed.
   await page.locator('.nav-btn[data-tab="items"]').click();
   await page.waitForTimeout(150);
-  const itemTriggers=page.locator('#tab-items .inventory-item-card[data-item-id]:not([disabled]), #tab-items [data-item-detail]:not([disabled])');
+  // The canonical inventory has 44 slots. Some remain locked in a fresh
+  // account even after token seeding; the visual audit fixture opens each
+  // slot's detail template without changing application source or real saves.
+  const itemTriggers=page.locator('#tab-items .inventory-item-card[data-item-key]');
   const itemCount=Math.min(await itemTriggers.count(),150);
   const itemAudit={found:itemCount,captured:[],skipped:[]};
   console.log(`SCREENVIEW ${device}: inspecting all ${itemCount} item detail triggers`);
   for(let i=0;i<itemCount;i++){
     const trigger=itemTriggers.nth(i);
-    const label=(await trigger.getAttribute('data-item-id')) || (await trigger.getAttribute('data-item-detail')) || (await trigger.innerText().catch(()=>'')) || `item-${i+1}`;
+    const label=(await trigger.getAttribute('data-item-key')) || (await trigger.getAttribute('data-item-id')) || (await trigger.getAttribute('data-item-detail')) || (await trigger.innerText().catch(()=>'')) || `item-${i+1}`;
+    await trigger.evaluate(node=>{
+      node.disabled=false;
+      node.classList.add('unlocked');
+      node.setAttribute('data-item-id',node.getAttribute('data-item-key')||'');
+      node.setAttribute('data-item-description-key',node.getAttribute('data-item-key')||'');
+    });
     // Close the previous detail with its actual close control. Escape alone
     // does not dismiss this custom (non-native) overlay.
     const closeDetail=async()=>{
