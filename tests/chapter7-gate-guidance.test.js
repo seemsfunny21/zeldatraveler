@@ -76,3 +76,12 @@ test('chapter gate buttons respect hidden state and touch size', () => {
   assert.match(css, /\.chapter-access-actions\[hidden\],#chapterAccessMemberActions\[hidden\]\{display:none!important\}/);
   assert.match(css, /#chapterGateContinueBtn\{width:100%;min-height:48px/);
 });
+
+
+test('completed chapter with an unlocked next chapter advances automatically without a gate popup',()=>{
+ const game=read('js/core/game-state.js');
+ const gate=extractFunction(game,'renderChapterAccessGate');
+ assert.match(gate,/if\(showNext&&!worldTravelState\?\.recovery&&typeof goToZeldaQuest===\"function\"\)/);
+ assert.match(gate,/gate\.hidden=true;[\s\S]*?void goToZeldaQuest\(nextIndex\);[\s\S]*?return;/);
+ assert.match(gate,/const showBlocked=isEnd&&complete&&hasNext&&!nextUnlocked/);
+});
