@@ -590,7 +590,7 @@ window.__ztLogoIntroDone = Promise.resolve();
     const extraFill=document.getElementById("sideQuestExtraStepsProgressFill");
     if(extraLabel)extraLabel.textContent=extraTotal.toLocaleString("el-GR")+" βήματα";
     if(extraAvailableLabel)extraAvailableLabel.textContent=extraAvailable.toLocaleString("el-GR")+" διαθέσιμα";
-    if(extraFill)extraFill.style.width=(extraTotal?extraConsumed/extraTotal*100:0)+"%";
+    if(extraFill)extraFill.style.width=(Math.min(2000,extraAvailable)/2000*100)+"%";
     if(typeof renderStepFormula==="function")renderStepFormula();
     sendZeldaWidgetState();
   }
