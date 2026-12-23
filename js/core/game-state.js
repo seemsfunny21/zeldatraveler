@@ -1399,6 +1399,13 @@
       :[];
     const showBlocked=isEnd&&complete&&hasNext&&!nextUnlocked&&missingUnlockEvents.length>0;
     const showFinalWait=isEnd&&complete&&chapter===13&&hasNext&&!nextUnlocked&&!showBlocked&&getCampaignDayNumber()<30;
+    // Move straight into the next unlocked chapter. The completion gate
+    // added no meaningful choice and visually covered the Chronicle.
+    if(showNext&&!worldTravelState?.recovery&&typeof goToZeldaQuest==="function"){
+      gate.hidden=true;
+      void goToZeldaQuest(nextIndex);
+      return;
+    }
     gate.hidden=!showNext&&!showFinalWait&&!showBlocked;
     if(gate.hidden)return;
     const unlockGuidance={
