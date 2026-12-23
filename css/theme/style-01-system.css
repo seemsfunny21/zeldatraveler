@@ -1050,3 +1050,19 @@ html body #tab-items .inventory-item-card .inventory-item-state{font-size:var(--
   background:transparent!important;
   margin:0 auto 3px!important;
 }
+
+
+/* Selected battle equipment: gold highlight, without the white focus halo. */
+.travel-encounter-actions button.is-selected {
+  outline:0!important;
+  border-color:#d5ad59!important;
+  box-shadow:inset 0 0 0 1px rgba(213,173,89,.75),0 0 7px rgba(213,173,89,.22)!important;
+  filter:brightness(1.12)!important;
+}
+.travel-encounter-actions button.is-selected .battle-item-img {
+  outline:0!important;
+  border:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  filter:none!important;
+}
