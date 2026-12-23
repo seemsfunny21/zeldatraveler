@@ -13,20 +13,23 @@ test('Link marker is large, ringed and above fog/anchors on mobile and desktop',
   assert.match(desktop, /\.map-marker img\{width:64px;height:64px/);
 });
 
-test('map pins are per-player state, toggleable, fog-respecting, shown desktop+mobile', () => {
+test('side quests appear as direct map pins and completed quests disappear', () => {
   const state = read('js/core/game-state.js');
   assert.match(state, /mapPins: \(typeof readStoredArray/);
   assert.match(state, /zeldaTravelerMapPinsV1/);
-  assert.match(state, /mapPins:\[\]/);
   const nodes = read('js/world/world-map-nodes.js');
-  assert.match(nodes, /function togglePin\(name\)/);
-  assert.match(nodes, /data-map-pin-toggle/);
-  // Pin badge only on seen regions; pinning unvisited is refused (fog).
-  assert.match(nodes, /seen&&pins\.has\(destinationName\(node\)\)/);
-  assert.match(nodes, /Η πινέζα μπαίνει όταν επισκεφθείς την περιοχή/);
-  const desktop = read('desktop/app.js');
-  assert.match(desktop, /state\?\.mapPins/);
-  assert.match(desktop, /pins\.has\(destination\(node\)\) \? '📌 ' : ''/);
+  assert.match(nodes, /function renderSideQuestPins\(/);
+  assert.match(nodes, /data-sidequest-pin/);
+  assert.match(nodes, /filter\(item=>!item\.completed&&item\.status!==\"completed\"\)/);
+  assert.match(nodes, /openSideQuestDetail\(item,destination\)/);
+  assert.match(nodes, /removeMapFog\(\)/);
+  assert.doesNotMatch(nodes, /renderFog\(fogNodes/);
+  const css = read('css/core/style.css');
+  assert.match(css, /world-map-sidequest-pins/);
+  assert.match(css, /world-map-sidequest-pin\.is-active/);
+  const preview = read('css/previews/style-preview.css');
+  assert.match(preview, /transform:none!important/);
+  assert.match(preview, /world-map-fog\{display:none!important\}/);
 });
 
 test('map pins cache version bumped', () => {
