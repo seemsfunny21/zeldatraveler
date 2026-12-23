@@ -622,7 +622,7 @@
           // budget instead of being discarded.
           if(sideQuest){
             if(appliedToday===0&&zeldaStoryAdvancedByDate[date]!==true)zeldaSideQuestOnlyDates[date]=true;
-            const result=allocateToSideQuest(sideQuest,remaining,date);
+            const result=allocateToSideQuest(sideQuest,remaining,date,Math.max(0,DAILY_COUNTED_CAP_STEPS-appliedToday));
             reserveBonusPool(date,total,result.remaining);
             renderMissions();
           }else{
