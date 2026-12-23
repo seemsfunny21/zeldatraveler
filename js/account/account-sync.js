@@ -411,11 +411,11 @@
           const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[date])||0));
           const total=Math.max(0,sourceTotal-baseline);
           const legacyUsed=Math.min(SIDE_QUEST_MAX_STEPS,Math.max(0,Math.floor(Number(zeldaSideQuestStepsByDate[date])||0)));
-          const eligible=Math.max(0,total-DAILY_COUNTED_CAP_STEPS-legacyUsed);
           const previous=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsByDate[date])||0));
-          if(eligible>previous){
-            zeldaSideQuestExtraStepsByDate[date]=eligible;
-            zeldaSideQuestExtraStepsTotal+=eligible-previous;
+          const delta=calculateSideQuestExtraStepCredit(total,legacyUsed,previous);
+          if(delta>0){
+            zeldaSideQuestExtraStepsByDate[date]=previous+delta;
+            zeldaSideQuestExtraStepsTotal+=delta;
             changed=true;
           }
         }
