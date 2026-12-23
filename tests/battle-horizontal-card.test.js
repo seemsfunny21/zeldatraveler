@@ -179,3 +179,12 @@ test('travel battle centre column is centred and item icons have no extra image 
  assert.match(theme,/#travelEncounterCard \.battle-link-side \.battle-item-img[\s\S]*?border:0!important/);
  assert.match(theme,/#travelEncounterCard \.battle-link-side \.battle-item-img[\s\S]*?box-shadow:none!important/);
 });
+
+
+test('selected travel weapon uses a gold highlight without a white halo',()=>{
+ const theme=read('css/theme/style-01-system.css');
+ const block=theme.slice(theme.lastIndexOf('/* Selected battle equipment'));
+ assert.match(block,/\.travel-encounter-actions button\.is-selected\s*\{[\s\S]*?outline:0!important/);
+ assert.match(block,/\.travel-encounter-actions button\.is-selected\s*\{[\s\S]*?border-color:#d5ad59!important/);
+ assert.match(block,/\.travel-encounter-actions button\.is-selected \.battle-item-img\s*\{[\s\S]*?box-shadow:none!important/);
+});
