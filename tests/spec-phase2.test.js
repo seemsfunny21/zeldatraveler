@@ -281,7 +281,7 @@ test('recent days that did not pass the main mission help the bonus quest up to 
   assert.match(sync, /!isDeathLostDay\(date\)/);
   // Leftover is reserved, not discarded, and the applied ledger stays short
   // by exactly the pool so re-syncing the same week cannot double-count.
-  assert.match(sync, /const reserveBonusPool=\(date,total,leftover\)=>\{/);
+  assert.match(sync, /const reserveBonusPool=\(date,total,leftover,dailyRemaining=DAILY_COUNTED_CAP_STEPS\)=>\{/);
   assert.match(sync, /zeldaAppliedByDate\[date\]=Math\.max\(0,total-pool\);/);
   assert.doesNotMatch(sync, /zeldaAppliedByDate\[date\]=total;persistZeldaActivityLedgers\(\);continue;/,
     'no path discards a whole day of steps anymore');
