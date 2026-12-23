@@ -130,6 +130,27 @@ async function runDevice(browser, device, viewport) {
       break;
     }
   }
+  // Apply the fixture through the app's own inventory API only after
+  // cloud restore has completed. The earlier localStorage seed is restored
+  // over during startup, so it cannot reliably unlock the inventory by itself.
+  const fixtureUnlocks=await page.evaluate(()=>{
+    const names=[
+      "Bow","Silver Arrows","Boomerang","Magical Boomerang","Hookshot","Bombs",
+      "Magic Powder","Bottle","Bottle ×2","Fire Rod","Ice Rod","Bombos Medallion",
+      "Ether Medallion","Quake Medallion","Bottle 2","Lantern","Lamp","Magic Hammer",
+      "Flute","Bug-Catching Net","Book of Mudora","Bottle 3","Shovel","Cane of Somaria",
+      "Cane of Byrna","Magic Cape","Magic Mirror","Bottle 4","Pegasus Boots","Power Glove",
+      "Titan's Mitt","Zora's Flippers","Moon Pearl","Pendant of Courage","Pendant of Power",
+      "Pendant of Wisdom","Crystal 1","Crystal 2","Crystal 3","Crystal 4","Crystal 5",
+      "Crystal 6","Crystal 7","Fighter's Sword","Master Sword","Tempered Sword",
+      "Golden Sword","Fighter's Shield","Red Shield","Mirror Shield","Green Tunic",
+      "Blue Mail","Red Mail","Mushroom","Golden Bee","Good Bee","Bee","Bird's Cage","Super Bomb"
+    ];
+    return names.map(name=>({name,ok:window.ZeldaTraveler?.unlockItem?.(name)===true}));
+  });
+  const failedFixtureUnlocks=fixtureUnlocks.filter(item=>!item.ok);
+  if(failedFixtureUnlocks.length) throw new Error('Screenview fixture could not unlock inventory tokens: '+JSON.stringify(failedFixtureUnlocks));
+  await page.waitForTimeout(300);
   await dismissKnownOverlays();
   await shot('overview','initial-loaded');
 
