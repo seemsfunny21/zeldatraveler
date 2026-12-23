@@ -12,7 +12,7 @@ test('startup opens directly without the temporary intro video', () => {
   assert.doesNotMatch(js, /video\.play\(|swallowIntroTap|assets\/logo-intro-video/);
   const sw = read('sw.js');
   assert.doesNotMatch(sw, /logo-intro-video|logo-intro-poster/);
-  assert.match(sw, /CACHE_VERSION = '20261223-battle-centered-icons'/);
+  assert.match(sw, /CACHE_VERSION = '20261223-sidequest-daily-budget'/);
 });
 
 test('intro media assets are retained for a possible future reactivation', () => {
