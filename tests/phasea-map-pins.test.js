@@ -30,5 +30,5 @@ test('phase A: numbered pins tool with both real maps, drag, delete, export', ()
   assert.match(pins, /x=' \+ fmt\(pin\.x\) \+ '% y='/, 'export carries coordinates');
   assert.doesNotMatch(pins, /#fff\b|#ffffff|:\s*white\b|:\s*green\b/i, 'style01 only, no white/green');
   assert.match(read('sw.js'), /'\.\/pins\/index\.html'/, 'pins tool precached');
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261223-subquest-extra-progress'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261223-subquest-extra-bank'/);
 });
