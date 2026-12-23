@@ -399,7 +399,7 @@
       // Only new activity from the feature's activation date onward is
       // eligible. This prevents old synced history from creating a windfall.
       const recordSideQuestExtraSteps=()=>{
-        if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(zeldaSideQuestExtraStepsStartDate||""))){
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(String(zeldaSideQuestExtraStepsStartDate||""))){
           zeldaSideQuestExtraStepsStartDate=today;
           localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"),today);
         }
