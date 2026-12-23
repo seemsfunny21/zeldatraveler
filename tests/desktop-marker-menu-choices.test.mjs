@@ -24,7 +24,7 @@ test('desktop choices are compact and story column is wider/calmer', () => {
   assert.match(css, /\.scene-text\{font-size:19px;line-height:1\.58\}/);
 });
 test('desktop marker menu cache version is current', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261223-subquest-extra-progress'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261223-subquest-extra-bank'/);
   assert.match(read('desktop/index.html'), /style\.css\?v=20261220-traveler-profiles/);
 });
 test('desktop chronicle has single header bar, no duplicate photo tag', () => {
