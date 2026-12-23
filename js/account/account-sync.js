@@ -585,7 +585,8 @@
         // A section filled on an earlier recorded day advances on this
         // recorded day, before this day's surplus is reserved as bonus.
         if(tryBackfillAdvance(date)){
-          const dailyRemaining=Math.max(0,DAILY_COUNTED_CAP_STEPS-appliedToday);
+          const reservedPool=Math.min(remaining,bonusPoolAmount(zeldaBonusPoolByDate[date]));
+          const dailyRemaining=Math.min(remaining,Math.max(0,DAILY_COUNTED_CAP_STEPS-Math.min(DAILY_COUNTED_CAP_STEPS,appliedToday))+reservedPool);
           if(sideQuest){
             const result=allocateToSideQuest(sideQuest,Math.min(remaining,dailyRemaining),date,dailyRemaining);
             reserveBonusPool(date,total,result.remaining,dailyRemaining);
@@ -620,7 +621,7 @@
           // that day, death-lost day, waiting at a gate, final scene, or the
           // chosen detour): they help the bonus quest up to its 2,000-step
           // budget instead of being discarded.
-          const dailyRemaining=Math.max(0,DAILY_COUNTED_CAP_STEPS-appliedToday);
+          const dailyRemaining=Math.min(remaining,Math.max(0,DAILY_COUNTED_CAP_STEPS-Math.min(DAILY_COUNTED_CAP_STEPS,appliedToday))+bonusPool);
           if(sideQuest){
             if(appliedToday===0&&zeldaStoryAdvancedByDate[date]!==true)zeldaSideQuestOnlyDates[date]=true;
             const result=allocateToSideQuest(sideQuest,Math.min(remaining,dailyRemaining),date,dailyRemaining);
@@ -646,7 +647,7 @@
         // Surplus never leaks into the next story section; it explores the
         // active bonus quest or stays reserved (up to 2,000) for one.
         let leftover=bonusPool+fresh;
-        const dailyRemaining=Math.max(0,DAILY_COUNTED_CAP_STEPS-appliedToday);
+        const dailyRemaining=Math.min(leftover,Math.max(0,DAILY_COUNTED_CAP_STEPS-Math.min(DAILY_COUNTED_CAP_STEPS,appliedToday))+bonusPool);
         if(sideQuest&&leftover>0){
           const result=allocateToSideQuest(sideQuest,Math.min(leftover,dailyRemaining),date,dailyRemaining);
           leftover=result.remaining;
