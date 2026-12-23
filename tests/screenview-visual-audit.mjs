@@ -172,6 +172,217 @@ async function runDevice(browser, device, viewport) {
     await page.evaluate(()=>window.scrollTo(0,0));
   }
 
+  // Catalogue every real Chronicle scene from the loaded story book.
+  // The test account is advanced only in this isolated browser fixture.
+  await page.locator('.nav-btn[data-tab="chronicle"]').click();
+  await page.waitForFunction(()=>Array.isArray(STORY_SCENES)&&STORY_SCENES.length>0,{timeout:15000});
+  const storyCatalog=await page.evaluate(()=>STORY_SCENES.map(scene=>({
+    id:scene.id,chapter:Number(scene.chapter)||0,section:scene.section_number||scene.section_label||scene.id,
+    title:scene.title||scene.id,choices:Array.isArray(scene.choices)?scene.choices.length:0,
+    boss:!!scene.boss_encounter,chapterEnd:!!scene.chapter_end
+  })));
+  if(!storyCatalog.length) throw new Error('Screenview could not find any loaded Chronicle scenes.');
+  await page.evaluate(()=>{
+    for(let chapter=1;chapter<=14;chapter++)completedChapters.add(chapter);
+    for(const quest of QUESTS)for(const eventId of quest.unlock_events||[])completedStoryEvents.add(eventId);
+    campaignStartDate='2026-11-01';
+    for(let day=1;day<=30;day++)zeldaWalkingDates['2026-11-'+String(day).padStart(2,'0')]=true;
+    worldTravelState.recovery=null;
+    worldTravelState.pendingEncounter=null;
+    battleState.defeatedBosses=[];
+    battleState.hearts=battleState.maxHearts;
+    storyChoiceSelections={};
+    zeldaStoryAdvancedByDate={};
+    zeldaDeathLostDays={};
+  });
+  const storyAudit={found:storyCatalog.length,captured:0,choices:0,bossScenes:0,failed:[]};
+  for(const scene of storyCatalog){
+    try{
+      const state=await page.evaluate(({chapter,id})=>{
+        const questIndex=QUESTS.findIndex(quest=>Number(quest.chapter)===Number(chapter));
+        if(questIndex<0)return null;
+        const scenes=STORY_SCENES.filter(item=>Number(item.chapter)===Number(chapter));
+        const sceneIndex=scenes.findIndex(item=>item.id===id);
+        if(sceneIndex<0)return null;
+        activeQuestIndex=questIndex;
+        storySceneIndex=sceneIndex;
+        storyChoiceSelections={};
+        zeldaStoryAdvancedByDate={};
+        zeldaDeathLostDays={};
+        worldTravelState.recovery=null;
+        worldTravelState.pendingEncounter=null;
+        const current=scenes[sceneIndex];
+        const target=Math.max(0,Number(current.step_target)||5000);
+        // Keep chapter-end scenes behind their final gate; show other scenes
+        // in the ready-to-choose state so both real choice controls render.
+        storySceneSteps=current.chapter_end&&!current.boss_encounter?0:target;
+        renderStoryScene();
+        return {
+          id:current.id,chapter:Number(current.chapter),section:current.section_number||current.section_label||current.id,
+          title:current.title||current.id,choices:document.querySelectorAll('#storyChoicesPanel .story-choice-btn').length,
+          boss:!!current.boss_encounter,chapterEnd:!!current.chapter_end
+        };
+      },scene);
+      if(!state)throw new Error('Scene data could not be activated');
+      await page.waitForTimeout(160);
+      await shot('chronicle-scenes','chapter-'+state.chapter+'-'+state.section+'-'+state.title);
+      storyAudit.captured++;
+      if(state.choices){
+        storyAudit.choices++;
+        const choiceButtons=page.locator('#storyChoicesPanel .story-choice-btn:visible');
+        const choiceCount=Math.min(await choiceButtons.count(),4);
+        for(let choiceIndex=0;choiceIndex<choiceCount;choiceIndex++){
+          const choice=choiceButtons.nth(choiceIndex);
+          const choiceLabel=(await choice.innerText().catch(()=>''))||('choice-'+(choiceIndex+1));
+          await choice.click({timeout:1800}).catch(()=>{});
+          await page.waitForTimeout(100);
+          const confirm=page.locator('#storyChoiceConfirmOverlay');
+          if(await confirm.isVisible().catch(()=>false)){
+            await shot('story-choice-confirmations','chapter-'+state.chapter+'-'+state.section+'-choice-'+(choiceIndex+1)+'-'+choiceLabel);
+            await page.locator('#storyChoiceConfirmCancel').click({timeout:1800}).catch(()=>page.keyboard.press('Escape').catch(()=>{}));
+            await page.waitForTimeout(70);
+          }
+        }
+      }
+      if(state.boss)storyAudit.bossScenes++;
+    }catch(error){storyAudit.failed.push({id:scene.id,error:error.message});}
+  }
+  manifest.push({device,category:'audit',label:'chronicle-scene-coverage',...storyAudit});
+  if(storyAudit.captured!==storyAudit.found||storyAudit.failed.length){
+    throw new Error('Screenview Chronicle coverage incomplete: '+JSON.stringify(storyAudit));
+  }
+
+  // Capture actual map region explorers and side-quest detail dialogs.
+  await page.locator('.nav-btn[data-tab="map"]').click();
+  await page.waitForTimeout(160);
+  await page.evaluate(()=>window.ZeldaTraveler?.refreshWorldMap?.());
+  const worldToggle=page.locator('#worldMapToggle');
+  if(await worldToggle.isVisible().catch(()=>false)){
+    await worldToggle.click();
+    await page.waitForTimeout(140);
+    await shot('map-worlds','dark-world');
+    await worldToggle.click();
+    await page.waitForTimeout(140);
+    await shot('map-worlds','light-world');
+  }
+  const mapAnchors=page.locator('#tab-map [data-map-anchor]:visible');
+  const mapAnchorCount=Math.min(await mapAnchors.count(),80);
+  const mapAudit={found:mapAnchorCount,captured:0,sideQuests:0,failed:[]};
+  for(let i=0;i<mapAnchorCount;i++){
+    const anchor=page.locator('#tab-map [data-map-anchor]:visible').nth(i);
+    const location=(await anchor.getAttribute('data-map-anchor'))||('location-'+(i+1));
+    try{
+      await anchor.evaluate(node=>node.click());
+      await page.waitForTimeout(100);
+      const explorer=page.locator('#mapTravelConfirmation');
+      if(await explorer.isVisible().catch(()=>false)){
+        await shot('map-locations','location-'+location);
+        mapAudit.captured++;
+        const sideQuestOptions=explorer.locator('[data-map-location-choice][data-type="sidequest"]');
+        const sideCount=Math.min(await sideQuestOptions.count(),12);
+        for(let j=0;j<sideCount;j++){
+          const option=explorer.locator('[data-map-location-choice][data-type="sidequest"]').nth(j);
+          const label=(await option.innerText().catch(()=>''))||('sidequest-'+(j+1));
+          await option.click({timeout:1600}).catch(()=>{});
+          await page.waitForTimeout(80);
+          const detail=page.locator('#mapSideQuestDetail');
+          if(await detail.isVisible().catch(()=>false)){
+            await shot('map-side-quests',location+'-'+label);
+            mapAudit.sideQuests++;
+            await detail.locator('[data-sidequest-detail-close]').click({timeout:1600}).catch(()=>{});
+            await page.waitForTimeout(50);
+          }
+        }
+        await explorer.locator('[data-map-travel-cancel]').click({timeout:1600}).catch(()=>{});
+        await page.waitForTimeout(70);
+      }else mapAudit.failed.push({location,reason:'location explorer did not open'});
+    }catch(error){mapAudit.failed.push({location,error:error.message});}
+  }
+  manifest.push({device,category:'audit',label:'map-location-coverage',...mapAudit});
+
+  // Capture every expandable mission group independently.
+  await page.locator('.nav-btn[data-tab="missions"]').click();
+  await page.waitForTimeout(140);
+  const missionDetails=page.locator('#tab-missions details');
+  const missionDetailCount=Math.min(await missionDetails.count(),100);
+  const missionAudit={found:missionDetailCount,captured:0};
+  for(let i=0;i<missionDetailCount;i++){
+    const detail=missionDetails.nth(i);
+    const label=(await detail.locator('summary').innerText().catch(()=>''))||('mission-group-'+(i+1));
+    await detail.evaluate(node=>{
+      document.querySelectorAll('#tab-missions details').forEach(item=>{item.open=false;});
+      node.open=true;
+    });
+    await detail.scrollIntoViewIfNeeded().catch(()=>{});
+    await page.waitForTimeout(80);
+    await shot('missions-expanded','group-'+(i+1)+'-'+label);
+    missionAudit.captured++;
+  }
+  manifest.push({device,category:'audit',label:'mission-expansion-coverage',...missionAudit});
+
+  // Exercise the real road-encounter UI in the isolated mock account:
+  // default equipment, quantity adjustment, confirmation, victory and defeat.
+  await page.evaluate(()=>{
+    battleState.bombs=10; battleState.arrows=30; battleState.magicPower=100;
+    battleState.bees=Math.max(1,Number(battleState.bees)||0);
+    battleState.goldenBees=Math.max(1,Number(battleState.goldenBees)||0);
+    battleState.hearts=battleState.maxHearts;
+    for(const item of ['Bombs','Bow','Boomerang','Magic Hammer','Fire Rod','Ice Rod','Golden Bee','Bee'])unlockedItemNames.add(item);
+    worldTravelState.pendingEncounter=null;
+    Math.random=()=>0;
+  });
+  const battleAudit={spawned:0,captured:[],failed:[]};
+  const captureRoadBattle=async(label,forceLoss=false)=>{
+    try{
+      await page.evaluate(lose=>{
+        battleState.hearts=lose?1:battleState.maxHearts;
+        worldTravelState.pendingEncounter=null;
+        Math.random=lose?()=>0.999999:()=>0;
+      },forceLoss);
+      const spawned=await page.evaluate(()=>window.ZeldaWorldTravel?.spawnDarkPathEncounter?.()===true);
+      if(!spawned)throw new Error('Could not spawn isolated road encounter');
+      await page.locator('#travelEncounterCard').waitFor({state:'visible',timeout:5000});
+      await page.waitForTimeout(120);
+      await shot('battles',label+'-equipment-default');
+      battleAudit.captured.push(label+'-equipment-default');
+      const qtyMinus=page.locator('[data-battle-qty][data-delta="-1"]:visible').first();
+      if(await qtyMinus.count()){
+        await qtyMinus.click();
+        await page.waitForTimeout(70);
+        await shot('battles',label+'-quantity-adjusted');
+        battleAudit.captured.push(label+'-quantity-adjusted');
+      }
+      await page.locator('#travelFightBtn').click({timeout:3000});
+      await page.waitForTimeout(100);
+      if(await page.locator('#zeldaActionConfirmOverlay').isVisible().catch(()=>false)){
+        await shot('battles',label+'-attack-confirmation');
+        battleAudit.captured.push(label+'-attack-confirmation');
+        await page.locator('#zeldaActionConfirmYes').click({timeout:3000});
+      }
+      await page.waitForFunction(()=>window.ZeldaWorldTravel?.getState?.().pendingEncounter?.resolved===true,{timeout:6000});
+      await page.waitForTimeout(100);
+      await shot('battles',label+(forceLoss?'-defeat':'-victory'));
+      battleAudit.captured.push(label+(forceLoss?'-defeat':'-victory'));
+      await page.locator('#travelEncounterContinueBtn').click({timeout:3000});
+      await page.waitForFunction(()=>window.ZeldaWorldTravel?.getState?.().pendingEncounter===null,{timeout:6000});
+      battleAudit.spawned++;
+    }catch(error){
+      battleAudit.failed.push({label,error:error.message});
+      await page.evaluate(()=>{
+        const card=document.getElementById('travelEncounterCard');
+        if(card?.open)card.close();
+        worldTravelState.pendingEncounter=null;
+        window.ZeldaWorldTravel?.render?.();
+      }).catch(()=>{});
+    }
+  };
+  await captureRoadBattle('road-battle-win',false);
+  await captureRoadBattle('road-battle-loss',true);
+  manifest.push({device,category:'audit',label:'road-battle-coverage',...battleAudit});
+  if(battleAudit.spawned!==2||battleAudit.failed.length){
+    throw new Error('Screenview battle coverage incomplete: '+JSON.stringify(battleAudit));
+  }
+
   // Capture every settings category and its dialog without activating any
   // account, purchase, reset, import/export, Health Connect or gameplay action.
   await page.locator('.nav-btn[data-tab="settings"]').click();
@@ -354,6 +565,6 @@ try {
   try {
     await runDevice(browser,'mobile',{width:390,height:844});
   } finally { await browser.close(); }
-  fs.writeFileSync(path.join(outputRoot,'manifest.json'),JSON.stringify({generatedAt:new Date().toISOString(),device:'mobile',viewport:{width:390,height:844},coverage:{device:'mobile-only',tabs:['chronicle','map','items','missions','settings'],settingsSubmenus:true,guideCategories:true,itemDetails:'all discovered triggers; skipped items listed in audit',nativeDialogs:'all declared dialog IDs',overlayTemplates:'all discovered role=dialog/modal/overlay nodes',expandedSections:'all discovered aria-expanded controls',scrollStates:true,auditRecords:true},screenshots:manifest},null,2)+'\\n');
+  fs.writeFileSync(path.join(outputRoot,'manifest.json'),JSON.stringify({generatedAt:new Date().toISOString(),device:'mobile',viewport:{width:390,height:844},coverage:{device:'mobile-only',tabs:['chronicle','map','items','missions','settings'],settingsSubmenus:true,guideCategories:true,chronicleScenes:'all loaded story-book scenes and available choice confirmations',mapLocations:'all discovered location explorers and side-quest details',missionGroups:'all expandable mission groups',roadBattles:'real isolated encounter victory and defeat flows',itemDetails:'all 44 canonical inventory slots',nativeDialogs:'all declared dialog IDs',overlayTemplates:'all discovered role=dialog/modal/overlay nodes',expandedSections:'all discovered aria-expanded controls',scrollStates:true,auditRecords:true},screenshots:manifest},null,2)+'\n');
   console.log(`SCREENVIEW COMPLETE: ${manifest.filter(item=>item.file).length} mobile screenshots; ${manifest.filter(item=>item.errors).length} page-error reports.`);
 } finally { await new Promise(resolve=>server.close(resolve)); }
