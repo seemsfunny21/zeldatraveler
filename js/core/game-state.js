@@ -154,7 +154,7 @@
         sideQuestExtraStepsByDate: pruneDates(JSON.parse(JSON.stringify(zeldaSideQuestExtraStepsByDate)),180),
         sideQuestExtraStepsTotal: Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsTotal)||0)),
         sideQuestExtraStepsConsumed: Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsConsumed)||0)),
-        sideQuestExtraStepsStartDate: /^\\d{4}-\\d{2}-\\d{2}$/.test(String(zeldaSideQuestExtraStepsStartDate||""))?zeldaSideQuestExtraStepsStartDate:zeldaLocalDate()
+        sideQuestExtraStepsStartDate: /^\d{4}-\d{2}-\d{2}$/.test(String(zeldaSideQuestExtraStepsStartDate||""))?zeldaSideQuestExtraStepsStartDate:zeldaLocalDate()
       }
     });
   }
@@ -755,15 +755,15 @@
         : {};
       localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
       zeldaSideQuestStepsByDate = applied.sideQuestStepsByDate && typeof applied.sideQuestStepsByDate === "object" && !Array.isArray(applied.sideQuestStepsByDate)
-        ? Object.fromEntries(Object.entries(applied.sideQuestStepsByDate).filter(([date,value])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.min(2000,Math.floor(Number(value))))]))
+        ? Object.fromEntries(Object.entries(applied.sideQuestStepsByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.min(2000,Math.floor(Number(value))))]))
         : {};
       localStorage.setItem(zeldaAppliedKey("sideQuestStepsByDate"),JSON.stringify(zeldaSideQuestStepsByDate));
       zeldaSideQuestExtraStepsByDate = applied.sideQuestExtraStepsByDate && typeof applied.sideQuestExtraStepsByDate === "object" && !Array.isArray(applied.sideQuestExtraStepsByDate)
-        ? Object.fromEntries(Object.entries(applied.sideQuestExtraStepsByDate).filter(([date,value])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]))
+        ? Object.fromEntries(Object.entries(applied.sideQuestExtraStepsByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]))
         : {};
       zeldaSideQuestExtraStepsTotal = Math.max(0,Math.floor(Number(applied.sideQuestExtraStepsTotal)||0));
       zeldaSideQuestExtraStepsConsumed = Math.min(zeldaSideQuestExtraStepsTotal,Math.max(0,Math.floor(Number(applied.sideQuestExtraStepsConsumed)||0)));
-      zeldaSideQuestExtraStepsStartDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(applied.sideQuestExtraStepsStartDate||"")) ? String(applied.sideQuestExtraStepsStartDate) : zeldaLocalDate();
+      zeldaSideQuestExtraStepsStartDate = /^\d{4}-\d{2}-\d{2}$/.test(String(applied.sideQuestExtraStepsStartDate||"")) ? String(applied.sideQuestExtraStepsStartDate) : zeldaLocalDate();
       localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsByDate"),JSON.stringify(zeldaSideQuestExtraStepsByDate));
       localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsTotal"),String(zeldaSideQuestExtraStepsTotal));
       localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsConsumed"),String(zeldaSideQuestExtraStepsConsumed));
