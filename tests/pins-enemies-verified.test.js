@@ -29,5 +29,5 @@ test('road enemies by location and chapter, fallback world, sure-death 20 kept',
 test('pins tool preloads verified pins, desktop same nodes, cache bumped',()=>{
  assert.match(read('pins/index.html'),/world_map_nodes_v1\.json\?v=7/);
  assert.match(read('desktop/app.js'),/world_map_nodes_v1\.json\?v=7/);
- assert.match(read('sw.js'),/CACHE_VERSION = '20261223-battle-info-cleanup'/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20261223-battle-centered-icons'/);
 });

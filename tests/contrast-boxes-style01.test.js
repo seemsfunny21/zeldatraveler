@@ -23,7 +23,7 @@ test('interactive day boxes are readable Style01 in every state', () => {
 });
 
 test('contrast boxes cache version is live-bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261223-battle-info-cleanup'/);
-  assert.match(read('index.html'), /interactive-day\.css\?v=20261223-battle-info-cleanup/);
-  assert.match(read('index.html'), /style-01-system\.css\?v=20261223-battle-info-cleanup/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261223-battle-centered-icons'/);
+  assert.match(read('index.html'), /interactive-day\.css\?v=20261223-battle-centered-icons/);
+  assert.match(read('index.html'), /style-01-system\.css\?v=20261223-battle-centered-icons/);
 });

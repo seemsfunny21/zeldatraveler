@@ -1028,3 +1028,25 @@ html body #tab-items .inventory-item-card .inventory-item-state{font-size:var(--
     font-size:clamp(10px,2.8vw,14px)!important;
   }
 }
+
+
+/* Travel encounter: centre every information line and prevent the shared
+   battle-art frame styling from adding a second frame around item icons. */
+#travelEncounterCard .battle-card-info,
+#travelEncounterCard .battle-card-info > p,
+#travelEncounterCard .battle-card-info > p strong {
+  text-align:center!important;
+}
+#travelEncounterCard .battle-link-side .battle-item-img {
+  display:block!important;
+  width:34px!important;
+  height:34px!important;
+  min-height:0!important;
+  max-height:34px!important;
+  object-fit:contain!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  margin:0 auto 3px!important;
+}

@@ -171,3 +171,11 @@ test('travel encounter center shows only enemy, win chance, three supply quantit
  assert.match(js,/setText\("travelEncounterMagic",Number\(battleState\.magicPower\|\|0\)\+"\/"\+Number\(battleState\.maxMagic\|\|100\)\)/);
  assert.match(js,/setText\("travelEncounterDifficulty",String\(Number\(pending\.difficulty\)\|\|0\)\+"\/5"\)/);
 });
+
+
+test('travel battle centre column is centred and item icons have no extra image frame',()=>{
+ const theme=read('css/theme/style-01-system.css');
+ assert.match(theme,/#travelEncounterCard \.battle-card-info,\s*#travelEncounterCard \.battle-card-info > p[\s\S]*?text-align:center!important/);
+ assert.match(theme,/#travelEncounterCard \.battle-link-side \.battle-item-img[\s\S]*?border:0!important/);
+ assert.match(theme,/#travelEncounterCard \.battle-link-side \.battle-item-img[\s\S]*?box-shadow:none!important/);
+});
