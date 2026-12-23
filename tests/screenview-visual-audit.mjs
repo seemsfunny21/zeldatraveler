@@ -226,6 +226,9 @@ async function runDevice(browser, device, viewport) {
   }
   manifest.push({device,category:'audit',label:'item-detail-coverage',...itemAudit});
   console.log(`SCREENVIEW ${device}: item details captured ${itemAudit.captured.length}/${itemAudit.found}; skipped ${itemAudit.skipped.length}`);
+  if(itemAudit.found!==44 || itemAudit.captured.length!==44){
+    throw new Error(`Screenview inventory coverage incomplete: expected all 44 item details, found ${itemAudit.found} triggers and captured ${itemAudit.captured.length}; skipped: ${JSON.stringify(itemAudit.skipped)}`);
+  }
 
 
   // Inventory every native dialog declared by the application, including
