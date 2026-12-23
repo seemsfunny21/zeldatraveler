@@ -128,3 +128,13 @@ test('action confirmation rotates to landscape on portrait phones',()=>{
  assert.match(css,/dialog\.zt-action-confirm-overlay\[open\][\s\S]*?width:calc\(100dvh - 32px\)!important/);
  assert.match(css,/dialog\.zt-action-confirm-overlay\[open\][\s\S]*?height:calc\(100dvw - 32px\)!important/);
 });
+
+test('battle plus/minus controls sit below equipment cards with readable tap targets',()=>{
+ const js=read('js/world/world-travel.js');
+ assert.match(js,/\.battle-item-group\{[^"]*display:flex;flex-direction:column/);
+ assert.match(js,/\.battle-quantity-control\{position:static/);
+ assert.match(js,/min-height:30px/);
+ assert.match(js,/min-width:22px;min-height:26px/);
+ assert.match(js,/min-width:34px;text-align:center/);
+ assert.doesNotMatch(js,/\.battle-quantity-control\{position:absolute/);
+});
