@@ -235,6 +235,7 @@ window.__ztLogoIntroDone = Promise.resolve();
   let zeldaSideQuestStepsByDate = readStoredDateMap(zeldaAppliedKey("sideQuestStepsByDate"));
   // Excess steps above the locked 12,000 daily allocation accumulate in a separate, persistent side-quest bank.
   let zeldaSideQuestExtraStepsByDate = readStoredDateMap(zeldaAppliedKey("sideQuestExtraStepsByDate"));
+  let zeldaSideQuestExtraStepsLegacyUsedByDate = readStoredDateMap(zeldaAppliedKey("sideQuestExtraStepsLegacyUsedByDate"));
   let zeldaSideQuestExtraStepsTotal = readStoredNumber(zeldaAppliedKey("sideQuestExtraStepsTotal"),0,1000000000);
   let zeldaSideQuestExtraStepsConsumed = readStoredNumber(zeldaAppliedKey("sideQuestExtraStepsConsumed"),0,1000000000);
   let zeldaSideQuestExtraStepsStartDate = /^\d{4}-\d{2}-\d{2}$/.test(localStorage.getItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"))||"") ? localStorage.getItem(zeldaAppliedKey("sideQuestExtraStepsStartDate")) : "";
