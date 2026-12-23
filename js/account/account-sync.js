@@ -408,10 +408,10 @@
           queueGameStateSave();
         }
         let changed=false;
-        for(const row of rows){
-          const date=String(row.activity_date);
+        for(const activityRow of rows){
+          const date=String(activityRow.activity_date);
           if(date<zeldaSideQuestExtraStepsStartDate)continue;
-          const sourceTotal=Math.max(0,Math.floor(Number(row.steps)||0));
+          const sourceTotal=Math.max(0,Math.floor(Number(activityRow.steps)||0));
           const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[date])||0));
           const total=Math.max(0,sourceTotal-baseline);
           const trackedOverlap=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsLegacyUsedByDate[date])||0));
