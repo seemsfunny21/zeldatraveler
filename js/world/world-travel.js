@@ -21,6 +21,9 @@
  },true);
  let config=null;
  let busy=false;
+ let battleResultCountdownTimer=null;
+ let battleResultCountdownEncounter=null;
+ let battleResultCountdownDeadline=0;
  let battleCloudRetryTimer=null;
  let battleCloudRetryDelay=2000;
  const validDate=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));if(!m)return false;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];};
@@ -350,27 +353,36 @@
       const raw=String(pending.result||"");
       const outcome=raw.startsWith("Νίκη")?"ΝΙΚΗ":raw.startsWith("Ο Link υποχώρησε")?"ΥΠΟΧΩΡΗΣΗ":"ΗΤΤΑ";
       el.travelEncounterResult.classList.add("battle-result-final");
-      if(!pending.cloudSyncPending){
-       if(!Number.isFinite(Number(pending.resultCountdownUntil)))pending.resultCountdownUntil=Date.now()+3000;
-       const remaining=Math.max(0,Math.ceil((pending.resultCountdownUntil-Date.now())/1000));
-       el.travelEncounterResult.textContent=outcome+" · Κλείνει σε "+remaining+"″";
-       if(!pending.resultCountdownTimer){
-        pending.resultCountdownTimer=setInterval(()=>{
-         if(worldTravelState.pendingEncounter!==pending||!pending.resolved){clearInterval(pending.resultCountdownTimer);pending.resultCountdownTimer=null;return;}
-         if(pending.cloudSyncPending){clearInterval(pending.resultCountdownTimer);pending.resultCountdownTimer=null;pending.resultCountdownUntil=null;return;}
-         const seconds=Math.max(0,Math.ceil((pending.resultCountdownUntil-Date.now())/1000));
+      if(pending.cloudSyncPending){
+       if(battleResultCountdownTimer)clearInterval(battleResultCountdownTimer);
+       battleResultCountdownTimer=null;battleResultCountdownEncounter=null;battleResultCountdownDeadline=0;
+       el.travelEncounterResult.textContent=outcome+" · Αποθήκευση…";
+      }else{
+       if(battleResultCountdownEncounter!==pending){
+        if(battleResultCountdownTimer)clearInterval(battleResultCountdownTimer);
+        battleResultCountdownEncounter=pending;
+        battleResultCountdownDeadline=Date.now()+3000;
+        battleResultCountdownTimer=setInterval(()=>{
+         if(worldTravelState.pendingEncounter!==pending||!pending.resolved){
+          clearInterval(battleResultCountdownTimer);battleResultCountdownTimer=null;battleResultCountdownEncounter=null;return;
+         }
+         if(pending.cloudSyncPending){
+          clearInterval(battleResultCountdownTimer);battleResultCountdownTimer=null;battleResultCountdownEncounter=null;battleResultCountdownDeadline=0;return;
+         }
+         const seconds=Math.max(0,Math.ceil((battleResultCountdownDeadline-Date.now())/1000));
          el.travelEncounterResult.textContent=outcome+" · Κλείνει σε "+seconds+"″";
          if(seconds<=0){
-          clearInterval(pending.resultCountdownTimer);pending.resultCountdownTimer=null;
+          clearInterval(battleResultCountdownTimer);battleResultCountdownTimer=null;battleResultCountdownEncounter=null;
           if(el.travelEncounterContinueBtn)el.travelEncounterContinueBtn.click();
          }
         },150);
        }
-      }else{
-       pending.resultCountdownUntil=null;
-       el.travelEncounterResult.textContent=outcome+" · Αποθήκευση…";
+       const remaining=Math.max(0,Math.ceil((battleResultCountdownDeadline-Date.now())/1000));
+       el.travelEncounterResult.textContent=outcome+" · Κλείνει σε "+remaining+"″";
       }
      }else{
+      if(battleResultCountdownTimer)clearInterval(battleResultCountdownTimer);
+      battleResultCountdownTimer=null;battleResultCountdownEncounter=null;battleResultCountdownDeadline=0;
       el.travelEncounterResult.classList.remove("battle-result-final");
       el.travelEncounterResult.textContent=pending.result||"";
      }
