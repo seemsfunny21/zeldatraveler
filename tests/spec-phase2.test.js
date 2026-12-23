@@ -202,6 +202,44 @@ test('Phase 2 cache-busting is unified for WebView delivery', () => {
   assert.match(versions[0], /^\d{8}-[a-z0-9-]+$/);
 });
 
+test('all side quests share one persistent 2,000-real-step daily budget', () => {
+  const activity = read('js/core/activity-steps.js');
+  const ctx = vm.createContext({
+    zeldaSideQuestStepsByDate: {},
+    zeldaBonusPoolByDate: {},
+    zeldaAppliedByDate: {},
+  });
+  vm.runInContext([
+    'const SIDE_QUEST_MAX_STEPS = 2000;',
+    'function bonusPoolAmount(value){return Math.min(SIDE_QUEST_MAX_STEPS,Math.max(0,Math.floor(Number(value)||0)));}',
+    extract(activity, 'function sideQuestBudgetUsed('),
+    extract(activity, 'function sideQuestBudgetRemaining('),
+    'globalThis.api={used:sideQuestBudgetUsed,remaining:sideQuestBudgetRemaining};'
+  ].join('\\n'), ctx);
+  assert.equal(ctx.api.remaining('2026-12-23'), 2000, 'a new date starts with one shared allowance');
+  ctx.zeldaSideQuestStepsByDate['2026-12-23'] = 1000;
+  assert.equal(ctx.api.remaining('2026-12-23'), 1000, 'the second quest sees only the unused half');
+  ctx.zeldaSideQuestStepsByDate['2026-12-23'] = 2000;
+  assert.equal(ctx.api.remaining('2026-12-23'), 0, 'completing the daily budget cannot reopen it');
+  // Existing cloud saves migrate from their old remaining-pool ledger.
+  delete ctx.zeldaSideQuestStepsByDate['2026-12-23'];
+  ctx.zeldaBonusPoolByDate['2026-12-23'] = 1450;
+  assert.equal(ctx.api.used('2026-12-23'), 550);
+  assert.equal(ctx.api.remaining('2026-12-23'), 1450);
+  // A processed day with no remaining pool fails closed rather than granting
+  // a fresh allowance when another side quest is started later.
+  delete ctx.zeldaBonusPoolByDate['2026-12-23'];
+  ctx.zeldaAppliedByDate['2026-12-23'] = 15324;
+  assert.equal(ctx.api.remaining('2026-12-23'), 0);
+  const sync = read('js/account/account-sync.js');
+  assert.match(sync, /Math\\.min\\(sourceRemaining,sideQuestBudgetRemaining\\(date\\)\\)/);
+  assert.match(sync, /zeldaSideQuestStepsByDate\\[date\\]=sideQuestBudgetUsed\\(date\\)\\+consumed/);
+  assert.match(sync, /Math\\.min\\(bonusPoolAmount\\(leftover\\),sideQuestBudgetRemaining\\(date\\)\\)/);
+  const game = read('js/core/game-state.js');
+  assert.match(game, /sideQuestStepsByDate: pruneDates/);
+  assert.match(game, /applied\\.sideQuestStepsByDate/);
+});
+
 test('recent days that did not pass the main mission help the bonus quest up to 2,000', () => {
   const activity = read('js/core/activity-steps.js');
   const ctx = vm.createContext({});
