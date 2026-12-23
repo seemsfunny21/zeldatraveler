@@ -149,7 +149,8 @@
         storyAdvancedByDate: JSON.parse(JSON.stringify(zeldaStoryAdvancedByDate)),
         sideQuestOnlyDates: JSON.parse(JSON.stringify(zeldaSideQuestOnlyDates)),
         deathLostDays: JSON.parse(JSON.stringify(zeldaDeathLostDays)),
-        bonusPoolByDate: pruneDates(JSON.parse(JSON.stringify(zeldaBonusPoolByDate)),180)
+        bonusPoolByDate: pruneDates(JSON.parse(JSON.stringify(zeldaBonusPoolByDate)),180),
+        sideQuestStepsByDate: pruneDates(JSON.parse(JSON.stringify(zeldaSideQuestStepsByDate)),180)
       }
     });
   }
@@ -207,7 +208,7 @@
       unlockedItems:["Green Tunic"],completedMissionSteps:[],completedOptionalSteps:[],
       completedChapters:[],completedStoryEvents:[],campaignCompleted:false,
       visitedLocations:["Link's House"],mapPins:[],gameModeState:null,gameModeActivity:null,
-      activityApplied:{byDate:{},resetBaselineByDate:{},storyAdvancedByDate:{},sideQuestOnlyDates:{},deathLostDays:{},bonusPoolByDate:{}}
+      activityApplied:{byDate:{},resetBaselineByDate:{},storyAdvancedByDate:{},sideQuestOnlyDates:{},deathLostDays:{},bonusPoolByDate:{},sideQuestStepsByDate:{}}
     };
   }
   // Account isolation: the shared in-memory/local game keys always belong to
@@ -749,6 +750,10 @@
         ? Object.fromEntries(Object.entries(applied.bonusPoolByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.min(2000,Math.floor(Number(value))))]))
         : {};
       localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
+      zeldaSideQuestStepsByDate = applied.sideQuestStepsByDate && typeof applied.sideQuestStepsByDate === "object" && !Array.isArray(applied.sideQuestStepsByDate)
+        ? Object.fromEntries(Object.entries(applied.sideQuestStepsByDate).filter(([date,value])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.min(2000,Math.floor(Number(value))))]))
+        : {};
+      localStorage.setItem(zeldaAppliedKey("sideQuestStepsByDate"),JSON.stringify(zeldaSideQuestStepsByDate));
     } finally {
       applyingZeldaCloudState = false;
     }
@@ -1041,12 +1046,14 @@
       zeldaSideQuestOnlyDates={};
     zeldaDeathLostDays={};
     zeldaBonusPoolByDate={};
+    zeldaSideQuestStepsByDate={};
       localStorage.setItem(zeldaAppliedKey("byDate"),JSON.stringify(zeldaAppliedByDate));
       localStorage.setItem(zeldaAppliedKey("resetBaselineByDate"),JSON.stringify(zeldaResetBaselineByDate));
       localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),"{}");
       localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),"{}");
       localStorage.setItem(zeldaAppliedKey("deathLostDays"),"{}");
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),"{}");
+    localStorage.setItem(zeldaAppliedKey("sideQuestStepsByDate"),"{}");
       renderCampaignProgress(activityRows);
 
       renderQuest();
