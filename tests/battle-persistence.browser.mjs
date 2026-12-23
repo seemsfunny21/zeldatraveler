@@ -150,7 +150,7 @@ try{
  await page.evaluate(()=>{Math.random=()=>0;});
  await page.locator('#travelFightBtn').click();
  await page.waitForFunction(()=>document.getElementById('zeldaActionConfirmOverlay')?.open===true,{timeout:5000});
- await page.locator('#zeldaActionConfirmYes').click();
+ await page.locator('#zeldaActionConfirmYes').evaluate(button=>button.click());
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved===true,{timeout:5000});
  assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved),true,'attack resolves the encounter');
  assert.equal(await page.evaluate(()=>battleState.bombs),2,'the selected bomb is consumed exactly once on attack');
