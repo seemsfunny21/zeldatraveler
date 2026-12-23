@@ -763,7 +763,7 @@
         ? Object.fromEntries(Object.entries(applied.sideQuestExtraStepsByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]))
         : {};
       zeldaSideQuestExtraStepsLegacyUsedByDate = applied.sideQuestExtraStepsLegacyUsedByDate && typeof applied.sideQuestExtraStepsLegacyUsedByDate === "object" && !Array.isArray(applied.sideQuestExtraStepsLegacyUsedByDate)
-        ? Object.fromEntries(Object.entries(applied.sideQuestExtraStepsLegacyUsedByDate).filter(([date,value])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]))
+        ? Object.fromEntries(Object.entries(applied.sideQuestExtraStepsLegacyUsedByDate).filter(([date,value])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(value))).map(([date,value])=>[date,Math.max(0,Math.floor(Number(value)))]))
         : {};
       localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsLegacyUsedByDate"),JSON.stringify(zeldaSideQuestExtraStepsLegacyUsedByDate));
       zeldaSideQuestExtraStepsTotal = Math.max(0,Math.floor(Number(applied.sideQuestExtraStepsTotal)||0));
@@ -1383,7 +1383,7 @@
     zeldaSideQuestOnlyDates={};
     zeldaDeathLostDays={};
     zeldaBonusPoolByDate={};
-    zeldaSideQuestExtraStepsByDate={};zeldaSideQuestExtraStepsTotal=0;zeldaSideQuestExtraStepsConsumed=0;zeldaSideQuestExtraStepsStartDate=replayToday;
+    zeldaSideQuestExtraStepsByDate={};zeldaSideQuestExtraStepsLegacyUsedByDate={};zeldaSideQuestExtraStepsTotal=0;zeldaSideQuestExtraStepsConsumed=0;zeldaSideQuestExtraStepsStartDate=replayToday;
     sideQuestTravelProgressById={};
     currentAdventureLocation=getChapterTravelLocation(1,0);
     storyChoiceSelections={};
@@ -1394,6 +1394,7 @@
       localStorage.setItem(zeldaAppliedKey("deathLostDays"),"{}");
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),"{}");
     localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsByDate"),"{}");
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsLegacyUsedByDate"),"{}");
     localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsTotal"),"0");
     localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsConsumed"),"0");
     localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"),replayToday);
