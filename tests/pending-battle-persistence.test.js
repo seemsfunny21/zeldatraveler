@@ -194,3 +194,10 @@ test('unsynced local progress remains recoverable while the authoritative cloud 
  assert.match(init,/writeZeldaGameState\(remote\.state,\{save:false\}\)/);
  assert.match(init,/writeZeldaGameState\(localGameSnapshot,\{save:false\}\)/);
 });
+
+
+test('unavailable battle item icons are actually hidden despite tray display styling',()=>{
+ assert.match(travel,/\.battle-item-btn\[hidden\][^}]*display:none!important/);
+ assert.match(travel,/\.battle-item-group\[hidden\][^}]*display:none!important/);
+ assert.match(travel,/btn\)btn\.hidden=btn\.disabled/);
+});
