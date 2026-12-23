@@ -9,13 +9,10 @@
  const escapeText=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
  function activeWorld(){return image()?.dataset.world==="dark"?"dark":"light";}
  const MAP_IMAGE_DIMENSIONS={light:[1920,1744],dark:[2280,2280]};
- // Larger live zoom around Link (2026-12-20): the existing real ALttP maps
- // stay unchanged; only the camera moves closer so terrain and fog read
- // clearly on a phone. Every layer uses this same transform.
- const MAP_ZOOM=1.98;
- let mapZoomTransform={zoom:MAP_ZOOM,offsetX:-40,offsetY:-40,focus:[50,50]};
+ // Full-map view: no camera zoom or automatic recentering.
+ const MAP_ZOOM=1;
+ let mapZoomTransform={zoom:1,offsetX:0,offsetY:0,focus:[50,50]};
  let mapZoomFocusName="";
- let mapZoomFocusKey="";
  function containedMapPoint(x,y,world=activeWorld()){
   const root=viewport();
   const [imageWidth,imageHeight]=MAP_IMAGE_DIMENSIONS[world]||MAP_IMAGE_DIMENSIONS.light;
@@ -24,36 +21,16 @@
   const viewportAspect=width>0&&height>0?width/height:1.1;
   return window.ZeldaMapGeometry?.mapPointToViewport?.(x,y,imageWidth,imageHeight,viewportAspect)||[x,y];
  }
- function applyMapZoomCss(){
-  const root=viewport();
-  if(!root)return;
-  root.style.setProperty("--zt-map-zoom",String(mapZoomTransform.zoom));
-  root.style.setProperty("--zt-map-offset-x",mapZoomTransform.offsetX+"%");
-  root.style.setProperty("--zt-map-offset-y",mapZoomTransform.offsetY+"%");
-  root.dataset.mapZoom=String(mapZoomTransform.zoom);
- }
  function setMapZoomFocus(rawPoint,world=activeWorld(),name="",force=false){
-  if(!Array.isArray(rawPoint))return mapZoomTransform;
-  const focusKey=world+":"+rawPoint[0]+","+rawPoint[1];
-  if(!force&&focusKey===mapZoomFocusKey){applyMapZoomCss();return mapZoomTransform;}
-  mapZoomFocusKey=focusKey;
-  const contained=containedMapPoint(rawPoint[0],rawPoint[1],world);
-  if(!contained)return mapZoomTransform;
-  mapZoomTransform=window.ZeldaMapGeometry?.getMapZoomTransform?.(contained,MAP_ZOOM)||mapZoomTransform;
   mapZoomFocusName=String(name||"");
-  applyMapZoomCss();
   return mapZoomTransform;
  }
  function setMapZoomFocusByName(name,world=activeWorld(),force=false){
-  const node=(data?.nodes||[]).find(item=>(destinationName(item)===String(name||"")||item.name===String(name||""))&&item.world===world)
-   ||(data?.nodes||[]).find(item=>destinationName(item)===String(name||"")||item.name===String(name||""));
-  if(node)return setMapZoomFocus(node.point,world,destinationName(node),force);
   mapZoomFocusName=String(name||"");
   return mapZoomTransform;
  }
  function mapPointToViewport(x,y,world=activeWorld()){
-  const contained=containedMapPoint(x,y,world);
-  return window.ZeldaMapGeometry?.applyMapZoom?.(contained,mapZoomTransform)||contained;
+  return containedMapPoint(x,y,world);
  }
  // SPEC §4: fog of war. A region is revealed only when story progression has
  // unlocked it; the Dark World map itself stays locked until a Dark World
@@ -67,17 +44,6 @@
  function darkWorldUnlocked(){
   if(activeWorld()==="dark"&&DARK_DESTINATIONS.some(name=>String(localStorage.getItem("zeldaTravelerCurrentLocation")||"")===name))return true;
   return DARK_DESTINATIONS.some(name=>window.ZeldaWorldTravel?.isLocationUnlocked?.(name));
- }
- function fogCellOpacity(distance,zoom=1){
-  // Fog stays solid over unvisited Hyrule, but the real terrain around
-  // visited/current locations must actually be visible. Distances here are
-  // zoomed viewport units, so the clear/gradient radii scale with zoom:
-  // the same real area is revealed, only drawn larger.
-  const d=Number(distance),z=Math.max(1,Number(zoom)||1);
-  if(!Number.isFinite(d))return 1;
-  if(d<=13*z)return 0;
-  if(d>=19*z)return 1;
-  return Math.round((d-13*z)/(6*z)*100)/100;
  }
  function visitedLocations(){
   const v=(typeof readStoredArray==="function")?readStoredArray("zeldaTravelerVisitedLocationsV1"):[];return Array.isArray(v)?v.filter(x=>typeof x==="string"):[];
@@ -96,26 +62,8 @@
   const v=visitedLocations();
   if(!v.includes(name)){v.push(name);try{localStorage.setItem("zeldaTravelerVisitedLocationsV1",JSON.stringify(v.slice(-80)));}catch(e){}}
  }
- function renderFog(points){
-  const root=viewport();
-  if(!root)return;
-  let fog=document.getElementById("worldMapFog");
-  if(!fog){
-   fog=document.createElement("div");
-   fog.id="worldMapFog";
-   fog.className="world-map-fog";
-   fog.setAttribute("aria-hidden","true");
-   root.appendChild(fog);
-  }
-  const cols=48,rows=39;
-  let html="";
-  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-   const cx=(col+0.5)*100/cols,cy=(row+0.5)*100/rows;
-   const nearest=points.length?Math.min(...points.map(([x,y])=>Math.hypot(cx-x,(cy-y)*0.82))):Infinity;
-   const opacity=fogCellOpacity(nearest,MAP_ZOOM);
-   if(opacity>0)html+='<span class="world-map-fog-cell" style="left:'+(col*100/cols)+'%;top:'+(row*100/rows)+'%;opacity:'+opacity+';background:#000"></span>';
-  }
-  fog.innerHTML=html;
+ function removeMapFog(){
+  document.getElementById("worldMapFog")?.remove();
  }
  function syncMapToggle(){
   const button=mapToggle();
@@ -138,24 +86,8 @@
   syncMapToggle();
   renderAnchors();
  }
- function ensureMapPanControls(root,currentName,world){
-  let button=document.getElementById("mapResetFocusBtn");
-  if(!button){
-   button=document.createElement("button");
-   button.id="mapResetFocusBtn";
-   button.type="button";
-   button.className="map-reset-focus-btn";
-   button.textContent="⌖ Link";
-   button.setAttribute("aria-label","Επιστροφή χάρτη στη θέση του Link");
-   root.appendChild(button);
-   button.addEventListener("click",event=>{
-    event.stopPropagation();
-    const name=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
-    if(name)setMapZoomFocusByName(name,activeWorld(),true);
-    renderAnchors();
-    window.ZeldaPartyUI?.loadTravelersOnMap?.();
-   });
-  }else if(button.parentElement!==root)root.appendChild(button);
+ function ensureMapPanControls(root){
+  document.getElementById("mapResetFocusBtn")?.remove();
   root.dataset.mapPan="0";
  }
  function bindMapPan(){
@@ -166,6 +98,39 @@
   root.style.touchAction="pan-y";
   root.querySelectorAll("img").forEach(img=>{img.draggable=false;});
  }
+ function renderSideQuestPins(allNodes,world){
+  const root=viewport();
+  if(!root)return;
+  let layer=document.getElementById("worldMapSideQuestPins");
+  if(!layer){
+   layer=document.createElement("div");
+   layer.id="worldMapSideQuestPins";
+   layer.className="world-map-sidequest-pins";
+   layer.setAttribute("aria-label","Υπο-αποστολές στον χάρτη");
+   root.appendChild(layer);
+   layer.addEventListener("click",event=>{
+    const pin=event.target.closest("[data-sidequest-pin]");
+    if(!pin)return;
+    const node=(data?.nodes||[]).find(item=>destinationName(item)===pin.dataset.destination&&item.world===activeWorld());
+    if(!node)return;
+    const item=(window.ZeldaTraveler?.listSideQuestsAt?.(destinationName(node))||[])
+      .find(quest=>String(quest.id)===pin.dataset.sidequestId&&String(quest.type)===pin.dataset.sidequestType&&!quest.completed);
+    if(item)openSideQuestDetail(item,destinationName(node));
+   });
+  }
+  const entries=[];
+  (allNodes||[]).filter(node=>node.world===world&&Array.isArray(node.point)).forEach(node=>{
+   const destination=destinationName(node);
+   const quests=(window.ZeldaTraveler?.listSideQuestsAt?.(destination)||[]).filter(item=>!item.completed&&item.status!=="completed");
+   quests.forEach((item,index)=>{
+    const [x,y]=mapPointToViewport(node.point[0],node.point[1],world);
+    const angle=quests.length>1?(index-(quests.length-1)/2)*13:0;
+    entries.push('<button type="button" class="world-map-sidequest-pin'+(item.active?' is-active':'')+(item.locked?' is-locked':'')+'" data-sidequest-pin data-sidequest-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" data-destination="'+escapeText(destination)+'" style="left:calc('+Number(x)+'% + '+angle+'px);top:calc('+Number(y)+'% - 15px)" aria-label="'+escapeText(item.title)+' · '+escapeText(destination)+'" title="'+escapeText(item.title)+'">📌</button>');
+   });
+  });
+  layer.innerHTML=entries.join("");
+ }
+ window.addEventListener("zelda:sidequest-context-updated",()=>renderAnchors());
  function renderAnchors(){
   const root=viewport();
   if(!root||!data)return;
@@ -181,21 +146,11 @@
   const world=activeWorld();
   const current=String(document.getElementById("mapPositionStatus")?.textContent||"");
   const nodes=(data.nodes||[]).filter(node=>node.world===world&&destinationCard(destinationName(node))&&nodeUnlocked(node));
-  // Fog clears only where Link has actually been (plus current location),
-  // not everywhere progression merely unlocked. Real ALttP map artwork and
-  // node positions are unchanged.
   const currentName=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
   if(currentName)markVisited(currentName);
   const visited=new Set(visitedLocations());const pins=new Set(mapPins());
-  // Camera always follows Link; manual map dragging is disabled so vertical
-  // swipes over the central map scroll the page instead.
-  if(currentName)setMapZoomFocusByName(currentName,world);else applyMapZoomCss();
-  ensureMapPanControls(root,currentName,world);
-  const fogNodes=nodes.filter(node=>visited.has(destinationName(node))||destinationName(node)===currentName);
-  renderFog(fogNodes.map(node=>{
-   const [rawX,rawY]=node.point;
-   return mapPointToViewport(rawX,rawY,world);
-  }));
+  ensureMapPanControls(root);
+  removeMapFog();
   syncMapToggle();
   layer.innerHTML=nodes.map(node=>{
    const card=destinationCard(destinationName(node));
@@ -212,6 +167,9 @@
    // travel to a newly unlocked region stays possible.
    return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Διαθέσιμη περιοχή για μετακίνηση")+'" title="'+(seen?escapeText(node.label):"Διαθέσιμη περιοχή")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label">'+escapeText(seen?node.label:"ΔΙΑΘΕΣΙΜΗ · ΠΑΤΑ")+'</span>'+(seen&&pins.has(destinationName(node))?'<span class="world-map-pin" aria-label="Πινέζα">📌</span>':'')+'</button>';
   }).join("");
+  renderSideQuestPins(data.nodes||[],world);
+  // Keep the entire map artwork visible; only the map's location/quest pins
+  // and Link marker are interactive.
   // Fog/anchors are appended after the static marker. Re-append Link last
   // so DOM order and z-index both keep him above every map layer. When the
   // current region is known, re-register him through the zoom transform;
@@ -236,8 +194,8 @@
   setFocus(name,world=activeWorld()){const t=setMapZoomFocusByName(name,world);renderAnchors();return t;},
   setFocusPoint(point,world=activeWorld()){const t=setMapZoomFocus(point,world);renderAnchors();return t;},
   getZoomTransform(){return {...mapZoomTransform,focus:mapZoomTransform.focus.slice(),focusName:mapZoomFocusName};},
-  zoom:MAP_ZOOM,
-  fogCellOpacity,darkWorldUnlocked,mapPins,togglePin,
+  zoom:1,
+  darkWorldUnlocked,mapPins,togglePin,
   render:renderAnchors
  };
  let mapSideQuestDetail=null;
