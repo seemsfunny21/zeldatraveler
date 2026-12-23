@@ -1,0 +1,331 @@
+{
+  "schema_version": 2,
+  "status": "VERIFIED_AGAINST_VGMAPS_AND_MAPGENIE_20261219",
+  "coordinate_system": "Percentages of the source map image content (0–100). The UI maps these normalized points into the visible object-fit:contain rectangle inside the 1.1:1 viewport. Anchors are regional map anchors, not door-level coordinates.",
+  "sources": {
+    "light_world_image": "assets/maps/zelda_map_hd.svg",
+    "dark_world_image": "images/darkmap_hd.svg",
+    "legacy_light_world_raster": "assets/maps/zelda_map.jpg",
+    "legacy_dark_world_raster": "images/darkmap.jpg",
+    "game_reference": "SNES A Link to the Past region and dungeon names",
+    "comparison": "VGMaps SNES ALttP Light/Dark World maps and MapGenie ALttP world map, checked 2026-12-19; positions only, no copied images or text"
+  },
+  "notes": [
+    "The seven Dark World crystal dungeons are represented by their canonical regions: Palace of Darkness, Swamp Palace, Skull Woods, Thieves' Town (Village of Outcasts), Ice Palace, Misery Mire and Turtle Rock.",
+    "Turtle Rock is represented by the Death Mountain destination because the current travel system exposes Death Mountain as the region destination.",
+    "Light World anchors use the game's named overworld regions. Warp tiles are travel links, not region names."
+  ],
+  "nodes": [
+    {
+      "id": "links-house",
+      "name": "Link's House",
+      "world": "light",
+      "point": [
+        54,
+        69
+      ],
+      "label": "Link's House",
+      "kind": "story"
+    },
+    {
+      "id": "hyrule-castle",
+      "name": "Hyrule Castle",
+      "world": "light",
+      "point": [
+        50,
+        48
+      ],
+      "label": "Hyrule Castle",
+      "kind": "story"
+    },
+    {
+      "id": "sanctuary",
+      "name": "Sanctuary",
+      "world": "light",
+      "point": [
+        44,
+        31
+      ],
+      "label": "Sanctuary",
+      "kind": "region"
+    },
+    {
+      "id": "kakariko-village",
+      "name": "Kakariko Village",
+      "world": "light",
+      "point": [
+        17,
+        50
+      ],
+      "label": "Kakariko",
+      "kind": "region"
+    },
+    {
+      "id": "eastern-hyrule",
+      "name": "Eastern Hyrule",
+      "world": "light",
+      "point": [
+        81,
+        48
+      ],
+      "label": "Eastern Palace",
+      "kind": "region",
+      "game_area": "Eastern Palace"
+    },
+    {
+      "id": "desert-of-mystery",
+      "name": "Desert of Mystery",
+      "world": "light",
+      "point": [
+        15,
+        82
+      ],
+      "label": "Desert",
+      "kind": "region"
+    },
+    {
+      "id": "death-mountain-light",
+      "name": "Death Mountain",
+      "world": "light",
+      "point": [
+        55,
+        14
+      ],
+      "label": "Death Mountain",
+      "kind": "region"
+    },
+    {
+      "id": "lost-woods",
+      "name": "Lost Woods",
+      "world": "light",
+      "point": [
+        14,
+        18
+      ],
+      "label": "Lost Woods",
+      "kind": "region"
+    },
+    {
+      "id": "lake-hylia",
+      "name": "Lake Hylia",
+      "world": "light",
+      "point": [
+        74,
+        84
+      ],
+      "label": "Lake Hylia",
+      "kind": "region"
+    },
+    {
+      "id": "palace-of-darkness",
+      "name": "Palace of Darkness",
+      "world": "dark",
+      "point": [
+        81,
+        48
+      ],
+      "label": "Palace of Darkness",
+      "kind": "crystal-dungeon",
+      "crystal": 1
+    },
+    {
+      "id": "great-swamp",
+      "name": "Great Swamp",
+      "world": "dark",
+      "point": [
+        50,
+        84
+      ],
+      "label": "Swamp Palace",
+      "kind": "crystal-dungeon",
+      "crystal": 2,
+      "game_area": "Swamp Palace"
+    },
+    {
+      "id": "skull-woods",
+      "name": "Skull Woods",
+      "world": "dark",
+      "point": [
+        14,
+        18
+      ],
+      "label": "Skull Woods",
+      "kind": "crystal-dungeon",
+      "crystal": 3
+    },
+    {
+      "id": "village-of-outcasts",
+      "name": "Village of Outcasts",
+      "world": "dark",
+      "point": [
+        17,
+        50
+      ],
+      "label": "Thieves' Town",
+      "kind": "crystal-dungeon",
+      "crystal": 4,
+      "game_area": "Thieves' Town"
+    },
+    {
+      "id": "ice-palace",
+      "name": "Ice Palace",
+      "world": "dark",
+      "point": [
+        74,
+        84
+      ],
+      "label": "Ice Palace",
+      "kind": "crystal-dungeon",
+      "crystal": 5
+    },
+    {
+      "id": "misery-mire",
+      "name": "Misery Mire",
+      "world": "dark",
+      "point": [
+        18,
+        82
+      ],
+      "label": "Misery Mire",
+      "kind": "crystal-dungeon",
+      "crystal": 6
+    },
+    {
+      "id": "death-mountain",
+      "name": "Death Mountain",
+      "world": "dark",
+      "point": [
+        85,
+        14
+      ],
+      "label": "Turtle Rock",
+      "kind": "crystal-dungeon",
+      "crystal": 7,
+      "game_area": "Turtle Rock",
+      "destination_name": "Turtle Rock"
+    },
+    {
+      "id": "ganons-tower",
+      "name": "Ganon's Tower",
+      "world": "dark",
+      "point": [
+        55,
+        12
+      ],
+      "label": "Ganon's Tower",
+      "kind": "final-dungeon"
+    },
+    {
+      "id": "skeleton-forest",
+      "name": "Skeleton Forest",
+      "world": "dark",
+      "point": [
+        15,
+        35
+      ],
+      "label": "Skeleton Forest",
+      "kind": "region"
+    },
+    {
+      "id": "lake-of-ill-omen",
+      "name": "Lake of Ill Omen",
+      "world": "dark",
+      "point": [
+        88,
+        26
+      ],
+      "label": "Lake of Ill Omen",
+      "kind": "region"
+    },
+    {
+      "id": "ice-lake",
+      "name": "Ice Lake",
+      "world": "dark",
+      "point": [
+        82,
+        74
+      ],
+      "label": "Ice Lake",
+      "kind": "region"
+    },
+    {
+      "id": "dark-world",
+      "name": "Dark World",
+      "world": "dark",
+      "point": [
+        50,
+        47
+      ],
+      "label": "Dark World",
+      "kind": "region"
+    },
+    {
+      "id": "pyramid-shop",
+      "name": "Pyramid Shop",
+      "world": "dark",
+      "point": [
+        54,
+        69
+      ],
+      "label": "Pyramid Shop",
+      "kind": "shop"
+    },
+    {
+      "id": "magic-shop",
+      "name": "Magic Shop",
+      "world": "light",
+      "point": [
+        75,
+        34
+      ],
+      "label": "Magic Shop",
+      "kind": "shop"
+    },
+    {
+      "id": "zoras-domain",
+      "name": "Zora's Domain",
+      "world": "light",
+      "point": [
+        86,
+        18
+      ],
+      "label": "Zora's Domain",
+      "kind": "region"
+    },
+    {
+      "id": "haunted-grove-light",
+      "name": "Haunted Grove",
+      "world": "light",
+      "point": [
+        34,
+        70
+      ],
+      "label": "Haunted Grove",
+      "kind": "region"
+    },
+    {
+      "id": "haunted-grove-dark",
+      "name": "Haunted Grove",
+      "world": "dark",
+      "point": [
+        34,
+        70
+      ],
+      "label": "Haunted Grove",
+      "kind": "region"
+    },
+    {
+      "id": "graveyard",
+      "name": "Graveyard",
+      "world": "light",
+      "point": [
+        56,
+        33
+      ],
+      "label": "Graveyard",
+      "kind": "region"
+    }
+  ],
+  "anchor_status": "MAP_ART_ALIGNED_REGION_ANCHORS_VERIFIED",
+  "image_fit": "contain"
+}

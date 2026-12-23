@@ -1,0 +1,275 @@
+/* ΝΕΑ ΕΜΦΑΝΙΣΗ — «Νύχτα της Hyrule»: δικό μας σχέδιο, μόνο preview.
+   Όλα scoped κάτω από .nl-root / .new-look-toggle. Το πραγματικό παιχνίδι
+   και το save δεν αγγίζονται. */
+.new-look-toggle{display:block;width:100%;margin:.6rem 0 0;padding:.95rem 1rem;border:1px solid rgba(255,214,120,.75);border-radius:16px;background:linear-gradient(120deg,#0b2e3a,#123a2e 45%,#2a1b4a);color:#ffe9b0;font:inherit;font-weight:900;letter-spacing:.14em;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.new-look-toggle:active{transform:translateY(1px)}
+.nl-root{position:fixed;inset:0;z-index:9999;overflow:hidden;color:#f4ecd8;font-family:Georgia,'Times New Roman',serif;background:radial-gradient(120% 70% at 50% -10%,#2b6f6a 0%,transparent 55%),radial-gradient(90% 60% at 90% 110%,#4a2a7a 0%,transparent 55%),linear-gradient(180deg,#04121f 0%,#07263a 38%,#0a2e2a 72%,#04140f 100%)}
+.nl-root[hidden]{display:none}
+.nl-stars,.nl-stars:before,.nl-stars:after{position:absolute;inset:0;content:"";pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 32% 8%,#fffc 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 22%,#ffe9b0cc 50%,transparent 51%),radial-gradient(1px 1px at 76% 12%,#fff9 50%,transparent 51%),radial-gradient(2px 2px at 88% 30%,#bfefffcc 50%,transparent 51%),radial-gradient(1px 1px at 22% 42%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 66% 48%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 44% 62%,#ffe9b099 50%,transparent 51%)}
+.nl-stars:before{animation:nl-twinkle 3.2s ease-in-out infinite alternate}
+.nl-stars:after{transform:translateY(38px);animation:nl-twinkle 4.6s ease-in-out infinite alternate-reverse}
+@keyframes nl-twinkle{from{opacity:.35}to{opacity:1}}
+.nl-aurora{position:absolute;left:-20%;right:-20%;top:-12%;height:46%;pointer-events:none;background:linear-gradient(100deg,transparent,#37e0b455 30%,#7a5cff44 55%,#ffd67833 75%,transparent);filter:blur(28px);transform:skewY(-6deg);animation:nl-aurora 9s ease-in-out infinite alternate}
+@keyframes nl-aurora{from{transform:skewY(-6deg) translateX(-3%)}to{transform:skewY(-3deg) translateX(3%)}}
+.nl-phone{position:relative;max-width:520px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.nl-top{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem .45rem}
+.nl-crest{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#d9a441 55%,#7a5212);color:#241503;font-size:1.35rem;box-shadow:0 0 22px #ffd67888,inset 0 1px 2px #fff}
+.nl-title{flex:1;min-width:0}
+.nl-title strong{display:block;letter-spacing:.22em;font-size:1.02rem;color:#ffe9b0;text-shadow:0 2px 14px #000}
+.nl-title small{display:block;letter-spacing:.3em;font-size:.58rem;color:#9fd8c9}
+.nl-close{border:1px solid #ffd67888;background:#0008;color:#ffe9b0;border-radius:999px;padding:.5rem .8rem;font:inherit;font-weight:800;cursor:pointer}
+.nl-hud{display:flex;gap:.45rem;padding:.25rem .9rem .6rem;flex-wrap:wrap}
+.nl-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.38rem .65rem;border-radius:999px;background:#ffffff14;border:1px solid #ffffff2e;backdrop-filter:blur(8px);font-size:.82rem;font-weight:800}
+.nl-chip .nl-heart{color:#ff5d73;text-shadow:0 0 8px #ff5d73aa}
+.nl-chip .nl-heart.off{color:#3a3f4a;text-shadow:none}
+.nl-chip img{width:18px;height:18px;object-fit:contain}
+.nl-main{flex:1;overflow-y:auto;padding:.2rem .9rem 1rem;scrollbar-width:none}
+.nl-main::-webkit-scrollbar{display:none}
+.nl-screen{display:none;animation:nl-in .35s ease}
+.nl-screen.is-active{display:block}
+@keyframes nl-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.nl-card{background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff2b;border-radius:22px;padding:1rem;margin:0 0 .85rem;backdrop-filter:blur(12px);box-shadow:0 18px 40px #0009,inset 0 1px 0 #ffffff33}
+.nl-eyebrow{letter-spacing:.3em;font-size:.62rem;color:#9fd8c9;font-weight:900}
+.nl-h{margin:.25rem 0 .5rem;font-size:1.35rem;color:#fff3d6}
+.nl-hero{position:relative;border-radius:22px;overflow:hidden;margin:0 0 .85rem;border:1px solid #ffd67866;box-shadow:0 22px 48px #000b}
+.nl-hero img{display:block;width:100%;height:220px;object-fit:cover}
+.nl-hero figcaption{position:absolute;left:0;right:0;bottom:0;padding:2.2rem 1rem .8rem;background:linear-gradient(transparent,#02090fdd);font-weight:900;letter-spacing:.12em;color:#ffe9b0}
+.nl-story{font-size:clamp(1.02rem,4.4vw,1.12rem);line-height:1.85;color:#f7efdb;max-width:38em;letter-spacing:.01em;hyphens:auto}
+.nl-story p{margin:0 0 1.05em}
+.nl-story p:last-child{margin-bottom:0}
+.nl-story p:first-of-type::first-letter{font-size:2.6em;line-height:.85;float:left;padding:.04em .12em 0 0;color:#ffd678;font-weight:900;text-shadow:0 0 18px #ffd67866}
+.nl-story.nl-big{font-size:1.18rem}.nl-story.nl-relaxed{line-height:2.05}
+.nl-choice{display:flex;gap:.7rem;width:100%;text-align:left;margin:.8rem 0;padding:1rem;border-radius:18px;border:1px solid #ffffff33;background:#0006;color:#f4ecd8;font:inherit;cursor:pointer}
+.nl-choice small{display:block;margin-top:.3rem;color:#9fd8c9;font-size:.72rem;letter-spacing:.08em}
+.nl-choice.is-selected{border-color:#ffd678;background:linear-gradient(120deg,#ffd67833,#37e0b422);box-shadow:0 0 0 1px #ffd67866,0 10px 26px #0008}
+.nl-btn{display:block;width:100%;margin:.6rem 0 0;padding:.95rem;border:0;border-radius:16px;background:linear-gradient(120deg,#ffe9a8,#d9a441 55%,#a8741f);color:#241503;font:inherit;font-weight:900;letter-spacing:.1em;cursor:pointer;box-shadow:0 12px 28px #0009,inset 0 1px 0 #fff}
+.nl-btn.ghost{background:#ffffff14;color:#ffe9b0;border:1px solid #ffd67877;box-shadow:none}
+.nl-track{height:12px;border-radius:999px;background:#0009;border:1px solid #ffffff2b;overflow:hidden}
+.nl-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#37e0b4,#ffd678);box-shadow:0 0 16px #37e0b488;transition:width .6s ease}
+.nl-row{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+.nl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.nl-item{padding:.7rem .35rem;border-radius:18px;border:1px solid #ffffff2b;background:#0006;color:#f4ecd8;font:inherit;cursor:pointer;text-align:center}
+.nl-item img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 6px 10px #000)}
+.nl-item span{display:block;font-size:.72rem;font-weight:800;margin-top:.35rem}
+.nl-item.is-locked{opacity:.45;filter:grayscale(.8)}
+.nl-item.is-selected{border-color:#ffd678;box-shadow:0 0 0 1px #ffd67888,0 0 22px #ffd67855}
+.nl-mapwrap{position:relative;border-radius:22px;overflow:hidden;border:1px solid #ffd67866}
+.nl-mapwrap>img{display:block;width:100%;height:300px;object-fit:cover}
+.nl-fog{position:absolute;inset:0;background:radial-gradient(circle at 38% 58%,transparent 0 17%,#04121fd9 34%,#02080fe8 100%);pointer-events:none}
+.nl-marker{position:absolute;left:36%;top:52%;width:38px;filter:drop-shadow(0 4px 8px #000);animation:nl-bob 1.1s ease-in-out infinite alternate}
+@keyframes nl-bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.nl-rewards{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.6rem}
+.nl-reward{padding:.6rem .3rem;border-radius:16px;background:#0007;border:1px solid #ffffff2b;text-align:center;font-size:.68rem}
+.nl-reward b{display:block;font-size:.95rem;color:#ffe9b0}
+.nl-reward.is-won{border-color:#37e0b4;background:#37e0b422}
+.nl-mission{padding:.85rem;border-radius:18px;background:#0006;border:1px solid #ffffff2b;margin:.55rem 0}
+.nl-mission strong{display:block;color:#fff3d6;margin:.2rem 0}
+.nl-mission span{color:#d8e6dd;font-size:.88rem;line-height:1.5}
+.nl-mission.is-main{border-color:#ffd678;background:linear-gradient(120deg,#ffd67826,#0006)}
+.nl-setting{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;padding:.9rem;margin:.5rem 0;border-radius:18px;border:1px solid #ffffff2b;background:#0006;color:#f4ecd8;font:inherit;text-align:left;cursor:pointer}
+.nl-setting small{display:block;color:#9fd8c9;margin-top:.2rem}
+.nl-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem;padding:.55rem .7rem calc(.55rem + env(safe-area-inset-bottom));background:#02090fe6;border-top:1px solid #ffd67844;backdrop-filter:blur(14px)}
+.nl-nav button{border:0;background:transparent;color:#b9c9c2;font:inherit;font-size:.66rem;font-weight:900;letter-spacing:.04em;padding:.55rem .1rem;border-radius:16px;cursor:pointer}
+.nl-nav button i{display:block;font-style:normal;font-size:1.3rem;margin-bottom:.2rem;filter:grayscale(.4)}
+.nl-nav button.is-active{color:#241503;background:linear-gradient(160deg,#ffe9a8,#d9a441);box-shadow:0 8px 22px #000a}
+.nl-nav button.is-active i{filter:none}
+.nl-sheet{position:absolute;inset:0;z-index:5;display:grid;place-items:end center;background:#01060cb8;backdrop-filter:blur(4px)}
+.nl-sheet[hidden]{display:none}
+.nl-sheet-card{width:min(520px,100%);max-height:92dvh;overflow-y:auto;border-radius:28px 28px 0 0;padding:1.1rem;background:linear-gradient(170deg,#0d3346,#0a2436 55%,#071a14);border:1px solid #ffd67877;border-bottom:0;box-shadow:0 -24px 60px #000;animation:nl-up .35s ease}
+@keyframes nl-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.nl-battle{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:center;text-align:center}
+.nl-battle img.nl-foe,.nl-battle img.nl-link{width:100%;max-height:170px;object-fit:contain;filter:drop-shadow(0 14px 20px #000)}
+.nl-vs{font-size:1.7rem;font-weight:900;color:#ffd678;text-shadow:0 0 22px #ffd67888}
+.nl-chance{font-size:2rem;font-weight:900;color:#7df0c8}
+.nl-tray{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;margin:.7rem 0}
+.nl-tray button{padding:.55rem .7rem;border-radius:999px;border:1px solid #ffffff33;background:#0007;color:#f4ecd8;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;opacity:.75}
+.nl-tray button.is-selected{opacity:1;border-color:#ffd678;background:#ffd67833;box-shadow:0 0 18px #ffd67866}
+.nl-toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:6;max-width:92%;padding:.8rem 1rem;border-radius:999px;background:#04140ff2;border:1px solid #37e0b4;color:#dffcf2;font-weight:800;text-align:center;box-shadow:0 16px 40px #000}
+.nl-toast[hidden]{display:none}
+.nl-note{color:#b9c9c2;font-size:.82rem;line-height:1.55}
+@media (prefers-reduced-motion:reduce){.nl-root *{animation:none!important;transition:none!important}}
+
+/* Μάχη σε rotation: οριζόντια όπως η πραγματική — εχθρός | πληροφορίες | Link.
+   Σε portrait η κάρτα περιστρέφεται 90° (βλ. τέλος αρχείου). */
+.nl-sheet-card.nl-battle-sheet{width:min(860px,100%)}
+.nl-battle-landscape{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.85fr);gap:1rem;align-items:start;text-align:center}
+.nl-battle-foe img.nl-foe,.nl-battle-link img.nl-link{width:100%;max-height:230px;object-fit:contain;filter:drop-shadow(0 14px 20px #000)}
+.nl-battle-link [data-nl-battle-hearts]{font-size:1.35rem;letter-spacing:.18em;margin-bottom:.3rem}
+.nl-battle-link strong{display:block;letter-spacing:.25em;color:#ffe9b0;margin-top:.3rem}
+.nl-battle-items{justify-content:center;margin-top:.7rem}
+.nl-battle-info .nl-btn{margin-top:.55rem}
+@media (orientation:landscape){
+  .nl-sheet-card.nl-battle-sheet{max-height:96dvh;border-radius:28px;margin:auto}
+  .nl-sheet:has(.nl-battle-sheet){place-items:center}
+  .nl-battle-foe img.nl-foe,.nl-battle-link img.nl-link{max-height:52dvh}
+}
+@media (orientation:portrait){
+  .nl-battle-landscape{gap:.55rem}
+  .nl-battle-foe img.nl-foe,.nl-battle-link img.nl-link{max-height:30dvh}
+  .nl-battle-info .nl-note{font-size:.74rem}
+  .nl-battle-items button{font-size:.68rem;padding:.45rem .5rem}
+}
+
+/* ===== Πιστό αντίγραφο mockups χρήστη (2026-12-13) =====
+   Aurora ribbons, χρυσά γυάλινα πλαίσια με γωνίες, banner κεφαλαίου,
+   πλακέτα ΑΦΗΓΗΣΗ, επιλογές A/B, στατιστικά πλακίδια, χάρτης με κάρτες
+   δεξιά, μάχη 3 καρτών + κάτω μπάρα, κάτω χρυσό μενού-χάπι. */
+.nl-root{background:radial-gradient(130% 55% at 50% -8%,#1d5f63 0%,transparent 55%),radial-gradient(90% 55% at 92% 108%,#3d2570 0%,transparent 55%),linear-gradient(180deg,#020b18 0%,#06233c 34%,#07302e 68%,#03120d 100%)}
+.nl-aurora{background:linear-gradient(102deg,transparent 8%,#2ee6a855 26%,#37c8e066 42%,#7a5cff55 58%,#2ee6a844 74%,transparent 92%)}
+.nl-aurora-b{top:6%;height:34%;opacity:.75;background:linear-gradient(96deg,transparent 14%,#7a5cff44 36%,#2ee6a84d 55%,#ffd6782e 78%,transparent 94%);animation-duration:12s;animation-direction:alternate-reverse}
+.nl-hills{position:absolute;left:0;right:0;bottom:0;height:26%;pointer-events:none;background:radial-gradient(60% 90% at 8% 115%,#02120bcc 60%,transparent 61%),radial-gradient(70% 100% at 92% 118%,#02120bcc 60%,transparent 61%),linear-gradient(transparent,#010a06d9)}
+.nl-top{margin:.6rem .8rem .55rem;padding:.5rem .8rem;border:1px solid #ffd67859;border-radius:14px;background:linear-gradient(180deg,#0a2438cc,#04121fcc);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 #ffffff2b,0 10px 26px #0009}
+.nl-title{text-align:center}
+.nl-title strong{font-size:.92rem;letter-spacing:.18em}
+.nl-close{border:0;background:transparent;font-size:1.7rem;line-height:1;padding:.1rem .35rem}
+.nl-top-icons{color:#ffd678;letter-spacing:.35em;font-size:.95rem}
+.nl-main{padding:.15rem .8rem 1rem}
+.nl-banner{position:relative;text-align:center;padding:.8rem .7rem .65rem;margin:0 0 .8rem;border:1px solid #ffd6788c;border-radius:10px;background:linear-gradient(180deg,#0d2c44e6,#041626e6);box-shadow:inset 0 0 0 1px #00000080,inset 0 1px 0 #ffffff33,0 14px 34px #000a}
+.nl-banner:before,.nl-banner:after{content:"◆";position:absolute;top:50%;transform:translateY(-50%);color:#ffd678;font-size:.8rem;text-shadow:0 0 12px #ffd678}
+.nl-banner:before{left:.45rem}.nl-banner:after{right:.45rem}
+.nl-banner h1{margin:0;font-size:clamp(1.02rem,5.2vw,1.35rem);letter-spacing:.06em;color:#ffe9b0;text-shadow:0 2px 16px #000}
+.nl-banner-sub{display:flex;justify-content:center;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:.4rem;color:#a8d8e8;font-size:.85rem}
+.nl-daychip{display:inline-flex;flex-direction:column;gap:.15rem;padding:.4rem .65rem;border:1px solid #ffd67873;border-radius:10px;background:#00000073;color:#ffe9b0;font-weight:900;font-size:.78rem;text-align:left}
+.nl-daychip small{color:#f4ecd8;font-weight:700}
+.nl-card{position:relative;background:linear-gradient(165deg,#123a52b8,#071c2eb8 55%,#06231fb8);border:1px solid #ffd67866;border-radius:16px;box-shadow:inset 0 0 0 1px #00000066,inset 0 1px 0 #ffffff2e,0 18px 40px #0009}
+.nl-card:before,.nl-card:after{content:"";position:absolute;width:16px;height:16px;border-color:#ffd678;border-style:solid;pointer-events:none}
+.nl-card:before{top:5px;left:5px;border-width:1px 0 0 1px;border-top-left-radius:10px}
+.nl-card:after{bottom:5px;right:5px;border-width:0 1px 1px 0;border-bottom-right-radius:10px}
+.nl-hero{border-radius:16px;margin-bottom:.95rem}
+.nl-hero img{height:250px}
+.nl-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2ee6a82e,transparent 42%,transparent 62%,#02090fe6);pointer-events:none}
+.nl-hero figcaption{z-index:1;background:none;text-shadow:0 2px 12px #000}
+.nl-narration{padding-top:1.35rem}
+.nl-plaque{position:absolute;top:-.72rem;left:50%;transform:translateX(-50%);padding:.28rem 1.15rem;border:1px solid #ffd678;border-radius:6px;background:linear-gradient(180deg,#8a6420,#5c410f);color:#ffe9b0;font-weight:900;letter-spacing:.22em;font-size:.72rem;box-shadow:0 8px 20px #000a,inset 0 1px 0 #fff8;white-space:nowrap}
+.nl-story-wrap{display:flex;gap:.85rem;align-items:flex-start}
+.nl-story-icon{flex:0 0 auto;width:56px;height:56px;display:grid;place-items:center;border:1px solid #ffd67880;border-radius:14px;background:radial-gradient(circle at 35% 30%,#1d4a63,#071c2e);color:#ffd678;font-size:1.25rem;box-shadow:inset 0 1px 0 #ffffff33,0 10px 22px #0008}
+.nl-divider{display:flex;align-items:center;gap:.7rem;margin:.95rem 0 .55rem;color:#ffd678;font-size:.65rem}
+.nl-divider:before,.nl-divider:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#ffd67888,transparent)}
+.nl-goal{margin:0;text-align:center;color:#ffe9b0;font-weight:800}
+.nl-section-title{text-align:center;letter-spacing:.14em;color:#ffe9b0;margin:1rem 0 .55rem;font-size:1rem;text-shadow:0 2px 14px #000}
+.nl-choice{align-items:center;border-radius:16px;border-color:#ffd67859;background:linear-gradient(165deg,#123a52b8,#071c2eb8);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 #ffffff2e,0 14px 30px #0008}
+.nl-choice-icon{flex:0 0 auto;width:54px;height:54px;display:grid;place-items:center;border:1px solid #ffd67873;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a5a74,#081f30);font-size:1.45rem;box-shadow:inset 0 1px 0 #ffffff40,0 8px 18px #0008}
+.nl-choice.is-selected{box-shadow:0 0 0 1px #ffd67880,0 0 26px #ffd67840,0 14px 30px #0008}
+.nl-btn{border:1px solid #ffe9a8;border-radius:14px;background:linear-gradient(180deg,#ffeeb8,#e3b34e 52%,#a8741f)}
+.nl-btn.ghost{background:#0a2438b8;box-shadow:inset 0 1px 0 #ffffff26}
+.nl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.85rem 0 .55rem}
+.nl-stat{padding:.75rem .4rem;border:1px solid #ffd67859;border-radius:12px;background:linear-gradient(165deg,#123a52b8,#071c2eb8);backdrop-filter:blur(10px);text-align:center;box-shadow:inset 0 1px 0 #ffffff2e,0 12px 26px #0008}
+.nl-stat span{display:block;font-weight:900;color:#ffe9b0;font-size:1rem}
+.nl-stat small{display:block;margin-top:.25rem;letter-spacing:.14em;font-size:.62rem;color:#d8e6dd}
+.nl-stat img{width:18px;height:18px;object-fit:contain;vertical-align:-3px}
+.nl-stat .nl-heart{color:#ff5d73;text-shadow:0 0 8px #ff5d73aa;display:inline;font-size:1rem}
+.nl-stat .nl-heart.off{color:#3a3f4a;text-shadow:none}
+.nl-supplies{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin:0 0 .85rem;color:#d8e6dd;font-size:.82rem;font-weight:800}
+.nl-supplies span{padding:.35rem .65rem;border:1px solid #ffffff2e;border-radius:999px;background:#00000066}
+.nl-supplies img{width:16px;height:16px;object-fit:contain;vertical-align:-3px}
+.nl-track{display:block}
+.nl-track.mini{height:7px;min-width:86px}
+.nl-track.hp{flex:1;height:10px}
+.nl-fill{display:block}
+.nl-fill.hp{background:linear-gradient(90deg,#e63b4e,#ff7a5c);box-shadow:0 0 14px #e63b4e88}
+.nl-item{border-radius:14px;border-color:#ffd6784d;background:#071c2eb8}
+.nl-mapstage{position:relative;margin:0 0 .85rem}
+.nl-mapwrap{border-radius:16px;box-shadow:0 22px 48px #000b}
+.nl-mapwrap>img{height:430px}
+.nl-fog{background:radial-gradient(circle at 34% 60%,transparent 0 16%,#04121fd9 36%,#02080fe8 100%),linear-gradient(180deg,#2ee6a82e,transparent 30%)}
+.nl-marker{left:31%;top:55%}
+.nl-map-place{position:absolute;color:#a8e6d8;font-weight:800;font-size:.8rem;text-shadow:0 2px 10px #000}
+.nl-map-place.p1{left:12%;top:47%}.nl-map-place.p2{left:16%;top:70%}
+.nl-map-you{position:absolute;right:.7rem;bottom:.55rem;color:#ffe9b0;font-size:.72rem;font-weight:900;text-shadow:0 2px 10px #000}
+.nl-map-cards{position:absolute;top:.7rem;right:.7rem;width:min(46%,196px);display:flex;flex-direction:column;gap:.6rem}
+.nl-map-card{display:block;width:100%;padding:.8rem .6rem;border:1px solid #ffd67873;border-radius:14px;background:linear-gradient(165deg,#123a52d9,#071c2ed9);backdrop-filter:blur(10px);color:#f4ecd8;font:inherit;text-align:center;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff2e,0 16px 34px #000a}
+div.nl-map-card{cursor:default}
+.nl-map-card-icon{display:block;font-size:1.7rem;margin-bottom:.3rem;filter:drop-shadow(0 4px 10px #000)}
+.nl-map-card strong{display:block;color:#ffe9b0;letter-spacing:.06em;font-size:.86rem}
+.nl-map-card small{display:block;margin-top:.3rem;color:#d8e6dd;font-size:.72rem;line-height:1.45}
+.nl-map-card .nl-track{margin-top:.45rem}
+.nl-reward{border-radius:12px;border-color:#ffd67840}
+.nl-mission{border-radius:14px;background:#071c2eb8;border-color:#ffd67840}
+.nl-setting{border-radius:14px;background:#071c2eb8;border-color:#ffd67840}
+.nl-nav{gap:.2rem;margin:.35rem .8rem calc(.6rem + env(safe-area-inset-bottom));padding:.5rem .65rem;border:1px solid #ffe9a8;border-radius:999px;background:linear-gradient(180deg,#ffeeb8,#e0af45 55%,#9a6a1c);box-shadow:0 18px 40px #000c,inset 0 1px 0 #fff,inset 0 -8px 18px #7a521255}
+.nl-nav button{color:#4a3208;font-size:.62rem;letter-spacing:.05em;padding:.45rem .05rem;border-radius:999px;text-transform:uppercase}
+.nl-nav button i{filter:sepia(.7) saturate(1.6) brightness(.75)}
+.nl-nav button.is-active{color:#241503;background:linear-gradient(180deg,#fff6d8,#ffd678);box-shadow:0 8px 20px #7a521266,inset 0 1px 0 #fff;transform:translateY(-4px)}
+.nl-nav button.is-active i{filter:none}
+.nl-sheet-card{border-radius:24px 24px 0 0}
+.nl-tray button{border-radius:10px;border-color:#ffd67859;background:#071c2ed9;opacity:.72}
+.nl-toast{bottom:110px}
+.nl-note{color:#c3d6cc;font-size:.84rem;line-height:1.6}
+/* Μάχη mockup: πάνω μπάρα, 3 κάρτες, κάτω μπάρα */
+.nl-sheet-card.nl-battle-sheet{width:min(980px,100%);background:linear-gradient(180deg,#06233cf2,#041626f5 60%,#03120df5)}
+.nl-battle-top{display:flex;align-items:center;gap:.9rem;padding:.55rem 1rem;margin:0 0 .8rem;border:1px solid #ffd67859;border-radius:999px;background:#04121fd9;box-shadow:inset 0 1px 0 #ffffff2b}
+.nl-battle-top strong{flex:1;letter-spacing:.14em;color:#ffe9b0;line-height:1.35}
+.nl-triforce{color:#ffd678;font-size:1.5rem;text-shadow:0 0 16px #ffd67888}
+.nl-battle-rupees{padding:.4rem .8rem;border:1px solid #ffd67873;border-radius:999px;color:#ffe9b0;font-weight:900;background:#00000073}
+.nl-battle-landscape{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.95fr);gap:.9rem;align-items:stretch}
+.nl-battle-card{position:relative;padding:.9rem .8rem;border:1px solid #ffd67873;border-radius:14px;background:linear-gradient(165deg,#123a52cc,#071c2ecc 60%,#06231fcc);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px #00000066,inset 0 1px 0 #ffffff2e,0 18px 40px #000a}
+.nl-battle-card:before,.nl-battle-card:after{content:"";position:absolute;width:15px;height:15px;border-color:#ffd678;border-style:solid;pointer-events:none}
+.nl-battle-card:before{top:5px;left:5px;border-width:1px 0 0 1px;border-top-left-radius:9px}
+.nl-battle-card:after{bottom:5px;right:5px;border-width:0 1px 1px 0;border-bottom-right-radius:9px}
+.nl-battle-name{margin:0 0 .6rem;letter-spacing:.22em;font-size:1.15rem;color:#ffe9b0;text-shadow:0 2px 14px #000}
+.nl-foe-hp{display:flex;align-items:center;gap:.55rem;margin:.6rem 0 .35rem;font-weight:900;font-size:.82rem;color:#fff3d6}
+.nl-foe-hp b{color:#ff8a7a}
+.nl-status-chip{display:inline-block;margin-top:.45rem;padding:.35rem .8rem;border:1px solid #ffd67873;border-radius:8px;background:#00000073;color:#ffe9b0;font-weight:900;font-size:.74rem;letter-spacing:.08em}
+.nl-chance-line{margin:.55rem 0 .45rem;font-weight:900;letter-spacing:.05em;color:#a8f0c8}
+.nl-chance{font-size:1.5rem}
+.nl-battle-badges{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;margin-top:.7rem}
+.nl-battle-badges span{padding:.5rem .6rem;border:1px solid #ffd67859;border-radius:10px;background:#00000066;color:#ffe9b0;font-size:.7rem;font-weight:900}
+.nl-battle-link [data-nl-battle-hearts]{margin-top:.35rem;margin-bottom:0}
+.nl-hearts-label{display:block;letter-spacing:.3em;font-size:.62rem;color:#d8e6dd;margin:.15rem 0 .55rem}
+.nl-battle-bottom{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.9rem;align-items:center;margin-top:.9rem;padding:.8rem;border:1px solid #ffd67859;border-radius:16px;background:#04121fd9;box-shadow:inset 0 1px 0 #ffffff2b}
+.nl-equip{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.nl-equip span{padding:.65rem .3rem;border:1px solid #ffd67866;border-radius:10px;background:linear-gradient(180deg,#8a642055,#00000066);color:#ffe9b0;font-size:1.25rem;text-align:center}
+.nl-equip small{display:block;margin-top:.3rem;font-size:.6rem;font-weight:900;letter-spacing:.1em}
+.nl-attack-wrap{text-align:center}
+.nl-attack{margin:0;font-size:1.2rem;letter-spacing:.16em;padding:1rem}
+.nl-attack-wrap>small{display:block;margin-top:.4rem;letter-spacing:.14em;font-size:.62rem;color:#d8e6dd}
+.nl-retreat{margin-top:.55rem;padding:.6rem}
+@media (orientation:landscape){
+  .nl-sheet-card.nl-battle-sheet{border-radius:24px}
+  .nl-battle-foe img.nl-foe,.nl-battle-link img.nl-link{max-height:38dvh}
+}
+@media (orientation:portrait){
+  .nl-battle-landscape{gap:.5rem}
+  .nl-battle-card{padding:.6rem .45rem}
+  .nl-battle-name{font-size:.82rem;letter-spacing:.12em}
+  .nl-battle-foe img.nl-foe,.nl-battle-link img.nl-link{max-height:24dvh}
+  .nl-battle-bottom{grid-template-columns:1fr}
+  .nl-mapwrap>img{height:400px}
+}
+
+/* Μάχη οριζόντια ακόμη και με κάθετο κινητό (2026-12-14): μόνο ΝΕΑ ΕΜΦΑΝΙΣΗ
+   preview. Σε portrait η κάρτα μάχης περιστρέφεται 90° και γεμίζει την οθόνη
+   σαν landscape· σε landscape μένει ακριβώς όπως ήταν. Πραγματική μάχη άθικτη. */
+@media (orientation:portrait){
+  .nl-sheet:has(.nl-battle-sheet){place-items:center;overflow:hidden}
+  /* Συμμετρία μήκους/πλάτους: ίσο περιθώριο 8px σε όλες τις πλευρές της
+     οθόνης, κάρτα ακριβώς κεντραρισμένη, περιεχόμενο που γεμίζει όλο το
+     ύψος χωρίς κενά, κοψίματα ή κύλιση. */
+  .nl-sheet-card.nl-battle-sheet{position:fixed;left:50%;top:50%;box-sizing:border-box;width:calc(100dvh - 16px);height:calc(100dvw - 16px);max-height:none;margin:0;padding:8px;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;animation:none}
+  .nl-battle-sheet .nl-battle-top{flex:none;padding:.35rem .8rem;margin:0 0 8px}
+  .nl-battle-sheet .nl-battle-landscape{flex:1 1 auto;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+  .nl-battle-sheet .nl-battle-card{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;overflow:hidden;padding:8px}
+  .nl-battle-sheet .nl-battle-name{font-size:1rem;margin:0}
+  .nl-battle-sheet .nl-battle-foe img.nl-foe,.nl-battle-sheet .nl-battle-link img.nl-link{flex:1 1 auto;min-height:0;width:100%;max-height:none;object-fit:contain}
+  .nl-battle-sheet .nl-note{font-size:.78rem;line-height:1.35;margin:.3rem 0}
+  .nl-battle-sheet .nl-battle-badges{margin-top:.4rem}
+  .nl-battle-sheet .nl-battle-badges span{padding:.35rem .45rem}
+  .nl-battle-sheet .nl-battle-bottom{flex:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;padding:8px}
+  .nl-battle-sheet .nl-attack{padding:.55rem}
+  .nl-battle-sheet .nl-retreat{padding:.35rem;margin-top:.35rem}
+  .nl-battle-sheet .nl-battle-top strong{font-size:.82rem}
+  .nl-battle-sheet .nl-battle-top strong br{display:none}
+  .nl-battle-sheet .nl-hearts-label,.nl-battle-sheet .nl-battle-link .nl-eyebrow,.nl-battle-sheet .nl-attack-wrap>small,.nl-battle-sheet .nl-battle-info .nl-eyebrow{display:none}
+  .nl-battle-sheet .nl-chance-line{margin:.2rem 0}
+  .nl-battle-sheet .nl-chance{font-size:1.15rem}
+  .nl-battle-sheet .nl-foe-hp{margin:.25rem 0 .15rem;font-size:.7rem;flex-wrap:wrap;justify-content:center}
+  .nl-battle-sheet .nl-status-chip{margin-top:.2rem;padding:.2rem .5rem;font-size:.62rem}
+  .nl-battle-sheet [data-nl-battle-hearts]{font-size:1rem;margin-top:.1rem}
+  .nl-battle-sheet .nl-tray{gap:.3rem;margin:.35rem 0}
+  .nl-battle-sheet .nl-tray button{padding:.3rem .45rem;font-size:.66rem}
+  .nl-battle-sheet .nl-equip span{padding:.35rem .2rem;font-size:1rem}
+  .nl-battle-sheet .nl-battle-bottom{padding:6px;margin-top:6px}
+  .nl-battle-sheet .nl-battle-badges{display:none}
+  .nl-battle-sheet .nl-battle-link img.nl-link{flex:none;height:58px;width:auto}
+  .nl-battle-sheet .nl-battle-foe img.nl-foe{min-height:70px}
+}

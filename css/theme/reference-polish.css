@@ -1,0 +1,90 @@
+/* Reference polish — forest-green and antique-gold finish.
+   Presentation only: keep the existing tab order, layout, controls and game logic. */
+:root {
+  --zt-polish-forest:#0b2116;
+  --zt-polish-forest-mid:#153b27;
+  --zt-polish-forest-light:#28583a;
+  --zt-polish-gold:#d7b45f;
+  --zt-polish-ivory:#fff2cf;
+}
+html, body {
+  background-color:#06140d;
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(72,128,79,.2),transparent 42%),
+    linear-gradient(180deg,#0b2418 0%,#06140d 76%,#030a06 100%);
+}
+.app-shell {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(76,132,79,.13),transparent 38%),
+    linear-gradient(180deg,#102b1d 0%,#0a1c13 48%,#07140d 100%);
+  border-color:#8e7137;
+  box-shadow:0 18px 48px rgba(0,0,0,.78),inset 0 0 28px rgba(237,199,104,.045);
+}
+.top-header {
+  gap:9px;
+  margin-bottom:10px;
+}
+.top-header .emblem-plaque,
+.top-header .subtitle-box {
+  border:1.5px solid var(--zt-polish-gold);
+  border-radius:11px;
+  background:linear-gradient(145deg,#315b3b 0%,#173b26 58%,#0b2417 100%);
+  box-shadow:0 4px 12px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,244,198,.16);
+}
+.top-header .logo-traveler,
+.top-header .subtitle-box p {
+  color:var(--zt-polish-ivory);
+}
+.app-shell > main.parchment-panel {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(67,116,70,.14),transparent 46%),
+    linear-gradient(180deg,#102a1c 0%,#0a1d13 100%);
+  border:1px solid rgba(215,180,95,.56);
+  box-shadow:0 8px 24px rgba(0,0,0,.48),inset 0 0 0 1px rgba(255,239,177,.045);
+}
+#tab-map .map-viewport {
+  border:2px solid #d2ad5c;
+  border-radius:11px;
+  box-shadow:0 5px 16px rgba(0,0,0,.48),inset 0 0 18px rgba(0,0,0,.28);
+  overflow:hidden;
+}
+#tab-map .combined-stats-ribbon {
+  border:1.5px solid #d2ad5c;
+  border-radius:11px;
+  background:linear-gradient(180deg,#244b32 0%,#153722 58%,#0b2417 100%);
+  box-shadow:0 5px 14px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,239,177,.16);
+}
+#tab-map .campaign-progress {
+  border-color:rgba(215,180,95,.55);
+  background:rgba(3,14,8,.38);
+}
+.bottom-nav-wrap {
+  background:linear-gradient(180deg,rgba(6,20,14,0) 0%,rgba(6,20,14,.97) 24%,#030a06 100%);
+}
+.bottom-nav {
+  border-top:1px solid rgba(215,180,95,.58);
+  background:linear-gradient(180deg,#173b27 0%,#0b2417 100%);
+  box-shadow:0 -5px 18px rgba(0,0,0,.34);
+}
+.nav-btn {
+  border-color:rgba(215,180,95,.48);
+}
+.nav-btn.active {
+  border-color:#f1d27b;
+  background:linear-gradient(180deg,#477a4d 0%,#245236 58%,#12351f 100%);
+  box-shadow:0 0 12px rgba(128,198,126,.25),inset 0 0 0 1px rgba(244,215,126,.14);
+}
+.nav-btn:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline:2px solid #f1d27b;
+  outline-offset:2px;
+}
+@media (max-width:600px) {
+  .app-shell > main.parchment-panel {
+    border-radius:12px;
+  }
+  .top-header { gap:7px; }
+}

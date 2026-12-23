@@ -1,0 +1,664 @@
+/* Compact Zelda Traveler settings hub and modal panels. */
+.zt-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 24px;
+}
+.zt-settings-tile {
+  min-height: 104px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 15px 13px;
+  border: 1px solid rgba(226, 184, 91, .48);
+  border-radius: 15px;
+  color: #f8e8bd;
+  background: linear-gradient(145deg, rgba(42, 31, 19, .98), rgba(17, 15, 12, .98));
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 5px 14px rgba(0,0,0,.24);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.zt-settings-tile:active { transform: scale(.985); }
+.zt-settings-tile:focus-visible { outline: 2px solid #f4cf70; outline-offset: 3px; }
+.zt-settings-tile-icon {
+  width: 40px; height: 40px; flex: 0 0 40px;
+  display: grid; place-items: center;
+  border: 1px solid rgba(241, 199, 105, .55);
+  border-radius: 12px;
+  color: #f8d77f;
+  background: rgba(191, 135, 43, .16);
+  font-size: 21px;
+}
+.zt-settings-tile-copy { min-width: 0; display: grid; gap: 5px; }
+.zt-settings-tile-copy strong { color: #ffe6a5; font-size: .88rem; line-height: 1.2; }
+.zt-settings-tile-copy small { color: #cbbd9e; font-size: .72rem; line-height: 1.35; }
+.zt-settings-arrow { margin-left: auto; color: #e8c46e; font-size: 25px; }
+.zt-settings-dialog {
+  width: min(94vw, 620px);
+  max-width: 620px;
+  max-height: min(88dvh, 850px);
+  overflow: auto;
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 20px 14px 16px;
+  border: 1px solid rgba(232, 194, 111, .7);
+  border-radius: 18px;
+  color: #f4e7c8;
+  background: linear-gradient(155deg, #211a12, #100e0b 76%);
+  box-shadow: 0 18px 70px rgba(0,0,0,.72), inset 0 1px rgba(255,255,255,.06);
+}
+.zt-settings-dialog::backdrop { background: rgba(0,0,0,.78); backdrop-filter: blur(3px); }
+.zt-settings-dialog > .zt-settings-dialog-close {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(232,194,111,.55);
+  border-radius: 50%;
+  color: #ffe7ad;
+  background: #302315;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.zt-settings-dialog > .zelda-account-panel,
+.zt-settings-dialog > .reader-settings-panel { clear: both; margin-top: 8px; }
+.zt-settings-dialog .reader-settings-heading p { margin-bottom: 0; }
+.zt-settings-dialog .reader-preview-wrap { margin-top: 16px; }
+.zt-settings-dialog .reader-settings-controls { padding-top: 8px; }
+.zt-settings-dialog .zt-difficulty-lock,
+.zt-settings-dialog .zt-difficulty-current { line-height: 1.5; }
+@media (max-width: 390px) {
+  .zt-settings-grid { gap: 9px; }
+  .zt-settings-tile { min-height: 96px; padding: 11px 9px; gap: 8px; }
+  .zt-settings-tile-icon { width: 34px; height: 34px; flex-basis: 34px; font-size: 18px; }
+  .zt-settings-tile-copy strong { font-size: .8rem; }
+  .zt-settings-tile-copy small { font-size: .67rem; }
+  .zt-settings-dialog { width: 96vw; padding: 17px 10px 12px; }
+}
+
+
+/* Final settings polish: consistent compact tiles, readable dialogs and
+   reliable touch targets on Android/Chrome. No gameplay or save logic. */
+.zt-settings-grid { align-items: stretch; }
+.zt-settings-tile {
+  min-width: 0;
+  min-height: 100px;
+  position: relative;
+  overflow: hidden;
+  border-color: var(--style-01-border-soft);
+  background: var(--style-01-background);
+  color: var(--style-01-text);
+  box-shadow: var(--style-01-shadow);
+  -webkit-tap-highlight-color: transparent;
+}
+.zt-settings-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, #f3d78a, #a87328);
+  opacity: .8;
+}
+.zt-settings-tile:hover {
+  border-color: var(--style-01-focus);
+  box-shadow: 0 7px 18px rgba(0,0,0,.38), inset 0 1px rgba(255,245,205,.18);
+}
+.zt-settings-tile:focus-visible {
+  outline: 2px solid var(--style-01-focus);
+  outline-offset: 3px;
+}
+.zt-settings-tile-copy strong {
+  font-size: .9rem;
+  letter-spacing: .01em;
+}
+.zt-settings-tile-copy small {
+  color: var(--style-01-muted-text);
+}
+.zt-settings-arrow { flex: 0 0 auto; line-height: 1; }
+.zt-settings-dialog {
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--style-01-border) transparent;
+  padding-top: max(18px, env(safe-area-inset-top));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.zt-settings-dialog[open] {
+  animation: ztSettingsModalIn .16s ease-out both;
+}
+@keyframes ztSettingsModalIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* Override the shared Style01 button rule only for the modal close control. */
+.zt-settings-dialog > .zt-settings-dialog-close {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--style-01-border) !important;
+  border-radius: 50% !important;
+  background: var(--style-01-button) !important;
+  color: var(--style-01-text) !important;
+  box-shadow: var(--style-01-shadow) !important;
+  font: 400 25px/1 system-ui, sans-serif;
+  touch-action: manipulation;
+}
+.zt-settings-dialog > .zt-settings-dialog-close:hover,
+.zt-settings-dialog > .zt-settings-dialog-close:focus-visible {
+  border-color: var(--style-01-focus) !important;
+  filter: brightness(1.12);
+}
+.zt-settings-dialog > .zelda-account-panel,
+.zt-settings-dialog > .reader-settings-panel {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.zt-settings-dialog .reader-settings-heading {
+  gap: 10px;
+  align-items: flex-start;
+}
+.zt-settings-dialog .reader-settings-heading h3 {
+  line-height: 1.25;
+  letter-spacing: .045em;
+}
+.zt-settings-dialog .reader-settings-heading p {
+  margin-top: 6px;
+  line-height: 1.45;
+}
+.zt-settings-dialog :is(.reader-choice-group, .zt-difficulty-option, .zelda-account-status) {
+  min-width: 0;
+}
+.zt-settings-dialog :is(button, input, select, textarea) {
+  touch-action: manipulation;
+}
+.zt-settings-dialog :is(textarea, input:not([type="checkbox"]), select) {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.zt-settings-dialog .reader-preview-page {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 420px) {
+  .zt-settings-grid { gap: 9px; margin-top: 12px; }
+  .zt-settings-tile { min-height: 92px; padding: 12px 10px 12px 13px; }
+  .zt-settings-tile-copy strong { font-size: .82rem; }
+  .zt-settings-tile-copy small { font-size: .68rem; }
+  .zt-settings-dialog {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 24px);
+    padding-left: 11px;
+    padding-right: 11px;
+    border-radius: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zt-settings-dialog[open] { animation: none; }
+  .zt-settings-tile { transition: none; }
+}
+
+
+/* Symmetry pass — all Settings tiles and option controls share consistent
+   dimensions, alignment and grid rhythm across desktop and Android screens. */
+.zt-settings-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 112px;
+  align-items: stretch;
+}
+.zt-settings-tile {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 14px;
+  align-content: center;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 11px 12px 14px;
+}
+.zt-settings-tile-icon {
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
+  box-sizing: border-box;
+}
+.zt-settings-tile-copy {
+  align-content: center;
+  gap: 5px;
+}
+.zt-settings-tile-copy strong,
+.zt-settings-tile-copy small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.zt-settings-arrow {
+  width: 14px;
+  margin: 0;
+  text-align: center;
+}
+.zt-settings-dialog .zt-difficulty-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(76px, 1fr);
+  align-items: stretch;
+  gap: 9px;
+  width: 100%;
+}
+.zt-settings-dialog .zt-difficulty-option {
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.zt-settings-dialog .zt-difficulty-option strong { line-height: 1.25; }
+.zt-settings-dialog .zt-difficulty-option small { line-height: 1.35; }
+.zt-settings-dialog .reader-choice-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(42px, auto);
+  align-items: stretch;
+  gap: 7px;
+}
+.zt-settings-dialog .reader-choice-buttons.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.zt-settings-dialog .reader-choice-buttons button {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 5px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.zt-settings-dialog .reader-choice-buttons .reader-reset-btn {
+  margin: 0;
+}
+.zt-settings-dialog .zelda-account-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+.zt-settings-dialog .zelda-account-actions-grid > .zelda-account-active {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.zt-settings-dialog .zelda-account-actions-active {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(44px, auto);
+  align-items: stretch;
+  gap: 8px;
+}
+.zt-settings-dialog .zelda-account-actions-active > button,
+.zt-settings-dialog .zelda-account-actions-grid > .zelda-activity-link {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 8px 7px;
+  text-align: center;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.zt-settings-dialog .zelda-account-actions-active #zeldaConnectActivityBtn,
+.zt-settings-dialog .zelda-account-actions-active #zeldaResetProgressBtn {
+  grid-column: auto;
+}
+.zt-settings-dialog .zelda-account-actions-grid > .zelda-activity-link {
+  text-decoration: none;
+}
+.zt-settings-dialog .zelda-account-actions-grid > .zelda-activity-link[hidden],
+.zt-settings-dialog .zelda-account-actions-active > [hidden] {
+  display: none !important;
+}
+.zt-settings-dialog .account-entry-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+.zt-settings-dialog .account-entry-actions > button {
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  height: 100%;
+  box-sizing: border-box;
+  grid-template-columns: 28px minmax(0, 1fr) 12px;
+  padding: 9px 8px;
+  gap: 7px;
+}
+@media (max-width: 420px) {
+  .zt-settings-grid { grid-auto-rows: 104px; }
+  .zt-settings-tile { gap: 7px; padding: 10px 8px 10px 11px; }
+  .zt-settings-tile-icon { width: 34px; height: 34px; }
+  .zt-settings-tile-copy strong { font-size: .79rem; }
+  .zt-settings-tile-copy small { font-size: .65rem; line-height: 1.3; }
+  .zt-settings-dialog .reader-choice-buttons { gap: 5px; }
+  .zt-settings-dialog .reader-choice-buttons button { min-height: 42px; padding: 6px 3px; font-size: 8px; }
+  .zt-settings-dialog .zelda-account-actions-active,
+  .zt-settings-dialog .account-entry-actions { gap: 7px; }
+}
+@media (max-width: 350px) {
+  .zt-settings-grid { grid-auto-rows: 100px; gap: 7px; }
+  .zt-settings-tile { grid-template-columns: 30px minmax(0, 1fr) 10px; gap: 6px; padding: 8px 6px 8px 9px; }
+  .zt-settings-tile-icon { width: 30px; height: 30px; font-size: 16px; }
+  .zt-settings-tile-copy strong { font-size: .73rem; }
+  .zt-settings-tile-copy small { font-size: .61rem; }
+}
+
+/* Two-by-two option groups keep long Greek labels legible while preserving
+   identical button widths and heights. */
+.zt-settings-dialog #tab-settings .reader-choice-buttons,
+#tab-settings .zt-settings-dialog .reader-choice-buttons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#tab-settings .zt-settings-dialog .zelda-account-actions-active #zeldaResetProgressBtn {
+  grid-column: auto;
+}
+
+
+/* Higher-specificity alignment overrides for legacy #tab-settings rules. */
+#tab-settings .zt-settings-dialog .account-entry-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+#tab-settings .zt-settings-dialog .account-entry-actions > button {
+  min-height: 76px;
+  height: 100%;
+  grid-template-columns: 28px minmax(0, 1fr) 12px;
+}
+#tab-settings .zt-settings-dialog .zelda-account-actions-active {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(44px, auto);
+  align-items: stretch;
+}
+#tab-settings #zeldaResetProgressBtn {
+  grid-column: auto;
+}
+
+
+
+
+/* Settings dialogs: reserve a dedicated top row for the close control.
+   The first content panel starts below it; no overlap or floating layout. */
+.zt-settings-dialog {
+  padding-top: 64px !important;
+}
+.zt-settings-dialog > .zt-settings-dialog-close {
+  position: absolute !important;
+  inset: 12px 12px auto auto !important;
+  display: grid !important;
+  place-items: center !important;
+  float: none !important;
+  width: 38px !important;
+  height: 38px !important;
+  margin: 0 !important;
+  z-index: 20 !important;
+}
+.zt-settings-dialog > .zelda-account-panel,
+.zt-settings-dialog > .reader-settings-panel {
+  clear: none !important;
+  margin: 0 !important;
+}
+
+
+/* Screenshot-led Settings polish (Android portrait).
+   Keep each modal's heading inside its panel, make backup controls balanced,
+   and prevent form fields from shrinking to their intrinsic content width. */
+#tab-settings dialog.zt-settings-dialog {
+  box-sizing: border-box;
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#tab-settings dialog.zt-settings-dialog[open] { display: flex; }
+#tab-settings dialog.zt-settings-dialog > .reader-settings-panel,
+#tab-settings dialog.zt-settings-dialog > .zelda-account-panel {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#tab-settings dialog.zt-settings-dialog > .reader-settings-panel {
+  padding: 14px !important;
+  border-radius: 14px;
+}
+#tab-settings dialog.zt-settings-dialog .reader-settings-heading {
+  display: flex;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px !important;
+  padding: 2px 2px 12px !important;
+  border: 0;
+  border-bottom: 1px solid rgba(226,184,91,.38);
+  overflow: visible;
+}
+#tab-settings dialog.zt-settings-dialog .reader-settings-heading > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#tab-settings dialog.zt-settings-dialog .reader-settings-heading h3 {
+  display: block;
+  margin: 0 0 7px !important;
+  padding: 0 !important;
+  line-height: 1.3 !important;
+  overflow-wrap: anywhere;
+}
+#tab-settings dialog.zt-settings-dialog .reader-settings-heading p {
+  margin: 0 !important;
+  line-height: 1.45;
+}
+#tab-settings #ztSettingsSaveDialog .zelda-account-actions-active {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-rows: minmax(58px, auto);
+  gap: 8px !important;
+  width: 100%;
+  margin: 12px 0 !important;
+}
+#tab-settings #ztSettingsSaveDialog .zelda-account-actions-active > button {
+  width: 100% !important;
+  min-width: 0;
+  min-height: 58px;
+  margin: 0 !important;
+  padding: 10px 7px !important;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#tab-settings #ztSettingsSaveDialog label[for="zeldaSaveTransferText"] {
+  display: block;
+  margin: 14px 0 7px !important;
+  line-height: 1.35;
+}
+#tab-settings #ztSettingsSaveDialog #zeldaSaveTransferText {
+  display: block;
+  width: 100% !important;
+  min-width: 0;
+  min-height: 116px;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  resize: vertical;
+  font: 14px/1.45 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+#tab-settings #ztSettingsSaveDialog #zeldaSaveTransferStatus {
+  margin: 9px 0 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#tab-settings #ztSettingsReadingDialog .reader-settings-controls {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+#tab-settings #ztSettingsReadingDialog .reader-choice-group {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px !important;
+  margin: 0 !important;
+}
+#tab-settings #ztSettingsReadingDialog .reader-choice-label {
+  margin: 0 0 8px;
+  line-height: 1.35;
+}
+#tab-settings #ztSettingsReadingDialog .reader-choice-buttons {
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+}
+#tab-settings #ztSettingsReadingDialog .reader-choice-buttons button {
+  min-height: 44px;
+  padding: 8px 6px !important;
+  font-size: 12px !important;
+  line-height: 1.3;
+}
+#tab-settings #ztSettingsReadingDialog .reader-preview-wrap {
+  width: 100%;
+  min-width: 0;
+  margin-top: 14px !important;
+}
+#tab-settings #ztSettingsReadingDialog .reader-preview-page {
+  width: 100%;
+  min-width: 0;
+  padding: 14px !important;
+  box-sizing: border-box;
+}
+@media (max-width: 420px) {
+  #tab-settings dialog.zt-settings-dialog > .reader-settings-panel { padding: 12px !important; }
+  #tab-settings #ztSettingsSaveDialog .zelda-account-actions-active { gap: 7px !important; }
+  #tab-settings #ztSettingsSaveDialog .zelda-account-actions-active > button { font-size: 10px; }
+  #tab-settings #ztSettingsReadingDialog .reader-choice-group { padding: 9px !important; }
+}
+@media (max-width: 350px) {
+  #tab-settings #ztSettingsSaveDialog .zelda-account-actions-active { grid-template-columns: 1fr !important; }
+}
+
+
+/* Settings hub: four full-width horizontal rows instead of a 2x2 grid.
+   Each category now uses the vertical space cleanly without oversized gaps. */
+#tab-settings .zt-settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-auto-rows: minmax(82px, auto) !important;
+  gap: 10px !important;
+  margin: 14px 0 24px;
+}
+#tab-settings .zt-settings-grid > .zt-settings-tile {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 16px;
+  align-items: center;
+  justify-items: stretch;
+  width: 100%;
+  min-height: 82px;
+  height: auto;
+  padding: 13px 15px;
+  gap: 13px;
+  text-align: left;
+}
+#tab-settings .zt-settings-grid .zt-settings-tile-icon {
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+  font-size: 21px;
+}
+#tab-settings .zt-settings-grid .zt-settings-tile-copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+#tab-settings .zt-settings-grid .zt-settings-tile-copy strong {
+  font-size: .9rem;
+  line-height: 1.25;
+}
+#tab-settings .zt-settings-grid .zt-settings-tile-copy small {
+  font-size: .74rem;
+  line-height: 1.35;
+}
+#tab-settings .zt-settings-grid .zt-settings-arrow {
+  justify-self: end;
+  margin: 0;
+  font-size: 27px;
+}
+@media (max-width: 420px) {
+  #tab-settings .zt-settings-grid { grid-auto-rows: minmax(78px, auto) !important; gap: 9px !important; }
+  #tab-settings .zt-settings-grid > .zt-settings-tile { min-height: 78px; padding: 11px 12px; gap: 10px; }
+  #tab-settings .zt-settings-grid .zt-settings-tile-icon { width: 38px; height: 38px; }
+  #tab-settings .zt-settings-grid .zt-settings-tile-copy strong { font-size: .84rem; }
+  #tab-settings .zt-settings-grid .zt-settings-tile-copy small { font-size: .7rem; }
+}
+@media (max-width: 350px) {
+  #tab-settings .zt-settings-grid > .zt-settings-tile { grid-template-columns: 34px minmax(0, 1fr) 14px; padding: 10px; gap: 8px; }
+  #tab-settings .zt-settings-grid .zt-settings-tile-icon { width: 34px; height: 34px; font-size: 18px; }
+}
+
+
+/* Definitive Settings category stack: one full-width tile per row. */
+#tab-settings section.zt-settings-grid{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;width:100%!important;gap:10px!important}
+#tab-settings section.zt-settings-grid>button.zt-settings-tile{display:grid!important;grid-template-columns:42px minmax(0,1fr) 16px!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;min-height:82px!important;height:auto!important;box-sizing:border-box!important}
+@media(max-width:420px){#tab-settings section.zt-settings-grid{gap:9px!important}#tab-settings section.zt-settings-grid>button.zt-settings-tile{min-height:78px!important}}
+
+
+/* The mandatory account gate is temporarily moved out of #tab-settings.
+   Keep it fully rendered and interactive after reparenting to document.body;
+   otherwise settings-tab-only display rules can leave a modal blocking the game
+   without the expected flex layout. */
+.zt-settings-dialog.zelda-auth-gate[open] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  box-sizing: border-box !important;
+  max-height: min(88dvh, 850px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  pointer-events: auto !important;
+  visibility: visible !important;
+  opacity: 1;
+}
+.zt-settings-dialog.zelda-auth-gate[open] > .zelda-account-panel {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+}
+.zt-settings-dialog.zelda-auth-gate[open]::backdrop {
+  background: rgba(0,0,0,.88);
+  backdrop-filter: blur(5px);
+}
