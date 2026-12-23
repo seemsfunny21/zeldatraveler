@@ -40,13 +40,15 @@ test('invalid map points and image dimensions are rejected safely', () => {
   assert.throws(() => geometry.getContainedMapRect(0, 2280, 1.1), /positive finite/);
 });
 
-test('map anchors, fog and Link marker use the same contain-image transform', () => {
+test('map anchors, Link marker and side-quest pins use the same full-map contain transform', () => {
   const nodes = read('js/world/world-map-nodes.js');
   const inventory = read('js/inventory/quests-inventory.js');
   const html = read('index.html');
   const sw = read('sw.js');
   assert.match(nodes, /function mapPointToViewport\(/);
-  assert.match(nodes, /renderFog\(fogNodes\.map/);
+  assert.match(nodes, /removeMapFog\(\)/);
+  assert.match(nodes, /renderSideQuestPins\(data\.nodes\|\|\[\],world\)/);
+  assert.doesNotMatch(nodes, /renderFog\(fogNodes/);
   assert.match(nodes, /mapPointToViewport\(rawX,rawY,world\)/);
   assert.doesNotMatch(nodes, /rawX\s*\*\s*1\.1\s*-\s*5/);
   assert.doesNotMatch(nodes, /rawY\s*\*\s*1\.21\s*-\s*10\.5/);
