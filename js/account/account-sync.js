@@ -537,7 +537,6 @@
         }
         return advanced;
       };
-      recordSideQuestExtraSteps();
       for(const row of rows){
         const date=String(row.activity_date);
         const sourceTotal=Math.max(0,Math.floor(Number(row.steps)||0));
@@ -669,6 +668,7 @@
         if(backfillSummary.blocked)localStorage.setItem(blockedKey,blockedSignature);
         else localStorage.removeItem(blockedKey);
       }
+      recordSideQuestExtraSteps();
       allocateSideQuestExtraSteps();
       renderCampaignProgress(latestZeldaActivityRows);
     }finally{
