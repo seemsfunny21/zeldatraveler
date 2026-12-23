@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T04:34:23.464Z",
+  "generatedAt": "2026-12-23T04:52:44.490Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -16,7 +16,11 @@
     ],
     "settingsSubmenus": true,
     "guideCategories": true,
-    "itemDetails": "all discovered triggers; skipped items listed in audit",
+    "chronicleScenes": "all loaded story-book scenes and available choice confirmations",
+    "mapLocations": "all discovered location explorers and side-quest details",
+    "missionGroups": "all expandable mission groups",
+    "roadBattles": "real isolated encounter victory and defeat flows",
+    "itemDetails": "all 44 canonical inventory slots",
     "nativeDialogs": "all declared dialog IDs",
     "overlayTemplates": "all discovered role=dialog/modal/overlay nodes",
     "expandedSections": "all discovered aria-expanded controls",
@@ -83,6 +87,2669 @@
         "width": 390,
         "height": 844
       }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-1-1.1-Το Κάλεσμα μέσα στη Νύχτα",
+      "file": "screenview/mobile/chronicle-scenes/001-chapter-1-1-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.1-choice-1-◆\nΑκολούθησε τον δρόμο προς το Κάστρο της Hyrule, προσπαθώντας να προλάβεις τον θείο σου.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/001-chapter-1-1-1-choice-1-hyrule.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.1-choice-2-◇\nΈλεγξε για λίγα εφόδια το σπίτι πριν εκτεθείς στη νυχτερινή διαδρομή.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/002-chapter-1-1-1-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-1-1.2-Το Μυστικό Πέρασμα",
+      "file": "screenview/mobile/chronicle-scenes/002-chapter-1-1-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.2-choice-1-◆\nΚατέβα τη σκάλα και ακολούθησε το μυστικό πέρασμα προς τα υπόγεια.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/003-chapter-1-1-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.2-choice-2-◇\nΕρεύνησε προσεκτικά τους θάμνους γύρω από την είσοδο για χρήσιμα εφόδια.\nΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ 0 · ΛΕΙΠΟΥΝ 2.000 · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ · Κέρδος: Rupees 50",
+      "file": "screenview/mobile/story-choice-confirmations/004-chapter-1-1-2-choice-2-2-000-0-2-000-rupees-50.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-1-1.3-Η Είσοδος των Υπογείων",
+      "file": "screenview/mobile/chronicle-scenes/003-chapter-1-1-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.3-choice-1-◆\nΆνοιξε την πόρτα και προχώρησε προς τα κελιά, όπως σου υπέδειξε ο θείος σου.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/005-chapter-1-1-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.3-choice-2-◇\nΈλεγξε την εσοχή και τον διάδρομο για κάποιο ασφαλέστερο τρόπο να περάσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/006-chapter-1-1-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-1-1.4-Η Ανακάλυψη: Το Μπούμερανγκ",
+      "file": "screenview/mobile/chronicle-scenes/004-chapter-1-1-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.4-choice-1-◆\nΣυνέχισε προς τα κελιά, αναζητώντας το σημείο όπου κρατούν τη Zelda.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/007-chapter-1-1-4-choice-1-zelda.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.4-choice-2-◇\nΈλεγξε τον χώρο φύλαξης για επιπλέον εφόδια πριν προχωρήσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/008-chapter-1-1-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-1-1.5-Η Αναζήτηση του Μεγάλου Κλειδιού",
+      "file": "screenview/mobile/chronicle-scenes/005-chapter-1-1-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.5-choice-1-◆\nΠλησίασε τον δεσμοφύλακα και προσπάθησε να πάρεις το Μεγάλο Κλειδί.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/009-chapter-1-1-5-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.5-choice-2-◇\nΤραβήξου στις σκιές και περίμενε να δεις αν ο δεσμοφύλακας θα απομακρυνθεί από τη βαριά πόρτα.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/010-chapter-1-1-5-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-1-1.6-Η Αναμέτρηση με τον Δεσμοφύλακα",
+      "file": "screenview/mobile/chronicle-scenes/006-chapter-1-1-6.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.6-choice-1-◆\nΆφησε τη Zelda στην προστασία του ιερέα και ξεκίνα για το Ανατολικό Παλάτι.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/011-chapter-1-1-6-choice-1-zelda.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-1-1.6-choice-2-◇\nΕπέστρεψε στο χωριό Κακαρίκο και αναζήτησε μια Νεράιδα για να αναπληρώσεις τις δυνάμεις σου.\nΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ 0 · ΛΕΙΠΟΥΝ 2.000 · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ · Κέρδος: Fairy",
+      "file": "screenview/mobile/story-choice-confirmations/012-chapter-1-1-6-choice-2-2-000-0-2-000-fairy.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-2-2.1-Η Διαδρομή προς την Ανατολή και ο Σοφός Sahasrahla",
+      "file": "screenview/mobile/chronicle-scenes/007-chapter-2-2-1-sahasrahla.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-2-2.1-choice-1-◆\nΠέρασε την πύλη του Ανατολικού Παλατιού και αναζήτησε το Μενταγιόν του Θάρρους.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/013-chapter-2-2-1-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-2-2.1-choice-2-◇\nΕρεύνησε πρώτα τη σπηλιά της Νεράιδας στα νότια για να προετοιμαστείς καλύτερα.\nΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ 0 · ΛΕΙΠΟΥΝ 2.000 · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ · Κέρδος: Fairy",
+      "file": "screenview/mobile/story-choice-confirmations/014-chapter-2-2-1-choice-2-2-000-0-2-000-fairy.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-2-2.2-Η Είσοδος του Ανατολικού Παλατιού",
+      "file": "screenview/mobile/chronicle-scenes/008-chapter-2-2-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-2-2.2-choice-1-◆\nΣυνέχισε προς τις εσωτερικές αίθουσες του Ανατολικού Παλατιού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/015-chapter-2-2-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-2-2.2-choice-2-◇\nΕρεύνησε τις πλευρικές αίθουσες πριν προχωρήσεις βαθύτερα στο παλάτι.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/016-chapter-2-2-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-2-2.3-Το Κλειδωμένο Μεγάλο Σεντούκι",
+      "file": "screenview/mobile/chronicle-scenes/009-chapter-2-2-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-2-2.3-choice-1-◆\nΣυνέχισε προς τις βαθύτερες αίθουσες, όπου μπορεί να βρίσκεται το Μεγάλο Κλειδί.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/017-chapter-2-2-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-2-2.3-choice-2-◇\nΈλεγξε τα πλαϊνά δωμάτια για κλειδιά και προμήθειες πριν απομακρυνθείς.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/018-chapter-2-2-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-2-2.4-Η Αναζήτηση του Μεγάλου Κλειδιού",
+      "file": "screenview/mobile/chronicle-scenes/010-chapter-2-2-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-2-2.4-choice-1-◆\nΑνέβα τη μεγάλη σκάλα προς την αίθουσα του Αρχηγού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/019-chapter-2-2-4-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-2-2.4-choice-2-◇\nΑναζήτησε μια κοντινή πηγή με Νεράιδες για να προετοιμαστείς πριν από τη μάχη.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/020-chapter-2-2-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-2-2.5-Η Αναμέτρηση με τους Άρμος Ιππότες και το Μενταγιόν του Θάρρους",
+      "file": "screenview/mobile/chronicle-scenes/011-chapter-2-2-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-3-3.1-Η Διαδρομή στην Έρημο του Μυστηρίου",
+      "file": "screenview/mobile/chronicle-scenes/012-chapter-3-3-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-3-3.2-Η Είσοδος του Ναού της Ερήμου",
+      "file": "screenview/mobile/chronicle-scenes/013-chapter-3-3-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battle-boss-preparation",
+      "label": "chapter-3-3.2-boss-preparation",
+      "file": "screenview/mobile/battle-boss-preparation/001-chapter-3-3-2-boss-preparation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-3-3.2-choice-1-◆\nΣυνέχισε προς τις εσωτερικές αίθουσες του Ναού της Ερήμου.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/021-chapter-3-3-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-3-3.2-choice-2-◇\nΈλεγξε τα πλευρικά δωμάτια για μικρά κλειδιά και προμήθειες.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/022-chapter-3-3-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-3-3.3-Το Κλειδωμένο Μεγάλο Σεντούκι",
+      "file": "screenview/mobile/chronicle-scenes/014-chapter-3-3-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-3-3.3-choice-1-◆\nΠροχώρησε προς τις βαθύτερες αίθουσες για να βρεις το Μεγάλο Κλειδί.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/023-chapter-3-3-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-3-3.3-choice-2-◇\nΈλεγξε τα γύρω δωμάτια για επιπλέον κλειδιά και προμήθειες.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/024-chapter-3-3-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-3-3.4-Η Αναζήτηση του Μεγάλου Κλειδιού",
+      "file": "screenview/mobile/chronicle-scenes/015-chapter-3-3-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-3-3.4-choice-1-◆\nΠροχώρησε προς την αίθουσα του Αρχηγού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/025-chapter-3-3-4-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-3-3.4-choice-2-◇\nΔοκίμασε τα Γάντια της Δύναμης στις κοντινές πέτρες και έλεγξε αν υπάρχει κρυμμένο πέρασμα.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/026-chapter-3-3-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-3-3.5-Η Αναμέτρηση με τους Λάανμολας και το Μενταγιόν της Δύναμης",
+      "file": "screenview/mobile/chronicle-scenes/016-chapter-3-3-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-4-4.1-Η Διαδρομή στο Βουνό του Θανάτου και το Μαγικό Κάτοπτρο",
+      "file": "screenview/mobile/chronicle-scenes/017-chapter-4-4-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-4-4.2-Η Είσοδος του Πύργου της Χέρας",
+      "file": "screenview/mobile/chronicle-scenes/018-chapter-4-4-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battle-boss-preparation",
+      "label": "chapter-4-4.2-boss-preparation",
+      "file": "screenview/mobile/battle-boss-preparation/002-chapter-4-4-2-boss-preparation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-4-4.2-choice-1-◆\nΣυνέχισε την ανάβαση προς τα ανώτερα επίπεδα του Πύργου της Χέρας.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/027-chapter-4-4-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-4-4.2-choice-2-◇\nΕρεύνησε τα χαμηλότερα δωμάτια πριν συνεχίσεις την ανάβαση.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/028-chapter-4-4-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-4-4.3-Το Κλειδωμένο Μεγάλο Σεντούκι",
+      "file": "screenview/mobile/chronicle-scenes/019-chapter-4-4-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-4-4.3-choice-1-◆\nΣυνέχισε προς τους χαμηλότερους θαλάμους για να βρεις το Μεγάλο Κλειδί.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/029-chapter-4-4-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-4-4.3-choice-2-◇\nΈλεγξε τα κοντινά δωμάτια για μικρά κλειδιά και προμήθειες πριν κατέβεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/030-chapter-4-4-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-4-4.4-Η Αναζήτηση του Μεγάλου Κλειδιού",
+      "file": "screenview/mobile/chronicle-scenes/020-chapter-4-4-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-4-4.4-choice-1-◆\nΑνέβα προς τον ανώτερο θάλαμο και αντιμετώπισε τον αρχηγό του πύργου.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/031-chapter-4-4-4-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-4-4.4-choice-2-◇\nΈλεγξε τα κοντινά δωμάτια για Νεράιδες και θεραπευτικά εφόδια πριν από τη μάχη.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/032-chapter-4-4-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-4-4.5-Η Αναμέτρηση με τον Μόλντορμ και το Μενταγιόν της Σοφίας",
+      "file": "screenview/mobile/chronicle-scenes/021-chapter-4-4-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-5-5.1-Η Διαδρομή στην Ομίχλη του Χαμένου Δάσους",
+      "file": "screenview/mobile/chronicle-scenes/022-chapter-5-5-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-5-5.2-Η Αφύπνιση του Master Sword",
+      "file": "screenview/mobile/chronicle-scenes/023-chapter-5-5-2-master-sword.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battle-boss-preparation",
+      "label": "chapter-5-5.2-boss-preparation",
+      "file": "screenview/mobile/battle-boss-preparation/003-chapter-5-5-2-boss-preparation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-5-5.2-choice-1-◆\nΕπέστρεψε στο Ιερό για να μάθεις τι συνέβη όσο έλειπες.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/033-chapter-5-5-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-5-5.2-choice-2-◇\nΈλεγξε για τελευταία φορά το ξέφωτο και βεβαιώσου πως δεν άφησες κάτι πίσω.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/034-chapter-5-5-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-5-5.3-Οι Αρχαίες Πλάκες και τα Μενταγιόν της Μαγείας",
+      "file": "screenview/mobile/chronicle-scenes/024-chapter-5-5-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-5-5.3-choice-1-◆\nΕπέστρεψε στο Ιερό και αναζήτησε τον ιερέα και τη Zelda.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/035-chapter-5-5-3-choice-1-zelda.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-5-5.3-choice-2-◇\nΈλεγξε τις κοντινές περιοχές για προμήθειες πριν επιστρέψεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/036-chapter-5-5-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-5-5.4-Η Επιστροφή και η Νέα Απειλή στο Κάστρο",
+      "file": "screenview/mobile/chronicle-scenes/025-chapter-5-5-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-5-5.4-choice-1-◆\nΚατευθύνσου προς το Κάστρο της Hyrule και αναζήτησε την είσοδο του πύργου.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/037-chapter-5-5-4-choice-1-hyrule.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-5-5.4-choice-2-◇\nΕπέστρεψε στο χωριό Κακαρίκο και αναζήτησε μια Νεράιδα πριν συνεχίσεις προς το κάστρο.\nΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ 0 · ΛΕΙΠΟΥΝ 2.000 · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ · Κέρδος: Fairy",
+      "file": "screenview/mobile/story-choice-confirmations/038-chapter-5-5-4-choice-2-2-000-0-2-000-fairy.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-5-5.5-Η Είσοδος στον Πύργο του Agahnim",
+      "file": "screenview/mobile/chronicle-scenes/026-chapter-5-5-5-agahnim.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-5-5.5-choice-1-◆\nΑνέβα τη σκάλα και αναζήτησε τον δρόμο προς την κορυφή του πύργου.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/039-chapter-5-5-5-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-5-5.5-choice-2-◇\nΈλεγξε τον εξοπλισμό και τα μπουκάλια σου πριν αρχίσεις την ανάβαση.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/040-chapter-5-5-5-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-6-6.1-Η Διαδρομή στην Κεντρική Αίθουσα του Πύργου",
+      "file": "screenview/mobile/chronicle-scenes/027-chapter-6-6-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-6-6.1-choice-1-◆\nΑνέβα στον επόμενο όροφο του πύργου και συνέχισε προς την κορυφή.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/041-chapter-6-6-1-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-6-6.1-choice-2-◇\nΈλεγξε τα πιθάρια της αίθουσας για βέλη και θεραπευτικά εφόδια πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/042-chapter-6-6-1-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-6-6.2-Η Είσοδος των Ανώτερων Δωματίων",
+      "file": "screenview/mobile/chronicle-scenes/028-chapter-6-6-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-6-6.2-choice-1-◆\nΠροχώρησε προς τους ανώτερους ορόφους, ακολουθώντας τη σκάλα.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/043-chapter-6-6-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-6-6.2-choice-2-◇\nΈλεγξε τα πλευρικά δωμάτια για κλειδιά και προμήθειες πριν ανέβεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/044-chapter-6-6-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-6-6.3-Η Σκοτεινή Αίθουσα",
+      "file": "screenview/mobile/chronicle-scenes/029-chapter-6-6-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-6-6.3-choice-1-◆\nΠέρασε τη βαριά πόρτα και συνέχισε προς τους τελευταίους ορόφους.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/045-chapter-6-6-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-6-6.3-choice-2-◇\nΈλεγξε ξανά τη σκοτεινή αίθουσα για μικρά κλειδιά ή εφόδια που μπορεί να σου διέφυγαν.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/046-chapter-6-6-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-6-6.4-Η Ανάβαση στους Ανώτερους Ορόφους",
+      "file": "screenview/mobile/chronicle-scenes/030-chapter-6-6-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-6-6.4-choice-1-◆\nΑνέβα στην κορυφή και αντιμετώπισε τον Agahnim.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/047-chapter-6-6-4-choice-1-agahnim.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-6-6.4-choice-2-◇\nΈλεγξε τα τελευταία δωμάτια για εφόδια πριν περάσεις την πόρτα.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/048-chapter-6-6-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-6-6.5-Η Αναμέτρηση με τον Agahnim και το Άνοιγμα του Σκοτεινού Κόσμου",
+      "file": "screenview/mobile/chronicle-scenes/031-chapter-6-6-5-agahnim.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-7-7.1-Η Διαδρομή στον Σκοτεινό Κόσμο προς το Παλάτι του Σκότους",
+      "file": "screenview/mobile/chronicle-scenes/032-chapter-7-7-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-7-7.2-Η Είσοδος του Παλατιού του Σκότους",
+      "file": "screenview/mobile/chronicle-scenes/033-chapter-7-7-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battle-boss-preparation",
+      "label": "chapter-7-7.2-boss-preparation",
+      "file": "screenview/mobile/battle-boss-preparation/004-chapter-7-7-2-boss-preparation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-7-7.2-choice-1-◆\nΠροχώρησε προς τις εσωτερικές αίθουσες του Παλατιού του Σκότους.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/049-chapter-7-7-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-7-7.2-choice-2-◇\nΈλεγξε τα πιθάρια και τις γωνίες της εισόδου για επιπλέον κλειδιά και προμήθειες.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/050-chapter-7-7-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-7-7.3-Το Κλειδωμένο Μεγάλο Σεντούκι",
+      "file": "screenview/mobile/chronicle-scenes/034-chapter-7-7-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-7-7.3-choice-1-◆\nΣυνέχισε προς τις βαθύτερες αίθουσες για να βρεις το Μεγάλο Κλειδί.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/051-chapter-7-7-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-7-7.3-choice-2-◇\nΈλεγξε τα πλευρικά δωμάτια για μικρά κλειδιά και προμήθειες πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/052-chapter-7-7-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-7-7.4-Η Αναζήτηση του Μεγάλου Κλειδιού",
+      "file": "screenview/mobile/chronicle-scenes/035-chapter-7-7-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-7-7.4-choice-1-◆\nΠροχώρησε προς την αίθουσα του Αρχηγού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/053-chapter-7-7-4-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-7-7.4-choice-2-◇\nΔοκίμασε το Μαγικό Σφυρί στους κοντινούς πασσάλους και έλεγξε αν ανοίγουν κρυφά περάσματα.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/054-chapter-7-7-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-7-7.5-Η Αναμέτρηση με τον Helmasaur King και η Διάσωση της Πρώτης Απογόνου",
+      "file": "screenview/mobile/chronicle-scenes/036-chapter-7-7-5-helmasaur-king.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-8-8.1-Η Διαδρομή στα Νερά του Βάλτου προς το Παλάτι",
+      "file": "screenview/mobile/chronicle-scenes/037-chapter-8-8-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-8-8.2-Η Είσοδος του Παλατιού του Βάλτου",
+      "file": "screenview/mobile/chronicle-scenes/038-chapter-8-8-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battle-boss-preparation",
+      "label": "chapter-8-8.2-boss-preparation",
+      "file": "screenview/mobile/battle-boss-preparation/005-chapter-8-8-2-boss-preparation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-8-8.2-choice-1-◆\nΣυνέχισε προς τις χαμηλότερες αίθουσες του παλατιού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/055-chapter-8-8-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-8-8.2-choice-2-◇\nΔοκίμασε τους κοντινούς μοχλούς για να αποκαλύψεις κρυφά περάσματα.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/056-chapter-8-8-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-8-8.3-Το Κλειδωμένο Μεγάλο Σεντούκι",
+      "file": "screenview/mobile/chronicle-scenes/039-chapter-8-8-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-8-8.3-choice-1-◆\nΣυνέχισε προς την αίθουσα όπου φυλάσσεται το Μεγάλο Κλειδί.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/057-chapter-8-8-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-8-8.3-choice-2-◇\nΈλεγξε τα πλευρικά δωμάτια για μικρά κλειδιά και προμήθειες πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/058-chapter-8-8-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-8-8.4-Η Αναζήτηση του Μεγάλου Κλειδιού",
+      "file": "screenview/mobile/chronicle-scenes/040-chapter-8-8-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-8-8.4-choice-1-◆\nΠροχώρησε προς την αίθουσα του Αρχηγού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/059-chapter-8-8-4-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-8-8.4-choice-2-◇\nΔοκίμασε τον Γάντζο στα κοντινά σημεία και έλεγξε αν υπάρχει ασφαλέστερη διαδρομή.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/060-chapter-8-8-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-8-8.5-Η Αναμέτρηση με τον Arrghus και η Διάσωση της Δεύτερης Απογόνου",
+      "file": "screenview/mobile/chronicle-scenes/041-chapter-8-8-5-arrghus.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-9-9.1-Η Διαδρομή στο Δάσος των Κρανίων",
+      "file": "screenview/mobile/chronicle-scenes/042-chapter-9-9-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-9-9.2-Η Είσοδος του Δάσους των Κρανίων",
+      "file": "screenview/mobile/chronicle-scenes/043-chapter-9-9-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battle-boss-preparation",
+      "label": "chapter-9-9.2-boss-preparation",
+      "file": "screenview/mobile/battle-boss-preparation/006-chapter-9-9-2-boss-preparation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-9-9.2-choice-1-◆\nΣυνέχισε προς το εσωτερικό του παλατιού και αναζήτησε το μεγάλο σεντούκι.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/061-chapter-9-9-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-9-9.2-choice-2-◇\nΈλεγξε τα πλευρικά περάσματα για μικρά κλειδιά και προμήθειες.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/062-chapter-9-9-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-9-9.3-Το Κλειδωμένο Μεγάλο Σεντούκι",
+      "file": "screenview/mobile/chronicle-scenes/044-chapter-9-9-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-9-9.3-choice-1-◆\nΣυνέχισε προς τις βαθύτερες αίθουσες για να βρεις το Μεγάλο Κλειδί.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/063-chapter-9-9-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-9-9.3-choice-2-◇\nΈλεγξε τα γύρω δωμάτια για μικρά κλειδιά και προμήθειες πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/064-chapter-9-9-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-9-9.4-Η Αναζήτηση του Μεγάλου Κλειδιού",
+      "file": "screenview/mobile/chronicle-scenes/045-chapter-9-9-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-9-9.4-choice-1-◆\nΠροχώρησε προς την αίθουσα του Αρχηγού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/065-chapter-9-9-4-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-9-9.4-choice-2-◇\nΔοκίμασε τον Πύρινο Ράβδο στα κοντινά εύφλεκτα εμπόδια και έλεγξε αν υπάρχει κρυφό πέρασμα.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/066-chapter-9-9-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-9-9.5-Η Αναμέτρηση με τη Mothula και η Διάσωση της Τρίτης Απογόνου",
+      "file": "screenview/mobile/chronicle-scenes/046-chapter-9-9-5-mothula.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-10-10.1-Η Άφιξη στην Πόλη των Εξορίστων",
+      "file": "screenview/mobile/chronicle-scenes/047-chapter-10-10-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-10-10.2-Η Αιχμάλωτη στο Υπόγειο",
+      "file": "screenview/mobile/chronicle-scenes/048-chapter-10-10-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battle-boss-preparation",
+      "label": "chapter-10-10.2-boss-preparation",
+      "file": "screenview/mobile/battle-boss-preparation/007-chapter-10-10-2-boss-preparation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-10-10.2-choice-1-◆\nΟδήγησε την αιχμάλωτη προς την εσωτερική αίθουσα και συνέχισε προς τον αρχηγό.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/067-chapter-10-10-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-10-10.2-choice-2-◇\nΈλεγξε τα κελιά και τον διάδρομο για εφόδια πριν προχωρήσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/068-chapter-10-10-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-10-10.3-Το Κλειδωμένο Μεγάλο Σεντούκι",
+      "file": "screenview/mobile/chronicle-scenes/049-chapter-10-10-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-10-10.3-choice-1-◆\nΣυνέχισε προς την αίθουσα όπου φυλάσσεται το Μεγάλο Κλειδί.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/069-chapter-10-10-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-10-10.3-choice-2-◇\nΈλεγξε τα πλευρικά δωμάτια για μικρά κλειδιά και προμήθειες πριν ανέβεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/070-chapter-10-10-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-10-10.4-Το Μεγάλο Κλειδί του Thieves' Town",
+      "file": "screenview/mobile/chronicle-scenes/050-chapter-10-10-4-thieves-town.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-10-10.4-choice-1-◆\nΆνοιξε τη μεγάλη πόρτα και αντιμετώπισε τον αρχηγό του Thieves' Town.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/071-chapter-10-10-4-choice-1-thieves-town.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-10-10.4-choice-2-◇\nΚράτησε την αιχμάλωτη πίσω σου και ετοιμάσου για την αναμέτρηση.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/072-chapter-10-10-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-10-10.5-Η Αποκάλυψη του Blind και ο Τέταρτος Κρύσταλλος",
+      "file": "screenview/mobile/chronicle-scenes/051-chapter-10-10-5-blind.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-11-11.1-Η Διαδρομή στην Παγωμένη Λίμνη προς το Παλάτι του Πάγου",
+      "file": "screenview/mobile/chronicle-scenes/052-chapter-11-11-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-11-11.2-Η Είσοδος του Παλατιού του Πάγου",
+      "file": "screenview/mobile/chronicle-scenes/053-chapter-11-11-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battle-boss-preparation",
+      "label": "chapter-11-11.2-boss-preparation",
+      "file": "screenview/mobile/battle-boss-preparation/008-chapter-11-11-2-boss-preparation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-11-11.2-choice-1-◆\nΣυνέχισε προς τα βαθύτερα επίπεδα του Παλατιού του Πάγου.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/073-chapter-11-11-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-11-11.2-choice-2-◇\nΧρησιμοποίησε τον Πύρινο Ράβδο για να λιώσεις τα παγωμένα εμπόδια στις πλευρικές αίθουσες.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/074-chapter-11-11-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-11-11.3-Το Κλειδωμένο Μεγάλο Σεντούκι",
+      "file": "screenview/mobile/chronicle-scenes/054-chapter-11-11-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-11-11.3-choice-1-◆\nΣυνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/075-chapter-11-11-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-11-11.3-choice-2-◇\nΈλεγξε τα πλευρικά δωμάτια για μικρά κλειδιά και προμήθειες πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/076-chapter-11-11-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-11-11.4-Η Αναζήτηση του Μεγάλου Κλειδιού",
+      "file": "screenview/mobile/chronicle-scenes/055-chapter-11-11-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-11-11.4-choice-1-◆\nΠροχώρησε προς την αίθουσα του Αρχηγού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/077-chapter-11-11-4-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-11-11.4-choice-2-◇\nΒεβαιώσου πως έχεις ελέγξει τις Νεράιδες και τον εξοπλισμό σου πριν από τη μάχη.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/078-chapter-11-11-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-11-11.5-Η Αναμέτρηση με τον Κόλντσταρ και η Διάσωση της Πέμπτης Απογόνου",
+      "file": "screenview/mobile/chronicle-scenes/056-chapter-11-11-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-11-11.5-choice-1-◆\nΠάρε τον πέμπτο κρύσταλλο και συνέχισε προς τον Βάλτο της Δυστυχίας.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/079-chapter-11-11-5-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-11-11.5-choice-2-◇\nΈλεγξε την αίθουσα του αρχηγού για προμήθειες πριν φύγεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/080-chapter-11-11-5-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-12-12.1-Η Διαδρομή στον Βάλτο της Δυστυχίας",
+      "file": "screenview/mobile/chronicle-scenes/057-chapter-12-12-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-12-12.1-choice-1-◆\nΠλησίασε την πύλη του Βάλτου της Δυστυχίας και εξέτασε το μαγικό φράγμα.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/081-chapter-12-12-1-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-12-12.2-Η Είσοδος του Βάλτου της Δυστυχίας",
+      "file": "screenview/mobile/chronicle-scenes/058-chapter-12-12-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-12-12.2-choice-1-◆\nΠροχώρησε προς τις εσωτερικές αίθουσες του παλατιού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/082-chapter-12-12-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-12-12.2-choice-2-◇\nΈλεγξε τους βωμούς και τις πλευρικές αίθουσες για μικρά κλειδιά και προμήθειες.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/083-chapter-12-12-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-12-12.3-Το Κλειδωμένο Μεγάλο Σεντούκι",
+      "file": "screenview/mobile/chronicle-scenes/059-chapter-12-12-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-12-12.3-choice-1-◆\nΣυνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/084-chapter-12-12-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-12-12.3-choice-2-◇\nΈλεγξε τους γύρω θαλάμους για μικρά κλειδιά και προμήθειες πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/085-chapter-12-12-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-12-12.4-Η Αναζήτηση του Μεγάλου Κλειδιού",
+      "file": "screenview/mobile/chronicle-scenes/060-chapter-12-12-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-12-12.4-choice-1-◆\nΠροχώρησε προς την αίθουσα του Αρχηγού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/086-chapter-12-12-4-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-12-12.4-choice-2-◇\nΔοκίμασε το Μαγικό Μπαστούνι της Σομάρια στους κοντινούς διακόπτες πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/087-chapter-12-12-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-12-12.5-Η Αναμέτρηση με τον Βίτρεους και η Διάσωση της Έκτης Απογόνου",
+      "file": "screenview/mobile/chronicle-scenes/061-chapter-12-12-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-13-13.1-Η Διαδρομή στην Κορυφή του Σκοτεινού Βουνού του Θανάτου",
+      "file": "screenview/mobile/chronicle-scenes/062-chapter-13-13-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-13-13.2-Η Είσοδος του Βράχου της Χελώνας",
+      "file": "screenview/mobile/chronicle-scenes/063-chapter-13-13-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battle-boss-preparation",
+      "label": "chapter-13-13.2-boss-preparation",
+      "file": "screenview/mobile/battle-boss-preparation/009-chapter-13-13-2-boss-preparation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-13-13.2-choice-1-◆\nΣυνέχισε προς τους βαθύτερους θαλάμους του Βράχου της Χελώνας.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/088-chapter-13-13-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-13-13.2-choice-2-◇\nΈλεγξε τις πλευρικές αίθουσες για μικρά κλειδιά και προμήθειες.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/089-chapter-13-13-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-13-13.3-Το Κλειδωμένο Μεγάλο Σεντούκι",
+      "file": "screenview/mobile/chronicle-scenes/064-chapter-13-13-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-13-13.3-choice-1-◆\nΣυνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/090-chapter-13-13-3-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-13-13.3-choice-2-◇\nΈλεγξε τα πλαϊνά δωμάτια για προμήθειες πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/091-chapter-13-13-3-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-13-13.4-Η Αναζήτηση του Μεγάλου Κλειδιού και της Ασπίδας του Καθρέφτη",
+      "file": "screenview/mobile/chronicle-scenes/065-chapter-13-13-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-13-13.4-choice-1-◆\nΠροχώρησε προς την αίθουσα του Αρχηγού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/092-chapter-13-13-4-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-13-13.4-choice-2-◇\nΈλεγξε τον εξοπλισμό σου και βεβαιώσου πως έχεις αρκετά εφόδια πριν από τη μάχη.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/093-chapter-13-13-4-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-13-13.5-Η Αναμέτρηση με τον Τράινεξ και η Ελευθέρωση της Έβδομης Απογόνου",
+      "file": "screenview/mobile/chronicle-scenes/066-chapter-13-13-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-13-13.5-choice-1-◆\nΑκολούθησε τη Zelda προς την έξοδο και ξεκίνα για τον Πύργο του Ganon.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/094-chapter-13-13-5-choice-1-zelda-ganon.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-13-13.5-choice-2-◇\nΈλεγξε την αίθουσα για προμήθειες πριν φύγετε.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/095-chapter-13-13-5-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-14-14.1-Η Αναμέτρηση με τον Πύργο του Ganon και το Άνοιγμα της Σφραγίδας",
+      "file": "screenview/mobile/chronicle-scenes/067-chapter-14-14-1-ganon.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-14-14.1-choice-1-◆\nΠέρασε την πύλη του Πύργου του Ganon.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/096-chapter-14-14-1-choice-1-ganon.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-14-14.1-choice-2-◇\nΈλεγξε για τελευταία φορά τον εξοπλισμό και τις Νεράιδες σου πριν μπεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/097-chapter-14-14-1-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-14-14.2-Η Είσοδος του Πύργου του Ganon",
+      "file": "screenview/mobile/chronicle-scenes/068-chapter-14-14-2-ganon.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-14-14.2-choice-1-◆\nΣυνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/098-chapter-14-14-2-choice-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-14-14.2-choice-2-◇\nΈλεγξε τις πλευρικές αίθουσες για μικρά κλειδιά και προμήθειες.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/099-chapter-14-14-2-choice-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-14-14.3-Τα Ασημένια Βέλη και οι Προαιρετικές Αναβαθμίσεις",
+      "file": "screenview/mobile/chronicle-scenes/069-chapter-14-14-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-14-14.3-choice-3-◆\nΣυνέχισε προς το Μεγάλο Κλειδί του πύργου.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/100-chapter-14-14-3-choice-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-14-14.4-Το Μεγάλο Κλειδί του Πύργου του Ganon",
+      "file": "screenview/mobile/chronicle-scenes/070-chapter-14-14-4-ganon.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-14-14.4-choice-1-◆\nΑνέβα στην κορυφή του πύργου και αντιμετώπισε τον Agahnim.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/101-chapter-14-14-4-choice-1-agahnim.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "story-choice-confirmations",
+      "label": "chapter-14-14.4-choice-2-◇\nΈλεγξε τα Fairies και τον εξοπλισμό σου πριν ανοίξεις την τελευταία πόρτα.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/102-chapter-14-14-4-choice-2-fairies.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "chronicle-scenes",
+      "label": "chapter-14-14.5-Η Αναμέτρηση με τον Agahnim και τον Ganon — Η Σωτηρία της Hyrule",
+      "file": "screenview/mobile/chronicle-scenes/071-chapter-14-14-5-agahnim-ganon-hyrule.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "audit",
+      "label": "chronicle-scene-coverage",
+      "found": 71,
+      "captured": 71,
+      "choices": 70,
+      "bossScenes": 13,
+      "failed": []
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Palace of Darkness",
+      "file": "screenview/mobile/map-locations/001-location-palace-of-darkness.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Palace of Darkness-Magic Hammer\nΣτο Big Chest του Palace of Darkness.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/001-palace-of-darkness-magic-hammer-big-chest-palace-of-darkness.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Palace of Darkness-Heart Container 5/11 — Helmasaur King\nΣυλλέγεται μετά τη νίκη επί του Helmasaur King.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/002-palace-of-darkness-heart-container-5-11-helmasaur-king-helma.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Great Swamp",
+      "file": "screenview/mobile/map-locations/002-location-great-swamp.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Great Swamp-Έλεγξε την όχθη και τα γύρω περάσματα για Νεράιδες και προμήθειες.\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Rupees 50\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/003-great-swamp-link-2-000-0-2-000-rupees-50.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Great Swamp-Piece of Heart 5/24 — Great Swamp — αποστράγγιση\nΤράβηξε τον δεξιό μοχλό στα Swamp Ruins για να ανοίξει η πύλη και να αδειάσει η εξωτερική δεξαμενή.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/004-great-swamp-piece-of-heart-5-24-great-swamp-swamp-ruins-2-00.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Skull Woods",
+      "file": "screenview/mobile/map-locations/003-location-skull-woods.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Skull Woods-Έλεγξε τα γύρω μονοπάτια και τα μικρότερα κρανία για προμήθειες πριν κατέβεις.\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Rupees 50\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/005-skull-woods-link-2-000-0-2-000-rupees-50.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Skull Woods-Fire Rod\nΣτο Big Chest του Skull Woods.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/006-skull-woods-fire-rod-big-chest-skull-woods-2-000-0-2-000.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Skull Woods-Heart Container 7/11 — Mothula\nΣυλλέγεται μετά τη νίκη επί του Mothula.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/007-skull-woods-heart-container-7-11-mothula-mothula-2-000-0-2-0.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Village of Outcasts",
+      "file": "screenview/mobile/map-locations/004-location-village-of-outcasts.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Village of Outcasts-Ερεύνησε πρώτα τα γύρω δωμάτια για πληροφορίες και προμήθειες.\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Rupees 50\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/008-village-of-outcasts-link-2-000-0-2-000-rupees-50.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Village of Outcasts-Piece of Heart 16/24 — Village of Outcasts — Digging Game\nΠλήρωσε 80 Rupees ανά γύρο και σκάψε όσο περισσότερο μπορείς μέσα στον χρόνο. Το Piece of Heart είναι τυχαίο έπαθλο.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/009-village-of-outcasts-piece-of-heart-16-24-village-of-outcasts.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Village of Outcasts-Piece of Heart 19/24 — Village of Outcasts — Treasure Chest Game\nΠαίξε το παιχνίδι σεντουκιών στο βορειοδυτικό σπίτι μέχρι να κερδίσεις το Piece of Heart.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/010-village-of-outcasts-piece-of-heart-19-24-village-of-outcasts.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Village of Outcasts-Titan's Mitt\nΣτο Big Chest του Thieves' Town.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/011-village-of-outcasts-titan-s-mitt-big-chest-thieves-town-2-00.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Village of Outcasts-Heart Container 8/11 — Blind\nΣυλλέγεται μετά τη νίκη επί του Blind.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/012-village-of-outcasts-heart-container-8-11-blind-blind-2-000-0.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Village of Outcasts-Digging Game\nΠλήρωσε 80 Rupees ανά γύρο και σκάψε για το τυχαίο Piece of Heart.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/013-village-of-outcasts-digging-game-80-rupees-piece-of-heart-2-.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Village of Outcasts-Treasure Chest Game\nΆνοιγε τα σεντούκια του παιχνιδιού μέχρι να κερδίσεις το Piece of Heart.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/014-village-of-outcasts-treasure-chest-game-piece-of-heart-2-000.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Ice Palace",
+      "file": "screenview/mobile/map-locations/005-location-ice-palace.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Ice Palace-Blue Mail\nΆνοιξε το Big Chest του Ice Palace.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Blue Mail\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/015-ice-palace-blue-mail-big-chest-ice-palace-2-000-0-2-000-blue.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Ice Palace-Heart Container 9/11 — Kholdstare\nΣυλλέγεται μετά τη νίκη επί του Kholdstare.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/016-ice-palace-heart-container-9-11-kholdstare-kholdstare-2-000-.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Misery Mire",
+      "file": "screenview/mobile/map-locations/006-location-misery-mire.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Misery Mire-Cane of Somaria\nΣτο Big Chest του Misery Mire.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/017-misery-mire-cane-of-somaria-big-chest-misery-mire-2-000-0-2-.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Misery Mire-Heart Container 10/11 — Vitreous\nΣυλλέγεται μετά τη νίκη επί του Vitreous.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/018-misery-mire-heart-container-10-11-vitreous-vitreous-2-000-0-.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Turtle Rock",
+      "file": "screenview/mobile/map-locations/007-location-turtle-rock.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Turtle Rock-Piece of Heart 23/24 — Dark Death Mountain — αόρατο μονοπάτι\nΑπό την περιοχή του Turtle Rock πήγαινε δυτικά, σήκωσε τον λευκό βράχο και μπες στη σπηλιά. Ακολούθησε το αόρατο μονοπάτι χρησιμοποιώντας Ether για να το αποκαλύψεις ή Cane of Somaria για να εντοπίζεις την άκρη του. Βάλε Bomb στους κρυφούς τοίχους και χρησιμοποίησε Magic Mirror στο τέλος.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/019-turtle-rock-piece-of-heart-23-24-dark-death-mountain-turtle-.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Turtle Rock-Piece of Heart 24/24 — Turtle Rock — εξωτερικό ledge\nΣτη διαδρομή του Turtle Rock βγες στο μακρύ εξωτερικό ledge και χρησιμοποίησε Magic Mirror στο ανατολικό άκρο. Στη σπηλιά του Light World λύσε τη μάχη με τα Goriyas και άνοιξε το σεντούκι.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/020-turtle-rock-piece-of-heart-24-24-turtle-rock-ledge-turtle-ro.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Turtle Rock-Mirror Shield\nΆνοιξε το Big Chest του Turtle Rock.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Mirror Shield\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/021-turtle-rock-mirror-shield-big-chest-turtle-rock-2-000-0-2-00.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Turtle Rock-Heart Container 11/11 — Trinexx\nΣυλλέγεται μετά τη νίκη επί του Trinexx.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/022-turtle-rock-heart-container-11-11-trinexx-trinexx-2-000-0-2-.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Ganon's Tower",
+      "file": "screenview/mobile/map-locations/008-location-ganon-s-tower.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Ganon's Tower-Piece of Heart 12/24 — Pyramid of Power — ανατολικό ledge\nΑπό την κορυφή κατέβα τις νότιες και ανατολικές σκάλες, πήδα στο μικρό ανατολικό ledge και ακολούθησε το μονοπάτι.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/023-ganon-s-tower-piece-of-heart-12-24-pyramid-of-power-ledge-le.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Ganon's Tower-Golden Sword\nΜετέφερε το Super Bomb στην Pyramid of Power, άνοιξε τον ραγισμένο τοίχο και πρόσφερε το Tempered Sword στη Mysterious Pond.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Golden Sword\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/024-ganon-s-tower-golden-sword-super-bomb-pyramid-of-power-tempe.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Ganon's Tower-Red Mail\nΆνοιξε το Big Chest του Ganon's Tower.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Red Mail\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/025-ganon-s-tower-red-mail-big-chest-ganon-s-tower-2-000-0-2-000.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Ganon's Tower-Silver Arrows\nΠρόσφερε το Bow στη Mysterious Pond αφού ανοίξεις την είσοδο με το Super Bomb.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Silver Arrows\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/026-ganon-s-tower-silver-arrows-bow-mysterious-pond-super-bomb-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Ganon's Tower-Το Super Bomb και η Mysterious Pond\nΑφού εμφανιστεί το Super Bomb στο Bomb Shop, αγόρασέ το και μετέφερέ το στην Pyramid of Power. Χρησιμοποίησέ το στον ραγισμένο τοίχο για να ανοίξεις την είσοδο της Mysterious Pond.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Pyramid Fairy access\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/027-ganon-s-tower-super-bomb-mysterious-pond-super-bomb-bomb-sho.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Skeleton Forest",
+      "file": "screenview/mobile/map-locations/009-location-skeleton-forest.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Lake of Ill Omen",
+      "file": "screenview/mobile/map-locations/010-location-lake-of-ill-omen.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Ice Lake",
+      "file": "screenview/mobile/map-locations/011-location-ice-lake.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Ice Lake-Ερεύνησε τις παγωμένες όχθες του νησιού πριν από την είσοδο στο παλάτι\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Rupees 50\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/028-ice-lake-link-2-000-0-2-000-rupees-50.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Ice Lake-Piece of Heart 13/24 — Ice Lake — μικρό νησί\nΣτο Dark World κολύμπησε στα ρηχά βορειοδυτικά της λίμνης, μέσα στον κύκλο από πέτρες, και χρησιμοποίησε Magic Mirror.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/029-ice-lake-piece-of-heart-13-24-ice-lake-dark-world-magic-mirr.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Pyramid Shop",
+      "file": "screenview/mobile/map-locations/012-location-pyramid-shop.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Pyramid Shop-Αν έχεις το Tempered Sword, ζήτησε την προαιρετική αναβάθμιση σε Χρυσό Σπαθί.\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Golden Sword\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/030-pyramid-shop-tempered-sword-link-2-000-0-2-000-golden-sword.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-locations",
+      "label": "location-Haunted Grove",
+      "file": "screenview/mobile/map-locations/013-location-haunted-grove.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Haunted Grove-Επέστρεψε στον Φωτεινό Κόσμο με το Μαγικό Κάτοπτρο, βρες τον Flute Boy στο Haunted Grove, πάρε το φτυάρι που θα σου εμπιστευτεί και αναζήτησε τη χαμένη φλογέρα.\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Shovel · Flute\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/031-haunted-grove-flute-boy-haunted-grove-link-2-000-0-2-000-sho.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Haunted Grove-Shovel\nΟ Flute Boy στο Haunted Grove του Φωτεινού Κόσμου σου εμπιστεύεται το Shovel για να αναζητήσεις τη χαμένη Φλογέρα.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Shovel\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/032-haunted-grove-shovel-flute-boy-haunted-grove-shovel-2-000-0-.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Haunted Grove-Flute\nΧρησιμοποίησε το Shovel στο σημείο που υπέδειξε ο Flute Boy στο Haunted Grove του Φωτεινού Κόσμου. Έπειτα επέστρεψε στο αγόρι και ολοκλήρωσε την τελευταία του επιθυμία.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/033-haunted-grove-flute-shovel-flute-boy-haunted-grove-2-000-0-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Haunted Grove-Η τελευταία επιθυμία του Flute Boy\nΣυνάντησε τον Flute Boy στο Haunted Grove του Φωτεινού Κόσμου. Εκείνος θα σου εμπιστευτεί το Shovel. Σκάψε στο σημείο που σου υπέδειξε, βρες τη χαμένη Flute και επέστρεψε για να εκπληρώσεις την τελευταία του επιθυμία. Τέλος, παίξε τη Flute στον ανεμοδείκτη της Κακαρίκο για να ελευθερώσεις το μαγικό πουλί.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Flute\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/034-haunted-grove-flute-boy-flute-boy-haunted-grove-shovel-flute.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "audit",
+      "label": "map-location-coverage",
+      "found": 13,
+      "captured": 13,
+      "sideQuests": 34,
+      "failed": []
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-1-mission-group-1",
+      "file": "screenview/mobile/missions-expanded/001-group-1-mission-group-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-2-Ενότητα 1.1 · Το Κάλεσμα μέσα στη Νύχτα\n●",
+      "file": "screenview/mobile/missions-expanded/002-group-2-1-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-3-🔒 ΚΕΦΑΛΑΙΟ 02 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/003-group-3-02-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-4-🔒 ΚΕΦΑΛΑΙΟ 03 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/004-group-4-03-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-5-🔒 ΚΕΦΑΛΑΙΟ 04 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/005-group-5-04-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-6-🔒 ΚΕΦΑΛΑΙΟ 05 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/006-group-6-05-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-7-🔒 ΚΕΦΑΛΑΙΟ 06 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/007-group-7-06-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-8-🔒 ΚΕΦΑΛΑΙΟ 07 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/008-group-8-07-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-9-🔒 ΚΕΦΑΛΑΙΟ 08 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/009-group-9-08-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-10-🔒 ΚΕΦΑΛΑΙΟ 09 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/010-group-10-09-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-11-🔒 ΚΕΦΑΛΑΙΟ 10 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/011-group-11-10-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-12-🔒 ΚΕΦΑΛΑΙΟ 11 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/012-group-12-11-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-13-🔒 ΚΕΦΑΛΑΙΟ 12 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/013-group-13-12-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-14-🔒 ΚΕΦΑΛΑΙΟ 13 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/014-group-14-13-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-15-🔒 ΚΕΦΑΛΑΙΟ 14 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
+      "file": "screenview/mobile/missions-expanded/015-group-15-14-0-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-16-ΚΕΦΑΛΑΙΟ 01 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/11",
+      "file": "screenview/mobile/missions-expanded/016-group-16-01-0-11.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-17-Τα 24 Pieces of Heart\n0/24",
+      "file": "screenview/mobile/missions-expanded/017-group-17-24-pieces-of-heart-0-24.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-18-Τα 4 Bottles\n0/4",
+      "file": "screenview/mobile/missions-expanded/018-group-18-4-bottles-0-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-19-Τα 22 μόνιμα αντικείμενα\n0/22",
+      "file": "screenview/mobile/missions-expanded/019-group-19-22-0-22.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-20-Magic upgrade και Medallions\n0/4",
+      "file": "screenview/mobile/missions-expanded/020-group-20-magic-upgrade-medallions-0-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-21-Οι 8 αναβαθμίσεις εξοπλισμού\n0/8",
+      "file": "screenview/mobile/missions-expanded/021-group-21-8-0-8.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-22-Τα 11 Heart Containers\n0/11",
+      "file": "screenview/mobile/missions-expanded/022-group-22-11-heart-containers-0-11.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-23-Μέγιστη χωρητικότητα\n0/2",
+      "file": "screenview/mobile/missions-expanded/023-group-23-0-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-24-Αλυσίδες προαιρετικών αποστολών\n0/6",
+      "file": "screenview/mobile/missions-expanded/024-group-24-0-6.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-25-Τα τρία βασικά Mini-games\n0/3",
+      "file": "screenview/mobile/missions-expanded/025-group-25-mini-games-0-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "audit",
+      "label": "mission-expansion-coverage",
+      "found": 25,
+      "captured": 25
+    },
+    {
+      "device": "mobile",
+      "category": "battles",
+      "label": "road-battle-win-equipment-default",
+      "file": "screenview/mobile/battles/001-road-battle-win-equipment-default.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battles",
+      "label": "road-battle-win-quantity-adjusted",
+      "file": "screenview/mobile/battles/002-road-battle-win-quantity-adjusted.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battles",
+      "label": "road-battle-win-attack-confirmation",
+      "file": "screenview/mobile/battles/003-road-battle-win-attack-confirmation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battles",
+      "label": "road-battle-win-victory",
+      "file": "screenview/mobile/battles/004-road-battle-win-victory.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battles",
+      "label": "road-battle-loss-equipment-default",
+      "file": "screenview/mobile/battles/005-road-battle-loss-equipment-default.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battles",
+      "label": "road-battle-loss-quantity-adjusted",
+      "file": "screenview/mobile/battles/006-road-battle-loss-quantity-adjusted.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battles",
+      "label": "road-battle-loss-attack-confirmation",
+      "file": "screenview/mobile/battles/007-road-battle-loss-attack-confirmation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "battles",
+      "label": "road-battle-loss-defeat",
+      "file": "screenview/mobile/battles/008-road-battle-loss-defeat.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "audit",
+      "label": "road-battle-coverage",
+      "spawned": 2,
+      "captured": [
+        "road-battle-win-equipment-default",
+        "road-battle-win-quantity-adjusted",
+        "road-battle-win-attack-confirmation",
+        "road-battle-win-victory",
+        "road-battle-loss-equipment-default",
+        "road-battle-loss-quantity-adjusted",
+        "road-battle-loss-attack-confirmation",
+        "road-battle-loss-defeat"
+      ],
+      "failed": []
     },
     {
       "device": "mobile",
@@ -810,18 +3477,8 @@
     {
       "device": "mobile",
       "category": "dialogs",
-      "label": "dialog-zeldaActionConfirmOverlay",
-      "file": "screenview/mobile/dialogs/014-dialog-zeldaactionconfirmoverlay.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "dialogs",
       "label": "dialog-dailyRewardDialog",
-      "file": "screenview/mobile/dialogs/015-dialog-dailyrewarddialog.png",
+      "file": "screenview/mobile/dialogs/014-dialog-dailyrewarddialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -831,7 +3488,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-heartRecoveryDialog",
-      "file": "screenview/mobile/dialogs/016-dialog-heartrecoverydialog.png",
+      "file": "screenview/mobile/dialogs/015-dialog-heartrecoverydialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -841,7 +3498,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-bossEncounterPopup",
-      "file": "screenview/mobile/dialogs/017-dialog-bossencounterpopup.png",
+      "file": "screenview/mobile/dialogs/016-dialog-bossencounterpopup.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -885,4 +3542,4 @@
       "captured": []
     }
   ]
-}\n
+}
