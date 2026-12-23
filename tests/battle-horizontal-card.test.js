@@ -40,7 +40,7 @@ test('usable items start dimmed and light up when selected',()=>{
 test('displayed win chance follows selected items immediately',()=>{
  const js=read('js/world/world-travel.js');
  for(const item of ['boomerang','bomb','arrow','bee','magic','goldenbee','fairy']){
-  assert.match(js,new RegExp('selected\.has\("'+item+'"\)|selectedBattleItems\.has\("'+item+'"\)'),item);
+  assert.match(js,new RegExp(`selected\\.has\\("${item}"\\)|selectedBattleItems\\.has\\("${item}"\\)`),item);
  }
  assert.match(js,/if\(selected\.has\("goldenbee"\)\)chance\+=Number\(config\.combat\.goldenbee_bonus\)\|\|30/);
  assert.match(js,/Math\.min\(95,/);
