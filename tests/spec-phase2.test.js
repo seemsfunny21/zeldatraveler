@@ -215,7 +215,7 @@ test('all side quests share one persistent 2,000-real-step daily budget', () => 
     extract(activity, 'function sideQuestBudgetUsed('),
     extract(activity, 'function sideQuestBudgetRemaining('),
     'globalThis.api={used:sideQuestBudgetUsed,remaining:sideQuestBudgetRemaining};'
-  ].join('\\n'), ctx);
+  ].join('\n'), ctx);
   assert.equal(ctx.api.remaining('2026-12-23'), 2000, 'a new date starts with one shared allowance');
   ctx.zeldaSideQuestStepsByDate['2026-12-23'] = 1000;
   assert.equal(ctx.api.remaining('2026-12-23'), 1000, 'the second quest sees only the unused half');
@@ -232,12 +232,12 @@ test('all side quests share one persistent 2,000-real-step daily budget', () => 
   ctx.zeldaAppliedByDate['2026-12-23'] = 15324;
   assert.equal(ctx.api.remaining('2026-12-23'), 0);
   const sync = read('js/account/account-sync.js');
-  assert.match(sync, /Math\\.min\\(sourceRemaining,sideQuestBudgetRemaining\\(date\\)\\)/);
-  assert.match(sync, /zeldaSideQuestStepsByDate\\[date\\]=sideQuestBudgetUsed\\(date\\)\\+consumed/);
-  assert.match(sync, /Math\\.min\\(bonusPoolAmount\\(leftover\\),sideQuestBudgetRemaining\\(date\\)\\)/);
+  assert.match(sync, /Math\.min\(sourceRemaining,sideQuestBudgetRemaining\(date\)\)/);
+  assert.match(sync, /zeldaSideQuestStepsByDate\[date\]=sideQuestBudgetUsed\(date\)\+consumed/);
+  assert.match(sync, /Math\.min\(bonusPoolAmount\(leftover\),sideQuestBudgetRemaining\(date\)\)/);
   const game = read('js/core/game-state.js');
   assert.match(game, /sideQuestStepsByDate: pruneDates/);
-  assert.match(game, /applied\\.sideQuestStepsByDate/);
+  assert.match(game, /applied\.sideQuestStepsByDate/);
 });
 
 test('recent days that did not pass the main mission help the bonus quest up to 2,000', () => {
