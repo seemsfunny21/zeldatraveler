@@ -229,6 +229,19 @@ window.__ztLogoIntroDone = Promise.resolve();
   // main story mission are not lost; up to 2,000 per day stay reserved in
   // this pool for the daily bonus / side quest instead of being discarded.
   let zeldaBonusPoolByDate = readStoredDateMap(zeldaAppliedKey("bonusPoolByDate"));
+  // One shared 2,000-real-step allowance per calendar day across every
+  // optional quest. This ledger prevents chaining quests from reopening the
+  // same daily pool after each completion.
+  let zeldaSideQuestStepsByDate = readStoredDateMap(zeldaAppliedKey("sideQuestStepsByDate"));
+  function sideQuestBudgetUsed(date){
+    const key=String(date||"");
+    if(Object.prototype.hasOwnProperty.call(zeldaSideQuestStepsByDate,key))return Math.min(SIDE_QUEST_MAX_STEPS,Math.max(0,Math.floor(Number(zeldaSideQuestStepsByDate[key])||0)));
+    // One-time migration: the old pool records the unspent part of the daily
+    // allowance. If the date was already processed without a pool, fail closed.
+    if(Object.prototype.hasOwnProperty.call(zeldaBonusPoolByDate,key))return Math.max(0,SIDE_QUEST_MAX_STEPS-bonusPoolAmount(zeldaBonusPoolByDate[key]));
+    return Object.prototype.hasOwnProperty.call(zeldaAppliedByDate,key)?SIDE_QUEST_MAX_STEPS:0;
+  }
+  function sideQuestBudgetRemaining(date){return Math.max(0,SIDE_QUEST_MAX_STEPS-sideQuestBudgetUsed(date));}
   function addDaysToDateString(date, days) {
     const parsed = new Date(String(date) + "T12:00:00Z");
     if (Number.isNaN(parsed.getTime())) return String(date);
