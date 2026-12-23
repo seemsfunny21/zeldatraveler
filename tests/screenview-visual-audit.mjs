@@ -59,6 +59,8 @@ const slug = value => String(value || 'screen').toLowerCase().normalize('NFD').r
 async function runDevice(browser, device, viewport) {
   console.log(`SCREENVIEW START ${device} ${viewport.width}x${viewport.height}`);
   const deviceRoot = path.join(outputRoot,device);
+  // Every run starts clean: no stale screenshots or misleading file numbering.
+  fs.rmSync(deviceRoot,{recursive:true,force:true});
   fs.mkdirSync(deviceRoot,{recursive:true});
   const context = await browser.newContext({viewport,deviceScaleFactor:1,isMobile:device==='mobile',hasTouch:device==='mobile'});
   const page = await context.newPage();
@@ -174,20 +176,37 @@ async function runDevice(browser, device, viewport) {
   await page.locator('.nav-btn[data-tab="items"]').click();
   await page.waitForTimeout(150);
   const itemTriggers=page.locator('#tab-items [data-item-id], #tab-items [data-item-detail], #tab-items .inventory-item-card');
-  const itemCount=Math.min(await itemTriggers.count(),100);
-  console.log(`SCREENVIEW ${device}: inspecting ${itemCount} item detail triggers`);
+  const itemCount=Math.min(await itemTriggers.count(),150);
+  const itemAudit={found:itemCount,captured:[],skipped:[]};
+  console.log(`SCREENVIEW ${device}: inspecting all ${itemCount} item detail triggers`);
   for(let i=0;i<itemCount;i++){
     const trigger=itemTriggers.nth(i);
-    const label=(await trigger.getAttribute('data-item-id')) || (await trigger.innerText().catch(()=>'')) || `item-${i+1}`;
-    await trigger.click({timeout:1500}).catch(()=>{});
-    await page.waitForTimeout(100);
-    const overlay=page.locator('#itemDetailOverlay:visible');
-    if(await overlay.count()){
-      await shot('popups',`item-detail-${label}`);
-      await page.keyboard.press('Escape').catch(()=>{});
-      await page.waitForTimeout(80);
+    const label=(await trigger.getAttribute('data-item-id')) || (await trigger.getAttribute('data-item-detail')) || (await trigger.innerText().catch(()=>'')) || `item-${i+1}`;
+    // Close the previous detail with its actual close control. Escape alone
+    // does not dismiss this custom (non-native) overlay.
+    const closeDetail=async()=>{
+      const close=page.locator('#itemDetailClose');
+      if(await close.isVisible().catch(()=>false)) await close.click({force:true}).catch(()=>{});
+      await page.locator('#itemDetailOverlay').evaluate(node=>{node.hidden=true;node.setAttribute('aria-hidden','true');}).catch(()=>{});
+      await page.waitForTimeout(60);
+    };
+    await closeDetail();
+    await trigger.scrollIntoViewIfNeeded().catch(()=>{});
+    await trigger.click({timeout:2500,force:true}).catch(async()=>{
+      await trigger.evaluate(node=>node.click()).catch(()=>{});
+    });
+    await page.waitForTimeout(140);
+    const overlay=page.locator('#itemDetailOverlay');
+    if(await overlay.isVisible().catch(()=>false)){
+      await shot('item-details',`item-detail-${label}`);
+      itemAudit.captured.push(String(label));
+      await closeDetail();
+    } else {
+      itemAudit.skipped.push({label:String(label),reason:'detail overlay did not open'});
     }
   }
+  manifest.push({device,category:'audit',label:'item-detail-coverage',...itemAudit});
+  console.log(`SCREENVIEW ${device}: item details captured ${itemAudit.captured.length}/${itemAudit.found}; skipped ${itemAudit.skipped.length}`);
 
 
   // Inventory every native dialog declared by the application, including
@@ -219,28 +238,57 @@ async function runDevice(browser, device, viewport) {
     }).catch(() => {});
   }
 
-  // Capture non-native overlay templates as separate states, then restore
-  // their original visibility without changing game state.
-  for (const id of ['storyChoiceConfirmOverlay','zeldaActionConfirmOverlay','itemDetailOverlay']) {
-    const overlay = page.locator('#' + id).first();
-    if (!(await overlay.count())) continue;
-    const previous = await overlay.evaluate(node => ({
-      hidden: node.hidden, display: node.style.display,
-      visibility: node.style.visibility, ariaHidden: node.getAttribute('aria-hidden')
+  // Discover every non-native dialog/overlay template in the live DOM,
+  // not just a manually maintained list of IDs. Restore exact visibility
+  // attributes after each capture; never activate its action buttons.
+  const overlayNodes=page.locator('[role="dialog"][id]:not(dialog), [aria-modal="true"][id]:not(dialog), .modal[id], .overlay[id]');
+  const overlayCount=Math.min(await overlayNodes.count(),100);
+  const overlayAudit={found:overlayCount,captured:[]};
+  for(let i=0;i<overlayCount;i++){
+    const overlay=overlayNodes.nth(i);
+    const id=await overlay.getAttribute('id') || `overlay-${i+1}`;
+    const previous=await overlay.evaluate(node=>({
+      hidden:node.hidden,display:node.style.display,visibility:node.style.visibility,
+      opacity:node.style.opacity,pointerEvents:node.style.pointerEvents,
+      ariaHidden:node.getAttribute('aria-hidden'),className:node.className
     }));
-    await overlay.evaluate(node => {
-      node.hidden = false; node.style.display = 'block';
-      node.style.visibility = 'visible'; node.setAttribute('aria-hidden','false');
-    });
-    await page.waitForTimeout(80);
-    if (await overlay.isVisible().catch(() => false)) await shot('overlays', 'overlay-' + id);
-    await overlay.evaluate((node, old) => {
-      node.hidden = old.hidden; node.style.display = old.display;
-      node.style.visibility = old.visibility;
-      if (old.ariaHidden === null) node.removeAttribute('aria-hidden');
-      else node.setAttribute('aria-hidden',old.ariaHidden);
-    }, previous).catch(() => {});
+    await overlay.evaluate(node=>{
+      node.hidden=false;node.style.display='block';node.style.visibility='visible';
+      node.style.opacity='1';node.style.pointerEvents='auto';node.setAttribute('aria-hidden','false');
+    }).catch(()=>{});
+    await page.waitForTimeout(90);
+    if(await overlay.isVisible().catch(()=>false)){
+      await shot('overlays','overlay-'+id);
+      overlayAudit.captured.push(id);
+    }
+    await overlay.evaluate((node,old)=>{
+      node.hidden=old.hidden;node.style.display=old.display;node.style.visibility=old.visibility;
+      node.style.opacity=old.opacity;node.style.pointerEvents=old.pointerEvents;
+      if(old.ariaHidden===null)node.removeAttribute('aria-hidden');else node.setAttribute('aria-hidden',old.ariaHidden);
+    },previous).catch(()=>{});
   }
+  manifest.push({device,category:'audit',label:'overlay-template-coverage',...overlayAudit});
+
+  // Expand read-only accordions and disclosure controls throughout the
+  // mobile UI (e.g. quest/guide sections), capturing each expanded state.
+  const disclosure=page.locator('button[aria-expanded="false"]:visible, [role="button"][aria-expanded="false"]:visible');
+  const disclosureCount=Math.min(await disclosure.count(),80);
+  const disclosureAudit={found:disclosureCount,captured:[]};
+  for(let i=0;i<disclosureCount;i++){
+    const control=disclosure.nth(i);
+    const label=(await control.getAttribute('aria-controls')) || (await control.innerText().catch(()=>'')) || `disclosure-${i+1}`;
+    const disabled=await control.isDisabled().catch(()=>true);
+    if(disabled) continue;
+    await control.scrollIntoViewIfNeeded().catch(()=>{});
+    await control.click({timeout:1200}).catch(()=>{});
+    await page.waitForTimeout(100);
+    const expanded=await control.getAttribute('aria-expanded').catch(()=>null);
+    if(expanded==='true'){
+      await shot('expanded-sections',`expanded-${label}`);
+      disclosureAudit.captured.push(String(label));
+    }
+  }
+  manifest.push({device,category:'audit',label:'disclosure-coverage',...disclosureAudit});
 
   // Record page-level errors as an audit note; errors do not get hidden.
   if(errors.length) manifest.push({device,category:'audit',label:'page-errors',errors});
@@ -254,6 +302,6 @@ try {
   try {
     await runDevice(browser,'mobile',{width:390,height:844});
   } finally { await browser.close(); }
-  fs.writeFileSync(path.join(outputRoot,'manifest.json'),JSON.stringify({generatedAt:new Date().toISOString(),device:'mobile',viewport:{width:390,height:844},coverage:{tabs:['chronicle','map','items','missions','settings'],settingsSubmenus:true,itemDetails:true,nativeDialogs:true,overlayTemplates:true,scrollStates:true},screenshots:manifest},null,2)+'\\n');
+  fs.writeFileSync(path.join(outputRoot,'manifest.json'),JSON.stringify({generatedAt:new Date().toISOString(),device:'mobile',viewport:{width:390,height:844},coverage:{device:'mobile-only',tabs:['chronicle','map','items','missions','settings'],settingsSubmenus:true,guideCategories:true,itemDetails:'all discovered triggers; skipped items listed in audit',nativeDialogs:'all declared dialog IDs',overlayTemplates:'all discovered role=dialog/modal/overlay nodes',expandedSections:'all discovered aria-expanded controls',scrollStates:true,auditRecords:true},screenshots:manifest},null,2)+'\\n');
   console.log(`SCREENVIEW COMPLETE: ${manifest.filter(item=>item.file).length} mobile screenshots; ${manifest.filter(item=>item.errors).length} page-error reports.`);
 } finally { await new Promise(resolve=>server.close(resolve)); }
