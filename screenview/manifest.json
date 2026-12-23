@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T04:24:13.702Z",
+  "generatedAt": "2026-12-23T04:34:23.464Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -187,8 +187,438 @@
     {
       "device": "mobile",
       "category": "item-details",
+      "label": "item-detail-Bow",
+      "file": "screenview/mobile/item-details/001-item-detail-bow.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Boomerang",
+      "file": "screenview/mobile/item-details/002-item-detail-boomerang.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Hookshot",
+      "file": "screenview/mobile/item-details/003-item-detail-hookshot.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Bombs",
+      "file": "screenview/mobile/item-details/004-item-detail-bombs.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Magic Powder",
+      "file": "screenview/mobile/item-details/005-item-detail-magic-powder.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Bottle 1",
+      "file": "screenview/mobile/item-details/006-item-detail-bottle-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Fire Rod",
+      "file": "screenview/mobile/item-details/007-item-detail-fire-rod.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Ice Rod",
+      "file": "screenview/mobile/item-details/008-item-detail-ice-rod.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Bombos Medallion",
+      "file": "screenview/mobile/item-details/009-item-detail-bombos-medallion.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Ether Medallion",
+      "file": "screenview/mobile/item-details/010-item-detail-ether-medallion.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Quake Medallion",
+      "file": "screenview/mobile/item-details/011-item-detail-quake-medallion.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Bottle 2",
+      "file": "screenview/mobile/item-details/012-item-detail-bottle-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Lantern",
+      "file": "screenview/mobile/item-details/013-item-detail-lantern.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Magic Hammer",
+      "file": "screenview/mobile/item-details/014-item-detail-magic-hammer.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Flute",
+      "file": "screenview/mobile/item-details/015-item-detail-flute.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Bug-Catching Net",
+      "file": "screenview/mobile/item-details/016-item-detail-bug-catching-net.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Book of Mudora",
+      "file": "screenview/mobile/item-details/017-item-detail-book-of-mudora.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Bottle 3",
+      "file": "screenview/mobile/item-details/018-item-detail-bottle-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Shovel",
+      "file": "screenview/mobile/item-details/019-item-detail-shovel.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Cane of Somaria",
+      "file": "screenview/mobile/item-details/020-item-detail-cane-of-somaria.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Cane of Byrna",
+      "file": "screenview/mobile/item-details/021-item-detail-cane-of-byrna.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Magic Cape",
+      "file": "screenview/mobile/item-details/022-item-detail-magic-cape.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Magic Mirror",
+      "file": "screenview/mobile/item-details/023-item-detail-magic-mirror.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Bottle 4",
+      "file": "screenview/mobile/item-details/024-item-detail-bottle-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Pegasus Boots",
+      "file": "screenview/mobile/item-details/025-item-detail-pegasus-boots.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Power Glove",
+      "file": "screenview/mobile/item-details/026-item-detail-power-glove.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Zora's Flippers",
+      "file": "screenview/mobile/item-details/027-item-detail-zora-s-flippers.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Moon Pearl",
+      "file": "screenview/mobile/item-details/028-item-detail-moon-pearl.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Pendant of Courage",
+      "file": "screenview/mobile/item-details/029-item-detail-pendant-of-courage.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Pendant of Power",
+      "file": "screenview/mobile/item-details/030-item-detail-pendant-of-power.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Pendant of Wisdom",
+      "file": "screenview/mobile/item-details/031-item-detail-pendant-of-wisdom.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Crystal 1",
+      "file": "screenview/mobile/item-details/032-item-detail-crystal-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Crystal 2",
+      "file": "screenview/mobile/item-details/033-item-detail-crystal-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Crystal 3",
+      "file": "screenview/mobile/item-details/034-item-detail-crystal-3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Crystal 4",
+      "file": "screenview/mobile/item-details/035-item-detail-crystal-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Crystal 5",
+      "file": "screenview/mobile/item-details/036-item-detail-crystal-5.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Crystal 6",
+      "file": "screenview/mobile/item-details/037-item-detail-crystal-6.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Crystal 7",
+      "file": "screenview/mobile/item-details/038-item-detail-crystal-7.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Fighter's Sword",
+      "file": "screenview/mobile/item-details/039-item-detail-fighter-s-sword.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Fighter's Shield",
+      "file": "screenview/mobile/item-details/040-item-detail-fighter-s-shield.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
       "label": "item-detail-Green Tunic",
-      "file": "screenview/mobile/item-details/001-item-detail-green-tunic.png",
+      "file": "screenview/mobile/item-details/041-item-detail-green-tunic.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Mushroom",
+      "file": "screenview/mobile/item-details/042-item-detail-mushroom.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Golden Bee",
+      "file": "screenview/mobile/item-details/043-item-detail-golden-bee.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "item-details",
+      "label": "item-detail-Super Bomb",
+      "file": "screenview/mobile/item-details/044-item-detail-super-bomb.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -198,9 +628,52 @@
       "device": "mobile",
       "category": "audit",
       "label": "item-detail-coverage",
-      "found": 1,
+      "found": 44,
       "captured": [
-        "Green Tunic"
+        "Bow",
+        "Boomerang",
+        "Hookshot",
+        "Bombs",
+        "Magic Powder",
+        "Bottle 1",
+        "Fire Rod",
+        "Ice Rod",
+        "Bombos Medallion",
+        "Ether Medallion",
+        "Quake Medallion",
+        "Bottle 2",
+        "Lantern",
+        "Magic Hammer",
+        "Flute",
+        "Bug-Catching Net",
+        "Book of Mudora",
+        "Bottle 3",
+        "Shovel",
+        "Cane of Somaria",
+        "Cane of Byrna",
+        "Magic Cape",
+        "Magic Mirror",
+        "Bottle 4",
+        "Pegasus Boots",
+        "Power Glove",
+        "Zora's Flippers",
+        "Moon Pearl",
+        "Pendant of Courage",
+        "Pendant of Power",
+        "Pendant of Wisdom",
+        "Crystal 1",
+        "Crystal 2",
+        "Crystal 3",
+        "Crystal 4",
+        "Crystal 5",
+        "Crystal 6",
+        "Crystal 7",
+        "Fighter's Sword",
+        "Fighter's Shield",
+        "Green Tunic",
+        "Mushroom",
+        "Golden Bee",
+        "Super Bomb"
       ],
       "skipped": []
     },
