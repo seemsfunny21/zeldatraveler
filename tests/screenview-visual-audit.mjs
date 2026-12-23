@@ -227,6 +227,14 @@ async function runDevice(browser, device, viewport) {
       await page.waitForTimeout(160);
       await shot('chronicle-scenes','chapter-'+state.chapter+'-'+state.section+'-'+state.title);
       storyAudit.captured++;
+      // Boss-scene rendering can open the real preparation dialog. Capture it
+      // as its own state, then close it through the visible UI before navigating.
+      const bossPreparation=page.locator('#bossEncounterPopup');
+      if(await bossPreparation.isVisible().catch(()=>false)){
+        await shot('battle-boss-preparation','chapter-'+state.chapter+'-'+state.section+'-boss-preparation');
+        await page.locator('#bossPopupCloseBtn').click({timeout:2500});
+        await page.waitForFunction(()=>!document.querySelector('#bossEncounterPopup')?.open,{timeout:5000});
+      }
       if(state.choices){
         storyAudit.choices++;
         const choiceButtons=page.locator('#storyChoicesPanel .story-choice-btn:visible');
