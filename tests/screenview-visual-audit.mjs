@@ -110,10 +110,13 @@ async function runDevice(browser, device, viewport) {
     throw new Error(`Screenview ${device} readiness failed: ${error.message}; diagnostic state logged above`);
   }
 
+  const screenshotSequence=new Map();
   async function shot(category,label) {
     const folder=path.join(deviceRoot,slug(category));
     fs.mkdirSync(folder,{recursive:true});
-    const filename=`${String(fs.readdirSync(folder).length+1).padStart(3,'0')}-${slug(label)}.png`;
+    const sequence=(screenshotSequence.get(category)||0)+1;
+    screenshotSequence.set(category,sequence);
+    const filename=String(sequence).padStart(3,'0')+'-'+slug(label)+'.png';
     const relative=path.relative(root,path.join(folder,filename)).split(path.sep).join('/');
     await page.screenshot({path:path.join(root,relative),fullPage:false,animations:'disabled'});
     manifest.push({device,category,label,file:relative,viewport});
@@ -150,7 +153,7 @@ async function runDevice(browser, device, viewport) {
   });
   const failedFixtureUnlocks=fixtureUnlocks.filter(item=>!item.ok);
   if(failedFixtureUnlocks.length) throw new Error('Screenview fixture could not unlock inventory tokens: '+JSON.stringify(failedFixtureUnlocks));
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(30);
   await dismissKnownOverlays();
   await shot('overview','initial-loaded');
 
@@ -160,13 +163,13 @@ async function runDevice(browser, device, viewport) {
     const nav=page.locator(`.nav-btn[data-tab="${tab}"]`).first();
     if(!(await nav.count())) continue;
     await nav.click({timeout:2500});
-    await page.waitForTimeout(180);
+    await page.waitForTimeout(40);
     await shot(tab,'default-view');
     const scrollHeight=await page.evaluate(()=>document.documentElement.scrollHeight);
     const viewportHeight=viewport.height;
     for(let y=viewportHeight;y<scrollHeight;y+=Math.max(300,Math.floor(viewportHeight*0.75))){
       await page.evaluate(top=>window.scrollTo(0,top),y);
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(30);
       await shot(tab,`scroll-${y}`);
     }
     await page.evaluate(()=>window.scrollTo(0,0));
@@ -224,7 +227,7 @@ async function runDevice(browser, device, viewport) {
         };
       },scene);
       if(!state)throw new Error('Scene data could not be activated');
-      await page.waitForTimeout(160);
+      await page.waitForTimeout(40);
       await shot('chronicle-scenes','chapter-'+state.chapter+'-'+state.section+'-'+state.title);
       storyAudit.captured++;
       // Boss-scene rendering can open the real preparation dialog. Capture it
@@ -243,12 +246,12 @@ async function runDevice(browser, device, viewport) {
           const choice=choiceButtons.nth(choiceIndex);
           const choiceLabel=(await choice.innerText().catch(()=>''))||('choice-'+(choiceIndex+1));
           await choice.click({timeout:1800}).catch(()=>{});
-          await page.waitForTimeout(100);
+          await page.waitForTimeout(30);
           const confirm=page.locator('#storyChoiceConfirmOverlay');
           if(await confirm.isVisible().catch(()=>false)){
             await shot('story-choice-confirmations','chapter-'+state.chapter+'-'+state.section+'-choice-'+(choiceIndex+1)+'-'+choiceLabel);
             await page.locator('#storyChoiceConfirmCancel').click({timeout:1800}).catch(()=>page.keyboard.press('Escape').catch(()=>{}));
-            await page.waitForTimeout(70);
+            await page.waitForTimeout(25);
           }
         }
       }
@@ -262,15 +265,15 @@ async function runDevice(browser, device, viewport) {
 
   // Capture actual map region explorers and side-quest detail dialogs.
   await page.locator('.nav-btn[data-tab="map"]').click();
-  await page.waitForTimeout(160);
+  await page.waitForTimeout(40);
   await page.evaluate(()=>window.ZeldaTraveler?.refreshWorldMap?.());
   const worldToggle=page.locator('#worldMapToggle');
   if(await worldToggle.isVisible().catch(()=>false)){
     await worldToggle.click();
-    await page.waitForTimeout(140);
+    await page.waitForTimeout(40);
     await shot('map-worlds','dark-world');
     await worldToggle.click();
-    await page.waitForTimeout(140);
+    await page.waitForTimeout(40);
     await shot('map-worlds','light-world');
   }
   const mapAnchors=page.locator('#tab-map [data-map-anchor]:visible');
@@ -281,7 +284,7 @@ async function runDevice(browser, device, viewport) {
     const location=(await anchor.getAttribute('data-map-anchor'))||('location-'+(i+1));
     try{
       await anchor.evaluate(node=>node.click());
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(30);
       const explorer=page.locator('#mapTravelConfirmation');
       if(await explorer.isVisible().catch(()=>false)){
         await shot('map-locations','location-'+location);
@@ -292,17 +295,17 @@ async function runDevice(browser, device, viewport) {
           const option=explorer.locator('[data-map-location-choice][data-type="sidequest"]').nth(j);
           const label=(await option.innerText().catch(()=>''))||('sidequest-'+(j+1));
           await option.click({timeout:1600}).catch(()=>{});
-          await page.waitForTimeout(80);
+          await page.waitForTimeout(25);
           const detail=page.locator('#mapSideQuestDetail');
           if(await detail.isVisible().catch(()=>false)){
             await shot('map-side-quests',location+'-'+label);
             mapAudit.sideQuests++;
             await detail.locator('[data-sidequest-detail-close]').click({timeout:1600}).catch(()=>{});
-            await page.waitForTimeout(50);
+            await page.waitForTimeout(20);
           }
         }
         await explorer.locator('[data-map-travel-cancel]').click({timeout:1600}).catch(()=>{});
-        await page.waitForTimeout(70);
+        await page.waitForTimeout(25);
       }else mapAudit.failed.push({location,reason:'location explorer did not open'});
     }catch(error){mapAudit.failed.push({location,error:error.message});}
   }
@@ -310,7 +313,7 @@ async function runDevice(browser, device, viewport) {
 
   // Capture every expandable mission group independently.
   await page.locator('.nav-btn[data-tab="missions"]').click();
-  await page.waitForTimeout(140);
+  await page.waitForTimeout(40);
   const missionDetails=page.locator('#tab-missions details');
   const missionDetailCount=Math.min(await missionDetails.count(),100);
   const missionAudit={found:missionDetailCount,captured:0};
@@ -322,7 +325,7 @@ async function runDevice(browser, device, viewport) {
       node.open=true;
     });
     await detail.scrollIntoViewIfNeeded().catch(()=>{});
-    await page.waitForTimeout(80);
+    await page.waitForTimeout(25);
     await shot('missions-expanded','group-'+(i+1)+'-'+label);
     missionAudit.captured++;
   }
@@ -350,25 +353,25 @@ async function runDevice(browser, device, viewport) {
       const spawned=await page.evaluate(()=>window.ZeldaWorldTravel?.spawnDarkPathEncounter?.()===true);
       if(!spawned)throw new Error('Could not spawn isolated road encounter');
       await page.locator('#travelEncounterCard').waitFor({state:'visible',timeout:5000});
-      await page.waitForTimeout(120);
+      await page.waitForTimeout(35);
       await shot('battles',label+'-equipment-default');
       battleAudit.captured.push(label+'-equipment-default');
       const qtyMinus=page.locator('[data-battle-qty][data-delta="-1"]:visible').first();
       if(await qtyMinus.count()){
         await qtyMinus.click();
-        await page.waitForTimeout(70);
+        await page.waitForTimeout(25);
         await shot('battles',label+'-quantity-adjusted');
         battleAudit.captured.push(label+'-quantity-adjusted');
       }
       await page.locator('#travelFightBtn').click({timeout:3000});
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(30);
       if(await page.locator('#zeldaActionConfirmOverlay').isVisible().catch(()=>false)){
         await shot('battles',label+'-attack-confirmation');
         battleAudit.captured.push(label+'-attack-confirmation');
         await page.locator('#zeldaActionConfirmYes').click({timeout:3000});
       }
       await page.waitForFunction(()=>window.ZeldaWorldTravel?.getState?.().pendingEncounter?.resolved===true,{timeout:6000});
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(30);
       await shot('battles',label+(forceLoss?'-defeat':'-victory'));
       battleAudit.captured.push(label+(forceLoss?'-defeat':'-victory'));
       await page.locator('#travelEncounterContinueBtn').click({timeout:3000});
@@ -394,7 +397,7 @@ async function runDevice(browser, device, viewport) {
   // Capture every settings category and its dialog without activating any
   // account, purchase, reset, import/export, Health Connect or gameplay action.
   await page.locator('.nav-btn[data-tab="settings"]').click();
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(30);
   const tiles=page.locator('#tab-settings [data-settings-open]:visible');
   const tileCount=await tiles.count();
   for(let i=0;i<tileCount;i++){
@@ -402,7 +405,7 @@ async function runDevice(browser, device, viewport) {
     const key=await tile.getAttribute('data-settings-open');
     const title=(await tile.innerText().catch(()=>key)) || key;
     await tile.click({timeout:2500});
-    await page.waitForTimeout(220);
+    await page.waitForTimeout(20);
     const dialog=page.locator('dialog[open]').last();
     const dialogId=await dialog.getAttribute('id').catch(()=>null);
     if(await dialog.count()) await shot('settings',`submenu-${key}-${title}`);
@@ -415,7 +418,7 @@ async function runDevice(browser, device, viewport) {
         const button=categories.nth(j);
         const label=(await button.innerText().catch(()=>'')) || `category-${j+1}`;
         await button.click().catch(()=>{});
-        await page.waitForTimeout(100);
+        await page.waitForTimeout(30);
         await shot('settings',`guide-${label}`);
       }
     }
@@ -423,17 +426,17 @@ async function runDevice(browser, device, viewport) {
       await page.locator(`#${dialogId} [data-settings-close]`).first().click({timeout:2500}).catch(async()=>{
         await page.keyboard.press('Escape').catch(()=>{});
       });
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(30);
     } else {
       await page.keyboard.press('Escape').catch(()=>{});
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(30);
     }
   }
 
   // Capture the item detail overlay for each inventory entry where the UI
   // exposes an explicit item-detail trigger. No inventory/equipment is changed.
   await page.locator('.nav-btn[data-tab="items"]').click();
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(40);
   // The canonical inventory has 44 slots. Some remain locked in a fresh
   // account even after token seeding; the visual audit fixture opens each
   // slot's detail template without changing application source or real saves.
@@ -456,14 +459,14 @@ async function runDevice(browser, device, viewport) {
       const close=page.locator('#itemDetailClose');
       if(await close.isVisible().catch(()=>false)) await close.click({force:true}).catch(()=>{});
       await page.locator('#itemDetailOverlay').evaluate(node=>{node.hidden=true;node.setAttribute('aria-hidden','true');}).catch(()=>{});
-      await page.waitForTimeout(60);
+      await page.waitForTimeout(20);
     };
     await closeDetail();
     await trigger.scrollIntoViewIfNeeded().catch(()=>{});
     await trigger.click({timeout:2500,force:true}).catch(async()=>{
       await trigger.evaluate(node=>node.click()).catch(()=>{});
     });
-    await page.waitForTimeout(140);
+    await page.waitForTimeout(40);
     const overlay=page.locator('#itemDetailOverlay');
     if(await overlay.isVisible().catch(()=>false)){
       await shot('item-details',`item-detail-${label}`);
@@ -501,7 +504,7 @@ async function runDevice(browser, device, viewport) {
       if (typeof node.showModal === 'function') node.showModal();
       else node.setAttribute('open','');
     }).catch(() => {});
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(30);
     if (await dialog.isVisible().catch(() => false)) await shot('dialogs', 'dialog-' + id);
     await dialog.evaluate(node => {
       if (node.open && typeof node.close === 'function') node.close();
@@ -527,7 +530,7 @@ async function runDevice(browser, device, viewport) {
       node.hidden=false;node.style.display='block';node.style.visibility='visible';
       node.style.opacity='1';node.style.pointerEvents='auto';node.setAttribute('aria-hidden','false');
     }).catch(()=>{});
-    await page.waitForTimeout(90);
+    await page.waitForTimeout(30);
     if(await overlay.isVisible().catch(()=>false)){
       await shot('overlays','overlay-'+id);
       overlayAudit.captured.push(id);
@@ -552,7 +555,7 @@ async function runDevice(browser, device, viewport) {
     if(disabled) continue;
     await control.scrollIntoViewIfNeeded().catch(()=>{});
     await control.click({timeout:1200}).catch(()=>{});
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(30);
     const expanded=await control.getAttribute('aria-expanded').catch(()=>null);
     if(expanded==='true'){
       await shot('expanded-sections',`expanded-${label}`);
