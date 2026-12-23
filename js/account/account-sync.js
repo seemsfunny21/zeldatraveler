@@ -402,6 +402,7 @@
         if(!/^\d{4}-\d{2}-\d{2}$/.test(String(zeldaSideQuestExtraStepsStartDate||""))){
           zeldaSideQuestExtraStepsStartDate=today;
           localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"),today);
+          queueGameStateSave();
         }
         let changed=false;
         for(const row of rows){
@@ -419,7 +420,7 @@
             changed=true;
           }
         }
-        if(changed)persistZeldaActivityLedgers();
+        if(changed){persistZeldaActivityLedgers();queueGameStateSave();}
         return changed;
       };
       const allocateSideQuestExtraSteps=()=>{
