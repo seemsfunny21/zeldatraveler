@@ -120,3 +120,11 @@ test('boss panel and every boss popup use landscape rotation on portrait phones'
  assert.match(css,/#bossPanel:not\(\[hidden\]\):not\(\.is-complete\) \.boss-battle-landscape[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
  assert.doesNotMatch(css,/dialog#bossEncounterPopup\.enemy-popup\.boss-popup\[open\]/);
 });
+
+
+test('action confirmation rotates to landscape on portrait phones',()=>{
+ const css=read('css/core/style.css');
+ assert.match(css,/@media \(orientation:portrait\)\{[\s\S]*?dialog\.zt-action-confirm-overlay\[open\][\s\S]*?rotate\(90deg\)/);
+ assert.match(css,/dialog\.zt-action-confirm-overlay\[open\][\s\S]*?width:calc\(100dvh - 32px\)!important/);
+ assert.match(css,/dialog\.zt-action-confirm-overlay\[open\][\s\S]*?height:calc\(100dvw - 32px\)!important/);
+});
