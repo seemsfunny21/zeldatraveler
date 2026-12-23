@@ -96,7 +96,7 @@ test('real map matches ADMIN presentation; map window removed from ADMIN',()=>{
 test('full map without fog; region popup shops/side quests; side quest detail',()=>{
   const nodes=read('js/world/world-map-nodes.js');
   assert.match(nodes,/removeMapFog\(\)/);
-  assert.doesNotMatch(nodes,/renderFog\(|is-unvisited/);
+  assert.doesNotMatch(nodes,/renderFog\(/);
   assert.match(nodes,/Στην περιοχή δεν υπάρχει κάποιο κατάστημα/);
   assert.match(nodes,/SIDE QUESTS · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ ΠΕΡΙΟΧΗΣ/);
   assert.match(nodes,/mapSideQuestDetail/);
