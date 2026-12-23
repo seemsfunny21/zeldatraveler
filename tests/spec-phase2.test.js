@@ -20,20 +20,11 @@ function extract(source, signature) {
   throw new Error('Unclosed: ' + signature);
 }
 
-test('SPEC §4 fog of war clears only around unlocked regions', () => {
+test('SPEC §4 full map has no fog of war overlay', () => {
   const source = read('js/world/world-map-nodes.js');
-  const ctx = vm.createContext({});
-  vm.runInContext(extract(source, 'function fogCellOpacity(') + '\nglobalThis.fog = fogCellOpacity;', ctx);
-  assert.equal(ctx.fog(0), 0, 'unlocked region centre is fully revealed');
-  assert.equal(ctx.fog(8), 0, 'real terrain visible around visited/current');
-  assert.equal(ctx.fog(13), 0);
-  assert.ok(ctx.fog(16) > 0.4 && ctx.fog(16) < 0.6, 'fog gradient');
-  assert.equal(ctx.fog(19), 1, 'beyond revealed radius solid black');
-  assert.equal(ctx.fog(30), 1, 'unvisited areas do not show at all');
-  assert.equal(ctx.fog(Infinity), 1, 'nothing visited yet: whole map black');
-  assert.match(source, /node\.world===world&&destinationCard\(destinationName\(node\)\)&&nodeUnlocked\(node\)/,
-    'anchors and fog reveal use progression unlocks, not mere card presence');
-  assert.match(source, /renderFog\(fogNodes\.map/, 'fog is rendered from visited locations only');
+  assert.match(source, /removeMapFog\(\)/);
+  assert.doesNotMatch(source, /function fogCellOpacity|renderFog\(/);
+  assert.match(read('css/core/style.css'), /\.world-map-fog\{display:none!important\}/);
 });
 
 test('SPEC §4 Dark World map stays locked until a Dark World destination unlocks', () => {
