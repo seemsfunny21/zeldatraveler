@@ -239,7 +239,7 @@ test('steps above the 12,000 daily cap accumulate for subquests without double c
     'const SIDE_QUEST_MAX_STEPS = 2000;',
     extract(activity, 'function calculateSideQuestExtraStepCredit('),
     'globalThis.credit = calculateSideQuestExtraStepCredit;'
-  ].join('\\n'), ctx);
+  ].join('\n'), ctx);
   assert.equal(ctx.credit(12000), 0, 'the first 12,000 steps stay in the daily allocation');
   assert.equal(ctx.credit(14500), 2500, 'all steps above the daily cap are credited');
   assert.equal(ctx.credit(14500, 500), 2000, 'legacy side-quest consumption is not counted twice');
