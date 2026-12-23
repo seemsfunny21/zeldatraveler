@@ -306,6 +306,10 @@
     localStorage.setItem(zeldaAppliedKey("deathLostDays"),JSON.stringify(zeldaDeathLostDays));
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
     localStorage.setItem(zeldaAppliedKey("sideQuestStepsByDate"),JSON.stringify(zeldaSideQuestStepsByDate));
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsByDate"),JSON.stringify(zeldaSideQuestExtraStepsByDate));
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsTotal"),String(zeldaSideQuestExtraStepsTotal));
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsConsumed"),String(zeldaSideQuestExtraStepsConsumed));
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"),zeldaSideQuestExtraStepsStartDate);
   }
   // Today's choice is manual for every player, Link included. For a past
   // recorded day the player never opened, backfill uses the preselected
@@ -392,6 +396,67 @@
         zeldaAppliedByDate[date]=Math.max(0,total-pool);
       };
 
+      // Only new activity from the feature's activation date onward is
+      // eligible. This prevents old synced history from creating a windfall.
+      const recordSideQuestExtraSteps=()=>{
+        if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(zeldaSideQuestExtraStepsStartDate||""))){
+          zeldaSideQuestExtraStepsStartDate=today;
+          localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"),today);
+        }
+        let changed=false;
+        for(const row of rows){
+          const date=String(row.activity_date);
+          if(date<zeldaSideQuestExtraStepsStartDate)continue;
+          const sourceTotal=Math.max(0,Math.floor(Number(row.steps)||0));
+          const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[date])||0));
+          const total=Math.max(0,sourceTotal-baseline);
+          const legacyUsed=Math.min(SIDE_QUEST_MAX_STEPS,Math.max(0,Math.floor(Number(zeldaSideQuestStepsByDate[date])||0)));
+          const eligible=Math.max(0,total-DAILY_COUNTED_CAP_STEPS-legacyUsed);
+          const previous=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsByDate[date])||0));
+          if(eligible>previous){
+            zeldaSideQuestExtraStepsByDate[date]=eligible;
+            zeldaSideQuestExtraStepsTotal+=eligible-previous;
+            changed=true;
+          }
+        }
+        if(changed)persistZeldaActivityLedgers();
+        return changed;
+      };
+      const allocateSideQuestExtraSteps=()=>{
+        const available=sideQuestExtraStepsAvailable();
+        if(!available||!activeSideQuestId||!activeSideQuestType)return 0;
+        const item=findSideQuest(activeSideQuestType,activeSideQuestId);
+        if(!item)return 0;
+        const key=sideQuestProgressKey(activeSideQuestType,activeSideQuestId);
+        const plan=getSideQuestTravelPlan(item);
+        const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
+        const travelTarget=Math.max(0,Number(travel.required)||0);
+        const travelProgress=Math.max(0,Number(travel.progress)||0);
+        const questTarget=getSideQuestTarget(item,travelTarget);
+        const questProgress=Math.max(0,Number(sideQuestProgressById[key])||0);
+        let pool=available,used=0;
+        if(travelProgress<travelTarget){
+          const amount=Math.min(pool,travelTarget-travelProgress);
+          travel.progress=travelProgress+amount;
+          pool-=amount;used+=amount;
+          sideQuestTravelProgressById[key]=travel;
+          localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
+        }
+        if(pool>0&&questProgress<questTarget){
+          const amount=Math.min(pool,questTarget-questProgress);
+          sideQuestProgressById[key]=questProgress+amount;
+          used+=amount;
+          localStorage.setItem("zeldaTravelerSideQuestProgress",JSON.stringify(sideQuestProgressById));
+        }
+        if(used>0){
+          zeldaSideQuestExtraStepsConsumed=Math.min(zeldaSideQuestExtraStepsTotal,zeldaSideQuestExtraStepsConsumed+used);
+          persistZeldaActivityLedgers();
+          renderMissions();
+          queueGameStateSave();
+        }
+        return used;
+      };
+
       const currentBackfillScene=()=>{
         const quest=QUESTS[activeQuestIndex];
         if(!quest)return {quest:null,scenes:[],scene:null,index:storySceneIndex};
@@ -471,6 +536,7 @@
         }
         return advanced;
       };
+      recordSideQuestExtraSteps();
       for(const row of rows){
         const date=String(row.activity_date);
         const sourceTotal=Math.max(0,Math.floor(Number(row.steps)||0));
@@ -602,6 +668,7 @@
         if(backfillSummary.blocked)localStorage.setItem(blockedKey,blockedSignature);
         else localStorage.removeItem(blockedKey);
       }
+      allocateSideQuestExtraSteps();
       renderCampaignProgress(latestZeldaActivityRows);
     }finally{
       zeldaApplyingPendingActivitySteps=false;
