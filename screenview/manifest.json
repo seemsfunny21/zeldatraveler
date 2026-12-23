@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-12-23T04:15:43.983Z",
+  "generatedAt": "2026-12-23T04:23:53.898Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
     "height": 844
   },
   "coverage": {
+    "device": "mobile-only",
     "tabs": [
       "chronicle",
       "map",
@@ -14,17 +15,20 @@
       "settings"
     ],
     "settingsSubmenus": true,
-    "itemDetails": true,
-    "nativeDialogs": true,
-    "overlayTemplates": true,
-    "scrollStates": true
+    "guideCategories": true,
+    "itemDetails": "all discovered triggers; skipped items listed in audit",
+    "nativeDialogs": "all declared dialog IDs",
+    "overlayTemplates": "all discovered role=dialog/modal/overlay nodes",
+    "expandedSections": "all discovered aria-expanded controls",
+    "scrollStates": true,
+    "auditRecords": true
   },
   "screenshots": [
     {
       "device": "mobile",
       "category": "overview",
       "label": "initial-loaded",
-      "file": "screenview/mobile/overview/002-initial-loaded.png",
+      "file": "screenview/mobile/overview/001-initial-loaded.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -34,7 +38,7 @@
       "device": "mobile",
       "category": "chronicle",
       "label": "default-view",
-      "file": "screenview/mobile/chronicle/002-default-view.png",
+      "file": "screenview/mobile/chronicle/001-default-view.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -44,7 +48,7 @@
       "device": "mobile",
       "category": "map",
       "label": "default-view",
-      "file": "screenview/mobile/map/002-default-view.png",
+      "file": "screenview/mobile/map/001-default-view.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -64,7 +68,7 @@
       "device": "mobile",
       "category": "missions",
       "label": "default-view",
-      "file": "screenview/mobile/missions/002-default-view.png",
+      "file": "screenview/mobile/missions/001-default-view.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -74,7 +78,7 @@
       "device": "mobile",
       "category": "settings",
       "label": "default-view",
-      "file": "screenview/mobile/settings/002-default-view.png",
+      "file": "screenview/mobile/settings/001-default-view.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -84,7 +88,7 @@
       "device": "mobile",
       "category": "settings",
       "label": "submenu-account-♟\nΛογαριασμός\nΣύνδεση, εγγραφή και Activity\n›",
-      "file": "screenview/mobile/settings/003-submenu-account-activity.png",
+      "file": "screenview/mobile/settings/002-submenu-account-activity.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -94,7 +98,7 @@
       "device": "mobile",
       "category": "settings",
       "label": "submenu-difficulty-⚔\nΤρόπος παιχνιδιού\nΕπίλεξε επίπεδο δυσκολίας\n›",
-      "file": "screenview/mobile/settings/004-submenu-difficulty.png",
+      "file": "screenview/mobile/settings/003-submenu-difficulty.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -104,7 +108,7 @@
       "device": "mobile",
       "category": "settings",
       "label": "submenu-steps-👣\nΒήματα\nΡυθμίσεις βημάτων και Health Connect\n›",
-      "file": "screenview/mobile/settings/005-submenu-steps-health-connect.png",
+      "file": "screenview/mobile/settings/004-submenu-steps-health-connect.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -114,7 +118,7 @@
       "device": "mobile",
       "category": "settings",
       "label": "submenu-save-💾\nΑντίγραφο προόδου\nΕξαγωγή ή εισαγωγή\n›",
-      "file": "screenview/mobile/settings/006-submenu-save.png",
+      "file": "screenview/mobile/settings/005-submenu-save.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -124,7 +128,7 @@
       "device": "mobile",
       "category": "settings",
       "label": "submenu-battles-⚔\nΙστορικό μαχών\nΌλες οι αναμετρήσεις και τα αποτελέσματα\n›",
-      "file": "screenview/mobile/settings/007-submenu-battles.png",
+      "file": "screenview/mobile/settings/006-submenu-battles.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -134,7 +138,7 @@
       "device": "mobile",
       "category": "settings",
       "label": "submenu-travelers-🧝\nΤαξιδιώτες\nΟι παίκτες που ξεκίνησαν την περιπέτεια\n›",
-      "file": "screenview/mobile/settings/008-submenu-travelers.png",
+      "file": "screenview/mobile/settings/007-submenu-travelers.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -144,7 +148,7 @@
       "device": "mobile",
       "category": "settings",
       "label": "submenu-reading-📖\nΆνεση ανάγνωσης\nΓραμματοσειρά και εμφάνιση\n›",
-      "file": "screenview/mobile/settings/009-submenu-reading.png",
+      "file": "screenview/mobile/settings/008-submenu-reading.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -154,7 +158,7 @@
       "device": "mobile",
       "category": "settings",
       "label": "submenu-estimate-👣\nΕκτίμηση βημάτων\nΕλάχιστα · Νορμάλ · Μέγιστα\n›",
-      "file": "screenview/mobile/settings/010-submenu-estimate.png",
+      "file": "screenview/mobile/settings/009-submenu-estimate.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -164,7 +168,7 @@
       "device": "mobile",
       "category": "settings",
       "label": "submenu-admin-🛠\nAdmin\nLog Link και έλεγχοι διαχείρισης\n›",
-      "file": "screenview/mobile/settings/011-submenu-admin-admin-log-link.png",
+      "file": "screenview/mobile/settings/010-submenu-admin-admin-log-link.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -174,7 +178,7 @@
       "device": "mobile",
       "category": "settings",
       "label": "submenu-guide-📜\nΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ\nΌλα τα κουμπιά, bonus, μάχες και κανόνες\n›",
-      "file": "screenview/mobile/settings/012-submenu-guide-bonus.png",
+      "file": "screenview/mobile/settings/011-submenu-guide-bonus.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -182,13 +186,196 @@
     },
     {
       "device": "mobile",
-      "category": "popups",
+      "category": "item-details",
       "label": "item-detail-Green Tunic",
-      "file": "screenview/mobile/popups/002-item-detail-green-tunic.png",
+      "file": "screenview/mobile/item-details/001-item-detail-green-tunic.png",
       "viewport": {
         "width": 390,
         "height": 844
       }
+    },
+    {
+      "device": "mobile",
+      "category": "audit",
+      "label": "item-detail-coverage",
+      "found": 44,
+      "captured": [
+        "Green Tunic"
+      ],
+      "skipped": [
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        },
+        {
+          "label": "Άγνωστο αντικείμενο\nΚΛΕΙΔΩΜΕΝΟ",
+          "reason": "detail overlay did not open"
+        }
+      ]
     },
     {
       "device": "mobile",
@@ -379,6 +566,23 @@
         "width": 390,
         "height": 844
       }
+    },
+    {
+      "device": "mobile",
+      "category": "audit",
+      "label": "overlay-template-coverage",
+      "found": 2,
+      "captured": [
+        "storyChoiceConfirmOverlay",
+        "itemDetailOverlay"
+      ]
+    },
+    {
+      "device": "mobile",
+      "category": "audit",
+      "label": "disclosure-coverage",
+      "found": 0,
+      "captured": []
     }
   ]
 }\n
