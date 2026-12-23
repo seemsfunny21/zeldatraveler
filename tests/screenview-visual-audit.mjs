@@ -37,6 +37,25 @@ async function mockPlayerCloud(page) {
     localStorage.setItem('zeldaTravelerFreshStartAppliedV1','2026-12-14-account-system-v1');
     localStorage.setItem('zeldaTravelerWelcomeDismissed','1');
     localStorage.setItem('zeldaTravelerPlayerTokenV1','a'.repeat(64));
+    // Screenview uses an isolated fixture account with the complete item
+    // catalog unlocked so every one of the 44 inventory detail cards can be
+    // opened and photographed. This data never reaches a real player account.
+    localStorage.setItem('zeldaTravelerUnlockedItems',JSON.stringify([
+      "Bow","Silver Arrows","Boomerang","Magical Boomerang","Hookshot","Bombs",
+      "Magic Powder","Bottle","Bottle ×2","Fire Rod","Ice Rod","Bombos Medallion",
+      "Ether Medallion","Quake Medallion","Bottle 2","Lantern","Lamp","Magic Hammer",
+      "Flute","Bug-Catching Net","Book of Mudora","Bottle 3","Shovel","Cane of Somaria",
+      "Cane of Byrna","Magic Cape","Magic Mirror","Bottle 4","Pegasus Boots","Power Glove",
+      "Titan's Mitt","Zora's Flippers","Moon Pearl","Pendant of Courage","Pendant of Power",
+      "Pendant of Wisdom","Crystal 1","Crystal 2","Crystal 3","Crystal 4","Crystal 5",
+      "Crystal 6","Crystal 7","Fighter's Sword","Master Sword","Tempered Sword",
+      "Golden Sword","Fighter's Shield","Red Shield","Mirror Shield","Green Tunic",
+      "Blue Mail","Red Mail","Mushroom","Golden Bee","Good Bee","Bee","Bird's Cage","Super Bomb"
+    ]));
+    localStorage.setItem('zeldaTravelerBattleState',JSON.stringify({
+      hearts:10,maxHearts:10,rupees:999,bombs:10,arrows:30,magicPower:100,
+      bottles:4,fairies:2,bees:1,goldenBees:1,heartPieces:3
+    }));
   });
   await page.route('**/functions/v1/zelda-account', async route => {
     const request=route.request(); let body={};
@@ -175,7 +194,7 @@ async function runDevice(browser, device, viewport) {
   // exposes an explicit item-detail trigger. No inventory/equipment is changed.
   await page.locator('.nav-btn[data-tab="items"]').click();
   await page.waitForTimeout(150);
-  const itemTriggers=page.locator('#tab-items [data-item-id], #tab-items [data-item-detail], #tab-items .inventory-item-card');
+  const itemTriggers=page.locator('#tab-items .inventory-item-card[data-item-id]:not([disabled]), #tab-items [data-item-detail]:not([disabled])');
   const itemCount=Math.min(await itemTriggers.count(),150);
   const itemAudit={found:itemCount,captured:[],skipped:[]};
   console.log(`SCREENVIEW ${device}: inspecting all ${itemCount} item detail triggers`);
