@@ -344,8 +344,37 @@
     el.travelFightBtn.disabled=!!pending.resolved;
     el.travelRetreatBtn.disabled=!!pending.resolved;
     if(el.travelEncounterActions)el.travelEncounterActions.hidden=!!pending.resolved;
-    if(el.travelEncounterContinueBtn){el.travelEncounterContinueBtn.hidden=!pending.resolved;el.travelEncounterContinueBtn.textContent="ΣΥΝΕΧΕΙΑ";el.travelEncounterContinueBtn.disabled=!!pending.cloudSyncPending;}
-    if(el.travelEncounterResult)el.travelEncounterResult.textContent=pending.result||"";
+    if(el.travelEncounterContinueBtn){el.travelEncounterContinueBtn.hidden=true;el.travelEncounterContinueBtn.disabled=!!pending.cloudSyncPending;}
+    if(el.travelEncounterResult){
+     if(pending.resolved){
+      const raw=String(pending.result||"");
+      const outcome=raw.startsWith("Νίκη")?"ΝΙΚΗ":raw.startsWith("Ο Link υποχώρησε")?"ΥΠΟΧΩΡΗΣΗ":"ΗΤΤΑ";
+      el.travelEncounterResult.classList.add("battle-result-final");
+      if(!pending.cloudSyncPending){
+       if(!Number.isFinite(Number(pending.resultCountdownUntil)))pending.resultCountdownUntil=Date.now()+3000;
+       const remaining=Math.max(0,Math.ceil((pending.resultCountdownUntil-Date.now())/1000));
+       el.travelEncounterResult.textContent=outcome+" · Κλείνει σε "+remaining+"″";
+       if(!pending.resultCountdownTimer){
+        pending.resultCountdownTimer=setInterval(()=>{
+         if(worldTravelState.pendingEncounter!==pending||!pending.resolved){clearInterval(pending.resultCountdownTimer);pending.resultCountdownTimer=null;return;}
+         if(pending.cloudSyncPending){clearInterval(pending.resultCountdownTimer);pending.resultCountdownTimer=null;pending.resultCountdownUntil=null;return;}
+         const seconds=Math.max(0,Math.ceil((pending.resultCountdownUntil-Date.now())/1000));
+         el.travelEncounterResult.textContent=outcome+" · Κλείνει σε "+seconds+"″";
+         if(seconds<=0){
+          clearInterval(pending.resultCountdownTimer);pending.resultCountdownTimer=null;
+          if(el.travelEncounterContinueBtn)el.travelEncounterContinueBtn.click();
+         }
+        },150);
+       }
+      }else{
+       pending.resultCountdownUntil=null;
+       el.travelEncounterResult.textContent=outcome+" · Αποθήκευση…";
+      }
+     }else{
+      el.travelEncounterResult.classList.remove("battle-result-final");
+      el.travelEncounterResult.textContent=pending.result||"";
+     }
+    }
    }
   }
  }
