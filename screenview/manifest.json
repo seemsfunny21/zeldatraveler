@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T17:20:34.695Z",
+  "generatedAt": "2026-12-23T17:42:14.738Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -251,8 +251,8 @@
     {
       "device": "mobile",
       "category": "story-choice-confirmations",
-      "label": "chapter-1-1.6-choice-1-◆\nΆφησε τη Zelda στην προστασία του ιερέα και ξεκίνα για το Ανατολικό Παλάτι.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/011-chapter-1-1-6-choice-1-zelda.png",
+      "label": "chapter-1-1.6-choice-1-◆\nΠέρασε την πύλη του Ανατολικού Παλατιού και αναζήτησε το Μενταγιόν του Θάρρους.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/011-chapter-1-1-6-choice-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -261,7 +261,7 @@
     {
       "device": "mobile",
       "category": "story-choice-confirmations",
-      "label": "chapter-1-1.6-choice-2-◇\nΕπέστρεψε στο χωριό Κακαρίκο και αναζήτησε μια Νεράιδα για να αναπληρώσεις τις δυνάμεις σου.\nΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ 0 · ΛΕΙΠΟΥΝ 2.000 · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ · Κέρδος: Fairy",
+      "label": "chapter-1-1.6-choice-2-◇\nΕρεύνησε πρώτα τη σπηλιά της Νεράιδας στα νότια για να προετοιμαστείς καλύτερα.\nΠΑΡΑΚΑΜΨΗ · ΘΕΛΕΙ 2.000 ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΕΧΕΙΣ 0 · ΛΕΙΠΟΥΝ 2.000 · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ · Κέρδος: Fairy",
       "file": "screenview/mobile/story-choice-confirmations/012-chapter-1-1-6-choice-2-2-000-0-2-000-fairy.png",
       "viewport": {
         "width": 390,
@@ -761,7 +761,7 @@
     {
       "device": "mobile",
       "category": "story-choice-confirmations",
-      "label": "chapter-5-5.5-choice-1-◆\nΑνέβα τη σκάλα και αναζήτησε τον δρόμο προς την κορυφή του πύργου.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "label": "chapter-5-5.5-choice-1-◆\nΑνέβα στον επόμενο όροφο του πύργου και συνέχισε προς την κορυφή.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
       "file": "screenview/mobile/story-choice-confirmations/039-chapter-5-5-5-choice-1.png",
       "viewport": {
         "width": 390,
@@ -771,7 +771,7 @@
     {
       "device": "mobile",
       "category": "story-choice-confirmations",
-      "label": "chapter-5-5.5-choice-2-◇\nΈλεγξε τον εξοπλισμό και τα μπουκάλια σου πριν αρχίσεις την ανάβαση.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "label": "chapter-5-5.5-choice-2-◇\nΈλεγξε τα πιθάρια της αίθουσας για βέλη και θεραπευτικά εφόδια πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
       "file": "screenview/mobile/story-choice-confirmations/040-chapter-5-5-5-choice-2.png",
       "viewport": {
         "width": 390,
@@ -1511,18 +1511,8 @@
     {
       "device": "mobile",
       "category": "story-choice-confirmations",
-      "label": "chapter-11-11.5-choice-1-◆\nΠάρε τον πέμπτο κρύσταλλο και συνέχισε προς τον Βάλτο της Δυστυχίας.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "label": "chapter-11-11.5-choice-1-◆\nΠλησίασε την πύλη του Βάλτου της Δυστυχίας και εξέτασε το μαγικό φράγμα.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
       "file": "screenview/mobile/story-choice-confirmations/079-chapter-11-11-5-choice-1.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "story-choice-confirmations",
-      "label": "chapter-11-11.5-choice-2-◇\nΈλεγξε την αίθουσα του αρχηγού για προμήθειες πριν φύγεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
-      "file": "screenview/mobile/story-choice-confirmations/080-chapter-11-11-5-choice-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1542,7 +1532,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-12-12.1-choice-1-◆\nΠλησίασε την πύλη του Βάλτου της Δυστυχίας και εξέτασε το μαγικό φράγμα.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/081-chapter-12-12-1-choice-1.png",
+      "file": "screenview/mobile/story-choice-confirmations/080-chapter-12-12-1-choice-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1562,7 +1552,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-12-12.2-choice-1-◆\nΠροχώρησε προς τις εσωτερικές αίθουσες του παλατιού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/082-chapter-12-12-2-choice-1.png",
+      "file": "screenview/mobile/story-choice-confirmations/081-chapter-12-12-2-choice-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1572,7 +1562,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-12-12.2-choice-2-◇\nΈλεγξε τους βωμούς και τις πλευρικές αίθουσες για μικρά κλειδιά και προμήθειες.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
-      "file": "screenview/mobile/story-choice-confirmations/083-chapter-12-12-2-choice-2.png",
+      "file": "screenview/mobile/story-choice-confirmations/082-chapter-12-12-2-choice-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1592,7 +1582,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-12-12.3-choice-1-◆\nΣυνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/084-chapter-12-12-3-choice-1.png",
+      "file": "screenview/mobile/story-choice-confirmations/083-chapter-12-12-3-choice-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1602,7 +1592,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-12-12.3-choice-2-◇\nΈλεγξε τους γύρω θαλάμους για μικρά κλειδιά και προμήθειες πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
-      "file": "screenview/mobile/story-choice-confirmations/085-chapter-12-12-3-choice-2.png",
+      "file": "screenview/mobile/story-choice-confirmations/084-chapter-12-12-3-choice-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1622,7 +1612,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-12-12.4-choice-1-◆\nΠροχώρησε προς την αίθουσα του Αρχηγού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/086-chapter-12-12-4-choice-1.png",
+      "file": "screenview/mobile/story-choice-confirmations/085-chapter-12-12-4-choice-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1632,7 +1622,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-12-12.4-choice-2-◇\nΔοκίμασε το Μαγικό Μπαστούνι της Σομάρια στους κοντινούς διακόπτες πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
-      "file": "screenview/mobile/story-choice-confirmations/087-chapter-12-12-4-choice-2.png",
+      "file": "screenview/mobile/story-choice-confirmations/086-chapter-12-12-4-choice-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1682,7 +1672,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-13-13.2-choice-1-◆\nΣυνέχισε προς τους βαθύτερους θαλάμους του Βράχου της Χελώνας.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/088-chapter-13-13-2-choice-1.png",
+      "file": "screenview/mobile/story-choice-confirmations/087-chapter-13-13-2-choice-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1692,7 +1682,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-13-13.2-choice-2-◇\nΈλεγξε τις πλευρικές αίθουσες για μικρά κλειδιά και προμήθειες.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
-      "file": "screenview/mobile/story-choice-confirmations/089-chapter-13-13-2-choice-2.png",
+      "file": "screenview/mobile/story-choice-confirmations/088-chapter-13-13-2-choice-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1712,7 +1702,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-13-13.3-choice-1-◆\nΣυνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/090-chapter-13-13-3-choice-1.png",
+      "file": "screenview/mobile/story-choice-confirmations/089-chapter-13-13-3-choice-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1722,7 +1712,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-13-13.3-choice-2-◇\nΈλεγξε τα πλαϊνά δωμάτια για προμήθειες πριν συνεχίσεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
-      "file": "screenview/mobile/story-choice-confirmations/091-chapter-13-13-3-choice-2.png",
+      "file": "screenview/mobile/story-choice-confirmations/090-chapter-13-13-3-choice-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1742,7 +1732,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-13-13.4-choice-1-◆\nΠροχώρησε προς την αίθουσα του Αρχηγού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/092-chapter-13-13-4-choice-1.png",
+      "file": "screenview/mobile/story-choice-confirmations/091-chapter-13-13-4-choice-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1752,7 +1742,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-13-13.4-choice-2-◇\nΈλεγξε τον εξοπλισμό σου και βεβαιώσου πως έχεις αρκετά εφόδια πριν από τη μάχη.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
-      "file": "screenview/mobile/story-choice-confirmations/093-chapter-13-13-4-choice-2.png",
+      "file": "screenview/mobile/story-choice-confirmations/092-chapter-13-13-4-choice-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1771,8 +1761,8 @@
     {
       "device": "mobile",
       "category": "story-choice-confirmations",
-      "label": "chapter-13-13.5-choice-1-◆\nΑκολούθησε τη Zelda προς την έξοδο και ξεκίνα για τον Πύργο του Ganon.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/094-chapter-13-13-5-choice-1-zelda-ganon.png",
+      "label": "chapter-13-13.5-choice-1-◆\nΠέρασε την πύλη του Πύργου του Ganon.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
+      "file": "screenview/mobile/story-choice-confirmations/093-chapter-13-13-5-choice-1-ganon.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1781,8 +1771,8 @@
     {
       "device": "mobile",
       "category": "story-choice-confirmations",
-      "label": "chapter-13-13.5-choice-2-◇\nΈλεγξε την αίθουσα για προμήθειες πριν φύγετε.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
-      "file": "screenview/mobile/story-choice-confirmations/095-chapter-13-13-5-choice-2.png",
+      "label": "chapter-13-13.5-choice-2-◇\nΈλεγξε για τελευταία φορά τον εξοπλισμό και τις Νεράιδες σου πριν μπεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
+      "file": "screenview/mobile/story-choice-confirmations/094-chapter-13-13-5-choice-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1802,7 +1792,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-14-14.1-choice-1-◆\nΠέρασε την πύλη του Πύργου του Ganon.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/096-chapter-14-14-1-choice-1-ganon.png",
+      "file": "screenview/mobile/story-choice-confirmations/095-chapter-14-14-1-choice-1-ganon.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1812,7 +1802,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-14-14.1-choice-2-◇\nΈλεγξε για τελευταία φορά τον εξοπλισμό και τις Νεράιδες σου πριν μπεις.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
-      "file": "screenview/mobile/story-choice-confirmations/097-chapter-14-14-1-choice-2.png",
+      "file": "screenview/mobile/story-choice-confirmations/096-chapter-14-14-1-choice-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1832,7 +1822,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-14-14.2-choice-1-◆\nΣυνέχισε προς την αίθουσα του Μεγάλου Κλειδιού.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/098-chapter-14-14-2-choice-1.png",
+      "file": "screenview/mobile/story-choice-confirmations/097-chapter-14-14-2-choice-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1842,7 +1832,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-14-14.2-choice-2-◇\nΈλεγξε τις πλευρικές αίθουσες για μικρά κλειδιά και προμήθειες.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
-      "file": "screenview/mobile/story-choice-confirmations/099-chapter-14-14-2-choice-2.png",
+      "file": "screenview/mobile/story-choice-confirmations/098-chapter-14-14-2-choice-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1862,7 +1852,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-14-14.3-choice-3-◆\nΣυνέχισε προς το Μεγάλο Κλειδί του πύργου.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/100-chapter-14-14-3-choice-3.png",
+      "file": "screenview/mobile/story-choice-confirmations/099-chapter-14-14-3-choice-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1882,7 +1872,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-14-14.4-choice-1-◆\nΑνέβα στην κορυφή του πύργου και αντιμετώπισε τον Agahnim.\nΠΡΟΕΠΙΛΕΓΜΕΝΗ · ΚΑΝΟΝΙΚΗ ΣΥΝΕΧΕΙΑ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ",
-      "file": "screenview/mobile/story-choice-confirmations/101-chapter-14-14-4-choice-1-agahnim.png",
+      "file": "screenview/mobile/story-choice-confirmations/100-chapter-14-14-4-choice-1-agahnim.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1892,7 +1882,7 @@
       "device": "mobile",
       "category": "story-choice-confirmations",
       "label": "chapter-14-14.4-choice-2-◇\nΈλεγξε τα Fairies και τον εξοπλισμό σου πριν ανοίξεις την τελευταία πόρτα.\nΕΝΑΛΛΑΚΤΙΚΗ · ΧΩΡΙΣ ΕΠΙΠΛΕΟΝ ΒΗΜΑΤΑ · ΔΕΝ ΧΑΝΕΤΑΙ ΗΜΕΡΑ",
-      "file": "screenview/mobile/story-choice-confirmations/102-chapter-14-14-4-choice-2-fairies.png",
+      "file": "screenview/mobile/story-choice-confirmations/101-chapter-14-14-4-choice-2-fairies.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2400,8 +2390,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-1-mission-group-1",
-      "file": "screenview/mobile/missions-expanded/001-group-1-mission-group-1.png",
+      "label": "group-1-ΚΕΦΑΛΑΙΟ 1: Η ΒΡΟΧΙΝΗ ΝΥΧΤΑ & ΤΟ ΚΑΣΤΡΟ ΤΗΣ HYRULE\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/6",
+      "file": "screenview/mobile/missions-expanded/001-group-1-1-hyrule-0-6.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2410,8 +2400,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-2-Ενότητα 1.1 · Το Κάλεσμα μέσα στη Νύχτα\n●",
-      "file": "screenview/mobile/missions-expanded/002-group-2-1-1.png",
+      "label": "group-2-ΚΕΦΑΛΑΙΟ 2: ΤΟ ΑΝΑΤΟΛΙΚΟ ΠΑΛΑΤΙ & ΤΟ ΜΕΝΤΑΓΙΟΝ ΤΟΥ ΘΑΡΡΟΥΣ\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/002-group-2-2-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2420,8 +2410,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-3-🔒 ΚΕΦΑΛΑΙΟ 02 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/003-group-3-02-0-5.png",
+      "label": "group-3-ΚΕΦΑΛΑΙΟ 3: Η ΕΡΗΜΟΣ ΤΟΥ ΜΥΣΤΗΡΙΟΥ & ΤΟ ΜΕΝΤΑΓΙΟΝ ΤΗΣ ΔΥΝΑΜΗΣ\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/003-group-3-3-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2430,8 +2420,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-4-🔒 ΚΕΦΑΛΑΙΟ 03 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/004-group-4-03-0-5.png",
+      "label": "group-4-ΚΕΦΑΛΑΙΟ 4: ΤΟ ΒΟΥΝΟ ΤΟΥ ΘΑΝΑΤΟΥ & ΤΟ ΜΕΝΤΑΓΙΟΝ ΤΗΣ ΣΟΦΙΑΣ\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/004-group-4-4-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2440,8 +2430,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-5-🔒 ΚΕΦΑΛΑΙΟ 04 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/005-group-5-04-0-5.png",
+      "label": "group-5-ΚΕΦΑΛΑΙΟ 5: ΤΟ ΧΑΜΕΝΟ ΔΑΣΟΣ & ΤΟ MASTER SWORD\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/005-group-5-5-master-sword-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2450,8 +2440,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-6-🔒 ΚΕΦΑΛΑΙΟ 05 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/006-group-6-05-0-5.png",
+      "label": "group-6-ΚΕΦΑΛΑΙΟ 6: Ο ΠΥΡΓΟΣ ΤΟΥ AGAHNIM & ΤΟ ΣΠΑΣΙΜΟ ΤΗΣ ΣΦΡΑΓΙΔΑΣ\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/006-group-6-6-agahnim-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2460,8 +2450,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-7-🔒 ΚΕΦΑΛΑΙΟ 06 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/007-group-7-06-0-5.png",
+      "label": "group-7-ΚΕΦΑΛΑΙΟ 7: ΤΟ ΠΑΛΑΤΙ ΤΟΥ ΣΚΟΤΟΥΣ (1ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ)\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/007-group-7-7-1-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2470,8 +2460,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-8-🔒 ΚΕΦΑΛΑΙΟ 07 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/008-group-8-07-0-5.png",
+      "label": "group-8-ΚΕΦΑΛΑΙΟ 8: ΤΟ ΠΑΛΑΤΙ ΤΟΥ ΒΑΛΤΟΥ (2ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ)\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/008-group-8-8-2-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2480,8 +2470,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-9-🔒 ΚΕΦΑΛΑΙΟ 08 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/009-group-9-08-0-5.png",
+      "label": "group-9-ΚΕΦΑΛΑΙΟ 9: ΤΟ ΔΑΣΟΣ ΤΩΝ ΚΡΑΝΙΩΝ (3ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ)\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/009-group-9-9-3-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2490,8 +2480,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-10-🔒 ΚΕΦΑΛΑΙΟ 09 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/010-group-10-09-0-5.png",
+      "label": "group-10-ΚΕΦΑΛΑΙΟ 10: Η ΠΟΛΗ ΤΩΝ ΕΞΟΡΙΣΤΩΝ & THIEVES' TOWN (4ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ)\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/010-group-10-10-thieves-town-4-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2500,8 +2490,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-11-🔒 ΚΕΦΑΛΑΙΟ 10 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/011-group-11-10-0-5.png",
+      "label": "group-11-ΚΕΦΑΛΑΙΟ 11: ΤΟ ΠΑΛΑΤΙ ΤΟΥ ΠΑΓΟΥ (5ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ)\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/011-group-11-11-5-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2510,8 +2500,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-12-🔒 ΚΕΦΑΛΑΙΟ 11 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/012-group-12-11-0-5.png",
+      "label": "group-12-ΚΕΦΑΛΑΙΟ 12: Ο ΒΑΛΤΟΣ ΤΗΣ ΔΥΣΤΥΧΙΑΣ (6ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ)\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/012-group-12-12-6-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2520,8 +2510,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-13-🔒 ΚΕΦΑΛΑΙΟ 12 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/013-group-13-12-0-5.png",
+      "label": "group-13-ΚΕΦΑΛΑΙΟ 13: Ο ΒΡΑΧΟΣ ΤΗΣ ΧΕΛΩΝΑΣ (7ο ΚΡΥΣΤΑΛΛΙΝΟ ΠΑΛΑΤΙ)\nΟΛΟΚΛΗΡΩΘΗΚΕ · 0/5",
+      "file": "screenview/mobile/missions-expanded/013-group-13-13-7-0-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2530,8 +2520,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-14-🔒 ΚΕΦΑΛΑΙΟ 13 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/014-group-14-13-0-5.png",
+      "label": "group-14-mission-group-14",
+      "file": "screenview/mobile/missions-expanded/014-group-14-mission-group-14.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2540,8 +2530,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-15-🔒 ΚΕΦΑΛΑΙΟ 14 · ΚΛΕΙΔΩΜΕΝΟ\nΚΛΕΙΔΩΜΕΝΟ · 0/5",
-      "file": "screenview/mobile/missions-expanded/015-group-15-14-0-5.png",
+      "label": "group-15-Ενότητα 14.5 · Η Αναμέτρηση με τον Agahnim και τον Ganon — Η Σωτηρία της Hyrule\n●",
+      "file": "screenview/mobile/missions-expanded/015-group-15-14-5-agahnim-ganon-hyrule.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2560,8 +2550,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-17-Τα 24 Pieces of Heart\n0/24",
-      "file": "screenview/mobile/missions-expanded/017-group-17-24-pieces-of-heart-0-24.png",
+      "label": "group-17-ΚΕΦΑΛΑΙΟ 02 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/2",
+      "file": "screenview/mobile/missions-expanded/017-group-17-02-0-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2570,8 +2560,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-18-Τα 4 Bottles\n0/4",
-      "file": "screenview/mobile/missions-expanded/018-group-18-4-bottles-0-4.png",
+      "label": "group-18-ΚΕΦΑΛΑΙΟ 03 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/2",
+      "file": "screenview/mobile/missions-expanded/018-group-18-03-0-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2580,8 +2570,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-19-Τα 22 μόνιμα αντικείμενα\n0/22",
-      "file": "screenview/mobile/missions-expanded/019-group-19-22-0-22.png",
+      "label": "group-19-ΚΕΦΑΛΑΙΟ 04 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/1",
+      "file": "screenview/mobile/missions-expanded/019-group-19-04-0-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2590,8 +2580,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-20-Magic upgrade και Medallions\n0/4",
-      "file": "screenview/mobile/missions-expanded/020-group-20-magic-upgrade-medallions-0-4.png",
+      "label": "group-20-ΚΕΦΑΛΑΙΟ 05 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/1",
+      "file": "screenview/mobile/missions-expanded/020-group-20-05-0-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2600,8 +2590,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-21-Οι 8 αναβαθμίσεις εξοπλισμού\n0/8",
-      "file": "screenview/mobile/missions-expanded/021-group-21-8-0-8.png",
+      "label": "group-21-ΚΕΦΑΛΑΙΟ 06 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/1",
+      "file": "screenview/mobile/missions-expanded/021-group-21-06-0-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2610,8 +2600,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-22-Τα 11 Heart Containers\n0/11",
-      "file": "screenview/mobile/missions-expanded/022-group-22-11-heart-containers-0-11.png",
+      "label": "group-22-ΚΕΦΑΛΑΙΟ 07 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/2",
+      "file": "screenview/mobile/missions-expanded/022-group-22-07-0-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2620,8 +2610,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-23-Μέγιστη χωρητικότητα\n0/2",
-      "file": "screenview/mobile/missions-expanded/023-group-23-0-2.png",
+      "label": "group-23-ΚΕΦΑΛΑΙΟ 08 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/2",
+      "file": "screenview/mobile/missions-expanded/023-group-23-08-0-2.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2630,8 +2620,8 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-24-Αλυσίδες προαιρετικών αποστολών\n0/6",
-      "file": "screenview/mobile/missions-expanded/024-group-24-0-6.png",
+      "label": "group-24-ΚΕΦΑΛΑΙΟ 09 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/1",
+      "file": "screenview/mobile/missions-expanded/024-group-24-09-0-1.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2640,8 +2630,138 @@
     {
       "device": "mobile",
       "category": "missions-expanded",
-      "label": "group-25-Τα τρία βασικά Mini-games\n0/3",
-      "file": "screenview/mobile/missions-expanded/025-group-25-mini-games-0-3.png",
+      "label": "group-25-ΚΕΦΑΛΑΙΟ 10 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/1",
+      "file": "screenview/mobile/missions-expanded/025-group-25-10-0-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-26-ΚΕΦΑΛΑΙΟ 11 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/2",
+      "file": "screenview/mobile/missions-expanded/026-group-26-11-0-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-27-ΚΕΦΑΛΑΙΟ 12 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/1",
+      "file": "screenview/mobile/missions-expanded/027-group-27-12-0-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-28-ΚΕΦΑΛΑΙΟ 13 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/1",
+      "file": "screenview/mobile/missions-expanded/028-group-28-13-0-1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-29-ΚΕΦΑΛΑΙΟ 14 · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ\n0/2",
+      "file": "screenview/mobile/missions-expanded/029-group-29-14-0-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-30-Τα 24 Pieces of Heart\n0/24",
+      "file": "screenview/mobile/missions-expanded/030-group-30-24-pieces-of-heart-0-24.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-31-Τα 4 Bottles\n0/4",
+      "file": "screenview/mobile/missions-expanded/031-group-31-4-bottles-0-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-32-Τα 22 μόνιμα αντικείμενα\n7/22",
+      "file": "screenview/mobile/missions-expanded/032-group-32-22-7-22.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-33-Magic upgrade και Medallions\n3/4",
+      "file": "screenview/mobile/missions-expanded/033-group-33-magic-upgrade-medallions-3-4.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-34-Οι 8 αναβαθμίσεις εξοπλισμού\n4/8",
+      "file": "screenview/mobile/missions-expanded/034-group-34-8-4-8.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-35-Τα 11 Heart Containers\n0/11",
+      "file": "screenview/mobile/missions-expanded/035-group-35-11-heart-containers-0-11.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-36-Μέγιστη χωρητικότητα\n0/2",
+      "file": "screenview/mobile/missions-expanded/036-group-36-0-2.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-37-Αλυσίδες προαιρετικών αποστολών\n3/6",
+      "file": "screenview/mobile/missions-expanded/037-group-37-3-6.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "missions-expanded",
+      "label": "group-38-Τα τρία βασικά Mini-games\n0/3",
+      "file": "screenview/mobile/missions-expanded/038-group-38-mini-games-0-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2651,8 +2771,8 @@
       "device": "mobile",
       "category": "audit",
       "label": "mission-expansion-coverage",
-      "found": 25,
-      "captured": 25
+      "found": 38,
+      "captured": 38
     },
     {
       "device": "mobile",
