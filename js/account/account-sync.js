@@ -307,6 +307,7 @@
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
     localStorage.setItem(zeldaAppliedKey("sideQuestStepsByDate"),JSON.stringify(zeldaSideQuestStepsByDate));
     localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsByDate"),JSON.stringify(zeldaSideQuestExtraStepsByDate));
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsLegacyUsedByDate"),JSON.stringify(zeldaSideQuestExtraStepsLegacyUsedByDate));
     localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsTotal"),String(zeldaSideQuestExtraStepsTotal));
     localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsConsumed"),String(zeldaSideQuestExtraStepsConsumed));
     localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"),zeldaSideQuestExtraStepsStartDate);
@@ -347,7 +348,7 @@
       // story section first and only the surplus explores the side quest,
       // unless the player explicitly bound this section's pending choice to
       // that side quest (then the detour is the chosen route forward).
-      const allocateToSideQuest=(sideQuest,remaining,date)=>{
+      const allocateToSideQuest=(sideQuest,remaining,date,dailyRemaining=DAILY_COUNTED_CAP_STEPS)=>{
         const key=sideQuestProgressKey(activeSideQuestType,activeSideQuestId);
         const plan=getSideQuestTravelPlan(sideQuest);
         const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
@@ -380,6 +381,8 @@
         }
         const consumed=Math.min(realRemaining,Math.ceil(creditUsed/(1+percent/100)));
         if(consumed>0)zeldaSideQuestStepsByDate[date]=sideQuestBudgetUsed(date)+consumed;
+        const extraConsumed=Math.max(0,consumed-Math.max(0,Math.floor(Number(dailyRemaining)||0)));
+        if(extraConsumed>0)zeldaSideQuestExtraStepsLegacyUsedByDate[date]=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsLegacyUsedByDate[date])||0))+extraConsumed;
         const complete=(Number(sideQuestProgressById[key])||0)>=target &&
           Number(sideQuestTravelProgressById[key]?.progress||0)>=travelTarget;
         return {consumed,remaining:sourceRemaining-consumed,complete};
@@ -411,7 +414,8 @@
           const sourceTotal=Math.max(0,Math.floor(Number(row.steps)||0));
           const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[date])||0));
           const total=Math.max(0,sourceTotal-baseline);
-          const legacyUsed=Math.min(SIDE_QUEST_MAX_STEPS,Math.max(0,Math.floor(Number(zeldaSideQuestStepsByDate[date])||0)));
+          const trackedOverlap=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsLegacyUsedByDate[date])||0));
+          const legacyUsed=date===zeldaSideQuestExtraStepsStartDate?Math.max(trackedOverlap,Math.min(SIDE_QUEST_MAX_STEPS,Math.max(0,Math.floor(Number(zeldaSideQuestStepsByDate[date])||0)))):trackedOverlap;
           const previous=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsByDate[date])||0));
           const delta=calculateSideQuestExtraStepCredit(total,legacyUsed,previous);
           if(delta>0){
@@ -583,7 +587,7 @@
         // recorded day, before this day's surplus is reserved as bonus.
         if(tryBackfillAdvance(date)){
           if(sideQuest){
-            const result=allocateToSideQuest(sideQuest,remaining,date);
+            const result=allocateToSideQuest(sideQuest,remaining,date,Math.max(0,DAILY_COUNTED_CAP_STEPS-appliedToday));
             reserveBonusPool(date,total,result.remaining);
             renderMissions();
           }else reserveBonusPool(date,total,remaining);
@@ -642,7 +646,7 @@
         // active bonus quest or stays reserved (up to 2,000) for one.
         let leftover=bonusPool+fresh;
         if(sideQuest&&leftover>0){
-          const result=allocateToSideQuest(sideQuest,leftover,date);
+          const result=allocateToSideQuest(sideQuest,leftover,date,Math.max(0,DAILY_COUNTED_CAP_STEPS-appliedToday));
           leftover=result.remaining;
           renderMissions();
         }
