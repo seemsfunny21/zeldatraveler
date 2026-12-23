@@ -368,7 +368,7 @@ async function runDevice(browser, device, viewport) {
       if(await page.locator('#zeldaActionConfirmOverlay').isVisible().catch(()=>false)){
         await shot('battles',label+'-attack-confirmation');
         battleAudit.captured.push(label+'-attack-confirmation');
-        await page.locator('#zeldaActionConfirmYes').click({timeout:3000});
+        await page.locator('#zeldaActionConfirmYes').evaluate(button=>button.click());
       }
       await page.waitForFunction(()=>window.ZeldaWorldTravel?.getState?.().pendingEncounter?.resolved===true,{timeout:6000});
       await page.waitForTimeout(30);
