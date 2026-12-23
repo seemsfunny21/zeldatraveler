@@ -158,3 +158,16 @@ test('travel battle uses three equal upper columns and 50/50 action row on portr
  const card=html.slice(html.indexOf('id="travelEncounterCard"'),html.indexOf('id="travelEncounterContinueBtn"'));
  assert.ok(card.indexOf('battle-link-side')<card.indexOf('battle-main-actions'));
 });
+
+
+test('travel encounter center shows only enemy, win chance, three supply quantities and difficulty',()=>{
+ const html=read('index.html');
+ const card=html.slice(html.indexOf('id="travelEncounterCard"'),html.indexOf('id="travelEncounterContinueBtn"'));
+ for(const id of ['travelEncounterName','travelEncounterChance','travelEncounterArrows','travelEncounterBombs','travelEncounterMagic','travelEncounterDifficulty']) assert.ok(card.includes('id="'+id+'"'),id);
+ for(const id of ['travelEncounterFairies','travelEncounterRupees','travelEncounterSupplies','travelEncounterText']) assert.ok(!card.includes('id="'+id+'"'),id+' removed');
+ const js=read('js/world/world-travel.js');
+ assert.match(js,/setText\("travelEncounterArrows",String\(Number\(battleState\.arrows\|\|0\)\)\)/);
+ assert.match(js,/setText\("travelEncounterBombs",String\(Number\(battleState\.bombs\|\|0\)\)\)/);
+ assert.match(js,/setText\("travelEncounterMagic",Number\(battleState\.magicPower\|\|0\)\+"\/"\+Number\(battleState\.maxMagic\|\|100\)\)/);
+ assert.match(js,/setText\("travelEncounterDifficulty",String\(Number\(pending\.difficulty\)\|\|0\)\+"\/5"\)/);
+});

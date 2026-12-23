@@ -100,10 +100,11 @@
         <p class="battle-card-role">ΕΧΘΡΟΣ</p>
         <p class="battle-card-name" id="travelEncounterName"></p>
         <p>Πιθανότητα νίκης: <strong id="travelEncounterChance"></strong></p>
-        <p>Fairies σε μπουκάλια: <strong id="travelEncounterFairies"></strong></p>
-        <p>Rupees: <strong id="travelEncounterRupees"></strong></p>
-        <p>Προμήθειες: <strong id="travelEncounterSupplies"></strong></p>
-        <p id="travelEncounterText"></p>
+        <p class="battle-card-role">ΠΡΟΜΗΘΕΙΕΣ</p>
+        <p>Βέλη: <strong id="travelEncounterArrows"></strong></p>
+        <p>Βόμβες: <strong id="travelEncounterBombs"></strong></p>
+        <p>Μαγεία: <strong id="travelEncounterMagic"></strong></p>
+        <p>Δυσκολία: <strong id="travelEncounterDifficulty"></strong></p>
         
       </div><div class="battle-link-side"><div class="battle-hearts" id="travelEncounterHearts" aria-label="Καρδιές Link"></div><img class="battle-link-img" src="./images/link-battle.svg" alt="Link σε στάση μάχης" loading="lazy"><p class="battle-link-name">LINK</p><div class="battle-item-tray" id="travelEncounterActions" aria-label="Αντικείμενα μάχης"><button type="button" class="battle-item-btn" id="travelBoomerangBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/boomerang.svg" alt="" loading="lazy"><span>BOOMERANG</span><small>+10% νίκη · δεν καταναλώνεται</small></button><div class="battle-item-group"><button type="button" class="battle-item-btn" id="travelBombBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/bombs.svg" alt="" loading="lazy"><span>ΒΟΜΒΑ</span><small>+20% νίκη · καταναλώνεται</small></button></div><div class="battle-item-group"><button type="button" class="battle-item-btn" id="travelArrowBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/bow.svg" alt="" loading="lazy"><span>ΤΟΞΟ</span><small>+15% νίκη · 1 βέλος</small></button></div><button type="button" class="battle-item-btn" id="travelBeeBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/bee.svg" alt="" loading="lazy"><span>ΜΕΛΙΣΣΑΚΙ</span><small>+20% νίκη · καταναλώνεται</small></button><button type="button" class="battle-item-btn" id="travelGoldenBeeBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/golden-bee.svg" alt="" loading="lazy"><span>GOLDEN BEE</span><small>Σίγουρη νίκη · καταναλώνεται</small></button><button type="button" class="battle-item-btn" id="travelMagicBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/fire-rod.svg" alt="" loading="lazy"><span>ΜΑΓΙΚΟ ΟΠΛΟ</span><small>+25% νίκη · μαγεία</small></button><button type="button" class="battle-item-btn" id="travelFairyBtn" aria-pressed="false"><img class="battle-item-img" src="./images/items/fairy.svg" alt="" loading="lazy"><span>FAIRY</span><small>Γεμίζει καρδιές · καταναλώνεται</small></button></div></div></div>
       <div class="battle-main-actions"><button type="button" id="travelFightBtn">ΕΠΙΘΕΣΗ</button><button type="button" id="travelRetreatBtn">ΥΠΟΧΩΡΗΣΗ</button></div>
@@ -660,7 +661,7 @@
 <script src="./js/inventory/equipment-system.js?v=20261223-battle-three-columns-actions"></script>
 <script src="./js/features/daily-bonus.js?v=20261223-battle-three-columns-actions"></script>
 <script src="./js/world/town-services.js?v=20261223-battle-three-columns-actions"></script>
-<script src="./js/world/world-travel.js?v=20261223-battle-three-columns-actions"></script>
+<script src="./js/world/world-travel.js?v=20261223-battle-info-cleanup"></script>
 <script src="./js/features/game-modes.js?v=20261223-battle-three-columns-actions"></script>
 <script src="./js/world/map-geometry.js?v=20261223-battle-three-columns-actions"></script>
 <script src="./js/world/world-map-nodes.js?v=20261223-battle-three-columns-actions"></script>

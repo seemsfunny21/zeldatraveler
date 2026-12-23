@@ -35,7 +35,7 @@ const SHELL = [
   './js/inventory/equipment-system.js' + V,
   './js/features/daily-bonus.js' + V,
   './js/world/town-services.js' + V,
-  './js/world/world-travel.js' + V,
+  './js/world/world-travel.js?v=20261223-battle-info-cleanup',
   './js/features/game-modes.js' + V,
   './js/world/map-geometry.js' + V,
   './js/world/world-map-nodes.js' + V,

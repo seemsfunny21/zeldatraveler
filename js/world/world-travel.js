@@ -318,10 +318,10 @@
     if(heartsEl){const cur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const max=Math.max(cur,Math.min(20,Number(battleState.maxHearts)||cur));heartsEl.innerHTML='<span class="heart-full">♥</span>'.repeat(cur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,max-cur));}
     setText("travelEncounterName",pending.name);
     setText("travelEncounterChance",demoChance+"%");
-    setText("travelEncounterFairies",String(Number(battleState.fairies||0)));
-    setText("travelEncounterRupees","🪙 "+Number(battleState.rupees||0));
-    setText("travelEncounterSupplies","Βόμβες "+Number(battleState.bombs||0)+" · Βέλη "+Number(battleState.arrows||0)+" · Μαγεία "+Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100));
-    el.travelEncounterText.textContent="Ο Link συνάντησε "+pending.name+" στη διαδρομή από "+pending.origin+" προς "+pending.destination+". Δυσκολία "+pending.difficulty+"/5. Μπορεί να πολεμήσει, να χρησιμοποιήσει βόμβα, βέλος, μέλισσα τη σπάνια Golden Bee ή μαγικό όπλο για πλεονέκτημα ή να υποχωρήσει.";
+    setText("travelEncounterArrows",String(Number(battleState.arrows||0)));
+    setText("travelEncounterBombs",String(Number(battleState.bombs||0)));
+    setText("travelEncounterMagic",Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100));
+    setText("travelEncounterDifficulty",String(Number(pending.difficulty)||0)+"/5");
     if(el.travelBoomerangBtn)el.travelBoomerangBtn.disabled=!(unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang"));
     el.travelBombBtn.hidden=!unlockedItemNames.has("Bombs")||Number(battleState.bombs||0)<1;
     el.travelBombBtn.disabled=el.travelBombBtn.hidden;

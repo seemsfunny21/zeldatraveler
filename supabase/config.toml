@@ -1,4 +1,0 @@
-# Zelda uses its own player token in Authorization, not a Supabase JWT.
-# Keep this explicit so a CLI deploy cannot accidentally lock out players.
-[functions.zelda-account]
-verify_jwt = false
