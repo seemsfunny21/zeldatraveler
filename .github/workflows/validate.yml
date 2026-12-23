@@ -163,18 +163,23 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Publish from a separate worktree so generated screenshots in the
+          # main checkout never block switching branches as untracked files.
           if git ls-remote --exit-code --heads origin screenview >/dev/null 2>&1; then
             git fetch origin screenview
-            git checkout -B screenview origin/screenview
+            git worktree add -B screenview /tmp/screenview origin/screenview
           else
-            git checkout -B screenview
+            git worktree add -b screenview /tmp/screenview
           fi
-          git add screenview/mobile/  screenview/manifest.json
-          if git diff --cached --quiet; then
+          mkdir -p /tmp/screenview/screenview
+          rsync -a --delete screenview/mobile/ /tmp/screenview/screenview/mobile/
+          cp screenview/manifest.json /tmp/screenview/screenview/manifest.json
+          git -C /tmp/screenview add screenview/mobile/ screenview/manifest.json
+          if git -C /tmp/screenview diff --cached --quiet; then
             echo "No screenshot changes to publish."
           else
-            git commit -m "Update Screenview visual audit screenshots"
-            git push origin screenview
+            git -C /tmp/screenview -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update Screenview visual audit screenshots"
+            git -C /tmp/screenview push origin screenview
           fi
 
       - name: Upload campaign screenshots
