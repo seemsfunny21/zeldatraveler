@@ -40,7 +40,7 @@ test('usable items start dimmed and light up when selected',()=>{
 test('displayed win chance follows selected items immediately',()=>{
  const js=read('js/world/world-travel.js');
  for(const item of ['boomerang','bomb','arrow','bee','magic','goldenbee','fairy']){
-  assert.match(js,new RegExp('selected\.has\\("'+item+'"\\)|selectedBattleItems\.has\\("'+item+'"\\)'),item);
+  assert.match(js,new RegExp('selected\.has\("'+item+'"\)|selectedBattleItems\.has\("'+item+'"\)'),item);
  }
  assert.match(js,/if\(selected\.has\("goldenbee"\)\)chance\+=Number\(config\.combat\.goldenbee_bonus\)\|\|30/);
  assert.match(js,/Math\.min\(95,/);
@@ -134,7 +134,7 @@ test('travel battle loadout uses icon-only expandable weapon grid',()=>{
  assert.match(js,/#travelEncounterActions \.battle-item-btn span,#travelEncounterActions \.battle-item-btn small\{display:none!important\}/);
  assert.match(js,/#travelEncounterActions\{max-height:210px;overflow-y:auto/);
  assert.match(js,/#travelEncounterActions \.battle-item-img\{width:34px!important;height:34px!important/);
- assert.match(js,/btn\.setAttribute\\("aria-label",name\\)/);
+ assert.match(js,/btn\.setAttribute\("aria-label",name\)/);
  assert.match(js,/btn\.title=name/);
 });
  
