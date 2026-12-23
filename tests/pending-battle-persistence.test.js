@@ -100,7 +100,10 @@ test('resolved battle waits for automatic silent background cloud save',()=>{
  assert.match(travel,/const cleared=await persist\(\)/);
  assert.match(travel,/scheduleBattleCloudRetry\(enemy\)/);
  assert.match(travel,/if\(completed\.cloudSyncPending\)\{encounterBusy=false;render\(\);return;\}/);
- assert.match(travel,/textContent="ΣΥΝΕΧΕΙΑ";el\.travelEncounterContinueBtn\.disabled=!!pending\.cloudSyncPending/);
+ assert.match(travel,/travelEncounterContinueBtn\.hidden=true/);
+ assert.match(travel,/Κλείνει σε/);
+ assert.match(travel,/battleResultCountdownDeadline=Date\.now\(\)\+3000/);
+ assert.match(travel,/travelEncounterContinueBtn\)el\.travelEncounterContinueBtn\.click\(\)/);
  assert.doesNotMatch(travel,/ΕΠΑΝΑΛΗΨΗ ΑΠΟΘΗΚΕΥΣΗΣ/);
 });
 
