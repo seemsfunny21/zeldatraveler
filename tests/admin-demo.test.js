@@ -53,14 +53,20 @@ test('settings popup styles are compact, responsive and use Style 01 colors', ()
   assert.match(css, /@media \(max-width: 390px\)/);
 });
 
-test('real battle cards show name, chance, hearts, fairies, rupees, supplies', () => {
+test('real battle cards show the requested compact enemy and supplies information', () => {
   const html = read('index.html');
-  for (const id of ['travelEncounterName','travelEncounterChance','travelEncounterHearts','travelEncounterFairies','travelEncounterRupees','travelEncounterSupplies','bossPopupRupees','bossPopupItems']) {
+  for (const id of ['travelEncounterName','travelEncounterChance','travelEncounterArrows','travelEncounterBombs','travelEncounterMagic','travelEncounterDifficulty','bossPopupRupees','bossPopupItems']) {
     assert.ok(html.includes(`id="${id}"`), id);
+  }
+  for (const id of ['travelEncounterFairies','travelEncounterRupees','travelEncounterSupplies','travelEncounterText']) {
+    assert.ok(!html.includes(`id="${id}"`), id + ' removed from travel battle card');
   }
   const travel = read('js/world/world-travel.js');
   assert.match(travel, /travelEncounterChance/);
-  assert.match(travel, /♥/);
+  assert.match(travel, /travelEncounterArrows/);
+  assert.match(travel, /travelEncounterBombs/);
+  assert.match(travel, /travelEncounterMagic/);
+  assert.match(travel, /travelEncounterDifficulty/);
   const story = read('js/core/story-engine.js');
   assert.match(story, /bossPopupRupees/);
   assert.match(story, /bossPopupItems/);
