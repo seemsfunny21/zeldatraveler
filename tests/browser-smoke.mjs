@@ -520,8 +520,8 @@ try {
     return { width: Math.round(rect.width), height: Math.round(rect.height) };
   });
   const lightMapFit = await page.locator('#worldMapImage').evaluate(node => getComputedStyle(node).objectFit);
-  assert.equal(lightMapFit, 'contain', 'zoomed Light World artwork uses contain geometry so anchors/fog stay registered');
-  assert.equal(await page.locator('#mapViewport').evaluate(node => node.dataset.mapZoom), '1.98', 'mobile map uses larger zoom around Link');
+  assert.equal(lightMapFit, 'contain', 'Light World artwork uses contained full-map geometry');
+  assert.equal(await page.locator('#mapViewport').evaluate(node => node.dataset.mapZoom), '1', 'mobile map remains at full scale without zoom');
   // Simulate late-game progression so a Dark World destination unlocks and
   // the Dark World map toggle becomes available for the frame comparison.
   await page.evaluate(() => {
@@ -549,8 +549,8 @@ try {
     transform: getComputedStyle(node).transform
   }));
   assert.deepEqual(darkMapFrame, lightMapFrame, 'Light and Dark World artwork shares the exact same viewport');
-  assert.equal(darkMapStyle.objectFit, 'contain', 'zoomed Dark World artwork uses contain geometry so anchors/fog stay registered');
-  assert.match(darkMapStyle.transform, /matrix\(1\.98/, 'Dark World uses the same larger zoom camera');
+  assert.equal(darkMapStyle.objectFit, 'contain', 'Dark World artwork uses contained full-map geometry');
+  assert.equal(darkMapStyle.transform, 'none', 'Dark World remains at full scale without zoom');
   assert.equal((await page.locator('#worldMapToggle').textContent()).trim(), 'Σκοτεινός χάρτης', 'the map toggle switches to the Dark World map');
   await page.evaluate(() => window.ZeldaEquipment.registerUpgrade('style-smoke', { name: "Traveler's Chart", tier: 1 }));
   const equipmentStyle = await page.locator('#bonusEquipmentPanel').evaluate(node => ({
