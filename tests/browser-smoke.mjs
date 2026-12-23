@@ -521,7 +521,7 @@ try {
   });
   const lightMapFit = await page.locator('#worldMapImage').evaluate(node => getComputedStyle(node).objectFit);
   assert.equal(lightMapFit, 'contain', 'Light World artwork uses contained full-map geometry');
-  assert.equal(await page.locator('#mapViewport').evaluate(node => node.dataset.mapZoom), '1', 'mobile map remains at full scale without zoom');
+  assert.equal(await page.locator('#worldMapImage').evaluate(img => getComputedStyle(img).transform), 'none', 'mobile map remains at full scale without zoom');
   // Simulate late-game progression so a Dark World destination unlocks and
   // the Dark World map toggle becomes available for the frame comparison.
   await page.evaluate(() => {
