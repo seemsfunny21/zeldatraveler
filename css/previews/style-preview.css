@@ -743,3 +743,10 @@ html body:not(#zt-reader-preview-single-frame-guard) #tab-settings .reader-previ
 #tab-map.map-home-panel .map-viewport.is-map-panning :is(.world-map-fog,.world-map-anchors,#travelerMarkers,.interactive-fairy,.link-marker){translate:var(--zt-map-pan-dx) var(--zt-map-pan-dy)}
 
 #tab-map.map-home-panel .map-viewport img{-webkit-user-drag:none;user-select:none}
+
+
+/* 2026-12-23: full Hyrule map, no zoom/pan camera. */
+#tab-map.map-home-panel .map-viewport{--zt-map-zoom:1;--zt-map-offset-x:0%;--zt-map-offset-y:0%;touch-action:pan-y!important;cursor:default!important}
+#tab-map.map-home-panel .map-viewport img.world-map-img,#tab-map.map-home-panel .map-viewport .route-svg{transform:none!important;transform-origin:center!important;will-change:auto!important}
+#tab-map.map-home-panel .map-reset-focus-btn{display:none!important}
+#tab-map.map-home-panel .map-viewport .world-map-fog{display:none!important}
