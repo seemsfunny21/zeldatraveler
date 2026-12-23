@@ -7269,3 +7269,7 @@ button{touch-action:manipulation}
 #mapViewport .world-map-sidequest-pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:28px;min-height:28px;padding:2px;border:1px solid #f4d27b;border-radius:50%;background:rgba(25,18,8,.92);color:#ffe08a;font-size:17px;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.8);pointer-events:auto;cursor:pointer;touch-action:manipulation}
 #mapViewport .world-map-sidequest-pin.is-active{background:#315c37;border-color:#a9e3a1;box-shadow:0 0 0 2px rgba(169,227,161,.35),0 2px 7px #000}
 #mapViewport .world-map-sidequest-pin.is-locked{opacity:.62;filter:grayscale(.65)}
+
+/* Cumulative steps above the 12,000 daily cap feed optional subquests. */
+.campaign-progress-sidequests .campaign-progress-foot{display:flex;justify-content:space-between;gap:8px;margin-top:3px;color:#d9c99f;font-size:9px}
+.campaign-progress-sidequests .campaign-progress-track span{background:linear-gradient(90deg,#c18b32,#f1d27b)}
