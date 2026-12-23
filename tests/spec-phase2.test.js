@@ -231,6 +231,32 @@ test('all side quests share one persistent 2,000-real-step daily budget', () => 
   assert.match(game, /applied\.sideQuestStepsByDate/);
 });
 
+test('steps above the 12,000 daily cap accumulate for subquests without double credit', () => {
+  const activity = read('js/core/activity-steps.js');
+  const ctx = vm.createContext({});
+  vm.runInContext([
+    'const DAILY_COUNTED_CAP_STEPS = 12000;',
+    'const SIDE_QUEST_MAX_STEPS = 2000;',
+    extract(activity, 'function calculateSideQuestExtraStepCredit('),
+    'globalThis.credit = calculateSideQuestExtraStepCredit;'
+  ].join('\\n'), ctx);
+  assert.equal(ctx.credit(12000), 0, 'the first 12,000 steps stay in the daily allocation');
+  assert.equal(ctx.credit(14500), 2500, 'all steps above the daily cap are credited');
+  assert.equal(ctx.credit(14500, 500), 2000, 'legacy side-quest consumption is not counted twice');
+  assert.equal(ctx.credit(17000, 0, 4000), 1000, 'a repeated sync credits only the new increase');
+  assert.equal(ctx.credit(10000), 0);
+  const sync = read('js/account/account-sync.js');
+  assert.match(sync, /date<zeldaSideQuestExtraStepsStartDate\)continue/);
+  assert.match(sync, /zeldaSideQuestExtraStepsTotal\+=delta/);
+  assert.match(sync, /allocateSideQuestExtraSteps\(\)/);
+  const game = read('js/core/game-state.js');
+  assert.match(game, /sideQuestExtraStepsByDate: pruneDates/);
+  assert.match(game, /applied\.sideQuestExtraStepsConsumed/);
+  const ui = read('index.html');
+  assert.match(ui, /ΠΡΟΟΔΟΣ ΥΠΟ-ΑΠΟΣΤΟΛΩΝ/);
+  assert.match(ui, /sideQuestExtraStepsAvailable/);
+});
+
 test('recent days that did not pass the main mission help the bonus quest up to 2,000', () => {
   const activity = read('js/core/activity-steps.js');
   const ctx = vm.createContext({});
