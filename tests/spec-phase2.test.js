@@ -249,6 +249,9 @@ test('steps above the 12,000 daily cap accumulate for subquests without double c
   assert.match(sync, /date<zeldaSideQuestExtraStepsStartDate\)continue/);
   assert.match(sync, /zeldaSideQuestExtraStepsTotal\+=delta/);
   assert.match(sync, /allocateSideQuestExtraSteps\(\)/);
+  assert.match(sync, /const reserveBonusPool=\(date,total,leftover,dailyRemaining=DAILY_COUNTED_CAP_STEPS\)=>/);
+  assert.match(sync, /allocateToSideQuest\(sideQuest,Math\.min\(leftover,dailyRemaining\),date,dailyRemaining\)/);
+  assert.match(sync, /allocateToSideQuest\(sideQuest,Math\.min\(remaining,dailyRemaining\),date,dailyRemaining\)/);
   const game = read('js/core/game-state.js');
   assert.match(game, /sideQuestExtraStepsByDate: pruneDates/);
   assert.match(game, /applied\.sideQuestExtraStepsConsumed/);
