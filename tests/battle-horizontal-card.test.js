@@ -22,9 +22,11 @@ test('enemy left, info center, Link right with hearts above and items below',()=
  for(const id of ['travelBoomerangBtn','travelBombBtn','travelArrowBtn','travelBeeBtn','travelGoldenBeeBtn','travelMagicBtn','travelFairyBtn']){
   assert.ok(card.indexOf('id="'+id+'"')>tray,id+' in tray under Link');
  }
- // attack/retreat stay in the center info column
- assert.ok(card.indexOf('id="travelFightBtn"')>info&&card.indexOf('id="travelFightBtn"')<link);
- assert.ok(card.indexOf('id="travelRetreatBtn"')>info&&card.indexOf('id="travelRetreatBtn"')<link);
+ // attack/retreat are in a separate full-width row after the three panels
+ const actions=card.indexOf('class="battle-main-actions"');
+ assert.ok(actions>link,'action row follows enemy, info and Link columns');
+ assert.ok(card.indexOf('id="travelFightBtn"')>actions);
+ assert.ok(card.indexOf('id="travelRetreatBtn"')>actions);
 });
 
 test('usable items start dimmed and light up when selected',()=>{
@@ -146,4 +148,13 @@ test('battle plus/minus controls sit below equipment cards with readable tap tar
  assert.match(js,/min-width:22px;min-height:30px/);
  assert.match(js,/min-width:34px;text-align:center/);
  assert.doesNotMatch(js,/\.battle-quantity-control\{position:absolute/);
+});
+
+test('travel battle uses three equal upper columns and 50/50 action row on portrait',()=>{
+ const css=read('css/theme/style-01-system.css');
+ assert.match(css,/#travelEncounterCard \.battle-card-body\.battle-landscape\s*\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+ assert.match(css,/#travelEncounterCard \.battle-main-actions\s*\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+ const html=read('index.html');
+ const card=html.slice(html.indexOf('id="travelEncounterCard"'),html.indexOf('id="travelEncounterContinueBtn"'));
+ assert.ok(card.indexOf('battle-link-side')<card.indexOf('battle-main-actions'));
 });
