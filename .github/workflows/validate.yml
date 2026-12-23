@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       run_screenview:
-        description: 'Run the full Screenview visual audit (mobile + desktop)'
+        description: 'Run the full Screenview visual audit (mobile only)'
         required: true
         type: boolean
         default: false
@@ -142,24 +142,24 @@ jobs:
         run: ROUTE=alternate node tests/playthrough-ui.mjs
 
       - name: Run Screenview visual audit
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_screenview
+        if: always() && (github.event_name == 'push' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.run_screenview))
         timeout-minutes: 20
         run: node tests/screenview-visual-audit.mjs
 
       - name: Upload Screenview screenshots
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_screenview
+        if: always() && (github.event_name == 'push' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.run_screenview))
         uses: actions/upload-artifact@v4
         with:
           name: zelda-screenview-screenshots
           path: |
             screenview/mobile/
-            screenview/desktop/
+
             screenview/manifest.json
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish screenshots to the screenview branch
-        if: success() && github.event_name == 'workflow_dispatch' && inputs.run_screenview
+        if: success() && github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -169,7 +169,7 @@ jobs:
           else
             git checkout -B screenview
           fi
-          git add screenview/mobile/ screenview/desktop/ screenview/manifest.json
+          git add screenview/mobile/  screenview/manifest.json
           if git diff --cached --quiet; then
             echo "No screenshot changes to publish."
           else
