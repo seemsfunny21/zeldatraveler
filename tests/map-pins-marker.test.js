@@ -30,5 +30,5 @@ test('map pins are per-player state, toggleable, fog-respecting, shown desktop+m
 });
 
 test('map pins cache version bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261223-auto-chapter-battle-icons'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261223-battle-center-text-fit'/);
 });
