@@ -387,11 +387,9 @@
           Number(sideQuestTravelProgressById[key]?.progress||0)>=travelTarget;
         return {consumed,remaining:sourceRemaining-consumed,complete};
       };
-      // Steps a day did not credit to the main story are not lost: up to
-      // 2,000 stay reserved for the daily bonus / side quest (user decision
-      // 2026-12-13). The applied ledger is left short by exactly the pool,
-      // so re-syncing the same week re-offers only the pool, never steps
-      // already credited to the story or a bonus quest.
+      // The legacy 2,000-step bonus pool is reserved only from the first
+      // 12,000 counted steps. Steps above that daily cap use the separate,
+      // cumulative subquest bank below and never re-enter this daily pool.
       const reserveBonusPool=(date,total,leftover,dailyRemaining=DAILY_COUNTED_CAP_STEPS)=>{
         const pool=Math.min(bonusPoolAmount(leftover),sideQuestBudgetRemaining(date),Math.max(0,Math.floor(Number(dailyRemaining)||0)));
         if(pool>0)zeldaBonusPoolByDate[date]=pool;
