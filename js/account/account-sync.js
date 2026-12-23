@@ -399,6 +399,7 @@
 
       // Only new activity from the feature's activation date onward is
       // eligible. This prevents old synced history from creating a windfall.
+      const legacySideQuestStepsBeforeSync=Object.assign({},zeldaSideQuestStepsByDate);
       const recordSideQuestExtraSteps=()=>{
         if(!/^\d{4}-\d{2}-\d{2}$/.test(String(zeldaSideQuestExtraStepsStartDate||""))){
           zeldaSideQuestExtraStepsStartDate=today;
@@ -413,7 +414,7 @@
           const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[date])||0));
           const total=Math.max(0,sourceTotal-baseline);
           const trackedOverlap=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsLegacyUsedByDate[date])||0));
-          const legacyUsed=date===zeldaSideQuestExtraStepsStartDate?Math.max(trackedOverlap,Math.min(SIDE_QUEST_MAX_STEPS,Math.max(0,Math.floor(Number(zeldaSideQuestStepsByDate[date])||0)))):trackedOverlap;
+          const legacyUsed=date===zeldaSideQuestExtraStepsStartDate?Math.max(trackedOverlap,Math.min(SIDE_QUEST_MAX_STEPS,Math.max(0,Math.floor(Number(legacySideQuestStepsBeforeSync[date])||0)))):trackedOverlap;
           const previous=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsByDate[date])||0));
           const delta=calculateSideQuestExtraStepCredit(total,legacyUsed,previous);
           if(delta>0){
