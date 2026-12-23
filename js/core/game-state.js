@@ -1377,6 +1377,7 @@
     zeldaSideQuestOnlyDates={};
     zeldaDeathLostDays={};
     zeldaBonusPoolByDate={};
+    zeldaSideQuestExtraStepsByDate={};zeldaSideQuestExtraStepsTotal=0;zeldaSideQuestExtraStepsConsumed=0;zeldaSideQuestExtraStepsStartDate=replayToday;
     sideQuestTravelProgressById={};
     currentAdventureLocation=getChapterTravelLocation(1,0);
     storyChoiceSelections={};
@@ -1386,6 +1387,10 @@
     localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),"{}");
       localStorage.setItem(zeldaAppliedKey("deathLostDays"),"{}");
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),"{}");
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsByDate"),"{}");
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsTotal"),"0");
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsConsumed"),"0");
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"),replayToday);
     localStorage.setItem(zeldaAppliedKey("walkingDays"),"{}");
     localStorage.setItem("zeldaTravelerSideQuestTravelProgress","{}");
     localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
