@@ -576,6 +576,15 @@ window.__ztLogoIntroDone = Promise.resolve();
     if (fill) fill.style.width = ((total || 0) / CAMPAIGN_TOTAL_STEPS * 100) + "%";
     if (day) day.textContent = "Ημέρες περπατήματος: " + Math.min(CAMPAIGN_MIN_DAYS, activeDays) + " / " + CAMPAIGN_MIN_DAYS;
     renderTodayStepProgress();
+    const extraTotal=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsTotal)||0));
+    const extraConsumed=Math.min(extraTotal,Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsConsumed)||0)));
+    const extraAvailable=sideQuestExtraStepsAvailable();
+    const extraLabel=document.getElementById("sideQuestExtraStepsTotal");
+    const extraAvailableLabel=document.getElementById("sideQuestExtraStepsAvailable");
+    const extraFill=document.getElementById("sideQuestExtraStepsProgressFill");
+    if(extraLabel)extraLabel.textContent=extraTotal.toLocaleString("el-GR")+" βήματα";
+    if(extraAvailableLabel)extraAvailableLabel.textContent=extraAvailable.toLocaleString("el-GR")+" διαθέσιμα";
+    if(extraFill)extraFill.style.width=(extraTotal?extraConsumed/extraTotal*100:0)+"%";
     if(typeof renderStepFormula==="function")renderStepFormula();
     sendZeldaWidgetState();
   }
