@@ -7240,3 +7240,24 @@ button{touch-action:manipulation}
     gap:10px!important;margin:0!important;
   }
 }
+
+
+/* Rotate the generic action-confirmation card to landscape on portrait phones,
+   matching the battle cards the player views after turning the device. */
+@media (orientation:portrait){
+  dialog.zt-action-confirm-overlay[open]{
+    left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+    inset:auto!important;
+    width:calc(100dvh - 32px)!important;
+    height:calc(100dvw - 32px)!important;
+    max-width:none!important;max-height:none!important;
+    margin:0!important;padding:12px!important;
+    box-sizing:border-box!important;
+    transform:translate(-50%,-50%) rotate(90deg)!important;
+    transform-origin:center!important;
+    overflow:auto!important;
+  }
+  dialog.zt-action-confirm-overlay[open] .zt-action-confirm-card{
+    width:100%;max-width:560px;max-height:100%;overflow:auto;
+  }
+}
