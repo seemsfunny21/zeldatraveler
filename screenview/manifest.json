@@ -1,5 +1,24 @@
 {
-  "generatedAt": "2026-12-22T20:40:34.774Z",
+  "generatedAt": "2026-12-23T04:15:43.983Z",
+  "device": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "coverage": {
+    "tabs": [
+      "chronicle",
+      "map",
+      "items",
+      "missions",
+      "settings"
+    ],
+    "settingsSubmenus": true,
+    "itemDetails": true,
+    "nativeDialogs": true,
+    "overlayTemplates": true,
+    "scrollStates": true
+  },
   "screenshots": [
     {
       "device": "mobile",
@@ -166,6 +185,196 @@
       "category": "popups",
       "label": "item-detail-Green Tunic",
       "file": "screenview/mobile/popups/002-item-detail-green-tunic.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-travelEncounterCard",
+      "file": "screenview/mobile/dialogs/001-dialog-travelencountercard.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-ztSettingsStepsDialog",
+      "file": "screenview/mobile/dialogs/002-dialog-ztsettingsstepsdialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-ztSettingsStepFormulaDialog",
+      "file": "screenview/mobile/dialogs/003-dialog-ztsettingsstepformuladialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-ztSettingsTravelersDialog",
+      "file": "screenview/mobile/dialogs/004-dialog-ztsettingstravelersdialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-ztSettingsAdminDialog",
+      "file": "screenview/mobile/dialogs/005-dialog-ztsettingsadmindialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-ztSettingsGuideDialog",
+      "file": "screenview/mobile/dialogs/006-dialog-ztsettingsguidedialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-ztTravelerProfileDialog",
+      "file": "screenview/mobile/dialogs/007-dialog-zttravelerprofiledialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-ztSettingsBattleHistoryDialog",
+      "file": "screenview/mobile/dialogs/008-dialog-ztsettingsbattlehistorydialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-ztSettingsAccountDialog",
+      "file": "screenview/mobile/dialogs/009-dialog-ztsettingsaccountdialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-zeldaRegisterWizard",
+      "file": "screenview/mobile/dialogs/010-dialog-zeldaregisterwizard.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-ztSettingsDifficultyDialog",
+      "file": "screenview/mobile/dialogs/011-dialog-ztsettingsdifficultydialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-ztSettingsSaveDialog",
+      "file": "screenview/mobile/dialogs/012-dialog-ztsettingssavedialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-ztSettingsReadingDialog",
+      "file": "screenview/mobile/dialogs/013-dialog-ztsettingsreadingdialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-zeldaActionConfirmOverlay",
+      "file": "screenview/mobile/dialogs/014-dialog-zeldaactionconfirmoverlay.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-dailyRewardDialog",
+      "file": "screenview/mobile/dialogs/015-dialog-dailyrewarddialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-heartRecoveryDialog",
+      "file": "screenview/mobile/dialogs/016-dialog-heartrecoverydialog.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
+      "label": "dialog-bossEncounterPopup",
+      "file": "screenview/mobile/dialogs/017-dialog-bossencounterpopup.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "overlays",
+      "label": "overlay-storyChoiceConfirmOverlay",
+      "file": "screenview/mobile/overlays/001-overlay-storychoiceconfirmoverlay.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "overlays",
+      "label": "overlay-itemDetailOverlay",
+      "file": "screenview/mobile/overlays/002-overlay-itemdetailoverlay.png",
       "viewport": {
         "width": 390,
         "height": 844
