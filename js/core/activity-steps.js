@@ -237,7 +237,7 @@ window.__ztLogoIntroDone = Promise.resolve();
   let zeldaSideQuestExtraStepsByDate = readStoredDateMap(zeldaAppliedKey("sideQuestExtraStepsByDate"));
   let zeldaSideQuestExtraStepsTotal = readStoredNumber(zeldaAppliedKey("sideQuestExtraStepsTotal"),0,1000000000);
   let zeldaSideQuestExtraStepsConsumed = readStoredNumber(zeldaAppliedKey("sideQuestExtraStepsConsumed"),0,1000000000);
-  let zeldaSideQuestExtraStepsStartDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(localStorage.getItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"))||"") ? localStorage.getItem(zeldaAppliedKey("sideQuestExtraStepsStartDate")) : "";
+  let zeldaSideQuestExtraStepsStartDate = /^\d{4}-\d{2}-\d{2}$/.test(localStorage.getItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"))||"") ? localStorage.getItem(zeldaAppliedKey("sideQuestExtraStepsStartDate")) : "";
   function sideQuestExtraStepsAvailable(){return Math.max(0,zeldaSideQuestExtraStepsTotal-zeldaSideQuestExtraStepsConsumed);}
   function sideQuestBudgetUsed(date){
     const key=String(date||"");
