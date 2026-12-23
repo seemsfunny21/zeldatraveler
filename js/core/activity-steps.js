@@ -233,6 +233,12 @@ window.__ztLogoIntroDone = Promise.resolve();
   // optional quest. This ledger prevents chaining quests from reopening the
   // same daily pool after each completion.
   let zeldaSideQuestStepsByDate = readStoredDateMap(zeldaAppliedKey("sideQuestStepsByDate"));
+  // Excess steps above the locked 12,000 daily allocation accumulate in a separate, persistent side-quest bank.
+  let zeldaSideQuestExtraStepsByDate = readStoredDateMap(zeldaAppliedKey("sideQuestExtraStepsByDate"));
+  let zeldaSideQuestExtraStepsTotal = readStoredNumber(zeldaAppliedKey("sideQuestExtraStepsTotal"),0,1000000000);
+  let zeldaSideQuestExtraStepsConsumed = readStoredNumber(zeldaAppliedKey("sideQuestExtraStepsConsumed"),0,1000000000);
+  let zeldaSideQuestExtraStepsStartDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(localStorage.getItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"))||"") ? localStorage.getItem(zeldaAppliedKey("sideQuestExtraStepsStartDate")) : "";
+  function sideQuestExtraStepsAvailable(){return Math.max(0,zeldaSideQuestExtraStepsTotal-zeldaSideQuestExtraStepsConsumed);}
   function sideQuestBudgetUsed(date){
     const key=String(date||"");
     if(Object.prototype.hasOwnProperty.call(zeldaSideQuestStepsByDate,key))return Math.min(SIDE_QUEST_MAX_STEPS,Math.max(0,Math.floor(Number(zeldaSideQuestStepsByDate[key])||0)));
