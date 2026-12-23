@@ -225,7 +225,7 @@ test('all side quests share one persistent 2,000-real-step daily budget', () => 
   const sync = read('js/account/account-sync.js');
   assert.match(sync, /Math\.min\(sourceRemaining,sideQuestBudgetRemaining\(date\)\)/);
   assert.match(sync, /zeldaSideQuestStepsByDate\[date\]=sideQuestBudgetUsed\(date\)\+consumed/);
-  assert.match(sync, /Math\.min\(bonusPoolAmount\(leftover\),sideQuestBudgetRemaining\(date\)\)/);
+  assert.match(sync, /Math\.min\(bonusPoolAmount\(leftover\),sideQuestBudgetRemaining\(date\),Math\.max\(0,Math\.floor\(Number\(dailyRemaining\)\|\|0\)\)\)/);
   const game = read('js/core/game-state.js');
   assert.match(game, /sideQuestStepsByDate: pruneDates/);
   assert.match(game, /applied\.sideQuestStepsByDate/);
