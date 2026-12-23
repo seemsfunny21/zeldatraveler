@@ -75,21 +75,16 @@ test('zoom camera centres Link and clamps pan so real map covers frame', () => {
   assert.throws(() => geometry.getMapZoomTransform([50,50], .5), /at least 1/);
 });
 
-test('mobile and desktop use zoomed real maps with registered fog and markers', () => {
+test('mobile map stays at full scale without zoom or fog and maps side-quest pins', () => {
   const nodes = read('js/world/world-map-nodes.js');
   const css = read('css/previews/style-preview.css');
   const travelers = read('js/account/travelers.js');
-  const desktop = read('desktop/app.js');
-  const desktopCss = read('desktop/style.css');
-  assert.match(nodes, /const MAP_ZOOM=1\.98/);
-  assert.match(nodes, /fogCellOpacity\(nearest,MAP_ZOOM\)/);
-  assert.match(nodes, /setMapZoomFocusByName\(currentName,world\)/);
-  assert.match(css, /--zt-map-zoom:1\.8/);
-  assert.match(css, /translate\(var\(--zt-map-offset-x\),var\(--zt-map-offset-y\)\) scale\(var\(--zt-map-zoom\)\)/);
-  assert.doesNotMatch(css, /left:55\.5% !important/);
+  assert.match(nodes, /const MAP_ZOOM=1/);
+  assert.match(nodes, /return containedMapPoint\(x,y,world\)/);
+  assert.match(nodes, /function renderSideQuestPins\(/);
+  assert.match(nodes, /data-sidequest-pin/);
+  assert.doesNotMatch(nodes, /renderFog\(fogNodes/);
+  assert.match(css, /transform:none!important/);
+  assert.match(css, /world-map-fog\{display:none!important\}/);
   assert.match(travelers, /toViewportPoint\?\.\(rawPoint\[0\],rawPoint\[1\]\)/);
-  assert.match(desktop, /DESKTOP_MAP_ZOOM = 1\.55/);
-  assert.match(desktop, /13 \* DESKTOP_MAP_ZOOM/);
-  assert.match(desktopCss, /\.map-wrap\{overflow:hidden;--zt-map-zoom:1\.55/);
-  assert.match(read('docs/HOW_TO.md'), /μεγαλύτερο zoom γύρω από την τρέχουσα θέση του Link/);
 });
