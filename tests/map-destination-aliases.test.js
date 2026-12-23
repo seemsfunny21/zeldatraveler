@@ -37,7 +37,9 @@ test('map rendering, unlock checks and point lookups consistently use destinatio
   assert.match(source, /isLocationUnlocked\(destinationName\(node\)\)/);
   assert.match(source, /destinationCard\(destinationName\(node\)\)/);
   assert.match(source, /const card=destinationCard\(destinationName\(node\)\)/);
-  assert.match(source, /const fogNodes=nodes\.filter\(node=>visited\.has\(destinationName\(node\)\)\|\|destinationName\(node\)===currentName\)/);
+  assert.match(source, /renderSideQuestPins\(data\.nodes\|\|\[\],world\)/);
+  assert.match(source, /removeMapFog\(\)/);
+  assert.doesNotMatch(source, /renderFog\(/);
   assert.match(source, /data-map-anchor="[^"]*destinationName\(node\)/);
   assert.match(source, /getPoint\(name\)[\s\S]*?destinationName\(item\)===String\(name\|\|""\)/);
   assert.match(source, /getNode\(name\)[\s\S]*?destinationName\(item\)===String\(name\|\|""\)/);
