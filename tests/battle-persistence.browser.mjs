@@ -155,11 +155,9 @@ try{
  assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved),true,'attack resolves the encounter');
  assert.equal(await page.evaluate(()=>battleState.bombs),2,'the selected bomb is consumed exactly once on attack');
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true&&state?.battleState?.bombs===2,'attack result and consumed item uploaded to cloud');
- assert.equal(await page.locator('#travelEncounterContinueBtn').textContent(),'ΣΥΝΕΧΕΙΑ','successful background retry never exposes a retry-save action');
- assert.equal(await page.locator('#travelEncounterContinueBtn').isDisabled(),false,'continue unlocks after silent cloud retry succeeds');
- await page.waitForFunction(()=>document.querySelector('#travelEncounterContinueBtn')?.disabled===false,{timeout:5000});
- await page.locator('#travelEncounterContinueBtn').click();
- await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:5000});
+ assert.equal(await page.locator('#travelEncounterContinueBtn').isHidden(),true,'no manual continue control is shown after the result');
+ await page.waitForFunction(()=>document.querySelector('#travelEncounterResult')?.textContent.includes('Κλείνει σε'),{timeout:5000});
+ await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:7000});
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter===null,'battle completion uploaded before leaving the encounter');
  const recovery=await page.evaluate(()=>{
   const date=zeldaLocalDate(),rows=[{activity_date:date,steps:9000}];
