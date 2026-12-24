@@ -149,6 +149,13 @@
    scheduleBattleCloudRetry(enemy,battleCloudRetryDelay);
   },Math.max(1000,delay));
  }
+ window.addEventListener("zelda:cloud-state-ready",()=>{
+  const pending=worldTravelState.pendingEncounter;
+  if(!pending?.resolved||!pending.cloudSyncPending)return;
+  if(battleCloudRetryTimer){clearTimeout(battleCloudRetryTimer);battleCloudRetryTimer=null;}
+  battleCloudRetryDelay=1000;
+  scheduleBattleCloudRetry(pending,250);
+ });
  window.addEventListener("online",()=>{
   if(battleCloudRetryTimer){clearTimeout(battleCloudRetryTimer);battleCloudRetryTimer=null;}
   battleCloudRetryDelay=1000;
