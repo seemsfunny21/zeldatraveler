@@ -174,17 +174,11 @@ try{
  assert.equal(recovery.whileFull,0,'heart recovery credits are not consumed while Link has full hearts');
  assert.deepEqual(recovery.afterTwo,{hearts:3,processed:2},'two pending credits restore two missing hearts');
  assert.deepEqual(recovery.afterThree,{hearts:3,processed:3},'another missing heart consumes exactly one more credit');
- // Repeat the full attack/save/close path at a desktop viewport. This catches
- // browser-only startup errors that previously stopped the travel module.
- await page.setViewportSize({width:1440,height:900});
- const desktopSpawned=await page.evaluate(()=>window.ZeldaWorldTravel.spawnDarkPathEncounter());
- assert.equal(desktopSpawned,true,'desktop viewport can spawn a travel encounter');
- await page.waitForFunction(()=>document.querySelector('#travelEncounterCard')?.open===true,{timeout:5000});
- await page.locator('#travelFightBtn').click();
- await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter?.resolved===true,{timeout:5000});
- await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true,'desktop attack result uploaded to cloud');
- await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:7000});
- await waitForCloud(state=>state?.worldTravelState?.pendingEncounter===null,'desktop battle completion uploaded before leaving the encounter');
+ // The reminder scheduler is initialized on every viewport. The startup
+ // page-error assertion below catches the missing-function regression without
+ // resizing this mobile-only game shell into the separate desktop read-only view.
+ assert.equal(await page.evaluate(()=>typeof window.ZeldaWorldTravel?.isReady), 'function',
+  'travel module remains initialized after the browser reminder scheduler starts');
  for(let i=0;i<4;i++){
   const dialog=page.locator('#heartRecoveryDialog');
   if(await dialog.evaluate(el=>el.open).catch(()=>false)){
