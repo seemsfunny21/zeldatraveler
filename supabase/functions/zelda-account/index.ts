@@ -428,12 +428,38 @@ Deno.serve(async (req: Request) => {
       const toPlayer = String(body.toPlayer || "");
       if (!/^[0-9a-f-]{36}$/i.test(toPlayer) || toPlayer === player.id)
         return reply({ error: "Μη έγκυρος παίκτης για πρόσκληση." }, 400);
-      const { data: target } = await db.from("zelda_players").select("id,active").eq("id", toPlayer).maybeSingle();
+      const { data: target, error: targetError } = await db.from("zelda_players")
+        .select("id,active").eq("id", toPlayer).maybeSingle();
+      if (targetError) throw targetError;
       if (!target || !target.active) return reply({ error: "Ο παίκτης δεν είναι διαθέσιμος." }, 404);
-      const { error } = await db.from("zelda_party_invites")
-        .insert({ from_player: player.id, to_player: toPlayer });
-      if (error && error.code !== "23505") throw error;
-      return reply({ ok: true, invited: true });
+      const [{ data: mine, error: mineError }, { data: theirs, error: theirsError }] = await Promise.all([
+        db.from("zelda_party_members").select("party_id").eq("player_id", player.id).maybeSingle(),
+        db.from("zelda_party_members").select("party_id").eq("player_id", toPlayer).maybeSingle(),
+      ]);
+      if (mineError) throw mineError;
+      if (theirsError) throw theirsError;
+      if (mine?.party_id && theirs?.party_id && mine.party_id === theirs.party_id)
+        return reply({ error: "Ο παίκτης είναι ήδη στην ομάδα σου." }, 409);
+      if (theirs?.party_id && mine?.party_id !== theirs.party_id)
+        return reply({ error: "Ο παίκτης ανήκει ήδη σε άλλη ομάδα." }, 409);
+      const { data: pending, error: pendingError } = await db.from("zelda_party_invites")
+        .select("id").eq("from_player", player.id).eq("to_player", toPlayer)
+        .eq("status", "pending").gt("expires_at", new Date().toISOString()).maybeSingle();
+      if (pendingError) throw pendingError;
+      if (pending) return reply({ ok: true, invited: true, alreadyPending: true, inviteId: pending.id });
+      const { data: invite, error: inviteError } = await db.from("zelda_party_invites")
+        .insert({ from_player: player.id, to_player: toPlayer }).select("id").single();
+      if (inviteError) {
+        if (inviteError.code === "23505") {
+          const { data: existing, error: existingError } = await db.from("zelda_party_invites")
+            .select("id").eq("from_player", player.id).eq("to_player", toPlayer)
+            .eq("status", "pending").maybeSingle();
+          if (existingError) throw existingError;
+          if (existing) return reply({ ok: true, invited: true, alreadyPending: true, inviteId: existing.id });
+        }
+        throw inviteError;
+      }
+      return reply({ ok: true, invited: true, alreadyPending: false, inviteId: invite.id });
     }
     if (body.action === "zeldaPartyRespond") {
       const inviteId = String(body.inviteId || "");
@@ -441,23 +467,62 @@ Deno.serve(async (req: Request) => {
       const { data: invite, error } = await db.from("zelda_party_invites")
         .select("id,from_player,to_player,status,expires_at").eq("id", inviteId).maybeSingle();
       if (error) throw error;
-      if (!invite || invite.to_player !== player.id || invite.status !== "pending" ||
+      if (!invite || invite.to_player !== player.id || !["pending", "accepted"].includes(invite.status) ||
           new Date(invite.expires_at).getTime() < Date.now())
         return reply({ error: "Η πρόσκληση δεν είναι πλέον διαθέσιμη." }, 404);
-      await db.from("zelda_party_invites").update({ status: accept ? "accepted" : "declined" }).eq("id", inviteId);
-      if (!accept) return reply({ ok: true, accepted: false });
-      const { data: mine } = await db.from("zelda_party_members").select("party_id").eq("player_id", player.id).maybeSingle();
-      const { data: theirs } = await db.from("zelda_party_members").select("party_id").eq("player_id", invite.from_player).maybeSingle();
+      if (invite.status === "accepted") {
+        const [{ data: mine, error: mineError }, { data: theirs, error: theirsError }] = await Promise.all([
+          db.from("zelda_party_members").select("party_id").eq("player_id", player.id).maybeSingle(),
+          db.from("zelda_party_members").select("party_id").eq("player_id", invite.from_player).maybeSingle(),
+        ]);
+        if (mineError) throw mineError;
+        if (theirsError) throw theirsError;
+        if (mine?.party_id && mine.party_id === theirs?.party_id)
+          return reply({ ok: true, accepted: true, alreadyAccepted: true, partyId: mine.party_id });
+        return reply({ error: "Η πρόσκληση έχει ήδη χρησιμοποιηθεί." }, 409);
+      }
+      if (!accept) {
+        const { data: declined, error: declineError } = await db.from("zelda_party_invites")
+          .update({ status: "declined" }).eq("id", inviteId).eq("to_player", player.id)
+          .eq("status", "pending").select("id").maybeSingle();
+        if (declineError) throw declineError;
+        if (!declined) return reply({ error: "Η πρόσκληση δεν είναι πλέον διαθέσιμη." }, 409);
+        return reply({ ok: true, accepted: false });
+      }
+      const [{ data: mine, error: mineError }, { data: theirs, error: theirsError }] = await Promise.all([
+        db.from("zelda_party_members").select("party_id").eq("player_id", player.id).maybeSingle(),
+        db.from("zelda_party_members").select("party_id").eq("player_id", invite.from_player).maybeSingle(),
+      ]);
+      if (mineError) throw mineError;
+      if (theirsError) throw theirsError;
+      if (mine?.party_id && theirs?.party_id && mine.party_id !== theirs.party_id)
+        return reply({ error: "Δεν μπορεί να ενωθεί με παίκτη που ανήκει ήδη σε διαφορετική ομάδα." }, 409);
       let partyId = mine?.party_id || theirs?.party_id || null;
       if (!partyId) {
         const { data: party, error: partyError } = await db.from("zelda_parties").insert({}).select("id").single();
         if (partyError) throw partyError;
         partyId = party.id;
       }
-      await db.from("zelda_party_members").upsert([
+      const { error: membersError } = await db.from("zelda_party_members").upsert([
         { player_id: player.id, party_id: partyId },
         { player_id: invite.from_player, party_id: partyId },
       ], { onConflict: "player_id" });
+      if (membersError) throw membersError;
+      const { data: acceptedInvite, error: acceptError } = await db.from("zelda_party_invites")
+        .update({ status: "accepted" }).eq("id", inviteId).eq("to_player", player.id)
+        .eq("status", "pending").gt("expires_at", new Date().toISOString()).select("id").maybeSingle();
+      if (acceptError) throw acceptError;
+      if (!acceptedInvite) {
+        const [{ data: acceptedMine, error: acceptedMineError }, { data: acceptedTheirs, error: acceptedTheirsError }] = await Promise.all([
+          db.from("zelda_party_members").select("party_id").eq("player_id", player.id).maybeSingle(),
+          db.from("zelda_party_members").select("party_id").eq("player_id", invite.from_player).maybeSingle(),
+        ]);
+        if (acceptedMineError) throw acceptedMineError;
+        if (acceptedTheirsError) throw acceptedTheirsError;
+        if (acceptedMine?.party_id && acceptedMine.party_id === acceptedTheirs?.party_id)
+          return reply({ ok: true, accepted: true, alreadyAccepted: true, partyId: acceptedMine.party_id });
+        return reply({ error: "Η πρόσκληση δεν είναι πλέον διαθέσιμη." }, 409);
+      }
       return reply({ ok: true, accepted: true, partyId });
     }
     if (body.action === "zeldaPartyTransfer") {
