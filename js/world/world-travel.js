@@ -26,6 +26,7 @@
  let battleResultCountdownDeadline=0;
  let battleCloudRetryTimer=null;
  let battleCloudRetryDelay=2000;
+ let browserBattleReminderTimer=null;
  const validDate=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));if(!m)return false;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];};
  const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
  const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
@@ -47,7 +48,18 @@
  function flowToday(rows){return window.ZeldaGameModes?.flowAllocation?.(todayTotal(rows),todayGoal())||{total:todayTotal(rows),goal:todayGoal(),story:0,bonus:Math.min(2000,availableExtraToday(rows)),exploration:Math.max(0,availableExtraToday(rows)-2000)};}
  function ensureQueue(){const date=today();if(!worldTravelState.encounterQueue||worldTravelState.encounterQueue.date!==date)worldTravelState.encounterQueue={date,resolved:0,explorationChosen:false,returnDebt:0,returnDestination:""};return worldTravelState.encounterQueue;}
  function nextBattleReminderAt(){return Math.max(0,Math.floor(Number(localStorage.getItem("zeldaTravelerNextBattleAt"))||Number(worldTravelState?.nextBattleReminderAt)||0));}
- function setNextBattleReminderAt(value){const next=Math.max(0,Math.floor(Number(value)||0));if(next){localStorage.setItem("zeldaTravelerNextBattleAt",String(next));worldTravelState.nextBattleReminderAt=next;}else{localStorage.removeItem("zeldaTravelerNextBattleAt");delete worldTravelState.nextBattleReminderAt;}}
+ function scheduleBrowserBattleReminder(timestamp){
+  if(browserBattleReminderTimer){clearTimeout(browserBattleReminderTimer);browserBattleReminderTimer=null;}
+  const target=Math.max(0,Math.floor(Number(timestamp)||0));
+  if(!target)return;
+  const delay=target-Date.now();
+  if(delay<=0)return;
+  browserBattleReminderTimer=setTimeout(()=>{
+   browserBattleReminderTimer=null;
+   openNextQueuedEncounter();
+  },Math.min(delay,2147483647));
+ }
+ function setNextBattleReminderAt(value){const next=Math.max(0,Math.floor(Number(value)||0));if(next){localStorage.setItem("zeldaTravelerNextBattleAt",String(next));worldTravelState.nextBattleReminderAt=next;}else{localStorage.removeItem("zeldaTravelerNextBattleAt");delete worldTravelState.nextBattleReminderAt;}scheduleBrowserBattleReminder(next);}
  function syncNativeBattleReminders(){const owed=window.ZeldaGameModes?.owedBattles?.()||[];const remaining=owed.reduce((sum,item)=>sum+Math.max(0,Math.floor(Number(item.remaining)||0)),0);try{window.ZeldaNative?.postMessage?.("setBattleReminderCount:"+remaining);}catch(error){console.warn("Zelda native battle reminder sync failed",error);}return remaining;}
  function returnCost(destination){if(["Link's House","Hyrule Castle","Sanctuary"].includes(destination))return 100;if(["Kakariko Village","Eastern Hyrule","Lost Woods","Haunted Grove","Graveyard","Magic Shop"].includes(destination))return 500;return 1000;}
  function chooseExploration(persistNow=true){const q=ensureQueue();if(!q.explorationChosen){q.explorationChosen=true;if(persistNow)persist();}return processEncounterQueue();}
