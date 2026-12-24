@@ -101,7 +101,7 @@ test('daily rewards never open popups and stay visible on the Map', () => {
   const bonus = read('js/features/daily-bonus.js');
   assert.ok(bonus.includes('function showRewardNotices(){clearRewardNotices();}'));
   assert.ok(bonus.includes('function queueRewardNotice(_text){clearRewardNotices();}'));
-  assert.doesNotMatch(bonus, /dialog\\.showModal\\(\\)/);
+  assert.ok(!bonus.includes('dialog.showModal()'));
   assert.ok(bonus.includes('500:record.darkPathStatus===\"resolved\"&&record.darkPathResult?'));
 });
 
