@@ -440,8 +440,13 @@ Deno.serve(async (req: Request) => {
       if (theirsError) throw theirsError;
       if (mine?.party_id && theirs?.party_id && mine.party_id === theirs.party_id)
         return reply({ error: "Ο παίκτης είναι ήδη στην ομάδα σου." }, 409);
-      if (theirs?.party_id && mine?.party_id !== theirs.party_id)
+      if (mine?.party_id && theirs?.party_id && mine.party_id !== theirs.party_id)
         return reply({ error: "Ο παίκτης ανήκει ήδη σε άλλη ομάδα." }, 409);
+      const now = new Date().toISOString();
+      const { error: expireError } = await db.from("zelda_party_invites")
+        .update({ status: "expired" }).eq("from_player", player.id).eq("to_player", toPlayer)
+        .eq("status", "pending").lte("expires_at", now);
+      if (expireError) throw expireError;
       const { data: pending, error: pendingError } = await db.from("zelda_party_invites")
         .select("id").eq("from_player", player.id).eq("to_player", toPlayer)
         .eq("status", "pending").gt("expires_at", new Date().toISOString()).maybeSingle();
