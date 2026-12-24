@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T16:55:05.571Z",
+  "generatedAt": "2026-12-24T17:11:07.472Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -2797,18 +2797,8 @@
     {
       "device": "mobile",
       "category": "battles",
-      "label": "road-battle-win-attack-confirmation",
-      "file": "screenview/mobile/battles/003-road-battle-win-attack-confirmation.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "battles",
       "label": "road-battle-win-victory",
-      "file": "screenview/mobile/battles/004-road-battle-win-victory.png",
+      "file": "screenview/mobile/battles/003-road-battle-win-victory.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2818,7 +2808,7 @@
       "device": "mobile",
       "category": "battles",
       "label": "road-battle-loss-equipment-default",
-      "file": "screenview/mobile/battles/005-road-battle-loss-equipment-default.png",
+      "file": "screenview/mobile/battles/004-road-battle-loss-equipment-default.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2828,17 +2818,7 @@
       "device": "mobile",
       "category": "battles",
       "label": "road-battle-loss-quantity-adjusted",
-      "file": "screenview/mobile/battles/006-road-battle-loss-quantity-adjusted.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "battles",
-      "label": "road-battle-loss-attack-confirmation",
-      "file": "screenview/mobile/battles/007-road-battle-loss-attack-confirmation.png",
+      "file": "screenview/mobile/battles/005-road-battle-loss-quantity-adjusted.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2848,7 +2828,7 @@
       "device": "mobile",
       "category": "battles",
       "label": "road-battle-loss-defeat",
-      "file": "screenview/mobile/battles/008-road-battle-loss-defeat.png",
+      "file": "screenview/mobile/battles/006-road-battle-loss-defeat.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2862,11 +2842,9 @@
       "captured": [
         "road-battle-win-equipment-default",
         "road-battle-win-quantity-adjusted",
-        "road-battle-win-attack-confirmation",
         "road-battle-win-victory",
         "road-battle-loss-equipment-default",
         "road-battle-loss-quantity-adjusted",
-        "road-battle-loss-attack-confirmation",
         "road-battle-loss-defeat"
       ],
       "failed": []
