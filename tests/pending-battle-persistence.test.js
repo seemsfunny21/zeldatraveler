@@ -204,8 +204,8 @@ test('unavailable battle item icons are actually hidden despite tray display sty
 
 
 test('battle cloud retry is released as soon as the authenticated cloud snapshot becomes ready',()=>{
- const account=read('js/account/account-sync.js');
- const travel=read('js/world/world-travel.js');
+ const account=fs.readFileSync('js/account/account-sync.js','utf8');
+ const travel=fs.readFileSync('js/world/world-travel.js','utf8');
  assert.match(account,/zeldaCloudStateReady=true;\s*window\.dispatchEvent\(new Event\("zelda:cloud-state-ready"\)\)/);
  assert.match(travel,/addEventListener\("zelda:cloud-state-ready"/);
  assert.match(travel,/scheduleBattleCloudRetry\(pending,250\)/);
