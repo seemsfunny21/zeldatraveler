@@ -97,11 +97,10 @@ test('migration/restore keeps numeric completed chapters and clamps battle state
   assert.match(state, /function migrateZeldaChapterProgress/);
 });
 
-test('daily rewards never open popups and stay visible on the Map', () => {
+test('daily rewards never open popups; unrelated sync notices remain available', () => {
   const bonus = read('js/features/daily-bonus.js');
-  assert.ok(bonus.includes('function showRewardNotices(){clearRewardNotices();}'));
-  assert.ok(bonus.includes('function queueRewardNotice(_text){clearRewardNotices();}'));
-  assert.ok(!bonus.includes('dialog.showModal()'));
+  assert.ok(bonus.includes('function queueRewardNotice(_text){return false;}'));
+  assert.ok(bonus.includes('queueNotice:queueInfoNotice'));
   assert.ok(bonus.includes('500:record.darkPathStatus===\"resolved\"&&record.darkPathResult?'));
 });
 
@@ -121,7 +120,7 @@ test('dark path is automatic: +500 resolves once and its result stays on the Map
   assert.doesNotMatch(bonus, /data-dark-path-enter|πάτα για είσοδο/);
   assert.match(bonus, /record\.darkPathStatus="resolved";[\s\S]*?extraStepRewardsApplied\.push\(500\)/);
   assert.match(bonus, /Σκοτεινό μονοπάτι · αυτόματη ανταμοιβή/);
-  assert.match(bonus, /clearRewardNotices\(\);/);
+  assert.match(bonus, /function queueRewardNotice\(_text\)\{return false;\}/);
   // Equipment-gated rewards remain visible as held in the Map, never lost.
   assert.match(bonus, /extraStepRewardHeldNotices/);
   assert.match(bonus, /Κρατήθηκε ✓ · αναμονή εξοπλισμού/);
