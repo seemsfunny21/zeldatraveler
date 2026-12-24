@@ -131,12 +131,21 @@
   }
 
   const NOTICE_KEY="zeldaTravelerRewardNoticesV1";
-  // Rewards are reported in the Map's four milestone cards. Never interrupt
-  // gameplay with reward-notice dialogs; also discard notices queued by older
-  // builds so they cannot appear after this update.
+  // Daily bonus rewards are shown in the Map cards, not in dialogs. Keep a
+  // separate informational queue for unrelated account-sync summaries.
   function noticeKey(){
     const playerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
     return playerId?NOTICE_KEY+":"+playerId:null;
+  }
+  function readNoticeQueue(){
+    const key=noticeKey();
+    if(!key)return [];
+    try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}catch(e){return [];}
+  }
+  function writeNoticeQueue(queue){
+    const key=noticeKey();
+    if(!key)return;
+    try{localStorage.setItem(key,JSON.stringify(queue.slice(-100)));}catch(e){}
   }
   function clearRewardNotices(){
     const key=noticeKey();
@@ -148,9 +157,39 @@
     const dialog=document.getElementById("dailyRewardDialog");
     if(dialog?.open){try{dialog.close();}catch(e){dialog.removeAttribute("open");}}
   }
-  function queueRewardNotice(_text){clearRewardNotices();}
-  function showRewardNotices(){clearRewardNotices();}
-  function dismissRewardNotice(){clearRewardNotices();}
+  function queueRewardNotice(_text){return false;}
+  function queueInfoNotice(text){
+    if(!noticeKey())return;
+    const queue=readNoticeQueue();
+    queue.push(String(text));
+    writeNoticeQueue(queue);
+    showRewardNotices();
+  }
+  function showRewardNotices(){
+    if(document.body.classList.contains("zt-loading"))return;
+    const dialog=document.getElementById("dailyRewardDialog");
+    const textEl=document.getElementById("dailyRewardText");
+    if(!dialog||!textEl||dialog.open)return;
+    if(dialog.parentElement!==document.body)document.body.appendChild(dialog);
+    if(document.querySelector("dialog[open]")||!document.getElementById("bossVideoScreen")?.hidden||["storyChoiceConfirmOverlay","itemDetailOverlay","zeldaLoginWizard","zeldaRememberDialog"].some(id=>{const n=document.getElementById(id);return n&&!n.hidden;})){setTimeout(showRewardNotices,1000);return;}
+    if(window.ZeldaAccountSyncState?.isCloudStateReady?.()!==true)return;
+    const queue=readNoticeQueue();
+    if(!queue.length)return;
+    const title=document.getElementById("dailyRewardTitle");
+    if(title)title.textContent="Ενημέρωση";
+    textEl.textContent=String(queue[0]);
+    if(typeof dialog.showModal==="function"){try{dialog.showModal();return;}catch(e){setTimeout(showRewardNotices,1000);return;}}
+    dialog.setAttribute("open","");
+  }
+  function dismissRewardNotice(){
+    const dialogEl=document.getElementById("dailyRewardDialog");
+    if(!dialogEl||!dialogEl.open)return;
+    const queue=readNoticeQueue();
+    queue.shift();
+    writeNoticeQueue(queue);
+    if(dialogEl.open)dialogEl.close();else dialogEl.removeAttribute("open");
+    showRewardNotices();
+  }
   function applyReachedRewards(){
     if(window.ZeldaAccountSyncState?.isCloudStateReady?.()!==true)return;
     // User decision 2026-12-13 (map screen): the 4 extra-step rewards are
