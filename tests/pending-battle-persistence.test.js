@@ -201,3 +201,12 @@ test('unavailable battle item icons are actually hidden despite tray display sty
  assert.match(travel,/\.battle-item-group\[hidden\][^}]*display:none!important/);
  assert.match(travel,/btn\)btn\.hidden=btn\.disabled/);
 });
+
+
+test('battle cloud retry is released as soon as the authenticated cloud snapshot becomes ready',()=>{
+ const account=read('js/account/account-sync.js');
+ const travel=read('js/world/world-travel.js');
+ assert.match(account,/zeldaCloudStateReady=true;\s*window\.dispatchEvent\(new Event\("zelda:cloud-state-ready"\)\)/);
+ assert.match(travel,/addEventListener\("zelda:cloud-state-ready"/);
+ assert.match(travel,/scheduleBattleCloudRetry\(pending,250\)/);
+});
