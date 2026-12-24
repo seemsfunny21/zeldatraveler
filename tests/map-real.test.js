@@ -56,7 +56,7 @@ test('dark path resolves automatically via the 500 extra-step card, no bottom pa
 
 test('extra-step rewards auto-grant once and remain visible on the Map without popups',()=>{
   const bonus=read('js/features/daily-bonus.js');
-  assert.match(bonus,/function queueRewardNotice\(_text\)\{clearRewardNotices\(\);\}/);
+  assert.match(bonus,/function queueRewardNotice\(_text\)\{return false;\}/);
   assert.match(bonus,/500:record\.darkPathStatus===\"resolved\"&&record\.darkPathResult\?/);
   assert.doesNotMatch(bonus,/dialog\.showModal\(\)/);
   assert.match(bonus,/extraStepRewardsApplied\.includes\(threshold\)\)return false/);
