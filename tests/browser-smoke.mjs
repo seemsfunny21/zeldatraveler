@@ -851,15 +851,15 @@ try {
   assert.equal(extraMilestones.battlePending.maxBombs, 10, 'bomb capacity does not upgrade before Bombs are in inventory');
   assert.equal(extraMilestones.battlePending.maxArrows, 30, 'arrow capacity does not upgrade before Bow is in inventory');
   assert.equal(extraMilestones.waitingCards, 2, 'bomb and arrow upgrades visibly wait for the required equipment');
-  assert.equal(extraMilestones.beforeClaimBombs, 15, 'obtaining Bombs auto-grants the pending +5 capacity with a reward window');
+  assert.equal(extraMilestones.beforeClaimBombs, 15, 'obtaining Bombs auto-grants the pending +5 capacity');
   assert.equal(extraMilestones.afterBombs, 15, 'auto grant applies +5 bomb capacity exactly once, repeat claim is a no-op');
   assert.equal(extraMilestones.afterBow, 35, 'obtaining Bow applies the pending +5 arrow capacity exactly once');
   assert.deepEqual([...extraMilestones.final.extraStepRewardsApplied].sort((a,b)=>a-b), [500, 1000, 1500, 2000], 'all auto rewards apply once');
   assert.ok(darkPathPress.stateAfterFirst.extraStepRewardsApplied.includes(500), 'automatic entry applies the 500 milestone exactly once');
   assert.equal(extraMilestones.progress, '2.000 / 2.000', 'the extra-step counter caps at 2,000');
   assert.equal(extraMilestones.cards, 4, 'only the 4 boxes, all automatic');
-  assert.equal(darkPathPress.resultVisible, true, 'the dark path result pop-up is visible automatically');
-  assert.ok(darkPathPress.resultText.length > 0, 'the result text explains what was found');
+  assert.equal(darkPathPress.resultVisible, false, 'the dark path never interrupts gameplay with a reward popup');
+  assert.equal(darkPathPress.resultText, '', 'the result is kept in the Map milestone card instead');
 
   for (let i = 0; i < 30; i++) { const open = await page.evaluate(() => document.getElementById('dailyRewardDialog')?.open === true); if (!open) break; await page.evaluate(() => document.getElementById('dailyRewardCloseBtn')?.click()); await page.waitForTimeout(150); }
   // Explanatory pop-ups removed: no Navi reminder, no first-visit tour.
