@@ -32,3 +32,17 @@ test("settings travelers tap opens same party profile as map, no double pending 
  assert.match(ui,/Πρόσκληση στην ομάδα/);
  assert.match(ui,/Στείλε 500 βήματα/);
 });
+
+test("party invite and accept paths check database errors and preserve retry on failure",()=>{
+ const edge=fs.readFileSync("supabase/functions/zelda-account/index.ts","utf8");
+ assert.match(edge,/targetError/);
+ assert.match(edge,/alreadyPending/);
+ assert.match(edge,/membersError/);
+ assert.match(edge,/acceptedInvite/);
+ assert.match(edge,/διαφορετική ομάδα/);
+ const ui=fs.readFileSync("js/account/travelers.js","utf8");
+ assert.match(ui,/partyLoadError/);
+ assert.match(ui,/Η πρόσκληση παραμένει διαθέσιμη/);
+ assert.match(ui,/Δοκίμασε ξανά/);
+ assert.match(ui,/await loadParty\(true\)/);
+});
