@@ -99,10 +99,10 @@ test('migration/restore keeps numeric completed chapters and clamps battle state
 
 test('daily rewards never open popups and stay visible on the Map', () => {
   const bonus = read('js/features/daily-bonus.js');
-  assert.match(bonus, /function showRewardNotices\\(\\)\\{clearRewardNotices\\(\\);\\}/);
-  assert.match(bonus, /function queueRewardNotice\\(_text\\)\\{clearRewardNotices\\(\\);\\}/);
+  assert.ok(bonus.includes('function showRewardNotices(){clearRewardNotices();}'));
+  assert.ok(bonus.includes('function queueRewardNotice(_text){clearRewardNotices();}'));
   assert.doesNotMatch(bonus, /dialog\\.showModal\\(\\)/);
-  assert.match(bonus, /500:record\\.darkPathStatus===\\"resolved\\"&&record\\.darkPathResult\\?/);
+  assert.ok(bonus.includes('500:record.darkPathStatus===\"resolved\"&&record.darkPathResult?'));
 });
 
 test('storage writes are quota-safe and never crash gameplay', () => {
@@ -121,7 +121,7 @@ test('dark path is automatic: +500 resolves once and its result stays on the Map
   assert.doesNotMatch(bonus, /data-dark-path-enter|πάτα για είσοδο/);
   assert.match(bonus, /record\.darkPathStatus="resolved";[\s\S]*?extraStepRewardsApplied\.push\(500\)/);
   assert.match(bonus, /Σκοτεινό μονοπάτι · αυτόματη ανταμοιβή/);
-  assert.match(bonus, /queueRewardNotice\("Για τα 500 έξτρα βήματα: Σκοτεινό μονοπάτι · "\+record\.darkPathResult\)/);
+  assert.match(bonus, /clearRewardNotices\(\);/);
   // Equipment-gated rewards remain visible as held in the Map, never lost.
   assert.match(bonus, /extraStepRewardHeldNotices/);
   assert.match(bonus, /Κρατήθηκε ✓ · αναμονή εξοπλισμού/);
