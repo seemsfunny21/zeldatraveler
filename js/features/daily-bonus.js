@@ -5,10 +5,9 @@
   const panel=document.getElementById("dailyBonusPanel");
   const milestones=document.getElementById("dailyBonusMilestones");
   const summary=document.getElementById("dailyBonusSummary");
-  // User 2026-12-14: only the 4 extra-step boxes remain. No bottom panels
-  // under them: the 500 box itself is the dark-path entry press, results
-  // and rewards arrive as pop-ups, and the traveler NPC quest lives on the
-  // map (Kakariko Village side quests).
+  // Only the four extra-step milestone cards remain on the Map. The 500-step
+  // dark path resolves automatically and its result is recorded in that card;
+  // the traveler NPC quest lives on the map (Kakariko Village side quests).
   const validDate=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));if(!m)return false;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];};
   // SPEC §9: temporary consistency incentives +15/+20/+30%. User decision
   // (2026-12-13): the streak counts goal days in the last week of step
@@ -105,9 +104,9 @@
       1500:owned.has("Bow")?"Χωρητικότητα βελών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Κρατήθηκε · θα δοθεί αυτόματα μόλις πάρεις Τόξο",
       2000:"Traveler's Charm · κίνητρο βημάτων (μη canonical)"
     };
-    // User correction 2026-12-18: all four extra-step rewards resolve
-    // automatically when the steps are reached, including the 500 dark
-    // path. No box press is required; the result always arrives as a pop-up.
+    // All four extra-step rewards resolve automatically when the steps are
+    // reached, including the 500 dark path. No box press or reward popup is
+    // required; the result remains in the Map milestone card.
     const availableDates=Object.entries(dailyAdventureState||{})
       .filter(([day,item])=>validDate(day)&&day<=date&&item&&item.darkPathStatus==="available")
       .map(([day])=>day).sort();
@@ -395,8 +394,7 @@
     if(!record.extraStepRewardsApplied.includes(500))record.extraStepRewardsApplied.push(500);
     record.extraStepRewardsApplied.sort((a,b)=>a-b);
     save();
-    // Result as pop-up (no bottom panel): what the path gave is always told.
-    queueRewardNotice("Για τα 500 έξτρα βήματα: Σκοτεινό μονοπάτι · "+record.darkPathResult);
+    // The result is stored on the 500-step Map card; do not interrupt play.
     const today=typeof zeldaLocalDate==="function"?zeldaLocalDate():date;
     render(today,dayRecord(today));
     return true;
@@ -423,8 +421,9 @@
   document.addEventListener("ztStartupReady",showRewardNotices,{once:true});
   document.getElementById("dailyRewardCloseBtn")?.addEventListener("click",dismissRewardNotice);
   const initialDate=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+  clearRewardNotices();
   applyReachedRewards();
   render(initialDate,dayRecord(initialDate));
   showRewardNotices();
-  window.ZeldaDailyBonus={update,syncHistory,enterDarkPath,acceptNpcQuest,claimMilestone,queueNotice:queueRewardNotice,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
+  window.ZeldaDailyBonus={update,syncHistory,enterDarkPath,acceptNpcQuest,claimMilestone,queueNotice:queueInfoNotice,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
 })();
