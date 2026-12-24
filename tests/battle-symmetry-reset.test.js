@@ -17,6 +17,8 @@ test('boss video before card in Chronicle and Missions, no stacked reward modal'
  const js=read('js/core/story-engine.js');
  assert.match(js,/missionsVideoFor/);
  assert.match(js,/travelBattleOpen/);
- const bonus=read('js/features/daily-bonus.js');\n assert.ok(bonus.includes("function queueRewardNotice(_text){return false;}"));\n assert.match(bonus,/dialog\.parentElement!==document\.body/);
+ const bonus=read('js/features/daily-bonus.js');
+ assert.ok(bonus.includes("function queueRewardNotice(_text){return false;}"));
+ assert.match(bonus,/dialog\.parentElement!==document\.body/);
  assert.match(read('sw.js'),/20261224-party-invite-flow/);
 });
