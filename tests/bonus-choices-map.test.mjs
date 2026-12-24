@@ -9,7 +9,7 @@ test('14,415 steps goal 12,000: all extra rewards automatic or visibly held',()=
   assert.doesNotMatch(bonus,/data-dark-path-enter|πάτα για είσοδο/);
   assert.match(bonus,/Κρατήθηκε ✓ · αναμονή εξοπλισμού/);
   assert.match(bonus,/θα δοθεί αυτόματα μόλις πάρεις/);
-  assert.match(bonus,/Για τα 500 έξτρα βήματα/);
+  assert.match(bonus,/500:record\.darkPathStatus==="resolved"&&record\.darkPathResult\?/);
 });
 
 test('section choices stay visible during death, recovery and advanced day',()=>{
