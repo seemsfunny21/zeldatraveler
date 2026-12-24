@@ -98,6 +98,48 @@
   root.style.touchAction="pan-y";
   root.querySelectorAll("img").forEach(img=>{img.draggable=false;});
  }
+ function sideQuestRewardScore(item){
+  const reward=String(item.reward||item.title||item.description||"").toLocaleLowerCase("el-GR");
+  const title=String(item.title||"").toLocaleLowerCase("el-GR");
+  const value=reward+" "+title;
+  if(/heart container|δοχείο καρδιάς/.test(value))return 1000;
+  if(/golden sword|tempered sword|red mail|mirror shield/.test(value))return 950;
+  if(/red shield|blue mail|silver arrows|half magic/.test(value))return 900;
+  if(/magic mirror|hookshot|flippers|moon pearl|cane of somaria|cane of byrna|fire rod|ice rod|bombos|ether medallion|quake medallion/.test(value))return 850;
+  if(/bottle|μπουκάλι/.test(value))return 800;
+  if(/capacity|maximum .*bomb|maximum .*arrow|χωρητικότητα/.test(value))return 760;
+  if(/piece of heart|κομμάτι καρδιάς/.test(value))return 700;
+  if(/rupees?|ρουπ/.test(value)){const amount=Number(value.match(/\\d+/)?.[0]||0);return 300+Math.min(99,amount);}
+  if(/access|πρόσβαση/.test(value))return 500;
+  if(/sword|shield|mail|medallion|magic|flute|bow|hammer|boots|glove|mitt|boomerang|powder|shovel|lantern|net|mushroom/.test(value))return 650;
+  return 400;
+ }
+ function bestSideQuestForRegion(quests){
+  return (quests||[]).filter(item=>!item.completed&&item.status!=="completed").sort((a,b)=>
+   sideQuestRewardScore(b)-sideQuestRewardScore(a)||
+   Number(!!b.active)-Number(!!a.active)||
+   Number(!!a.locked)-Number(!!b.locked)||
+   (Number(a.cost)||0)-(Number(b.cost)||0)||
+   String(a.title||"").localeCompare(String(b.title||""),"el")
+  )[0]||null;
+ }
+ function syncSideQuestPinToggle(){
+  const button=document.getElementById("worldMapSideQuestToggle");
+  const visible=localStorage.getItem("zeldaTravelerShowSideQuestPins")!=="false";
+  if(button){button.textContent=visible?"ΑΠΟΚΡΥΨΗ ΥΠΟ-ΑΠΟΣΤΟΛΩΝ":"ΕΜΦΑΝΙΣΗ ΥΠΟ-ΑΠΟΣΤΟΛΩΝ";button.setAttribute("aria-pressed",visible?"true":"false");}
+  const layer=document.getElementById("worldMapSideQuestPins");
+  if(layer){layer.hidden=!visible;layer.setAttribute("aria-hidden",visible?"false":"true");}
+ }
+ function bindSideQuestPinToggle(){
+  const button=document.getElementById("worldMapSideQuestToggle");
+  if(!button||button.dataset.bound==="1")return;
+  button.dataset.bound="1";
+  button.addEventListener("click",()=>{
+   const visible=localStorage.getItem("zeldaTravelerShowSideQuestPins")!=="false";
+   try{localStorage.setItem("zeldaTravelerShowSideQuestPins",visible?"false":"true");}catch(e){}
+   syncSideQuestPinToggle();
+  });
+ }
  function renderSideQuestPins(allNodes,world){
   const root=viewport();
   if(!root)return;
@@ -121,16 +163,16 @@
   const entries=[];
   (allNodes||[]).filter(node=>node.world===world&&Array.isArray(node.point)).forEach(node=>{
    const destination=destinationName(node);
-   const quests=(window.ZeldaTraveler?.listSideQuestsAt?.(destination)||[]).filter(item=>!item.completed&&item.status!=="completed");
-   quests.forEach((item,index)=>{
-    const [x,y]=mapPointToViewport(node.point[0],node.point[1],world);
-    const angle=quests.length>1?(index-(quests.length-1)/2)*13:0;
-    entries.push('<button type="button" class="world-map-sidequest-pin'+(item.active?' is-active':'')+(item.locked?' is-locked':'')+'" data-sidequest-pin data-sidequest-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" data-destination="'+escapeText(destination)+'" style="left:calc('+Number(x)+'% + '+angle+'px);top:calc('+Number(y)+'% - 15px)" aria-label="'+escapeText(item.title)+' · '+escapeText(destination)+'" title="'+escapeText(item.title)+'">📌</button>');
-   });
+   const item=bestSideQuestForRegion(window.ZeldaTraveler?.listSideQuestsAt?.(destination)||[]);
+   if(!item)return;
+   const [x,y]=mapPointToViewport(node.point[0],node.point[1],world);
+   entries.push('<button type="button" class="world-map-sidequest-pin'+(item.active?' is-active':'')+(item.locked?' is-locked':'')+'" data-sidequest-pin data-sidequest-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" data-destination="'+escapeText(destination)+'" style="left:'+Number(x)+'%;top:calc('+Number(y)+'% - 15px)" aria-label="'+escapeText(item.title)+' · '+escapeText(destination)+' · καλύτερη αμοιβή" title="'+escapeText(item.title)+'">📌</button>');
   });
   layer.innerHTML=entries.join("");
+  syncSideQuestPinToggle();
  }
  window.addEventListener("zelda:sidequest-context-updated",()=>renderAnchors());
+ bindSideQuestPinToggle();
  function renderAnchors(){
   const root=viewport();
   if(!root||!data)return;
