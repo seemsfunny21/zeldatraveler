@@ -139,7 +139,7 @@
   function readNoticeQueue(){
     const key=noticeKey();
     if(!key)return [];
-    try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}catch(e){return [];}
+    const value=typeof readStoredArray==="function"?readStoredArray(key):[];\n    return Array.isArray(value)?value:[];
   }
   function writeNoticeQueue(queue){
     const key=noticeKey();
