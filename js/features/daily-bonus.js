@@ -97,10 +97,10 @@
     const progressFill=document.getElementById("dailyBonusExtraFill");
     if(progressLabel)progressLabel.textContent=shown.toLocaleString("el-GR")+" / 2.000";
     if(progressFill)progressFill.style.width=(shown/2000*100)+"%";
-    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν μία πρόσθετη αναζήτηση ή αναβάθμιση. Όλες οι ανταμοιβές δίνονται αυτόματα με παράθυρο μόλις συμπληρωθούν τα βήματα· όσες θέλουν εξοπλισμό κρατιούνται και δίνονται αυτόματα μόλις τον αποκτήσεις. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας και μετρούν στα μπόνους 500/1.000/1.500/2.000 όποια επιλογή ιστορίας κι αν πάτησες."+(Number(record.bonusPercent)>0?" Κίνητρο συνέπειας (τελευταία εβδομάδα): +"+Number(record.bonusPercent)+"% πρόοδος εξερεύνησης σε παράπλευρες αποστολές και διαδρομές.":"");
+    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν μία πρόσθετη αναζήτηση ή αναβάθμιση. Όλες οι ανταμοιβές δίνονται αυτόματα και η κατάστασή τους εμφανίζεται εδώ στον χάρτη· όσες θέλουν εξοπλισμό κρατιούνται και δίνονται μόλις τον αποκτήσεις. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας και μετρούν στα μπόνους 500/1.000/1.500/2.000 όποια επιλογή ιστορίας κι αν πάτησες."+(Number(record.bonusPercent)>0?" Κίνητρο συνέπειας (τελευταία εβδομάδα): +"+Number(record.bonusPercent)+"% πρόοδος εξερεύνησης σε παράπλευρες αποστολές και διαδρομές.":"");
     const owned=ownedEquipmentItems();
     const rewards={
-      500:"Σκοτεινό μονοπάτι · αυτόματη ανταμοιβή",
+      500:record.darkPathStatus==="resolved"&&record.darkPathResult?"Σκοτεινό μονοπάτι · "+record.darkPathResult:"Σκοτεινό μονοπάτι · αυτόματη ανταμοιβή",
       1000:owned.has("Bombs")?"Χωρητικότητα βομβών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Κρατήθηκε · θα δοθεί αυτόματα μόλις πάρεις Βόμβες",
       1500:owned.has("Bow")?"Χωρητικότητα βελών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Κρατήθηκε · θα δοθεί αυτόματα μόλις πάρεις Τόξο",
       2000:"Traveler's Charm · κίνητρο βημάτων (μη canonical)"
@@ -131,73 +131,26 @@
   }
 
   const NOTICE_KEY="zeldaTravelerRewardNoticesV1";
-  // Reward notices belong to one player only: the queue is keyed by the
-  // active player id, so a notice earned by link can never pop up for
-  // seemsfunny (or a guest) on the same device.
+  // Rewards are reported in the Map's four milestone cards. Never interrupt
+  // gameplay with reward-notice dialogs; also discard notices queued by older
+  // builds so they cannot appear after this update.
   function noticeKey(){
     const playerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
     return playerId?NOTICE_KEY+":"+playerId:null;
   }
-  function readNoticeQueue(){
+  function clearRewardNotices(){
     const key=noticeKey();
-    if(!key)return [];
-    let queue=(typeof readStoredArray==="function")?readStoredArray(key):[];
-    if(!Array.isArray(queue)||!queue.length){
-      // One-time migration of the legacy shared queue, only when the local
-      // state provably belongs to this same player.
-      const owner=localStorage.getItem("zeldaTravelerStateOwnerIdV1")||
-        localStorage.getItem("zeldaTravelerCloudPlayerIdV1")||"";
-      if(owner&&owner===(localStorage.getItem("zeldaTravelerActivePlayerId")||"")){
-        const legacy=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
-        if(Array.isArray(legacy)&&legacy.length){
-          queue=legacy;
-          try{localStorage.setItem(key,JSON.stringify(queue));localStorage.removeItem(NOTICE_KEY);}catch(e){}
-        }
-      }
-    }
-    return Array.isArray(queue)?queue:[];
-  }
-  function writeNoticeQueue(queue){
-    const key=noticeKey();
-    if(!key)return;
-    try{localStorage.setItem(key,JSON.stringify(queue.slice(-100)));}catch(e){}
-  }
-  function queueRewardNotice(text){
-    if(!noticeKey())return;
-    const queue=readNoticeQueue();
-    queue.push(String(text));
-    writeNoticeQueue(queue);
-    showRewardNotices();
-  }
-  function showRewardNotices(){
-    // Do not open a native modal while the startup shell is hidden: its ::backdrop
-    // occupies the top layer and intercepts taps/scroll even when the dialog has no box.
-    if(document.body.classList.contains("zt-loading"))return;
+    if(key){try{localStorage.removeItem(key);}catch(e){}}
+    const activeId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+    const owner=localStorage.getItem("zeldaTravelerStateOwnerIdV1")||
+      localStorage.getItem("zeldaTravelerCloudPlayerIdV1")||"";
+    if(activeId&&owner===activeId){try{localStorage.removeItem(NOTICE_KEY);}catch(e){}}
     const dialog=document.getElementById("dailyRewardDialog");
-    const textEl=document.getElementById("dailyRewardText");
-    if(!dialog||!textEl||dialog.open)return;
-    if(dialog.parentElement!==document.body)document.body.appendChild(dialog);
-    // Never stack a reward window over a battle/video: defer and retry.
-    if(document.querySelector("dialog[open]")||!document.getElementById("bossVideoScreen")?.hidden||["storyChoiceConfirmOverlay","itemDetailOverlay","zeldaLoginWizard","zeldaRememberDialog"].some(id=>{const n=document.getElementById(id);return n&&!n.hidden;})){setTimeout(showRewardNotices,1000);return;}
-    // Only the signed-in player's own notices, and only after their cloud
-    // state has loaded, may pop up.
-    if(window.ZeldaAccountSyncState?.isCloudStateReady?.()!==true)return;
-    const queue=readNoticeQueue();
-    if(!queue.length)return;
-    textEl.textContent=String(queue[0]);
-    if(typeof dialog.showModal==="function"){try{dialog.showModal();return;}catch(e){setTimeout(showRewardNotices,1000);return;}}
-    dialog.setAttribute("open","");
+    if(dialog?.open){try{dialog.close();}catch(e){dialog.removeAttribute("open");}}
   }
-  function dismissRewardNotice(){
-    const dialogEl=document.getElementById("dailyRewardDialog");
-    if(!dialogEl||!dialogEl.open)return;
-    const queue=readNoticeQueue();
-    queue.shift();
-    writeNoticeQueue(queue);
-    const dialog=document.getElementById("dailyRewardDialog");
-    if(dialog&&dialog.open)dialog.close();else if(dialog)dialog.removeAttribute("open");
-    showRewardNotices();
-  }
+  function queueRewardNotice(_text){clearRewardNotices();}
+  function showRewardNotices(){clearRewardNotices();}
+  function dismissRewardNotice(){clearRewardNotices();}
   function applyReachedRewards(){
     if(window.ZeldaAccountSyncState?.isCloudStateReady?.()!==true)return;
     // User decision 2026-12-13 (map screen): the 4 extra-step rewards are
