@@ -785,6 +785,7 @@
       try{
         await initializeZeldaCloudState(action==="registerZeldaPlayer");
         zeldaCloudStateReady=true;
+        window.dispatchEvent(new Event("zelda:cloud-state-ready"));
       }catch(cloudError){
         zeldaCloudStateReady=false;
         status.dataset.error="1";
@@ -847,6 +848,7 @@
       // Authenticated players start directly in the Chronicle after the intro.
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
       zeldaCloudStateReady=true;
+      window.dispatchEvent(new Event("zelda:cloud-state-ready"));
       // The first Activity fetch may have raced the cloud restore; fetch again
       // now that this account's authoritative state is ready.
       await syncZeldaActivitySteps();
