@@ -54,10 +54,11 @@ test('dark path resolves automatically via the 500 extra-step card, no bottom pa
   assert.match(bonus,/function enterDarkPath/);
 });
 
-test('extra-step rewards auto-grant once with a window, no canonical item',()=>{
+test('extra-step rewards auto-grant once and remain visible on the Map without popups',()=>{
   const bonus=read('js/features/daily-bonus.js');
-  assert.match(bonus,/queueRewardNotice/);
-  assert.match(bonus,/Για τα σημερινά/);
+  assert.match(bonus,/function queueRewardNotice\(_text\)\{clearRewardNotices\(\);\}/);
+  assert.match(bonus,/500:record\.darkPathStatus===\"resolved\"&&record\.darkPathResult\?/);
+  assert.doesNotMatch(bonus,/dialog\.showModal\(\)/);
   assert.match(bonus,/extraStepRewardsApplied\.includes\(threshold\)\)return false/);
   const claim=bonus.slice(bonus.indexOf('function claimMilestone'),bonus.indexOf('function update('));
   assert.doesNotMatch(claim,/goldenBees=1|bottles.*\+1|unlockedItemNames\.add/);
