@@ -108,7 +108,7 @@
     if(Array.isArray(worldTravelSnapshot.encounterHistory))worldTravelSnapshot.encounterHistory=worldTravelSnapshot.encounterHistory.slice(-200);
     const pruneDates=(obj,keep)=>Object.fromEntries(Object.entries(obj||{}).sort((a,b)=>a[0].localeCompare(b[0])).slice(-keep));
     if(worldTravelSnapshot.pendingEncounter)delete worldTravelSnapshot.pendingEncounter.cloudSyncPending;
-    return normalizeZeldaSwordShieldState({
+    const capturedState=normalizeZeldaSwordShieldState({
       schemaVersion: 12,
       stateOwnerPlayerId: localStorage.getItem("zeldaTravelerStateOwnerIdV1")||"",
       sideQuestReminderState: null,
@@ -158,6 +158,35 @@
         sideQuestExtraStepsStartDate: /^\d{4}-\d{2}-\d{2}$/.test(String(zeldaSideQuestExtraStepsStartDate||""))?zeldaSideQuestExtraStepsStartDate:zeldaLocalDate()
       }
     });
+    // The server rejects saves over 120,000 bytes. A permanently oversized
+    // desktop snapshot would otherwise retry forever and resurrect the same
+    // battle after reload. Compact only when near that limit: deduplicate
+    // battle history, drop long result text from older entries, then prune
+    // oldest dated ledgers. Current progress/reward/history ids stay intact.
+    const stateBytes=()=>new TextEncoder().encode(JSON.stringify(capturedState)).length;
+    if(stateBytes()>115000){
+      const travel=capturedState.worldTravelState||{};
+      if(Array.isArray(travel.encounterHistory)){
+        const seen=new Set();
+        travel.encounterHistory=travel.encounterHistory.filter(entry=>{
+          const id=entry&&typeof entry==="object"?String(entry.battleId||""):"";
+          if(!id)return true;
+          if(seen.has(id))return false;
+          seen.add(id);return true;
+        }).map((entry,index,entries)=>entry&&typeof entry==="object"&&index<entries.length-20?{...entry,resultText:""}:entry);
+      }
+      capturedState.walkingDates=pruneDates(capturedState.walkingDates,90);
+      capturedState.dailyAdventureState=pruneDates(capturedState.dailyAdventureState,60);
+      if(capturedState.activityApplied){
+        for(const key of ["byDate","resetBaselineByDate","bonusPoolByDate","sideQuestStepsByDate","sideQuestExtraStepsByDate","sideQuestExtraStepsLegacyUsedByDate"]){
+          capturedState.activityApplied[key]=pruneDates(capturedState.activityApplied[key],90);
+        }
+      }
+      while(stateBytes()>115000&&Array.isArray(travel.encounterHistory)&&travel.encounterHistory.length>20){
+        travel.encounterHistory=travel.encounterHistory.slice(Math.ceil(travel.encounterHistory.length/2));
+      }
+    }
+    return capturedState;
   }
   const ZELDA_LOCAL_PLAYER_STATE_KEY = "zeldaTravelerLocalPlayerGameStateV1";
   // Snapshots are stored per player: switching accounts on one device must
@@ -627,7 +656,7 @@
           ? {from:travel.route.from,to:travel.route.to,required:Math.max(1,Math.min(20000,Math.floor(Number(travel.route.required)||2000))),progress:Math.max(0,Math.min(20000,Math.floor(Number(travel.route.progress)||0))),startedDate:isValidTravelDate(travel.route.startedDate)?String(travel.route.startedDate):""}
           : null,
         lastProcessedByDate: travel.lastProcessedByDate && typeof travel.lastProcessedByDate === "object" && !Array.isArray(travel.lastProcessedByDate) ? Object.fromEntries(Object.entries(travel.lastProcessedByDate).filter(([date,value])=>isValidTravelDate(date)&&Number.isFinite(Number(value))&&Number(value)>=0).map(([date,value])=>[date,Math.min(1000000,Math.floor(Number(value)))])) : {},
-        pendingEncounter: travel.pendingEncounter && typeof travel.pendingEncounter === "object" && !Array.isArray(travel.pendingEncounter) && ["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"].includes(travel.pendingEncounter.id) && allowedTravelLocations.includes(travel.pendingEncounter.origin) && allowedTravelLocations.includes(travel.pendingEncounter.destination) ? {battleId:typeof travel.pendingEncounter.battleId==="string"?travel.pendingEncounter.battleId.slice(0,120):"",id:travel.pendingEncounter.id,name:String(travel.pendingEncounter.name||"").slice(0,80),difficulty:Math.max(1,Math.min(5,Math.floor(Number.isFinite(Number(travel.pendingEncounter.difficulty))?Number(travel.pendingEncounter.difficulty):1))),damage:Math.max(1,Math.min(5,Math.floor(Number(travel.pendingEncounter.damage)||1))),world:travel.pendingEncounter.world==="dark"?"dark":"light",origin:travel.pendingEncounter.origin,destination:travel.pendingEncounter.destination,resolved:travel.pendingEncounter.resolved===true,result:typeof travel.pendingEncounter.result==="string"?travel.pendingEncounter.result.slice(0,240):"",queueBattle:travel.pendingEncounter.queueBattle===true,queueCounted:travel.pendingEncounter.queueCounted===true,selectedItems:Array.isArray(travel.pendingEncounter.selectedItems)?[...new Set(travel.pendingEncounter.selectedItems.filter(item=>["boomerang","bomb","arrow","bee","goldenbee","magic","fairy"].includes(item)))]:[],...(travel.pendingEncounter.selectedQuantities&&typeof travel.pendingEncounter.selectedQuantities==="object"?{selectedQuantities:{arrow:Math.max(0,Math.min(4,Math.floor(Number(travel.pendingEncounter.selectedQuantities.arrow)||0))),bomb:Math.max(0,Math.min(3,Math.floor(Number(travel.pendingEncounter.selectedQuantities.bomb)||0)))}}:{}),...(travel.pendingEncounter.usedQuantities&&typeof travel.pendingEncounter.usedQuantities==="object"?{usedQuantities:{arrow:Math.max(0,Math.min(4,Math.floor(Number(travel.pendingEncounter.usedQuantities.arrow)||0))),bomb:Math.max(0,Math.min(3,Math.floor(Number(travel.pendingEncounter.usedQuantities.bomb)||0)))}}:{})} : null,
+        pendingEncounter: travel.pendingEncounter && typeof travel.pendingEncounter === "object" && !Array.isArray(travel.pendingEncounter) && ["octorok","moblin","zora","leever","hinox","pikit","stalfos","gibdo"].includes(travel.pendingEncounter.id) && allowedTravelLocations.includes(travel.pendingEncounter.origin) && allowedTravelLocations.includes(travel.pendingEncounter.destination) ? {battleId:typeof travel.pendingEncounter.battleId==="string"?travel.pendingEncounter.battleId.slice(0,120):"",id:travel.pendingEncounter.id,name:String(travel.pendingEncounter.name||"").slice(0,80),difficulty:Math.max(1,Math.min(5,Math.floor(Number.isFinite(Number(travel.pendingEncounter.difficulty))?Number(travel.pendingEncounter.difficulty):1))),damage:Math.max(1,Math.min(5,Math.floor(Number(travel.pendingEncounter.damage)||1))),world:travel.pendingEncounter.world==="dark"?"dark":"light",origin:travel.pendingEncounter.origin,destination:travel.pendingEncounter.destination,resolved:travel.pendingEncounter.resolved===true,result:typeof travel.pendingEncounter.result==="string"?travel.pendingEncounter.result.slice(0,240):"",rewardRupees:Math.max(0,Math.min(1000,Math.floor(Number(travel.pendingEncounter.rewardRupees)||0))),resultAcknowledged:travel.pendingEncounter.resultAcknowledged===true,queueBattle:travel.pendingEncounter.queueBattle===true,queueCounted:travel.pendingEncounter.queueCounted===true,queueDate:isValidTravelDate(travel.pendingEncounter.queueDate)?String(travel.pendingEncounter.queueDate):"",queueIndex:Math.max(0,Math.min(100,Math.floor(Number(travel.pendingEncounter.queueIndex)||0))),queueTotal:Math.max(0,Math.min(100,Math.floor(Number(travel.pendingEncounter.queueTotal)||0))),queueLabel:typeof travel.pendingEncounter.queueLabel==="string"?travel.pendingEncounter.queueLabel.slice(0,80):"",usedItems:Array.isArray(travel.pendingEncounter.usedItems)?[...new Set(travel.pendingEncounter.usedItems.filter(item=>["boomerang","bomb","arrow","bee","goldenbee","magic","fairy"].includes(item)))]:[],selectedItems:Array.isArray(travel.pendingEncounter.selectedItems)?[...new Set(travel.pendingEncounter.selectedItems.filter(item=>["boomerang","bomb","arrow","bee","goldenbee","magic","fairy"].includes(item)))]:[],...(travel.pendingEncounter.selectedQuantities&&typeof travel.pendingEncounter.selectedQuantities==="object"?{selectedQuantities:{arrow:Math.max(0,Math.min(4,Math.floor(Number(travel.pendingEncounter.selectedQuantities.arrow)||0))),bomb:Math.max(0,Math.min(3,Math.floor(Number(travel.pendingEncounter.selectedQuantities.bomb)||0)))}}:{}),...(travel.pendingEncounter.usedQuantities&&typeof travel.pendingEncounter.usedQuantities==="object"?{usedQuantities:{arrow:Math.max(0,Math.min(4,Math.floor(Number(travel.pendingEncounter.usedQuantities.arrow)||0))),bomb:Math.max(0,Math.min(3,Math.floor(Number(travel.pendingEncounter.usedQuantities.bomb)||0)))}}:{})} : null,
         encounterHistory: Array.isArray(travel.encounterHistory) ? travel.encounterHistory.map(entry=>{
           if(typeof entry==="string"&&entry.trim())return entry.trim().slice(0,120);
           if(!entry||typeof entry!=="object"||Array.isArray(entry))return null;
@@ -676,6 +705,7 @@
             destination:String(entry.destination||"").slice(0,120),
             usedItems:Array.isArray(entry.usedItems)?entry.usedItems.slice(0,20).map(item=>String(item).slice(0,60)) : [],
             usedQuantities:{arrow:Math.max(0,Math.min(4,Math.floor(Number(entry.usedQuantities?.arrow)||0))),bomb:Math.max(0,Math.min(3,Math.floor(Number(entry.usedQuantities?.bomb)||0)))},
+            rewardRupees:Math.max(0,Math.min(1000,Math.floor(Number(entry.rewardRupees)||0))),
             resultText:String(entry.resultText||"").slice(0,500)
           };
         }).filter(Boolean).filter((entry,index,entries)=>!entry.battleId||entries.findIndex(other=>other&&other.battleId===entry.battleId)===index)
@@ -815,6 +845,35 @@
       localIsUnsynced:localBelongsToPlayer&&localStateVersionNow>cloudSyncedStateVersion
     };
   }
+  function zeldaBattleHistoryIds(state){
+    const history=state?.worldTravelState?.encounterHistory;
+    return new Set((Array.isArray(history)?history:[]).map(entry=>entry&&typeof entry==="object"?String(entry.battleId||""):"").filter(Boolean));
+  }
+  function zeldaLocalResolvedBattleNeedsMerge(localState,remoteState){
+    const pending=localState?.worldTravelState?.pendingEncounter;
+    if(!pending?.resolved||!pending.battleId)return false;
+    if(!zeldaBattleHistoryIds(localState).has(pending.battleId))return false;
+    return !zeldaBattleHistoryIds(remoteState).has(pending.battleId);
+  }
+  function zeldaRemoteAlreadyResolvedLocalBattle(localState,remoteState){
+    const pending=localState?.worldTravelState?.pendingEncounter;
+    return !!pending?.battleId&&zeldaBattleHistoryIds(remoteState).has(pending.battleId);
+  }
+  function mergeZeldaLocalBattleState(remoteState,localState){
+    const localTravel=localState?.worldTravelState&&typeof localState.worldTravelState==="object"?localState.worldTravelState:{};
+    const mergedState={...remoteState,worldTravelState:localTravel,battleState:localState.battleState,currentAdventureLocation:localState.currentAdventureLocation};
+    const unionDaily={...(remoteState.dailyAdventureState||{})};
+    for(const [date,day] of Object.entries(localState.dailyAdventureState||{})){
+      const remote=unionDaily[date]||{};
+      unionDaily[date]={...remote,...day,
+        extraStepMilestones:[...new Set([...(remote.extraStepMilestones||[]),...(day.extraStepMilestones||[])])],
+        extraStepRewardsApplied:[...new Set([...(remote.extraStepRewardsApplied||[]),...(day.extraStepRewardsApplied||[])])],
+        extraStepRewardHeldNotices:[...new Set([...(remote.extraStepRewardHeldNotices||[]),...(day.extraStepRewardHeldNotices||[])])],
+        darkPathStatus:(remote.darkPathStatus==="resolved"||day.darkPathStatus==="resolved")?"resolved":(day.darkPathStatus||remote.darkPathStatus||"locked")};
+    }
+    mergedState.dailyAdventureState=unionDaily;
+    return mergedState;
+  }
   async function saveZeldaCloudStateNow() {
     // All game-state writes belong to a verified player account. A native
     // pairing token or a guest credential can never authorize a game save.
@@ -879,7 +938,8 @@
           const {localTravelVersionNow,localIsUnsynced}=getZeldaConflictLocalVersionState(localBelongsToPlayer);
           const cloudTravelVersionNow=Number(localStorage.getItem("zeldaTravelerWorldTravelCloudSyncedAt"))||0;
           const localTravelIsNewer=localBelongsToPlayer&&localTravelVersionNow>cloudTravelVersionNow;
-          const preserveLocalTravel=localTravelIsNewer||!!localTravel.pendingEncounter||!!remoteTravel.pendingEncounter;
+          const remoteAlreadyResolved=zeldaRemoteAlreadyResolvedLocalBattle(localConflictState,latest.state);
+          const preserveLocalTravel=!remoteAlreadyResolved&&(localTravelIsNewer||!!localTravel.pendingEncounter||!!remoteTravel.pendingEncounter||zeldaLocalResolvedBattleNeedsMerge(localConflictState,latest.state));
           if(localIsUnsynced&&preserveLocalTravel){
             const mergedState={...latest.state,worldTravelState:localTravel};
             const unionDaily={...(latest.state.dailyAdventureState||{})};
@@ -897,11 +957,30 @@
             if(localTravelIsNewer)mergedState.currentAdventureLocation=localConflictState.currentAdventureLocation;
             if(localTravel.pendingEncounter||remoteTravel.pendingEncounter)mergedState.battleState=localConflictState.battleState;
             writeZeldaGameState(mergedState);
-            zeldaCloudSaveQueued=true;
             const status=document.getElementById("zeldaAccountStatus");
             if(status)status.textContent=localTravel.pendingEncounter||remoteTravel.pendingEncounter
               ?"Η νεότερη μάχη αυτής της συσκευής διατηρήθηκε και συγχρονίζεται ξανά."
               :"Η νεότερη θέση και πρόοδος ταξιδιού διατηρήθηκαν και συγχρονίζονται ξανά.";
+            // Retry the merged state immediately with the fresh cloud
+            // version. Returning false + a debounced save left desktop
+            // battles stuck on "Αποθήκευση…" when another device had
+            // advanced the version, even though the merge was safe.
+            try{
+              const mergedSaveState=captureZeldaGameState(false);
+              persistZeldaLocalPlayerSnapshot(mergedSaveState,localStateVersion);
+              const mergedResult=await window.zeldaActivityRequest("zeldaSaveGameState",{
+                state:mergedSaveState,expectedVersion:zeldaCloudVersion
+              },token);
+              zeldaCloudVersion=Number(mergedResult.version)||zeldaCloudVersion;
+              localStorage.setItem("zeldaTravelerCloudPlayerIdV1",activePlayerId);
+              localStorage.setItem("zeldaTravelerCloudSyncedAtV1",String(localStateVersion));
+              localStorage.setItem("zeldaTravelerWorldTravelCloudSyncedAt",String(localTravelVersionNow));
+              if(status){delete status.dataset.error;status.textContent="Η πρόοδός σου αποθηκεύτηκε στο cloud και συγχρονίζεται σε όλες τις συσκευές.";}
+              return true;
+            }catch(mergedError){
+              zeldaCloudSaveQueued=true;
+              console.warn("Merged Zelda cloud save will retry:",mergedError);
+            }
           }else{
             writeZeldaGameState(latest.state);
             const status=document.getElementById("zeldaAccountStatus");
@@ -1200,7 +1279,19 @@
         // Without this restore, a fresh page load leaves activeQuestIndex at 0.
         writeZeldaGameState(remote.state,{save:false});
         const localBaseVersion=Number(storedLocalSnapshot?.baseCloudVersion);
-        if(storedLocalSnapshot&&Number.isFinite(localBaseVersion)&&localBaseVersion===zeldaCloudVersion){
+        if(zeldaLocalResolvedBattleNeedsMerge(localGameSnapshot,remote.state)){
+          // A resolved battle is idempotent by battleId: its reward/history
+          // are already in the local snapshot and absent remotely. Merge it
+          // onto the newer cloud state instead of resurrecting the same
+          // unresolved battle on every desktop reload.
+          writeZeldaGameState(mergeZeldaLocalBattleState(remote.state,localGameSnapshot),{save:false});
+          const recovered=await saveZeldaCloudStateNow();
+          if(!recovered&&worldTravelState.pendingEncounter?.resolved)worldTravelState.pendingEncounter.cloudSyncPending=true;
+          const status=document.getElementById("zeldaAccountStatus");
+          if(status)status.textContent=recovered
+            ?"Η ολοκληρωμένη μάχη συγχρονίστηκε στο cloud."
+            :"Η ολοκληρωμένη μάχη διατηρήθηκε σε αυτή τη συσκευή και ο συγχρονισμός θα επαναληφθεί.";
+        }else if(storedLocalSnapshot&&Number.isFinite(localBaseVersion)&&localBaseVersion===zeldaCloudVersion){
           // The cloud has not changed since this device captured its local
           // snapshot. Restore the newer local campaign and immediately retry
           // the cloud save instead of showing the older chapter after reload.
@@ -1221,9 +1312,15 @@
         const mergedState={...remote.state,worldTravelState:localTravelSnapshot};
         if(localTravelSnapshot.pendingEncounter||remoteTravel.pendingEncounter)mergedState.battleState=localGameSnapshot.battleState;
         writeZeldaGameState(mergedState);
-        // Confirm recovery of the pending encounter before allowing play.
         const recovered=await saveZeldaCloudStateNow();
-        if(!recovered)throw new Error("Δεν επιβεβαιώθηκε η αποθήκευση της ανακτημένης μάχης στο cloud.");
+        if(!recovered){
+          // Keep the recovered battle locally and let cloud-ready/online
+          // retry finish it. Throwing here left cloudStateReady=false and
+          // trapped every later battle save on this device.
+          if(worldTravelState.pendingEncounter?.resolved)worldTravelState.pendingEncounter.cloudSyncPending=true;
+          const status=document.getElementById("zeldaAccountStatus");
+          if(status)status.textContent="Η ανακτημένη μάχη διατηρήθηκε σε αυτή τη συσκευή και ο συγχρονισμός θα επαναληφθεί.";
+        }
       } else {
         writeZeldaGameState(remote.state);
         const syncedNow = Date.now();
@@ -1322,6 +1419,20 @@
         const syncedVersion = Number(localStorage.getItem("zeldaTravelerCloudSyncedAtV1")) || 0;
         if (localBelongsToPlayer && localVersion > syncedVersion) {
           const localState = captureZeldaGameState(false);
+          if(zeldaLocalResolvedBattleNeedsMerge(localState,remote.state)){
+            zeldaCloudVersion=version;
+            writeZeldaGameState(mergeZeldaLocalBattleState(remote.state,localState),{save:false});
+            const recovered=await saveZeldaCloudStateNow();
+            if(!recovered&&worldTravelState.pendingEncounter?.resolved)worldTravelState.pendingEncounter.cloudSyncPending=true;
+            window.ZeldaWorldTravel?.render?.();
+            return;
+          }
+          if(localState.worldTravelState?.pendingEncounter?.resultAcknowledged&&zeldaRemoteAlreadyResolvedLocalBattle(localState,remote.state)){
+            zeldaCloudVersion=version;
+            writeZeldaGameState(remote.state,{save:false});
+            window.ZeldaWorldTravel?.render?.();
+            return;
+          }
           try {
             localStorage.setItem("zeldaTravelerConflictBackupV1", JSON.stringify({
               capturedAt: new Date().toISOString(),

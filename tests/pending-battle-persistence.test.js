@@ -29,7 +29,7 @@ test('pending battle and selected battle items survive save/restore',()=>{
 
 test('battle selection is cleared only after resolution',()=>{
  assert.match(travel,/enemy\.resolved=true;enemy\.selectedItems=\[\];selectedBattleItems\.clear\(\)/);
- assert.match(travel,/if\(!completed\?\.resolved\|\|encounterBusy\)return/);
+ assert.match(travel,/if\(!completed\?\.resolved\|\|completed\.resultAcknowledged\|\|encounterBusy\)return/);
  assert.match(travel,/worldTravelState\.pendingEncounter=null/);
 });
 
@@ -99,9 +99,11 @@ test('resolved battle waits for automatic silent background cloud save',()=>{
  assert.match(travel,/const saved=await resolveEncounterInner\(action,enemy\)/);
  assert.match(travel,/const cleared=await persist\(\)/);
  assert.match(travel,/scheduleBattleCloudRetry\(enemy\)/);
- assert.match(travel,/if\(completed\.cloudSyncPending\)\{encounterBusy=false;render\(\);return;\}/);
+ assert.match(travel,/completed\.resultAcknowledged=true;[\s\S]*?scheduleBattleCloudRetry\(completed\)/);
  assert.match(travel,/travelEncounterContinueBtn\.hidden=true/);
- assert.match(travel,/Κλείνει σε/);
+ assert.match(travel,/Νίκη - κέρδισες/);
+ assert.match(travel,/Κλείσιμο σε/);
+ assert.doesNotMatch(travel,/Αποθήκευση…/);
  assert.match(travel,/battleResultCountdownDeadline=Date\.now\(\)\+3000/);
  assert.match(travel,/travelEncounterContinueBtn\)el\.travelEncounterContinueBtn\.click\(\)/);
  assert.doesNotMatch(travel,/ΕΠΑΝΑΛΗΨΗ ΑΠΟΘΗΚΕΥΣΗΣ/);
@@ -209,4 +211,26 @@ test('battle cloud retry is released as soon as the authenticated cloud snapshot
  assert.match(account,/zeldaCloudStateReady=true;\s*window\.dispatchEvent\(new Event\("zelda:cloud-state-ready"\)\)/);
  assert.match(travel,/addEventListener\("zelda:cloud-state-ready"/);
  assert.match(travel,/scheduleBattleCloudRetry\(pending,250\)/);
+});
+
+test('desktop battle result countdown is independent of cloud confirmation',()=>{
+ assert.match(travel,/pending\.resolved&&!pending\.resultAcknowledged/);
+ assert.match(travel,/battleResultCountdownBattleId/);
+ assert.match(travel,/travelEncounterContinueBtn\.disabled=!!pending\.resultAcknowledged/);
+ assert.match(travel,/enemy\.rewardRupees=reward/);
+ assert.match(state,/rewardRupees:Math\.max\(0,Math\.min\(1000/);
+ assert.match(state,/resultAcknowledged:travel\.pendingEncounter\.resultAcknowledged===true/);
+});
+test('resolved local battle merges onto newer cloud instead of resurrecting',()=>{
+ assert.match(state,/function zeldaLocalResolvedBattleNeedsMerge/);
+ assert.match(state,/function mergeZeldaLocalBattleState/);
+ assert.match(state,/zeldaLocalResolvedBattleNeedsMerge\(localGameSnapshot,remote\.state\)/);
+ assert.match(state,/zeldaLocalResolvedBattleNeedsMerge\(localState,remote\.state\)/);
+ assert.match(state,/Retry the merged state immediately/);
+ assert.doesNotMatch(state,/Δεν επιβεβαιώθηκε η αποθήκευση της ανακτημένης μάχης/);
+});
+test('oversized save compacts before permanent server rejection',()=>{
+ assert.match(state,/stateBytes\(\)>115000/);
+ assert.match(state,/resultText:""/);
+ assert.match(state,/pruneDates\(capturedState\.dailyAdventureState,60\)/);
 });

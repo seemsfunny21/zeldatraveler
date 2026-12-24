@@ -22,7 +22,7 @@
  let config=null;
  let busy=false;
  let battleResultCountdownTimer=null;
- let battleResultCountdownEncounter=null;
+ let battleResultCountdownBattleId="";
  let battleResultCountdownDeadline=0;
  let battleCloudRetryTimer=null;
  let battleCloudRetryDelay=2000;
@@ -134,24 +134,53 @@
   if(typeof queueGameStateSave==="function")return queueGameStateSave(true);
   return Promise.resolve(true);
  }
+ function currentPendingBattle(enemy){
+  const pending=worldTravelState.pendingEncounter;
+  if(!pending?.resolved)return null;
+  if(enemy?.battleId&&pending.battleId&&pending.battleId!==enemy.battleId)return null;
+  return pending;
+ }
+ async function finishAcknowledgedBattle(enemy){
+  const pending=currentPendingBattle(enemy);
+  if(!pending?.resultAcknowledged)return false;
+  worldTravelState.pendingEncounter=null;
+  const cleared=await persist();
+  if(cleared===true){render();processEncounterQueue();syncNativeBattleReminders();return true;}
+  pending.cloudSyncPending=true;
+  worldTravelState.pendingEncounter=pending;
+  persist();render();scheduleBattleCloudRetry(pending);
+  return false;
+ }
  function scheduleBattleCloudRetry(enemy,delay=battleCloudRetryDelay){
-  if(!enemy||worldTravelState.pendingEncounter!==enemy||!enemy.resolved||!enemy.cloudSyncPending||battleCloudRetryTimer)return;
+  const pending=currentPendingBattle(enemy);
+  if(!pending||(!pending.cloudSyncPending&&!pending.resultAcknowledged)||battleCloudRetryTimer)return;
   battleCloudRetryTimer=setTimeout(async()=>{
    battleCloudRetryTimer=null;
-   if(worldTravelState.pendingEncounter!==enemy||!enemy.resolved||!enemy.cloudSyncPending)return;
+   const current=currentPendingBattle(pending);
+   if(!current||(!current.cloudSyncPending&&!current.resultAcknowledged))return;
    try{
-    enemy.cloudSyncPending=false;
+    current.cloudSyncPending=false;
     const saved=await (typeof queueGameStateSave==="function"?queueGameStateSave(true):Promise.resolve(false));
-    if(saved===true){battleCloudRetryDelay=2000;render();return;}
-    enemy.cloudSyncPending=true;
-   }catch(error){enemy.cloudSyncPending=true;console.warn("Background battle save retry failed:",error);}
-   battleCloudRetryDelay=Math.min(60000,Math.max(2000,battleCloudRetryDelay*2));
-   scheduleBattleCloudRetry(enemy,battleCloudRetryDelay);
+    const afterSave=currentPendingBattle(current);
+    if(saved===true&&afterSave){
+     battleCloudRetryDelay=2000;
+     if(afterSave.resultAcknowledged)await finishAcknowledgedBattle(afterSave);
+     else render();
+     return;
+    }
+    if(afterSave)afterSave.cloudSyncPending=true;
+   }catch(error){
+    const afterError=currentPendingBattle(current);
+    if(afterError)afterError.cloudSyncPending=true;
+    console.warn("Background battle save retry failed:",error);
+   }
+   battleCloudRetryDelay=Math.min(30000,Math.max(2000,battleCloudRetryDelay*2));
+   scheduleBattleCloudRetry(currentPendingBattle(current)||current,battleCloudRetryDelay);
   },Math.max(1000,delay));
  }
  window.addEventListener("zelda:cloud-state-ready",()=>{
   const pending=worldTravelState.pendingEncounter;
-  if(!pending?.resolved||!pending.cloudSyncPending)return;
+  if(!pending?.resolved||(!pending.cloudSyncPending&&!pending.resultAcknowledged))return;
   if(battleCloudRetryTimer){clearTimeout(battleCloudRetryTimer);battleCloudRetryTimer=null;}
   battleCloudRetryDelay=1000;
   scheduleBattleCloudRetry(pending,250);
@@ -301,7 +330,7 @@
   if(el.travelEncounterCard){
    const card=el.travelEncounterCard;
    card.dataset.dismissed=pending?"false":"true";card.dataset.resolved=pending?.resolved?"true":"false";
-   if(!pending){
+   if(!pending||pending.resultAcknowledged){
     if(card.open)card.close();
     else card.removeAttribute("open");
     card.hidden=true;
@@ -366,44 +395,42 @@
     el.travelFightBtn.disabled=!!pending.resolved;
     el.travelRetreatBtn.disabled=!!pending.resolved;
     if(el.travelEncounterActions)el.travelEncounterActions.hidden=!!pending.resolved;
-    if(el.travelEncounterContinueBtn){el.travelEncounterContinueBtn.hidden=true;el.travelEncounterContinueBtn.disabled=!!pending.cloudSyncPending;}
+    if(el.travelEncounterContinueBtn){el.travelEncounterContinueBtn.hidden=true;el.travelEncounterContinueBtn.disabled=!!pending.resultAcknowledged;}
     if(el.travelEncounterResult){
-     if(pending.resolved){
+     if(pending.resolved&&!pending.resultAcknowledged){
       const raw=String(pending.result||"");
-      const outcome=raw.startsWith("Νίκη")?"ΝΙΚΗ":raw.startsWith("Ο Link υποχώρησε")?"ΥΠΟΧΩΡΗΣΗ":"ΗΤΤΑ";
+      const historyEntry=(worldTravelState.encounterHistory||[]).find(entry=>entry&&typeof entry==="object"&&entry.battleId===pending.battleId);
+      const rewardMatch=raw.match(/βρήκε\s+(\d+)\s+Rupees/i)||String(historyEntry?.resultText||"").match(/βρήκε\s+(\d+)\s+Rupees/i);
+      const reward=Math.max(0,Math.floor(Number(pending.rewardRupees??historyEntry?.rewardRupees??rewardMatch?.[1])||0));
+      const outcome=raw.startsWith("Νίκη")||historyEntry?.result==="win"
+        ?"Νίκη - κέρδισες "+reward.toLocaleString("el-GR")+" ρουπίες."
+        :raw.startsWith("Ο Link υποχώρησε")||historyEntry?.result==="retreat"?"Υποχώρηση.":"Ήττα.";
       el.travelEncounterResult.classList.add("battle-result-final");
-      if(pending.cloudSyncPending){
+      const battleId=pending.battleId||pending.id;
+      if(battleResultCountdownBattleId!==battleId){
        if(battleResultCountdownTimer)clearInterval(battleResultCountdownTimer);
-       battleResultCountdownTimer=null;battleResultCountdownEncounter=null;battleResultCountdownDeadline=0;
-       el.travelEncounterResult.textContent=outcome+" · Αποθήκευση…";
-      }else{
-       if(battleResultCountdownEncounter!==pending){
-        if(battleResultCountdownTimer)clearInterval(battleResultCountdownTimer);
-        battleResultCountdownEncounter=pending;
-        battleResultCountdownDeadline=Date.now()+3000;
-        battleResultCountdownTimer=setInterval(()=>{
-         if(worldTravelState.pendingEncounter!==pending||!pending.resolved){
-          clearInterval(battleResultCountdownTimer);battleResultCountdownTimer=null;battleResultCountdownEncounter=null;return;
-         }
-         if(pending.cloudSyncPending){
-          clearInterval(battleResultCountdownTimer);battleResultCountdownTimer=null;battleResultCountdownEncounter=null;battleResultCountdownDeadline=0;return;
-         }
-         const seconds=Math.max(0,Math.ceil((battleResultCountdownDeadline-Date.now())/1000));
-         el.travelEncounterResult.textContent=outcome+" · Κλείνει σε "+seconds+"″";
-         if(seconds<=0){
-          clearInterval(battleResultCountdownTimer);battleResultCountdownTimer=null;battleResultCountdownEncounter=null;
-          if(el.travelEncounterContinueBtn)el.travelEncounterContinueBtn.click();
-         }
-        },150);
-       }
-       const remaining=Math.max(0,Math.ceil((battleResultCountdownDeadline-Date.now())/1000));
-       el.travelEncounterResult.textContent=outcome+" · Κλείνει σε "+remaining+"″";
+       battleResultCountdownBattleId=battleId;
+       battleResultCountdownDeadline=Date.now()+3000;
+       battleResultCountdownTimer=setInterval(()=>{
+        const current=worldTravelState.pendingEncounter;
+        if(!current?.resolved||current.resultAcknowledged||(current.battleId||current.id)!==battleId){
+         clearInterval(battleResultCountdownTimer);battleResultCountdownTimer=null;battleResultCountdownBattleId="";return;
+        }
+        const seconds=Math.max(0,Math.ceil((battleResultCountdownDeadline-Date.now())/1000));
+        el.travelEncounterResult.textContent=outcome+" Κλείσιμο σε "+seconds;
+        if(seconds<=0){
+         clearInterval(battleResultCountdownTimer);battleResultCountdownTimer=null;battleResultCountdownBattleId="";
+         if(el.travelEncounterContinueBtn)el.travelEncounterContinueBtn.click();
+        }
+       },150);
       }
+      const remaining=Math.max(0,Math.ceil((battleResultCountdownDeadline-Date.now())/1000));
+      el.travelEncounterResult.textContent=outcome+" Κλείσιμο σε "+remaining;
      }else{
       if(battleResultCountdownTimer)clearInterval(battleResultCountdownTimer);
-      battleResultCountdownTimer=null;battleResultCountdownEncounter=null;battleResultCountdownDeadline=0;
+      battleResultCountdownTimer=null;battleResultCountdownBattleId="";battleResultCountdownDeadline=0;
       el.travelEncounterResult.classList.remove("battle-result-final");
-      el.travelEncounterResult.textContent=pending.result||"";
+      el.travelEncounterResult.textContent=pending.resolved?"":pending.result||"";
      }
     }
    }
@@ -679,6 +706,9 @@
    // This exact battle was already resolved and recorded: never apply
    // damage, consume items or write a second history entry for it.
    enemy.resolved=true;
+   const prior=(worldTravelState.encounterHistory||[]).find(entry=>entry&&typeof entry==="object"&&entry.battleId===enemy.battleId);
+   if(prior){enemy.result=prior.resultText||enemy.result||"";enemy.rewardRupees=Math.max(0,Math.floor(Number(prior.rewardRupees)||0));}
+   enemy.cloudSyncPending=false;
    render();
    return;
   }
@@ -741,9 +771,9 @@
    worldTravelState.location=origin;
    currentAdventureLocation=origin;
    enemy.resolved=true;
-   if(el.travelEncounterResult)el.travelEncounterResult.dataset.result="retreat";enemy.result="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
+   if(el.travelEncounterResult)el.travelEncounterResult.dataset.result="retreat";enemy.rewardRupees=0;enemy.result="Ο Link υποχώρησε με ασφάλεια. Δεν έχασε βήματα ή αντικείμενα.";
    if(el.travelEncounterResult)el.travelEncounterResult.textContent=enemy.result;
-   window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action:"retreat",result:"retreat",chance,damage:0,heartsBefore,heartsAfter:heartsBefore,maxHearts,wentHome:false,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[],resultText:enemy.result});
+   window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action:"retreat",result:"retreat",chance,damage:0,heartsBefore,heartsAfter:heartsBefore,maxHearts,wentHome:false,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[],rewardRupees:0,resultText:enemy.result});
    markQueueResolved(enemy);const saved=persist();window.ZeldaTraveler?.refreshWorldMap?.();window.ZeldaShops?.render?.();render();return saved;
   }
   const usedItems=Array.isArray(enemy.usedItems)?enemy.usedItems:[];
@@ -774,9 +804,11 @@
   if(won){
    const rewards=config.reward_rupees||[1,5,20];
    const reward=Number(rewards[Math.floor(Math.random()*rewards.length)])||1;
+   enemy.rewardRupees=reward;
    battleState.rupees=Math.max(0,Number(battleState.rupees)||0)+reward;
    if(message){message.dataset.result="win";message.textContent="Νίκη! Ο Link νίκησε τον "+enemy.name+" και βρήκε "+reward+" Rupees.";}
   }else{
+   enemy.rewardRupees=0;
    damage=Math.max(1,Number(enemy.damage)||1);
    const outcome=window.ZeldaBattleHistory.applyBattleDamage(battleState.hearts,damage);
    battleState.hearts=outcome.heartsAfter;
@@ -794,7 +826,7 @@
    }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+damage+" καρδιά"+(damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
   }
   const heartsAfter=Math.max(0,Math.floor(Number(battleState.hearts)||0));
-  window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",chance,damage,heartsBefore,heartsAfter,maxHearts,wentHome,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...usedItems],usedQuantities:{...usedQuantities},resultText:message?.textContent||""});
+  window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",chance,damage,heartsBefore,heartsAfter,maxHearts,wentHome,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...usedItems],usedQuantities:{...usedQuantities},rewardRupees:Math.max(0,Math.floor(Number(enemy.rewardRupees)||0)),resultText:message?.textContent||""});
   markQueueResolved(enemy);enemy.resolved=true;enemy.selectedItems=[];selectedBattleItems.clear();Object.values(battleItemButtons).forEach(id=>{if(el[id]){el[id].classList.remove("is-selected");el[id].setAttribute("aria-pressed","false");}});
   enemy.result=message?.textContent||"";
   const saved=persist();
@@ -815,10 +847,15 @@
  if(el.travelFightBtn)el.travelFightBtn.addEventListener("click",()=>resolveEncounter("fight"));
  if(el.travelEncounterContinueBtn)el.travelEncounterContinueBtn.addEventListener("click",async()=>{
   const completed=worldTravelState.pendingEncounter;
-  if(!completed?.resolved||encounterBusy)return;
-  encounterBusy=true;render();
+  if(!completed?.resolved||completed.resultAcknowledged||encounterBusy)return;
+  encounterBusy=true;
   try{
-   if(completed.cloudSyncPending){encounterBusy=false;render();return;}
+   if(completed.cloudSyncPending){
+    // Result was shown for the full countdown and is in the durable local
+    // snapshot/history. Close now; background retry confirms cloud storage.
+    completed.resultAcknowledged=true;
+    persist();render();scheduleBattleCloudRetry(completed);return;
+   }
    const previousDelay=nextBattleReminderAt();
    worldTravelState.pendingEncounter=null;
    if(completed.queueBattle){
@@ -828,20 +865,20 @@
    const cleared=await persist();
    if(cleared!==true){
     setNextBattleReminderAt(previousDelay);
+    completed.resultAcknowledged=true;completed.cloudSyncPending=true;
     worldTravelState.pendingEncounter=completed;
-    completed.cloudSyncPending=true;
-    persist();
+    persist();render();scheduleBattleCloudRetry(completed);
    }else if(el.travelEncounterResult)el.travelEncounterResult.textContent="";
   }catch(error){
+   completed.resultAcknowledged=true;completed.cloudSyncPending=true;
    worldTravelState.pendingEncounter=completed;
-   completed.cloudSyncPending=true;
-   persist();
+   persist();render();scheduleBattleCloudRetry(completed);
    console.error("Battle completion cloud save was not confirmed:",error);
   }finally{
-   encounterBusy=false;
-   render();
-   if(completed.cloudSyncPending)scheduleBattleCloudRetry(completed);
-   else{if(battleCloudRetryTimer){clearTimeout(battleCloudRetryTimer);battleCloudRetryTimer=null;}battleCloudRetryDelay=2000;processEncounterQueue();syncNativeBattleReminders();}
+   encounterBusy=false;render();
+   const current=worldTravelState.pendingEncounter;
+   if(current?.resolved&&(current.cloudSyncPending||current.resultAcknowledged))scheduleBattleCloudRetry(current);
+   else if(!current){if(battleCloudRetryTimer){clearTimeout(battleCloudRetryTimer);battleCloudRetryTimer=null;}battleCloudRetryDelay=2000;processEncounterQueue();syncNativeBattleReminders();}
   }
  });
  if(el.travelBoomerangBtn)el.travelBoomerangBtn.addEventListener("click",()=>toggleBattleItem("boomerang"));
@@ -865,13 +902,13 @@
   config=data;
   scheduleBrowserBattleReminder(nextBattleReminderAt());
   render();
-  if(worldTravelState.pendingEncounter?.resolved&&worldTravelState.pendingEncounter.cloudSyncPending)scheduleBattleCloudRetry(worldTravelState.pendingEncounter,1000);
+  if(worldTravelState.pendingEncounter?.resolved&&(worldTravelState.pendingEncounter.cloudSyncPending||worldTravelState.pendingEncounter.resultAcknowledged))scheduleBattleCloudRetry(worldTravelState.pendingEncounter,1000);
   window.dispatchEvent(new Event("zelda:travel-config-ready"));
   // The first Health Connect poll may finish before encounter data loads.
   // Replay the latest authoritative rows now that queued battles can spawn.
   if(Array.isArray(latestZeldaActivityRows))updateFromRows(latestZeldaActivityRows);
   syncNativeBattleReminders();
-  if(worldTravelState.pendingEncounter)document.querySelector('.nav-btn[data-tab="map"]')?.click();
+  if(worldTravelState.pendingEncounter&&!worldTravelState.pendingEncounter.resultAcknowledged)document.querySelector('.nav-btn[data-tab="map"]')?.click();
   window.ZeldaTraveler?.refreshWorldMap?.();
  }).catch(error=>{console.warn("Zelda travel system unavailable",error);if(panel)panel.hidden=true;});
  function spawnQueuedEncounter(meta){
