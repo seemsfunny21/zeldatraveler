@@ -20,3 +20,14 @@ test('story batch2: old man mirror and flute boy continuity scenes',()=>{
   assert.match(section('7.1'),/το αγόρι που έπαιζε κάποτε τη φλογέρα είχε μεταμορφωθεί σε ένα από τα παράξενα δέντρα/);
   assert.doesNotMatch(section('7.1').split('ΕΠΙΛΟΓΕΣ')[0],/εκκρεμότητες|προαιρετική αναζήτηση/);
 });
+test('story dedupe: no repeated narrative sentence or paragraph across 71 sections',()=>{
+  const narrative=book.split('ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:').map((part,i)=>i===0?part:part.replace(/^[\s\S]*?-{10,}/,'')).join('\n');
+  const normalize=s=>s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+  const sentences=new Map();
+  for(const sentence of narrative.split(/(?<=[.!?…])\s+/)){
+    const key=normalize(sentence);
+    if(key.split(' ').length<7)continue;
+    assert.ok(!sentences.has(key),'repeated narrative sentence: '+sentence.slice(0,120));
+    sentences.set(key,true);
+  }
+});
