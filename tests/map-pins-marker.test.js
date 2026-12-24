@@ -22,6 +22,10 @@ test('side quests appear as direct map pins and completed quests disappear', () 
   assert.match(nodes, /data-sidequest-pin/);
   assert.match(nodes, /filter\(item=>!item\.completed&&item\.status!==\"completed\"\)/);
   assert.match(nodes, /openSideQuestDetail\(item,destination\)/);
+  assert.match(nodes, /function bestSideQuestForRegion\(/);
+  assert.match(nodes, /sideQuestRewardScore\(b\)-sideQuestRewardScore\(a\)/);
+  assert.match(nodes, /worldMapSideQuestToggle/);
+  assert.match(nodes, /zeldaTravelerShowSideQuestPins/);
   assert.match(nodes, /removeMapFog\(\)/);
   assert.doesNotMatch(nodes, /renderFog\(fogNodes/);
   const css = read('css/core/style.css');
