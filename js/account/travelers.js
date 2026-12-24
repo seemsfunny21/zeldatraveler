@@ -327,7 +327,7 @@ function openProfile(player){
   const button=event.currentTarget;
   if(button.disabled)return;
   button.disabled=true;
-  const result=await window.zeldaParty("zeldaPartyInvite",{toPlayer:player.id});
+  try{const result=await window.zeldaParty("zeldaPartyInvite",{toPlayer:player.id});
    msg.textContent=result.alreadyPending?"Υπάρχει ήδη εκκρεμής πρόσκληση.":"Η πρόσκληση στάλθηκε.";button.textContent=result.alreadyPending?"Εκκρεμεί πρόσκληση":"Πρόσκληση στάλθηκε";}
   catch(error){
    const text=error.message||"Δεν στάλθηκε η πρόσκληση.";
