@@ -139,7 +139,8 @@
   function readNoticeQueue(){
     const key=noticeKey();
     if(!key)return [];
-    const value=typeof readStoredArray==="function"?readStoredArray(key):[];\n    return Array.isArray(value)?value:[];
+    const value=typeof readStoredArray==="function"?readStoredArray(key):[];
+    return Array.isArray(value)?value:[];
   }
   function writeNoticeQueue(queue){
     const key=noticeKey();
