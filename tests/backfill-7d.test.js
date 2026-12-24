@@ -41,7 +41,7 @@ test('backfill summary is queued once for advances and deduplicated for a repeat
   assert.match(account, /Συγχρονίστηκαν καταγεγραμμένα βήματα έως 7 ημερών/);
   assert.match(account, /backfillBlockedSummary/);
   assert.match(account, /queueNotice\?\.\(lines\.join/);
-  assert.match(bonus, /queueNotice:queueRewardNotice/);
+  assert.match(bonus, /queueNotice:queueInfoNotice/);
 });
 
 test('seven days of old bonus milestones are not capped at three rewards', () => {
