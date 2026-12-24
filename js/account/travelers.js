@@ -228,11 +228,12 @@
 (function(){
 "use strict";
 const esc=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let partyState=null,travelersCache=[],partyLoadedAt=0,travelersLoadedAt=0;
+let partyState=null,partyLoadError="",travelersCache=[],partyLoadedAt=0,travelersLoadedAt=0;
 async function loadParty(force=false){
  if(!force&&partyState&&Date.now()-partyLoadedAt<60000){renderParty();return partyState;}
- try{partyState=await window.zeldaParty?.("zeldaPartyState",{});partyLoadedAt=Date.now();}catch(_){partyState=null;}
- renderParty();showInvite();return partyState;
+ try{partyState=await window.zeldaParty?.("zeldaPartyState",{});partyLoadError="";partyLoadedAt=Date.now();}
+ catch(error){partyState=null;partyLoadError=error?.message||"Δεν ήταν δυνατή η φόρτωση της ομάδας.";}
+ renderParty();if(partyState)showInvite();return partyState;
 }
 function showInvite(){
  const invite=partyState?.invites?.[0];if(!invite||document.getElementById("partyInviteDialog"))return;
@@ -240,13 +241,16 @@ function showInvite(){
  dialog.innerHTML="<h3>Πρόσκληση ομάδας</h3><p>Ο χρήστης "+esc(invite.fromName)+" σε κάλεσε στην ομάδα του.</p>"+
   '<div class="interactive-route"><button type="button" id="partyAccept">Αποδοχή</button><button type="button" id="partyDecline">Όχι</button></div>';
  document.body.appendChild(dialog);
- const respond=async accept=>{try{await window.zeldaParty("zeldaPartyRespond",{inviteId:invite.id,accept});}catch(_){}
-  dialog.close();dialog.remove();loadParty(true);};
- dialog.querySelector("#partyAccept").addEventListener("click",()=>respond(true));
- dialog.querySelector("#partyDecline").addEventListener("click",()=>respond(false));
- dialog.addEventListener("click",event=>{if(event.target===dialog)respond(false);});
- dialog.addEventListener("cancel",event=>{event.preventDefault();respond(false);});
- dialog.showModal();
+ const respond=async accept=>{
+  try{await window.zeldaParty("zeldaPartyRespond",{inviteId:invite.id,accept});}
+  catch(error){let message=dialog.querySelector("#partyInviteMessage");if(!message){message=document.createElement("p");message.id="partyInviteMessage";dialog.append(message);}message.textContent=error?.message||"Δεν ήταν δυνατή η απάντηση. Η πρόσκληση παραμένει διαθέσιμη.";return;}
+  dialog.close();dialog.remove();partyState=null;partyLoadedAt=0;await loadParty(true);
+ };
+ const acceptButton=dialog.querySelector("#partyAccept"),declineButton=dialog.querySelector("#partyDecline");
+ const respondOnce=async accept=>{if(acceptButton.disabled||declineButton.disabled)return;acceptButton.disabled=true;declineButton.disabled=true;await respond(accept);if(document.getElementById("partyInviteDialog")){acceptButton.disabled=false;declineButton.disabled=false;}};
+ acceptButton.addEventListener("click",()=>respondOnce(true));
+ declineButton.addEventListener("click",()=>respondOnce(false));
+  dialog.showModal();
 }
 function renderParty(){
  // Compact party + weekly ranking lives on the Map tab (moved from Missions).
@@ -255,7 +259,7 @@ function renderParty(){
  if(!panel){panel=document.createElement("section");panel.id="partyPanel";
   panel.className="interactive-day-panel style-01 party-panel-compact";}
  if(panel.parentElement!==map)map.appendChild(panel);
- if(!partyState){panel.innerHTML="<h3>ΟΜΑΔΑ & ΚΑΤΑΤΑΞΗ ΕΒΔΟΜΑΔΑΣ</h3><p>Η ομάδα θα εμφανιστεί όταν συνδεθείς. Πάτα όνομα παίκτη στον χάρτη για πρόσκληση.</p>";return;}
+ if(!partyState){panel.innerHTML="<h3>ΟΜΑΔΑ & ΚΑΤΑΤΑΞΗ ΕΒΔΟΜΑΔΑΣ</h3><p>"+esc(partyLoadError||"Η ομάδα θα εμφανιστεί όταν συνδεθείς. Πάτα όνομα παίκτη στον χάρτη για πρόσκληση.")+"</p><div class=\"interactive-route\"><button type=\"button\" id=\"partyRefresh\">Δοκίμασε ξανά</button></div>";panel.querySelector("#partyRefresh")?.addEventListener("click",()=>loadParty(true));return;}
  const members=(partyState.members||[]).map(m=>esc(m.name)).join(", ")||"Δεν είσαι ακόμη σε ομάδα.";
  const board=(partyState.leaderboard||[]).map((row,i)=>'<span class="party-board-row"><span>'+(i+1)+". "+esc(row.name)+'</span><strong>'+Number(row.steps).toLocaleString("el-GR")+"</strong></span>").join("")||'<span class="party-board-row"><span>—</span></span>';
  panel.innerHTML="<h3>ΟΜΑΔΑ & ΚΑΤΑΤΑΞΗ ΕΒΔΟΜΑΔΑΣ</h3>"+
@@ -324,7 +328,7 @@ function openProfile(player){
   if(button.disabled)return;
   button.disabled=true;
   try{await window.zeldaParty("zeldaPartyInvite",{toPlayer:player.id});
-   msg.textContent="Η πρόσκληση στάλθηκε.";button.textContent="Πρόσκληση στάλθηκε";}
+   msg.textContent=r.alreadyPending?"Υπάρχει ήδη εκκρεμής πρόσκληση.":"Η πρόσκληση στάλθηκε.";button.textContent=r.alreadyPending?"Εκκρεμεί πρόσκληση":"Πρόσκληση στάλθηκε";}
   catch(error){
    const text=error.message||"Δεν στάλθηκε η πρόσκληση.";
    msg.textContent=text;
