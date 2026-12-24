@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T05:54:49.834Z",
+  "generatedAt": "2026-12-24T16:55:05.571Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -3597,8 +3597,18 @@
     {
       "device": "mobile",
       "category": "dialogs",
+      "label": "dialog-zeldaActionConfirmOverlay",
+      "file": "screenview/mobile/dialogs/014-dialog-zeldaactionconfirmoverlay.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "dialogs",
       "label": "dialog-dailyRewardDialog",
-      "file": "screenview/mobile/dialogs/014-dialog-dailyrewarddialog.png",
+      "file": "screenview/mobile/dialogs/015-dialog-dailyrewarddialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3608,7 +3618,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-heartRecoveryDialog",
-      "file": "screenview/mobile/dialogs/015-dialog-heartrecoverydialog.png",
+      "file": "screenview/mobile/dialogs/016-dialog-heartrecoverydialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3618,7 +3628,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-bossEncounterPopup",
-      "file": "screenview/mobile/dialogs/016-dialog-bossencounterpopup.png",
+      "file": "screenview/mobile/dialogs/017-dialog-bossencounterpopup.png",
       "viewport": {
         "width": 390,
         "height": 844
