@@ -124,11 +124,14 @@ test('boss panel and every boss popup use landscape rotation on portrait phones'
 });
 
 
-test('action confirmation rotates to landscape on portrait phones',()=>{
+test('action confirmation stays centered and upright on portrait phones',()=>{
  const css=read('css/core/style.css');
- assert.match(css,/@media \(orientation:portrait\)\{[\s\S]*?dialog\.zt-action-confirm-overlay\[open\][\s\S]*?rotate\(90deg\)/);
- assert.match(css,/dialog\.zt-action-confirm-overlay\[open\][\s\S]*?width:calc\(100dvh - 32px\)!important/);
- assert.match(css,/dialog\.zt-action-confirm-overlay\[open\][\s\S]*?height:calc\(100dvw - 32px\)!important/);
+ const confirm=css.slice(css.lastIndexOf('/* Action confirmations remain upright'));
+ assert.match(confirm,/left:0!important;top:0!important;right:0!important;bottom:0!important/);
+ assert.match(confirm,/width:100dvw!important;height:100dvh!important/);
+ assert.match(confirm,/transform:none!important/);
+ assert.match(confirm,/place-items:center!important/);
+ assert.doesNotMatch(confirm,/rotate\\(90deg\\)/);
 });
 
 test('travel battle loadout uses icon-only expandable weapon grid',()=>{
