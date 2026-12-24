@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T17:20:57.391Z",
+  "generatedAt": "2026-12-24T17:40:07.616Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -1907,6 +1907,26 @@
       "choices": 70,
       "bossScenes": 13,
       "failed": []
+    },
+    {
+      "device": "mobile",
+      "category": "map-worlds",
+      "label": "dark-world",
+      "file": "screenview/mobile/map-worlds/001-dark-world.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-worlds",
+      "label": "light-world",
+      "file": "screenview/mobile/map-worlds/002-light-world.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
     },
     {
       "device": "mobile",
