@@ -24,10 +24,10 @@ test('landscape battle: enemy info Link, hearts icons, rotate prompt',()=>{
  assert.match(css,/\.heart-full\{color:#e33/);assert.match(css,/\.heart-empty\{color:#111/);
  assert.doesNotMatch(html,/♥♥♥♥♡/);
 });
-test('battle items confirm, fairy, no double consume guard',()=>{
+test('battle items attack immediately, fairy, no double consume guard',()=>{
  const js=read('js/world/world-travel.js');
  assert.match(js,/travelFairyBtn/);assert.match(js,/encounterBusy/);
- assert.match(js,/askZeldaConfirm\("Επίθεση με:/); assert.doesNotMatch(js,/[^.]confirm\(/);
+ assert.doesNotMatch(js,/askZeldaConfirm\("Επίθεση με:/); assert.doesNotMatch(js,/[^.]confirm\(/);
  assert.match(js,/battle-item-used/);
 });
 test('interactive battle items: toggle glow, image name effect, unavailable hidden',()=>{
