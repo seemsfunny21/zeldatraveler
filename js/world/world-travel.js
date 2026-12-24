@@ -663,16 +663,8 @@
    render();
    return;
   }
-  const consumable={bomb:"βόμβα",arrow:"βέλος",bee:"μέλισσα",goldenbee:"Golden Bee",magic:"μαγικό όπλο",fairy:"Fairy"};
-  const usedItems=action==="fight"?[...selectedBattleItems]:(consumable[action]||action==="boomerang"?[action]:[]);
+  const usedItems=action==="fight"?[...selectedBattleItems]:(["bee","goldenbee","magic","fairy"].includes(action)||action==="boomerang"?[action]:[]);
   const usedQuantities=action==="fight"?{arrow:Math.max(0,Math.floor(Number(enemy.selectedQuantities?.arrow)||0)),bomb:Math.max(0,Math.floor(Number(enemy.selectedQuantities?.bomb)||0))}:{arrow:0,bomb:0};
-  const toConsume=usedItems.filter(item=>consumable[item]);
-  const supplySummary=[];
-  if(usedQuantities.arrow>0)supplySummary.push(usedQuantities.arrow+" βέλη");
-  if(usedQuantities.bomb>0)supplySummary.push(usedQuantities.bomb+" βόμβες");
-  const otherSummary=toConsume.filter(item=>item!=="arrow"&&item!=="bomb").map(item=>consumable[item]);
-  const summary=[...supplySummary,...otherSummary];
-  if(summary.length&&typeof window.askZeldaConfirm==="function"&&!(await window.askZeldaConfirm("Επίθεση με: "+summary.join(", ")+"; Θα καταναλωθούν.")))return;
   enemy.usedItems=usedItems;
   enemy.usedQuantities=usedQuantities;
   enemy.selectedItems=[...selectedBattleItems];
