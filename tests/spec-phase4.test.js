@@ -101,7 +101,7 @@ test('daily rewards never open popups; unrelated sync notices remain available',
   const bonus = read('js/features/daily-bonus.js');
   assert.ok(bonus.includes('function queueRewardNotice(_text){return false;}'));
   assert.ok(bonus.includes('queueNotice:queueInfoNotice'));
-  assert.ok(bonus.includes('500:record.darkPathStatus===\"resolved\"&&record.darkPathResult?'));
+  assert.ok(bonus.includes('500:record.darkPathStatus==="resolved"&&record.darkPathResult?'));
 });
 
 test('storage writes are quota-safe and never crash gameplay', () => {
