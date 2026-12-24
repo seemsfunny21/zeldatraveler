@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
  if(!target.startsWith(root+path.sep)&&target!==path.join(root,'index.html')){res.writeHead(403).end();return;}
  fs.createReadStream(target).on('error',()=>res.writeHead(404).end('Not found')).pipe(res.writeHead(200,{'content-type':mime[path.extname(target)]||'application/octet-stream'}));
 });
-let playerCloudState=null,playerCloudVersion=0,failNextCloudSave=false;
+let playerCloudState=null,playerCloudVersion=0,failNextCloudSave=false,failAllCloudSaves=false;
 async function mockPlayerCloud(page){
  await page.addInitScript(()=>{
   localStorage.setItem("zeldaTravelerFreshStartAppliedV1","2026-12-14-account-system-v1");
@@ -32,7 +32,7 @@ async function mockPlayerCloud(page){
    await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({ok:true,days:[]})});return;
   }
   if(body.action==="zeldaSaveGameState"){
-   if(failNextCloudSave){failNextCloudSave=false;await route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({error:"temporary cloud outage"})});return;}
+   if(failAllCloudSaves||failNextCloudSave){failNextCloudSave=false;await route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({error:"temporary cloud outage"})});return;}
    const expected=Math.max(0,Number(body.expectedVersion)||0);
    if(expected!==playerCloudVersion){await route.fulfill({status:409,contentType:"application/json",body:JSON.stringify({error:"version conflict",state:playerCloudState,version:playerCloudVersion})});return;}
    playerCloudState=body.state;playerCloudVersion++;
@@ -155,9 +155,42 @@ try{
  assert.equal(await page.evaluate(()=>battleState.bombs),2,'the selected bomb is consumed exactly once on attack');
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true&&state?.battleState?.bombs===2,'attack result and consumed item uploaded to cloud');
  assert.equal(await page.locator('#travelEncounterContinueBtn').isHidden(),true,'no manual continue control is shown after the result');
- await page.waitForFunction(()=>document.querySelector('#travelEncounterResult')?.textContent.includes('Κλείνει σε'),{timeout:5000});
+ await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε [123]$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:5000});
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:7000});
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter===null,'battle completion uploaded before leaving the encounter');
+ // Desktop-width main game + persistent cloud failure: the exact reported
+ // loop. Countdown must still run 3,2,1, close once, stay closed on reload,
+ // and clear in cloud exactly once when saving recovers.
+ await page.setViewportSize({width:1000,height:800});
+ const rupeesBeforeDesktop=await page.evaluate(()=>battleState.rupees);
+ const historyBeforeDesktop=await page.evaluate(()=>worldTravelState.encounterHistory.length);
+ assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.spawnDarkPathEncounter()),true,'desktop-width encounter spawned');
+ await page.waitForFunction(()=>document.querySelector('#travelEncounterCard')?.open===true,{timeout:5000});
+ await waitForCloud(state=>!!state?.worldTravelState?.pendingEncounter&&state.worldTravelState.pendingEncounter.resolved!==true,'desktop pending battle uploaded');
+ // Another device advances the cloud version, then every save fails.
+ playerCloudVersion++;
+ failAllCloudSaves=true;
+ await page.evaluate(()=>{Math.random=()=>0;});
+ await page.locator('#travelFightBtn').click();
+ await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε 3$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:5000});
+ await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε 2$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:5000});
+ await page.waitForFunction(()=>!document.querySelector('#travelEncounterCard')?.open,{timeout:7000});
+ const desktopAfterClose=await page.evaluate(()=>({rupees:battleState.rupees,history:worldTravelState.encounterHistory.length,pending:window.ZeldaWorldTravel.getState().pendingEncounter&&{resolved:window.ZeldaWorldTravel.getState().pendingEncounter.resolved,acknowledged:window.ZeldaWorldTravel.getState().pendingEncounter.resultAcknowledged,reward:window.ZeldaWorldTravel.getState().pendingEncounter.rewardRupees}}));
+ assert.equal(desktopAfterClose.history,historyBeforeDesktop+1,'desktop battle recorded exactly once during save failure');
+ assert.ok(desktopAfterClose.rupees>rupeesBeforeDesktop,'desktop reward granted once before cloud recovery');
+ assert.equal(desktopAfterClose.pending.acknowledged,true,'desktop result acknowledged after countdown despite cloud failure');
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>!!window.ZeldaWorldTravel?.isReady?.()&&!document.body.classList.contains('zt-loading'),{timeout:20000});
+ await page.waitForFunction(()=>document.getElementById('ztSettingsAccountDialog')?.open===false&&localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
+ await dismissWelcomeAndGuides(page);
+ await page.waitForTimeout(1000);
+ assert.equal(await page.locator('#travelEncounterCard').evaluate(el=>el.open),false,'acknowledged desktop battle does not reopen after reload');
+ assert.equal(await page.evaluate(()=>battleState.rupees),desktopAfterClose.rupees,'reload does not grant the desktop reward twice');
+ assert.equal(await page.evaluate(()=>worldTravelState.encounterHistory.length),desktopAfterClose.history,'reload does not record the desktop battle twice');
+ failAllCloudSaves=false;
+ await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ await waitForCloud(state=>state?.worldTravelState?.pendingEncounter===null&&state?.battleState?.rupees===desktopAfterClose.rupees,'acknowledged desktop battle clears once after cloud recovery');
+ await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null,{timeout:10000});
  const recovery=await page.evaluate(()=>{
   const date=zeldaLocalDate(),rows=[{activity_date:date,steps:9000}];
   worldTravelState.heartRecoveryByDate[date]=0;
