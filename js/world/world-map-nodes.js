@@ -109,7 +109,7 @@
   if(/bottle|μπουκάλι/.test(value))return 800;
   if(/capacity|maximum .*bomb|maximum .*arrow|χωρητικότητα/.test(value))return 760;
   if(/piece of heart|κομμάτι καρδιάς/.test(value))return 700;
-  if(/rupees?|ρουπ/.test(value)){const amount=Number(value.match(/\\d+/)?.[0]||0);return 300+Math.min(99,amount);}
+  if(/rupees?|ρουπ/.test(value)){const amount=Number(value.match(/\d+/)?.[0]||0);return 300+Math.min(99,amount);}
   if(/access|πρόσβαση/.test(value))return 500;
   if(/sword|shield|mail|medallion|magic|flute|bow|hammer|boots|glove|mitt|boomerang|powder|shovel|lantern|net|mushroom/.test(value))return 650;
   return 400;
