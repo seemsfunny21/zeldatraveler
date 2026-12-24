@@ -131,7 +131,7 @@ test('action confirmation stays centered and upright on portrait phones',()=>{
  assert.match(confirm,/width:100dvw!important;height:100dvh!important/);
  assert.match(confirm,/transform:none!important/);
  assert.match(confirm,/place-items:center!important/);
- assert.doesNotMatch(confirm,/rotate\\(90deg\\)/);
+ assert.doesNotMatch(confirm,/rotate\(90deg\)/);
 });
 
 test('travel battle loadout uses icon-only expandable weapon grid',()=>{
