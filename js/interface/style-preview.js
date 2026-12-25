@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261221-battle-quantity-controls", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261225-polish-speed", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -218,28 +218,8 @@
   window.ZeldaSaveTransfer={collect,importPayload,allowedKey};
 })();
 
-/* ΑΔΜΙΝ demo assets: dynamic load keeps the 15-script CI contract. */
-(function () {
-  // Dynamic UI assets must use the exact shell version of this script.
-  // Otherwise the Service Worker can serve a new shell with stale CSS/JS.
-  var shellScript = document.querySelector('script[src*="style-preview.js"]');
-  var versionMatch = shellScript && shellScript.src.match(/[?&]v=([^&]+)/);
-  var versionSuffix = versionMatch ? '?v=' + versionMatch[1] : '';
-  var link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = './css/components/admin-demo.css' + versionSuffix;
-  document.head.appendChild(link);
-  var script = document.createElement('script');
-  script.src = './js/interface/admin-demo.js' + versionSuffix;
-  document.body.appendChild(script);
-  var nlLink = document.createElement('link');
-  nlLink.rel = 'stylesheet';
-  nlLink.href = './css/components/new-look.css' + versionSuffix;
-  document.head.appendChild(nlLink);
-  var nlScript = document.createElement('script');
-  nlScript.src = './js/interface/new-look.js' + versionSuffix;
-  document.body.appendChild(nlScript);
-})();
+/* ΑΔΜΙΝ/new-look toggles are not in the live shell; do not download their
+   sample CSS/JS on every startup. Files remain in the repo for review. */
 // Safety escape hatch: every window closes three ways — its X/close button,
 // a tap outside its frame, or a tap on the Zelda logo (top left). Closing
 // never decides anything critical: confirmations cancel, a pending battle

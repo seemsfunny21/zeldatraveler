@@ -106,7 +106,7 @@ function renderRail() {
   const seen = new Set();
   const rail = supplies.filter(item => !seen.has(item.name) && seen.add(item.name)).slice(0, 8);
   $('railItems').innerHTML = Array.from({length:8}, (_, i) => rail[i]
-    ? `<div class="rail-item" title="${esc(rail[i].name)}"><img src="${itemIcon(rail[i].name)}" alt="" onerror="this.remove()"><b>x${rail[i].count}</b></div>`
+    ? `<div class="rail-item" title="${esc(rail[i].name)}"><img loading="lazy" decoding="async" src="${itemIcon(rail[i].name)}" alt="" onerror="this.remove()"><b>x${rail[i].count}</b></div>`
     : '<div class="rail-item empty">◆</div>').join('');
 
   const today = athensDate();
@@ -262,7 +262,7 @@ function renderMap() {
   const locationForWorld = normalizeMapLocation(state?.worldTravelState?.isFreeRoam && state?.worldTravelState?.location ? state.worldTravelState.location : (state?.currentAdventureLocation || visitedRaw.at(-1) || chapterMapLocation()));
   const currentWorldNode = mapNodes.find(node => String(node.destination_name || node.name || '') === locationForWorld || node.name === locationForWorld);
   const dark = currentWorldNode ? currentWorldNode.world === 'dark' : ['Palace of Darkness','Great Swamp','Skull Woods','Village of Outcasts','Ice Palace','Misery Mire','Turtle Rock',"Ganon's Tower",'Dark World','Pyramid Shop'].includes(locationForWorld) || num(state?.chapter, 1) >= 7;
-  $('mapImage').src = dark ? '../images/darkmap_hd.svg' : '../assets/maps/zelda_map_hd.svg';
+  const mapSrc = dark ? '../images/darkmap_hd.svg' : '../assets/maps/zelda_map_hd.svg'; if (!$('mapImage').src.endsWith(mapSrc.replace('../','/'))) $('mapImage').src = mapSrc;
   const location = locationForWorld || chapterMapLocation();
   $('mapLocation').textContent = location;
   const visited = visitedRaw.map(normalizeMapLocation).filter(Boolean);
@@ -397,17 +397,22 @@ function renderSettings() {
     <p>Η έκδοση υπολογιστή είναι μόνο για προβολή. Δεν δέχεται βήματα, δεν αλλάζει επιλογές, μάχες, αγορές ή αποθήκευση. Όλα αυτά γίνονται από το κινητό.</p>
     <button type="button" id="refreshView">ΑΝΑΝΕΩΣΗ ΠΡΟΒΟΛΗΣ</button>
     ${player ? '<button type="button" id="logoutView">ΑΠΟΣΥΝΔΕΣΗ</button>' : ''}`;
-  $('refreshView').addEventListener('click', () => loadPlayer().catch(showError));
-  $('logoutView')?.addEventListener('click', async () => {
+  if (!$('refreshView').dataset.bound) { $('refreshView').dataset.bound = '1'; $('refreshView').addEventListener('click', () => loadPlayer().catch(showError)); }
+  if ($('logoutView') && !$('logoutView').dataset.bound) { $('logoutView').dataset.bound = '1'; $('logoutView').addEventListener('click', async () => {
     try { await api('logoutZeldaPlayer'); } catch (_) {}
     localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(SESSION_KEY);
     player = null; state = null; stepDays = []; travelers = []; travelersLoaded = false; renderAll(); $('loginOverlay').hidden = false;
-  });
+  }); }
+}
+const VIEW_RENDERERS = {chronicle:renderChronicle,map:renderMap,items:renderItems,missions:renderMissions,travelers:renderTravelers,settings:renderSettings};
+function renderActiveView() {
+  const view = document.querySelector('.side-nav button.active')?.dataset.view || 'chronicle';
+  VIEW_RENDERERS[view]?.();
 }
 function renderAll() {
   $('playerName').textContent = player?.name || 'Μη συνδεδεμένος';
   $('playerLevel').textContent = state ? `ΚΕΦΑΛΑΙΟ ${num(state.chapter, 1)}` : '—';
-  renderChronicle(); renderMap(); renderItems(); renderMissions(); renderTravelers(); renderSettings(); renderRail();
+  renderActiveView(); renderRail();
 }
 function showError(error) {
   $('loginError').textContent = error?.message || 'Κάτι πήγε στραβά.';
@@ -424,13 +429,17 @@ async function loadPlayer() {
   $('loginOverlay').hidden = true;
   renderAll();
 }
-window.addEventListener('resize', () => renderMap());
+let resizeFrame = 0;
+window.addEventListener('resize', () => {
+  if (resizeFrame || !document.getElementById('view-map')?.classList.contains('active')) return;
+  resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; renderMap(); });
+}, {passive:true});
 $('refreshTravelers')?.addEventListener('click', () => loadTravelers().catch(error => { $('travelersList').innerHTML = `<div class="travelers-empty error">${esc(error.message)}</div>`; }));
 document.querySelectorAll('.side-nav button[data-view]').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelectorAll('.side-nav button[data-view]').forEach(item => item.classList.toggle('active', item === button));
     document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + button.dataset.view));
-    if (button.dataset.view === 'map') requestAnimationFrame(renderMap);
+    requestAnimationFrame(renderActiveView);
     if (button.dataset.view === 'travelers') loadTravelers().catch(error => { $('travelersList').innerHTML = `<div class="travelers-empty error">${esc(error.message)}</div>`; });
   });
 });

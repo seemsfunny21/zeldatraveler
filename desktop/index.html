@@ -7,6 +7,7 @@
 <title>Zelda Traveler — Υπολογιστής</title>
 <meta name="description" content="Zelda Traveler σε υπολογιστή: προβολή μόνο, χωρίς εισαγωγή βημάτων.">
 <link rel="icon" type="image/svg+xml" href="../images/link-battle.svg">
+<link rel="preconnect" href="https://zrbmsziipzabnniqcpav.supabase.co" crossorigin>
 <link rel="stylesheet" href="./style.css?v=20261220-traveler-profiles">
 </head>
 <body>
@@ -38,7 +39,7 @@
     <div id="view-chronicle" class="view active">
       <div class="panel-head"><span>▤ ΧΡΟΝΙΚΟ</span><strong id="chronicleHead">—</strong></div>
       <div class="scene-wrap">
-        <img id="sceneImage" alt="Εικόνα τρέχουσας ενότητας">
+        <img id="sceneImage" decoding="async" fetchpriority="high" alt="Εικόνα τρέχουσας ενότητας">
         <span class="scene-tag right" id="sceneLocation">HYRULE</span>
       </div>
       <div class="story-copy">
@@ -50,7 +51,7 @@
 
     <div id="view-map" class="view">
       <div class="panel-head"><span>⌖ ΧΑΡΤΗΣ</span><strong id="mapLocation">—</strong></div>
-      <div class="map-wrap" id="mapWrap"><img id="mapImage" src="../assets/maps/zelda_map_hd.svg" alt="Χάρτης της Hyrule"><div class="map-fog" id="mapFog" aria-hidden="true"></div><div class="map-labels" id="mapLabels" aria-hidden="true"></div><div class="map-marker" id="mapMarker" hidden><img src="../gifs/linkrunningtransparent.gif" loading="eager" fetchpriority="high" alt="" aria-hidden="true"><span class="map-marker-name" id="mapMarkerName">Link</span></div></div>
+      <div class="map-wrap" id="mapWrap"><img id="mapImage" loading="lazy" decoding="async" src="../assets/maps/zelda_map_hd.svg" alt="Χάρτης της Hyrule"><div class="map-fog" id="mapFog" aria-hidden="true"></div><div class="map-labels" id="mapLabels" aria-hidden="true"></div><div class="map-marker" id="mapMarker" hidden><img src="../gifs/linkrunningtransparent.gif" loading="eager" fetchpriority="high" alt="" aria-hidden="true"><span class="map-marker-name" id="mapMarkerName">Link</span></div></div>
       <div class="info-grid" id="mapInfo"></div>
     </div>
 
