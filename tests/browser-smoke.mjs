@@ -701,7 +701,7 @@ try {
   }
   await page.waitForFunction(() => document.getElementById('worldMapImage')?.dataset.world === 'dark');
   await page.waitForFunction(() => !!document.querySelector('[data-map-anchor="Turtle Rock"]'));
-  assert.equal(await page.locator('[data-map-anchor="Pyramid Shop"]').count(), 0, 'locations without verified map anchors are not invented');
+  assert.equal(await page.locator('[data-map-anchor="Pyramid Shop"]').count(), 1, 'the verified Pyramid Shop anchor appears once its chapter is canonically unlocked');
   const turtleRockPinState = await page.evaluate(() => {
     const anchor = document.querySelector('[data-map-anchor="Turtle Rock"]');
     const card = [...document.querySelectorAll('#worldTravelDestinations [data-world-destination]')]
