@@ -37,7 +37,7 @@
  function availableExtraToday(rows){
   const date=today();
   const record=(typeof dailyAdventureState!=="undefined"&&dailyAdventureState)?dailyAdventureState[date]:null;
-  if(record&&Number(record.earnedSteps)>0)return Math.max(0,Math.floor(Number(record.earnedSteps)||0)-5000);
+  if(record&&(Number(record.earnedSteps)>0||Number(record.partyReceivedSteps)>0))return Math.min(7000,Math.max(0,Math.floor(Number(record.earnedSteps)||0)-5000)+Math.max(0,Math.floor(Number(record.partyReceivedSteps)||0)));
   const row=(rows||latestZeldaActivityRows||[]).find(item=>String(item.activity_date)===date);
   if(!row)return 0;
   const goal=5000; // fixed story goal (locked math), never adaptive
@@ -45,7 +45,7 @@
  }
  function todayGoal(){return 5000;} // fixed story goal (locked math)
  function todayTotal(rows){const record=(typeof dailyAdventureState!=="undefined"&&dailyAdventureState)?dailyAdventureState[today()]:null;if(record&&Number(record.earnedSteps)>0)return Math.floor(Number(record.earnedSteps)||0);const row=(rows||latestZeldaActivityRows||[]).find(item=>String(item.activity_date)===today());return row?getEarned(row):0;}
- function flowToday(rows){return window.ZeldaGameModes?.flowAllocation?.(todayTotal(rows),todayGoal())||{total:todayTotal(rows),goal:todayGoal(),story:0,bonus:Math.min(2000,availableExtraToday(rows)),exploration:Math.max(0,availableExtraToday(rows)-2000)};}
+ function flowToday(rows){const received=dailyAdventureState?.[today()]?.partyReceivedSteps||0;return window.ZeldaGameModes?.flowAllocation?.(todayTotal(rows),todayGoal(),received)||{total:todayTotal(rows),goal:todayGoal(),story:0,bonus:Math.min(2000,availableExtraToday(rows)),exploration:Math.max(0,availableExtraToday(rows)-2000)};}
  function ensureQueue(){const date=today();if(!worldTravelState.encounterQueue||worldTravelState.encounterQueue.date!==date)worldTravelState.encounterQueue={date,resolved:0,explorationChosen:false,returnDebt:0,returnDestination:""};return worldTravelState.encounterQueue;}
  function nextBattleReminderAt(){return Math.max(0,Math.floor(Number(localStorage.getItem("zeldaTravelerNextBattleAt"))||Number(worldTravelState?.nextBattleReminderAt)||0));}
  function scheduleBrowserBattleReminder(timestamp){

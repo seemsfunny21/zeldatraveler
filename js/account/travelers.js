@@ -229,12 +229,29 @@
 "use strict";
 const esc=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let partyState=null,partyLoadError="",travelersCache=[],partyLoadedAt=0,travelersLoadedAt=0;
+function applyReceivedPartySteps(){
+ if(!partyState||window.ZeldaAccountSyncState?.isCloudStateReady?.()!==true)return 0;
+ const today=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+ const applied=window.ZeldaGameModes?.applyPartyTransfers?.(dailyAdventureState,partyState.receivedTransfers||[],today)||0;
+ if(applied>0){
+  localStorage.setItem("zeldaTravelerDailyAdventureV1",JSON.stringify(dailyAdventureState||{}));
+  if(typeof queueGameStateSave==="function")queueGameStateSave();
+  const record=dailyAdventureState?.[today]||{};
+  window.ZeldaDailyBonus?.update?.(today,Number(record.earnedSteps)||0,5000);
+  window.ZeldaWorldTravel?.processHeartRecovery?.();
+  window.ZeldaWorldTravel?.processEncounterQueue?.();
+  window.ZeldaWorldTravel?.render?.();
+  window.ZeldaTraveler?.refreshSideQuests?.();
+ }
+ return applied;
+}
 async function loadParty(force=false){
- if(!force&&partyState&&Date.now()-partyLoadedAt<60000){renderParty();return partyState;}
- try{partyState=await window.zeldaParty?.("zeldaPartyState",{});partyLoadError="";partyLoadedAt=Date.now();}
+ if(!force&&partyState&&Date.now()-partyLoadedAt<60000){applyReceivedPartySteps();renderParty();return partyState;}
+ try{partyState=await window.zeldaParty?.("zeldaPartyState",{});partyLoadError="";partyLoadedAt=Date.now();applyReceivedPartySteps();}
  catch(error){partyState=null;partyLoadError=error?.message||"Δεν ήταν δυνατή η φόρτωση της ομάδας.";}
  renderParty();if(partyState)showInvite();return partyState;
 }
+document.addEventListener("ztStartupReady",()=>{loadParty(true);},{once:true});
 function showInvite(){
  const invite=partyState?.invites?.[0];if(!invite||document.getElementById("partyInviteDialog"))return;
  const dialog=document.createElement("dialog");dialog.id="partyInviteDialog";dialog.className="style-01 interactive-day-panel";
@@ -343,7 +360,7 @@ function openProfile(player){
   if(button.disabled)return;
   button.disabled=true;
   try{const r=await window.zeldaParty("zeldaPartyTransfer",{toPlayer:player.id,steps:500});
-   msg.textContent="Στάλθηκαν 500 βήματα. Απομένουν σήμερα: "+r.remainingToday;}
+   msg.textContent="Στάλθηκαν 500 βήματα πλεονάσματος. Θα μετρήσουν στον παραλήπτη σε bonus/εξερεύνηση, όχι στην ιστορία. Απομένουν σήμερα: "+r.remainingToday;}
   catch(error){msg.textContent=error.message||"Δεν έγινε η μεταφορά.";}
   finally{button.disabled=false;}
  });

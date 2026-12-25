@@ -68,7 +68,7 @@
       // Daily bonus milestones (extra steps up to 2,000) also count days
       // the app was not opened; rewards stay idempotent through
       // extraStepRewardsApplied.
-      const extra=Math.max(0,record.earnedSteps-record.goalSteps);
+      const extra=Math.min(7000,Math.max(0,record.earnedSteps-record.goalSteps)+Math.max(0,Math.floor(Number(record.partyReceivedSteps)||0)));
       const milestones=[...new Set([...record.extraStepMilestones,...EXTRA_STEP_THRESHOLDS.filter(value=>extra>=value)])];
       if(milestones.length!==record.extraStepMilestones.length){record.extraStepMilestones=milestones;changed=true;}
     }
@@ -90,7 +90,7 @@
   function render(date,record){
     if(!panel||!milestones)return;
     panel.hidden=false;
-    const extra=Math.max(0,record.earnedSteps-record.goalSteps);
+    const extra=Math.min(7000,Math.max(0,record.earnedSteps-record.goalSteps)+Math.max(0,Math.floor(Number(record.partyReceivedSteps)||0)));
     const shown=Math.min(2000,extra);
     const progressLabel=document.getElementById("dailyBonusExtraProgress");
     const progressFill=document.getElementById("dailyBonusExtraFill");
@@ -317,7 +317,7 @@
     const nextEarned=Math.max(record.earnedSteps,earned);
     if(nextEarned!==record.earnedSteps){record.earnedSteps=nextEarned;changed=true;}
     if(record.goalSteps!==goal){record.goalSteps=goal;changed=true;}
-    const extraSteps=Math.max(0,record.earnedSteps-record.goalSteps);
+    const extraSteps=Math.min(7000,Math.max(0,record.earnedSteps-record.goalSteps)+Math.max(0,Math.floor(Number(record.partyReceivedSteps)||0)));
     const newlyUnlocked=EXTRA_STEP_THRESHOLDS.filter(value=>extraSteps>=value&&!record.extraStepMilestones.includes(value));
     const nextMilestones=[...new Set([...record.extraStepMilestones,...EXTRA_STEP_THRESHOLDS.filter(value=>extraSteps>=value)])];
     if(nextMilestones.length!==record.extraStepMilestones.length){record.extraStepMilestones=nextMilestones;changed=true;}

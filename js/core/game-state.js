@@ -326,8 +326,59 @@
     }
     const sameItems=Array.isArray(state.unlockedItems)&&state.unlockedItems.length===unlocked.length&&state.unlockedItems.every((item,index)=>item===unlocked[index]);
     const sameEvents=Array.isArray(state.completedStoryEvents)&&state.completedStoryEvents.length===events.length&&state.completedStoryEvents.every((eventId,index)=>eventId===events[index]);
-    if(sameItems&&sameEvents)return state;
-    return {...state,unlockedItems:unlocked,completedStoryEvents:events};
+    if(sameItems&&sameEvents)return normalizeZeldaCanonGateState(state);
+    return normalizeZeldaCanonGateState({...state,unlockedItems:unlocked,completedStoryEvents:events});
+  }
+
+  // Canonical convergence for mandatory items that used to sit only on a
+  // detour choice. Pegasus Boots are received at the start of 3.1 (needed
+  // for the Book of Mudora in that same section); Magic Mirror is received
+  // when 4.1 completes, whichever choice was confirmed. Existing saves are
+  // rescued only from progress evidence, never from possession alone, and
+  // neither item can be granted before its canonical point.
+  function normalizeZeldaCanonGateState(state){
+    if(!state||typeof state!=="object")return state;
+    const completedChapters=new Set((Array.isArray(state.completedChapters)?state.completedChapters:[]).map(Number));
+    const completedScenes=new Set((Array.isArray(state.completedMissionSteps)?state.completedMissionSteps:[]).map(String));
+    const chapter=Math.max(Number(state.chapter)||1,(Math.max(0,Math.floor(Number(state.activeQuestIndex)||0)))+1);
+    const sceneIndex=Math.max(0,Math.floor(Number(state.storySceneIndex)||0));
+    const completedOptionalEvidence=new Set((Array.isArray(state.completedOptionalSteps)?state.completedOptionalSteps:[]).map(String));
+    const reachedBoots=completedChapters.has(2)||completedScenes.has("book_ch02_sec_05")||completedScenes.has("book_ch03_sec_01")||completedScenes.has("story_sidequest_2_5_2")||completedOptionalEvidence.has("item_pegasus_boots")||chapter>=3;
+    const reachedMirror=completedChapters.has(4)||completedScenes.has("book_ch04_sec_01")||completedScenes.has("story_sidequest_4_1_2")||completedOptionalEvidence.has("quest_old_man_route")||chapter>4||(chapter===4&&sceneIndex>=1);
+    const itemKey=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const unlocked=[];const seen=new Set();
+    for(const item of (Array.isArray(state.unlockedItems)?state.unlockedItems:[])){
+      if(typeof item!=="string"||!item.trim())continue;
+      const key=itemKey(item);
+      if(!reachedBoots&&key==="pegasusboots")continue;
+      if(!reachedMirror&&key==="magicmirror")continue;
+      const canonical=key==="pegasusboots"?"Pegasus Boots":key==="magicmirror"?"Magic Mirror":item.trim();
+      if(seen.has(itemKey(canonical)))continue;
+      seen.add(itemKey(canonical));unlocked.push(canonical);
+    }
+    const events=[];const seenEvents=new Set();
+    for(const eventId of (Array.isArray(state.completedStoryEvents)?state.completedStoryEvents:[])){
+      if(typeof eventId!=="string"||!eventId.trim())continue;
+      const clean=eventId.trim();
+      if(!reachedBoots&&clean==="pegasus_boots_obtained")continue;
+      if(!reachedMirror&&["magic_mirror_obtained","old_man_route_completed"].includes(clean))continue;
+      if(seenEvents.has(clean))continue;
+      seenEvents.add(clean);events.push(clean);
+    }
+    const optional=[...new Set((Array.isArray(state.completedOptionalSteps)?state.completedOptionalSteps:[]).filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim()))];
+    if(reachedBoots){
+      if(!seen.has("pegasusboots"))unlocked.push("Pegasus Boots");
+      if(!seenEvents.has("pegasus_boots_obtained"))events.push("pegasus_boots_obtained");
+      if(!optional.includes("item_pegasus_boots"))optional.push("item_pegasus_boots");
+    }
+    if(reachedMirror){
+      if(!seen.has("magicmirror"))unlocked.push("Magic Mirror");
+      for(const eventId of ["magic_mirror_obtained","old_man_route_completed"])if(!seenEvents.has(eventId))events.push(eventId);
+      if(!optional.includes("quest_old_man_route"))optional.push("quest_old_man_route");
+    }
+    const same=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((x,i)=>x===b[i]);
+    if(same(state.unlockedItems,unlocked)&&same(state.completedStoryEvents,events)&&same(state.completedOptionalSteps,optional))return state;
+    return {...state,unlockedItems:unlocked,completedStoryEvents:events,completedOptionalSteps:optional};
   }
   function ensureZeldaSwordShieldForCurrentProgress(){
     const chapter=Number(QUESTS[activeQuestIndex]?.chapter)||activeQuestIndex+1;
@@ -336,17 +387,23 @@
       completedMissionSteps:[...completedMissionSteps],
       completedChapters:[...completedChapters],
       unlockedItems:[...unlockedItemNames],
-      completedStoryEvents:[...completedStoryEvents]
+      completedStoryEvents:[...completedStoryEvents],
+      completedOptionalSteps:[...completedOptionalSteps]
     });
     const beforeItems=[...unlockedItemNames].join("\u0000");
     const beforeEvents=[...completedStoryEvents].join("\u0000");
     const afterItems=normalized.unlockedItems.join("\u0000");
     const afterEvents=normalized.completedStoryEvents.join("\u0000");
-    if(beforeItems===afterItems&&beforeEvents===afterEvents)return false;
+    const beforeOptional=[...completedOptionalSteps].join("\u0000");
+    const afterOptional=(normalized.completedOptionalSteps||[]).join("\u0000");
+    if(beforeItems===afterItems&&beforeEvents===afterEvents&&beforeOptional===afterOptional)return false;
     unlockedItemNames.clear();
     normalized.unlockedItems.forEach(item=>unlockedItemNames.add(item));
     completedStoryEvents.clear();
     normalized.completedStoryEvents.forEach(eventId=>completedStoryEvents.add(eventId));
+    completedOptionalSteps.clear();
+    (normalized.completedOptionalSteps||[]).forEach(id=>completedOptionalSteps.add(id));
+    localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
     localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
     localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
     if(!applyingZeldaCloudState)queueGameStateSave();
@@ -632,7 +689,9 @@
             darkPathStatus: ["locked","available","resolved"].includes(day.darkPathStatus) ? day.darkPathStatus : "locked",
             darkPathResult: typeof day.darkPathResult === "string" ? day.darkPathResult.slice(0,240) : "",
             pendingRewardsGranted: Math.max(0,Math.min(3,Math.floor(Number(day.pendingRewardsGranted)||0))),
-            extraStepRewardHeldNotices: Array.isArray(day.extraStepRewardHeldNotices) ? [...new Set(day.extraStepRewardHeldNotices.filter(x => [1000,1500].includes(Number(x))).map(Number))] : []
+            extraStepRewardHeldNotices: Array.isArray(day.extraStepRewardHeldNotices) ? [...new Set(day.extraStepRewardHeldNotices.filter(x => [1000,1500].includes(Number(x))).map(Number))] : [],
+            partyReceivedSteps: Math.max(0,Math.min(7000,Math.floor(Number(day.partyReceivedSteps)||0))),
+            partyAppliedTransferIds: Array.isArray(day.partyAppliedTransferIds) ? [...new Set(day.partyAppliedTransferIds.filter(x=>typeof x==="string"&&x.trim()&&x.length<=80).map(x=>x.trim()))].slice(-100) : []
           }]))
         : {};
       localStorage.setItem("zeldaTravelerDailyAdventureV1", JSON.stringify(dailyAdventureState));
@@ -869,6 +928,8 @@
         extraStepMilestones:[...new Set([...(remote.extraStepMilestones||[]),...(day.extraStepMilestones||[])])],
         extraStepRewardsApplied:[...new Set([...(remote.extraStepRewardsApplied||[]),...(day.extraStepRewardsApplied||[])])],
         extraStepRewardHeldNotices:[...new Set([...(remote.extraStepRewardHeldNotices||[]),...(day.extraStepRewardHeldNotices||[])])],
+        partyReceivedSteps:Math.max(Number(remote.partyReceivedSteps)||0,Number(day.partyReceivedSteps)||0),
+        partyAppliedTransferIds:[...new Set([...(remote.partyAppliedTransferIds||[]),...(day.partyAppliedTransferIds||[])])],
         darkPathStatus:(remote.darkPathStatus==="resolved"||day.darkPathStatus==="resolved")?"resolved":(day.darkPathStatus||remote.darkPathStatus||"locked")};
     }
     mergedState.dailyAdventureState=unionDaily;
@@ -949,6 +1010,8 @@
                 extraStepMilestones:[...new Set([...(remote.extraStepMilestones||[]),...(day.extraStepMilestones||[])])],
                 extraStepRewardsApplied:[...new Set([...(remote.extraStepRewardsApplied||[]),...(day.extraStepRewardsApplied||[])])],
                 extraStepRewardHeldNotices:[...new Set([...(remote.extraStepRewardHeldNotices||[]),...(day.extraStepRewardHeldNotices||[])])],
+        partyReceivedSteps:Math.max(Number(remote.partyReceivedSteps)||0,Number(day.partyReceivedSteps)||0),
+        partyAppliedTransferIds:[...new Set([...(remote.partyAppliedTransferIds||[]),...(day.partyAppliedTransferIds||[])])],
                 darkPathStatus:(remote.darkPathStatus==="resolved"||day.darkPathStatus==="resolved")?"resolved":(day.darkPathStatus||remote.darkPathStatus||"locked")};
             }
             mergedState.dailyAdventureState=unionDaily;

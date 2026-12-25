@@ -67,14 +67,37 @@
  // never adaptive. counted=min(total,12000); story+bonus+exploration is
  // exactly counted, so no step is counted twice and none is lost below
  // the cap; steps above 12,000 simply do not count into the game day.
- function flowAllocation(totalSteps){
-  const total=Math.max(0,Math.floor(Number(totalSteps)||0));
-  const counted=Math.min(total,DAILY_COUNTED_CAP);
-  const story=Math.min(counted,STORY_GOAL_STEPS);
-  const bonus=Math.min(BONUS_STEPS,Math.max(0,counted-STORY_GOAL_STEPS));
-  const exploration=Math.min(EXPLORATION_STEPS,Math.max(0,counted-STORY_GOAL_STEPS-BONUS_STEPS));
-  return {total,counted,goal:STORY_GOAL_STEPS,story,bonus,exploration,
+ function flowAllocation(totalSteps,goalSteps,partyReceivedSteps){
+  const own=Math.max(0,Math.floor(Number(totalSteps)||0));
+  const received=Math.max(0,Math.min(BONUS_STEPS+EXPLORATION_STEPS,Math.floor(Number(partyReceivedSteps)||0)));
+  // Party steps are surplus help only: they fill bonus/exploration and can
+  // never replace the recipient's own 5,000 story steps.
+  const story=Math.min(own,STORY_GOAL_STEPS);
+  const extra=Math.min(BONUS_STEPS+EXPLORATION_STEPS,Math.max(0,own-STORY_GOAL_STEPS)+received);
+  const bonus=Math.min(BONUS_STEPS,extra);
+  const exploration=Math.min(EXPLORATION_STEPS,Math.max(0,extra-BONUS_STEPS));
+  const counted=story+extra;
+  return {total:own+received,ownTotal:own,partyReceivedSteps:received,counted,goal:STORY_GOAL_STEPS,story,bonus,exploration,
    goalDone:story>=STORY_GOAL_STEPS,bonusDone:bonus>=BONUS_STEPS,explorationDone:exploration>=EXPLORATION_STEPS};
+ }
+ function applyPartyTransfers(dailyState,transfers,today){
+  if(!dailyState||typeof dailyState!=="object"||Array.isArray(dailyState)||!validDay(today))return 0;
+  const earliest=previousDate(previousDate(previousDate(previousDate(previousDate(previousDate(today))))));
+  let applied=0;
+  for(const transfer of Array.isArray(transfers)?transfers:[]){
+   const id=String(transfer?.id||"").slice(0,80),date=String(transfer?.date||transfer?.transfer_date||"");
+   const steps=Math.max(0,Math.min(2000,Math.floor(Number(transfer?.steps)||0)));
+   if(!id||!validDay(date)||date<earliest||date>today||!steps)continue;
+   const record=dailyState[date]&&typeof dailyState[date]==="object"&&!Array.isArray(dailyState[date])?dailyState[date]:(dailyState[date]={earnedSteps:0,goalSteps:STORY_GOAL_STEPS,bonusPercent:0,unlockedMilestones:[],extraStepMilestones:[],extraStepRewardsApplied:[],darkPathStatus:"locked",darkPathResult:""});
+   if(!Array.isArray(record.partyAppliedTransferIds))record.partyAppliedTransferIds=[];
+   if(record.partyAppliedTransferIds.includes(id))continue;
+   const current=Math.max(0,Math.min(BONUS_STEPS+EXPLORATION_STEPS,Math.floor(Number(record.partyReceivedSteps)||0)));
+   const accepted=Math.min(steps,BONUS_STEPS+EXPLORATION_STEPS-current);
+   record.partyAppliedTransferIds.push(id);
+   record.partyReceivedSteps=current+accepted;
+   applied+=accepted;
+  }
+  return applied;
  }
  // Owed road battles from exploration steps only. The full 5,000
  // exploration steps owe exactly the difficulty cap (2/4/9/20); partial
@@ -186,7 +209,8 @@
   for(const date of [yesterday,today]){
    if(byDate[date]===undefined&&date!==today&&!days[date])continue;
    const earned=byDate[date]!==undefined?byDate[date]:(days[date]?.processedSteps||0);
-   const flow=flowAllocation(earned);
+   const received=typeof dailyAdventureState!=="undefined"?dailyAdventureState?.[date]?.partyReceivedSteps:0;
+   const flow=flowAllocation(earned,STORY_GOAL_STEPS,received);
    if(date===today)todayFlow=flow;
    const entry=days[date]||normalizeDay({mode:getMode()},date);
    if(date===today)syncChangedDifficultyForToday(entry,date,today);
@@ -255,7 +279,7 @@
   const mode=button.dataset.gameMode;
   if(!setMode(mode))render();
  }));
- window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,battleTarget,flowAllocation,owedBattles,recordQueueResolved,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage,STORY_GOAL_STEPS,BONUS_STEPS,EXPLORATION_STEPS,DAILY_COUNTED_CAP};
+ window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,battleTarget,flowAllocation,applyPartyTransfers,owedBattles,recordQueueResolved,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage,STORY_GOAL_STEPS,BONUS_STEPS,EXPLORATION_STEPS,DAILY_COUNTED_CAP};
  if(typeof window.addEventListener==="function"){window.addEventListener("focus",render);window.addEventListener("pageshow",render);}
  if(typeof window.setInterval==="function")window.setInterval(()=>{
   if(document.visibilityState==="hidden")return;

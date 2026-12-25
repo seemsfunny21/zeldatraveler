@@ -31,7 +31,7 @@ const at=(iso)=>new Date(iso);
  assert.equal(api.getMode(),'adventure');
  assert.equal(api.setMode('excitement',at('2026-12-14T18:00:00+02:00')),false,'cannot change again on the same day');
  assert.equal(api.setMode('excitement',at('2026-12-15T00:05:00+02:00')),true,'can change on the following day');
- assert.equal(api.getProfile().interval,556,'Excitement battle every 556 exploration steps');assert.equal(api.battleTarget('hardcore',5000),20,'full exploration owes the hardcore cap');assert.equal(api.battleTarget('hardcore',250),1);assert.deepEqual({...api.flowAllocation(15000)},{total:15000,counted:12000,goal:5000,story:5000,bonus:2000,exploration:5000,goalDone:true,bonusDone:true,explorationDone:true});
+ assert.equal(api.getProfile().interval,556,'Excitement battle every 556 exploration steps');assert.equal(api.battleTarget('hardcore',5000),20,'full exploration owes the hardcore cap');assert.equal(api.battleTarget('hardcore',250),1);assert.deepEqual({...api.flowAllocation(15000)},{total:15000,ownTotal:15000,partyReceivedSteps:0,counted:12000,goal:5000,story:5000,bonus:2000,exploration:5000,goalDone:true,bonusDone:true,explorationDone:true});
 }
 {
  const {api}=boot();
