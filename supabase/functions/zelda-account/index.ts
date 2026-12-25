@@ -224,7 +224,7 @@ Deno.serve(async (req: Request) => {
       const { data: run } = await db.from("zelda_link_autopilot_runs")
         .select("run_date,status,attempt_count,error_code,finished_at")
         .order("run_date", { ascending: false }).limit(1).maybeSingle();
-      return reply({ ok: true, version: "20261224-story-dedupe", link: run || null });
+      return reply({ ok: true, version: "20261225-party-canon-gates", link: run || null });
     }
 
     // Game-state access is player-account-only. Old guest and device clients
@@ -533,27 +533,53 @@ Deno.serve(async (req: Request) => {
     if (body.action === "zeldaPartyTransfer") {
       const toPlayer = String(body.toPlayer || "");
       const steps = Math.floor(Number(body.steps) || 0);
-      const today = new Date().toISOString().slice(0, 10);
+      const today = athensDate();
       if (!/^[0-9a-f-]{36}$/i.test(toPlayer) || toPlayer === player.id || steps < 1 || steps > 2000)
         return reply({ error: "Μη έγκυρη μεταφορά βημάτων." }, 400);
-      const { data: sent } = await db.from("zelda_party_transfers")
-        .select("steps").eq("from_player", player.id).eq("transfer_date", today);
+      const [{ data: mine, error: mineError }, { data: theirs, error: theirsError },
+        { data: sent, error: sentError }, { data: receivedToday, error: receivedError },
+        { data: ownDay, error: ownError }] = await Promise.all([
+        db.from("zelda_party_members").select("party_id").eq("player_id", player.id).maybeSingle(),
+        db.from("zelda_party_members").select("party_id").eq("player_id", toPlayer).maybeSingle(),
+        db.from("zelda_party_transfers").select("steps").eq("from_player", player.id).eq("transfer_date", today),
+        db.from("zelda_party_transfers").select("steps").eq("to_player", toPlayer).eq("transfer_date", today),
+        db.from("zelda_player_daily_steps").select("steps").eq("player_id", player.id).eq("activity_date", today).maybeSingle(),
+      ]);
+      if (mineError) throw mineError;
+      if (theirsError) throw theirsError;
+      if (sentError) throw sentError;
+      if (receivedError) throw receivedError;
+      if (ownError) throw ownError;
+      if (!mine?.party_id || mine.party_id !== theirs?.party_id)
+        return reply({ error: "Μπορείς να στείλεις βήματα μόνο σε παίκτη της ίδιας ομάδας." }, 403);
       const already = (sent || []).reduce((sum: number, row: any) => sum + Number(row.steps || 0), 0);
       if (already + steps > 2000) return reply({ error: "Το ημερήσιο όριο μεταφοράς είναι 2.000 βήματα." }, 400);
-      const { error } = await db.from("zelda_party_transfers")
-        .insert({ from_player: player.id, to_player: toPlayer, transfer_date: today, steps });
+      // Only surplus above the giver's own 5,000 story steps can be sent;
+      // the giver's main mission always keeps its own steps.
+      const surplus = Math.max(0, Math.floor(Number(ownDay?.steps) || 0) - 5000);
+      if (already + steps > surplus)
+        return reply({ error: "Μπορείς να στείλεις μόνο πλεόνασμα πάνω από τα δικά σου 5.000 βήματα ιστορίας. Συγχρόνισε πρώτα τα σημερινά βήματα." }, 400);
+      const received = (receivedToday || []).reduce((sum: number, row: any) => sum + Number(row.steps || 0), 0);
+      if (received + steps > 7000)
+        return reply({ error: "Ο παραλήπτης έχει ήδη γεμίσει τα σημερινά bonus/εξερεύνηση από ομάδα." }, 400);
+      const { data: inserted, error } = await db.from("zelda_party_transfers")
+        .insert({ from_player: player.id, to_player: toPlayer, transfer_date: today, steps })
+        .select("id,transfer_date,steps").single();
       if (error) throw error;
-      return reply({ ok: true, transferred: steps, remainingToday: 2000 - already - steps });
+      return reply({ ok: true, transferId: inserted.id, date: inserted.transfer_date,
+        transferred: steps, remainingToday: Math.min(2000, surplus) - already - steps });
     }
     if (body.action === "zeldaPartyState") {
-      const today = new Date().toISOString().slice(0, 10);
-      const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+      const today = athensDate();
+      const weekAgoDate = new Date(today + "T12:00:00Z"); weekAgoDate.setUTCDate(weekAgoDate.getUTCDate() - 6);
+      const weekAgo = weekAgoDate.toISOString().slice(0, 10);
       const [{ data: member }, { data: invites }, { data: received }, { data: weekSteps }] = await Promise.all([
         db.from("zelda_party_members").select("party_id").eq("player_id", player.id).maybeSingle(),
         db.from("zelda_party_invites").select("id,from_player,expires_at")
           .eq("to_player", player.id).eq("status", "pending").gt("expires_at", new Date().toISOString()).limit(10),
-        db.from("zelda_party_transfers").select("from_player,steps")
-          .eq("to_player", player.id).eq("transfer_date", today),
+        db.from("zelda_party_transfers").select("id,from_player,transfer_date,steps")
+          .eq("to_player", player.id).gte("transfer_date", weekAgo).lte("transfer_date", today)
+          .order("transfer_date", { ascending: true }).limit(100),
         db.from("zelda_player_daily_steps").select("player_id,steps")
           .gte("activity_date", weekAgo).limit(500),
       ]);
@@ -588,7 +614,10 @@ Deno.serve(async (req: Request) => {
         partyGoal: { target: 50000, progress: partyWeekSteps },
         invites: (invites || []).map((row: any) => ({ id: row.id, fromPlayer: row.from_player,
           fromName: inviteNames.get(row.from_player) || "Παίκτης", expiresAt: row.expires_at })),
-        receivedStepsToday: (received || []).reduce((sum: number, row: any) => sum + Number(row.steps || 0), 0),
+        receivedStepsToday: (received || []).filter((row: any) => row.transfer_date === today)
+          .reduce((sum: number, row: any) => sum + Number(row.steps || 0), 0),
+        receivedTransfers: (received || []).map((row: any) => ({ id: row.id, fromPlayer: row.from_player,
+          date: row.transfer_date, steps: Number(row.steps) || 0 })),
         leaderboard: topIds.map(([id, steps]) => ({ id, name: nameById.get(id) || "Παίκτης", steps })),
       });
     }

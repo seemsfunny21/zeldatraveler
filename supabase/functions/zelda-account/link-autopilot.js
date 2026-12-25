@@ -140,9 +140,9 @@ const BOSS_BY_CHAPTER = {
 const REWARDS_BY_SECTION = {
   "1.1": ["Lamp"], "1.3": ["Fighter's Sword", "Fighter's Shield"], "1.4": ["Boomerang"],
   "1.6": ["Big Key", "Zelda rescued"], "2.4": ["Big Key", "Bow"],
-  "2.5": ["Pendant of Courage", "Heart Container", "Rupees 100"], "3.1": ["Book of Mudora"],
+  "2.5": ["Pendant of Courage", "Heart Container", "Rupees 100"], "3.1": ["Pegasus Boots", "Book of Mudora"],
   "3.4": ["Big Key", "Power Glove"], "3.5": ["Pendant of Power", "Heart Container", "Rupees 100"],
-  "4.4": ["Big Key", "Moon Pearl"], "4.5": ["Pendant of Wisdom", "Heart Container", "Rupees 100"],
+  "4.1": ["Magic Mirror"], "4.4": ["Big Key", "Moon Pearl"], "4.5": ["Pendant of Wisdom", "Heart Container", "Rupees 100"],
   "5.3": ["Master Sword"], "5.5": ["Dark World unlocked"], "6.5": ["Dark World unlocked"],
   "7.4": ["Big Key", "Magic Hammer"], "7.5": ["Crystal 1", "Heart Container", "Rupees 100"],
   "8.4": ["Big Key", "Hookshot"], "8.5": ["Crystal 2", "Heart Container", "Rupees 100"],
@@ -220,7 +220,7 @@ export function parseLinkGameData(data) {
         id: "book_ch" + String(chapter).padStart(2, "0") + "_sec_" + String(index + 1).padStart(2, "0"),
         chapter, section, title: String(match[3] || "").trim(), choices,
         rewards: [...(REWARDS_BY_SECTION[section] || [])],
-        event_ids: last ? [...asArray(quest?.completion_events)] : (section === "3.1" ? ["book_of_mudora_used"] : []),
+        event_ids: last ? [...asArray(quest?.completion_events)] : (section === "3.1" ? ["pegasus_boots_obtained", "book_of_mudora_used"] : section === "4.1" ? ["magic_mirror_obtained", "old_man_route_completed"] : []),
         boss_ids: last ? [...(BOSS_BY_CHAPTER[chapter] || [])] : [],
         chapter_end: last,
       };
