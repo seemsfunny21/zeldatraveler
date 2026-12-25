@@ -326,15 +326,103 @@ function dayPart(hour){
  if(h<18)return {id:"day",label:"Μέρα",enemyBonus:0,shopsOpen:true};
  return {id:"evening",label:"Σούρουπο",enemyBonus:0,shopsOpen:true};
 }
-function weatherFor(date){
- const kinds=["Ηλιοφάνεια","Συννεφιά","Ψιλή βροχή","Άνεμος","Ομίχλη"];
- let hash=0;for(const ch of String(date||""))hash=(hash*33+ch.charCodeAt(0))>>>0;
- return kinds[hash%kinds.length];
+// Weather is deterministic per Athens date (same for every player/device,
+// so reload/sync can never reroll it). It only reweights which already-owed
+// road enemy appears and shifts win chance by a few points; it never adds
+// battles beyond the difficulty cap and never blocks story/section steps.
+const WEATHERS=[
+ {id:"sunny",label:"Ηλιοφάνεια",chanceDelta:3,rewardBonusPercent:0,weights:{octorok:3,leever:3,moblin:2}},
+ {id:"cloudy",label:"Συννεφιά",chanceDelta:0,rewardBonusPercent:0,weights:{moblin:2,octorok:2,hinox:2}},
+ {id:"rain",label:"Ψιλή βροχή",chanceDelta:-3,rewardBonusPercent:10,weights:{zora:4,leever:1,gibdo:2,moblin:2}},
+ {id:"wind",label:"Άνεμος",chanceDelta:2,rewardBonusPercent:0,weights:{octorok:3,pikit:3,moblin:2}},
+ {id:"fog",label:"Ομίχλη",chanceDelta:-3,rewardBonusPercent:10,weights:{pikit:4,stalfos:3,gibdo:2,moblin:2}}
+];
+function hashText(text,seed){let hash=seed>>>0;for(const ch of String(text||""))hash=(hash*33+ch.charCodeAt(0))>>>0;return hash;}
+function weatherInfo(date){return WEATHERS[hashText(date,7)%WEATHERS.length];}
+function weatherFor(date){return weatherInfo(date).label;}
+// Athens clock for conditions; injectable hour/date keeps tests exact.
+function conditions(now){
+ let date=todayKey(),hour=new Date().getHours();
+ if(now&&typeof now==="object"&&!(now instanceof Date)){date=String(now.date||date);hour=Number.isFinite(Number(now.hour))?Number(now.hour):hour;}
+ else if(now){try{const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Athens",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(now instanceof Date?now:new Date(now));const get=t=>parts.find(x=>x.type===t)?.value||"00";date=get("year")+"-"+get("month")+"-"+get("day");hour=Number(get("hour"));}catch(_){}}
+ const part=dayPart(hour),weather=weatherInfo(date),night=part.id==="night";
+ const weights={...weather.weights};
+ if(night){weights.stalfos=(weights.stalfos||1)+3;weights.gibdo=(weights.gibdo||1)+2;weights.moblin=(weights.moblin||1)+2;weights.hinox=(weights.hinox||1)+2;}
+ return {date,hour,part,weather,night,shopsOpen:part.shopsOpen,
+  chanceDelta:weather.chanceDelta+(night?-5:part.id==="evening"?-2:0),
+  rewardBonusPercent:weather.rewardBonusPercent+(night?25:0),weights,
+  label:weather.label+" · "+part.label};
 }
-function shopOffer(date){
- const wares=["Καρδιά","Βέλη","Βόμβες","Κόκκινο φίλτρο","Μέλισσα"];
- let hash=0;for(const ch of String(date||""))hash=(hash*37+ch.charCodeAt(0))>>>0;
- return {ware:wares[hash%wares.length],discount:10+(hash%3)*5};
+function enemyWeight(enemyId,cond){return Math.max(1,Number(cond?.weights?.[enemyId])||1);}
+function pickWeightedEnemy(candidates,cond,randomValue){
+ const list=Array.isArray(candidates)?candidates.filter(Boolean):[];if(!list.length)return null;
+ const total=list.reduce((sum,e)=>sum+enemyWeight(e.id,cond),0);
+ let roll=(Number.isFinite(Number(randomValue))?Math.max(0,Math.min(0.999999,Number(randomValue))):Math.random())*total;
+ for(const enemy of list){roll-=enemyWeight(enemy.id,cond);if(roll<0)return enemy;}
+ return list[list.length-1];
+}
+// Daily shop offer: exactly one discounted purchase per Athens day.
+// Eligible wares are consumables only -- anything with an unlock (shields,
+// Super Bomb, canonical items) can never be the offer, so no canonical item
+// is ever discounted or granted early. The offer ware is chosen from the
+// visited shop's own consumable stock, deterministically per date+shop.
+const OFFER_WARE_IDS=["heart","bombs_10","bombs_30","arrows_10","red_potion","green_potion","blue_potion","bee"];
+function offerEligible(ware){return !!ware&&!ware.unlock&&OFFER_WARE_IDS.includes(ware.id);}
+function shopOffer(date,wares,shopId){
+ const eligible=(Array.isArray(wares)?wares:[]).filter(offerEligible);
+ const discount=10+(hashText(date,37)%3)*5;
+ if(!eligible.length)return {ware:null,wareId:"",discount};
+ const ware=eligible[hashText(String(date||"")+"|"+String(shopId||""),41)%eligible.length];
+ return {ware:ware.name,wareId:ware.id,discount};
+}
+function offerPrice(basePrice,discount){
+ const base=Math.max(0,Math.floor(Number(basePrice)||0));
+ if(base<=1)return base;
+ return Math.max(1,Math.min(base-1,Math.floor(base*(100-Math.max(0,Math.min(50,Number(discount)||0)))/100)));
+}
+// Companion fairy (map fairy, not a bottled Fairy / canonical item):
+// +1 heart once per day and +5 win points in one road battle per day.
+// Both are ledgered in dailyAdventureState[date].companionFairy, which is
+// cloud-synced and merge-preserved, so reload/sync never grants them twice.
+const FAIRY_HEAL_HEARTS=1,FAIRY_BATTLE_BONUS=5;
+function dailyRecord(date){
+ try{
+  if(typeof dailyAdventureState==="undefined"||!dailyAdventureState)return null;
+  if(!dailyAdventureState[date]||typeof dailyAdventureState[date]!=="object")
+   dailyAdventureState[date]={earnedSteps:0,goalSteps:5000,bonusPercent:0,unlockedMilestones:[],extraStepMilestones:[],extraStepRewardsApplied:[],darkPathStatus:"locked",darkPathResult:""};
+  return dailyAdventureState[date];
+ }catch(_){return null;}
+}
+function persistDaily(){
+ try{localStorage.setItem("zeldaTravelerDailyAdventureV1",JSON.stringify(dailyAdventureState));}catch(_){}
+ if(typeof queueGameStateSave==="function")queueGameStateSave();
+}
+function fairyStatus(date){
+ const record=typeof dailyAdventureState!=="undefined"?dailyAdventureState?.[date||todayKey()]:null;
+ const ledger=record?.companionFairy||{};
+ return {healUsed:ledger.healUsed===true,battleHelpUsed:ledger.battleHelpUsed===true};
+}
+function useFairyHeal(date){
+ const day=date||todayKey();
+ if(typeof battleState==="undefined"||!battleState)return {ok:false,reason:"no-state"};
+ const max=Math.max(3,Math.min(20,Math.floor(Number(battleState.maxHearts)||3)));
+ const current=Math.max(0,Math.min(max,Math.floor(Number(battleState.hearts)||0)));
+ if(current>=max)return {ok:false,reason:"full",hearts:current,maxHearts:max};
+ if(fairyStatus(day).healUsed)return {ok:false,reason:"used",hearts:current,maxHearts:max};
+ const record=dailyRecord(day);if(!record)return {ok:false,reason:"no-state"};
+ record.companionFairy={...(record.companionFairy||{}),healUsed:true};
+ battleState.maxHearts=max;battleState.hearts=Math.min(max,current+FAIRY_HEAL_HEARTS);
+ persistDaily();
+ if(typeof saveBattleState==="function")saveBattleState();
+ return {ok:true,hearts:battleState.hearts,maxHearts:max};
+}
+function fairyBattleBonus(date){return fairyStatus(date).battleHelpUsed?0:FAIRY_BATTLE_BONUS;}
+function consumeFairyBattleHelp(date,battleId){
+ const day=date||todayKey();
+ if(fairyStatus(day).battleHelpUsed)return false;
+ const record=dailyRecord(day);if(!record)return false;
+ record.companionFairy={...(record.companionFairy||{}),battleHelpUsed:true,battleId:String(battleId||"").slice(0,120)};
+ persistDaily();return true;
 }
 function achievements(stats){
  const s=stats||{};const out=[];
@@ -414,8 +502,33 @@ function render(){
 function renderFairy(){
  const viewport=document.getElementById("mapViewport");if(!viewport)return;
  let fairy=document.getElementById("interactiveFairy");
- if(!fairy){fairy=document.createElement("span");fairy.id="interactiveFairy";fairy.className="interactive-fairy";
-  fairy.textContent="🧚";fairy.title="Νεράιδα συνοδός";viewport.appendChild(fairy);}
+ if(!fairy||fairy.tagName!=="BUTTON"){
+  const button=document.createElement("button");button.type="button";button.id="interactiveFairy";button.className="interactive-fairy";
+  button.textContent="🧚";viewport.appendChild(button);
+  if(fairy&&fairy!==button)fairy.remove();
+  fairy=button;
+  fairy.addEventListener("click",async()=>{
+   const status=fairyStatus();
+   const full=typeof battleState!=="undefined"&&Number(battleState.hearts||0)>=Number(battleState.maxHearts||0);
+   if(status.healUsed||full){
+    if(typeof window.askZeldaConfirm==="function")await window.askZeldaConfirm(full&&!status.healUsed?"Οι καρδιές σου είναι ήδη γεμάτες. Η νεράιδα συνοδός κρατά τη θεραπεία της για όταν λείπει καρδιά.":"Η νεράιδα συνοδός έδωσε ήδη τη σημερινή της θεραπεία (+1 καρδιά). Αύριο ξανά.");
+    return;
+   }
+   const ok=typeof window.askZeldaConfirm==="function"
+    ?await window.askZeldaConfirm("Η νεράιδα συνοδός μπορεί να σου δώσει +1 καρδιά, μία φορά σήμερα. Να τη χρησιμοποιήσεις τώρα;"):true;
+   if(!ok)return;
+   const result=useFairyHeal();
+   if(result.ok){
+    if(typeof renderInventory==="function")renderInventory();
+    window.ZeldaWorldTravel?.render?.();window.ZeldaShops?.render?.();renderFairy();
+    if(typeof window.askZeldaConfirm==="function")await window.askZeldaConfirm("🧚 Η νεράιδα συνοδός σου έδωσε +1 καρδιά. Καρδιές: "+result.hearts+"/"+result.maxHearts+".");
+   }
+  });
+ }
+ const status=fairyStatus();
+ fairy.title=status.healUsed?"Νεράιδα συνοδός · σημερινή θεραπεία χρησιμοποιήθηκε":"Νεράιδα συνοδός · πάτα για +1 καρδιά (1 φορά/ημέρα)";
+ fairy.setAttribute("aria-label",fairy.title);
+ fairy.classList.toggle("is-spent",status.healUsed);
  const marker=document.getElementById("linkMarker");
  if(marker){fairy.style.left=marker.style.left;fairy.style.top=marker.style.top;viewport.appendChild(marker);}
 }
@@ -430,7 +543,7 @@ function positionOnRoute(){
 function init(){
  render();if(typeof setInterval==="function")setInterval(()=>{if(document.visibilityState!=="hidden")render();},60000);
 }
-window.ZeldaInteractiveDay={splitDay,enemyRange,enemyCount,routeChoice,dayPart,weatherFor,shopOffer,
+window.ZeldaInteractiveDay={splitDay,enemyRange,enemyCount,routeChoice,dayPart,weatherFor,weatherInfo,conditions,enemyWeight,pickWeightedEnemy,shopOffer,offerEligible,offerPrice,fairyStatus,useFairyHeal,fairyBattleBonus,consumeFairyBattleHelp,FAIRY_HEAL_HEARTS,FAIRY_BATTLE_BONUS,
  achievements,interpolate,complete,render,positionOnRoute,read:()=>ensureToday(read())};
 if(typeof document!=="undefined"){
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();

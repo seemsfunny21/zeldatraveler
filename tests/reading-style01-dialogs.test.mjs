@@ -32,6 +32,6 @@ test('map extra-step boxes are 4 full-width horizontal rows', () => {
 });
 
 test('cache version bumped for the visual fix', () => {
-  assert.match(read('sw.js'), /20261225-party-canon-gates/);
-  assert.match(read('index.html'), /style-01-system\.css\?v=20261225-party-canon-gates/);
+  assert.match(read('sw.js'), /20261225-offer-weather-fairy/);
+  assert.match(read('index.html'), /style-01-system\.css\?v=20261225-offer-weather-fairy/);
 });
