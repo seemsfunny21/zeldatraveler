@@ -286,6 +286,10 @@
   if(selected.has("goldenbee"))chance+=Number(config.combat.goldenbee_bonus)||30;
   if(selected.has("magic"))chance+=Number(config.combat.magic_bonus)||25;
   chance-=Number(window.ZeldaGameModes?.getProfile?.().battleWinPenalty||0);
+  // Weather/night at spawn time (stored on the encounter, so reload keeps
+  // the same odds) plus companion-fairy help if today's +5% is still free.
+  chance+=Math.max(-10,Math.min(10,Number(pending.conditionsChanceDelta)||0));
+  if(!pending.resolved)chance+=Number(window.ZeldaInteractiveDay?.fairyBattleBonus?.(today())||0);
   return Math.max(Number(config.combat.min_percent)||10,Math.min(95,Math.min(Number(config.combat.max_percent)||95,Math.round(chance))));
  }
  function ensureBattleId(pending){
@@ -370,6 +374,11 @@
     setText("travelEncounterBombs",String(Number(battleState.bombs||0)));
     setText("travelEncounterMagic",Number(battleState.magicPower||0)+"/"+Number(battleState.maxMagic||100));
     setText("travelEncounterDifficulty",String(Number(pending.difficulty)||0)+"/5");
+    if(!pending.resolved&&el.travelEncounterResult&&!pending.result){
+     const condText=pending.conditionsLabel?pending.conditionsLabel+" · πιθανότητα νίκης "+(Number(pending.conditionsChanceDelta)>0?"+":"")+(Number(pending.conditionsChanceDelta)||0)+"%"+(Number(pending.rewardBonusPercent)>0?" · ανταμοιβή +"+pending.rewardBonusPercent+"%":"")+". ":"";
+     const fairyText=Number(window.ZeldaInteractiveDay?.fairyBattleBonus?.(today())||0)>0?"🧚 Η νεράιδα συνοδός δίνει +5% σε αυτή τη μάχη (1 φορά/ημέρα).":"";
+     el.travelEncounterResult.textContent=condText+fairyText;
+    }
     if(el.travelBoomerangBtn)el.travelBoomerangBtn.disabled=!(unlockedItemNames.has("Boomerang")||unlockedItemNames.has("Magical Boomerang"));
     el.travelBombBtn.hidden=!unlockedItemNames.has("Bombs")||Number(battleState.bombs||0)<1;
     el.travelBombBtn.disabled=el.travelBombBtn.hidden;
@@ -506,7 +515,9 @@
   const names=(locationNames||[]).filter(Boolean);
   const byLocation=eligible.filter(enemy=>Array.isArray(enemy.locations)&&enemy.locations.some(name=>names.includes(name)));
   const candidates=byLocation.length?byLocation:eligible.filter(enemy=>enemy.world===(dark?"dark":"light"));
-  return candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:null;
+  if(!candidates.length)return null;
+  const cond=window.ZeldaInteractiveDay?.conditions?.();
+  return window.ZeldaInteractiveDay?.pickWeightedEnemy?.(candidates,cond)||candidates[Math.floor(Math.random()*candidates.length)];
  }
  function startRoute(){
   if(!config||worldTravelState.route||worldTravelState.pendingEncounter)return;
@@ -782,6 +793,8 @@
   // encounter can contain stale selections after cloud/account reconciliation.
   if(!encounterItemsAvailable(usedItems,usedQuantities))return false;
   const chance=calculateEncounterChance(enemy,new Set(usedItems),usedQuantities);
+  const fairyHelped=Number(window.ZeldaInteractiveDay?.fairyBattleBonus?.(today())||0)>0;
+  if(fairyHelped)window.ZeldaInteractiveDay.consumeFairyBattleHelp(today(),enemy.battleId);
   if(usedItems.includes("fairy")){
    battleState.fairies=Math.max(0,Number(battleState.fairies)-1);
    battleState.hearts=Number(battleState.maxHearts||battleState.hearts);
@@ -803,10 +816,11 @@
   let damage=0,wentHome=false;
   if(won){
    const rewards=config.reward_rupees||[1,5,20];
-   const reward=Number(rewards[Math.floor(Math.random()*rewards.length)])||1;
+   const baseReward=Number(rewards[Math.floor(Math.random()*rewards.length)])||1;
+   const reward=Math.max(1,Math.ceil(baseReward*(100+Math.max(0,Math.min(50,Number(enemy.rewardBonusPercent)||0)))/100));
    enemy.rewardRupees=reward;
    battleState.rupees=Math.max(0,Number(battleState.rupees)||0)+reward;
-   if(message){message.dataset.result="win";message.textContent="Νίκη! Ο Link νίκησε τον "+enemy.name+" και βρήκε "+reward+" Rupees.";}
+   if(message){message.dataset.result="win";message.textContent="Νίκη! Ο Link νίκησε τον "+enemy.name+" και βρήκε "+reward+" Rupees."+(fairyHelped?" 🧚 Η νεράιδα συνοδός βοήθησε (+5%).":"");}
   }else{
    enemy.rewardRupees=0;
    damage=Math.max(1,Number(enemy.damage)||1);
@@ -916,7 +930,8 @@
   const location=currentLocation(),dark=isDarkLocation(location);
   const enemy=pickRoadEnemy([location],dark);if(!enemy)return false;
   const profile=window.ZeldaGameModes?.getProfile?.()||{};
-  worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),queueBattle:true,queueDate:meta?.date||today(),queueIndex:meta?.index||0,queueTotal:meta?.total||0,queueLabel:meta?.label||"",id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location};
+  const cond=window.ZeldaInteractiveDay?.conditions?.();
+  worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),queueBattle:true,queueDate:meta?.date||today(),queueIndex:meta?.index||0,queueTotal:meta?.total||0,queueLabel:meta?.label||"",id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location,conditionsLabel:cond?.label||"",conditionsChanceDelta:cond?.chanceDelta||0,rewardBonusPercent:cond?.rewardBonusPercent||0};
   persist();render();document.querySelector('.nav-btn[data-tab="map"]')?.click();return true;
  }
  function openNextQueuedEncounter(){setNextBattleReminderAt(0);const opened=processEncounterQueue();if(worldTravelState.pendingEncounter){render();document.querySelector('.nav-btn[data-tab="map"]')?.click();}syncNativeBattleReminders();return opened;}

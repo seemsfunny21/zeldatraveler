@@ -887,6 +887,31 @@ class LinkAutopilot {
     return completions;
   }
 
+  // Mirror of client daily offer / weather / companion fairy rules.
+  // Autopilot runs in daytime, so shops are open; weather is the same
+  // deterministic per-date table as js/features/game-modes.js.
+  weatherToday() {
+    const kinds = [
+      { id: "sunny", label: "Ηλιοφάνεια", chanceDelta: 3, rewardBonusPercent: 0, weights: { octorok: 3, leever: 3, moblin: 2 } },
+      { id: "cloudy", label: "Συννεφιά", chanceDelta: 0, rewardBonusPercent: 0, weights: { moblin: 2, octorok: 2, hinox: 2 } },
+      { id: "rain", label: "Ψιλή βροχή", chanceDelta: -3, rewardBonusPercent: 10, weights: { zora: 4, leever: 1, gibdo: 2, moblin: 2 } },
+      { id: "wind", label: "Άνεμος", chanceDelta: 2, rewardBonusPercent: 0, weights: { octorok: 3, pikit: 3, moblin: 2 } },
+      { id: "fog", label: "Ομίχλη", chanceDelta: -3, rewardBonusPercent: 10, weights: { pikit: 4, stalfos: 3, gibdo: 2, moblin: 2 } },
+    ];
+    let hash = 7; for (const ch of String(this.today)) hash = (hash * 33 + ch.charCodeAt(0)) >>> 0;
+    return kinds[hash % kinds.length];
+  }
+  offerFor(ware, shop) {
+    const eligibleIds = ["heart", "bombs_10", "bombs_30", "arrows_10", "red_potion", "green_potion", "blue_potion", "bee"];
+    if (!ware || ware.unlock || !eligibleIds.includes(ware.id)) return null;
+    if (this.dayRecord(this.today).shopOffer?.used === true) return null;
+    const eligible = asArray(shop?.wares).filter((w) => !w.unlock && eligibleIds.includes(w.id));
+    if (!eligible.length) return null;
+    let hash = 41; for (const ch of this.today + "|" + String(shop?.id || "")) hash = (hash * 33 + ch.charCodeAt(0)) >>> 0;
+    if (eligible[hash % eligible.length].id !== ware.id) return null;
+    let discountHash = 37; for (const ch of String(this.today)) discountHash = (discountHash * 33 + ch.charCodeAt(0)) >>> 0;
+    return { discount: 10 + (discountHash % 3) * 5 };
+  }
   shopsAt(location = this.currentLocation()) {
     const world = DARK_LOCATIONS.has(location) ? "dark" : "light";
     return asArray(this.data.shopData.shops).filter((shop) =>
@@ -926,7 +951,10 @@ class LinkAutopilot {
   buy(ware, shop) {
     if (!this.canBuy(ware)) return false;
     const battle = this.battle();
-    const price = this.warePrice(ware);
+    const offer = this.offerFor(ware, shop);
+    const basePrice = this.warePrice(ware);
+    const price = offer && basePrice > 1 ? Math.max(1, Math.min(basePrice - 1, Math.floor(basePrice * (100 - offer.discount) / 100))) : basePrice;
+    if (offer) this.dayRecord(this.today).shopOffer = { used: true, shopId: String(shop?.id || ""), wareId: ware.id, discount: offer.discount, basePrice, paid: price };
     battle.rupees -= price;
     if (ware.potion) battle.potions[ware.potion] = int(battle.potions[ware.potion]) + 1;
     if (ware.bombs) {
@@ -938,7 +966,7 @@ class LinkAutopilot {
     if (ware.unlock && !this.state.unlockedItems.includes(ware.unlock)) this.state.unlockedItems.push(ware.unlock);
     if (ware.id === "heart") battle.hearts = Math.min(battle.maxHearts, battle.hearts + 1);
     this.purchases.push(ware.name + " (" + price + " Rupees)");
-    this.log("Αγόρασε " + ware.name + " από " + (shop?.name || "κατάστημα") + " για " + price + " Rupees.");
+    this.log("Αγόρασε " + ware.name + " από " + (shop?.name || "κατάστημα") + " για " + price + " Rupees." + (offer ? " (προσφορά ημέρας -" + offer.discount + "%)" : ""));
     return true;
   }
   travelTo(destination, reason) {
@@ -1291,12 +1319,17 @@ class LinkAutopilot {
     const dark = DARK_LOCATIONS.has(canonical);
     const candidates = asArray(this.data.travelData.enemies).filter((enemy) => enemy.world === (dark ? "dark" : "light"));
     if (!candidates.length) return null;
-    const enemy = candidates[Math.min(candidates.length - 1, Math.floor(this.random() * candidates.length))];
+    const weather = this.weatherToday();
+    const totalWeight = candidates.reduce((sum, e) => sum + Math.max(1, int(weather.weights[e.id], 1)), 0);
+    let roll = this.random() * totalWeight;
+    let enemy = candidates[candidates.length - 1];
+    for (const candidate of candidates) { roll -= Math.max(1, int(weather.weights[candidate.id], 1)); if (roll < 0) { enemy = candidate; break; } }
     const pending = {
       battleId: "link-" + this.today + "-" + nextBattleSequence(this.state.worldTravelState.encounterHistory) + "-" + enemy.id,
       id: enemy.id, name: enemy.name, difficulty: Math.min(5, int(enemy.difficulty, 1) + 2),
       damage: Math.max(1, int(enemy.damage, 1) + 1), world: enemy.world,
       origin: canonical, destination: canonical, selectedItems: [],
+      conditionsLabel: weather.label, conditionsChanceDelta: weather.chanceDelta, rewardBonusPercent: weather.rewardBonusPercent,
     };
     this.state.worldTravelState.pendingEncounter = pending;
     return pending;
@@ -1318,6 +1351,8 @@ class LinkAutopilot {
     if (selected.has("bee")) chance += int(combat.bee_bonus, 20);
     if (selected.has("magic")) chance += int(combat.magic_bonus, 25);
     chance -= 25;
+    chance += int(enemy.conditionsChanceDelta);
+    if (this.dayRecord(this.today).companionFairy?.battleHelpUsed !== true) chance += 5;
     if (selected.has("goldenbee")) return 100;
     return clamp(Math.round(chance), int(combat.min_percent, 10), int(combat.max_percent, 95));
   }
@@ -1365,6 +1400,11 @@ class LinkAutopilot {
       this.log(result);
       return true;
     }
+    const fairyRecord = this.dayRecord(this.today);
+    if (fairyRecord.companionFairy?.battleHelpUsed !== true) {
+      fairyRecord.companionFairy = { ...(fairyRecord.companionFairy || {}), battleHelpUsed: true, battleId: enemy.battleId || "" };
+      this.log("🧚 Η νεράιδα συνοδός βοήθησε στη μάχη (+5%).");
+    }
     if (selected.has("fairy")) { battle.fairies--; battle.hearts = battle.maxHearts; }
     if (selected.has("bomb")) battle.bombs--;
     if (selected.has("arrow")) battle.arrows--;
@@ -1380,7 +1420,8 @@ class LinkAutopilot {
     let wentHome = false;
     if (won) {
       const rewards = asArray(this.data.travelData.reward_rupees).length ? this.data.travelData.reward_rupees : [1, 5, 20];
-      const reward = int(rewards[Math.min(rewards.length - 1, Math.floor(this.random() * rewards.length))], 1);
+      const baseReward = int(rewards[Math.min(rewards.length - 1, Math.floor(this.random() * rewards.length))], 1);
+      const reward = Math.max(1, Math.ceil(baseReward * (100 + Math.max(0, int(enemy.rewardBonusPercent))) / 100));
       battle.rupees += reward;
       result = "Νίκη! Ο Link νίκησε τον " + enemy.name + " (" + chance + "%) και βρήκε " + reward + " Rupees.";
     } else {
@@ -1411,8 +1452,14 @@ class LinkAutopilot {
   recoverLinkHeartBetweenBattles() {
     const battle = this.battle();
     if (battle.hearts >= battle.maxHearts) return false;
-    if (!isObject(this.state.worldTravelState.heartRecoveryByDate)) this.state.worldTravelState.heartRecoveryByDate = {};
     const record = this.dayRecord(this.today);
+    if (record.companionFairy?.healUsed !== true) {
+      record.companionFairy = { ...(record.companionFairy || {}), healUsed: true };
+      battle.hearts = Math.min(battle.maxHearts, battle.hearts + 1);
+      this.log("🧚 Η νεράιδα συνοδός έδωσε +1 καρδιά.");
+      return true;
+    }
+    if (!isObject(this.state.worldTravelState.heartRecoveryByDate)) this.state.worldTravelState.heartRecoveryByDate = {};
     const available = Math.floor(Math.min(2000, Math.max(0, record.earnedSteps - record.goalSteps)) / 500);
     const used = Math.max(0, int(this.state.worldTravelState.heartRecoveryByDate[this.today]));
     if (used >= Math.min(4, available)) return false;
