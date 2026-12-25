@@ -48,7 +48,7 @@ test('new look never touches real save, steps, items or network', () => {
   assert.match(js, /προεπισκόπηση/);
 });
 
-test('new look design is scoped and wired with unified cache + offline shell', () => {
+test('new look sample stays scoped but is not downloaded by live shell', () => {
   const css = read('css/components/new-look.css');
   assert.match(css, /\.nl-root\{/);
   assert.match(css, /prefers-reduced-motion/);
@@ -56,13 +56,11 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   const sw = read('sw.js');
   const cacheVersion = sw.match(/CACHE_VERSION = '([^']+)'/);
   assert.ok(cacheVersion);
-  assert.ok(loader.includes("document.querySelector('script[src*=\"style-preview.js\"]')"));
-  assert.ok(loader.includes("shellScript.src.match(/[?&]v=([^&]+)/)"));
-  assert.ok(loader.includes("new-look.css' + versionSuffix"));
-  assert.ok(loader.includes("new-look.js' + versionSuffix"));
+  assert.doesNotMatch(loader,/new-look\.(css|js)/);
+  assert.doesNotMatch(loader,/admin-demo\.(css|js)/);
   assert.match(cacheVersion[1], /^\d{8}-[a-z0-9-]+$/);
-  assert.match(sw, /new-look\.css/);
-  assert.match(sw, /new-look\.js/);
+  assert.doesNotMatch(sw, /new-look\.(css|js)/);
+  assert.doesNotMatch(sw, /admin-demo\.(css|js)/);
 });
 
 test('new look battle horizontal in portrait: rotate90, symmetric margins, equal columns', () => {

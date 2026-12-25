@@ -1054,6 +1054,7 @@
         console.error("Zelda Activity initialization failed:",error);
       });
       window.setInterval(()=>{
+        if(document.visibilityState==="hidden")return;
         if(getZeldaPlayerToken())syncZeldaActivitySteps().catch(error=>console.warn("Zelda activity refresh:",error));
         syncZeldaCloudStateIfNewer().catch(error=>console.warn("Zelda cloud refresh:",error));
       },30*1000);

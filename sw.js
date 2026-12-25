@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261225-offer-weather-fairy';
+const CACHE_VERSION = '20261225-polish-speed';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -21,8 +21,6 @@ const SHELL = [
   './css/account/account-ui.css' + V,
   './css/theme/design-styles.css' + V,
   './css/previews/style-preview.css' + V,
-  './css/components/admin-demo.css' + V,
-  './css/components/new-look.css' + V,
   './css/theme/reference-polish.css' + V,
   './css/theme/style-01-system.css' + V,
   './css/theme/settings-popups.css' + V,
@@ -45,8 +43,6 @@ const SHELL = [
   './js/inventory/item-details.js' + V,
   './js/features/sidequest-reminders.js' + V,
   './js/interface/style-preview.js' + V,
-  './js/interface/admin-demo.js' + V,
-  './js/interface/new-look.js' + V,
   './data/runtime/battle_system_v1.json',
   './data/runtime/quest_index_v2.json',
   './data/runtime/shop_catalog_v1.json',
@@ -89,6 +85,7 @@ self.addEventListener('activate', event => {
   );
 });
 
+const cachePromise = caches.open(CACHE_NAME);
 self.addEventListener('fetch', event => {
   const request = event.request;
   // Never intercept writes or cross-origin traffic (Supabase activity-sync
@@ -122,12 +119,12 @@ self.addEventListener('fetch', event => {
   // images, GIFs); successful responses join the versioned cache so areas
   // visited online keep working offline.
   event.respondWith(
-    caches.open(CACHE_NAME).then(cache => cache.match(request, { ignoreSearch: !url.searchParams.has('v') })).then(cached => {
+    cachePromise.then(cache => cache.match(request, { ignoreSearch: !url.searchParams.has('v') })).then(cached => {
       if (cached) return cached;
       return fetch(request).then(response => {
         if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          cachePromise.then(cache => cache.put(request, copy));
         }
         return response;
       });
