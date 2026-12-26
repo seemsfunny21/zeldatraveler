@@ -1066,3 +1066,17 @@ html body #tab-items .inventory-item-card .inventory-item-state{font-size:var(--
   background:transparent!important;
   filter:none!important;
 }
+
+
+/* Restore pre-v2 form (2026-12-26): Missions uses exactly the common
+   reading scale of every other main category. Summary/div/span/strong
+   mission text previously kept older compact sizes while Chronicle,
+   Map, Items and Settings followed the Settings writing choice. */
+html body main.parchment-panel #tab-missions :is(summary,strong,b,.mission-section-story,.mission-choice-text,.mission-step-title,.mission-step-route,.sidequest-card>p,.sidequest-route>p,.sidequest-travel-note,.sidequest-requirements,.interactive-day-panel p,.interactive-day-panel li){
+  font-size:var(--zt-ui-size)!important;
+  line-height:var(--zt-ui-line,1.5)!important;
+}
+html body main.parchment-panel #tab-missions :is(h1,h2){font-size:calc(var(--zt-ui-heading) + 3px)!important}
+html body main.parchment-panel #tab-missions h3{font-size:var(--zt-ui-heading)!important}
+html body main.parchment-panel #tab-missions :is(h4,h5,h6){font-size:var(--zt-ui-title)!important}
+html body main.parchment-panel #tab-missions small{font-size:var(--zt-ui-small)!important;line-height:1.4!important}

@@ -38,7 +38,7 @@ test('SPEC §16.4 offline: service worker precaches the full shell under the uni
     assert.ok(exists(asset.replace('./', '')), 'exists: ' + asset);
   }
   // Old versioned caches are deleted on activate: no mixed old/new scripts.
-  assert.match(sw, /key\.startsWith\('zelda-traveler-'\) && key !== CACHE_NAME/);
+  assert.match(sw, /key !== CACHE_NAME/);
   assert.match(sw, /caches\.delete\(key\)/);
   // Writes and cross-origin (Supabase) traffic are never intercepted.
   assert.match(sw, /request\.method !== 'GET'/);

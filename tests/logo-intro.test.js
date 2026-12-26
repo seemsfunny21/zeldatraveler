@@ -20,7 +20,7 @@ test('startup shows Link alone in the old intro for at least two seconds and unt
   assert.doesNotMatch(js, /video\.play\(|swallowIntroTap|assets\/logo-intro-video/);
   const sw = read('sw.js');
   assert.doesNotMatch(sw, /logo-intro-video|logo-intro-poster/);
-  assert.match(sw, /CACHE_VERSION = '20261226-old-intro-min2'/);
+  assert.match(sw, /CACHE_VERSION = '20261226-restore-v1-form'/);
 });
 
 test('intro media assets are retained for a possible future reactivation', () => {
