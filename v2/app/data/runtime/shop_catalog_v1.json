@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "game": "The Legend of Zelda: A Link to the Past",
+  "edition": "SNES 1991",
+  "status": "SNES_SHOP_STOCK_AND_PRICES_SOURCE_VERIFIED",
+  "price_source": "Official Nintendo SNES instruction manual for potion prices; SNES shop reference for general shop stock/prices and Bomb Shop.",
+  "shops": [
+    {
+      "id": "kakariko",
+      "name": "Κατάστημα Kakariko",
+      "world": "light",
+      "region": "Kakariko Village",
+      "locations": [
+        "Kakariko Village"
+      ],
+      "wares": [
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 150,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "heart",
+          "name": "Καρδιά",
+          "price": 10,
+          "description": "Αναπληρώνει μία καρδιά όταν λείπει."
+        },
+        {
+          "id": "bombs_10",
+          "name": "10 Βόμβες",
+          "price": 50,
+          "description": "Προσθέτει 10 βόμβες.",
+          "bombs": 10
+        }
+      ]
+    },
+    {
+      "id": "lake-hylia",
+      "name": "Κατάστημα Lake Hylia",
+      "world": "light",
+      "region": "Lake Hylia",
+      "locations": [
+        "Lake Hylia"
+      ],
+      "wares": [
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 150,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "heart",
+          "name": "Καρδιά",
+          "price": 10,
+          "description": "Αναπληρώνει μία καρδιά όταν λείπει."
+        },
+        {
+          "id": "bombs_10",
+          "name": "10 Βόμβες",
+          "price": 50,
+          "description": "Προσθέτει 10 βόμβες.",
+          "bombs": 10
+        }
+      ]
+    },
+    {
+      "id": "death-mountain-light",
+      "name": "Μυστικό κατάστημα Death Mountain",
+      "world": "light",
+      "region": "Death Mountain",
+      "locations": [
+        "Death Mountain"
+      ],
+      "wares": [
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 150,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "heart",
+          "name": "Καρδιά",
+          "price": 10,
+          "description": "Αναπληρώνει μία καρδιά όταν λείπει."
+        },
+        {
+          "id": "bombs_10",
+          "name": "10 Βόμβες",
+          "price": 50,
+          "description": "Προσθέτει 10 βόμβες.",
+          "bombs": 10
+        }
+      ]
+    },
+    {
+      "id": "potion",
+      "name": "Κατάστημα μαγικών φίλτρων",
+      "world": "light",
+      "region": "Magic Shop / Zora River",
+      "locations": [
+        "Magic Shop",
+        "Eastern Hyrule"
+      ],
+      "wares": [
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 120,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "green_potion",
+          "name": "Πράσινο φίλτρο",
+          "price": 60,
+          "description": "Γεμίζει τη μαγική ενέργεια. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "green"
+        },
+        {
+          "id": "blue_potion",
+          "name": "Μπλε φίλτρο",
+          "price": 160,
+          "description": "Γεμίζει καρδιές και μαγική ενέργεια. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "blue"
+        }
+      ]
+    },
+    {
+      "id": "skeleton-forest",
+      "name": "Κατάστημα Skeleton Forest",
+      "world": "dark",
+      "region": "Skeleton Forest",
+      "locations": [
+        "Skeleton Forest"
+      ],
+      "wares": [
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 150,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "fighter_shield",
+          "name": "Fighter's Shield",
+          "price": 50,
+          "description": "Αγορά ασπίδας, μόνο αν δεν έχεις ήδη ασπίδα ίσης ή ανώτερης βαθμίδας.",
+          "unlock": "Fighter's Shield",
+          "requiresNot": [
+            "Fighter's Shield",
+            "Red Shield",
+            "Mirror Shield"
+          ]
+        },
+        {
+          "id": "bombs_10",
+          "name": "10 Βόμβες",
+          "price": 50,
+          "description": "Προσθέτει 10 βόμβες.",
+          "bombs": 10
+        }
+      ]
+    },
+    {
+      "id": "death-mountain-dark",
+      "name": "Κατάστημα Death Mountain (Dark World)",
+      "world": "dark",
+      "region": "Turtle Rock",
+      "locations": [
+        "Turtle Rock"
+      ],
+      "wares": [
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 150,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "heart",
+          "name": "Καρδιά",
+          "price": 10,
+          "description": "Αναπληρώνει μία καρδιά όταν λείπει."
+        },
+        {
+          "id": "bombs_10",
+          "name": "10 Βόμβες",
+          "price": 50,
+          "description": "Προσθέτει 10 βόμβες.",
+          "bombs": 10
+        }
+      ]
+    },
+    {
+      "id": "lake-ill-omen",
+      "name": "Κατάστημα Lake of Ill Omen",
+      "world": "dark",
+      "region": "Lake of Ill Omen",
+      "locations": [
+        "Lake of Ill Omen"
+      ],
+      "wares": [
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 150,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "fighter_shield",
+          "name": "Fighter's Shield",
+          "price": 50,
+          "description": "Αγορά ασπίδας, μόνο αν δεν έχεις ήδη ασπίδα ίσης ή ανώτερης βαθμίδας.",
+          "unlock": "Fighter's Shield",
+          "requiresNot": [
+            "Fighter's Shield",
+            "Red Shield",
+            "Mirror Shield"
+          ]
+        },
+        {
+          "id": "bombs_10",
+          "name": "10 Βόμβες",
+          "price": 50,
+          "description": "Προσθέτει 10 βόμβες.",
+          "bombs": 10
+        }
+      ]
+    },
+    {
+      "id": "outcasts",
+      "name": "Κατάστημα Village of Outcasts",
+      "world": "dark",
+      "region": "Village of Outcasts",
+      "locations": [
+        "Village of Outcasts"
+      ],
+      "wares": [
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 150,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "fighter_shield",
+          "name": "Fighter's Shield",
+          "price": 50,
+          "description": "Αγορά ασπίδας, μόνο αν δεν έχεις ήδη ασπίδα ίσης ή ανώτερης βαθμίδας.",
+          "unlock": "Fighter's Shield",
+          "requiresNot": [
+            "Fighter's Shield",
+            "Red Shield",
+            "Mirror Shield"
+          ]
+        },
+        {
+          "id": "bombs_10",
+          "name": "10 Βόμβες",
+          "price": 50,
+          "description": "Προσθέτει 10 βόμβες.",
+          "bombs": 10
+        }
+      ]
+    },
+    {
+      "id": "pyramid",
+      "name": "Απομονωμένο κατάστημα Pyramid",
+      "world": "dark",
+      "region": "Pyramid of Power",
+      "locations": [
+        "Pyramid Shop",
+        "Pyramid of Power"
+      ],
+      "wares": [
+        {
+          "id": "red_shield",
+          "name": "Red Shield",
+          "price": 500,
+          "description": "Αναβάθμιση ασπίδας. Δεν αγοράζεται αν έχεις Red ή Mirror Shield.",
+          "unlock": "Red Shield",
+          "requiresNot": [
+            "Red Shield",
+            "Mirror Shield"
+          ],
+          "requiresItems": [
+            "Fighter's Shield"
+          ]
+        },
+        {
+          "id": "bee",
+          "name": "Μέλισσα",
+          "price": 10,
+          "description": "Αποθηκεύεται σε άδειο μπουκάλι.",
+          "bottle": true,
+          "bee": 1
+        },
+        {
+          "id": "arrows_10",
+          "name": "10 Βέλη",
+          "price": 30,
+          "description": "Προσθέτει 10 βέλη.",
+          "arrows": 10
+        }
+      ]
+    },
+    {
+      "id": "ice-lake",
+      "name": "Κατάστημα Ice Lake",
+      "world": "dark",
+      "region": "Ice Lake",
+      "locations": [
+        "Ice Lake"
+      ],
+      "wares": [
+        {
+          "id": "red_potion",
+          "name": "Κόκκινο φίλτρο",
+          "price": 150,
+          "description": "Γεμίζει τις καρδιές. Απαιτεί άδειο μπουκάλι.",
+          "bottle": true,
+          "potion": "red"
+        },
+        {
+          "id": "fighter_shield",
+          "name": "Fighter's Shield",
+          "price": 50,
+          "description": "Αγορά ασπίδας, μόνο αν δεν έχεις ήδη ασπίδα ίσης ή ανώτερης βαθμίδας.",
+          "unlock": "Fighter's Shield",
+          "requiresNot": [
+            "Fighter's Shield",
+            "Red Shield",
+            "Mirror Shield"
+          ]
+        },
+        {
+          "id": "bombs_10",
+          "name": "10 Βόμβες",
+          "price": 50,
+          "description": "Προσθέτει 10 βόμβες.",
+          "bombs": 10
+        }
+      ]
+    },
+    {
+      "id": "bomb",
+      "name": "Bomb Shop",
+      "world": "dark",
+      "region": "Bomb Shop / θέση σπιτιού Link",
+      "locations": [
+        "Bomb Shop",
+        "Dark World",
+        "Pyramid Shop"
+      ],
+      "wares": [
+        {
+          "id": "bombs_30",
+          "name": "30 Βόμβες",
+          "price": 100,
+          "description": "Προσθέτει 30 βόμβες.",
+          "bombs": 30
+        },
+        {
+          "id": "super_bomb",
+          "name": "Super Bomb",
+          "price": 100,
+          "description": "Απαιτεί ολοκλήρωση Ice Palace και Misery Mire.",
+          "unlock": "Super Bomb",
+          "requiresChapters": [
+            11,
+            12
+          ],
+          "requiresItems": [
+            "Bombs"
+          ]
+        }
+      ]
+    }
+  ],
+  "capacity": {
+    "bottles": 4,
+    "baseBombs": 10,
+    "maxBombs": 50,
+    "baseArrows": 30,
+    "maxArrows": 70
+  },
+  "note": "11 σταθερά καταστήματα της έκδοσης SNES 1991, σύμφωνα με τον κατάλογο MapGenie και διασταύρωση αποθεμάτων από SNES shop references. Ο Street Merchant εξαιρείται ως πλανόδιος NPC. Τα shops εμφανίζονται μόνο στην αντίστοιχη περιοχή και στον σωστό κόσμο."
+}
