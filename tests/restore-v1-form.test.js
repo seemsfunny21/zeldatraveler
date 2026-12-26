@@ -6,7 +6,7 @@ test('pre-v2 form restored without losing intro or gameplay shell',()=>{
  assert.doesNotMatch(index,/zt-boot-ganon|gannon\.gif/);
  assert.doesNotMatch(index,/v2-2027|v2-layout/);
  assert.match(sw,/filter\(key => key !== CACHE_NAME\)/);
- assert.match(css,/#tab-missions :is\(summary,strong,b,div,span\)/);
+ assert.match(css,/#tab-missions :is\(summary,strong,b,/);
  assert.match(css,/font-size:var\(--zt-ui-size\)!important/);
  assert.match(read('v2/index.html'),/url=\.\.\//);
  assert.match(read('v2/app/index.html'),/url=\.\.\/\.\.\//);

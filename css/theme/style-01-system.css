@@ -1072,7 +1072,7 @@ html body #tab-items .inventory-item-card .inventory-item-state{font-size:var(--
    reading scale of every other main category. Summary/div/span/strong
    mission text previously kept older compact sizes while Chronicle,
    Map, Items and Settings followed the Settings writing choice. */
-html body main.parchment-panel #tab-missions :is(summary,strong,b,div,span):not(.quest-banner):not(.daily-bonus-milestone){
+html body main.parchment-panel #tab-missions :is(summary,strong,b,.mission-section-story,.mission-choice-text,.mission-step-title,.mission-step-route,.sidequest-card>p,.sidequest-route>p,.sidequest-travel-note,.sidequest-requirements,.interactive-day-panel p,.interactive-day-panel li){
   font-size:var(--zt-ui-size)!important;
   line-height:var(--zt-ui-line,1.5)!important;
 }
