@@ -1061,13 +1061,13 @@
     }catch(error){
       console.error("Zelda Traveler startup failed:",error);
     }finally{
-      // Logo video (~7s) plays while data loads. The opening screen closes
-      // when BOTH are done: skip/error/reduced-motion resolve immediately,
-      // and a hard cap means the logo can never trap the player.
+      // The old intro closes only after static data, the full page load
+      // and its 2-second minimum are done, whichever finishes last. The
+      // fallback cap means it can never trap the player.
       const logoDone=window.__ztLogoIntroDone||Promise.resolve();
       await Promise.race([
         logoDone,
-        new Promise(resolve=>window.setTimeout(resolve,9000))
+        new Promise(resolve=>window.setTimeout(resolve,12000))
       ]);
       document.body.classList.remove("zt-loading");
       document.dispatchEvent(new Event("ztStartupReady"));

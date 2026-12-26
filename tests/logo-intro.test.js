@@ -4,18 +4,23 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('startup shows the restored simple pre-video intro while loading, without the intro video', () => {
+test('startup shows Link alone in the old intro for at least two seconds and until page load', () => {
   const html = read('index.html');
   assert.match(html, /id="ztBootScreen" class="zt-boot-screen"/);
   assert.match(html, /Η Hyrule ετοιμάζεται για την περιπέτεια\.\.\./);
   assert.match(html, /Φόρτωση ιστορίας - αποστολών - λογαριασμού/);
   assert.doesNotMatch(html, /ztBootVideo|logo-intro-video/);
+  assert.equal((html.match(/zt-boot-runner/g) || []).length, 1);
+  assert.doesNotMatch(html, /zt-boot-ganon|gannon\.gif/);
   const js = read('js/core/activity-steps.js');
-  assert.match(js, /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
+  assert.match(js, /const minimumMs = 2000/);
+  assert.match(js, /const fallbackMs = 12000/);
+  assert.match(js, /window\.addEventListener\("load", resolve, \{ once: true \}\)/);
+  assert.match(js, /Promise\.all\(\[minimumVisible, loadedOrFallback\]\)/);
   assert.doesNotMatch(js, /video\.play\(|swallowIntroTap|assets\/logo-intro-video/);
   const sw = read('sw.js');
   assert.doesNotMatch(sw, /logo-intro-video|logo-intro-poster/);
-  assert.match(sw, /CACHE_VERSION = '20261226-old-intro'/);
+  assert.match(sw, /CACHE_VERSION = '20261226-old-intro-min2'/);
 });
 
 test('intro media assets are retained for a possible future reactivation', () => {

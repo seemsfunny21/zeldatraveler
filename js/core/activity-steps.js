@@ -80,10 +80,31 @@
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
 // BATTLE-HISTORY-HELPER-END
-/* Το intro video είναι προσωρινά απενεργοποιημένο.
-   Το startup flow περιμένει αυτό το promise ώστε να παραμένει συμβατό
-   με την υπόλοιπη αρχικοποίηση. Η εφαρμογή συνεχίζει χωρίς καθυστέρηση. */
-window.__ztLogoIntroDone = Promise.resolve();
+/* Το παλιό απλό intro μένει ορατό τουλάχιστον 2 δευτερόλεπτα και μέχρι
+   να ολοκληρωθεί η φόρτωση της σελίδας, όποιο συμβεί αργότερα. Το όριο
+   ασφαλείας των 12 δευτερολέπτων εμποδίζει ένα κολλημένο load event να
+   κρατήσει τον παίκτη στην οθόνη φόρτωσης. */
+window.__ztLogoIntroDone = (() => {
+  const minimumMs = 2000;
+  const fallbackMs = 12000;
+  const elapsedMs = () => (
+    typeof performance !== "undefined" && typeof performance.now === "function"
+      ? performance.now()
+      : 0
+  );
+  const delay = ms => new Promise(resolve => {
+    window.setTimeout(resolve, Math.max(0, ms));
+  });
+  const minimumVisible = delay(minimumMs - elapsedMs());
+  const pageLoaded = document.readyState === "complete"
+    ? Promise.resolve()
+    : new Promise(resolve => window.addEventListener("load", resolve, { once: true }));
+  const loadedOrFallback = Promise.race([
+    pageLoaded,
+    delay(fallbackMs - elapsedMs())
+  ]);
+  return Promise.all([minimumVisible, loadedOrFallback]).then(() => undefined);
+})();
 
   const QUEST_INDEX_URL = "./data/runtime/quest_index_v2.json";
 

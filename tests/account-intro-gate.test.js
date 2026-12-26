@@ -6,7 +6,7 @@ test('signed-out player stays in Chronicle and sees Account modal only after the
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const intro = fs.readFileSync('js/core/activity-steps.js', 'utf8');
   const navigation = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
-  assert.match(intro, /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
+  assert.match(intro, /const minimumMs = 2000/);
   assert.match(account, /const introDone=window\.__ztLogoIntroDone/);
   assert.match(account, /Promise\.resolve\(introDone\)\.then\(\(\)=>\{/);
   assert.match(account, /window\.__ztNavigationReady!==true/);

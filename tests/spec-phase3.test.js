@@ -84,7 +84,7 @@ test('SPEC §15 startup: no obsolete boot-video overlay or tap-to-skip flow', ()
   assert.match(html, /id="ztBootScreen"/);
   assert.doesNotMatch(html, /ztBootVideo|logo-intro-video/);
   const activity = read('js/core/activity-steps.js');
-  assert.match(activity, /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
+  assert.match(activity, /const minimumMs = 2000/);
   assert.doesNotMatch(activity, /video\.play\(|swallowIntroTap|assets\/logo-intro-video/);
   assert.match(read('js/inventory/quests-inventory.js'), /__ztLogoIntroDone/);
 });

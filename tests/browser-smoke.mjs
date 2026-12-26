@@ -228,13 +228,52 @@ try {
   await new Promise(resolve => server.listen(4173, '127.0.0.1', resolve));
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const lockedPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await lockedPage.addInitScript(() => {
+    window.__ztIntroRemovedAt = null;
+    window.__ztPageLoadedAt = null;
+    window.__ztIntroSeenLoading = false;
+    window.addEventListener('load', () => { window.__ztPageLoadedAt = performance.now(); }, { once: true });
+    const recordIntroRemoval = () => {
+      if (!document.body) return;
+      if (document.body.classList.contains('zt-loading')) {
+        window.__ztIntroSeenLoading = true;
+        return;
+      }
+      if (window.__ztIntroSeenLoading && window.__ztIntroRemovedAt === null) {
+        window.__ztIntroRemovedAt = performance.now();
+        if (window.__ztIntroRemovalObserver) window.__ztIntroRemovalObserver.disconnect();
+        if (window.__ztIntroRemovalPoll) window.clearInterval(window.__ztIntroRemovalPoll);
+      }
+    };
+    window.__ztIntroRemovalPoll = window.setInterval(recordIntroRemoval, 16);
+    try {
+      window.__ztIntroRemovalObserver = new MutationObserver(recordIntroRemoval);
+      const root = document.documentElement || document;
+      window.__ztIntroRemovalObserver.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    } catch (_) {
+      window.__ztIntroRemovalObserver = null;
+    }
+    recordIntroRemoval();
+  });
   await lockedPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  assert.equal(await lockedPage.locator('.zt-boot-runner').count(), 1, 'old intro shows Link running');
+  assert.equal(await lockedPage.locator('.zt-boot-ganon').count(), 0, 'old intro no longer shows Ganon');
   await lockedPage.waitForFunction(() => window.__ztWelcomeReady === true, { timeout: 20000 });
   await lockedPage.waitForFunction(() =>
     !document.body.classList.contains('zt-loading') &&
     document.querySelector('.nav-btn[data-tab="chronicle"]')?.classList.contains('active'),
     { timeout: 30000 }
   );
+  const introTiming = await lockedPage.evaluate(() => ({
+    removedAt: window.__ztIntroRemovedAt,
+    pageLoadedAt: window.__ztPageLoadedAt
+  }));
+  assert.ok(introTiming.removedAt >= 1900, 'old intro stays at least two seconds: ' + JSON.stringify(introTiming));
+  assert.ok(
+    introTiming.pageLoadedAt === null || introTiming.removedAt + 50 >= introTiming.pageLoadedAt || introTiming.removedAt >= 11950,
+    'old intro stays until full page load or the no-stuck fallback: ' + JSON.stringify(introTiming)
+  );
+  console.log('OLD INTRO TIMING', JSON.stringify(introTiming));
   assert.equal(await lockedPage.evaluate(() => localStorage.getItem('zeldaTravelerPlayerTokenV1')), null, 'a fresh visitor has no player token');
   const welcome = lockedPage.locator('#welcomeOverlay');
   if (await welcome.isVisible()) {
