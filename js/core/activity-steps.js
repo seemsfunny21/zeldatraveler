@@ -80,14 +80,18 @@
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
 // BATTLE-HISTORY-HELPER-END
-/* Το παλιό απλό intro μένει ορατό τουλάχιστον 2 δευτερόλεπτα και μέχρι
-   να ολοκληρωθεί η φόρτωση της σελίδας, όποιο συμβεί αργότερα. Το όριο
-   ασφαλείας των 12 δευτερολέπτων εμποδίζει ένα κολλημένο load event να
-   κρατήσει τον παίκτη στην οθόνη φόρτωσης. */
+/* Το παλιό απλό intro κλείνει ακριβώς όταν ο Link φτάσει στο δεξί τέλος
+   του πλαισίου. Η διαδρομή κρατά τουλάχιστον 2,7 δευτερόλεπτα (και
+   τουλάχιστον 2 δευτερόλεπτα ορατότητας), περιμένει πλήρη φόρτωση και
+   static data, και αν η φόρτωση αργήσει ο Link επιβραδύνει πριν το τέλος
+   αντί να φτάσει νωρίς, να κοπεί ή να επαναληφθεί. Το όριο ασφαλείας
+   των 12 δευτερολέπτων εμποδίζει κόλλημα στην οθόνη φόρτωσης. */
 window.__ztLogoIntroDone = (() => {
   const minimumMs = 2000;
+  const traversalMs = 2700;
   const fallbackMs = 12000;
-  const elapsedMs = () => (
+  const endInsetPx = 62;
+  const now = () => (
     typeof performance !== "undefined" && typeof performance.now === "function"
       ? performance.now()
       : 0
@@ -95,15 +99,92 @@ window.__ztLogoIntroDone = (() => {
   const delay = ms => new Promise(resolve => {
     window.setTimeout(resolve, Math.max(0, ms));
   });
-  const minimumVisible = delay(minimumMs - elapsedMs());
+  let progress = 0;
+  let finishRequested = false;
+  let finalStartedAt = null;
+  let finalFrom = 0;
+  let finalEndsAt = null;
+  let completed = false;
+  let resolveDone;
+  const done = new Promise(resolve => { resolveDone = resolve; });
+  const paint = () => {
+    const runner = document.querySelector(".zt-boot-runner");
+    if (!runner) return;
+    runner.style.left = "calc((100% - " + endInsetPx + "px) * " + progress.toFixed(4) + ")";
+    runner.dataset.ztBootProgress = progress.toFixed(4);
+  };
+  const progressBeforeFinish = elapsed => elapsed <= traversalMs
+    ? (elapsed / traversalMs) * 0.92
+    : Math.min(0.96, 0.92 + 0.04 * (1 - Math.exp(-(elapsed - traversalMs) / 2500)));
+  const complete = () => {
+    if (completed) return;
+    completed = true;
+    progress = 1;
+    paint();
+    window.__ztLogoIntroRunnerProgress = 1;
+    window.__ztLogoIntroRunCompletedAt = now();
+    document.dispatchEvent(new Event("ztLogoIntroRunComplete"));
+    let released = false;
+    const release = () => { if (!released) { released = true; resolveDone(); } };
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => requestAnimationFrame(release));
+      window.setTimeout(release, 120);
+    } else {
+      window.setTimeout(release, 32);
+    }
+  };
+  const tick = () => {
+    if (completed) return;
+    const elapsed = now();
+    if (finalEndsAt !== null) {
+      const span = Math.max(1, finalEndsAt - finalStartedAt);
+      const ratio = Math.min(1, Math.max(0, (elapsed - finalStartedAt) / span));
+      progress = finalFrom + (1 - finalFrom) * ratio;
+      paint();
+      if (ratio >= 1) {
+        window.clearInterval(timer);
+        complete();
+      }
+      return;
+    }
+    progress = Math.max(progress, progressBeforeFinish(elapsed));
+    paint();
+  };
+  const timer = window.setInterval(tick, 16);
+  tick();
+  const minimumVisible = delay(minimumMs - now());
   const pageLoaded = document.readyState === "complete"
     ? Promise.resolve()
     : new Promise(resolve => window.addEventListener("load", resolve, { once: true }));
   const loadedOrFallback = Promise.race([
     pageLoaded,
-    delay(fallbackMs - elapsedMs())
+    delay(fallbackMs - 400 - now())
   ]);
-  return Promise.all([minimumVisible, loadedOrFallback]).then(() => undefined);
+  const ready = Promise.all([minimumVisible, loadedOrFallback]);
+  const finish = () => {
+    if (!finishRequested) {
+      finishRequested = true;
+      ready.then(() => {
+        if (completed || finalEndsAt !== null) return;
+        const elapsed = now();
+        finalStartedAt = elapsed;
+        finalFrom = Math.max(progress, progressBeforeFinish(elapsed));
+        progress = finalFrom;
+        const remainingMs = Math.max(350, (1 - finalFrom) * traversalMs);
+        finalEndsAt = Math.max(traversalMs, elapsed + remainingMs);
+        if (elapsed >= traversalMs && finalEndsAt - elapsed > 900) finalEndsAt = elapsed + 900;
+        tick();
+        window.setTimeout(() => {
+          window.clearInterval(timer);
+          complete();
+        }, Math.max(0, finalEndsAt - now()) + 80);
+      });
+    }
+    return done;
+  };
+  window.__ztFinishLogoIntro = finish;
+  window.setTimeout(finish, Math.max(0, fallbackMs - 400 - now()));
+  return done;
 })();
 
   const QUEST_INDEX_URL = "./data/runtime/quest_index_v2.json";

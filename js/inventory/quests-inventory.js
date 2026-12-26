@@ -1062,12 +1062,15 @@
       console.error("Zelda Traveler startup failed:",error);
     }finally{
       // The old intro closes only after static data, the full page load
-      // and its 2-second minimum are done, whichever finishes last. The
-      // fallback cap means it can never trap the player.
-      const logoDone=window.__ztLogoIntroDone||Promise.resolve();
+      // and its minimum are done, and exactly when Link reaches the right
+      // end of the frame. The fallback cap means it can never trap the player.
+      const finishLogoIntro=window.__ztFinishLogoIntro;
+      const logoDone=typeof finishLogoIntro==="function"
+        ? finishLogoIntro()
+        : (window.__ztLogoIntroDone||Promise.resolve());
       await Promise.race([
         logoDone,
-        new Promise(resolve=>window.setTimeout(resolve,12000))
+        new Promise(resolve=>window.setTimeout(resolve,13000))
       ]);
       document.body.classList.remove("zt-loading");
       document.dispatchEvent(new Event("ztStartupReady"));
