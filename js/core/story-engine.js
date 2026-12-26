@@ -747,7 +747,9 @@
     kholdstare:"kholdstare",
     vitreous:"vitreous",
     trinexx:"trinexx",
-    agahnim_2:"agahnim-2"
+    agahnim_2:"agahnim-2",
+    ball_chain_trooper:"ball-chain-trooper",
+    ganon:"ganon"
   };
   let bossVideoPlaying=false;
   function playBossVideoThen(boss,done){
@@ -777,8 +779,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261217-boss-videos-next6',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261217-boss-videos-next6'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261226-boss-videos-final',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261226-boss-videos-final'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{

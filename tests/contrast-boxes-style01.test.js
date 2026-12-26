@@ -23,7 +23,7 @@ test('interactive day boxes are readable Style01 in every state', () => {
 });
 
 test('contrast boxes cache version is live-bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261226-intro-run-end'/);
-  assert.match(read('index.html'), /interactive-day\.css\?v=20261226-intro-run-end/);
-  assert.match(read('index.html'), /style-01-system\.css\?v=20261226-intro-run-end/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261226-boss-videos-final'/);
+  assert.match(read('index.html'), /interactive-day\.css\?v=20261226-boss-videos-final/);
+  assert.match(read('index.html'), /style-01-system\.css\?v=20261226-boss-videos-final/);
 });
