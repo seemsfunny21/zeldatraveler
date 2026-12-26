@@ -56,7 +56,7 @@ test('offline registration is guarded for WebView and manifest is valid', () => 
   assert.doesNotMatch(html, /<script(?!\b[^>]*\bsrc=)/, 'CI forbids inline scripts');
   assert.match(html, /<link rel="manifest" href="\.\/manifest\.webmanifest" \/>/);
   const manifest = JSON.parse(read('manifest.webmanifest'));
-  assert.equal(manifest.name, 'Zelda Traveler');
+  assert.equal(manifest.name, 'Zelda Traveler v2');
   assert.equal(manifest.display, 'standalone');
   assert.ok(exists(manifest.icons[0].src));
 });
