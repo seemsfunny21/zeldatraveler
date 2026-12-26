@@ -4,15 +4,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('startup opens directly without the temporary intro video', () => {
+test('startup shows the restored simple pre-video intro while loading, without the intro video', () => {
   const html = read('index.html');
-  assert.doesNotMatch(html, /ztBootScreen|ztBootVideo|logo-intro-video/);
+  assert.match(html, /id="ztBootScreen" class="zt-boot-screen"/);
+  assert.match(html, /Η Hyrule ετοιμάζεται για την περιπέτεια\.\.\./);
+  assert.match(html, /Φόρτωση ιστορίας - αποστολών - λογαριασμού/);
+  assert.doesNotMatch(html, /ztBootVideo|logo-intro-video/);
   const js = read('js/core/activity-steps.js');
   assert.match(js, /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
   assert.doesNotMatch(js, /video\.play\(|swallowIntroTap|assets\/logo-intro-video/);
   const sw = read('sw.js');
   assert.doesNotMatch(sw, /logo-intro-video|logo-intro-poster/);
-  assert.match(sw, /CACHE_VERSION = '20261225-polish-speed'/);
+  assert.match(sw, /CACHE_VERSION = '20261226-old-intro'/);
 });
 
 test('intro media assets are retained for a possible future reactivation', () => {

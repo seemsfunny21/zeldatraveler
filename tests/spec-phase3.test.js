@@ -81,7 +81,8 @@ test('SPEC §14 guide replaces first-visit pop-ups in style01', () => {
 
 test('SPEC §15 startup: no obsolete boot-video overlay or tap-to-skip flow', () => {
   const html = read('index.html');
-  assert.doesNotMatch(html, /ztBootScreen|ztBootVideo|logo-intro-video/);
+  assert.match(html, /id="ztBootScreen"/);
+  assert.doesNotMatch(html, /ztBootVideo|logo-intro-video/);
   const activity = read('js/core/activity-steps.js');
   assert.match(activity, /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
   assert.doesNotMatch(activity, /video\.play\(|swallowIntroTap|assets\/logo-intro-video/);

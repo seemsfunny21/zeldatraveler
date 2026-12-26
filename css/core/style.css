@@ -7271,3 +7271,12 @@ button{touch-action:manipulation}
 /* Cumulative steps above the 12,000 daily cap feed optional subquests. */
 .campaign-progress-sidequests .campaign-progress-foot{display:flex;justify-content:space-between;gap:8px;margin-top:3px;color:#d9c99f;font-size:9px}
 .campaign-progress-sidequests .campaign-progress-track span{background:linear-gradient(90deg,#c18b32,#f1d27b)}
+
+/* Restored simple pre-video intro (2026-12-26): the original crest card is
+   the loading screen again. It shows only while body.zt-loading is present
+   (static data loading, hard-capped in quests-inventory.js) and needs no
+   video, tap, or extra delay. These rules undo the later fullscreen-video
+   overrides above without touching any other surface. */
+.zt-boot-screen{padding:24px!important;background:radial-gradient(ellipse at 50% 34%,rgba(116,78,35,.38) 0%,rgba(45,28,15,.72) 42%,rgba(8,6,5,.98) 100%),#080605!important;touch-action:auto!important;overscroll-behavior:auto!important}
+body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justify-content:center}
+.zt-boot-card{width:min(100%,360px)!important}

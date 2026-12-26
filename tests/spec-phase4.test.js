@@ -68,7 +68,8 @@ test('heavy below-the-fold artwork lazy-loads while startup remains video-free',
     assert.match(tag, /loading="lazy"/, id + ' lazy');
     assert.match(tag, /decoding="async"/, id + ' async decoding');
   }
-  assert.doesNotMatch(html, /ztBootScreen|ztBootVideo|logo-intro-video/);
+  assert.match(html, /id="ztBootScreen"/);
+  assert.doesNotMatch(html, /ztBootVideo|logo-intro-video/);
   assert.match(read('js/core/activity-steps.js'), /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
 });
 
