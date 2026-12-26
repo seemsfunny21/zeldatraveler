@@ -32,6 +32,6 @@ test('map extra-step boxes are 4 full-width horizontal rows', () => {
 });
 
 test('cache version bumped for the visual fix', () => {
-  assert.match(read('sw.js'), /20261226-old-intro/);
-  assert.match(read('index.html'), /style-01-system\.css\?v=20261226-old-intro/);
+  assert.match(read('sw.js'), /20261226-old-intro-min2/);
+  assert.match(read('index.html'), /style-01-system\.css\?v=20261226-old-intro-min2/);
 });
