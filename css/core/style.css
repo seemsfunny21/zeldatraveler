@@ -7280,3 +7280,20 @@ button{touch-action:manipulation}
 .zt-boot-screen{padding:24px!important;background:radial-gradient(ellipse at 50% 34%,rgba(116,78,35,.38) 0%,rgba(45,28,15,.72) 42%,rgba(8,6,5,.98) 100%),#080605!important;touch-action:auto!important;overscroll-behavior:auto!important}
 body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justify-content:center}
 .zt-boot-card{width:min(100%,360px)!important}
+
+/* INTRO RUN TO END (2026-12-26): JS drives Link's single run so he reaches
+   the visible right end of the frame exactly as the intro closes. The
+   62px inset is Link's visible content width inside his 86px GIF box. */
+.zt-boot-card .zt-boot-track .zt-boot-runner{
+  animation:none!important;
+  left:0;
+  transform:translateY(-50%)!important;
+  will-change:left;
+}
+@media(prefers-reduced-motion:reduce){
+  .zt-boot-card .zt-boot-track .zt-boot-runner{
+    animation:none!important;
+    left:calc(100% - 62px)!important;
+    transform:translateY(-50%)!important;
+  }
+}

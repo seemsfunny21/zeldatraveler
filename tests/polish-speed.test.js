@@ -8,5 +8,5 @@ test('polish: hidden page does no periodic sync, desktop renders active view onl
  assert.match(desktop,/dataset\.bound/);
  assert.match(read('index.html'),/rel="preconnect" href="https:\/\/zrbmsziipzabnniqcpav\.supabase\.co"/);
  assert.match(read('index.html'),/id="bossVideo"[^>]*preload="none"/);
- assert.match(read('sw.js'),/20261226-restore-v1-form/);
+ assert.match(read('sw.js'),/20261226-intro-run-end/);
 });

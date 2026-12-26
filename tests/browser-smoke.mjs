@@ -232,6 +232,21 @@ try {
     window.__ztIntroRemovedAt = null;
     window.__ztPageLoadedAt = null;
     window.__ztIntroSeenLoading = false;
+    window.__ztIntroRunCompletedAt = null;
+    window.__ztIntroRunGeometry = null;
+    document.addEventListener('ztLogoIntroRunComplete', () => {
+      const runner = document.querySelector('.zt-boot-runner');
+      const track = document.querySelector('.zt-boot-track');
+      const runnerRect = runner?.getBoundingClientRect();
+      const trackRect = track?.getBoundingClientRect();
+      window.__ztIntroRunCompletedAt = performance.now();
+      window.__ztIntroRunGeometry = {
+        loading: document.body.classList.contains('zt-loading'),
+        progress: runner?.dataset.ztBootProgress || null,
+        runnerLeft: runnerRect?.left ?? null,
+        trackRight: trackRect?.right ?? null
+      };
+    }, { once: true });
     window.addEventListener('load', () => { window.__ztPageLoadedAt = performance.now(); }, { once: true });
     const recordIntroRemoval = () => {
       if (!document.body) return;
@@ -266,9 +281,17 @@ try {
   );
   const introTiming = await lockedPage.evaluate(() => ({
     removedAt: window.__ztIntroRemovedAt,
-    pageLoadedAt: window.__ztPageLoadedAt
+    pageLoadedAt: window.__ztPageLoadedAt,
+    runCompletedAt: window.__ztIntroRunCompletedAt,
+    runGeometry: window.__ztIntroRunGeometry
   }));
-  assert.ok(introTiming.removedAt >= 1900, 'old intro stays at least two seconds: ' + JSON.stringify(introTiming));
+  assert.ok(introTiming.removedAt >= 2600, 'old intro lasts the full Link run: ' + JSON.stringify(introTiming));
+  assert.ok(introTiming.runCompletedAt !== null, 'Link run completes before intro closes: ' + JSON.stringify(introTiming));
+  assert.ok(introTiming.removedAt + 50 >= introTiming.runCompletedAt, 'intro does not cut Link run: ' + JSON.stringify(introTiming));
+  assert.ok(introTiming.removedAt - introTiming.runCompletedAt <= 500, 'intro closes as Link reaches the end: ' + JSON.stringify(introTiming));
+  assert.equal(introTiming.runGeometry?.loading, true, 'Link reaches end while intro still visible');
+  assert.equal(introTiming.runGeometry?.progress, '1.0000', 'Link progress reaches exactly the end');
+  assert.ok(Math.abs((introTiming.runGeometry.runnerLeft + 62) - introTiming.runGeometry.trackRight) <= 2, 'Link visible edge reaches frame right end: ' + JSON.stringify(introTiming));
   assert.ok(
     introTiming.pageLoadedAt === null || introTiming.removedAt + 50 >= introTiming.pageLoadedAt || introTiming.removedAt >= 11950,
     'old intro stays until full page load or the no-stuck fallback: ' + JSON.stringify(introTiming)
