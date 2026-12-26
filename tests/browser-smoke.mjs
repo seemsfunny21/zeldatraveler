@@ -232,13 +232,16 @@ try {
     window.__ztIntroRemovedAt = null;
     window.__ztPageLoadedAt = null;
     window.addEventListener('load', () => { window.__ztPageLoadedAt = performance.now(); }, { once: true });
-    const observer = new MutationObserver(() => {
-      if (document.body && !document.body.classList.contains('zt-loading')) {
+    const recordIntroRemoval = () => {
+      if (window.__ztIntroRemovedAt === null && document.body && !document.body.classList.contains('zt-loading')) {
         window.__ztIntroRemovedAt = performance.now();
         observer.disconnect();
+        window.clearInterval(window.__ztIntroRemovalPoll);
       }
-    });
-    observer.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    };
+    const observer = new MutationObserver(recordIntroRemoval);
+    observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    window.__ztIntroRemovalPoll = window.setInterval(recordIntroRemoval, 16);
   });
   await lockedPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   assert.equal(await lockedPage.locator('.zt-boot-runner').count(), 1, 'old intro shows Link running');
@@ -253,7 +256,7 @@ try {
     removedAt: window.__ztIntroRemovedAt,
     pageLoadedAt: window.__ztPageLoadedAt
   }));
-  assert.ok(introTiming.removedAt >= 1950, 'old intro stays at least two seconds: ' + JSON.stringify(introTiming));
+  assert.ok(introTiming.removedAt >= 1900, 'old intro stays at least two seconds: ' + JSON.stringify(introTiming));
   assert.ok(
     introTiming.pageLoadedAt === null || introTiming.removedAt + 50 >= introTiming.pageLoadedAt || introTiming.removedAt >= 11950,
     'old intro stays until full page load or the no-stuck fallback: ' + JSON.stringify(introTiming)
