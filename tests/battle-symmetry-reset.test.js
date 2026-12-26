@@ -20,5 +20,5 @@ test('boss video before card in Chronicle and Missions, no stacked reward modal'
  const bonus=read('js/features/daily-bonus.js');
  assert.ok(bonus.includes("function queueRewardNotice(_text){return false;}"));
  assert.match(bonus,/dialog\.parentElement!==document\.body/);
- assert.match(read('sw.js'),/20261226-old-intro-min2/);
+ assert.match(read('sw.js'),/20261226-restore-v1-form/);
 });
