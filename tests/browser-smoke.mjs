@@ -231,17 +231,29 @@ try {
   await lockedPage.addInitScript(() => {
     window.__ztIntroRemovedAt = null;
     window.__ztPageLoadedAt = null;
+    window.__ztIntroSeenLoading = false;
     window.addEventListener('load', () => { window.__ztPageLoadedAt = performance.now(); }, { once: true });
     const recordIntroRemoval = () => {
-      if (window.__ztIntroRemovedAt === null && document.body && !document.body.classList.contains('zt-loading')) {
+      if (!document.body) return;
+      if (document.body.classList.contains('zt-loading')) {
+        window.__ztIntroSeenLoading = true;
+        return;
+      }
+      if (window.__ztIntroSeenLoading && window.__ztIntroRemovedAt === null) {
         window.__ztIntroRemovedAt = performance.now();
-        observer.disconnect();
-        window.clearInterval(window.__ztIntroRemovalPoll);
+        if (window.__ztIntroRemovalObserver) window.__ztIntroRemovalObserver.disconnect();
+        if (window.__ztIntroRemovalPoll) window.clearInterval(window.__ztIntroRemovalPoll);
       }
     };
-    const observer = new MutationObserver(recordIntroRemoval);
-    observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     window.__ztIntroRemovalPoll = window.setInterval(recordIntroRemoval, 16);
+    try {
+      window.__ztIntroRemovalObserver = new MutationObserver(recordIntroRemoval);
+      const root = document.documentElement || document;
+      window.__ztIntroRemovalObserver.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    } catch (_) {
+      window.__ztIntroRemovalObserver = null;
+    }
+    recordIntroRemoval();
   });
   await lockedPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   assert.equal(await lockedPage.locator('.zt-boot-runner').count(), 1, 'old intro shows Link running');
