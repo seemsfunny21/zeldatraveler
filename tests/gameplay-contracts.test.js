@@ -35,7 +35,7 @@ test('travel destinations are rendered as cards and gated by story progression',
 test('unverified legacy map percentages are not presented as canonical coordinates', () => {
   const map = json('data/runtime/world_map_nodes_v1.json');
   const story = read('js/core/story-engine.js');
-  assert.equal(map.status, 'LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED');
+  assert.equal(map.status, 'VERIFIED_AGAINST_VGMAPS_AND_MAPGENIE_20261219');
   assert.match(story, /roamingLocation\?null/);
   assert.match(story, /Δεν υπάρχει επαληθευμένη θέση στον χάρτη/);
 });
@@ -52,7 +52,7 @@ test('travel and recovery rules are wired to the configured step costs', () => {
   const travel = json('data/runtime/travel_encounters_v1.json');
   const source = read('js/world/world-travel.js');
   assert.equal(travel.travel_step_cost, 2000);
-  assert.equal(travel.death_return_steps, 100);
+  assert.deepEqual(travel.death_return_cost_steps, { near: 100, medium: 500, far: 1000 });
   for (const fn of ['startRoute', 'finishRoute', 'updateFromRows', 'resolveEncounter']) {
     assert.match(source, new RegExp(`function ${fn}\\s*\\(`), `Missing travel flow: ${fn}`);
   }
@@ -112,21 +112,14 @@ test('conflict recovery cannot be exposed across different player accounts', () 
   assert.match(game, /backup\.playerId !== activePlayerId/);
 });
 
-test('adaptive step target is frozen for the active story section and saved across devices', () => {
+test('locked math: story target is fixed 5,000 and never adaptive', () => {
   const activity = read('js/core/activity-steps.js');
-  const story = read('js/core/story-engine.js');
-  const game = read('js/core/game-state.js');
-  const chapters = read('js/inventory/quests-inventory.js');
-  assert.match(activity, /function getCurrentStorySceneStepMultiplier\(\)/);
-  assert.match(activity, /scaleAdaptiveStepTarget\(stage\.target, multiplier\)/);
-  assert.match(game, /storySceneStepMultiplier:/);
-  assert.match(game, /state\.storySceneStepMultiplier/);
-  assert.match(story, /storySceneStepMultiplier = getAdaptiveStepMultiplier\(\)/);
-  assert.match(story, /zeldaTravelerStorySceneStepMultiplier/);
-  assert.match(chapters, /storySceneStepMultiplier = getAdaptiveStepMultiplier\(\)/);
+  assert.match(activity, /function getDailyStepGoal\(\) \{\s+return DAILY_STORY_GOAL_STEPS;/);
+  assert.doesNotMatch(activity, /scaleAdaptiveStepTarget\(stage\.target, multiplier\)/);
+  assert.match(activity, /function adventureProgressSteps\(todayEarnedSteps, advancedToday\)/);
 });
 
-test('adaptive target uses seven completed days and stays fixed until the next section', () => {
+test('locked math: scaleAdaptiveStepTarget is identity for every pace', () => {
   const vm = require('node:vm');
   const source = read('js/core/activity-steps.js');
   const extract = signature => {
@@ -140,43 +133,12 @@ test('adaptive target uses seven completed days and stays fixed until the next s
     }
     throw new Error(`Unclosed function: ${signature}`);
   };
-  const ctx = vm.createContext({
-    latestZeldaActivityRows: [],
-    zeldaSideQuestOnlyDates: {},
-    zeldaResetBaselineByDate: {},
-    campaignStartDate: '2026-12-01',
-    zeldaLocalDate: () => '2026-12-09',
-    CAMPAIGN_BASE_STAGE_STEPS: 5000,
-    CAMPAIGN_MIN_STAGE_STEPS: 1000,
-    CAMPAIGN_MAX_STAGE_STEPS: 12000,
-    localStorage: { values: {}, setItem(k,v) { this.values[k] = v; } }
-  });
-  vm.runInContext(`
-    let storySceneStepMultiplier = null;
-    ${extract('function getAdaptiveStepMultiplier()')}
-    ${extract('function getCurrentStorySceneStepMultiplier()')}
-    ${extract('function scaleAdaptiveStepTarget(')}
-    globalThis.api = {
-      current: () => getCurrentStorySceneStepMultiplier(),
-      target: value => scaleAdaptiveStepTarget(value),
-      nextSection: () => { storySceneStepMultiplier = getAdaptiveStepMultiplier(); },
-      historyTarget: () => getAdaptiveStepMultiplier()
-    };
-  `, ctx);
-  const rows = average => Array.from({ length: 8 }, (_, i) => ({
-    activity_date: `2026-12-${String(8-i).padStart(2,'0')}`,
-    steps: average
-  }));
-  ctx.latestZeldaActivityRows = rows(2000);
-  assert.equal(ctx.api.historyTarget(), 0.36);
-  assert.equal(ctx.api.current(), 0.36);
-  assert.equal(ctx.api.target(5000), 1800);
-  ctx.latestZeldaActivityRows = rows(5000);
-  assert.equal(ctx.api.historyTarget(), 1);
-  assert.equal(ctx.api.current(), 0.36, 'active section must retain its original multiplier');
-  ctx.api.nextSection();
-  assert.equal(ctx.api.current(), 1, 'next section adopts the updated activity average');
-  assert.equal(ctx.api.target(5000), 5000);
+  const ctx = vm.createContext({});
+  vm.runInContext(extract('function scaleAdaptiveStepTarget(') +
+    ';globalThis.target = scaleAdaptiveStepTarget;', ctx);
+  assert.equal(ctx.target(5000), 5000);
+  assert.equal(ctx.target(2000), 2000);
+  assert.equal(ctx.target(0), 0);
 });
 
 
@@ -346,6 +308,30 @@ test('story parser preserves the printed choice number when source choices are o
   assert.ok(sideQuestChoice.event_id.endsWith("_1"),"keep existing event IDs stable");
 });
 
+test('section 1.6 shows its opening narration before the inline Ball and Chain battle',()=>{
+  const book=read('story/a_link_to_the_past.txt');
+  const source=read('js/core/story-engine.js');
+  const vm=require('node:vm');
+  const start=source.indexOf('function parseStoryBookSections('),open=source.indexOf('{',start);
+  assert.notEqual(start,-1);
+  let depth=0,end=-1;
+  for(let i=open;i<source.length;i++){if(source[i]==='{')depth++;if(source[i]==='}'&&--depth===0){end=i+1;break;}}
+  assert.notEqual(end,-1);
+  const quests=Array.from({length:14},(_,i)=>({chapter:i+1,missions:[],completion_events:[]}));
+  const ctx=vm.createContext({QUESTS:quests,cleanStoryChoiceText:value=>String(value||''),cleanStoryHeading:value=>String(value||''),cleanStoryNarrative:value=>String(value||'').trim()});
+  vm.runInContext(source.slice(start,end)+';globalThis.parse=parseStoryBookSections;',ctx);
+  const scene=ctx.parse(book).flatMap(chapter=>chapter.scenes).find(item=>item.section_number==='1.6');
+  assert.ok(scene,'section 1.6 must exist');
+  assert.match(scene.story,/Εκείνος πρόλαβε να τραβηχτεί\./);
+  assert.doesNotMatch(scene.story,/Η μπάλα χτύπησε στο δάπεδο/);
+  assert.match(scene.boss_victory_story,/Η μπάλα χτύπησε στο δάπεδο/);
+  assert.match(scene.boss_victory_story,/Η μάχη είχε τελειώσει/);
+  assert.equal(scene.choices.length,2,'both existing story choices remain after the victory text');
+  assert.match(source,/data-open-chronicle-boss/);
+  assert.match(source,/chronicleInlineBoss/);
+  assert.match(source,/if\(!chronicleInlineBoss&&popup\.dataset\.shownFor/);
+});
+
 test('a pending Side Quest resolves only after its exact selected mission completes', () => {
   const source=read('js/inventory/quests-inventory.js');
   const extract=signature=>{
@@ -363,9 +349,9 @@ test('a pending Side Quest resolves only after its exact selected mission comple
   assert.equal(ctx.api.match(bound,'checklist','heart_06'),false);
 });
 
-test('the campaign cap and 30-day final unlock remain unchanged', () => {
+test('the campaign cap is 852,000 counted steps and the 30-day final unlock remains unchanged', () => {
   const steps=read('js/core/activity-steps.js'),game=read('js/core/game-state.js'),quest=read('js/inventory/quests-inventory.js');
-  assert.match(steps,/const CAMPAIGN_TOTAL_STEPS = 360000;/);
+  assert.match(steps,/const CAMPAIGN_TOTAL_STEPS = STORY_SECTION_COUNT \* DAILY_COUNTED_CAP_STEPS; \/\/ 852,000/);
   assert.match(steps,/Math\.min\(CAMPAIGN_TOTAL_STEPS/);
   assert.match(game,/chapter >= 14 && getCampaignDayNumber\(\) < 30/);
   assert.match(quest,/chapter>=14/);
@@ -1043,16 +1029,34 @@ test('existing reader preferences migrate once to bold enabled and later user ch
 });
 
 
-test('chapter one grants its Big Key only after the Ball and Chain Trooper victory scene', () => {
+test('chapter one keeps the Ball and Chain fight in the castle and reveals the rescue only after victory', () => {
   const story = read('js/core/story-engine.js');
   const book = read('story/a_link_to_the_past.txt');
-  assert.match(story, /"1\.6":\["Big Key","Zelda rescued"\]/);
-  assert.doesNotMatch(story, /"1\.5":\["Big Key"\]/);
-  const chapterOneEnd = book.indexOf('Ενότητα 1.6:');
-  const bossDefeated = book.indexOf('Ο Ball and Chain Trooper σωριάστηκε',chapterOneEnd);
-  const keyCollected = book.indexOf('πήρε το Μεγάλο Κλειδί από τη ζώνη του',chapterOneEnd);
-  assert.ok(bossDefeated>chapterOneEnd,'the Ball and Chain Trooper victory is narrated');
-  assert.ok(keyCollected>bossDefeated,'the key pickup follows the boss defeat');
+  assert.ok(story.includes('"1.6":["Big Key","Zelda rescued"]'));
+  assert.ok(story.includes('const bossIds=sectionNumber==="1.6"?(bossByChapter[1]||[]):last?(bossByChapter[chapter]||[]):[];'));
+  assert.ok(story.includes('step_target:sectionNumber==="1.6"?0:5000'));
+  assert.ok(story.includes('const inlineChronicleBoss=scene.section_number==="1.6"&&scene.boss_encounter;'));
+  assert.ok(story.includes('const sceneNarrative=inlineChronicleBoss'));
+  assert.ok(story.includes('data-open-chronicle-boss'));
+  assert.ok(story.includes('if(!chronicleInlineBoss&&popup.dataset.shownFor!==boss.id&&!popup.open)'));
+  assert.ok(story.includes('if(foughtBoss.id==="ball_chain_trooper")'));
+  assert.ok(story.includes('currentAdventureLocation="Sanctuary"'));
+  assert.ok(story.includes('const narrativeParts=narrativeText.split('));
+  assert.ok(story.includes('ΜΕΤΑ ΤΗ ΝΙΚΗ'));
+  assert.ok(story.includes('if(n===1) return sectionIndex>=5&&(battleState.defeatedBosses||[]).includes("ball_chain_trooper")?"Sanctuary"'));
+  assert.ok(story.includes('if(n===2) return sectionIndex===0?"Sanctuary":"Eastern Hyrule";'));
+  const sectionStart = book.indexOf('Ενότητα 1.6:');
+  const chapterTwoStart = book.indexOf('ΚΕΦΑΛΑΙΟ 2:');
+  const section = book.slice(sectionStart, chapterTwoStart);
+  const marker = section.indexOf('ΜΕΤΑ ΤΗ ΝΙΚΗ:');
+  assert.ok(sectionStart >= 0 && chapterTwoStart > sectionStart && marker > 0);
+  const beforeVictory = section.slice(0, marker);
+  const afterVictory = section.slice(marker);
+  assert.match(beforeVictory, /Ball and Chain Trooper/);
+  assert.doesNotMatch(beforeVictory, /σωριάστηκε στο πέτρινο δάπεδο|Πίσω από τα κάγκελα βρισκόταν η πριγκίπισσα Zelda/);
+  assert.ok(afterVictory.indexOf('Ο Ball and Chain Trooper σωριάστηκε') > 0);
+  assert.ok(afterVictory.indexOf('πήρε το Μεγάλο Κλειδί από τη ζώνη του') > afterVictory.indexOf('Ο Ball and Chain Trooper σωριάστηκε'));
+  assert.ok(afterVictory.indexOf('Η Zelda οδήγησε τον Link') > afterVictory.indexOf('πήρε το Μεγάλο Κλειδί από τη ζώνη του'));
 });
 
 test('the three late-game Big Keys and four missing permanent items have acquisition rewards', () => {

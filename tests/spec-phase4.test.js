@@ -61,14 +61,16 @@ test('offline registration is guarded for WebView and manifest is valid', () => 
   assert.ok(exists(manifest.icons[0].src));
 });
 
-test('heavy below-the-fold artwork lazy-loads, boot intro stays eager', () => {
+test('heavy below-the-fold artwork lazy-loads while startup remains video-free', () => {
   const html = read('index.html');
   for (const id of ['worldMapImage', 'storySceneImg', 'bossImage']) {
     const tag = html.match(new RegExp('<img[^>]*id="' + id + '"[^>]*>'))[0];
     assert.match(tag, /loading="lazy"/, id + ' lazy');
     assert.match(tag, /decoding="async"/, id + ' async decoding');
   }
-  assert.match(html, /<video id="ztBootVideo"[^>]*preload="auto"/);
+  assert.match(html, /id="ztBootScreen"/);
+  assert.doesNotMatch(html, /ztBootVideo|logo-intro-video/);
+  assert.match(read('js/core/activity-steps.js'), /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
 });
 
 test('legacy local progress is captured once for account migration, never as guest gameplay', () => {
@@ -96,12 +98,11 @@ test('migration/restore keeps numeric completed chapters and clamps battle state
   assert.match(state, /function migrateZeldaChapterProgress/);
 });
 
-test('daily reward modal waits until startup overlay is gone', () => {
+test('daily rewards never open popups; unrelated sync notices remain available', () => {
   const bonus = read('js/features/daily-bonus.js');
-  const startup = read('js/inventory/quests-inventory.js');
-  assert.ok(bonus.includes('if(document.body.classList.contains("zt-loading"))return;'));
-  assert.ok(bonus.includes('document.addEventListener("ztStartupReady",showRewardNotices,{once:true})'));
-  assert.ok(startup.includes('document.body.classList.remove("zt-loading");\n      document.dispatchEvent(new Event("ztStartupReady"));'));
+  assert.ok(bonus.includes('function queueRewardNotice(_text){return false;}'));
+  assert.ok(bonus.includes('queueNotice:queueInfoNotice'));
+  assert.ok(bonus.includes('500:record.darkPathStatus==="resolved"&&record.darkPathResult?'));
 });
 
 test('storage writes are quota-safe and never crash gameplay', () => {
@@ -110,7 +111,7 @@ test('storage writes are quota-safe and never crash gameplay', () => {
   assert.match(steps, /localStorage\.setItem = \(key, value\) => \{[\s\S]*?catch \(_\)/);
 });
 
-test('dark path is automatic: +500 resolves once with a pop-up, no press', () => {
+test('dark path is automatic: +500 resolves once and its result stays on the Map', () => {
   const bonus = read('js/features/daily-bonus.js');
   const html = read('index.html');
   const apply = bonus.slice(bonus.indexOf('function applyReachedRewards'), bonus.indexOf('function update('));
@@ -120,10 +121,10 @@ test('dark path is automatic: +500 resolves once with a pop-up, no press', () =>
   assert.doesNotMatch(bonus, /data-dark-path-enter|πάτα για είσοδο/);
   assert.match(bonus, /record\.darkPathStatus="resolved";[\s\S]*?extraStepRewardsApplied\.push\(500\)/);
   assert.match(bonus, /Σκοτεινό μονοπάτι · αυτόματη ανταμοιβή/);
-  assert.match(bonus, /queueRewardNotice\("Για τα 500 έξτρα βήματα: Σκοτεινό μονοπάτι · "\+record\.darkPathResult\)/);
-  // Equipment-gated rewards are held visibly, never lost or silent.
+  assert.match(bonus, /function queueRewardNotice\(_text\)\{return false;\}/);
+  // Equipment-gated rewards remain visible as held in the Map, never lost.
   assert.match(bonus, /extraStepRewardHeldNotices/);
-  assert.match(bonus, /η ανταμοιβή κρατήθηκε ✓/);
+  assert.match(bonus, /Κρατήθηκε ✓ · αναμονή εξοπλισμού/);
 });
 
 test('acceptance score is recorded honestly in FINDINGS, not 22/22', () => {

@@ -40,13 +40,15 @@ test('invalid map points and image dimensions are rejected safely', () => {
   assert.throws(() => geometry.getContainedMapRect(0, 2280, 1.1), /positive finite/);
 });
 
-test('map anchors, fog and Link marker use the same contain-image transform', () => {
+test('map anchors, Link marker and side-quest pins use the same full-map contain transform', () => {
   const nodes = read('js/world/world-map-nodes.js');
   const inventory = read('js/inventory/quests-inventory.js');
   const html = read('index.html');
   const sw = read('sw.js');
   assert.match(nodes, /function mapPointToViewport\(/);
-  assert.match(nodes, /renderFog\(fogNodes\.map/);
+  assert.match(nodes, /removeMapFog\(\)/);
+  assert.match(nodes, /renderSideQuestPins\(data\.nodes\|\|\[\],world\)/);
+  assert.doesNotMatch(nodes, /renderFog\(fogNodes/);
   assert.match(nodes, /mapPointToViewport\(rawX,rawY,world\)/);
   assert.doesNotMatch(nodes, /rawX\s*\*\s*1\.1\s*-\s*5/);
   assert.doesNotMatch(nodes, /rawY\s*\*\s*1\.21\s*-\s*10\.5/);
@@ -60,6 +62,31 @@ test('map node metadata describes source-image percentages and keeps door-level 
   const map = JSON.parse(read('data/runtime/world_map_nodes_v1.json'));
   assert.match(map.coordinate_system, /source map image content/);
   assert.equal(map.image_fit, 'contain');
-  assert.equal(map.status, 'LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED');
-  assert.equal(map.anchor_status, 'MAP_ART_ALIGNED_REGION_ANCHORS');
+  assert.equal(map.status, 'VERIFIED_AGAINST_VGMAPS_AND_MAPGENIE_20261219');
+  assert.equal(map.anchor_status, 'MAP_ART_ALIGNED_REGION_ANCHORS_VERIFIED');
+});
+
+test('zoom camera centres Link and clamps pan so real map covers frame', () => {
+  const centre = geometry.getMapZoomTransform([50, 48], 1.8);
+  closeTo(centre.offsetX, -40); closeTo(centre.offsetY, -36.4);
+  assert.deepEqual(geometry.applyMapZoom([50, 48], centre), [50, 50]);
+  const edge = geometry.getMapZoomTransform([14, 18], 1.8);
+  assert.equal(edge.offsetX, 0); assert.equal(edge.offsetY, 0);
+  const far = geometry.getMapZoomTransform([85, 84], 1.8);
+  assert.equal(far.offsetX, -80); assert.equal(far.offsetY, -80);
+  assert.throws(() => geometry.getMapZoomTransform([50,50], .5), /at least 1/);
+});
+
+test('mobile map stays at full scale without zoom or fog and maps side-quest pins', () => {
+  const nodes = read('js/world/world-map-nodes.js');
+  const css = read('css/previews/style-preview.css');
+  const travelers = read('js/account/travelers.js');
+  assert.match(nodes, /const MAP_ZOOM=1/);
+  assert.match(nodes, /return containedMapPoint\(x,y,world\)/);
+  assert.match(nodes, /function renderSideQuestPins\(/);
+  assert.match(nodes, /data-sidequest-pin/);
+  assert.doesNotMatch(nodes, /renderFog\(fogNodes/);
+  assert.match(css, /transform:none!important/);
+  assert.match(css, /world-map-fog\{display:none!important\}/);
+  assert.match(travelers, /toViewportPoint\?\.\(rawPoint\[0\],rawPoint\[1\]\)/);
 });

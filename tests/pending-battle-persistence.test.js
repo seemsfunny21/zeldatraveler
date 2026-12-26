@@ -19,14 +19,17 @@ test('pending travel battle cannot be dismissed before a player decision',()=>{
 
 test('pending battle and selected battle items survive save/restore',()=>{
  assert.match(travel,/pendingEncounter\?\.selectedItems/);
- assert.match(travel,/pendingEncounter\.selectedItems=\[\.\.\.selectedBattleItems\]/);
+ assert.match(travel,/pending\.selectedItems=\[\.\.\.selectedBattleItems\]/);
  assert.match(state,/selectedItems:Array\.isArray\(travel\.pendingEncounter\.selectedItems\)/);
+ assert.match(state,/selectedQuantities:\{arrow:Math\.max/);
+ assert.match(state,/usedQuantities:\{arrow:Math\.max/);
+ assert.match(state,/usedQuantities:\{arrow:Math\.max\(0,Math\.min\(4,Math\.floor\(Number\(entry\.usedQuantities/);
  assert.match(state,/window\.ZeldaWorldTravel\?\.render\?\.\(\)/);
 });
 
 test('battle selection is cleared only after resolution',()=>{
  assert.match(travel,/enemy\.resolved=true;enemy\.selectedItems=\[\];selectedBattleItems\.clear\(\)/);
- assert.match(travel,/if\(!completed\?\.resolved\|\|encounterBusy\)return/);
+ assert.match(travel,/if\(!completed\?\.resolved\|\|completed\.resultAcknowledged\|\|encounterBusy\)return/);
  assert.match(travel,/worldTravelState\.pendingEncounter=null/);
 });
 
@@ -61,9 +64,10 @@ test('gameplay requires an authenticated player and guest cloud sessions are dis
  assert.match(account,/showZeldaAuthGate\("Για να παίξεις/);
  assert.match(account,/if\(!token\)\{[\s\S]*?showZeldaAuthGate/);
   assert.match(account,/function presentZeldaAuthGate\(\)/);
-  assert.match(account,/document\.querySelector\([^)]*data-tab="settings"[^)]*\)\?\.click\(\)/);
+  assert.match(account,/document\.querySelector\([^)]*data-tab="chronicle"[^)]*\)\?\.click\(\)/);
+  assert.doesNotMatch(account,/document\.querySelector\([^)]*data-tab="settings"[^)]*\)\?\.click\(\)/);
   assert.match(account,/window\.__ztNavigationReady!==true/);
-  assert.doesNotMatch(account,/dialog\.showModal\(\)/);
+  assert.match(account,/ztSettingsAccountDialog[\s\S]*?dialog\.showModal\(\)/);
  assert.match(state,/function storeZeldaGuestProgress\(\) \{[\s\S]*?captureZeldaGameState\(true\)/);
  assert.doesNotMatch(state,/initializeZeldaGuestCloudState|zeldaGuestSaveGameState/);
  assert.match(state,/async function saveZeldaCloudStateNow\(\) \{[\s\S]*?localStorage\.getItem\("zeldaTravelerStateOwnerIdV1"\)!==activePlayerId\)return false/);
@@ -90,12 +94,19 @@ test('Activity APK device pairing does not bypass the required player login',()=
  assert.doesNotMatch(state,/zeldaDeviceSaveGameState/);
 });
 
-test('resolved battle cannot be continued until the cloud save is confirmed',()=>{
+test('resolved battle waits for automatic silent background cloud save',()=>{
  assert.match(travel,/enemy\.cloudSyncPending=true/);
  assert.match(travel,/const saved=await resolveEncounterInner\(action,enemy\)/);
  assert.match(travel,/const cleared=await persist\(\)/);
- assert.match(travel,/if\(retrySaved!==true\)/);
- assert.match(travel,/textContent=pending\.cloudSyncPending\?"ΕΠΑΝΑΛΗΨΗ ΑΠΟΘΗΚΕΥΣΗΣ":"ΣΥΝΕΧΕΙΑ"/);
+ assert.match(travel,/scheduleBattleCloudRetry\(enemy\)/);
+ assert.match(travel,/completed\.resultAcknowledged=true;[\s\S]*?scheduleBattleCloudRetry\(completed\)/);
+ assert.match(travel,/travelEncounterContinueBtn\.hidden=true/);
+ assert.match(travel,/Νίκη - κέρδισες/);
+ assert.match(travel,/Κλείσιμο σε/);
+ assert.doesNotMatch(travel,/Αποθήκευση…/);
+ assert.match(travel,/battleResultCountdownDeadline=Date\.now\(\)\+3000/);
+ assert.match(travel,/travelEncounterContinueBtn\)el\.travelEncounterContinueBtn\.click\(\)/);
+ assert.doesNotMatch(travel,/ΕΠΑΝΑΛΗΨΗ ΑΠΟΘΗΚΕΥΣΗΣ/);
 });
 
 test('player cloud recovery restores battle hearts and inventory with the pending encounter',()=>{
@@ -184,4 +195,42 @@ test('unsynced local progress remains recoverable while the authoritative cloud 
  assert.match(init,/localBaseVersion===zeldaCloudVersion/);
  assert.match(init,/writeZeldaGameState\(remote\.state,\{save:false\}\)/);
  assert.match(init,/writeZeldaGameState\(localGameSnapshot,\{save:false\}\)/);
+});
+
+
+test('unavailable battle item icons are actually hidden despite tray display styling',()=>{
+ assert.match(travel,/\.battle-item-btn\[hidden\][^}]*display:none!important/);
+ assert.match(travel,/\.battle-item-group\[hidden\][^}]*display:none!important/);
+ assert.match(travel,/btn\)btn\.hidden=btn\.disabled/);
+});
+
+
+test('battle cloud retry is released as soon as the authenticated cloud snapshot becomes ready',()=>{
+ const account=fs.readFileSync('js/account/account-sync.js','utf8');
+ const travel=fs.readFileSync('js/world/world-travel.js','utf8');
+ assert.match(account,/zeldaCloudStateReady=true;\s*window\.dispatchEvent\(new Event\("zelda:cloud-state-ready"\)\)/);
+ assert.match(travel,/addEventListener\("zelda:cloud-state-ready"/);
+ assert.match(travel,/scheduleBattleCloudRetry\(pending,250\)/);
+});
+
+test('desktop battle result countdown is independent of cloud confirmation',()=>{
+ assert.match(travel,/pending\.resolved&&!pending\.resultAcknowledged/);
+ assert.match(travel,/battleResultCountdownBattleId/);
+ assert.match(travel,/travelEncounterContinueBtn\.disabled=!!pending\.resultAcknowledged/);
+ assert.match(travel,/enemy\.rewardRupees=reward/);
+ assert.match(state,/rewardRupees:Math\.max\(0,Math\.min\(1000/);
+ assert.match(state,/resultAcknowledged:travel\.pendingEncounter\.resultAcknowledged===true/);
+});
+test('resolved local battle merges onto newer cloud instead of resurrecting',()=>{
+ assert.match(state,/function zeldaLocalResolvedBattleNeedsMerge/);
+ assert.match(state,/function mergeZeldaLocalBattleState/);
+ assert.match(state,/zeldaLocalResolvedBattleNeedsMerge\(localGameSnapshot,remote\.state\)/);
+ assert.match(state,/zeldaLocalResolvedBattleNeedsMerge\(localState,remote\.state\)/);
+ assert.match(state,/Retry the merged state immediately/);
+ assert.doesNotMatch(state,/Δεν επιβεβαιώθηκε η αποθήκευση της ανακτημένης μάχης/);
+});
+test('oversized save compacts before permanent server rejection',()=>{
+ assert.match(state,/stateBytes\(\)>115000/);
+ assert.match(state,/resultText:""/);
+ assert.match(state,/pruneDates\(capturedState\.dailyAdventureState,60\)/);
 });

@@ -52,16 +52,16 @@ test('all six formerly unpinned destinations now have region anchors', () => {
   const byName = new Map(coverage.destinations.map(item => [item.destination, item]));
   const nodes = new Map(map.nodes.map(node => [node.id, node]));
   const expected = {
-    'Dark World':['dark-world',[51,49]], 'Pyramid Shop':['pyramid-shop',[36,44]],
-    'Magic Shop':['magic-shop',[75,34]], "Zora's Domain":['zoras-domain',[88,20]],
-    'Haunted Grove':['haunted-grove-light',[34,70]], 'Graveyard':['graveyard',[57,33]]
+    'Dark World':['dark-world',[50,47]], 'Pyramid Shop':['pyramid-shop',[54,69]],
+    'Magic Shop':['magic-shop',[75,34]], "Zora's Domain":['zoras-domain',[86,18]],
+    'Haunted Grove':['haunted-grove-light',[34,70]], 'Graveyard':['graveyard',[56,33]]
   };
   for (const [name,[id,point]] of Object.entries(expected)) {
     assert.equal(byName.get(name).pin_status, 'region_anchor');
     assert.deepEqual(nodes.get(id).point, point);
   }
   assert.deepEqual(nodes.get('haunted-grove-dark').point, [34,70]);
-  assert.deepEqual(nodes.get('sanctuary').point, [46,30]);
+  assert.deepEqual(nodes.get('sanctuary').point, [44,31]);
   for (const world of ['light','dark']) {
     const points=map.nodes.filter(n=>n.world===world);
     for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){

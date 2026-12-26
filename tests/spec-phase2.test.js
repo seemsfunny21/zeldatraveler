@@ -20,20 +20,11 @@ function extract(source, signature) {
   throw new Error('Unclosed: ' + signature);
 }
 
-test('SPEC §4 fog of war clears only around unlocked regions', () => {
+test('SPEC §4 full map has no fog of war overlay', () => {
   const source = read('js/world/world-map-nodes.js');
-  const ctx = vm.createContext({});
-  vm.runInContext(extract(source, 'function fogCellOpacity(') + '\nglobalThis.fog = fogCellOpacity;', ctx);
-  assert.equal(ctx.fog(0), 0, 'unlocked region centre is fully revealed');
-  assert.equal(ctx.fog(8), 0, 'real terrain visible around visited/current');
-  assert.equal(ctx.fog(13), 0);
-  assert.ok(ctx.fog(16) > 0.4 && ctx.fog(16) < 0.6, 'fog gradient');
-  assert.equal(ctx.fog(19), 1, 'beyond revealed radius solid black');
-  assert.equal(ctx.fog(30), 1, 'unvisited areas do not show at all');
-  assert.equal(ctx.fog(Infinity), 1, 'nothing visited yet: whole map black');
-  assert.match(source, /node\.world===world&&destinationCard\(destinationName\(node\)\)&&nodeUnlocked\(node\)/,
-    'anchors and fog reveal use progression unlocks, not mere card presence');
-  assert.match(source, /renderFog\(fogNodes\.map/, 'fog is rendered from visited locations only');
+  assert.match(source, /removeMapFog\(\)/);
+  assert.doesNotMatch(source, /function fogCellOpacity|renderFog\(/);
+  assert.match(read('css/core/style.css'), /\.world-map-fog\{display:none!important\}/);
 });
 
 test('SPEC §4 Dark World map stays locked until a Dark World destination unlocks', () => {
@@ -110,12 +101,13 @@ test('SPEC §9 streak counts last-week step history without app-open days', () =
   // Rows older than the last week are ignored entirely.
   assert.equal(ctx.api.syncHistory([{ date: '2026-11-20', earnedSteps: 9000 }], '2026-12-07', 5000), false);
   assert.equal(ctx.api.state()['2026-11-20'], undefined);
-  // A goal recorded on the day itself wins over the current adaptive goal.
+  // Locked math: a goal recorded under the old adaptive system is
+  // normalized to the fixed 5,000 story goal on sync.
   ctx.api.state()['2026-12-06'].goalSteps = 8000;
   ctx.api.syncHistory([{ date: '2026-12-06', earnedSteps: 6500 }], '2026-12-07', 5000);
-  assert.equal(ctx.api.state()['2026-12-06'].goalSteps, 8000);
-  assert.equal(ctx.api.incentivePercent(ctx.api.state(), '2026-12-07'), 20,
-    'six goal days in the week after the recorded-goal day drops out');
+  assert.equal(ctx.api.state()['2026-12-06'].goalSteps, 5000);
+  assert.equal(ctx.api.incentivePercent(ctx.api.state(), '2026-12-07'), 30,
+    'all seven days meet the fixed 5,000 goal');
   // Daily bonus milestones backfill too: 6,000 earned vs 5,000 goal is
   // 1,000 extra steps, so the 500 and 1,000 milestones unlock retroactively.
   assert.deepEqual([...ctx.api.state()['2026-12-07'].extraStepMilestones], [500, 1000]);
@@ -134,7 +126,7 @@ test('SPEC §9 incentive credit never inflates real steps or the main story', ()
   assert.match(travel, /worldTravelState\.lastProcessedByDate\[date\]=Math\.max\(previous,earned\);/,
     'route ledger still tracks real steps, so reloads cannot double-count');
   const activity = read('js/core/activity-steps.js');
-  assert.match(activity, /const CAMPAIGN_TOTAL_STEPS = 360000;/, 'campaign total stays real steps');
+  assert.match(activity, /const CAMPAIGN_TOTAL_STEPS = STORY_SECTION_COUNT \* DAILY_COUNTED_CAP_STEPS; \/\/ 852,000/, 'campaign total is 71 sections x 12,000 counted steps');
 });
 
 test('SPEC §7/§8 shop purchases check balance and item prerequisites', () => {
@@ -201,6 +193,73 @@ test('Phase 2 cache-busting is unified for WebView delivery', () => {
   assert.match(versions[0], /^\d{8}-[a-z0-9-]+$/);
 });
 
+test('all side quests share one persistent 2,000-real-step daily budget', () => {
+  const activity = read('js/core/activity-steps.js');
+  const ctx = vm.createContext({
+    zeldaSideQuestStepsByDate: {},
+    zeldaBonusPoolByDate: {},
+    zeldaAppliedByDate: {},
+  });
+  vm.runInContext([
+    'const SIDE_QUEST_MAX_STEPS = 2000;',
+    'function bonusPoolAmount(value){return Math.min(SIDE_QUEST_MAX_STEPS,Math.max(0,Math.floor(Number(value)||0)));}',
+    extract(activity, 'function sideQuestBudgetUsed('),
+    extract(activity, 'function sideQuestBudgetRemaining('),
+    'globalThis.api={used:sideQuestBudgetUsed,remaining:sideQuestBudgetRemaining};'
+  ].join('\n'), ctx);
+  assert.equal(ctx.api.remaining('2026-12-23'), 2000, 'a new date starts with one shared allowance');
+  ctx.zeldaSideQuestStepsByDate['2026-12-23'] = 1000;
+  assert.equal(ctx.api.remaining('2026-12-23'), 1000, 'the second quest sees only the unused half');
+  ctx.zeldaSideQuestStepsByDate['2026-12-23'] = 2000;
+  assert.equal(ctx.api.remaining('2026-12-23'), 0, 'completing the daily budget cannot reopen it');
+  // Existing cloud saves migrate from their old remaining-pool ledger.
+  delete ctx.zeldaSideQuestStepsByDate['2026-12-23'];
+  ctx.zeldaBonusPoolByDate['2026-12-23'] = 1450;
+  assert.equal(ctx.api.used('2026-12-23'), 550);
+  assert.equal(ctx.api.remaining('2026-12-23'), 1450);
+  // A processed day with no remaining pool fails closed rather than granting
+  // a fresh allowance when another side quest is started later.
+  delete ctx.zeldaBonusPoolByDate['2026-12-23'];
+  ctx.zeldaAppliedByDate['2026-12-23'] = 15324;
+  assert.equal(ctx.api.remaining('2026-12-23'), 0);
+  const sync = read('js/account/account-sync.js');
+  assert.match(sync, /Math\.min\(sourceRemaining,sideQuestBudgetRemaining\(date\)\)/);
+  assert.match(sync, /zeldaSideQuestStepsByDate\[date\]=sideQuestBudgetUsed\(date\)\+consumed/);
+  assert.match(sync, /Math\.min\(bonusPoolAmount\(leftover\),sideQuestBudgetRemaining\(date\),Math\.max\(0,Math\.floor\(Number\(dailyRemaining\)\|\|0\)\)\)/);
+  const game = read('js/core/game-state.js');
+  assert.match(game, /sideQuestStepsByDate: pruneDates/);
+  assert.match(game, /applied\.sideQuestStepsByDate/);
+});
+
+test('steps above the 12,000 daily cap accumulate for subquests without double credit', () => {
+  const activity = read('js/core/activity-steps.js');
+  const ctx = vm.createContext({});
+  vm.runInContext([
+    'const DAILY_COUNTED_CAP_STEPS = 12000;',
+    'const SIDE_QUEST_MAX_STEPS = 2000;',
+    extract(activity, 'function calculateSideQuestExtraStepCredit('),
+    'globalThis.credit = calculateSideQuestExtraStepCredit;'
+  ].join('\n'), ctx);
+  assert.equal(ctx.credit(12000), 0, 'the first 12,000 steps stay in the daily allocation');
+  assert.equal(ctx.credit(14500), 2500, 'all steps above the daily cap are credited');
+  assert.equal(ctx.credit(14500, 500), 2000, 'legacy side-quest consumption is not counted twice');
+  assert.equal(ctx.credit(17000, 0, 4000), 1000, 'a repeated sync credits only the new increase');
+  assert.equal(ctx.credit(10000), 0);
+  const sync = read('js/account/account-sync.js');
+  assert.match(sync, /date<zeldaSideQuestExtraStepsStartDate\)continue/);
+  assert.match(sync, /zeldaSideQuestExtraStepsTotal\+=delta/);
+  assert.match(sync, /allocateSideQuestExtraSteps\(\)/);
+  assert.match(sync, /const reserveBonusPool=\(date,total,leftover,dailyRemaining=DAILY_COUNTED_CAP_STEPS\)=>/);
+  assert.match(sync, /allocateToSideQuest\(sideQuest,Math\.min\(leftover,dailyRemaining\),date,dailyRemaining\)/);
+  assert.match(sync, /allocateToSideQuest\(sideQuest,Math\.min\(remaining,dailyRemaining\),date,dailyRemaining\)/);
+  const game = read('js/core/game-state.js');
+  assert.match(game, /sideQuestExtraStepsByDate: pruneDates/);
+  assert.match(game, /applied\.sideQuestExtraStepsConsumed/);
+  const ui = read('index.html');
+  assert.match(ui, /ΠΡΟΟΔΟΣ ΥΠΟ-ΑΠΟΣΤΟΛΩΝ/);
+  assert.match(ui, /sideQuestExtraStepsAvailable/);
+});
+
 test('recent days that did not pass the main mission help the bonus quest up to 2,000', () => {
   const activity = read('js/core/activity-steps.js');
   const ctx = vm.createContext({});
@@ -222,7 +281,7 @@ test('recent days that did not pass the main mission help the bonus quest up to 
   assert.match(sync, /!isDeathLostDay\(date\)/);
   // Leftover is reserved, not discarded, and the applied ledger stays short
   // by exactly the pool so re-syncing the same week cannot double-count.
-  assert.match(sync, /const reserveBonusPool=\(date,total,leftover\)=>\{/);
+  assert.match(sync, /const reserveBonusPool=\(date,total,leftover,dailyRemaining=DAILY_COUNTED_CAP_STEPS\)=>\{/);
   assert.match(sync, /zeldaAppliedByDate\[date\]=Math\.max\(0,total-pool\);/);
   assert.doesNotMatch(sync, /zeldaAppliedByDate\[date\]=total;persistZeldaActivityLedgers\(\);continue;/,
     'no path discards a whole day of steps anymore');

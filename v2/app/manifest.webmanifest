@@ -1,0 +1,18 @@
+{
+  "background_color": "#050b10",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "739x415",
+      "src": "images/start.jpg",
+      "type": "image/jpeg"
+    }
+  ],
+  "lang": "el",
+  "name": "Zelda Traveler v2",
+  "scope": "./",
+  "short_name": "Zelda v2",
+  "start_url": "./",
+  "theme_color": "#050b10"
+}

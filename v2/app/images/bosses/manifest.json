@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "folder": "images/bosses/",
+  "style": "HD pixel art, dark and gold, single boss portrait on dark stone floor with golden runic circle (same style as images/enemies and images/scenes)",
+  "format": "SVG wrapper with embedded WebP data URI, 1024x1024",
+  "source": "data/runtime/battle_system_v1.json boss ids",
+  "bosses": [
+    {
+      "id": "ball_chain_trooper",
+      "name": "Ball and Chain Trooper",
+      "chapter": 1,
+      "path": "images/bosses/ball_chain_trooper.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 150440,
+      "svg_bytes": 200752
+    },
+    {
+      "id": "armos_knights",
+      "name": "Armos Knights",
+      "chapter": 2,
+      "path": "images/bosses/armos_knights.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 157220,
+      "svg_bytes": 209792
+    },
+    {
+      "id": "lanmolas",
+      "name": "Lanmolas",
+      "chapter": 3,
+      "path": "images/bosses/lanmolas.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 156328,
+      "svg_bytes": 208604
+    },
+    {
+      "id": "moldorm",
+      "name": "Moldorm",
+      "chapter": 4,
+      "path": "images/bosses/moldorm.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 155446,
+      "svg_bytes": 207428
+    },
+    {
+      "id": "agahnim_1",
+      "name": "Agahnim",
+      "chapter": 6,
+      "path": "images/bosses/agahnim_1.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 157420,
+      "svg_bytes": 210060
+    },
+    {
+      "id": "helmasaur_king",
+      "name": "Helmasaur King",
+      "chapter": 7,
+      "path": "images/bosses/helmasaur_king.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 149140,
+      "svg_bytes": 199020
+    },
+    {
+      "id": "arrghus",
+      "name": "Arrghus",
+      "chapter": 8,
+      "path": "images/bosses/arrghus.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 172576,
+      "svg_bytes": 230268
+    },
+    {
+      "id": "mothula",
+      "name": "Mothula",
+      "chapter": 9,
+      "path": "images/bosses/mothula.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 164372,
+      "svg_bytes": 219328
+    },
+    {
+      "id": "blind",
+      "name": "Blind",
+      "chapter": 10,
+      "path": "images/bosses/blind.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 170484,
+      "svg_bytes": 227476
+    },
+    {
+      "id": "kholdstare",
+      "name": "Kholdstare",
+      "chapter": 11,
+      "path": "images/bosses/kholdstare.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 169698,
+      "svg_bytes": 226428
+    },
+    {
+      "id": "vitreous",
+      "name": "Vitreous",
+      "chapter": 12,
+      "path": "images/bosses/vitreous.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 165100,
+      "svg_bytes": 220300
+    },
+    {
+      "id": "trinexx",
+      "name": "Trinexx",
+      "chapter": 13,
+      "path": "images/bosses/trinexx.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 175078,
+      "svg_bytes": 233604
+    },
+    {
+      "id": "agahnim_2",
+      "name": "Agahnim (δεύτερη αναμέτρηση)",
+      "chapter": 14,
+      "path": "images/bosses/agahnim_2.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 126354,
+      "svg_bytes": 168636
+    },
+    {
+      "id": "ganon",
+      "name": "Ganon",
+      "chapter": 14,
+      "path": "images/bosses/ganon.svg",
+      "width": 1024,
+      "height": 1024,
+      "webp_bytes": 152832,
+      "svg_bytes": 203940
+    }
+  ]
+}

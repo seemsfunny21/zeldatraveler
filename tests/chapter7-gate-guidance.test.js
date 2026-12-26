@@ -24,7 +24,7 @@ function extractFunction(source, name) {
 test('legacy save past Agahnim with Magic Mirror regains the Old Man event, possession alone does not', () => {
   const game = read('js/core/game-state.js');
   const ctx = vm.createContext({});
-  vm.runInContext(extractFunction(game, 'zeldaReachedSwordShieldSection') + extractFunction(game, 'normalizeZeldaSwordShieldState') + extractFunction(game, 'migrateZeldaChapterProgress') + ';globalThis.migrate=migrateZeldaChapterProgress;', ctx);
+  vm.runInContext(extractFunction(game, 'zeldaReachedSwordShieldSection') + extractFunction(game, 'normalizeZeldaSwordShieldState') + extractFunction(game, 'normalizeZeldaCanonGateState') + extractFunction(game, 'migrateZeldaChapterProgress') + ';globalThis.migrate=migrateZeldaChapterProgress;', ctx);
 
   const stuck = {
     schemaVersion: 12,
@@ -75,4 +75,13 @@ test('chapter gate buttons respect hidden state and touch size', () => {
   const css = read('css/theme/style-01-system.css');
   assert.match(css, /\.chapter-access-actions\[hidden\],#chapterAccessMemberActions\[hidden\]\{display:none!important\}/);
   assert.match(css, /#chapterGateContinueBtn\{width:100%;min-height:48px/);
+});
+
+
+test('completed chapter with an unlocked next chapter advances automatically without a gate popup',()=>{
+ const game=read('js/core/game-state.js');
+ const gate=extractFunction(game,'renderChapterAccessGate');
+ assert.match(gate,/if\(showNext&&!worldTravelState\?\.recovery&&typeof goToZeldaQuest===\"function\"\)/);
+ assert.match(gate,/gate\.hidden=true;[\s\S]*?void goToZeldaQuest\(nextIndex\);[\s\S]*?return;/);
+ assert.match(gate,/const showBlocked=isEnd&&complete&&hasNext&&!nextUnlocked/);
 });

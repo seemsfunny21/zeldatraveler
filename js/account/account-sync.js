@@ -55,6 +55,38 @@
   });
   function getZeldaDeviceCloudToken(){return zeldaNativeDeviceToken;}
   window.getZeldaDeviceCloudToken=getZeldaDeviceCloudToken;
+  const ZELDA_AUTO_DEVICE_PLAYER_KEY="zeldaTravelerAutoDevicePlayerV1";
+  let zeldaAutoDevicePairBusy=false;
+  let zeldaAutoDevicePairAttempted=false;
+  async function ensureZeldaDevicePairing(){
+    const bridge=window.ZeldaNative;
+    if(!bridge||typeof bridge.postMessage!=="function"||zeldaAutoDevicePairBusy||zeldaAutoDevicePairAttempted)return false;
+    await zeldaNativeDeviceTokenReady;
+    const playerToken=getZeldaPlayerToken();
+    const playerId=String(activeZeldaPlayerId||"");
+    if(!playerToken||!playerId||playerId==="legacy")return false;
+    if(getZeldaDeviceCloudToken()&&localStorage.getItem(ZELDA_AUTO_DEVICE_PLAYER_KEY)===playerId)return true;
+    zeldaAutoDevicePairBusy=true;
+    zeldaAutoDevicePairAttempted=true;
+    try{
+      const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},playerToken);
+      if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός σύνδεσης Zelda.");
+      // Remember which account owns this device pairing. A later account
+      // switch must create a fresh device token for the newly authenticated player.
+      localStorage.setItem(ZELDA_AUTO_DEVICE_PLAYER_KEY,playerId);
+      const status=document.getElementById("activitySyncStatus");
+      if(status)status.textContent="Ο λογαριασμός συνδέθηκε. Ολοκληρώνεται αυτόματα η σύνδεση με το Health Connect...";
+      window.location.href="seemsfunnyactivity://zelda-connect?code="+encodeURIComponent(data.pairCode);
+      return true;
+    }catch(error){
+      const status=document.getElementById("activitySyncStatus");
+      if(status)status.textContent="Ο λογαριασμός συνδέθηκε, αλλά δεν ολοκληρώθηκε αυτόματα η σύνδεση της συσκευής. Μπορείς να επιλέξεις «Σύνδεση Activity APK».";
+      console.warn("Automatic Zelda device pairing:",error);
+      return false;
+    }finally{
+      zeldaAutoDevicePairBusy=false;
+    }
+  }
   function getZeldaPlayerToken(){
     // In the Activity APK, the Keystore-backed session is authoritative.
     // Browser storage remains the fallback for Chrome and older APK builds.
@@ -116,7 +148,7 @@
       const accountActions=new Set([
         "registerZeldaPlayer","loginZeldaPlayer","zeldaPlayerMe",
         "logoutZeldaPlayer","zeldaGetGameState","zeldaSaveGameState",
-        "createZeldaDevicePairCode","zeldaPlayerSteps","zeldaListTravelers"
+        "createZeldaDevicePairCode","zeldaPlayerSteps","zeldaListTravelers","zeldaPartyInvite","zeldaPartyRespond","zeldaPartyTransfer","zeldaPartyState","zeldaPartyHiddenSpot","zeldaAdminLinkLog"
       ]);
       const endpoint=accountActions.has(action)?ZELDA_ACCOUNT_URL:ACTIVITY_SYNC_URL;
       const response=await fetch(endpoint,{
@@ -140,6 +172,8 @@
   // Expose the request helper explicitly for all account and sync handlers.
   window.zeldaActivityRequest = zeldaActivityRequest;
   window.zeldaListTravelers = function(){ return zeldaActivityRequest("zeldaListTravelers",{},getZeldaPlayerToken()); };
+  window.zeldaParty = function(action,payload){ return zeldaActivityRequest(action,payload||{},getZeldaPlayerToken()); };
+  window.zeldaAdminLinkLog = function(){ return zeldaActivityRequest("zeldaAdminLinkLog",{},getZeldaPlayerToken()); };
 
   // Authentication is the entry gate for every browser and Activity WebView.
   // A paired device token alone is not a player login.
@@ -155,6 +189,8 @@
   window.ZeldaAccountSyncState.isCloudStateReady=()=>zeldaCloudStateReady;
   let zeldaAuthGateMessage="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.";
   let zeldaAuthGateIntroReleased=false;
+  let zeldaAuthGateOpenAccount=false;
+  let zeldaAuthGateAccountPresented=false;
   function presentZeldaAuthGate(){
     if(!zeldaAuthGateRequested)return;
     // Wait until all tab handlers are attached before routing a signed-out player.
@@ -179,12 +215,20 @@
       if(form)form.hidden=false;
       if(active)active.hidden=true;
     }
-    // Unauthenticated players land on Settings after the intro. No blocking
-    // account modal is shown; the Account tile exposes login and registration.
-    document.querySelector('.nav-btn[data-tab="settings"]')?.click();
+    // Keep the player in the Chronicle. The account dialog is shown above
+    // the current story instead of redirecting the player to the Settings tab.
+    // It remains dismissible; closing it never starts guest progress.
+    document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
+    if(zeldaAuthGateOpenAccount&&!zeldaAuthGateAccountPresented){
+      zeldaAuthGateAccountPresented=true;
+      const dialog=document.getElementById("ztSettingsAccountDialog");
+      if(dialog&&dialog.parentElement!==document.body)document.body.appendChild(dialog);
+      if(dialog&&!dialog.open&&typeof dialog.showModal==="function")dialog.showModal();
+    }
   }
-  function showZeldaAuthGate(message="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.") {
+  function showZeldaAuthGate(message="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.",openAccount=false) {
     zeldaAuthGateRequested=true;
+    if(openAccount)zeldaAuthGateOpenAccount=true;
     zeldaAuthGateMessage=message||zeldaAuthGateMessage;
     const introDone=window.__ztLogoIntroDone;
     if(!introDone||zeldaAuthGateIntroReleased||!document.body.classList.contains("zt-loading")){
@@ -204,6 +248,10 @@
   }
   function hideZeldaAuthGate(){
     zeldaAuthGateRequested=false;
+    zeldaAuthGateOpenAccount=false;
+    zeldaAuthGateAccountPresented=false;
+    const dialog=document.getElementById("ztSettingsAccountDialog");
+    if(dialog?.open)dialog.close();
   }
   window.showZeldaAuthGate=showZeldaAuthGate;
   window.hideZeldaAuthGate=hideZeldaAuthGate;
@@ -257,6 +305,12 @@
     localStorage.setItem(zeldaAppliedKey("sideQuestOnlyDates"),JSON.stringify(zeldaSideQuestOnlyDates));
     localStorage.setItem(zeldaAppliedKey("deathLostDays"),JSON.stringify(zeldaDeathLostDays));
     localStorage.setItem(zeldaAppliedKey("bonusPoolByDate"),JSON.stringify(zeldaBonusPoolByDate));
+    localStorage.setItem(zeldaAppliedKey("sideQuestStepsByDate"),JSON.stringify(zeldaSideQuestStepsByDate));
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsByDate"),JSON.stringify(zeldaSideQuestExtraStepsByDate));
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsLegacyUsedByDate"),JSON.stringify(zeldaSideQuestExtraStepsLegacyUsedByDate));
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsTotal"),String(zeldaSideQuestExtraStepsTotal));
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsConsumed"),String(zeldaSideQuestExtraStepsConsumed));
+    localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"),zeldaSideQuestExtraStepsStartDate);
   }
   // Today's choice is manual for every player, Link included. For a past
   // recorded day the player never opened, backfill uses the preselected
@@ -294,16 +348,17 @@
       // story section first and only the surplus explores the side quest,
       // unless the player explicitly bound this section's pending choice to
       // that side quest (then the detour is the chosen route forward).
-      const allocateToSideQuest=(sideQuest,remaining,date)=>{
+      const allocateToSideQuest=(sideQuest,remaining,date,dailyRemaining=DAILY_COUNTED_CAP_STEPS)=>{
         const key=sideQuestProgressKey(activeSideQuestType,activeSideQuestId);
         const plan=getSideQuestTravelPlan(sideQuest);
         const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
         const travelTarget=Math.max(0,Number(travel.required)||0);
         // SPEC §9 consistency incentive: exploration credit only. Real steps
         // are consumed once (ceil of credit used); the bonus never inflates
-        // the main story or the 360,000 real-step campaign total.
+        // the main story or the 852,000 counted-step campaign total.
         const percent=Math.max(0,Math.min(30,Number(window.ZeldaDailyBonus?.getIncentivePercent?.(date))||0));
-        const realRemaining=Math.max(0,Math.floor(Number(remaining)||0));
+        const sourceRemaining=Math.max(0,Math.floor(Number(remaining)||0));
+        const realRemaining=Math.min(sourceRemaining,sideQuestBudgetRemaining(date));
         const incentiveTotal=realRemaining*percent+(Number(travel.incentiveRemainder)||0);
         let pool=realRemaining+Math.floor(incentiveTotal/100);
         travel.incentiveRemainder=incentiveTotal%100;
@@ -325,20 +380,85 @@
           localStorage.setItem("zeldaTravelerSideQuestProgress",JSON.stringify(sideQuestProgressById));
         }
         const consumed=Math.min(realRemaining,Math.ceil(creditUsed/(1+percent/100)));
+        if(consumed>0)zeldaSideQuestStepsByDate[date]=sideQuestBudgetUsed(date)+consumed;
+        const extraConsumed=Math.max(0,consumed-Math.max(0,Math.floor(Number(dailyRemaining)||0)));
+        if(extraConsumed>0)zeldaSideQuestExtraStepsLegacyUsedByDate[date]=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsLegacyUsedByDate[date])||0))+extraConsumed;
         const complete=(Number(sideQuestProgressById[key])||0)>=target &&
           Number(sideQuestTravelProgressById[key]?.progress||0)>=travelTarget;
-        return {consumed,remaining:realRemaining-consumed,complete};
+        return {consumed,remaining:sourceRemaining-consumed,complete};
       };
-      // Steps a day did not credit to the main story are not lost: up to
-      // 2,000 stay reserved for the daily bonus / side quest (user decision
-      // 2026-12-13). The applied ledger is left short by exactly the pool,
-      // so re-syncing the same week re-offers only the pool, never steps
-      // already credited to the story or a bonus quest.
-      const reserveBonusPool=(date,total,leftover)=>{
-        const pool=bonusPoolAmount(leftover);
+      // The legacy 2,000-step bonus pool is reserved only from the first
+      // 12,000 counted steps. Steps above that daily cap use the separate,
+      // cumulative subquest bank below and never re-enter this daily pool.
+      const reserveBonusPool=(date,total,leftover,dailyRemaining=DAILY_COUNTED_CAP_STEPS)=>{
+        const pool=Math.min(bonusPoolAmount(leftover),sideQuestBudgetRemaining(date),Math.max(0,Math.floor(Number(dailyRemaining)||0)));
         if(pool>0)zeldaBonusPoolByDate[date]=pool;
         else delete zeldaBonusPoolByDate[date];
         zeldaAppliedByDate[date]=Math.max(0,total-pool);
+      };
+
+      // Only new activity from the feature's activation date onward is
+      // eligible. This prevents old synced history from creating a windfall.
+      const legacySideQuestStepsBeforeSync=Object.assign({},zeldaSideQuestStepsByDate);
+      const recordSideQuestExtraSteps=()=>{
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(String(zeldaSideQuestExtraStepsStartDate||""))){
+          zeldaSideQuestExtraStepsStartDate=today;
+          localStorage.setItem(zeldaAppliedKey("sideQuestExtraStepsStartDate"),today);
+          queueGameStateSave();
+        }
+        let changed=false;
+        for(const activityRow of rows){
+          const date=String(activityRow.activity_date);
+          if(date<zeldaSideQuestExtraStepsStartDate)continue;
+          const sourceTotal=Math.max(0,Math.floor(Number(activityRow.steps)||0));
+          const baseline=Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[date])||0));
+          const total=Math.max(0,sourceTotal-baseline);
+          const trackedOverlap=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsLegacyUsedByDate[date])||0));
+          const legacyUsed=date===zeldaSideQuestExtraStepsStartDate?Math.max(trackedOverlap,Math.min(SIDE_QUEST_MAX_STEPS,Math.max(0,Math.floor(Number(legacySideQuestStepsBeforeSync[date])||0)))):trackedOverlap;
+          const previous=Math.max(0,Math.floor(Number(zeldaSideQuestExtraStepsByDate[date])||0));
+          const delta=calculateSideQuestExtraStepCredit(total,legacyUsed,previous);
+          if(delta>0){
+            zeldaSideQuestExtraStepsByDate[date]=previous+delta;
+            zeldaSideQuestExtraStepsTotal+=delta;
+            changed=true;
+          }
+        }
+        if(changed){persistZeldaActivityLedgers();queueGameStateSave();}
+        return changed;
+      };
+      const allocateSideQuestExtraSteps=()=>{
+        const available=sideQuestExtraStepsAvailable();
+        if(!available||!activeSideQuestId||!activeSideQuestType)return 0;
+        const item=findSideQuest(activeSideQuestType,activeSideQuestId);
+        if(!item)return 0;
+        const key=sideQuestProgressKey(activeSideQuestType,activeSideQuestId);
+        const plan=getSideQuestTravelPlan(item);
+        const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
+        const travelTarget=Math.max(0,Number(travel.required)||0);
+        const travelProgress=Math.max(0,Number(travel.progress)||0);
+        const questTarget=getSideQuestTarget(item,travelTarget);
+        const questProgress=Math.max(0,Number(sideQuestProgressById[key])||0);
+        let pool=available,used=0;
+        if(travelProgress<travelTarget){
+          const amount=Math.min(pool,travelTarget-travelProgress);
+          travel.progress=travelProgress+amount;
+          pool-=amount;used+=amount;
+          sideQuestTravelProgressById[key]=travel;
+          localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
+        }
+        if(pool>0&&questProgress<questTarget){
+          const amount=Math.min(pool,questTarget-questProgress);
+          sideQuestProgressById[key]=questProgress+amount;
+          used+=amount;
+          localStorage.setItem("zeldaTravelerSideQuestProgress",JSON.stringify(sideQuestProgressById));
+        }
+        if(used>0){
+          zeldaSideQuestExtraStepsConsumed=Math.min(zeldaSideQuestExtraStepsTotal,zeldaSideQuestExtraStepsConsumed+used);
+          persistZeldaActivityLedgers();
+          renderMissions();
+          queueGameStateSave();
+        }
+        return used;
       };
 
       const currentBackfillScene=()=>{
@@ -465,11 +585,13 @@
         // A section filled on an earlier recorded day advances on this
         // recorded day, before this day's surplus is reserved as bonus.
         if(tryBackfillAdvance(date)){
+          const reservedPool=Math.min(remaining,bonusPoolAmount(zeldaBonusPoolByDate[date]));
+          const dailyRemaining=Math.min(remaining,Math.max(0,DAILY_COUNTED_CAP_STEPS-Math.min(DAILY_COUNTED_CAP_STEPS,appliedToday))+reservedPool);
           if(sideQuest){
-            const result=allocateToSideQuest(sideQuest,remaining,date);
-            reserveBonusPool(date,total,result.remaining);
+            const result=allocateToSideQuest(sideQuest,Math.min(remaining,dailyRemaining),date,dailyRemaining);
+            reserveBonusPool(date,total,result.remaining,dailyRemaining);
             renderMissions();
-          }else reserveBonusPool(date,total,remaining);
+          }else reserveBonusPool(date,total,remaining,dailyRemaining);
           persistZeldaActivityLedgers();queueGameStateSave();
           continue;
         }
@@ -499,13 +621,14 @@
           // that day, death-lost day, waiting at a gate, final scene, or the
           // chosen detour): they help the bonus quest up to its 2,000-step
           // budget instead of being discarded.
+          const dailyRemaining=Math.min(remaining,Math.max(0,DAILY_COUNTED_CAP_STEPS-Math.min(DAILY_COUNTED_CAP_STEPS,appliedToday))+bonusPool);
           if(sideQuest){
             if(appliedToday===0&&zeldaStoryAdvancedByDate[date]!==true)zeldaSideQuestOnlyDates[date]=true;
-            const result=allocateToSideQuest(sideQuest,remaining,date);
-            reserveBonusPool(date,total,result.remaining);
+            const result=allocateToSideQuest(sideQuest,Math.min(remaining,dailyRemaining),date,dailyRemaining);
+            reserveBonusPool(date,total,result.remaining,dailyRemaining);
             renderMissions();
           }else{
-            reserveBonusPool(date,total,remaining);
+            reserveBonusPool(date,total,remaining,dailyRemaining);
           }
           persistZeldaActivityLedgers();queueGameStateSave();
           continue;
@@ -514,7 +637,7 @@
         if(amount>0&&!window.ZeldaTraveler.addSteps(amount,{recordActivity:false}))continue;
         appliedToday+=amount;fresh-=amount;
         // A completed recorded day covers its section even when the
-        // adaptive section target is above that day's goal.
+        // fixed section target is above that day's recorded goal.
         if(coveredPastDay&&sceneTarget>0&&storySceneSteps<sceneTarget){
           storySceneSteps=sceneTarget;
           localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
@@ -524,12 +647,13 @@
         // Surplus never leaks into the next story section; it explores the
         // active bonus quest or stays reserved (up to 2,000) for one.
         let leftover=bonusPool+fresh;
+        const dailyRemaining=Math.min(leftover,Math.max(0,DAILY_COUNTED_CAP_STEPS-Math.min(DAILY_COUNTED_CAP_STEPS,appliedToday))+bonusPool);
         if(sideQuest&&leftover>0){
-          const result=allocateToSideQuest(sideQuest,leftover,date);
+          const result=allocateToSideQuest(sideQuest,Math.min(leftover,dailyRemaining),date,dailyRemaining);
           leftover=result.remaining;
           renderMissions();
         }
-        reserveBonusPool(date,total,leftover);
+        reserveBonusPool(date,total,leftover,dailyRemaining);
         persistZeldaActivityLedgers();
         queueGameStateSave();
       }
@@ -551,6 +675,8 @@
         if(backfillSummary.blocked)localStorage.setItem(blockedKey,blockedSignature);
         else localStorage.removeItem(blockedKey);
       }
+      recordSideQuestExtraSteps();
+      allocateSideQuestExtraSteps();
       renderCampaignProgress(latestZeldaActivityRows);
     }finally{
       zeldaApplyingPendingActivitySteps=false;
@@ -568,6 +694,7 @@
       recoveryButton.hidden=!player||!backup||!backup.state||backup.playerId!==String(player.id);
     }
     if(goalDisplay)goalDisplay.textContent=getZeldaDisplayName();
+    if(typeof syncLinkMarkerName==="function")syncLinkMarkerName();
     renderMissions();
     renderChapterAccessGate(STORY_SCENES.filter(scene=>scene.chapter===Number(QUESTS[activeQuestIndex]?.chapter || 1))[storySceneIndex]);
   }
@@ -658,6 +785,7 @@
       try{
         await initializeZeldaCloudState(action==="registerZeldaPlayer");
         zeldaCloudStateReady=true;
+        window.dispatchEvent(new Event("zelda:cloud-state-ready"));
       }catch(cloudError){
         zeldaCloudStateReady=false;
         status.dataset.error="1";
@@ -678,6 +806,9 @@
         if(activityStatus)activityStatus.textContent="Ο λογαριασμός και η πρόοδος φορτώθηκαν. Ο συγχρονισμός βημάτων θα επαναληφθεί.";
         console.warn("Zelda step refresh after login:",stepError);
       }
+      // If this is the native Zelda APK, pair its Health Connect device automatically
+      // after account authentication; browsers keep the existing manual/native-free flow.
+      void ensureZeldaDevicePairing();
       // Chronicle navigation already happened before the optional step refresh.
     }
     catch(error){renderZeldaAccount(null);status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
@@ -700,7 +831,7 @@
       if(!localStorage.getItem("zeldaTravelerCloudPlayerIdV1")){
         try{storeZeldaGuestProgress();}catch(error){console.warn("Legacy progress migration snapshot:",error);}
       }
-      showZeldaAuthGate("Για να παίξεις, χρειάζεται να συνδεθείς ή να δημιουργήσεις λογαριασμό. Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος.");
+      showZeldaAuthGate("Για να παίξεις, χρειάζεται να συνδεθείς ή να δημιουργήσεις λογαριασμό. Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος.",true);
       return false;
     }
     let validatedPlayer=null;
@@ -717,9 +848,13 @@
       // Authenticated players start directly in the Chronicle after the intro.
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
       zeldaCloudStateReady=true;
+      window.dispatchEvent(new Event("zelda:cloud-state-ready"));
       // The first Activity fetch may have raced the cloud restore; fetch again
       // now that this account's authoritative state is ready.
       await syncZeldaActivitySteps();
+      // Existing APK users who signed in before automatic pairing was added are
+      // paired on their next authenticated launch, without another settings tap.
+      void ensureZeldaDevicePairing();
       return true;
     }catch(error){
       if(error.status===401){
@@ -727,7 +862,7 @@
         window.clearZeldaLocalStateForAccountSwitch?.("");
         zeldaCloudStateReady=false;
         renderZeldaAccount(null);
-        showZeldaAuthGate("Η σύνδεσή σου έληξε. Συνδέσου ξανά για να συνεχίσεις την αποθηκευμένη πρόοδό σου.");
+        showZeldaAuthGate("Η σύνδεσή σου έληξε. Συνδέσου ξανά για να συνεχίσεις την αποθηκευμένη πρόοδό σου.",true);
       }else{
         // A network/cloud outage is not proof that the stored token is invalid.
         // Preserve the token and cached account identity while keeping gameplay gated.
@@ -735,7 +870,7 @@
         const cachedName=localStorage.getItem("zeldaTravelerActivePlayerName")||"Παίκτης";
         if(validatedPlayer)renderZeldaAccount(validatedPlayer);
         else if(cachedId&&cachedId!=="legacy")renderZeldaAccount({id:cachedId,name:cachedName,active:true});
-        showZeldaAuthGate("Ο λογαριασμός επιβεβαιώθηκε, αλλά δεν ολοκληρώθηκε η φόρτωση της προόδου cloud. Η σύνδεση παραμένει ενεργή. Λεπτομέρεια: "+String(error?.message||"άγνωστο σφάλμα").slice(0,180));
+        showZeldaAuthGate("Ο λογαριασμός επιβεβαιώθηκε, αλλά δεν ολοκληρώθηκε η φόρτωση της προόδου cloud. Η σύνδεση παραμένει ενεργή. Λεπτομέρεια: "+String(error?.message||"άγνωστο σφάλμα").slice(0,180),true);
       }
       return false;
     }
@@ -781,7 +916,7 @@
       clearZeldaPlayerToken();
       zeldaCloudVersion=0;
       renderZeldaAccount(null);
-      window.showZeldaAuthGate?.("Έγινε αποσύνδεση. Για να συνεχίσεις την περιπέτεια, συνδέσου ξανά στον λογαριασμό σου.");
+      window.showZeldaAuthGate?.("Έγινε αποσύνδεση. Για να συνεχίσεις την περιπέτεια, συνδέσου ξανά στον λογαριασμό σου.",true);
       latestZeldaTodaySteps=0;
       stepsDisplay.textContent="—";
       renderTodayStepProgress();
@@ -835,6 +970,11 @@
       // Story transitions use the existing controlled scene-advance path.
       renderTodayStepProgress();
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
+      // Queue road battles from the same authoritative Health Connect rows
+      // used by story progress, but only after this player's cloud state is restored.
+      if(zeldaCloudStateReady&&zeldaPlayerValidatedThisLoad&&activeZeldaPlayerId!=="legacy"){
+        window.ZeldaWorldTravel?.updateFromRows?.(activityRows);
+      }
     }catch(error){
       const status=document.getElementById("activitySyncStatus");
       if(status) status.textContent=error.message||"Αποτυχία λήψης βημάτων από Activity";
@@ -843,6 +983,7 @@
         // An expired/unpaired Activity session must never sign the player out.
         const status=document.getElementById("activitySyncStatus");
         if(status)status.textContent="Δεν υπάρχει ενεργή σύνδεση Activity. Ο λογαριασμός Zelda παραμένει συνδεδεμένος.";
+        if(window.ZeldaNative&&localStorage.getItem(ZELDA_AUTO_DEVICE_PLAYER_KEY)===String(syncPlayerId||""))localStorage.removeItem(ZELDA_AUTO_DEVICE_PLAYER_KEY);
       }
     }finally{
       zeldaActivitySyncBusy=false;

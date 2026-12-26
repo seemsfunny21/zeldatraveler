@@ -109,6 +109,7 @@ test('index.html uses one cache-busting version and keeps the 19-script load ord
   assert.match(cacheVersion[1], /^\d{8}-[a-z0-9-]+$/);
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].split('?')[0]);
   assert.deepEqual(scripts, [
+    './desktop/route.js',
     './js/account/fresh-start.js',
     './js/core/activity-steps.js',
     './js/core/story-engine.js',

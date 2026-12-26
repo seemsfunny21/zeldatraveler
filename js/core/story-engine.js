@@ -45,8 +45,9 @@
   }
   function getChapterTravelLocation(chapter,sectionIndex=0){
     const n=Number(chapter)||1;
-    if(n===1) return sectionIndex>=5?"Sanctuary":sectionIndex===0?"Link's House":"Hyrule Castle";
-    return ({2:"Kakariko Village",3:"Desert of Mystery",4:"Death Mountain",5:"Hyrule Castle",6:"Hyrule Castle",7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Turtle Rock",14:"Ganon's Tower"})[n]||"";
+    if(n===1) return sectionIndex>=5&&(battleState.defeatedBosses||[]).includes("ball_chain_trooper")?"Sanctuary":sectionIndex===0?"Link's House":"Hyrule Castle";
+    if(n===2) return sectionIndex===0?"Sanctuary":"Eastern Hyrule";
+    return ({3:"Desert of Mystery",4:"Death Mountain",5:"Hyrule Castle",6:"Hyrule Castle",7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Turtle Rock",14:"Ganon's Tower"})[n]||"";
   }
 
   // Switch maps at the canonical story transition into the Dark World (chapter 7).
@@ -70,7 +71,7 @@
       localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
     }
     let location=retryAtHome?"Link's House":(roamingLocation||canonicalStoryLocation||normalizeTravelLocation(currentAdventureLocation));
-    if(!roamingLocation&&chapter===1) location=storySceneIndex===0?"Link's House":storySceneIndex>=5?"Sanctuary":"Hyrule Castle";
+    if(!roamingLocation&&chapter===1) location=storySceneIndex===0?"Link's House":storySceneIndex>=5&&(battleState.defeatedBosses||[]).includes("ball_chain_trooper")?"Sanctuary":"Hyrule Castle";
     if(!roamingLocation&&chapter===5) location=storySceneIndex===0?"Lost Woods":"Hyrule Castle";
     const chapterLocations={7:"Palace of Darkness",8:"Great Swamp",9:"Skull Woods",10:"Village of Outcasts",11:"Ice Palace",12:"Misery Mire",13:"Death Mountain",14:"Ganon's Tower"};
     if(darkWorld && !roamingLocation && (!location || location==="Dark World")) location=chapterLocations[chapter]||"Dark World";
@@ -83,6 +84,7 @@
       "Misery Mire":[18,78],"Turtle Rock":[78,17],"Ganon's Tower":[52,48]
     };
     const rawPoint=window.ZeldaWorldMapNodes?.getPoint(location)||mapPoints[location]||(roamingLocation?null:mapPoints[darkWorld?(chapterLocations[chapter]||"Dark World"):"Link's House"]);
+    if(rawPoint)window.ZeldaWorldMapNodes?.setFocusPoint?.(rawPoint,darkWorld?"dark":"light");
     // Single walking Link marker (#linkMarker). Dark World artwork is
     // cropped/zoomed, so register the marker like the region anchors/fog.
     const point=rawPoint?(window.ZeldaWorldMapNodes?.toViewportPoint?.(rawPoint[0],rawPoint[1],darkWorld?"dark":"light")||rawPoint):rawPoint;
@@ -91,6 +93,7 @@
         linkMarker.style.left=point[0]+"%";
         linkMarker.style.top=point[1]+"%";
         linkMarker.hidden=false;
+        if(typeof syncLinkMarkerName==="function")syncLinkMarkerName();
       }else{
         linkMarker.hidden=true;
       }
@@ -99,7 +102,8 @@
       const chapterScenes=STORY_SCENES.filter(scene=>Number(scene.chapter)===chapter);
       const sectionIndex=Math.max(0,Math.min(storySceneIndex,Math.max(0,chapterScenes.length-1)));
       const locationAt=(chapterNumber,index)=>{
-        if(chapterNumber===1) return index>=5?"Sanctuary":index===0?"Link's House":"Hyrule Castle";
+        if(chapterNumber===1) return index>=5&&(battleState.defeatedBosses||[]).includes("ball_chain_trooper")?"Sanctuary":index===0?"Link's House":"Hyrule Castle";
+        if(chapterNumber===2) return index===0?"Sanctuary":"Eastern Hyrule";
         if(chapterNumber===5) return index===0?"Lost Woods":"Hyrule Castle";
         return normalizeTravelLocation(getChapterTravelLocation(chapterNumber,index));
       };
@@ -149,15 +153,15 @@
     // they must not stop a covered goal+return from waiving death/recovery
     // when the player explicitly presses Ναι, the scene, or ΕΠΙΘΕΣΗ.
     const covered=!state?.alreadyAdvancedToday&&
-      dailyGoal>0&&earnedToday>=dailyGoal&&(!state?.recovery||extraToday>=100);
+      dailyGoal>0&&earnedToday>=dailyGoal&&(!state?.recovery||extraToday>=Math.max(100,Number(state?.recoveryRequired)||100));
     return {covered,waiveDeath:covered&&!!state?.deathLostDay,clearRecovery:covered&&!!state?.recovery,creditScene:covered};
   }
   function coveredStoryDayDecision(scene,options={}){
     return getCoveredStoryDayDecision({
       earnedToday:earnedTodayStorySteps(),
       dailyGoal:typeof getDailyStepGoal==="function"?getDailyStepGoal():0,
-      extraToday:availableStoryExtraSteps(),
-      recovery:!!worldTravelState?.recovery,
+      extraToday:window.ZeldaWorldTravel?.flowToday?.().exploration??availableStoryExtraSteps(),
+      recovery:!!worldTravelState?.recovery,recoveryRequired:Number(worldTravelState?.recovery?.required)||100,
       deathLostDay:isDeathLostDay(zeldaLocalDate()),
       alreadyAdvancedToday:!!zeldaStoryAdvancedByDate[zeldaLocalDate()]
     });
@@ -454,7 +458,16 @@
     const storySceneLocation=document.getElementById("storySceneLocation");
     if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
-    storyLine1.innerHTML=renderStoryEmphasis(scene.story||scene.title||"");
+    // Section 1.6 keeps its opening prose visible and places the encounter
+    // action immediately after Link dodges the first attack. Closing the dialog leaves it available. Victory reveals
+    // the remaining narration; other boss scenes retain their existing gate.
+    const inlineChronicleBoss=scene.section_number==="1.6"&&scene.boss_encounter;
+    const sceneNarrative=inlineChronicleBoss
+      ? (bossWon?[scene.story,scene.boss_victory_story].filter(value=>String(value||"").trim()).join("\n\n"):scene.story||"")
+      : scene.boss_encounter
+        ? (bossWon?[scene.story,scene.boss_victory_story].filter(value=>String(value||"").trim()).join("\n\n"):"")
+        : scene.story||scene.title||"";
+    storyLine1.innerHTML=renderStoryEmphasis(sceneNarrative)+(inlineChronicleBoss&&!bossWon?'<div class="story-boss-action-wrap"><button type="button" class="story-choice-btn story-boss-action" data-open-chronicle-boss>ΑΝΤΙΜΕΤΩΠΙΣΕ ΤΟΝ BALL AND CHAIN TROOPER</button></div>':"");
     const previousScene=chapterScenes[storySceneIndex-1];
     const previousChoiceId=String(previousScene?storyChoiceSelections[previousScene.id]||"": "").split(":")[0];
     const choiceFollowupSourceMatches=!!previousScene&&previousScene.id===scene.choice_followup_source_id;
@@ -913,7 +926,8 @@
       document.getElementById("bossPopupItems").textContent=ownedBattleItemChips(boss).join(" · ")||"Βασικός εξοπλισμός";
       document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Πάτα ΕΠΙΘΕΣΗ εδώ για μάχη τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
       const popupFight=document.getElementById("bossPopupFightBtn");if(popupFight&&!popup.open){popupFight.disabled=false;popupFight.textContent="ΕΠΙΘΕΣΗ (Έτοιμος!)";}
-      if(popup.dataset.shownFor!==boss.id&&!popup.open){
+      const chronicleInlineBoss=currentScene.section_number==="1.6"&&!!document.getElementById("tab-chronicle")?.classList.contains("active");
+      if(!chronicleInlineBoss&&popup.dataset.shownFor!==boss.id&&!popup.open){
         popup.dataset.shownFor=boss.id;
         playBossVideoThen(boss,()=>{try{if(!popup.open)popup.showModal();}catch(e){}});
       }
@@ -942,9 +956,23 @@
   document.addEventListener("click",event=>{
     const target=event.target instanceof Element?event.target:null;
     if(!target)return;
+    const chronicleBossButton=target.closest("[data-open-chronicle-boss]");
+    if(chronicleBossButton){
+      event.preventDefault();
+      event.stopPropagation();
+      renderBossPanel();
+      const popup=document.getElementById("bossEncounterPopup");
+      if(!popup||!activeBoss)return;
+      const openPopup=()=>{try{if(!popup.open)popup.showModal();}catch(e){}};
+      if(popup.dataset.shownFor!==activeBoss.id){
+        popup.dataset.shownFor=activeBoss.id;
+        playBossVideoThen(activeBoss,openPopup);
+      }else openPopup();
+      return;
+    }
     if(target.closest("#bossPopupFightBtn")){fightBoss("popup");return;}
     if(target.closest("#bossPopupCloseBtn,#bossPopupPrepBtn"))document.getElementById("bossEncounterPopup")?.close();
-  });
+  },true);
   // Boss equipment is read-only here. Items are earned through completed story or side quests.
   document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
     const panel=document.getElementById("bossPanel");
@@ -1025,6 +1053,14 @@
       battleState.retryFromHome=false;
       delete battleState.retryBossId;
       delete battleState.retryChapter;
+      if(foughtBoss.id==="ball_chain_trooper"){
+        currentAdventureLocation="Sanctuary";
+        localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
+        if(worldTravelState?.isFreeRoam){
+          worldTravelState.location="Sanctuary";
+          localStorage.setItem("zeldaTravelerWorldTravelV1",JSON.stringify(worldTravelState));
+        }
+      }
       if(battleEntry)battleEntry.resultText="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε την εικόνα της ιστορίας για να συνεχίσεις.";
       saveBattleState();
       queueGameStateSave();
@@ -1043,17 +1079,18 @@
       // The failed encounter sends Link home. The boss approach must be earned again;
       // earlier completed quests, items and heart upgrades remain intact.
       storySceneSteps=0;
+      const bossReturnCost=window.ZeldaWorldTravel?.returnCost?.(currentAdventureLocation)||1000;
       currentAdventureLocation="Link's House";
       localStorage.setItem("zeldaTravelerCurrentLocation",currentAdventureLocation);
       localStorage.setItem("zeldaTravelerStorySceneSteps","0");
       const retryScene=STORY_SCENES.find(scene=>scene.chapter===foughtBoss.chapter&&(scene.boss_id===foughtBoss.id||(scene.boss_ids||[]).includes(foughtBoss.id)));
       const retryTarget=getSceneStepTarget(retryScene);
-      if(battleEntry)battleEntry.resultText="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
+      if(battleEntry)battleEntry.resultText="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Έχασες "+bossReturnCost.toLocaleString("el-GR")+" βήματα για την επιστροφή σου λόγω ήττας. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       saveBattleState();
       queueGameStateSave();
       renderStoryScene();
       renderBossPanel();
-      message.dataset.result="loss";message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
+      message.dataset.result="loss";message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Έχασες "+bossReturnCost.toLocaleString("el-GR")+" βήματα για την επιστροφή σου λόγω ήττας. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       if(battleEntry)battleEntry.resultText=message.textContent;
       message.classList.add("visible");
     }
@@ -1176,8 +1213,8 @@
     const rewardsBySection={
       "1.1":["Lamp"],"1.3":["Fighter's Sword","Fighter's Shield"],"1.4":["Boomerang"],"1.6":["Big Key","Zelda rescued"],
       "2.4":["Big Key","Bow"],"2.5":["Pendant of Courage","Heart Container","Rupees 100"],
-      "3.1":["Book of Mudora"],"3.4":["Big Key","Power Glove"],"3.5":["Pendant of Power","Heart Container","Rupees 100"],
-      "4.4":["Big Key","Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container","Rupees 100"],
+      "3.1":["Pegasus Boots","Book of Mudora"],"3.4":["Big Key","Power Glove"],"3.5":["Pendant of Power","Heart Container","Rupees 100"],
+      "4.1":["Magic Mirror"],"4.4":["Big Key","Moon Pearl"],"4.5":["Pendant of Wisdom","Heart Container","Rupees 100"],
       "5.3":["Master Sword"],"5.5":["Dark World unlocked"],"6.5":["Dark World unlocked"],
       "7.4":["Big Key","Magic Hammer"],"7.5":["Crystal 1","Heart Container","Rupees 100"],"8.4":["Big Key","Hookshot"],"8.5":["Crystal 2","Heart Container","Rupees 100"],
       "9.4":["Big Key","Fire Rod"],"9.5":["Crystal 3","Heart Container","Rupees 100"],"10.4":["Big Key","Titan's Mitt"],"10.5":["Crystal 4","Heart Container","Rupees 100"],
@@ -1287,7 +1324,9 @@
         const match=heading.line.match(/^Ενότητα\s+(\d+)\.(\d+):/);
         const sectionNumber=match[1]+"."+match[2];
         const last=index===group.length-1;
-        const bossIds=last?(bossByChapter[chapter]||[]):[];
+        // The Ball and Chain Trooper is the immediate gate at the start of
+        // section 1.6; do not rely on chapter-last inference for this fight.
+        const bossIds=sectionNumber==="1.6"?(bossByChapter[1]||[]):last?(bossByChapter[chapter]||[]):[];
         const rawSectionText=body.join("\n").trim();
         const choiceMatch=rawSectionText.match(/ΕΠΙΛΟΓΕΣ ΓΙΑ ΤΟΝ ΛΙΝΚ:\s*([\s\S]*)$/i);
         const choiceBlock=choiceMatch?choiceMatch[1]:"";
@@ -1315,6 +1354,15 @@
           }
         });
         const narrativeText=choiceMatch?rawSectionText.slice(0,choiceMatch.index).trim():rawSectionText;
+        const narrativeParts=narrativeText.split(/(?:^|\n)ΜΕΤΑ ΤΗ ΝΙΚΗ:\s*\n/i);
+        // Section 1.6 pauses the readable Chronicle at the exact moment
+        // Link dodges the Trooper's first attack. The rest is revealed only
+        // after the player wins the encounter.
+        const firstPart=String(narrativeParts[0]||"");
+        const bossIntroMatch=sectionNumber==="1.6"?firstPart.match(/^[\s\S]*?Εκείνος πρόλαβε να τραβηχτεί\./i):null;
+        if(sectionNumber==="1.6"&&!bossIntroMatch)throw new Error("Section 1.6 is missing the Ball and Chain Trooper intro split point.");
+        const bossIntroText=bossIntroMatch?bossIntroMatch[0]:firstPart;
+        const bossAfterDodgeText=bossIntroMatch?firstPart.slice(bossIntroMatch[0].length).trim():"";
         const scene={
           id:"book_ch"+String(chapter).padStart(2,"0")+"_sec_"+String(index+1).padStart(2,"0"),
           chapter,
@@ -1322,12 +1370,13 @@
           section_label:"Ενότητα "+sectionNumber,
           title:cleanStoryHeading(heading.line),
           source_story:rawSectionText,
-          story:cleanStoryNarrative(narrativeText),
+          story:cleanStoryNarrative(sectionNumber==="1.6"?bossIntroText:firstPart),
+          boss_victory_story:cleanStoryNarrative([bossAfterDodgeText,...narrativeParts.slice(1)].filter(value=>String(value||"").trim()).join("\n\n")),
           choices,
           event_ids:last&&Array.isArray(chapterQuest?.completion_events)?chapterQuest.completion_events:[],
           objective:"",
-          step_target:5000,
-          step_stages:[{title:"Πρόοδος ενότητας",target:5000}],
+          step_target:sectionNumber==="1.6"?0:5000,
+          step_stages:[{title:"Πρόοδος ενότητας",target:sectionNumber==="1.6"?0:5000}],
           boss_encounter:bossIds.length>0,
           chapter_end:last,
           image_caption:cleanStoryHeading(heading.line),

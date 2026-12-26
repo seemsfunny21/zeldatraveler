@@ -4,17 +4,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('Settings has seven production categories and no legacy demo controls', () => {
+test('Settings has production categories plus Admin and no legacy demo controls', () => {
   const html = read('index.html');
   const start = html.indexOf('id="tab-settings"');
   const end = html.indexOf('</main>', start);
   assert.ok(start > -1 && end > start);
   const settings = html.slice(start, end);
-  for (const category of ['account', 'difficulty', 'save', 'battles', 'travelers', 'reading', 'estimate']) {
+  for (const category of ['account', 'difficulty', 'steps', 'save', 'battles', 'travelers', 'reading', 'estimate', 'admin', 'guide']) {
     assert.match(settings, new RegExp('data-settings-open="' + category + '"'));
   }
-  assert.equal((settings.match(/data-settings-open=/g) || []).length, 7);
-  for (const dialog of ['ztSettingsAccountDialog', 'ztSettingsDifficultyDialog', 'ztSettingsSaveDialog', 'ztSettingsBattleHistoryDialog', 'ztSettingsTravelersDialog', 'ztSettingsReadingDialog', 'ztSettingsStepFormulaDialog']) {
+  assert.equal((settings.match(/data-settings-open=/g) || []).length, 10);
+  for (const dialog of ['ztSettingsAccountDialog', 'ztSettingsDifficultyDialog', 'ztSettingsStepsDialog', 'ztSettingsSaveDialog', 'ztSettingsBattleHistoryDialog', 'ztSettingsTravelersDialog', 'ztSettingsReadingDialog', 'ztSettingsStepFormulaDialog', 'ztSettingsAdminDialog', 'ztSettingsGuideDialog']) {
     assert.match(html, new RegExp('id="' + dialog + '"'));
   }
   assert.doesNotMatch(html, /id="adminDemoToggle"|id="newLookToggle"/);
@@ -32,11 +32,11 @@ test('new look preview covers every game function with virtual data', () => {
     'Φωτεινός χάρτης', 'Σκοτεινός χάρτης', 'Ομίχλη πολέμου',
     'ΚΑΤΑΣΤΗΜΑΤΑ ΠΕΡΙΟΧΗΣ', 'Στην περιοχή δεν υπάρχει κάποιο κατάστημα',
     'ΣΚΟΤΕΙΝΟ ΜΟΝΟΠΑΤΙ', 'ΕΙΣΟΔΟΣ ΣΤΟ ΜΟΝΟΠΑΤΙ',
-    'Πρόοδος περιπέτειας', '84.500 / 360.000', 'Έξτρα βήματα ημέρας',
+    'Πρόοδος περιπέτειας', '36.000 / 852.000', 'ΗΜΕΡΑ 3 / 71', 'Έξτρα βήματα ημέρας',
     'Master Sword', 'Golden Bee', 'Flippers',
     'ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ', 'SIDE QUEST', 'ΠΡΟΗΓΟΥΜΕΝΑ ΚΕΦΑΛΑΙΑ',
     'Εμφάνιση ανάγνωσης', 'Live preview', 'Λογαριασμός',
-    'Health Connect', 'Αντίγραφο προόδου', 'NAVI', 'ΑΔΜΙΝ', 'ΝΕΑ ΕΜΦΑΝΙΣΗ',
+    'Health Connect', 'Αντίγραφο προόδου', 'ΑΔΜΙΝ', 'ΝΕΑ ΕΜΦΑΝΙΣΗ',
     'Κίνητρο συνέπειας (τελευταία εβδομάδα)'
   ]) assert.ok(js.includes(text), text);
 });
@@ -48,7 +48,7 @@ test('new look never touches real save, steps, items or network', () => {
   assert.match(js, /προεπισκόπηση/);
 });
 
-test('new look design is scoped and wired with unified cache + offline shell', () => {
+test('new look sample stays scoped but is not downloaded by live shell', () => {
   const css = read('css/components/new-look.css');
   assert.match(css, /\.nl-root\{/);
   assert.match(css, /prefers-reduced-motion/);
@@ -56,13 +56,11 @@ test('new look design is scoped and wired with unified cache + offline shell', (
   const sw = read('sw.js');
   const cacheVersion = sw.match(/CACHE_VERSION = '([^']+)'/);
   assert.ok(cacheVersion);
-  assert.ok(loader.includes("document.querySelector('script[src*=\"style-preview.js\"]')"));
-  assert.ok(loader.includes("shellScript.src.match(/[?&]v=([^&]+)/)"));
-  assert.ok(loader.includes("new-look.css' + versionSuffix"));
-  assert.ok(loader.includes("new-look.js' + versionSuffix"));
+  assert.doesNotMatch(loader,/new-look\.(css|js)/);
+  assert.doesNotMatch(loader,/admin-demo\.(css|js)/);
   assert.match(cacheVersion[1], /^\d{8}-[a-z0-9-]+$/);
-  assert.match(sw, /new-look\.css/);
-  assert.match(sw, /new-look\.js/);
+  assert.doesNotMatch(sw, /new-look\.(css|js)/);
+  assert.doesNotMatch(sw, /admin-demo\.(css|js)/);
 });
 
 test('new look battle horizontal in portrait: rotate90, symmetric margins, equal columns', () => {

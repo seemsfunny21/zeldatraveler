@@ -2,20 +2,24 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('signed-out player is routed to Settings only after the intro finishes', () => {
+test('signed-out player stays in Chronicle and sees Account modal only after the intro finishes', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const intro = fs.readFileSync('js/core/activity-steps.js', 'utf8');
   const navigation = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
-  assert.match(intro, /window\.__ztLogoIntroDone = new Promise/);
+  assert.match(intro, /window\.__ztLogoIntroDone = Promise\.resolve\(\)/);
   assert.match(account, /const introDone=window\.__ztLogoIntroDone/);
   assert.match(account, /Promise\.resolve\(introDone\)\.then\(\(\)=>\{/);
   assert.match(account, /window\.__ztNavigationReady!==true/);
   assert.match(account, /addEventListener\("ztNavigationReady"/);
   assert.match(navigation, /window\.__ztNavigationReady=true/);
   assert.match(navigation, /dispatchEvent\(new Event\("ztNavigationReady"\)\)/);
-  assert.match(account, /document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
-  assert.doesNotMatch(account, /dialog\.showModal\(\)/);
-  assert.match(account, /function hideZeldaAuthGate\(\)\{\s*zeldaAuthGateRequested=false;/);
+  assert.match(account, /document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
+  assert.doesNotMatch(account, /document\.querySelector\('\.nav-btn\[data-tab="settings"\]'\)\?\.click\(\)/);
+  const gameState = fs.readFileSync('js/core/game-state.js', 'utf8');
+  const accountActions = gameState.slice(gameState.indexOf('function openZeldaAccountSettings'), gameState.indexOf('function ', gameState.indexOf('function openZeldaAccountSettings') + 10));
+  assert.doesNotMatch(accountActions, /data-tab="settings"|settingsButton\.click/);
+  assert.match(account, /ztSettingsAccountDialog[\s\S]*?dialog\.showModal\(\)/);
+  assert.match(account, /function hideZeldaAuthGate\(\)\{\s*zeldaAuthGateRequested=false;[\s\S]*?dialog\.close\(\)/);
 });
 
 test('authenticated player lands in Chronicle after cloud state is loaded', () => {
@@ -35,39 +39,37 @@ test('cloud restore failure after valid player authentication does not show the 
   assert.match(submit, /zeldaPlayerValidatedThisLoad=true;[\s\S]*?renderZeldaAccount\(data\.player\)/);
 });
 
-test('signed-out player sees the account tile and cannot start guest gameplay', () => {
+test('signed-out player sees the account modal over Chronicle and cannot start guest gameplay', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
-  assert.match(html, /data-settings-open="account"/);
+  assert.match(html, /id="ztSettingsAccountDialog"/);
   assert.match(html, /ΝΕΟΣ ΠΑΙΚΤΗΣ/);
   assert.match(html, /ΕΧΩ ΛΟΓΑΡΙΑΣΜΟ/);
   assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
   assert.match(account, /Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος/);
 });
-test('guest welcome overlay has an explicit touch-friendly continue action', () => {
+test('first-entry signup reminder is removed without affecting startup readiness; guide replaces tab tour', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const startup = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
-  const welcome = html.slice(html.indexOf('id="welcomeOverlay"'), html.indexOf('<!-- PINNED BOTTOM NAVIGATION -->'));
-  assert.doesNotMatch(welcome, /<img\b|welcome-start-art|images\/start\.jpg/, 'the obsolete first-visit artwork is removed');
+  const css = fs.readFileSync('css/core/style.css', 'utf8');
+  assert.doesNotMatch(html, /welcomeOverlay|welcomeDontShowAgain|welcomeContinueBtn|Υπενθύμιση εγγραφής/);
+  assert.doesNotMatch(startup, /initializeWelcomeMessage|welcomeOverlay|welcomeDontShowAgain|welcomeContinueBtn/);
+  assert.doesNotMatch(css, /welcome-overlay|welcome-card|welcome-note|welcome-dismiss|welcome-start-btn/);
+  assert.match(startup, /window\.__ztWelcomeReady = true/);
+  assert.match(startup, /dispatchEvent\(new Event\("ztWelcomeReady"\)\)/);
   const guides = fs.readFileSync('js/interface/style-preview.js', 'utf8');
-  for (const tab of ['chronicle', 'map', 'items', 'missions', 'settings']) {
-    assert.match(guides, new RegExp(tab + ':\\s*\\{'));
-  }
-  assert.match(guides, /zt-first-visit-overlay/);
-  assert.match(guides, /ΜΙΑ ΜΙΚΡΗ ΞΕΝΑΓΗΣΗ/);
-  assert.ok(html.includes('id="welcomeContinueBtn">ΣΥΝΕΧΕΙΑ ΣΤΗΝ ΠΕΡΙΠΕΤΕΙΑ'));
-  assert.ok(startup.includes('const continueButton=document.getElementById("welcomeContinueBtn")'));
-  assert.ok(startup.includes('continueButton?.addEventListener("click",()=>dismiss(false),{once:true})'));
-  assert.ok(startup.includes('if(remember||dontShowAgain.checked)localStorage.setItem("zeldaTravelerWelcomeDismissed","1")'));
-  assert.ok(startup.includes('if(event.target===overlay)dismiss(false)'));
+  assert.doesNotMatch(guides, /zt-first-visit|ΜΙΑ ΜΙΚΡΗ ΞΕΝΑΓΗΣΗ|ΚΑΤΑΛΑΒΑ/);
+  assert.match(guides, /ΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ|docs\/HOW_TO\.md/);
 });
 test('login and remember-device dialogs provide every required account-dialog control', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const dialogs = fs.readFileSync('js/account/account-dialogs.js', 'utf8');
-  for (const id of ['zeldaLoginWizard','zeldaRememberDialog','zeldaLoginName','zeldaLoginType','zeldaLoginCredentialLabel','zeldaLoginCredential','zeldaLoginError','zeldaLoginSubmit','zeldaRememberYes','zeldaRememberNo']) {
+  for (const id of ['zeldaLoginWizard','zeldaRememberDialog','zeldaLoginName','zeldaLoginCredentialLabel','zeldaLoginCredential','zeldaLoginError','zeldaLoginSubmit','zeldaRememberYes','zeldaRememberNo']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing account dialog element: ' + id);
   }
+  assert.ok(!html.includes('id="zeldaLoginType"'), 'login dialog must not show a PIN/password selector');
   assert.ok(html.indexOf('id="zeldaLoginWizard"') < html.indexOf('src="./js/account/account-dialogs.js'));
+  assert.match(dialogs, /zeldaCredentialType.*?password/);
   assert.ok(dialogs.includes('window.openZeldaLoginDialog=function(){document.getElementById("ztSettingsAccountDialog")?.close();'));
   assert.ok(dialogs.indexOf('document.getElementById("ztSettingsAccountDialog")?.close()') < dialogs.indexOf('login.hidden=false'));
   assert.ok(dialogs.includes('window.askZeldaRememberDevice=function()'));
@@ -102,7 +104,7 @@ test('failed cloud reset restores the pre-reset game snapshot', () => {
   const reset = state.slice(state.indexOf('async function resetZeldaGameProgress'), state.indexOf('function scheduleZeldaCloudSave'));
   assert.match(reset, /const preResetState = captureZeldaGameState\(false\)/);
   assert.match(reset, /if \(error\.status !== 409\)\s*\{\s*writeZeldaGameState\(preResetState\)/);
-  assert.match(reset, /window\.ZeldaSideQuestReminders\?\.reset\?\.\(\);[\s\S]*?saveZeldaCloudStateNow\(\)/);
+  assert.doesNotMatch(reset, /ZeldaSideQuestReminders/); assert.match(reset, /saveZeldaCloudStateNow\(\)/);
 });
 
 test('Activity pairing opens the APK with the registered Zelda deep-link host', () => {
@@ -131,4 +133,30 @@ test('failed Android secure token save clears stale native credentials and keeps
   assert.match(save, /setItem\(rememberDevice\?ZELDA_PLAYER_TOKEN_KEY:ZELDA_SESSION_TOKEN_KEY,token\)/);
   assert.match(save, /if\(saved\)zeldaNativePlayerToken=token;[\s\S]*?else\{[\s\S]*?clearZeldaPlayerTokenInNative\(\)/);
   assert.match(save, /new token remains available in localStorage as the fallback/);
+});
+
+test('remembered login opens Chronicle; no remembered login opens Account', () => {
+  const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
+  assert.match(account, /showZeldaAuthGate\("Για να παίξεις[\s\S]*?",true\)/);
+  assert.match(account, /showZeldaAuthGate\("Η σύνδεσή σου έληξε[\s\S]*?",true\)/);
+  assert.match(account, /Έγινε αποσύνδεση[\s\S]*?",true\)/);
+  assert.match(account, /zeldaNativePlayerToken\|\|localStorage\.getItem\(ZELDA_PLAYER_TOKEN_KEY\)\|\|\s*sessionStorage\.getItem\(ZELDA_SESSION_TOKEN_KEY\)/);
+  assert.match(account, /Authenticated players start directly in the Chronicle[\s\S]*?data-tab="chronicle"/);
+  const guide = fs.readFileSync('docs/HOW_TO.md', 'utf8');
+  assert.match(guide, /παράθυρο \*\*Λογαριασμού\*\* με τις επιλογές/);
+  assert.match(guide, /συνεχίζεις κανονικά στο Χρονικό/);
+});
+
+
+test('new-player registration uses Style01 and detects PIN or password without a type selector', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const css = fs.readFileSync('css/account/account-ui.css', 'utf8');
+  const wizard = fs.readFileSync('js/account/register-wizard.js', 'utf8');
+  const markup = html.slice(html.indexOf('id="zeldaRegisterWizard"'), html.indexOf('id="ztSettingsDifficultyDialog"'));
+  assert.doesNotMatch(markup, /zeldaWizardType|ΤΡΟΠΟΣ ΣΥΝΔΕΣΗΣ/);
+  assert.match(markup, /PIN Ή ΚΩΔΙΚΟΣ/);
+  assert.match(css, /#zeldaRegisterWizard \.zelda-register-dialog[\s\S]*?background:linear-gradient\(180deg,#4b311b 0%,#2b1a0e 100%\)!important/);
+  assert.match(wizard, /const pin=\/\^\\d\{4,8\}\$\//);
+  assert.match(wizard, /originalType\.value=pin\?"pin":"password"/);
+  assert.doesNotMatch(wizard, /zeldaWizardType|typeInput/);
 });

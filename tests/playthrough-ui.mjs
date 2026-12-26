@@ -21,6 +21,8 @@ import { chromium } from 'playwright';
 
 const route = process.env.ROUTE || 'first';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const screenshotRoot = path.resolve(root, process.env.CAMPAIGN_SCREENSHOT_DIR || 'artifacts/campaign-screenshots', route);
+fs.mkdirSync(screenshotRoot, { recursive: true });
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 async function mockPlayerCloud(page){
  let state=null,version=0;
@@ -72,6 +74,17 @@ try {
   await page.waitForFunction(() => !document.body.classList.contains('zt-loading'), { timeout: 15000 });
   await page.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false && localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'test-player', { timeout: 15000 });
 
+  let screenshotSequence = 0;
+  async function captureCampaignScreenshot(label, meta = {}) {
+    const safe = String(label || 'step').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'step';
+    const chapter = String(meta.chapter || 'start').padStart(2, '0');
+    const scene = String(meta.scene || 'initial').replace(/[^a-z0-9-]+/gi, '-').slice(0, 32);
+    const filename = `${String(++screenshotSequence).padStart(4, '0')}-ch${chapter}-${scene}-${safe}.png`;
+    await page.screenshot({ path: path.join(screenshotRoot, filename), animations: 'disabled' });
+  }
+  await captureCampaignScreenshot('loaded');
+
+
 
   async function closeOverlays() {
     for (let i = 0; i < 80; i++) {
@@ -80,6 +93,13 @@ try {
       const reminder = page.locator('#sideQuestReminderLater');
       const rewardClose = page.locator('#dailyRewardCloseBtn');
       if (await page.evaluate(() => document.getElementById('dailyRewardDialog')?.open === true).catch(() => false)) { await rewardClose.click({ timeout: 2000 }).catch(() => page.evaluate(() => document.getElementById('dailyRewardCloseBtn')?.click())); await page.waitForTimeout(120); continue; }
+      // Heart recovery is a user-facing reward dialog. Dismiss it like a real
+      // player before navigating; queued recoveries may open one after another.
+      if (await page.evaluate(() => document.getElementById('heartRecoveryDialog')?.open === true).catch(() => false)) {
+        await page.locator('#heartRecoveryCloseBtn').click({ timeout: 2000 }).catch(() => page.evaluate(() => document.getElementById('heartRecoveryCloseBtn')?.click()));
+        await page.waitForTimeout(120);
+        continue;
+      }
       const videoScreen = page.locator('#bossVideoScreen:not([hidden])');
       if (await videoScreen.isVisible().catch(() => false)) { await videoScreen.click({ position: { x: 195, y: 400 } }).catch(() => {}); await page.waitForTimeout(300); continue; }
       const travelBattle = await page.evaluate(() => ({
@@ -150,7 +170,8 @@ try {
   await clickTab('chronicle');
 
   // Exact reported state, reproduced with a mock save (not the real save):
-  // section 1.2, 20,615 steps, 12,000 goal, hearts 1/3, death/recovery and
+  // section 1.2, 20,615 steps, 5,000 story goal (within the 12,000-step
+  // total daily allocation), hearts 1/3, death/recovery and
   // an old pending second answer. Opening/rendering must not execute that
   // pending answer before the player can replace it with the first answer.
   async function setupDeathRecoveryChoice(selection, earnedToday = 20615) {
@@ -174,6 +195,15 @@ try {
       battleState.hearts = 1;
       battleState.maxHearts = 3;
       campaignStartDate = '2026-11-01';
+      // Keep the daily-bonus ledger and Activity mock on the same step total.
+      // flowToday() prefers dailyAdventureState over latestZeldaTodaySteps.
+      if (typeof dailyAdventureState === 'object' && dailyAdventureState) {
+        dailyAdventureState[today] = {
+          ...(dailyAdventureState[today] || {}),
+          earnedSteps: earnedToday,
+          goalSteps: 5000
+        };
+      }
       latestZeldaTodaySteps = earnedToday;
       latestZeldaActivityRows = [
         { activity_date: today, steps: earnedToday },
@@ -196,7 +226,11 @@ try {
         nextSceneId: scenes[2].id,
         sceneIndex: storySceneIndex,
         goal: getDailyStepGoal(),
-        extra: availableStoryExtraSteps(),
+        extraAfterStory: availableStoryExtraSteps(),
+        allocation: (() => {
+          const flow = window.ZeldaWorldTravel.flowToday();
+          return { counted: flow.counted, bonus: flow.bonus, exploration: flow.exploration };
+        })(),
         death: isDeathLostDay(today),
         recovery: !!worldTravelState.recovery,
         selection: storyChoiceSelections[scene.id] || '',
@@ -213,7 +247,22 @@ try {
     await choices.nth(index).scrollIntoViewIfNeeded();
     await choices.nth(index).dispatchEvent('click');
     await page.locator('#storyChoiceConfirmOverlay').waitFor({ state: 'visible', timeout: 5000 });
-    await page.locator('#storyChoiceConfirmYes').click();
+    const confirmYes = page.locator('#storyChoiceConfirmYes');
+    let confirmed = false;
+    for (let attempt = 0; attempt < 8 && !confirmed; attempt++) {
+      // A daily reward can be queued asynchronously after the choice dialog
+      // opens. Dismiss it before tapping the underlying confirmation button.
+      await closeOverlays();
+      await page.waitForFunction(() => document.getElementById('dailyRewardDialog')?.open !== true, { timeout: 3000 });
+      try {
+        await confirmYes.click({ timeout: 2000 });
+        confirmed = true;
+      } catch (error) {
+        const rewardOpen = await page.evaluate(() => document.getElementById('dailyRewardDialog')?.open === true);
+        if (!rewardOpen || attempt === 7) throw error;
+      }
+    }
+    assert.equal(confirmed, true, 'story choice confirmation can be tapped after queued rewards are dismissed');
     await page.waitForFunction(() => document.getElementById('storyChoiceConfirmOverlay')?.hidden === true);
     await closeOverlays();
     return page.evaluate(() => ({
@@ -227,8 +276,10 @@ try {
   }
 
   const pendingSetup = await setupDeathRecoveryChoice('pending-second');
-  assert.equal(pendingSetup.goal, 12000, 'mock daily goal matches the reported state');
-  assert.equal(pendingSetup.extra, 8615, 'mock extra steps match the reported state');
+  assert.equal(pendingSetup.goal, 5000, 'mock story goal matches the fixed 5,000-step story allocation');
+  assert.equal(pendingSetup.extraAfterStory, 15615, 'raw extra steps are measured after the 5,000-step story goal');
+  assert.deepEqual(pendingSetup.allocation, { counted: 12000, bonus: 2000, exploration: 5000 },
+    'the daily game allocation counts only 12,000 steps: 5,000 story + 2,000 bonus + 5,000 exploration');
   assert.equal(pendingSetup.sceneIndex, 1, 'render does not auto-execute the old pending second answer');
   assert.match(pendingSetup.selection, /:pending:/, 'old second answer is still pending before the player chooses');
   const pendingSelectedStyle = await page.locator('#tab-chronicle #storyChoicesPanel .story-choice-btn.selected').evaluate(node => {
@@ -325,6 +376,7 @@ try {
         scene: { boss: scene?.boss_encounter, bossId: scene?.boss_id, bossIds: scene?.boss_ids, chapterEnd: scene?.chapter_end, choices: scene?.choices?.length }
       };
     });
+    await captureCampaignScreenshot('campaign-step', { chapter: state.chapter, scene: state.sceneId });
     if (state.sceneId) visitedSections.add(state.sceneId);
     if (state.chapter) visitedChapters.add(Number(state.chapter));
     if (state.completed) { console.log(`FINISHED chapter=${state.chapter} scene=${state.sceneId}`); break; }
@@ -379,17 +431,32 @@ try {
       // Canonical prerequisite: Ice Rod cave needs Bombs, bought in a shop.
       const needsBombs = await page.evaluate(() => !unlockedItemNames.has('Bombs'));
       if (needsBombs) {
-        await page.evaluate(() => { battleState.rupees = Math.max(battleState.rupees, 500); battleState.bombs = 0; currentAdventureLocation = 'Kakariko Village'; const img=document.getElementById('worldMapImage'); if(img) img.dataset.world='light'; window.ZeldaShops?.render(); });
+        // Open the Map tab first: its navigation/render hooks can refresh the
+        // current location. Apply the deterministic shop fixture afterwards.
         await clickTab('map');
-        // The shop lives in a modal: open it before interacting with its cards.
-        await page.evaluate(() => window.ZeldaShops?.openShop());
+        await page.waitForFunction(() => window.ZeldaShops?.getForLocation('Kakariko Village', 'light')?.some(shop => shop.wares.some(ware => ware.id === 'bombs_10')), { timeout: 10000 });
+        await page.evaluate(() => {
+          battleState.rupees = Math.max(battleState.rupees, 500);
+          battleState.bombs = 0;
+          currentAdventureLocation = 'Kakariko Village';
+          const img = document.getElementById('worldMapImage');
+          if (img) img.dataset.world = 'light';
+          window.ZeldaShops?.render();
+          window.ZeldaShops?.openShop();
+        });
         const bombsCard = page.locator('[data-select-ware="bombs_10"]:visible').first();
         await bombsCard.waitFor({state:'visible',timeout:5000});
         await bombsCard.click();
         const buyBombs = page.locator('[data-buy-ware="bombs_10"]:visible:not(:disabled)').first();
         await buyBombs.waitFor({state:'visible',timeout:5000});
-        page.once('dialog', dialog => dialog.accept());
         await buyBombs.click();
+        // Shop purchases use the app's custom confirmation overlay, not a
+        // native browser dialog. Accept it as a real player would.
+        const confirmOverlay = page.locator('#zeldaActionConfirmOverlay');
+        await confirmOverlay.waitFor({ state: 'visible', timeout: 5000 });
+        await page.locator('#zeldaActionConfirmYes').click();
+        await confirmOverlay.waitFor({ state: 'hidden', timeout: 5000 });
+        await page.waitForFunction(() => unlockedItemNames.has('Bombs') && battleState.bombs >= 10, { timeout: 5000 });
         const bombsOwned = await page.evaluate(() => unlockedItemNames.has('Bombs') && battleState.bombs >= 10);
         assert.equal(bombsOwned,true,'buying bombs unlocks the Ice Rod side quest prerequisite');
         await page.evaluate(() => window.ZeldaShops?.closeShop());
@@ -397,16 +464,30 @@ try {
       }
       const needsSuperBomb = await page.evaluate(() => QUESTS[activeQuestIndex].chapter >= 13 && !unlockedItemNames.has('Super Bomb') && !completedStoryEvents.has('super_bomb_delivered'));
       if (needsSuperBomb) {
-        await page.evaluate(() => { battleState.rupees = Math.max(battleState.rupees, 500); currentAdventureLocation = 'Bomb Shop'; const img2=document.getElementById('worldMapImage'); if(img2) img2.dataset.world='dark'; window.ZeldaShops?.render(); });
+        // Navigate first, then apply the deterministic Bomb Shop fixture:
+        // opening the Map tab can refresh the current location and world.
         await clickTab('map');
-        await page.evaluate(() => window.ZeldaShops?.openShop());
+        await page.waitForFunction(() => window.ZeldaShops?.getForLocation('Bomb Shop', 'dark')?.some(shop => shop.wares.some(ware => ware.id === 'super_bomb')), { timeout: 10000 });
+        await page.evaluate(() => {
+          battleState.rupees = Math.max(Number(battleState.rupees) || 0, 500);
+          currentAdventureLocation = 'Bomb Shop';
+          const img = document.getElementById('worldMapImage');
+          if (img) img.dataset.world = 'dark';
+          window.ZeldaShops?.render();
+          window.ZeldaShops?.openShop();
+        });
         const superBombCard = page.locator('[data-select-ware="super_bomb"]:visible').first();
         await superBombCard.waitFor({state:'visible',timeout:5000});
         await superBombCard.click();
         const buySuper = page.locator('[data-buy-ware="super_bomb"]:visible:not(:disabled)').first();
         await buySuper.waitFor({state:'visible',timeout:5000});
-        page.once('dialog', dialog => dialog.accept());
         await buySuper.click();
+        // Shop purchases use the app's custom confirmation overlay.
+        const confirmOverlay = page.locator('#zeldaActionConfirmOverlay');
+        await confirmOverlay.waitFor({ state: 'visible', timeout: 5000 });
+        await page.locator('#zeldaActionConfirmYes').click();
+        await confirmOverlay.waitFor({ state: 'hidden', timeout: 5000 });
+        await page.waitForFunction(() => unlockedItemNames.has('Super Bomb'), { timeout: 5000 });
         const superBombOwned = await page.evaluate(() => unlockedItemNames.has('Super Bomb'));
         assert.equal(superBombOwned,true,'buying the Super Bomb unlocks the final optional quest');
         await page.evaluate(() => window.ZeldaShops?.closeShop());

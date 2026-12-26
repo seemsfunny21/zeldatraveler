@@ -92,7 +92,7 @@ test("client entry, inventory, battle, and shop all use the canonical guard", ()
   assert.match(story, /storySceneIndex\+\+;[\s\S]{0,220}window\.ensureZeldaSwordShieldForCurrentProgress/);
   assert.match(inventory, /function renderInventory\(\)\{\s*if\(!QUESTS\.length\)return;\s*window\.ensureZeldaSwordShieldForCurrentProgress/);
   assert.match(inventory, /fightersshield.*ensureZeldaSwordShieldForCurrentProgress/s);
-  assert.match(shop, /function canBuy\(ware\)\{\s*window\.ensureZeldaSwordShieldForCurrentProgress/);
+  assert.match(shop, /function canBuy\(ware,shop\)\{\s*window\.ensureZeldaSwordShieldForCurrentProgress/);
   assert.match(travel, /function calculateEncounterChance\(pending,selectedItems\)\{\s*window\.ensureZeldaSwordShieldForCurrentProgress/);
 });
 

@@ -3,7 +3,7 @@
   "status": "PLAYTEST_REQUIRED",
   "travel_step_cost": 2000,
   "encounter_chance_percent": 20,
-  "encounter_chance_status": "PROVISIONAL_APPLICATION_BALANCE",
+  "encounter_chance_status": "DISABLED_STEP_BASED_BATTLE_QUEUE",
   "world_locations": [
     "Link's House",
     "Hyrule Castle",
@@ -39,7 +39,15 @@
       "world": "light",
       "difficulty": 1,
       "damage": 1,
-      "image": "images/enemies/octorok.svg"
+      "image": "images/enemies/octorok.svg",
+      "min_chapter": 1,
+      "locations": [
+        "Link's House",
+        "Hyrule Castle",
+        "Eastern Hyrule",
+        "Lake Hylia",
+        "Kakariko Village"
+      ]
     },
     {
       "id": "moblin",
@@ -47,7 +55,16 @@
       "world": "light",
       "difficulty": 2,
       "damage": 1,
-      "image": "images/enemies/moblin.svg"
+      "image": "images/enemies/moblin.svg",
+      "min_chapter": 1,
+      "locations": [
+        "Lost Woods",
+        "Kakariko Village",
+        "Haunted Grove",
+        "Sanctuary",
+        "Skeleton Forest",
+        "Village of Outcasts"
+      ]
     },
     {
       "id": "zora",
@@ -55,7 +72,13 @@
       "world": "light",
       "difficulty": 2,
       "damage": 1,
-      "image": "images/enemies/zora.svg"
+      "image": "images/enemies/zora.svg",
+      "min_chapter": 2,
+      "locations": [
+        "Zora's Domain",
+        "Lake Hylia",
+        "Magic Shop"
+      ]
     },
     {
       "id": "leever",
@@ -63,7 +86,12 @@
       "world": "light",
       "difficulty": 2,
       "damage": 1,
-      "image": "images/enemies/leever.svg"
+      "image": "images/enemies/leever.svg",
+      "min_chapter": 3,
+      "locations": [
+        "Desert of Mystery",
+        "Misery Mire"
+      ]
     },
     {
       "id": "hinox",
@@ -71,7 +99,16 @@
       "world": "dark",
       "difficulty": 3,
       "damage": 1,
-      "image": "images/enemies/hinox.svg"
+      "image": "images/enemies/hinox.svg",
+      "min_chapter": 7,
+      "locations": [
+        "Village of Outcasts",
+        "Skeleton Forest",
+        "Skull Woods",
+        "Great Swamp",
+        "Dark World",
+        "Pyramid Shop"
+      ]
     },
     {
       "id": "pikit",
@@ -79,7 +116,14 @@
       "world": "dark",
       "difficulty": 3,
       "damage": 1,
-      "image": "images/enemies/pikit.svg"
+      "image": "images/enemies/pikit.svg",
+      "min_chapter": 7,
+      "locations": [
+        "Village of Outcasts",
+        "Skeleton Forest",
+        "Haunted Grove",
+        "Dark World"
+      ]
     },
     {
       "id": "stalfos",
@@ -87,7 +131,15 @@
       "world": "dark",
       "difficulty": 3,
       "damage": 1,
-      "image": "images/enemies/stalfos.svg"
+      "image": "images/enemies/stalfos.svg",
+      "min_chapter": 7,
+      "locations": [
+        "Skull Woods",
+        "Village of Outcasts",
+        "Skeleton Forest",
+        "Palace of Darkness",
+        "Ganon's Tower"
+      ]
     },
     {
       "id": "gibdo",
@@ -95,7 +147,14 @@
       "world": "dark",
       "difficulty": 4,
       "damage": 2,
-      "image": "images/enemies/gibdo.svg"
+      "image": "images/enemies/gibdo.svg",
+      "min_chapter": 9,
+      "locations": [
+        "Skull Woods",
+        "Ice Palace",
+        "Misery Mire",
+        "Ice Lake"
+      ]
     }
   ],
   "combat": {
@@ -119,8 +178,7 @@
     5,
     20
   ],
-  "death_return_steps": 100,
-  "note": "Enemy identities and currency denominations are canonical SNES elements. Encounter frequency and the simple app combat modifiers are provisional balancing parameters and require playtesting.",
+  "note": "Enemy selection uses the step-based exploration battle queue and configured world/chapter eligibility. The legacy 20% encounter chance is retained only as historical tuning data and is not used by runtime. Return-after-death cost is location-based (100/500/1,000 exploration steps).",
   "notes": " Pyramid Shop is a route destination; no independently verified map coordinate is supplied.",
   "world_location_unlocks": {
     "Link's House": {
@@ -203,5 +261,28 @@
       "chapter": 13
     }
   },
-  "unlock_rules_note": "A destination becomes available when its story chapter is reached. Sanctuary is available after chapter 1 is completed. These are application progression gates, not changes to canonical story content."
+  "unlock_rules_note": "A destination becomes available when its story chapter is reached. Sanctuary is available after chapter 1 is completed. These are application progression gates, not changes to canonical story content.",
+  "encounter_chance_enabled": false,
+  "encounter_generation": "step_based_exploration_queue",
+  "death_return_cost_steps": {
+    "near": 100,
+    "medium": 500,
+    "far": 1000
+  },
+  "death_return_cost_destination_groups": {
+    "near": [
+      "Link's House",
+      "Hyrule Castle",
+      "Sanctuary"
+    ],
+    "medium": [
+      "Kakariko Village",
+      "Eastern Hyrule",
+      "Lost Woods",
+      "Haunted Grove",
+      "Graveyard",
+      "Magic Shop"
+    ],
+    "far": "All other configured travel destinations"
+  }
 }

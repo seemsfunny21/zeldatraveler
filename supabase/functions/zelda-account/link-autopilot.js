@@ -120,12 +120,13 @@ export function normalizeTravelLocation(location) {
   return String(location || "").trim().split(/[→/—-]/)[0].trim();
 }
 
-function chapterLocation(chapter, sceneIndex = 0) {
+function chapterLocation(chapter, sceneIndex = 0, defeatedBosses = []) {
   const n = int(chapter, 1);
-  if (n === 1) return sceneIndex >= 5 ? "Sanctuary" : sceneIndex === 0 ? "Link's House" : "Hyrule Castle";
+  if (n === 1) return sceneIndex >= 5 && asArray(defeatedBosses).includes("ball_chain_trooper") ? "Sanctuary" : sceneIndex === 0 ? "Link's House" : "Hyrule Castle";
+  if (n === 2) return sceneIndex === 0 ? "Sanctuary" : "Eastern Hyrule";
   if (n === 5) return sceneIndex === 0 ? "Lost Woods" : "Hyrule Castle";
   return ({
-    2: "Kakariko Village", 3: "Desert of Mystery", 4: "Death Mountain", 6: "Hyrule Castle",
+    3: "Desert of Mystery", 4: "Death Mountain", 6: "Hyrule Castle",
     7: "Palace of Darkness", 8: "Great Swamp", 9: "Skull Woods", 10: "Village of Outcasts",
     11: "Ice Palace", 12: "Misery Mire", 13: "Turtle Rock", 14: "Ganon's Tower",
   })[n] || "Link's House";
@@ -139,9 +140,9 @@ const BOSS_BY_CHAPTER = {
 const REWARDS_BY_SECTION = {
   "1.1": ["Lamp"], "1.3": ["Fighter's Sword", "Fighter's Shield"], "1.4": ["Boomerang"],
   "1.6": ["Big Key", "Zelda rescued"], "2.4": ["Big Key", "Bow"],
-  "2.5": ["Pendant of Courage", "Heart Container", "Rupees 100"], "3.1": ["Book of Mudora"],
+  "2.5": ["Pendant of Courage", "Heart Container", "Rupees 100"], "3.1": ["Pegasus Boots", "Book of Mudora"],
   "3.4": ["Big Key", "Power Glove"], "3.5": ["Pendant of Power", "Heart Container", "Rupees 100"],
-  "4.4": ["Big Key", "Moon Pearl"], "4.5": ["Pendant of Wisdom", "Heart Container", "Rupees 100"],
+  "4.1": ["Magic Mirror"], "4.4": ["Big Key", "Moon Pearl"], "4.5": ["Pendant of Wisdom", "Heart Container", "Rupees 100"],
   "5.3": ["Master Sword"], "5.5": ["Dark World unlocked"], "6.5": ["Dark World unlocked"],
   "7.4": ["Big Key", "Magic Hammer"], "7.5": ["Crystal 1", "Heart Container", "Rupees 100"],
   "8.4": ["Big Key", "Hookshot"], "8.5": ["Crystal 2", "Heart Container", "Rupees 100"],
@@ -219,7 +220,7 @@ export function parseLinkGameData(data) {
         id: "book_ch" + String(chapter).padStart(2, "0") + "_sec_" + String(index + 1).padStart(2, "0"),
         chapter, section, title: String(match[3] || "").trim(), choices,
         rewards: [...(REWARDS_BY_SECTION[section] || [])],
-        event_ids: last ? [...asArray(quest?.completion_events)] : (section === "3.1" ? ["book_of_mudora_used"] : []),
+        event_ids: last ? [...asArray(quest?.completion_events)] : (section === "3.1" ? ["pegasus_boots_obtained", "book_of_mudora_used"] : section === "4.1" ? ["magic_mirror_obtained", "old_man_route_completed"] : []),
         boss_ids: last ? [...(BOSS_BY_CHAPTER[chapter] || [])] : [],
         chapter_end: last,
       };
@@ -253,6 +254,7 @@ function freshState(today, playerId) {
     worldTravelState: { isFreeRoam: false, location: "", route: null, lastProcessedByDate: {}, pendingEncounter: null, encounterHistory: [], recovery: null, npcSideQuest: null, heartRecoveryByDate: {} },
     unlockedItems: ["Green Tunic"], completedMissionSteps: [], completedOptionalSteps: [],
     completedChapters: [], completedStoryEvents: [], campaignCompleted: false,
+    endgameState: { mode: "story", expansionReady: false, expansionId: "", roamDays: 0, lastRoamDate: "", lastRoute: [] },
     visitedLocations: ["Link's House"], gameModeState: { mode: "hardcore", lastChangedDate: "", lastDeathDate: "" },
     gameModeActivity: null,
     activityApplied: { byDate: {}, resetBaselineByDate: {}, storyAdvancedByDate: {}, sideQuestOnlyDates: {}, deathLostDays: {}, bonusPoolByDate: {} },
@@ -327,7 +329,7 @@ function normalizeState(input, today, playerId) {
   if (!state.activeSideQuestId || !state.activeSideQuestType) { state.activeSideQuestId = ""; state.activeSideQuestType = ""; }
   state.sideQuestProgressById = asObject(state.sideQuestProgressById);
   state.sideQuestTravelProgressById = asObject(state.sideQuestTravelProgressById);
-  state.currentAdventureLocation = String(state.currentAdventureLocation || chapterLocation(state.chapter, state.storySceneIndex));
+  state.currentAdventureLocation = String(state.currentAdventureLocation || chapterLocation(state.chapter, state.storySceneIndex, asArray(state.battleState?.defeatedBosses)));
   state.storyChoiceSelections = asObject(state.storyChoiceSelections);
   const battle = asObject(state.battleState);
   battle.maxHearts = clamp(int(battle.maxHearts, Math.max(3, int(battle.hearts, 3))), 3, 20);
@@ -358,7 +360,7 @@ function normalizeState(input, today, playerId) {
   travel.route = isObject(travel.route) ? travel.route : null;
   travel.lastProcessedByDate = asObject(travel.lastProcessedByDate);
   travel.pendingEncounter = isObject(travel.pendingEncounter) ? travel.pendingEncounter : null;
-  travel.encounterHistory = asArray(travel.encounterHistory).slice(-200);
+  travel.encounterHistory = asArray(travel.encounterHistory).slice(-100);
   travel.recovery = isObject(travel.recovery) ? travel.recovery : null;
   travel.npcSideQuest = isObject(travel.npcSideQuest) ? travel.npcSideQuest : null;
   state.worldTravelState = travel;
@@ -369,6 +371,17 @@ function normalizeState(input, today, playerId) {
   state.completedChapters = [...new Set(asArray(state.completedChapters).map((x) => int(x)).filter((x) => x >= 1 && x <= 14))].sort((a, b) => a - b);
   state.completedStoryEvents = uniqueStrings(state.completedStoryEvents);
   state.campaignCompleted = state.campaignCompleted === true || state.completedStoryEvents.includes("triforce_reached");
+  const endgame = asObject(state.endgameState);
+  state.endgameState = {
+    mode: state.campaignCompleted ? "free_roam" : "story",
+    // Expansion-ready: inventory/progress are preserved untouched; a future
+    // post-Triforce expansion only flips expansionId/status, never resets.
+    expansionReady: state.campaignCompleted,
+    expansionId: state.campaignCompleted ? String(endgame.expansionId || "post_triforce") : "",
+    roamDays: Math.max(0, int(endgame.roamDays)),
+    lastRoamDate: validDate(endgame.lastRoamDate) ? endgame.lastRoamDate : "",
+    lastRoute: uniqueStrings(endgame.lastRoute).slice(-6),
+  };
   state.visitedLocations = uniqueStrings(state.visitedLocations).slice(-80);
   state.gameModeState = { mode: "hardcore", lastChangedDate: String(state.gameModeState?.lastChangedDate || ""), lastDeathDate: String(state.gameModeState?.lastDeathDate || "") };
   state.gameModeActivity = isObject(state.gameModeActivity) ? state.gameModeActivity : null;
@@ -497,7 +510,7 @@ class LinkAutopilot {
     const travel = this.state.worldTravelState;
     if (this.battle().retryFromHome) return "Link's House";
     if (travel.isFreeRoam && travel.location) return travel.location;
-    return chapterLocation(this.currentChapter(), this.state.storySceneIndex);
+    return chapterLocation(this.currentChapter(), this.state.storySceneIndex, this.battle().defeatedBosses);
   }
   setLocation(location, freeRoam = false) {
     const canonical = normalizeTravelLocation(location);
@@ -874,14 +887,53 @@ class LinkAutopilot {
     return completions;
   }
 
+  // Mirror of client daily offer / weather / companion fairy rules.
+  // Autopilot runs in daytime, so shops are open; weather is the same
+  // deterministic per-date table as js/features/game-modes.js.
+  weatherToday() {
+    const kinds = [
+      { id: "sunny", label: "Ηλιοφάνεια", chanceDelta: 3, rewardBonusPercent: 0, weights: { octorok: 3, leever: 3, moblin: 2 } },
+      { id: "cloudy", label: "Συννεφιά", chanceDelta: 0, rewardBonusPercent: 0, weights: { moblin: 2, octorok: 2, hinox: 2 } },
+      { id: "rain", label: "Ψιλή βροχή", chanceDelta: -3, rewardBonusPercent: 10, weights: { zora: 4, leever: 1, gibdo: 2, moblin: 2 } },
+      { id: "wind", label: "Άνεμος", chanceDelta: 2, rewardBonusPercent: 0, weights: { octorok: 3, pikit: 3, moblin: 2 } },
+      { id: "fog", label: "Ομίχλη", chanceDelta: -3, rewardBonusPercent: 10, weights: { pikit: 4, stalfos: 3, gibdo: 2, moblin: 2 } },
+    ];
+    let hash = 7; for (const ch of String(this.today)) hash = (hash * 33 + ch.charCodeAt(0)) >>> 0;
+    return kinds[hash % kinds.length];
+  }
+  offerFor(ware, shop) {
+    const eligibleIds = ["heart", "bombs_10", "bombs_30", "arrows_10", "red_potion", "green_potion", "blue_potion", "bee"];
+    if (!ware || ware.unlock || !eligibleIds.includes(ware.id)) return null;
+    if (this.dayRecord(this.today).shopOffer?.used === true) return null;
+    const eligible = asArray(shop?.wares).filter((w) => !w.unlock && eligibleIds.includes(w.id));
+    if (!eligible.length) return null;
+    let hash = 41; for (const ch of this.today + "|" + String(shop?.id || "")) hash = (hash * 33 + ch.charCodeAt(0)) >>> 0;
+    if (eligible[hash % eligible.length].id !== ware.id) return null;
+    let discountHash = 37; for (const ch of String(this.today)) discountHash = (discountHash * 33 + ch.charCodeAt(0)) >>> 0;
+    return { discount: 10 + (discountHash % 3) * 5 };
+  }
   shopsAt(location = this.currentLocation()) {
     const world = DARK_LOCATIONS.has(location) ? "dark" : "light";
     return asArray(this.data.shopData.shops).filter((shop) =>
       shop.world === world && asArray(shop.locations).includes(location));
   }
+  wareFit(ware) {
+    const battle = this.battle();
+    if (ware.bombs) return Math.max(0, Math.min(int(ware.bombs), battle.maxBombs - battle.bombs));
+    if (ware.arrows) return Math.max(0, Math.min(int(ware.arrows), battle.maxArrows - battle.arrows));
+    if (ware.bee) return Math.max(0, Math.min(int(ware.bee), 4 - battle.bees));
+    return 1;
+  }
+  warePrice(ware) {
+    // Cap rule: charge only for what actually fits, never the full pack.
+    const pack = int(ware.bombs) || int(ware.arrows) || int(ware.bee) || 1;
+    const fit = this.wareFit(ware);
+    if (fit <= 0) return int(ware.price);
+    return Math.max(1, Math.ceil(int(ware.price) * fit / pack));
+  }
   canBuy(ware) {
     const battle = this.battle();
-    const price = int(ware.price);
+    const price = this.warePrice(ware);
     if (price <= 0 || battle.rupees < price) return false;
     if (ware.arrows && !this.hasItem("Bow")) return false;
     if (asArray(ware.requiresItems).some((item) => !this.hasItem(item))) return false;
@@ -899,7 +951,10 @@ class LinkAutopilot {
   buy(ware, shop) {
     if (!this.canBuy(ware)) return false;
     const battle = this.battle();
-    const price = int(ware.price);
+    const offer = this.offerFor(ware, shop);
+    const basePrice = this.warePrice(ware);
+    const price = offer && basePrice > 1 ? Math.max(1, Math.min(basePrice - 1, Math.floor(basePrice * (100 - offer.discount) / 100))) : basePrice;
+    if (offer) this.dayRecord(this.today).shopOffer = { used: true, shopId: String(shop?.id || ""), wareId: ware.id, discount: offer.discount, basePrice, paid: price };
     battle.rupees -= price;
     if (ware.potion) battle.potions[ware.potion] = int(battle.potions[ware.potion]) + 1;
     if (ware.bombs) {
@@ -911,7 +966,7 @@ class LinkAutopilot {
     if (ware.unlock && !this.state.unlockedItems.includes(ware.unlock)) this.state.unlockedItems.push(ware.unlock);
     if (ware.id === "heart") battle.hearts = Math.min(battle.maxHearts, battle.hearts + 1);
     this.purchases.push(ware.name + " (" + price + " Rupees)");
-    this.log("Αγόρασε " + ware.name + " από " + (shop?.name || "κατάστημα") + " για " + price + " Rupees.");
+    this.log("Αγόρασε " + ware.name + " από " + (shop?.name || "κατάστημα") + " για " + price + " Rupees." + (offer ? " (προσφορά ημέρας -" + offer.discount + "%)" : ""));
     return true;
   }
   travelTo(destination, reason) {
@@ -999,7 +1054,7 @@ class LinkAutopilot {
     };
     const affordable = (ware, allowReserve = false) => {
       const reserve = allowReserve ? 0 : this.rupeeReserve();
-      return battle.rupees - int(ware.price) >= reserve;
+      return battle.rupees - this.warePrice(ware) >= reserve;
     };
     const tryBuy = (id, condition = true, allowReserve = false) => {
       if (!condition) return false;
@@ -1078,20 +1133,9 @@ class LinkAutopilot {
       if (current.extraStepMilestones.includes(500) && current.darkPathStatus === "locked") current.darkPathStatus = "available";
       if (current.darkPathStatus === "resolved" && !current.extraStepRewardsApplied.includes(500)) current.extraStepRewardsApplied.push(500);
     }
-    // Heart recovery: every 500 extra steps above the goal restores one
-    // heart until full; full hearts grant nothing and log nothing.
-    const battle = this.battle();
+    // Link-only recovery credits are reserved for the intervals between
+    // encounters. Do not consume them here while hearts may still be full.
     if (!isObject(this.state.worldTravelState.heartRecoveryByDate)) this.state.worldTravelState.heartRecoveryByDate = {};
-    const dueHearts = Math.floor(Math.max(0, record.earnedSteps - record.goalSteps) / 500);
-    let processedHearts = Math.max(0, int(this.state.worldTravelState.heartRecoveryByDate[this.today]));
-    while (processedHearts < dueHearts) {
-      processedHearts++;
-      if (battle.hearts < battle.maxHearts) {
-        battle.hearts++;
-        this.log("Στη διαδρομή βρήκε ένα μονοπάτι και αναπληρώθηκε μία καρδιά (" + battle.hearts + "/" + battle.maxHearts + ").");
-      }
-    }
-    this.state.worldTravelState.heartRecoveryByDate[this.today] = processedHearts;
     record.bonusPercent = this.incentivePercent();
     for (const item of Object.values(this.state.bonusEquipmentState)) {
       if (isObject(item) && int(item.tier) > 0) {
@@ -1275,12 +1319,17 @@ class LinkAutopilot {
     const dark = DARK_LOCATIONS.has(canonical);
     const candidates = asArray(this.data.travelData.enemies).filter((enemy) => enemy.world === (dark ? "dark" : "light"));
     if (!candidates.length) return null;
-    const enemy = candidates[Math.min(candidates.length - 1, Math.floor(this.random() * candidates.length))];
+    const weather = this.weatherToday();
+    const totalWeight = candidates.reduce((sum, e) => sum + Math.max(1, int(weather.weights[e.id], 1)), 0);
+    let roll = this.random() * totalWeight;
+    let enemy = candidates[candidates.length - 1];
+    for (const candidate of candidates) { roll -= Math.max(1, int(weather.weights[candidate.id], 1)); if (roll < 0) { enemy = candidate; break; } }
     const pending = {
       battleId: "link-" + this.today + "-" + nextBattleSequence(this.state.worldTravelState.encounterHistory) + "-" + enemy.id,
       id: enemy.id, name: enemy.name, difficulty: Math.min(5, int(enemy.difficulty, 1) + 2),
       damage: Math.max(1, int(enemy.damage, 1) + 1), world: enemy.world,
       origin: canonical, destination: canonical, selectedItems: [],
+      conditionsLabel: weather.label, conditionsChanceDelta: weather.chanceDelta, rewardBonusPercent: weather.rewardBonusPercent,
     };
     this.state.worldTravelState.pendingEncounter = pending;
     return pending;
@@ -1302,6 +1351,8 @@ class LinkAutopilot {
     if (selected.has("bee")) chance += int(combat.bee_bonus, 20);
     if (selected.has("magic")) chance += int(combat.magic_bonus, 25);
     chance -= 25;
+    chance += int(enemy.conditionsChanceDelta);
+    if (this.dayRecord(this.today).companionFairy?.battleHelpUsed !== true) chance += 5;
     if (selected.has("goldenbee")) return 100;
     return clamp(Math.round(chance), int(combat.min_percent, 10), int(combat.max_percent, 95));
   }
@@ -1342,12 +1393,17 @@ class LinkAutopilot {
     if (!shouldFight) {
       const result = "Ο Link υποχώρησε με ασφάλεια από τον " + enemy.name + " (" + chance + "% νίκη). Δεν έχασε βήματα ή αντικείμενα.";
       recordBattleHistory(history, { battleId: enemy.battleId || "", date: this.today, type: "travel", enemyId: enemy.id, name: enemy.name, action: "retreat", result: "retreat", chance, damage: 0, heartsBefore, heartsAfter: heartsBefore, maxHearts, wentHome: false, origin: enemy.origin || "", destination: enemy.destination || "", usedItems: [], resultText: result });
-      this.state.worldTravelState.encounterHistory = history.slice(-200);
+      this.state.worldTravelState.encounterHistory = history.slice(-100);
       this.state.worldTravelState.pendingEncounter = null;
       this.setLocation(enemy.origin || this.currentLocation(), true);
       this.battles.push(enemy.name + ": υποχώρηση (" + chance + "%)");
       this.log(result);
       return true;
+    }
+    const fairyRecord = this.dayRecord(this.today);
+    if (fairyRecord.companionFairy?.battleHelpUsed !== true) {
+      fairyRecord.companionFairy = { ...(fairyRecord.companionFairy || {}), battleHelpUsed: true, battleId: enemy.battleId || "" };
+      this.log("🧚 Η νεράιδα συνοδός βοήθησε στη μάχη (+5%).");
     }
     if (selected.has("fairy")) { battle.fairies--; battle.hearts = battle.maxHearts; }
     if (selected.has("bomb")) battle.bombs--;
@@ -1364,7 +1420,8 @@ class LinkAutopilot {
     let wentHome = false;
     if (won) {
       const rewards = asArray(this.data.travelData.reward_rupees).length ? this.data.travelData.reward_rupees : [1, 5, 20];
-      const reward = int(rewards[Math.min(rewards.length - 1, Math.floor(this.random() * rewards.length))], 1);
+      const baseReward = int(rewards[Math.min(rewards.length - 1, Math.floor(this.random() * rewards.length))], 1);
+      const reward = Math.max(1, Math.ceil(baseReward * (100 + Math.max(0, int(enemy.rewardBonusPercent))) / 100));
       battle.rupees += reward;
       result = "Νίκη! Ο Link νίκησε τον " + enemy.name + " (" + chance + "%) και βρήκε " + reward + " Rupees.";
     } else {
@@ -1374,61 +1431,65 @@ class LinkAutopilot {
         wentHome = true;
         battle.hearts = 1;
         this.state.worldTravelState.route = null;
-        this.state.worldTravelState.recovery = { destination: enemy.destination || this.currentLocation(), required: 100, progress: 0 };
+        const destination = enemy.destination || this.currentLocation();
+        const cost = ["Link's House","Hyrule Castle","Sanctuary"].includes(destination) ? 100 : ["Kakariko Village","Eastern Hyrule","Lost Woods","Haunted Grove","Graveyard","Magic Shop"].includes(destination) ? 500 : 1000;
+        this.state.worldTravelState.recovery = { destination, required: cost, progress: cost };
         const penalty = this.deathPenalty();
         const lostDate = this.registerDeathDay();
         this.setLocation("Link's House", true);
-        result = "Ο Link εξαντλήθηκε από τον " + enemy.name + " (" + chance + "%), επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού (" + lostDate + "). " + penalty;
+        result = "Ο Link εξαντλήθηκε από τον " + enemy.name + " (" + chance + "%), επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού (" + lostDate + "). Έχασε " + cost.toLocaleString("el-GR") + " βήματα για την επιστροφή του λόγω ήττας. " + penalty;
       } else {
         result = "Ο " + enemy.name + " χτύπησε τον Link (" + chance + "%). Έχασε " + damage + " καρδιά" + (damage === 1 ? "" : "ες") + ".";
       }
     }
     recordBattleHistory(history, { battleId: enemy.battleId || "", date: this.today, type: "travel", enemyId: enemy.id, name: enemy.name, action: "fight", result: won ? "win" : "loss", chance, damage, heartsBefore, heartsAfter: int(battle.hearts), maxHearts, wentHome, origin: enemy.origin || "", destination: enemy.destination || "", usedItems: [...selected], resultText: result });
-    this.state.worldTravelState.encounterHistory = history.slice(-200);
+    this.state.worldTravelState.encounterHistory = history.slice(-100);
     this.state.worldTravelState.pendingEncounter = null;
     this.battles.push(enemy.name + ": " + (won ? "νίκη" : "ήττα") + " (" + chance + "%)");
     this.log(result);
     return won;
   }
+  recoverLinkHeartBetweenBattles() {
+    const battle = this.battle();
+    if (battle.hearts >= battle.maxHearts) return false;
+    const record = this.dayRecord(this.today);
+    if (record.companionFairy?.healUsed !== true) {
+      record.companionFairy = { ...(record.companionFairy || {}), healUsed: true };
+      battle.hearts = Math.min(battle.maxHearts, battle.hearts + 1);
+      this.log("🧚 Η νεράιδα συνοδός έδωσε +1 καρδιά.");
+      return true;
+    }
+    if (!isObject(this.state.worldTravelState.heartRecoveryByDate)) this.state.worldTravelState.heartRecoveryByDate = {};
+    const available = Math.floor(Math.min(2000, Math.max(0, record.earnedSteps - record.goalSteps)) / 500);
+    const used = Math.max(0, int(this.state.worldTravelState.heartRecoveryByDate[this.today]));
+    if (used >= Math.min(4, available)) return false;
+    battle.hearts = Math.min(battle.maxHearts, battle.hearts + 1);
+    this.state.worldTravelState.heartRecoveryByDate[this.today] = used + 1;
+    this.log("Στο διάστημα ανάμεσα στις μάχες αναπληρώθηκε μία καρδιά (" + battle.hearts + "/" + battle.maxHearts + ").", "battle");
+    return true;
+  }
   processEncounterScheduler() {
     const existing = this.state.worldTravelState.pendingEncounter;
     if (existing) {
       this.resolveEncounter(existing);
-      return;
+      this.recoverLinkHeartBetweenBattles();
     }
     let activity = this.state.gameModeActivity;
-    if (!activity || activity.date !== this.today) {
-      activity = { date: this.today, processedSteps: 0, nextCheck: 300, encounters: 0 };
-    }
-    if (int(activity.processedSteps) < LINK_DAILY_STEPS && int(activity.encounters) < 7) {
-      let nextCheck = Math.max(300, int(activity.nextCheck, 300));
-      let spawned = null;
-      while (nextCheck <= LINK_DAILY_STEPS) {
-        if (this.random() * 100 < 75) {
-          const battle = this.battle();
-          if (battle.hearts < battle.maxHearts) {
-            battle.hearts++;
-            this.log("Αντί για μάχη στη διαδρομή βρήκε κάτι και αναπληρώθηκε μία καρδιά (" + battle.hearts + "/" + battle.maxHearts + ").");
-            spawned = { heartRecovery: true };
-          } else {
-            spawned = this.spawnEncounter(this.currentLocation());
-          }
-          if (spawned) {
-            activity.encounters = int(activity.encounters) + 1;
-            break;
-          }
-        }
-        nextCheck += 300;
-      }
-      activity.nextCheck = (Math.floor(LINK_DAILY_STEPS / 300) + 1) * 300;
-      if (spawned && !spawned.heartRecovery) this.resolveEncounter(spawned);
-    } else {
-      activity.nextCheck = Math.max(int(activity.nextCheck, 20100), 20100);
+    if (!activity || activity.date !== this.today) activity = { date: this.today, processedSteps: 0, encounters: 0, target: 20, explorationChosen: true };
+    const target = Math.min(20, Math.floor(LINK_DAILY_STEPS / 1000));
+    activity.target = target; activity.explorationChosen = true;
+    while (int(activity.encounters) < target) {
+      const spawned = this.spawnEncounter(this.currentLocation());
+      if (!spawned) break;
+      activity.encounters = int(activity.encounters) + 1;
+      this.resolveEncounter(spawned);
+      this.recoverLinkHeartBetweenBattles();
+      if (this.state.worldTravelState.recovery) break;
     }
     activity.processedSteps = LINK_DAILY_STEPS;
     this.state.gameModeActivity = activity;
+    this.state.worldTravelState.encounterQueue = { date: this.today, resolved: int(activity.encounters), explorationChosen: true, returnDebt: 0, returnDestination: "" };
   }
-
   bossItemDefs() {
     const battle = this.battle();
     return [
@@ -1513,7 +1574,7 @@ class LinkAutopilot {
       maxHearts, wentHome: !won, origin: this.currentLocation(), destination: this.currentLocation(),
       usedItems: [...selected], resultText: "",
     });
-    this.state.worldTravelState.encounterHistory = history.slice(-200);
+    this.state.worldTravelState.encounterHistory = history.slice(-100);
     this.battles.push(boss.name + ": " + (won ? "νίκη" : "ήττα") + " (" + chance + "%)");
     if (won) {
       if (!battle.defeatedBosses.includes(boss.id)) battle.defeatedBosses.push(boss.id);
@@ -1602,7 +1663,7 @@ class LinkAutopilot {
     this.state.activityApplied.storyAdvancedByDate[this.today] = true;
     this.storyAdvanced = true;
     this.state.worldTravelState.route = null;
-    this.setLocation(chapterLocation(this.currentChapter(), this.state.storySceneIndex), false);
+    this.setLocation(chapterLocation(this.currentChapter(), this.state.storySceneIndex, this.battle().defeatedBosses), false);
     const next = this.currentScene();
     this.log("Ολοκλήρωσε την ενότητα " + scene.section + " και προχώρησε στην " + (next?.section || "επόμενη") + ".");
     return true;
@@ -1638,7 +1699,7 @@ class LinkAutopilot {
     this.state.storySceneOpenedDate = this.today;
     this.state.storySceneOpenedId = this.currentScene()?.id || "";
     this.state.worldTravelState.route = null;
-    this.setLocation(chapterLocation(this.state.chapter, 0), false);
+    this.setLocation(chapterLocation(this.state.chapter, 0, this.battle().defeatedBosses), false);
     this.log("Προχώρησε στο Κεφάλαιο " + this.state.chapter + ".");
     return true;
   }
@@ -1754,10 +1815,67 @@ class LinkAutopilot {
       chapterBefore: this.chapterBefore, sectionBefore: this.sectionBefore,
       chapter: this.currentChapter(), section: scene?.section || "", location: this.currentLocation(),
       hearts: this.battle().hearts, maxHearts: this.battle().maxHearts, rupees: this.battle().rupees,
-      completedChapters: [...this.state.completedChapters], campaignCompleted: this.state.campaignCompleted,
+      completedChapters: [...this.state.completedChapters], campaignCompleted: this.state.campaignCompleted, endgame: { ...this.state.endgameState },
       actions: this.actions, logEntries: this.logEntries, errors: this.errors, battles: this.battles, purchases: this.purchases,
       sideQuests: this.sideQuests, rewards: this.rewards, summary,
     };
+  }
+  runEndgameRoam() {
+    // Post-Triforce free roam (Άγγελος 2026-12-19): Link keeps touring
+    // Hyrule daily, stays the top player with the best upgrades, and is
+    // expansion-ready. No story section advances, nothing is reset, and a
+    // same-day rerun never roams twice.
+    if (!this.state.campaignCompleted) return false;
+    const endgame = this.state.endgameState;
+    if (endgame.lastRoamDate === this.today) {
+      this.log("Η σημερινή βόλτα μετά το Triforce έχει ήδη γίνει· παραμένει κορυφαίος και έτοιμος για expansion.");
+      return false;
+    }
+    const battle = this.battle();
+    // Stay at maximum: full hearts/magic, best supplies topped up below.
+    battle.hearts = battle.maxHearts;
+    battle.magicPower = battle.maxMagic;
+    battle.retryFromHome = false;
+    this.state.worldTravelState.recovery = null;
+    this.state.worldTravelState.pendingEncounter = null;
+    const stops = ["Kakariko Village", "Lake Hylia", "Lost Woods", "Death Mountain",
+      "Zora's Domain", "Eastern Hyrule", "Desert of Mystery", "Village of Outcasts",
+      "Pyramid Shop", "Skull Woods", "Great Swamp", "Hyrule Castle", "Link's House"]
+      .filter((location) => this.locationUnlocked(location));
+    const seed = [...this.today].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+    const route = [];
+    for (let i = 0; i < Math.min(3, stops.length); i++) {
+      const stop = stops[(seed + endgame.roamDays * 3 + i * 4) % stops.length];
+      if (!route.includes(stop)) route.push(stop);
+    }
+    for (const stop of route) {
+      this.setLocation(stop, true);
+      this.log("Βόλτα μετά το Triforce: πέρασε από " + stop + " με πλήρεις καρδιές και τον καλύτερο εξοπλισμό.", "travel");
+      this.buyBestSupplies();
+    }
+    // Top up consumables to the cap when rupees allow (cap-fit pricing).
+    if (battle.bombs < battle.maxBombs || battle.arrows < battle.maxArrows) {
+      const shopStop = route.find((stop) => this.shopsAt(stop).length) || "Kakariko Village";
+      if (this.locationUnlocked(shopStop)) {
+        this.setLocation(shopStop, true);
+        for (const wareId of ["bombs_10", "arrows_10"]) {
+          for (let guard = 0; guard < 8; guard++) {
+            const found = this.shopsAt().flatMap((shop) => asArray(shop.wares).map((ware) => ({ shop, ware })))
+              .find(({ ware }) => ware.id === wareId);
+            if (!found || this.wareFit(found.ware) <= 0 || !this.buy(found.ware, found.shop)) break;
+          }
+        }
+      }
+    }
+    endgame.mode = "free_roam";
+    endgame.expansionReady = true;
+    endgame.expansionId = endgame.expansionId || "post_triforce";
+    endgame.roamDays += 1;
+    endgame.lastRoamDate = this.today;
+    endgame.lastRoute = route;
+    this.log("Παραμένει ο κορυφαίος παίκτης: " + battle.hearts + "/" + battle.maxHearts +
+      " καρδιές, " + battle.rupees + " Rupees, έτοιμος για το επόμενο expansion.", "story");
+    return true;
   }
   run() {
     this.prepareDailyBonus();
@@ -1765,6 +1883,7 @@ class LinkAutopilot {
     this.shopPlan();
     this.usePotionIfNeeded(false);
     this.runStory();
+    this.runEndgameRoam();
     this.runSideQuests(4);
     this.buyBestSupplies();
     this.claimDailyRewards();

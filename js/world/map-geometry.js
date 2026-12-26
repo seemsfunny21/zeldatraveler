@@ -29,5 +29,27 @@
       rect.topPct+py*rect.heightPct/100
     ];
   }
-  return {getContainedMapRect,mapPointToViewport};
+  function getMapZoomTransform(focusPoint,zoom=1.8){
+    const z=Number(zoom);
+    if(!Number.isFinite(z)||z<1)throw new TypeError("Map zoom must be a finite number of at least 1");
+    const focus=Array.isArray(focusPoint)?focusPoint:[50,50];
+    const fx=Math.min(100,Math.max(0,Number(focus[0])||0));
+    const fy=Math.min(100,Math.max(0,Number(focus[1])||0));
+    // Centre Link when possible, but clamp the pan so the zoomed real map
+    // always covers the frame instead of revealing blank edges.
+    const clampOffset=value=>Math.min(0,Math.max(100-100*z,value));
+    return {
+      zoom:z,
+      offsetX:clampOffset(50-z*fx),
+      offsetY:clampOffset(50-z*fy),
+      focus:[fx,fy]
+    };
+  }
+  function applyMapZoom(point,transform){
+    if(!Array.isArray(point)||!transform)return null;
+    const x=Number(point[0]),y=Number(point[1]),zoom=Number(transform.zoom);
+    if(![x,y,zoom,Number(transform.offsetX),Number(transform.offsetY)].every(Number.isFinite))return null;
+    return [Number(transform.offsetX)+zoom*x,Number(transform.offsetY)+zoom*y];
+  }
+  return {getContainedMapRect,mapPointToViewport,getMapZoomTransform,applyMapZoom};
 });

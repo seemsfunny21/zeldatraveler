@@ -5,10 +5,9 @@
   const panel=document.getElementById("dailyBonusPanel");
   const milestones=document.getElementById("dailyBonusMilestones");
   const summary=document.getElementById("dailyBonusSummary");
-  // User 2026-12-14: only the 4 extra-step boxes remain. No bottom panels
-  // under them: the 500 box itself is the dark-path entry press, results
-  // and rewards arrive as pop-ups, and the traveler NPC quest lives on the
-  // map (Kakariko Village side quests).
+  // Only the four extra-step milestone cards remain on the Map. The 500-step
+  // dark path resolves automatically and its result is recorded in that card;
+  // the traveler NPC quest lives on the map (Kakariko Village side quests).
   const validDate=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));if(!m)return false;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];};
   // SPEC §9: temporary consistency incentives +15/+20/+30%. User decision
   // (2026-12-13): the streak counts goal days in the last week of step
@@ -18,7 +17,7 @@
   // never decays before it ends (while today is not met yet, the window
   // is the last seven completed days). The bonus only adds exploration
   // credit (side quests / travel routes); real steps, the main story and
-  // the 360,000-step campaign total are never inflated.
+  // the 852,000-step campaign total are never inflated.
   function incentivePercentForStreak(streak){
     const days=Math.max(0,Math.floor(Number(streak)||0));
     if(days>=7)return 30;
@@ -50,7 +49,11 @@
   // history use the current adaptive goal as the approximation.
   function syncHistory(rows,today,goalSteps){
     if(!validDate(today)||!Array.isArray(rows))return false;
-    const goal=Math.max(1,Math.floor(Number(goalSteps)||5000));
+    // Locked math: the story goal is a fixed 5,000. Records written
+    // under the old adaptive goal are normalized to 5,000 below, so
+    // their bonus milestones recompute from the same fixed goal;
+    // already-applied rewards stay applied (idempotent migration).
+    const goal=5000;
     const windowStart=new Date(today+"T12:00:00Z");
     windowStart.setUTCDate(windowStart.getUTCDate()-6);
     const earliest=windowStart.toISOString().slice(0,10);
@@ -59,14 +62,13 @@
       const date=String(row&&(row.date||row.activity_date)||"");
       if(!validDate(date)||date<earliest||date>today)continue;
       const earned=Math.max(0,Math.floor(Number(row.earnedSteps??row.steps)||0));
-      const existed=!!dailyAdventureState[date];
       const record=dayRecord(date);
-      if(!existed&&record.goalSteps!==goal){record.goalSteps=goal;changed=true;}
+      if(record.goalSteps!==goal){record.goalSteps=goal;changed=true;}
       if(earned>record.earnedSteps){record.earnedSteps=earned;changed=true;}
       // Daily bonus milestones (extra steps up to 2,000) also count days
       // the app was not opened; rewards stay idempotent through
       // extraStepRewardsApplied.
-      const extra=Math.max(0,record.earnedSteps-record.goalSteps);
+      const extra=Math.min(7000,Math.max(0,record.earnedSteps-record.goalSteps)+Math.max(0,Math.floor(Number(record.partyReceivedSteps)||0)));
       const milestones=[...new Set([...record.extraStepMilestones,...EXTRA_STEP_THRESHOLDS.filter(value=>extra>=value)])];
       if(milestones.length!==record.extraStepMilestones.length){record.extraStepMilestones=milestones;changed=true;}
     }
@@ -88,23 +90,23 @@
   function render(date,record){
     if(!panel||!milestones)return;
     panel.hidden=false;
-    const extra=Math.max(0,record.earnedSteps-record.goalSteps);
+    const extra=Math.min(7000,Math.max(0,record.earnedSteps-record.goalSteps)+Math.max(0,Math.floor(Number(record.partyReceivedSteps)||0)));
     const shown=Math.min(2000,extra);
     const progressLabel=document.getElementById("dailyBonusExtraProgress");
     const progressFill=document.getElementById("dailyBonusExtraFill");
     if(progressLabel)progressLabel.textContent=shown.toLocaleString("el-GR")+" / 2.000";
     if(progressFill)progressFill.style.width=(shown/2000*100)+"%";
-    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν μία πρόσθετη αναζήτηση ή αναβάθμιση. Όλες οι ανταμοιβές δίνονται αυτόματα με παράθυρο μόλις συμπληρωθούν τα βήματα· όσες θέλουν εξοπλισμό κρατιούνται και δίνονται αυτόματα μόλις τον αποκτήσεις. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας και μετρούν στα μπόνους 500/1.000/1.500/2.000 όποια επιλογή ιστορίας κι αν πάτησες."+(Number(record.bonusPercent)>0?" Κίνητρο συνέπειας (τελευταία εβδομάδα): +"+Number(record.bonusPercent)+"% πρόοδος εξερεύνησης σε παράπλευρες αποστολές και διαδρομές.":"");
+    if(summary)summary.textContent="Κάθε 500 επιπλέον βήματα ξεκλειδώνουν μία πρόσθετη αναζήτηση ή αναβάθμιση. Όλες οι ανταμοιβές δίνονται αυτόματα και η κατάστασή τους εμφανίζεται εδώ στον χάρτη· όσες θέλουν εξοπλισμό κρατιούνται και δίνονται μόλις τον αποκτήσεις. Τα επιπλέον βήματα δεν αφαιρούνται από την πρόοδο της κύριας ιστορίας και μετρούν στα μπόνους 500/1.000/1.500/2.000 όποια επιλογή ιστορίας κι αν πάτησες."+(Number(record.bonusPercent)>0?" Κίνητρο συνέπειας (τελευταία εβδομάδα): +"+Number(record.bonusPercent)+"% πρόοδος εξερεύνησης σε παράπλευρες αποστολές και διαδρομές.":"");
     const owned=ownedEquipmentItems();
     const rewards={
-      500:"Σκοτεινό μονοπάτι · αυτόματη ανταμοιβή",
+      500:record.darkPathStatus==="resolved"&&record.darkPathResult?"Σκοτεινό μονοπάτι · "+record.darkPathResult:"Σκοτεινό μονοπάτι · αυτόματη ανταμοιβή",
       1000:owned.has("Bombs")?"Χωρητικότητα βομβών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Κρατήθηκε · θα δοθεί αυτόματα μόλις πάρεις Βόμβες",
       1500:owned.has("Bow")?"Χωρητικότητα βελών +5 · κίνητρο βημάτων (canonical: Pond of Happiness)":"Κρατήθηκε · θα δοθεί αυτόματα μόλις πάρεις Τόξο",
       2000:"Traveler's Charm · κίνητρο βημάτων (μη canonical)"
     };
-    // User correction 2026-12-18: all four extra-step rewards resolve
-    // automatically when the steps are reached, including the 500 dark
-    // path. No box press is required; the result always arrives as a pop-up.
+    // All four extra-step rewards resolve automatically when the steps are
+    // reached, including the 500 dark path. No box press or reward popup is
+    // required; the result remains in the Map milestone card.
     const availableDates=Object.entries(dailyAdventureState||{})
       .filter(([day,item])=>validDate(day)&&day<=date&&item&&item.darkPathStatus==="available")
       .map(([day])=>day).sort();
@@ -128,9 +130,8 @@
   }
 
   const NOTICE_KEY="zeldaTravelerRewardNoticesV1";
-  // Reward notices belong to one player only: the queue is keyed by the
-  // active player id, so a notice earned by link can never pop up for
-  // seemsfunny (or a guest) on the same device.
+  // Daily bonus rewards are shown in the Map cards, not in dialogs. Keep a
+  // separate informational queue for unrelated account-sync summaries.
   function noticeKey(){
     const playerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
     return playerId?NOTICE_KEY+":"+playerId:null;
@@ -138,28 +139,26 @@
   function readNoticeQueue(){
     const key=noticeKey();
     if(!key)return [];
-    let queue=(typeof readStoredArray==="function")?readStoredArray(key):[];
-    if(!Array.isArray(queue)||!queue.length){
-      // One-time migration of the legacy shared queue, only when the local
-      // state provably belongs to this same player.
-      const owner=localStorage.getItem("zeldaTravelerStateOwnerIdV1")||
-        localStorage.getItem("zeldaTravelerCloudPlayerIdV1")||"";
-      if(owner&&owner===(localStorage.getItem("zeldaTravelerActivePlayerId")||"")){
-        const legacy=(typeof readStoredArray==="function")?readStoredArray(NOTICE_KEY):[];
-        if(Array.isArray(legacy)&&legacy.length){
-          queue=legacy;
-          try{localStorage.setItem(key,JSON.stringify(queue));localStorage.removeItem(NOTICE_KEY);}catch(e){}
-        }
-      }
-    }
-    return Array.isArray(queue)?queue:[];
+    const value=typeof readStoredArray==="function"?readStoredArray(key):[];
+    return Array.isArray(value)?value:[];
   }
   function writeNoticeQueue(queue){
     const key=noticeKey();
     if(!key)return;
     try{localStorage.setItem(key,JSON.stringify(queue.slice(-100)));}catch(e){}
   }
-  function queueRewardNotice(text){
+  function clearRewardNotices(){
+    const key=noticeKey();
+    if(key){try{localStorage.removeItem(key);}catch(e){}}
+    const activeId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+    const owner=localStorage.getItem("zeldaTravelerStateOwnerIdV1")||
+      localStorage.getItem("zeldaTravelerCloudPlayerIdV1")||"";
+    if(activeId&&owner===activeId){try{localStorage.removeItem(NOTICE_KEY);}catch(e){}}
+    const dialog=document.getElementById("dailyRewardDialog");
+    if(dialog?.open){try{dialog.close();}catch(e){dialog.removeAttribute("open");}}
+  }
+  function queueRewardNotice(_text){return false;}
+  function queueInfoNotice(text){
     if(!noticeKey())return;
     const queue=readNoticeQueue();
     queue.push(String(text));
@@ -167,20 +166,17 @@
     showRewardNotices();
   }
   function showRewardNotices(){
-    // Do not open a native modal while the startup shell is hidden: its ::backdrop
-    // occupies the top layer and intercepts taps/scroll even when the dialog has no box.
     if(document.body.classList.contains("zt-loading"))return;
     const dialog=document.getElementById("dailyRewardDialog");
     const textEl=document.getElementById("dailyRewardText");
     if(!dialog||!textEl||dialog.open)return;
     if(dialog.parentElement!==document.body)document.body.appendChild(dialog);
-    // Never stack a reward window over a battle/video: defer and retry.
-    if(document.querySelector("dialog[open]")||!document.getElementById("bossVideoScreen")?.hidden||document.querySelector(".zt-first-visit-overlay:not([hidden])")||["storyChoiceConfirmOverlay","welcomeOverlay","itemDetailOverlay","zeldaLoginWizard","zeldaRememberDialog"].some(id=>{const n=document.getElementById(id);return n&&!n.hidden;})){setTimeout(showRewardNotices,1000);return;}
-    // Only the signed-in player's own notices, and only after their cloud
-    // state has loaded, may pop up.
+    if(document.querySelector("dialog[open]")||!document.getElementById("bossVideoScreen")?.hidden||["storyChoiceConfirmOverlay","itemDetailOverlay","zeldaLoginWizard","zeldaRememberDialog"].some(id=>{const n=document.getElementById(id);return n&&!n.hidden;})){setTimeout(showRewardNotices,1000);return;}
     if(window.ZeldaAccountSyncState?.isCloudStateReady?.()!==true)return;
     const queue=readNoticeQueue();
     if(!queue.length)return;
+    const title=document.getElementById("dailyRewardTitle");
+    if(title)title.textContent="Ενημέρωση";
     textEl.textContent=String(queue[0]);
     if(typeof dialog.showModal==="function"){try{dialog.showModal();return;}catch(e){setTimeout(showRewardNotices,1000);return;}}
     dialog.setAttribute("open","");
@@ -191,8 +187,7 @@
     const queue=readNoticeQueue();
     queue.shift();
     writeNoticeQueue(queue);
-    const dialog=document.getElementById("dailyRewardDialog");
-    if(dialog&&dialog.open)dialog.close();else if(dialog)dialog.removeAttribute("open");
+    if(dialogEl.open)dialogEl.close();else dialogEl.removeAttribute("open");
     showRewardNotices();
   }
   function applyReachedRewards(){
@@ -316,13 +311,13 @@
     const todayLimit=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
     if(!validDate(date)||date>todayLimit)return;
     const earned=Math.max(0,Math.floor(Number(earnedSteps)||0));
-    const goal=Math.max(1,Math.floor(Number(goalSteps)||5000));
+    const goal=5000; // fixed story goal, never adaptive (locked math)
     const record=dayRecord(date);
     let changed=false;
     const nextEarned=Math.max(record.earnedSteps,earned);
     if(nextEarned!==record.earnedSteps){record.earnedSteps=nextEarned;changed=true;}
     if(record.goalSteps!==goal){record.goalSteps=goal;changed=true;}
-    const extraSteps=Math.max(0,record.earnedSteps-record.goalSteps);
+    const extraSteps=Math.min(7000,Math.max(0,record.earnedSteps-record.goalSteps)+Math.max(0,Math.floor(Number(record.partyReceivedSteps)||0)));
     const newlyUnlocked=EXTRA_STEP_THRESHOLDS.filter(value=>extraSteps>=value&&!record.extraStepMilestones.includes(value));
     const nextMilestones=[...new Set([...record.extraStepMilestones,...EXTRA_STEP_THRESHOLDS.filter(value=>extraSteps>=value)])];
     if(nextMilestones.length!==record.extraStepMilestones.length){record.extraStepMilestones=nextMilestones;changed=true;}
@@ -400,8 +395,7 @@
     if(!record.extraStepRewardsApplied.includes(500))record.extraStepRewardsApplied.push(500);
     record.extraStepRewardsApplied.sort((a,b)=>a-b);
     save();
-    // Result as pop-up (no bottom panel): what the path gave is always told.
-    queueRewardNotice("Για τα 500 έξτρα βήματα: Σκοτεινό μονοπάτι · "+record.darkPathResult);
+    // The result is stored on the 500-step Map card; do not interrupt play.
     const today=typeof zeldaLocalDate==="function"?zeldaLocalDate():date;
     render(today,dayRecord(today));
     return true;
@@ -428,8 +422,9 @@
   document.addEventListener("ztStartupReady",showRewardNotices,{once:true});
   document.getElementById("dailyRewardCloseBtn")?.addEventListener("click",dismissRewardNotice);
   const initialDate=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+  clearRewardNotices();
   applyReachedRewards();
   render(initialDate,dayRecord(initialDate));
   showRewardNotices();
-  window.ZeldaDailyBonus={update,syncHistory,enterDarkPath,acceptNpcQuest,claimMilestone,queueNotice:queueRewardNotice,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
+  window.ZeldaDailyBonus={update,syncHistory,enterDarkPath,acceptNpcQuest,claimMilestone,queueNotice:queueInfoNotice,incentivePercent,incentiveStreak,getIncentivePercent:(date)=>incentivePercent(dailyAdventureState,validDate(date)?date:(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10))),refreshPendingRewards:()=>{applyReachedRewards();const date=typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);render(date,dayRecord(date));},getState:()=>JSON.parse(JSON.stringify(dailyAdventureState||{}))};
 })();

@@ -1,6 +1,6 @@
 (function(){
  "use strict";
- const dialog=document.getElementById("townServicesPanel");
+ const frame=document.getElementById("townServicesPanel"); // inline frame on the Map tab (no dialog)
  const panel=document.getElementById("townServicesContent");
  let shopData=null;
  let message="";
@@ -24,9 +24,50 @@
   const location=locationNow(),world=currentWorld();
   return (shopData?.shops||[]).filter(shop=>shop.locations.includes(location)).filter(shop=>shop.world===world).filter(shop=>Array.isArray(shop.wares)&&shop.wares.length>0);
  }
- function canBuy(ware){
+ function wareFit(ware){
+  if(ware.bombs)return Math.max(0,Math.min(Number(ware.bombs),Number(battleState.maxBombs||10)-Number(battleState.bombs||0)));
+  if(ware.arrows)return Math.max(0,Math.min(Number(ware.arrows),Number(battleState.maxArrows||30)-Number(battleState.arrows||0)));
+  if(ware.bee)return Math.max(0,Math.min(Number(ware.bee),4-Number(battleState.bees||0)));
+  return 1;
+ }
+ function warePrice(ware){
+  // Cap rule: charge only for what actually fits, never the full pack.
+  const pack=Number(ware.bombs)||Number(ware.arrows)||Number(ware.bee)||1;
+  const fit=wareFit(ware);
+  if(fit<=0)return Math.floor(Number(ware.price));
+  return Math.max(1,Math.ceil(Number(ware.price)*fit/pack));
+ }
+ // Daily conditions + offer (ZeldaInteractiveDay): night closes shops
+ // (21:00-06:00 Athens) but never blocks story/section steps; the daily
+ // offer discounts one consumable purchase per day, ledgered in the
+ // cloud-synced dailyAdventureState so reload/sync cannot reuse it.
+ function conditionsNow(){return window.ZeldaInteractiveDay?.conditions?.()||null;}
+ function todayKey(){return conditionsNow()?.date||(typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10));}
+ function offerUsedToday(){return dailyAdventureState?.[todayKey()]?.shopOffer?.used===true;}
+ function offerFor(shop,ware){
+  const api=window.ZeldaInteractiveDay;if(!api||offerUsedToday())return null;
+  const offer=api.shopOffer(todayKey(),shop?.wares||[],shop?.id||"");
+  return offer.wareId===ware.id?offer:null;
+ }
+ function wareBasePrice(ware){return warePrice(ware);}
+ function wareFinalPrice(shop,ware){
+  const base=wareBasePrice(ware),offer=shop?offerFor(shop,ware):null;
+  return offer?window.ZeldaInteractiveDay.offerPrice(base,offer.discount):base;
+ }
+ function conditionsLine(){
+  const cond=conditionsNow();if(!cond)return "";
+  const fairy=window.ZeldaInteractiveDay?.fairyStatus?.(cond.date)||{};
+  const fairyText=fairy.healUsed?"🧚 θεραπεία νεράιδας χρησιμοποιήθηκε σήμερα":"🧚 νεράιδα συνοδός: +1 καρδιά 1 φορά/ημέρα (πάτα τη στον χάρτη)";
+  const battleText=fairy.battleHelpUsed?"βοήθεια μάχης +5% χρησιμοποιήθηκε":"βοήθεια μάχης +5% διαθέσιμη σε 1 μάχη δρόμου";
+  const shopText=cond.shopsOpen?"καταστήματα ανοιχτά έως 21:00":"🌙 καταστήματα κλειστά τη νύχτα (21:00–06:00) · η ιστορία συνεχίζεται κανονικά";
+  const offerText=offerUsedToday()?"προσφορά ημέρας χρησιμοποιήθηκε":"🎁 προσφορά ημέρας: μία μειωμένη αγορά αναλώσιμου";
+  return '<p class="town-conditions" role="status">'+esc(cond.label)+" · "+esc(shopText)+"<br>"+esc(offerText)+" · "+esc(fairyText)+" · "+esc(battleText)+"</p>";
+ }
+ function canBuy(ware,shop){
   window.ensureZeldaSwordShieldForCurrentProgress?.();
-  const price=Math.floor(Number(ware.price));
+  const cond=conditionsNow();
+  if(cond&&!cond.shopsOpen)return "🌙 Το κατάστημα είναι κλειστό τη νύχτα. Ανοίγει στις 06:00. Η ιστορία και τα βήματά σου συνεχίζονται κανονικά.";
+  const price=wareFinalPrice(shop,ware);
   if(!Number.isFinite(price)||price<=0)return "Μη έγκυρη τιμή.";
   if(Math.floor(Number(battleState.rupees||0))<price)return "Δεν έχεις αρκετά Rupees.";
   // SPEC §7: no item/upgrade before its prerequisites (arrows need the Bow,
@@ -50,16 +91,26 @@
   if(typeof renderInventory==="function")renderInventory();
  }
  let buying=false;
- function buy(shopId,wareId){
+ async function buy(shopId,wareId){
   if(buying)return;
   const shop=shopsForLocation().find(item=>item.id===shopId),ware=shop?.wares.find(item=>item.id===wareId);
   if(!ware)return;
-  const blocked=canBuy(ware);
+  const blocked=canBuy(ware,shop);
   if(blocked){message=blocked;render();return;}
-  if(typeof confirm==="function"&&!confirm("Αγορά: "+ware.name+" για "+ware.price+" Rupees; Υπόλοιπο: "+Number(battleState.rupees||0)+" Rupees."))return;
+  const fit=wareFit(ware),pack=Number(ware.bombs)||Number(ware.arrows)||Number(ware.bee)||1;
+  const fitNote=fit<pack?" Μόνο "+fit+" χωράνε, χρεώνεσαι μόνο γι' αυτά.":"";
+  // Style01 confirmation (ΝΑΙ/ΑΚΥΡΩΣΗ), never the native browser confirm.
+  const ok=typeof window.askZeldaConfirm==="function"
+    ? await window.askZeldaConfirm("Αγορά: "+ware.name+" για "+wareFinalPrice(shop,ware)+" Rupees;"+(offerFor(shop,ware)?" 🎁 Προσφορά ημέρας -"+offerFor(shop,ware).discount+"% (κανονική τιμή "+wareBasePrice(ware)+" Rupees, μία φορά σήμερα).":"")+fitNote+" Υπόλοιπο: "+Number(battleState.rupees||0)+" Rupees.")
+    : false;
+  if(!ok)return;
+  // Re-check after the dialog: state may have changed while it was open.
+  const blockedNow=canBuy(ware,shop);
+  if(blockedNow){message=blockedNow;render();return;}
   buying=true;
   try{
-  const price=Math.floor(Number(ware.price));
+  const offer=offerFor(shop,ware);
+  const price=wareFinalPrice(shop,ware);
   battleState.rupees=Math.max(0,Math.floor(Number(battleState.rupees||0))-price);
   if(ware.potion)battleState.potions[ware.potion]=(Number(battleState.potions[ware.potion])||0)+1;
   if(ware.bombs){battleState.bombs=Math.min(Number(battleState.maxBombs||10),(Number(battleState.bombs)||0)+ware.bombs);unlockedItemNames.add("Bombs");localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));window.ZeldaDailyBonus?.refreshPendingRewards?.();}
@@ -67,7 +118,13 @@
   if(ware.bee)battleState.bees=Math.min(4,(Number(battleState.bees)||0)+ware.bee);
   if(ware.unlock){unlockedItemNames.add(ware.unlock);localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));}
   if(ware.id==="heart")battleState.hearts=Math.min(Number(battleState.maxHearts)||20,(Number(battleState.hearts)||0)+1);
-  message="Αγοράστηκε: "+ware.name+". Αφαιρέθηκαν "+price+" Rupees.";
+  if(offer){
+   const date=todayKey();
+   if(!dailyAdventureState[date]||typeof dailyAdventureState[date]!=="object")dailyAdventureState[date]={earnedSteps:0,goalSteps:5000,bonusPercent:0,unlockedMilestones:[],extraStepMilestones:[],extraStepRewardsApplied:[],darkPathStatus:"locked",darkPathResult:""};
+   dailyAdventureState[date].shopOffer={used:true,shopId:shop.id,wareId:ware.id,discount:offer.discount,basePrice:wareBasePrice(ware),paid:price};
+   try{localStorage.setItem("zeldaTravelerDailyAdventureV1",JSON.stringify(dailyAdventureState));}catch(_){}
+  }
+  message="Αγοράστηκε: "+ware.name+". Αφαιρέθηκαν "+price+" Rupees."+(offer?" 🎁 Χρησιμοποιήθηκε η προσφορά ημέρας (-"+offer.discount+"%).":"");
   save();render();
   }finally{buying=false;}
  }
@@ -84,6 +141,13 @@
  function render(){
   if(!panel||!shopData)return;
   const shops=shopsForLocation();
+  const heading='<div class="town-services-heading"><h3>🏪 ΚΑΤΑΣΤΗΜΑΤΑ</h3><strong>🪙 '+Number(battleState.rupees||0)+' Rupees</strong></div>';
+  if(!shops.length){
+   // Clean empty state: only the heading and the clear no-shop line.
+   panel.innerHTML=heading+conditionsLine()+'<p class="town-services-muted town-no-shop">Στην περιοχή δεν υπάρχει κάποιο κατάστημα.</p>'+
+    (message?'<p class="town-services-message" role="status">'+esc(message)+'</p>':'');
+   return;
+  }
   const potions=battleState.potions||{};
   const stocks=[
    ["Καρδιές",Number(battleState.hearts||0)+" / "+Number(battleState.maxHearts||battleState.hearts||3)],
@@ -93,9 +157,10 @@
    ["Βέλη",Number(battleState.arrows||0)+" / "+Number(battleState.maxArrows||30)]
   ];
   const potionsHtml=[["red","Κόκκινο",potions.red],["green","Πράσινο",potions.green],["blue","Μπλε",potions.blue]].filter(x=>Number(x[2])>0).map(([id,label,count])=>'<button class="town-service-use" type="button" data-use-potion="'+id+'">Χρήση '+label+' φίλτρου × '+count+'</button>').join("");
-  panel.innerHTML='<div class="town-services-heading"><div><h3>Καταστήματα & προμήθειες</h3><span class="town-services-location">Τοποθεσία Link: '+esc(locationNow()||"Δεν έχει οριστεί")+' · '+(currentWorld()==="dark"?"Σκοτεινός Κόσμος":"Φωτεινός Κόσμος")+'</span></div><strong>🪙 '+Number(battleState.rupees||0)+'</strong></div>'+
+  panel.innerHTML=heading+conditionsLine()+
+   '<p class="town-services-location">'+esc(locationNow()||"Δεν έχει οριστεί")+' · '+(currentWorld()==="dark"?"Σκοτεινός Κόσμος":"Φωτεινός Κόσμος")+'</p>'+
    '<div class="town-services-wallet">'+stocks.map(([name,value])=>'<span>'+name+': '+value+'</span>').join("")+'</div>'+
-   (shops.length?shops.map(shop=>'<section class="town-shop-section" data-shop-id="'+esc(shop.id)+'" data-shop-world="'+esc(shop.world)+'"><h4>'+esc(shop.name)+'</h4><div class="town-services-grid">'+shop.wares.map(ware=>{const reason=canBuy(ware);const sel=selectedWare&&selectedWare.shopId===shop.id&&selectedWare.wareId===ware.id;return '<article class="town-service-card shop-ware-card'+(sel?' is-selected':'')+'" data-select-shop="'+esc(shop.id)+'" data-select-ware="'+esc(ware.id)+'" tabindex="0" aria-pressed="'+!!sel+'"><img class="shop-ware-img" loading="lazy" src="./images/items/'+(wareImages[ware.id]||"bottle.svg")+'" alt=""><strong>'+esc(ware.name)+'</strong><p>'+esc(ware.description)+'</p><p class="shop-ware-price">🪙 '+ware.price+' Rupees</p>'+(reason?'<p class="shop-ware-reason">'+esc(reason)+'</p>':'')+(sel?'<button type="button" data-buy-shop="'+esc(shop.id)+'" data-buy-ware="'+esc(ware.id)+'" '+(reason?'disabled':'')+'>ΕΠΙΒΕΒΑΙΩΣΗ ΑΓΟΡΑΣ · '+ware.price+' Rupees</button>':'<span class="shop-select-hint">Πάτα για επιλογή</span>')+'</article>';}).join("")+'</div></section>').join(""):'<p class="town-services-muted town-no-shop">Στην περιοχή δεν υπάρχει κάποιο κατάστημα.</p>')+
+   shops.map(shop=>'<section class="town-shop-section" data-shop-id="'+esc(shop.id)+'" data-shop-world="'+esc(shop.world)+'"><h4>'+esc(shop.name)+'</h4><div class="town-services-grid">'+shop.wares.map(ware=>{const reason=canBuy(ware,shop);const sel=selectedWare&&selectedWare.shopId===shop.id&&selectedWare.wareId===ware.id;const offer=offerFor(shop,ware);const finalPrice=wareFinalPrice(shop,ware);return '<article class="town-service-card shop-ware-card'+(sel?' is-selected':'')+(offer?' has-daily-offer':'')+'" data-select-shop="'+esc(shop.id)+'" data-select-ware="'+esc(ware.id)+'" tabindex="0" aria-pressed="'+!!sel+'"><img class="shop-ware-img" loading="lazy" src="./images/items/'+(wareImages[ware.id]||"bottle.svg")+'" alt="">'+(offer?'<span class="shop-offer-badge">🎁 ΠΡΟΣΦΟΡΑ ΗΜΕΡΑΣ -'+offer.discount+'%</span>':'')+'<strong>'+esc(ware.name)+'</strong><p>'+esc(ware.description)+'</p><p class="shop-ware-price">🪙 '+finalPrice+' Rupees'+(offer?' <s>'+wareBasePrice(ware)+'</s>':'')+'</p>'+(reason?'<p class="shop-ware-reason">'+esc(reason)+'</p>':'')+(sel?'<button type="button" data-buy-shop="'+esc(shop.id)+'" data-buy-ware="'+esc(ware.id)+'" '+(reason?'disabled':'')+'>ΕΠΙΒΕΒΑΙΩΣΗ ΑΓΟΡΑΣ · '+finalPrice+' Rupees'+(wareFit(ware)<(Number(ware.bombs)||Number(ware.arrows)||Number(ware.bee)||1)?' ('+wareFit(ware)+' χωράνε)':'')+'</button>':'<span class="shop-select-hint">Πάτα για επιλογή</span>')+'</article>';}).join("")+'</div></section>').join("")+
    (potionsHtml?'<h4>Περιεχόμενο μπουκαλιών</h4><div class="town-service-stock">'+potionsHtml+'</div>':'')+
    '<p class="town-services-message" role="status">'+esc(message)+'</p>';
   panel.querySelectorAll("[data-select-ware]").forEach(card=>{const select=()=>{selectedWare={shopId:card.dataset.selectShop,wareId:card.dataset.selectWare};render();};card.addEventListener("click",event=>{if(event.target.closest("[data-buy-ware]"))return;select();});card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();select();}});});
@@ -103,11 +168,21 @@
   panel.querySelectorAll("[data-use-potion]").forEach(button=>button.addEventListener("click",()=>usePotion(button.dataset.usePotion)));
  }
  fetch("./data/runtime/shop_catalog_v1.json?v=4").then(r=>{if(!r.ok)throw new Error("shop catalog");return r.json();}).then(data=>{shopData=data;render();}).catch(error=>{console.warn("Zelda shops unavailable",error);if(panel)panel.innerHTML='<p class="town-services-muted">Τα καταστήματα δεν φόρτωσαν. Δοκίμασε ξανά αργότερα.</p>';});
-function openShop(){render();if(dialog&&dialog.parentElement!==document.body)document.body.appendChild(dialog);if(dialog&&!dialog.open){try{dialog.showModal();}catch(e){dialog.setAttribute("open","");}}}
- function closeShop(){if(dialog&&dialog.open)dialog.close();else if(dialog)dialog.removeAttribute("open");}
- document.getElementById("townServicesCloseBtn")?.addEventListener("click",closeShop);
- dialog?.addEventListener("click",event=>{if(event.target===dialog)closeShop();});
-window.ZeldaShops={render,openShop,closeShop,getEmptyBottles:emptyBottles,getForLocation(location,world){
+// Shops live inline on the Map tab: "open" refreshes the frame and scrolls to it
+// (region dropdown / old button handlers keep working through this entry point).
+function openShop(){render();frame?.scrollIntoView({behavior:"smooth",block:"start"});}
+ function closeShop(){render();}
+ // Keep the frame in sync with the current area/world without polling:
+ // map tab open, light/dark toggle, and location writes to the hidden status node.
+ document.querySelector('[data-tab="map"]')?.addEventListener("click",()=>setTimeout(render,0));
+ document.getElementById("worldMapToggle")?.addEventListener("click",()=>setTimeout(render,0));
+ const statusNode=document.getElementById("mapPositionStatus");
+ if(statusNode&&window.MutationObserver){
+  let queued=false;
+  new MutationObserver(()=>{if(queued)return;queued=true;setTimeout(()=>{queued=false;render();},0);})
+   .observe(statusNode,{childList:true,characterData:true,subtree:true});
+ }
+window.ZeldaShops={render,openShop,closeShop,conditionsNow,offerUsedToday,wareFinalPrice,getEmptyBottles:emptyBottles,getForLocation(location,world){
     const name=String(location||locationNow()).trim(),realm=world||currentWorld();
     return (shopData?.shops||[]).filter(shop=>shop.world===realm&&shop.locations.includes(name)).map(shop=>({id:shop.id,name:shop.name,wares:shop.wares.map(ware=>({id:ware.id,name:ware.name,price:ware.price,description:ware.description}))}));
   },getState:()=>({rupees:battleState.rupees,bottles:battleState.bottles,potions:{...(battleState.potions||{})},bombs:battleState.bombs,arrows:battleState.arrows,magicPower:battleState.magicPower,goldenBees:battleState.goldenBees})};

@@ -22,9 +22,11 @@ test('enemy left, info center, Link right with hearts above and items below',()=
  for(const id of ['travelBoomerangBtn','travelBombBtn','travelArrowBtn','travelBeeBtn','travelGoldenBeeBtn','travelMagicBtn','travelFairyBtn']){
   assert.ok(card.indexOf('id="'+id+'"')>tray,id+' in tray under Link');
  }
- // attack/retreat stay in the center info column
- assert.ok(card.indexOf('id="travelFightBtn"')>info&&card.indexOf('id="travelFightBtn"')<link);
- assert.ok(card.indexOf('id="travelRetreatBtn"')>info&&card.indexOf('id="travelRetreatBtn"')<link);
+ // attack/retreat are in a separate full-width row after the three panels
+ const actions=card.indexOf('class="battle-main-actions"');
+ assert.ok(actions>link,'action row follows enemy, info and Link columns');
+ assert.ok(card.indexOf('id="travelFightBtn"')>actions);
+ assert.ok(card.indexOf('id="travelRetreatBtn"')>actions);
 });
 
 test('usable items start dimmed and light up when selected',()=>{
@@ -33,16 +35,17 @@ test('usable items start dimmed and light up when selected',()=>{
  assert.match(block,/\.battle-item-tray \.battle-item-btn\{[^}]*opacity:\.45;filter:saturate\(\.35\) brightness\(\.75\)/);
  assert.match(block,/\.battle-item-tray \.battle-item-btn\.is-selected\{opacity:1;filter:brightness\(1\.35\)[^}]*box-shadow:0 0 18px/);
  const js=read('js/world/world-travel.js');
- assert.match(js,/classList\.toggle\("is-selected",selectedBattleItems\.has\(action\)\)/);
+ assert.match(js,/classList\.toggle\("is-selected",selected\)/);
  assert.match(js,/aria-pressed/);
 });
 
 test('displayed win chance follows selected items immediately',()=>{
  const js=read('js/world/world-travel.js');
  for(const item of ['boomerang','bomb','arrow','bee','magic','goldenbee','fairy']){
-  assert.match(js,new RegExp('selected\\.has\\("'+item+'"\\)|selectedBattleItems\\.has\\("'+item+'"\\)'),item);
+  assert.match(js,new RegExp(`selected\\.has\\("${item}"\\)|selectedBattleItems\\.has\\("${item}"\\)`),item);
  }
- assert.match(js,/return selected\.has\("goldenbee"\)\?100:/);
+ assert.match(js,/if\(selected\.has\("goldenbee"\)\)chance\+=Number\(config\.combat\.goldenbee_bonus\)\|\|30/);
+ assert.match(js,/Math\.min\(95,/);
  assert.match(js,/setText\("travelEncounterChance",demoChance\+"%"\)/);
  // toggle re-renders, so the center probability updates on tap
  assert.match(js,/function toggleBattleItem\(action\)\{[\s\S]*?render\(\);\n \}/);
@@ -108,4 +111,83 @@ test('battle information text is readable and the center column scrolls on portr
  assert.match(theme,/grid-template-rows:minmax\(0,1fr\)!important/);
  assert.match(theme,/height:100%!important;[\s\S]*?overflow-y:auto!important/);
  assert.match(theme,/\.battle-main-actions\s*\{[\s\S]*?position:sticky/);
+});
+
+
+test('boss panel and every boss popup use landscape rotation on portrait phones',()=>{
+ const css=read('css/core/style.css');
+ assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\][\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)!important/);
+ assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\] \.battle-card-body[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+ assert.match(css,/#bossPanel:not\(\[hidden\]\):not\(\.is-complete\)[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)!important/);
+ assert.match(css,/#bossPanel:not\(\[hidden\]\):not\(\.is-complete\) \.boss-battle-landscape[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+ assert.doesNotMatch(css,/dialog#bossEncounterPopup\.enemy-popup\.boss-popup\[open\]/);
+});
+
+
+test('action confirmation stays centered and upright on portrait phones',()=>{
+ const css=read('css/core/style.css');
+ const confirm=css.slice(css.lastIndexOf('/* Action confirmations remain upright'));
+ assert.match(confirm,/left:0!important;top:0!important;right:0!important;bottom:0!important/);
+ assert.match(confirm,/width:100dvw!important;height:100dvh!important/);
+ assert.match(confirm,/transform:none!important/);
+ assert.match(confirm,/place-items:center!important/);
+ assert.ok(!confirm.includes('rotate(90deg)'));
+});
+
+test('travel battle loadout uses icon-only expandable weapon grid',()=>{
+ const js=read('js/world/world-travel.js');
+ assert.match(js,/#travelEncounterActions \.battle-item-btn span,#travelEncounterActions \.battle-item-btn small\{display:none!important\}/);
+ assert.match(js,/#travelEncounterActions\{max-height:210px;overflow-y:auto/);
+ assert.match(js,/#travelEncounterActions \.battle-item-img\{width:34px!important;height:34px!important/);
+ assert.match(js,/btn\.setAttribute\("aria-label",name\)/);
+ assert.match(js,/btn\.title=name/);
+});
+ 
+test('battle plus/minus controls sit below equipment cards with readable tap targets',()=>{
+ const js=read('js/world/world-travel.js');
+ assert.match(js,/\.battle-item-group\{[^"]*display:flex;flex-direction:column/);
+ assert.match(js,/\.battle-quantity-control\{position:static/);
+ assert.match(js,/min-height:30px/);
+ assert.match(js,/min-width:22px;min-height:30px/);
+ assert.match(js,/min-width:34px;text-align:center/);
+ assert.doesNotMatch(js,/\.battle-quantity-control\{position:absolute/);
+});
+
+test('travel battle uses three equal upper columns and 50/50 action row on portrait',()=>{
+ const css=read('css/theme/style-01-system.css');
+ assert.match(css,/#travelEncounterCard \.battle-card-body\.battle-landscape\s*\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+ assert.match(css,/#travelEncounterCard \.battle-main-actions\s*\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+ const html=read('index.html');
+ const card=html.slice(html.indexOf('id="travelEncounterCard"'),html.indexOf('id="travelEncounterContinueBtn"'));
+ assert.ok(card.indexOf('battle-link-side')<card.indexOf('battle-main-actions'));
+});
+
+
+test('travel encounter center shows only enemy, win chance, three supply quantities and difficulty',()=>{
+ const html=read('index.html');
+ const card=html.slice(html.indexOf('id="travelEncounterCard"'),html.indexOf('id="travelEncounterContinueBtn"'));
+ for(const id of ['travelEncounterName','travelEncounterChance','travelEncounterArrows','travelEncounterBombs','travelEncounterMagic','travelEncounterDifficulty']) assert.ok(card.includes('id="'+id+'"'),id);
+ for(const id of ['travelEncounterFairies','travelEncounterRupees','travelEncounterSupplies','travelEncounterText']) assert.ok(!card.includes('id="'+id+'"'),id+' removed');
+ const js=read('js/world/world-travel.js');
+ assert.match(js,/setText\("travelEncounterArrows",String\(Number\(battleState\.arrows\|\|0\)\)\)/);
+ assert.match(js,/setText\("travelEncounterBombs",String\(Number\(battleState\.bombs\|\|0\)\)\)/);
+ assert.match(js,/setText\("travelEncounterMagic",Number\(battleState\.magicPower\|\|0\)\+"\/"\+Number\(battleState\.maxMagic\|\|100\)\)/);
+ assert.match(js,/setText\("travelEncounterDifficulty",String\(Number\(pending\.difficulty\)\|\|0\)\+"\/5"\)/);
+});
+
+
+test('travel battle centre column is centred and item icons have no extra image frame',()=>{
+ const theme=read('css/theme/style-01-system.css');
+ assert.match(theme,/#travelEncounterCard \.battle-card-info,\s*#travelEncounterCard \.battle-card-info > p[\s\S]*?text-align:center!important/);
+ assert.match(theme,/#travelEncounterCard \.battle-link-side \.battle-item-img[\s\S]*?border:0!important/);
+ assert.match(theme,/#travelEncounterCard \.battle-link-side \.battle-item-img[\s\S]*?box-shadow:none!important/);
+});
+
+
+test('selected travel weapon uses a gold highlight without a white halo',()=>{
+ const theme=read('css/theme/style-01-system.css');
+ const block=theme.slice(theme.lastIndexOf('/* Selected battle equipment'));
+ assert.match(block,/\.travel-encounter-actions button\.is-selected\s*\{[\s\S]*?outline:0!important/);
+ assert.match(block,/\.travel-encounter-actions button\.is-selected\s*\{[\s\S]*?border-color:#d5ad59!important/);
+ assert.match(block,/\.travel-encounter-actions button\.is-selected \.battle-item-img\s*\{[\s\S]*?box-shadow:none!important/);
 });

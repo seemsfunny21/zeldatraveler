@@ -1,13 +1,14 @@
 {
   "schema_version": 2,
-  "status": "LEGACY_MAP_POSITIONS_NOT_INDEPENDENTLY_VERIFIED",
+  "status": "VERIFIED_AGAINST_VGMAPS_AND_MAPGENIE_20261219",
   "coordinate_system": "Percentages of the source map image content (0–100). The UI maps these normalized points into the visible object-fit:contain rectangle inside the 1.1:1 viewport. Anchors are regional map anchors, not door-level coordinates.",
   "sources": {
     "light_world_image": "assets/maps/zelda_map_hd.svg",
     "dark_world_image": "images/darkmap_hd.svg",
     "legacy_light_world_raster": "assets/maps/zelda_map.jpg",
     "legacy_dark_world_raster": "images/darkmap.jpg",
-    "game_reference": "SNES A Link to the Past region and dungeon names"
+    "game_reference": "SNES A Link to the Past region and dungeon names",
+    "comparison": "VGMaps SNES ALttP Light/Dark World maps and MapGenie ALttP world map, checked 2026-12-19; positions only, no copied images or text"
   },
   "notes": [
     "The seven Dark World crystal dungeons are represented by their canonical regions: Palace of Darkness, Swamp Palace, Skull Woods, Thieves' Town (Village of Outcasts), Ice Palace, Misery Mire and Turtle Rock.",
@@ -20,8 +21,8 @@
       "name": "Link's House",
       "world": "light",
       "point": [
-        46,
-        67
+        54,
+        69
       ],
       "label": "Link's House",
       "kind": "story"
@@ -31,8 +32,8 @@
       "name": "Hyrule Castle",
       "world": "light",
       "point": [
-        51,
-        49
+        50,
+        48
       ],
       "label": "Hyrule Castle",
       "kind": "story"
@@ -42,8 +43,8 @@
       "name": "Sanctuary",
       "world": "light",
       "point": [
-        46,
-        30
+        44,
+        31
       ],
       "label": "Sanctuary",
       "kind": "region"
@@ -53,8 +54,8 @@
       "name": "Kakariko Village",
       "world": "light",
       "point": [
-        22,
-        47
+        17,
+        50
       ],
       "label": "Kakariko",
       "kind": "region"
@@ -64,8 +65,8 @@
       "name": "Eastern Hyrule",
       "world": "light",
       "point": [
-        77,
-        51
+        81,
+        48
       ],
       "label": "Eastern Palace",
       "kind": "region",
@@ -76,8 +77,8 @@
       "name": "Desert of Mystery",
       "world": "light",
       "point": [
-        17,
-        77
+        15,
+        82
       ],
       "label": "Desert",
       "kind": "region"
@@ -87,8 +88,8 @@
       "name": "Death Mountain",
       "world": "light",
       "point": [
-        72,
-        18
+        55,
+        14
       ],
       "label": "Death Mountain",
       "kind": "region"
@@ -98,8 +99,8 @@
       "name": "Lost Woods",
       "world": "light",
       "point": [
-        27,
-        26
+        14,
+        18
       ],
       "label": "Lost Woods",
       "kind": "region"
@@ -109,8 +110,8 @@
       "name": "Lake Hylia",
       "world": "light",
       "point": [
-        76,
-        80
+        74,
+        84
       ],
       "label": "Lake Hylia",
       "kind": "region"
@@ -120,8 +121,8 @@
       "name": "Palace of Darkness",
       "world": "dark",
       "point": [
-        77,
-        55
+        81,
+        48
       ],
       "label": "Palace of Darkness",
       "kind": "crystal-dungeon",
@@ -132,8 +133,8 @@
       "name": "Great Swamp",
       "world": "dark",
       "point": [
-        43,
-        77
+        50,
+        84
       ],
       "label": "Swamp Palace",
       "kind": "crystal-dungeon",
@@ -145,8 +146,8 @@
       "name": "Skull Woods",
       "world": "dark",
       "point": [
-        23,
-        29
+        14,
+        18
       ],
       "label": "Skull Woods",
       "kind": "crystal-dungeon",
@@ -157,8 +158,8 @@
       "name": "Village of Outcasts",
       "world": "dark",
       "point": [
-        20,
-        53
+        17,
+        50
       ],
       "label": "Thieves' Town",
       "kind": "crystal-dungeon",
@@ -170,8 +171,8 @@
       "name": "Ice Palace",
       "world": "dark",
       "point": [
-        78,
-        80
+        74,
+        84
       ],
       "label": "Ice Palace",
       "kind": "crystal-dungeon",
@@ -183,7 +184,7 @@
       "world": "dark",
       "point": [
         18,
-        78
+        82
       ],
       "label": "Misery Mire",
       "kind": "crystal-dungeon",
@@ -194,8 +195,8 @@
       "name": "Death Mountain",
       "world": "dark",
       "point": [
-        78,
-        17
+        85,
+        14
       ],
       "label": "Turtle Rock",
       "kind": "crystal-dungeon",
@@ -208,7 +209,7 @@
       "name": "Ganon's Tower",
       "world": "dark",
       "point": [
-        53,
+        55,
         12
       ],
       "label": "Ganon's Tower",
@@ -219,8 +220,8 @@
       "name": "Skeleton Forest",
       "world": "dark",
       "point": [
-        17,
-        37
+        15,
+        35
       ],
       "label": "Skeleton Forest",
       "kind": "region"
@@ -230,8 +231,8 @@
       "name": "Lake of Ill Omen",
       "world": "dark",
       "point": [
-        58,
-        33
+        88,
+        26
       ],
       "label": "Lake of Ill Omen",
       "kind": "region"
@@ -241,8 +242,8 @@
       "name": "Ice Lake",
       "world": "dark",
       "point": [
-        85,
-        70
+        82,
+        74
       ],
       "label": "Ice Lake",
       "kind": "region"
@@ -252,8 +253,8 @@
       "name": "Dark World",
       "world": "dark",
       "point": [
-        51,
-        49
+        50,
+        47
       ],
       "label": "Dark World",
       "kind": "region"
@@ -263,8 +264,8 @@
       "name": "Pyramid Shop",
       "world": "dark",
       "point": [
-        36,
-        44
+        54,
+        69
       ],
       "label": "Pyramid Shop",
       "kind": "shop"
@@ -285,8 +286,8 @@
       "name": "Zora's Domain",
       "world": "light",
       "point": [
-        88,
-        20
+        86,
+        18
       ],
       "label": "Zora's Domain",
       "kind": "region"
@@ -318,13 +319,13 @@
       "name": "Graveyard",
       "world": "light",
       "point": [
-        57,
+        56,
         33
       ],
       "label": "Graveyard",
       "kind": "region"
     }
   ],
-  "anchor_status": "MAP_ART_ALIGNED_REGION_ANCHORS",
+  "anchor_status": "MAP_ART_ALIGNED_REGION_ANCHORS_VERIFIED",
   "image_fit": "contain"
 }

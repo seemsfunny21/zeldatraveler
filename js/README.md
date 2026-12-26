@@ -28,7 +28,6 @@ The following order in `index.html` is intentional and must remain unchanged:
 11. `account/register-wizard.js`
 12. `account/account-dialogs.js`
 13. `inventory/item-details.js`
-14. `features/sidequest-reminders.js`
 15. `interface/style-preview.js`
 
 These files share the page-level JavaScript scope. Do not add `type="module"`, `defer`, or reorder them without a separate refactor of their shared state and function interfaces.

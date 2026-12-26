@@ -740,16 +740,16 @@
     });
     const fmt=value=>Math.round(Number(value)||0).toLocaleString("el-GR");
     const set=(id,text)=>{const el=document.getElementById(id);if(el)el.textContent=text;};
-    set("stepFormulaMeta",(getZeldaDisplayName?getZeldaDisplayName():"Παίκτης")+" · Ενότητα "+(current?.section_number||"—")+" · Στόχος ημέρας "+fmt(currentGoal)+" · Μέσος 7 ημερών "+fmt(average7));
+    set("stepFormulaMeta",(getZeldaDisplayName?getZeldaDisplayName():"Παίκτης")+" · είσαι στην ενότητα "+(current?.section_number||"—")+". Σήμερα ο στόχος σου είναι "+fmt(currentGoal)+" βήματα και τις τελευταίες ημέρες περπατάς περίπου "+fmt(average7)+" βήματα την ημέρα.");
     set("stepFormulaAlready",fmt(result.already));
-    set("stepFormulaSections",remainingScenes.length?("Απομένουν "+remainingScenes.length+" ενότητες μαζί με την τρέχουσα · Θάνατοι: "+deaths):"Η ιστορία ολοκληρώθηκε · Θάνατοι: "+deaths);
+    set("stepFormulaSections",remainingScenes.length?("Μπροστά σου έχεις ακόμη "+remainingScenes.length+" ενότητες μαζί με αυτή που διαβάζεις τώρα. Μέχρι σήμερα έχεις επιστρέψει σπίτι από μάχη "+deaths+(deaths===1?" φορά.":" φορές.")):"Η ιστορία ολοκληρώθηκε. Συγχαρητήρια για όλο το ταξίδι!");
     set("stepFormulaMinimum","≈ "+fmt(result.minimum.total)+" σύνολο");
-    set("stepFormulaMinimumNote","≈ "+fmt(result.minimum.remaining)+" ακόμη · μόνο στόχος ημέρας + "+costs.mandatoryCount+" υποχρεωτικές αποστολές");
+    set("stepFormulaMinimumNote","Θα χρειαστείς περίπου "+fmt(result.minimum.remaining)+" ακόμη βήματα, σε περίπου "+result.minimum.days+" ημέρες, αν κάνεις μόνο όσα χρειάζονται για να προχωρήσει η ιστορία.");
     set("stepFormulaNormal","≈ "+fmt(result.normal.total)+" σύνολο");
-    set("stepFormulaNormalNote","≈ "+fmt(result.normal.remaining)+" ακόμη · με "+fmt(average7)+" βήματα/ημέρα");
+    set("stepFormulaNormalNote","Θα χρειαστείς περίπου "+fmt(result.normal.remaining)+" ακόμη βήματα, σε περίπου "+result.normal.days+" ημέρες, αν συνεχίσεις με τον ρυθμό που έχεις τώρα.");
     set("stepFormulaFull","≈ "+fmt(result.full.total)+" σύνολο");
-    set("stepFormulaFullNote","≈ "+fmt(result.full.remaining)+" ακόμη · όλα bonus + "+costs.optionalCount+" προαιρετικές αποστολές");
-    set("stepFormulaNote","Απομένουν = στόχοι επόμενων ενοτήτων + αποστολές + bonus που δεν καλύπτονται από side quests + 100 ανά θάνατο αν δεν καλύπτεται από έξτρα. Τα ίδια έξτρα βήματα δεν μετριούνται δύο φορές."+(recoveryUncovered?" Τρέχουσα επιστροφή: λείπουν "+fmt(recoveryUncovered)+" βήματα.":""));
+    set("stepFormulaFullNote","Θα χρειαστείς περίπου "+fmt(result.full.remaining)+" ακόμη βήματα, σε περίπου "+result.full.days+" ημέρες, αν θέλεις να κάνεις όλες τις προαιρετικές αποστολές και να πάρεις όλα τα καθημερινά bonus.");
+    set("stepFormulaNote","Δεν υπάρχει σωστός ή λάθος τρόπος. Μπορείς να πας γρήγορα στην ιστορία ή να απολαύσεις κάθε παράκαμψη. Η εκτίμηση απλώς σου δείχνει πόσο μεγάλο μπορεί να γίνει το ταξίδι."+(recoveryUncovered?" Για την τωρινή επιστροφή σου λείπουν ακόμη "+fmt(recoveryUncovered)+" βήματα.":""));
   }
   window.renderStepFormula=renderStepFormula;
 
@@ -848,51 +848,6 @@
   window.ZeldaTraveler = window.ZeldaTraveler || {};
   // Refresh location-gated optional missions after world travel completes.
   window.ZeldaTraveler.refreshSideQuests = () => renderMissions();
-  window.ZeldaTraveler.getSideQuestReminderContext = function() {
-    if(!Array.isArray(QUESTS)||!QUESTS.length||!QUEST_DATA)return {ready:false};
-    const chapter=Math.max(1,Number(QUESTS[activeQuestIndex]?.chapter)||1);
-    const candidates=[];
-    QUESTS.forEach((quest,index)=>{
-      if(Number(quest.chapter)>chapter||!isZeldaChapterUnlocked(index))return;
-      (quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>{
-        if(completedMissionSteps.has(item.id)||!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("mission",String(item.id)))return;
-        if(activeSideQuestType==="mission"&&activeSideQuestId===String(item.id))return;
-        const rewards=Array.isArray(item.rewards)?item.rewards.filter(Boolean):[];
-        if(!rewards.length)return;
-        candidates.push({
-          id:String(item.id),type:"mission",title:String(item.title||"Παράπλευρη αποστολή"),
-          rewards:rewards.map(String),location:String(item.location||""),
-          category:/sword|shield|mail|upgrade|armor|boots|glove|hammer|bow|hookshot/i.test(rewards.join(" "))?"upgrade":"equipment",
-          target:getSideQuestTarget(item,getSideQuestTravelPlan(item).required),
-          progress:Math.max(0,Number(sideQuestProgressById[sideQuestProgressKey("mission",item.id)])||0)
-        });
-      });
-    });
-    const reminderChecklistGroups = new Set(["magic_medallions","equipment_upgrades","heart_containers"]);
-    (QUEST_DATA.optional_checklist||[]).forEach(group=>{
-      if(!reminderChecklistGroups.has(group.id))return;
-      (group.items||[]).forEach(item=>{
-        if(completedOptionalSteps.has(item.id)||!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("checklist",String(item.id)))return;
-        if(activeSideQuestType==="checklist"&&activeSideQuestId===String(item.id))return;
-        const reward=String(item.reward||item.name||"").trim();
-        if(!reward)return;
-        candidates.push({
-          id:String(item.id),type:"checklist",title:String(item.name||item.title||"Παράπλευρη αποστολή"),
-          rewards:[reward],location:String(item.location||""),
-          category:/sword|shield|mail|upgrade|armor|boots|glove|hammer|bow|hookshot|magic/i.test(reward+" "+group.id)?"upgrade":"equipment",
-          target:getSideQuestTarget(item,getSideQuestTravelPlan(item).required),
-          progress:Math.max(0,Number(sideQuestProgressById[sideQuestProgressKey("checklist",item.id)])||0)
-        });
-      });
-    });
-    return {
-      ready:true,
-      chapter,
-      storyReady:chapter>1||completedChapters.has(1),
-      activeSideQuest:!!activeSideQuestId,
-      pending:candidates
-    };
-  };
   function handleSideQuestActionClick(event) {
     const cancel=event.target.closest("[data-sidequest-cancel]");
     if(cancel){event.preventDefault();cancelActiveSideQuest();return;}
@@ -996,10 +951,12 @@
   // Use the same contain-rectangle transform as the region anchors and fog.
   window.ZeldaTraveler.setMapPosition = function(x, y, label) {
     if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) return false;
+    window.ZeldaWorldMapNodes?.setFocusPoint?.([x,y]);
     const point=window.ZeldaWorldMapNodes?.toViewportPoint?.(x,y)||[x,y];
     linkMarker.style.left = point[0] + "%";
     linkMarker.style.top = point[1] + "%";
     linkMarker.hidden = false;
+    if(typeof syncLinkMarkerName==="function")syncLinkMarkerName();
     mapPositionStatus.textContent = "ΘΕΣΗ LINK: " + (label || "ΤΕΛΕΥΤΑΙΑ ΕΠΙΒΕΒΑΙΩΜΕΝΗ ΘΕΣΗ");
     mapPositionStatus.classList.add("visible");
     return true;
@@ -1019,7 +976,7 @@
       const target = btn.dataset.tab;
       // Safety net: an open native dialog left inside a tab that is about to
       // hide renders 0x0 while its ::backdrop blocks every tap on the new
-      // tab (guide ΚΑΤΑΛΑΒΑ after login). Keep open dialogs at body level.
+      // tab (settings dialog after login). Keep open dialogs at body level.
       document.querySelectorAll("dialog[open]").forEach((dialog) => {
         if (dialog.parentElement !== document.body) document.body.appendChild(dialog);
       });
@@ -1037,7 +994,19 @@
       });
       if(target==="missions"&&!wasMissions)delete document.getElementById("bossPanel")?.dataset.dismissedFor;
       if(typeof renderBossPanel==="function")renderBossPanel();
-      // Tab navigation only switches views; it must not move the page or inner scroll panel.
+      // Every main category starts at its own top. The five tabs share one
+      // page scroller, so without this reset the previous tab's scroll
+      // position leaked into the next category.
+      const resetCategoryScroll=()=>{
+        window.scrollTo(0,0);
+        document.documentElement.scrollTop=0;
+        document.body.scrollTop=0;
+        document.querySelector("main.parchment-panel")?.scrollTo?.(0,0);
+        const view=document.getElementById("tab-"+target);
+        if(view){view.scrollTop=0;view.querySelectorAll("*").forEach(el=>{if(el.scrollTop)el.scrollTop=0;});}
+      };
+      resetCategoryScroll();
+      requestAnimationFrame(resetCategoryScroll);
     });
   });
 
@@ -1067,34 +1036,6 @@
     }
   }
 
-  function initializeWelcomeMessage(){
-    const overlay=document.getElementById("welcomeOverlay");
-    const dontShowAgain=document.getElementById("welcomeDontShowAgain");
-    const continueButton=document.getElementById("welcomeContinueBtn");
-    if(!overlay||!dontShowAgain){
-      console.error("Guest welcome overlay is missing required elements.");
-      return;
-    }
-    if(getZeldaPlayerToken()||isZeldaLoggedIn()||localStorage.getItem("zeldaTravelerWelcomeDismissed")){
-      overlay.hidden=true;
-      return;
-    }
-    const dismiss=remember=>{
-      if(remember||dontShowAgain.checked)localStorage.setItem("zeldaTravelerWelcomeDismissed","1");
-      overlay.hidden=true;
-    };
-    overlay.hidden=false;
-    continueButton?.addEventListener("click",()=>dismiss(false),{once:true});
-    dontShowAgain.addEventListener("change",()=>{
-      if(dontShowAgain.checked)dismiss(true);
-    },{once:true});
-    overlay.addEventListener("click",event=>{
-      if(event.target===overlay)dismiss(false);
-    },{once:true});
-    document.addEventListener("keydown",event=>{
-      if(event.key==="Escape"&&!overlay.hidden)dismiss(false);
-    },{once:true});
-  }
   (async()=>{
     let dataTimedOut=false;
     try{
@@ -1104,7 +1045,6 @@
         Promise.all([loadQuestIndex(),loadBattleAndScenes()]),
         new Promise(resolve=>window.setTimeout(()=>{dataTimedOut=true;resolve();},12000))
       ]);
-      initializeWelcomeMessage();
       window.__ztWelcomeReady = true;
       document.dispatchEvent(new Event("ztWelcomeReady"));
       Promise.resolve().then(()=>initializeZeldaPlayer()).catch(error=>{
@@ -1114,6 +1054,7 @@
         console.error("Zelda Activity initialization failed:",error);
       });
       window.setInterval(()=>{
+        if(document.visibilityState==="hidden")return;
         if(getZeldaPlayerToken())syncZeldaActivitySteps().catch(error=>console.warn("Zelda activity refresh:",error));
         syncZeldaCloudStateIfNewer().catch(error=>console.warn("Zelda cloud refresh:",error));
       },30*1000);

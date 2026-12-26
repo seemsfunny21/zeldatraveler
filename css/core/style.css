@@ -926,6 +926,8 @@ body {
   min-height:0;
   padding:7px;
 }
+/* Vertical gestures over the map must scroll the page, never pan the map. */
+#tab-map .map-viewport { touch-action: pan-y; overscroll-behavior: auto; }
 #tab-map.map-home-panel .map-viewport {
   width:100%;
   aspect-ratio:1.1 / 1;
@@ -1362,35 +1364,6 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 .inventory-item-card.unlocked .inventory-item-state{color:#356239}
 @media(max-width:380px){.inventory-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* First-visit player name prompt. */
-.welcome-overlay{
-  position:fixed;inset:0;z-index:2000;
-  display:grid;place-items:center;
-  padding:18px;
-  background:rgba(2,8,14,.82);
-  backdrop-filter:blur(3px);
-}
-.welcome-overlay[hidden]{display:none!important}
-.welcome-card{
-  width:min(100%,390px);
-  padding:0;
-  overflow:hidden;
-  border:1px solid rgba(224,183,91,.65);
-  border-radius:12px;
-  background:#050505;
-  color:#fff1c8;
-  text-align:center;
-  box-shadow:0 18px 55px rgba(0,0,0,.72),0 0 22px rgba(215,156,53,.12);
-}
-.welcome-note{margin:12px 0;color:#5e4723;font:13px/1.45 'EB Garamond',serif}
-.welcome-dismiss{display:flex;align-items:center;justify-content:center;gap:7px;margin:9px 0 13px;color:#5b431e;font:12px 'EB Garamond',serif}
-.welcome-dismiss input{accent-color:#426b43}
-.welcome-start-btn{
-  width:100%;min-height:44px;border:1px solid #e6c36e;border-radius:9px;
-  background:linear-gradient(180deg,#315f48,#173b2b);color:#fff3d1;
-  font:800 10px 'Cinzel',serif;cursor:pointer
-}
-@media(prefers-reduced-motion:reduce){.welcome-overlay{backdrop-filter:none}}
 
 
 .inventory-item-art svg{display:block;width:35px;height:35px}
@@ -1434,28 +1407,6 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 @media(prefers-reduced-motion:reduce){#mapViewport .link-sprite-dot,#mapViewport .link-sprite-dot::after{animation-duration:1.6s!important}}
 
 
-/* First-visit reminder without the obsolete artwork. Keep the existing welcome action. */
-.welcome-card{
-  padding:18px 16px 16px!important;
-  background:#050505!important;
-}
-.welcome-intro-black{
-  margin:0;
-  padding:0;
-  background:transparent;
-  color:#fff1c8;
-  border:0;
-}
-.welcome-intro-black .welcome-note{
-  margin:0 0 12px;
-  color:#fff1c8;
-  font:600 14px/1.5 'EB Garamond',Georgia,serif;
-}
-.welcome-intro-black .welcome-dismiss{
-  margin:8px 0 14px;
-  color:#f0dba9;
-  font:12px/1.35 'EB Garamond',Georgia,serif;
-}
 
 
 /* Compact map footer and navigation; the map itself remains the visual focus. */
@@ -6003,7 +5954,7 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   padding:2px 3px;
   border:0;
   border-radius:5px;
-  background:rgba(4,18,11,.74);
+  background:rgba(4,18,11,.30);
   color:#fff0bd;
   font:700 8px/1.1 'Cinzel',serif;
   text-shadow:0 1px 2px #000;
@@ -6029,11 +5980,11 @@ html body.reader-theme-contrast #tab-settings .reader-preview-page :is(h4,.reade
   box-shadow:0 0 7px rgba(112,220,255,.95);
 }
 .world-map-anchor.is-selected {
-  background:rgba(99,66,15,.92);
+  background:rgba(99,66,15,.48);
   outline:1px solid #ffe18a;
 }
 .world-map-anchor.is-current {
-  background:rgba(74,44,18,.96);
+  background:rgba(74,44,18,.58);
   outline:1.5px solid #d5ad59;
 }
 .world-map-anchor:focus-visible {
@@ -6554,6 +6505,15 @@ html body.reader-underline #tab-settings .reader-preview-page :is(.reader-previe
 .enemy-popup img{display:block;width:100%;max-height:46dvh;object-fit:cover;border:1px solid #c9a24b;border-radius:10px;margin:10px 0}
 .enemy-popup-close{float:right;width:44px;height:44px;border-radius:50%;border:1px solid #c9a24b;background:#07130d;color:#ffe9a8;font-size:20px;cursor:pointer}
 .link-marker-sprite{width:30px;height:30px}
+/* Running Link gif + player name on its right (style01 dark+gold). The
+   gif stays anchored on the map point; the name sits beside it. */
+#mapViewport .link-marker:not([hidden]){align-items:flex-start;transform:translate(-15px,-50%)}
+#mapViewport .link-marker .marker-arrow{margin:0 0 2px 8px}
+.link-marker-row{display:flex;align-items:center;gap:4px}
+.link-marker-name{white-space:nowrap;padding:2px 7px;border:1px solid #c9a24b;border-radius:999px;background:rgba(20,12,4,.88);color:#ffe9a8;font:800 11px/1.35 Cinzel,serif;letter-spacing:.03em;text-shadow:0 1px 2px #000;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+#mapViewport .link-marker.link-marker-flip:not([hidden]){align-items:flex-end;transform:translate(calc(-100% + 15px),-50%)}
+#mapViewport .link-marker.link-marker-flip .marker-arrow{margin:0 8px 2px 0}
+.link-marker-flip .link-marker-row{flex-direction:row-reverse}
 
 .battle-card-body{display:grid;grid-template-columns:minmax(120px,42%) 1fr;gap:14px;align-items:start}
 .battle-card-body img{margin:0;height:100%;min-height:160px}
@@ -6952,7 +6912,7 @@ body.reader-comfort-mode #tab-chronicle .story-choices-panel{
 /* Zelda Traveler — fullscreen opening logo video only (2026-12-14).
    The previous boot card/logo/texts are gone; the video fills the whole
    screen (portrait phone and desktop) with no bars and no distortion. */
-.zt-boot-screen{padding:0!important;background:#000!important}
+.zt-boot-screen{padding:0!important;background:#000!important;touch-action:none!important;overscroll-behavior:contain!important}
 body.zt-loading .zt-boot-screen{display:block!important}
 .zt-boot-screen .zt-boot-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border:0;border-radius:0;box-shadow:none;background:#000;pointer-events:none;opacity:0}
 /* Android WebView shows a broken-file placeholder for an empty <video>;
@@ -7190,3 +7150,133 @@ button{touch-action:manipulation}
 /* Story choices stay visible with the reason they cannot advance yet. */
 .story-choice-blocked{margin:8px 0;padding:9px 11px;border:1px solid rgba(214,178,94,.8);border-radius:10px;background:rgba(43,28,12,.94);color:#f3dfae;font:700 .86rem/1.4 'EB Garamond',serif;text-align:center}
 .story-choice-btn:disabled{opacity:.72}
+
+/* Link marker must be unmistakable on the fogged map (2026-12-19: it was
+   tiny and hidden under the current-region anchor box). Bigger sprite,
+   gold ring, above anchors/fog, name pill beside it. */
+#mapViewport .link-marker:not([hidden]){z-index:30!important;pointer-events:none}
+#mapViewport .link-marker .link-marker-sprite{width:44px!important;height:44px!important;background:rgba(20,12,4,.72);border:2px solid #f0d17b;border-radius:50%;box-shadow:0 0 0 3px rgba(240,209,123,.35),0 4px 10px rgba(0,0,0,.7)}
+#mapViewport .link-marker .marker-arrow{border-left-width:9px;border-right-width:9px;border-top:14px solid #ffe066}
+.world-map-pin{font-size:15px;line-height:1;filter:drop-shadow(0 2px 3px #000)}
+
+/* Link marker top layer (2026-12-19 follow-up): fog, anchors, traveler
+   markers and the fairy are appended after the static marker, and the
+   transparent GIF has large empty margins. Keep a big bright medallion
+   above every map layer so the current/visited position is unmistakable. */
+#mapViewport .world-map-fog{z-index:7!important}
+#mapViewport .world-map-anchors{z-index:8!important}
+#mapViewport #travelerMarkers{position:absolute;inset:0;z-index:9;pointer-events:none}
+#mapViewport #travelerMarkers .traveler-map-marker{pointer-events:auto;z-index:9}
+#mapViewport .interactive-fairy{z-index:10!important}
+#mapViewport .link-marker:not([hidden]){
+  position:absolute!important;z-index:60!important;pointer-events:none;
+  display:flex!important;flex-direction:column;align-items:flex-start;
+  opacity:1!important;visibility:visible!important;
+  transform:translate(-30px,-50%)!important;
+  filter:drop-shadow(0 0 10px rgba(255,224,102,.95)) drop-shadow(0 4px 8px rgba(0,0,0,.8));
+}
+#mapViewport .link-marker.link-marker-flip:not([hidden]){
+  align-items:flex-end;transform:translate(calc(-100% + 30px),-50%)!important;
+}
+#mapViewport .link-marker .marker-arrow{
+  margin:0 0 3px 20px;border-left-width:11px;border-right-width:11px;
+  border-top:17px solid #ffe066;filter:drop-shadow(0 0 7px #ffe066) drop-shadow(0 2px 3px #000);
+}
+#mapViewport .link-marker.link-marker-flip .marker-arrow{margin:0 20px 3px 0}
+#mapViewport .link-marker-row{position:relative;z-index:61}
+#mapViewport .link-marker .link-marker-sprite{
+  width:60px!important;height:60px!important;box-sizing:border-box;
+  object-fit:cover!important;object-position:50% 72%!important;
+  background:radial-gradient(circle at 50% 38%,rgba(255,240,184,.34),rgba(20,12,4,.9) 68%)!important;
+  border:3px solid #ffe066!important;border-radius:50%!important;
+  box-shadow:0 0 0 4px rgba(255,224,102,.55),0 0 24px 8px rgba(255,224,102,.85),0 6px 14px rgba(0,0,0,.85)!important;
+}
+#mapViewport .link-marker-name{
+  padding:4px 10px;border:2px solid #ffe066;background:rgba(20,12,4,.94);
+  color:#fff6df;font-size:13px;box-shadow:0 0 16px rgba(255,224,102,.75),0 3px 8px rgba(0,0,0,.8);
+}
+
+/* Ball and Chain Chronicle boss: force the same landscape card geometry as
+   travel encounters when the phone itself remains in portrait orientation.
+   Keep this last so legacy boss-panel rules cannot override the dialog. */
+@media (orientation:portrait){
+  #bossPanel:not([hidden]):not(.is-complete){
+    position:fixed!important;left:50%!important;top:50%!important;z-index:15000!important;margin:0!important;
+    width:calc(100dvh - 16px)!important;height:calc(100dvw - 16px)!important;
+    max-width:none!important;max-height:none!important;padding:10px!important;overflow:hidden!important;
+    display:flex!important;flex-direction:column!important;gap:10px!important;
+    transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center!important;
+  }
+  #bossPanel:not([hidden]):not(.is-complete) .boss-battle-landscape{
+    flex:1 1 auto!important;min-height:0!important;display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important;
+  }
+  #bossPanel:not([hidden]):not(.is-complete) .boss-battle-landscape>*{min-width:0!important;min-height:0!important}
+  dialog.enemy-popup.boss-popup[open]{
+    position:fixed!important;
+    left:50%!important;top:50%!important;margin:0!important;
+    width:calc(100dvh - 196px)!important;
+    height:calc(100dvw - 16px)!important;
+    max-width:none!important;max-height:none!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+    padding:10px!important;
+    display:flex!important;flex-direction:column!important;
+    transform:translate(-50%,-50%) rotate(90deg)!important;
+    transform-origin:center!important;
+  }
+  dialog.enemy-popup.boss-popup[open] .battle-card-body{
+    flex:1 1 auto!important;min-height:0!important;
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:10px!important;align-items:stretch!important;
+  }
+  dialog.enemy-popup.boss-popup[open] .battle-card-body>*{
+    min-width:0!important;min-height:0!important;
+  }
+  dialog.enemy-popup.boss-popup[open] .travel-encounter-actions{
+    flex:0 0 auto!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr)!important;
+    gap:10px!important;margin:0!important;
+  }
+}
+
+
+/* Action confirmations remain upright and centered on portrait phones.
+   Only the battle cards use landscape rotation; a short confirmation must
+   never be shifted off-screen or require turning the device. */
+@media (orientation:portrait){
+  dialog.zt-action-confirm-overlay[open]{
+    left:0!important;top:0!important;right:0!important;bottom:0!important;
+    inset:0!important;width:100dvw!important;height:100dvh!important;
+    margin:auto!important;padding:18px!important;transform:none!important;
+    box-sizing:border-box!important;display:grid!important;place-items:center!important;
+  }
+  dialog.zt-action-confirm-overlay[open] .zt-action-confirm-card{
+    width:min(100%,440px)!important;max-width:440px!important;max-height:calc(100dvh - 36px)!important;overflow:auto;
+  }
+}
+
+
+/* Full map and direct side-quest pins (2026-12-23). */
+#mapViewport .world-map-fog{display:none!important}
+#mapViewport .world-map-sidequest-toggle{font-size:.68rem!important;padding:7px 9px!important;white-space:normal;line-height:1.2;max-width:48%;min-height:36px}
+.world-travel-heading{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px}
+.world-map-sidequest-pins[hidden]{display:none!important}
+.world-map-sidequest-pins{position:absolute;inset:0;z-index:18;pointer-events:none}
+#mapViewport .world-map-sidequest-pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:28px;min-height:28px;padding:2px;border:1px solid #f4d27b;border-radius:50%;background:rgba(25,18,8,.92);color:#ffe08a;font-size:17px;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.8);pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#mapViewport .world-map-sidequest-pin.is-active{background:#315c37;border-color:#a9e3a1;box-shadow:0 0 0 2px rgba(169,227,161,.35),0 2px 7px #000}
+#mapViewport .world-map-sidequest-pin.is-locked{opacity:.62;filter:grayscale(.65)}
+
+/* Cumulative steps above the 12,000 daily cap feed optional subquests. */
+.campaign-progress-sidequests .campaign-progress-foot{display:flex;justify-content:space-between;gap:8px;margin-top:3px;color:#d9c99f;font-size:9px}
+.campaign-progress-sidequests .campaign-progress-track span{background:linear-gradient(90deg,#c18b32,#f1d27b)}
+
+/* Restored simple pre-video intro (2026-12-26): the original crest card is
+   the loading screen again. It shows only while body.zt-loading is present
+   (static data loading, hard-capped in quests-inventory.js) and needs no
+   video, tap, or extra delay. These rules undo the later fullscreen-video
+   overrides above without touching any other surface. */
+.zt-boot-screen{padding:24px!important;background:radial-gradient(ellipse at 50% 34%,rgba(116,78,35,.38) 0%,rgba(45,28,15,.72) 42%,rgba(8,6,5,.98) 100%),#080605!important;touch-action:auto!important;overscroll-behavior:auto!important}
+body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justify-content:center}
+.zt-boot-card{width:min(100%,360px)!important}

@@ -679,3 +679,390 @@ body.reader-theme-night .zt-settings-dialog .reader-preview-page{
   #dailyBonusPanel .daily-bonus-milestone small{font-size:14px!important}
 }
 #dailyBonusPanel .daily-bonus-extra-track span{background:linear-gradient(90deg,#8a6428,#d5ad59 58%,#ffe28a)!important}
+
+
+/* Map progress typography: match the readable size of "Extra steps today".
+   Presentation only; progression values, controls and gameplay are unchanged. */
+#tab-map .combined-stats-ribbon .stat-big{
+  font-size:17px!important;
+  line-height:1.2!important;
+}
+#tab-map .combined-stats-ribbon .stat-sub{
+  font-size:14px!important;
+  line-height:1.25!important;
+}
+#tab-map .combined-stats-ribbon #activitySyncStatus{
+  font-size:12px!important;
+  line-height:1.25!important;
+}
+#tab-map .combined-stats-ribbon .campaign-progress-head{
+  font-size:15px!important;
+  line-height:1.3!important;
+}
+#tab-map .combined-stats-ribbon .campaign-progress-head strong{
+  font-size:15px!important;
+}
+#tab-map .combined-stats-ribbon .campaign-progress-head span{
+  font-size:17px!important;
+  line-height:1.2!important;
+}
+#tab-map .combined-stats-ribbon .campaign-progress-foot{
+  font-size:14px!important;
+  line-height:1.35!important;
+}
+#tab-map .combined-stats-ribbon .campaign-progress-track{
+  height:10px!important;
+  margin-top:7px!important;
+}
+
+/* INVENTORY TYPOGRAPHY — match the readable scale used by the map's daily progress.
+   Presentation only: item cards and the item-detail dialog keep their existing layout and behavior. */
+#tab-items .inventory-item-card .inventory-item-name{
+  font-size:14px!important;
+  line-height:1.3!important;
+}
+#tab-items .inventory-item-card .inventory-item-state{
+  font-size:12px!important;
+  line-height:1.3!important;
+}
+#itemDetailOverlay .item-detail-heading{
+  font-size:17px!important;
+  line-height:1.3!important;
+}
+#itemDetailOverlay .item-detail-copy{
+  font-size:15px!important;
+  line-height:1.6!important;
+}
+#itemDetailOverlay .item-detail-meta{
+  font-size:13px!important;
+  line-height:1.5!important;
+}
+#itemDetailOverlay .item-detail-state{
+  font-size:12px!important;
+  line-height:1.3!important;
+}
+@media(max-width:380px){
+  #tab-items .inventory-item-card .inventory-item-name{font-size:13px!important}
+  #tab-items .inventory-item-card .inventory-item-state{font-size:11px!important}
+  #itemDetailOverlay .item-detail-copy{font-size:14px!important}
+  #itemDetailOverlay .item-detail-meta{font-size:12px!important}
+}
+
+
+/* Interactive day / party boxes: disabled state must stay readable (Style01). */
+.style-01.interactive-day-panel :is(button,.button):disabled,
+.interactive-day-panel :is(.interactive-route,.interactive-activities) button:disabled {
+  opacity: 1 !important;
+  filter: none !important;
+  color: var(--style-01-muted-text) !important;
+  background: var(--style-01-background-deep) !important;
+  border-color: var(--style-01-border-soft) !important;
+  cursor: not-allowed;
+}
+.style-01.interactive-day-panel :is(button,.button) {
+  color: var(--style-01-text) !important;
+}
+.style-01.interactive-day-panel :is(button,.button)[aria-pressed="true"] {
+  background: var(--style-01-button-active) !important;
+  border-color: var(--style-01-focus) !important;
+  color: var(--style-01-text) !important;
+}
+
+/* Admin panel + plain-language estimate + readable mission text
+   (2026-12-19). Reader contrast themes must never turn explanatory text
+   inside dark style01 panels black/brown again. */
+body main.parchment-panel .interactive-day-panel.style-01,
+body main.parchment-panel dialog.interactive-day-panel.style-01,
+body dialog.interactive-day-panel.style-01{
+  background:linear-gradient(180deg,#4b311b 0%,#2b1a0e 100%)!important;
+  color:#fff6df!important;border-color:#c8963e!important;
+}
+body main.parchment-panel .interactive-day-panel.style-01 :is(p,li,small,span,strong,b,label,div),
+body dialog.interactive-day-panel.style-01 :is(p,li,small,span,strong,b,label,div){
+  color:#fff6df!important;text-shadow:0 1px 2px rgba(0,0,0,.65);
+}
+body main.parchment-panel .interactive-day-panel.style-01 :is(h3,h4,h5),
+body dialog.interactive-day-panel.style-01 :is(h3,h4,h5){color:#ffd966!important}
+body main.parchment-panel .interactive-day-panel.style-01 button,
+body dialog.interactive-day-panel.style-01 button{
+  color:#fff6df!important;background:linear-gradient(180deg,#5a3d1e,#332211)!important;
+  border-color:#c8963e!important;opacity:1!important;
+}
+body main.parchment-panel .interactive-day-panel.style-01 button:disabled,
+body dialog.interactive-day-panel.style-01 button:disabled{
+  color:#e6cfa3!important;background:linear-gradient(180deg,#3b2818,#21160d)!important;opacity:1!important;
+}
+body main.parchment-panel .interactive-day-panel.style-01 button[aria-pressed="true"],
+body dialog.interactive-day-panel.style-01 button[aria-pressed="true"]{
+  color:#fff6df!important;background:linear-gradient(180deg,#80602c,#4b311b)!important;border-color:#f0d17b!important;
+}
+.admin-panel{padding:16px;border:1.5px solid #c9a24d;border-radius:14px;background:linear-gradient(180deg,#3a2817,#24180e);color:#fff6df!important}
+.admin-panel-head{text-align:center;margin-bottom:12px}
+.admin-panel-head span{color:#f0d17b!important;font:800 11px/1.3 Cinzel,serif;letter-spacing:.14em}
+.admin-panel-head h3{margin:4px 0;color:#ffd966!important;font:800 22px/1.2 Cinzel,serif;letter-spacing:.06em}
+.admin-panel-head p,.admin-panel-status{color:#fff6df!important;line-height:1.55}
+.admin-panel-status{padding:9px 11px;border:1px solid rgba(224,189,105,.55);border-radius:10px;background:rgba(0,0,0,.24)}
+.link-autopilot-history{margin-top:12px;padding:10px 12px;border:1px solid rgba(224,189,105,.5);border-radius:10px;background:rgba(0,0,0,.22)}
+.link-autopilot-history h5{margin:0 0 7px;color:#ffd966!important;font:800 12px/1.3 Cinzel,serif;letter-spacing:.05em}
+.link-autopilot-history p{margin:5px 0;color:#fff6df!important;line-height:1.45}
+#ztSettingsStepFormulaDialog .step-formula-card{padding:18px}
+#ztSettingsStepFormulaDialog .step-formula-kicker{display:block;color:#f0d17b!important;font:800 11px/1.3 Cinzel,serif;letter-spacing:.16em;margin-bottom:5px}
+#ztSettingsStepFormulaDialog .step-formula-head h3{font-size:23px}
+#ztSettingsStepFormulaDialog .step-formula-intro{margin:0 0 12px;padding:12px 13px;border-left:4px solid #d5ad59;border-radius:10px;background:rgba(0,0,0,.24);color:#fff6df!important;font:16px/1.55 'EB Garamond',Georgia,serif}
+#ztSettingsStepFormulaDialog .step-formula-current{padding:13px 14px;margin-bottom:11px;box-shadow:inset 0 1px 0 rgba(255,238,188,.16)}
+#ztSettingsStepFormulaDialog .step-formula-grid{gap:10px}
+#ztSettingsStepFormulaDialog .step-formula-scenario{grid-template-columns:104px minmax(0,1fr);padding:13px 12px;border-left:5px solid #c9a24d!important;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+#ztSettingsStepFormulaDialog .step-formula-scenario.is-normal{border-left-color:#ffe066!important;background:linear-gradient(180deg,#5a3d1e,#332211)!important}
+#ztSettingsStepFormulaDialog .step-formula-scenario.is-full{border-left-color:#f0d17b!important}
+#ztSettingsStepFormulaDialog .step-formula-grid span{font-size:12px;color:#ffd966!important}
+#ztSettingsStepFormulaDialog .step-formula-grid strong{font-size:18px;color:#fff6df!important}
+#ztSettingsStepFormulaDialog .step-formula-grid small{font-size:14px;line-height:1.45;color:#fff0c8!important}
+#ztSettingsStepFormulaDialog .step-formula-explain{margin-top:13px;padding:13px 14px;border:1px solid rgba(224,189,105,.55);border-radius:12px;background:rgba(0,0,0,.24)}
+#ztSettingsStepFormulaDialog .step-formula-explain h4{margin:0 0 9px;color:#ffd966!important;font:800 16px/1.3 Cinzel,serif}
+#ztSettingsStepFormulaDialog .step-formula-explain p{margin:8px 0;color:#fff6df!important;font:15px/1.55 'EB Garamond',Georgia,serif}
+#ztSettingsStepFormulaDialog .step-formula-explain strong{color:#ffd966!important}
+#ztSettingsStepFormulaDialog .step-formula-note{color:#fff0c8!important;font-size:14px;line-height:1.55}
+@media(max-width:420px){
+  #ztSettingsStepFormulaDialog .step-formula-card{padding:13px}
+  #ztSettingsStepFormulaDialog .step-formula-scenario{grid-template-columns:92px minmax(0,1fr);padding:11px 9px}
+  #ztSettingsStepFormulaDialog .step-formula-grid strong{font-size:15px}
+  #ztSettingsStepFormulaDialog .step-formula-grid small{font-size:13px}
+}
+/* Specificity guard: reader-theme :is(...) contains classes, so mission
+   panels need the tab id to keep cream text in every reader theme. */
+html body main.parchment-panel #tab-missions .interactive-day-panel.style-01 :is(p,li,small,span,strong,b,label,div),
+html body dialog.interactive-day-panel.style-01 :is(p,li,small,span,strong,b,label,div){color:#fff6df!important}
+html body main.parchment-panel #tab-missions .interactive-day-panel.style-01 :is(h3,h4,h5),
+html body dialog.interactive-day-panel.style-01 :is(h3,h4,h5){color:#ffd966!important}
+html body main.parchment-panel #tab-missions .interactive-day-panel.style-01 button,
+html body dialog.interactive-day-panel.style-01 button{color:#fff6df!important;opacity:1!important}
+html body main.parchment-panel #tab-missions .interactive-day-panel.style-01 button:disabled,
+html body dialog.interactive-day-panel.style-01 button:disabled{color:#e6cfa3!important;opacity:1!important}
+
+
+/* ΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ — last Settings tile + style01 guide dialog. */
+.zt-guide-dialog{width:min(96vw,680px);max-height:92dvh;padding:0!important;overflow:hidden}
+.zt-guide-panel{max-height:92dvh;overflow:auto;padding:22px 18px 18px;background:linear-gradient(160deg,#3b2615,#241407 62%,#180d03);color:#fff6df;border:2px solid #c9a24d;border-radius:14px;box-shadow:inset 0 0 0 2px rgba(255,235,190,.08)}
+.zt-guide-head{text-align:center;margin-bottom:14px}
+.zt-guide-head span{color:#f0d17b;font:800 10px Cinzel,serif;letter-spacing:.14em}
+.zt-guide-head h3{margin:6px 0;color:#ffe5a0;font:900 22px Cinzel,serif;text-shadow:0 2px 8px #000}
+.zt-guide-head p{margin:0;color:#f1e4c9;font-size:15px;line-height:1.5}
+.zt-guide-search-label{display:block;margin:0 0 6px;color:#f0d17b;font:800 11px Cinzel,serif;letter-spacing:.08em}
+.zt-guide-search{width:100%;min-height:48px;padding:10px 12px;border:2px solid #c9a24d;border-radius:9px;background:#180d03;color:#fff6df;font-size:16px;box-sizing:border-box}
+.zt-guide-search::placeholder{color:#d8c49a}
+.zt-guide-status{margin:10px 0;color:#f1e4c9;text-align:center;font-size:14px}
+.zt-guide-categories{display:grid;gap:10px}
+.zt-guide-category{border:1.5px solid #a97f35;border-radius:10px;background:rgba(0,0,0,.24);overflow:hidden}
+.zt-guide-category[hidden]{display:none!important}
+.zt-guide-category summary{min-height:48px;display:flex;align-items:center;padding:10px 12px;cursor:pointer;color:#ffe5a0;font:800 15px Cinzel,serif;background:linear-gradient(180deg,#654321,#3b2615)}
+.zt-guide-body{padding:12px 14px;color:#fff6df;font-size:15.5px;line-height:1.65}
+.zt-guide-body h4{margin:16px 0 6px;color:#f0d17b;font:800 15px Cinzel,serif}
+.zt-guide-body p{margin:0 0 10px}
+.zt-guide-body ul{margin:0 0 10px;padding-left:20px}
+.zt-guide-body li{margin:0 0 6px}
+.zt-guide-body code{color:#ffe5a0;background:rgba(0,0,0,.35);padding:1px 4px;border-radius:4px}
+.zt-guide-table-row{border-left:3px solid #c9a24d;padding-left:9px;background:rgba(255,235,190,.05)}
+@media(max-width:430px){.zt-guide-panel{padding:18px 12px 14px}.zt-guide-head h3{font-size:19px}.zt-guide-body{font-size:15px}}
+
+/* Common writing system (2026-12-20): the Settings reading choices drive
+   every main category, settings tile, dialog and sub-menu, not only the
+   Chronicle. One scale, one font stack, one line rhythm everywhere. */
+html body{--zt-ui-size:16px;--zt-ui-small:14px;--zt-ui-title:18px;--zt-ui-heading:21px}
+html body.reader-size-small{--zt-ui-size:16px;--zt-ui-small:14px;--zt-ui-title:18px;--zt-ui-heading:21px}
+html body.reader-size-normal{--zt-ui-size:17px;--zt-ui-small:15px;--zt-ui-title:19px;--zt-ui-heading:22px}
+html body.reader-size-large{--zt-ui-size:19px;--zt-ui-small:16px;--zt-ui-title:21px;--zt-ui-heading:24px}
+html body.reader-size-xlarge{--zt-ui-size:21px;--zt-ui-small:18px;--zt-ui-title:23px;--zt-ui-heading:26px}
+html body.reader-spacing-normal{--zt-ui-line:1.45}
+html body.reader-spacing-relaxed{--zt-ui-line:1.65}
+html body.reader-spacing-wide{--zt-ui-line:1.9}
+html body.reader-spacing-airy{--zt-ui-line:2.1}
+html body,
+html body main.parchment-panel,
+html body main.parchment-panel .tab-view,
+html body dialog,
+html body .zt-settings-dialog{
+  font-family:var(--zt-reader-font,'EB Garamond',Georgia,serif)!important;
+  font-size:var(--zt-ui-size)!important;
+  line-height:var(--zt-ui-line,1.5)!important;
+}
+html body main.parchment-panel .tab-view :is(p,li,label,span,div,td,th),
+html body dialog :is(p,li,label,span,div,td,th),
+html body .zt-settings-dialog :is(p,li,label,span,div){
+  font-family:inherit!important;
+  line-height:var(--zt-ui-line,1.5)!important;
+}
+html body main.parchment-panel .tab-view :is(p,li,label),
+html body dialog :is(p,li,label),
+html body .zt-settings-dialog :is(p,li,label){
+  font-size:var(--zt-ui-size)!important;
+}
+html body main.parchment-panel .tab-view small,
+html body dialog small,
+html body .zt-settings-dialog small{
+  font-size:var(--zt-ui-small)!important;
+  line-height:1.4!important;
+}
+html body main.parchment-panel .tab-view :is(h1,h2),
+html body dialog :is(h1,h2){font-size:calc(var(--zt-ui-heading) + 3px)!important;line-height:1.25!important}
+html body main.parchment-panel .tab-view h3,
+html body dialog h3{font-size:var(--zt-ui-heading)!important;line-height:1.3!important}
+html body main.parchment-panel .tab-view :is(h4,h5,h6),
+html body dialog :is(h4,h5,h6){font-size:var(--zt-ui-title)!important;line-height:1.35!important}
+html body main.parchment-panel .tab-view :is(button,a,input,select,textarea),
+html body dialog :is(button,a,input,select,textarea),
+html body .zt-settings-dialog :is(button,a,input,select,textarea){
+  font-family:inherit!important;
+  font-size:var(--zt-ui-size)!important;
+  line-height:1.35!important;
+}
+html body.reader-bold main.parchment-panel .tab-view :is(p,li,label,button,a),
+html body.reader-bold dialog :is(p,li,label,button,a){font-weight:700!important}
+html body:not(.reader-bold) main.parchment-panel .tab-view :is(p,li,label),
+html body:not(.reader-bold) dialog :is(p,li,label){font-weight:400!important}
+html body.reader-italic main.parchment-panel .tab-view :is(p,li,label),
+html body.reader-italic dialog :is(p,li,label){font-style:italic!important}
+html body.reader-underline main.parchment-panel .tab-view :is(p,li),
+html body.reader-underline dialog :is(p,li){text-decoration:underline!important;text-underline-offset:3px}
+/* Settings tiles and every settings sub-menu share the same readable scale. */
+html body #tab-settings .zt-settings-grid>button.zt-settings-tile{min-height:88px!important;padding:14px 15px!important}
+html body #tab-settings .zt-settings-grid .zt-settings-tile-copy strong{font-size:var(--zt-ui-title)!important;line-height:1.3!important}
+html body #tab-settings .zt-settings-grid .zt-settings-tile-copy small{font-size:var(--zt-ui-small)!important;line-height:1.4!important}
+html body .zt-settings-dialog .reader-settings-heading h3{font-size:var(--zt-ui-heading)!important}
+html body .zt-settings-dialog .reader-settings-heading p{font-size:var(--zt-ui-size)!important}
+html body .zt-settings-dialog .reader-choice-label{font-size:var(--zt-ui-title)!important}
+html body .zt-settings-dialog .reader-choice-buttons button{min-height:52px!important;font-size:var(--zt-ui-size)!important}
+html body .zt-guide-body,html body .zt-guide-head p{font-size:var(--zt-ui-size)!important;line-height:var(--zt-ui-line,1.55)!important}
+html body .zt-guide-category summary{font-size:var(--zt-ui-title)!important;min-height:52px!important}
+html body .admin-panel p,html body .admin-panel-status{font-size:var(--zt-ui-size)!important}
+html body #ztSettingsStepFormulaDialog :is(.step-formula-intro,.step-formula-explain p,.step-formula-note){font-size:var(--zt-ui-size)!important;line-height:var(--zt-ui-line,1.55)!important}
+html body #ztSettingsStepFormulaDialog .step-formula-grid small{font-size:var(--zt-ui-small)!important}
+/* Bottom navigation stays compact enough for five labels on a phone. */
+html body .nav-btn{font-size:min(var(--zt-ui-small),15px)!important;line-height:1.25!important}
+html body #tab-items .inventory-item-card .inventory-item-name{font-size:var(--zt-ui-size)!important}
+html body #tab-items .inventory-item-card .inventory-item-state{font-size:var(--zt-ui-small)!important}
+@media(max-width:420px){
+  html body #tab-settings .zt-settings-grid>button.zt-settings-tile{min-height:84px!important;padding:12px!important}
+}
+
+
+/* Style 01 automatic battle result */
+#travelEncounterCard .battle-result-final {
+  display:block;
+  margin:14px auto 4px!important;
+  padding:10px 16px!important;
+  border:1px solid rgba(238,196,91,.72)!important;
+  border-radius:10px!important;
+  background:linear-gradient(180deg,rgba(71,49,17,.96),rgba(28,21,12,.98))!important;
+  color:#ffe39a!important;
+  font-weight:900!important;
+  letter-spacing:.08em!important;
+  text-align:center!important;
+  text-shadow:0 1px 3px #000!important;
+  box-shadow:inset 0 1px rgba(255,244,198,.12),0 3px 12px rgba(0,0,0,.35)!important;
+}
+
+
+/* Travel battle: keep the full enemy description readable without pushing
+   the attack/retreat controls below the visible centre column. */
+@media (orientation:portrait) {
+  #travelEncounterCard .battle-card-info #travelEncounterText {
+    flex:1 1 22%;
+    min-height:2.5em;
+    max-height:26%;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+    scrollbar-width:thin;
+    line-height:1.28!important;
+    margin:5px 0!important;
+    padding:5px 7px;
+    border:1px solid rgba(226,184,91,.3);
+    border-radius:7px;
+    background:rgba(0,0,0,.2);
+  }
+  #travelEncounterCard .battle-card-info > p:not(#travelEncounterText) {
+    flex:0 0 auto;
+    margin:.18rem 0;
+    line-height:1.2;
+  }
+  #travelEncounterCard .battle-card-info .battle-main-actions {
+    flex:0 0 auto;
+    margin-top:auto;
+  }
+}
+
+
+/* Travel battle layout: three equal upper panels, two equal full-width actions below. */
+@media (orientation:portrait) {
+  #travelEncounterCard .battle-card-body.battle-landscape {
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    align-items:stretch!important;
+  }
+  #travelEncounterCard .battle-card-body > .battle-card-info {
+    display:flex!important;
+    flex-direction:column!important;
+    min-width:0!important;
+    min-height:0!important;
+    height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    padding:0 2px;
+  }
+  #travelEncounterCard .battle-main-actions {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+    width:100%!important;
+    margin:8px 0 2px!important;
+    position:static!important;
+  }
+  #travelEncounterCard .battle-main-actions button {
+    width:100%!important;
+    min-width:0!important;
+    min-height:46px!important;
+    padding:9px 4px!important;
+    font-size:clamp(10px,2.8vw,14px)!important;
+  }
+}
+
+
+/* Travel encounter: centre every information line and prevent the shared
+   battle-art frame styling from adding a second frame around item icons. */
+#travelEncounterCard .battle-card-info,
+#travelEncounterCard .battle-card-info > p,
+#travelEncounterCard .battle-card-info > p strong {
+  text-align:center!important;
+}
+#travelEncounterCard .battle-link-side .battle-item-img {
+  display:block!important;
+  width:34px!important;
+  height:34px!important;
+  min-height:0!important;
+  max-height:34px!important;
+  object-fit:contain!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  margin:0 auto 3px!important;
+}
+
+
+/* Selected battle equipment: gold highlight, without the white focus halo. */
+.travel-encounter-actions button.is-selected {
+  outline:0!important;
+  border-color:#d5ad59!important;
+  box-shadow:inset 0 0 0 1px rgba(213,173,89,.75),0 0 7px rgba(213,173,89,.22)!important;
+  filter:brightness(1.12)!important;
+}
+.travel-encounter-actions button.is-selected .battle-item-img {
+  outline:0!important;
+  border:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  filter:none!important;
+}

@@ -3,20 +3,24 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261219-heart-center-steps';
+const CACHE_VERSION = '20261226-old-intro';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
   './',
   './index.html',
+  './desktop.html',
+  './desktop/index.html',
+  './desktop/style.css?v=20261220-traveler-profiles',
+  './css/components/interactive-day.css' + V,
+  './desktop/app.js?v=20261220-traveler-profiles',
+  './desktop/route.js',
+  './pins/index.html',
   './manifest.webmanifest',
   './css/core/style.css' + V,
   './css/account/account-ui.css' + V,
-  './css/components/sidequest-reminders.css' + V,
   './css/theme/design-styles.css' + V,
   './css/previews/style-preview.css' + V,
-  './css/components/admin-demo.css' + V,
-  './css/components/new-look.css' + V,
   './css/theme/reference-polish.css' + V,
   './css/theme/style-01-system.css' + V,
   './css/theme/settings-popups.css' + V,
@@ -38,21 +42,15 @@ const SHELL = [
   './js/account/travelers.js' + V,
   './js/inventory/item-details.js' + V,
   './js/features/sidequest-reminders.js' + V,
-  './assets/logo-intro-video.txt' + V,
-  './assets/logo-intro-video-2.txt' + V,
-  './assets/logo-intro-video-3.txt' + V,
-  './assets/logo-intro-video-4.txt' + V,
   './js/interface/style-preview.js' + V,
-  './js/interface/admin-demo.js' + V,
-  './js/interface/new-look.js' + V,
   './data/runtime/battle_system_v1.json',
   './data/runtime/quest_index_v2.json',
   './data/runtime/shop_catalog_v1.json',
   './data/runtime/travel_encounters_v1.json',
   './data/runtime/world_map_nodes_v1.json',
   './story/a_link_to_the_past.txt',
+  './docs/HOW_TO.md' + V,
   './images/start.jpg',
-  './images/logo-intro-poster.svg' + V,
   './assets/maps/zelda_map_hd.svg',
   './images/darkmap_hd.svg',
   './gifs/linkrunningtransparent.gif',
@@ -65,7 +63,7 @@ self.addEventListener('install', event => {
   // Core shell (page/scripts/styles/data/story) must precache completely;
   // a half-downloaded update must never replace the working offline cache.
   // Large optional media may fail and will be cached on first online use.
-  const CORE = SHELL.filter(url => !/logo-intro-video|\.gif$|zelda_map_hd|darkmap_hd|start\.jpg/.test(url));
+  const CORE = SHELL.filter(url => !/\.gif$|zelda_map_hd|darkmap_hd|start\.jpg/.test(url));
   const OPTIONAL = SHELL.filter(url => !CORE.includes(url));
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -87,6 +85,7 @@ self.addEventListener('activate', event => {
   );
 });
 
+const cachePromise = caches.open(CACHE_NAME);
 self.addEventListener('fetch', event => {
   const request = event.request;
   // Never intercept writes or cross-origin traffic (Supabase activity-sync
@@ -111,7 +110,7 @@ self.addEventListener('fetch', event => {
           }
           return response;
         })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }))
+        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then(fallback => url.pathname.endsWith('/desktop.html') || url.pathname.endsWith('/desktop/') ? caches.match('./desktop/index.html', { ignoreSearch: true }).then(desktop => desktop || fallback) : fallback))
     );
     return;
   }
@@ -120,12 +119,12 @@ self.addEventListener('fetch', event => {
   // images, GIFs); successful responses join the versioned cache so areas
   // visited online keep working offline.
   event.respondWith(
-    caches.open(CACHE_NAME).then(cache => cache.match(request, { ignoreSearch: !url.searchParams.has('v') })).then(cached => {
+    cachePromise.then(cache => cache.match(request, { ignoreSearch: !url.searchParams.has('v') })).then(cached => {
       if (cached) return cached;
       return fetch(request).then(response => {
         if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          cachePromise.then(cache => cache.put(request, copy));
         }
         return response;
       });

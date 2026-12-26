@@ -21,8 +21,8 @@ test('every runtime map node resolves to a real selectable travel destination', 
   assert.equal(turtleRock.destination_name, 'Turtle Rock',
     'the Turtle Rock map pin must select the Turtle Rock destination, not Light World Death Mountain');
   assert.equal(turtleRock.label, 'Turtle Rock');
-  assert.deepEqual(turtleRock.point, [78, 17],
-    'the existing artwork-aligned position must not be changed by this alias fix');
+  assert.deepEqual(turtleRock.point, [85, 14],
+    'Turtle Rock verified east Death Mountain position');
   const shops = json('data/runtime/shop_catalog_v1.json');
   const darkMountainShop = shops.shops.find(shop => shop.id === 'death-mountain-dark');
   assert.ok(darkMountainShop, 'the Dark World Death Mountain shop must remain configured');
@@ -37,11 +37,13 @@ test('map rendering, unlock checks and point lookups consistently use destinatio
   assert.match(source, /isLocationUnlocked\(destinationName\(node\)\)/);
   assert.match(source, /destinationCard\(destinationName\(node\)\)/);
   assert.match(source, /const card=destinationCard\(destinationName\(node\)\)/);
-  assert.match(source, /const fogNodes=nodes\.filter\(node=>visited\.has\(destinationName\(node\)\)\|\|destinationName\(node\)===currentName\)/);
+  assert.match(source, /renderSideQuestPins\(data\.nodes\|\|\[\],world\)/);
+  assert.match(source, /removeMapFog\(\)/);
+  assert.doesNotMatch(source, /renderFog\(/);
   assert.match(source, /data-map-anchor="[^"]*destinationName\(node\)/);
   assert.match(source, /getPoint\(name\)[\s\S]*?destinationName\(item\)===String\(name\|\|""\)/);
   assert.match(source, /getNode\(name\)[\s\S]*?destinationName\(item\)===String\(name\|\|""\)/);
-  assert.match(source, /world_map_nodes_v1\.json\?v=5/);
+  assert.match(source, /world_map_nodes_v1\.json\?v=7/);
 });
 
 test('all optional quest and checklist locations normalize to configured travel destinations', () => {
