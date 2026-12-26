@@ -1,0 +1,33 @@
+name: Zelda Traveler v2 validation
+on:
+  push:
+    branches: [v2/development]
+  pull_request:
+    branches: [v2/development]
+permissions:
+  contents: read
+jobs:
+  v2-validation:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v2/app
+    steps:
+      - name: Checkout v2
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependency
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Validate v2 adapter syntax
+        run: node --check js/interface/v2-layout.js
+      - name: Run game unit and regression tests
+        run: npm test
+      - name: Run browser gameplay smoke test
+        run: npm run test:browser
+      - name: Run mobile visual audit
+        run: node tests/screenview-visual-audit.mjs
