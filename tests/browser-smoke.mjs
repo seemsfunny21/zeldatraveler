@@ -177,10 +177,9 @@ async function verifySideQuestLifecycle(browser){
    renderMissions();
    return {target,travelRequired:travel?.required||0};
   },progressState.target);
-  await page.evaluate(()=>document.querySelectorAll('#sideMissionList details').forEach(node=>{node.open=true;}));
-  const complete=page.locator('#sideMissionList [data-sidequest-complete]');
-  await complete.waitFor({state:'visible',timeout:5000});
-  await complete.click();
+  // A full side quest auto-completes on render (rescue), no manual button.
+  assert.equal(await page.locator('#sideMissionList [data-sidequest-complete]').count(),0,
+   'full side quest auto-completed without a manual complete button');
   const completed=await page.evaluate(()=>({
    activeId:activeSideQuestId,
    done:completedOptionalSteps.has('bottle_01'),

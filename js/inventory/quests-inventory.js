@@ -845,8 +845,8 @@
     if(rescuingFullSideQuest||!QUESTS.length)return false;
     const candidates=[];
     if(activeSideQuestId&&activeSideQuestType)candidates.push([activeSideQuestType,String(activeSideQuestId)]);
-    (QUESTS||[]).forEach(quest=>(quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>candidates.push(["mission",String(item.id)])));
-    (QUEST_DATA.optional_checklist||[]).forEach(group=>(group.items||[]).forEach(item=>candidates.push(["checklist",String(item.id)])));
+    // Only quests with recorded progress can be full; scanning every
+    // mission/checklist on each render would slow page load/intro.
     Object.keys(sideQuestProgressById||{}).forEach(key=>{
       const split=key.indexOf(":");
       if(split>0)candidates.push([key.slice(0,split),key.slice(split+1)]);
