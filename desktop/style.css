@@ -252,3 +252,12 @@ body{overflow-x:hidden}
 #partyProfileDialog .traveler-extra-chip{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid rgba(217,173,85,.25);font-size:12px}
 #partyProfileDialog .traveler-extra-chip img{width:26px;height:26px;object-fit:contain}
 @media(max-width:650px){#partyProfileDialog .traveler-showcase{grid-template-columns:1fr}#partyProfileDialog .traveler-avatar-stage{min-height:130px}#partyProfileDialog .traveler-avatar-stage>img{height:120px}}
+.hearts{font-size:21px;letter-spacing:2px;line-height:1.15}
+.hearts-row{display:flex;gap:1px}
+.hearts .undiscovered{position:relative;display:inline-block;color:#6f5a43}
+.hearts .undiscovered::after{content:"";position:absolute;left:50%;top:8%;width:2px;height:84%;background:rgba(5,10,16,.95);transform:translateX(-50%) rotate(18deg);border-radius:2px}
+.hearts-row{gap:2px}
+.hearts-row span{width:.92em;height:.86em;color:transparent;background:#ff4d55;clip-path:polygon(50% 100%,4% 38%,12% 10%,34% 2%,50% 20%,66% 2%,88% 10%,96% 38%)}
+.hearts-row .lost{background:#111}
+.hearts-row .undiscovered{background:linear-gradient(105deg,#8a6f4d 0 47%,#241708 48% 52%,#6f5638 53% 100%)}
+.hearts .undiscovered::after{content:none}
