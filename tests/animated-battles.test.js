@@ -8,9 +8,9 @@ test('animated battles: module ships inside an existing precached script', () =>
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
   assert.equal(scripts.length, 20, 'CI script count unchanged');
-  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261227-items-symmetric-sides')));
+  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261227-battle-no-names-hearts')));
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261227-items-symmetric-sides'/);
+  assert.match(sw, /CACHE_VERSION = '20261227-battle-no-names-hearts'/);
   assert.match(sw, /'\.\/js\/features\/game-modes\.js' \+ V/, 'animation code precached for offline');
 });
 
@@ -26,7 +26,7 @@ test('animated battles: Link strikes, items travel, enemy answers into Link', ()
   assert.match(js, /var dx=linkPos\.x-enemyPos\.x/, 'enemy attack flies to Link image');
   assert.match(js, /zt-battle-hpfill/, 'enemy health bar');
   assert.match(js, /damageNumber\(overlay,target,"-"\+DAMAGE/, 'damage numbers on enemy');
-  assert.match(js, /hudHearts\.innerHTML=heartsHtml\(opts\.heartsAfter/, 'Link hearts update after enemy hit');
+  assert.match(js, /opts\.heartsEl\.innerHTML=heartsHtml\(opts\.heartsAfter/, 'card hearts update after enemy hit, once');
   assert.match(js, /pointerdown[\s\S]{0,120}skipAll\(state\)/, 'tap skips');
   assert.match(js, /prefers-reduced-motion: reduce/, 'reduced motion respected');
   assert.match(js, /AudioContext/, 'best-effort sound');

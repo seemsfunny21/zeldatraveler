@@ -361,14 +361,13 @@
     }
    }
    if(pending){
-    el.travelEncounterTitle.textContent=(pending.queueLabel?pending.queueLabel+" · ":"")+"ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ · "+pending.name;
-    if(el.travelEncounterImage){const enemyImage=(config?.enemies||[]).find(enemy=>enemy.id===pending.id)?.image||("images/enemies/"+pending.id+".svg");el.travelEncounterImage.hidden=false;el.travelEncounterImage.alt=pending.name;el.travelEncounterImage.onerror=()=>{el.travelEncounterImage.hidden=true;};el.travelEncounterImage.src="./"+enemyImage.replace(/^\.\//,"");}
+    el.travelEncounterTitle.textContent=(pending.queueLabel?pending.queueLabel+" · ":"")+"ΕΠΙΘΕΣΗ ΣΤΟ ΜΟΝΟΠΑΤΙ";
+    if(el.travelEncounterImage){const enemyImage=(config?.enemies||[]).find(enemy=>enemy.id===pending.id)?.image||("images/enemies/"+pending.id+".svg");el.travelEncounterImage.hidden=false;el.travelEncounterImage.alt="";el.travelEncounterImage.onerror=()=>{el.travelEncounterImage.hidden=true;};el.travelEncounterImage.src="./"+enemyImage.replace(/^\.\//,"");}
     const setText=(id,value)=>{const n=document.getElementById(id);if(n)n.textContent=value;};
     ensureBattleId(pending);
     const demoChance=calculateEncounterChance(pending,selectedBattleItems,pending.selectedQuantities);
     const heartsEl=document.getElementById("travelEncounterHearts");
-    if(heartsEl){const cur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const max=Math.max(cur,Math.min(20,Number(battleState.maxHearts)||cur));heartsEl.innerHTML=window.ZeldaBattleHistory.heartsHtml(cur,max);}
-    setText("travelEncounterName",pending.name);
+    if(heartsEl){const cur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const max=Math.max(cur,Math.min(20,Number(battleState.maxHearts)||cur));heartsEl.innerHTML=window.ZeldaBattleHistory.battleHeartsHtml(cur,max);}
     setText("travelEncounterChance",demoChance+"%");
     setText("travelEncounterArrows",String(Number(battleState.arrows||0)));
     setText("travelEncounterBombs",String(Number(battleState.bombs||0)));
@@ -742,13 +741,12 @@
    if(animateFight&&enemy.resolved){
     const historyEntry=(worldTravelState.encounterHistory||[]).find(entry=>entry&&typeof entry==="object"&&entry.battleId===enemy.battleId);
     const heartsEl=document.getElementById("travelEncounterHearts");
-    if(heartsEl)heartsEl.innerHTML=window.ZeldaBattleHistory.heartsHtml(heartsBeforeAnim,maxHeartsAnim);
+    if(heartsEl)heartsEl.innerHTML=window.ZeldaBattleHistory.battleHeartsHtml(heartsBeforeAnim,maxHeartsAnim);
     await window.ZeldaBattleAnimation.play({
      root:card,
      enemyEl:el.travelEncounterImage,
      linkEl:card.querySelector(".battle-link-img"),
      heartsEl,
-     enemyName:enemy.name,
      items:usedItems.map(type=>({type,count:type==="arrow"?usedQuantities.arrow:type==="bomb"?usedQuantities.bomb:1})),
      won:historyEntry?historyEntry.result==="win":String(enemy.result||"").startsWith("Νίκη"),
      heartsBefore:heartsBeforeAnim,

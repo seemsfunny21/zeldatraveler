@@ -55,7 +55,7 @@ test('settings popup styles are compact, responsive and use Style 01 colors', ()
 
 test('real battle cards show the requested compact enemy and supplies information', () => {
   const html = read('index.html');
-  for (const id of ['travelEncounterName','travelEncounterChance','travelEncounterArrows','travelEncounterBombs','travelEncounterMagic','travelEncounterDifficulty','bossPopupRupees','bossPopupItems']) {
+  for (const id of ['travelEncounterChance','travelEncounterArrows','travelEncounterBombs','travelEncounterMagic','travelEncounterDifficulty','bossPopupRupees','bossPopupItems']) {
     assert.ok(html.includes(`id="${id}"`), id);
   }
   for (const id of ['travelEncounterFairies','travelEncounterRupees','travelEncounterSupplies','travelEncounterText']) {
