@@ -1080,3 +1080,24 @@ html body main.parchment-panel #tab-missions :is(h1,h2){font-size:calc(var(--zt-
 html body main.parchment-panel #tab-missions h3{font-size:var(--zt-ui-heading)!important}
 html body main.parchment-panel #tab-missions :is(h4,h5,h6){font-size:var(--zt-ui-title)!important}
 html body main.parchment-panel #tab-missions small{font-size:var(--zt-ui-small)!important;line-height:1.4!important}
+
+/* Items: consumables first with quantities/help, remaining items below. */
+#tab-items .inventory-section-title{
+  margin:14px 0 6px!important;text-align:center!important;
+  color:#5d4215!important;font-size:var(--zt-ui-title)!important;letter-spacing:.08em!important;
+}
+#tab-items .inventory-consumables-summary{
+  display:flex!important;justify-content:center!important;gap:10px!important;flex-wrap:wrap!important;
+  margin:0 0 4px!important;color:#38250e!important;font-size:var(--zt-ui-small)!important;
+}
+#tab-items .inventory-consumables-summary span{
+  padding:3px 10px!important;border:1px solid rgba(200,150,62,.58)!important;border-radius:999px!important;
+  background:rgba(255,243,212,.75)!important;
+}
+#tab-items .inventory-consumables-empty{
+  text-align:center!important;color:var(--style-01-muted-text)!important;font-size:var(--zt-ui-small)!important;
+}
+#tab-items .inventory-item-help{
+  display:block!important;color:var(--style-01-muted-text)!important;
+  font-size:var(--zt-ui-small)!important;line-height:1.3!important;
+}

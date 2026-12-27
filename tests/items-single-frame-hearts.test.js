@@ -42,6 +42,6 @@ test('Items hearts: only unlocked visible, undiscovered hidden reserved slots', 
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20261227-remove-reading-large-default/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-remove-reading-large-default/);
+  assert.match(read('sw.js'), /20261227-items-consumables-first/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-items-consumables-first/);
 });

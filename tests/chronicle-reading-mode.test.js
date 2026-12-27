@@ -23,7 +23,7 @@ test('reading settings default to largest existing size',()=>{
 });
 
 test('cache and health version bumped',()=>{
-  assert.match(read('sw.js'),/20261227-remove-reading-large-default/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261227-remove-reading-large-default/);
-  assert.match(html,/animations-all\.css\?v=20261227-remove-reading-large-default/);
+  assert.match(read('sw.js'),/20261227-items-consumables-first/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261227-items-consumables-first/);
+  assert.match(html,/animations-all\.css\?v=20261227-items-consumables-first/);
 });
