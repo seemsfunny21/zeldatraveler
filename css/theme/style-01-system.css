@@ -1115,20 +1115,19 @@ html body main.parchment-panel #tab-missions small{font-size:var(--zt-ui-small)!
   text-align:center!important;color:var(--style-01-muted-text)!important;font-size:var(--zt-ui-small)!important;
 }
 
-/* Uniform item cards: icon, name, quantity/state only — no description. */
+/* Compact uniform item cards: icon, name, quantity/state close together — no description, no big gap. */
 #tab-items .inventory-item-grid{align-items:stretch!important}
 #tab-items .inventory-item-card{
   display:flex!important;flex-direction:column!important;align-items:center!important;
-  justify-content:flex-start!important;height:100%!important;min-height:168px!important;
-  box-sizing:border-box!important;padding:12px 8px 10px!important;gap:6px!important;
+  justify-content:flex-start!important;height:100%!important;min-height:0!important;
+  box-sizing:border-box!important;padding:8px 6px!important;gap:3px!important;
 }
 #tab-items .inventory-item-card .inventory-item-art{flex:0 0 auto!important;margin:0 auto!important}
 #tab-items .inventory-item-card .inventory-item-name{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  min-height:2.6em!important;text-align:center!important;
+  display:block!important;text-align:center!important;line-height:1.2!important;
   font-size:clamp(13px,4vw,16px)!important;overflow-wrap:anywhere!important;
 }
 #tab-items .inventory-item-card .inventory-item-state{
-  margin-top:auto!important;text-align:center!important;letter-spacing:0!important;
+  margin-top:0!important;text-align:center!important;letter-spacing:0!important;line-height:1.2!important;
   font-size:clamp(10px,3.2vw,13px)!important;white-space:nowrap!important;
 }
