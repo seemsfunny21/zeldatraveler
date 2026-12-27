@@ -1231,7 +1231,7 @@ test('gameplay progression guards normalize regions, checklist gates, rewards an
   assert.ok(travel.includes('rule.requiresEvent?"Απαιτείται γεγονός ιστορίας"'));
   assert.ok(quests.includes('sideQuestChapterAvailable("checklist",String(item.id))'));
   assert.ok(quests.includes('normalizeReward=value=>'));
-  assert.ok(quests.includes('if(!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable(type,id))return false;'));
+  assert.ok(quests.includes('if(!sideQuestRequirementsMet(item))return false;'));assert.ok(quests.includes('if(!alreadyFull&&!sideQuestChapterAvailable(type,id))return false;'));
   assert.ok(quests.includes('choice.requires_side_quest===true&&String(choice.side_quest_id)===String(id)'));
   assert.ok(quests.includes('const returnSceneIndex=STORY_SCENES'));
   assert.ok(quests.includes('sideQuestChapterAvailable("mission",String(item.id))'));
@@ -1629,7 +1629,7 @@ test('armor inventory slot upgrades from Blue Mail to Red Mail after checklist r
 test('checklist equipment rewards are granted only after prerequisites and travel progress are satisfied',()=>{
  const inventory=read('js/inventory/quests-inventory.js');
  const complete=inventory.slice(inventory.indexOf('function completeActiveSideQuest()'),inventory.indexOf('function handleSideQuestActionClick'));
- assert.match(complete,/if\(!sideQuestRequirementsMet\(item\)\|\|!sideQuestChapterAvailable\(type,id\)\)return false/);
+ assert.match(complete,/if\(!sideQuestRequirementsMet\(item\)\)return false/);assert.match(complete,/if\(!alreadyFull&&!sideQuestChapterAvailable\(type,id\)\)return false/);
  assert.match(complete,/if\(Number\(travelState\.progress\|\|0\)<Number\(travelState\.required\?\?plan\.required\?\?0\)\)return false/);
  assert.match(complete,/if\(item\.reward&&!grantedByMission\) grantZeldaRewards\(\[item\.reward\]\)/);
 });

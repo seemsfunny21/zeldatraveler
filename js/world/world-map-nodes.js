@@ -266,6 +266,12 @@
      if(feedback)feedback.textContent="Πρώτα επιστροφή στο "+travelState.recovery.destination+" από το σπίτι (βήματα επιστροφής από την εξερεύνηση). Μετά ξεκινά η side quest.";
      return;
     }
+    if(quest.ready){
+     const done=!!window.ZeldaTraveler?.completeSideQuest?.();
+     if(done){dialog.close();document.getElementById("mapTravelConfirmation")?.close?.();window.ZeldaTraveler?.refreshSideQuests?.();return;}
+     if(feedback)feedback.textContent="Η αποστολή έχει γεμίσει, αλλά δεν ολοκληρώθηκε ακόμη. Έλεγξε αν χρειάζονται Rupees ή κάποιο αντικείμενο.";
+     return;
+    }
     let started=false;
     if(quest.type==="npc"){
      window.ZeldaDailyBonus?.acceptNpcQuest?.();
@@ -303,10 +309,10 @@
   if(Array.isArray(item.stages)&&item.stages.length)rows.splice(2,0,["Στάδια",item.stages.join(" → ")]);
   dialog.querySelector(".map-travel-confirmation__title").textContent=item.title||"Side quest";
   dialog.querySelector(".map-location-options").innerHTML=rows.map(([label,value])=>'<div class="map-location-choice"><strong>'+escapeText(label)+'</strong><span style="display:block">'+escapeText(value)+'</span></div>').join("");
-  dialog.querySelector(".map-location-feedback").textContent=item.completed?"Την έχεις ήδη ολοκληρώσει.":item.locked?"Δεν μπορεί να ξεκινήσει ακόμη.":item.active?"Είναι ήδη ενεργή· συνέχισε με τα βήματά σου.":"Πάτα ΕΝΑΡΞΗ όταν θέλεις εσύ· τίποτα δεν ξεκινά αυτόματα.";
+  dialog.querySelector(".map-location-feedback").textContent=item.completed?"Την έχεις ήδη ολοκληρώσει.":item.ready?"Έχει γεμίσει: πάτα ΟΛΟΚΛΗΡΩΣΗ για την ανταμοιβή.":item.locked?"Δεν μπορεί να ξεκινήσει ακόμη.":item.active?"Είναι ήδη ενεργή· συνέχισε με τα βήματά σου.":"Πάτα ΕΝΑΡΞΗ όταν θέλεις εσύ· τίποτα δεν ξεκινά αυτόματα.";
   const startBtn=dialog.querySelector("[data-sidequest-detail-start]");
-  startBtn.disabled=!!(item.completed||item.locked);
-  startBtn.textContent=item.active?"ΣΥΝΕΧΕΙΑ SIDE QUEST":"ΕΝΑΡΞΗ SIDE QUEST";
+  startBtn.disabled=!!(item.completed||(item.locked&&!item.ready));
+  startBtn.textContent=item.ready?"ΟΛΟΚΛΗΡΩΣΗ":item.active?"ΣΥΝΕΧΕΙΑ SIDE QUEST":"ΕΝΑΡΞΗ SIDE QUEST";
   if(!dialog.open)dialog.showModal();
  }
  function openTravelConfirmation(destination){
