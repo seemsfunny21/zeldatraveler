@@ -30,6 +30,13 @@ test('Items hearts: only unlocked visible, undiscovered hidden reserved slots', 
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20261227-items-single-frame-hearts/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-items-single-frame-hearts/);
+  assert.match(read('sw.js'), /20261227-animations-all/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-animations-all/);
+});
+
+test('baked gold frame cropped on all item icons, single card frame', () => {
+  const css = read('css/core/style.css');
+  const block = css.slice(css.indexOf('crop του baked'));
+  assert.match(block, /overflow:hidden!important/);
+  assert.match(block, /transform:scale\(1\.42\)/);
 });

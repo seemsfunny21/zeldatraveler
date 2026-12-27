@@ -92,7 +92,8 @@ test('SPEC §15 startup: no obsolete boot-video overlay or tap-to-skip flow', ()
 test('SPEC §12 style01 is the single base system, loaded last', () => {
   const html = read('index.html');
   const sheets = [...html.matchAll(/rel="stylesheet" href="\.\/(css\/[^"?]+)/g)].map(m => m[1]);
-  assert.equal(sheets[sheets.length - 1], 'css/theme/style-01-system.css');
+  assert.equal(sheets[sheets.length - 2], 'css/theme/style-01-system.css');
+  assert.equal(sheets[sheets.length - 1], 'css/components/animations-all.css');
   const system = read('css/theme/style-01-system.css');
   assert.match(system, /--style-01-background:/);
   assert.match(system, /\.item-detail-panel/);
