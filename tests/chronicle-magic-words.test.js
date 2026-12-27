@@ -37,7 +37,7 @@ test('Chronicle magic words: fixed rows calculated and locked before reveal, onl
   assert.match(css, /\.zt-magic-word\{opacity:0/); // stable layout, only opacity
   assert.match(css, /\.zt-magic-word\.zt-magic-on\{opacity:1\}/);
   assert.match(css, /\.zt-magic-word\{opacity:1!important\}/); // reduced motion
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-exact-font'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-magic-always'/);
   assert.match(html, /id="tab-chronicle" aria-busy="true"/);
   assert.match(html, /tab-view active zt-chronicle-boot-pending/); // neutral parchment from first paint
   assert.match(css, /#tab-chronicle\.zt-chronicle-boot-pending>\*\{visibility:hidden;pointer-events:none\}/); // banner/image/title/counter/choices covered
@@ -99,7 +99,8 @@ test('Chronicle magic words: fixed rows calculated and locked before reveal, onl
   assert.match(js, /\["width",Math\.round\(rect\.width\)\+"px"\]/);
   assert.match(js, /\["min-height",Math\.round\(rect\.height\)\+"px"\]/);
   assert.match(js, /magicUnlockRows\(el\);/);
-  assert.match(js, /addEventListener\("resize"[\s\S]{0,200}magicFinish\(el\)/); // rotation unlocks cleanly
+  assert.match(js, /addEventListener\("resize"[\s\S]{0,700}magicUnlockRows\(el\);[\s\S]{0,300}magicLockRows\(el\)/); // native resize relocks rows, magic continues
+  assert.doesNotMatch(js, /addEventListener\("resize"[\s\S]{0,700}magicFinish\(el\)/); // resize must never reveal whole text
   assert.match(read('docs/HOW_TO.md'), /πρώτα υπολογίζονται και κλειδώνουν οι σταθερές σειρές/);
   assert.match(read('docs/HOW_TO.md'), /χωρίς να αλλάζει το μέγεθος ή το ύψος των σειρών/);
   assert.match(read('docs/HOW_TO.md'), /ακριβή αρχική γραμματοσειρά και μέγεθος/);
