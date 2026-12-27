@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T19:25:14.427Z",
+  "generatedAt": "2026-12-27T20:29:01.326Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -1941,18 +1941,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Palace of Darkness-Magic Hammer\nΣτο Big Chest του Palace of Darkness.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/001-palace-of-darkness-magic-hammer-big-chest-palace-of-darkness.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Palace of Darkness-Heart Container 5/11 — Helmasaur King\nΣυλλέγεται μετά τη νίκη επί του Helmasaur King.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/002-palace-of-darkness-heart-container-5-11-helmasaur-king-helma.png",
+      "label": "Palace of Darkness-Ο ήχος στο σκοτάδι · Palace of Darkness\nΈνας παράξενος ήχος ανησυχεί όσους περνούν στο Palace of Darkness. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +1 καρδιά (αν λείπει· αλλιώς 30 Rupees)\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/001-palace-of-darkness-palace-of-darkness-palace-of-darkness-bon.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1971,18 +1961,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Great Swamp-Έλεγξε την όχθη και τα γύρω περάσματα για Νεράιδες και προμήθειες.\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Rupees 50\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/003-great-swamp-link-2-000-0-2-000-rupees-50.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Great Swamp-Piece of Heart 5/24 — Great Swamp — αποστράγγιση\nΤράβηξε τον δεξιό μοχλό στα Swamp Ruins για να ανοίξει η πύλη και να αδειάσει η εξωτερική δεξαμενή.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/004-great-swamp-piece-of-heart-5-24-great-swamp-swamp-ruins-2-00.png",
+      "label": "Great Swamp-Το χαμένο ίχνος · Great Swamp\nΈνας ταξιδιώτης έχασε το σημάδι του μονοπατιού στο Great Swamp. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/002-great-swamp-great-swamp-great-swamp-bonus-0-3-300-170-rupees.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2001,28 +1981,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Skull Woods-Έλεγξε τα γύρω μονοπάτια και τα μικρότερα κρανία για προμήθειες πριν κατέβεις.\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Rupees 50\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/005-skull-woods-link-2-000-0-2-000-rupees-50.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Skull Woods-Fire Rod\nΣτο Big Chest του Skull Woods.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/006-skull-woods-fire-rod-big-chest-skull-woods-2-000-0-2-000.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Skull Woods-Heart Container 7/11 — Mothula\nΣυλλέγεται μετά τη νίκη επί του Mothula.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/007-skull-woods-heart-container-7-11-mothula-mothula-2-000-0-2-0.png",
+      "label": "Skull Woods-Η σπασμένη γέφυρα · Skull Woods\nΛίγες σανίδες λείπουν από ένα μικρό πέρασμα στο Skull Woods. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/003-skull-woods-skull-woods-skull-woods-bonus-0-3-300-10-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2041,68 +2001,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Village of Outcasts-Ερεύνησε πρώτα τα γύρω δωμάτια για πληροφορίες και προμήθειες.\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Rupees 50\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/008-village-of-outcasts-link-2-000-0-2-000-rupees-50.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Village of Outcasts-Piece of Heart 16/24 — Village of Outcasts — Digging Game\nΠλήρωσε 80 Rupees ανά γύρο και σκάψε όσο περισσότερο μπορείς μέσα στον χρόνο. Το Piece of Heart είναι τυχαίο έπαθλο.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/009-village-of-outcasts-piece-of-heart-16-24-village-of-outcasts.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Village of Outcasts-Piece of Heart 19/24 — Village of Outcasts — Treasure Chest Game\nΠαίξε το παιχνίδι σεντουκιών στο βορειοδυτικό σπίτι μέχρι να κερδίσεις το Piece of Heart.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/010-village-of-outcasts-piece-of-heart-19-24-village-of-outcasts.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Village of Outcasts-Titan's Mitt\nΣτο Big Chest του Thieves' Town.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/011-village-of-outcasts-titan-s-mitt-big-chest-thieves-town-2-00.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Village of Outcasts-Heart Container 8/11 — Blind\nΣυλλέγεται μετά τη νίκη επί του Blind.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/012-village-of-outcasts-heart-container-8-11-blind-blind-2-000-0.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Village of Outcasts-Digging Game\nΠλήρωσε 80 Rupees ανά γύρο και σκάψε για το τυχαίο Piece of Heart.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/013-village-of-outcasts-digging-game-80-rupees-piece-of-heart-2-.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Village of Outcasts-Treasure Chest Game\nΆνοιγε τα σεντούκια του παιχνιδιού μέχρι να κερδίσεις το Piece of Heart.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/014-village-of-outcasts-treasure-chest-game-piece-of-heart-2-000.png",
+      "label": "Village of Outcasts-Η κλειστή πύλη · Village of Outcasts\nΜια μικρή πύλη έπεσε και έκλεισε το πέρασμα στο Village of Outcasts. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/004-village-of-outcasts-village-of-outcasts-village-of-outcasts-.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2121,18 +2021,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Ice Palace-Blue Mail\nΆνοιξε το Big Chest του Ice Palace.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Blue Mail\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/015-ice-palace-blue-mail-big-chest-ice-palace-2-000-0-2-000-blue.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Ice Palace-Heart Container 9/11 — Kholdstare\nΣυλλέγεται μετά τη νίκη επί του Kholdstare.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/016-ice-palace-heart-container-9-11-kholdstare-kholdstare-2-000-.png",
+      "label": "Ice Palace-Η σπασμένη γέφυρα · Ice Palace\nΛίγες σανίδες λείπουν από ένα μικρό πέρασμα στο Ice Palace. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Πληροφορία για την περιοχή + 20 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/005-ice-palace-ice-palace-ice-palace-bonus-0-3-300-20-rupees-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2151,18 +2041,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Misery Mire-Cane of Somaria\nΣτο Big Chest του Misery Mire.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/017-misery-mire-cane-of-somaria-big-chest-misery-mire-2-000-0-2-.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Misery Mire-Heart Container 10/11 — Vitreous\nΣυλλέγεται μετά τη νίκη επί του Vitreous.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/018-misery-mire-heart-container-10-11-vitreous-vitreous-2-000-0-.png",
+      "label": "Misery Mire-Το σβησμένο φανάρι · Misery Mire\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Misery Mire. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/006-misery-mire-misery-mire-misery-mire-bonus-0-3-300-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2181,38 +2061,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Turtle Rock-Piece of Heart 23/24 — Dark Death Mountain — αόρατο μονοπάτι\nΑπό την περιοχή του Turtle Rock πήγαινε δυτικά, σήκωσε τον λευκό βράχο και μπες στη σπηλιά. Ακολούθησε το αόρατο μονοπάτι χρησιμοποιώντας Ether για να το αποκαλύψεις ή Cane of Somaria για να εντοπίζεις την άκρη του. Βάλε Bomb στους κρυφούς τοίχους και χρησιμοποίησε Magic Mirror στο τέλος.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/019-turtle-rock-piece-of-heart-23-24-dark-death-mountain-turtle-.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Turtle Rock-Piece of Heart 24/24 — Turtle Rock — εξωτερικό ledge\nΣτη διαδρομή του Turtle Rock βγες στο μακρύ εξωτερικό ledge και χρησιμοποίησε Magic Mirror στο ανατολικό άκρο. Στη σπηλιά του Light World λύσε τη μάχη με τα Goriyas και άνοιξε το σεντούκι.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/020-turtle-rock-piece-of-heart-24-24-turtle-rock-ledge-turtle-ro.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Turtle Rock-Mirror Shield\nΆνοιξε το Big Chest του Turtle Rock.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Mirror Shield\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/021-turtle-rock-mirror-shield-big-chest-turtle-rock-2-000-0-2-00.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Turtle Rock-Heart Container 11/11 — Trinexx\nΣυλλέγεται μετά τη νίκη επί του Trinexx.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/022-turtle-rock-heart-container-11-11-trinexx-trinexx-2-000-0-2-.png",
+      "label": "Turtle Rock-Το χαμένο ίχνος · Turtle Rock\nΈνας ταξιδιώτης έχασε το σημάδι του μονοπατιού στο Turtle Rock. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/007-turtle-rock-turtle-rock-turtle-rock-bonus-0-3-300-170-rupees.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2231,48 +2081,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Ganon's Tower-Piece of Heart 12/24 — Pyramid of Power — ανατολικό ledge\nΑπό την κορυφή κατέβα τις νότιες και ανατολικές σκάλες, πήδα στο μικρό ανατολικό ledge και ακολούθησε το μονοπάτι.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/023-ganon-s-tower-piece-of-heart-12-24-pyramid-of-power-ledge-le.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Ganon's Tower-Golden Sword\nΜετέφερε το Super Bomb στην Pyramid of Power, άνοιξε τον ραγισμένο τοίχο και πρόσφερε το Tempered Sword στη Mysterious Pond.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Golden Sword\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/024-ganon-s-tower-golden-sword-super-bomb-pyramid-of-power-tempe.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Ganon's Tower-Red Mail\nΆνοιξε το Big Chest του Ganon's Tower.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Red Mail\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/025-ganon-s-tower-red-mail-big-chest-ganon-s-tower-2-000-0-2-000.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Ganon's Tower-Silver Arrows\nΠρόσφερε το Bow στη Mysterious Pond αφού ανοίξεις την είσοδο με το Super Bomb.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Silver Arrows\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/026-ganon-s-tower-silver-arrows-bow-mysterious-pond-super-bomb-2.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Ganon's Tower-Το Super Bomb και η Mysterious Pond\nΑφού εμφανιστεί το Super Bomb στο Bomb Shop, αγόρασέ το και μετέφερέ το στην Pyramid of Power. Χρησιμοποίησέ το στον ραγισμένο τοίχο για να ανοίξεις την είσοδο της Mysterious Pond.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Pyramid Fairy access\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/027-ganon-s-tower-super-bomb-mysterious-pond-super-bomb-bomb-sho.png",
+      "label": "Ganon's Tower-Το σβησμένο φανάρι · Ganon's Tower\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Ganon's Tower. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/008-ganon-s-tower-ganon-s-tower-ganon-s-tower-bonus-0-3-300-10-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2290,9 +2100,29 @@
     },
     {
       "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Skeleton Forest-Το μήνυμα στον άνεμο · Skeleton Forest\nΈνα μήνυμα χάθηκε στον άνεμο της περιοχής στο Skeleton Forest. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/009-skeleton-forest-skeleton-forest-skeleton-forest-bonus-0-3-30.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
       "category": "map-locations",
       "label": "location-Lake of Ill Omen",
       "file": "screenview/mobile/map-locations/010-location-lake-of-ill-omen.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "device": "mobile",
+      "category": "map-side-quests",
+      "label": "Lake of Ill Omen-Το σβησμένο φανάρι · Lake of Ill Omen\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Lake of Ill Omen. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/010-lake-of-ill-omen-lake-of-ill-omen-lake-of-ill-omen-bonus-0-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2311,18 +2141,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Ice Lake-Ερεύνησε τις παγωμένες όχθες του νησιού πριν από την είσοδο στο παλάτι\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Rupees 50\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/028-ice-lake-link-2-000-0-2-000-rupees-50.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Ice Lake-Piece of Heart 13/24 — Ice Lake — μικρό νησί\nΣτο Dark World κολύμπησε στα ρηχά βορειοδυτικά της λίμνης, μέσα στον κύκλο από πέτρες, και χρησιμοποίησε Magic Mirror.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Piece of Heart\nΚατάσταση: Διαθέσιμη\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/029-ice-lake-piece-of-heart-13-24-ice-lake-dark-world-magic-mirr.png",
+      "label": "Ice Lake-Το σβησμένο φανάρι · Ice Lake\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Ice Lake. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/011-ice-lake-ice-lake-ice-lake-bonus-0-3-300-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2341,8 +2161,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Pyramid Shop-Αν έχεις το Tempered Sword, ζήτησε την προαιρετική αναβάθμιση σε Χρυσό Σπαθί.\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Golden Sword\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/030-pyramid-shop-tempered-sword-link-2-000-0-2-000-golden-sword.png",
+      "label": "Pyramid Shop-Ο ήχος στο σκοτάδι · Pyramid Shop\nΈνας παράξενος ήχος ανησυχεί όσους περνούν στο Pyramid Shop. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/012-pyramid-shop-pyramid-shop-pyramid-shop-bonus-0-3-300-10-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2361,38 +2181,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Haunted Grove-Επέστρεψε στον Φωτεινό Κόσμο με το Μαγικό Κάτοπτρο, βρες τον Flute Boy στο Haunted Grove, πάρε το φτυάρι που θα σου εμπιστευτεί και αναζήτησε τη χαμένη φλογέρα.\nΟ Link ακολουθεί την προαιρετική διαδρομή που επέλεξε από το Χρονικό.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Shovel · Flute\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/031-haunted-grove-flute-boy-haunted-grove-link-2-000-0-2-000-sho.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Haunted Grove-Shovel\nΟ Flute Boy στο Haunted Grove του Φωτεινού Κόσμου σου εμπιστεύεται το Shovel για να αναζητήσεις τη χαμένη Φλογέρα.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Shovel\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/032-haunted-grove-shovel-flute-boy-haunted-grove-shovel-2-000-0-.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Haunted Grove-Flute\nΧρησιμοποίησε το Shovel στο σημείο που υπέδειξε ο Flute Boy στο Haunted Grove του Φωτεινού Κόσμου. Έπειτα επέστρεψε στο αγόρι και ολοκλήρωσε την τελευταία του επιθυμία.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/033-haunted-grove-flute-shovel-flute-boy-haunted-grove-2-000-0-2.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "map-side-quests",
-      "label": "Haunted Grove-Η τελευταία επιθυμία του Flute Boy\nΣυνάντησε τον Flute Boy στο Haunted Grove του Φωτεινού Κόσμου. Εκείνος θα σου εμπιστευτεί το Shovel. Σκάψε στο σημείο που σου υπέδειξε, βρες τη χαμένη Flute και επέστρεψε για να εκπληρώσεις την τελευταία του επιθυμία. Τέλος, παίξε τη Flute στον ανεμοδείκτη της Κακαρίκο για να ελευθερώσεις το μαγικό πουλί.\nΚόστος: έως 2.000 βήματα · Εξέλιξη: 0 / 2.000\nΚερδίζεις: Flute\nΚατάσταση: Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο\nΠάτα για πληροφορίες και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/034-haunted-grove-flute-boy-flute-boy-haunted-grove-shovel-flute.png",
+      "label": "Haunted Grove-Το σβησμένο φανάρι · Haunted Grove\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Haunted Grove. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/013-haunted-grove-haunted-grove-haunted-grove-bonus-0-3-300-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2404,7 +2194,7 @@
       "label": "map-location-coverage",
       "found": 13,
       "captured": 13,
-      "sideQuests": 34,
+      "sideQuests": 13,
       "failed": []
     },
     {
