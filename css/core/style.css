@@ -7604,39 +7604,18 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
   .zt-battle-hud-side{flex:1 1 0}
 }
 
-/* Αντικείμενα: ένα χρυσό πλαίσιο + μόνο ξεκλειδωμένες καρδιές
-   (2026-12-27, Άγγελος). Οι εικόνες αντικειμένων έχουν ήδη χρυσό
-   πλαίσιο· το CSS δεν προσθέτει δεύτερο πλαίσιο/λάμψη γύρω τους.
+/* Αντικείμενα: αρχικό χρυσό περίγραμμα (2026-12-27, Άγγελος).
+   Οι εικόνες αντικειμένων κανονικοποιήθηκαν: το χρυσό πλαίσιο κάθε
+   εικόνας είναι πλέον ίδιο μέγεθος/θέση σε όλα και χωρίς δεύτερη
+   χρυσή γραμμή από γειτονικό πλαίσιο στην άκρη (π.χ. πάνω στην
+   πράσινη πανοπλία). Το αρχικό CSS περίγραμμα/λάμψη γύρω από την
+   εικόνα ισχύει ξανά όπως ήταν· χρώματα ίδια.
    Καρδιές Link: μόνο κόκκινες/μαύρες ξεκλειδωμένες· οι μη βρεμένες
    είναι αόρατες κρατημένες θέσεις (όχι άσπρες), ίδιος χώρος 2x10. */
-#tab-items .inventory-item-art.inventory-item-art-image,
-#tab-items .inventory-item-card.unlocked .inventory-item-art.inventory-item-art-image,
-#tab-items .zt-hero-slot .inventory-item-art.inventory-item-art-image,
-#tab-items .zt-hero-mini .inventory-item-art.inventory-item-art-image{
-  border:0!important;background:transparent!important;
-  box-shadow:none!important;filter:none!important;border-radius:0!important;
-}
-#tab-items .inventory-item-art.inventory-item-art-image>img{
-  border:0!important;box-shadow:none!important;filter:none!important;
-}
 #tab-items .zt-hero-hearts .zt-hearts-row .heart-slot,
 #tab-items .zt-hero-vitals .zt-hearts-row .heart-slot{
   width:.92em;height:.86em;display:inline-block;
   color:transparent!important;-webkit-text-fill-color:transparent!important;
   background:transparent!important;box-shadow:none!important;text-shadow:none!important;
   visibility:hidden;
-}
-
-/* Αντικείμενα: crop του baked χρυσού πλαισίου της εικόνας (2026-12-27).
-   Σπαθί/ασπίδα/πανοπλία έδειχναν δεύτερη χρυσή γραμμή πάνω στην εικόνα
-   (πλαίσιο asset + πλαίσιο κουτιού). Έλεγχος όλων: 80/81 εικονίδια έχουν
-   baked πλαίσιο ~14% από κάθε πλευρά· crop με scale μέσα σε overflow
-   hidden, ώστε να μένει μόνο το ένα πλαίσιο της κάρτας/κουτιού.
-   Χρώματα ίδια, κανένα asset δεν αλλάζει. */
-#tab-items .inventory-item-art.inventory-item-art-image{
-  overflow:hidden!important;border-radius:8px!important;
-}
-#tab-items .inventory-item-art.inventory-item-art-image>img{
-  transform:scale(1.42)!important;transform-origin:center!important;
-  clip-path:inset(15.5% round 6px)!important;object-fit:cover!important;
 }
