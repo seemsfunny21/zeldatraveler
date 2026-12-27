@@ -229,15 +229,55 @@
     if(!QUESTS.length)return;
     window.ensureZeldaSwordShieldForCurrentProgress?.();
     const allItems=inventoryArtSlots;
-    unlockedItemsStrip.innerHTML='<div class="inventory-item-grid">'+allItems.map(item=>{
+    const num=value=>Math.max(0,Math.floor(Number(value)||0));
+    const bottleHelp={
+      "red-potion":"Γεμίζει τις καρδιές",
+      "green-potion":"Γεμίζει τη μαγεία",
+      "blue-potion":"Γεμίζει καρδιές και μαγεία",
+      "bee":"Επιτίθεται στη μάχη",
+      "golden-bee":"Ισχυρή βοήθεια στη μάχη",
+      "fairy-bottle":"Αναζωογονεί τον Link"
+    };
+    const consumableInfo=item=>{
+      const content=bottleContentFor(item);
+      if(item.id==="Bombs")return{label:"Βόμβες",quantity:"×"+num(battleState.bombs)+" / "+Math.max(10,num(battleState.maxBombs)||10),help:"Για μάχη και ραγισμένους τοίχους"};
+      if(item.bottleIndex)return content
+        ?{label:content.label,quantity:"×1 μπουκάλι",help:bottleHelp[content.slug]||"Περιεχόμενο μπουκαλιού"}
+        :{label:"Άδειο μπουκάλι",quantity:"×1 μπουκάλι",help:"Έτοιμο για φίλτρο ή νεράιδα"};
+      if(item.id==="Golden Bee")return{label:"Χρυσή μέλισσα",quantity:"×"+num(battleState.goldenBees),help:"Ισχυρή βοήθεια στη μάχη"};
+      if(item.id==="Super Bomb")return{label:"Υπερβόμβα",quantity:"×1",help:"Για τον ειδικό τοίχο της Πυραμίδας"};
+      if(item.id==="Bow")return{quantity:"Βέλη ×"+num(battleState.arrows)+" / "+Math.max(30,num(battleState.maxArrows)||30),help:"Τα βέλη καταναλώνονται στη μάχη"};
+      return null;
+    };
+    const consumableIds=new Set(["Bombs","Golden Bee","Super Bomb"]);
+    const isConsumable=item=>consumableIds.has(item.id)||Boolean(item.bottleIndex);
+    const consumables=allItems.filter(item=>isConsumable(item)&&inventoryItemUnlocked(item));
+    const rest=allItems.filter(item=>!consumables.includes(item));
+    const card=item=>{
       const unlocked=inventoryItemUnlocked(item);
       const detailKey=inventoryDetailKey(item);
       const icon=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+escapeHtml(inventoryFallbackUrl(item))+'\'"></span>':'<span class="inventory-item-art inventory-item-art-hidden" aria-hidden="true"></span>';
       const content=unlocked?bottleContentFor(item):null;
-      const label=unlocked?escapeHtml(content?content.label:item.label):"Άγνωστο αντικείμενο";
-      const state=content?content.label.toLocaleUpperCase("el-GR"):unlocked&&item.bottleIndex?"ΑΔΕΙΟ":"ΑΠΟΚΤΗΘΗΚΕ";
-      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'"'+(item.bottleIndex?' data-bottle-content="'+escapeHtml(content?content.slug:"empty")+'"':'')+' aria-label="'+(unlocked?'Πληροφορίες: '+label+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+icon+'<span class="inventory-item-name">'+label+'</span><span class="inventory-item-state">'+(unlocked?escapeHtml(state):'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
-    }).join("")+'</div>';
+      const info=unlocked?consumableInfo(item):null;
+      const label=unlocked?escapeHtml(info?.label||content?.label||item.label):"Άγνωστο αντικείμενο";
+      const state=info?.quantity||(content?content.label.toLocaleUpperCase("el-GR"):unlocked&&item.bottleIndex?"ΑΔΕΙΟ":"ΑΠΟΚΤΗΘΗΚΕ");
+      const help=info?.help?'<span class="inventory-item-help">'+escapeHtml(info.help)+'</span>':"";
+      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'"'+(item.bottleIndex?' data-bottle-content="'+escapeHtml(content?content.slug:"empty")+'"':'')+' aria-label="'+(unlocked?'Πληροφορίες: '+label+' · '+escapeHtml(state)+(info?.help?' · '+escapeHtml(info.help):''):'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+icon+'<span class="inventory-item-name">'+label+'</span><span class="inventory-item-state">'+(unlocked?escapeHtml(state):'ΚΛΕΙΔΩΜΕΝΟ')+'</span>'+help+'</button>';
+    };
+    const arrows=num(battleState.arrows),maxArrows=Math.max(30,num(battleState.maxArrows)||30);
+    const magic=num(battleState.magicPower),maxMagic=Math.max(1,num(battleState.maxMagic)||100);
+    unlockedItemsStrip.innerHTML=
+      '<section class="inventory-consumables" aria-label="Αναλώσιμα που έχεις τώρα">'+
+        '<h3 class="inventory-section-title">ΑΝΑΛΩΣΙΜΑ</h3>'+
+        '<p class="inventory-consumables-summary"><span>Βέλη ×'+arrows+' / '+maxArrows+'</span><span>Μαγεία '+magic+' / '+maxMagic+'</span></p>'+
+        (consumables.length
+          ?'<div class="inventory-item-grid inventory-consumables-grid">'+consumables.map(card).join("")+'</div>'
+          :'<p class="inventory-consumables-empty">Δεν έχεις ακόμη αναλώσιμα.</p>')+
+      '</section>'+
+      '<section class="inventory-rest" aria-label="Υπόλοιπα αντικείμενα">'+
+        '<h3 class="inventory-section-title">ΥΠΟΛΟΙΠΑ ΑΝΤΙΚΕΙΜΕΝΑ</h3>'+
+        '<div class="inventory-item-grid">'+rest.map(card).join("")+'</div>'+
+      '</section>';
     if(inventoryArt)inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0||battleState.fairies>0||battleState.bottles>0||battleState.rupees>0);
     renderInventoryArtLights();
     if(typeof renderBonusEquipmentPanel==="function")renderBonusEquipmentPanel();
