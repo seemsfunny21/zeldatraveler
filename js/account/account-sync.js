@@ -1054,11 +1054,12 @@
 
   const STORAGE_KEY = "zeldaTravelerReaderPreferencesV1";
   const BOLD_DEFAULT_MIGRATION_KEY = "zeldaTravelerReaderBoldDefaultV1";
+  const SIZE_DEFAULT_MIGRATION_KEY = "zeldaTravelerReaderSizeXlargeDefaultV1";
   const DEFAULTS = {
     bold: true,
     italic: false,
     underline: false,
-    size: "small",
+    size: "xlarge",
     font: "sans",
     theme: "parchment",
     spacing: "normal"
@@ -1087,6 +1088,9 @@
         if (localStorage.getItem(BOLD_DEFAULT_MIGRATION_KEY) !== "1") {
           localStorage.setItem(BOLD_DEFAULT_MIGRATION_KEY, "1");
         }
+        if (localStorage.getItem(SIZE_DEFAULT_MIGRATION_KEY) !== "1") {
+          localStorage.setItem(SIZE_DEFAULT_MIGRATION_KEY, "1");
+        }
         return { ...DEFAULTS };
       }
       const legacyDefault = stored.size === "normal" &&
@@ -1097,11 +1101,20 @@
       const prefs = { ...DEFAULTS, ...(legacyDefault ? {} : stored) };
       // Existing installations may have stored the former default (bold=false).
       // Migrate that preference once, then preserve any later user choice.
+      let migrated = false;
       if (localStorage.getItem(BOLD_DEFAULT_MIGRATION_KEY) !== "1") {
         prefs.bold = true;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
         localStorage.setItem(BOLD_DEFAULT_MIGRATION_KEY, "1");
+        migrated = true;
       }
+      // New default is the largest existing size. Apply it once to existing
+      // installations, then preserve any later user choice.
+      if (localStorage.getItem(SIZE_DEFAULT_MIGRATION_KEY) !== "1") {
+        prefs.size = "xlarge";
+        localStorage.setItem(SIZE_DEFAULT_MIGRATION_KEY, "1");
+        migrated = true;
+      }
+      if (migrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
       if (!["small", "normal", "large", "xlarge"].includes(prefs.size)) prefs.size = DEFAULTS.size;
       if (!["sans", "serif"].includes(prefs.font)) prefs.font = DEFAULTS.font;
       if (!["parchment", "night"].includes(prefs.theme)) prefs.theme = DEFAULTS.theme;

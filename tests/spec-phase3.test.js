@@ -15,17 +15,17 @@ test('SPEC §11 five sections keep their fixed order', () => {
   assert.deepEqual(labels, ['ΧΡΟΝΙΚΟ', 'ΧΑΡΤΗΣ', 'ΑΝΤΙΚΕΙΜΕΝΑ', 'ΑΠΟΣΤΟΛΕΣ', 'ΡΥΘΜΙΣΕΙΣ']);
 });
 
-test('SPEC §13 reading defaults: bold, small, simple, parchment, normal spacing', () => {
+test('SPEC §13 reading defaults: bold, xlarge, simple, parchment, normal spacing', () => {
   const account = read('js/account/account-sync.js');
   const defaults = account.match(/const DEFAULTS = \{([\s\S]*?)\};/)[1];
   assert.match(defaults, /bold: true/);
-  assert.match(defaults, /size: "small"/);
+  assert.match(defaults, /size: "xlarge"/);
   assert.match(defaults, /font: "sans"/);
   assert.match(defaults, /theme: "parchment"/);
   assert.match(defaults, /spacing: "normal"/);
   const html = read('index.html');
   assert.match(html, /id="readerBold" type="checkbox" checked/);
-  assert.match(html, /<option value="small" selected>/);
+  assert.match(html, /<option value="xlarge" selected>/);
   assert.match(html, /<option value="sans" selected>/);
   assert.match(html, /<option value="parchment" selected>/);
   assert.match(html, /<option value="normal" selected>Κανονική/);

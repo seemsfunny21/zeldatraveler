@@ -1025,7 +1025,7 @@ test('reader bold formatting is enabled by default and reset', () => {
 test('existing reader preferences migrate once to bold enabled and later user choice is preserved', () => {
   const account=read('js/account/account-sync.js');
   assert.match(account,/BOLD_DEFAULT_MIGRATION_KEY\s*=\s*"zeldaTravelerReaderBoldDefaultV1"/);
-  assert.match(account,/if \(localStorage\.getItem\(BOLD_DEFAULT_MIGRATION_KEY\) !== "1"\)[\s\S]*?prefs\.bold = true;[\s\S]*?localStorage\.setItem\(STORAGE_KEY, JSON\.stringify\(prefs\)\);[\s\S]*?localStorage\.setItem\(BOLD_DEFAULT_MIGRATION_KEY, "1"\)/);
+  assert.match(account,/if \(localStorage\.getItem\(BOLD_DEFAULT_MIGRATION_KEY\) !== "1"\)[\s\S]*?prefs\.bold = true;[\s\S]*?localStorage\.setItem\(BOLD_DEFAULT_MIGRATION_KEY, "1"\);[\s\S]*?if \(migrated\) localStorage\.setItem\(STORAGE_KEY, JSON\.stringify\(prefs\)\)/);
 });
 
 
