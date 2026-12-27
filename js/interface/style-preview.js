@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-no-intro", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-full-screen", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -423,9 +423,11 @@
   }
 
   /* Chronicle magic words (2026-12-27): only the words visible on the
-     first screen (before scrolling) appear one by one / in small groups
-     in random order over ~3.5s, layout perfectly stable, then the whole
-     text is there — like entering a magic world. Tap on the text skips.
+     first screen (before scrolling) appear in random order at one steady
+     speed until every visible word is there — never cut off at ~3s and
+     never sped up/slowed down to fit a fixed duration. The rest of the
+     text below the scroll is simply there, with no delay. Layout stays
+     perfectly stable, like entering a magic world. Tap on the text skips.
      Reduced motion: text appears immediately. Choices stay available. */
   var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false;
   function magicFinish(el){
@@ -498,8 +500,10 @@
     magicSpans=visible;
     magicBusy=true;
     el.classList.add("zt-magic-running");
-    var totalMs=3500,ticks=30,index=0;
-    var perTick=Math.max(1,Math.ceil(visible.length/ticks));
+    var index=0;
+    /* Same speed as before on a phone first screen (~2 words per 117ms);
+       duration grows with the visible-word count instead of being capped. */
+    var perTick=2,tickMs=117;
     magicTimer=setInterval(function(){
       for(var k=0;k<perTick&&index<visible.length;k++,index++){
         (function(span){
@@ -508,7 +512,7 @@
         })(visible[index]);
       }
       if(index>=visible.length)magicFinish(el);
-    },Math.round(totalMs/ticks));
+    },tickMs);
   }
   function watchChronicle(){
     var title=document.getElementById("storySceneTitle");
