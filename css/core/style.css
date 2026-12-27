@@ -7603,3 +7603,26 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
   .zt-battle-hud{top:60px;left:10px;right:10px;gap:10px}
   .zt-battle-hud-side{flex:1 1 0}
 }
+
+/* Αντικείμενα: ένα χρυσό πλαίσιο + μόνο ξεκλειδωμένες καρδιές
+   (2026-12-27, Άγγελος). Οι εικόνες αντικειμένων έχουν ήδη χρυσό
+   πλαίσιο· το CSS δεν προσθέτει δεύτερο πλαίσιο/λάμψη γύρω τους.
+   Καρδιές Link: μόνο κόκκινες/μαύρες ξεκλειδωμένες· οι μη βρεμένες
+   είναι αόρατες κρατημένες θέσεις (όχι άσπρες), ίδιος χώρος 2x10. */
+#tab-items .inventory-item-art.inventory-item-art-image,
+#tab-items .inventory-item-card.unlocked .inventory-item-art.inventory-item-art-image,
+#tab-items .zt-hero-slot .inventory-item-art.inventory-item-art-image,
+#tab-items .zt-hero-mini .inventory-item-art.inventory-item-art-image{
+  border:0!important;background:transparent!important;
+  box-shadow:none!important;filter:none!important;border-radius:0!important;
+}
+#tab-items .inventory-item-art.inventory-item-art-image>img{
+  border:0!important;box-shadow:none!important;filter:none!important;
+}
+#tab-items .zt-hero-hearts .zt-hearts-row .heart-slot,
+#tab-items .zt-hero-vitals .zt-hearts-row .heart-slot{
+  width:.92em;height:.86em;display:inline-block;
+  color:transparent!important;-webkit-text-fill-color:transparent!important;
+  background:transparent!important;box-shadow:none!important;text-shadow:none!important;
+  visibility:hidden;
+}
