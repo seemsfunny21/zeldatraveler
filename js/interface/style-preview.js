@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-always", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-sequential", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -422,13 +422,13 @@
     el.classList.add(cls);
   }
 
-  /* Chronicle magic words (2026-12-27): only the words in the first
-     three paragraphs appear in random order, three words at a time at a
-     faster steady rate, until every one of those words is there — never
-     cut off early and never sped up/slowed down to fit a fixed duration.
-     This does not depend on phone height or WebView viewport measurement.
-     From the fourth paragraph onward the text is simply there, with no
-     delay. Fixed rows first: reading scale/font are applied before the
+  /* Chronicle magic words (2026-12-27): the whole text appears from top
+     to bottom on every phone height. The first three paragraphs complete
+     first, then the fourth, fifth, sixth and so on in order until the
+     end; inside each stage the words appear in random order, three words
+     at a time at a faster steady rate, never cut off early and never
+     sped up/slowed down to fit a fixed duration.
+     Fixed rows first: reading scale/font are applied before the
      first paint, the exact original fonts (display=swap, preloaded and
      service-worker cached) settle while the narrative is still hidden,
      the wrapped rows are measured stable across frames and locked, and
@@ -548,7 +548,41 @@
     el.classList.add("zt-magic-locked");
     void el.offsetHeight; /* rows are calculated and locked before reveal */
   }
+  function magicEnsureFinalTypography(){
+    /* The locked size must be the final size. If the early route script
+       could not apply the saved reading preferences (for example storage
+       unavailable in a native WebView), the narrative would measure at
+       the small base size, lock small, and only enlarge when the lock
+       lifted at the end. Re-apply exactly the same preferences/defaults
+       the settings code applies, before any row is measured. */
+    try{
+      var d={bold:true,italic:false,underline:false,size:"xlarge",font:"sans",theme:"parchment",spacing:"normal"};
+      var s=null;
+      try{var rawPrefs=localStorage.getItem("zeldaTravelerReaderPreferencesV1");s=rawPrefs?JSON.parse(rawPrefs):null;}catch(_){s=null;}
+      var legacy=s&&s.size==="normal"&&s.font==="serif"&&s.theme==="parchment"&&
+        s.spacing==="relaxed"&&s.bold===true&&!s.italic&&!s.underline;
+      var p=Object.assign({},d,legacy?{}:(s||{}));
+      try{
+        if(localStorage.getItem("zeldaTravelerReaderBoldDefaultV1")!=="1")p.bold=true;
+        if(localStorage.getItem("zeldaTravelerReaderSizeXlargeDefaultV1")!=="1")p.size="xlarge";
+      }catch(_){p.bold=true;p.size="xlarge";}
+      if(["small","normal","large","xlarge"].indexOf(p.size)<0)p.size=d.size;
+      if(["sans","serif"].indexOf(p.font)<0)p.font=d.font;
+      if(["parchment","night"].indexOf(p.theme)<0)p.theme=d.theme;
+      if(["normal","relaxed","wide","airy"].indexOf(p.spacing)<0)p.spacing=d.spacing;
+      var b=document.body.classList;
+      b.toggle("reader-bold",!!p.bold);
+      b.toggle("reader-italic",!!p.italic);
+      b.toggle("reader-underline",!!p.underline);
+      ["small","normal","large","xlarge"].forEach(function(v){b.toggle("reader-size-"+v,p.size===v);});
+      b.toggle("reader-font-sans",p.font==="sans");
+      ["parchment","night"].forEach(function(v){b.toggle("reader-theme-"+v,p.theme===v);});
+      ["normal","relaxed","wide","airy"].forEach(function(v){b.toggle("reader-spacing-"+v,p.spacing===v);});
+      try{b.toggle("reader-comfort-mode",localStorage.getItem("zeldaTravelerComfortReadingModeV1")==="1");}catch(_){}
+    }catch(_){}
+  }
   function magicPrepareFixedRows(el,spans,token,done){
+    magicEnsureFinalTypography();
     /* Calculate fixed rows first, then reveal words. Wait for the exact
        original fonts while the narrative is hidden (preloaded and
        service-worker cached, so normally instant; display=swap, never
@@ -653,21 +687,32 @@
     el.classList.add("zt-magic-pending"); /* hidden until fixed rows are locked */
     var spans=magicWrapWords(el);
     if(!spans.length){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
-    /* Only the first three paragraphs take part, on every phone height.
-       From the fourth paragraph onward the text is simply there when the
-       player scrolls to it. */
-    var magicWords=spans.filter(function(span){
-      return Number(span.getAttribute("data-zt-paragraph"))<3;
-    });
-    if(!magicWords.length){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
-    spans.forEach(function(span){
-      if(magicWords.indexOf(span)===-1)span.classList.add("zt-magic-on");
-    });
-    /* Random order, like scattered magic. */
-    for(var i=magicWords.length-1;i>0;i--){
-      var j=Math.floor(Math.random()*(i+1));
-      var tmp=magicWords[i];magicWords[i]=magicWords[j];magicWords[j]=tmp;
+    /* Whole text, top to bottom, on every phone height: the first three
+       paragraphs complete first, then the fourth, fifth, sixth and so on
+       in order until the end. Random order inside each stage, like
+       scattered magic; a later paragraph never starts before the
+       previous stage has completed. */
+    function magicShuffle(list){
+      for(var i=list.length-1;i>0;i--){
+        var j=Math.floor(Math.random()*(i+1));
+        var tmp=list[i];list[i]=list[j];list[j]=tmp;
+      }
+      return list;
     }
+    var magicWords=magicShuffle(spans.filter(function(span){
+      return Number(span.getAttribute("data-zt-paragraph"))<3;
+    }));
+    var lastParagraph=spans.reduce(function(max,span){
+      return Math.max(max,Number(span.getAttribute("data-zt-paragraph"))||0);
+    },0);
+    for(var paragraph=3;paragraph<=lastParagraph;paragraph++){
+      (function(p){
+        magicWords=magicWords.concat(magicShuffle(spans.filter(function(span){
+          return Number(span.getAttribute("data-zt-paragraph"))===p;
+        })));
+      })(paragraph);
+    }
+    if(!magicWords.length){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     magicSpans=magicWords;
     magicBusy=true;
     el.classList.add("zt-magic-running");
@@ -690,8 +735,8 @@
       if(index>=magicWords.length){magicFinish(el);return;}
       /* Three words at a time, faster than the previous reveal
          (3 words per 58ms, so about 100 words finish in roughly 2 seconds);
-         duration still grows with the first-three-paragraph word count
-         instead of being capped. */
+         duration grows with the whole-text word count instead of being
+         capped, paragraph stage by paragraph stage to the end. */
       var perTick=3,tickMs=58;
       magicTimer=setInterval(function(){
         for(var k=0;k<perTick&&index<magicWords.length;k++,index++){
@@ -726,8 +771,10 @@
       if(!magicBusy||!magicLockedStyle)return;
       magicUnlockRows(el);
       var relock=function(){
-        if(magicBusy&&!magicLockedStyle&&el.querySelector(".zt-magic-word"))
+        if(magicBusy&&!magicLockedStyle&&el.querySelector(".zt-magic-word")){
+          magicEnsureFinalTypography();
           magicLockRows(el);
+        }
       };
       if(window.requestAnimationFrame)requestAnimationFrame(relock);
       setTimeout(relock,80);
