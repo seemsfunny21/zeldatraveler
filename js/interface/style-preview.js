@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-no-flash", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-boot-state", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -423,19 +423,35 @@
   }
 
   /* Chronicle magic words (2026-12-27): only the words in the first
-     three paragraphs appear in random order at one steady double speed
-     until every one of those words is there — never cut off early and
-     never sped up/slowed down to fit a fixed duration. This does not depend on
-     phone height or WebView viewport measurement. From the fourth
-     paragraph onward the text is simply there, with no delay. Layout
-     stays perfectly stable, like entering a magic world. Tap on the text
-     skips. Reduced motion: text appears immediately. Choices stay
-     available. The reveal starts once per opening/section: it waits for
-     the account/cloud state, and a same-section sync re-render carries
-     the already-revealed progress over instead of restarting. The
-     narrative starts zt-magic-pending (invisible, layout preserved) in
-     the HTML, so the full text never flashes before the reveal arms. */
-  var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false,magicPendingFallback=null;
+     three paragraphs appear in random order, three words at a time at a
+     faster steady rate, until every one of those words is there — never
+     cut off early and never sped up/slowed down to fit a fixed duration.
+     This does not depend on phone height or WebView viewport measurement.
+     From the fourth paragraph onward the text is simply there, with no
+     delay. Layout stays perfectly stable, like entering a magic world.
+     Tap on the text skips. Reduced motion: text appears immediately once
+     the correct state is ready. Choices stay available. The reveal starts
+     once per opening/section: it waits for the account/cloud state, and a
+     same-section sync re-render carries the already-revealed progress over
+     instead of restarting. The whole Chronicle starts as neutral parchment
+     (zt-chronicle-boot-pending) in the HTML, so static chapter 1 defaults
+     or a stale local section can never leak before the authoritative
+     account state renders the correct banner/image/title/counter/choices. */
+  var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false,magicPendingFallback=null,magicSignedOut=false;
+  function magicHoldBoot(){
+    var tab=document.getElementById("tab-chronicle");
+    if(!tab)return;
+    /* Idempotent: the tab class observer calls magicReveal, so writing the
+       same class/aria values again would loop forever. */
+    if(!tab.classList.contains("zt-chronicle-boot-pending"))tab.classList.add("zt-chronicle-boot-pending");
+    if(tab.getAttribute("aria-busy")!=="true")tab.setAttribute("aria-busy","true");
+  }
+  function magicReleaseBoot(){
+    var tab=document.getElementById("tab-chronicle");
+    if(!tab)return;
+    if(tab.classList.contains("zt-chronicle-boot-pending"))tab.classList.remove("zt-chronicle-boot-pending");
+    if(tab.getAttribute("aria-busy")!=="false")tab.setAttribute("aria-busy","false");
+  }
   function magicTextSignature(el){
     var text=(el.textContent||"").trim();
     if(text.length<40)return "";
@@ -448,16 +464,16 @@
   }
   function magicArmPendingFallback(el){
     if(magicPendingFallback)return;
-    /* If cloud state never becomes ready, show the text plainly instead
-       of leaving a blank parchment, and suppress a late magic restart. */
+    /* While an account/cloud state is still pending, keep the neutral
+       parchment instead of revealing a wrong temporary section. A truly
+       signed-out visitor is released by zelda:account-boot-signed-out;
+       a cloud failure with a remembered account stays covered behind the
+       account dialog rather than flashing stale progress. */
     magicPendingFallback=setTimeout(function(){
       magicPendingFallback=null;
-      if(magicBusy||!el.classList.contains("zt-magic-pending"))return;
-      var tab=document.getElementById("tab-chronicle");
-      if(tab&&!tab.classList.contains("active")){magicArmPendingFallback(el);return;}
-      var signature=magicTextSignature(el);
-      if(signature)magicSignature=signature;
-      el.classList.remove("zt-magic-pending");
+      if(magicBusy)return;
+      if(magicCloudReady()||magicSignedOut){magicReveal(el);return;}
+      magicArmPendingFallback(el);
     },8000);
   }
   function magicFinish(el){
@@ -513,29 +529,31 @@
     return spans;
   }
   function magicReveal(el,resumeCount){
-    if(reduced){el.classList.remove("zt-magic-pending");return;}
     if(magicBusy)return;
-    if(!magicCloudReady()){magicArmPendingFallback(el);return;} /* retry on zelda:cloud-state-ready, text stays hidden meanwhile */
+    if(!magicCloudReady()&&!magicSignedOut){magicHoldBoot();magicArmPendingFallback(el);return;} /* retry on zelda:cloud-state-ready, parchment meanwhile */
+    if(reduced||magicSignedOut){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     var signature=magicTextSignature(el);
-    if(!signature){magicArmPendingFallback(el);return;}
+    if(!signature){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     var tab=document.getElementById("tab-chronicle");
-    if(tab&&!tab.classList.contains("active"))return; /* retry when shown, still hidden */
-    if(signature===magicSignature){el.classList.remove("zt-magic-pending");return;}
+    if(tab&&!tab.classList.contains("active"))return; /* retry when shown, still covered */
+    if(signature===magicSignature){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     magicSignature=signature;
     var spans=magicWrapWords(el);
-    if(!spans.length){el.classList.remove("zt-magic-pending");return;}
+    if(!spans.length){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     /* Only the first three paragraphs take part, on every phone height.
        From the fourth paragraph onward the text is simply there when the
        player scrolls to it. */
     var magicWords=spans.filter(function(span){
       return Number(span.getAttribute("data-zt-paragraph"))<3;
     });
-    if(!magicWords.length){el.classList.remove("zt-magic-pending");return;}
+    if(!magicWords.length){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     spans.forEach(function(span){
       if(magicWords.indexOf(span)===-1)span.classList.add("zt-magic-on");
     });
     /* Words are wrapped (first three paragraphs opacity 0, the rest on):
-       only now may the narrative become visible — no full-text flash. */
+       only now may the correct Chronicle become visible — no wrong
+       temporary section and no full-text flash. */
+    magicReleaseBoot();
     el.classList.remove("zt-magic-pending");
     /* Random order, like scattered magic. */
     for(var i=magicWords.length-1;i>0;i--){
@@ -550,15 +568,16 @@
     var index=Math.max(0,Math.min(magicWords.length,Number(resumeCount)||0));
     for(var r=0;r<index;r++)magicWords[r].classList.add("zt-magic-on");
     if(index>=magicWords.length){magicFinish(el);return;}
-    /* Double the previous steady speed (~4 words per 117ms, so about
-       100 words finish in roughly 3 seconds); duration still grows with
-       the first-three-paragraph word count instead of being capped. */
-    var perTick=4,tickMs=117;
+    /* Three words at a time, faster than the previous reveal
+       (3 words per 58ms, so about 100 words finish in roughly 2 seconds);
+       duration still grows with the first-three-paragraph word count
+       instead of being capped. */
+    var perTick=3,tickMs=58;
     magicTimer=setInterval(function(){
       for(var k=0;k<perTick&&index<magicWords.length;k++,index++){
         (function(span){
           span.classList.add("zt-magic-on","zt-magic-glow");
-          setTimeout(function(){span.classList.remove("zt-magic-glow");},650);
+          setTimeout(function(){span.classList.remove("zt-magic-glow");},450);
         })(magicWords[index]);
       }
       if(index>=magicWords.length)magicFinish(el);
@@ -603,7 +622,13 @@
         }
         if(!magicBusy)magicReveal(el);
       }).observe(el,{childList:true,characterData:true,subtree:true});
-      window.addEventListener("zelda:cloud-state-ready",function(){magicReveal(el);});
+      window.addEventListener("zelda:cloud-state-ready",function(){magicSignedOut=false;magicReveal(el);});
+      window.addEventListener("zelda:account-boot-pending",function(){
+        magicSignedOut=false;magicHoldBoot();el.classList.add("zt-magic-pending");
+      });
+      window.addEventListener("zelda:account-boot-signed-out",function(){
+        magicSignedOut=true;magicReleaseBoot();el.classList.remove("zt-magic-pending");
+      });
       var tab=document.getElementById("tab-chronicle");
       if(tab)new MutationObserver(function(){magicReveal(el);})
         .observe(tab,{attributes:true,attributeFilter:["class"]});

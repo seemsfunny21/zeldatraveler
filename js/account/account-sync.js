@@ -745,6 +745,7 @@
     }
     nameInput.value=name;
     status.textContent=action==="registerZeldaPlayer"?"Δημιουργία λογαριασμού...":"Έλεγχος στοιχείων...";
+    window.dispatchEvent(new Event("zelda:account-boot-pending"));
     try{
       const data=await window.zeldaActivityRequest(action,{name,credential,credentialType},"");
       if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");
@@ -808,6 +809,7 @@
   }
   async function initializeZeldaPlayer(){
     zeldaCloudStateReady=false;
+    window.dispatchEvent(new Event("zelda:account-boot-pending"));
     showZeldaAuthGate("Έλεγχος λογαριασμού Zelda...");
     await zeldaNativeDeviceTokenReady;
     const token=getZeldaPlayerToken();
@@ -819,6 +821,7 @@
         try{storeZeldaGuestProgress();}catch(error){console.warn("Legacy progress migration snapshot:",error);}
       }
       showZeldaAuthGate("Για να παίξεις, χρειάζεται να συνδεθείς ή να δημιουργήσεις λογαριασμό. Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος.",true);
+      window.dispatchEvent(new Event("zelda:account-boot-signed-out"));
       return false;
     }
     let validatedPlayer=null;
@@ -850,6 +853,7 @@
         zeldaCloudStateReady=false;
         renderZeldaAccount(null);
         showZeldaAuthGate("Η σύνδεσή σου έληξε. Συνδέσου ξανά για να συνεχίσεις την αποθηκευμένη πρόοδό σου.",true);
+        window.dispatchEvent(new Event("zelda:account-boot-signed-out"));
       }else{
         // A network/cloud outage is not proof that the stored token is invalid.
         // Preserve the token and cached account identity while keeping gameplay gated.
@@ -904,6 +908,7 @@
       zeldaCloudVersion=0;
       renderZeldaAccount(null);
       window.showZeldaAuthGate?.("Έγινε αποσύνδεση. Για να συνεχίσεις την περιπέτεια, συνδέσου ξανά στον λογαριασμό σου.",true);
+      window.dispatchEvent(new Event("zelda:account-boot-signed-out"));
       latestZeldaTodaySteps=0;
       stepsDisplay.textContent="—";
       renderTodayStepProgress();

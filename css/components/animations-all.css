@@ -36,11 +36,16 @@
 .story-scene-image img{animation:zt-scene-kenburns 14s ease-in-out infinite alternate;transform-origin:center}
 @keyframes zt-scene-kenburns{from{transform:scale(1)}to{transform:scale(1.07)}}
 .story-scene-title.zt-anim-in{animation:zt-text-in .7s ease both}
+/* Chronicle boot state: until the authoritative account/cloud state is
+   ready, the whole Chronicle stays neutral parchment. Static chapter 1
+   defaults and stale local renders (banner, image, title, counter and
+   choices) must never leak before the correct section replaces them. */
+#tab-chronicle.zt-chronicle-boot-pending>*{visibility:hidden;pointer-events:none}
 /* Chronicle magic words: stable layout, random words glow in. Before the
    reveal is armed the narrative stays invisible (layout preserved) so the
    full text never flashes on opening before hiding again. */
 .story-narrative.zt-magic-pending{visibility:hidden}
-.zt-magic-word{opacity:0;transition:opacity .5s ease,text-shadow .65s ease}
+.zt-magic-word{opacity:0;transition:opacity .32s ease,text-shadow .45s ease}
 .zt-magic-word.zt-magic-on{opacity:1}
 .zt-magic-word.zt-magic-glow{text-shadow:0 0 14px rgba(255,215,110,.95),0 0 4px rgba(255,240,184,.9)}
 .story-narrative.zt-magic-running{cursor:pointer}
