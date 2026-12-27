@@ -21,10 +21,22 @@ test('Items show owned consumables first with quantities and help, rest below',(
   assert.match(css,/\.inventory-section-title/);
   assert.match(css,/\.inventory-consumables-summary/);
   assert.match(how,/εμφανίζονται πρώτα τα \*\*ΑΝΑΛΩΣΙΜΑ\*\*/);
+  assert.match(how,/σκούρο καφέ φόντο με χρυσό περίγραμμα style01/);
 });
 
-test('consumables-first cache and health version',()=>{
-  assert.match(read('sw.js'),/CACHE_VERSION = '20261227-items-consumables-first'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261227-items-consumables-first/);
-  assert.doesNotMatch(read('index.html'),/20261227-remove-reading-large-default/);
+test('Items consumables and remaining sections use dark style01 backgrounds, never pale',()=>{
+  const css=read('css/theme/style-01-system.css');
+  const block=css.slice(css.indexOf('/* Items: consumables first'));
+  assert.match(block,/#tab-items \.unlocked-strip\{[^}]*background:var\(--style-01-background-deep\)!important/);
+  assert.match(block,/#tab-items \.inventory-consumables,\s*#tab-items \.inventory-rest\{[^}]*background:var\(--style-01-background\)!important/);
+  assert.match(block,/#tab-items \.inventory-section-title\{[^}]*color:#f0d17b!important/);
+  assert.match(block,/#tab-items \.inventory-consumables-summary span\{[^}]*background:rgba\(24,15,8,\.72\)!important/);
+  assert.doesNotMatch(block,/background:rgba\(255,243,212/);
+  assert.doesNotMatch(block,/color:#5d4215!important;font-size:var\(--zt-ui-title\)/);
+});
+
+test('items style01 background cache and health version',()=>{
+  assert.match(read('sw.js'),/CACHE_VERSION = '20261227-items-style01-bg'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261227-items-style01-bg/);
+  assert.doesNotMatch(read('index.html'),/20261227-items-consumables-first/);
 });
