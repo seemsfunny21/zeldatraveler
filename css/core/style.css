@@ -7523,3 +7523,83 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
 .battle-hearts{width:100%;box-sizing:border-box}
 .battle-hearts .zt-hearts-row{width:100%;justify-content:flex-start}
 .battle-hearts .zt-hearts-row>*{flex:1 1 0;min-width:0;width:auto}
+
+/* Μάχη: προηγούμενη οριζόντια συμμετρική κάρτα, μόνο animated
+   προσθήκη (2026-12-27, Άγγελος). Εχθρός αριστερά, πληροφορίες
+   κέντρο, Link δεξιά· σε κάθετο κινητό η κάρτα περιστρέφεται 90°.
+   Εικονίδια αντικειμένων ίσα κουτάκια, 4 ανά σειρά, τελευταία σειρά
+   κεντραρισμένη, ποσότητες μέσα στο ίδιο κουτάκι χωρίς επικάλυψη. */
+#travelEncounterCard .battle-link-side,#bossEncounterPopup .battle-link-side,#bossPanel .battle-link-side{
+  display:grid!important;grid-template-rows:34px minmax(0,1fr) auto;gap:4px;
+  align-items:center;justify-items:center;text-align:center;overflow:hidden!important;
+}
+#travelEncounterCard .battle-hearts,#bossEncounterPopup .battle-hearts,#bossPanel .battle-hearts{
+  width:100%;height:34px;justify-content:center;overflow:hidden;
+}
+.battle-hearts .zt-hearts-row{width:auto!important;justify-content:center!important;gap:2px}
+.battle-hearts .zt-hearts-row>*{flex:0 0 auto!important;width:13px!important;height:12px!important}
+#travelEncounterCard .battle-link-img,#bossEncounterPopup .battle-link-img,#bossPanel .battle-link-img{
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  object-fit:contain!important;object-position:center;margin:0!important;
+}
+#travelEncounterCard .battle-item-tray,#bossEncounterPopup .battle-item-tray,#bossPanel .boss-item-tray{
+  display:flex!important;flex-wrap:wrap;justify-content:center;align-content:center;
+  gap:5px;width:100%;max-height:none!important;overflow:visible!important;margin:0!important;
+}
+#travelEncounterCard .battle-item-tray>*,#bossEncounterPopup .battle-item-tray>*,#bossPanel .boss-item-tray>*{
+  flex:0 0 calc(25% - 4px)!important;min-width:0;height:48px;box-sizing:border-box;
+}
+#travelEncounterCard .battle-item-btn,#bossEncounterPopup .battle-item-btn,#bossPanel .battle-item-btn{
+  width:100%!important;height:100%!important;min-height:48px!important;box-sizing:border-box;
+  display:flex!important;align-items:center;justify-content:center;padding:2px!important;overflow:hidden;
+}
+#travelEncounterCard .battle-item-btn span,#travelEncounterCard .battle-item-btn small,
+#bossEncounterPopup .battle-item-btn span,#bossEncounterPopup .battle-item-btn small,
+#bossPanel .battle-item-btn span,#bossPanel .battle-item-btn small{
+  position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;
+  clip:rect(0 0 0 0)!important;white-space:nowrap!important;
+}
+#travelEncounterCard .battle-item-img,#bossEncounterPopup .battle-item-img,#bossPanel .battle-item-img{
+  width:34px!important;height:34px!important;min-height:0!important;max-height:34px!important;
+  object-fit:contain!important;margin:0 auto!important;
+}
+#travelEncounterCard .battle-item-group{position:relative!important;display:block!important}
+#travelEncounterCard .battle-item-group>.battle-item-btn{padding-bottom:16px!important}
+#travelEncounterCard .battle-quantity-control{
+  position:absolute!important;left:2px;right:2px;bottom:2px;z-index:6;
+  display:flex!important;align-items:center;justify-content:center;gap:2px;
+  width:auto!important;min-height:18px!important;height:18px;padding:0 2px!important;box-sizing:border-box;
+}
+#travelEncounterCard .battle-quantity-control button{
+  flex:1 1 0;min-width:0!important;min-height:16px!important;height:16px;padding:0!important;
+  font-size:13px!important;line-height:1;
+}
+#travelEncounterCard .battle-quantity-control span{
+  flex:0 0 auto;min-width:26px;text-align:center;font-size:9px!important;line-height:1;
+}
+@media (orientation:portrait){
+  .enemy-popup#travelEncounterCard[open],.enemy-popup#bossEncounterPopup[open],
+  #bossPanel:not([hidden]):not(.is-complete){
+    position:fixed!important;left:50%!important;top:50%!important;z-index:15000!important;margin:0!important;
+    width:calc(100dvh - 16px)!important;height:calc(100dvw - 16px)!important;
+    max-width:none!important;max-height:none!important;padding:10px!important;overflow:hidden!important;
+    display:flex!important;flex-direction:column!important;gap:8px!important;box-sizing:border-box!important;
+    transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center!important;
+  }
+  #travelEncounterCard .battle-card-body,#bossEncounterPopup .battle-card-body,
+  #bossPanel .boss-battle-landscape{
+    flex:1 1 auto!important;min-height:0!important;display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important;
+  }
+  #travelEncounterCard .battle-card-body>*,#bossEncounterPopup .battle-card-body>*,
+  #bossPanel .boss-battle-landscape>*{min-width:0!important;min-height:0!important;height:100%!important;box-sizing:border-box}
+  #travelEncounterCard .battle-enemy-img,#bossEncounterPopup .battle-enemy-img,#bossPanel .boss-art{
+    width:100%!important;height:100%!important;object-fit:contain!important;object-position:center;padding:8px!important;
+  }
+  #travelEncounterCard .battle-card-info,#bossEncounterPopup .battle-card-info,#bossPanel .boss-battle-info{
+    padding:8px!important;overflow-y:auto!important;overflow-x:hidden!important;text-align:center;
+  }
+  #travelEncounterCard .battle-link-side,#bossEncounterPopup .battle-link-side,#bossPanel .battle-link-side{padding:8px!important}
+  .zt-battle-hud{top:60px;left:10px;right:10px;gap:10px}
+  .zt-battle-hud-side{flex:1 1 0}
+}

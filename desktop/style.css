@@ -261,3 +261,5 @@ body{overflow-x:hidden}
 .hearts-row .lost{background:#111}
 .hearts-row .undiscovered{background:linear-gradient(105deg,#8a6f4d 0 47%,#241708 48% 52%,#6f5638 53% 100%)}
 .hearts .undiscovered::after{content:none}
+
+.hearts-row .slot{background:transparent}
