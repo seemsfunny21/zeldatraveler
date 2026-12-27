@@ -40,7 +40,15 @@
    ready, the whole Chronicle stays neutral parchment. Static chapter 1
    defaults and stale local renders (banner, image, title, counter and
    choices) must never leak before the correct section replaces them. */
+#tab-chronicle.zt-chronicle-boot-pending{position:relative}
 #tab-chronicle.zt-chronicle-boot-pending>*{visibility:hidden;pointer-events:none}
+/* No verified cache yet: gold magic sparkles instead of blank gold wait. */
+#tab-chronicle.zt-chronicle-boot-pending::after{content:"";position:absolute;left:0;right:0;top:160px;height:90px;pointer-events:none;background:radial-gradient(circle at 30% 50%,rgba(255,215,110,.95) 0 3px,transparent 4px),radial-gradient(circle at 50% 35%,rgba(255,240,184,.95) 0 4px,transparent 5px),radial-gradient(circle at 70% 55%,rgba(255,215,110,.95) 0 3px,transparent 4px);animation:zt-boot-sparkles 1.15s ease-in-out infinite alternate}
+@keyframes zt-boot-sparkles{from{opacity:.35}to{opacity:.9}}
+/* Cached Chronicle readable + magic running; progress actions locked
+   invisibly until cloud confirms, so nothing acts on a stale snapshot. */
+#tab-chronicle.zt-chronicle-cached-pending .story-choices-panel,
+#tab-chronicle.zt-chronicle-cached-pending .story-boss-action-wrap{pointer-events:none}
 /* Chronicle magic words: stable layout, random words glow in. Before the
    reveal is armed the narrative stays invisible (layout preserved) so the
    full text never flashes on opening before hiding again. */

@@ -1159,7 +1159,7 @@
 
   async function loadQuestIndex() {
     try {
-      const response = await fetch(QUEST_INDEX_URL, { cache: "no-cache" });
+      const response = await fetch(QUEST_INDEX_URL, { cache: "force-cache" });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const data = await response.json();
       if (!Array.isArray(data.main_quests) || data.main_quests.length !== 14) {
@@ -1183,8 +1183,12 @@
   (async()=>{
     let dataTimedOut=false;
     try{
-      // Only static game data gates the first screen. Account and Activity
-      // network checks run in the background so a slow API cannot trap the user.
+      // Fast boot (2026-12-27): verified cached progress is applied first,
+      // static data is cache-first, and account/cloud checks then run
+      // hidden in the background. The player sees their correct
+      // Chronicle and magic words immediately instead of blank gold
+      // parchment while the cloud answers.
+      window.restoreVerifiedZeldaCachedState?.();
       await Promise.race([
         Promise.all([loadQuestIndex(),loadBattleAndScenes()]),
         new Promise(resolve=>window.setTimeout(()=>{dataTimedOut=true;resolve();},12000))

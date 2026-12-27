@@ -779,8 +779,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-chronicle-boot-state',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-chronicle-boot-state'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-chronicle-boot-fast',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-chronicle-boot-fast'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -1443,7 +1443,7 @@
   }
   async function loadBattleAndScenes(){
     try{
-      const [battleResponse,storyResponse]=await Promise.all([fetch(BATTLE_DATA_URL,{cache:"no-cache"}),fetch(STORY_BOOK_URL,{cache:"no-cache"})]);
+      const [battleResponse,storyResponse]=await Promise.all([fetch(BATTLE_DATA_URL,{cache:"force-cache"}),fetch(STORY_BOOK_URL,{cache:"force-cache"})]);
       if(!battleResponse.ok) throw new Error("battle data HTTP "+battleResponse.status);
       if(!storyResponse.ok) throw new Error("story book HTTP "+storyResponse.status);
       BATTLE_DATA=await battleResponse.json();
