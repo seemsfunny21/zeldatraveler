@@ -364,6 +364,7 @@ async function runDevice(browser, device, viewport) {
         battleAudit.captured.push(label+'-quantity-adjusted');
       }
       await page.locator('#travelFightBtn').click({timeout:3000});
+      await page.locator('.zt-battle-anim-overlay').click({timeout:3000}).catch(()=>{});
       await page.waitForTimeout(30);
       if(await page.locator('#zeldaActionConfirmOverlay').isVisible().catch(()=>false)){
         await shot('battles',label+'-attack-confirmation');

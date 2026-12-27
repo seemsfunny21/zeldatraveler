@@ -149,6 +149,7 @@ try{
  failNextCloudSave=true; // first result save fails; background retry must recover silently
  await page.evaluate(()=>{Math.random=()=>0;});
  await page.locator('#travelFightBtn').click();
+ await page.locator('.zt-battle-anim-overlay').click({timeout:5000}).catch(()=>{});
  // Attack resolves immediately; the consumable confirmation was removed.
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved===true,{timeout:5000});
  assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved),true,'attack resolves the encounter');
@@ -172,6 +173,7 @@ try{
  failAllCloudSaves=true;
  await page.evaluate(()=>{Math.random=()=>0;});
  await page.locator('#travelFightBtn').click();
+ await page.locator('.zt-battle-anim-overlay').click({timeout:5000}).catch(()=>{});
  await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε 3$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:20000});
  await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε 2$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:5000});
  await page.waitForFunction(()=>!document.querySelector('#travelEncounterCard')?.open,{timeout:20000});
