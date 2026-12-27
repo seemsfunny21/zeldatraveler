@@ -788,8 +788,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-sidequests-fixes',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-sidequests-fixes'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-zelda-apk-link',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-zelda-apk-link'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{

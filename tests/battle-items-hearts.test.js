@@ -86,8 +86,8 @@ test('items: equipment in symmetric side columns around Link', () => {
 });
 
 test('battle/items/hearts cache and health version bumped everywhere', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-sidequests-fixes'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-sidequests-fixes/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-zelda-apk-link'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-zelda-apk-link/);
   assert.doesNotMatch(read('index.html'), /20261227-items-symmetric-sides/);
   const guide = read('docs/HOW_TO.md');
   assert.match(guide, /20 θέσεις καρδιάς σε δύο σειρές των δέκα/);
