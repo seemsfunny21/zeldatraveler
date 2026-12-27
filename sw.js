@@ -3,8 +3,12 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261227-chronicle-fixed-rows';
+const CACHE_VERSION = '20261227-chronicle-exact-font';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
+// Exact original Google Fonts live in their own long-lived cache, kept
+// across shell updates, so openings after the first are instant and never
+// fall back to a different font while waiting on the network.
+const FONT_CACHE = 'zelda-google-fonts-v1';
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
   './',
@@ -80,7 +84,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(keys
-        .filter(key => key !== CACHE_NAME)
+        .filter(key => key !== CACHE_NAME && key !== FONT_CACHE)
         .map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
@@ -93,6 +97,26 @@ self.addEventListener('fetch', event => {
   // must always hit the network; offline it fails and local progress stays).
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // Google Fonts only: cache-first exact typography (CSS revalidates in
+  // the background, font files are immutable). Every other cross-origin
+  // request (Supabase) is never intercepted.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.open(FONT_CACHE).then(async cache => {
+        const cached = await cache.match(request);
+        const network = fetch(request).then(response => {
+          if (response.ok) cache.put(request, response.clone());
+          return response;
+        }).catch(() => cached);
+        if (cached) {
+          if (url.hostname === 'fonts.googleapis.com') event.waitUntil(network.catch(() => {}));
+          return cached;
+        }
+        return network;
+      })
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
