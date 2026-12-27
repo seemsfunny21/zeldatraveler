@@ -23,7 +23,7 @@ test('reading settings default to largest existing size',()=>{
 });
 
 test('cache and health version bumped',()=>{
-  assert.match(read('sw.js'),/20261227-chronicle-magic-3-paragraphs/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261227-chronicle-magic-3-paragraphs/);
-  assert.match(html,/animations-all\.css\?v=20261227-chronicle-magic-3-paragraphs/);
+  assert.match(read('sw.js'),/20261227-chronicle-magic-fast/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261227-chronicle-magic-fast/);
+  assert.match(html,/animations-all\.css\?v=20261227-chronicle-magic-fast/);
 });
