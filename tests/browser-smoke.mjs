@@ -70,7 +70,6 @@ async function verifySideQuestLifecycle(browser){
    document.getElementById('ztSettingsAccountDialog')?.open===false&&
    localStorage.getItem('zeldaTravelerCloudPlayerIdV1')==='test-player',{timeout:20000});
   await page.waitForFunction(()=>window.ZeldaAccountSyncState?.isCloudStateReady?.()===true,{timeout:20000});
-  await page.locator('#ztBootScreen').waitFor({state:'hidden',timeout:30000});
   const welcome=page.locator('#welcomeOverlay');
   if(await welcome.isVisible().catch(()=>false)){
    await page.keyboard.press('Escape');
@@ -227,75 +226,15 @@ try {
   await new Promise(resolve => server.listen(4173, '127.0.0.1', resolve));
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const lockedPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await lockedPage.addInitScript(() => {
-    window.__ztIntroRemovedAt = null;
-    window.__ztPageLoadedAt = null;
-    window.__ztIntroSeenLoading = false;
-    window.__ztIntroRunCompletedAt = null;
-    window.__ztIntroRunGeometry = null;
-    document.addEventListener('ztLogoIntroRunComplete', () => {
-      const runner = document.querySelector('.zt-boot-runner');
-      const track = document.querySelector('.zt-boot-track');
-      const runnerRect = runner?.getBoundingClientRect();
-      const trackRect = track?.getBoundingClientRect();
-      window.__ztIntroRunCompletedAt = performance.now();
-      window.__ztIntroRunGeometry = {
-        loading: document.body.classList.contains('zt-loading'),
-        progress: runner?.dataset.ztBootProgress || null,
-        runnerLeft: runnerRect?.left ?? null,
-        trackRight: trackRect?.right ?? null
-      };
-    }, { once: true });
-    window.addEventListener('load', () => { window.__ztPageLoadedAt = performance.now(); }, { once: true });
-    const recordIntroRemoval = () => {
-      if (!document.body) return;
-      if (document.body.classList.contains('zt-loading')) {
-        window.__ztIntroSeenLoading = true;
-        return;
-      }
-      if (window.__ztIntroSeenLoading && window.__ztIntroRemovedAt === null) {
-        window.__ztIntroRemovedAt = performance.now();
-        if (window.__ztIntroRemovalObserver) window.__ztIntroRemovalObserver.disconnect();
-        if (window.__ztIntroRemovalPoll) window.clearInterval(window.__ztIntroRemovalPoll);
-      }
-    };
-    window.__ztIntroRemovalPoll = window.setInterval(recordIntroRemoval, 16);
-    try {
-      window.__ztIntroRemovalObserver = new MutationObserver(recordIntroRemoval);
-      const root = document.documentElement || document;
-      window.__ztIntroRemovalObserver.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
-    } catch (_) {
-      window.__ztIntroRemovalObserver = null;
-    }
-    recordIntroRemoval();
-  });
   await lockedPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  assert.equal(await lockedPage.locator('.zt-boot-runner').count(), 1, 'old intro shows Link running');
-  assert.equal(await lockedPage.locator('.zt-boot-ganon').count(), 0, 'old intro no longer shows Ganon');
+  assert.equal(await lockedPage.locator('#ztBootScreen').count(), 0, 'no intro boot screen at all');
+  assert.equal(await lockedPage.evaluate(() => document.body.classList.contains('zt-loading')), false, 'game opens immediately, no loading gate');
   await lockedPage.waitForFunction(() => window.__ztWelcomeReady === true, { timeout: 20000 });
   await lockedPage.waitForFunction(() =>
-    !document.body.classList.contains('zt-loading') &&
     document.querySelector('.nav-btn[data-tab="chronicle"]')?.classList.contains('active'),
     { timeout: 30000 }
   );
-  const introTiming = await lockedPage.evaluate(() => ({
-    removedAt: window.__ztIntroRemovedAt,
-    pageLoadedAt: window.__ztPageLoadedAt,
-    runCompletedAt: window.__ztIntroRunCompletedAt,
-    runGeometry: window.__ztIntroRunGeometry
-  }));
-  assert.ok(introTiming.removedAt >= 2600, 'old intro lasts the full Link run: ' + JSON.stringify(introTiming));
-  assert.ok(introTiming.runCompletedAt !== null, 'Link run completes before intro closes: ' + JSON.stringify(introTiming));
-  assert.ok(introTiming.removedAt + 50 >= introTiming.runCompletedAt, 'intro does not cut Link run: ' + JSON.stringify(introTiming));
-  assert.ok(introTiming.removedAt - introTiming.runCompletedAt <= 500, 'intro closes as Link reaches the end: ' + JSON.stringify(introTiming));
-  assert.equal(introTiming.runGeometry?.loading, true, 'Link reaches end while intro still visible');
-  assert.equal(introTiming.runGeometry?.progress, '1.0000', 'Link progress reaches exactly the end');
-  assert.ok(Math.abs((introTiming.runGeometry.runnerLeft + 62) - introTiming.runGeometry.trackRight) <= 2, 'Link visible edge reaches frame right end: ' + JSON.stringify(introTiming));
-  assert.ok(
-    introTiming.pageLoadedAt === null || introTiming.removedAt + 50 >= introTiming.pageLoadedAt || introTiming.removedAt >= 11950,
-    'old intro stays until full page load or the no-stuck fallback: ' + JSON.stringify(introTiming)
-  );
-  console.log('OLD INTRO TIMING', JSON.stringify(introTiming));
+  console.log('NO INTRO: immediate open verified');
   assert.equal(await lockedPage.evaluate(() => localStorage.getItem('zeldaTravelerPlayerTokenV1')), null, 'a fresh visitor has no player token');
   const welcome = lockedPage.locator('#welcomeOverlay');
   if (await welcome.isVisible()) {
@@ -360,7 +299,6 @@ try {
   await inventoryAuditPage.waitForFunction(() => document.getElementById('ztSettingsAccountDialog')?.open === false && localStorage.getItem('zeldaTravelerCloudPlayerIdV1') === 'test-player', { timeout: 15000 });
   // This is a fresh browser page: independently clear the boot screen and
   // first-visit overlays before interacting with inventory detail controls.
-  await inventoryAuditPage.locator('#ztBootScreen').waitFor({ state: 'hidden', timeout: 30000 });
   const inventoryWelcome = inventoryAuditPage.locator('#welcomeOverlay');
   if (await inventoryWelcome.isVisible().catch(() => false)) {
     await inventoryAuditPage.keyboard.press('Escape');

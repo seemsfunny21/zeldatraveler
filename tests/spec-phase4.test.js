@@ -68,9 +68,9 @@ test('heavy below-the-fold artwork lazy-loads while startup remains video-free',
     assert.match(tag, /loading="lazy"/, id + ' lazy');
     assert.match(tag, /decoding="async"/, id + ' async decoding');
   }
-  assert.match(html, /id="ztBootScreen"/);
+  assert.doesNotMatch(html, /ztBootScreen|zt-loading/);
   assert.doesNotMatch(html, /ztBootVideo|logo-intro-video/);
-  assert.match(read('js/core/activity-steps.js'), /const minimumMs = 2000/);
+  assert.doesNotMatch(read('js/core/activity-steps.js'), /__ztLogoIntroDone|minimumMs/);
 });
 
 test('legacy local progress is captured once for account migration, never as guest gameplay', () => {

@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-linkfast", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-no-intro", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -422,19 +422,120 @@
     el.classList.add(cls);
   }
 
-  /* Chronicle: scene text/title/choices fade in when they change */
-  function watchChronicle(){
-    ["storyLine1","storySceneTitle"].forEach(function(id){
-      var el=document.getElementById(id);
-      if(!el||!window.MutationObserver)return;
-      new MutationObserver(function(){retrigger(el,"zt-anim-in");})
-        .observe(el,{childList:true,characterData:true,subtree:true});
+  /* Chronicle magic words (2026-12-27): only the words visible on the
+     first screen (before scrolling) appear one by one / in small groups
+     in random order over ~3.5s, layout perfectly stable, then the whole
+     text is there — like entering a magic world. Tap on the text skips.
+     Reduced motion: text appears immediately. Choices stay available. */
+  var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false;
+  function magicFinish(el){
+    if(magicTimer){clearInterval(magicTimer);magicTimer=null;}
+    magicSpans.forEach(function(span){
+      span.classList.add("zt-magic-on");
+      span.classList.remove("zt-magic-glow");
     });
+    magicSpans=[];
+    if(el)el.classList.remove("zt-magic-running");
+    magicBusy=false;
+  }
+  function magicWrapWords(el){
+    var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{
+      acceptNode:function(node){
+        if(!node.nodeValue||!/\S/.test(node.nodeValue))return NodeFilter.FILTER_REJECT;
+        var parent=node.parentElement;
+        if(parent&&parent.closest&&parent.closest("button,.story-boss-action-wrap,.zt-magic-word"))
+          return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes=[];
+    while(walker.nextNode())nodes.push(walker.currentNode);
+    var spans=[];
+    nodes.forEach(function(node){
+      var parts=node.nodeValue.split(/(\s+)/);
+      var frag=document.createDocumentFragment();
+      parts.forEach(function(part){
+        if(!part)return;
+        if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(part));return;}
+        var span=document.createElement("span");
+        span.className="zt-magic-word";
+        span.textContent=part;
+        frag.appendChild(span);
+        spans.push(span);
+      });
+      node.parentNode.replaceChild(frag,node);
+    });
+    return spans;
+  }
+  function magicReveal(el){
+    if(reduced||magicBusy)return;
+    var text=(el.textContent||"").trim();
+    if(text.length<40)return;
+    if(/Φόρτωση της ενότητας|Δεν ήταν δυνατή/.test(text))return;
+    var tab=document.getElementById("tab-chronicle");
+    if(tab&&!tab.classList.contains("active"))return; /* retry when shown */
+    var signature=text.slice(0,120)+"|"+text.length;
+    if(signature===magicSignature)return;
+    magicSignature=signature;
+    var spans=magicWrapWords(el);
+    if(!spans.length)return;
+    /* Only words on the initial screen take part; the rest (below the
+       scroll) are simply there when the player scrolls to them. */
+    var viewportH=window.innerHeight||800;
+    var visible=spans.filter(function(span){
+      var rect=span.getBoundingClientRect();
+      return rect.bottom>0&&rect.top<viewportH;
+    });
+    if(visible.length<8)visible=spans.slice(0,Math.min(spans.length,60));
+    spans.forEach(function(span){
+      if(visible.indexOf(span)===-1)span.classList.add("zt-magic-on");
+    });
+    /* Random order, like scattered magic. */
+    for(var i=visible.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var tmp=visible[i];visible[i]=visible[j];visible[j]=tmp;
+    }
+    magicSpans=visible;
+    magicBusy=true;
+    el.classList.add("zt-magic-running");
+    var totalMs=3500,ticks=30,index=0;
+    var perTick=Math.max(1,Math.ceil(visible.length/ticks));
+    magicTimer=setInterval(function(){
+      for(var k=0;k<perTick&&index<visible.length;k++,index++){
+        (function(span){
+          span.classList.add("zt-magic-on","zt-magic-glow");
+          setTimeout(function(){span.classList.remove("zt-magic-glow");},650);
+        })(visible[index]);
+      }
+      if(index>=visible.length)magicFinish(el);
+    },Math.round(totalMs/ticks));
+  }
+  function watchChronicle(){
+    var title=document.getElementById("storySceneTitle");
+    if(title&&window.MutationObserver){
+      new MutationObserver(function(){retrigger(title,"zt-anim-in");})
+        .observe(title,{childList:true,characterData:true,subtree:true});
+    }
     var choices=document.getElementById("storyChoicesPanel");
     if(choices&&window.MutationObserver){
       new MutationObserver(function(){retrigger(choices,"zt-anim-in");})
         .observe(choices,{childList:true});
     }
+    var el=document.getElementById("storyLine1");
+    if(!el)return;
+    el.addEventListener("click",function(event){
+      if(magicBusy&&!(event.target&&event.target.closest&&event.target.closest("button")))
+        magicFinish(el);
+    });
+    if(window.MutationObserver){
+      new MutationObserver(function(){
+        if(!magicBusy)magicReveal(el);
+      }).observe(el,{childList:true,characterData:true,subtree:true});
+      var tab=document.getElementById("tab-chronicle");
+      if(tab)new MutationObserver(function(){magicReveal(el);})
+        .observe(tab,{attributes:true,attributeFilter:["class"]});
+    }
+    magicReveal(el);
   }
 
   /* Items: newly unlocked card glows; heart gain pops */

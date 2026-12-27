@@ -1205,18 +1205,8 @@
     }catch(error){
       console.error("Zelda Traveler startup failed:",error);
     }finally{
-      // The old intro closes only after static data, the full page load
-      // and its minimum are done, and exactly when Link reaches the right
-      // end of the frame. The fallback cap means it can never trap the player.
-      const finishLogoIntro=window.__ztFinishLogoIntro;
-      const logoDone=typeof finishLogoIntro==="function"
-        ? finishLogoIntro()
-        : (window.__ztLogoIntroDone||Promise.resolve());
-      await Promise.race([
-        logoDone,
-        new Promise(resolve=>window.setTimeout(resolve,13000))
-      ]);
-      document.body.classList.remove("zt-loading");
+      // No intro (2026-12-27): the game opens immediately; startup is
+      // ready as soon as static data settles, with no artificial delay.
       document.dispatchEvent(new Event("ztStartupReady"));
     }
   })();
