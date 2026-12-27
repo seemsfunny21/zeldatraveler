@@ -63,11 +63,14 @@ test('offline registration is guarded for WebView and manifest is valid', () => 
 
 test('heavy below-the-fold artwork lazy-loads while startup remains video-free', () => {
   const html = read('index.html');
-  for (const id of ['worldMapImage', 'storySceneImg', 'bossImage']) {
+  for (const id of ['worldMapImage', 'bossImage']) {
     const tag = html.match(new RegExp('<img[^>]*id="' + id + '"[^>]*>'))[0];
     assert.match(tag, /loading="lazy"/, id + ' lazy');
     assert.match(tag, /decoding="async"/, id + ' async decoding');
   }
+  const storyTag = html.match(/<img[^>]*id="storySceneImg"[^>]*>/)[0];
+  assert.match(storyTag, /loading="eager"/, 'visible Chronicle scene is critical');
+  assert.match(storyTag, /fetchpriority="high"/);
   assert.doesNotMatch(html, /ztBootScreen|zt-loading/);
   assert.doesNotMatch(html, /ztBootVideo|logo-intro-video/);
   assert.doesNotMatch(read('js/core/activity-steps.js'), /__ztLogoIntroDone|minimumMs/);

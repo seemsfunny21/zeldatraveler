@@ -144,7 +144,10 @@
   // classic script.)
   if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => reg.update()).catch(() => {});
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => {
+        const update=()=>reg.update().catch(() => {});
+        if(window.requestIdleCallback)requestIdleCallback(update,{timeout:5000});else setTimeout(update,2500);
+      }).catch(() => {});
     });
   }
   // Safe localStorage JSON readers shared by the classic scripts loaded after
