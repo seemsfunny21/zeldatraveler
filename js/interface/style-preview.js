@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-3-paragraphs", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-fast", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -423,9 +423,9 @@
   }
 
   /* Chronicle magic words (2026-12-27): only the words in the first
-     three paragraphs appear in random order at one steady speed until
-     every one of those words is there — never cut off at ~3s and never
-     sped up/slowed down to fit a fixed duration. This does not depend on
+     three paragraphs appear in random order at one steady double speed
+     until every one of those words is there — never cut off early and
+     never sped up/slowed down to fit a fixed duration. This does not depend on
      phone height or WebView viewport measurement. From the fourth
      paragraph onward the text is simply there, with no delay. Layout
      stays perfectly stable, like entering a magic world. Tap on the text
@@ -515,9 +515,10 @@
     magicBusy=true;
     el.classList.add("zt-magic-running");
     var index=0;
-    /* Same steady speed as before (~2 words per 117ms); duration grows
-       with the first-three-paragraph word count instead of being capped. */
-    var perTick=2,tickMs=117;
+    /* Double the previous steady speed (~4 words per 117ms, so about
+       100 words finish in roughly 3 seconds); duration still grows with
+       the first-three-paragraph word count instead of being capped. */
+    var perTick=4,tickMs=117;
     magicTimer=setInterval(function(){
       for(var k=0;k<perTick&&index<magicWords.length;k++,index++){
         (function(span){
