@@ -10,6 +10,12 @@
 
 export const LINK_PLAYER_ID = "3aaf79d3-8097-48a9-9a6b-0785855ca696";
 export const LINK_DAILY_STEPS = 20000;
+// Hidden accelerated QA player. It is a separate inactive account, never a
+// traveler/party/ranking participant; the Edge Function only lets the cron
+// action run it and only the admin log can read its progress.
+export const LINKFAST_PLAYER_ID = "2e51f15f-423d-466a-af75-af1b6f40bc06";
+export const LINKFAST_DAILY_STEPS = 12000;
+export const LINKFAST_MAX_SIMULATED_DAYS = 180;
 const DAILY_GOAL = 5000;
 const SCENE_TARGET = 5000;
 const SIDE_QUEST_BUDGET = 2000;
@@ -410,10 +416,12 @@ function normalizeState(input, today, playerId) {
 }
 
 class LinkAutopilot {
-  constructor(state, data, today, random) {
+  constructor(state, data, today, random, options = {}) {
     this.state = state;
     this.data = data;
     this.today = today;
+    this.dailySteps = Math.max(1, int(options.dailySteps, LINK_DAILY_STEPS));
+    this.playerName = String(options.playerName || "Link").slice(0, 24);
     this.random = typeof random === "function" ? random : Math.random;
     this.actions = [];
     this.logEntries = [];
@@ -424,8 +432,8 @@ class LinkAutopilot {
     this.rewards = [];
     this.travelUsed = false;
     this.storyAdvanced = false;
-    const applied = clamp(int(state.activityApplied.byDate[today]), 0, LINK_DAILY_STEPS);
-    this.remaining = LINK_DAILY_STEPS - applied;
+    const applied = clamp(int(state.activityApplied.byDate[today]), 0, this.dailySteps);
+    this.remaining = this.dailySteps - applied;
     this.pool = Math.min(this.remaining, clamp(int(state.activityApplied.bonusPoolByDate[today]), 0, SIDE_QUEST_BUDGET));
     this.chapterBefore = this.currentChapter();
     this.sectionBefore = this.currentScene()?.section || "";
@@ -991,7 +999,7 @@ class LinkAutopilot {
     this.travelUsed = true;
     this.setLocation(canonical, true);
     this.state.worldTravelState.route = null;
-    this.state.worldTravelState.lastProcessedByDate[this.today] = LINK_DAILY_STEPS;
+    this.state.worldTravelState.lastProcessedByDate[this.today] = this.dailySteps;
     this.log("Ταξίδεψε από " + from + " προς " + canonical + (reason ? " για " + reason : "") + ".");
     const npc = this.state.worldTravelState.npcSideQuest;
     if (npc && npc.status === "accepted" && canonical === "Kakariko Village") {
@@ -1137,7 +1145,7 @@ class LinkAutopilot {
   prepareDailyBonus() {
     this.state.walkingDates[this.today] = true;
     const record = this.dayRecord(this.today);
-    record.earnedSteps = Math.max(record.earnedSteps, LINK_DAILY_STEPS);
+    record.earnedSteps = Math.max(record.earnedSteps, this.dailySteps);
     record.goalSteps = DAILY_GOAL;
     for (const [date, day] of Object.entries(this.state.dailyAdventureState)) {
       if (!validDate(date) || date > this.today || !isObject(day)) continue;
@@ -1490,7 +1498,11 @@ class LinkAutopilot {
     }
     let activity = this.state.gameModeActivity;
     if (!activity || activity.date !== this.today) activity = { date: this.today, processedSteps: 0, encounters: 0, target: 20, explorationChosen: true };
-    const target = Math.min(20, Math.floor(LINK_DAILY_STEPS / 1000));
+    // A full 12,000-step day is 5,000 story + 2,000 bonus + 5,000
+    // exploration; hardcore owes one road battle per 250 exploration
+    // steps, capped at 20. Link's extra steps above 12,000 owe no more.
+    const explorationSteps = Math.max(0, Math.min(5000, this.dailySteps - DAILY_GOAL - SIDE_QUEST_BUDGET));
+    const target = Math.min(20, Math.floor(explorationSteps / 250));
     activity.target = target; activity.explorationChosen = true;
     while (int(activity.encounters) < target) {
       const spawned = this.spawnEncounter(this.currentLocation());
@@ -1500,7 +1512,7 @@ class LinkAutopilot {
       this.recoverLinkHeartBetweenBattles();
       if (this.state.worldTravelState.recovery) break;
     }
-    activity.processedSteps = LINK_DAILY_STEPS;
+    activity.processedSteps = this.dailySteps;
     this.state.gameModeActivity = activity;
     this.state.worldTravelState.encounterQueue = { date: this.today, resolved: int(activity.encounters), explorationChosen: true, returnDebt: 0, returnDestination: "" };
   }
@@ -1828,9 +1840,9 @@ class LinkAutopilot {
   }
 
   finish() {
-    this.remaining = clamp(this.remaining, 0, LINK_DAILY_STEPS);
+    this.remaining = clamp(this.remaining, 0, this.dailySteps);
     this.pool = Math.min(SIDE_QUEST_BUDGET, this.remaining);
-    this.state.activityApplied.byDate[this.today] = LINK_DAILY_STEPS - this.pool;
+    this.state.activityApplied.byDate[this.today] = this.dailySteps - this.pool;
     if (this.pool > 0) this.state.activityApplied.bonusPoolByDate[this.today] = this.pool;
     else delete this.state.activityApplied.bonusPoolByDate[this.today];
     delete this.state.activityApplied.sideQuestOnlyDates[this.today];
@@ -1845,16 +1857,18 @@ class LinkAutopilot {
     this.state.activityApplied.bonusPoolByDate = prune(this.state.activityApplied.bonusPoolByDate, 180);
     this.state.worldTravelState.encounterHistory = this.state.worldTravelState.encounterHistory.slice(-200);
     const scene = this.currentScene();
-    const summary = "Link " + this.today + ": 20.000 βήματα, Σίγουρη ήττα, Κεφάλαιο " + this.currentChapter() +
+    const summary = this.playerName + " " + this.today + ": " + this.dailySteps.toLocaleString("el-GR") + " βήματα, Σίγουρη ήττα, Κεφάλαιο " + this.currentChapter() +
       (scene ? ", ενότητα " + scene.section : "") + ", " + this.currentLocation() +
       ", καρδιές " + this.battle().hearts + "/" + this.battle().maxHearts +
       ", " + this.battle().rupees + " Rupees.";
     return {
-      date: this.today, steps: LINK_DAILY_STEPS, difficulty: "Σίγουρη ήττα",
+      date: this.today, steps: this.dailySteps, difficulty: "Σίγουρη ήττα",
       chapterBefore: this.chapterBefore, sectionBefore: this.sectionBefore,
       chapter: this.currentChapter(), section: scene?.section || "", location: this.currentLocation(),
       hearts: this.battle().hearts, maxHearts: this.battle().maxHearts, rupees: this.battle().rupees,
       completedChapters: [...this.state.completedChapters], campaignCompleted: this.state.campaignCompleted, endgame: { ...this.state.endgameState },
+      storyAdvanced: this.state.activityApplied.storyAdvancedByDate[this.today] === true,
+      deathLostDay: this.state.activityApplied.deathLostDays[this.today] === true,
       actions: this.actions, logEntries: this.logEntries, errors: this.errors, battles: this.battles, purchases: this.purchases,
       sideQuests: this.sideQuests, rewards: this.rewards, summary,
     };
@@ -1940,6 +1954,19 @@ export function runLinkAutopilotDay({ state, data, today, playerId = LINK_PLAYER
   const parsed = data?.scenesByChapter ? data : parseLinkGameData(data);
   const normalized = normalizeState(state, today, playerId);
   const bot = new LinkAutopilot(normalized, parsed, today, random);
+  const result = bot.run();
+  return { state: normalized, result };
+}
+
+export function runLinkfastAutopilotDay({ state, data, today, playerId = LINKFAST_PLAYER_ID, random } = {}) {
+  if (!validDate(today)) throw new Error("Invalid autopilot date");
+  if (playerId !== LINKFAST_PLAYER_ID) throw new Error("Autopilot is restricted to linkfast");
+  const parsed = data?.scenesByChapter ? data : parseLinkGameData(data);
+  const normalized = normalizeState(state, today, playerId);
+  const bot = new LinkAutopilot(normalized, parsed, today, random, {
+    dailySteps: LINKFAST_DAILY_STEPS,
+    playerName: "linkfast",
+  });
   const result = bot.run();
   return { state: normalized, result };
 }
