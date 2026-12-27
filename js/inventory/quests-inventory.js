@@ -1184,20 +1184,20 @@
     let dataTimedOut=false;
     try{
       // Fast boot (2026-12-27): verified cached progress is applied first,
-      // static data is cache-first, and account/cloud checks start in
-      // parallel hidden in the background. The player sees their correct
+      // static data is cache-first, and account/cloud checks then run
+      // hidden in the background. The player sees their correct
       // Chronicle and magic words immediately instead of blank gold
       // parchment while the cloud answers.
       window.restoreVerifiedZeldaCachedState?.();
-      Promise.resolve().then(()=>initializeZeldaPlayer()).catch(error=>{
-        console.error("Zelda account initialization failed:",error);
-      });
       await Promise.race([
         Promise.all([loadQuestIndex(),loadBattleAndScenes()]),
         new Promise(resolve=>window.setTimeout(()=>{dataTimedOut=true;resolve();},12000))
       ]);
       window.__ztWelcomeReady = true;
       document.dispatchEvent(new Event("ztWelcomeReady"));
+      Promise.resolve().then(()=>initializeZeldaPlayer()).catch(error=>{
+        console.error("Zelda account initialization failed:",error);
+      });
       Promise.resolve().then(()=>initializeZeldaActivity()).catch(error=>{
         console.error("Zelda Activity initialization failed:",error);
       });

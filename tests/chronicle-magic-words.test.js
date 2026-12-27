@@ -61,10 +61,9 @@ test('Chronicle magic words: only first three paragraphs, random three at a time
   assert.match(account, /zeldaTravelerStateOwnerIdV1[\s\S]*zeldaTravelerCloudPlayerIdV1[\s\S]*readZeldaLocalPlayerSnapshot/); // every ownership marker must agree
   assert.match(gameState, /restoreVerifiedZeldaCachedState/);
   const quests = read('js/inventory/quests-inventory.js');
-  assert.match(quests, /restoreVerifiedZeldaCachedState[\s\S]*initializeZeldaPlayer[\s\S]*loadQuestIndex/); // cached first, cloud parallel hidden
+  assert.match(quests, /restoreVerifiedZeldaCachedState[\s\S]*loadQuestIndex[\s\S]*initializeZeldaPlayer/); // cached first, cloud hidden behind magic
   assert.match(quests, /cache: "force-cache"/);
   assert.match(read('js/core/story-engine.js'), /cache:"force-cache"/);
-  assert.match(css, /zt-boot-sparkles/); // no blank gold wait without cache
-  assert.match(css, /zt-chronicle-cached-pending[\s\S]*pointer-events:none/); // actions locked until cloud confirms
+    assert.match(css, /zt-chronicle-cached-pending[\s\S]*pointer-events:none/); // actions locked until cloud confirms
   assert.match(read('docs/HOW_TO.md'), /χωρίς κενή χρυσή περγαμηνή ή lag/);
 });

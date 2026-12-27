@@ -474,8 +474,10 @@
     /* Cached Chronicle is readable and its magic runs at once, but choices
        and boss actions stay locked until cloud confirms the state, so no
        progress action can be taken on a stale snapshot. */
-    if(on&&!magicCloudReady())tab.classList.add("zt-chronicle-cached-pending");
-    else tab.classList.remove("zt-chronicle-cached-pending");
+    /* Guarded writes: the tab class observer calls magicReveal, so an
+       unguarded add/remove would loop forever. */
+    if(on&&!magicCloudReady()){if(!tab.classList.contains("zt-chronicle-cached-pending"))tab.classList.add("zt-chronicle-cached-pending");}
+    else if(tab.classList.contains("zt-chronicle-cached-pending"))tab.classList.remove("zt-chronicle-cached-pending");
   }
   function magicArmPendingFallback(el){
     if(magicPendingFallback)return;
