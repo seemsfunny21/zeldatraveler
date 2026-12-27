@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 // @ts-ignore: plain JS module shared with Node tests; Deno bundles it as-is.
-import { athensDate, LINK_PLAYER_ID, parseLinkGameData, runLinkAutopilotDay } from "./link-autopilot.js";
+import { athensDate, LINK_PLAYER_ID, LINKFAST_PLAYER_ID, LINKFAST_DAILY_STEPS, LINKFAST_MAX_SIMULATED_DAYS, parseLinkGameData, runLinkAutopilotDay, runLinkfastAutopilotDay } from "./link-autopilot.js";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const headers = {
@@ -116,6 +116,13 @@ function safeAutopilotRun(row: any) {
       hearts: Math.max(0, Math.min(20, Math.floor(Number(result.hearts) || 0))),
       maxHearts: Math.max(0, Math.min(20, Math.floor(Number(result.maxHearts) || 0))),
       rupees: Math.max(0, Math.min(999999, Math.floor(Number(result.rupees) || 0))),
+      steps: Math.max(0, Math.min(100000, Math.floor(Number(result.steps) || 0))),
+      simulatedDay: Math.max(0, Math.min(999, Math.floor(Number(result.simulatedDay) || 0))),
+      stallCount: Math.max(0, Math.min(999, Math.floor(Number(result.stallCount) || 0))),
+      storyAdvanced: result.storyAdvanced === true,
+      deathLostDay: result.deathLostDay === true,
+      campaignCompleted: result.campaignCompleted === true,
+      stoppedReason: String(result.stoppedReason || "").replace(/[^a-z0-9_]/g, "_").slice(0, 80),
       actions: strings(result.actions, 24),
       battles: strings(result.battles, 12),
       purchases: strings(result.purchases, 12),
@@ -209,6 +216,113 @@ async function runLinkCron(req: Request, body: any) {
 }
 
 
+async function runLinkfastCron(req: Request, body: any) {
+  // The cron caller may choose nothing: no player, date, steps or state.
+  // One call is one simulated 12,000-step day for the hidden linkfast QA
+  // account, through exactly the same autopilot logic as link.
+  if (Object.keys(body).some((key) => key !== "action"))
+    return reply({ error: "Μη έγκυρο αίτημα." }, 400);
+  const expectedSecret = Deno.env.get("ZELDA_CRON_SECRET") || "";
+  if (!expectedSecret) return reply({ error: "Ο linkfast δεν έχει ρυθμιστεί ακόμη." }, 503);
+  if (!await secretMatches(req.headers.get("x-zelda-cron-secret") || "", expectedSecret))
+    return reply({ error: "Μη εξουσιοδοτημένο αίτημα." }, 401);
+
+  const { data: player, error: playerError } = await db.from("zelda_players")
+    .select("id,display_name,normalized_name,active").eq("id", LINKFAST_PLAYER_ID).maybeSingle();
+  if (playerError) throw playerError;
+  // Hidden means hidden: if the account is ever activated, refuse to run it.
+  if (!player || player.active || player.normalized_name !== "linkfast")
+    return reply({ error: "Ο κρυφός λογαριασμός linkfast δεν είναι διαθέσιμος." }, 409);
+
+  const { data: claim, error: claimError } = await db.rpc("zelda_linkfast_claim");
+  if (claimError) throw claimError;
+  if (!claim || typeof claim !== "object") throw new Error("linkfast_claim_failed");
+  if (claim.status !== "claimed") {
+    return reply({
+      ok: true,
+      status: String(claim.status || "stopped"),
+      date: claim.run_date || null,
+      simulatedDay: Math.max(0, Math.floor(Number(claim.simulated_day) || 0)),
+      run: safeAutopilotRun(claim.run),
+    });
+  }
+  if (!claim.run_id || !claim.run_date) throw new Error("linkfast_claim_failed");
+
+  const runId = String(claim.run_id);
+  const runDate = String(claim.run_date).slice(0, 10);
+  const simulatedDay = Math.max(1, Math.floor(Number(claim.simulated_day) || 1));
+  try {
+    const data = await loadLinkGameData();
+    const { data: saved, error: savedError } = await db.from("zelda_player_game_state")
+      .select("state,version").eq("player_id", LINKFAST_PLAYER_ID).maybeSingle();
+    if (savedError) throw savedError;
+    const expectedVersion = Math.max(0, Math.floor(Number(saved?.version) || 0));
+    const { state, result } = runLinkfastAutopilotDay({
+      state: saved?.state ?? null,
+      data,
+      today: runDate,
+      playerId: LINKFAST_PLAYER_ID,
+    });
+    if (new TextEncoder().encode(JSON.stringify(state)).length > 120000)
+      throw new Error("autopilot_state_too_large");
+
+    // Stall detection: seven consecutive simulated days ending in the same
+    // section without finishing the campaign is treated as a bug and stops
+    // the test for inspection instead of silently looping forever.
+    const { data: previous, error: previousError } = await db.from("zelda_link_autopilot_runs")
+      .select("result").eq("job_name", "linkfast_2min").eq("player_id", LINKFAST_PLAYER_ID)
+      .eq("status", "completed").order("run_date", { ascending: false }).limit(10);
+    if (previousError) throw previousError;
+    let stallCount = result.section ? 1 : 0;
+    for (const row of previous || []) {
+      if (!result.section || String(row?.result?.section || "") !== result.section) break;
+      stallCount++;
+    }
+    const stoppedReason = result.campaignCompleted
+      ? "campaign_completed"
+      : stallCount >= 7
+        ? "stalled_same_section"
+        : simulatedDay >= LINKFAST_MAX_SIMULATED_DAYS
+          ? "simulated_day_limit"
+          : "";
+    const finalResult = {
+      ...result,
+      steps: LINKFAST_DAILY_STEPS,
+      simulatedDay,
+      stallCount,
+      stoppedReason,
+    };
+    const { data: committed, error: commitError } = await db.rpc("zelda_linkfast_commit", {
+      p_run_id: runId,
+      p_expected_version: expectedVersion,
+      p_state: state,
+      p_result: finalResult,
+    });
+    if (commitError) {
+      const conflict = String(commitError.code || "") === "40001" || String(commitError.message || "").includes("version_conflict");
+      await db.rpc("zelda_linkfast_fail", {
+        p_run_id: runId,
+        p_error_code: conflict ? "version_conflict" : "commit_failed",
+      });
+      if (conflict) return reply({ ok: false, status: "stopped_bug", date: runDate, simulatedDay, error: "Η πρόοδος του linkfast άλλαξε ταυτόχρονα. Το test σταμάτησε για έλεγχο." }, 409);
+      throw commitError;
+    }
+    return reply({
+      ok: true,
+      status: stoppedReason ? (stoppedReason === "campaign_completed" ? "stopped_completed" : stoppedReason === "simulated_day_limit" ? "stopped_limit" : "stopped_bug") : "completed",
+      date: runDate,
+      simulatedDay,
+      version: Number(committed?.version) || null,
+      result: finalResult,
+    });
+  } catch (error) {
+    const code = error instanceof Error && /^[a-z0-9_]{3,80}$/.test(error.message) ? error.message : "linkfast_failed";
+    await db.rpc("zelda_linkfast_fail", { p_run_id: runId, p_error_code: code });
+    throw error;
+  }
+}
+
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
@@ -218,13 +332,38 @@ Deno.serve(async (req: Request) => {
     if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.action !== "string") return reply({ error: "Μη έγκυρο αίτημα." }, 400);
 
     if (body.action === "zeldaCronLinkDaily") return await runLinkCron(req, body);
+    if (body.action === "zeldaCronLinkfast") return await runLinkfastCron(req, body);
     if (body.action === "zeldaHealth") {
       // Observe-only maintenance probe: no player names, saves or steps.
       if (Object.keys(body).some((key) => key !== "action")) return reply({ error: "Μη έγκυρο αίτημα." }, 400);
-      const { data: run } = await db.from("zelda_link_autopilot_runs")
-        .select("run_date,status,attempt_count,error_code,finished_at")
-        .order("run_date", { ascending: false }).limit(1).maybeSingle();
-      return reply({ ok: true, version: "20261227-map-reading-weather", link: run || null });
+      const [{ data: run }, { data: linkfastRun }] = await Promise.all([
+        db.from("zelda_link_autopilot_runs")
+          .select("run_date,status,attempt_count,error_code,finished_at")
+          .eq("job_name", "link_daily").eq("player_id", LINK_PLAYER_ID)
+          .order("run_date", { ascending: false }).limit(1).maybeSingle(),
+        db.from("zelda_link_autopilot_runs")
+          .select("run_date,status,attempt_count,error_code,finished_at,result")
+          .eq("job_name", "linkfast_2min").eq("player_id", LINKFAST_PLAYER_ID)
+          .order("run_date", { ascending: false }).limit(1).maybeSingle(),
+      ]);
+      const linkfastResult = linkfastRun?.result && typeof linkfastRun.result === "object" ? linkfastRun.result : {};
+      return reply({
+        ok: true,
+        version: "20261227-linkfast",
+        link: run || null,
+        linkfast: linkfastRun ? {
+          run_date: linkfastRun.run_date,
+          status: linkfastRun.status,
+          attempt_count: linkfastRun.attempt_count,
+          error_code: linkfastRun.error_code,
+          finished_at: linkfastRun.finished_at,
+          simulated_day: Math.max(0, Math.floor(Number(linkfastResult.simulatedDay) || 0)),
+          chapter: Math.max(0, Math.min(14, Math.floor(Number(linkfastResult.chapter) || 0))),
+          section: String(linkfastResult.section || "").slice(0, 12),
+          campaign_completed: linkfastResult.campaignCompleted === true,
+          stopped_reason: String(linkfastResult.stoppedReason || "").slice(0, 80),
+        } : null,
+      });
     }
 
     // Game-state access is player-account-only. Old guest and device clients
@@ -355,7 +494,7 @@ Deno.serve(async (req: Request) => {
     if (body.action === "zeldaListTravelers") {
       const { data, error } = await db.from("zelda_players")
         .select("id,display_name,zelda_player_game_state(state,updated_at)")
-        .eq("active", true)
+        .eq("active", true).neq("normalized_name", "linkfast")
         .order("display_name", { ascending: true });
       if (error) throw error;
       const travelers = (data || []).flatMap((row: any) => {
@@ -413,13 +552,27 @@ Deno.serve(async (req: Request) => {
     if (body.action === "zeldaAdminLinkLog") {
       if (String(player.normalizedName || "").toLocaleLowerCase("el-GR") !== "seemsfunny")
         return reply({ error: "Το Admin panel είναι διαθέσιμο μόνο στον λογαριασμό διαχείρισης." }, 403);
-      const { data: autopilotRows, error: autopilotError } = await db.from("zelda_link_autopilot_runs")
-        .select("run_date,status,attempt_count,started_at,finished_at,result,error_code")
-        .eq("job_name", "link_daily").eq("player_id", LINK_PLAYER_ID)
-        .order("run_date", { ascending: false }).limit(7);
+      const [{ data: autopilotRows, error: autopilotError }, { data: linkfastRows, error: linkfastError }] = await Promise.all([
+        db.from("zelda_link_autopilot_runs")
+          .select("run_date,status,attempt_count,started_at,finished_at,result,error_code")
+          .eq("job_name", "link_daily").eq("player_id", LINK_PLAYER_ID)
+          .order("run_date", { ascending: false }).limit(7),
+        db.from("zelda_link_autopilot_runs")
+          .select("run_date,status,attempt_count,started_at,finished_at,result,error_code")
+          .eq("job_name", "linkfast_2min").eq("player_id", LINKFAST_PLAYER_ID)
+          .order("run_date", { ascending: false }).limit(20),
+      ]);
       if (autopilotError) throw autopilotError;
+      if (linkfastError) throw linkfastError;
       const runs = (autopilotRows || []).map((row: any) => safeAutopilotRun(row));
-      return reply({ ok: true, runs, linkAutopilot: runs[0] || null });
+      const linkfastRuns = (linkfastRows || []).map((row: any) => safeAutopilotRun(row));
+      return reply({
+        ok: true,
+        runs,
+        linkAutopilot: runs[0] || null,
+        linkfastRuns,
+        linkfastAutopilot: linkfastRuns[0] || null,
+      });
     }
 
 
@@ -429,9 +582,9 @@ Deno.serve(async (req: Request) => {
       if (!/^[0-9a-f-]{36}$/i.test(toPlayer) || toPlayer === player.id)
         return reply({ error: "Μη έγκυρος παίκτης για πρόσκληση." }, 400);
       const { data: target, error: targetError } = await db.from("zelda_players")
-        .select("id,active").eq("id", toPlayer).maybeSingle();
+        .select("id,active,normalized_name").eq("id", toPlayer).maybeSingle();
       if (targetError) throw targetError;
-      if (!target || !target.active) return reply({ error: "Ο παίκτης δεν είναι διαθέσιμος." }, 404);
+      if (!target || !target.active || target.normalized_name === "linkfast") return reply({ error: "Ο παίκτης δεν είναι διαθέσιμος." }, 404);
       const [{ data: mine, error: mineError }, { data: theirs, error: theirsError }] = await Promise.all([
         db.from("zelda_party_members").select("party_id").eq("player_id", player.id).maybeSingle(),
         db.from("zelda_party_members").select("party_id").eq("player_id", toPlayer).maybeSingle(),
@@ -581,6 +734,7 @@ Deno.serve(async (req: Request) => {
           .eq("to_player", player.id).gte("transfer_date", weekAgo).lte("transfer_date", today)
           .order("transfer_date", { ascending: true }).limit(100),
         db.from("zelda_player_daily_steps").select("player_id,steps")
+          .neq("player_id", LINKFAST_PLAYER_ID)
           .gte("activity_date", weekAgo).limit(500),
       ]);
       let members: any[] = [], hiddenSpots: string[] = [], partyWeekSteps = 0;

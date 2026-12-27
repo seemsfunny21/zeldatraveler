@@ -4,6 +4,7 @@
   const list=document.getElementById("travelersList");
   const summary=document.getElementById("travelersSummary");
   const autopilotLog=document.getElementById("linkAutopilotLog");
+  const linkfastLog=document.getElementById("linkfastAutopilotLog");
   const adminDialog=document.getElementById("ztSettingsAdminDialog");
   const adminTile=document.getElementById("ztSettingsAdminTile");
   const adminStatus=document.getElementById("adminPanelStatus");
@@ -81,22 +82,28 @@
   document.getElementById("adminTestBattleWin")?.addEventListener("click",()=>playAdminTestBattle(true));
   document.getElementById("adminTestBattleLoss")?.addEventListener("click",()=>playAdminTestBattle(false));
 
-  function autopilotExport(run){
+  function autopilotExport(run,options={}){
     const result=run.result&&typeof run.result==="object"?run.result:{};
     return {
       exportedAt:new Date().toISOString(),
-      player:"link",
+      player:String(options.player||"link"),
       date:String(run.date||""),
       status:String(run.status||""),
       attemptCount:Number(run.attemptCount)||0,
       startedAt:run.startedAt||null,
       finishedAt:run.finishedAt||null,
       errorCode:String(run.errorCode||""),
-      steps:20000,
+      steps:Number(options.steps)||20000,
       difficulty:"Σίγουρη ήττα",
       summary:String(result.summary||""),
       chapter:Number(result.chapter)||0,
       section:String(result.section||""),
+      simulatedDay:Number(result.simulatedDay)||0,
+      stallCount:Number(result.stallCount)||0,
+      storyAdvanced:result.storyAdvanced===true,
+      deathLostDay:result.deathLostDay===true,
+      campaignCompleted:result.campaignCompleted===true,
+      stoppedReason:String(result.stoppedReason||""),
       location:String(result.location||""),
       hearts:Number(result.hearts)||0,
       maxHearts:Number(result.maxHearts)||0,
@@ -111,28 +118,29 @@
       actions:Array.isArray(result.actions)?result.actions:[]
     };
   }
-  function renderAutopilot(run,runs){
-    if(!autopilotLog)return;
-    autopilotLog.replaceChildren();
-    const heading=document.createElement("h4");heading.textContent="LINK · ΑΥΤΟΝΟΜΗ ΗΜΕΡΗΣΙΑ ΠΡΟΟΔΟΣ";
-    autopilotLog.append(heading);
+  function renderAutopilot(run,runs,options={}){
+    const target=options.target||autopilotLog;
+    if(!target)return;
+    target.replaceChildren();
+    const heading=document.createElement("h4");heading.textContent=String(options.heading||"LINK · ΑΥΤΟΝΟΜΗ ΗΜΕΡΗΣΙΑ ΠΡΟΟΔΟΣ");
+    target.append(heading);
     if(!run||typeof run!=="object"){
-      const empty=document.createElement("p");empty.textContent="Δεν έχει καταγραφεί ακόμη αυτόνομη ημέρα. Ο Link θα παίζει κάθε μέρα με 20.000 βήματα στη «Σίγουρη ήττα».";
-      autopilotLog.append(empty);return;
+      const empty=document.createElement("p");empty.textContent=String(options.emptyText||"Δεν έχει καταγραφεί ακόμη αυτόνομη ημέρα. Ο Link θα παίζει κάθε μέρα με 20.000 βήματα στη «Σίγουρη ήττα».");
+      target.append(empty);return;
     }
-    const status={completed:"Ολοκληρώθηκε",running:"Εκτελείται",failed:"Χρειάζεται επανάληψη"}[run.status]||String(run.status||"");
-    const meta=document.createElement("p");meta.className="link-autopilot-meta";
-    meta.textContent=[run.date,status,"20.000 βήματα","Σίγουρη ήττα"].filter(Boolean).join(" · ");
-    autopilotLog.append(meta);
+    const status={completed:"Ολοκληρώθηκε",running:"Εκτελείται",failed:"Σταμάτησε για έλεγχο"}[run.status]||String(run.status||"");
     const result=run.result&&typeof run.result==="object"?run.result:{};
+    const meta=document.createElement("p");meta.className="link-autopilot-meta";
+    meta.textContent=[options.simulated&&result.simulatedDay?"Ημέρα δοκιμής "+result.simulatedDay:"",run.date,status,String(options.stepsLabel||"20.000 βήματα"),"Σίγουρη ήττα",result.section?"ενότητα "+result.section:"",result.stoppedReason?"σταμάτησε: "+result.stoppedReason:""].filter(Boolean).join(" · ");
+    target.append(meta);
     if(result.summary){
       const summaryLine=document.createElement("p");summaryLine.className="link-autopilot-summary";summaryLine.textContent=String(result.summary);
-      autopilotLog.append(summaryLine);
+      target.append(summaryLine);
     }
     if(run.errorCode){
       const errorLine=document.createElement("p");errorLine.className="link-autopilot-error";
       errorLine.textContent="Σφάλμα για έλεγχο: "+String(run.errorCode)+" · προσπάθεια "+(Number(run.attemptCount)||1);
-      autopilotLog.append(errorLine);
+      target.append(errorLine);
     }
     const labels={choice:"ΕΠΙΛΟΓΗ",battle:"ΜΑΧΗ",item:"ITEM/SHOP",bonus:"BONUS",side_quest:"SIDE QUEST",travel:"ΤΑΞΙΔΙ",warning:"ΠΡΟΣΟΧΗ",story:"ΙΣΤΟΡΙΑ",action:"ΚΙΝΗΣΗ"};
     const entries=Array.isArray(result.logEntries)?result.logEntries.filter(entry=>entry&&typeof entry.message==="string").slice(0,80):[];
@@ -144,41 +152,41 @@
         li.append(badge,document.createTextNode(entry.message));
         listEl.append(li);
       });
-      autopilotLog.append(listEl);
+      target.append(listEl);
     }else{
       const actions=Array.isArray(result.actions)?result.actions.filter(item=>typeof item==="string"&&item.trim()).slice(0,24):[];
       if(actions.length){
         const listEl=document.createElement("ul");listEl.className="link-autopilot-actions";
         actions.forEach(action=>{const li=document.createElement("li");li.textContent=action;listEl.append(li);});
-        autopilotLog.append(listEl);
+        target.append(listEl);
       }
     }
-    const previous=Array.isArray(runs)?runs.filter(item=>item&&item!==run&&item.date!==run.date).slice(0,6):[];
+    const previous=Array.isArray(runs)?runs.filter(item=>item&&item!==run&&item.date!==run.date).slice(0,Number(options.historyLimit)||6):[];
     if(previous.length){
       const history=document.createElement("div");history.className="link-autopilot-history";
-      const historyTitle=document.createElement("h5");historyTitle.textContent="ΠΡΟΗΓΟΥΜΕΝΕΣ ΗΜΕΡΕΣ ΣΤΟΝ SERVER";history.append(historyTitle);
+      const historyTitle=document.createElement("h5");historyTitle.textContent=String(options.historyTitle||"ΠΡΟΗΓΟΥΜΕΝΕΣ ΗΜΕΡΕΣ ΣΤΟΝ SERVER");history.append(historyTitle);
       previous.forEach(item=>{
         const line=document.createElement("p");
-        const itemStatus={completed:"Ολοκληρώθηκε",running:"Εκτελείται",failed:"Χρειάζεται επανάληψη"}[item.status]||String(item.status||"");
+        const itemStatus={completed:"Ολοκληρώθηκε",running:"Εκτελείται",failed:"Σταμάτησε για έλεγχο"}[item.status]||String(item.status||"");
         const itemResult=item.result&&typeof item.result==="object"?item.result:{};
-        line.textContent=[item.date,itemStatus,itemResult.section?"ενότητα "+itemResult.section:"",itemResult.location||""].filter(Boolean).join(" · ");
+        line.textContent=[itemResult.simulatedDay?"ημέρα "+itemResult.simulatedDay:"",item.date,itemStatus,itemResult.section?"ενότητα "+itemResult.section:"",itemResult.location||"",itemResult.stoppedReason?"σταμάτησε: "+itemResult.stoppedReason:""].filter(Boolean).join(" · ");
         history.append(line);
       });
-      autopilotLog.append(history);
+      target.append(history);
     }
     const tools=document.createElement("div");tools.className="link-autopilot-tools";
     const download=document.createElement("button");download.type="button";download.textContent="ΛΗΨΗ LOG";
     download.addEventListener("click",()=>{
-      const payload=JSON.stringify(autopilotExport(run),null,2);
+      const payload=JSON.stringify(autopilotExport(run,options),null,2);
       const blob=new Blob([payload],{type:"application/json;charset=utf-8"});
       const url=URL.createObjectURL(blob);
-      const link=document.createElement("a");link.href=url;link.download="link-autopilot-"+(run.date||"log")+".json";
+      const link=document.createElement("a");link.href=url;link.download=String(options.filePrefix||"link-autopilot")+"-"+(run.date||"log")+".json";
       document.body.append(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     });
     const copy=document.createElement("button");copy.type="button";copy.textContent="ΑΝΤΙΓΡΑΦΗ LOG";
     copy.addEventListener("click",async()=>{
-      const payload=JSON.stringify(autopilotExport(run),null,2);
+      const payload=JSON.stringify(autopilotExport(run,options),null,2);
       try{await navigator.clipboard.writeText(payload);copy.textContent="ΑΝΤΙΓΡΑΦΗΚΕ";}
       catch{
         const area=document.createElement("textarea");area.value=payload;area.style.position="fixed";area.style.opacity="0";
@@ -186,7 +194,7 @@
       }
       setTimeout(()=>{copy.textContent="ΑΝΤΙΓΡΑΦΗ LOG";},1800);
     });
-    tools.append(download,copy);autopilotLog.append(tools);
+    tools.append(download,copy);target.append(tools);
   }
   async function load(){
     list.innerHTML='<div class="traveler-empty">Φόρτωση ταξιδιωτών...</div>';
@@ -225,23 +233,48 @@
     const name=String(localStorage.getItem("zeldaTravelerActivePlayerName")||"").trim().toLocaleLowerCase("el-GR");
     adminTile.hidden=name!=="seemsfunny";
   }
+  let adminRefreshTimer=null;
   async function loadAdmin(){
     syncAdminTile();
-    if(adminStatus)adminStatus.textContent="Φόρτωση log Link από τον server…";
-    if(autopilotLog)autopilotLog.replaceChildren();
+    if(adminStatus)adminStatus.textContent="Φόρτωση log Link/linkfast από τον server…";
     try{
       const data=await window.zeldaAdminLinkLog?.();
       if(!data||data.ok!==true)throw new Error("Δεν ήταν δυνατή η φόρτωση του log.");
       const runs=Array.isArray(data.runs)?data.runs:(data.linkAutopilot?[data.linkAutopilot]:[]);
+      const linkfastRuns=Array.isArray(data.linkfastRuns)?data.linkfastRuns:(data.linkfastAutopilot?[data.linkfastAutopilot]:[]);
       renderAutopilot(runs[0]||null,runs);
-      if(adminStatus)adminStatus.textContent=runs.length?"Το log φορτώθηκε από τον server. Εμφανίζεται μόνο στο Admin panel.":"Δεν υπάρχει ακόμη καταγεγραμμένη ημέρα στον server.";
+      renderAutopilot(linkfastRuns[0]||null,linkfastRuns,{
+        target:linkfastLog,
+        heading:"LINKFAST · ΚΡΥΦΗ ΔΟΚΙΜΗ ΚΑΘΕ 2 ΛΕΠΤΑ",
+        emptyText:"Ο linkfast δεν έχει ξεκινήσει ακόμη. Όταν ενεργοποιηθεί στον server, θα κάνει μία ημέρα 12.000 βημάτων κάθε 2 λεπτά και θα σταματήσει στο τέλος ή σε bug.",
+        stepsLabel:"12.000 βήματα",
+        steps:12000,
+        player:"linkfast",
+        simulated:true,
+        historyLimit:19,
+        historyTitle:"ΠΡΟΗΓΟΥΜΕΝΕΣ ΗΜΕΡΕΣ ΔΟΚΙΜΗΣ",
+        filePrefix:"linkfast-autopilot"
+      });
+      if(adminStatus)adminStatus.textContent=(runs.length||linkfastRuns.length)?"Τα log φορτώθηκαν από τον server. Εμφανίζονται μόνο στο Admin panel και ανανεώνονται κάθε 30 δευτερόλεπτα όσο είναι ανοιχτό.":"Δεν υπάρχει ακόμη καταγεγραμμένη ημέρα στον server.";
     }catch(error){
       if(adminStatus)adminStatus.textContent=error?.message||"Δεν ήταν δυνατή η φόρτωση του log.";
     }
   }
+  function startAdminRefresh(){
+    if(adminRefreshTimer)clearTimeout(adminRefreshTimer);
+    // Admin-only progress refresh while the panel is open; party/travelers
+    // themselves never poll.
+    adminRefreshTimer=setTimeout(async()=>{
+      adminRefreshTimer=null;
+      if(!adminDialog?.open)return;
+      await loadAdmin();
+      if(adminDialog?.open)startAdminRefresh();
+    },30000);
+  }
   syncAdminTile();
   document.querySelector('.nav-btn[data-tab="settings"]')?.addEventListener("click",syncAdminTile);
-  adminTile?.addEventListener("click",loadAdmin);
+  adminTile?.addEventListener("click",()=>{loadAdmin();startAdminRefresh();});
+  adminDialog?.addEventListener("close",()=>{if(adminRefreshTimer){clearTimeout(adminRefreshTimer);adminRefreshTimer=null;}});
   close.addEventListener("click",()=>profileDialog.close());
   profileDialog.addEventListener("click",event=>{if(event.target===profileDialog)profileDialog.close();});
   dialog.addEventListener("close",()=>{if(profileDialog.open)profileDialog.close();});
