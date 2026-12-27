@@ -779,8 +779,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261226-boss-videos-final',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261226-boss-videos-final'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-animated-battles',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-animated-battles'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -992,10 +992,38 @@
     document.querySelector('[data-tab="missions"]').click();
   });
   let bossFightInProgress=false;
-  function fightBoss(source){
+  async function fightBoss(source){
     if(bossFightInProgress)return false;
     bossFightInProgress=true;
-    try{return fightBossInner(source);}finally{bossFightInProgress=false;}
+    const heartsBeforeAnim=Math.max(0,Math.floor(Number(battleState.hearts)||0));
+    const maxHeartsAnim=Math.max(heartsBeforeAnim,Math.floor(Number(battleState.maxHearts)||heartsBeforeAnim));
+    const bossNameAnim=activeBoss?activeBoss.name:"";
+    const usedItemsAnim=[...selectedBossItems];
+    try{
+      const won=fightBossInner(source);
+      if(won!==undefined&&window.ZeldaBattleAnimation){
+        const popup=document.getElementById("bossEncounterPopup");
+        const panel=document.getElementById("bossPanel");
+        const root=(source==="popup"&&popup&&popup.open)?popup:panel;
+        if(root&&!root.hidden){
+          await window.ZeldaBattleAnimation.play({
+            root,
+            enemyEl:root===popup?document.getElementById("bossPopupImage"):document.getElementById("bossImage"),
+            linkEl:root.querySelector(".battle-link-img"),
+            heartsEl:root===popup?document.getElementById("bossPopupHearts"):document.getElementById("bossHearts"),
+            enemyName:bossNameAnim,
+            items:usedItemsAnim.map(type=>({type,count:1})),
+            won:!!won,
+            fairyHeals:false,
+            heartsBefore:heartsBeforeAnim,
+            heartsAfter:Math.max(0,Math.floor(Number(battleState.hearts)||0)),
+            maxHearts:maxHeartsAnim
+          }).catch(()=>false);
+          renderBossPanel();
+        }
+      }
+      return won;
+    }finally{bossFightInProgress=false;}
   }
   function fightBossInner(source){
     const popup=document.getElementById("bossEncounterPopup");

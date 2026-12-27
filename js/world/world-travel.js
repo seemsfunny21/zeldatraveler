@@ -406,7 +406,7 @@
     if(el.travelEncounterActions)el.travelEncounterActions.hidden=!!pending.resolved;
     if(el.travelEncounterContinueBtn){el.travelEncounterContinueBtn.hidden=true;el.travelEncounterContinueBtn.disabled=!!pending.resultAcknowledged;}
     if(el.travelEncounterResult){
-     if(pending.resolved&&!pending.resultAcknowledged){
+     if(pending.resolved&&!pending.resultAcknowledged&&card.dataset.battleAnimating!=="true"){
       const raw=String(pending.result||"");
       const historyEntry=(worldTravelState.encounterHistory||[]).find(entry=>entry&&typeof entry==="object"&&entry.battleId===pending.battleId);
       const rewardMatch=raw.match(/βρήκε\s+(\d+)\s+Rupees/i)||String(historyEntry?.resultText||"").match(/βρήκε\s+(\d+)\s+Rupees/i);
@@ -732,13 +732,35 @@
   encounterBusy=true;
   const card=el.travelEncounterCard;
   if(card){card.classList.remove("battle-item-used");void card.offsetWidth;card.classList.add("battle-item-used");}
+  const heartsBeforeAnim=Math.max(0,Math.floor(Number(battleState.hearts)||0));
+  const maxHeartsAnim=Math.max(heartsBeforeAnim,Math.floor(Number(battleState.maxHearts)||heartsBeforeAnim));
+  const animateFight=action==="fight"&&!!window.ZeldaBattleAnimation&&card;
+  if(animateFight){card.dataset.battleAnimating="true";card.classList.add("zt-battle-animating");}
   try{
    const saved=await resolveEncounterInner(action,enemy);
    enemy.cloudSyncPending=!!enemy.resolved&&saved!==true;
+   if(animateFight&&enemy.resolved){
+    const historyEntry=(worldTravelState.encounterHistory||[]).find(entry=>entry&&typeof entry==="object"&&entry.battleId===enemy.battleId);
+    const heartsEl=document.getElementById("travelEncounterHearts");
+    if(heartsEl)heartsEl.innerHTML='<span class="heart-full">♥</span>'.repeat(heartsBeforeAnim)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,maxHeartsAnim-heartsBeforeAnim));
+    await window.ZeldaBattleAnimation.play({
+     root:card,
+     enemyEl:el.travelEncounterImage,
+     linkEl:card.querySelector(".battle-link-img"),
+     heartsEl,
+     enemyName:enemy.name,
+     items:usedItems.map(type=>({type,count:type==="arrow"?usedQuantities.arrow:type==="bomb"?usedQuantities.bomb:1})),
+     won:historyEntry?historyEntry.result==="win":String(enemy.result||"").startsWith("Νίκη"),
+     heartsBefore:heartsBeforeAnim,
+     heartsAfter:Math.max(0,Math.floor(Number(battleState.hearts)||0)),
+     maxHearts:maxHeartsAnim
+    }).catch(()=>false);
+   }
   }catch(error){
    enemy.cloudSyncPending=!!enemy.resolved;
    console.error("Battle cloud save was not confirmed:",error);
   }finally{
+   if(card){delete card.dataset.battleAnimating;card.classList.remove("zt-battle-animating");}
    encounterBusy=false;
    render();
    if(enemy.resolved&&enemy.cloudSyncPending)scheduleBattleCloudRetry(enemy);

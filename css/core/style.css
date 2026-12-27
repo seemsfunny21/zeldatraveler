@@ -7297,3 +7297,51 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
     transform:translateY(-50%)!important;
   }
 }
+
+/* Animated battles (Shakes & Fidget style) 2026-12-27: presentation only.
+   Overlay sits inside the existing battle card (travel dialog, boss popup,
+   boss panel) so it rotates with the portrait card; result text and main
+   actions stay hidden until the animation ends, then the normal
+   «Νίκη - κέρδισες Χ ρουπίες. Κλείσιμο σε 3» countdown runs unchanged. */
+#travelEncounterCard.zt-battle-animating .battle-result,
+#travelEncounterCard.zt-battle-animating .battle-main-actions,
+#bossEncounterPopup.zt-battle-animating .travel-encounter-actions,
+#bossPanel.zt-battle-animating .boss-action-row,
+#bossPanel.zt-battle-animating .boss-message{visibility:hidden!important}
+.zt-battle-overlay{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:auto;cursor:pointer;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(10,5,0,.34) 100%)}
+.zt-battle-hud{position:absolute;top:58px;left:8px;right:8px;display:flex;align-items:flex-start;gap:10px;pointer-events:none;font-family:'EB Garamond',Georgia,serif}
+.zt-battle-hud-side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:3px;background:rgba(24,12,0,.62);border:1px solid rgba(201,154,59,.75);border-radius:9px;padding:4px 8px}
+.zt-battle-hud-side.is-link{align-items:flex-end;text-align:right}
+.zt-battle-hud-name{font-weight:800;font-size:.82rem;letter-spacing:.06em;color:#ffe9b0;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.zt-battle-hpbar{display:block;height:12px;border:2px solid #c99a3b;border-radius:7px;background:rgba(20,8,0,.85);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.zt-battle-hpfill{display:block;height:100%;width:100%;background:linear-gradient(180deg,#ff8a5c,#d63c14);transition:width .45s ease}
+.zt-battle-hpfill.is-low{background:linear-gradient(180deg,#ffd75c,#d68a14)}
+.zt-battle-hud-hearts{font-size:1rem;line-height:1.15;letter-spacing:.08em;text-shadow:0 1px 3px #000}
+.zt-battle-hud-hearts .heart-full{color:#e33}
+.zt-battle-hud-hearts .heart-empty{color:#111}
+.zt-battle-hud-vs{flex:none;font-size:1.05rem;color:#f7cf68;text-shadow:0 1px 3px #000;padding-top:2px}
+.zt-battle-skip{position:absolute;top:52px;right:2px;font-size:.72rem;font-weight:700;color:rgba(255,233,176,.85);text-shadow:0 1px 3px #000}
+.zt-battle-projectile{position:absolute;width:54px;height:54px;margin:0;display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.65));z-index:32}
+.zt-battle-projectile img{width:50px;height:50px;object-fit:contain}
+.zt-proj-enemy{font-size:38px}
+.zt-proj-magic img{filter:drop-shadow(0 0 9px rgba(255,140,0,.95))}
+.zt-battle-impact{position:absolute;transform:translate(-50%,-50%);font-size:46px;line-height:1;pointer-events:none;z-index:33;animation:zt-battle-impact-pop .6s ease forwards}
+.zt-battle-impact.is-bomb{font-size:72px}
+@keyframes zt-battle-impact-pop{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{opacity:1}55%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-58%) scale(1.05);opacity:0}}
+.zt-battle-damage{position:absolute;transform:translate(-50%,-50%);font-family:'EB Garamond',Georgia,serif;font-weight:900;font-size:1.55rem;color:#ffd75c;text-shadow:0 2px 0 #5c2e00,0 3px 7px rgba(0,0,0,.8);pointer-events:none;z-index:34;animation:zt-battle-damage-rise 1.1s ease forwards;white-space:nowrap}
+.zt-battle-damage.is-link-hit{color:#ff6b5c}
+.zt-battle-damage.is-heal{color:#9be15c}
+.zt-battle-damage.is-win{color:#ffe98a;font-size:1.9rem}
+@keyframes zt-battle-damage-rise{0%{transform:translate(-50%,-30%) scale(.7);opacity:0}18%{opacity:1;transform:translate(-50%,-55%) scale(1.18)}100%{transform:translate(-50%,-165%) scale(1);opacity:0}}
+.zt-battle-hit{animation:zt-battle-hit-shake .68s ease}
+@keyframes zt-battle-hit-shake{0%,100%{transform:translateX(0);filter:none}15%{transform:translateX(-7px);filter:brightness(2.1) sepia(1) hue-rotate(-45deg) saturate(3)}35%{transform:translateX(6px)}55%{transform:translateX(-4px);filter:brightness(1.7) sepia(1) hue-rotate(-45deg) saturate(2.4)}75%{transform:translateX(3px)}}
+.zt-battle-lunge-left{animation:zt-battle-lunge-left .55s ease}
+@keyframes zt-battle-lunge-left{0%,100%{transform:translateX(0)}35%{transform:translateX(-16px) scale(1.05)}}
+.zt-battle-lunge-right{animation:zt-battle-lunge-right .55s ease}
+@keyframes zt-battle-lunge-right{0%,100%{transform:translateX(0)}35%{transform:translateX(16px) scale(1.05)}}
+.zt-battle-fallen{animation:zt-battle-fallen .7s ease forwards}
+@keyframes zt-battle-fallen{0%{transform:none;filter:none}40%{transform:translateY(8px) rotate(-4deg);filter:grayscale(.7) brightness(.75)}100%{transform:translateY(16px) rotate(-7deg);filter:grayscale(1) brightness(.55);opacity:.75}}
+@media(prefers-reduced-motion:reduce){
+  .zt-battle-overlay{display:none!important}
+  .zt-battle-hit,.zt-battle-lunge-left,.zt-battle-lunge-right,.zt-battle-fallen{animation:none!important}
+}

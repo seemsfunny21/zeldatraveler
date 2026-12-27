@@ -112,7 +112,7 @@ test('index.html uses one cache-busting version and keeps the 19-script load ord
     './desktop/route.js',
     './js/account/fresh-start.js',
     './js/core/activity-steps.js',
-    './js/core/story-engine.js',
+    './js/features/battle-animation.js', './js/core/story-engine.js',
     './js/account/account-sync.js',
     './js/core/game-state.js',
     './js/inventory/quests-inventory.js',
