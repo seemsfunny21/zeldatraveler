@@ -127,16 +127,43 @@
     for(const unlocked of unlockedItemNames)if(tokens.has(inventoryNormalize(unlocked)))return true;
     return item.tokens.some(token=>hasUnlockedItem(token));
   }
+  // Bottle contents are derived from battleState on every render, so a
+  // purchase, a use in battle/shop, a reward or a reload/sync immediately
+  // changes the bottle image in Items: red/green/blue potion, bee, golden
+  // bee or fairy fill the owned bottles in that order; the rest stay empty.
+  function bottleContents(){
+    const owned=Math.max(Number(battleState.bottles)||0,unlockedItemNames.has("Bottle ×2")?2:0);
+    const kinds=[
+      ["red-potion","Red Potion","Κόκκινο φίλτρο",battleState.potions?.red],
+      ["green-potion","Green Potion","Πράσινο φίλτρο",battleState.potions?.green],
+      ["blue-potion","Blue Potion","Μπλε φίλτρο",battleState.potions?.blue],
+      ["bee","Bee","Μέλισσα",battleState.bees],
+      ["golden-bee","Golden Bee","Χρυσή μέλισσα",battleState.goldenBees],
+      ["fairy-bottle","Fairy","Νεράιδα",battleState.fairies]
+    ];
+    const contents=[];
+    for(const [slug,detailKey,label,count] of kinds)
+      for(let i=0;i<Math.max(0,Math.floor(Number(count)||0));i++)contents.push({slug,detailKey,label});
+    return contents.slice(0,Math.max(0,Math.min(4,owned)));
+  }
+  function bottleContentFor(item){
+    if(!item?.bottleIndex)return null;
+    return bottleContents()[item.bottleIndex-1]||null;
+  }
   function inventoryItemSlug(name){return String(name||"").toLocaleLowerCase("en").replace(/['’]/g,"").replace(/×/g,"x").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
   function inventoryAssetUrl(item){
     // HD pixel-art item portraits (user-approved samples); PNG fallback via onerror.
     // Distinct slots (each Bottle/Crystal/Pendant and the Lantern) show their
     // own image; detailKey still drives the shared description text.
+    const content=bottleContentFor(item);
+    if(content)return "./images/items/"+content.slug+".svg";
     const imageKey=(item.bottleIndex||/^(Crystal|Pendant of) /.test(item.id)||item.id==="Lantern")?item.id:inventoryDetailKey(item);
     return "./images/items/"+inventoryItemSlug(imageKey)+".svg";
   }
   function inventoryFallbackUrl(item){return "./assets/items/"+item.asset;}
   function inventoryDetailKey(item){
+    const content=bottleContentFor(item);
+    if(content)return content.detailKey;
     if(item.id==="Fighter's Sword"){
       for(const key of ["Golden Sword","Tempered Sword","Master Sword"])if(unlockedItemNames.has(key))return key;
     }
@@ -206,8 +233,10 @@
       const unlocked=inventoryItemUnlocked(item);
       const detailKey=inventoryDetailKey(item);
       const icon=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+escapeHtml(inventoryFallbackUrl(item))+'\'"></span>':'<span class="inventory-item-art inventory-item-art-hidden" aria-hidden="true"></span>';
-      const label=unlocked?escapeHtml(item.label):"Άγνωστο αντικείμενο";
-      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(item.label)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+icon+'<span class="inventory-item-name">'+label+'</span><span class="inventory-item-state">'+(unlocked?'ΑΠΟΚΤΗΘΗΚΕ':'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
+      const content=unlocked?bottleContentFor(item):null;
+      const label=unlocked?escapeHtml(content?content.label:item.label):"Άγνωστο αντικείμενο";
+      const state=content?content.label.toLocaleUpperCase("el-GR"):unlocked&&item.bottleIndex?"ΑΔΕΙΟ":"ΑΠΟΚΤΗΘΗΚΕ";
+      return '<button type="button" class="inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'"'+(item.bottleIndex?' data-bottle-content="'+escapeHtml(content?content.slug:"empty")+'"':'')+' aria-label="'+(unlocked?'Πληροφορίες: '+label+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+icon+'<span class="inventory-item-name">'+label+'</span><span class="inventory-item-state">'+(unlocked?escapeHtml(state):'ΚΛΕΙΔΩΜΕΝΟ')+'</span></button>';
     }).join("")+'</div>';
     if(inventoryArt)inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0||battleState.fairies>0||battleState.bottles>0||battleState.rupees>0);
     renderInventoryArtLights();
@@ -512,8 +541,14 @@
       return false;
     }
     const key=sideQuestProgressKey(type,id);
-    if(!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable(type,id))return false;
-    if((Number(sideQuestProgressById[key])||0)<getSideQuestTarget(item,Number(sideQuestTravelProgressById[key]?.required??getSideQuestTravelPlan(item).required))) return false;
+    if(!sideQuestRequirementsMet(item))return false;
+    const fullTarget=getSideQuestTarget(item,Number(sideQuestTravelProgressById[key]?.required??getSideQuestTravelPlan(item).required));
+    const fullTravel=sideQuestTravelProgressById[key]||{required:getSideQuestTravelPlan(item).required,progress:0};
+    const alreadyFull=(Number(sideQuestProgressById[key])||0)>=fullTarget&&Number(fullTravel.progress||0)>=Number(fullTravel.required??0);
+    // A quest that was legitimately started and is already full must never
+    // stay stuck because the player moved / a location gate changed.
+    if(!alreadyFull&&!sideQuestChapterAvailable(type,id))return false;
+    if((Number(sideQuestProgressById[key])||0)<fullTarget) return false;
     let rupeeCost=Math.max(0,Math.floor(Number(item.rupee_cost)||0));
     if(id==="ch01_step_14"&&(completedOptionalSteps.has("bottle_01")||completedStoryEvents.has("bottle_01_obtained")))rupeeCost=0;
     if(rupeeCost&&(Number(battleState.rupees)||0)<rupeeCost){
@@ -783,8 +818,61 @@
   }
   window.renderStepFormula=renderStepFormula;
 
+  // Auto-complete rescue: a side quest whose travel + quest progress is
+  // full completes by itself (reward once, guarded by the completed sets
+  // inside completeActiveSideQuest) on load, step sync, missions render
+  // and map listing. This also rescues saves stuck at e.g. 2.000/2.000
+  // for days, including a full quest that is no longer the active one.
+  let rescuingFullSideQuest=false;
+  function sideQuestReadyToComplete(type,id,item){
+    if(!item)return false;
+    if(type==="mission"&&completedMissionSteps.has(String(id)))return false;
+    if(type==="checklist"&&completedOptionalSteps.has(String(id)))return false;
+    if(type==="event"&&completedStoryEvents.has(String(id)))return false;
+    if(type!=="event"&&!sideQuestRequirementsMet(item))return false;
+    const key=sideQuestProgressKey(type,String(id));
+    const travel=sideQuestTravelProgressById[key]||{required:getSideQuestTravelPlan(item).required,progress:0};
+    const travelRequired=Math.max(0,Number(travel.required??getSideQuestTravelPlan(item).required)||0);
+    if(Number(travel.progress||0)<travelRequired)return false;
+    const target=getSideQuestTarget(item,travelRequired);
+    if((Number(sideQuestProgressById[key])||0)<target)return false;
+    let rupeeCost=Math.max(0,Math.floor(Number(item.rupee_cost)||0));
+    if(String(id)==="ch01_step_14"&&(completedOptionalSteps.has("bottle_01")||completedStoryEvents.has("bottle_01_obtained")))rupeeCost=0;
+    if(rupeeCost&&(Number(battleState.rupees)||0)<rupeeCost)return false;
+    return true;
+  }
+  function rescueFullSideQuest(){
+    if(rescuingFullSideQuest||!QUESTS.length)return false;
+    const candidates=[];
+    if(activeSideQuestId&&activeSideQuestType)candidates.push([activeSideQuestType,String(activeSideQuestId)]);
+    (QUESTS||[]).forEach(quest=>(quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>candidates.push(["mission",String(item.id)])));
+    (QUEST_DATA.optional_checklist||[]).forEach(group=>(group.items||[]).forEach(item=>candidates.push(["checklist",String(item.id)])));
+    Object.keys(sideQuestProgressById||{}).forEach(key=>{
+      const split=key.indexOf(":");
+      if(split>0)candidates.push([key.slice(0,split),key.slice(split+1)]);
+    });
+    const seen=new Set();
+    for(const [type,id] of candidates){
+      const key=sideQuestProgressKey(type,id);
+      if(seen.has(key))continue;seen.add(key);
+      const item=findSideQuest(type,id);
+      if(!sideQuestReadyToComplete(type,id,item))continue;
+      const previousId=activeSideQuestId,previousType=activeSideQuestType;
+      activeSideQuestId=id;activeSideQuestType=type;
+      rescuingFullSideQuest=true;
+      let done=false;
+      try{done=completeActiveSideQuest();}finally{rescuingFullSideQuest=false;}
+      if(done)return true;
+      activeSideQuestId=previousId;activeSideQuestType=previousType;
+      return false;
+    }
+    return false;
+  }
+  window.ZeldaTraveler=window.ZeldaTraveler||{};
+  window.ZeldaTraveler.rescueFullSideQuest=rescueFullSideQuest;
   function renderMissions() {
     if(!QUESTS.length||!STORY_SCENES.length)return;
+    rescueFullSideQuest();
     renderStepFormula();
     const preserveMissionsScroll=!!document.getElementById("tab-missions")?.classList.contains("active");
     // On mobile the page scrolls inside the parchment panel, not window.
@@ -922,6 +1010,7 @@
   window.ZeldaTraveler.completeSideQuest = completeActiveSideQuest;
   window.ZeldaTraveler.cancelSideQuest = cancelActiveSideQuest;
   window.ZeldaTraveler.listSideQuestsAt = function(location){
+    rescueFullSideQuest();
     const normalize=value=>String(value||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");
     const target=normalize(location),items=[];
     const aliases={"villageofoutcasts":["thievestown","thieves"],"ganonstower":["pyramidofpower"],"deathmountain":["darkdeathmountain"]};
@@ -937,15 +1026,15 @@
     const enrich=(type,item,base)=>{
       const key=sideQuestProgressKey(type,String(item.id));
       const plan=getSideQuestTravelPlan(item);
-      const questTarget=getSideQuestTarget(item,plan.required);
       const travel=sideQuestTravelProgressById[key]||{required:plan.required,progress:0};
       const travelRequired=Math.max(0,Number(travel.required??plan.required??0));
+      const questTarget=getSideQuestTarget(item,travelRequired);
       const travelProgress=Math.min(travelRequired,Math.max(0,Number(travel.progress)||0));
       const questProgress=Math.min(questTarget,Math.max(0,Number(sideQuestProgressById[key])||0));
       const cost=Math.min(2000,travelRequired+questTarget);
       const progress=Math.min(cost,travelProgress+questProgress);
       const active=activeSideQuestId===String(item.id)&&activeSideQuestType===type;
-      return {...base,location:String(item.location||location||""),cost,travelRequired,questTarget,progress,active,
+      return {...base,location:String(item.location||location||""),cost,travelRequired,questTarget,progress,active,ready:!base.completed&&progress>=cost&&cost>0,
         status:base.completed?"completed":active?"active":base.locked?"locked":"available",
         stages:Array.isArray(item.step_stages)?item.step_stages.map(stage=>String(stage.title||stage.name||stage.description||"")).filter(Boolean):[]};
     };
