@@ -400,6 +400,19 @@
           <div class="admin-panel-head"><span>ΜΟΝΟ ΓΙΑ ΔΙΑΧΕΙΡΙΣΗ</span><h3 id="adminPanelTitle">ADMIN PANEL</h3><p>Οι καθημερινές κινήσεις του Link δεν φαίνονται στους Ταξιδιώτες. Το log κρατιέται στον server και εμφανίζεται μόνο εδώ, στον λογαριασμό διαχείρισης.</p></div>
           <p id="adminPanelStatus" class="admin-panel-status" role="status" aria-live="polite">Άνοιξε το panel για να φορτώσει το log.</p>
           <section id="linkAutopilotLog" class="link-autopilot-log" aria-live="polite" aria-label="Log αυτόνομης ημερήσιας προόδου Link"></section>
+          <section class="admin-test-battle" aria-label="Δοκιμαστική animated μάχη">
+            <h4>ΔΟΚΙΜΑΣΤΙΚΗ ANIMATED ΜΑΧΗ</h4>
+            <p>Μόνο επίδειξη: δεν αλλάζει save, καρδιές, αντικείμενα ή ανταμοιβές.</p>
+            <div class="admin-test-battle-stage" id="adminTestBattleStage">
+              <img class="admin-test-battle-enemy" id="adminTestBattleEnemy" src="./images/enemies/moblin.svg" alt="Moblin" loading="lazy">
+              <div class="admin-test-battle-info"><p class="battle-card-role">ΕΧΘΡΟΣ</p><p class="battle-card-name">Moblin</p><p>Δοκιμή κίνησης μάχης</p></div>
+              <div class="admin-test-battle-link"><div class="battle-hearts" id="adminTestBattleHearts" aria-label="Καρδιές Link"><span class="heart-full">♥</span><span class="heart-full">♥</span><span class="heart-full">♥</span></div><img class="battle-link-img" id="adminTestBattleLink" src="./images/link-battle.svg" alt="Link σε στάση μάχης" loading="lazy"><p class="battle-link-name">LINK</p></div>
+            </div>
+            <div class="admin-test-battle-actions">
+              <button type="button" id="adminTestBattleWin">⚔ ΔΟΚΙΜΗ ΝΙΚΗΣ</button>
+              <button type="button" id="adminTestBattleLoss">🔥 ΔΟΚΙΜΗ ΗΤΤΑΣ</button>
+            </div>
+          </section>
         </section>
       </dialog>
       <dialog class="zt-settings-dialog style-01 zt-guide-dialog" id="ztSettingsGuideDialog" aria-labelledby="guideTitle">

@@ -61,3 +61,29 @@ test('animated battles: guide explains the live battle animation', () => {
   assert.match(guide, /επίθεση που πετάει στην εικόνα του Link/);
   assert.match(guide, /Πάτα πάνω στη μάχη για παράλειψη/);
 });
+
+test('admin test battle is demo-only, no save/hearts/items/reward change', () => {
+  const html = read('index.html');
+  assert.match(html, /id="adminTestBattleStage"/);
+  assert.match(html, /id="adminTestBattleWin"/);
+  assert.match(html, /id="adminTestBattleLoss"/);
+  assert.match(html, /Μόνο επίδειξη: δεν αλλάζει save, καρδιές, αντικείμενα ή ανταμοιβές/);
+  const js = read('js/account/travelers.js');
+  const fn = js.slice(js.indexOf('playAdminTestBattle'), js.indexOf('adminTestBattleWin'));
+  assert.match(fn, /ZeldaBattleAnimation\.play/);
+  assert.doesNotMatch(fn, /battleState|saveBattleState|queueGameStateSave|localStorage|rupees/);
+});
+
+test('items top square hero frame: oval Link, equipment around, owned only, grid unchanged', () => {
+  const js = read('js/inventory/quests-inventory.js');
+  assert.match(js, /zt-hero-oval/);
+  assert.match(js, /slot\("Pegasus Boots"\)\+slot\("Power Glove"\)/);
+  assert.match(js, /slot\("Fighter\\'s Sword"\)\+slot\("Fighter\\'s Shield"\)\+slot\("Green Tunic"\)/);
+  assert.match(js, /"Pendant of Courage","Pendant of Power","Pendant of Wisdom","Crystal 1"/);
+  assert.match(js, /const image=unlocked\?/, 'locked slots reveal no image');
+  assert.match(js, /inventory-item-grid/, 'bottom grid still rendered');
+  const css = read('css/core/style.css');
+  assert.match(css, /#inventoryArtBoard\.inventory-hero-board\{\s*aspect-ratio:1\/1!important/);
+  assert.match(css, /\.zt-hero-oval\{[^}]*border-radius:50%/);
+  assert.match(css, /\.zt-hero-slot \.inventory-item-name\{[^}]*font-size:inherit/, 'letters same scale');
+});

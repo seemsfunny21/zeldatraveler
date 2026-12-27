@@ -154,19 +154,44 @@
     const board=document.getElementById("inventoryArtBoard");
     const layer=document.getElementById("inventoryArtLights");
     if(!board||!layer)return;
-    // The source inventory image is no longer used as a visible background.
-    // The board is a clean black canvas; only acquired item PNGs are drawn.
-    board.classList.add("inventory-pixel-reveal");
-    const sourceImage=board.querySelector(":scope > img");
-    if(sourceImage)sourceImage.setAttribute("aria-hidden","true");
-    // Keep every original slot visible as a frame; reveal only the acquired PNG.
-    layer.innerHTML=inventoryArtSlots.map(item=>{
+    /* Πάνω τετράγωνο πλαίσιο εξοπλισμού (2026-12-27, σχέδιο αναφοράς
+       Άγγελου): κεντρικός Link σε οβάλ, εξοπλισμός γύρω σε style01
+       πλαίσια. Μόνο αποκτημένα/canonical αντικείμενα δείχνουν εικόνα·
+       τα κλειδωμένα μένουν άδεια πλαίσια χωρίς αποκάλυψη. Το κάτω grid
+       αντικειμένων δεν αλλάζει. */
+    board.classList.add("inventory-hero-board");
+    const byId=id=>inventoryArtSlots.find(item=>item.id===id);
+    const slot=id=>{
+      const item=byId(id);if(!item)return "";
       const unlocked=inventoryItemUnlocked(item);
-      const left=(item.x/565*100).toFixed(4),top=(item.y/347*100).toFixed(4);
-      const width=(item.w/565*100).toFixed(4),height=(item.h/347*100).toFixed(4);
-      const image=unlocked?'<img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+escapeHtml(inventoryFallbackUrl(item))+'\'">':'';
-      return '<span class="inventory-art-slot '+(unlocked?'unlocked':'locked')+'" style="left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%">'+image+'</span>';
-    }).join("");
+      const detailKey=inventoryDetailKey(item);
+      const label=unlocked?escapeHtml(detailKey):"Κλειδωμένο";
+      const image=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+escapeHtml(inventoryFallbackUrl(item))+'\'"></span>':'<span class="zt-hero-slot-empty" aria-hidden="true">?</span>';
+      return '<button type="button" class="zt-hero-slot inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(detailKey)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+image+'<span class="inventory-item-name">'+label+'</span></button>';
+    };
+    const mini=id=>{
+      const item=byId(id);if(!item)return "";
+      const unlocked=inventoryItemUnlocked(item);
+      const detailKey=inventoryDetailKey(item);
+      const image=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+escapeHtml(inventoryFallbackUrl(item))+'\'"></span>':'<span class="zt-hero-slot-empty" aria-hidden="true">·</span>';
+      return '<button type="button" class="zt-hero-mini inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(detailKey)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+image+'</button>';
+    };
+    const tunicItem=byId("Green Tunic");
+    const tunicName=tunicItem?inventoryDetailKey(tunicItem):"Green Tunic";
+    const hearts=Math.max(0,Math.min(20,Math.floor(Number(battleState.hearts)||0)));
+    const maxHearts=Math.max(hearts,Math.min(20,Math.floor(Number(battleState.maxHearts)||hearts)));
+    const heartsHtml='<span class="heart-full">♥</span>'.repeat(hearts)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,maxHearts-hearts));
+    layer.innerHTML=
+      '<div class="zt-hero-equipment">'+
+        '<div class="zt-hero-rail">'+slot("Pegasus Boots")+slot("Power Glove")+slot("Zora\'s Flippers")+slot("Moon Pearl")+'</div>'+
+        '<div class="zt-hero-center"><div class="zt-hero-oval"><img src="./images/link-battle.svg" alt="Link με τον εξοπλισμό του" loading="lazy"></div>'+
+          '<p class="zt-hero-tunic">'+escapeHtml(tunicName)+'</p>'+
+          '<p class="zt-hero-vitals"><span class="zt-hero-hearts" aria-label="'+hearts+' από '+maxHearts+' καρδιές">'+heartsHtml+'</span><span>🪙 '+Math.max(0,Math.floor(Number(battleState.rupees)||0)).toLocaleString("el-GR")+'</span></p></div>'+
+        '<div class="zt-hero-rail">'+slot("Fighter\'s Sword")+slot("Fighter\'s Shield")+slot("Green Tunic")+slot("Magic Mirror")+'</div>'+
+      '</div>'+
+      '<div class="zt-hero-collection" aria-label="Μενταγιόν και κρύσταλλοι">'+
+        ["Pendant of Courage","Pendant of Power","Pendant of Wisdom","Crystal 1","Crystal 2","Crystal 3","Crystal 4","Crystal 5","Crystal 6","Crystal 7"].map(mini).join("")+
+      '</div>';
   }
   function renderInventory(){
     if(!QUESTS.length)return;

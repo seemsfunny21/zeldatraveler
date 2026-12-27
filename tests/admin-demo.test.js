@@ -90,7 +90,7 @@ test('Ball and Chain boss popup is forced into the horizontal three-column layou
 });
 test('real battle Link uses battle-stance image everywhere', () => {
   const html = read('index.html');
-  assert.equal((html.match(/images\/link-battle\.svg/g) || []).length, 3);
+  assert.equal((html.match(/images\/link-battle\.svg/g) || []).length, 4); // + admin demo battle stage
 });
 
 test('settings controls use equal two-column geometry for symmetry', () => {

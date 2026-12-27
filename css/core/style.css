@@ -7345,3 +7345,74 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
   .zt-battle-overlay{display:none!important}
   .zt-battle-hit,.zt-battle-lunge-left,.zt-battle-lunge-right,.zt-battle-fallen{animation:none!important}
 }
+
+/* ΑΔΜΙΝ δοκιμαστική animated μάχη 2026-12-27: μόνο επίδειξη. */
+.admin-test-battle{margin-top:14px;padding:12px;border:1px solid rgba(201,154,59,.65);border-radius:12px;background:rgba(24,12,0,.45)}
+.admin-test-battle h4{margin:0 0 4px;color:#ffe9b0;letter-spacing:.05em}
+.admin-test-battle p{margin:0 0 10px}
+.admin-test-battle-stage{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,.9fr);gap:10px;align-items:center;min-height:190px;padding:12px;border:2px solid #c99a3b;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#3d2812 0%,#1d1106 75%);overflow:hidden}
+.admin-test-battle-enemy{width:100%;max-height:160px;object-fit:contain}
+.admin-test-battle-info{text-align:center;color:#fff0b8}
+.admin-test-battle-link{text-align:center;color:#fff0b8}
+.admin-test-battle-link .battle-link-img{width:min(100%,110px);max-height:130px;object-fit:contain;margin:2px auto}
+.admin-test-battle-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.admin-test-battle-actions button{min-height:52px;font-weight:800}
+
+/* Αντικείμενα: πάνω τετράγωνο πλαίσιο εξοπλισμού 2026-12-27.
+   Κεντρικός Link σε οβάλ, εξοπλισμός γύρω style01, μόνο αποκτημένα
+   δείχνουν εικόνα. Κάτω grid αμετάβλητο, γράμματα ίδια κλίμακα. */
+#tab-items #inventoryArtBoard.inventory-hero-board{
+  aspect-ratio:1/1!important;max-width:560px!important;margin-inline:auto;
+  background:radial-gradient(ellipse at 50% 38%,#4b311b 0%,#2b1a0e 62%,#1a0f05 100%)!important;
+  border:2px solid #c99a3b;border-radius:14px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.55),inset 0 0 42px rgba(0,0,0,.65);
+}
+#tab-items #inventoryArtLights{pointer-events:auto!important;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;gap:8px}
+.zt-hero-equipment{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.35fr) minmax(0,.72fr);gap:10px;align-items:stretch}
+.zt-hero-rail{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;min-height:0}
+.zt-hero-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:5px 3px;border:1.5px solid rgba(222,178,94,.75)!important;border-radius:10px;background:linear-gradient(180deg,rgba(66,42,16,.92),rgba(34,20,8,.96))!important;color:#fff0b8!important;cursor:pointer;overflow:hidden}
+.zt-hero-slot.locked{border-color:rgba(166,127,61,.4)!important;background:rgba(20,16,10,.55)!important;cursor:default}
+.zt-hero-slot .inventory-item-art{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;background:transparent!important;border:0!important}
+.zt-hero-slot .inventory-item-art img{max-width:100%;max-height:100%;object-fit:contain}
+.zt-hero-slot .inventory-item-name{flex:none;font-size:inherit;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.zt-hero-slot-empty{font-size:1.3em;color:rgba(230,207,163,.5);line-height:1}
+.zt-hero-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;text-align:center;color:#fff6df}
+.zt-hero-oval{flex:1 1 auto;min-height:0;width:min(100%,240px);display:flex;align-items:center;justify-content:center;border:2.5px solid #d9ab4e;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#241505 0%,#0d0702 78%);box-shadow:0 0 0 3px rgba(0,0,0,.5),inset 0 0 34px rgba(0,0,0,.85),0 6px 18px rgba(0,0,0,.55);overflow:hidden;padding:14px 10px;box-sizing:border-box}
+.zt-hero-oval img{max-width:82%;max-height:100%;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.7))}
+.zt-hero-tunic{flex:none;margin:2px 0 0;font-size:inherit;font-weight:800;letter-spacing:.03em;color:#ffe9b0}
+.zt-hero-vitals{flex:none;margin:0;display:flex;gap:14px;align-items:center;justify-content:center;font-size:inherit}
+.zt-hero-hearts{letter-spacing:.08em}
+.zt-hero-hearts .heart-full{color:#e33}
+.zt-hero-hearts .heart-empty{color:#111;text-shadow:0 0 2px rgba(255,240,184,.6)}
+.zt-hero-collection{flex:none;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.zt-hero-mini{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;min-height:44px;padding:3px;border:1.5px solid rgba(222,178,94,.7)!important;border-radius:9px;background:linear-gradient(180deg,rgba(66,42,16,.92),rgba(34,20,8,.96))!important;cursor:pointer;overflow:hidden}
+.zt-hero-mini.locked{border-color:rgba(166,127,61,.38)!important;background:rgba(20,16,10,.55)!important;cursor:default}
+.zt-hero-mini .inventory-item-art{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:transparent!important;border:0!important}
+.zt-hero-mini .inventory-item-art img{max-width:100%;max-height:100%;object-fit:contain}
+@media(max-width:420px){
+  #tab-items #inventoryArtLights{padding:7px;gap:6px}
+  .zt-hero-equipment{gap:7px}
+  .zt-hero-rail{gap:6px}
+  .zt-hero-collection{gap:4px}
+}
+/* Hero frame polish after screenshot check */
+.zt-hero-slot .inventory-item-art{flex:0 1 auto;width:100%}
+.zt-hero-slot .inventory-item-art img{height:46px;width:auto;max-width:92%}
+.zt-hero-slot .inventory-item-name{font-size:.85em;word-break:keep-all;overflow-wrap:normal}
+.zt-hero-oval{flex:1 1 0}
+.zt-hero-oval img{width:100%;height:100%;max-width:none;object-fit:cover;border-radius:50%}
+.zt-hero-tunic,.zt-hero-vitals{position:relative;z-index:2}
+@media(max-width:420px){.zt-hero-slot .inventory-item-art img{height:38px}}
+.zt-hero-slot .inventory-item-art{height:auto!important;width:100%!important}
+.zt-hero-slot .inventory-item-art img{height:46px!important;width:auto!important}
+.zt-hero-mini .inventory-item-art{height:100%!important}
+.zt-hero-mini .inventory-item-art img{height:100%!important;width:auto!important}
+@media(max-width:420px){.zt-hero-slot .inventory-item-art img{height:38px!important}}
+#tab-items .zt-hero-slot .inventory-item-art,#tab-items .zt-hero-mini .inventory-item-art{background:transparent!important;border:0!important;box-shadow:none!important}
+.zt-hero-tunic{color:#ffe9b0!important}
+.zt-hero-vitals,.zt-hero-vitals span{color:#fff6df!important}
+.zt-hero-hearts .heart-full{color:#e33!important}
+.zt-hero-hearts .heart-empty{color:#111!important}
+#tab-items .zt-hero-tunic{color:#ffe9b0!important}
+#tab-items .zt-hero-vitals,#tab-items .zt-hero-vitals span{color:#fff6df!important}
+#tab-items .zt-hero-hearts .heart-full{color:#e33!important}
+#tab-items .zt-hero-hearts .heart-empty{color:#111!important}
