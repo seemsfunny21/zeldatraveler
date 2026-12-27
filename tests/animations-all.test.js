@@ -1,14 +1,15 @@
 const test=require("node:test"),assert=require("node:assert"),fs=require("node:fs"),path=require("node:path");
 const root=path.join(__dirname,"..");
 const css=fs.readFileSync(path.join(root,"css/components/animations-all.css"),"utf8");
-const js=fs.readFileSync(path.join(root,"js/interface/animations-all.js"),"utf8");
+const jsAll=fs.readFileSync(path.join(root,"js/interface/style-preview.js"),"utf8");
+const js=jsAll.slice(jsAll.indexOf("Animations everywhere"));
 const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
 test("animations layer loaded and precached with new cache version",()=>{
   assert.match(index,/animations-all\.css\?v=20261227-animations-all/);
-  assert.match(index,/animations-all\.js\?v=20261227-animations-all/);
+  assert.doesNotMatch(index,/animations-all\.js/);
   assert.match(sw,/20261227-animations-all/);
-  assert.match(sw,/animations-all\.css/);assert.match(sw,/animations-all\.js/);
+  assert.match(sw,/animations-all\.css/);
 });
 test("map Link weather water fire animations",()=>{
   for(const s of ["zt-link-bob","zt-water-shimmer","zt-fire-flicker","zt-weather-rain","zt-weather-fog","zt-weather-wind","zt-night"])assert.ok(css.includes(s),s);

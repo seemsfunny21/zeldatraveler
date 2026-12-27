@@ -97,7 +97,7 @@ test('no script parses localStorage JSON directly anymore', () => {
   }
 });
 
-test('index.html uses one cache-busting version and keeps the 20-script load order', () => {
+test('index.html uses one cache-busting version and keeps the 19-script load order', () => {
   const html = read('index.html');
   const sw = read('sw.js');
   const cacheVersion = sw.match(/CACHE_VERSION = '([^']+)'/);
@@ -128,7 +128,6 @@ test('index.html uses one cache-busting version and keeps the 20-script load ord
     './js/account/travelers.js',
     './js/inventory/item-details.js',
     './js/features/sidequest-reminders.js',
-    './js/interface/style-preview.js',
-    './js/interface/animations-all.js'
+    './js/interface/style-preview.js'
   ]);
 });
