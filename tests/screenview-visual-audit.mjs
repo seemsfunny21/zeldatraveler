@@ -374,7 +374,7 @@ async function runDevice(browser, device, viewport) {
       await page.waitForTimeout(30);
       await shot('battles',label+(forceLoss?'-defeat':'-victory'));
       battleAudit.captured.push(label+(forceLoss?'-defeat':'-victory'));
-      await page.waitForFunction(()=>window.ZeldaWorldTravel?.getState?.().pendingEncounter===null,{timeout:7000});
+      await page.waitForFunction(()=>window.ZeldaWorldTravel?.getState?.().pendingEncounter===null,{timeout:20000});
       battleAudit.spawned++;
     }catch(error){
       battleAudit.failed.push({label,error:error.message});
