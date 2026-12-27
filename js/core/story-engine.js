@@ -779,8 +779,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-animated-battles',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-animated-battles'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-battle-items-hearts',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-battle-items-hearts'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -846,7 +846,7 @@
     document.getElementById("bossCurrentHearts").value=battleState.hearts;
     document.getElementById("bossFairyCount").textContent=battleState.fairies;
     document.getElementById("bossFairySummary").textContent=battleState.fairies;
-    const bossHeartsHtml='<span class="heart-full">♥</span>'.repeat(Math.max(0,Math.min(20,Number(battleState.hearts)||0)))+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,Math.min(20,Number(battleState.maxHearts)||0)-Math.max(0,Math.min(20,Number(battleState.hearts)||0))));
+    const bossHeartsHtml=window.ZeldaBattleHistory.heartsHtml(battleState.hearts,battleState.maxHearts);
     document.getElementById("bossHeartSummary").innerHTML=bossHeartsHtml;
     const bossHeartsEl=document.getElementById("bossHearts");if(bossHeartsEl)bossHeartsEl.innerHTML=bossHeartsHtml;
     const checklist=document.getElementById("bossItemChecklist");
@@ -921,7 +921,7 @@
       }
       document.getElementById("bossPopupName").textContent=boss.name;
       document.getElementById("bossPopupChance").textContent=chance+"%";
-      const bh=document.getElementById("bossPopupHearts");const bcur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const bmax=Math.max(bcur,Math.min(20,Number(battleState.maxHearts)||bcur));bh.innerHTML='<span class="heart-full">♥</span>'.repeat(bcur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,bmax-bcur));
+      const bh=document.getElementById("bossPopupHearts");const bcur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const bmax=Math.max(bcur,Math.min(20,Number(battleState.maxHearts)||bcur));bh.innerHTML=window.ZeldaBattleHistory.heartsHtml(bcur,bmax);
       const chips=document.getElementById("bossPopupItemChips");if(chips)chips.innerHTML=ownedBattleItemChips(boss).map(name=>'<span class="battle-item-chip">'+escapeHtml(name)+'</span>').join("");
       document.getElementById("bossPopupFairies").textContent=battleState.fairies;
       document.getElementById("bossPopupRupees").textContent="🪙 "+Number(battleState.rupees||0);

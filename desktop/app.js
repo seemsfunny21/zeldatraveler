@@ -94,7 +94,7 @@ function renderRail() {
   const battle = state?.battleState || {};
   const hearts = Math.max(0, Math.min(20, num(battle.hearts, 3)));
   const maxHearts = Math.max(3, Math.min(20, num(battle.maxHearts, 3)));
-  $('hearts').innerHTML = Array.from({length:maxHearts}, (_, i) => `<span class="${i < hearts ? '' : 'lost'}">♥</span>`).join('');
+  $('hearts').innerHTML = [0,10].map(start => '<span class="hearts-row">' + Array.from({length:10}, (_, j) => { const i=start+j; return `<span class="${i < hearts ? '' : i < maxHearts ? 'lost' : 'undiscovered'}" aria-hidden="true">♥</span>`; }).join('') + '</span>').join('');
   $('rupees').textContent = state ? num(battle.rupees).toLocaleString('el-GR') : '—';
   const supplies = [
     ...(num(battle.bottles) ? [{name:'Bottle', count:num(battle.bottles)}] : []),

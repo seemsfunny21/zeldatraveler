@@ -367,7 +367,7 @@
     ensureBattleId(pending);
     const demoChance=calculateEncounterChance(pending,selectedBattleItems,pending.selectedQuantities);
     const heartsEl=document.getElementById("travelEncounterHearts");
-    if(heartsEl){const cur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const max=Math.max(cur,Math.min(20,Number(battleState.maxHearts)||cur));heartsEl.innerHTML='<span class="heart-full">♥</span>'.repeat(cur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,max-cur));}
+    if(heartsEl){const cur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const max=Math.max(cur,Math.min(20,Number(battleState.maxHearts)||cur));heartsEl.innerHTML=window.ZeldaBattleHistory.heartsHtml(cur,max);}
     setText("travelEncounterName",pending.name);
     setText("travelEncounterChance",demoChance+"%");
     setText("travelEncounterArrows",String(Number(battleState.arrows||0)));
@@ -742,7 +742,7 @@
    if(animateFight&&enemy.resolved){
     const historyEntry=(worldTravelState.encounterHistory||[]).find(entry=>entry&&typeof entry==="object"&&entry.battleId===enemy.battleId);
     const heartsEl=document.getElementById("travelEncounterHearts");
-    if(heartsEl)heartsEl.innerHTML='<span class="heart-full">♥</span>'.repeat(heartsBeforeAnim)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,maxHeartsAnim-heartsBeforeAnim));
+    if(heartsEl)heartsEl.innerHTML=window.ZeldaBattleHistory.heartsHtml(heartsBeforeAnim,maxHeartsAnim);
     await window.ZeldaBattleAnimation.play({
      root:card,
      enemyEl:el.travelEncounterImage,

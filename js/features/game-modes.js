@@ -598,9 +598,7 @@ if(typeof document!=="undefined"){
     return {x:x+(el.offsetWidth||0)/2,y:y+(el.offsetHeight||0)/2,w:el.offsetWidth||0,h:el.offsetHeight||0};
   }
   function heartsHtml(current,max){
-    var cur=Math.max(0,Math.min(20,Math.floor(Number(current)||0)));
-    var mx=Math.max(cur,Math.min(20,Math.floor(Number(max)||cur)));
-    return '<span class="heart-full">♥</span>'.repeat(cur)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,mx-cur));
+    return window.ZeldaBattleHistory.heartsHtml(current,max);
   }
   function wait(ms,state){
     return new Promise(function(resolve){

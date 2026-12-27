@@ -7416,3 +7416,64 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
 #tab-items .zt-hero-vitals,#tab-items .zt-hero-vitals span{color:#fff6df!important}
 #tab-items .zt-hero-hearts .heart-full{color:#e33!important}
 #tab-items .zt-hero-hearts .heart-empty{color:#111!important}
+
+/* Battle names without black frame + final 20-heart layout +
+   equipment in two rows below Link (2026-12-27, Άγγελος). */
+.zt-battle-hud-side{background:transparent!important;border:0!important;border-radius:0;padding:0}
+.zt-battle-hud-name{text-shadow:0 1px 2px #000,0 0 7px rgba(0,0,0,.95),0 2px 9px rgba(0,0,0,.9)}
+.zt-hearts-row{display:flex;gap:1px;line-height:1.12}
+.heart-full,.heart-empty,.heart-undiscovered{position:relative;display:inline-block}
+.heart-undiscovered{color:#6f5a43!important;text-shadow:0 0 2px rgba(255,240,184,.45)}
+.heart-undiscovered::after{content:"";position:absolute;left:50%;top:8%;width:2px;height:84%;background:rgba(18,10,4,.92);transform:translateX(-50%) rotate(18deg);border-radius:2px;box-shadow:1px 0 0 rgba(255,240,184,.28)}
+.battle-hearts .zt-hearts-row{justify-content:center}
+.zt-battle-hud-hearts{font-size:.86rem;letter-spacing:0}
+.zt-battle-hud-hearts .zt-hearts-row{justify-content:flex-end}
+.zt-battle-hud-hearts .heart-undiscovered{color:#7a6248!important}
+#travelEncounterCard .heart-undiscovered,#bossEncounterPopup .heart-undiscovered,#bossPanel .heart-undiscovered{color:#7a6248!important}
+.zt-hero-center{flex:1 1 auto}
+.zt-hero-oval{width:min(100%,230px)}
+.zt-hero-vitals{gap:12px}
+.zt-hero-hearts{display:inline-flex;flex-direction:column;font-size:.92em;letter-spacing:0}
+.zt-hero-hearts .zt-hearts-row{justify-content:center}
+.zt-hero-hearts .heart-undiscovered,#tab-items .zt-hero-hearts .heart-undiscovered{color:#7a6248!important}
+.zt-hero-equipment{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:7px}
+.zt-hero-slot{min-height:52px;padding:4px}
+.zt-hero-slot .inventory-item-art img{height:42px!important}
+.zt-hero-collection{flex:none}
+.zt-hero-mini{min-height:34px}
+@media(max-width:420px){
+  .zt-hero-equipment{gap:6px}
+  .zt-hero-slot{min-height:46px}
+  .zt-hero-slot .inventory-item-art img{height:36px!important}
+  .zt-hero-mini{min-height:30px}
+  .zt-hero-hearts{font-size:.86em}
+}
+/* Hero frame fit after screenshot check: taller oval, readable hearts. */
+.zt-hero-oval{min-height:118px;width:min(100%,205px)}
+.zt-hero-hearts{font-size:15px}
+.heart-undiscovered::after{width:1.5px}
+.zt-hero-slot{min-height:42px}
+.zt-hero-slot .inventory-item-art img{height:34px!important}
+.zt-hero-mini{min-height:28px}
+@media(max-width:420px){
+  .zt-hero-oval{min-height:108px}
+  .zt-hero-slot{min-height:40px}
+  .zt-hero-slot .inventory-item-art img{height:32px!important}
+  .zt-hero-mini{min-height:26px}
+  .zt-hero-hearts{font-size:14px}
+}
+.zt-hearts-row{gap:2px}
+.zt-hearts-row .heart-full,.zt-hearts-row .heart-empty,.zt-hearts-row .heart-undiscovered{
+  width:.92em;height:.86em;color:transparent!important;background:currentColor;
+  clip-path:polygon(50% 100%,4% 38%,12% 10%,34% 2%,50% 20%,66% 2%,88% 10%,96% 38%);
+}
+.zt-hearts-row .heart-full{background:#e33}
+.zt-hearts-row .heart-empty{background:#111;box-shadow:none}
+.zt-hearts-row .heart-undiscovered{background:#7a6248}
+.zt-hero-oval{min-height:126px;width:min(100%,190px)}
+.zt-hero-oval img{object-fit:contain!important}
+@media(max-width:420px){.zt-hero-oval{min-height:118px;width:min(100%,180px)}}
+.zt-hearts-row .heart-undiscovered{background:linear-gradient(105deg,#8a6f4d 0 47%,#241708 48% 52%,#6f5638 53% 100%)}
+.heart-undiscovered::after{content:none!important}
+.zt-battle-hud-side{display:flex!important;flex-direction:column!important}
+.zt-battle-hud-hearts{font-size:.68rem}

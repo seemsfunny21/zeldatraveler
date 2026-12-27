@@ -64,7 +64,7 @@
     adminTestBattleBusy=true;
     const stage=document.getElementById("adminTestBattleStage");
     const hearts=document.getElementById("adminTestBattleHearts");
-    if(hearts)hearts.innerHTML='<span class="heart-full">♥</span>'.repeat(3);
+    if(hearts)hearts.innerHTML=window.ZeldaBattleHistory.heartsHtml(3,3);
     try{
       await window.ZeldaBattleAnimation.play({
         root:stage,

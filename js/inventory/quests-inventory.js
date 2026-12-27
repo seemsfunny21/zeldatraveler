@@ -167,7 +167,7 @@
       const detailKey=inventoryDetailKey(item);
       const label=unlocked?escapeHtml(detailKey):"Κλειδωμένο";
       const image=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+escapeHtml(inventoryFallbackUrl(item))+'\'"></span>':'<span class="zt-hero-slot-empty" aria-hidden="true">?</span>';
-      return '<button type="button" class="zt-hero-slot '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(detailKey)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+image+'<span class="inventory-item-name">'+label+'</span></button>';
+      return '<button type="button" class="zt-hero-slot '+(unlocked?'unlocked':'locked')+'" title="'+label+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(detailKey)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+image+'</button>';
     };
     const mini=id=>{
       const item=byId(id);if(!item)return "";
@@ -180,14 +180,14 @@
     const tunicName=tunicItem?inventoryDetailKey(tunicItem):"Green Tunic";
     const hearts=Math.max(0,Math.min(20,Math.floor(Number(battleState.hearts)||0)));
     const maxHearts=Math.max(hearts,Math.min(20,Math.floor(Number(battleState.maxHearts)||hearts)));
-    const heartsHtml='<span class="heart-full">♥</span>'.repeat(hearts)+'<span class="heart-empty">♥</span>'.repeat(Math.max(0,maxHearts-hearts));
+    const heartsHtml=window.ZeldaBattleHistory.heartsHtml(hearts,maxHearts);
     layer.innerHTML=
-      '<div class="zt-hero-equipment">'+
-        '<div class="zt-hero-rail">'+slot("Pegasus Boots")+slot("Power Glove")+slot("Zora\'s Flippers")+slot("Moon Pearl")+'</div>'+
-        '<div class="zt-hero-center"><div class="zt-hero-oval"><img src="./images/link-battle.svg" alt="Link με τον εξοπλισμό του" loading="lazy"></div>'+
-          '<p class="zt-hero-tunic">'+escapeHtml(tunicName)+'</p>'+
-          '<p class="zt-hero-vitals"><span class="zt-hero-hearts" aria-label="'+hearts+' από '+maxHearts+' καρδιές">'+heartsHtml+'</span><span>🪙 '+Math.max(0,Math.floor(Number(battleState.rupees)||0)).toLocaleString("el-GR")+'</span></p></div>'+
-        '<div class="zt-hero-rail">'+slot("Fighter\'s Sword")+slot("Fighter\'s Shield")+slot("Green Tunic")+slot("Magic Mirror")+'</div>'+
+      '<div class="zt-hero-center"><div class="zt-hero-oval"><img src="./images/link-battle.svg" alt="Link με τον εξοπλισμό του" loading="lazy"></div>'+
+        '<p class="zt-hero-tunic">'+escapeHtml(tunicName)+'</p>'+
+        '<p class="zt-hero-vitals"><span class="zt-hero-hearts" aria-label="'+hearts+' από '+maxHearts+' καρδιές, συνολικά 20 θέσεις">'+heartsHtml+'</span><span>🪙 '+Math.max(0,Math.floor(Number(battleState.rupees)||0)).toLocaleString("el-GR")+'</span></p></div>'+
+      '<div class="zt-hero-equipment" aria-label="Εξοπλισμός σε δύο σειρές κάτω από τον Link">'+
+        slot("Fighter\'s Sword")+slot("Fighter\'s Shield")+slot("Green Tunic")+slot("Magic Mirror")+
+        slot("Pegasus Boots")+slot("Power Glove")+slot("Zora\'s Flippers")+slot("Moon Pearl")+
       '</div>'+
       '<div class="zt-hero-collection" aria-label="Μενταγιόν και κρύσταλλοι">'+
         ["Pendant of Courage","Pendant of Power","Pendant of Wisdom","Crystal 1","Crystal 2","Crystal 3","Crystal 4","Crystal 5","Crystal 6","Crystal 7"].map(mini).join("")+

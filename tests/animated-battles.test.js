@@ -8,9 +8,9 @@ test('animated battles: module ships inside an existing precached script', () =>
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
   assert.equal(scripts.length, 20, 'CI script count unchanged');
-  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261227-animated-battles')));
+  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261227-battle-items-hearts')));
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261227-animated-battles'/);
+  assert.match(sw, /CACHE_VERSION = '20261227-battle-items-hearts'/);
   assert.match(sw, /'\.\/js\/features\/game-modes\.js' \+ V/, 'animation code precached for offline');
 });
 
@@ -74,7 +74,7 @@ test('admin test battle is demo-only, no save/hearts/items/reward change', () =>
   assert.doesNotMatch(fn, /battleState|saveBattleState|queueGameStateSave|localStorage|rupees/);
 });
 
-test('items top square hero frame: oval Link, equipment around, owned only, grid unchanged', () => {
+test('items top square hero frame: oval Link, equipment two rows below, owned only, grid unchanged', () => {
   const js = read('js/inventory/quests-inventory.js');
   assert.match(js, /zt-hero-oval/);
   assert.match(js, /slot\("Pegasus Boots"\)\+slot\("Power Glove"\)/);
@@ -85,5 +85,5 @@ test('items top square hero frame: oval Link, equipment around, owned only, grid
   const css = read('css/core/style.css');
   assert.match(css, /#inventoryArtBoard\.inventory-hero-board\{\s*aspect-ratio:1\/1!important/);
   assert.match(css, /\.zt-hero-oval\{[^}]*border-radius:50%/);
-  assert.match(css, /\.zt-hero-slot \.inventory-item-name\{[^}]*font-size:inherit/, 'letters same scale');
+  assert.match(css, /\.zt-hero-equipment\{flex:none;display:grid;grid-template-columns:repeat\(4/, 'equipment two rows of four below Link');
 });
