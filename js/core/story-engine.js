@@ -13,6 +13,7 @@
     const pattern=new RegExp("(?<![\\p{L}\\p{N}])("+escapedNames.join("|")+")(?![\\p{L}\\p{N}])","giu");
     return withDialogue.replace(pattern,match=>"<span class=\"story-name-highlight\">"+match+"</span>");
   }
+  let lastStoryLine1Html=null,lastStoryLine2Html=null;
   // Half of the SPEC §5 side-quest budget (2,000 extra steps total) is the
   // journey to the location; the quest itself uses the remaining half.
   const SIDEQUEST_TRAVEL_STEPS=1000;
@@ -456,7 +457,7 @@
     }
     const storySceneTitle=document.getElementById("storySceneTitle");
     const storySceneLocation=document.getElementById("storySceneLocation");
-    if(storySceneTitle) storySceneTitle.textContent=scene.title||"";
+    if(storySceneTitle&&storySceneTitle.textContent!==(scene.title||"")) storySceneTitle.textContent=scene.title||"";
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
     // Section 1.6 keeps its opening prose visible and places the encounter
     // action immediately after Link dodges the first attack. Closing the dialog leaves it available. Victory reveals
@@ -467,12 +468,19 @@
       : scene.boss_encounter
         ? (bossWon?[scene.story,scene.boss_victory_story].filter(value=>String(value||"").trim()).join("\n\n"):"")
         : scene.story||scene.title||"";
-    storyLine1.innerHTML=renderStoryEmphasis(sceneNarrative)+(inlineChronicleBoss&&!bossWon?'<div class="story-boss-action-wrap"><button type="button" class="story-choice-btn story-boss-action" data-open-chronicle-boss>ΑΝΤΙΜΕΤΩΠΙΣΕ ΤΟΝ BALL AND CHAIN TROOPER</button></div>':"");
+    const storyLine1Html=renderStoryEmphasis(sceneNarrative)+(inlineChronicleBoss&&!bossWon?'<div class="story-boss-action-wrap"><button type="button" class="story-choice-btn story-boss-action" data-open-chronicle-boss>ΑΝΤΙΜΕΤΩΠΙΣΕ ΤΟΝ BALL AND CHAIN TROOPER</button></div>':"");
+    /* One reveal, never a restart: a cached/cloud/sync re-render of the
+       same narrative must not destroy the magic-word spans already shown. */
+    if(storyLine1Html!==lastStoryLine1Html||!storyLine1.textContent.trim()){
+      storyLine1.innerHTML=storyLine1Html;
+      lastStoryLine1Html=storyLine1Html;
+    }
     const previousScene=chapterScenes[storySceneIndex-1];
     const previousChoiceId=String(previousScene?storyChoiceSelections[previousScene.id]||"": "").split(":")[0];
     const choiceFollowupSourceMatches=!!previousScene&&previousScene.id===scene.choice_followup_source_id;
     const choiceFollowup=choiceFollowupSourceMatches?String(scene.choice_followups?.[previousChoiceId]||""):"";
-    storyLine2.innerHTML=renderStoryEmphasis(choiceFollowup);
+    const storyLine2Html=renderStoryEmphasis(choiceFollowup);
+    if(storyLine2Html!==lastStoryLine2Html){storyLine2.innerHTML=storyLine2Html;lastStoryLine2Html=storyLine2Html;}
     storyLine2.hidden=!choiceFollowup;
     const objectivePanel=document.getElementById("storyObjectivePanel");
     if(objectivePanel) objectivePanel.hidden=true;
@@ -779,8 +787,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-chronicle-magic-no-blank',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-chronicle-magic-no-blank'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-chronicle-magic-one-reveal',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-chronicle-magic-one-reveal'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{

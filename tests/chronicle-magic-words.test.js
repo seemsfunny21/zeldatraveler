@@ -25,9 +25,14 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(js, /magicBusy&&!el\.querySelector\("\.zt-magic-word"\)/); // late sync re-render is handled
   assert.match(js, /if\(!magicCloudReady\(\)&&!magicSignedOut&&!magicCachedReady\(\)\)\{magicHoldBoot\(\);magicArmPendingFallback\(el\);return;\}/); // verified cache reveals at once; otherwise sparkles on parchment
   assert.match(js, /addEventListener\("zelda:cloud-state-ready"/); // starts once when cloud state is ready
-  assert.match(js, /var sameSection=freshSignature===magicSignature;/);
-  assert.match(js, /magicReveal\(el,sameSection\?revealed:0\);/); // same section resumes, never restarts
-  assert.match(js, /var index=Math\.max\(0,Math\.min\(magicWords\.length,Number\(resumeCount\)\|\|0\)\);/);
+  assert.match(js, /var sameSection=magicSectionIdentity\(\)===magicSectionKey\|\|freshSignature===magicSignature;/);
+  assert.match(js, /magicReveal\(el,sameSection\?resumeState:null\);/); // same section resumes exact words, never restarts
+  assert.match(js, /data-zt-word-index/); // stable word position
+  assert.match(js, /Exact words, exact order/); // no reshuffle on sync
+  assert.match(js, /function magicSectionIdentity\(\)/); // section identity, not only text signature
+  assert.match(js, /magicFinish\(el,true\);/); // detached spans never count as revealed
+  assert.match(read('js/core/story-engine.js'), /storyLine1Html!==lastStoryLine1Html/); // same narrative never rewritten
+  assert.match(read('docs/HOW_TO.md'), /χωρίς να εξαφανίζεται ποτέ λέξη που ήδη εμφανίστηκε/);
   assert.doesNotMatch(js, /Restart on the fresh text/);
   assert.match(js, /story-boss-action-wrap/); // boss action never wrapped/hidden
   assert.doesNotMatch(js, /storyChoicesPanel[\s\S]{0,200}disabled/); // choices stay available
@@ -42,7 +47,7 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(css, /\.zt-magic-word\{opacity:0/); // stable layout, only opacity
   assert.match(css, /\.zt-magic-word\.zt-magic-on\{opacity:1\}/);
   assert.match(css, /\.zt-magic-word\{opacity:1!important\}/); // reduced motion
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-magic-no-blank'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-magic-one-reveal'/);
   assert.match(html, /id="tab-chronicle" aria-busy="true"/);
   assert.match(html, /tab-view active zt-chronicle-boot-pending/); // neutral parchment from first paint
   assert.match(css, /#tab-chronicle\.zt-chronicle-boot-pending>\*\{visibility:hidden;pointer-events:none\}/); // banner/image/title/counter/choices covered
@@ -120,9 +125,9 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(js, /reader-size-"\+v,p\.size===v/);
   assert.match(js, /zeldaTravelerComfortReadingModeV1/);
   // No sudden erase on sync, same size start-middle-end.
-  assert.doesNotMatch(js, /sameSection=freshSignature===magicSignature;\s+el\.classList\.add\("zt-magic-pending"\)/);
+  assert.doesNotMatch(js, /sameSection=[^;]+;\s+el\.classList\.add\("zt-magic-pending"\)/);
   assert.match(js, /Never hide the narrative here: that was the sudden erase/);
-  assert.match(js, /var resuming=Number\(resumeCount\)>0;/);
+  assert.match(js, /var resuming=!!\(resume&&Object\.keys\(resume\.revealed\|\|\{\}\)\.length\);/);
   assert.match(js, /if\(resuming\)el\.classList\.remove\("zt-magic-pending"\);/);
   assert.match(js, /classList\.add\("zt-magic-on","zt-magic-resumed"\)/);
   assert.match(css, /\.zt-magic-word\.zt-magic-resumed\{transition:none\}/);
