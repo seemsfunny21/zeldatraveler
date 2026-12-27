@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-fast", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-no-restart", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -430,8 +430,20 @@
      paragraph onward the text is simply there, with no delay. Layout
      stays perfectly stable, like entering a magic world. Tap on the text
      skips. Reduced motion: text appears immediately. Choices stay
-     available. */
+     available. The reveal starts once per opening/section: it waits for
+     the account/cloud state, and a same-section sync re-render carries
+     the already-revealed progress over instead of restarting. */
   var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false;
+  function magicTextSignature(el){
+    var text=(el.textContent||"").trim();
+    if(text.length<40)return "";
+    if(/Φόρτωση της ενότητας|Δεν ήταν δυνατή/.test(text))return "";
+    return text.slice(0,120)+"|"+text.length;
+  }
+  function magicCloudReady(){
+    var state=window.ZeldaAccountSyncState;
+    return !state||typeof state.isCloudStateReady!=="function"||state.isCloudStateReady();
+  }
   function magicFinish(el){
     if(magicTimer){clearInterval(magicTimer);magicTimer=null;}
     magicSpans.forEach(function(span){
@@ -484,14 +496,13 @@
     });
     return spans;
   }
-  function magicReveal(el){
+  function magicReveal(el,resumeCount){
     if(reduced||magicBusy)return;
-    var text=(el.textContent||"").trim();
-    if(text.length<40)return;
-    if(/Φόρτωση της ενότητας|Δεν ήταν δυνατή/.test(text))return;
+    if(!magicCloudReady())return; /* retry on zelda:cloud-state-ready */
+    var signature=magicTextSignature(el);
+    if(!signature)return;
     var tab=document.getElementById("tab-chronicle");
     if(tab&&!tab.classList.contains("active"))return; /* retry when shown */
-    var signature=text.slice(0,120)+"|"+text.length;
     if(signature===magicSignature)return;
     magicSignature=signature;
     var spans=magicWrapWords(el);
@@ -514,7 +525,11 @@
     magicSpans=magicWords;
     magicBusy=true;
     el.classList.add("zt-magic-running");
-    var index=0;
+    /* A same-section sync re-render resumes from the words already
+       revealed; it never sends the player back to zero. */
+    var index=Math.max(0,Math.min(magicWords.length,Number(resumeCount)||0));
+    for(var r=0;r<index;r++)magicWords[r].classList.add("zt-magic-on");
+    if(index>=magicWords.length){magicFinish(el);return;}
     /* Double the previous steady speed (~4 words per 117ms, so about
        100 words finish in roughly 3 seconds); duration still grows with
        the first-three-paragraph word count instead of being capped. */
@@ -548,15 +563,26 @@
     });
     if(window.MutationObserver){
       new MutationObserver(function(){
-        /* A late account/story re-render can replace the wrapped words
-           while the reveal is running. Restart on the fresh text instead
-           of animating detached spans and leaving the prose plain. */
+        /* A late account/story sync re-render can replace the wrapped
+           words while the reveal is running. Carry the revealed count
+           onto the fresh same-section text and continue from there —
+           never restart the magic from zero on opening. A genuinely
+           different section gets its own single reveal. */
         if(magicBusy&&!el.querySelector(".zt-magic-word")){
+          var freshSignature=magicTextSignature(el);
+          if(!freshSignature)return; /* loading placeholder: keep progress */
+          var revealed=magicSpans.filter(function(span){
+            return span.classList.contains("zt-magic-on");
+          }).length;
+          var sameSection=freshSignature===magicSignature;
           magicFinish(el);
           magicSignature="";
+          magicReveal(el,sameSection?revealed:0);
+          return;
         }
         if(!magicBusy)magicReveal(el);
       }).observe(el,{childList:true,characterData:true,subtree:true});
+      window.addEventListener("zelda:cloud-state-ready",function(){magicReveal(el);});
       var tab=document.getElementById("tab-chronicle");
       if(tab)new MutationObserver(function(){magicReveal(el);})
         .observe(tab,{attributes:true,attributeFilter:["class"]});

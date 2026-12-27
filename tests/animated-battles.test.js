@@ -8,9 +8,9 @@ test('animated battles: module ships inside an existing precached script', () =>
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
   assert.equal(scripts.length, 20, 'CI script count unchanged');
-  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261227-chronicle-magic-fast')));
+  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261227-chronicle-magic-no-restart')));
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261227-chronicle-magic-fast'/);
+  assert.match(sw, /CACHE_VERSION = '20261227-chronicle-magic-no-restart'/);
   assert.match(sw, /'\.\/js\/features\/game-modes\.js' \+ V/, 'animation code precached for offline');
 });
 
