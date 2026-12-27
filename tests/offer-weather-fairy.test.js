@@ -128,8 +128,8 @@ test("HOW_TO and cache describe the real mechanics, style01 only", () => {
   assert.match(how, /Δεν προσθέτει μάχες/);
   assert.match(how, /\+1 καρδιά, μία φορά την ημέρα/);
   assert.doesNotMatch(how, /δεν έχουν ξεχωριστά κουμπιά ή μηχανική σήμερα/);
-  assert.match(read("sw.js"), /20261227-items-compact/);
-  assert.match(read("supabase/functions/zelda-account/index.ts"), /20261227-items-compact/);
+  assert.match(read("sw.js"), /20261227-map-reading-weather/);
+  assert.match(read("supabase/functions/zelda-account/index.ts"), /20261227-map-reading-weather/);
   const css = read("css/components/interactive-day.css");
   assert.match(css, /shop-offer-badge/);
   assert.doesNotMatch(css, /#0f0|lightgreen|white/i);
