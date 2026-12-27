@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-full-screen", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-3-paragraphs", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -422,13 +422,15 @@
     el.classList.add(cls);
   }
 
-  /* Chronicle magic words (2026-12-27): only the words visible on the
-     first screen (before scrolling) appear in random order at one steady
-     speed until every visible word is there — never cut off at ~3s and
-     never sped up/slowed down to fit a fixed duration. The rest of the
-     text below the scroll is simply there, with no delay. Layout stays
-     perfectly stable, like entering a magic world. Tap on the text skips.
-     Reduced motion: text appears immediately. Choices stay available. */
+  /* Chronicle magic words (2026-12-27): only the words in the first
+     three paragraphs appear in random order at one steady speed until
+     every one of those words is there — never cut off at ~3s and never
+     sped up/slowed down to fit a fixed duration. This does not depend on
+     phone height or WebView viewport measurement. From the fourth
+     paragraph onward the text is simply there, with no delay. Layout
+     stays perfectly stable, like entering a magic world. Tap on the text
+     skips. Reduced motion: text appears immediately. Choices stay
+     available. */
   var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false;
   function magicFinish(el){
     if(magicTimer){clearInterval(magicTimer);magicTimer=null;}
@@ -443,27 +445,40 @@
   function magicWrapWords(el){
     var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{
       acceptNode:function(node){
-        if(!node.nodeValue||!/\S/.test(node.nodeValue))return NodeFilter.FILTER_REJECT;
+        if(!node.nodeValue)return NodeFilter.FILTER_REJECT;
         var parent=node.parentElement;
         if(parent&&parent.closest&&parent.closest("button,.story-boss-action-wrap,.zt-magic-word"))
+          return NodeFilter.FILTER_REJECT;
+        /* Keep blank-line separators too: they mark paragraph boundaries
+           even when emphasis spans split the surrounding prose. */
+        if(!/\S/.test(node.nodeValue)&&!/\n[ \t]*\n/.test(node.nodeValue))
           return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
     var nodes=[];
     while(walker.nextNode())nodes.push(walker.currentNode);
-    var spans=[];
+    var spans=[],paragraph=0,paragraphHasWords=false;
     nodes.forEach(function(node){
       var parts=node.nodeValue.split(/(\s+)/);
       var frag=document.createDocumentFragment();
       parts.forEach(function(part){
         if(!part)return;
-        if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(part));return;}
+        if(/^\s+$/.test(part)){
+          if(paragraphHasWords&&/\n[ \t]*\n/.test(part)){
+            paragraph++;
+            paragraphHasWords=false;
+          }
+          frag.appendChild(document.createTextNode(part));
+          return;
+        }
         var span=document.createElement("span");
         span.className="zt-magic-word";
+        span.setAttribute("data-zt-paragraph",String(paragraph));
         span.textContent=part;
         frag.appendChild(span);
         spans.push(span);
+        paragraphHasWords=true;
       });
       node.parentNode.replaceChild(frag,node);
     });
@@ -481,37 +496,36 @@
     magicSignature=signature;
     var spans=magicWrapWords(el);
     if(!spans.length)return;
-    /* Only words on the initial screen take part; the rest (below the
-       scroll) are simply there when the player scrolls to them. */
-    var viewportH=window.innerHeight||800;
-    var visible=spans.filter(function(span){
-      var rect=span.getBoundingClientRect();
-      return rect.bottom>0&&rect.top<viewportH;
+    /* Only the first three paragraphs take part, on every phone height.
+       From the fourth paragraph onward the text is simply there when the
+       player scrolls to it. */
+    var magicWords=spans.filter(function(span){
+      return Number(span.getAttribute("data-zt-paragraph"))<3;
     });
-    if(visible.length<8)visible=spans.slice(0,Math.min(spans.length,60));
+    if(!magicWords.length)return;
     spans.forEach(function(span){
-      if(visible.indexOf(span)===-1)span.classList.add("zt-magic-on");
+      if(magicWords.indexOf(span)===-1)span.classList.add("zt-magic-on");
     });
     /* Random order, like scattered magic. */
-    for(var i=visible.length-1;i>0;i--){
+    for(var i=magicWords.length-1;i>0;i--){
       var j=Math.floor(Math.random()*(i+1));
-      var tmp=visible[i];visible[i]=visible[j];visible[j]=tmp;
+      var tmp=magicWords[i];magicWords[i]=magicWords[j];magicWords[j]=tmp;
     }
-    magicSpans=visible;
+    magicSpans=magicWords;
     magicBusy=true;
     el.classList.add("zt-magic-running");
     var index=0;
-    /* Same speed as before on a phone first screen (~2 words per 117ms);
-       duration grows with the visible-word count instead of being capped. */
+    /* Same steady speed as before (~2 words per 117ms); duration grows
+       with the first-three-paragraph word count instead of being capped. */
     var perTick=2,tickMs=117;
     magicTimer=setInterval(function(){
-      for(var k=0;k<perTick&&index<visible.length;k++,index++){
+      for(var k=0;k<perTick&&index<magicWords.length;k++,index++){
         (function(span){
           span.classList.add("zt-magic-on","zt-magic-glow");
           setTimeout(function(){span.classList.remove("zt-magic-glow");},650);
-        })(visible[index]);
+        })(magicWords[index]);
       }
-      if(index>=visible.length)magicFinish(el);
+      if(index>=magicWords.length)magicFinish(el);
     },tickMs);
   }
   function watchChronicle(){
@@ -533,6 +547,13 @@
     });
     if(window.MutationObserver){
       new MutationObserver(function(){
+        /* A late account/story re-render can replace the wrapped words
+           while the reveal is running. Restart on the fresh text instead
+           of animating detached spans and leaving the prose plain. */
+        if(magicBusy&&!el.querySelector(".zt-magic-word")){
+          magicFinish(el);
+          magicSignature="";
+        }
         if(!magicBusy)magicReveal(el);
       }).observe(el,{childList:true,characterData:true,subtree:true});
       var tab=document.getElementById("tab-chronicle");

@@ -57,6 +57,6 @@ test('purchase/use re-render inventory so bottle image changes at once', () => {
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20261227-chronicle-magic-full-screen/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-chronicle-magic-full-screen/);
+  assert.match(read('sw.js'), /20261227-chronicle-magic-3-paragraphs/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-chronicle-magic-3-paragraphs/);
 });
