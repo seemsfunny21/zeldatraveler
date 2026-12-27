@@ -7297,3 +7297,122 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
     transform:translateY(-50%)!important;
   }
 }
+
+/* Animated battles (Shakes & Fidget style) 2026-12-27: presentation only.
+   Overlay sits inside the existing battle card (travel dialog, boss popup,
+   boss panel) so it rotates with the portrait card; result text and main
+   actions stay hidden until the animation ends, then the normal
+   «Νίκη - κέρδισες Χ ρουπίες. Κλείσιμο σε 3» countdown runs unchanged. */
+#travelEncounterCard.zt-battle-animating .battle-result,
+#travelEncounterCard.zt-battle-animating .battle-main-actions,
+#bossEncounterPopup.zt-battle-animating .travel-encounter-actions,
+#bossPanel.zt-battle-animating .boss-action-row,
+#bossPanel.zt-battle-animating .boss-message{visibility:hidden!important}
+.zt-battle-overlay{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:auto;cursor:pointer;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(10,5,0,.34) 100%)}
+.zt-battle-hud{position:absolute;top:58px;left:8px;right:8px;display:flex;align-items:flex-start;gap:10px;pointer-events:none;font-family:'EB Garamond',Georgia,serif}
+.zt-battle-hud-side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:3px;background:rgba(24,12,0,.62);border:1px solid rgba(201,154,59,.75);border-radius:9px;padding:4px 8px}
+.zt-battle-hud-side.is-link{align-items:flex-end;text-align:right}
+.zt-battle-hud-name{font-weight:800;font-size:.82rem;letter-spacing:.06em;color:#ffe9b0;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.zt-battle-hpbar{display:block;height:12px;border:2px solid #c99a3b;border-radius:7px;background:rgba(20,8,0,.85);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.zt-battle-hpfill{display:block;height:100%;width:100%;background:linear-gradient(180deg,#ff8a5c,#d63c14);transition:width .45s ease}
+.zt-battle-hpfill.is-low{background:linear-gradient(180deg,#ffd75c,#d68a14)}
+.zt-battle-hud-hearts{font-size:1rem;line-height:1.15;letter-spacing:.08em;text-shadow:0 1px 3px #000}
+.zt-battle-hud-hearts .heart-full{color:#e33}
+.zt-battle-hud-hearts .heart-empty{color:#111}
+.zt-battle-hud-vs{flex:none;font-size:1.05rem;color:#f7cf68;text-shadow:0 1px 3px #000;padding-top:2px}
+.zt-battle-skip{position:absolute;top:52px;right:2px;font-size:.72rem;font-weight:700;color:rgba(255,233,176,.85);text-shadow:0 1px 3px #000}
+.zt-battle-projectile{position:absolute;width:54px;height:54px;margin:0;display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.65));z-index:32}
+.zt-battle-projectile img{width:50px;height:50px;object-fit:contain}
+.zt-proj-enemy{font-size:38px}
+.zt-proj-magic img{filter:drop-shadow(0 0 9px rgba(255,140,0,.95))}
+.zt-battle-impact{position:absolute;transform:translate(-50%,-50%);font-size:46px;line-height:1;pointer-events:none;z-index:33;animation:zt-battle-impact-pop .6s ease forwards}
+.zt-battle-impact.is-bomb{font-size:72px}
+@keyframes zt-battle-impact-pop{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{opacity:1}55%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-58%) scale(1.05);opacity:0}}
+.zt-battle-damage{position:absolute;transform:translate(-50%,-50%);font-family:'EB Garamond',Georgia,serif;font-weight:900;font-size:1.55rem;color:#ffd75c;text-shadow:0 2px 0 #5c2e00,0 3px 7px rgba(0,0,0,.8);pointer-events:none;z-index:34;animation:zt-battle-damage-rise 1.1s ease forwards;white-space:nowrap}
+.zt-battle-damage.is-link-hit{color:#ff6b5c}
+.zt-battle-damage.is-heal{color:#9be15c}
+.zt-battle-damage.is-win{color:#ffe98a;font-size:1.9rem}
+@keyframes zt-battle-damage-rise{0%{transform:translate(-50%,-30%) scale(.7);opacity:0}18%{opacity:1;transform:translate(-50%,-55%) scale(1.18)}100%{transform:translate(-50%,-165%) scale(1);opacity:0}}
+.zt-battle-hit{animation:zt-battle-hit-shake .68s ease}
+@keyframes zt-battle-hit-shake{0%,100%{transform:translateX(0);filter:none}15%{transform:translateX(-7px);filter:brightness(2.1) sepia(1) hue-rotate(-45deg) saturate(3)}35%{transform:translateX(6px)}55%{transform:translateX(-4px);filter:brightness(1.7) sepia(1) hue-rotate(-45deg) saturate(2.4)}75%{transform:translateX(3px)}}
+.zt-battle-lunge-left{animation:zt-battle-lunge-left .55s ease}
+@keyframes zt-battle-lunge-left{0%,100%{transform:translateX(0)}35%{transform:translateX(-16px) scale(1.05)}}
+.zt-battle-lunge-right{animation:zt-battle-lunge-right .55s ease}
+@keyframes zt-battle-lunge-right{0%,100%{transform:translateX(0)}35%{transform:translateX(16px) scale(1.05)}}
+.zt-battle-fallen{animation:zt-battle-fallen .7s ease forwards}
+@keyframes zt-battle-fallen{0%{transform:none;filter:none}40%{transform:translateY(8px) rotate(-4deg);filter:grayscale(.7) brightness(.75)}100%{transform:translateY(16px) rotate(-7deg);filter:grayscale(1) brightness(.55);opacity:.75}}
+@media(prefers-reduced-motion:reduce){
+  .zt-battle-overlay{display:none!important}
+  .zt-battle-hit,.zt-battle-lunge-left,.zt-battle-lunge-right,.zt-battle-fallen{animation:none!important}
+}
+
+/* ΑΔΜΙΝ δοκιμαστική animated μάχη 2026-12-27: μόνο επίδειξη. */
+.admin-test-battle{margin-top:14px;padding:12px;border:1px solid rgba(201,154,59,.65);border-radius:12px;background:rgba(24,12,0,.45)}
+.admin-test-battle h4{margin:0 0 4px;color:#ffe9b0;letter-spacing:.05em}
+.admin-test-battle p{margin:0 0 10px}
+.admin-test-battle-stage{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,.9fr);gap:10px;align-items:center;min-height:190px;padding:12px;border:2px solid #c99a3b;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#3d2812 0%,#1d1106 75%);overflow:hidden}
+.admin-test-battle-enemy{width:100%;max-height:160px;object-fit:contain}
+.admin-test-battle-info{text-align:center;color:#fff0b8}
+.admin-test-battle-link{text-align:center;color:#fff0b8}
+.admin-test-battle-link .battle-link-img{width:min(100%,110px);max-height:130px;object-fit:contain;margin:2px auto}
+.admin-test-battle-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.admin-test-battle-actions button{min-height:52px;font-weight:800}
+
+/* Αντικείμενα: πάνω τετράγωνο πλαίσιο εξοπλισμού 2026-12-27.
+   Κεντρικός Link σε οβάλ, εξοπλισμός γύρω style01, μόνο αποκτημένα
+   δείχνουν εικόνα. Κάτω grid αμετάβλητο, γράμματα ίδια κλίμακα. */
+#tab-items #inventoryArtBoard.inventory-hero-board{
+  aspect-ratio:1/1!important;max-width:560px!important;margin-inline:auto;
+  background:radial-gradient(ellipse at 50% 38%,#4b311b 0%,#2b1a0e 62%,#1a0f05 100%)!important;
+  border:2px solid #c99a3b;border-radius:14px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.55),inset 0 0 42px rgba(0,0,0,.65);
+}
+#tab-items #inventoryArtLights{pointer-events:auto!important;display:flex;flex-direction:column;padding:10px;box-sizing:border-box;gap:8px}
+.zt-hero-equipment{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.35fr) minmax(0,.72fr);gap:10px;align-items:stretch}
+.zt-hero-rail{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;min-height:0}
+.zt-hero-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:5px 3px;border:1.5px solid rgba(222,178,94,.75)!important;border-radius:10px;background:linear-gradient(180deg,rgba(66,42,16,.92),rgba(34,20,8,.96))!important;color:#fff0b8!important;cursor:pointer;overflow:hidden}
+.zt-hero-slot.locked{border-color:rgba(166,127,61,.4)!important;background:rgba(20,16,10,.55)!important;cursor:default}
+.zt-hero-slot .inventory-item-art{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;background:transparent!important;border:0!important}
+.zt-hero-slot .inventory-item-art img{max-width:100%;max-height:100%;object-fit:contain}
+.zt-hero-slot .inventory-item-name{flex:none;font-size:inherit;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.zt-hero-slot-empty{font-size:1.3em;color:rgba(230,207,163,.5);line-height:1}
+.zt-hero-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;text-align:center;color:#fff6df}
+.zt-hero-oval{flex:1 1 auto;min-height:0;width:min(100%,240px);display:flex;align-items:center;justify-content:center;border:2.5px solid #d9ab4e;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#241505 0%,#0d0702 78%);box-shadow:0 0 0 3px rgba(0,0,0,.5),inset 0 0 34px rgba(0,0,0,.85),0 6px 18px rgba(0,0,0,.55);overflow:hidden;padding:14px 10px;box-sizing:border-box}
+.zt-hero-oval img{max-width:82%;max-height:100%;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.7))}
+.zt-hero-tunic{flex:none;margin:2px 0 0;font-size:inherit;font-weight:800;letter-spacing:.03em;color:#ffe9b0}
+.zt-hero-vitals{flex:none;margin:0;display:flex;gap:14px;align-items:center;justify-content:center;font-size:inherit}
+.zt-hero-hearts{letter-spacing:.08em}
+.zt-hero-hearts .heart-full{color:#e33}
+.zt-hero-hearts .heart-empty{color:#111;text-shadow:0 0 2px rgba(255,240,184,.6)}
+.zt-hero-collection{flex:none;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.zt-hero-mini{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;min-height:44px;padding:3px;border:1.5px solid rgba(222,178,94,.7)!important;border-radius:9px;background:linear-gradient(180deg,rgba(66,42,16,.92),rgba(34,20,8,.96))!important;cursor:pointer;overflow:hidden}
+.zt-hero-mini.locked{border-color:rgba(166,127,61,.38)!important;background:rgba(20,16,10,.55)!important;cursor:default}
+.zt-hero-mini .inventory-item-art{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:transparent!important;border:0!important}
+.zt-hero-mini .inventory-item-art img{max-width:100%;max-height:100%;object-fit:contain}
+@media(max-width:420px){
+  #tab-items #inventoryArtLights{padding:7px;gap:6px}
+  .zt-hero-equipment{gap:7px}
+  .zt-hero-rail{gap:6px}
+  .zt-hero-collection{gap:4px}
+}
+/* Hero frame polish after screenshot check */
+.zt-hero-slot .inventory-item-art{flex:0 1 auto;width:100%}
+.zt-hero-slot .inventory-item-art img{height:46px;width:auto;max-width:92%}
+.zt-hero-slot .inventory-item-name{font-size:.85em;word-break:keep-all;overflow-wrap:normal}
+.zt-hero-oval{flex:1 1 0}
+.zt-hero-oval img{width:100%;height:100%;max-width:none;object-fit:cover;border-radius:50%}
+.zt-hero-tunic,.zt-hero-vitals{position:relative;z-index:2}
+@media(max-width:420px){.zt-hero-slot .inventory-item-art img{height:38px}}
+.zt-hero-slot .inventory-item-art{height:auto!important;width:100%!important}
+.zt-hero-slot .inventory-item-art img{height:46px!important;width:auto!important}
+.zt-hero-mini .inventory-item-art{height:100%!important}
+.zt-hero-mini .inventory-item-art img{height:100%!important;width:auto!important}
+@media(max-width:420px){.zt-hero-slot .inventory-item-art img{height:38px!important}}
+#tab-items .zt-hero-slot .inventory-item-art,#tab-items .zt-hero-mini .inventory-item-art{background:transparent!important;border:0!important;box-shadow:none!important}
+.zt-hero-tunic{color:#ffe9b0!important}
+.zt-hero-vitals,.zt-hero-vitals span{color:#fff6df!important}
+.zt-hero-hearts .heart-full{color:#e33!important}
+.zt-hero-hearts .heart-empty{color:#111!important}
+#tab-items .zt-hero-tunic{color:#ffe9b0!important}
+#tab-items .zt-hero-vitals,#tab-items .zt-hero-vitals span{color:#fff6df!important}
+#tab-items .zt-hero-hearts .heart-full{color:#e33!important}
+#tab-items .zt-hero-hearts .heart-empty{color:#111!important}

@@ -56,6 +56,30 @@
     if(!profileDialog.open)profileDialog.showModal();
   }
 
+  /* Δοκιμαστική animated μάχη ΑΔΜΙΝ: μόνο επίδειξη κίνησης.
+     Δεν διαβάζει/γράφει save, καρδιές, αντικείμενα ή ανταμοιβές. */
+  let adminTestBattleBusy=false;
+  async function playAdminTestBattle(won){
+    if(adminTestBattleBusy||!window.ZeldaBattleAnimation)return;
+    adminTestBattleBusy=true;
+    const stage=document.getElementById("adminTestBattleStage");
+    const hearts=document.getElementById("adminTestBattleHearts");
+    if(hearts)hearts.innerHTML='<span class="heart-full">♥</span>'.repeat(3);
+    try{
+      await window.ZeldaBattleAnimation.play({
+        root:stage,
+        enemyEl:document.getElementById("adminTestBattleEnemy"),
+        linkEl:document.getElementById("adminTestBattleLink"),
+        heartsEl:hearts,
+        enemyName:"Moblin",
+        items:[{type:"arrow",count:1},{type:"boomerang",count:1},{type:"bomb",count:1},{type:"magic",count:1}],
+        won:!!won,heartsBefore:3,heartsAfter:won?3:2,maxHearts:3
+      });
+    }finally{adminTestBattleBusy=false;}
+  }
+  document.getElementById("adminTestBattleWin")?.addEventListener("click",()=>playAdminTestBattle(true));
+  document.getElementById("adminTestBattleLoss")?.addEventListener("click",()=>playAdminTestBattle(false));
+
   function autopilotExport(run){
     const result=run.result&&typeof run.result==="object"?run.result:{};
     return {

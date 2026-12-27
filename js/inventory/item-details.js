@@ -59,7 +59,7 @@
  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.hidden)close();});
  document.addEventListener("click",e=>{
-  const card=e.target.closest(".inventory-item-card");
+  const card=e.target.closest(".inventory-item-card,.zt-hero-slot,.zt-hero-mini");
   if(!card)return;
   const id=card.dataset.itemId||card.querySelector(".inventory-item-name")?.textContent?.trim()||"";
   const name=card.querySelector(".inventory-item-name")?.textContent?.trim()||id;

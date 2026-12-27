@@ -201,3 +201,48 @@ test("checklist duplicates cannot bypass canonical chapter gates", () => {
   assert.match(read("js/inventory/quests-inventory.js"), /item\.min_chapter/);
   assert.match(read("supabase/functions/zelda-account/link-autopilot.js"), /int\(item\.min_chapter\) > this\.currentChapter\(\)/);
 });
+
+test("stuck pending detour at 2.5 rescues itself and Link advances (no manual run)", () => {
+  // Reach 2.5 through normal daily play, then reproduce the stuck save:
+  // Armos defeated, detour choice pending, Boots already owned and the
+  // detour side quest already completed, so it can never run again.
+  let state = null;
+  const random = seedRandom(7);
+  for (let day = 0; day < 30; day++) {
+    const out = autopilot.runLinkAutopilotDay({ state, data, today: addDays("2026-12-18", day), random });
+    state = out.state;
+    if (out.result.section === "2.5") { state.__stuckDay = day; break; }
+  }
+  assert.equal(state.chapter, 2);
+  const sceneId = "book_ch02_sec_05";
+  state.battleState.defeatedBosses = [...new Set([...(state.battleState.defeatedBosses || []), "armos_knights"])];
+  if (!state.unlockedItems.includes("Pegasus Boots")) state.unlockedItems.push("Pegasus Boots");
+  if (!state.unlockedItems.includes("Bow")) state.unlockedItems.push("Bow");
+  state.completedMissionSteps = [...new Set([...state.completedMissionSteps, "story_sidequest_2_5_2"])];
+  state.storyChoiceSelections[sceneId] = "2:pending:2026-12-20";
+  state.storySceneSteps = 5000;
+  delete state.activityApplied.storyAdvancedByDate[addDays("2026-12-18", state.__stuckDay + 1)];
+  delete state.activityApplied.deathLostDays[addDays("2026-12-18", state.__stuckDay + 1)];
+  const stuckDay = state.__stuckDay; delete state.__stuckDay;
+  const out = autopilot.runLinkAutopilotDay({
+    state, data, today: addDays("2026-12-18", stuckDay + 1), random: seedRandom(99),
+  });
+  assert.equal(out.result.chapter, 3, "Link leaves chapter 2 instead of staying stuck at 2.5");
+  assert.equal(out.result.section, "3.1");
+  assert.ok(!String(out.state.storyChoiceSelections[sceneId]).includes(":pending"));
+});
+
+test("missing Bow after completed 2.4 is restored so Armos cannot block Link forever", () => {
+  let state = null;
+  const random = seedRandom(7);
+  for (let day = 0; day < 30; day++) {
+    const out = autopilot.runLinkAutopilotDay({ state, data, today: addDays("2026-12-18", day), random });
+    state = out.state;
+    if (out.result.section === "2.5") break;
+  }
+  state.unlockedItems = state.unlockedItems.filter((item) => item !== "Bow");
+  state.storySceneSteps = 5000;
+  const out = autopilot.runLinkAutopilotDay({ state, data, today: "2027-01-20", random: () => 0 });
+  assert.ok(out.state.unlockedItems.includes("Bow"), "canonical Bow restored from completed 2.4");
+  assert.ok(out.result.battles.some((entry) => entry.startsWith("Armos Knights")), "boss fight actually starts");
+});

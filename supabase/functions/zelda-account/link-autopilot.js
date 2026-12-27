@@ -392,6 +392,20 @@ function normalizeState(input, today, playerId) {
     deathLostDays: asObject(applied.deathLostDays), bonusPoolByDate: asObject(applied.bonusPoolByDate),
   };
   normalizeSwordShieldState(state);
+  /* Canonical rescue (2026-12-27): a completed section whose permanent
+     reward item is missing from the save (e.g. Bow from 2.4 before the
+     Armos Knights, who require it) would block Link forever. Restore
+     only permanent items of already-completed sections; never rupees,
+     hearts or consumables, and never anything ahead of progress. */
+  for (const stepId of state.completedMissionSteps) {
+    const match = String(stepId).match(/^book_ch(\d+)_sec_(\d+)$/);
+    if (!match) continue;
+    const section = String(int(match[1])) + "." + String(int(match[2]));
+    for (const reward of asArray(REWARDS_BY_SECTION[section])) {
+      if (/rupees|heart container|fairy|zelda rescued|dark world|the end/i.test(String(reward))) continue;
+      if (!state.unlockedItems.includes(reward)) state.unlockedItems.push(reward);
+    }
+  }
   return state;
 }
 
@@ -1640,6 +1654,31 @@ class LinkAutopilot {
     if (!choice?.requires_side_quest) return false;
     const item = this.findSideQuest("mission", choice.side_quest_id);
     if (!item) return false;
+    /* Rescue (2026-12-27, Link stuck at 2.5 for days): a pending detour
+       whose side quest is already completed, whose reward is already
+       owned, or which can no longer start (requirements/location) must
+       never block the story forever. Resolve it to the chosen detour
+       (reward already held/completed) or fall back to the main choice
+       when the detour became impossible without its reward. */
+    const detourDone = this.state.completedMissionSteps.includes(item.id);
+    const rewardOwned = asArray(item.rewards).length > 0 &&
+      asArray(item.rewards).every((reward) => /rupees|fairy/i.test(String(reward)) || this.hasItem(String(reward)));
+    if (detourDone || rewardOwned) {
+      this.state.storyChoiceSelections[scene.id] = choice.id;
+      this.addEvents([choice.event_id]);
+      if (this.state.activeSideQuestId === item.id) { this.state.activeSideQuestId = ""; this.state.activeSideQuestType = ""; }
+      this.log("Η παράκαμψη της ενότητας " + scene.section + " είχε ήδη ολοκληρωθεί· η ιστορία συνεχίζεται κανονικά.");
+      return true;
+    }
+    if (!this.sideQuestAvailable("mission", item) && this.state.activeSideQuestId !== item.id) {
+      const main = asArray(scene.choices).find((entry) => !entry.requires_side_quest);
+      if (main) {
+        this.state.storyChoiceSelections[scene.id] = main.id;
+        this.addEvents([main.event_id]);
+        this.log("Η παράκαμψη της ενότητας " + scene.section + " δεν είναι πλέον διαθέσιμη· ο Link συνεχίζει από την κύρια διαδρομή.");
+        return true;
+      }
+    }
     if (this.state.activeSideQuestId && this.state.activeSideQuestId !== item.id) {
       const active = this.findSideQuest(this.state.activeSideQuestType, this.state.activeSideQuestId);
       if (active) this.runSideQuest(this.state.activeSideQuestType, active);

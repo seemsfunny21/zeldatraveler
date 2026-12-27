@@ -149,14 +149,15 @@ try{
  failNextCloudSave=true; // first result save fails; background retry must recover silently
  await page.evaluate(()=>{Math.random=()=>0;});
  await page.locator('#travelFightBtn').click();
+ await page.locator('.zt-battle-anim-overlay').click({timeout:5000}).catch(()=>{});
  // Attack resolves immediately; the consumable confirmation was removed.
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved===true,{timeout:5000});
  assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved),true,'attack resolves the encounter');
  assert.equal(await page.evaluate(()=>battleState.bombs),2,'the selected bomb is consumed exactly once on attack');
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true&&state?.battleState?.bombs===2,'attack result and consumed item uploaded to cloud');
  assert.equal(await page.locator('#travelEncounterContinueBtn').isHidden(),true,'no manual continue control is shown after the result');
- await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε [123]$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:5000});
- await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:7000});
+ await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε [123]$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:20000});
+ await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:20000});
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter===null,'battle completion uploaded before leaving the encounter');
  // Desktop-width main game + persistent cloud failure: the exact reported
  // loop. Countdown must still run 3,2,1, close once, stay closed on reload,
@@ -172,9 +173,10 @@ try{
  failAllCloudSaves=true;
  await page.evaluate(()=>{Math.random=()=>0;});
  await page.locator('#travelFightBtn').click();
- await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε 3$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:5000});
+ await page.locator('.zt-battle-anim-overlay').click({timeout:5000}).catch(()=>{});
+ await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε 3$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:20000});
  await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε 2$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:5000});
- await page.waitForFunction(()=>!document.querySelector('#travelEncounterCard')?.open,{timeout:7000});
+ await page.waitForFunction(()=>!document.querySelector('#travelEncounterCard')?.open,{timeout:20000});
  const desktopAfterClose=await page.evaluate(()=>({rupees:battleState.rupees,history:worldTravelState.encounterHistory.length,pending:window.ZeldaWorldTravel.getState().pendingEncounter&&{resolved:window.ZeldaWorldTravel.getState().pendingEncounter.resolved,acknowledged:window.ZeldaWorldTravel.getState().pendingEncounter.resultAcknowledged,reward:window.ZeldaWorldTravel.getState().pendingEncounter.rewardRupees}}));
  assert.equal(desktopAfterClose.history,historyBeforeDesktop+1,'desktop battle recorded exactly once during save failure');
  assert.ok(desktopAfterClose.rupees>rupeesBeforeDesktop,'desktop reward granted once before cloud recovery');

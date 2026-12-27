@@ -75,7 +75,7 @@ test('battle removed from admin, faithful design in real battles',()=>{
  assert.doesNotMatch(read('js/interface/admin-demo.js'),/data-admin-battle-chance/);
  const css=read('css/core/style.css');
  assert.match(css,/Πραγματική μάχη παντού/);
- assert.equal((html.match(/images\/link-battle\.svg/g)||[]).length,3);
+ assert.equal((html.match(/images\/link-battle\.svg/g)||[]).length,4); // travel + boss popup + boss panel + admin demo battle
 });
 
 test('real battles show current hearts and only owned items with live quantities',()=>{

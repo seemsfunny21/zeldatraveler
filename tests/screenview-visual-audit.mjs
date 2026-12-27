@@ -364,6 +364,7 @@ async function runDevice(browser, device, viewport) {
         battleAudit.captured.push(label+'-quantity-adjusted');
       }
       await page.locator('#travelFightBtn').click({timeout:3000});
+      await page.locator('.zt-battle-anim-overlay').click({timeout:3000}).catch(()=>{});
       await page.waitForTimeout(30);
       if(await page.locator('#zeldaActionConfirmOverlay').isVisible().catch(()=>false)){
         await shot('battles',label+'-attack-confirmation');
@@ -374,7 +375,7 @@ async function runDevice(browser, device, viewport) {
       await page.waitForTimeout(30);
       await shot('battles',label+(forceLoss?'-defeat':'-victory'));
       battleAudit.captured.push(label+(forceLoss?'-defeat':'-victory'));
-      await page.waitForFunction(()=>window.ZeldaWorldTravel?.getState?.().pendingEncounter===null,{timeout:7000});
+      await page.waitForFunction(()=>window.ZeldaWorldTravel?.getState?.().pendingEncounter===null,{timeout:20000});
       battleAudit.spawned++;
     }catch(error){
       battleAudit.failed.push({label,error:error.message});
