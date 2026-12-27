@@ -166,7 +166,7 @@
    const item=bestSideQuestForRegion(window.ZeldaTraveler?.listSideQuestsAt?.(destination)||[]);
    if(!item)return;
    const [x,y]=mapPointToViewport(node.point[0],node.point[1],world);
-   entries.push('<button type="button" class="world-map-sidequest-pin'+(item.active?' is-active':'')+(item.locked?' is-locked':'')+'" data-sidequest-pin data-sidequest-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" data-destination="'+escapeText(destination)+'" style="left:'+Number(x)+'%;top:calc('+Number(y)+'% - 15px)" aria-label="'+escapeText(item.title)+' · '+escapeText(destination)+' · καλύτερη αμοιβή" title="'+escapeText(item.title)+'">📌</button>');
+   entries.push('<button type="button" class="world-map-sidequest-pin'+(item.active?' is-active':'')+(item.locked?' is-locked':'')+'" data-sidequest-pin data-sidequest-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" data-destination="'+escapeText(destination)+'" style="left:'+Number(x)+'%;top:calc('+Number(y)+'% - 24px)" aria-label="'+escapeText(item.title)+' · '+escapeText(destination)+' · καλύτερη αμοιβή" title="'+escapeText(item.title)+'">📌</button>');
   });
   layer.innerHTML=entries.join("");
   syncSideQuestPinToggle();
