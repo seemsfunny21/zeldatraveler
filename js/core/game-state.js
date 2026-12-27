@@ -239,7 +239,7 @@
       const snapshot=readZeldaLocalPlayerSnapshot(playerId);
       if(!snapshot?.state)return false;
       activeZeldaPlayerId=playerId;
-      writeZeldaGameState(snapshot.state,{save:false});
+      writeZeldaGameState(snapshot.state,{save:false,deferHiddenRenders:true});
       return true;
     }catch(error){
       console.warn("Zelda cached Chronicle restore:",error);
@@ -890,13 +890,15 @@
       applyingZeldaCloudState = false;
     }
     renderQuest();
-    renderInventory();
-    renderMissions();
     renderStoryScene();
     renderBossPanel();
-    window.ZeldaWorldTravel?.render?.();
-    window.ZeldaGameModes?.render?.();
-    window.ZeldaWorldMapNodes?.render?.();
+    if(!options.deferHiddenRenders){
+      renderInventory();
+      renderMissions();
+      window.ZeldaWorldTravel?.render?.();
+      window.ZeldaGameModes?.render?.();
+      window.ZeldaWorldMapNodes?.render?.();
+    }
   }
   window.addEventListener("zelda:reminder-state-changed", () => { if (!applyingZeldaCloudState) queueGameStateSave(); });
 
@@ -1368,14 +1370,14 @@
         // Keep the cloud version as the active baseline, but retain the
         // exact unsynced local snapshot for the player's explicit recovery.
         // Without this restore, a fresh page load leaves activeQuestIndex at 0.
-        writeZeldaGameState(remote.state,{save:false});
+        writeZeldaGameState(remote.state,{save:false,deferHiddenRenders:true});
         const localBaseVersion=Number(storedLocalSnapshot?.baseCloudVersion);
         if(zeldaLocalResolvedBattleNeedsMerge(localGameSnapshot,remote.state)){
           // A resolved battle is idempotent by battleId: its reward/history
           // are already in the local snapshot and absent remotely. Merge it
           // onto the newer cloud state instead of resurrecting the same
           // unresolved battle on every desktop reload.
-          writeZeldaGameState(mergeZeldaLocalBattleState(remote.state,localGameSnapshot),{save:false});
+          writeZeldaGameState(mergeZeldaLocalBattleState(remote.state,localGameSnapshot),{save:false,deferHiddenRenders:true});
           const recovered=await saveZeldaCloudStateNow();
           if(!recovered&&worldTravelState.pendingEncounter?.resolved)worldTravelState.pendingEncounter.cloudSyncPending=true;
           const status=document.getElementById("zeldaAccountStatus");
@@ -1386,7 +1388,7 @@
           // The cloud has not changed since this device captured its local
           // snapshot. Restore the newer local campaign and immediately retry
           // the cloud save instead of showing the older chapter after reload.
-          writeZeldaGameState(localGameSnapshot,{save:false});
+          writeZeldaGameState(localGameSnapshot,{save:false,deferHiddenRenders:true});
           const recovered=await saveZeldaCloudStateNow();
           const status=document.getElementById("zeldaAccountStatus");
           if(status)status.textContent=recovered
@@ -1395,7 +1397,7 @@
         }else{
           // A different cloud version means another device may have advanced
           // independently. Keep both snapshots and avoid an unsafe overwrite.
-          writeZeldaGameState(remote.state,{save:false});
+          writeZeldaGameState(remote.state,{save:false,deferHiddenRenders:true});
           const status=document.getElementById("zeldaAccountStatus");
           if(status)status.textContent="Υπάρχουν αλλαγές προόδου σε αυτή τη συσκευή και στο cloud. Διατηρήθηκαν και οι δύο εκδοχές· επίλεξε ανάκτηση από τις ρυθμίσεις λογαριασμού.";
         }
@@ -1512,7 +1514,7 @@
           const localState = captureZeldaGameState(false);
           if(zeldaLocalResolvedBattleNeedsMerge(localState,remote.state)){
             zeldaCloudVersion=version;
-            writeZeldaGameState(mergeZeldaLocalBattleState(remote.state,localState),{save:false});
+            writeZeldaGameState(mergeZeldaLocalBattleState(remote.state,localState),{save:false,deferHiddenRenders:true});
             const recovered=await saveZeldaCloudStateNow();
             if(!recovered&&worldTravelState.pendingEncounter?.resolved)worldTravelState.pendingEncounter.cloudSyncPending=true;
             window.ZeldaWorldTravel?.render?.();
@@ -1520,7 +1522,7 @@
           }
           if(localState.worldTravelState?.pendingEncounter?.resultAcknowledged&&zeldaRemoteAlreadyResolvedLocalBattle(localState,remote.state)){
             zeldaCloudVersion=version;
-            writeZeldaGameState(remote.state,{save:false});
+            writeZeldaGameState(remote.state,{save:false,deferHiddenRenders:true});
             window.ZeldaWorldTravel?.render?.();
             return;
           }

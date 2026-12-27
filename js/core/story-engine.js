@@ -488,7 +488,7 @@
     if(imagePath){
       storySceneImg.onload=()=>{storySceneImg.hidden=false;storySceneFallback.hidden=true;storySceneImage.classList.add("has-image");};
       storySceneImg.onerror=()=>{storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent=missingImageText;storySceneImage.classList.remove("has-image");};
-      storySceneImg.loading="lazy";storySceneImg.decoding="async";storySceneImg.alt=scene.image_caption||scene.title||"";storySceneImg.src=imagePath;
+      storySceneImg.loading="eager";storySceneImg.fetchPriority="high";storySceneImg.decoding="async";storySceneImg.alt=scene.image_caption||scene.title||"";storySceneImg.src=imagePath;
     }
     const advancedToday=!!zeldaStoryAdvancedByDate[zeldaLocalDate()];
     const deathLostToday=isDeathLostDay(zeldaLocalDate());
@@ -779,8 +779,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-chronicle-boot-fast',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-chronicle-boot-fast'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-load-priority',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-load-priority'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -1441,12 +1441,24 @@
     }
     return chapters;
   }
+  function loadBattleDataInBackground(){
+    const load=async()=>{
+      try{
+        const battleResponse=await fetch(BATTLE_DATA_URL,{cache:"force-cache",priority:"low"});
+        if(!battleResponse.ok)throw new Error("battle data HTTP "+battleResponse.status);
+        BATTLE_DATA=await battleResponse.json();
+        renderBossPanel();
+      }catch(error){console.error("Zelda Traveler battle data load error",error);}
+    };
+    if(window.requestIdleCallback)requestIdleCallback(()=>{void load();},{timeout:2500});
+    else setTimeout(()=>{void load();},350);
+  }
   async function loadBattleAndScenes(){
     try{
-      const [battleResponse,storyResponse]=await Promise.all([fetch(BATTLE_DATA_URL,{cache:"force-cache"}),fetch(STORY_BOOK_URL,{cache:"force-cache"})]);
-      if(!battleResponse.ok) throw new Error("battle data HTTP "+battleResponse.status);
+      // Chronicle text is critical; battle data is not needed for the
+      // magic words, so it loads hidden in the background afterwards.
+      const storyResponse=await fetch(STORY_BOOK_URL,{cache:"force-cache",priority:"high"});
       if(!storyResponse.ok) throw new Error("story book HTTP "+storyResponse.status);
-      BATTLE_DATA=await battleResponse.json();
       const sceneData={chapters:parseStoryBookSections(await storyResponse.text())};
       STORY_SCENES=(sceneData.chapters||[]).flatMap(ch=>(ch.scenes||[]).map(scene=>({...scene,chapter:ch.chapter,chapter_title:ch.title,chapter_summary:ch.chapter_summary,location:ch.location,world:ch.world})));
       QUESTS.forEach(quest=>{
@@ -1459,11 +1471,10 @@
           quest.completion_condition="Ολοκλήρωσε όλες τις ενότητες του κεφαλαίου και την τελική αναμέτρηση, όπου υπάρχει.";
         }
       });
-      renderInventory();
-      renderMissions();
       renderQuest();
       renderStoryScene();renderBossPanel();
-    }catch(error){console.error("Zelda Traveler battle/story load error",error);}
+      loadBattleDataInBackground();
+    }catch(error){console.error("Zelda Traveler story load error",error);}
   }
   window.ZeldaTraveler=window.ZeldaTraveler||{};
   window.ZeldaTraveler.getBattleState=()=>JSON.parse(JSON.stringify(battleState));

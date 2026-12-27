@@ -32,6 +32,6 @@ test('every story section has a scene image in the manifest', () => {
 test('story engine maps every scene to its section image with lazy loading', () => {
   const engine = fs.readFileSync(path.join(root, 'js/core/story-engine.js'), 'utf8');
   assert.match(engine, /scene\.image_file="images\/scenes\/chapter-"\+String\(chapter\)\.padStart\(2,"0"\)\+"\/section-"\+String\(index\+1\)\.padStart\(2,"0"\)\+"\.svg"/);
-  assert.match(engine, /storySceneImg\.loading="lazy"/);
+  assert.match(engine, /storySceneImg\.loading="eager"/);
   assert.doesNotMatch(engine, /chapterOneImages/);
 });

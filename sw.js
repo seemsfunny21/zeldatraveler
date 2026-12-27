@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261227-chronicle-boot-fast';
+const CACHE_VERSION = '20261227-load-priority';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -64,7 +64,7 @@ self.addEventListener('install', event => {
   // Core shell (page/scripts/styles/data/story) must precache completely;
   // a half-downloaded update must never replace the working offline cache.
   // Large optional media may fail and will be cached on first online use.
-  const CORE = SHELL.filter(url => !/\.gif$|zelda_map_hd|darkmap_hd|start\.jpg/.test(url));
+  const CORE = SHELL.filter(url => !/\.gif$|zelda_map_hd|darkmap_hd|start\.jpg|desktop|pins\/|HOW_TO|shop_catalog|travel_encounters|world_map_nodes/.test(url));
   const OPTIONAL = SHELL.filter(url => !CORE.includes(url));
   event.waitUntil(
     caches.open(CACHE_NAME)

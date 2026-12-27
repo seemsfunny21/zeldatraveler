@@ -31,7 +31,7 @@ test('reward popup is body level and opaque style01', () => {
   const html = read('index.html');
   const css = read('css/theme/style-01-system.css');
   assert.ok(html.indexOf('id="dailyRewardDialog"') > html.indexOf('id="tab-settings"'));
-  const firstGameScript = html.indexOf('<script src="./js/');
+  const firstGameScript = html.indexOf('<script defer src="./js/');
   assert.ok(firstGameScript > -1, 'main game scripts are present');
   assert.ok(html.indexOf('id="dailyRewardDialog"') < firstGameScript, 'dialog parsed before game scripts so its close button binds');
   assert.match(css, /#dailyRewardDialog\.real-map-reward-dialog\{[^}]*background:/s);

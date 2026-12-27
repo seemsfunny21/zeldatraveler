@@ -1137,6 +1137,9 @@
         }
       });
       if(target==="missions"&&!wasMissions)delete document.getElementById("bossPanel")?.dataset.dismissedFor;
+      // Hidden categories render when opened, not during Chronicle boot.
+      if(target==="items"&&typeof renderInventory==="function")renderInventory();
+      if(target==="missions"&&typeof renderMissions==="function")renderMissions();
       if(typeof renderBossPanel==="function")renderBossPanel();
       // Every main category starts at its own top. The five tabs share one
       // page scroller, so without this reset the previous tab's scroll
@@ -1159,7 +1162,7 @@
 
   async function loadQuestIndex() {
     try {
-      const response = await fetch(QUEST_INDEX_URL, { cache: "force-cache" });
+      const response = await fetch(QUEST_INDEX_URL, { cache: "force-cache", priority: "high" });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const data = await response.json();
       if (!Array.isArray(data.main_quests) || data.main_quests.length !== 14) {
@@ -1168,8 +1171,6 @@
       QUEST_DATA = data;
       QUESTS = data.main_quests;
       renderQuest();
-      renderInventory();
-      renderMissions();
       renderStoryScene();
       renderBossPanel();
     } catch (error) {
