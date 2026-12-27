@@ -182,13 +182,18 @@
     const maxHearts=Math.max(hearts,Math.min(20,Math.floor(Number(battleState.maxHearts)||hearts)));
     const heartsHtml=window.ZeldaBattleHistory.heartsHtml(hearts,maxHearts);
     layer.innerHTML=
-      '<div class="zt-hero-center"><div class="zt-hero-oval"><img src="./images/link-battle.svg" alt="Link με τον εξοπλισμό του" loading="lazy"></div>'+
-        '<p class="zt-hero-tunic">'+escapeHtml(tunicName)+'</p>'+
-        '<p class="zt-hero-vitals"><span class="zt-hero-hearts" aria-label="'+hearts+' από '+maxHearts+' καρδιές, συνολικά 20 θέσεις">'+heartsHtml+'</span><span>🪙 '+Math.max(0,Math.floor(Number(battleState.rupees)||0)).toLocaleString("el-GR")+'</span></p></div>'+
-      '<div class="zt-hero-equipment" aria-label="Εξοπλισμός σε δύο σειρές κάτω από τον Link">'+
-        slot("Fighter\'s Sword")+slot("Fighter\'s Shield")+slot("Green Tunic")+slot("Magic Mirror")+
-        slot("Pegasus Boots")+slot("Power Glove")+slot("Zora\'s Flippers")+slot("Moon Pearl")+
+      '<div class="zt-hero-equipment" aria-label="Εξοπλισμός σε πλαϊνές στήλες γύρω από τον Link">'+
+        '<div class="zt-hero-rail zt-hero-rail-left">'+
+          slot("Fighter\'s Sword")+slot("Fighter\'s Shield")+slot("Pegasus Boots")+slot("Power Glove")+
+        '</div>'+
+        '<div class="zt-hero-center"><div class="zt-hero-oval"><img src="./images/link-battle.svg" alt="Link με τον εξοπλισμό του" loading="lazy"></div>'+
+          '<p class="zt-hero-tunic">'+escapeHtml(tunicName)+'</p></div>'+
+        '<div class="zt-hero-rail zt-hero-rail-right">'+
+          slot("Green Tunic")+slot("Magic Mirror")+slot("Zora\'s Flippers")+slot("Moon Pearl")+
+        '</div>'+
       '</div>'+
+      '<p class="zt-hero-vitals"><span class="zt-hero-hearts" aria-label="'+hearts+' από '+maxHearts+' καρδιές, συνολικά 20 θέσεις">'+heartsHtml+'</span></p>'+
+      '<p class="zt-hero-rupees">🪙 '+Math.max(0,Math.floor(Number(battleState.rupees)||0)).toLocaleString("el-GR")+'</p>'+
       '<div class="zt-hero-collection" aria-label="Μενταγιόν και κρύσταλλοι">'+
         ["Pendant of Courage","Pendant of Power","Pendant of Wisdom","Crystal 1","Crystal 2","Crystal 3","Crystal 4","Crystal 5","Crystal 6","Crystal 7"].map(mini).join("")+
       '</div>';

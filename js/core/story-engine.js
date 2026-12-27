@@ -779,8 +779,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-battle-items-hearts',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-battle-items-hearts'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-items-symmetric-sides',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-items-symmetric-sides'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
