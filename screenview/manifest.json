@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T10:14:47.687Z",
+  "generatedAt": "2026-12-27T10:44:01.183Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -2952,8 +2952,8 @@
     {
       "device": "mobile",
       "category": "settings",
-      "label": "submenu-admin-🛠\nAdmin\nLog Link και έλεγχοι διαχείρισης\n›",
-      "file": "screenview/mobile/settings/010-submenu-admin-admin-log-link.png",
+      "label": "submenu-admin-🛠\nAdmin\nLog Link/linkfast και έλεγχοι διαχείρισης\n›",
+      "file": "screenview/mobile/settings/010-submenu-admin-admin-log-link-linkfast.png",
       "viewport": {
         "width": 390,
         "height": 844
