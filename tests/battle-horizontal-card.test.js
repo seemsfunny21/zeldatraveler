@@ -65,7 +65,7 @@ test('boss battle panel and popup use the same horizontal layout',()=>{
  const js=read('js/core/story-engine.js');
  assert.match(js,/bossFairyItemBtn","bossPopupFairyBtn/);
  assert.match(js,/classList\.toggle\("is-selected",useFairy\)/);
- assert.doesNotMatch(js,/bossHeartSummary"\)\.textContent=battleState\.hearts\+" \/ "/);
+ assert.match(js,/bossHeartSummary"\)\.textContent=battleState\.hearts\+" \/ "/,'heart summary is text only, hearts show once above Link');
 });
 
 test('battle removed from admin, faithful design in real battles',()=>{
@@ -163,10 +163,10 @@ test('travel battle uses three equal upper columns and 50/50 action row on portr
 });
 
 
-test('travel encounter center shows only enemy, win chance, three supply quantities and difficulty',()=>{
+test('travel encounter center shows only win chance, three supply quantities and difficulty, no names',()=>{
  const html=read('index.html');
  const card=html.slice(html.indexOf('id="travelEncounterCard"'),html.indexOf('id="travelEncounterContinueBtn"'));
- for(const id of ['travelEncounterName','travelEncounterChance','travelEncounterArrows','travelEncounterBombs','travelEncounterMagic','travelEncounterDifficulty']) assert.ok(card.includes('id="'+id+'"'),id);
+ for(const id of ['travelEncounterChance','travelEncounterArrows','travelEncounterBombs','travelEncounterMagic','travelEncounterDifficulty']) assert.ok(card.includes('id="'+id+'"'),id);
  for(const id of ['travelEncounterFairies','travelEncounterRupees','travelEncounterSupplies','travelEncounterText']) assert.ok(!card.includes('id="'+id+'"'),id+' removed');
  const js=read('js/world/world-travel.js');
  assert.match(js,/setText\("travelEncounterArrows",String\(Number\(battleState\.arrows\|\|0\)\)\)/);

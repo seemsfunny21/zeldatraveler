@@ -64,19 +64,20 @@
     adminTestBattleBusy=true;
     const stage=document.getElementById("adminTestBattleStage");
     const hearts=document.getElementById("adminTestBattleHearts");
-    if(hearts)hearts.innerHTML=window.ZeldaBattleHistory.heartsHtml(3,3);
+    if(hearts)hearts.innerHTML=window.ZeldaBattleHistory.battleHeartsHtml(3,3);
     try{
       await window.ZeldaBattleAnimation.play({
         root:stage,
         enemyEl:document.getElementById("adminTestBattleEnemy"),
         linkEl:document.getElementById("adminTestBattleLink"),
         heartsEl:hearts,
-        enemyName:"Moblin",
         items:[{type:"arrow",count:1},{type:"boomerang",count:1},{type:"bomb",count:1},{type:"magic",count:1}],
         won:!!won,heartsBefore:3,heartsAfter:won?3:2,maxHearts:3
       });
     }finally{adminTestBattleBusy=false;}
   }
+  const adminTestHeartsEl=document.getElementById("adminTestBattleHearts");
+  if(adminTestHeartsEl)adminTestHeartsEl.innerHTML=window.ZeldaBattleHistory.battleHeartsHtml(3,3);
   document.getElementById("adminTestBattleWin")?.addEventListener("click",()=>playAdminTestBattle(true));
   document.getElementById("adminTestBattleLoss")?.addEventListener("click",()=>playAdminTestBattle(false));
 

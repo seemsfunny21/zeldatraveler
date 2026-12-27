@@ -7511,3 +7511,15 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
 .zt-hero-equipment{align-items:stretch;grid-template-rows:minmax(0,1fr)}
 .zt-hero-rail,.zt-hero-center{align-self:stretch;height:auto}
 .zt-hero-rupees{color:#ffe9b0!important;-webkit-text-fill-color:#ffe9b0}
+
+/* Μάχη χωρίς ονόματα, καρδιές μία φορά (2026-12-27, Άγγελος):
+   στη μάχη φαίνονται μόνο οι πραγματικές καρδιές (κόκκινες/μαύρες)·
+   οι υπόλοιπες θέσεις της τελικής διάταξης 2x10 είναι αόρατες
+   κρατημένες θέσεις, ώστε η διάταξη να μη μετακινείται. */
+.battle-hearts{display:flex;flex-direction:column;align-items:center}
+.battle-hearts .zt-hearts-row{justify-content:center}
+.zt-hearts-row .heart-slot{width:.92em;height:.86em;display:inline-block;background:transparent;color:transparent!important;box-shadow:none}
+.battle-link-name,.battle-card-name{display:none!important}
+.battle-hearts{width:100%;box-sizing:border-box}
+.battle-hearts .zt-hearts-row{width:100%;justify-content:flex-start}
+.battle-hearts .zt-hearts-row>*{flex:1 1 0;min-width:0;width:auto}

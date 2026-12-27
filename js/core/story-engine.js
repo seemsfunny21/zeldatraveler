@@ -779,8 +779,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-items-symmetric-sides',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-items-symmetric-sides'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-battle-no-names-hearts',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-battle-no-names-hearts'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -838,7 +838,7 @@
     const art=document.getElementById("bossArt");
     art.hidden=false;
     art.style.display="";
-    document.getElementById("bossArtFallback").textContent=boss.name+" · ΣΤΙΓΜΙΟΤΥΠΟ ΕΚΚΡΕΜΕΙ";
+    document.getElementById("bossArtFallback").textContent="ΑΡΧΗΓΟΣ · ΣΤΙΓΜΙΟΤΥΠΟ ΕΚΚΡΕΜΕΙ";
     bossImg.hidden=true;
     bossImg.onerror=()=>{bossImg.hidden=true;art.hidden=false;art.style.display="";art.classList.remove("has-image");};
     bossImg.onload=()=>{art.hidden=false;art.style.display="";bossImg.hidden=false;art.classList.add("has-image");};
@@ -846,8 +846,8 @@
     document.getElementById("bossCurrentHearts").value=battleState.hearts;
     document.getElementById("bossFairyCount").textContent=battleState.fairies;
     document.getElementById("bossFairySummary").textContent=battleState.fairies;
-    const bossHeartsHtml=window.ZeldaBattleHistory.heartsHtml(battleState.hearts,battleState.maxHearts);
-    document.getElementById("bossHeartSummary").innerHTML=bossHeartsHtml;
+    const bossHeartsHtml=window.ZeldaBattleHistory.battleHeartsHtml(battleState.hearts,battleState.maxHearts);
+    document.getElementById("bossHeartSummary").textContent=battleState.hearts+" / "+battleState.maxHearts;
     const bossHeartsEl=document.getElementById("bossHearts");if(bossHeartsEl)bossHeartsEl.innerHTML=bossHeartsHtml;
     const checklist=document.getElementById("bossItemChecklist");
     checklist.innerHTML=(boss.helpful_items||[]).map(item=>{
@@ -912,21 +912,20 @@
     if(popup&&canFight&&!missionsActive&&!travelBattleOpen){
       // Refresh hearts/items/quantities on every render, not only first open,
       // so the popup always shows what Link has at that moment.
-      document.getElementById("bossPopupTitle").textContent="ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ · "+boss.name;
+      document.getElementById("bossPopupTitle").textContent="ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ";
       if(popup.dataset.bossId!==boss.id){
         popup.dataset.bossId=boss.id;
         const pimg=document.getElementById("bossPopupImage");
-        pimg.alt=boss.name;pimg.onerror=()=>{pimg.hidden=true;};pimg.hidden=false;
+        pimg.alt="";pimg.onerror=()=>{pimg.hidden=true;};pimg.hidden=false;
         pimg.src=boss.image.replace("../","./");
       }
-      document.getElementById("bossPopupName").textContent=boss.name;
       document.getElementById("bossPopupChance").textContent=chance+"%";
-      const bh=document.getElementById("bossPopupHearts");const bcur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const bmax=Math.max(bcur,Math.min(20,Number(battleState.maxHearts)||bcur));bh.innerHTML=window.ZeldaBattleHistory.heartsHtml(bcur,bmax);
+      const bh=document.getElementById("bossPopupHearts");const bcur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const bmax=Math.max(bcur,Math.min(20,Number(battleState.maxHearts)||bcur));bh.innerHTML=window.ZeldaBattleHistory.battleHeartsHtml(bcur,bmax);
       const chips=document.getElementById("bossPopupItemChips");if(chips)chips.innerHTML=ownedBattleItemChips(boss).map(name=>'<span class="battle-item-chip">'+escapeHtml(name)+'</span>').join("");
       document.getElementById("bossPopupFairies").textContent=battleState.fairies;
       document.getElementById("bossPopupRupees").textContent="🪙 "+Number(battleState.rupees||0);
       document.getElementById("bossPopupItems").textContent=ownedBattleItemChips(boss).join(" · ")||"Βασικός εξοπλισμός";
-      document.getElementById("bossPopupText").textContent="Ο Link έφτασε στον "+boss.name+". Πάτα ΕΠΙΘΕΣΗ εδώ για μάχη τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
+      document.getElementById("bossPopupText").textContent="Έφτασες στην αναμέτρηση. Πάτα ΕΠΙΘΕΣΗ εδώ για μάχη τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
       const popupFight=document.getElementById("bossPopupFightBtn");if(popupFight&&!popup.open){popupFight.disabled=false;popupFight.textContent="ΕΠΙΘΕΣΗ (Έτοιμος!)";}
       const chronicleInlineBoss=currentScene.section_number==="1.6"&&!!document.getElementById("tab-chronicle")?.classList.contains("active");
       if(!chronicleInlineBoss&&popup.dataset.shownFor!==boss.id&&!popup.open){
@@ -997,7 +996,6 @@
     bossFightInProgress=true;
     const heartsBeforeAnim=Math.max(0,Math.floor(Number(battleState.hearts)||0));
     const maxHeartsAnim=Math.max(heartsBeforeAnim,Math.floor(Number(battleState.maxHearts)||heartsBeforeAnim));
-    const bossNameAnim=activeBoss?activeBoss.name:"";
     const usedItemsAnim=[...selectedBossItems];
     try{
       const won=fightBossInner(source);
@@ -1011,7 +1009,6 @@
             enemyEl:root===popup?document.getElementById("bossPopupImage"):document.getElementById("bossImage"),
             linkEl:root.querySelector(".battle-link-img"),
             heartsEl:root===popup?document.getElementById("bossPopupHearts"):document.getElementById("bossHearts"),
-            enemyName:bossNameAnim,
             items:usedItemsAnim.map(type=>({type,count:1})),
             won:!!won,
             fairyHeals:false,

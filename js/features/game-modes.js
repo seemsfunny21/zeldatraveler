@@ -598,7 +598,7 @@ if(typeof document!=="undefined"){
     return {x:x+(el.offsetWidth||0)/2,y:y+(el.offsetHeight||0)/2,w:el.offsetWidth||0,h:el.offsetHeight||0};
   }
   function heartsHtml(current,max){
-    return window.ZeldaBattleHistory.heartsHtml(current,max);
+    return window.ZeldaBattleHistory.battleHeartsHtml(current,max);
   }
   function wait(ms,state){
     return new Promise(function(resolve){
@@ -665,7 +665,7 @@ if(typeof document!=="undefined"){
     setTimeout(function(){el.classList.remove(cls);},720);
   }
   /* opts: {root, enemyEl, linkEl, heartsEl, items:[{type,count}], won,
-     damage, heartsBefore, heartsAfter, maxHearts, enemyName} */
+     damage, heartsBefore, heartsAfter, maxHearts} */
   function play(opts){
     opts=opts||{};
     var root=opts.root;
@@ -686,16 +686,14 @@ if(typeof document!=="undefined"){
     if(!linkPos.w)linkPos={x:(root.clientWidth||600)*0.82,y:(root.clientHeight||400)*0.45,w:0,h:0};
     var hud=document.createElement("div");
     hud.className="zt-battle-hud";
-    hud.innerHTML='<div class="zt-battle-hud-side"><span class="zt-battle-hud-name"></span>'+
+    /* No enemy/Link names and no second hearts row in the HUD: hearts
+       live once, above Link on the card (opts.heartsEl). */
+    hud.innerHTML='<div class="zt-battle-hud-side">'+
       '<span class="zt-battle-hpbar"><span class="zt-battle-hpfill"></span></span></div>'+
       '<div class="zt-battle-hud-vs">⚔</div>'+
-      '<div class="zt-battle-hud-side is-link"><span class="zt-battle-hud-name">LINK</span>'+
-      '<span class="zt-battle-hud-hearts"></span></div>'+
+      '<div class="zt-battle-hud-side is-link"></div>'+
       '<div class="zt-battle-skip">Πάτα για παράλειψη ▸▸</div>';
-    hud.querySelector(".zt-battle-hud-name").textContent=String(opts.enemyName||"ΕΧΘΡΟΣ").toUpperCase();
     var hpFill=hud.querySelector(".zt-battle-hpfill");
-    var hudHearts=hud.querySelector(".zt-battle-hud-hearts");
-    hudHearts.innerHTML=heartsHtml(opts.heartsBefore,opts.maxHearts);
     overlay.appendChild(hud);
     root.appendChild(overlay);
     overlay.addEventListener("pointerdown",function(event){
@@ -736,7 +734,7 @@ if(typeof document!=="undefined"){
             blip(880,0.18,"sine",0.05);
             await projectile(overlay,linkPos,{x:linkPos.x,y:linkPos.y-34},"fairy",state,true);
             if(opts.fairyHeals===false){damageNumber(overlay,linkPos,"+5%","is-heal");}
-            else{hudHearts.innerHTML=heartsHtml(opts.maxHearts,opts.maxHearts);damageNumber(overlay,linkPos,"+♥","is-heal");}
+            else{if(opts.heartsEl)opts.heartsEl.innerHTML=heartsHtml(opts.maxHearts,opts.maxHearts);damageNumber(overlay,linkPos,"+♥","is-heal");}
             await wait(300,state);
             continue;
           }
@@ -791,7 +789,6 @@ if(typeof document!=="undefined"){
           blip(140,0.28,"sawtooth",0.055);
           var lost=Math.max(0,Math.floor(Number(opts.heartsBefore)||0)-Math.floor(Number(opts.heartsAfter)||0));
           damageNumber(overlay,linkPos,lost>0?"-"+lost+" ♥":"ΗΤΤΑ","is-link-hit");
-          hudHearts.innerHTML=heartsHtml(opts.heartsAfter,opts.maxHearts);
           if(opts.heartsEl)opts.heartsEl.innerHTML=heartsHtml(opts.heartsAfter,opts.maxHearts);
           await wait(760,state);
         }

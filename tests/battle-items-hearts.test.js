@@ -35,15 +35,15 @@ test('hearts: final 20 layout from the start, red/black/cracked', () => {
   }
 });
 
-test('hearts: every own-heart surface uses the shared final layout', () => {
+test('hearts: Items keep 20 visible, battle surfaces show real hearts once', () => {
+  assert.match(read('js/inventory/quests-inventory.js'), /ZeldaBattleHistory\.heartsHtml/, 'items 20 visible');
   for (const file of [
-    'js/inventory/quests-inventory.js',
     'js/core/story-engine.js',
     'js/world/world-travel.js',
     'js/account/travelers.js',
     'js/features/game-modes.js'
   ]) {
-    assert.match(read(file), /ZeldaBattleHistory\.heartsHtml/, file);
+    assert.match(read(file), /battleHeartsHtml/, file);
   }
   const desktop = read('desktop/app.js');
   assert.match(desktop, /\[0,10\]\.map/, 'desktop two rows of ten');
@@ -52,10 +52,13 @@ test('hearts: every own-heart surface uses the shared final layout', () => {
   assert.match(css, /\.zt-hearts-row \.heart-undiscovered\{background:linear-gradient\(105deg/, 'crack stripe on undiscovered hearts');
 });
 
-test('battle HUD: enemy and Link names have no black frame', () => {
+test('battle HUD: no enemy or Link names, no second hearts row', () => {
+  const js = read('js/features/game-modes.js');
+  assert.doesNotMatch(js, /zt-battle-hud-name/);
+  assert.doesNotMatch(js, /zt-battle-hud-hearts/);
+  assert.doesNotMatch(js, /enemyName/);
   const css = read('css/core/style.css');
-  assert.match(css, /\.zt-battle-hud-side\{background:transparent!important;border:0!important/);
-  assert.match(css, /\.zt-battle-hud-name\{text-shadow:/, 'names stay readable without the frame');
+  assert.match(css, /\.zt-hearts-row \.heart-slot\{width:\.92em;height:\.86em;display:inline-block;background:transparent/);
 });
 
 test('items: equipment in symmetric side columns around Link', () => {
@@ -80,9 +83,9 @@ test('items: equipment in symmetric side columns around Link', () => {
 });
 
 test('battle/items/hearts cache and health version bumped everywhere', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-items-symmetric-sides'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-items-symmetric-sides/);
-  assert.doesNotMatch(read('index.html'), /20261227-battle-items-hearts/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-battle-no-names-hearts'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-battle-no-names-hearts/);
+  assert.doesNotMatch(read('index.html'), /20261227-items-symmetric-sides/);
   const guide = read('docs/HOW_TO.md');
   assert.match(guide, /20 θέσεις καρδιάς σε δύο σειρές των δέκα/);
   assert.match(guide, /εξοπλισμό συμμετρικά σε πλαϊνές στήλες γύρω από τον Link/);

@@ -79,8 +79,23 @@
     return row(0) + row(10);
   }
 
+  // Battle hearts: only the hearts Link actually has are visible (red =
+  // current, black = unlocked but lost). The remaining places of the
+  // final 2x10 layout are invisible reserved slots, so earning hearts
+  // fills the same space and never shifts the battle layout.
+  function battleHeartsHtml(current, max) {
+    const cur = Math.max(0, Math.min(20, Math.floor(Number(current) || 0)));
+    const mx = Math.max(cur, Math.min(20, Math.floor(Number(max) || cur)));
+    const heart = i => i < mx
+      ? '<span class="' + (i < cur ? 'heart-full' : 'heart-empty') + '" aria-hidden="true">♥</span>'
+      : '<span class="heart-slot" aria-hidden="true">♥</span>';
+    const row = start => '<span class="zt-hearts-row">' + Array.from({length:10}, (_, i) => heart(start + i)).join('') + '</span>';
+    return row(0) + row(10);
+  }
+
   const api = {
     heartsHtml,
+    battleHeartsHtml,
     createBattleId,
     nextBattleSequence,
     hasResolvedBattle,
@@ -588,7 +603,7 @@ window.__ztLogoIntroDone = (() => {
     const bossPopup=document.getElementById("bossEncounterPopup");
     const bossActive=!!bossPopup?.open;
     const battleActive=!!pending||bossActive;
-    const battleEnemy=String(pending?.name||(bossActive?document.getElementById("bossPopupName")?.textContent:"")||"").slice(0,80);
+    const battleEnemy=String(pending?.name||(bossActive&&typeof activeBoss!=="undefined"?activeBoss?.name:"")||"").slice(0,80);
     const chanceText=pending?document.getElementById("travelEncounterChance")?.textContent:
       bossActive?document.getElementById("bossPopupChance")?.textContent:"";
     const battleChance=battleActive?Math.max(0,Math.min(100,parseInt(chanceText,10)||0)):-1;
