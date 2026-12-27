@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-no-blank", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-one-reveal", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -447,6 +447,7 @@
      or a stale local section can never leak before the authoritative
      account state renders the correct banner/image/title/counter/choices. */
   var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false,magicPendingFallback=null,magicSignedOut=!!window.__ztAccountBootSignedOut;
+  var magicSectionKey="",magicOrderIndexes=[],magicRevealedIndexes={};
   var magicLayoutToken=0,magicLockedStyle=null;
   function magicHoldBoot(){
     var tab=document.getElementById("tab-chronicle");
@@ -461,6 +462,13 @@
     if(!tab)return;
     if(tab.classList.contains("zt-chronicle-boot-pending"))tab.classList.remove("zt-chronicle-boot-pending");
     if(tab.getAttribute("aria-busy")!=="false")tab.setAttribute("aria-busy","false");
+  }
+  function magicSectionIdentity(){
+    /* Section identity, not only a text signature: a small narrative
+       change in the same section (boss victory text, cloud wording)
+       must never reset the one reveal to zero. */
+    function text(id){var n=document.getElementById(id);return n?(n.textContent||"").trim():"";}
+    return [text("storySceneTitle"),text("storySceneSectionLabel"),text("storySceneSectionCount")].join("|");
   }
   function magicTextSignature(el){
     var text=(el.textContent||"").trim();
@@ -510,12 +518,16 @@
     magicLockedStyle=null;
     el.classList.remove("zt-magic-locked");
   }
-  function magicFinish(el){
+  function magicFinish(el,preserveProgress){
     magicLayoutToken++; /* cancel any fixed-row preparation still waiting */
     if(magicTimer){clearInterval(magicTimer);magicTimer=null;}
     magicSpans.forEach(function(span){
       span.classList.add("zt-magic-on");
       span.classList.remove("zt-magic-glow");
+      /* A sync re-render preserves progress: detached spans being marked
+         on here must not count as revealed in the fresh text. Only a
+         real finish (last word or tap skip) reveals everything. */
+      if(!preserveProgress)magicRevealedIndexes[span.getAttribute("data-zt-word-index")]=true;
     });
     magicSpans=[];
     if(el){
@@ -669,6 +681,7 @@
         }
         var span=document.createElement("span");
         span.className="zt-magic-word";
+        span.setAttribute("data-zt-word-index",String(spans.length));
         span.setAttribute("data-zt-paragraph",String(paragraph));
         span.textContent=part;
         frag.appendChild(span);
@@ -679,7 +692,7 @@
     });
     return spans;
   }
-  function magicReveal(el,resumeCount){
+  function magicReveal(el,resumeState){
     if(magicBusy)return;
     if(!magicCloudReady()&&!magicSignedOut&&!magicCachedReady()){magicHoldBoot();magicArmPendingFallback(el);return;} /* no verified cache: gold sparkles on parchment, retry on cloud-ready */
     var sceneTitle=document.getElementById("storySceneTitle");
@@ -689,10 +702,17 @@
     if(!signature){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     var tab=document.getElementById("tab-chronicle");
     if(tab&&!tab.classList.contains("active"))return; /* retry when shown, still covered */
-    if(signature===magicSignature){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
+    var sectionKey=magicSectionIdentity();
+    if(signature===magicSignature&&sectionKey===magicSectionKey){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
+    var resume=(resumeState&&resumeState.sectionKey===sectionKey)?resumeState:
+      (sectionKey===magicSectionKey&&magicOrderIndexes.length?
+        {sectionKey:sectionKey,order:magicOrderIndexes.slice(),
+         revealed:Object.assign({},magicRevealedIndexes)}:null);
+    if(!resume){magicOrderIndexes=[];magicRevealedIndexes={};}
     magicSignature=signature;
+    magicSectionKey=sectionKey;
     magicUnlockRows(el); /* lift a previous section's kept lock before measuring */
-    var resuming=Number(resumeCount)>0;
+    var resuming=!!(resume&&Object.keys(resume.revealed||{}).length);
     /* Same-section sync resume: words already shown must never vanish.
        Only a fresh reveal hides the narrative until fixed rows lock. */
     if(resuming)el.classList.remove("zt-magic-pending");
@@ -725,13 +745,37 @@
       })(paragraph);
     }
     if(!magicWords.length){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
+    if(resume&&Array.isArray(resume.order)&&resume.order.length){
+      /* Exact words, exact order: reuse the previous reveal order by
+         stable word index and append only genuinely new words in stage
+         order. Reshuffling here made shown words vanish and different
+         words appear, which looked like a restart from the beginning. */
+      var byIndex={};
+      spans.forEach(function(span){byIndex[span.getAttribute("data-zt-word-index")]=span;});
+      var reused=[],used={};
+      resume.order.forEach(function(wordIndex){
+        if(byIndex[wordIndex]&&!used[wordIndex]){used[wordIndex]=true;reused.push(byIndex[wordIndex]);}
+      });
+      magicWords=reused.concat(magicWords.filter(function(span){
+        return !used[span.getAttribute("data-zt-word-index")];
+      }));
+    }
+    magicOrderIndexes=magicWords.map(function(span){
+      return span.getAttribute("data-zt-word-index");
+    });
+    magicRevealedIndexes=resume?Object.assign({},resume.revealed||{}):{};
     magicSpans=magicWords;
     magicBusy=true;
     el.classList.add("zt-magic-running");
-    /* A same-section sync re-render resumes from the words already
-       revealed; it never sends the player back to zero. */
-    var index=Math.max(0,Math.min(magicWords.length,Number(resumeCount)||0));
-    for(var r=0;r<index;r++)magicWords[r].classList.add("zt-magic-on","zt-magic-resumed"); /* already shown: no fade-out/fade-in */
+    /* A same-section sync re-render resumes with exactly the words
+       already revealed; it never sends the player back to zero. */
+    var index=0;
+    magicWords.forEach(function(span){
+      if(magicRevealedIndexes[span.getAttribute("data-zt-word-index")])
+        span.classList.add("zt-magic-on","zt-magic-resumed"); /* already shown: no fade-out/fade-in */
+    });
+    while(index<magicWords.length&&
+      magicRevealedIndexes[magicWords[index].getAttribute("data-zt-word-index")])index++;
     /* Fixed rows first, words second: the narrative stays hidden while
        fonts/reading scale settle and row geometry is measured stable and
        locked. Only then may the correct Chronicle become visible — no
@@ -753,6 +797,7 @@
       magicTimer=setInterval(function(){
         for(var k=0;k<perTick&&index<magicWords.length;k++,index++){
           (function(span){
+            magicRevealedIndexes[span.getAttribute("data-zt-word-index")]=true;
             span.classList.add("zt-magic-on","zt-magic-glow");
             setTimeout(function(){span.classList.remove("zt-magic-glow");},450);
           })(magicWords[index]);
@@ -815,15 +860,20 @@
         if(magicBusy&&!el.querySelector(".zt-magic-word")){
           var freshSignature=magicTextSignature(el);
           if(!freshSignature)return; /* loading placeholder: keep progress */
-          var revealed=magicSpans.filter(function(span){
-            return span.classList.contains("zt-magic-on");
-          }).length;
-          var sameSection=freshSignature===magicSignature;
+          var revealedIndexes={};
+          magicSpans.forEach(function(span){
+            if(span.classList.contains("zt-magic-on"))
+              revealedIndexes[span.getAttribute("data-zt-word-index")]=true;
+          });
+          var sameSection=magicSectionIdentity()===magicSectionKey||freshSignature===magicSignature;
+          var resumeState={sectionKey:magicSectionKey,order:magicOrderIndexes.slice(),
+            revealed:revealedIndexes};
           /* Never hide the narrative here: that was the sudden erase.
-             The fresh same-section words resume visibly from progress. */
-          magicFinish(el);
+             The fresh same-section words resume visibly from progress,
+             exactly the same words in exactly the same order. */
+          magicFinish(el,true);
           magicSignature="";
-          magicReveal(el,sameSection?revealed:0);
+          magicReveal(el,sameSection?resumeState:null);
           return;
         }
         if(!magicBusy)magicReveal(el);
@@ -835,6 +885,7 @@
            cloud validation continues hidden behind it. Only an unverified
            boot is covered. */
         if(magicCachedReady()){magicSetCachedPending(true);magicReveal(el);return;}
+        if(magicBusy)return; /* never hide words already appearing */
         magicHoldBoot();el.classList.add("zt-magic-pending");
       });
       window.addEventListener("zelda:account-boot-signed-out",function(){
