@@ -6757,6 +6757,52 @@ body.reader-comfort-mode #tab-chronicle .story-choices-panel{
   #tab-chronicle .story-reader-toggle img{animation:none!important}
 }
 
+/* Third Navi press: one large paragraph per screen with slow auto-scroll. */
+body.reader-reading-mode #tab-chronicle .story-scene-card{
+  float:none!important;display:block;width:min(100%,560px)!important;max-width:100%;margin:8px auto 12px!important;
+}
+body.reader-reading-mode #tab-chronicle .story-copy{width:100%!important;max-width:74ch!important;margin:0 auto!important;padding:10px clamp(6px,2vw,18px) 16px!important;text-align:left!important}
+body.reader-reading-mode #tab-chronicle .story-scene-title{font-size:clamp(21px,5vw,27px)!important;line-height:1.35!important}
+#tab-chronicle .story-reading-panel{
+  margin:14px auto 18px;padding:14px;border:2px solid #c99b45;border-radius:18px;
+  background:linear-gradient(180deg,rgba(74,45,18,.96),rgba(42,25,10,.98));
+  color:#fff3d6;box-shadow:0 12px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,231,170,.25);
+}
+#tab-chronicle .story-reading-panel[hidden]{display:none!important}
+#tab-chronicle .story-reading-head{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#f2cd7c;letter-spacing:.08em;margin-bottom:10px}
+#tab-chronicle .story-reading-head span{font-size:14px;letter-spacing:0;color:#ffe9b8}
+#tab-chronicle .story-reading-viewport{
+  min-height:min(46dvh,500px);max-height:min(52dvh,560px);overflow-y:auto;overscroll-behavior:contain;
+  display:flex;align-items:center;padding:clamp(18px,5vw,34px);border:1px solid rgba(242,205,124,.55);border-radius:14px;
+  background:radial-gradient(120% 100% at 50% 0,rgba(255,226,155,.13),transparent 55%),rgba(24,13,5,.72);
+  cursor:pointer;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:#c99b45 #2a190a;
+}
+#tab-chronicle .story-reading-viewport:focus-visible{outline:3px solid #ffe9b8;outline-offset:3px}
+#tab-chronicle .story-reading-paragraph{
+  margin:auto!important;font-size:clamp(21px,5.4vw,27px)!important;line-height:1.75!important;letter-spacing:.012em!important;
+  color:#fff6df!important;text-align:left;hyphens:auto;animation:zt-text-in .55s ease both;
+}
+#tab-chronicle .story-reading-progress{height:7px;margin:12px 2px 10px;border-radius:999px;overflow:hidden;background:rgba(255,233,184,.18);border:1px solid rgba(242,205,124,.35)}
+#tab-chronicle .story-reading-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b9822e,#ffe39a)}
+#tab-chronicle .story-reading-controls{display:grid;grid-template-columns:52px 52px minmax(112px,1fr) 52px 52px;gap:8px;align-items:stretch}
+#tab-chronicle .story-reading-controls button{
+  min-height:50px;border:1px solid #d8aa55!important;border-radius:12px!important;background:linear-gradient(180deg,#5a3714,#382108)!important;
+  color:#ffe9b8!important;font-size:20px!important;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,240,200,.25);cursor:pointer;
+}
+#tab-chronicle .story-reading-controls button:disabled{opacity:.38;cursor:default}
+#tab-chronicle .story-reading-controls #storyReadingPause{font-size:16px!important;letter-spacing:.06em}
+#tab-chronicle .story-reading-paragraph::first-letter,#tab-chronicle .story-reading-hint::first-letter{font-size:inherit!important;float:none!important;line-height:inherit!important;margin:0!important;padding:0!important;color:inherit!important;text-shadow:none!important;font-family:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important}
+#tab-chronicle .story-reading-hint{margin:10px 0 0!important;text-align:center;color:#f7dfae!important;font-size:14px!important;line-height:1.45!important}
+#tab-chronicle #storyReadingAction .story-boss-action-wrap{margin-top:14px}
+@media(max-width:600px){
+  #tab-chronicle .story-reading-panel{padding:10px;border-radius:15px}
+  #tab-chronicle .story-reading-viewport{min-height:44dvh;max-height:50dvh;padding:20px 16px}
+  #tab-chronicle .story-reading-controls{grid-template-columns:46px 46px minmax(96px,1fr) 46px 46px;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  #tab-chronicle .story-reading-paragraph{animation:none!important}
+}
+
 /* ===== Πραγματική μάχη παντού: πιστό design mockup χρήστη (2026-12-14) =====
    Εχθρός/boss pop-up + κάρτα boss Αποστολών: aurora, 3 γυάλινες χρυσές
    κάρτες (εχθρός | πληροφορίες | Link στάση μάχης), αντικείμενα αχνά που

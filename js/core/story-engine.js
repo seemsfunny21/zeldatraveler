@@ -474,6 +474,7 @@
     const choiceFollowup=choiceFollowupSourceMatches?String(scene.choice_followups?.[previousChoiceId]||""):"";
     storyLine2.innerHTML=renderStoryEmphasis(choiceFollowup);
     storyLine2.hidden=!choiceFollowup;
+    refreshStoryReadingParagraphs([sceneNarrative,choiceFollowup].filter(value=>String(value||"").trim()).join("\n\n"));
     const objectivePanel=document.getElementById("storyObjectivePanel");
     if(objectivePanel) objectivePanel.hidden=true;
     const completionLine=document.getElementById("storyCompletionLine");
@@ -639,30 +640,222 @@
   });
   const storyReaderToggle=document.getElementById("storyReaderToggle");
   const STORY_READER_MODE_KEY="zeldaTravelerComfortReadingModeV1";
-  function setStoryReaderComfortMode(enabled,persist=true){
-    const active=!!enabled;
-    document.body.classList.toggle("reader-comfort-mode",active);
+  const STORY_READING_SPEED_KEY="zeldaTravelerReadingSpeedV1";
+  const STORY_READING_SPEEDS=[0.5,0.75,1,1.25,1.5,2];
+  let storyReaderMode=0;
+  let storyReadingParagraphs=[];
+  let storyReadingIndex=0;
+  let storyReadingPaused=false;
+  let storyReadingSpeedIndex=2;
+  let storyReadingTimer=0;
+  let storyReadingStartedAt=0;
+  let storyReadingDuration=0;
+  let storyReadingRemaining=0;
+  let storyReadingSource="";
+  try{
+    const saved=localStorage.getItem(STORY_READER_MODE_KEY);
+    storyReaderMode=saved==="2"?2:saved==="1"?1:0;
+    const savedSpeed=Number(localStorage.getItem(STORY_READING_SPEED_KEY));
+    const foundSpeed=STORY_READING_SPEEDS.indexOf(savedSpeed);
+    if(foundSpeed>=0)storyReadingSpeedIndex=foundSpeed;
+  }catch(_){}
+  function splitStoryReadingParagraphs(value){
+    const raw=String(value||"").split(/\n\s*\n/).map(part=>part.replace(/\s+/g," ").trim()).filter(Boolean);
+    const paragraphs=[];
+    raw.forEach(part=>{
+      if(part.length<=520){paragraphs.push(part);return;}
+      const sentences=part.match(/[^.!?…]+[.!?…]+["»”']?\s*|[^.!?…]+$/g)||[part];
+      let chunk="";
+      sentences.forEach(sentence=>{
+        const next=(chunk+" "+sentence.trim()).trim();
+        if(chunk&&next.length>460){paragraphs.push(chunk);chunk=sentence.trim();}
+        else chunk=next;
+      });
+      if(chunk)paragraphs.push(chunk);
+    });
+    return paragraphs.length?paragraphs:[""];
+  }
+  function storyReadingElements(){
+    return {
+      panel:document.getElementById("storyReadingPanel"),
+      viewport:document.getElementById("storyReadingViewport"),
+      paragraph:document.getElementById("storyReadingParagraph"),
+      counter:document.getElementById("storyReadingCounter"),
+      progress:document.getElementById("storyReadingProgressBar"),
+      pause:document.getElementById("storyReadingPause"),
+      speed:document.getElementById("storyReadingSpeed"),
+      prev:document.getElementById("storyReadingPrev"),
+      next:document.getElementById("storyReadingNext"),
+      action:document.getElementById("storyReadingAction")
+    };
+  }
+  function stopStoryReadingTimer(){
+    if(storyReadingTimer)cancelAnimationFrame(storyReadingTimer);
+    storyReadingTimer=0;
+  }
+  function updateStoryReadingControls(){
+    const els=storyReadingElements();
+    const total=Math.max(1,storyReadingParagraphs.length);
+    if(els.counter)els.counter.textContent="Παράγραφος "+Math.min(total,storyReadingIndex+1)+"/"+total;
+    if(els.speed)els.speed.textContent=String(STORY_READING_SPEEDS[storyReadingSpeedIndex]).replace(".",",")+"×";
+    if(els.pause){
+      els.pause.textContent=storyReadingPaused?"ΣΥΝΕΧΕΙΑ":"ΠΑΥΣΗ";
+      els.pause.setAttribute("aria-pressed",storyReadingPaused?"true":"false");
+    }
+    if(els.prev)els.prev.disabled=storyReadingIndex<=0;
+    if(els.next)els.next.disabled=storyReadingIndex>=storyReadingParagraphs.length-1;
+  }
+  function finishStoryReadingParagraph(){
+    stopStoryReadingTimer();
+    const els=storyReadingElements();
+    if(els.progress)els.progress.style.width="100%";
+    if(storyReadingIndex<storyReadingParagraphs.length-1){
+      storyReadingIndex++;
+      showStoryReadingParagraph(true);
+      return;
+    }
+    storyReadingPaused=true;
+    storyReadingRemaining=0;
+    updateStoryReadingControls();
+    document.getElementById("storyChoicesPanel")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  function runStoryReadingTimer(){
+    stopStoryReadingTimer();
+    if(storyReaderMode!==2||storyReadingPaused)return;
+    const els=storyReadingElements();
+    storyReadingStartedAt=performance.now();
+    const startScroll=els.viewport?els.viewport.scrollTop:0;
+    const maxScroll=els.viewport?Math.max(0,els.viewport.scrollHeight-els.viewport.clientHeight):0;
+    const tick=now=>{
+      if(storyReaderMode!==2||storyReadingPaused)return;
+      const elapsed=now-storyReadingStartedAt;
+      const ratio=storyReadingDuration>0?Math.min(1,elapsed/storyReadingDuration):1;
+      storyReadingRemaining=Math.max(0,storyReadingDuration-elapsed);
+      if(els.progress)els.progress.style.width=(ratio*100).toFixed(1)+"%";
+      if(els.viewport&&maxScroll>0)els.viewport.scrollTop=startScroll+(maxScroll-startScroll)*ratio;
+      if(ratio>=1){finishStoryReadingParagraph();return;}
+      storyReadingTimer=requestAnimationFrame(tick);
+    };
+    storyReadingTimer=requestAnimationFrame(tick);
+  }
+  function showStoryReadingParagraph(autoplay=true){
+    const els=storyReadingElements();
+    if(!els.panel||!els.paragraph)return;
+    const text=storyReadingParagraphs[storyReadingIndex]||"";
+    els.paragraph.innerHTML=renderStoryEmphasis(text);
+    if(els.viewport)els.viewport.scrollTop=0;
+    if(els.progress)els.progress.style.width="0%";
+    const words=Math.max(1,text.split(/\s+/).filter(Boolean).length);
+    const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    storyReadingDuration=Math.max(4500,(words/2.15)*1000/STORY_READING_SPEEDS[storyReadingSpeedIndex]);
+    storyReadingRemaining=storyReadingDuration;
+    storyReadingPaused=!autoplay||!!reduced;
+    updateStoryReadingControls();
+    if(autoplay&&!reduced)runStoryReadingTimer();
+  }
+  function refreshStoryReadingParagraphs(value){
+    const source=String(value||"");
+    const changed=source!==storyReadingSource;
+    storyReadingSource=source;
+    storyReadingParagraphs=splitStoryReadingParagraphs(source);
+    if(changed)storyReadingIndex=0;
+    storyReadingIndex=Math.max(0,Math.min(storyReadingIndex,storyReadingParagraphs.length-1));
+    const els=storyReadingElements();
+    const bossAction=storyLine1.querySelector(".story-boss-action-wrap");
+    if(storyReaderMode===2&&bossAction&&els.action)els.action.appendChild(bossAction);
+    if(storyReaderMode===2)showStoryReadingParagraph(changed);
+    else updateStoryReadingControls();
+  }
+  function setStoryReaderMode(mode,persist=true){
+    storyReaderMode=[0,1,2].includes(Number(mode))?Number(mode):0;
+    document.body.classList.toggle("reader-comfort-mode",storyReaderMode===1);
+    document.body.classList.toggle("reader-reading-mode",storyReaderMode===2);
+    const els=storyReadingElements();
+    if(els.panel)els.panel.hidden=storyReaderMode!==2;
+    storyLine1.hidden=storyReaderMode===2;
+    if(storyReaderMode!==2){
+      stopStoryReadingTimer();
+      const bossAction=els.action?.querySelector(".story-boss-action-wrap");
+      if(bossAction)storyLine1.appendChild(bossAction);
+    }
     if(storyReaderToggle){
-      storyReaderToggle.setAttribute("aria-pressed",active?"true":"false");
-      storyReaderToggle.setAttribute("aria-label",active?"Επιστροφή στις υπάρχουσες ρυθμίσεις ανάγνωσης":"Ενεργοποίηση άνετης ανάγνωσης");
-      storyReaderToggle.title=active?"Επιστροφή στις υπάρχουσες ρυθμίσεις ανάγνωσης":"Ενεργοποίηση άνετης ανάγνωσης";
+      const labels=[
+        "Ενεργοποίηση άνετης ανάγνωσης",
+        "Ενεργοποίηση ανάγνωσης παραγράφου με auto-scroll",
+        "Επιστροφή στην αρχική εμφάνιση Χρονικού"
+      ];
+      storyReaderToggle.setAttribute("aria-pressed",storyReaderMode?"true":"false");
+      storyReaderToggle.setAttribute("aria-label",labels[storyReaderMode]);
+      storyReaderToggle.title=labels[storyReaderMode];
+      storyReaderToggle.dataset.readerMode=String(storyReaderMode);
     }
     if(persist){
-      try{localStorage.setItem(STORY_READER_MODE_KEY,active?"1":"0");}catch(_){}
+      try{localStorage.setItem(STORY_READER_MODE_KEY,String(storyReaderMode));}catch(_){}
     }
+    if(storyReaderMode===2)showStoryReadingParagraph(true);
   }
-  let savedReaderMode=false;
-  try{savedReaderMode=localStorage.getItem(STORY_READER_MODE_KEY)==="1";}catch(_){}
-  setStoryReaderComfortMode(savedReaderMode,false);
-  // Use a capture-phase delegated handler so the Navi remains clickable even
-  // if another Chronicle/container handler stops bubbling on the button.
+  function setStoryReadingPaused(paused){
+    if(storyReaderMode!==2)return;
+    if(paused&&!storyReadingPaused){
+      const elapsed=performance.now()-storyReadingStartedAt;
+      storyReadingRemaining=Math.max(0,storyReadingDuration-elapsed);
+      storyReadingPaused=true;
+      stopStoryReadingTimer();
+    }else if(!paused&&storyReadingPaused){
+      if(storyReadingRemaining<=0){
+        if(storyReadingIndex>=storyReadingParagraphs.length-1)storyReadingIndex=0;
+        showStoryReadingParagraph(true);
+        updateStoryReadingControls();
+        return;
+      }
+      storyReadingPaused=false;
+      storyReadingDuration=storyReadingRemaining;
+      runStoryReadingTimer();
+    }
+    updateStoryReadingControls();
+  }
+  function changeStoryReadingSpeed(delta){
+    const next=Math.max(0,Math.min(STORY_READING_SPEEDS.length-1,storyReadingSpeedIndex+delta));
+    if(next===storyReadingSpeedIndex)return;
+    const oldSpeed=STORY_READING_SPEEDS[storyReadingSpeedIndex];
+    storyReadingSpeedIndex=next;
+    try{localStorage.setItem(STORY_READING_SPEED_KEY,String(STORY_READING_SPEEDS[next]));}catch(_){}
+    const ratio=oldSpeed/STORY_READING_SPEEDS[next];
+    if(storyReadingPaused)storyReadingRemaining*=ratio;
+    else{
+      const elapsed=performance.now()-storyReadingStartedAt;
+      storyReadingRemaining=Math.max(0,storyReadingDuration-elapsed)*ratio;
+      storyReadingDuration=storyReadingRemaining;
+      runStoryReadingTimer();
+    }
+    updateStoryReadingControls();
+  }
+  setStoryReaderMode(storyReaderMode,false);
+  // Capture phase keeps Navi and reading controls tappable above Chronicle handlers.
   document.addEventListener("click",event=>{
     const toggle=event.target instanceof Element?event.target.closest("#storyReaderToggle"):null;
-    if(!toggle)return;
-    event.preventDefault();
-    event.stopPropagation();
-    setStoryReaderComfortMode(!document.body.classList.contains("reader-comfort-mode"));
+    if(toggle){
+      event.preventDefault();event.stopPropagation();
+      setStoryReaderMode((storyReaderMode+1)%3);
+      return;
+    }
+    const control=event.target instanceof Element?event.target.closest("#storyReadingPrev,#storyReadingNext,#storyReadingSlower,#storyReadingFaster,#storyReadingPause,#storyReadingViewport"):null;
+    if(!control||storyReaderMode!==2)return;
+    event.preventDefault();event.stopPropagation();
+    if(control.id==="storyReadingPrev"&&storyReadingIndex>0){storyReadingIndex--;showStoryReadingParagraph(true);}
+    else if(control.id==="storyReadingNext"&&storyReadingIndex<storyReadingParagraphs.length-1){storyReadingIndex++;showStoryReadingParagraph(true);}
+    else if(control.id==="storyReadingSlower")changeStoryReadingSpeed(-1);
+    else if(control.id==="storyReadingFaster")changeStoryReadingSpeed(1);
+    else setStoryReadingPaused(!storyReadingPaused);
   },true);
+  document.addEventListener("keydown",event=>{
+    const viewport=event.target instanceof Element?event.target.closest("#storyReadingViewport"):null;
+    if(!viewport||storyReaderMode!==2||(event.key!=="Enter"&&event.key!==" "))return;
+    event.preventDefault();setStoryReadingPaused(!storyReadingPaused);
+  });
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden&&storyReaderMode===2&&!storyReadingPaused)setStoryReadingPaused(true);
+  });
   const selectedBossItems=new Set();
   function bossBattleItemDefs(){
     const magicWeapons=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].filter(item=>hasUnlockedItem(item));
@@ -779,8 +972,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-items-gold-frame',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-items-gold-frame'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-chronicle-reading',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-chronicle-reading'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
