@@ -58,23 +58,32 @@ test('battle HUD: enemy and Link names have no black frame', () => {
   assert.match(css, /\.zt-battle-hud-name\{text-shadow:/, 'names stay readable without the frame');
 });
 
-test('items: equipment boxes in two rows below Link', () => {
+test('items: equipment in symmetric side columns around Link', () => {
   const js = read('js/inventory/quests-inventory.js');
-  assert.doesNotMatch(js, /zt-hero-rail/, 'side rails gone');
+  assert.match(js, /zt-hero-rail zt-hero-rail-left/, 'left rail');
+  assert.match(js, /zt-hero-rail zt-hero-rail-right/, 'right rail');
+  assert.match(js, /slot\("Fighter\\'s Sword"\)\+slot\("Fighter\\'s Shield"\)\+slot\("Pegasus Boots"\)\+slot\("Power Glove"\)/, 'left column order');
+  assert.match(js, /slot\("Green Tunic"\)\+slot\("Magic Mirror"\)\+slot\("Zora\\'s Flippers"\)\+slot\("Moon Pearl"\)/, 'right column order');
+  const left = js.indexOf('zt-hero-rail-left');
   const center = js.indexOf('zt-hero-center');
-  const equipment = js.indexOf('zt-hero-equipment');
-  assert.ok(center > -1 && equipment > center, 'equipment renders below the Link centre');
-  assert.match(js, /slot\("Fighter\\'s Sword"\)\+slot\("Fighter\\'s Shield"\)\+slot\("Green Tunic"\)\+slot\("Magic Mirror"\)\+/);
-  assert.match(js, /slot\("Pegasus Boots"\)\+slot\("Power Glove"\)/);
+  const right = js.indexOf('zt-hero-rail-right');
+  const vitals = js.indexOf('zt-hero-vitals');
+  const rupees = js.indexOf('zt-hero-rupees');
+  const collection = js.indexOf('zt-hero-collection');
+  assert.ok(left > -1 && left < center && center < right, 'rails flank the Link centre');
+  assert.ok(right < vitals && vitals < rupees && rupees < collection, 'hearts then rupees then collection below');
   const css = read('css/core/style.css');
-  assert.match(css, /\.zt-hero-equipment\{flex:none;display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\);grid-template-rows:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.zt-hero-equipment\{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax\(0,\.62fr\) minmax\(0,1\.5fr\) minmax\(0,\.62fr\)/);
+  assert.match(css, /\.zt-hero-rail\{display:grid;grid-template-rows:repeat\(4,minmax\(0,1fr\)\);gap:6px/);
+  assert.match(css, /\.zt-hero-vitals\{flex:none;margin:0;display:flex;justify-content:center\}/);
+  assert.match(css, /\.zt-hero-rupees\{flex:none;margin:0;text-align:center/);
 });
 
 test('battle/items/hearts cache and health version bumped everywhere', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-battle-items-hearts'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-battle-items-hearts/);
-  assert.doesNotMatch(read('index.html'), /20261227-animated-battles/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-items-symmetric-sides'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-items-symmetric-sides/);
+  assert.doesNotMatch(read('index.html'), /20261227-battle-items-hearts/);
   const guide = read('docs/HOW_TO.md');
   assert.match(guide, /20 θέσεις καρδιάς σε δύο σειρές των δέκα/);
-  assert.match(guide, /εξοπλισμό σε δύο σειρές κάτω από τον Link/);
+  assert.match(guide, /εξοπλισμό συμμετρικά σε πλαϊνές στήλες γύρω από τον Link/);
 });

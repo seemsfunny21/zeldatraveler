@@ -7477,3 +7477,37 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
 .heart-undiscovered::after{content:none!important}
 .zt-battle-hud-side{display:flex!important;flex-direction:column!important}
 .zt-battle-hud-hearts{font-size:.68rem}
+
+/* Αντικείμενα: συμμετρικές πλαϊνές στήλες εξοπλισμού (2026-12-27, Άγγελος).
+   Προηγούμενη διάταξη, καθαρή: αριστερά/δεξιά 4 ίσα κουτάκια, Link
+   κέντρο σε οβάλ, 20 καρδιές κεντραρισμένες από κάτω, ρουπίες δική
+   τους σειρά, μενταγιόν/κρύσταλλοι μία σειρά 10 ίσων κουτιών. */
+.zt-hero-equipment{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.5fr) minmax(0,.62fr);gap:8px;align-items:stretch}
+.zt-hero-rail{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:6px;min-height:0}
+.zt-hero-slot{min-height:0;padding:4px 2px}
+.zt-hero-slot .inventory-item-art img{height:36px!important}
+.zt-hero-center{flex:none;min-height:0;justify-content:center;gap:3px}
+.zt-hero-oval{flex:1 1 auto;min-height:0;width:min(100%,175px)}
+.zt-hero-tunic{margin:0}
+.zt-hero-vitals{flex:none;margin:0;display:flex;justify-content:center}
+.zt-hero-hearts{display:inline-flex;flex-direction:column;align-items:center;font-size:15px;letter-spacing:0}
+.zt-hero-hearts .zt-hearts-row{justify-content:center}
+.zt-hero-rupees{flex:none;margin:0;text-align:center;color:#fff6df!important;font-weight:700}
+.zt-hero-collection{flex:none;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.zt-hero-mini{min-height:30px}
+@media(max-width:420px){
+  .zt-hero-equipment{gap:6px}
+  .zt-hero-rail{gap:5px}
+  .zt-hero-slot .inventory-item-art img{height:32px!important}
+  .zt-hero-oval{width:min(100%,155px)}
+  .zt-hero-hearts{font-size:14px}
+  .zt-hero-collection{gap:4px}
+  .zt-hero-mini{min-height:27px}
+}
+#tab-items #inventoryArtLights{height:100%;box-sizing:border-box}
+.zt-hero-center{height:100%}
+.zt-hero-slot .inventory-item-art img{height:44px!important}
+@media(max-width:420px){.zt-hero-slot .inventory-item-art img{height:40px!important}}
+.zt-hero-equipment{align-items:stretch;grid-template-rows:minmax(0,1fr)}
+.zt-hero-rail,.zt-hero-center{align-self:stretch;height:auto}
+.zt-hero-rupees{color:#ffe9b0!important;-webkit-text-fill-color:#ffe9b0}

@@ -8,9 +8,9 @@ test('animated battles: module ships inside an existing precached script', () =>
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
   assert.equal(scripts.length, 20, 'CI script count unchanged');
-  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261227-battle-items-hearts')));
+  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261227-items-symmetric-sides')));
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261227-battle-items-hearts'/);
+  assert.match(sw, /CACHE_VERSION = '20261227-items-symmetric-sides'/);
   assert.match(sw, /'\.\/js\/features\/game-modes\.js' \+ V/, 'animation code precached for offline');
 });
 
@@ -74,16 +74,16 @@ test('admin test battle is demo-only, no save/hearts/items/reward change', () =>
   assert.doesNotMatch(fn, /battleState|saveBattleState|queueGameStateSave|localStorage|rupees/);
 });
 
-test('items top square hero frame: oval Link, equipment two rows below, owned only, grid unchanged', () => {
+test('items top square hero frame: oval Link, equipment side columns, owned only, grid unchanged', () => {
   const js = read('js/inventory/quests-inventory.js');
   assert.match(js, /zt-hero-oval/);
   assert.match(js, /slot\("Pegasus Boots"\)\+slot\("Power Glove"\)/);
-  assert.match(js, /slot\("Fighter\\'s Sword"\)\+slot\("Fighter\\'s Shield"\)\+slot\("Green Tunic"\)/);
+  assert.match(js, /slot\("Fighter\\'s Sword"\)\+slot\("Fighter\\'s Shield"\)\+slot\("Pegasus Boots"\)/);
   assert.match(js, /"Pendant of Courage","Pendant of Power","Pendant of Wisdom","Crystal 1"/);
   assert.match(js, /const image=unlocked\?/, 'locked slots reveal no image');
   assert.match(js, /inventory-item-grid/, 'bottom grid still rendered');
   const css = read('css/core/style.css');
   assert.match(css, /#inventoryArtBoard\.inventory-hero-board\{\s*aspect-ratio:1\/1!important/);
   assert.match(css, /\.zt-hero-oval\{[^}]*border-radius:50%/);
-  assert.match(css, /\.zt-hero-equipment\{flex:none;display:grid;grid-template-columns:repeat\(4/, 'equipment two rows of four below Link');
+  assert.match(css, /\.zt-hero-equipment\{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax\(0,\.62fr\) minmax\(0,1\.5fr\) minmax\(0,\.62fr\)/, 'equipment side columns around Link');
 });
