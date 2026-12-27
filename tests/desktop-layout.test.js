@@ -31,7 +31,7 @@ test('mobile entry routes wide screens to the desktop view', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const route = fs.readFileSync('desktop/route.js', 'utf8');
   const legacy = fs.readFileSync('desktop.html', 'utf8');
-  assert.match(html, /<script src="\.\/desktop\/route\.js"><\/script>/);
+  assert.match(html, /<body>\s*<script src="\.\/desktop\/route\.js\?v=[^"]+"><\/script>\s*<div class="app-shell">/); // early route + fixed-rows reader scale, before shell paint
   assert.match(route, /matchMedia\('\(min-width: 1100px\)'\)/);
   assert.match(route, /location\.replace\('\.\/desktop\/'\)/);
   assert.match(legacy, /url=\.\/desktop\//);
@@ -39,9 +39,10 @@ test('mobile entry routes wide screens to the desktop view', () => {
 
 test('service worker precaches only the new desktop view assets', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261220-traveler-profiles', './desktop/app.js?v=20261220-traveler-profiles', './desktop/route.js']) {
+  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261220-traveler-profiles', './desktop/app.js?v=20261220-traveler-profiles']) {
     assert.ok(sw.includes("'" + path + "'"), 'missing precache entry ' + path);
   }
+  assert.ok(sw.includes("'./desktop/route.js' + V"), 'missing versioned route precache entry');
   assert.doesNotMatch(sw, /desktop\/styles\/|desktop\/desktop\.|desktop\/interface\//);
 });
 

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const read = f => fs.readFileSync(f, 'utf8');
 
-test('Chronicle magic words: only first three paragraphs, random three at a time faster until all their words, once per opening/section without sync restart, full-text flash or wrong temporary boot section, tap skip, reduced motion immediate', () => {
+test('Chronicle magic words: fixed rows calculated and locked before reveal, only first three paragraphs, random three at a time faster until all their words, once per opening/section without sync restart, full-text flash, wrong temporary boot section or row resize, tap skip, reduced motion immediate', () => {
   const js = read('js/interface/style-preview.js');
   assert.match(js, /Chronicle magic words \(2026-12-27\)/);
   assert.match(js, /only the words in the first\s+three paragraphs/);
@@ -28,7 +28,8 @@ test('Chronicle magic words: only first three paragraphs, random three at a time
   assert.doesNotMatch(js, /storyChoicesPanel[\s\S]{0,200}disabled/); // choices stay available
   const html = read('index.html');
   assert.match(html, /id="storyLine1" class="story-narrative zt-magic-pending"/); // hidden from first paint, no full-text flash
-  assert.match(js, /el\.classList\.remove\("zt-magic-pending"\);[\s\S]{0,200}Random order/); // visible only after wrapping
+  assert.match(js, /el\.classList\.add\("zt-magic-pending"\); \/\* hidden until fixed rows are locked \*\//);
+  assert.match(js, /magicPrepareFixedRows\(el,magicWords,token,function\(\)\{[\s\S]{0,240}el\.classList\.remove\("zt-magic-pending"\);/); // visible only after fixed rows lock
   assert.match(js, /magicArmPendingFallback/); // blank-parchment fallback if cloud never ready
   const css = read('css/components/animations-all.css');
   assert.match(css, /\.story-narrative\.zt-magic-pending\{visibility:hidden\}/); // layout preserved while hidden
@@ -36,13 +37,13 @@ test('Chronicle magic words: only first three paragraphs, random three at a time
   assert.match(css, /\.zt-magic-word\{opacity:0/); // stable layout, only opacity
   assert.match(css, /\.zt-magic-word\.zt-magic-on\{opacity:1\}/);
   assert.match(css, /\.zt-magic-word\{opacity:1!important\}/); // reduced motion
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-load-priority'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-fixed-rows'/);
   assert.match(html, /id="tab-chronicle" aria-busy="true"/);
   assert.match(html, /tab-view active zt-chronicle-boot-pending/); // neutral parchment from first paint
   assert.match(css, /#tab-chronicle\.zt-chronicle-boot-pending>\*\{visibility:hidden;pointer-events:none\}/); // banner/image/title/counter/choices covered
   assert.match(js, /function magicReleaseBoot\(\)/);
   assert.match(js, /Idempotent: the tab class observer calls magicReveal/); // no boot-cover observer loop
-  assert.match(js, /magicReleaseBoot\(\);[\s\S]{0,120}el\.classList\.remove\("zt-magic-pending"\);[\s\S]{0,120}Random order/); // released only after correct words are wrapped
+  assert.match(js, /magicReleaseBoot\(\);[\s\S]{0,160}magicPrepareFixedRows\(el,magicWords,token/); // correct frame shows, narrative waits for fixed rows
   assert.match(js, /zelda:account-boot-pending/);
   assert.match(js, /zelda:account-boot-signed-out/);
   const account = read('js/account/account-sync.js');
@@ -66,4 +67,29 @@ test('Chronicle magic words: only first three paragraphs, random three at a time
   assert.match(read('js/core/story-engine.js'), /cache:"force-cache"/);
     assert.match(css, /zt-chronicle-cached-pending[\s\S]*pointer-events:none/); // actions locked until cloud confirms
   assert.match(read('docs/HOW_TO.md'), /χωρίς κενή χρυσή περγαμηνή ή lag/);
+
+  // Fixed rows first, then words: first-paint reading scale, no late font
+  // swap, stable row geometry across frames, locked typography/width.
+  assert.match(html, /display=optional/); // no late font swap reflow
+  assert.doesNotMatch(html, /display=swap/);
+  const route = read('desktop/route.js');
+  assert.match(route, /Fixed Chronicle rows from the first paint/);
+  assert.match(route, /zeldaTravelerReaderPreferencesV1[\s\S]{0,1200}reader-size-/);
+  assert.match(route, /reader-comfort-mode[\s\S]{0,80}zeldaTravelerComfortReadingModeV1/);
+  assert.ok(html.indexOf('desktop/route.js') < html.indexOf('class="app-shell"')); // before shell paint
+  assert.doesNotMatch(html, /<script\b(?![^>]*\bsrc=)[^>]*>/); // no inline script (CI structure rule)
+  assert.match(css, /scrollbar-gutter:stable/);
+  assert.match(css, /-webkit-text-size-adjust:100%/);
+  assert.match(js, /function magicPrepareFixedRows/);
+  assert.match(js, /document\.fonts\.load\('700 22px "EB Garamond"'/);
+  assert.match(js, /Promise\.race\(\[fontWait,timeout\]\)/); // speed: never wait on slow fonts
+  assert.match(js, /stableFrames>=1\|\|attempts>=8/); // identical rows across frames
+  assert.match(js, /function magicRowSignature/);
+  assert.match(js, /function magicLockRows/);
+  assert.match(js, /\["width",Math\.round\(rect\.width\)\+"px"\]/);
+  assert.match(js, /\["min-height",Math\.round\(rect\.height\)\+"px"\]/);
+  assert.match(js, /magicUnlockRows\(el\);/);
+  assert.match(js, /addEventListener\("resize"[\s\S]{0,200}magicFinish\(el\)/); // rotation unlocks cleanly
+  assert.match(read('docs/HOW_TO.md'), /πρώτα υπολογίζονται και κλειδώνουν οι σταθερές σειρές/);
+  assert.match(read('docs/HOW_TO.md'), /χωρίς να αλλάζει το μέγεθος ή το ύψος των σειρών/);
 });

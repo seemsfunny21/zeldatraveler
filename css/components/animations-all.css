@@ -49,6 +49,10 @@
    invisibly until cloud confirms, so nothing acts on a stale snapshot. */
 #tab-chronicle.zt-chronicle-cached-pending .story-choices-panel,
 #tab-chronicle.zt-chronicle-cached-pending .story-boss-action-wrap{pointer-events:none}
+/* Fixed rows: native WebView must not autosize text after words appear,
+   and a late scrollbar must not narrow the Chronicle and rewrap rows. */
+html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.story-narrative.zt-magic-locked{overflow-wrap:break-word}
 /* Chronicle magic words: stable layout, random words glow in. Before the
    reveal is armed the narrative stays invisible (layout preserved) so the
    full text never flashes on opening before hiding again. */

@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-load-priority", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-fixed-rows", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -428,7 +428,10 @@
      cut off early and never sped up/slowed down to fit a fixed duration.
      This does not depend on phone height or WebView viewport measurement.
      From the fourth paragraph onward the text is simply there, with no
-     delay. Layout stays perfectly stable, like entering a magic world.
+     delay. Fixed rows first: reading scale/font are applied before the
+     first paint, fonts settle (display=optional, so no late swap), the
+     wrapped rows are measured stable across frames and locked, and only
+     then do words appear — row size/height never changes mid-reveal.
      Tap on the text skips. Reduced motion: text appears immediately once
      the correct state is ready. Choices stay available. The reveal starts
      once per opening/section: with verified cached progress it starts
@@ -440,6 +443,7 @@
      or a stale local section can never leak before the authoritative
      account state renders the correct banner/image/title/counter/choices. */
   var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false,magicPendingFallback=null,magicSignedOut=!!window.__ztAccountBootSignedOut;
+  var magicLayoutToken=0,magicLockedStyle=null;
   function magicHoldBoot(){
     var tab=document.getElementById("tab-chronicle");
     if(!tab)return;
@@ -493,15 +497,93 @@
       magicArmPendingFallback(el);
     },8000);
   }
+  function magicUnlockRows(el){
+    if(!el||!magicLockedStyle)return;
+    magicLockedStyle.forEach(function(item){
+      if(item.value)el.style.setProperty(item.name,item.value,item.priority);
+      else el.style.removeProperty(item.name);
+    });
+    magicLockedStyle=null;
+    el.classList.remove("zt-magic-locked");
+  }
   function magicFinish(el){
+    magicLayoutToken++; /* cancel any fixed-row preparation still waiting */
     if(magicTimer){clearInterval(magicTimer);magicTimer=null;}
     magicSpans.forEach(function(span){
       span.classList.add("zt-magic-on");
       span.classList.remove("zt-magic-glow");
     });
     magicSpans=[];
-    if(el)el.classList.remove("zt-magic-running");
+    if(el){
+      el.classList.remove("zt-magic-running");
+      el.classList.remove("zt-magic-pending");
+      magicUnlockRows(el);
+      magicReleaseBoot();
+    }
     magicBusy=false;
+  }
+  function magicRowSignature(el,spans){
+    var rect=el.getBoundingClientRect(),style=window.getComputedStyle(el);
+    var rows=spans.map(function(span){
+      var r=span.getBoundingClientRect();
+      return Math.round(r.left-rect.left)+":"+Math.round(r.top-rect.top)+":"+Math.round(r.width)+":"+Math.round(r.height);
+    }).join(",");
+    return [Math.round(rect.width),Math.round(rect.height),style.fontFamily,style.fontSize,
+      style.fontWeight,style.lineHeight,style.letterSpacing,rows].join("|");
+  }
+  function magicLockRows(el){
+    var rect=el.getBoundingClientRect(),style=window.getComputedStyle(el);
+    var props=[["font-family",style.fontFamily],["font-size",style.fontSize],
+      ["font-weight",style.fontWeight],["font-style",style.fontStyle],
+      ["line-height",style.lineHeight],["letter-spacing",style.letterSpacing],
+      ["word-spacing",style.wordSpacing],["width",Math.round(rect.width)+"px"],
+      ["min-height",Math.round(rect.height)+"px"]];
+    magicLockedStyle=props.map(function(pair){
+      return {name:pair[0],value:el.style.getPropertyValue(pair[0]),
+        priority:el.style.getPropertyPriority(pair[0])};
+    });
+    props.forEach(function(pair){el.style.setProperty(pair[0],pair[1],"important");});
+    el.classList.add("zt-magic-locked");
+    void el.offsetHeight; /* rows are calculated and locked before reveal */
+  }
+  function magicPrepareFixedRows(el,spans,token,done){
+    /* Calculate fixed rows first, then reveal words. Wait briefly for the
+       actual fonts (cached fonts are instant; display=optional prevents a
+       late swap if the network is slow), then require the exact row
+       geometry to be identical across two frames before locking it. */
+    var fontWait=Promise.resolve();
+    try{
+      if(document.fonts&&document.fonts.load){
+        fontWait=Promise.all([
+          document.fonts.load('700 22px "EB Garamond"',"Αα").catch(function(){return [];}),
+          document.fonts.load('800 22px "Cinzel"',"Αα").catch(function(){return [];})
+        ]).catch(function(){return [];});
+      }
+    }catch(_){}
+    var timeout=new Promise(function(resolve){setTimeout(resolve,120);});
+    Promise.race([fontWait,timeout]).then(function(){
+      var previous="",stableFrames=0,attempts=0;
+      function scheduleFrame(){
+        var fired=false;
+        function run(){if(fired)return;fired=true;frame();}
+        requestAnimationFrame(run);
+        setTimeout(run,80); /* headless/WebView rAF throttling never stalls reveal */
+      }
+      function frame(){
+        if(token!==magicLayoutToken)return;
+        if(!el.querySelector(".zt-magic-word"))return; /* sync re-render owns it now */
+        var current=magicRowSignature(el,spans);
+        stableFrames=current===previous?stableFrames+1:0;
+        previous=current;attempts++;
+        if(stableFrames>=1||attempts>=8){
+          magicLockRows(el);
+          done();
+          return;
+        }
+        scheduleFrame();
+      }
+      scheduleFrame();
+    });
   }
   function magicWrapWords(el){
     var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{
@@ -557,6 +639,7 @@
     if(tab&&!tab.classList.contains("active"))return; /* retry when shown, still covered */
     if(signature===magicSignature){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     magicSignature=signature;
+    el.classList.add("zt-magic-pending"); /* hidden until fixed rows are locked */
     var spans=magicWrapWords(el);
     if(!spans.length){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     /* Only the first three paragraphs take part, on every phone height.
@@ -569,12 +652,6 @@
     spans.forEach(function(span){
       if(magicWords.indexOf(span)===-1)span.classList.add("zt-magic-on");
     });
-    /* Words are wrapped (first three paragraphs opacity 0, the rest on):
-       only now may the correct Chronicle become visible — no wrong
-       temporary section and no full-text flash. */
-    magicReleaseBoot();
-    magicSetCachedPending(true);
-    el.classList.remove("zt-magic-pending");
     /* Random order, like scattered magic. */
     for(var i=magicWords.length-1;i>0;i--){
       var j=Math.floor(Math.random()*(i+1));
@@ -587,21 +664,34 @@
        revealed; it never sends the player back to zero. */
     var index=Math.max(0,Math.min(magicWords.length,Number(resumeCount)||0));
     for(var r=0;r<index;r++)magicWords[r].classList.add("zt-magic-on");
-    if(index>=magicWords.length){magicFinish(el);return;}
-    /* Three words at a time, faster than the previous reveal
-       (3 words per 58ms, so about 100 words finish in roughly 2 seconds);
-       duration still grows with the first-three-paragraph word count
-       instead of being capped. */
-    var perTick=3,tickMs=58;
-    magicTimer=setInterval(function(){
-      for(var k=0;k<perTick&&index<magicWords.length;k++,index++){
-        (function(span){
-          span.classList.add("zt-magic-on","zt-magic-glow");
-          setTimeout(function(){span.classList.remove("zt-magic-glow");},450);
-        })(magicWords[index]);
-      }
-      if(index>=magicWords.length)magicFinish(el);
-    },tickMs);
+    /* Fixed rows first, words second: the narrative stays hidden while
+       fonts/reading scale settle and row geometry is measured stable and
+       locked. Only then may the correct Chronicle become visible — no
+       wrong temporary section, no full-text flash, no row resize. */
+    var token=++magicLayoutToken;
+    /* Correct banner/image/title/choices may show at once; only the
+       narrative stays hidden until its fixed rows are locked. */
+    magicReleaseBoot();
+    magicSetCachedPending(true);
+    magicPrepareFixedRows(el,magicWords,token,function(){
+      if(token!==magicLayoutToken||!magicBusy)return;
+      el.classList.remove("zt-magic-pending");
+      if(index>=magicWords.length){magicFinish(el);return;}
+      /* Three words at a time, faster than the previous reveal
+         (3 words per 58ms, so about 100 words finish in roughly 2 seconds);
+         duration still grows with the first-three-paragraph word count
+         instead of being capped. */
+      var perTick=3,tickMs=58;
+      magicTimer=setInterval(function(){
+        for(var k=0;k<perTick&&index<magicWords.length;k++,index++){
+          (function(span){
+            span.classList.add("zt-magic-on","zt-magic-glow");
+            setTimeout(function(){span.classList.remove("zt-magic-glow");},450);
+          })(magicWords[index]);
+        }
+        if(index>=magicWords.length)magicFinish(el);
+      },tickMs);
+    });
   }
   function watchChronicle(){
     var title=document.getElementById("storySceneTitle");
@@ -616,6 +706,11 @@
     }
     var el=document.getElementById("storyLine1");
     if(!el)return;
+    window.addEventListener("resize",function(){
+      /* A real viewport change ends the reveal cleanly (all words on,
+         rows unlocked) instead of clipping text at the locked width. */
+      if(magicBusy)magicFinish(el);
+    });
     el.addEventListener("click",function(event){
       if(magicBusy&&!(event.target&&event.target.closest&&event.target.closest("button")))
         magicFinish(el);

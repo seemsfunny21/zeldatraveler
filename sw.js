@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261227-load-priority';
+const CACHE_VERSION = '20261227-chronicle-fixed-rows';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 const V = '?v=' + CACHE_VERSION;
 const SHELL = [
@@ -15,7 +15,7 @@ const SHELL = [
   './css/components/interactive-day.css' + V,
   './css/components/animations-all.css' + V,
   './desktop/app.js?v=20261220-traveler-profiles',
-  './desktop/route.js',
+  './desktop/route.js' + V,
   './pins/index.html',
   './manifest.webmanifest',
   './css/core/style.css' + V,

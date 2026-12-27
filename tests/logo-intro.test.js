@@ -7,7 +7,9 @@ const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 test('no intro at all: game opens immediately without delay (2026-12-27)', () => {
   const html = read('index.html');
   assert.doesNotMatch(html, /ztBootScreen|zt-boot-|zt-loading|Η Hyrule ετοιμάζεται/);
-  assert.match(html, /<body>\s*<div class="app-shell">/);
+  // Only the tiny fixed-rows reader-scale script may sit before the shell;
+  // it applies saved typography before first paint and is not an intro.
+  assert.match(html, /<body>\s*<script src="\.\/desktop\/route\.js\?v=[^"]+"><\/script>\s*<div class="app-shell">/);
   const js = read('js/core/activity-steps.js');
   assert.doesNotMatch(js, /__ztLogoIntroDone|__ztFinishLogoIntro|minimumMs|traversalMs/);
   const quests = read('js/inventory/quests-inventory.js');
@@ -17,7 +19,7 @@ test('no intro at all: game opens immediately without delay (2026-12-27)', () =>
   assert.doesNotMatch(account, /__ztLogoIntroDone/);
   const sw = read('sw.js');
   assert.doesNotMatch(sw, /logo-intro-video|logo-intro-poster/);
-  assert.match(sw, /CACHE_VERSION = '20261227-load-priority'/);
+  assert.match(sw, /CACHE_VERSION = '20261227-chronicle-fixed-rows'/);
 });
 
 test('intro media assets are retained in repo but never play', () => {
