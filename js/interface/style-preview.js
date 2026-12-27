@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-sequential", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-no-blank", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -428,7 +428,9 @@
      end; inside each stage the words appear in random order, three words
      at a time at a faster steady rate, never cut off early and never
      sped up/slowed down to fit a fixed duration.
-     Fixed rows first: reading scale/font are applied before the
+     Agreed order: settings letter size first, then fixed rows are
+     calculated, then words appear, with no change afterwards. Reading
+     scale/font are applied before the
      first paint, the exact original fonts (display=swap, preloaded and
      service-worker cached) settle while the narrative is still hidden,
      the wrapped rows are measured stable across frames and locked, and
@@ -519,7 +521,10 @@
     if(el){
       el.classList.remove("zt-magic-running");
       el.classList.remove("zt-magic-pending");
-      magicUnlockRows(el);
+      /* Keep the locked final typography after the last word: unlocking
+         here changed the letter size/rows at the end. The lock is lifted
+         only before a fresh reveal or a reader-settings change, never
+         as a visible end-of-magic step. */
       magicReleaseBoot();
     }
     magicBusy=false;
@@ -534,12 +539,14 @@
       style.fontWeight,style.lineHeight,style.letterSpacing,rows].join("|");
   }
   function magicLockRows(el){
-    var rect=el.getBoundingClientRect(),style=window.getComputedStyle(el);
+    var style=window.getComputedStyle(el);
+    /* Typography only: locking width/min-height made the box jump when
+       it was released. Natural width stays, so rows are the same at the
+       start, in the middle and at the end. */
     var props=[["font-family",style.fontFamily],["font-size",style.fontSize],
       ["font-weight",style.fontWeight],["font-style",style.fontStyle],
       ["line-height",style.lineHeight],["letter-spacing",style.letterSpacing],
-      ["word-spacing",style.wordSpacing],["width",Math.round(rect.width)+"px"],
-      ["min-height",Math.round(rect.height)+"px"]];
+      ["word-spacing",style.wordSpacing]];
     magicLockedStyle=props.map(function(pair){
       return {name:pair[0],value:el.style.getPropertyValue(pair[0]),
         priority:el.style.getPropertyPriority(pair[0])};
@@ -684,7 +691,12 @@
     if(tab&&!tab.classList.contains("active"))return; /* retry when shown, still covered */
     if(signature===magicSignature){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     magicSignature=signature;
-    el.classList.add("zt-magic-pending"); /* hidden until fixed rows are locked */
+    magicUnlockRows(el); /* lift a previous section's kept lock before measuring */
+    var resuming=Number(resumeCount)>0;
+    /* Same-section sync resume: words already shown must never vanish.
+       Only a fresh reveal hides the narrative until fixed rows lock. */
+    if(resuming)el.classList.remove("zt-magic-pending");
+    else el.classList.add("zt-magic-pending"); /* hidden until fixed rows are locked */
     var spans=magicWrapWords(el);
     if(!spans.length){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     /* Whole text, top to bottom, on every phone height: the first three
@@ -719,7 +731,7 @@
     /* A same-section sync re-render resumes from the words already
        revealed; it never sends the player back to zero. */
     var index=Math.max(0,Math.min(magicWords.length,Number(resumeCount)||0));
-    for(var r=0;r<index;r++)magicWords[r].classList.add("zt-magic-on");
+    for(var r=0;r<index;r++)magicWords[r].classList.add("zt-magic-on","zt-magic-resumed"); /* already shown: no fade-out/fade-in */
     /* Fixed rows first, words second: the narrative stays hidden while
        fonts/reading scale settle and row geometry is measured stable and
        locked. Only then may the correct Chronicle become visible — no
@@ -729,7 +741,7 @@
        narrative stays hidden until its fixed rows are locked. */
     magicReleaseBoot();
     magicSetCachedPending(true);
-    magicPrepareFixedRows(el,magicWords,token,function(){
+    function startMagicTimer(){
       if(token!==magicLayoutToken||!magicBusy)return;
       el.classList.remove("zt-magic-pending");
       if(index>=magicWords.length){magicFinish(el);return;}
@@ -747,7 +759,17 @@
         }
         if(index>=magicWords.length)magicFinish(el);
       },tickMs);
-    });
+    }
+    if(resuming){
+      /* Settings size and rows were already settled before the sync
+         re-render: relock the same final typography synchronously and
+         continue at once, with no hidden preparation gap. */
+      magicEnsureFinalTypography();
+      magicLockRows(el);
+      startMagicTimer();
+    }else{
+      magicPrepareFixedRows(el,magicWords,token,startMagicTimer);
+    }
   }
   function watchChronicle(){
     var title=document.getElementById("storySceneTitle");
@@ -797,7 +819,8 @@
             return span.classList.contains("zt-magic-on");
           }).length;
           var sameSection=freshSignature===magicSignature;
-          el.classList.add("zt-magic-pending");
+          /* Never hide the narrative here: that was the sudden erase.
+             The fresh same-section words resume visibly from progress. */
           magicFinish(el);
           magicSignature="";
           magicReveal(el,sameSection?revealed:0);
@@ -820,6 +843,11 @@
       var tab=document.getElementById("tab-chronicle");
       if(tab)new MutationObserver(function(){magicReveal(el);})
         .observe(tab,{attributes:true,attributeFilter:["class"]});
+      /* A deliberate reader-settings change lifts the kept final-size
+         lock; the magic itself never unlocks as an end step. */
+      if(document.body)new MutationObserver(function(){
+        if(!magicBusy)magicUnlockRows(el);
+      }).observe(document.body,{attributes:true,attributeFilter:["class"]});
     }
     magicReveal(el);
   }

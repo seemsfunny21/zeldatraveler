@@ -60,6 +60,7 @@
 .story-narrative.zt-magic-pending{visibility:hidden}
 .zt-magic-word{opacity:0;transition:opacity .32s ease,text-shadow .45s ease}
 .zt-magic-word.zt-magic-on{opacity:1}
+.zt-magic-word.zt-magic-resumed{transition:none} /* sync resume: already-shown words never fade out */
 .zt-magic-word.zt-magic-glow{text-shadow:0 0 14px rgba(255,215,110,.95),0 0 4px rgba(255,240,184,.9)}
 .story-narrative.zt-magic-running{cursor:pointer}
 @keyframes zt-text-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
