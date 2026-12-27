@@ -7626,3 +7626,17 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
   background:transparent!important;box-shadow:none!important;text-shadow:none!important;
   visibility:hidden;
 }
+
+/* Αντικείμενα: crop του baked χρυσού πλαισίου της εικόνας (2026-12-27).
+   Σπαθί/ασπίδα/πανοπλία έδειχναν δεύτερη χρυσή γραμμή πάνω στην εικόνα
+   (πλαίσιο asset + πλαίσιο κουτιού). Έλεγχος όλων: 80/81 εικονίδια έχουν
+   baked πλαίσιο ~14% από κάθε πλευρά· crop με scale μέσα σε overflow
+   hidden, ώστε να μένει μόνο το ένα πλαίσιο της κάρτας/κουτιού.
+   Χρώματα ίδια, κανένα asset δεν αλλάζει. */
+#tab-items .inventory-item-art.inventory-item-art-image{
+  overflow:hidden!important;border-radius:8px!important;
+}
+#tab-items .inventory-item-art.inventory-item-art-image>img{
+  transform:scale(1.42)!important;transform-origin:center!important;
+  clip-path:inset(15.5% round 6px)!important;object-fit:cover!important;
+}
