@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-exact-font", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-always", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -718,9 +718,19 @@
     var el=document.getElementById("storyLine1");
     if(!el)return;
     window.addEventListener("resize",function(){
-      /* A real viewport change ends the reveal cleanly (all words on,
-         rows unlocked) instead of clipping text at the locked width. */
-      if(magicBusy)magicFinish(el);
+      /* Native WebView can resize while opening. Never finish the magic
+         for a viewport change: if rows were already locked, recalculate
+         and relock them at the new width while the random three-at-a-time
+         reveal continues. During fixed-row preparation the geometry check
+         already waits for the new rows to become stable. */
+      if(!magicBusy||!magicLockedStyle)return;
+      magicUnlockRows(el);
+      var relock=function(){
+        if(magicBusy&&!magicLockedStyle&&el.querySelector(".zt-magic-word"))
+          magicLockRows(el);
+      };
+      if(window.requestAnimationFrame)requestAnimationFrame(relock);
+      setTimeout(relock,80);
     });
     el.addEventListener("click",function(event){
       if(magicBusy&&!(event.target&&event.target.closest&&event.target.closest("button")))
