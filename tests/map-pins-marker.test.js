@@ -37,5 +37,5 @@ test('side quests appear as direct map pins and completed quests disappear', () 
 });
 
 test('map pins cache version bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-sidequest-bottles'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-items-single-frame-hearts'/);
 });

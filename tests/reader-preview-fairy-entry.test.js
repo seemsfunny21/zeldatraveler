@@ -35,8 +35,8 @@ test('no first-visit tour; guide opens only from Settings',()=>{
 });
 
 test('cache version bumped for reader preview batch',()=>{
-  assert.match(read('sw.js'),/20261227-sidequest-bottles/);
-  assert.match(read('index.html'),/style-01-system\.css\?v=20261227-sidequest-bottles/);
+  assert.match(read('sw.js'),/20261227-items-single-frame-hearts/);
+  assert.match(read('index.html'),/style-01-system\.css\?v=20261227-items-single-frame-hearts/);
 });
 
 test('widget bridge sends real goal chapter region per player without sensitive data',()=>{
