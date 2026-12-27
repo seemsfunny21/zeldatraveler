@@ -36,7 +36,10 @@
 .story-scene-image img{animation:zt-scene-kenburns 14s ease-in-out infinite alternate;transform-origin:center}
 @keyframes zt-scene-kenburns{from{transform:scale(1)}to{transform:scale(1.07)}}
 .story-scene-title.zt-anim-in{animation:zt-text-in .7s ease both}
-/* Chronicle magic words: stable layout, random words glow in. */
+/* Chronicle magic words: stable layout, random words glow in. Before the
+   reveal is armed the narrative stays invisible (layout preserved) so the
+   full text never flashes on opening before hiding again. */
+.story-narrative.zt-magic-pending{visibility:hidden}
 .zt-magic-word{opacity:0;transition:opacity .5s ease,text-shadow .65s ease}
 .zt-magic-word.zt-magic-on{opacity:1}
 .zt-magic-word.zt-magic-glow{text-shadow:0 0 14px rgba(255,215,110,.95),0 0 4px rgba(255,240,184,.9)}
@@ -98,4 +101,5 @@ dialog.zt-reward-pop[open]{animation:zt-reward-pop .55s cubic-bezier(.2,1.5,.4,1
     animation:none!important;transition:none!important}
   .zt-rupee-fly,.zt-coin-burst{display:none!important}
   .zt-magic-word{opacity:1!important}
+  .story-narrative.zt-magic-pending{visibility:visible!important}
 }

@@ -42,6 +42,6 @@ test('Items hearts: only unlocked visible, undiscovered hidden reserved slots', 
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20261227-chronicle-magic-no-restart/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-chronicle-magic-no-restart/);
+  assert.match(read('sw.js'), /20261227-chronicle-magic-no-flash/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261227-chronicle-magic-no-flash/);
 });

@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-no-restart", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-magic-no-flash", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -432,8 +432,10 @@
      skips. Reduced motion: text appears immediately. Choices stay
      available. The reveal starts once per opening/section: it waits for
      the account/cloud state, and a same-section sync re-render carries
-     the already-revealed progress over instead of restarting. */
-  var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false;
+     the already-revealed progress over instead of restarting. The
+     narrative starts zt-magic-pending (invisible, layout preserved) in
+     the HTML, so the full text never flashes before the reveal arms. */
+  var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false,magicPendingFallback=null;
   function magicTextSignature(el){
     var text=(el.textContent||"").trim();
     if(text.length<40)return "";
@@ -443,6 +445,20 @@
   function magicCloudReady(){
     var state=window.ZeldaAccountSyncState;
     return !state||typeof state.isCloudStateReady!=="function"||state.isCloudStateReady();
+  }
+  function magicArmPendingFallback(el){
+    if(magicPendingFallback)return;
+    /* If cloud state never becomes ready, show the text plainly instead
+       of leaving a blank parchment, and suppress a late magic restart. */
+    magicPendingFallback=setTimeout(function(){
+      magicPendingFallback=null;
+      if(magicBusy||!el.classList.contains("zt-magic-pending"))return;
+      var tab=document.getElementById("tab-chronicle");
+      if(tab&&!tab.classList.contains("active")){magicArmPendingFallback(el);return;}
+      var signature=magicTextSignature(el);
+      if(signature)magicSignature=signature;
+      el.classList.remove("zt-magic-pending");
+    },8000);
   }
   function magicFinish(el){
     if(magicTimer){clearInterval(magicTimer);magicTimer=null;}
@@ -497,26 +513,30 @@
     return spans;
   }
   function magicReveal(el,resumeCount){
-    if(reduced||magicBusy)return;
-    if(!magicCloudReady())return; /* retry on zelda:cloud-state-ready */
+    if(reduced){el.classList.remove("zt-magic-pending");return;}
+    if(magicBusy)return;
+    if(!magicCloudReady()){magicArmPendingFallback(el);return;} /* retry on zelda:cloud-state-ready, text stays hidden meanwhile */
     var signature=magicTextSignature(el);
-    if(!signature)return;
+    if(!signature){magicArmPendingFallback(el);return;}
     var tab=document.getElementById("tab-chronicle");
-    if(tab&&!tab.classList.contains("active"))return; /* retry when shown */
-    if(signature===magicSignature)return;
+    if(tab&&!tab.classList.contains("active"))return; /* retry when shown, still hidden */
+    if(signature===magicSignature){el.classList.remove("zt-magic-pending");return;}
     magicSignature=signature;
     var spans=magicWrapWords(el);
-    if(!spans.length)return;
+    if(!spans.length){el.classList.remove("zt-magic-pending");return;}
     /* Only the first three paragraphs take part, on every phone height.
        From the fourth paragraph onward the text is simply there when the
        player scrolls to it. */
     var magicWords=spans.filter(function(span){
       return Number(span.getAttribute("data-zt-paragraph"))<3;
     });
-    if(!magicWords.length)return;
+    if(!magicWords.length){el.classList.remove("zt-magic-pending");return;}
     spans.forEach(function(span){
       if(magicWords.indexOf(span)===-1)span.classList.add("zt-magic-on");
     });
+    /* Words are wrapped (first three paragraphs opacity 0, the rest on):
+       only now may the narrative become visible — no full-text flash. */
+    el.classList.remove("zt-magic-pending");
     /* Random order, like scattered magic. */
     for(var i=magicWords.length-1;i>0;i--){
       var j=Math.floor(Math.random()*(i+1));
@@ -575,6 +595,7 @@
             return span.classList.contains("zt-magic-on");
           }).length;
           var sameSection=freshSignature===magicSignature;
+          el.classList.add("zt-magic-pending");
           magicFinish(el);
           magicSignature="";
           magicReveal(el,sameSection?revealed:0);
