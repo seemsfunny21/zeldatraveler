@@ -1081,18 +1081,44 @@ html body main.parchment-panel #tab-missions h3{font-size:var(--zt-ui-heading)!i
 html body main.parchment-panel #tab-missions :is(h4,h5,h6){font-size:var(--zt-ui-title)!important}
 html body main.parchment-panel #tab-missions small{font-size:var(--zt-ui-small)!important;line-height:1.4!important}
 
-/* Items: consumables first with quantities/help, remaining items below. */
+/* Items: consumables first with quantities/help, remaining items below.
+   Both section backgrounds use the same dark walnut-and-gold Style 01
+   material as the hero board and item cards — no pale/white backdrop. */
+#tab-items .unlocked-strip{
+  box-sizing:border-box!important;
+  margin-top:10px!important;padding:10px!important;
+  border:2px solid var(--style-01-border)!important;
+  border-radius:var(--style-01-radius-card)!important;
+  background:var(--style-01-background-deep)!important;
+  background-image:var(--style-01-background-deep)!important;
+  color:var(--style-01-text)!important;
+  box-shadow:var(--style-01-shadow)!important;
+}
+#tab-items .inventory-consumables,
+#tab-items .inventory-rest{
+  box-sizing:border-box!important;
+  padding:10px!important;
+  border:1.5px solid var(--style-01-border-soft)!important;
+  border-radius:var(--style-01-radius-card)!important;
+  background:var(--style-01-background)!important;
+  background-image:var(--style-01-background)!important;
+  color:var(--style-01-text)!important;
+  box-shadow:inset 0 1px 0 rgba(255,245,205,.14),0 4px 10px rgba(0,0,0,.34)!important;
+}
+#tab-items .inventory-rest{margin-top:10px!important}
 #tab-items .inventory-section-title{
-  margin:14px 0 6px!important;text-align:center!important;
-  color:#5d4215!important;font-size:var(--zt-ui-title)!important;letter-spacing:.08em!important;
+  margin:0 0 8px!important;text-align:center!important;
+  color:#f0d17b!important;font-size:var(--zt-ui-title)!important;letter-spacing:.08em!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.72)!important;
 }
 #tab-items .inventory-consumables-summary{
   display:flex!important;justify-content:center!important;gap:10px!important;flex-wrap:wrap!important;
-  margin:0 0 4px!important;color:#38250e!important;font-size:var(--zt-ui-small)!important;
+  margin:0 0 8px!important;color:var(--style-01-text)!important;font-size:var(--zt-ui-small)!important;
 }
 #tab-items .inventory-consumables-summary span{
-  padding:3px 10px!important;border:1px solid rgba(200,150,62,.58)!important;border-radius:999px!important;
-  background:rgba(255,243,212,.75)!important;
+  padding:3px 10px!important;border:1px solid var(--style-01-border-soft)!important;border-radius:999px!important;
+  background:rgba(24,15,8,.72)!important;color:var(--style-01-text)!important;
+  box-shadow:inset 0 1px 0 rgba(255,245,205,.12)!important;
 }
 #tab-items .inventory-consumables-empty{
   text-align:center!important;color:var(--style-01-muted-text)!important;font-size:var(--zt-ui-small)!important;

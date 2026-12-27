@@ -35,8 +35,8 @@ test('no first-visit tour; guide opens only from Settings',()=>{
 });
 
 test('cache version bumped for reader preview batch',()=>{
-  assert.match(read('sw.js'),/20261227-items-consumables-first/);
-  assert.match(read('index.html'),/style-01-system\.css\?v=20261227-items-consumables-first/);
+  assert.match(read('sw.js'),/20261227-items-style01-bg/);
+  assert.match(read('index.html'),/style-01-system\.css\?v=20261227-items-style01-bg/);
 });
 
 test('widget bridge sends real goal chapter region per player without sensitive data',()=>{
