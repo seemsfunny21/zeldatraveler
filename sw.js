@@ -15,7 +15,7 @@ const SHELL = [
   './css/components/interactive-day.css' + V,
   './css/components/animations-all.css' + V,
   './desktop/app.js?v=20261220-traveler-profiles',
-  './desktop/route.js',
+  './desktop/route.js' + V,
   './pins/index.html',
   './manifest.webmanifest',
   './css/core/style.css' + V,

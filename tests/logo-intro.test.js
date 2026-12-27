@@ -9,7 +9,7 @@ test('no intro at all: game opens immediately without delay (2026-12-27)', () =>
   assert.doesNotMatch(html, /ztBootScreen|zt-boot-|zt-loading|Η Hyrule ετοιμάζεται/);
   // Only the tiny fixed-rows reader-scale script may sit before the shell;
   // it applies saved typography before first paint and is not an intro.
-  assert.match(html, /<body>\s*<script>[\s\S]*?Fixed Chronicle rows from the first paint[\s\S]*?<\/script>\s*<div class="app-shell">/);
+  assert.match(html, /<body>\s*<script src="\.\/desktop\/route\.js\?v=[^"]+"><\/script>\s*<div class="app-shell">/);
   const js = read('js/core/activity-steps.js');
   assert.doesNotMatch(js, /__ztLogoIntroDone|__ztFinishLogoIntro|minimumMs|traversalMs/);
   const quests = read('js/inventory/quests-inventory.js');

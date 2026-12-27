@@ -72,10 +72,12 @@ test('Chronicle magic words: fixed rows calculated and locked before reveal, onl
   // swap, stable row geometry across frames, locked typography/width.
   assert.match(html, /display=optional/); // no late font swap reflow
   assert.doesNotMatch(html, /display=swap/);
-  assert.match(html, /Fixed Chronicle rows from the first paint/);
-  assert.match(html, /zeldaTravelerReaderPreferencesV1[\s\S]{0,900}reader-size-/);
-  assert.match(html, /reader-comfort-mode[\s\S]{0,80}zeldaTravelerComfortReadingModeV1/);
-  assert.ok(html.indexOf('Fixed Chronicle rows from the first paint') < html.indexOf('class="app-shell"')); // before shell paint
+  const route = read('desktop/route.js');
+  assert.match(route, /Fixed Chronicle rows from the first paint/);
+  assert.match(route, /zeldaTravelerReaderPreferencesV1[\s\S]{0,1200}reader-size-/);
+  assert.match(route, /reader-comfort-mode[\s\S]{0,80}zeldaTravelerComfortReadingModeV1/);
+  assert.ok(html.indexOf('desktop/route.js') < html.indexOf('class="app-shell"')); // before shell paint
+  assert.doesNotMatch(html, /<script\b(?![^>]*\bsrc=)[^>]*>/); // no inline script (CI structure rule)
   assert.match(css, /scrollbar-gutter:stable/);
   assert.match(css, /-webkit-text-size-adjust:100%/);
   assert.match(js, /function magicPrepareFixedRows/);
