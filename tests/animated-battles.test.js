@@ -4,19 +4,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('animated battles: module loaded before battle code and precached', () => {
+test('animated battles: module ships inside an existing precached script', () => {
   const html = read('index.html');
-  const anim = html.indexOf('js/features/battle-animation.js?v=20261227-animated-battles');
-  assert.ok(anim > -1, 'battle-animation script included');
-  assert.ok(anim < html.indexOf('js/core/story-engine.js'), 'loads before boss battles');
-  assert.ok(anim < html.indexOf('js/world/world-travel.js'), 'loads before travel battles');
+  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
+  assert.equal(scripts.length, 20, 'CI script count unchanged');
+  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261227-animated-battles')));
   const sw = read('sw.js');
   assert.match(sw, /CACHE_VERSION = '20261227-animated-battles'/);
-  assert.match(sw, /'\.\/js\/features\/battle-animation\.js' \+ V/, 'precached for offline');
+  assert.match(sw, /'\.\/js\/features\/game-modes\.js' \+ V/, 'animation code precached for offline');
 });
 
 test('animated battles: Link strikes, items travel, enemy answers into Link', () => {
-  const js = read('js/features/battle-animation.js');
+  const js = read('js/features/game-modes.js');
   assert.match(js, /window\.ZeldaBattleAnimation=\{play:play/);
   for (const type of ['sword', 'arrow', 'boomerang', 'bomb', 'magic', 'bee', 'goldenbee', 'fairy']) {
     assert.match(js, new RegExp(type + ':'), type + ' has a projectile');

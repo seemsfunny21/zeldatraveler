@@ -26,7 +26,6 @@ const SHELL = [
   './css/theme/settings-popups.css' + V,
   './js/account/fresh-start.js' + V,
   './js/core/activity-steps.js' + V,
-  './js/features/battle-animation.js' + V,
   './js/core/story-engine.js' + V,
   './js/account/account-sync.js' + V,
   './js/core/game-state.js' + V,
