@@ -7,10 +7,10 @@ const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 test('animated battles: module ships inside an existing precached script', () => {
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
-  assert.equal(scripts.length, 20, 'CI script count unchanged');
-  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261227-items-single-frame-hearts')));
+  assert.equal(scripts.length, 21, 'CI script count unchanged');
+  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261227-animations-all')));
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261227-items-single-frame-hearts'/);
+  assert.match(sw, /CACHE_VERSION = '20261227-animations-all'/);
   assert.match(sw, /'\.\/js\/features\/game-modes\.js' \+ V/, 'animation code precached for offline');
 });
 
