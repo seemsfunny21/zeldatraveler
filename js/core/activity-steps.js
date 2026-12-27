@@ -68,13 +68,16 @@
     return entry;
   }
 
-  // Final heart layout from the start: always 20 hearts in two rows of
-  // ten. Red = current, black = unlocked but lost, cracked grey-brown =
-  // not found yet, so the arrangement never jumps as hearts are earned.
+  // Final heart layout from the start: always 20 places in two rows of
+  // ten. Red = current, black = unlocked but lost; hearts not found yet
+  // are invisible reserved slots, so the arrangement never jumps as
+  // hearts are earned (Items layout unchanged).
   function heartsHtml(current, max) {
     const cur = Math.max(0, Math.min(20, Math.floor(Number(current) || 0)));
     const mx = Math.max(cur, Math.min(20, Math.floor(Number(max) || cur)));
-    const heart = i => '<span class="' + (i < cur ? 'heart-full' : i < mx ? 'heart-empty' : 'heart-undiscovered') + '" aria-hidden="true">♥</span>';
+    const heart = i => i < mx
+      ? '<span class="' + (i < cur ? 'heart-full' : 'heart-empty') + '" aria-hidden="true">♥</span>'
+      : '<span class="heart-slot" aria-hidden="true">♥</span>';
     const row = start => '<span class="zt-hearts-row">' + Array.from({length:10}, (_, i) => heart(start + i)).join('') + '</span>';
     return row(0) + row(10);
   }

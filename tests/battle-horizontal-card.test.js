@@ -126,7 +126,7 @@ test('boss panel and every boss popup use landscape rotation on portrait phones'
 
 test('action confirmation stays centered and upright on portrait phones',()=>{
  const css=read('css/core/style.css');
- const confirm=css.slice(css.lastIndexOf('/* Action confirmations remain upright'));
+ const confirmStart=css.lastIndexOf('/* Action confirmations remain upright');const confirm=css.slice(confirmStart,css.indexOf('/* Full map',confirmStart));
  assert.match(confirm,/left:0!important;top:0!important;right:0!important;bottom:0!important/);
  assert.match(confirm,/width:100dvw!important;height:100dvh!important/);
  assert.match(confirm,/transform:none!important/);
