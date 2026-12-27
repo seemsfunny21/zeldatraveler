@@ -167,14 +167,14 @@
       const detailKey=inventoryDetailKey(item);
       const label=unlocked?escapeHtml(detailKey):"Κλειδωμένο";
       const image=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+escapeHtml(inventoryFallbackUrl(item))+'\'"></span>':'<span class="zt-hero-slot-empty" aria-hidden="true">?</span>';
-      return '<button type="button" class="zt-hero-slot inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(detailKey)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+image+'<span class="inventory-item-name">'+label+'</span></button>';
+      return '<button type="button" class="zt-hero-slot '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(detailKey)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+image+'<span class="inventory-item-name">'+label+'</span></button>';
     };
     const mini=id=>{
       const item=byId(id);if(!item)return "";
       const unlocked=inventoryItemUnlocked(item);
       const detailKey=inventoryDetailKey(item);
       const image=unlocked?'<span class="inventory-item-art inventory-item-art-image" aria-hidden="true"><img src="'+escapeHtml(inventoryAssetUrl(item))+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+escapeHtml(inventoryFallbackUrl(item))+'\'"></span>':'<span class="zt-hero-slot-empty" aria-hidden="true">·</span>';
-      return '<button type="button" class="zt-hero-mini inventory-item-card '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(detailKey)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+image+'</button>';
+      return '<button type="button" class="zt-hero-mini '+(unlocked?'unlocked':'locked')+'" data-item-key="'+escapeHtml(item.id)+'" data-item-asset="'+escapeHtml(item.asset)+'" data-item-id="'+(unlocked?escapeHtml(detailKey):'')+'" data-item-description-key="'+(unlocked?escapeHtml(detailKey):'')+'" aria-label="'+(unlocked?'Πληροφορίες: '+escapeHtml(detailKey)+' · αποκτήθηκε':'Κλειδωμένο αντικείμενο')+'" '+(unlocked?'':'disabled')+'>'+image+'</button>';
     };
     const tunicItem=byId("Green Tunic");
     const tunicName=tunicItem?inventoryDetailKey(tunicItem):"Green Tunic";
