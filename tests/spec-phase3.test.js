@@ -81,12 +81,12 @@ test('SPEC §14 guide replaces first-visit pop-ups in style01', () => {
 
 test('SPEC §15 startup: no obsolete boot-video overlay or tap-to-skip flow', () => {
   const html = read('index.html');
-  assert.match(html, /id="ztBootScreen"/);
+  assert.doesNotMatch(html, /ztBootScreen|zt-loading/);
   assert.doesNotMatch(html, /ztBootVideo|logo-intro-video/);
   const activity = read('js/core/activity-steps.js');
-  assert.match(activity, /const minimumMs = 2000/);
+  assert.doesNotMatch(activity, /__ztLogoIntroDone|minimumMs/);
   assert.doesNotMatch(activity, /video\.play\(|swallowIntroTap|assets\/logo-intro-video/);
-  assert.match(read('js/inventory/quests-inventory.js'), /__ztLogoIntroDone/);
+  assert.doesNotMatch(read('js/inventory/quests-inventory.js'), /__ztLogoIntroDone/);
 });
 
 test('SPEC §12 style01 is the single base system, loaded last', () => {

@@ -35,7 +35,12 @@
 /* ---------- Chronicle ---------- */
 .story-scene-image img{animation:zt-scene-kenburns 14s ease-in-out infinite alternate;transform-origin:center}
 @keyframes zt-scene-kenburns{from{transform:scale(1)}to{transform:scale(1.07)}}
-.story-narrative.zt-anim-in,.story-scene-title.zt-anim-in{animation:zt-text-in .7s ease both}
+.story-scene-title.zt-anim-in{animation:zt-text-in .7s ease both}
+/* Chronicle magic words: stable layout, random words glow in. */
+.zt-magic-word{opacity:0;transition:opacity .5s ease,text-shadow .65s ease}
+.zt-magic-word.zt-magic-on{opacity:1}
+.zt-magic-word.zt-magic-glow{text-shadow:0 0 14px rgba(255,215,110,.95),0 0 4px rgba(255,240,184,.9)}
+.story-narrative.zt-magic-running{cursor:pointer}
 @keyframes zt-text-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .story-choices-panel.zt-anim-in>*{animation:zt-text-in .55s ease both}
 .story-choices-panel.zt-anim-in>*:nth-child(2){animation-delay:.12s}
@@ -86,10 +91,11 @@ dialog.zt-reward-pop[open]{animation:zt-reward-pop .55s cubic-bezier(.2,1.5,.4,1
 @media (prefers-reduced-motion: reduce){
   .link-marker{transition:none}
   .link-marker-sprite,.traveler-map-marker img,.zt-map-fx,.zt-map-fx::before,.zt-map-fx::after,
-  .story-scene-image img,.story-narrative.zt-anim-in,.story-scene-title.zt-anim-in,
+  .story-scene-image img,.story-scene-title.zt-anim-in,.zt-magic-word,
   .story-choices-panel.zt-anim-in>*,.inventory-item-card.zt-new-item,.heart-full.zt-heart-pop,
   .zt-stamp,dialog.zt-reward-pop[open],.zt-rupee-fly,.inventory-item-card.zt-bottle-fill::after,
   .shop-ware-card.is-selected,.battle-result.zt-win,.battle-result.zt-lose,.zt-coin-burst{
     animation:none!important;transition:none!important}
   .zt-rupee-fly,.zt-coin-burst{display:none!important}
+  .zt-magic-word{opacity:1!important}
 }

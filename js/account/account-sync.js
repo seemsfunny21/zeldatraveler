@@ -230,21 +230,8 @@
     zeldaAuthGateRequested=true;
     if(openAccount)zeldaAuthGateOpenAccount=true;
     zeldaAuthGateMessage=message||zeldaAuthGateMessage;
-    const introDone=window.__ztLogoIntroDone;
-    if(!introDone||zeldaAuthGateIntroReleased||!document.body.classList.contains("zt-loading")){
-      presentZeldaAuthGate();
-      return;
-    }
-    if(!window.__ztAuthGateIntroWait){
-      window.__ztAuthGateIntroWait=true;
-      Promise.resolve(introDone).then(()=>{
-        zeldaAuthGateIntroReleased=true;
-        presentZeldaAuthGate();
-      }).catch(()=>{
-        zeldaAuthGateIntroReleased=true;
-        presentZeldaAuthGate();
-      });
-    }
+    // No intro (2026-12-27): present immediately, no waiting screen.
+    presentZeldaAuthGate();
   }
   function hideZeldaAuthGate(){
     zeldaAuthGateRequested=false;
@@ -845,7 +832,7 @@
       // account initialization was interrupted before the cloud save finished.
       await initializeZeldaCloudState(false);
       window.hideZeldaAuthGate?.();
-      // Authenticated players start directly in the Chronicle after the intro.
+      // Authenticated players start directly in the Chronicle (no intro).
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
       zeldaCloudStateReady=true;
       window.dispatchEvent(new Event("zelda:cloud-state-ready"));

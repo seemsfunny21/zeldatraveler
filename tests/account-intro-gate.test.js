@@ -2,13 +2,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('signed-out player stays in Chronicle and sees Account modal only after the intro finishes', () => {
+test('signed-out player stays in Chronicle and sees Account modal immediately, no intro', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
   const intro = fs.readFileSync('js/core/activity-steps.js', 'utf8');
   const navigation = fs.readFileSync('js/inventory/quests-inventory.js', 'utf8');
-  assert.match(intro, /const minimumMs = 2000/);
-  assert.match(account, /const introDone=window\.__ztLogoIntroDone/);
-  assert.match(account, /Promise\.resolve\(introDone\)\.then\(\(\)=>\{/);
+  assert.doesNotMatch(intro, /__ztLogoIntroDone|minimumMs/);
+  assert.doesNotMatch(account, /__ztLogoIntroDone/);
+  assert.match(account, /No intro \(2026-12-27\): present immediately/);
   assert.match(account, /window\.__ztNavigationReady!==true/);
   assert.match(account, /addEventListener\("ztNavigationReady"/);
   assert.match(navigation, /window\.__ztNavigationReady=true/);
@@ -24,7 +24,7 @@ test('signed-out player stays in Chronicle and sees Account modal only after the
 
 test('authenticated player lands in Chronicle after cloud state is loaded', () => {
   const account = fs.readFileSync('js/account/account-sync.js', 'utf8');
-  assert.match(account, /await initializeZeldaCloudState\(false\);\s*window\.hideZeldaAuthGate\?\.\(\);\s*\/\/ Authenticated players start directly in the Chronicle after the intro\.\s*document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
+  assert.match(account, /await initializeZeldaCloudState\(false\);\s*window\.hideZeldaAuthGate\?\.\(\);\s*\/\/ Authenticated players start directly in the Chronicle \(no intro\)\.\s*document\.querySelector\('\.nav-btn\[data-tab="chronicle"\]'\)\?\.click\(\)/);
 });
 
 test('cloud restore failure after valid player authentication does not show the signed-out account form', () => {
