@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const read = f => fs.readFileSync(f, 'utf8');
 
-test('Chronicle magic words: only first three paragraphs, random, double steady speed until all their words, once per opening/section without sync restart or full-text flash, tap skip, reduced motion immediate', () => {
+test('Chronicle magic words: only first three paragraphs, random three at a time faster until all their words, once per opening/section without sync restart, full-text flash or wrong temporary boot section, tap skip, reduced motion immediate', () => {
   const js = read('js/interface/style-preview.js');
   assert.match(js, /Chronicle magic words \(2026-12-27\)/);
   assert.match(js, /only the words in the first\s+three paragraphs/);
@@ -12,13 +12,13 @@ test('Chronicle magic words: only first three paragraphs, random, double steady 
   assert.match(js, /Number\(span\.getAttribute\("data-zt-paragraph"\)\)<3/); // first three only
   assert.doesNotMatch(js, /rect\.bottom>0&&rect\.top<viewportH|var viewportH=window\.innerHeight/); // no phone-height measurement
   assert.match(js, /Math\.random\(\)\*\(i\+1\)/); // random order
-  assert.match(js, /var perTick=4,tickMs=117/); // double fixed steady speed, ~100 words in ~3s
+  assert.match(js, /var perTick=3,tickMs=58/); // three at a time, faster, ~100 words in ~2s
   assert.doesNotMatch(js, /totalMs|ticks=30|magicWords\.length\/ticks/); // no 3s cap / no duration scaling
   assert.match(js, /if\(index>=magicWords\.length\)magicFinish\(el\);/); // runs until every word in first three paragraphs
-  assert.match(js, /if\(reduced\)\{el\.classList\.remove\("zt-magic-pending"\);return;\}/); // reduced motion: immediate, never hidden
+  assert.match(js, /if\(reduced\|\|magicSignedOut\)\{magicReleaseBoot\(\);el\.classList\.remove\("zt-magic-pending"\);return;\}/); // reduced motion/signed-out: immediate once correct state is settled
   assert.match(js, /magicBusy&&!.*closest\("button"\)/); // tap skips, boss button safe
   assert.match(js, /magicBusy&&!el\.querySelector\("\.zt-magic-word"\)/); // late sync re-render is handled
-  assert.match(js, /if\(!magicCloudReady\(\)\)\{magicArmPendingFallback\(el\);return;\}/); // waits hidden for account/cloud state on opening
+  assert.match(js, /if\(!magicCloudReady\(\)&&!magicSignedOut\)\{magicHoldBoot\(\);magicArmPendingFallback\(el\);return;\}/); // waits as parchment for account/cloud state on opening
   assert.match(js, /addEventListener\("zelda:cloud-state-ready"/); // starts once when cloud state is ready
   assert.match(js, /var sameSection=freshSignature===magicSignature;/);
   assert.match(js, /magicReveal\(el,sameSection\?revealed:0\);/); // same section resumes, never restarts
@@ -36,12 +36,24 @@ test('Chronicle magic words: only first three paragraphs, random, double steady 
   assert.match(css, /\.zt-magic-word\{opacity:0/); // stable layout, only opacity
   assert.match(css, /\.zt-magic-word\.zt-magic-on\{opacity:1\}/);
   assert.match(css, /\.zt-magic-word\{opacity:1!important\}/); // reduced motion
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-magic-no-flash'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-boot-state'/);
+  assert.match(html, /id="tab-chronicle" aria-busy="true"/);
+  assert.match(html, /tab-view active zt-chronicle-boot-pending/); // neutral parchment from first paint
+  assert.match(css, /#tab-chronicle\.zt-chronicle-boot-pending>\*\{visibility:hidden;pointer-events:none\}/); // banner/image/title/counter/choices covered
+  assert.match(js, /function magicReleaseBoot\(\)/);
+  assert.match(js, /Idempotent: the tab class observer calls magicReveal/); // no boot-cover observer loop
+  assert.match(js, /magicReleaseBoot\(\);[\s\S]{0,120}el\.classList\.remove\("zt-magic-pending"\);[\s\S]{0,120}Random order/); // released only after correct words are wrapped
+  assert.match(js, /zelda:account-boot-pending/);
+  assert.match(js, /zelda:account-boot-signed-out/);
+  const account = read('js/account/account-sync.js');
+  assert.match(account, /dispatchEvent\(new Event\("zelda:account-boot-pending"\)\)/);
+  assert.match(account, /dispatchEvent\(new Event\("zelda:account-boot-signed-out"\)\)/);
   assert.match(read('docs/HOW_TO.md'), /λέξεις στις τρεις πρώτες παραγράφους/);
-  assert.match(read('docs/HOW_TO.md'), /διπλάσια σταθερή ταχύτητα μέχρι να εμφανιστούν όλες/);
+  assert.match(read('docs/HOW_TO.md'), /τυχαία τρεις-τρεις[\s\S]*ταχύτερα μέχρι να εμφανιστούν όλες/);
   assert.match(read('docs/HOW_TO.md'), /από την τέταρτη παράγραφο και κάτω/);
   assert.match(read('docs/HOW_TO.md'), /μία φορά ανά άνοιγμα\/ενότητα/);
   assert.match(read('docs/HOW_TO.md'), /χωρίς να ξαναρχίζει από τον συγχρονισμό/);
   assert.match(read('docs/HOW_TO.md'), /χωρίς να φαίνεται πρώτα ολόκληρο το κείμενο στο άνοιγμα/);
+  assert.match(read('docs/HOW_TO.md'), /χωρίς να φαίνεται προσωρινή λάθος ενότητα όσο φορτώνει ο λογαριασμός/);
   assert.match(read('docs/HOW_TO.md'), /ανοίγει αμέσως, χωρίς intro/);
 });
