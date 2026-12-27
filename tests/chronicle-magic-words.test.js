@@ -37,7 +37,7 @@ test('Chronicle magic words: fixed rows calculated and locked before reveal, onl
   assert.match(css, /\.zt-magic-word\{opacity:0/); // stable layout, only opacity
   assert.match(css, /\.zt-magic-word\.zt-magic-on\{opacity:1\}/);
   assert.match(css, /\.zt-magic-word\{opacity:1!important\}/); // reduced motion
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-fixed-rows'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-exact-font'/);
   assert.match(html, /id="tab-chronicle" aria-busy="true"/);
   assert.match(html, /tab-view active zt-chronicle-boot-pending/); // neutral parchment from first paint
   assert.match(css, /#tab-chronicle\.zt-chronicle-boot-pending>\*\{visibility:hidden;pointer-events:none\}/); // banner/image/title/counter/choices covered
@@ -68,21 +68,31 @@ test('Chronicle magic words: fixed rows calculated and locked before reveal, onl
     assert.match(css, /zt-chronicle-cached-pending[\s\S]*pointer-events:none/); // actions locked until cloud confirms
   assert.match(read('docs/HOW_TO.md'), /χωρίς κενή χρυσή περγαμηνή ή lag/);
 
-  // Fixed rows first, then words: first-paint reading scale, no late font
-  // swap, stable row geometry across frames, locked typography/width.
-  assert.match(html, /display=optional/); // no late font swap reflow
-  assert.doesNotMatch(html, /display=swap/);
+  // Fixed rows first, then words: first-paint reading scale, exact
+  // original fonts settled while hidden, stable row geometry across
+  // frames, locked typography/width.
+  assert.match(html, /display=swap/); // exact original font, never fallback-for-page
+  assert.doesNotMatch(html, /display=optional/);
+  assert.match(html, /rel="preload" as="font" type="font\/woff2" crossorigin fetchpriority="high" href="https:\/\/fonts\.gstatic\.com\/s\/cinzel\//);
+  assert.match(html, /rel="preload" as="font" type="font\/woff2" crossorigin fetchpriority="high" href="https:\/\/fonts\.gstatic\.com\/s\/ebgaramond\//);
+  const sw = read('sw.js');
+  assert.match(sw, /FONT_CACHE = 'zelda-google-fonts-v1'/); // exact fonts cached across updates
+  assert.match(sw, /key !== CACHE_NAME && key !== FONT_CACHE/);
+  assert.match(sw, /fonts\.googleapis\.com[\s\S]{0,80}fonts\.gstatic\.com/);
   const route = read('desktop/route.js');
   assert.match(route, /Fixed Chronicle rows from the first paint/);
   assert.match(route, /zeldaTravelerReaderPreferencesV1[\s\S]{0,1200}reader-size-/);
   assert.match(route, /reader-comfort-mode[\s\S]{0,80}zeldaTravelerComfortReadingModeV1/);
   assert.ok(html.indexOf('desktop/route.js') < html.indexOf('class="app-shell"')); // before shell paint
   assert.doesNotMatch(html, /<script\b(?![^>]*\bsrc=)[^>]*>/); // no inline script (CI structure rule)
-  assert.match(css, /scrollbar-gutter:stable/);
-  assert.match(css, /-webkit-text-size-adjust:100%/);
+  assert.doesNotMatch(css, /scrollbar-gutter:stable/); // changed original appearance
+  assert.doesNotMatch(css, /text-size-adjust:100%/); // changed original letter size
   assert.match(js, /function magicPrepareFixedRows/);
+  assert.match(js, /document\.fonts\.load\(exactFont,"ΑαAa"\)/); // exact computed font/size first
   assert.match(js, /document\.fonts\.load\('700 22px "EB Garamond"'/);
-  assert.match(js, /Promise\.race\(\[fontWait,timeout\]\)/); // speed: never wait on slow fonts
+  assert.match(js, /document\.fonts\.load\('700 22px "Noto Serif"'/);
+  assert.match(js, /setTimeout\(resolve,1500\)/); // cached instant; cap only for failed font network
+  assert.match(js, /Promise\.race\(\[fontWait,timeout\]\)/);
   assert.match(js, /stableFrames>=1\|\|attempts>=8/); // identical rows across frames
   assert.match(js, /function magicRowSignature/);
   assert.match(js, /function magicLockRows/);
@@ -92,4 +102,5 @@ test('Chronicle magic words: fixed rows calculated and locked before reveal, onl
   assert.match(js, /addEventListener\("resize"[\s\S]{0,200}magicFinish\(el\)/); // rotation unlocks cleanly
   assert.match(read('docs/HOW_TO.md'), /πρώτα υπολογίζονται και κλειδώνουν οι σταθερές σειρές/);
   assert.match(read('docs/HOW_TO.md'), /χωρίς να αλλάζει το μέγεθος ή το ύψος των σειρών/);
+  assert.match(read('docs/HOW_TO.md'), /ακριβή αρχική γραμματοσειρά και μέγεθος/);
 });

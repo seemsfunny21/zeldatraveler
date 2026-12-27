@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-fixed-rows", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-exact-font", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -429,9 +429,11 @@
      This does not depend on phone height or WebView viewport measurement.
      From the fourth paragraph onward the text is simply there, with no
      delay. Fixed rows first: reading scale/font are applied before the
-     first paint, fonts settle (display=optional, so no late swap), the
-     wrapped rows are measured stable across frames and locked, and only
-     then do words appear — row size/height never changes mid-reveal.
+     first paint, the exact original fonts (display=swap, preloaded and
+     service-worker cached) settle while the narrative is still hidden,
+     the wrapped rows are measured stable across frames and locked, and
+     only then do words appear in random order — the original font, size
+     and row height never change mid-reveal.
      Tap on the text skips. Reduced motion: text appears immediately once
      the correct state is ready. Choices stay available. The reveal starts
      once per opening/section: with verified cached progress it starts
@@ -547,20 +549,29 @@
     void el.offsetHeight; /* rows are calculated and locked before reveal */
   }
   function magicPrepareFixedRows(el,spans,token,done){
-    /* Calculate fixed rows first, then reveal words. Wait briefly for the
-       actual fonts (cached fonts are instant; display=optional prevents a
-       late swap if the network is slow), then require the exact row
-       geometry to be identical across two frames before locking it. */
+    /* Calculate fixed rows first, then reveal words. Wait for the exact
+       original fonts while the narrative is hidden (preloaded and
+       service-worker cached, so normally instant; display=swap, never
+       optional, so a slow first load can never leave a fallback font for
+       the whole page), then require the exact row geometry to be
+       identical across two frames before locking it. The generous cap
+       only guards a truly failed font network; cached openings do not
+       wait at all. */
     var fontWait=Promise.resolve();
     try{
       if(document.fonts&&document.fonts.load){
+        var computed=window.getComputedStyle(el);
+        var exactFont=computed.fontStyle+" "+computed.fontWeight+" "+
+          computed.fontSize+" "+computed.fontFamily;
         fontWait=Promise.all([
+          document.fonts.load(exactFont,"ΑαAa").catch(function(){return [];}),
           document.fonts.load('700 22px "EB Garamond"',"Αα").catch(function(){return [];}),
-          document.fonts.load('800 22px "Cinzel"',"Αα").catch(function(){return [];})
+          document.fonts.load('800 22px "Cinzel"',"Aa").catch(function(){return [];}),
+          document.fonts.load('700 22px "Noto Serif"',"Αα").catch(function(){return [];})
         ]).catch(function(){return [];});
       }
     }catch(_){}
-    var timeout=new Promise(function(resolve){setTimeout(resolve,120);});
+    var timeout=new Promise(function(resolve){setTimeout(resolve,1500);});
     Promise.race([fontWait,timeout]).then(function(){
       var previous="",stableFrames=0,attempts=0;
       function scheduleFrame(){
