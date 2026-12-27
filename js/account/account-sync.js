@@ -187,6 +187,25 @@
   // Read-only readiness hook for deterministic browser diagnostics/tests.
   window.ZeldaAccountSyncState=window.ZeldaAccountSyncState||{};
   window.ZeldaAccountSyncState.isCloudStateReady=()=>zeldaCloudStateReady;
+  // Fast boot (2026-12-27): a remembered player may see their own cached
+  // Chronicle and its magic words immediately, while account/cloud checks
+  // continue hidden in the background. This is only trusted when every
+  // ownership marker agrees: active player, shared-state owner, cloud owner
+  // and the per-player snapshot all name the same player. Any mismatch keeps
+  // the neutral parchment cover, so another player's progress never leaks.
+  function hasVerifiedZeldaCachedState(){
+    try{
+      const playerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+      if(!playerId||playerId==="legacy")return false;
+      if(localStorage.getItem("zeldaTravelerStateOwnerIdV1")!==playerId)return false;
+      if(localStorage.getItem("zeldaTravelerCloudPlayerIdV1")!==playerId)return false;
+      const snapshot=typeof readZeldaLocalPlayerSnapshot==="function"
+        ?readZeldaLocalPlayerSnapshot(playerId):null;
+      return !!(snapshot&&snapshot.playerId===playerId&&snapshot.state&&
+        (!snapshot.state.stateOwnerPlayerId||snapshot.state.stateOwnerPlayerId===playerId));
+    }catch(_){return false;}
+  }
+  window.ZeldaAccountSyncState.hasVerifiedCachedState=hasVerifiedZeldaCachedState;
   let zeldaAuthGateMessage="Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.";
   let zeldaAuthGateIntroReleased=false;
   let zeldaAuthGateOpenAccount=false;
@@ -745,7 +764,7 @@
     }
     nameInput.value=name;
     status.textContent=action==="registerZeldaPlayer"?"Δημιουργία λογαριασμού...":"Έλεγχος στοιχείων...";
-    window.dispatchEvent(new Event("zelda:account-boot-pending"));
+    window.dispatchEvent(new Event("zelda:account-boot-pending"));window.__ztAccountBootSignedOut=false;
     try{
       const data=await window.zeldaActivityRequest(action,{name,credential,credentialType},"");
       if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");
@@ -773,7 +792,7 @@
       try{
         await initializeZeldaCloudState(action==="registerZeldaPlayer");
         zeldaCloudStateReady=true;
-        window.dispatchEvent(new Event("zelda:cloud-state-ready"));
+        window.dispatchEvent(new Event("zelda:cloud-state-ready"));window.__ztAccountBootSignedOut=false;
       }catch(cloudError){
         zeldaCloudStateReady=false;
         status.dataset.error="1";
@@ -809,7 +828,7 @@
   }
   async function initializeZeldaPlayer(){
     zeldaCloudStateReady=false;
-    window.dispatchEvent(new Event("zelda:account-boot-pending"));
+    window.dispatchEvent(new Event("zelda:account-boot-pending"));window.__ztAccountBootSignedOut=false;
     showZeldaAuthGate("Έλεγχος λογαριασμού Zelda...");
     await zeldaNativeDeviceTokenReady;
     const token=getZeldaPlayerToken();
@@ -821,7 +840,7 @@
         try{storeZeldaGuestProgress();}catch(error){console.warn("Legacy progress migration snapshot:",error);}
       }
       showZeldaAuthGate("Για να παίξεις, χρειάζεται να συνδεθείς ή να δημιουργήσεις λογαριασμό. Χωρίς σύνδεση δεν ξεκινά νέα πρόοδος.",true);
-      window.dispatchEvent(new Event("zelda:account-boot-signed-out"));
+      window.dispatchEvent(new Event("zelda:account-boot-signed-out"));window.__ztAccountBootSignedOut=true;
       return false;
     }
     let validatedPlayer=null;
@@ -838,7 +857,7 @@
       // Authenticated players start directly in the Chronicle (no intro).
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
       zeldaCloudStateReady=true;
-      window.dispatchEvent(new Event("zelda:cloud-state-ready"));
+      window.dispatchEvent(new Event("zelda:cloud-state-ready"));window.__ztAccountBootSignedOut=false;
       // The first Activity fetch may have raced the cloud restore; fetch again
       // now that this account's authoritative state is ready.
       await syncZeldaActivitySteps();
@@ -853,7 +872,7 @@
         zeldaCloudStateReady=false;
         renderZeldaAccount(null);
         showZeldaAuthGate("Η σύνδεσή σου έληξε. Συνδέσου ξανά για να συνεχίσεις την αποθηκευμένη πρόοδό σου.",true);
-        window.dispatchEvent(new Event("zelda:account-boot-signed-out"));
+        window.dispatchEvent(new Event("zelda:account-boot-signed-out"));window.__ztAccountBootSignedOut=true;
       }else{
         // A network/cloud outage is not proof that the stored token is invalid.
         // Preserve the token and cached account identity while keeping gameplay gated.
@@ -908,7 +927,7 @@
       zeldaCloudVersion=0;
       renderZeldaAccount(null);
       window.showZeldaAuthGate?.("Έγινε αποσύνδεση. Για να συνεχίσεις την περιπέτεια, συνδέσου ξανά στον λογαριασμό σου.",true);
-      window.dispatchEvent(new Event("zelda:account-boot-signed-out"));
+      window.dispatchEvent(new Event("zelda:account-boot-signed-out"));window.__ztAccountBootSignedOut=true;
       latestZeldaTodaySteps=0;
       stepsDisplay.textContent="—";
       renderTodayStepProgress();

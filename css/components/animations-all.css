@@ -40,7 +40,18 @@
    ready, the whole Chronicle stays neutral parchment. Static chapter 1
    defaults and stale local renders (banner, image, title, counter and
    choices) must never leak before the correct section replaces them. */
+#tab-chronicle.zt-chronicle-boot-pending{position:relative}
 #tab-chronicle.zt-chronicle-boot-pending>*{visibility:hidden;pointer-events:none}
+/* No verified cache yet: beautiful gold magic sparkles on the parchment
+   instead of a blank gold wait, until the correct text arrives. */
+#tab-chronicle.zt-chronicle-boot-pending::after{content:"✦  ✧  ✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:34px;letter-spacing:26px;color:#b8860b;text-shadow:0 0 18px rgba(255,215,110,.95),0 0 42px rgba(255,190,60,.55);
+  animation:zt-boot-sparkles 1.15s ease-in-out infinite alternate;pointer-events:none}
+@keyframes zt-boot-sparkles{from{opacity:.25;transform:scale(.96)}to{opacity:1;transform:scale(1.05)}}
+/* Cached Chronicle readable + magic running; progress actions locked
+   invisibly until cloud confirms, so nothing acts on a stale snapshot. */
+#tab-chronicle.zt-chronicle-cached-pending .story-choices-panel,
+#tab-chronicle.zt-chronicle-cached-pending .story-boss-action-wrap{pointer-events:none}
 /* Chronicle magic words: stable layout, random words glow in. Before the
    reveal is armed the narrative stays invisible (layout preserved) so the
    full text never flashes on opening before hiding again. */
@@ -99,7 +110,7 @@ dialog.zt-reward-pop[open]{animation:zt-reward-pop .55s cubic-bezier(.2,1.5,.4,1
 @media (prefers-reduced-motion: reduce){
   .link-marker{transition:none}
   .link-marker-sprite,.traveler-map-marker img,.zt-map-fx,.zt-map-fx::before,.zt-map-fx::after,
-  .story-scene-image img,.story-scene-title.zt-anim-in,.zt-magic-word,
+  .story-scene-image img,.story-scene-title.zt-anim-in,.zt-magic-word,#tab-chronicle.zt-chronicle-boot-pending::after,
   .story-choices-panel.zt-anim-in>*,.inventory-item-card.zt-new-item,.heart-full.zt-heart-pop,
   .zt-stamp,dialog.zt-reward-pop[open],.zt-rupee-fly,.inventory-item-card.zt-bottle-fill::after,
   .shop-ware-card.is-selected,.battle-result.zt-win,.battle-result.zt-lose,.zt-coin-burst{

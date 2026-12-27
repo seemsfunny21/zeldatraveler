@@ -227,6 +227,26 @@
       return saved;
     }catch(_){return null;}
   }
+  // Fast boot: apply the verified per-player cached snapshot before static
+  // story data renders, so the first visible Chronicle is already the
+  // player's correct chapter/section. Cloud restore still runs afterwards
+  // and remains authoritative; a same-section re-render resumes the magic
+  // reveal instead of restarting it.
+  function restoreVerifiedZeldaCachedState(){
+    try{
+      if(!(window.ZeldaAccountSyncState?.hasVerifiedCachedState?.()))return false;
+      const playerId=localStorage.getItem("zeldaTravelerActivePlayerId")||"";
+      const snapshot=readZeldaLocalPlayerSnapshot(playerId);
+      if(!snapshot?.state)return false;
+      activeZeldaPlayerId=playerId;
+      writeZeldaGameState(snapshot.state,{save:false});
+      return true;
+    }catch(error){
+      console.warn("Zelda cached Chronicle restore:",error);
+      return false;
+    }
+  }
+  window.restoreVerifiedZeldaCachedState=restoreVerifiedZeldaCachedState;
   function freshZeldaGameState(){
     const today=zeldaLocalDate();
     return {
@@ -600,7 +620,7 @@
     try {
       const firstChapterScenes = STORY_SCENES.filter(scene => scene.chapter === 1);
       const requestedIndex = Math.max(0, Math.floor(Number(state.activeQuestIndex) || 0));
-      activeQuestIndex = Math.min(QUESTS.length - 1, requestedIndex);
+      activeQuestIndex = QUESTS.length ? Math.min(QUESTS.length - 1, requestedIndex) : Math.min(13, requestedIndex);
       storySceneIndex = Math.max(0, Math.floor(Number(state.storySceneIndex) || 0));
       storySceneSteps = Math.max(0, Math.floor(Number(state.storySceneSteps) || 0));
       storySceneStepMultiplier = Number.isFinite(Number(state.storySceneStepMultiplier)) && Number(state.storySceneStepMultiplier) > 0
@@ -795,7 +815,7 @@
       if (!Array.isArray(state.completedChapters)) {
         for (let i = 0; i < requestedIndex; i++) completedChapters.add(Number(QUESTS[i]?.chapter) || i + 1);
       }
-      while (activeQuestIndex > 0 && !isZeldaChapterUnlocked(activeQuestIndex)) activeQuestIndex--;
+      while (QUESTS.length && activeQuestIndex > 0 && !isZeldaChapterUnlocked(activeQuestIndex)) activeQuestIndex--;
       if (firstChapterScenes.length && activeQuestIndex === 0) storySceneIndex = Math.min(storySceneIndex, firstChapterScenes.length - 1);
       const currentScenes = STORY_SCENES.filter(scene => scene.chapter === Number(QUESTS[activeQuestIndex]?.chapter || 1));
       if (currentScenes.length) storySceneIndex = Math.min(storySceneIndex, currentScenes.length - 1);

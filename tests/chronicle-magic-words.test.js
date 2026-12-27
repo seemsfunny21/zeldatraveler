@@ -15,10 +15,10 @@ test('Chronicle magic words: only first three paragraphs, random three at a time
   assert.match(js, /var perTick=3,tickMs=58/); // three at a time, faster, ~100 words in ~2s
   assert.doesNotMatch(js, /totalMs|ticks=30|magicWords\.length\/ticks/); // no 3s cap / no duration scaling
   assert.match(js, /if\(index>=magicWords\.length\)magicFinish\(el\);/); // runs until every word in first three paragraphs
-  assert.match(js, /if\(reduced\|\|magicSignedOut\)\{magicReleaseBoot\(\);el\.classList\.remove\("zt-magic-pending"\);return;\}/); // reduced motion/signed-out: immediate once correct state is settled
+  assert.match(js, /if\(reduced\|\|magicSignedOut\)\{magicReleaseBoot\(\);magicSetCachedPending\(false\);el\.classList\.remove\("zt-magic-pending"\);return;\}/); // reduced motion/signed-out: immediate once correct state is settled
   assert.match(js, /magicBusy&&!.*closest\("button"\)/); // tap skips, boss button safe
   assert.match(js, /magicBusy&&!el\.querySelector\("\.zt-magic-word"\)/); // late sync re-render is handled
-  assert.match(js, /if\(!magicCloudReady\(\)&&!magicSignedOut\)\{magicHoldBoot\(\);magicArmPendingFallback\(el\);return;\}/); // waits as parchment for account/cloud state on opening
+  assert.match(js, /if\(!magicCloudReady\(\)&&!magicSignedOut&&!magicCachedReady\(\)\)\{magicHoldBoot\(\);magicArmPendingFallback\(el\);return;\}/); // verified cache reveals at once; otherwise sparkles on parchment
   assert.match(js, /addEventListener\("zelda:cloud-state-ready"/); // starts once when cloud state is ready
   assert.match(js, /var sameSection=freshSignature===magicSignature;/);
   assert.match(js, /magicReveal\(el,sameSection\?revealed:0\);/); // same section resumes, never restarts
@@ -36,7 +36,7 @@ test('Chronicle magic words: only first three paragraphs, random three at a time
   assert.match(css, /\.zt-magic-word\{opacity:0/); // stable layout, only opacity
   assert.match(css, /\.zt-magic-word\.zt-magic-on\{opacity:1\}/);
   assert.match(css, /\.zt-magic-word\{opacity:1!important\}/); // reduced motion
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-boot-state'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-boot-fast'/);
   assert.match(html, /id="tab-chronicle" aria-busy="true"/);
   assert.match(html, /tab-view active zt-chronicle-boot-pending/); // neutral parchment from first paint
   assert.match(css, /#tab-chronicle\.zt-chronicle-boot-pending>\*\{visibility:hidden;pointer-events:none\}/); // banner/image/title/counter/choices covered
@@ -56,4 +56,15 @@ test('Chronicle magic words: only first three paragraphs, random three at a time
   assert.match(read('docs/HOW_TO.md'), /χωρίς να φαίνεται πρώτα ολόκληρο το κείμενο στο άνοιγμα/);
   assert.match(read('docs/HOW_TO.md'), /χωρίς να φαίνεται προσωρινή λάθος ενότητα όσο φορτώνει ο λογαριασμός/);
   assert.match(read('docs/HOW_TO.md'), /ανοίγει αμέσως, χωρίς intro/);
+  const gameState = read('js/core/game-state.js');
+  assert.match(account, /hasVerifiedZeldaCachedState/);
+  assert.match(account, /zeldaTravelerStateOwnerIdV1[\s\S]*zeldaTravelerCloudPlayerIdV1[\s\S]*readZeldaLocalPlayerSnapshot/); // every ownership marker must agree
+  assert.match(gameState, /restoreVerifiedZeldaCachedState/);
+  const quests = read('js/inventory/quests-inventory.js');
+  assert.match(quests, /restoreVerifiedZeldaCachedState[\s\S]*initializeZeldaPlayer[\s\S]*loadQuestIndex/); // cached first, cloud parallel hidden
+  assert.match(quests, /cache: "force-cache"/);
+  assert.match(read('js/core/story-engine.js'), /cache:"force-cache"/);
+  assert.match(css, /zt-boot-sparkles/); // no blank gold wait without cache
+  assert.match(css, /zt-chronicle-cached-pending[\s\S]*pointer-events:none/); // actions locked until cloud confirms
+  assert.match(read('docs/HOW_TO.md'), /χωρίς κενή χρυσή περγαμηνή ή lag/);
 });

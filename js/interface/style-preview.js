@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-boot-state", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-chronicle-boot-fast", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -431,13 +431,15 @@
      delay. Layout stays perfectly stable, like entering a magic world.
      Tap on the text skips. Reduced motion: text appears immediately once
      the correct state is ready. Choices stay available. The reveal starts
-     once per opening/section: it waits for the account/cloud state, and a
+     once per opening/section: with verified cached progress it starts
+     immediately while account/cloud checks run hidden in the background,
+     and a
      same-section sync re-render carries the already-revealed progress over
      instead of restarting. The whole Chronicle starts as neutral parchment
      (zt-chronicle-boot-pending) in the HTML, so static chapter 1 defaults
      or a stale local section can never leak before the authoritative
      account state renders the correct banner/image/title/counter/choices. */
-  var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false,magicPendingFallback=null,magicSignedOut=false;
+  var magicSignature="",magicTimer=null,magicSpans=[],magicBusy=false,magicPendingFallback=null,magicSignedOut=!!window.__ztAccountBootSignedOut;
   function magicHoldBoot(){
     var tab=document.getElementById("tab-chronicle");
     if(!tab)return;
@@ -461,6 +463,19 @@
   function magicCloudReady(){
     var state=window.ZeldaAccountSyncState;
     return !state||typeof state.isCloudStateReady!=="function"||state.isCloudStateReady();
+  }
+  function magicCachedReady(){
+    var state=window.ZeldaAccountSyncState;
+    return !!(state&&typeof state.hasVerifiedCachedState==="function"&&state.hasVerifiedCachedState());
+  }
+  function magicSetCachedPending(on){
+    var tab=document.getElementById("tab-chronicle");
+    if(!tab)return;
+    /* Cached Chronicle is readable and its magic runs at once, but choices
+       and boss actions stay locked until cloud confirms the state, so no
+       progress action can be taken on a stale snapshot. */
+    if(on&&!magicCloudReady())tab.classList.add("zt-chronicle-cached-pending");
+    else tab.classList.remove("zt-chronicle-cached-pending");
   }
   function magicArmPendingFallback(el){
     if(magicPendingFallback)return;
@@ -530,8 +545,10 @@
   }
   function magicReveal(el,resumeCount){
     if(magicBusy)return;
-    if(!magicCloudReady()&&!magicSignedOut){magicHoldBoot();magicArmPendingFallback(el);return;} /* retry on zelda:cloud-state-ready, parchment meanwhile */
-    if(reduced||magicSignedOut){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
+    if(!magicCloudReady()&&!magicSignedOut&&!magicCachedReady()){magicHoldBoot();magicArmPendingFallback(el);return;} /* no verified cache: gold sparkles on parchment, retry on cloud-ready */
+    var sceneTitle=document.getElementById("storySceneTitle");
+    if(!sceneTitle||!(sceneTitle.textContent||"").trim()){magicHoldBoot();magicArmPendingFallback(el);return;} /* static defaults: story data not rendered yet */
+    if(reduced||magicSignedOut){magicReleaseBoot();magicSetCachedPending(false);el.classList.remove("zt-magic-pending");return;}
     var signature=magicTextSignature(el);
     if(!signature){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
     var tab=document.getElementById("tab-chronicle");
@@ -554,6 +571,7 @@
        only now may the correct Chronicle become visible — no wrong
        temporary section and no full-text flash. */
     magicReleaseBoot();
+    magicSetCachedPending(true);
     el.classList.remove("zt-magic-pending");
     /* Random order, like scattered magic. */
     for(var i=magicWords.length-1;i>0;i--){
@@ -622,12 +640,17 @@
         }
         if(!magicBusy)magicReveal(el);
       }).observe(el,{childList:true,characterData:true,subtree:true});
-      window.addEventListener("zelda:cloud-state-ready",function(){magicSignedOut=false;magicReveal(el);});
+      window.addEventListener("zelda:cloud-state-ready",function(){magicSignedOut=false;magicSetCachedPending(false);magicReveal(el);});
       window.addEventListener("zelda:account-boot-pending",function(){
-        magicSignedOut=false;magicHoldBoot();el.classList.add("zt-magic-pending");
+        magicSignedOut=false;
+        /* Verified cached Chronicle stays visible with its magic running;
+           cloud validation continues hidden behind it. Only an unverified
+           boot is covered. */
+        if(magicCachedReady()){magicSetCachedPending(true);magicReveal(el);return;}
+        magicHoldBoot();el.classList.add("zt-magic-pending");
       });
       window.addEventListener("zelda:account-boot-signed-out",function(){
-        magicSignedOut=true;magicReleaseBoot();el.classList.remove("zt-magic-pending");
+        magicSignedOut=true;magicSetCachedPending(false);magicReleaseBoot();el.classList.remove("zt-magic-pending");
       });
       var tab=document.getElementById("tab-chronicle");
       if(tab)new MutationObserver(function(){magicReveal(el);})
