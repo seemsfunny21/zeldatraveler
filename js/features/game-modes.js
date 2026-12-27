@@ -510,8 +510,9 @@ function renderFairy(){
   fairy.addEventListener("click",async()=>{
    const status=fairyStatus();
    const full=typeof battleState!=="undefined"&&Number(battleState.hearts||0)>=Number(battleState.maxHearts||0);
-   if(status.healUsed||full){
-    if(typeof window.askZeldaConfirm==="function")await window.askZeldaConfirm(full&&!status.healUsed?"Οι καρδιές σου είναι ήδη γεμάτες. Η νεράιδα συνοδός κρατά τη θεραπεία της για όταν λείπει καρδιά.":"Η νεράιδα συνοδός έδωσε ήδη τη σημερινή της θεραπεία (+1 καρδιά). Αύριο ξανά.");
+   if(status.healUsed){renderFairy();return;}
+   if(full){
+    if(typeof window.askZeldaConfirm==="function")await window.askZeldaConfirm("Οι καρδιές σου είναι ήδη γεμάτες. Η νεράιδα συνοδός κρατά τη θεραπεία της για όταν λείπει καρδιά.");
     return;
    }
    const ok=typeof window.askZeldaConfirm==="function"
@@ -526,7 +527,10 @@ function renderFairy(){
   });
  }
  const status=fairyStatus();
- fairy.title=status.healUsed?"Νεράιδα συνοδός · σημερινή θεραπεία χρησιμοποιήθηκε":"Νεράιδα συνοδός · πάτα για +1 καρδιά (1 φορά/ημέρα)";
+ // After the player accepts her offer she leaves the map for today and
+ // returns tomorrow (the heal ledger is per Athens date).
+ fairy.hidden=status.healUsed;
+ fairy.title="Νεράιδα συνοδός · πάτα για +1 καρδιά (1 φορά/ημέρα)";
  fairy.setAttribute("aria-label",fairy.title);
  fairy.classList.toggle("is-spent",status.healUsed);
  const marker=document.getElementById("linkMarker");

@@ -434,6 +434,7 @@
       };
       const allocateSideQuestExtraSteps=()=>{
         const available=sideQuestExtraStepsAvailable();
+        if(activeSideQuestType==="regional")return 0; // never from bonus/extra bank
         if(!available||!activeSideQuestId||!activeSideQuestType)return 0;
         const item=findSideQuest(activeSideQuestType,activeSideQuestId);
         if(!item)return 0;
@@ -554,7 +555,7 @@
         let appliedToday=Math.min(total,Math.max(0,Math.floor(Number(zeldaAppliedByDate[date])||0)));
         let remaining=Math.max(0,total-appliedToday);
         let sideQuest=null;
-        if(activeSideQuestId&&activeSideQuestType){
+        if(activeSideQuestId&&activeSideQuestType&&activeSideQuestType!=="regional"){
           sideQuest=findSideQuest(activeSideQuestType,activeSideQuestId);
           if(!sideQuest){
             activeSideQuestId="";activeSideQuestType="";
@@ -683,6 +684,16 @@
       }
       recordSideQuestExtraSteps();
       allocateSideQuestExtraSteps();
+      if(activeSideQuestType==="regional"&&window.ZeldaTraveler?.syncRegionalExploration){
+        for(const row of rows){
+          const date=String(row.activity_date);
+          const total=Math.max(0,Math.floor(Number(row.steps)||0)-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[date])||0)));
+          const received=Math.max(0,Math.floor(Number(dailyAdventureState?.[date]?.partyReceivedSteps)||0));
+          const exploration=Math.min(5000,Math.max(0,Math.min(7000,Math.max(0,total-5000)+received)-2000));
+          window.ZeldaTraveler.syncRegionalExploration(date,exploration);
+          if(activeSideQuestType!=="regional")break;
+        }
+      }
       renderCampaignProgress(latestZeldaActivityRows);
     }finally{
       zeldaApplyingPendingActivitySteps=false;
@@ -981,6 +992,9 @@
       // Story transitions use the existing controlled scene-advance path.
       renderTodayStepProgress();
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
+      const syncStatus=document.getElementById("activitySyncStatus");
+      if(syncStatus)syncStatus.textContent="Βήματα συγχρονισμένα ✓";
+      window.refreshZeldaStepsPermission?.();
       // Queue road battles from the same authoritative Health Connect rows
       // used by story progress, but only after this player's cloud state is restored.
       if(zeldaCloudStateReady&&zeldaPlayerValidatedThisLoad&&activeZeldaPlayerId!=="legacy"){

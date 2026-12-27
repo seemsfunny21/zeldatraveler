@@ -634,7 +634,7 @@
         : {};
       localStorage.setItem(zeldaAppliedKey("walkingDays"), JSON.stringify(zeldaWalkingDates));
       activeSideQuestId = typeof state.activeSideQuestId === "string" ? state.activeSideQuestId.trim().slice(0,120) : "";
-      activeSideQuestType = ["mission","checklist","event"].includes(state.activeSideQuestType) ? state.activeSideQuestType : "";
+      activeSideQuestType = ["mission","checklist","event","regional"].includes(state.activeSideQuestType) ? state.activeSideQuestType : "";
       if(!activeSideQuestId||!activeSideQuestType){activeSideQuestId="";activeSideQuestType="";}
       sideQuestProgressById = state.sideQuestProgressById && typeof state.sideQuestProgressById === "object" && !Array.isArray(state.sideQuestProgressById)
         ? Object.fromEntries(Object.entries(state.sideQuestProgressById).filter(([key,value]) => typeof key === "string" && Number.isFinite(Number(value))).map(([key,value]) => [key,Math.max(0,Math.min(100000,Math.floor(Number(value))))]))

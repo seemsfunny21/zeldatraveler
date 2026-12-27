@@ -202,6 +202,23 @@
   summary.textContent="Σύνολο αναμετρήσεων: "+normalized.length;
   if(!normalized.length){list.innerHTML='<p class="battle-history-empty">Δεν έχουν καταγραφεί μάχες ακόμη. Οι επόμενες αναμετρήσεις θα εμφανιστούν εδώ.</p>';return;}
   const resultLabel=result=>result==="win"?"ΝΙΚΗ":result==="retreat"?"ΥΠΟΧΩΡΗΣΗ":"ΗΤΤΑ";
+  // Enemy icon for every entry, including old saves that only kept a name
+  // or a boss id. Unknown enemies fall back to a real existing icon instead
+  // of hiding the image (seemsfunny saw icons only on the first 3 rows).
+  const ENEMY_ICON_BY_NAME={"octorok":"octorok","moblin":"moblin","zora":"zora","leever":"leever","hinox":"hinox","pikit":"pikit","stalfos":"stalfos","gibdo":"gibdo"};
+  const enemyIcon=entry=>{
+   const id=String(entry.enemyId||entry.id||"").trim().toLocaleLowerCase("en");
+   const name=String(entry.name||"").trim().toLocaleLowerCase("en");
+   const fromConfig=(config?.enemies||[]).find(item=>String(item.id)===id||String(item.name).toLocaleLowerCase("en")===name);
+   if(fromConfig?.image)return "./"+String(fromConfig.image).replace(/^\.\//,"");
+   if(ENEMY_ICON_BY_NAME[id])return "./images/enemies/"+ENEMY_ICON_BY_NAME[id]+".svg";
+   if(ENEMY_ICON_BY_NAME[name])return "./images/enemies/"+ENEMY_ICON_BY_NAME[name]+".svg";
+   if(entry.type==="boss"&&/^[a-z0-9_]+$/.test(id))return "./images/bosses/"+id+".svg";
+   const bossByName=(window.BATTLE_DATA?.bosses||[]).find(boss=>String(boss.name).toLocaleLowerCase("en")===name);
+   if(bossByName?.image)return "./"+String(bossByName.image).replace(/^\.\//,"");
+   return "./images/enemies/moblin.svg";
+  };
+  const enemyIconImg=(entry,label)=>'<img class="battle-history-enemy-image" src="'+escapeText(enemyIcon(entry))+'" alt="'+escapeText(label||entry.name||entry.enemyId||"Εχθρός")+'" loading="lazy" onerror="this.onerror=null;this.src=\'./images/enemies/moblin.svg\'">';
   const formatWhen=entry=>{
    const recorded=entry.recordedAt?new Date(entry.recordedAt):null;
    if(recorded&&Number.isFinite(recorded.getTime()))return recorded.toLocaleString("el-GR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
@@ -230,23 +247,21 @@
    }
    return parts.join(" · ");
   };
-  const recent=normalized.slice(0,20).map(entry=>{
+  const recent=normalized.map(entry=>{
    const sequenceValue=entry.sequence===null||entry.sequence===undefined||entry.sequence===""?null:Math.floor(Number(entry.sequence));
    const sequence=Number.isFinite(sequenceValue)&&sequenceValue>0&&normalized.filter(other=>Math.floor(Number(other.sequence))===sequenceValue).length===1?"#"+sequenceValue+" · ":"";
    const route=entry.origin||entry.destination?'<small>'+escapeText(entry.origin||"")+(entry.destination&&entry.destination!==entry.origin?" → "+escapeText(entry.destination):"")+'</small>':"";
-   return '<article class="battle-history-entry battle-history-recent"><div class="battle-history-entry-head"><strong>'+escapeText(entry.name||entry.enemyId||"Άγνωστος εχθρός")+'</strong><span class="battle-history-result is-'+escapeText(entry.result||"loss")+'">'+resultLabel(entry.result)+'</span></div><p>'+escapeText(sequence+formatWhen(entry))+'</p><div class="battle-history-detail">'+detailLine(entry)+'</div>'+route+'</article>';
+   return '<article class="battle-history-entry battle-history-recent">'+enemyIconImg(entry)+'<div class="battle-history-recent-info"><div class="battle-history-entry-head"><strong>'+escapeText(entry.name||entry.enemyId||"Άγνωστος εχθρός")+'</strong><span class="battle-history-result is-'+escapeText(entry.result||"loss")+'">'+resultLabel(entry.result)+'</span></div><p>'+escapeText(sequence+formatWhen(entry))+'</p><div class="battle-history-detail">'+detailLine(entry)+'</div>'+route+'</div></article>';
   }).join("");
   const grouped=new Map();
   normalized.forEach(entry=>{
-   const key=String(entry.enemyId||entry.name||"unknown");
+   const key=String(entry.enemyId||"").trim().toLocaleLowerCase("en")||String(entry.name||"unknown").trim().toLocaleLowerCase("en");
    if(!grouped.has(key))grouped.set(key,{id:String(entry.enemyId||""),name:String(entry.name||entry.enemyId||"Άγνωστος εχθρός"),battles:0,wins:0,losses:0,retreats:0});
    const stats=grouped.get(key);stats.battles++;
    if(entry.result==="win")stats.wins++;else if(entry.result==="retreat")stats.retreats++;else stats.losses++;
   });
   const totals=Array.from(grouped.values()).map(enemy=>{
-   const source=(config?.enemies||[]).find(item=>String(item.id)===enemy.id)?.image||("images/enemies/"+enemy.id+".svg");
-   const image="./"+String(source).replace(/^\.\//,"");
-   return '<article class="battle-history-entry battle-history-enemy"><img class="battle-history-enemy-image" src="'+escapeText(image)+'" alt="'+escapeText(enemy.name)+'" loading="lazy" onerror="this.hidden=true"><div class="battle-history-enemy-info"><strong>'+escapeText(enemy.name)+'</strong><div class="battle-history-counts"><span>Μάχες: <b>'+enemy.battles+'</b></span><span class="is-win">Νίκες: <b>'+enemy.wins+'</b></span><span class="is-loss">Ήττες: <b>'+enemy.losses+'</b></span><span>Υποχωρήσεις: <b>'+enemy.retreats+'</b></span></div></div></article>';
+   return '<article class="battle-history-entry battle-history-enemy">'+enemyIconImg({enemyId:enemy.id,name:enemy.name},enemy.name)+'<div class="battle-history-enemy-info"><strong>'+escapeText(enemy.name)+'</strong><div class="battle-history-counts"><span>Μάχες: <b>'+enemy.battles+'</b></span><span class="is-win">Νίκες: <b>'+enemy.wins+'</b></span><span class="is-loss">Ήττες: <b>'+enemy.losses+'</b></span><span>Υποχωρήσεις: <b>'+enemy.retreats+'</b></span></div></div></article>';
   }).join("");
   list.innerHTML='<h4 class="battle-history-heading">ΠΡΟΣΦΑΤΕΣ ΜΑΧΕΣ</h4>'+recent+'<h4 class="battle-history-heading">ΣΥΝΟΛΑ ΑΝΑ ΕΧΘΡΟ</h4>'+totals;
  }

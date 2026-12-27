@@ -122,7 +122,7 @@ test('recent battles UI shows order, time, chance, damage, hearts and home', () 
   assert.match(source, /Ζημιά:/);
   assert.match(source, /Καρδιές:/);
   assert.match(source, /Επέστρεψε σπίτι/);
-  assert.match(source, /normalized\.slice\(0,20\)/);
+  assert.match(source, /const recent=normalized\.map/); assert.match(source, /enemyIconImg\(entry\)/);
   assert.match(css, /\.battle-history-heading\{/);
   assert.match(css, /\.battle-history-detail\{/);
   assert.match(read('js/core/activity-steps.js'), /window\.ZeldaBattleHistory|ZeldaBattleHistory = api/);

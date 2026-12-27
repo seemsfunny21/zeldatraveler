@@ -327,7 +327,169 @@
       (!!alias&&(unlockedItemNames.has(alias[0])||[...unlockedItemNames].some(matches)));
   }
   function sideQuestProgressKey(type,id) { return String(type)+":"+String(id); }
+
+  // Regional mini-stories (2026-12-27): one offered story per unlocked
+  // region, three stages, progress only from the 5,000 exploration steps
+  // (above 5,000 story + 2,000 bonus). The definition is encoded in the id
+  // so an active story survives reload/cloud/next day exactly, with no save
+  // schema change and no canonical item ever offered or granted.
+  const REGIONAL_LOCATIONS=["Link's House","Hyrule Castle","Sanctuary","Kakariko Village","Eastern Hyrule","Desert of Mystery","Death Mountain","Lost Woods","Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower","Lake Hylia","Skeleton Forest","Lake of Ill Omen","Ice Lake","Magic Shop","Zora's Domain","Haunted Grove","Graveyard","Turtle Rock","Bomb Shop"];
+  const REGIONAL_DARK=new Set(["Dark World","Palace of Darkness","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop","Ice Palace","Misery Mire","Ganon's Tower","Skeleton Forest","Lake of Ill Omen","Ice Lake","Turtle Rock","Bomb Shop"]);
+  const REGIONAL_ENEMIES=[
+    {id:"octorok",name:"Octorok",world:"light",difficulty:1,minChapter:1,locations:["Link's House","Hyrule Castle","Eastern Hyrule","Lake Hylia","Kakariko Village"]},
+    {id:"moblin",name:"Moblin",world:"light",difficulty:2,minChapter:1,locations:["Lost Woods","Kakariko Village","Haunted Grove","Sanctuary","Skeleton Forest","Village of Outcasts"]},
+    {id:"leever",name:"Leever",world:"light",difficulty:2,minChapter:2,locations:["Desert of Mystery","Eastern Hyrule","Lake Hylia"]},
+    {id:"zora",name:"Zora",world:"light",difficulty:3,minChapter:3,locations:["Zora's Domain","Lake Hylia","Magic Shop"]},
+    {id:"hinox",name:"Hinox",world:"dark",difficulty:3,minChapter:6,locations:["Dark World","Great Swamp","Skull Woods","Village of Outcasts","Pyramid Shop"]},
+    {id:"pikit",name:"Pikit",world:"dark",difficulty:3,minChapter:7,locations:["Skeleton Forest","Skull Woods","Village of Outcasts","Dark World"]},
+    {id:"stalfos",name:"Stalfos",world:"dark",difficulty:4,minChapter:8,locations:["Ice Palace","Ice Lake","Lake of Ill Omen","Turtle Rock","Ganon's Tower"]},
+    {id:"gibdo",name:"Gibdo",world:"dark",difficulty:4,minChapter:9,locations:["Misery Mire","Great Swamp","Graveyard","Dark World","Palace of Darkness"]}
+  ];
+  const regionalSlug=value=>String(value||"").toLocaleLowerCase("en").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const regionalHash=text=>{let h=2166136261;for(const ch of String(text)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}return h>>>0;};
+  const regionalToday=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
+  const regionalChapter=()=>Math.max(1,Math.min(14,Number(QUESTS[activeQuestIndex]?.chapter)||1));
+  function regionalRewardOptions(chapter,index){
+    const options=[{code:"rupees"+(30+chapter*10+index*10),label:(30+chapter*10+index*10)+" Rupees"},
+      {code:"heart1",label:"+1 καρδιά (αν λείπει· αλλιώς 30 Rupees)"},
+      {code:"info",label:"Πληροφορία για την περιοχή + 20 Rupees"}];
+    if(hasUnlockedItem("Bow"))options.push({code:"arrows10",label:"+10 βέλη"});
+    if(hasUnlockedItem("Bombs"))options.push({code:"bombs5",label:"+5 βόμβες"});
+    if(["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna","Magic Powder"].some(item=>hasUnlockedItem(item)))options.push({code:"magic",label:"Γέμισμα μαγικής ενέργειας"});
+    const filled=(Number(battleState.fairies)||0)+(Number(battleState.bees)||0)+(Number(battleState.goldenBees)||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0);
+    if((Number(battleState.bottles)||0)>filled)options.push({code:"fairy",label:"Νεράιδα σε άδειο μπουκάλι"});
+    return options;
+  }
+  function regionalDefinitionFromId(id){
+    const match=/^regional_(\d{8})_([a-z0-9-]+)_([0-2])_ch(\d{1,2})_([a-z0-9]+)_([a-z]+)$/.exec(String(id||""));
+    if(!match)return null;
+    const location=REGIONAL_LOCATIONS.find(name=>regionalSlug(name)===match[2]);
+    if(!location)return null;
+    const date=match[1].slice(0,4)+"-"+match[1].slice(4,6)+"-"+match[1].slice(6,8);
+    const index=Number(match[3]),chapter=Math.max(1,Math.min(14,Number(match[4])||1)),rewardCode=match[5];
+    const enemy=REGIONAL_ENEMIES.find(item=>item.id===match[6])||REGIONAL_ENEMIES[0];
+    const total=Math.min(3300,1200+chapter*150+index*200);
+    const stageSteps=[Math.round(total*0.4/50)*50,Math.round(total*0.35/50)*50,0];
+    stageSteps[2]=total-stageSteps[0]-stageSteps[1];
+    const rewardLabel=rewardCode.startsWith("rupees")?rewardCode.slice(6)+" Rupees":
+      {heart1:"+1 καρδιά (αν λείπει· αλλιώς 30 Rupees)",info:"Πληροφορία για την περιοχή + 20 Rupees",arrows10:"+10 βέλη",bombs5:"+5 βόμβες",magic:"Γέμισμα μαγικής ενέργειας",fairy:"Νεράιδα σε άδειο μπουκάλι"}[rewardCode]||"30 Rupees";
+    const seeds=[
+      ["Το χαμένο ίχνος","Ένας ταξιδιώτης έχασε το σημάδι του μονοπατιού","ακολουθείς τα ίχνη χωρίς να βγεις από την περιοχή","φτάνεις στο παλιό σημάδι και το στήνεις ξανά"],
+      ["Το σβησμένο φανάρι","Το φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν","ψάχνεις στεγνό ξύλο και ίχνη από παλιά φωτιά","ανάβεις το φανάρι για όσους περνούν"],
+      ["Η κλειστή πύλη","Μια μικρή πύλη έπεσε και έκλεισε το πέρασμα","ελέγχεις τους μεντεσέδες και καθαρίζεις το μονοπάτι","σηκώνεις την πύλη και ανοίγεις ξανά τον δρόμο"],
+      ["Το μήνυμα στον άνεμο","Ένα μήνυμα χάθηκε στον άνεμο της περιοχής","ακολουθείς τα κομμάτια του από σημείο σε σημείο","παραδίδεις το μήνυμα ολόκληρο"],
+      ["Η σπασμένη γέφυρα","Λίγες σανίδες λείπουν από ένα μικρό πέρασμα","μαζεύεις γερά κλαδιά και δένεις το πέρασμα","δοκιμάζεις τη γέφυρα και τη αφήνεις ασφαλή"],
+      ["Ο ήχος στο σκοτάδι","Ένας παράξενος ήχος ανησυχεί όσους περνούν","πλησιάζεις προσεκτικά και εντοπίζεις την πηγή του","ησυχάζει η περιοχή και ο δρόμος ανοίγει"]
+    ];
+    const seed=seeds[regionalHash(date+"|"+location+"|"+index)%seeds.length];
+    const modeBonus=Math.max(0,Math.min(2,Number(window.ZeldaGameModes?.getProfile?.().enemyDifficultyBonus)||0));
+    const difficulty=Math.min(5,enemy.difficulty+modeBonus);
+    return {id:String(id),type:"regional",regional:true,location,date,index,chapter,rewardCode,reward:rewardLabel,
+      title:seed[0]+" · "+location,description:seed[1]+" στο "+location+". Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.",
+      step_target:total,cost:total,enemyId:enemy.id,enemyName:enemy.name,difficulty,
+      step_stages:[
+        {title:"Στάδιο 1 · "+seed[2],target:stageSteps[0]},
+        {title:"Στάδιο 2 · Ο δρόμος φέρνει "+enemy.name+" (δυσκολία "+difficulty+"/5, μόνο εχθρός που δικαιούσαι στο κεφάλαιο "+chapter+"). Οι μάχες δρόμου μετρούν κανονικά, χωρίς επιπλέον μάχη πέρα από το όριο δυσκολίας.",target:stageSteps[1]},
+        {title:"Στάδιο 3 · "+seed[3],target:stageSteps[2]}
+      ]};
+  }
+  function regionalOfferForLocation(location){
+    const name=REGIONAL_LOCATIONS.find(item=>item===String(location||"").trim());
+    if(!name)return null;
+    if(typeof window.ZeldaWorldTravel?.isLocationUnlocked==="function"&&!window.ZeldaWorldTravel.isLocationUnlocked(name))return null;
+    if(activeSideQuestType==="regional"&&activeSideQuestId){
+      const active=regionalDefinitionFromId(activeSideQuestId);
+      if(active&&active.location===name)return active;
+    }
+    const today=regionalToday(),prefix="regional_"+today.replace(/-/g,"")+"_"+regionalSlug(name)+"_";
+    const completedToday=[...completedStoryEvents].filter(id=>id.startsWith(prefix)).length;
+    if(completedToday>=3)return null;
+    const chapter=regionalChapter(),index=completedToday;
+    const dark=REGIONAL_DARK.has(name);
+    const enemies=REGIONAL_ENEMIES.filter(enemy=>enemy.minChapter<=chapter&&enemy.world===(dark?"dark":"light")&&(enemy.locations.includes(name)||chapter>=enemy.minChapter));
+    const localEnemies=enemies.filter(enemy=>enemy.locations.includes(name));
+    const pool=localEnemies.length?localEnemies:enemies.length?enemies:[REGIONAL_ENEMIES[dark?4:0]];
+    const seed=regionalHash(today+"|"+name+"|"+index+"|ch"+chapter);
+    const enemy=pool[seed%pool.length];
+    const rewards=regionalRewardOptions(chapter,index);
+    const reward=rewards[Math.floor(seed/pool.length)%rewards.length];
+    const id=prefix+index+"_ch"+chapter+"_"+reward.code+"_"+enemy.id;
+    if(completedStoryEvents.has(id))return null;
+    return regionalDefinitionFromId(id);
+  }
+  function regionalProgress(item){
+    const key=sideQuestProgressKey("regional",item.id);
+    const progress=Math.min(item.step_target,Math.max(0,Number(sideQuestProgressById[key])||0));
+    let left=progress,stageIndex=3;
+    const stages=item.step_stages.map((stage,i)=>{
+      const done=Math.min(stage.target,Math.max(0,left));left-=done;
+      if(stageIndex===3&&done<stage.target)stageIndex=i;
+      return {...stage,progress:done,done:done>=stage.target};
+    });
+    return {progress,stages,stageIndex:Math.min(2,stageIndex),ready:progress>=item.step_target};
+  }
+  function grantRegionalReward(item){
+    const code=item.rewardCode;
+    if(code.startsWith("rupees"))battleState.rupees=Math.max(0,Number(battleState.rupees||0))+Math.max(0,Number(code.slice(6))||0);
+    else if(code==="heart1"){
+      if(Number(battleState.hearts||0)<Number(battleState.maxHearts||3))battleState.hearts=Math.min(Number(battleState.maxHearts||3),Number(battleState.hearts||0)+1);
+      else battleState.rupees=Math.max(0,Number(battleState.rupees||0))+30;
+    }else if(code==="arrows10"&&hasUnlockedItem("Bow"))battleState.arrows=Math.min(Number(battleState.maxArrows||30),Number(battleState.arrows||0)+10);
+    else if(code==="bombs5"&&hasUnlockedItem("Bombs"))battleState.bombs=Math.min(Number(battleState.maxBombs||10),Number(battleState.bombs||0)+5);
+    else if(code==="magic"&&["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna","Magic Powder"].some(name=>hasUnlockedItem(name)))battleState.magicPower=Number(battleState.maxMagic||100);
+    else if(code==="fairy"){
+      const filled=(Number(battleState.fairies)||0)+(Number(battleState.bees)||0)+(Number(battleState.goldenBees)||0)+Object.values(battleState.potions||{}).reduce((sum,n)=>sum+(Number(n)||0),0);
+      if((Number(battleState.bottles)||0)>filled)battleState.fairies=Math.min(4,Number(battleState.fairies||0)+1);
+      else battleState.rupees=Math.max(0,Number(battleState.rupees||0))+30;
+    }else battleState.rupees=Math.max(0,Number(battleState.rupees||0))+(code==="info"?20:30);
+    localStorage.setItem("zeldaTravelerBattleState",JSON.stringify(battleState));
+  }
+  function completeRegionalSideQuest(item){
+    if(!item||completedStoryEvents.has(item.id))return false;
+    if(!regionalProgress(item).ready)return false;
+    completedStoryEvents.add(item.id);
+    grantRegionalReward(item);
+    if(activeSideQuestType==="regional"&&activeSideQuestId===item.id){activeSideQuestId="";activeSideQuestType="";}
+    localStorage.setItem("zeldaTravelerCompletedStoryEvents",JSON.stringify([...completedStoryEvents]));
+    localStorage.setItem("zeldaTravelerActiveSideQuestId",activeSideQuestId);
+    localStorage.setItem("zeldaTravelerActiveSideQuestType",activeSideQuestType);
+    queueGameStateSave();renderInventory();renderMissions();renderBossPanel();
+    window.ZeldaDailyBonus?.queueNotice?.("Ολοκληρώθηκε η μικρή ιστορία «"+item.title+"». Κέρδος: "+item.reward+". Η επόμενη ιστορία της ίδιας περιοχής είναι ήδη στην πινέζα της.");
+    window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
+    return true;
+  }
+  // Credit only exploration steps (above story+bonus), once per date across
+  // all regional stories. The shared ledger makes re-sync/reload idempotent
+  // and lets the next story in the same region use the day's remaining
+  // exploration without ever counting a step twice.
+  function syncRegionalExploration(date,explorationSteps){
+    if(activeSideQuestType!=="regional"||!activeSideQuestId)return false;
+    const item=regionalDefinitionFromId(activeSideQuestId);if(!item)return false;
+    const key=sideQuestProgressKey("regional",item.id);
+    const travel=sideQuestTravelProgressById[key]||{from:regionalToday(),to:item.location,required:item.step_target,progress:0};
+    const started=/^\d{4}-\d{2}-\d{2}$/.test(String(travel.from||""))?travel.from:item.date;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||""))||date<started||date>regionalToday())return false;
+    const creditKey="regionalcredit:"+date;
+    const credited=Math.max(0,Math.min(5000,Number(sideQuestProgressById[creditKey])||0));
+    const exploration=Math.max(0,Math.min(5000,Math.floor(Number(explorationSteps)||0)));
+    const available=Math.max(0,exploration-credited);
+    if(!available)return regionalProgress(item).ready?completeRegionalSideQuest(item):false;
+    const progress=Math.min(item.step_target,Math.max(0,Number(sideQuestProgressById[key])||0));
+    const used=Math.min(available,item.step_target-progress);
+    if(used<=0)return regionalProgress(item).ready?completeRegionalSideQuest(item):false;
+    sideQuestProgressById[key]=progress+used;
+    sideQuestProgressById[creditKey]=credited+used;
+    travel.progress=progress+used;travel.required=item.step_target;travel.to=item.location;
+    sideQuestTravelProgressById[key]=travel;
+    localStorage.setItem("zeldaTravelerSideQuestProgress",JSON.stringify(sideQuestProgressById));
+    localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
+    queueGameStateSave();renderMissions();
+    window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
+    if(regionalProgress(item).ready)return completeRegionalSideQuest(item);
+    return true;
+  }
   function findSideQuest(type,id) {
+    if(type==="regional") return regionalDefinitionFromId(id);
     if(type==="event") return {id,title:"Επιβεβαίωση γεγονότος",step_target:2000 /* SPEC §5 side-quest budget */};
     if(type==="mission") {
       for(const quest of QUESTS) {
@@ -344,6 +506,7 @@
   // steps. Existing saves with a larger stored travel requirement simply get
   // a smaller (possibly zero) remaining quest target; progress is preserved.
   function getSideQuestTarget(item, travelRequired=0) {
+    if(item?.regional)return Math.max(1,Math.floor(Number(item.step_target)||0));
     const budget=Math.max(0,2000 /* SPEC §5 side-quest budget */-Math.max(0,Math.floor(Number(travelRequired)||0)));
     if(!budget)return 0;
     const base=Array.isArray(item?.step_stages)&&item.step_stages.length
@@ -397,6 +560,11 @@
   }
   function sideQuestChapterAvailable(type,id) {
     if(type==="event")return true;
+    if(type==="regional"){
+      const item=regionalDefinitionFromId(id);
+      return !!item&&item.chapter<=regionalChapter()&&
+        (typeof window.ZeldaWorldTravel?.isLocationUnlocked!=="function"||window.ZeldaWorldTravel.isLocationUnlocked(item.location));
+    }
     if(!["mission","checklist"].includes(type))return false;
     const item=findSideQuest(type,String(id));
     if(!item)return false;
@@ -416,6 +584,27 @@
   }
   function startSideQuest(type,id) {
     const item=findSideQuest(type,id);
+    if(type==="regional"){
+      if(!item||completedStoryEvents.has(item.id)||!sideQuestChapterAvailable(type,id))return false;
+      if(activeSideQuestId&&(activeSideQuestId!==String(id)||activeSideQuestType!==type)){
+        const status=document.getElementById("zeldaAccountStatus");
+        if(status)status.textContent="Έχεις ήδη ενεργή αποστολή. Ολοκλήρωσέ την πρώτα· η πρόοδός της παραμένει αποθηκευμένη.";
+        return false;
+      }
+      const key=sideQuestProgressKey(type,id);
+      const existing=sideQuestTravelProgressById[key];
+      sideQuestTravelProgressById[key]=existing&&existing.to===item.location?existing:{from:regionalToday(),to:item.location,required:item.step_target,progress:Math.max(0,Number(sideQuestProgressById[key])||0)};
+      activeSideQuestId=String(id);activeSideQuestType=type;
+      localStorage.setItem("zeldaTravelerActiveSideQuestId",activeSideQuestId);
+      localStorage.setItem("zeldaTravelerActiveSideQuestType",activeSideQuestType);
+      localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
+      queueGameStateSave();renderMissions();
+      window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
+      const flow=window.ZeldaWorldTravel?.flowToday?.();
+      if(flow)syncRegionalExploration(regionalToday(),flow.exploration);
+      else applyPendingZeldaActivitySteps();
+      return true;
+    }
     if(!item||!["mission","checklist","event"].includes(type))return false;
     if(!sideQuestChapterAvailable(type,id))return false;
     if(type==="mission"&&completedMissionSteps.has(id))return false;
@@ -556,6 +745,7 @@
   }
 
   function completeActiveSideQuest() {
+    if(activeSideQuestType==="regional"&&activeSideQuestId)return completeRegionalSideQuest(regionalDefinitionFromId(activeSideQuestId));
     if(!activeSideQuestId||!activeSideQuestType) return false;
     const type=activeSideQuestType,id=activeSideQuestId;
     const item=findSideQuest(type,id);
@@ -851,6 +1041,7 @@
   let rescuingFullSideQuest=false;
   function sideQuestReadyToComplete(type,id,item){
     if(!item)return false;
+    if(type==="regional")return !completedStoryEvents.has(String(id))&&regionalProgress(item).ready;
     if(type==="mission"&&completedMissionSteps.has(String(id)))return false;
     if(type==="checklist"&&completedOptionalSteps.has(String(id)))return false;
     if(type==="event"&&completedStoryEvents.has(String(id)))return false;
@@ -966,7 +1157,9 @@
             (item.reward?'<small class="sidequest-reward">ΑΝΤΑΜΟΙΒΗ: '+escapeHtml(item.reward)+'</small>':"")+'</article>';
         }).join("")+'</details>';
     }).join("");
-    sideMissionList.innerHTML='<div class="sidequest-current-location">ΤΡΕΧΟΥΣΑ ΠΕΡΙΟΧΗ LINK · '+escapeHtml(getCurrentAdventureLocation()||"Άγνωστη περιοχή")+'</div>'+(optionalMissionGroups+checklistGroups||'<p class="sidequest-empty">Δεν υπάρχουν διαθέσιμες προαιρετικές αποστολές.</p>');
+    const activeRegional=activeSideQuestType==="regional"?regionalDefinitionFromId(activeSideQuestId):null;
+    const regionalCard=activeRegional?(()=>{const state=regionalProgress(activeRegional);return '<article class="sidequest-card sidequest-regional-active"><div class="sidequest-card-head"><strong>'+escapeHtml(activeRegional.title)+'</strong><span>'+escapeHtml(activeRegional.location)+'</span></div><p>'+escapeHtml(activeRegional.description)+'</p>'+state.stages.map((stage,i)=>'<small class="sidequest-cost">ΣΤΑΔΙΟ '+(i+1)+'/3 · '+stage.progress.toLocaleString("el-GR")+' / '+stage.target.toLocaleString("el-GR")+' ΒΗΜΑΤΑ ΕΞΕΡΕΥΝΗΣΗΣ'+(stage.done?' ✓':'')+'</small>').join("")+'<small class="sidequest-reward">ΚΕΡΔΟΣ: '+escapeHtml(activeRegional.reward)+' · ΜΟΝΟ ΑΠΟ ΤΑ 5.000 ΒΗΜΑΤΑ ΕΞΕΡΕΥΝΗΣΗΣ · ΣΥΝΕΧΙΖΕΙ ΑΥΡΙΟ</small><div class="side-quest-active-actions"><span class="side-quest-state">ΕΝΕΡΓΗ ΜΙΚΡΗ ΙΣΤΟΡΙΑ · '+state.progress.toLocaleString("el-GR")+' / '+activeRegional.step_target.toLocaleString("el-GR")+'</span><button type="button" class="side-quest-action cancel" data-sidequest-cancel="1">ΑΚΥΡΩΣΗ · Η ΠΡΟΟΔΟΣ ΚΡΑΤΙΕΤΑΙ</button></div></article>';})():'<p class="sidequest-empty">Στον χάρτη κάθε ξεκλειδωμένη περιοχή που έχεις επισκεφθεί έχει μία πινέζα με μία μικρή ιστορία 3 σταδίων. Πάτα την πινέζα για να δεις τι ζητά, τα βήματα και το κέρδος.</p>';
+    sideMissionList.innerHTML='<div class="sidequest-current-location">ΤΡΕΧΟΥΣΑ ΠΕΡΙΟΧΗ LINK · '+escapeHtml(getCurrentAdventureLocation()||"Άγνωστη περιοχή")+'</div>'+regionalCard+(optionalMissionGroups+checklistGroups||'<p class="sidequest-empty">Δεν υπάρχουν διαθέσιμες προαιρετικές αποστολές.</p>');
     window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
     if(preserveMissionsScroll){
       requestAnimationFrame(()=>{
@@ -1034,22 +1227,29 @@
   window.ZeldaTraveler.startSideQuest = startSideQuest;
   window.ZeldaTraveler.completeSideQuest = completeActiveSideQuest;
   window.ZeldaTraveler.cancelSideQuest = cancelActiveSideQuest;
+  // Map contract (2026-12-27): exactly one side quest per region, never a
+  // list. An active quest in this region wins; then the NPC traveler at
+  // Kakariko; otherwise today's regional mini-story. Canonical optional
+  // quests stay in Αποστολές and are never pinned as a reward list.
   window.ZeldaTraveler.listSideQuestsAt = function(location){
     rescueFullSideQuest();
     const normalize=value=>String(value||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");
-    const target=normalize(location),items=[];
-    const aliases={"villageofoutcasts":["thievestown","thieves"],"ganonstower":["pyramidofpower"],"deathmountain":["darkdeathmountain"]};
+    const target=normalize(location);
     const matchesLocation=value=>{
       const candidate=normalize(value);
-      if(!target||!candidate)return false;
-      if(candidate===target||candidate.startsWith(target)||candidate.includes(target))return true;
-      return (aliases[target]||[]).some(alias=>candidate.includes(alias));
+      return !!target&&!!candidate&&(candidate===target||candidate.startsWith(target)||candidate.includes(target));
     };
-    // Map detail pop-up data: total step cost (travel + quest, SPEC §5
-    // budget <=2,000, never a lost day), live progress and status, so the
-    // player sees exactly what it costs and what they gain before starting.
     const enrich=(type,item,base)=>{
       const key=sideQuestProgressKey(type,String(item.id));
+      if(type==="regional"){
+        const state=regionalProgress(item);
+        const active=activeSideQuestId===String(item.id)&&activeSideQuestType===type;
+        return {...base,location:item.location,cost:item.step_target,travelRequired:0,questTarget:item.step_target,
+          progress:state.progress,active,ready:!base.completed&&state.ready,
+          status:base.completed?"completed":active?"active":base.locked?"locked":"available",
+          stages:state.stages.map(stage=>stage.title+" · "+stage.progress.toLocaleString("el-GR")+"/"+stage.target.toLocaleString("el-GR")+" βήματα εξερεύνησης"+(stage.done?" ✓":"")),
+          stageIndex:state.stageIndex,enemyName:item.enemyName,difficulty:item.difficulty};
+      }
       const plan=getSideQuestTravelPlan(item);
       const travel=sideQuestTravelProgressById[key]||{required:plan.required,progress:0};
       const travelRequired=Math.max(0,Number(travel.required??plan.required??0));
@@ -1063,30 +1263,41 @@
         status:base.completed?"completed":active?"active":base.locked?"locked":"available",
         stages:Array.isArray(item.step_stages)?item.step_stages.map(stage=>String(stage.title||stage.name||stage.description||"")).filter(Boolean):[]};
     };
-    const activeChapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
-    (QUESTS||[]).forEach(quest=>(quest.missions||[]).filter(item=>item.kind==="optional").forEach(item=>{
-      if(!matchesLocation(item.location))return;
-      const chapterAvailable=(Number(quest.chapter)||1)<=activeChapter;
-      if(!chapterAvailable)return;
-      items.push(enrich("mission",item,{type:"mission",id:String(item.id),title:item.title||"Υποαποστολή",description:item.story||item.objective||"",reward:(item.rewards||[]).join(" · "),completed:completedMissionSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("mission",String(item.id))}));
-    }));
-    (QUEST_DATA.optional_checklist||[]).forEach(group=>(group.items||[]).forEach(item=>{
-      if(!matchesLocation(item.location))return;
-      items.push(enrich("checklist",item,{type:"checklist",id:String(item.id),title:item.name||item.title||item.id,description:item.details||item.objective||"",reward:item.reward||"",completed:completedOptionalSteps.has(String(item.id)),locked:!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable("checklist",String(item.id))}));
-    }));
-    // Traveler NPC quest from the dark path: no bottom panel any more
-    // (user 2026-12-14); it is accepted from the map at Kakariko Village.
+    if(activeSideQuestId&&activeSideQuestType&&activeSideQuestType!=="regional"){
+      const item=findSideQuest(activeSideQuestType,activeSideQuestId);
+      if(item&&matchesLocation(item.location)){
+        const completed=(activeSideQuestType==="mission"&&completedMissionSteps.has(String(item.id)))||
+          (activeSideQuestType==="checklist"&&completedOptionalSteps.has(String(item.id)))||
+          (activeSideQuestType==="event"&&completedStoryEvents.has(String(item.id)));
+        return [enrich(activeSideQuestType,item,{type:activeSideQuestType,id:String(item.id),
+          title:item.title||item.name||"Ενεργή αποστολή",description:item.story||item.details||item.objective||"",
+          reward:item.reward||(item.rewards||[]).join(" · "),completed,locked:false})];
+      }
+    }
     const npcQuest=(typeof worldTravelState!=="undefined"&&worldTravelState)?worldTravelState.npcSideQuest:null;
     if(npcQuest&&["offered","accepted"].includes(npcQuest.status)&&matchesLocation(npcQuest.destination||"Kakariko Village")){
-      items.push({type:"npc",id:"dark_path_traveler",title:"Αποστολή από έναν ταξιδιώτη",
+      return [{type:"npc",id:"dark_path_traveler",title:"Αποστολή από έναν ταξιδιώτη",
         description:npcQuest.status==="accepted"?"Ο ταξιδιώτης περιμένει βοήθεια στο Kakariko Village. Η διαδρομή δεν αφαιρεί πρόοδο από την κύρια ιστορία.":"Ένας ταξιδιώτης στο μονοπάτι ζητά να μεταφέρεις ένα μήνυμα στο Kakariko Village. Μπορείς να την αποδεχτείς όποτε θέλεις.",
-        reward:String(Number(npcQuest.reward)||20)+" Rupees",completed:false,locked:false,
+        reward:String(Number(npcQuest.reward)||20)+" Rupees",completed:false,locked:!!activeSideQuestId&&npcQuest.status!=="accepted",
         location:String(npcQuest.destination||"Kakariko Village"),
         cost:Math.min(2000,Math.max(0,Number(npcQuest.required)||2000)),travelRequired:0,questTarget:Math.min(2000,Math.max(0,Number(npcQuest.required)||2000)),
-        progress:0,active:npcQuest.status==="accepted",status:npcQuest.status==="accepted"?"active":"available",stages:[]});
+        progress:0,active:npcQuest.status==="accepted",status:npcQuest.status==="accepted"?"active":"available",stages:[]}];
     }
-    return items;
+    const regional=regionalOfferForLocation(location);
+    if(!regional)return [];
+    const locked=!!activeSideQuestId&&!(activeSideQuestType==="regional"&&activeSideQuestId===regional.id);
+    return [enrich("regional",regional,{type:"regional",id:regional.id,title:regional.title,
+      description:regional.description,reward:regional.reward,completed:completedStoryEvents.has(regional.id),locked})];
   };
+  window.ZeldaTraveler.syncRegionalExploration=syncRegionalExploration;
+  // Canonical optional quests live in Αποστολές (not on the map list);
+  // this read-only state keeps their prerequisite gating verifiable.
+  window.ZeldaTraveler.sideQuestState=function(type,id){
+    const item=findSideQuest(type,id);if(!item)return null;
+    const completed=(type==="mission"&&completedMissionSteps.has(String(id)))||(type==="checklist"&&completedOptionalSteps.has(String(id)))||(type==="event"&&completedStoryEvents.has(String(id)));
+    return {type,id:String(id),completed,locked:!completed&&(!sideQuestRequirementsMet(item)||!sideQuestChapterAvailable(type,String(id)))};
+  };
+  window.ZeldaTraveler.regionalOfferForLocation=regionalOfferForLocation;
   window.addEventListener("zelda:item-unlocked", event => {
     if (event.detail && typeof event.detail.name === "string") unlockItem(event.detail.name);
   });

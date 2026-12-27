@@ -1234,7 +1234,7 @@ test('gameplay progression guards normalize regions, checklist gates, rewards an
   assert.ok(quests.includes('if(!sideQuestRequirementsMet(item))return false;'));assert.ok(quests.includes('if(!alreadyFull&&!sideQuestChapterAvailable(type,id))return false;'));
   assert.ok(quests.includes('choice.requires_side_quest===true&&String(choice.side_quest_id)===String(id)'));
   assert.ok(quests.includes('const returnSceneIndex=STORY_SCENES'));
-  assert.ok(quests.includes('sideQuestChapterAvailable("mission",String(item.id))'));
+  assert.ok(quests.includes('regionalOfferForLocation'));
   assert.ok(quests.includes('Array.isArray(mission.rewards)&&mission.rewards.length?mission.rewards'));
 });
 
@@ -1261,7 +1261,7 @@ test('cloud side-quest travel progress is validated before restore',()=>{
 
 test('cloud restore clears incomplete or unsupported active side quest references',()=>{
  const state=read('js/core/game-state.js');
- assert.match(state,/\["mission","checklist","event"\]\.includes\(state\.activeSideQuestType\)/);
+ assert.match(state,/\["mission","checklist","event","regional"\]\.includes\(state\.activeSideQuestType\)/);
  assert.match(state,/if\(!activeSideQuestId\|\|!activeSideQuestType\)\{activeSideQuestId="";activeSideQuestType="";\}/);
 });
 
@@ -1375,7 +1375,7 @@ test('activity startup sanitizes malformed local game state before gameplay uses
  assert.match(activity,/battleState\.potions=Object\.fromEntries\(/);
  assert.match(activity,/let storySceneIndex = readStoredNumber\("zeldaTravelerStorySceneIndex",0,10000\)/);
  assert.match(activity,/let storySceneSteps = readStoredNumber\("zeldaTravelerStorySceneSteps",0,1000000\)/);
- assert.match(activity,/activeSideQuestType = \["mission","checklist","event"\]\.includes/);
+ assert.match(activity,/activeSideQuestType = \["mission","checklist","event","regional"\]\.includes/);
  assert.match(activity,/storyChoiceSelections = Object\.fromEntries\(Object\.entries\(readStoredObject\("zeldaTravelerStoryChoices"\)\)/);
  assert.match(activity,/sideQuestProgressById = Object\.fromEntries\(Object\.entries\(readStoredObject\("zeldaTravelerSideQuestProgress"\)\)/);
  assert.match(activity,/zeldaWalkingDates = readStoredDateMap\(/);
@@ -2126,7 +2126,7 @@ test('active Side Quest, travel progress and pending story branch are all includ
     assert.match(capture,new RegExp('\\b'+field+'\\b\\s*[:,]'));
   }
   assert.match(restore,/activeSideQuestId\s*=\s*typeof state\.activeSideQuestId/);
-  assert.match(restore,/activeSideQuestType\s*=\s*\[\"mission\",\"checklist\",\"event\"\]/);
+  assert.match(restore,/activeSideQuestType\s*=\s*\[\"mission\",\"checklist\",\"event\",\"regional\"\]/);
   assert.match(restore,/sideQuestProgressById\s*=\s*state\.sideQuestProgressById/);
   assert.match(restore,/sideQuestTravelProgressById\s*=\s*state\.sideQuestTravelProgressById/);
   assert.match(restore,/storyChoiceSelections\s*=\s*state\.storyChoiceSelections/);
