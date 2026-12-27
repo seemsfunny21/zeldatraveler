@@ -43,7 +43,7 @@ test('Chronicle magic words: fixed rows calculated and locked before reveal, onl
   assert.match(css, /#tab-chronicle\.zt-chronicle-boot-pending>\*\{visibility:hidden;pointer-events:none\}/); // banner/image/title/counter/choices covered
   assert.match(js, /function magicReleaseBoot\(\)/);
   assert.match(js, /Idempotent: the tab class observer calls magicReveal/); // no boot-cover observer loop
-  assert.match(js, /magicPrepareFixedRows[\s\S]{0,300}magicReleaseBoot\(\);[\s\S]{0,120}el\.classList\.remove\("zt-magic-pending"\);/); // released only after fixed rows lock
+  assert.match(js, /magicReleaseBoot\(\);[\s\S]{0,160}magicPrepareFixedRows\(el,magicWords,token/); // correct frame shows, narrative waits for fixed rows
   assert.match(js, /zelda:account-boot-pending/);
   assert.match(js, /zelda:account-boot-signed-out/);
   const account = read('js/account/account-sync.js');

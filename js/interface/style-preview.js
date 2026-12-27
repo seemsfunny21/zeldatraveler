@@ -560,9 +560,15 @@
         ]).catch(function(){return [];});
       }
     }catch(_){}
-    var timeout=new Promise(function(resolve){setTimeout(resolve,300);});
+    var timeout=new Promise(function(resolve){setTimeout(resolve,120);});
     Promise.race([fontWait,timeout]).then(function(){
       var previous="",stableFrames=0,attempts=0;
+      function scheduleFrame(){
+        var fired=false;
+        function run(){if(fired)return;fired=true;frame();}
+        requestAnimationFrame(run);
+        setTimeout(run,80); /* headless/WebView rAF throttling never stalls reveal */
+      }
       function frame(){
         if(token!==magicLayoutToken)return;
         if(!el.querySelector(".zt-magic-word"))return; /* sync re-render owns it now */
@@ -574,9 +580,9 @@
           done();
           return;
         }
-        requestAnimationFrame(frame);
+        scheduleFrame();
       }
-      requestAnimationFrame(frame);
+      scheduleFrame();
     });
   }
   function magicWrapWords(el){
@@ -663,10 +669,12 @@
        locked. Only then may the correct Chronicle become visible — no
        wrong temporary section, no full-text flash, no row resize. */
     var token=++magicLayoutToken;
+    /* Correct banner/image/title/choices may show at once; only the
+       narrative stays hidden until its fixed rows are locked. */
+    magicReleaseBoot();
+    magicSetCachedPending(true);
     magicPrepareFixedRows(el,magicWords,token,function(){
       if(token!==magicLayoutToken||!magicBusy)return;
-      magicReleaseBoot();
-      magicSetCachedPending(true);
       el.classList.remove("zt-magic-pending");
       if(index>=magicWords.length){magicFinish(el);return;}
       /* Three words at a time, faster than the previous reveal
