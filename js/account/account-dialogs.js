@@ -59,7 +59,11 @@
       // still blocks every tap. Body-level
       // dialogs stay visible and tappable on any tab.
       if (dialog && dialog.parentElement !== document.body) document.body.appendChild(dialog);
-      if (dialog && !dialog.open && typeof dialog.showModal === "function") dialog.showModal();
+      if (dialog && !dialog.open && typeof dialog.showModal === "function") {
+        dialog.showModal();
+        dialog.scrollTop = 0;
+        dialog.querySelector(".zt-guide-panel,.admin-panel,.reader-settings-panel")?.scrollTo?.(0,0);
+      }
       return;
     }
     const closer = target.closest("[data-settings-close]");
@@ -73,31 +77,72 @@
   });
 })();
 
-/* Steps settings: status mirrors the map sync label; native app opens
-   Health Connect permission flow through the ZeldaNative bridge. */
+/* Steps settings: the permission tick survives reopen. It is shown only
+   from real evidence: a native healthPermissionGranted answer (persisted),
+   or steps that actually synced today. A native denial clears it. The web
+   also asks the native bridge to re-check on open (checkHealthPermission);
+   older native builds simply do not answer and the persisted/sync evidence
+   is used instead of a fake tick. */
 (function () {
   "use strict";
+  const KEY = "zeldaTravelerHealthPermissionV1";
+  const stored = () => { try { return localStorage.getItem(KEY) || ""; } catch (_) { return ""; } };
+  const store = value => { try { if (value) localStorage.setItem(KEY, value); else localStorage.removeItem(KEY); } catch (_) {} };
+  function syncedStepsToday() {
+    const text = document.getElementById("stepsDisplay")?.textContent || "";
+    const value = Number(text.replace(/[^\d]/g, ""));
+    const sync = document.getElementById("activitySyncStatus")?.textContent || "";
+    return Number.isFinite(value) && value > 0 && /συγχρονισμένα/.test(sync);
+  }
+  function permissionGranted() {
+    return stored() === "granted" || syncedStepsToday();
+  }
   function refresh() {
     const status = document.getElementById("ztStepsStatus");
     const today = document.getElementById("ztStepsToday");
+    const note = document.getElementById("ztStepsNote");
+    const button = document.getElementById("ztStepsOpenHealthBtn");
     const sync = document.getElementById("activitySyncStatus")?.textContent || "";
     const steps = document.getElementById("stepsDisplay")?.textContent || "—";
     if (status) status.textContent = "Κατάσταση συγχρονισμού: " + (sync || "—");
     if (today) today.textContent = "Βήματα σήμερα: " + steps + " / 12.000";
+    const granted = permissionGranted();
+    if (button) {
+      button.textContent = granted ? "✓ Άδεια βημάτων δόθηκε" : "Ζήτα άδεια βημάτων";
+      button.dataset.permissionGranted = granted ? "true" : "false";
+      button.setAttribute("aria-pressed", granted ? "true" : "false");
+    }
+    if (note && granted && !note.dataset.busy) {
+      note.textContent = "✓ Η άδεια βημάτων είναι ενεργή. Ο συγχρονισμός δουλεύει.";
+    }
+    return granted;
+  }
+  function askNativeToRecheck() {
+    const bridge = window.ZeldaNative;
+    if (!bridge?.postMessage) return;
+    const previousOnMessage = bridge.onmessage;
+    bridge.onmessage = (messageEvent) => {
+      const data = String(messageEvent?.data || "");
+      if (data === "healthPermissionGranted") { store("granted"); refresh(); return; }
+      if (data === "healthPermissionDenied") { store(""); refresh(); return; }
+      previousOnMessage?.(messageEvent);
+    };
+    try { bridge.postMessage("checkHealthPermission"); } catch (_) {}
   }
   document.addEventListener("click", (event) => {
-    if (event.target.closest?.('[data-settings-open="steps"]')) refresh();
+    if (event.target.closest?.('[data-settings-open="steps"]')) { refresh(); askNativeToRecheck(); }
     if (event.target.id === "ztStepsOpenHealthBtn") {
       const note = document.getElementById("ztStepsNote");
       const button = event.target;
+      if (permissionGranted()) { refresh(); return; }
       button.disabled = true;
-      if (note) note.textContent = "Ζητείται άδεια ανάγνωσης βημάτων από το Health Connect…";
+      if (note) { note.dataset.busy = "1"; note.textContent = "Ζητείται άδεια ανάγνωσης βημάτων από το Health Connect…"; }
       let answered = false;
       const finish = (message) => {
         if (answered) return;
         answered = true;
         button.disabled = false;
-        if (note) note.textContent = message;
+        if (note) { delete note.dataset.busy; note.textContent = message; }
         refresh();
       };
       const bridge = window.ZeldaNative;
@@ -107,11 +152,13 @@
           const data = String(messageEvent?.data || "");
           if (data === "healthPermissionGranted") {
             bridge.onmessage = previousOnMessage;
+            store("granted");
             finish("✓ Η άδεια βημάτων δόθηκε. Ο συγχρονισμός ξεκινά.");
             return;
           }
           if (data === "healthPermissionDenied") {
             bridge.onmessage = previousOnMessage;
+            store("");
             finish("Δεν δόθηκε άδεια βημάτων. Πάτα ξανά το κουμπί για να την επιτρέψεις.");
             return;
           }
@@ -123,10 +170,6 @@
           previousOnMessage?.(messageEvent);
         };
         bridge.postMessage("openHealthConnectSettings");
-        // Activity v2.2 does not know this bridge message and never replies,
-        // which left the note stuck on "Άνοιγμα…". Fall back to the deep
-        // link that version already handles: it requests the steps
-        // permission before syncing Zelda.
         window.setTimeout(() => {
           if (answered) return;
           bridge.onmessage = previousOnMessage;
@@ -141,4 +184,6 @@
       }
     }
   });
+  window.refreshZeldaStepsPermission = refresh;
+  refresh();
 })();

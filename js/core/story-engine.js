@@ -201,6 +201,7 @@
     return true;
   }
   function tryCompleteCoveredSideQuest(){
+    if(activeSideQuestType==="regional")return false; // exploration-only ledger
     if(!activeSideQuestId||!activeSideQuestType||typeof window.ZeldaTraveler?.completeSideQuest!=="function")return false;
     const item=typeof findSideQuest==="function"?findSideQuest(activeSideQuestType,activeSideQuestId):null;
     if(!item)return false;
@@ -787,8 +788,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-chronicle-magic-one-reveal',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-chronicle-magic-one-reveal'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261227-sidequests-fixes',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261227-sidequests-fixes'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{

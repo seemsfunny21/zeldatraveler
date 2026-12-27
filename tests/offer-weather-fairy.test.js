@@ -99,10 +99,10 @@ test("companion fairy: +1 heart once/day, full hearts not spent, battle help onc
 
 test("shop/world/state wiring: night block is shop-only, offer ledger synced+merge-preserved", () => {
   const town = read("js/world/town-services.js");
-  assert.match(town, /κλειστό τη νύχτα/);
+  assert.match(town, /μόνο βράδυ/); assert.match(town, /Ωράριο 06:00–21:00/);
   assert.match(town, /Η ιστορία και τα βήματά σου συνεχίζονται/);
   assert.match(town, /shopOffer=\{used:true/);
-  assert.match(town, /ΠΡΟΣΦΟΡΑ ΗΜΕΡΑΣ/);
+  assert.match(town, /Προσφορά ημέρας/);
   assert.match(town, /wareFinalPrice/);
   const world = read("js/world/world-travel.js");
   assert.match(world, /pickWeightedEnemy/);
@@ -128,8 +128,8 @@ test("HOW_TO and cache describe the real mechanics, style01 only", () => {
   assert.match(how, /Δεν προσθέτει μάχες/);
   assert.match(how, /\+1 καρδιά, μία φορά την ημέρα/);
   assert.doesNotMatch(how, /δεν έχουν ξεχωριστά κουμπιά ή μηχανική σήμερα/);
-  assert.match(read("sw.js"), /20261227-chronicle-magic-one-reveal/);
-  assert.match(read("supabase/functions/zelda-account/index.ts"), /20261227-chronicle-magic-one-reveal/);
+  assert.match(read("sw.js"), /20261227-sidequests-fixes/);
+  assert.match(read("supabase/functions/zelda-account/index.ts"), /20261227-sidequests-fixes/);
   const css = read("css/components/interactive-day.css");
   assert.match(css, /shop-offer-badge/);
   assert.doesNotMatch(css, /#0f0|lightgreen|white/i);

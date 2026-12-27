@@ -91,7 +91,7 @@ async function verifySideQuestLifecycle(browser){
    await queueGameStateSave(true);
   });
   await page.waitForFunction(()=>window.ZeldaWorldTravel.isLocationUnlocked('Kakariko Village')&&
-   window.ZeldaTraveler.listSideQuestsAt('Kakariko Village').some(item=>item.id==='bottle_01'&&item.type==='checklist'&&!item.locked),
+   window.ZeldaTraveler.listSideQuestsAt('Kakariko Village').length===1&&window.ZeldaTraveler.listSideQuestsAt('Kakariko Village')[0].type==='regional',
    {timeout:10000});
   const reminderLater=page.locator('#sideQuestReminderLater');
   if(await reminderLater.isVisible().catch(()=>false))await reminderLater.click();
@@ -112,7 +112,7 @@ async function verifySideQuestLifecycle(browser){
   // Trigger the pin's registered click handler directly: Playwright pointer clicks
   // cannot target an element clipped by the map's overflow viewport.
   await page.locator('[data-map-anchor="Kakariko Village"]').evaluate(el => el.click());
-  const bottleOption=page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="sidequest"][data-id="bottle_01"][data-sidequest-type="checklist"]');
+  const bottleOption=page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="sidequest"][data-sidequest-type="regional"]');
   await bottleOption.waitFor({state:'visible',timeout:10000});
   await bottleOption.click();
   await page.locator('#mapSideQuestDetail').waitFor({state:'visible',timeout:5000});
@@ -384,22 +384,22 @@ try {
   assert.equal(await inventoryAuditPage.evaluate(() => window.ZeldaTraveler.unlockItem("Zora's Flippers")), true, 'Flippers can be unlocked for the prerequisite audit');
   // Capacity upgrades must not appear before the matching base equipment is owned.
   const bombUpgradeBeforeBombs = await inventoryAuditPage.evaluate(() =>
-    window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_bombs_50')
+    window.ZeldaTraveler.sideQuestState('checklist','capacity_bombs_50')
   );
   assert.equal(bombUpgradeBeforeBombs?.locked, true, 'bomb-capacity upgrade is locked until Bombs are acquired');
   assert.equal(await inventoryAuditPage.evaluate(() => window.ZeldaTraveler.unlockItem('Bombs')), true, 'Bombs can be unlocked for the prerequisite audit');
   const bombUpgradeAfterBombs = await inventoryAuditPage.evaluate(() =>
-    window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_bombs_50')
+    window.ZeldaTraveler.sideQuestState('checklist','capacity_bombs_50')
   );
   assert.equal(bombUpgradeAfterBombs?.locked, false, 'bomb-capacity upgrade becomes available after Bombs are acquired');
   // A capacity upgrade that consumes arrows must stay unavailable until Bow is owned.
   const arrowUpgradeBeforeBow = await inventoryAuditPage.evaluate(() =>
-    window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_arrows_70')
+    window.ZeldaTraveler.sideQuestState('checklist','capacity_arrows_70')
   );
   assert.equal(arrowUpgradeBeforeBow?.locked, true, 'arrow-capacity upgrade is locked until Bow is acquired');
   assert.equal(await inventoryAuditPage.evaluate(() => window.ZeldaTraveler.unlockItem('Bow')), true, 'Bow can be unlocked for the prerequisite audit');
   const arrowUpgradeAfterBow = await inventoryAuditPage.evaluate(() =>
-    window.ZeldaTraveler.listSideQuestsAt('Pond of Happiness').find(item => item.id === 'capacity_arrows_70')
+    window.ZeldaTraveler.sideQuestState('checklist','capacity_arrows_70')
   );
   assert.equal(arrowUpgradeAfterBow?.locked, false, 'arrow-capacity upgrade becomes available after Bow is acquired');
   await inventoryAuditPage.close();
@@ -588,7 +588,7 @@ try {
   await page.locator('[data-map-anchor="Kakariko Village"]').evaluate(el => el.click());
   const villageExplorerText = await page.locator('#mapTravelConfirmation').textContent();
   assert.match(villageExplorerText, /Κατάστημα/, 'the location explorer lists shops at Kakariko');
-  assert.match(villageExplorerText, /ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ/, 'the location explorer groups optional side quests at Kakariko');
+  assert.match(villageExplorerText, /SIDE QUEST ΠΕΡΙΟΧΗΣ/, 'the location explorer shows one regional side quest at Kakariko'); assert.match(villageExplorerText, /Ωράριο 06:00–21:00/, 'shop choice shows hours first'); assert.equal(await page.locator('#mapTravelConfirmation [data-map-location-choice][data-type="sidequest"]').count(), 1, 'exactly one side quest per region, never a list');
   const mapDialogBox = await page.locator('#mapTravelConfirmation').boundingBox();
   assert.ok(Math.abs((mapDialogBox.y + mapDialogBox.height / 2) - 422) < 18, 'the map location dialog is centered in the mobile viewport');
   await page.locator('#mapTravelConfirmation [data-map-travel-cancel]').click();

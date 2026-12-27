@@ -227,7 +227,7 @@
   let latestZeldaTodaySteps = 0;
   let campaignStartDate = localStorage.getItem("zeldaTravelerCampaignStartDate") || "";
   let activeSideQuestId = String(localStorage.getItem("zeldaTravelerActiveSideQuestId") || "").trim().slice(0,120);
-  let activeSideQuestType = ["mission","checklist","event"].includes(localStorage.getItem("zeldaTravelerActiveSideQuestType")) ? localStorage.getItem("zeldaTravelerActiveSideQuestType") : "";
+  let activeSideQuestType = ["mission","checklist","event","regional"].includes(localStorage.getItem("zeldaTravelerActiveSideQuestType")) ? localStorage.getItem("zeldaTravelerActiveSideQuestType") : "";
   let sideQuestProgressById = {};
   let sideQuestTravelProgressById = {};
   sideQuestTravelProgressById = Object.fromEntries(Object.entries(readStoredObject("zeldaTravelerSideQuestTravelProgress")).filter(([key,value])=>typeof key==="string"&&value&&typeof value==="object"&&!Array.isArray(value)&&Number.isFinite(Number(value.progress))&&Number.isFinite(Number(value.required))).map(([key,value])=>[key,{from:String(value.from||"").slice(0,80),to:String(value.to||"").slice(0,80),required:Math.max(0,Math.min(100000,Math.floor(Number(value.required)))),progress:Math.max(0,Math.min(100000,Math.floor(Number(value.progress))))}]));

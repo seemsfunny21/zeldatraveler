@@ -20,10 +20,11 @@ test('side quests appear as direct map pins and completed quests disappear', () 
   const nodes = read('js/world/world-map-nodes.js');
   assert.match(nodes, /function renderSideQuestPins\(/);
   assert.match(nodes, /data-sidequest-pin/);
-  assert.match(nodes, /filter\(item=>!item\.completed&&item\.status!==\"completed\"\)/);
+  assert.match(nodes, /find\(item=>!item\.completed&&item\.status!=="completed"\)/);
   assert.match(nodes, /openSideQuestDetail\(item,destination\)/);
   assert.match(nodes, /function bestSideQuestForRegion\(/);
-  assert.match(nodes, /sideQuestRewardScore\(b\)-sideQuestRewardScore\(a\)/);
+  assert.doesNotMatch(nodes, /sideQuestRewardScore/);
+  assert.match(nodes, /visited\.has\(destination\)/);
   assert.match(nodes, /worldMapSideQuestToggle/);
   assert.match(nodes, /zeldaTravelerShowSideQuestPins/);
   assert.match(nodes, /removeMapFog\(\)/);
@@ -37,5 +38,5 @@ test('side quests appear as direct map pins and completed quests disappear', () 
 });
 
 test('map pins cache version bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-chronicle-magic-one-reveal'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-sidequests-fixes'/);
 });

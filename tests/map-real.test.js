@@ -98,9 +98,9 @@ test('full map without fog; region popup shops/side quests; side quest detail',(
   assert.match(nodes,/removeMapFog\(\)/);
   assert.doesNotMatch(nodes,/renderFog\(/);
   assert.match(nodes,/Στην περιοχή δεν υπάρχει κάποιο κατάστημα/);
-  assert.match(nodes,/SIDE QUESTS · ΠΡΟΑΙΡΕΤΙΚΕΣ ΑΠΟΣΤΟΛΕΣ ΠΕΡΙΟΧΗΣ/);
+  assert.match(nodes,/SIDE QUEST ΠΕΡΙΟΧΗΣ/);
   assert.match(nodes,/mapSideQuestDetail/);
-  assert.match(nodes,/Εξέλιξη/); assert.match(nodes,/Αν κερδίσεις \/ ανταμοιβή/);
+  assert.match(nodes,/Τι ζητά/); assert.match(nodes,/Κέρδος/); assert.match(nodes,/Στάδιο/);
   assert.match(nodes,/ΕΝΑΡΞΗ SIDE QUEST/);
   const quests=read('js/inventory/quests-inventory.js');
   assert.match(quests,/cost:Math\.min\(2000/);
