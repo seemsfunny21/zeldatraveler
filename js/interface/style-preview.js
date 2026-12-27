@@ -555,9 +555,9 @@
     try{
       if(document.fonts&&document.fonts.load){
         fontWait=Promise.all([
-          document.fonts.load('700 22px "EB Garamond"',"Αα"),
-          document.fonts.load('800 22px "Cinzel"',"Αα")
-        ]);
+          document.fonts.load('700 22px "EB Garamond"',"Αα").catch(function(){return [];}),
+          document.fonts.load('800 22px "Cinzel"',"Αα").catch(function(){return [];})
+        ]).catch(function(){return [];});
       }
     }catch(_){}
     var timeout=new Promise(function(resolve){setTimeout(resolve,300);});
