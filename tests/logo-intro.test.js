@@ -29,7 +29,7 @@ test('startup Link run reaches frame end exactly when old intro closes', () => {
   assert.doesNotMatch(js, /video\.play\(|swallowIntroTap|assets\/logo-intro-video/);
   const sw = read('sw.js');
   assert.doesNotMatch(sw, /logo-intro-video|logo-intro-poster/);
-  assert.match(sw, /CACHE_VERSION = '20261227-items-compact'/);
+  assert.match(sw, /CACHE_VERSION = '20261227-map-reading-weather'/);
 });
 
 test('intro media assets are retained for a possible future reactivation', () => {
