@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-items-style01-bg", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261227-items-uniform", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
