@@ -1,0 +1,148 @@
+name: Build stable signed Ζelda APK (standalone v4.0)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/zelda-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Activity Android source (contains standalone :zelda module)
+        uses: actions/checkout@v4
+        with:
+          repository: seemsfunny21/activity
+          ref: main
+          path: activity
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Restore the existing release keystore from this repo's secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD"; exit 1; }
+          KEYSTORE="$RUNNER_TEMP/activity-signing.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          echo "ACTIVITY_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "ACTIVITY_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ACTIVITY_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ACTIVITY_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+      - name: Install Android SDK 36
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      # Ζelda v4.0 is a standalone module (gr.seemsfunny.zelda), separate
+      # from the Activity launcher (gr.seemsfunny.activitybridge).
+      # Activity is NOT rebuilt or republished here.
+      - name: Build Ζelda standalone release APK
+        run: gradle -p activity/android :zelda:assembleRelease --no-daemon
+      - name: Verify package label version signature permissions
+        run: |
+          set -euo pipefail
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          SIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          ZEL="activity/android/zelda/build/outputs/apk/release/zelda-release.apk"
+          test -s "$ZEL"
+          "$AAPT" dump badging "$ZEL" | tee /tmp/zelda-badging.txt
+          grep -F "package: name='gr.seemsfunny.zelda' versionCode='31' versionName='4.0'" /tmp/zelda-badging.txt
+          grep -F "application-label:'Ζelda'" /tmp/zelda-badging.txt
+          grep -F "launchable-activity: name='gr.seemsfunny.activitybridge.WebAppActivity'" /tmp/zelda-badging.txt
+          "$SIGNER" verify --verbose --print-certs "$ZEL" | tee /tmp/zelda-signature.txt
+          grep -F "Verified using v1 scheme (JAR signing): true" /tmp/zelda-signature.txt
+          grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/zelda-signature.txt
+          # Exact previously published certificate: in-place upgrade over v3.0.
+          grep -F "Signer #1 certificate SHA-256 digest: 5f512294b6b3cc520a22b65282bf758745dea7bffed86d1cf3f5b7ef185def63" /tmp/zelda-signature.txt
+          "$AAPT" dump permissions "$ZEL" | tee /tmp/zelda-permissions.txt
+          for P in INTERNET POST_NOTIFICATIONS REQUEST_INSTALL_PACKAGES \
+            health.READ_STEPS health.READ_DISTANCE health.READ_FLOORS_CLIMBED \
+            health.READ_ELEVATION_GAINED health.READ_ACTIVE_CALORIES_BURNED \
+            health.READ_TOTAL_CALORIES_BURNED health.READ_EXERCISE health.READ_SLEEP \
+            health.READ_HEART_RATE health.READ_RESTING_HEART_RATE \
+            health.READ_HEART_RATE_VARIABILITY health.READ_OXYGEN_SATURATION \
+            health.READ_RESPIRATORY_RATE health.READ_VO2_MAX health.READ_SPEED \
+            health.READ_HEALTH_DATA_IN_BACKGROUND; do
+            grep -Fq "android.permission.$P" /tmp/zelda-permissions.txt || { echo "Missing permission $P"; exit 1; }
+          done
+          if grep -Eq "health\.(WRITE_|READ_(WEIGHT|BLOOD|BODY|NUTRITION|HYDRATION|MENSTRUATION|EXERCISE_ROUTE|HEALTH_DATA_HISTORY))" /tmp/zelda-permissions.txt; then
+            echo "Unexpected sensitive/write health permission"; exit 1
+          fi
+      - name: Record current activity.apk asset (must stay untouched)
+        run: |
+          set -euo pipefail
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          curl -fsSL -o /tmp/activity-current.apk "https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk"
+          ASHA=$(sha256sum /tmp/activity-current.apk | awk '{print $1}')
+          echo "ACTIVITY_SHA256_BEFORE=$ASHA" >> "$GITHUB_ENV"
+          "$AAPT" dump badging /tmp/activity-current.apk | tee /tmp/activity-badging.txt
+          grep -F "package: name='gr.seemsfunny.activitybridge'" /tmp/activity-badging.txt
+          ZEL="activity/android/zelda/build/outputs/apk/release/zelda-release.apk"
+          ! cmp -s /tmp/activity-current.apk "$ZEL"
+      - name: Prepare signed Ζelda artifacts and update metadata
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp activity/android/zelda/build/outputs/apk/release/zelda-release.apk dist/zelda.apk
+          sha256sum dist/zelda.apk > dist/zelda.apk.sha256
+          ZSHA=$(sha256sum dist/zelda.apk | awk '{print $1}')
+          echo "ZELDA_SHA256=$ZSHA" >> "$GITHUB_ENV"
+          printf '{"versionCode":31,"versionName":"4.0","apkUrl":"https://github.com/seemsfunny21/zeldatraveler/releases/download/latest/zelda.apk","sha256":"%s"}\n' "$ZSHA" > dist/zelda-update.json
+          cat dist/zelda-update.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zelda-standalone-v4-signed
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish Ζelda v4.0 APK in this repo's latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Zelda Traveler — latest Android APK
+          files: |
+            dist/zelda.apk
+            dist/zelda.apk.sha256
+            dist/zelda-update.json
+          overwrite_files: true
+          make_latest: true
+      - name: Verify published downloads (zelda new, activity unchanged)
+        run: |
+          set -euo pipefail
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          SIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          for attempt in 1 2 3 4 5 6; do
+            curl -fsSL -o /tmp/zelda-published.apk "https://github.com/seemsfunny21/zeldatraveler/releases/download/latest/zelda.apk?sf_cache=$(date +%s)" && \
+            PSHA=$(sha256sum /tmp/zelda-published.apk | awk '{print $1}') && \
+            [ "$PSHA" = "$ZELDA_SHA256" ] && break
+            echo "Waiting for zelda.apk asset propagation (attempt $attempt)"
+            sleep 10
+          done
+          test "$(sha256sum /tmp/zelda-published.apk | awk '{print $1}')" = "$ZELDA_SHA256"
+          "$AAPT" dump badging /tmp/zelda-published.apk | grep -F "package: name='gr.seemsfunny.zelda' versionCode='31' versionName='4.0'"
+          "$AAPT" dump badging /tmp/zelda-published.apk | grep -F "application-label:'Ζelda'"
+          "$SIGNER" verify --print-certs /tmp/zelda-published.apk | grep -F "Signer #1 certificate SHA-256 digest: 5f512294b6b3cc520a22b65282bf758745dea7bffed86d1cf3f5b7ef185def63"
+          curl -fsSL -o /tmp/activity-after.apk "https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk"
+          test "$(sha256sum /tmp/activity-after.apk | awk '{print $1}')" = "$ACTIVITY_SHA256_BEFORE"
+          curl -fsSL "https://github.com/seemsfunny21/zeldatraveler/releases/download/latest/zelda-update.json?sf_cache=$(date +%s)" | tee /tmp/zelda-update-published.json
+          grep -F '"versionCode":31' /tmp/zelda-update-published.json
+          grep -F "\"sha256\":\"$ZELDA_SHA256\"" /tmp/zelda-update-published.json
+          echo "Published zelda.apk v4.0 verified; activity.apk unchanged ($ACTIVITY_SHA256_BEFORE)"
