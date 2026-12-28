@@ -1,6 +1,8 @@
 'use strict';
-/* Zelda Traveler desktop: read-only view. This file never saves game state,
-   never submits steps and never advances story, battles or purchases. */
+/* Zelda Traveler desktop shell. The centre embeds the same game engine as
+   mobile, so battles, Chronicle decisions and side quests share one account,
+   one cloud save and one reward path. This shell only refreshes the rail;
+   it never duplicates a save, step submission or reward. */
 const API_URL = 'https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/zelda-account';
 const PUBLISHABLE_KEY = 'sb_publishable_yh7HLMlh_EtnTOxLjqE8ZA_h7n6xSpQ';
 const TOKEN_KEY = 'zeldaTravelerPlayerTokenV1';
@@ -394,7 +396,7 @@ function renderSettings() {
   $('settingsCard').innerHTML = `
     <p><strong>Παίκτης:</strong> ${esc(player?.name || 'Μη συνδεδεμένος')}</p>
     <p><strong>Δυσκολία:</strong> ${esc(difficulty)}</p>
-    <p>Η έκδοση υπολογιστή είναι μόνο για προβολή. Δεν δέχεται βήματα, δεν αλλάζει επιλογές, μάχες, αγορές ή αποθήκευση. Όλα αυτά γίνονται από το κινητό.</p>
+    <p>Τα βήματα έρχονται από το κινητό. Μάχες, αποφάσεις Χρονικού και side quests γίνονται εδώ με τον ίδιο λογαριασμό.</p>
     <button type="button" id="refreshView">ΑΝΑΝΕΩΣΗ ΠΡΟΒΟΛΗΣ</button>
     ${player ? '<button type="button" id="logoutView">ΑΠΟΣΥΝΔΕΣΗ</button>' : ''}`;
   if (!$('refreshView').dataset.bound) { $('refreshView').dataset.bound = '1'; $('refreshView').addEventListener('click', () => loadPlayer().catch(showError)); }
@@ -412,14 +414,17 @@ function renderActiveView() {
 function renderAll() {
   $('playerName').textContent = player?.name || 'Μη συνδεδεμένος';
   $('playerLevel').textContent = state ? `ΚΕΦΑΛΑΙΟ ${num(state.chapter, 1)}` : '—';
-  renderActiveView(); renderRail();
+  const chapter = currentChapter(); const scene = currentScene(); const day = campaignDay();
+  $('chapterKicker').textContent = `ΚΕΦΑΛΑΙΟ ${chapter.number}`;
+  $('chapterTitle').textContent = chapter.title || '—';
+  $('dayKicker').textContent = day ? `ΗΜΕΡΑ ${day}` : 'ΗΜΕΡΑ —';
+  $('dayTitle').textContent = scene ? `ΕΝΟΤ. ${scene.section}` : 'ΠΛΗΡΗΣ ΛΕΙΤΟΥΡΓΙΑ';
+  $('topLocation').textContent = `HYRULE — ${String(state?.currentAdventureLocation || chapter.title || 'HYRULE').toUpperCase()}`;
+  renderRail();
 }
-function showError(error) {
-  $('loginError').textContent = error?.message || 'Κάτι πήγε στραβά.';
-  $('loginOverlay').hidden = false;
-}
+function showError(error) { console.warn(error); $('loginOverlay').hidden = true; }
 async function loadPlayer() {
-  if (!token()) { renderAll(); $('loginOverlay').hidden = false; return; }
+  if (!token()) { player = null; state = null; stepDays = []; renderAll(); $('loginOverlay').hidden = true; return; }
   const [me, saved, steps] = await Promise.all([
     api('zeldaPlayerMe'), api('zeldaGetGameState'), api('zeldaPlayerSteps').catch(() => ({days:[]}))
   ]);
@@ -435,14 +440,34 @@ window.addEventListener('resize', () => {
   resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; renderMap(); });
 }, {passive:true});
 $('refreshTravelers')?.addEventListener('click', () => loadTravelers().catch(error => { $('travelersList').innerHTML = `<div class="travelers-empty error">${esc(error.message)}</div>`; }));
+let pendingDesktopView = 'chronicle';
+let railRefreshBusy = false;
+async function refreshRail() {
+  if (railRefreshBusy || document.hidden) return;
+  railRefreshBusy = true;
+  try { await loadPlayer(); } catch (_) {} finally { railRefreshBusy = false; }
+}
+function openDesktopView(view) {
+  pendingDesktopView = view;
+  const frame = $('desktopGameFrame');
+  const doc = frame?.contentDocument;
+  if (!doc) return;
+  const tab = view === 'travelers' ? 'settings' : view;
+  doc.querySelector(`.nav-btn[data-tab="${tab}"]`)?.click();
+  if (view === 'travelers') setTimeout(() => doc.querySelector('[data-settings-open="travelers"]')?.click(), 80);
+}
 document.querySelectorAll('.side-nav button[data-view]').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelectorAll('.side-nav button[data-view]').forEach(item => item.classList.toggle('active', item === button));
-    document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + button.dataset.view));
-    requestAnimationFrame(renderActiveView);
-    if (button.dataset.view === 'travelers') loadTravelers().catch(error => { $('travelersList').innerHTML = `<div class="travelers-empty error">${esc(error.message)}</div>`; });
+    openDesktopView(button.dataset.view);
+    setTimeout(refreshRail, 1200);
   });
 });
+$('desktopGameFrame')?.addEventListener('load', () => { openDesktopView(pendingDesktopView); refreshRail(); });
+window.addEventListener('focus', refreshRail);
+window.addEventListener('storage', refreshRail);
+document.addEventListener('visibilitychange', refreshRail);
+setInterval(refreshRail, 20000);
 $('loginForm').addEventListener('submit', async event => {
   event.preventDefault();
   const name = $('loginName').value.trim().normalize('NFC');

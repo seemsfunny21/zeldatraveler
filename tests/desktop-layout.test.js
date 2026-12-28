@@ -3,11 +3,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-test('desktop folder is a standalone read-only view matching the approved layout', () => {
+test('desktop folder is an interactive shell matching the approved layout', () => {
   const html = fs.readFileSync('desktop/index.html', 'utf8');
   const css = fs.readFileSync('desktop/style.css', 'utf8');
   const js = fs.readFileSync('desktop/app.js', 'utf8');
-  for (const label of ['Χρονικό', 'Χάρτης', 'Αντικείμενα', 'Αποστολές', 'Ρυθμίσεις', 'ΠΡΟΒΟΛΗ ΜΟΝΟ', 'ΠΡΟΣΦΑΤΗ ΔΡΑΣΤΗΡΙΟΤΗΤΑ']) {
+  for (const label of ['Χρονικό', 'Χάρτης', 'Αντικείμενα', 'Αποστολές', 'Ρυθμίσεις', 'ΠΛΗΡΗΣ ΛΕΙΤΟΥΡΓΙΑ', 'ΠΡΟΣΦΑΤΗ ΔΡΑΣΤΗΡΙΟΤΗΤΑ']) {
     assert.ok(html.includes(label), 'missing desktop label ' + label);
   }
   assert.match(html, /\.\/style\.css/);
@@ -19,12 +19,12 @@ test('desktop folder is a standalone read-only view matching the approved layout
   assert.match(css, /grid-auto-rows:172px/);
   assert.match(css, /\.item-card\{height:172px/);
   assert.match(css, /#view-chronicle\.active\{display:grid;grid-template-columns:minmax\(300px,40%\) 1fr/);
-  assert.ok(html.indexOf('class="choices"') > html.indexOf('class="story-copy"'), 'choices sit below the compact scene and story row');
+  assert.match(html, /id="desktopGameFrame"[^>]*src="\.\.\/\?desktop=1"/, 'centre embeds the same game engine');
   assert.match(js, /zeldaGetGameState/);
   assert.match(js, /zeldaPlayerSteps/);
   assert.doesNotMatch(js, /zeldaSaveGameState|zeldaDeviceSync|registerZeldaPlayer/);
   assert.doesNotMatch(html + js, /start\.jpg/, 'no old SNES image anywhere in the desktop view');
-  assert.match(html, /<div class="login-overlay" id="loginOverlay">/, 'clean login screen is visible from first paint, no flash of old content');
+  assert.match(html, /<div class="login-overlay" id="loginOverlay" hidden>/, 'embedded game owns login, no duplicate desktop login');
 });
 
 test('mobile entry routes wide screens to the desktop view', () => {
@@ -39,30 +39,25 @@ test('mobile entry routes wide screens to the desktop view', () => {
 
 test('service worker precaches only the new desktop view assets', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261220-traveler-profiles', './desktop/app.js?v=20261220-traveler-profiles']) {
+  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261228-desktop-interactive', './desktop/app.js?v=20261228-desktop-interactive']) {
     assert.ok(sw.includes("'" + path + "'"), 'missing precache entry ' + path);
   }
   assert.ok(sw.includes("'./desktop/route.js' + V"), 'missing versioned route precache entry');
   assert.doesNotMatch(sw, /desktop\/styles\/|desktop\/desktop\.|desktop\/interface\//);
 });
 
-test('desktop sections share one header size, map fog and central Link gear', () => {
+test('desktop shell keeps approved rails and delegates actions to same engine', () => {
   const html = fs.readFileSync('desktop/index.html', 'utf8');
-  const css = fs.readFileSync('desktop/style.css', 'utf8');
   const js = fs.readFileSync('desktop/app.js', 'utf8');
-  assert.equal((html.match(/class="panel-head"/g) || []).length, 6, 'all six desktop panels, including Travelers, have a horizontal header bar');
-  assert.match(css, /\.panel-head\{[^}]*flex:0 0 74px;height:74px[^}]*font-size:20px/);
-  assert.match(css, /#view-chronicle\.active\{display:grid;[^}]*grid-template-rows:74px minmax\(0,1fr\) auto/);
-  assert.match(html, /id="mapFog"/);
-  assert.match(html, /<div class="map-marker" id="mapMarker" hidden><img src="\.\.\/gifs\/linkrunningtransparent\.gif"/);
-  assert.doesNotMatch(html, /class="map-marker"[^>]*>◆/);
-  assert.match(js, /world_map_nodes_v1\.json\?v=7/);
-  assert.match(js, /distance <= 13/);
-  assert.match(js, /distance >= 19/);
-  assert.match(js, /visitedLocations/);
-  assert.match(html, /id="itemsHero"/);
-  assert.match(js, /Red Mail','Blue Mail','Green Tunic/);
-  assert.match(js, /armor-blue/);
-  assert.match(js, /Silver Arrows/);
-  assert.match(css, /\.link-stage\.armor-blue/);
+  const route = fs.readFileSync('desktop/route.js', 'utf8');
+  const css = fs.readFileSync('css/components/animations-all.css', 'utf8');
+  for (const label of ['Χρονικό','Χάρτης','Αντικείμενα','Αποστολές','Ταξιδιώτες','Ρυθμίσεις','ΠΡΟΣΦΑΤΗ ΔΡΑΣΤΗΡΙΟΤΗΤΑ']) assert.ok(html.includes(label), label);
+  assert.match(js, /openDesktopView/);
+  assert.match(js, /\.nav-btn\[data-tab=/);
+  assert.ok(js.includes('data-settings-open=\"travelers\"'));
+  assert.match(js, /setInterval\(refreshRail, 20000\)/);
+  assert.doesNotMatch(js, /zeldaSaveGameState|zeldaDeviceSync|registerZeldaPlayer/, 'shell never duplicates save or steps');
+  assert.match(route, /embeddedDesktop/);
+  assert.match(route, /zt-desktop-embedded/);
+  assert.match(css, /body\.zt-desktop-embedded \.bottom-nav-wrap/);
 });
