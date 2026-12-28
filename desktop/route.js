@@ -1,11 +1,15 @@
-// Wide screens open the read-only desktop view; phones keep the game.
+// Wide screens open the interactive desktop shell; phones keep the game.
+// The shell embeds this same game engine, so battles, Chronicle choices
+// and side quests use one account, one cloud save and one reward path.
 // Fixed Chronicle rows from the first paint: this existing early script
 // (loaded right after <body>, before the shell) also applies the saved
 // reading scale/font/spacing and fairy comfort mode, so later account or
 // story scripts never resize already-visible rows. The settings code then
 // applies exactly the same preferences.
 (function () {
-  if (window.matchMedia && window.matchMedia('(min-width: 1100px)').matches) {
+  var embeddedDesktop = window.self !== window.top || /[?&]desktop=1(?:&|$)/.test(window.location.search);
+  if (embeddedDesktop) document.body.classList.add('zt-desktop-embedded');
+  if (!embeddedDesktop && window.matchMedia && window.matchMedia('(min-width: 1100px)').matches) {
     window.location.replace('./desktop/');
     return;
   }

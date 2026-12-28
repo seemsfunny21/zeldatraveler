@@ -4,16 +4,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const read = p => fs.readFileSync(p, 'utf8');
 
-test('phase A: desktop map small running Link + name, portrait without outer gold box', () => {
+test('phase A: desktop embeds same game engine, portrait without outer gold box', () => {
   const html = read('desktop/index.html');
   const css = read('desktop/style.css');
   const js = read('desktop/app.js');
-  assert.match(html, /<div class="map-marker" id="mapMarker" hidden><img src="\.\.\/gifs\/linkrunningtransparent\.gif"/);
-  assert.match(html, /id="mapMarkerName"/);
-  assert.match(js, /mapMarkerName'\)\.textContent = player\?\.name/);
-  assert.match(css, /\.map-marker img\{width:64px;height:64px/);
+  assert.match(html, /<iframe id="desktopGameFrame"[^>]*src="\.\.\/\?desktop=1"/,
+    'desktop centre is the same game engine: battles, Chronicle and side quests');
   assert.match(css, /\.link-stage:before\{width:178px;height:178px;border:0;/, 'no outer gold box');
-  assert.doesNotMatch(js, /zeldaSaveGameState|zeldaDeviceSync|registerZeldaPlayer/, 'desktop stays read-only');
+  assert.doesNotMatch(js, /zeldaSaveGameState|zeldaDeviceSync|registerZeldaPlayer/,
+    'shell itself never saves; the embedded engine owns the one cloud save');
 });
 
 test('phase A: numbered pins tool with both real maps, drag, delete, export', () => {

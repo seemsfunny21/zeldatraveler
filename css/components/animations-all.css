@@ -122,3 +122,12 @@ dialog.zt-reward-pop[open]{animation:zt-reward-pop .55s cubic-bezier(.2,1.5,.4,1
   .zt-magic-word{opacity:1!important}
   .story-narrative.zt-magic-pending{visibility:visible!important}
 }
+
+/* Interactive desktop shell: the centre is this same game engine, not a
+   second implementation. Hide only duplicated chrome; every battle,
+   Chronicle decision, side quest and cloud save stays on the mobile path. */
+body.zt-desktop-embedded .top-header,
+body.zt-desktop-embedded .bottom-nav-wrap{display:none!important}
+body.zt-desktop-embedded .app-shell{width:100%;max-width:none;min-height:100vh;margin:0;border:0;border-radius:0}
+body.zt-desktop-embedded main.parchment-panel{min-height:100vh}
+body.zt-desktop-embedded .tab-view{max-width:980px;margin-inline:auto}

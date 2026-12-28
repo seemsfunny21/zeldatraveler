@@ -881,7 +881,7 @@ try {
   assert.ok(offlineTitle.trim(), 'the game opens offline from the service-worker cache');
   await page.context().setOffline(false);
 
-  // Desktop viewport: standalone read-only view, five sections in order.
+  // Desktop viewport: approved shell, same playable engine in centre.
   const desktop = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await mockPlayerCloud(desktop);
   await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
@@ -889,7 +889,13 @@ try {
   await desktop.waitForFunction(() => document.getElementById('playerName')?.textContent === 'Test Player', { timeout: 15000 });
   const desktopTabs = await desktop.locator('.side-nav button[data-view]').evaluateAll(nodes => nodes.map(node => node.dataset.view));
   assert.deepEqual(desktopTabs, ['chronicle', 'map', 'items', 'missions', 'travelers', 'settings'], 'desktop keeps all six sections in order');
-  assert.equal(await desktop.evaluate(() => !!window.ZeldaWorldTravel), false, 'desktop view does not load playable game modules');
+  const desktopFrame = desktop.frameLocator('#desktopGameFrame');
+  await desktopFrame.locator('.nav-btn[data-tab="chronicle"]').waitFor({ state: 'attached', timeout: 15000 });
+  assert.equal(await desktop.evaluate(() => !!document.getElementById('desktopGameFrame')?.contentWindow?.ZeldaWorldTravel), true, 'desktop centre loads the same playable game engine');
+  await desktop.locator('.side-nav button[data-view="missions"]').click();
+  await desktopFrame.locator('#tab-missions.active').waitFor({ timeout: 15000 });
+  await desktop.locator('.side-nav button[data-view="map"]').click();
+  await desktopFrame.locator('#tab-map.active').waitFor({ timeout: 15000 });
   await desktop.close();
 
   assert.deepEqual(pageErrors, [], `browser runtime errors: ${pageErrors.join('; ')}`);

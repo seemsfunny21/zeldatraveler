@@ -26,7 +26,7 @@ test('HOW_TO guide covers every requested category in Greek', () => {
     'Ταξιδιώτες, ομάδα (party), μεταφορά βημάτων και κατάταξη',
     'Ο αυτόνομος παίκτης link',
     'Ρυθμίσεις: τι κάνει κάθε κουμπί',
-    'Desktop έκδοση: μόνο προβολή',
+    'Desktop έκδοση: πλήρης λειτουργία',
     'Activity widgets',
     'Αποθήκευση, offline και ασφάλεια λογαριασμού',
     'Αναδυόμενα παράθυρα: τι μένει και τι αφαιρέθηκε',
@@ -44,7 +44,7 @@ test('HOW_TO guide covers every requested category in Greek', () => {
   assert.doesNotMatch(spec, /360\.000|προσαρμόζεται ανάλογα/);
   assert.match(spec, /852\.000 = 71 ενότητες/);
   const sitemap = read('docs/SITEMAP.md');
-  for (const fact of ['ΧΡΟΝΙΚΟ', 'ΧΑΡΤΗΣ', 'ΑΝΤΙΚΕΙΜΕΝΑ', 'ΑΠΟΣΤΟΛΕΣ', 'ΡΥΘΜΙΣΕΙΣ', 'ΠΡΟΒΟΛΗ ΜΟΝΟ', 'Πρόσκληση ομάδας', '36.000 / 852.000']) {
+  for (const fact of ['ΧΡΟΝΙΚΟ', 'ΧΑΡΤΗΣ', 'ΑΝΤΙΚΕΙΜΕΝΑ', 'ΑΠΟΣΤΟΛΕΣ', 'ΡΥΘΜΙΣΕΙΣ', 'ΠΛΗΡΗΣ ΛΕΙΤΟΥΡΓΙΑ', 'Πρόσκληση ομάδας', '36.000 / 852.000']) {
     assert.ok(sitemap.includes(fact), fact);
   }
 });
