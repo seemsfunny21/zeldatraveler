@@ -62,9 +62,9 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(read('docs/HOW_TO.md'), /λέξεις σε όλο το κείμενο εμφανίζονται από πάνω προς τα κάτω/);
   assert.match(read('docs/HOW_TO.md'), /μία παράγραφος τη φορά, από την πρώτη μέχρι την τελευταία/);
   assert.match(read('docs/HOW_TO.md'), /τυχαία τρεις-τρεις[\s\S]*ταχύτερα μέχρι να εμφανιστούν όλες/);
-  const quests=read('js/inventory/quests-inventory.js');
-  assert.doesNotMatch(quests, /δικαιούσαι|δεν μπλοκάρει ιστορία ή bonus|συνεχίζει αύριο/);
-  assert.match(quests, /δυσκολία "\+difficulty\+"\/5/);
+  const questsJs=read('js/inventory/quests-inventory.js');
+  assert.doesNotMatch(questsJs, /δικαιούσαι|δεν μπλοκάρει ιστορία ή bonus|συνεχίζει αύριο/);
+  assert.match(questsJs, /δυσκολία "\+difficulty\+"\/5/);
   const mapNodes=read('js/world/world-map-nodes.js');
   assert.doesNotMatch(mapNodes, /δικαιούσαι|δεν μπλοκάρει|δεν χάνεται ημέρα|Πάτα ΕΝΑΡΞΗ|Πάτα για τα 3 στάδια/);
   assert.match(mapNodes, /images\/enemies\//); // existing enemy photo beside enemy/difficulty
@@ -79,8 +79,8 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(account, /zeldaTravelerStateOwnerIdV1[\s\S]*zeldaTravelerCloudPlayerIdV1[\s\S]*readZeldaLocalPlayerSnapshot/); // every ownership marker must agree
   assert.match(gameState, /restoreVerifiedZeldaCachedState/);
   const quests = read('js/inventory/quests-inventory.js');
-  assert.match(quests, /restoreVerifiedZeldaCachedState[\s\S]*loadQuestIndex[\s\S]*initializeZeldaPlayer/); // cached first, cloud hidden behind magic
-  assert.match(quests, /cache: "force-cache"/);
+  assert.match(questsJs, /restoreVerifiedZeldaCachedState[\s\S]*loadQuestIndex[\s\S]*initializeZeldaPlayer/); // cached first, cloud hidden behind magic
+  assert.match(questsJs, /cache: "force-cache"/);
   assert.match(read('js/core/story-engine.js'), /cache:"force-cache"/);
     assert.match(css, /zt-chronicle-cached-pending[\s\S]*pointer-events:none/); // actions locked until cloud confirms
   assert.match(read('docs/HOW_TO.md'), /χωρίς κενή χρυσή περγαμηνή ή lag/);
