@@ -356,8 +356,8 @@ async function runDevice(browser, device, viewport) {
       await page.waitForTimeout(35);
       await shot('battles',label+'-equipment-default');
       battleAudit.captured.push(label+'-equipment-default');
-      const qtyMinus=page.locator('[data-battle-qty][data-delta="-1"]:visible').first();
-      if(await qtyMinus.count()){
+      const qtyMinus=page.locator('[data-battle-qty][data-delta="-1"]:visible:not([disabled])').first();
+      if(await qtyMinus.count() && await qtyMinus.isEnabled()){
         await qtyMinus.click();
         await page.waitForTimeout(25);
         await shot('battles',label+'-quantity-adjusted');
