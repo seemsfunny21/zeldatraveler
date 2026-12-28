@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261227-zelda-apk-link", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261228-missions-magic-paragraph", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -719,11 +719,10 @@
     else el.classList.add("zt-magic-pending"); /* hidden until fixed rows are locked */
     var spans=magicWrapWords(el);
     if(!spans.length){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
-    /* Whole text, top to bottom, on every phone height: the first three
-       paragraphs complete first, then the fourth, fifth, sixth and so on
-       in order until the end. Random order inside each stage, like
-       scattered magic; a later paragraph never starts before the
-       previous stage has completed. */
+    /* Whole text, top to bottom, on every phone height: one paragraph
+       at a time, from the first to the last in order until the end.
+       Random order inside each paragraph, like scattered magic; a later
+       paragraph never starts before the previous one has completed. */
     function magicShuffle(list){
       for(var i=list.length-1;i>0;i--){
         var j=Math.floor(Math.random()*(i+1));
@@ -731,13 +730,11 @@
       }
       return list;
     }
-    var magicWords=magicShuffle(spans.filter(function(span){
-      return Number(span.getAttribute("data-zt-paragraph"))<3;
-    }));
+    var magicWords=[];
     var lastParagraph=spans.reduce(function(max,span){
       return Math.max(max,Number(span.getAttribute("data-zt-paragraph"))||0);
     },0);
-    for(var paragraph=3;paragraph<=lastParagraph;paragraph++){
+    for(var paragraph=0;paragraph<=lastParagraph;paragraph++){
       (function(p){
         magicWords=magicWords.concat(magicShuffle(spans.filter(function(span){
           return Number(span.getAttribute("data-zt-paragraph"))===p;
