@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T19:16:44.494Z",
+  "generatedAt": "2026-12-28T20:04:26.175Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -2972,18 +2972,8 @@
     {
       "device": "mobile",
       "category": "settings",
-      "label": "submenu-admin-🛠\nAdmin\nLog Link/linkfast και έλεγχοι διαχείρισης\n›",
-      "file": "screenview/mobile/settings/010-submenu-admin-admin-log-link-linkfast.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "settings",
       "label": "submenu-guide-📜\nΟΔΗΓΟΣ ΠΑΙΧΝΙΔΙΟΥ\nΌλα τα κουμπιά, bonus, μάχες και κανόνες\n›",
-      "file": "screenview/mobile/settings/011-submenu-guide-bonus.png",
+      "file": "screenview/mobile/settings/010-submenu-guide-bonus.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3525,18 +3515,8 @@
     {
       "device": "mobile",
       "category": "dialogs",
-      "label": "dialog-ztSettingsAdminDialog",
-      "file": "screenview/mobile/dialogs/005-dialog-ztsettingsadmindialog.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "dialogs",
       "label": "dialog-ztSettingsGuideDialog",
-      "file": "screenview/mobile/dialogs/006-dialog-ztsettingsguidedialog.png",
+      "file": "screenview/mobile/dialogs/005-dialog-ztsettingsguidedialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3546,7 +3526,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-ztTravelerProfileDialog",
-      "file": "screenview/mobile/dialogs/007-dialog-zttravelerprofiledialog.png",
+      "file": "screenview/mobile/dialogs/006-dialog-zttravelerprofiledialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3556,7 +3536,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-ztSettingsBattleHistoryDialog",
-      "file": "screenview/mobile/dialogs/008-dialog-ztsettingsbattlehistorydialog.png",
+      "file": "screenview/mobile/dialogs/007-dialog-ztsettingsbattlehistorydialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3566,7 +3546,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-ztSettingsAccountDialog",
-      "file": "screenview/mobile/dialogs/009-dialog-ztsettingsaccountdialog.png",
+      "file": "screenview/mobile/dialogs/008-dialog-ztsettingsaccountdialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3576,7 +3556,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-zeldaRegisterWizard",
-      "file": "screenview/mobile/dialogs/010-dialog-zeldaregisterwizard.png",
+      "file": "screenview/mobile/dialogs/009-dialog-zeldaregisterwizard.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3586,7 +3566,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-ztSettingsDifficultyDialog",
-      "file": "screenview/mobile/dialogs/011-dialog-ztsettingsdifficultydialog.png",
+      "file": "screenview/mobile/dialogs/010-dialog-ztsettingsdifficultydialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3596,7 +3576,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-ztSettingsSaveDialog",
-      "file": "screenview/mobile/dialogs/012-dialog-ztsettingssavedialog.png",
+      "file": "screenview/mobile/dialogs/011-dialog-ztsettingssavedialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3606,7 +3586,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-ztSettingsReadingDialog",
-      "file": "screenview/mobile/dialogs/013-dialog-ztsettingsreadingdialog.png",
+      "file": "screenview/mobile/dialogs/012-dialog-ztsettingsreadingdialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3616,7 +3596,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-zeldaActionConfirmOverlay",
-      "file": "screenview/mobile/dialogs/014-dialog-zeldaactionconfirmoverlay.png",
+      "file": "screenview/mobile/dialogs/013-dialog-zeldaactionconfirmoverlay.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3626,7 +3606,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-dailyRewardDialog",
-      "file": "screenview/mobile/dialogs/015-dialog-dailyrewarddialog.png",
+      "file": "screenview/mobile/dialogs/014-dialog-dailyrewarddialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3636,7 +3616,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-heartRecoveryDialog",
-      "file": "screenview/mobile/dialogs/016-dialog-heartrecoverydialog.png",
+      "file": "screenview/mobile/dialogs/015-dialog-heartrecoverydialog.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -3646,7 +3626,7 @@
       "device": "mobile",
       "category": "dialogs",
       "label": "dialog-bossEncounterPopup",
-      "file": "screenview/mobile/dialogs/017-dialog-bossencounterpopup.png",
+      "file": "screenview/mobile/dialogs/016-dialog-bossencounterpopup.png",
       "viewport": {
         "width": 390,
         "height": 844
