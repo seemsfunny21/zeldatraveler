@@ -423,9 +423,8 @@
   }
 
   /* Chronicle magic words (2026-12-27): the whole text appears from top
-     to bottom on every phone height. The first three paragraphs complete
-     first, then the fourth, fifth, sixth and so on in order until the
-     end; inside each stage the words appear in random order, three words
+     to bottom on every phone height. One paragraph at a time,
+     from the first to the last in order until the end; inside each paragraph the words appear in random order, three words
      at a time at a faster steady rate, never cut off early and never
      sped up/slowed down to fit a fixed duration.
      Agreed order: settings letter size first, then fixed rows are

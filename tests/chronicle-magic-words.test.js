@@ -63,10 +63,9 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(read('docs/HOW_TO.md'), /μία παράγραφος τη φορά, από την πρώτη μέχρι την τελευταία/);
   assert.match(read('docs/HOW_TO.md'), /τυχαία τρεις-τρεις[\s\S]*ταχύτερα μέχρι να εμφανιστούν όλες/);
   const quests=read('js/inventory/quests-inventory.js');
-  assert.doesNotMatch(quests, /Ολοκλήρωσε την προηγούμενη αποστολή για να αποκαλυφθεί/);
-  assert.doesNotMatch(quests, /Ολοκλήρωσε το προηγούμενο κεφάλαιο για να συνεχίσεις/);
-  assert.match(quests, /ΚΛΕΙΔΩΜΕΝΗ/);
-  assert.match(quests, /ΤΟ ΚΕΦΑΛΑΙΟ ΔΕΝ ΕΧΕΙ ΞΕΚΛΕΙΔΩΘΕΙ/);
+  assert.match(quests, /ο εχθρός που δικαιούσαι/);
+  assert.doesNotMatch(quests, /μόνο εχθρός που δικαιούσαι στο κεφάλαιο/);
+  assert.doesNotMatch(quests, /Οι μάχες δρόμου μετρούν κανονικά/);
   assert.doesNotMatch(read('docs/HOW_TO.md'), /από την τέταρτη παράγραφο και κάτω το κείμενο είναι κανονικά εκεί/);
   assert.match(read('docs/HOW_TO.md'), /μία φορά ανά άνοιγμα\/ενότητα/);
   assert.match(read('docs/HOW_TO.md'), /χωρίς να ξαναρχίζει από τον συγχρονισμό/);

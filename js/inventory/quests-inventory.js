@@ -389,7 +389,7 @@
       step_target:total,cost:total,enemyId:enemy.id,enemyName:enemy.name,difficulty,
       step_stages:[
         {title:"Στάδιο 1 · "+seed[2],target:stageSteps[0]},
-        {title:"Στάδιο 2 · Ο δρόμος φέρνει "+enemy.name+" (δυσκολία "+difficulty+"/5, μόνο εχθρός που δικαιούσαι στο κεφάλαιο "+chapter+"). Οι μάχες δρόμου μετρούν κανονικά, χωρίς επιπλέον μάχη πέρα από το όριο δυσκολίας.",target:stageSteps[1]},
+        {title:"Στάδιο 2 · Ο δρόμος φέρνει "+enemy.name+" · ο εχθρός που δικαιούσαι",target:stageSteps[1]},
         {title:"Στάδιο 3 · "+seed[3],target:stageSteps[2]}
       ]};
   }
@@ -1114,7 +1114,7 @@
         // Future sections stay locked until advanceStoryScene unlocks them on a later day.
         const sectionUnlocked=done||isCurrent;
         if(!sectionUnlocked){
-          return '<div class="mission-section is-locked" aria-disabled="true"><div class="mission-section-locked"><span>🔒</span><strong>ΕΝΟΤΗΤΑ '+String(sectionIndex+1).padStart(2,"0")+' · ΚΛΕΙΔΩΜΕΝΗ</strong></div></div>';
+          return '<div class="mission-section is-locked" aria-disabled="true"><div class="mission-section-locked"><span>🔒</span><strong>ΕΝΟΤΗΤΑ '+String(sectionIndex+1).padStart(2,"0")+' · ΚΛΕΙΔΩΜΕΝΗ</strong><small>Ολοκλήρωσε την προηγούμενη αποστολή για να αποκαλυφθεί.</small></div></div>';
         }
         const reward=(scene.rewards||[]).length?'<div class="mission-step-reward">ΑΝΤΑΜΟΙΒΗ: '+scene.rewards.map(escapeHtml).join(" · ")+'</div>':"";
         const sectionReward=Array.isArray(scene.choices)&&scene.choices.length?"":reward;
@@ -1124,7 +1124,7 @@
           '<div class="mission-section-content"><p class="mission-section-story">'+escapeHtml(scene.story||"")+'</p>'+
           renderChoiceButtons(scene)+sectionReward+
           '<span class="mission-section-foot">'+(done?'ΟΛΟΚΛΗΡΩΘΗΚΕ':isCurrent?'ΤΡΕΧΟΥΣΑ ΑΠΟΣΤΟΛΗ':'ΔΕΝ ΕΧΕΙ ΟΛΟΚΛΗΡΩΘΕΙ')+'</span></div></details>';
-      }).join(""):'<div class="mission-section-locked chapter-locked"><span>🔒</span><strong>ΤΟ ΚΕΦΑΛΑΙΟ ΔΕΝ ΕΧΕΙ ΞΕΚΛΕΙΔΩΘΕΙ</strong></div>';
+      }).join(""):'<div class="mission-section-locked chapter-locked"><span>🔒</span><strong>ΤΟ ΚΕΦΑΛΑΙΟ ΔΕΝ ΕΧΕΙ ΞΕΚΛΕΙΔΩΘΕΙ</strong><small>Ολοκλήρωσε το προηγούμενο κεφάλαιο για να συνεχίσεις.</small></div>';
       const mainDone=bookScenes.filter(scene=>completedMissionSteps.has(scene.id)).length;
       return '<details class="mission-chapter'+(chapterUnlocked?' is-unlocked':' is-locked')+'"'+(index===activeQuestIndex?' open':'')+'>'+
         '<summary><span>'+(chapterUnlocked?escapeHtml(bookTitle):'🔒 ΚΕΦΑΛΑΙΟ '+String(quest.chapter).padStart(2,"0")+' · ΚΛΕΙΔΩΜΕΝΟ')+'</span><small>'+(completed?'ΟΛΟΚΛΗΡΩΘΗΚΕ':chapterUnlocked?'ΞΕΚΛΕΙΔΩΜΕΝΟ':'ΚΛΕΙΔΩΜΕΝΟ')+' · '+mainDone+'/'+bookScenes.length+'</small></summary>'+
