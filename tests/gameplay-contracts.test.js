@@ -312,7 +312,7 @@ test('story parser preserves the printed choice number when source choices are o
   assert.ok(sideQuestChoice.event_id.endsWith("_1"),"keep existing event IDs stable");
 });
 
-test('section 1.6 shows its opening narration before the inline Ball and Chain battle',()=>{
+test('section 1.6 shows its opening narration before Ball and Chain preparation and ΜΑΧΗ card',()=>{
   const book=read('story/a_link_to_the_past.txt');
   const source=read('js/core/story-engine.js');
   const vm=require('node:vm');
@@ -332,7 +332,7 @@ test('section 1.6 shows its opening narration before the inline Ball and Chain b
   assert.match(scene.boss_victory_story,/Η μάχη είχε τελειώσει/);
   assert.equal(scene.choices.length,2,'both existing story choices remain after the victory text');
   assert.match(source,/data-open-chronicle-boss/);
-  assert.match(source,/inlineChronicleBoss/);
+  assert.match(source,/function openBossBattle\(\)/);
   assert.match(source,/Boss battle\/preparation lives only in Chronicle/);
 });
 

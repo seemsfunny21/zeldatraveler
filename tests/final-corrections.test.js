@@ -86,7 +86,7 @@ test('encounter popup and Chronicle boss panel show enemy photo with prep, no pr
  assert.match(html,/id="travelEncounterCloseBtn"/);
  assert.match(travel,/showModal/);assert.match(travel,/dismissed/);
  assert.match(html,/<dialog class="enemy-popup boss-popup style-01" id="bossEncounterPopup"/);
- assert.match(html,/ΕΠΙΘΕΣΗ \(Έτοιμος!\)/);assert.match(html,/Προετοιμασία \/ Extra Βήματα/);
+ assert.match(html,/>ΜΑΧΗ</);assert.match(html,/>ΕΠΙΘΕΣΗ</);assert.match(html,/>ΠΡΟΕΤΟΙΜΑΣΙΑ</);
  assert.match(story,/bossImg\.alt=boss\.name/);assert.match(story,/Προετοιμασία εδώ στο Χρονικό/);assert.doesNotMatch(html.slice(html.indexOf('id="tab-missions"'),html.indexOf('id="tab-settings"')),/id="bossPanel"/);
  assert.match(css,/\.enemy-popup::backdrop/);
  assert.match(html,/link-marker-sprite[^>]*linkrunningtransparent\.gif/);

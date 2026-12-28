@@ -7636,3 +7636,103 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
 #tab-chronicle #bossPanel .boss-battle-info{overflow:visible!important}
 #tab-chronicle #bossPanel .boss-prep,#tab-chronicle #bossPanel .boss-caveat,#tab-chronicle #bossPanel .battle-item-chips{display:block!important}
 #tab-chronicle #bossPanel .boss-action-row{position:static!important}
+
+/* Boss in Chronicle: short style01 preparation card with enemy photo and
+   a ΜΑΧΗ button; the battle itself opens the horizontal battle card in
+   portrait, like every other battle (2026-12-28, Άγγελος). No inline
+   three-column battle card, no green/blue remnants, no overlap. */
+#tab-chronicle #bossPanel:not([hidden]){
+  position:relative!important;left:auto!important;top:auto!important;z-index:auto!important;
+  width:auto!important;height:auto!important;max-width:100%!important;max-height:none!important;
+  margin:14px 0!important;padding:12px!important;overflow:hidden!important;
+  display:block!important;transform:none!important;box-sizing:border-box!important;
+  background:linear-gradient(180deg,#3a2410,#241505 70%,#1a0f03)!important;
+  border:2px solid #b9852f!important;border-radius:16px!important;color:#f8e8bd!important;
+  box-shadow:inset 0 0 0 1px rgba(255,214,120,.25),0 10px 24px rgba(0,0,0,.5)!important;
+}
+#tab-chronicle #bossPanel .boss-panel-head{
+  margin:0 0 10px!important;padding:8px 10px!important;text-align:center!important;
+  background:rgba(20,11,2,.72)!important;border:1px solid rgba(255,214,120,.45)!important;
+  border-radius:999px!important;color:#ffe9b0!important;letter-spacing:.14em!important;
+}
+#tab-chronicle #bossPanel .boss-prep-card{
+  display:grid!important;grid-template-columns:112px minmax(0,1fr)!important;
+  grid-template-areas:"photo info" "actions actions"!important;gap:10px!important;align-items:stretch!important;
+}
+#tab-chronicle #bossPanel .boss-art{
+  grid-area:photo;display:flex!important;align-items:center;justify-content:center;
+  min-height:132px!important;max-height:none!important;padding:6px!important;box-sizing:border-box;
+  background:linear-gradient(165deg,#2e1c0a,#170d02)!important;
+  border:1px solid rgba(255,214,120,.5)!important;border-radius:12px!important;overflow:hidden;
+}
+#tab-chronicle #bossPanel .boss-art img{
+  display:block;width:100%!important;height:100%!important;max-height:150px!important;
+  object-fit:contain!important;object-position:center!important;
+}
+#tab-chronicle #bossPanel .boss-prep-info{
+  grid-area:info;min-width:0;padding:10px!important;box-sizing:border-box;
+  background:linear-gradient(165deg,#2e1c0a,#170d02)!important;
+  border:1px solid rgba(255,214,120,.5)!important;border-radius:12px!important;
+}
+#tab-chronicle #bossPanel .boss-probability{
+  padding:8px!important;text-align:center!important;border-radius:10px!important;
+  background:rgba(20,11,2,.72)!important;border:1px solid rgba(255,214,120,.35)!important;
+}
+#tab-chronicle #bossPanel .boss-probability-value{font-size:1.9rem!important;line-height:1!important;color:#ffe9b0!important}
+#tab-chronicle #bossPanel .boss-probability-label{color:#f4d9a0!important;letter-spacing:.12em!important}
+#tab-chronicle #bossPanel .boss-probability-track{background:#4a3319!important}
+#tab-chronicle #bossPanel .boss-probability-fill{background:linear-gradient(90deg,#b9852f,#ffe9a8)!important}
+#tab-chronicle #bossPanel .boss-details{padding:6px 2px 0!important;color:#f8e8bd!important}
+#tab-chronicle #bossPanel .boss-stat-row{
+  display:flex!important;justify-content:space-between!important;gap:10px!important;
+  padding:4px 0!important;border-bottom:1px solid rgba(255,214,120,.18)!important;
+}
+#tab-chronicle #bossPanel .boss-message{margin-top:8px!important;color:#ffe9b0!important;line-height:1.4!important}
+#tab-chronicle #bossPanel .boss-message:not(.visible){display:none!important}
+#tab-chronicle #bossPanel .boss-action-row{
+  grid-area:actions;position:static!important;display:grid!important;
+  grid-template-columns:1.4fr 1fr!important;gap:10px!important;padding:0!important;background:none!important;
+}
+#tab-chronicle #bossPanel #bossFightBtn{
+  min-height:52px!important;background:linear-gradient(180deg,#ffe9a8,#e8b64c 55%,#b9852f)!important;
+  color:#2a1c05!important;border:1px solid #ffd678!important;border-radius:12px!important;
+  font-weight:900!important;letter-spacing:.12em!important;
+}
+#tab-chronicle #bossPanel #bossPrepareBtn{
+  min-height:52px!important;background:rgba(20,11,2,.85)!important;color:#ffe9b0!important;
+  border:1px solid rgba(255,214,120,.55)!important;border-radius:12px!important;font-weight:800!important;
+}
+#tab-chronicle #bossPanel.is-complete .boss-art{display:none!important}
+#tab-chronicle #bossPanel.is-complete .boss-prep-card{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"info" "actions"!important}
+/* Horizontal boss battle card: style01 brown/gold, enemy left, info
+   middle, Link right; portrait rotation comes from the battle rules. */
+#bossEncounterPopup{
+  background:radial-gradient(120% 60% at 50% -10%,rgba(255,214,120,.18) 0%,transparent 55%),linear-gradient(180deg,#3a2410,#241505 60%,#170d02)!important;
+  border:2px solid #b9852f!important;color:#f8e8bd!important;
+}
+#bossEncounterPopup h4{
+  background:rgba(20,11,2,.85)!important;border-color:rgba(255,214,120,.5)!important;color:#ffe9b0!important;
+}
+#bossEncounterPopup .battle-enemy-img,#bossEncounterPopup .battle-card-info,#bossEncounterPopup .battle-link-side{
+  background:linear-gradient(165deg,#2e1c0a,#170d02)!important;
+  border-color:rgba(255,214,120,.5)!important;min-width:0!important;box-sizing:border-box!important;
+}
+#bossEncounterPopup .battle-card-info{overflow-y:auto!important;overflow-x:hidden!important;text-align:center!important}
+#bossEncounterPopup .boss-popup-chance strong{display:block;font-size:2rem;line-height:1;color:#ffe9b0}
+#bossEncounterPopup .boss-popup-chance span{letter-spacing:.12em;color:#f4d9a0;font-size:.72rem;font-weight:800}
+#bossEncounterPopup .battle-hearts{width:100%!important;overflow:hidden!important}
+#bossEncounterPopup .battle-hearts .zt-hearts-row{justify-content:center!important}
+#bossEncounterPopup .travel-encounter-actions{
+  background:rgba(20,11,2,.85)!important;border-color:rgba(255,214,120,.4)!important;
+}
+#bossEncounterPopup #bossPopupFightBtn{
+  background:linear-gradient(180deg,#ffe9a8,#e8b64c 55%,#b9852f)!important;color:#2a1c05!important;
+}
+#bossEncounterPopup #bossPopupPrepBtn{
+  background:rgba(20,11,2,.9)!important;color:#ffe9b0!important;border:1px solid rgba(255,214,120,.55)!important;
+}
+@media (max-width:380px){
+  #tab-chronicle #bossPanel .boss-prep-card{grid-template-columns:96px minmax(0,1fr)!important;gap:8px!important}
+  #tab-chronicle #bossPanel .boss-art{min-height:118px!important}
+}
+#tab-chronicle #bossPanel .boss-art.has-image .boss-art-fallback{display:none!important}

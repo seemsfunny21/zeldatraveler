@@ -42,6 +42,6 @@ test('Items hearts: only unlocked visible, undiscovered hidden reserved slots', 
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20261228-desktop-interactive/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261228-desktop-interactive/);
+  assert.match(read('sw.js'), /20261228-boss-battle-button/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261228-boss-battle-button/);
 });

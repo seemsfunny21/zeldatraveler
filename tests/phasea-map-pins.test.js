@@ -4,16 +4,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const read = p => fs.readFileSync(p, 'utf8');
 
-test('phase A: desktop map uses same game map marker, portrait without outer gold box', () => {
-  const html = read('index.html');
+test('phase A: desktop embeds same game engine, portrait without outer gold box', () => {
+  const html = read('desktop/index.html');
   const css = read('desktop/style.css');
   const js = read('desktop/app.js');
-  assert.match(html, /class="link-marker" id="linkMarker"/); assert.match(html, /gifs\/linkrunningtransparent\.gif/);
-  assert.match(html, /id="linkMarkerName"/);
-  assert.match(js, /mapMarkerName'\)\.textContent = player\?\.name/);
-  assert.match(css, /\.map-marker img\{width:64px;height:64px/);
+  assert.match(html, /<iframe id="desktopGameFrame"[^>]*src="\.\.\/\?desktop=1"/,
+    'desktop centre is the same game engine: battles, Chronicle and side quests');
   assert.match(css, /\.link-stage:before\{width:178px;height:178px;border:0;/, 'no outer gold box');
-  assert.doesNotMatch(js, /zeldaSaveGameState|zeldaDeviceSync|registerZeldaPlayer/, 'desktop shell never duplicates save');
+  assert.doesNotMatch(js, /zeldaSaveGameState|zeldaDeviceSync|registerZeldaPlayer/,
+    'shell itself never saves; the embedded engine owns the one cloud save');
 });
 
 test('phase A: numbered pins tool with both real maps, drag, delete, export', () => {
@@ -30,5 +29,5 @@ test('phase A: numbered pins tool with both real maps, drag, delete, export', ()
   assert.match(pins, /x=' \+ fmt\(pin\.x\) \+ '% y='/, 'export carries coordinates');
   assert.doesNotMatch(pins, /#fff\b|#ffffff|:\s*white\b|:\s*green\b/i, 'style01 only, no white/green');
   assert.match(read('sw.js'), /'\.\/pins\/index\.html'/, 'pins tool precached');
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-desktop-interactive'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-boss-battle-button'/);
 });

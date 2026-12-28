@@ -230,13 +230,22 @@ async function runDevice(browser, device, viewport) {
       await page.waitForTimeout(40);
       await shot('chronicle-scenes','chapter-'+state.chapter+'-'+state.section+'-'+state.title);
       storyAudit.captured++;
-      // Boss battle/preparation is inline in Chronicle below the story,
+      // Boss preparation is short in Chronicle below the story; ΜΑΧΗ opens
+      // the horizontal battle card.
       // with the enemy photo. Capture that panel as its own state.
       const bossPreparation=page.locator('#tab-chronicle #bossPanel');
       if(state.boss && await bossPreparation.isVisible().catch(()=>false)){
         await bossPreparation.scrollIntoViewIfNeeded();
         await page.waitForTimeout(25);
         await shot('battle-boss-preparation','chapter-'+state.chapter+'-'+state.section+'-boss-preparation');
+        await page.locator('#bossFightBtn').click({timeout:3000}).catch(()=>{});
+        await page.waitForTimeout(120);
+        const bossCard=page.locator('#bossEncounterPopup');
+        if(await bossCard.isVisible().catch(()=>false)){
+          await shot('battle-boss-card','chapter-'+state.chapter+'-'+state.section+'-boss-card');
+          await page.locator('#bossPopupCloseBtn').click({timeout:3000}).catch(()=>page.keyboard.press('Escape').catch(()=>{}));
+          await page.waitForTimeout(40);
+        }
       }
       if(state.choices){
         storyAudit.choices++;
