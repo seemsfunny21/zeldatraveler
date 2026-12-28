@@ -196,8 +196,12 @@ test('the Chronicle is the guided story reader and the Map owns daily exploratio
   const missions = html.slice(html.indexOf('id="tab-missions"'), html.indexOf('id="tab-settings"'));
   assert.match(chronicle, /class="story-scene-controls"/);
   assert.match(chronicle, /id="storyChoicesPanel"/);
-  assert.doesNotMatch(chronicle, /id="bossPanel"|id="stepGate"|id="dailyBonusPanel"|class="mission-box"/);
-  for (const id of ['bossPanel', 'stepGate', 'mainMissionList']) {
+  assert.match(chronicle, /id="bossPanel"/);
+  assert.ok(chronicle.indexOf('id="storyLine1"') < chronicle.indexOf('id="bossPanel"'), 'boss battle/prep below Chronicle story');
+  assert.match(chronicle, /id="bossImage"/);
+  assert.doesNotMatch(chronicle, /id="stepGate"|id="dailyBonusPanel"|class="mission-box"/);
+  assert.doesNotMatch(missions, /id="bossPanel"|id="bossFightBtn"|id="bossPrepareBtn"/);
+  for (const id of ['stepGate', 'mainMissionList']) {
     assert.ok(missions.includes('id="' + id + '"'), 'Gameplay panel missing from Missions: ' + id);
   }
   assert.match(map, /id="dailyBonusPanel"/);
@@ -328,8 +332,8 @@ test('section 1.6 shows its opening narration before the inline Ball and Chain b
   assert.match(scene.boss_victory_story,/Η μάχη είχε τελειώσει/);
   assert.equal(scene.choices.length,2,'both existing story choices remain after the victory text');
   assert.match(source,/data-open-chronicle-boss/);
-  assert.match(source,/chronicleInlineBoss/);
-  assert.match(source,/if\(!chronicleInlineBoss&&popup\.dataset\.shownFor/);
+  assert.match(source,/inlineChronicleBoss/);
+  assert.match(source,/Boss battle\/preparation lives only in Chronicle/);
 });
 
 test('a pending Side Quest resolves only after its exact selected mission completes', () => {
@@ -1038,7 +1042,7 @@ test('chapter one keeps the Ball and Chain fight in the castle and reveals the r
   assert.ok(story.includes('const inlineChronicleBoss=scene.section_number==="1.6"&&scene.boss_encounter;'));
   assert.ok(story.includes('const sceneNarrative=bossWon'));
   assert.ok(story.includes('data-open-chronicle-boss'));
-  assert.ok(story.includes('if(!chronicleInlineBoss&&popup.dataset.shownFor!==boss.id&&!popup.open)'));
+  assert.ok(story.includes('panel.hidden=!document.getElementById("tab-chronicle")'));
   assert.ok(story.includes('if(foughtBoss.id==="ball_chain_trooper")'));
   assert.ok(story.includes('currentAdventureLocation="Sanctuary"'));
   assert.ok(story.includes('const narrativeParts=narrativeText.split('));

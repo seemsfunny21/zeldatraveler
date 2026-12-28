@@ -79,7 +79,7 @@ test('boss and item images exist and are wired', () => {
   }
 });
 
-test('encounter and boss pop-ups show enemy photo with close/prep, no progress loss',()=>{
+test('encounter popup and Chronicle boss panel show enemy photo with prep, no progress loss',()=>{
  const html=read('index.html'),travel=read('js/world/world-travel.js'),story=read('js/core/story-engine.js'),css=read('css/core/style.css');
  assert.match(html,/<dialog class="travel-encounter-card enemy-popup style-01" id="travelEncounterCard"/);
  assert.match(html,/id="travelEncounterImage" loading="lazy"/);
@@ -87,7 +87,7 @@ test('encounter and boss pop-ups show enemy photo with close/prep, no progress l
  assert.match(travel,/showModal/);assert.match(travel,/dismissed/);
  assert.match(html,/<dialog class="enemy-popup boss-popup style-01" id="bossEncounterPopup"/);
  assert.match(html,/ΕΠΙΘΕΣΗ \(Έτοιμος!\)/);assert.match(html,/Προετοιμασία \/ Extra Βήματα/);
- assert.match(story,/bossPopupImage/);assert.match(story,/το κλείσιμο δεν χάνει πρόοδο/);
+ assert.match(story,/bossImg\.alt=boss\.name/);assert.match(story,/Προετοιμασία εδώ στο Χρονικό/);assert.doesNotMatch(html.slice(html.indexOf('id="tab-missions"'),html.indexOf('id="tab-settings"')),/id="bossPanel"/);
  assert.match(css,/\.enemy-popup::backdrop/);
  assert.match(html,/link-marker-sprite[^>]*linkrunningtransparent\.gif/);
 });

@@ -15,8 +15,9 @@ test('Chronicle shows only the two story choices, no white boss info box', () =>
   assert.match(story, /Chronicle shows only the two story choices/);
 });
 
-test('boss battle remains the built horizontal window on a vertical phone', () => {
+test('boss battle is inline horizontal in Chronicle below story, not Missions', () => {
   const css = read('css/core/style.css');
-  assert.match(css, /@media \(orientation:portrait\)\{[\s\S]*#bossPanel:not\(\[hidden\]\):not\(\.is-complete\)\{[\s\S]*transform:translate\(-50%,-50%\) rotate\(90deg\)/);
+  assert.match(css, /#tab-chronicle #bossPanel:not\(\[hidden\]\)\{[\s\S]*position:relative!important[\s\S]*transform:none!important/);
+  assert.match(css, /#tab-chronicle #bossPanel \.boss-art img/);
   assert.match(css, /#bossPanel \.boss-battle-landscape\{[\s\S]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 });

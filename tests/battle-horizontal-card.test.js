@@ -53,7 +53,7 @@ test('displayed win chance follows selected items immediately',()=>{
 
 test('boss battle panel and popup use the same horizontal layout',()=>{
  const html=read('index.html');
- const panel=html.slice(html.indexOf('id="bossPanel"'),html.indexOf('id="stepGate"'));
+ const panel=html.slice(html.indexOf('id="bossPanel"'),html.indexOf('id="chapterAccessGate"'));
  assert.match(panel,/boss-battle-landscape battle-landscape/);
  const art=panel.indexOf('id="bossArt"'),info=panel.indexOf('boss-battle-info'),link=panel.indexOf('battle-link-side');
  assert.ok(art>-1&&art<info&&info<link,'boss < info < Link');
@@ -91,11 +91,11 @@ test('real battles show current hearts and only owned items with live quantities
  const story=read('js/core/story-engine.js');
  // boss hearts current/max live in panel and popup
  assert.match(story,/bossHearts[\s\S]*battleState\.hearts/);
- assert.match(story,/bossPopupHearts[\s\S]*battleState\.maxHearts/);
+ assert.match(story,/bossHeartSummary[\s\S]*battleState\.maxHearts/);
  // owned-only chips with quantities, refreshed every render (not first open only)
  assert.match(story,/function ownedBattleItemChips/);
  assert.match(story,/Βόμβες ×/);assert.match(story,/Golden Bee ×/);assert.match(story,/Fairy ×/);
- assert.match(story,/Refresh hearts\/items\/quantities on every render/);
+ assert.match(story,/Boss battle\/preparation lives only in Chronicle/);
  assert.doesNotMatch(story,/canFight&&popup\.dataset\.shownFor!==boss\.id&&!popup\.open\)\{\s*\n\s*popup\.dataset\.shownFor/);
  const html=read('index.html');
  assert.ok(html.includes('id="bossBattleItemChips"'));
@@ -114,12 +114,12 @@ test('battle information text is readable and the center column scrolls on portr
 });
 
 
-test('boss panel and every boss popup use landscape rotation on portrait phones',()=>{
+test('boss popup rotates on portrait; Chronicle boss panel is inline horizontal',()=>{
  const css=read('css/core/style.css');
  assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\][\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)!important/);
  assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\] \.battle-card-body[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
- assert.match(css,/#bossPanel:not\(\[hidden\]\):not\(\.is-complete\)[\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)!important/);
- assert.match(css,/#bossPanel:not\(\[hidden\]\):not\(\.is-complete\) \.boss-battle-landscape[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+ assert.match(css,/#tab-chronicle #bossPanel:not\(\[hidden\]\)\{[\s\S]*?transform:none!important/);
+ assert.match(css,/#tab-chronicle #bossPanel \.boss-battle-landscape\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
  assert.doesNotMatch(css,/dialog#bossEncounterPopup\.enemy-popup\.boss-popup\[open\]/);
 });
 
