@@ -55,7 +55,7 @@ test('battle: no enemy or Link names on any battle surface', () => {
 
 test('battle: Link hearts appear once, above Link on the card', () => {
   const html = read('index.html');
-  for (const id of ['travelEncounterHearts', 'bossPopupHearts', 'adminTestBattleHearts']) {
+  for (const id of ['travelEncounterHearts', 'bossPopupHearts']) {
     assert.equal((html.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1, id + ' once');
   }
   const story = read('js/core/story-engine.js');
@@ -67,8 +67,8 @@ test('battle: Link hearts appear once, above Link on the card', () => {
 });
 
 test('battle no-names cache, health and guide updated', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-boss-battle-button'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261228-boss-battle-button/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-sequential-pin-noadmin'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261228-sequential-pin-noadmin/);
   assert.doesNotMatch(read('index.html'), /20261227-items-symmetric-sides/);
   const guide = read('docs/HOW_TO.md');
   assert.match(guide, /Στη μάχη οι καρδιές φαίνονται μία φορά/);

@@ -8,9 +8,9 @@ test('animated battles: module ships inside an existing precached script', () =>
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
   assert.equal(scripts.length, 20, 'CI script count unchanged');
-  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261228-boss-battle-button')));
+  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261228-sequential-pin-noadmin')));
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261228-boss-battle-button'/);
+  assert.match(sw, /CACHE_VERSION = '20261228-sequential-pin-noadmin'/);
   assert.match(sw, /'\.\/js\/features\/game-modes\.js' \+ V/, 'animation code precached for offline');
 });
 
@@ -62,16 +62,10 @@ test('animated battles: guide explains the live battle animation', () => {
   assert.match(guide, /Πάτα πάνω στη μάχη για παράλειψη/);
 });
 
-test('admin test battle is demo-only, no save/hearts/items/reward change', () => {
+test('admin test battle removed with Admin menu', () => {
   const html = read('index.html');
-  assert.match(html, /id="adminTestBattleStage"/);
-  assert.match(html, /id="adminTestBattleWin"/);
-  assert.match(html, /id="adminTestBattleLoss"/);
-  assert.match(html, /Μόνο επίδειξη: δεν αλλάζει save, καρδιές, αντικείμενα ή ανταμοιβές/);
-  const js = read('js/account/travelers.js');
-  const fn = js.slice(js.indexOf('playAdminTestBattle'), js.indexOf('adminTestBattleWin'));
-  assert.match(fn, /ZeldaBattleAnimation\.play/);
-  assert.doesNotMatch(fn, /battleState|saveBattleState|queueGameStateSave|localStorage|rupees/);
+  assert.doesNotMatch(html, /adminTestBattle|ztSettingsAdmin/);
+  assert.doesNotMatch(read('js/account/travelers.js'), /playAdminTestBattle/);
 });
 
 test('items top square hero frame: oval Link, equipment side columns, owned only, grid unchanged', () => {

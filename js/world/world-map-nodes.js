@@ -149,7 +149,8 @@
    const item=bestSideQuestForRegion(window.ZeldaTraveler?.listSideQuestsAt?.(destination)||[]);
    if(!item)return;
    const [x,y]=mapPointToViewport(node.point[0],node.point[1],world);
-   entries.push('<button type="button" class="world-map-sidequest-pin'+(item.active?' is-active':'')+(item.locked?' is-locked':'')+'" data-sidequest-pin data-sidequest-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" data-destination="'+escapeText(destination)+'" style="left:'+Number(x)+'%;top:calc('+Number(y)+'% - 24px)" aria-label="'+escapeText(item.title)+' · '+escapeText(destination)+'" title="'+escapeText(item.title)+'">📌</button>');
+   const hasAvailableSteps=!item.locked&&!item.completed&&Number(item.availableSteps)>0;
+   entries.push('<button type="button" class="world-map-sidequest-pin'+(item.active?' is-active':'')+(item.locked?' is-locked':'')+(hasAvailableSteps?' has-available-steps':'')+'" data-sidequest-pin data-sidequest-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" data-destination="'+escapeText(destination)+'" style="left:'+Number(x)+'%;top:calc('+Number(y)+'% - 24px)" aria-label="'+escapeText(item.title)+' · '+escapeText(destination)+(hasAvailableSteps?' · διαθέσιμα βήματα':'')+'" title="'+escapeText(item.title)+'">📌</button>');
   });
   layer.innerHTML=entries.join("");
   syncSideQuestPinToggle();

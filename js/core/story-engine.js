@@ -671,6 +671,8 @@
     setStoryReaderComfortMode(!document.body.classList.contains("reader-comfort-mode"));
   },true);
   const selectedBossItems=new Set();
+  let bossAutoLoadoutKey="";
+  let lastBossThrownItems=[];
   function bossBattleItemDefs(){
     const magicWeapons=["Fire Rod","Ice Rod","Cane of Somaria","Cane of Byrna"].filter(item=>hasUnlockedItem(item));
     const magicCost=Math.ceil(20/(hasUnlockedItem("Half Magic")?2:1));
@@ -687,6 +689,22 @@
   function pruneBossItemSelection(){
     const defs=bossBattleItemDefs();
     [...selectedBossItems].forEach(id=>{if(!defs.find(item=>item.id===id&&item.available))selectedBossItems.delete(id);});
+    // Auto-select once per boss attempt, in throw order, only what raises
+    // the displayed chance up to the cap. Manual deselection is respected
+    // until the next attempt (key reset after a fight).
+    if(activeBoss){
+      const autoKey=String(activeBoss.id)+"|"+(battleState.defeatedBosses||[]).length;
+      if(bossAutoLoadoutKey!==autoKey){
+        bossAutoLoadoutKey=autoKey;
+        for(const id of ["boomerang","arrow","bomb","magic","bee","goldenbee"]){
+          const def=defs.find(item=>item.id===id);
+          if(!def?.available||selectedBossItems.has(id))continue;
+          const current=calculateBossProbability(activeBoss,selectedBossItems.has("fairy")&&battleState.fairies>0,new Set(selectedBossItems));
+          const trial=new Set(selectedBossItems);trial.add(id);
+          if(calculateBossProbability(activeBoss,trial.has("fairy")&&battleState.fairies>0,trial)>current)selectedBossItems.add(id);
+        }
+      }
+    }
     // Never spend a consumable that does not raise the displayed chance:
     // at the cap (or when other selections already reach it) it is removed.
     if(activeBoss){
@@ -796,8 +814,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261228-boss-battle-button',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261228-boss-battle-button'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261228-sequential-pin-noadmin',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261228-sequential-pin-noadmin'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -1009,7 +1027,7 @@
     bossFightInProgress=true;
     const heartsBeforeAnim=Math.max(0,Math.floor(Number(battleState.hearts)||0));
     const maxHeartsAnim=Math.max(heartsBeforeAnim,Math.floor(Number(battleState.maxHearts)||heartsBeforeAnim));
-    const usedItemsAnim=[...selectedBossItems];
+    lastBossThrownItems=[...selectedBossItems];
     try{
       const won=fightBossInner(source);
       if(won!==undefined&&window.ZeldaBattleAnimation){
@@ -1022,7 +1040,7 @@
             enemyEl:root===popup?document.getElementById("bossPopupImage"):document.getElementById("bossImage"),
             linkEl:root.querySelector(".battle-link-img"),
             heartsEl:root===popup?document.getElementById("bossPopupHearts"):document.getElementById("bossHearts"),
-            items:usedItemsAnim.map(type=>({type,count:1})),
+            items:lastBossThrownItems.map(type=>({type,count:1})),
             won:!!won,
             fairyHeals:false,
             heartsBefore:heartsBeforeAnim,
@@ -1068,22 +1086,42 @@
     const usedItems=[...selectedBossItems];
     const useFairy=usedItems.includes("fairy") && battleState.fairies>0;
     const chance=calculateBossProbability(foughtBoss,useFairy,new Set(usedItems));
-    if(usedItems.includes("bomb"))battleState.bombs=Math.max(0,Number(battleState.bombs||0)-1);
-    if(usedItems.includes("arrow"))battleState.arrows=Math.max(0,Number(battleState.arrows||0)-1);
-    if(usedItems.includes("bee"))battleState.bees=Math.max(0,Number(battleState.bees||0)-1);
-    if(usedItems.includes("goldenbee"))battleState.goldenBees=Math.max(0,Number(battleState.goldenBees||0)-1);
-    if(usedItems.includes("magic"))battleState.magicPower=Math.max(0,Number(battleState.magicPower||0)-Math.ceil(20/(hasUnlockedItem("Half Magic")?2:1)));
+    const wonRoll=Math.random()*100<chance;
+    // Sequential throws, same displayed chance: on a win only strikes up
+    // to the killing blow are consumed; on a loss everything thrown is.
+    // A selected Fairy heals first and is always used.
+    const sequenceStrikes=[];
+    {
+      const cumulative=new Set(useFairy?["fairy"]:[]);
+      let previous=calculateBossProbability(foughtBoss,useFairy,new Set(cumulative));
+      sequenceStrikes.push({type:"sword",weight:previous});
+      for(const item of ["boomerang","arrow","bomb","magic","bee","goldenbee"]){
+        if(!usedItems.includes(item))continue;
+        cumulative.add(item);
+        const current=calculateBossProbability(foughtBoss,useFairy,new Set(cumulative));
+        sequenceStrikes.push({type:item,weight:Math.max(0,current-previous)});previous=current;
+      }
+    }
+    const thrownStrikes=window.ZeldaBattleAnimation?.planSequential?window.ZeldaBattleAnimation.planSequential(sequenceStrikes,wonRoll):sequenceStrikes;
+    const thrownItems=[...(useFairy?["fairy"]:[]),...thrownStrikes.map(strike=>strike.type).filter(type=>type!=="sword")];
+    lastBossThrownItems=thrownItems;
+    if(thrownItems.includes("bomb"))battleState.bombs=Math.max(0,Number(battleState.bombs||0)-1);
+    if(thrownItems.includes("arrow"))battleState.arrows=Math.max(0,Number(battleState.arrows||0)-1);
+    if(thrownItems.includes("bee"))battleState.bees=Math.max(0,Number(battleState.bees||0)-1);
+    if(thrownItems.includes("goldenbee"))battleState.goldenBees=Math.max(0,Number(battleState.goldenBees||0)-1);
+    if(thrownItems.includes("magic"))battleState.magicPower=Math.max(0,Number(battleState.magicPower||0)-Math.ceil(20/(hasUnlockedItem("Half Magic")?2:1)));
     if(useFairy){
       battleState.fairies=Math.max(0,battleState.fairies-1);
       battleState.usedFairies=(battleState.usedFairies||0)+1;
     }
     selectedBossItems.clear();
+    bossAutoLoadoutKey="";
     document.getElementById("bossUseFairy").checked=false;
     const heartsBefore=Math.max(0,Math.floor(Number(battleState.hearts)||0));
     const maxHearts=Math.max(heartsBefore,Math.floor(Number(battleState.maxHearts)||heartsBefore));
-    const won=Math.random()*100<chance;
+    const won=wonRoll;
     worldTravelState.encounterHistory=Array.isArray(worldTravelState.encounterHistory)?worldTravelState.encounterHistory:[];
-    const battleEntry=window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:window.ZeldaBattleHistory.createBattleId("boss"),date:typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10),type:"boss",enemyId:foughtBoss.id,name:foughtBoss.name,action:"fight",result:won?"win":"loss",chance,damage:0,heartsBefore,heartsAfter:heartsBefore,maxHearts,wentHome:!won,origin:currentAdventureLocation||"",destination:currentAdventureLocation||"",usedItems,resultText:""});
+    const battleEntry=window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:window.ZeldaBattleHistory.createBattleId("boss"),date:typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10),type:"boss",enemyId:foughtBoss.id,name:foughtBoss.name,action:"fight",result:won?"win":"loss",chance,damage:0,heartsBefore,heartsAfter:heartsBefore,maxHearts,wentHome:!won,origin:currentAdventureLocation||"",destination:currentAdventureLocation||"",usedItems:thrownItems,resultText:""});
     const message=document.getElementById("bossMessage");
     if(won){
       if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);

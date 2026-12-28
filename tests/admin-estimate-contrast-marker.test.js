@@ -1,13 +1,11 @@
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
 const read=f=>fs.readFileSync(path.join(process.cwd(),f),'utf8');
-test('Link daily log is hidden from travelers and only in server-backed Admin panel',()=>{
+test('Link daily log is hidden from travelers and Settings, server log only',()=>{
  const html=read('index.html'),travelers=read('js/account/travelers.js'),edge=read('supabase/functions/zelda-account/index.ts');
- const travelersDialog=html.slice(html.indexOf('id="ztSettingsTravelersDialog"'),html.indexOf('id="ztSettingsAdminDialog"'));
+ const travelersDialog=html.slice(html.indexOf('id="ztSettingsTravelersDialog"'),html.indexOf('id="ztSettingsGuideDialog"'));
  assert.doesNotMatch(travelersDialog,/linkAutopilotLog|ΑΥΤΟΝΟΜΗ ΗΜΕΡΗΣΙΑ/);
- assert.match(html,/id="ztSettingsAdminTile"[^>]*hidden/);
- assert.match(html,/id="ztSettingsAdminDialog"[\s\S]*id="linkAutopilotLog"/);
- assert.doesNotMatch(travelers,/renderAutopilot\(data\.linkAutopilot/);
- assert.match(travelers,/zeldaAdminLinkLog/);assert.match(travelers,/name!=="seemsfunny"/);
+ assert.doesNotMatch(html,/ztSettingsAdmin|linkAutopilotLog/);
+ assert.doesNotMatch(travelers,/zeldaAdminLinkLog|renderAutopilot/);
  assert.match(edge,/zeldaAdminLinkLog/);assert.match(edge,/normalizedName[\s\S]*seemsfunny/);
  assert.match(edge,/return reply\(\{ ok: true, travelers \}\);/);
  assert.doesNotMatch(edge,/return reply\(\{ ok: true, travelers, linkAutopilot \}\);/);

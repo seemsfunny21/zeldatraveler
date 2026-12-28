@@ -52,12 +52,12 @@ test('HOW_TO guide covers every requested category in Greek', () => {
 test('guide is last Settings button, style01, categories from HOW_TO with search', () => {
   const html = read('index.html');
   const tiles = [...html.matchAll(/data-settings-open="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(tiles, ['account', 'difficulty', 'steps', 'save', 'battles', 'travelers', 'reading', 'estimate', 'admin', 'guide']);
+  assert.deepEqual(tiles, ['account', 'difficulty', 'steps', 'save', 'battles', 'travelers', 'reading', 'estimate', 'guide']);
   assert.match(html, /zt-settings-guide-tile[^>]*data-settings-open="guide"[^>]*aria-controls="ztSettingsGuideDialog"/);
   assert.match(html, /id="ztSettingsGuideDialog"[^>]*zt-guide-dialog|zt-guide-dialog[^>]*id="ztSettingsGuideDialog"/);
   assert.match(html, /id="ztGuideSearch"[^>]*type="search"/);
   const js = read('js/interface/style-preview.js');
-  assert.match(js, /fetch\("\.\/docs\/HOW_TO\.md\?v=20261228-boss-battle-button"/);
+  assert.match(js, /fetch\("\.\/docs\/HOW_TO\.md\?v=20261228-sequential-pin-noadmin"/);
   assert.match(js, /zt-guide-category/);
   assert.match(read('js/account/account-dialogs.js'), /guide: "ztSettingsGuideDialog"/);
   assert.match(read('sw.js'), /docs\/HOW_TO\.md/);

@@ -18,7 +18,7 @@ test('boss battle items are selectable, affect chance and are consumed once',()=
  assert.match(story,/data-boss-item/);
  assert.match(story,/selectedBossItems/);
  assert.match(story,/chance\+=item\.bonus/);
- assert.match(story,/usedItems\.includes\("bomb"\)/);
+ assert.match(story,/thrownItems\.includes\("bomb"\)/);
  assert.match(story,/selectedBossItems\.clear\(\)/);
 });
 test('second choice shows exact extra steps for every player including Link',()=>{

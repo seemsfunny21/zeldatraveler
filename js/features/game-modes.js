@@ -715,7 +715,7 @@ if(typeof document!=="undefined"){
     var strikes=[{type:"sword",count:1}];
     items.forEach(function(item){
       if(!item||!DAMAGE.hasOwnProperty(item.type))return;
-      var count=Math.max(1,Math.min(3,Math.floor(Number(item.count)||1)));
+      var count=Math.max(1,Math.min(10,Math.floor(Number(item.count)||1)));
       strikes.push({type:item.type,count:count});
     });
     var totalDamage=strikes.reduce(function(sum,s){return sum+DAMAGE[s.type]*s.count;},0)||1;
@@ -800,5 +800,22 @@ if(typeof document!=="undefined"){
     })();
     return sequence.then(function(){cleanup();return true;},function(){cleanup();return false;});
   }
-  window.ZeldaBattleAnimation={play:play,reducedMotion:reducedMotion};
+  /* Sequential consumption plan: strikes arrive in throw order with the
+     marginal win-chance weight each one contributed. On a win the killing
+     strike is chosen in proportion to those weights (sword/base included),
+     so the displayed chance is unchanged and only strikes up to the
+     killing blow are consumed. On a loss every thrown strike is consumed. */
+  function planSequential(strikes,won,randomValue){
+    var list=(Array.isArray(strikes)?strikes:[]).filter(function(s){return s&&s.type;});
+    if(!won)return list.slice();
+    var total=list.reduce(function(sum,s){return sum+Math.max(0,Number(s.weight)||0);},0);
+    if(total<=0)return list.slice(0,1);
+    var roll=(Number.isFinite(Number(randomValue))?Number(randomValue):Math.random())*total;
+    for(var i=0;i<list.length;i++){
+      roll-=Math.max(0,Number(list[i].weight)||0);
+      if(roll<0)return list.slice(0,i+1);
+    }
+    return list.slice();
+  }
+  window.ZeldaBattleAnimation={play:play,reducedMotion:reducedMotion,planSequential:planSequential};
 })();
