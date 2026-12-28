@@ -149,12 +149,12 @@ try{
  failNextCloudSave=true; // first result save fails; background retry must recover silently
  await page.evaluate(()=>{Math.random=()=>0;});
  await page.locator('#travelFightBtn').click();
- await page.locator('.zt-battle-anim-overlay').click({timeout:5000}).catch(()=>{});
+ await page.locator('.zt-battle-anim-overlay').click({timeout:750}).catch(()=>{});
  // Attack resolves immediately; the consumable confirmation was removed.
- await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved===true,{timeout:5000});
- assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter.resolved),true,'attack resolves the encounter');
- assert.equal(await page.evaluate(()=>battleState.bombs),2,'the selected bomb is consumed exactly once on attack');
- await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true&&state?.battleState?.bombs===2,'attack result and consumed item uploaded to cloud');
+ await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter?.resolved===true,{timeout:5000});
+ assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter?.resolved),true,'attack resolves the encounter');
+ assert.equal(await page.evaluate(()=>battleState.bombs),3,'sequential consumption keeps the bomb when the sword lands the killing blow');
+ await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true&&state?.battleState?.bombs===3,'attack result and unused bomb uploaded to cloud');
  assert.equal(await page.locator('#travelEncounterContinueBtn').isHidden(),true,'no manual continue control is shown after the result');
  await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε [123]$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:20000});
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:20000});
@@ -173,7 +173,7 @@ try{
  failAllCloudSaves=true;
  await page.evaluate(()=>{Math.random=()=>0;});
  await page.locator('#travelFightBtn').click();
- await page.locator('.zt-battle-anim-overlay').click({timeout:5000}).catch(()=>{});
+ await page.locator('.zt-battle-anim-overlay').click({timeout:750}).catch(()=>{});
  await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε 3$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:20000});
  await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε 2$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:5000});
  await page.waitForFunction(()=>!document.querySelector('#travelEncounterCard')?.open,{timeout:20000});
