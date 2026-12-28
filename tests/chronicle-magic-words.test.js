@@ -3,16 +3,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const read = f => fs.readFileSync(f, 'utf8');
 
-test('Chronicle magic words: fixed rows and final letter size calculated and locked before reveal, whole text top to bottom first three paragraphs then each next in order, random three at a time faster until all words, once per opening/section without sync restart, full-text flash, wrong temporary boot section or row resize, tap skip, reduced motion immediate', () => {
+test('Chronicle magic words: fixed rows and final letter size calculated and locked before reveal, whole text top to bottom one paragraph at a time from first to last in order, random three at a time faster until all words, once per opening/section without sync restart, full-text flash, wrong temporary boot section or row resize, tap skip, reduced motion immediate', () => {
   const js = read('js/interface/style-preview.js');
   assert.match(js, /Chronicle magic words \(2026-12-27\)/);
   assert.match(js, /whole text appears from top\s+to bottom/);
-  assert.match(js, /first three paragraphs complete\s+first, then the fourth, fifth, sixth/);
+  assert.match(js, /one paragraph\s+at a time, from the first to the last/);
   assert.match(js, /paragraphHasWords&&\/\\n\[ \\t\]\*\\n\/\.test\(part\)/); // blank line = next paragraph
   assert.match(js, /span\.setAttribute\("data-zt-paragraph",String\(paragraph\)\)/);
-  assert.match(js, /Number\(span\.getAttribute\("data-zt-paragraph"\)\)<3/); // first three complete first
-  assert.match(js, /for\(var paragraph=3;paragraph<=lastParagraph;paragraph\+\+\)/); // then 4th, 5th, 6th in order to the end
-  assert.match(js, /Number\(span\.getAttribute\("data-zt-paragraph"\)\)===p/); // each later paragraph is its own stage
+  assert.doesNotMatch(js, /data-zt-paragraph"\)\)<3/); // never three paragraphs together
+  assert.match(js, /for\(var paragraph=0;paragraph<=lastParagraph;paragraph\+\+\)/); // 1st, 2nd, 3rd in order to the end
+  assert.match(js, /Number\(span\.getAttribute\("data-zt-paragraph"\)\)===p/); // each paragraph is its own stage
   assert.match(js, /function magicShuffle\(list\)/); // random inside each stage
   assert.doesNotMatch(js, /magicWords\.indexOf\(span\)===-1\)span\.classList\.add\("zt-magic-on"\)/); // no paragraph shown whole from the start
   assert.doesNotMatch(js, /rect\.bottom>0&&rect\.top<viewportH|var viewportH=window\.innerHeight/); // no phone-height measurement
@@ -47,7 +47,7 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(css, /\.zt-magic-word\{opacity:0/); // stable layout, only opacity
   assert.match(css, /\.zt-magic-word\.zt-magic-on\{opacity:1\}/);
   assert.match(css, /\.zt-magic-word\{opacity:1!important\}/); // reduced motion
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261227-zelda-apk-link'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-missions-magic-paragraph'/);
   assert.match(html, /id="tab-chronicle" aria-busy="true"/);
   assert.match(html, /tab-view active zt-chronicle-boot-pending/); // neutral parchment from first paint
   assert.match(css, /#tab-chronicle\.zt-chronicle-boot-pending>\*\{visibility:hidden;pointer-events:none\}/); // banner/image/title/counter/choices covered
@@ -60,8 +60,14 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(account, /dispatchEvent\(new Event\("zelda:account-boot-pending"\)\)/);
   assert.match(account, /dispatchEvent\(new Event\("zelda:account-boot-signed-out"\)\)/);
   assert.match(read('docs/HOW_TO.md'), /λέξεις σε όλο το κείμενο εμφανίζονται από πάνω προς τα κάτω/);
-  assert.match(read('docs/HOW_TO.md'), /πρώτα ολοκληρώνονται οι τρεις πρώτες παράγραφοι και μετά συνεχίζει η τέταρτη, η πέμπτη, η έκτη/);
+  assert.match(read('docs/HOW_TO.md'), /μία παράγραφος τη φορά, από την πρώτη μέχρι την τελευταία/);
   assert.match(read('docs/HOW_TO.md'), /τυχαία τρεις-τρεις[\s\S]*ταχύτερα μέχρι να εμφανιστούν όλες/);
+  const questsJs=read('js/inventory/quests-inventory.js');
+  assert.doesNotMatch(questsJs, /δικαιούσαι|δεν μπλοκάρει ιστορία ή bonus|συνεχίζει αύριο/);
+  assert.match(questsJs, /δυσκολία "\+difficulty\+"\/5/);
+  const mapNodes=read('js/world/world-map-nodes.js');
+  assert.doesNotMatch(mapNodes, /δικαιούσαι|δεν μπλοκάρει|δεν χάνεται ημέρα|Πάτα ΕΝΑΡΞΗ|Πάτα για τα 3 στάδια/);
+  assert.match(mapNodes, /images\/enemies\//); // existing enemy photo beside enemy/difficulty
   assert.doesNotMatch(read('docs/HOW_TO.md'), /από την τέταρτη παράγραφο και κάτω το κείμενο είναι κανονικά εκεί/);
   assert.match(read('docs/HOW_TO.md'), /μία φορά ανά άνοιγμα\/ενότητα/);
   assert.match(read('docs/HOW_TO.md'), /χωρίς να ξαναρχίζει από τον συγχρονισμό/);
@@ -73,8 +79,8 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(account, /zeldaTravelerStateOwnerIdV1[\s\S]*zeldaTravelerCloudPlayerIdV1[\s\S]*readZeldaLocalPlayerSnapshot/); // every ownership marker must agree
   assert.match(gameState, /restoreVerifiedZeldaCachedState/);
   const quests = read('js/inventory/quests-inventory.js');
-  assert.match(quests, /restoreVerifiedZeldaCachedState[\s\S]*loadQuestIndex[\s\S]*initializeZeldaPlayer/); // cached first, cloud hidden behind magic
-  assert.match(quests, /cache: "force-cache"/);
+  assert.match(questsJs, /restoreVerifiedZeldaCachedState[\s\S]*loadQuestIndex[\s\S]*initializeZeldaPlayer/); // cached first, cloud hidden behind magic
+  assert.match(questsJs, /cache: "force-cache"/);
   assert.match(read('js/core/story-engine.js'), /cache:"force-cache"/);
     assert.match(css, /zt-chronicle-cached-pending[\s\S]*pointer-events:none/); // actions locked until cloud confirms
   assert.match(read('docs/HOW_TO.md'), /χωρίς κενή χρυσή περγαμηνή ή lag/);

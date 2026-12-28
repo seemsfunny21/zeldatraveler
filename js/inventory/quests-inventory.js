@@ -385,11 +385,11 @@
     const modeBonus=Math.max(0,Math.min(2,Number(window.ZeldaGameModes?.getProfile?.().enemyDifficultyBonus)||0));
     const difficulty=Math.min(5,enemy.difficulty+modeBonus);
     return {id:String(id),type:"regional",regional:true,location,date,index,chapter,rewardCode,reward:rewardLabel,
-      title:seed[0]+" · "+location,description:seed[1]+" στο "+location+". Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.",
+      title:seed[0]+" · "+location,description:seed[1]+" στο "+location+".",
       step_target:total,cost:total,enemyId:enemy.id,enemyName:enemy.name,difficulty,
       step_stages:[
         {title:"Στάδιο 1 · "+seed[2],target:stageSteps[0]},
-        {title:"Στάδιο 2 · Ο δρόμος φέρνει "+enemy.name+" (δυσκολία "+difficulty+"/5, μόνο εχθρός που δικαιούσαι στο κεφάλαιο "+chapter+"). Οι μάχες δρόμου μετρούν κανονικά, χωρίς επιπλέον μάχη πέρα από το όριο δυσκολίας.",target:stageSteps[1]},
+        {title:"Στάδιο 2 · "+enemy.name+" · δυσκολία "+difficulty+"/5",target:stageSteps[1]},
         {title:"Στάδιο 3 · "+seed[3],target:stageSteps[2]}
       ]};
   }
@@ -1158,7 +1158,7 @@
         }).join("")+'</details>';
     }).join("");
     const activeRegional=activeSideQuestType==="regional"?regionalDefinitionFromId(activeSideQuestId):null;
-    const regionalCard=activeRegional?(()=>{const state=regionalProgress(activeRegional);return '<article class="sidequest-card sidequest-regional-active"><div class="sidequest-card-head"><strong>'+escapeHtml(activeRegional.title)+'</strong><span>'+escapeHtml(activeRegional.location)+'</span></div><p>'+escapeHtml(activeRegional.description)+'</p>'+state.stages.map((stage,i)=>'<small class="sidequest-cost">ΣΤΑΔΙΟ '+(i+1)+'/3 · '+stage.progress.toLocaleString("el-GR")+' / '+stage.target.toLocaleString("el-GR")+' ΒΗΜΑΤΑ ΕΞΕΡΕΥΝΗΣΗΣ'+(stage.done?' ✓':'')+'</small>').join("")+'<small class="sidequest-reward">ΚΕΡΔΟΣ: '+escapeHtml(activeRegional.reward)+' · ΜΟΝΟ ΑΠΟ ΤΑ 5.000 ΒΗΜΑΤΑ ΕΞΕΡΕΥΝΗΣΗΣ · ΣΥΝΕΧΙΖΕΙ ΑΥΡΙΟ</small><div class="side-quest-active-actions"><span class="side-quest-state">ΕΝΕΡΓΗ ΜΙΚΡΗ ΙΣΤΟΡΙΑ · '+state.progress.toLocaleString("el-GR")+' / '+activeRegional.step_target.toLocaleString("el-GR")+'</span><button type="button" class="side-quest-action cancel" data-sidequest-cancel="1">ΑΚΥΡΩΣΗ · Η ΠΡΟΟΔΟΣ ΚΡΑΤΙΕΤΑΙ</button></div></article>';})():'<p class="sidequest-empty">Στον χάρτη κάθε ξεκλειδωμένη περιοχή που έχεις επισκεφθεί έχει μία πινέζα με μία μικρή ιστορία 3 σταδίων. Πάτα την πινέζα για να δεις τι ζητά, τα βήματα και το κέρδος.</p>';
+    const regionalCard=activeRegional?(()=>{const state=regionalProgress(activeRegional);return '<article class="sidequest-card sidequest-regional-active"><div class="sidequest-card-head"><strong>'+escapeHtml(activeRegional.title)+'</strong><span>'+escapeHtml(activeRegional.location)+'</span></div><p>'+escapeHtml(activeRegional.description)+'</p>'+state.stages.map((stage,i)=>'<small class="sidequest-cost">ΣΤΑΔΙΟ '+(i+1)+'/3 · '+stage.progress.toLocaleString("el-GR")+' / '+stage.target.toLocaleString("el-GR")+' ΒΗΜΑΤΑ ΕΞΕΡΕΥΝΗΣΗΣ'+(stage.done?' ✓':'')+'</small>').join("")+'<small class="sidequest-reward">ΚΕΡΔΟΣ: '+escapeHtml(activeRegional.reward)+'</small><div class="side-quest-active-actions"><span class="side-quest-state">'+state.progress.toLocaleString("el-GR")+' / '+activeRegional.step_target.toLocaleString("el-GR")+'</span><button type="button" class="side-quest-action cancel" data-sidequest-cancel="1">ΑΚΥΡΩΣΗ</button></div></article>';})():'<p class="sidequest-empty">Πάτα πινέζα στον χάρτη για side quest.</p>';
     sideMissionList.innerHTML='<div class="sidequest-current-location">ΤΡΕΧΟΥΣΑ ΠΕΡΙΟΧΗ LINK · '+escapeHtml(getCurrentAdventureLocation()||"Άγνωστη περιοχή")+'</div>'+regionalCard+(optionalMissionGroups+checklistGroups||'<p class="sidequest-empty">Δεν υπάρχουν διαθέσιμες προαιρετικές αποστολές.</p>');
     window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
     if(preserveMissionsScroll){
@@ -1248,7 +1248,7 @@
           progress:state.progress,active,ready:!base.completed&&state.ready,
           status:base.completed?"completed":active?"active":base.locked?"locked":"available",
           stages:state.stages.map(stage=>stage.title+" · "+stage.progress.toLocaleString("el-GR")+"/"+stage.target.toLocaleString("el-GR")+" βήματα εξερεύνησης"+(stage.done?" ✓":"")),
-          stageIndex:state.stageIndex,enemyName:item.enemyName,difficulty:item.difficulty};
+          stageIndex:state.stageIndex,enemyId:item.enemyId,enemyName:item.enemyName,difficulty:item.difficulty};
       }
       const plan=getSideQuestTravelPlan(item);
       const travel=sideQuestTravelProgressById[key]||{required:plan.required,progress:0};

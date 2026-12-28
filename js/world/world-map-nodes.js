@@ -227,7 +227,7 @@
  function sideQuestStatusText(item){
   if(item.completed||item.status==="completed")return "Ολοκληρώθηκε ✓";
   if(item.active||item.status==="active")return "Σε εξέλιξη";
-  if(item.locked||item.status==="locked")return "Κλειδωμένη — θα γίνει διαθέσιμη όταν αποκτήσεις τα απαιτούμενα αντικείμενα/πρόοδο";
+  if(item.locked||item.status==="locked")return "Κλειδωμένη";
   return "Διαθέσιμη";
  }
  function openSideQuestDetail(item,destination){
@@ -283,16 +283,16 @@
   const remaining=Math.max(0,cost-progress);
   const rows=[
    ["Περιοχή",item.location||destination],
-   ["Τι ζητά",item.description||"Προαιρετική εξερεύνηση εκτός κύριας ιστορίας."],
-   ["Βήματα",progress.toLocaleString("el-GR")+" / "+cost.toLocaleString("el-GR")+(item.type==="regional"?" βήματα εξερεύνησης (από τα 5.000 της ημέρας)":" βήματα")+(remaining?" · απομένουν "+remaining.toLocaleString("el-GR"):"")+" · δεν μπλοκάρει ιστορία/bonus, δεν χάνεται ημέρα, η πρόοδος συνεχίζει αύριο"],
-   ["Κέρδος",item.reward||"Προμήθειες και βοήθεια στις μάχες"],
+   ["Τι ζητά",item.description||""],
+   ["Βήματα",progress.toLocaleString("el-GR")+" / "+cost.toLocaleString("el-GR")],
+   ["Κέρδος",item.reward||""],
    ["Κατάσταση",sideQuestStatusText(item)]
   ];
-  if(item.enemyName)rows.splice(3,0,["Εχθρός δρόμου",item.enemyName+" · δυσκολία "+(item.difficulty||1)+"/5 (μόνο ό,τι δικαιούσαι στο κεφάλαιό σου)"]);
+  if(item.enemyName)rows.splice(3,0,["Εχθρός",item.enemyName+" · δυσκολία "+(item.difficulty||1)+"/5",item.enemyId]);
   if(Array.isArray(item.stages)&&item.stages.length)item.stages.forEach((stage,i)=>rows.splice(2+i,0,["Στάδιο "+(i+1)+"/"+item.stages.length,stage]));
   dialog.querySelector(".map-travel-confirmation__title").textContent=item.title||"Side quest";
-  dialog.querySelector(".map-location-options").innerHTML=rows.map(([label,value])=>'<div class="map-location-choice"><strong>'+escapeText(label)+'</strong><span style="display:block">'+escapeText(value)+'</span></div>').join("");
-  dialog.querySelector(".map-location-feedback").textContent=item.completed?"Την έχεις ήδη ολοκληρώσει.":item.ready?"Έχει γεμίσει: πάτα ΟΛΟΚΛΗΡΩΣΗ για την ανταμοιβή.":item.locked?"Έχεις ήδη ενεργή αποστολή. Ολοκλήρωσέ την πρώτα· αυτή η ιστορία σε περιμένει εδώ.":item.active?"Είναι ήδη ενεργή· συνέχισε με τα βήματά σου.":"Πάτα ΕΝΑΡΞΗ όταν θέλεις εσύ· τίποτα δεν ξεκινά αυτόματα.";
+  dialog.querySelector(".map-location-options").innerHTML=rows.map(([label,value,enemyId])=>'<div class="map-location-choice"><strong>'+escapeText(label)+'</strong><span style="display:flex;align-items:center;gap:10px">'+(enemyId?'<img src="./images/enemies/'+escapeText(enemyId)+'.svg" alt="" width="48" height="48" style="width:48px;height:48px;object-fit:cover;border:2px solid #c9a227;border-radius:8px;background:#2a1a0c" onerror="this.remove()">':'')+'<span>'+escapeText(value)+'</span></span></div>').join("");
+  dialog.querySelector(".map-location-feedback").textContent=item.completed?"Ολοκληρώθηκε ✓":item.ready?"Έτοιμη για ολοκλήρωση.":item.locked?"Έχεις ήδη ενεργή αποστολή.":item.active?"Σε εξέλιξη.":"";
   const startBtn=dialog.querySelector("[data-sidequest-detail-start]");
   startBtn.disabled=!!(item.completed||(item.locked&&!item.ready));
   startBtn.textContent=item.ready?"ΟΛΟΚΛΗΡΩΣΗ":item.active?"ΣΥΝΕΧΕΙΑ SIDE QUEST":"ΕΝΑΡΞΗ SIDE QUEST";
@@ -410,7 +410,7 @@
    const item=sidequests[0];
    const cost=Math.max(0,Number(item.cost)||0);
    const progress=Math.min(cost,Math.max(0,Number(item.progress)||0));
-   options.push('<button type="button" class="map-location-choice map-location-choice--quest" data-map-location-choice data-type="sidequest" data-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'"><strong>'+escapeText(item.title)+'</strong><span>'+escapeText(item.description)+'</span><small>Βήματα: '+progress.toLocaleString("el-GR")+' / '+cost.toLocaleString("el-GR")+(item.type==="regional"?' εξερεύνησης':'')+'</small>'+(item.reward?'<small>Κέρδος: '+escapeText(item.reward)+'</small>':'')+'<small>Κατάσταση: '+escapeText(sideQuestStatusText(item))+'</small><small class="map-location-action-hint">Πάτα για τα 3 στάδια και έναρξη.</small></button>');
+   options.push('<button type="button" class="map-location-choice map-location-choice--quest" data-map-location-choice data-type="sidequest" data-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'"><strong>'+escapeText(item.title)+'</strong><small>Βήματα: '+progress.toLocaleString("el-GR")+' / '+cost.toLocaleString("el-GR")+(item.type==="regional"?' εξερεύνησης':'')+'</small>'+(item.reward?'<small>Κέρδος: '+escapeText(item.reward)+'</small>':'')+'<small>Κατάσταση: '+escapeText(sideQuestStatusText(item))+'</small></button>');
   }else{
    options.push('<p class="map-location-empty">Οι ιστορίες της περιοχής για σήμερα τελείωσαν. Αύριο θα έχει νέα.</p>');
   }
