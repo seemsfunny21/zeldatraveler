@@ -63,9 +63,11 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(read('docs/HOW_TO.md'), /μία παράγραφος τη φορά, από την πρώτη μέχρι την τελευταία/);
   assert.match(read('docs/HOW_TO.md'), /τυχαία τρεις-τρεις[\s\S]*ταχύτερα μέχρι να εμφανιστούν όλες/);
   const quests=read('js/inventory/quests-inventory.js');
-  assert.match(quests, /ο εχθρός που δικαιούσαι/);
-  assert.doesNotMatch(quests, /μόνο εχθρός που δικαιούσαι στο κεφάλαιο/);
-  assert.doesNotMatch(quests, /Οι μάχες δρόμου μετρούν κανονικά/);
+  assert.doesNotMatch(quests, /δικαιούσαι|δεν μπλοκάρει ιστορία ή bonus|συνεχίζει αύριο/);
+  assert.match(quests, /δυσκολία "\+difficulty\+"\/5/);
+  const mapNodes=read('js/world/world-map-nodes.js');
+  assert.doesNotMatch(mapNodes, /δικαιούσαι|δεν μπλοκάρει|δεν χάνεται ημέρα|Πάτα ΕΝΑΡΞΗ|Πάτα για τα 3 στάδια/);
+  assert.match(mapNodes, /images\/enemies\//); // existing enemy photo beside enemy/difficulty
   assert.doesNotMatch(read('docs/HOW_TO.md'), /από την τέταρτη παράγραφο και κάτω το κείμενο είναι κανονικά εκεί/);
   assert.match(read('docs/HOW_TO.md'), /μία φορά ανά άνοιγμα\/ενότητα/);
   assert.match(read('docs/HOW_TO.md'), /χωρίς να ξαναρχίζει από τον συγχρονισμό/);
