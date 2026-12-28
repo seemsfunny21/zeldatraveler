@@ -26,7 +26,7 @@ test('HOW_TO guide covers every requested category in Greek', () => {
     'Ταξιδιώτες, ομάδα (party), μεταφορά βημάτων και κατάταξη',
     'Ο αυτόνομος παίκτης link',
     'Ρυθμίσεις: τι κάνει κάθε κουμπί',
-    'Desktop έκδοση: μόνο προβολή',
+    'Desktop έκδοση: πλήρης λειτουργία',
     'Activity widgets',
     'Αποθήκευση, offline και ασφάλεια λογαριασμού',
     'Αναδυόμενα παράθυρα: τι μένει και τι αφαιρέθηκε',
@@ -44,7 +44,7 @@ test('HOW_TO guide covers every requested category in Greek', () => {
   assert.doesNotMatch(spec, /360\.000|προσαρμόζεται ανάλογα/);
   assert.match(spec, /852\.000 = 71 ενότητες/);
   const sitemap = read('docs/SITEMAP.md');
-  for (const fact of ['ΧΡΟΝΙΚΟ', 'ΧΑΡΤΗΣ', 'ΑΝΤΙΚΕΙΜΕΝΑ', 'ΑΠΟΣΤΟΛΕΣ', 'ΡΥΘΜΙΣΕΙΣ', 'ΠΡΟΒΟΛΗ ΜΟΝΟ', 'Πρόσκληση ομάδας', '36.000 / 852.000']) {
+  for (const fact of ['ΧΡΟΝΙΚΟ', 'ΧΑΡΤΗΣ', 'ΑΝΤΙΚΕΙΜΕΝΑ', 'ΑΠΟΣΤΟΛΕΣ', 'ΡΥΘΜΙΣΕΙΣ', 'ΠΛΗΡΗΣ ΛΕΙΤΟΥΡΓΙΑ', 'Πρόσκληση ομάδας', '36.000 / 852.000']) {
     assert.ok(sitemap.includes(fact), fact);
   }
 });
@@ -57,7 +57,7 @@ test('guide is last Settings button, style01, categories from HOW_TO with search
   assert.match(html, /id="ztSettingsGuideDialog"[^>]*zt-guide-dialog|zt-guide-dialog[^>]*id="ztSettingsGuideDialog"/);
   assert.match(html, /id="ztGuideSearch"[^>]*type="search"/);
   const js = read('js/interface/style-preview.js');
-  assert.match(js, /fetch\("\.\/docs\/HOW_TO\.md\?v=20261228-boss-story-consumables"/);
+  assert.match(js, /fetch\("\.\/docs\/HOW_TO\.md\?v=20261228-desktop-interactive"/);
   assert.match(js, /zt-guide-category/);
   assert.match(read('js/account/account-dialogs.js'), /guide: "ztSettingsGuideDialog"/);
   assert.match(read('sw.js'), /docs\/HOW_TO\.md/);

@@ -24,13 +24,12 @@ test('desktop choices are compact and story column is wider/calmer', () => {
   assert.match(css, /\.scene-text\{font-size:19px;line-height:1\.58\}/);
 });
 test('desktop marker menu cache version is current', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-boss-story-consumables'/);
-  assert.match(read('desktop/index.html'), /style\.css\?v=20261220-traveler-profiles/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-desktop-interactive'/);
+  assert.match(read('desktop/index.html'), /style\.css\?v=20261228-desktop-interactive/);
 });
-test('desktop chronicle has single header bar, no duplicate photo tag', () => {
+test('desktop centre is the same interactive game, not a duplicate view', () => {
   const html = read('desktop/index.html');
-  assert.doesNotMatch(html, /ΧΡΟΝΙΚΟ · ΚΑΤΑΓΡΑΦΗ/);
-  assert.doesNotMatch(html, /scene-tag left/);
-  assert.match(html, /<div class="panel-head"><span>▤ ΧΡΟΝΙΚΟ<\/span><strong id="chronicleHead">/);
-  assert.match(read('desktop/app.js'), /chronicleHead'\)\.textContent = scene \? `ΕΝΟΤΗΤΑ \$\{scene\.section\} · \$\{String\(location\)\.toUpperCase\(\)\}`/);
+  assert.match(html, /id="desktopGameFrame"[^>]*src="\.\.\/\?desktop=1"/);
+  assert.doesNotMatch(html, /ΠΡΟΒΟΛΗ ΜΟΝΟ/);
+  assert.match(read('desktop/app.js'), /openDesktopView/);
 });
