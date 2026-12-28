@@ -460,15 +460,13 @@
     const storySceneLocation=document.getElementById("storySceneLocation");
     if(storySceneTitle&&storySceneTitle.textContent!==(scene.title||"")) storySceneTitle.textContent=scene.title||"";
     if(storySceneLocation){storySceneLocation.textContent=scene.location||"";storySceneLocation.hidden=!String(scene.location||"").trim();}
-    // Section 1.6 keeps its opening prose visible and places the encounter
-    // action immediately after Link dodges the first attack. Closing the dialog leaves it available. Victory reveals
-    // the remaining narration; other boss scenes retain their existing gate.
+    // Boss sections always show their story in the Chronicle; victory
+    // appends the victory narration. Section 1.6 also places the encounter
+    // action immediately after Link dodges the first attack.
     const inlineChronicleBoss=scene.section_number==="1.6"&&scene.boss_encounter;
-    const sceneNarrative=inlineChronicleBoss
-      ? (bossWon?[scene.story,scene.boss_victory_story].filter(value=>String(value||"").trim()).join("\n\n"):scene.story||"")
-      : scene.boss_encounter
-        ? (bossWon?[scene.story,scene.boss_victory_story].filter(value=>String(value||"").trim()).join("\n\n"):"")
-        : scene.story||scene.title||"";
+    const sceneNarrative=bossWon
+      ? [scene.story,scene.boss_victory_story].filter(value=>String(value||"").trim()).join("\n\n")
+      : scene.story||scene.title||"";
     const storyLine1Html=renderStoryEmphasis(sceneNarrative)+(inlineChronicleBoss&&!bossWon?'<div class="story-boss-action-wrap"><button type="button" class="story-choice-btn story-boss-action" data-open-chronicle-boss>ΑΝΤΙΜΕΤΩΠΙΣΕ ΤΟΝ BALL AND CHAIN TROOPER</button></div>':"");
     /* One reveal, never a restart: a cached/cloud/sync re-render of the
        same narrative must not destroy the magic-word spans already shown. */
@@ -689,6 +687,16 @@
   function pruneBossItemSelection(){
     const defs=bossBattleItemDefs();
     [...selectedBossItems].forEach(id=>{if(!defs.find(item=>item.id===id&&item.available))selectedBossItems.delete(id);});
+    // Never spend a consumable that does not raise the displayed chance:
+    // at the cap (or when other selections already reach it) it is removed.
+    if(activeBoss){
+      ["goldenbee","magic","bee","bomb","arrow","fairy"].forEach(id=>{
+        if(!selectedBossItems.has(id))return;
+        const current=calculateBossProbability(activeBoss,selectedBossItems.has("fairy")&&battleState.fairies>0,new Set(selectedBossItems));
+        const trial=new Set(selectedBossItems);trial.delete(id);
+        if(calculateBossProbability(activeBoss,trial.has("fairy")&&battleState.fairies>0,trial)>=current)selectedBossItems.delete(id);
+      });
+    }
     const fairyBox=document.getElementById("bossUseFairy");
     if(fairyBox)fairyBox.checked=selectedBossItems.has("fairy");
     return defs;
@@ -788,8 +796,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261228-missions-magic-paragraph',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261228-missions-magic-paragraph'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261228-boss-story-consumables',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261228-boss-story-consumables'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{

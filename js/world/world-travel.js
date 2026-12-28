@@ -665,6 +665,38 @@
   if(pending.selectedQuantities.arrow>0)chosen.add("arrow");else chosen.delete("arrow");
   if(pending.selectedQuantities.bomb>0)chosen.add("bomb");else chosen.delete("bomb");
   ["boomerang","bee","goldenbee","magic","fairy"].forEach(item=>{if(!availableBattleItem(item))chosen.delete(item);});
+  // Never spend consumables that do not raise the displayed chance.
+  // Trim redundant binary consumables and arrow/bomb quantities (bombs
+  // first, preserving them) while the chance stays exactly the same, so
+  // at the 95% cap quantities fall to 0 and only the boomerang remains.
+  // Fairy is kept: it also heals, beyond its chance effect.
+  const chanceFor=(items,quantities)=>calculateEncounterChance(pending,items,quantities);
+  const pruneBinary=()=>{
+    ["goldenbee","magic","bee"].forEach(item=>{
+      if(!chosen.has(item))return;
+      const trial=new Set(chosen);trial.delete(item);
+      if(chanceFor(trial,pending.selectedQuantities)>=chanceFor(chosen,pending.selectedQuantities))chosen.delete(item);
+    });
+  };
+  pruneBinary();
+  let trimmed=true;
+  while(trimmed){
+    trimmed=false;
+    for(const action of ["bomb","arrow"]){
+      while(pending.selectedQuantities[action]>0){
+        const trialQuantities={...pending.selectedQuantities,[action]:pending.selectedQuantities[action]-1};
+        const trial=new Set(chosen);
+        if(trialQuantities[action]<=0)trial.delete(action);
+        if(chanceFor(trial,trialQuantities)<chanceFor(chosen,pending.selectedQuantities))break;
+        pending.selectedQuantities=trialQuantities;
+        if(trialQuantities[action]<=0)chosen.delete(action);
+        trimmed=true;
+      }
+    }
+  }
+  pruneBinary();
+  if(pending.selectedQuantities.arrow>0)chosen.add("arrow");else chosen.delete("arrow");
+  if(pending.selectedQuantities.bomb>0)chosen.add("bomb");else chosen.delete("bomb");
   pending.selectedItems=[...chosen];
  }
  function saveBattleSelection(){
@@ -727,6 +759,9 @@
   const enemy=worldTravelState.pendingEncounter;
   if(!enemy||!config||encounterBusy||enemy.resolved)return;
   ensureBattleId(enemy);
+  ensureBattleLoadout(enemy);
+  selectedBattleItems.clear();
+  (Array.isArray(enemy.selectedItems)?enemy.selectedItems:[]).forEach(item=>selectedBattleItems.add(item));
   if(window.ZeldaBattleHistory.hasResolvedBattle(worldTravelState.encounterHistory,enemy.battleId)){
    // This exact battle was already resolved and recorded: never apply
    // damage, consume items or write a second history entry for it.
