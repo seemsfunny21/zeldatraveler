@@ -796,8 +796,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261228-boss-story-consumables',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261228-boss-story-consumables'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261228-boss-chronicle',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261228-boss-chronicle'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -824,7 +824,6 @@
 
   function renderBossPanel(){
     const panel=document.getElementById("bossPanel");
-    if(panel&&panel.parentElement!==document.body)document.body.appendChild(panel);
     if(!QUESTS.length || !BATTLE_DATA.bosses.length){panel.hidden=true;return;}
     const quest=QUESTS[activeQuestIndex];
     const currentScene=STORY_SCENES.filter(s=>s.chapter===quest.chapter)[storySceneIndex];
@@ -835,7 +834,7 @@
     if(!boss){
       activeBoss=null;
       panel.classList.add("is-complete");
-      panel.hidden=!document.getElementById("tab-missions")?.classList.contains("active");
+      panel.hidden=!document.getElementById("tab-chronicle")?.classList.contains("active");
       const art=document.getElementById("bossArt");
       const bossImg=document.getElementById("bossImage");
       if(art){art.hidden=true;art.style.display="none";}
@@ -850,7 +849,7 @@
     }
     activeBoss=boss;
     panel.classList.remove("is-complete");
-    panel.hidden=panel.dataset.dismissedFor===boss.id||!document.getElementById("tab-missions")?.classList.contains("active");
+    panel.hidden=!document.getElementById("tab-chronicle")?.classList.contains("active");
     const bossImg=document.getElementById("bossImage");
     const art=document.getElementById("bossArt");
     art.hidden=false;
@@ -859,6 +858,7 @@
     bossImg.hidden=true;
     bossImg.onerror=()=>{bossImg.hidden=true;art.hidden=false;art.style.display="";art.classList.remove("has-image");};
     bossImg.onload=()=>{art.hidden=false;art.style.display="";bossImg.hidden=false;art.classList.add("has-image");};
+    bossImg.alt=boss.name||"Εικόνα αρχηγού";
     bossImg.src=boss.image.replace("../","./");
     document.getElementById("bossCurrentHearts").value=battleState.hearts;
     document.getElementById("bossFairyCount").textContent=battleState.fairies;
@@ -913,42 +913,16 @@
     } else {
       message.classList.remove("visible");
     }
-    // Boss encounter pop-up (style01 boss card): shown once per boss per
-    // session when the fight is ready; closing keeps all progress.
-    const popup=document.getElementById("bossEncounterPopup");
-    const missionsActive=!!document.getElementById("tab-missions")?.classList.contains("active");
+    // Boss battle/preparation lives only in Chronicle, below the story,
+    // with the enemy photo in the panel. No Missions panel, no boss popup
+    // on other tabs. Where a boss video exists it plays first, then the
+    // inline Chronicle panel is shown again.
+    const chronicleActive=!!document.getElementById("tab-chronicle")?.classList.contains("active");
     const travelBattleOpen=!!document.getElementById("travelEncounterCard")?.open;
-    // Where a boss video exists it always plays first, then the battle
-    // card: Chronicle popup and Missions panel alike. Tap-skip inside
-    // playBossVideoThen; attack is clickable only on the card after it.
-    if(missionsActive&&canFight&&!travelBattleOpen&&BOSS_VIDEO_FILES[boss.id]&&panel.dataset.missionsVideoFor!==boss.id&&panel.dataset.dismissedFor!==boss.id){
-      panel.dataset.missionsVideoFor=boss.id;
+    if(chronicleActive&&canFight&&!travelBattleOpen&&BOSS_VIDEO_FILES[boss.id]&&panel.dataset.chronicleVideoFor!==boss.id){
+      panel.dataset.chronicleVideoFor=boss.id;
       panel.hidden=true;
       playBossVideoThen(boss,()=>renderBossPanel());
-    }
-    if(popup&&canFight&&!missionsActive&&!travelBattleOpen){
-      // Refresh hearts/items/quantities on every render, not only first open,
-      // so the popup always shows what Link has at that moment.
-      document.getElementById("bossPopupTitle").textContent="ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ";
-      if(popup.dataset.bossId!==boss.id){
-        popup.dataset.bossId=boss.id;
-        const pimg=document.getElementById("bossPopupImage");
-        pimg.alt="";pimg.onerror=()=>{pimg.hidden=true;};pimg.hidden=false;
-        pimg.src=boss.image.replace("../","./");
-      }
-      document.getElementById("bossPopupChance").textContent=chance+"%";
-      const bh=document.getElementById("bossPopupHearts");const bcur=Math.max(0,Math.min(20,Number(battleState.hearts)||0));const bmax=Math.max(bcur,Math.min(20,Number(battleState.maxHearts)||bcur));bh.innerHTML=window.ZeldaBattleHistory.battleHeartsHtml(bcur,bmax);
-      const chips=document.getElementById("bossPopupItemChips");if(chips)chips.innerHTML=ownedBattleItemChips(boss).map(name=>'<span class="battle-item-chip">'+escapeHtml(name)+'</span>').join("");
-      document.getElementById("bossPopupFairies").textContent=battleState.fairies;
-      document.getElementById("bossPopupRupees").textContent="🪙 "+Number(battleState.rupees||0);
-      document.getElementById("bossPopupItems").textContent=ownedBattleItemChips(boss).join(" · ")||"Βασικός εξοπλισμός";
-      document.getElementById("bossPopupText").textContent="Έφτασες στην αναμέτρηση. Πάτα ΕΠΙΘΕΣΗ εδώ για μάχη τώρα ή προετοιμασία πρώτα — το κλείσιμο δεν χάνει πρόοδο.";
-      const popupFight=document.getElementById("bossPopupFightBtn");if(popupFight&&!popup.open){popupFight.disabled=false;popupFight.textContent="ΕΠΙΘΕΣΗ (Έτοιμος!)";}
-      const chronicleInlineBoss=currentScene.section_number==="1.6"&&!!document.getElementById("tab-chronicle")?.classList.contains("active");
-      if(!chronicleInlineBoss&&popup.dataset.shownFor!==boss.id&&!popup.open){
-        popup.dataset.shownFor=boss.id;
-        playBossVideoThen(boss,()=>{try{if(!popup.open)popup.showModal();}catch(e){}});
-      }
     }
     document.getElementById("bossFairyMinus").disabled=true;
     document.getElementById("bossFairyPlus").disabled=true;
@@ -979,13 +953,7 @@
       event.preventDefault();
       event.stopPropagation();
       renderBossPanel();
-      const popup=document.getElementById("bossEncounterPopup");
-      if(!popup||!activeBoss)return;
-      const openPopup=()=>{try{if(!popup.open)popup.showModal();}catch(e){}};
-      if(popup.dataset.shownFor!==activeBoss.id){
-        popup.dataset.shownFor=activeBoss.id;
-        playBossVideoThen(activeBoss,openPopup);
-      }else openPopup();
+      document.getElementById("bossPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
       return;
     }
     if(target.closest("#bossPopupFightBtn")){fightBoss("popup");return;}
@@ -1001,11 +969,10 @@
       return;
     }
     battleState.deferred=true;saveBattleState();
-    if(activeBoss&&panel){panel.dataset.dismissedFor=activeBoss.id;panel.hidden=true;}
     const message=document.getElementById("bossMessage");
-    message.textContent="Η αναμέτρηση αναβλήθηκε. Μπορείς να συνεχίσεις την εξερεύνηση, να αναζητήσεις καρδιές και αντικείμενα και να επιστρέψεις όταν είσαι έτοιμος.";
+    message.textContent="Προετοιμασία εδώ στο Χρονικό: έλεγξε καρδιές, αντικείμενα και πιθανότητα. Μπορείς να εξερευνήσεις και να επιστρέψεις εδώ όταν είσαι έτοιμος.";
     message.classList.add("visible");
-    document.querySelector('[data-tab="missions"]').click();
+    panel?.scrollIntoView({behavior:"smooth",block:"start"});
   });
   let bossFightInProgress=false;
   async function fightBoss(source){

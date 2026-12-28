@@ -1335,7 +1335,7 @@
       document.querySelectorAll("dialog[open]").forEach((dialog) => {
         if (dialog.parentElement !== document.body) document.body.appendChild(dialog);
       });
-      const wasMissions = document.getElementById("tab-missions")?.classList.contains("active");
+      const wasChronicle = document.getElementById("tab-chronicle")?.classList.contains("active");
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
       // All destinations, including the map, are ordinary tabs inside the same content panel.
       document.querySelectorAll(".tab-view").forEach((view) => {
@@ -1347,7 +1347,7 @@
           view.setAttribute("aria-hidden", isSelected ? "false" : "true");
         }
       });
-      if(target==="missions"&&!wasMissions)delete document.getElementById("bossPanel")?.dataset.dismissedFor;
+      if(target==="chronicle"&&!wasChronicle)delete document.getElementById("bossPanel")?.dataset.dismissedFor;
       // Hidden categories render when opened, not during Chronicle boot.
       if(target==="items"&&typeof renderInventory==="function")renderInventory();
       if(target==="missions"&&typeof renderMissions==="function")renderMissions();

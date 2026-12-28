@@ -7618,3 +7618,21 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
   background:transparent!important;box-shadow:none!important;text-shadow:none!important;
   visibility:hidden;
 }
+
+/* Boss battle/preparation only in Chronicle below the story (2026-12-28):
+   inline horizontal card with enemy photo, never a Missions overlay. */
+#tab-chronicle #bossPanel:not([hidden]){
+  position:relative!important;left:auto!important;top:auto!important;z-index:auto!important;
+  width:auto!important;height:auto!important;max-width:100%!important;max-height:none!important;
+  margin:14px 0!important;padding:10px!important;overflow:hidden!important;
+  display:block!important;transform:none!important;
+}
+#tab-chronicle #bossPanel .boss-battle-landscape{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;align-items:stretch!important;min-height:0!important;
+}
+#tab-chronicle #bossPanel .boss-art{display:flex!important;align-items:center;justify-content:center;min-height:180px}
+#tab-chronicle #bossPanel .boss-art img{display:block;width:100%;height:100%;max-height:320px;object-fit:contain;object-position:center}
+#tab-chronicle #bossPanel .boss-battle-info{overflow:visible!important}
+#tab-chronicle #bossPanel .boss-prep,#tab-chronicle #bossPanel .boss-caveat,#tab-chronicle #bossPanel .battle-item-chips{display:block!important}
+#tab-chronicle #bossPanel .boss-action-row{position:static!important}

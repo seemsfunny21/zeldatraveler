@@ -16,7 +16,7 @@ test('boss video plays before the boss battle card, fullscreen with sound fallba
   for (const id of ['armos_knights','lanmolas','moldorm','agahnim_1','helmasaur_king','arrghus','mothula','blind','kholdstare','vitreous','trinexx','agahnim_2','ball_chain_trooper','ganon']) {
     assert.match(js, new RegExp(id + ':'));
   }
-  assert.match(js, /playBossVideoThen\(boss,\(\)=>\{try\{if\(!popup\.open\)popup\.showModal\(\)/);
+  assert.match(js, /playBossVideoThen\(boss,\(\)=>renderBossPanel\(\)\)/);
   assert.match(js, /tryPlay\(true\)/, 'sound attempted first');
   assert.match(js, /video\.muted=!withSound/, 'muted fallback');
   assert.match(js, /boss-video-muted/, 'sound button when muted');
@@ -28,7 +28,7 @@ test('boss video plays before the boss battle card, fullscreen with sound fallba
   assert.match(css, /\.boss-video-screen\{position:fixed;inset:0;z-index:9999;background:#000\}/);
   assert.match(css, /\.boss-video\{[^}]*object-fit:cover[^}]*opacity:0\}/, 'black until playing');
   assert.match(css, /\.boss-video-playing \.boss-video\{opacity:1\}/);
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-boss-story-consumables'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-boss-chronicle'/);
 });
 
 test('fourteen boss video assets are real mp4s with audio, carried as base64 text', () => {

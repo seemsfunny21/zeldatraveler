@@ -68,8 +68,8 @@ test('real battle cards show the requested compact enemy and supplies informatio
   assert.match(travel, /travelEncounterMagic/);
   assert.match(travel, /travelEncounterDifficulty/);
   const story = read('js/core/story-engine.js');
-  assert.match(story, /bossPopupRupees/);
-  assert.match(story, /bossPopupItems/);
+  assert.match(story, /bossImg\.alt=boss\.name/);
+  assert.match(story, /Boss battle\/preparation lives only in Chronicle/);
 });
 
 test('real battles keep the faithful horizontal three-column layout', () => {

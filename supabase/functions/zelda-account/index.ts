@@ -349,7 +349,7 @@ Deno.serve(async (req: Request) => {
       const linkfastResult = linkfastRun?.result && typeof linkfastRun.result === "object" ? linkfastRun.result : {};
       return reply({
         ok: true,
-        version: "20261228-boss-story-consumables",
+        version: "20261228-boss-chronicle",
         link: run || null,
         linkfast: linkfastRun ? {
           run_date: linkfastRun.run_date,
