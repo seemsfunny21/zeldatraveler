@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T20:29:01.326Z",
+  "generatedAt": "2026-12-28T04:39:36.364Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -1941,7 +1941,7 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Palace of Darkness-Ο ήχος στο σκοτάδι · Palace of Darkness\nΈνας παράξενος ήχος ανησυχεί όσους περνούν στο Palace of Darkness. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +1 καρδιά (αν λείπει· αλλιώς 30 Rupees)\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "label": "Palace of Darkness-Το χαμένο ίχνος · Palace of Darkness\nΈνας ταξιδιώτης έχασε το σημάδι του μονοπατιού στο Palace of Darkness. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +5 βόμβες\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
       "file": "screenview/mobile/map-side-quests/001-palace-of-darkness-palace-of-darkness-palace-of-darkness-bon.png",
       "viewport": {
         "width": 390,
@@ -1961,8 +1961,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Great Swamp-Το χαμένο ίχνος · Great Swamp\nΈνας ταξιδιώτης έχασε το σημάδι του μονοπατιού στο Great Swamp. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/002-great-swamp-great-swamp-great-swamp-bonus-0-3-300-170-rupees.png",
+      "label": "Great Swamp-Το σβησμένο φανάρι · Great Swamp\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Great Swamp. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/002-great-swamp-great-swamp-great-swamp-bonus-0-3-300-10-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -1981,8 +1981,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Skull Woods-Η σπασμένη γέφυρα · Skull Woods\nΛίγες σανίδες λείπουν από ένα μικρό πέρασμα στο Skull Woods. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/003-skull-woods-skull-woods-skull-woods-bonus-0-3-300-10-3.png",
+      "label": "Skull Woods-Το σβησμένο φανάρι · Skull Woods\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Skull Woods. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Πληροφορία για την περιοχή + 20 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/003-skull-woods-skull-woods-skull-woods-bonus-0-3-300-20-rupees-.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2001,7 +2001,7 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Village of Outcasts-Η κλειστή πύλη · Village of Outcasts\nΜια μικρή πύλη έπεσε και έκλεισε το πέρασμα στο Village of Outcasts. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "label": "Village of Outcasts-Το μήνυμα στον άνεμο · Village of Outcasts\nΈνα μήνυμα χάθηκε στον άνεμο της περιοχής στο Village of Outcasts. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
       "file": "screenview/mobile/map-side-quests/004-village-of-outcasts-village-of-outcasts-village-of-outcasts-.png",
       "viewport": {
         "width": 390,
@@ -2021,8 +2021,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Ice Palace-Η σπασμένη γέφυρα · Ice Palace\nΛίγες σανίδες λείπουν από ένα μικρό πέρασμα στο Ice Palace. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Πληροφορία για την περιοχή + 20 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/005-ice-palace-ice-palace-ice-palace-bonus-0-3-300-20-rupees-3.png",
+      "label": "Ice Palace-Ο ήχος στο σκοτάδι · Ice Palace\nΈνας παράξενος ήχος ανησυχεί όσους περνούν στο Ice Palace. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +1 καρδιά (αν λείπει· αλλιώς 30 Rupees)\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/005-ice-palace-ice-palace-ice-palace-bonus-0-3-300-1-30-rupees-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2041,8 +2041,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Misery Mire-Το σβησμένο φανάρι · Misery Mire\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Misery Mire. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/006-misery-mire-misery-mire-misery-mire-bonus-0-3-300-3.png",
+      "label": "Misery Mire-Η κλειστή πύλη · Misery Mire\nΜια μικρή πύλη έπεσε και έκλεισε το πέρασμα στο Misery Mire. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/006-misery-mire-misery-mire-misery-mire-bonus-0-3-300-170-rupees.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2061,8 +2061,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Turtle Rock-Το χαμένο ίχνος · Turtle Rock\nΈνας ταξιδιώτης έχασε το σημάδι του μονοπατιού στο Turtle Rock. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/007-turtle-rock-turtle-rock-turtle-rock-bonus-0-3-300-170-rupees.png",
+      "label": "Turtle Rock-Το μήνυμα στον άνεμο · Turtle Rock\nΈνα μήνυμα χάθηκε στον άνεμο της περιοχής στο Turtle Rock. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +1 καρδιά (αν λείπει· αλλιώς 30 Rupees)\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/007-turtle-rock-turtle-rock-turtle-rock-bonus-0-3-300-1-30-rupee.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2081,8 +2081,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Ganon's Tower-Το σβησμένο φανάρι · Ganon's Tower\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Ganon's Tower. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/008-ganon-s-tower-ganon-s-tower-ganon-s-tower-bonus-0-3-300-10-3.png",
+      "label": "Ganon's Tower-Η σπασμένη γέφυρα · Ganon's Tower\nΛίγες σανίδες λείπουν από ένα μικρό πέρασμα στο Ganon's Tower. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/008-ganon-s-tower-ganon-s-tower-ganon-s-tower-bonus-0-3-300-170-.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2101,7 +2101,7 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Skeleton Forest-Το μήνυμα στον άνεμο · Skeleton Forest\nΈνα μήνυμα χάθηκε στον άνεμο της περιοχής στο Skeleton Forest. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "label": "Skeleton Forest-Το χαμένο ίχνος · Skeleton Forest\nΈνας ταξιδιώτης έχασε το σημάδι του μονοπατιού στο Skeleton Forest. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +5 βόμβες\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
       "file": "screenview/mobile/map-side-quests/009-skeleton-forest-skeleton-forest-skeleton-forest-bonus-0-3-30.png",
       "viewport": {
         "width": 390,
@@ -2121,7 +2121,7 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Lake of Ill Omen-Το σβησμένο φανάρι · Lake of Ill Omen\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Lake of Ill Omen. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "label": "Lake of Ill Omen-Το χαμένο ίχνος · Lake of Ill Omen\nΈνας ταξιδιώτης έχασε το σημάδι του μονοπατιού στο Lake of Ill Omen. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
       "file": "screenview/mobile/map-side-quests/010-lake-of-ill-omen-lake-of-ill-omen-lake-of-ill-omen-bonus-0-3.png",
       "viewport": {
         "width": 390,
@@ -2141,8 +2141,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Ice Lake-Το σβησμένο φανάρι · Ice Lake\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Ice Lake. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/011-ice-lake-ice-lake-ice-lake-bonus-0-3-300-3.png",
+      "label": "Ice Lake-Το χαμένο ίχνος · Ice Lake\nΈνας ταξιδιώτης έχασε το σημάδι του μονοπατιού στο Ice Lake. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/011-ice-lake-ice-lake-ice-lake-bonus-0-3-300-170-rupees-3.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2161,8 +2161,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Pyramid Shop-Ο ήχος στο σκοτάδι · Pyramid Shop\nΈνας παράξενος ήχος ανησυχεί όσους περνούν στο Pyramid Shop. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/012-pyramid-shop-pyramid-shop-pyramid-shop-bonus-0-3-300-10-3.png",
+      "label": "Pyramid Shop-Το χαμένο ίχνος · Pyramid Shop\nΈνας ταξιδιώτης έχασε το σημάδι του μονοπατιού στο Pyramid Shop. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/012-pyramid-shop-pyramid-shop-pyramid-shop-bonus-0-3-300-170-rup.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2181,8 +2181,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Haunted Grove-Το σβησμένο φανάρι · Haunted Grove\nΤο φανάρι της διαδρομής έσβησε και οι περαστικοί διστάζουν στο Haunted Grove. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
-      "file": "screenview/mobile/map-side-quests/013-haunted-grove-haunted-grove-haunted-grove-bonus-0-3-300-3.png",
+      "label": "Haunted Grove-Η κλειστή πύλη · Haunted Grove\nΜια μικρή πύλη έπεσε και έκλεισε το πέρασμα στο Haunted Grove. Μικρή ιστορία τριών σταδίων, μόνο με βήματα εξερεύνησης· δεν μπλοκάρει ιστορία ή bonus και συνεχίζει αύριο αν δεν τελειώσει σήμερα.\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +5 βόμβες\nΚατάσταση: Διαθέσιμη\nΠάτα για τα 3 στάδια και έναρξη.",
+      "file": "screenview/mobile/map-side-quests/013-haunted-grove-haunted-grove-haunted-grove-bonus-0-3-300-5-3.png",
       "viewport": {
         "width": 390,
         "height": 844
