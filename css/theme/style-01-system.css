@@ -1262,3 +1262,37 @@ html body main.parchment-panel #tab-map #townServicesPanel .town-services-headin
 #ztSettingsGuideDialog img,#ztSettingsAdminDialog img{max-width:100%}
 @media(max-width:430px){#ztSettingsGuideDialog,#ztSettingsAdminDialog{width:calc(100vw - 12px)!important;max-height:calc(100dvh - 12px)!important;border-radius:14px}}
 #townServicesPanel .shop-hours{color:#ffe9b0!important}
+
+/* Active regional side quest (Αποστολές): Style01 dark card. This file loads
+   after design-styles.css, whose generic .sidequest-card parchment rule was
+   repainting the active card light beige; keep the higher-specificity rule
+   here so the card stays dark brown/gold with cream text. */
+html body main.parchment-panel #tab-missions #sideMissionList > article.sidequest-card.sidequest-regional-active{
+  background:linear-gradient(180deg,#3a2817,#24180e) !important;
+  border:1.5px solid #c9a24d !important;
+  color:#fff6df !important;
+  box-shadow:0 4px 14px rgba(0,0,0,.45) !important;
+}
+html body main.parchment-panel #tab-missions #sideMissionList > article.sidequest-card.sidequest-regional-active :is(strong,p,span,small){
+  color:#fff6df !important;
+}
+html body main.parchment-panel #tab-missions #sideMissionList > article.sidequest-card.sidequest-regional-active .sidequest-card-head span{
+  color:#f0d17b !important;
+}
+html body main.parchment-panel #tab-missions #sideMissionList > article.sidequest-card.sidequest-regional-active .sidequest-stage-lines{
+  display:grid;
+  gap:5px;
+  margin:8px 0;
+}
+html body main.parchment-panel #tab-missions #sideMissionList > article.sidequest-card.sidequest-regional-active .sidequest-stage-line{
+  display:block;
+  color:#ffe9b0 !important;
+}
+html body main.parchment-panel #tab-missions #sideMissionList > article.sidequest-card.sidequest-regional-active .sidequest-reward{
+  display:block;
+  color:#f0d17b !important;
+  margin:6px 0;
+}
+html body main.parchment-panel #tab-missions #sideMissionList > article.sidequest-card.sidequest-regional-active .side-quest-state{
+  color:#ffe9b0 !important;
+}

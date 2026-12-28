@@ -23,7 +23,23 @@ test('interactive day boxes are readable Style01 in every state', () => {
 });
 
 test('contrast boxes cache version is live-bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-sequential-pin-noadmin'/);
-  assert.match(read('index.html'), /interactive-day\.css\?v=20261228-sequential-pin-noadmin/);
-  assert.match(read('index.html'), /style-01-system\.css\?v=20261228-sequential-pin-noadmin/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-sidequest-style01'/);
+  assert.match(read('index.html'), /interactive-day\.css\?v=20261228-sidequest-style01/);
+  assert.match(read('index.html'), /style-01-system\.css\?v=20261228-sidequest-style01/);
+});
+
+test('active regional side quest card is dark Style01 with stage lines', () => {
+  const system = read('css/theme/style-01-system.css');
+  const quests = read('js/inventory/quests-inventory.js');
+  const html = read('index.html');
+  // style-01-system.css loads after design-styles.css, so its
+  // higher-specificity rule wins over the generic parchment card rule.
+  assert.ok(html.indexOf('design-styles.css') < html.indexOf('style-01-system.css'));
+  assert.match(system, /#sideMissionList > article\.sidequest-card\.sidequest-regional-active\{[^}]*background:linear-gradient\(180deg,#3a2817,#24180e\) !important/);
+  assert.match(system, /sidequest-regional-active :is\(strong,p,span,small\)\{\s*color:#fff6df !important/);
+  assert.match(system, /\.sidequest-stage-lines\{\s*display:grid/);
+  assert.match(system, /\.sidequest-stage-line\{\s*display:block;\s*color:#ffe9b0 !important/);
+  // Stages render as separate lines, not concatenated inline text.
+  assert.match(quests, /class="sidequest-stage-lines"/);
+  assert.match(quests, /class="sidequest-cost sidequest-stage-line"/);
 });

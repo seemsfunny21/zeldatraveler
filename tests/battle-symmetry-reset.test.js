@@ -20,5 +20,5 @@ test('boss video before horizontal battle card only, no stacked reward modal',()
  const bonus=read('js/features/daily-bonus.js');
  assert.ok(bonus.includes("function queueRewardNotice(_text){return false;}"));
  assert.match(bonus,/dialog\.parentElement!==document\.body/);
- assert.match(read('sw.js'),/20261228-sequential-pin-noadmin/);
+ assert.match(read('sw.js'),/20261228-sidequest-style01/);
 });
