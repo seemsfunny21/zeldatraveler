@@ -82,7 +82,7 @@ try{
  const firstVisitPrefsAfter=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)])));
  const firstVisitPreferenceDelta=Object.fromEntries(Object.entries(firstVisitPrefsAfter).filter(([key,value])=>firstVisitPrefsBefore[key]!==value));
  await waitForCloud(state=>!!state,'initial player cloud restore completed');
- await page.evaluate(()=>{battleState.bombs=3;unlockedItemNames.add('Bombs');unlockedItemNames.add('Boomerang');});
+ await page.evaluate(()=>{battleState.bombs=3;battleState.hearts=1;unlockedItemNames.add('Bombs');unlockedItemNames.add('Boomerang');});
  const spawned=await page.evaluate(()=>window.ZeldaWorldTravel.spawnDarkPathEncounter());
  assert.equal(spawned,true,'a deterministic light-world travel encounter can be spawned');
  await page.waitForFunction(()=>document.querySelector('#travelEncounterCard')?.open===true,{timeout:5000});
