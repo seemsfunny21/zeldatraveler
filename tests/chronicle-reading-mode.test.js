@@ -23,7 +23,7 @@ test('reading settings default to largest existing size',()=>{
 });
 
 test('cache and health version bumped',()=>{
-  assert.match(read('sw.js'),/20261228-boss-chronicle/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261228-boss-chronicle/);
-  assert.match(html,/animations-all\.css\?v=20261228-boss-chronicle/);
+  assert.match(read('sw.js'),/20261228-desktop-interactive/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261228-desktop-interactive/);
+  assert.match(html,/animations-all\.css\?v=20261228-desktop-interactive/);
 });
