@@ -46,7 +46,6 @@
     battles: "ztSettingsBattleHistoryDialog",
     travelers: "ztSettingsTravelersDialog",
     estimate: "ztSettingsStepFormulaDialog",
-    admin: "ztSettingsAdminDialog",
     guide: "ztSettingsGuideDialog",
   };
   document.addEventListener("click", (event) => {
@@ -62,7 +61,7 @@
       if (dialog && !dialog.open && typeof dialog.showModal === "function") {
         dialog.showModal();
         dialog.scrollTop = 0;
-        dialog.querySelector(".zt-guide-panel,.admin-panel,.reader-settings-panel")?.scrollTo?.(0,0);
+        dialog.querySelector(".zt-guide-panel,.reader-settings-panel")?.scrollTo?.(0,0);
       }
       return;
     }

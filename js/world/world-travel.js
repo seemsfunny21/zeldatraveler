@@ -643,8 +643,9 @@
  function ensureBattleLoadout(pending){
   if(!pending||pending.resolved)return;
   const limits=battleSupplyLimits(pending);
-  if(!pending.selectedQuantities||typeof pending.selectedQuantities!=="object"){
-   pending.selectedQuantities={arrow:limits.arrow,bomb:limits.bomb};
+  const createdQuantities=!pending.selectedQuantities||typeof pending.selectedQuantities!=="object";
+  if(createdQuantities){
+   pending.selectedQuantities={arrow:0,bomb:0};
   }else{
    pending.selectedQuantities.arrow=Math.max(0,Math.min(limits.arrow,Math.floor(Number(pending.selectedQuantities.arrow)||0)));
    pending.selectedQuantities.bomb=Math.max(0,Math.min(limits.bomb,Math.floor(Number(pending.selectedQuantities.bomb)||0)));
@@ -671,6 +672,28 @@
   // at the 95% cap quantities fall to 0 and only the boomerang remains.
   // Fairy is kept: it also heals, beyond its chance effect.
   const chanceFor=(items,quantities)=>calculateEncounterChance(pending,items,quantities);
+  // Auto-select once, in throw order, only what actually raises the
+  // displayed chance up to the 95% cap: boomerang, arrows, bombs, magic,
+  // bee, Golden Bee. Manual deselection afterwards is respected.
+  if((Number(pending.autoLoadoutVersion)||0)<1){
+   if(availableBattleItem("boomerang"))chosen.add("boomerang");
+   if(createdQuantities){
+    for(const action of ["arrow","bomb"]){
+     while(pending.selectedQuantities[action]<limits[action]){
+      const trialQuantities={...pending.selectedQuantities,[action]:pending.selectedQuantities[action]+1};
+      const trial=new Set(chosen);trial.add(action);
+      if(chanceFor(trial,trialQuantities)<=chanceFor(chosen,pending.selectedQuantities))break;
+      pending.selectedQuantities=trialQuantities;chosen.add(action);
+     }
+    }
+   }
+   for(const item of ["magic","bee","goldenbee"]){
+    if(!availableBattleItem(item)||chosen.has(item))continue;
+    const trial=new Set(chosen);trial.add(item);
+    if(chanceFor(trial,pending.selectedQuantities)>chanceFor(chosen,pending.selectedQuantities))chosen.add(item);
+   }
+   pending.autoLoadoutVersion=1;
+  }
   const pruneBinary=()=>{
     ["goldenbee","magic","bee"].forEach(item=>{
       if(!chosen.has(item))return;
@@ -797,7 +820,7 @@
      enemyEl:el.travelEncounterImage,
      linkEl:card.querySelector(".battle-link-img"),
      heartsEl,
-     items:usedItems.map(type=>({type,count:type==="arrow"?usedQuantities.arrow:type==="bomb"?usedQuantities.bomb:1})),
+     items:(Array.isArray(enemy.usedItems)?enemy.usedItems:usedItems).map(type=>({type,count:type==="arrow"?(enemy.usedQuantities?.arrow||0):type==="bomb"?(enemy.usedQuantities?.bomb||0):1})).filter(item=>item.count>0),
      won:historyEntry?historyEntry.result==="win":String(enemy.result||"").startsWith("Νίκη"),
      heartsBefore:heartsBeforeAnim,
      heartsAfter:Math.max(0,Math.floor(Number(battleState.hearts)||0)),
@@ -865,23 +888,46 @@
   const chance=calculateEncounterChance(enemy,new Set(usedItems),usedQuantities);
   const fairyHelped=Number(window.ZeldaInteractiveDay?.fairyBattleBonus?.(today())||0)>0;
   if(fairyHelped)window.ZeldaInteractiveDay.consumeFairyBattleHelp(today(),enemy.battleId);
+  const won=Math.random()*100<chance;
+  // Sequential throws in agreed order. The win roll above uses the full
+  // selected chance exactly as before; on a win only strikes up to the
+  // killing blow are consumed, on a loss everything thrown is consumed.
+  // Fairy heals before the fight, so a selected Fairy is always used.
+  const sequenceStrikes=[];
+  {
+   const fairyOnly=new Set(usedItems.includes("fairy")?["fairy"]:[]);
+   let previous=calculateEncounterChance(enemy,fairyOnly,{arrow:0,bomb:0});
+   sequenceStrikes.push({type:"sword",weight:previous});
+   const cumulative=new Set(fairyOnly),cumulativeQuantities={arrow:0,bomb:0};
+   const addStrike=(type)=>{
+    const current=calculateEncounterChance(enemy,cumulative,cumulativeQuantities);
+    sequenceStrikes.push({type,weight:Math.max(0,current-previous)});previous=current;
+   };
+   if(usedItems.includes("boomerang")){cumulative.add("boomerang");addStrike("boomerang");}
+   for(let i=0;i<(usedItems.includes("arrow")?usedQuantities.arrow:0);i++){cumulative.add("arrow");cumulativeQuantities.arrow++;addStrike("arrow");}
+   for(let i=0;i<(usedItems.includes("bomb")?usedQuantities.bomb:0);i++){cumulative.add("bomb");cumulativeQuantities.bomb++;addStrike("bomb");}
+   for(const item of ["magic","bee","goldenbee"])if(usedItems.includes(item)){cumulative.add(item);addStrike(item);}
+  }
+  const thrownStrikes=window.ZeldaBattleAnimation?.planSequential?window.ZeldaBattleAnimation.planSequential(sequenceStrikes,won):sequenceStrikes;
+  const thrownQuantities={arrow:thrownStrikes.filter(strike=>strike.type==="arrow").length,bomb:thrownStrikes.filter(strike=>strike.type==="bomb").length};
+  const thrownItems=[...(usedItems.includes("fairy")?["fairy"]:[]),...new Set(thrownStrikes.map(strike=>strike.type).filter(type=>type!=="sword"))];
+  enemy.usedItems=thrownItems;enemy.usedQuantities=thrownQuantities;
   if(usedItems.includes("fairy")){
    battleState.fairies=Math.max(0,Number(battleState.fairies)-1);
    battleState.hearts=Number(battleState.maxHearts||battleState.hearts);
   }
-  if(usedItems.includes("bomb"))battleState.bombs=Math.max(0,Number(battleState.bombs||0)-Math.max(1,Math.floor(Number(usedQuantities.bomb)||0)));
-  if(usedItems.includes("arrow"))battleState.arrows=Math.max(0,Number(battleState.arrows||0)-Math.max(1,Math.floor(Number(usedQuantities.arrow)||0)));
-  if(usedItems.includes("bee"))battleState.bees=Math.max(0,battleState.bees-1);
-  if(usedItems.includes("goldenbee")){
+  if(thrownQuantities.bomb>0)battleState.bombs=Math.max(0,Number(battleState.bombs||0)-thrownQuantities.bomb);
+  if(thrownQuantities.arrow>0)battleState.arrows=Math.max(0,Number(battleState.arrows||0)-thrownQuantities.arrow);
+  if(thrownItems.includes("bee"))battleState.bees=Math.max(0,battleState.bees-1);
+  if(thrownItems.includes("goldenbee")){
    battleState.goldenBees=0;
    unlockedItemNames.delete("Golden Bee");
    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
   }
-  if(usedItems.includes("magic")){
+  if(thrownItems.includes("magic")){
    const cost=magicCost();
    battleState.magicPower=Math.max(0,Number(battleState.magicPower||0)-cost);
   }
-  const won=Math.random()*100<chance;
   const message=el.travelEncounterResult;
   let damage=0,wentHome=false;
   if(won){
@@ -910,7 +956,7 @@
    }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+damage+" καρδιά"+(damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
   }
   const heartsAfter=Math.max(0,Math.floor(Number(battleState.hearts)||0));
-  window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",chance,damage,heartsBefore,heartsAfter,maxHearts,wentHome,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...usedItems],usedQuantities:{...usedQuantities},rewardRupees:Math.max(0,Math.floor(Number(enemy.rewardRupees)||0)),resultText:message?.textContent||""});
+  window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",chance,damage,heartsBefore,heartsAfter,maxHearts,wentHome,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...thrownItems],usedQuantities:{...thrownQuantities},rewardRupees:Math.max(0,Math.floor(Number(enemy.rewardRupees)||0)),resultText:message?.textContent||""});
   markQueueResolved(enemy);enemy.resolved=true;enemy.selectedItems=[];selectedBattleItems.clear();Object.values(battleItemButtons).forEach(id=>{if(el[id]){el[id].classList.remove("is-selected");el[id].setAttribute("aria-pressed","false");}});
   enemy.result=message?.textContent||"";
   const saved=persist();

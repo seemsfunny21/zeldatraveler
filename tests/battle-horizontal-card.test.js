@@ -68,14 +68,14 @@ test('Chronicle boss prep is short with ΜΑΧΗ button; popup is the horizontal
  assert.match(js,/bossHeartSummary"\)\.textContent=battleState\.hearts\+" \/ "/,'heart summary is text only, hearts show once above Link');
 });
 
-test('battle removed from admin, faithful design in real battles',()=>{
+test('no admin battle, faithful design in real battles',()=>{
  const html=read('index.html');
  const panel=html.slice(html.indexOf('id="adminDemoPanel"'),html.indexOf('</main>'));
  assert.doesNotMatch(panel,/data-admin-window="(enemy-battle|boss-battle|missions-boss)"/);
  assert.doesNotMatch(read('js/interface/admin-demo.js'),/data-admin-battle-chance/);
  const css=read('css/core/style.css');
  assert.match(css,/Πραγματική μάχη παντού/);
- assert.equal((html.match(/images\/link-battle\.svg/g)||[]).length,3); // travel + boss popup + admin demo battle
+ assert.equal((html.match(/images\/link-battle\.svg/g)||[]).length,2); // travel + boss popup
 });
 
 test('real battles show current hearts and only owned items with live quantities',()=>{

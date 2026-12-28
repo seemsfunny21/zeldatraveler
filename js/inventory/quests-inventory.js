@@ -1158,7 +1158,7 @@
         }).join("")+'</details>';
     }).join("");
     const activeRegional=activeSideQuestType==="regional"?regionalDefinitionFromId(activeSideQuestId):null;
-    const regionalCard=activeRegional?(()=>{const state=regionalProgress(activeRegional);return '<article class="sidequest-card sidequest-regional-active"><div class="sidequest-card-head"><strong>'+escapeHtml(activeRegional.title)+'</strong><span>'+escapeHtml(activeRegional.location)+'</span></div><p>'+escapeHtml(activeRegional.description)+'</p>'+state.stages.map((stage,i)=>'<small class="sidequest-cost">ΣΤΑΔΙΟ '+(i+1)+'/3 · '+stage.progress.toLocaleString("el-GR")+' / '+stage.target.toLocaleString("el-GR")+' ΒΗΜΑΤΑ ΕΞΕΡΕΥΝΗΣΗΣ'+(stage.done?' ✓':'')+'</small>').join("")+'<small class="sidequest-reward">ΚΕΡΔΟΣ: '+escapeHtml(activeRegional.reward)+'</small><div class="side-quest-active-actions"><span class="side-quest-state">'+state.progress.toLocaleString("el-GR")+' / '+activeRegional.step_target.toLocaleString("el-GR")+'</span><button type="button" class="side-quest-action cancel" data-sidequest-cancel="1">ΑΚΥΡΩΣΗ</button></div></article>';})():'<p class="sidequest-empty">Πάτα πινέζα στον χάρτη για side quest.</p>';
+    const regionalCard=activeRegional?(()=>{const state=regionalProgress(activeRegional);const titleHasLocation=String(activeRegional.title||"").toLocaleLowerCase("el-GR").includes(String(activeRegional.location||"").toLocaleLowerCase("el-GR"));return '<article class="sidequest-card sidequest-regional-active"><div class="sidequest-card-head"><strong>'+escapeHtml(activeRegional.title)+'</strong>'+(titleHasLocation?"":'<span>'+escapeHtml(activeRegional.location)+'</span>')+'</div><p>'+escapeHtml(activeRegional.description)+'</p><div class="sidequest-stage-lines">'+state.stages.map((stage,i)=>'<small class="sidequest-cost sidequest-stage-line">ΣΤΑΔΙΟ '+(i+1)+'/3 · '+stage.progress.toLocaleString("el-GR")+' / '+stage.target.toLocaleString("el-GR")+' ΒΗΜΑΤΑ ΕΞΕΡΕΥΝΗΣΗΣ'+(stage.done?' ✓':'')+'</small>').join("")+'</div><small class="sidequest-reward">ΚΕΡΔΟΣ: '+escapeHtml(activeRegional.reward)+'</small><div class="side-quest-active-actions"><span class="side-quest-state">'+state.progress.toLocaleString("el-GR")+' / '+activeRegional.step_target.toLocaleString("el-GR")+'</span><button type="button" class="side-quest-action cancel" data-sidequest-cancel="1">ΑΚΥΡΩΣΗ</button></div></article>';})():'<p class="sidequest-empty">Πάτα πινέζα στον χάρτη για side quest.</p>';
     sideMissionList.innerHTML='<div class="sidequest-current-location">ΤΡΕΧΟΥΣΑ ΠΕΡΙΟΧΗ LINK · '+escapeHtml(getCurrentAdventureLocation()||"Άγνωστη περιοχή")+'</div>'+regionalCard+(optionalMissionGroups+checklistGroups||'<p class="sidequest-empty">Δεν υπάρχουν διαθέσιμες προαιρετικές αποστολές.</p>');
     window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
     if(preserveMissionsScroll){
@@ -1244,8 +1244,11 @@
       if(type==="regional"){
         const state=regionalProgress(item);
         const active=activeSideQuestId===String(item.id)&&activeSideQuestType===type;
+        const explorationToday=Math.max(0,Math.floor(Number(window.ZeldaWorldTravel?.flowToday?.().exploration)||0));
+        const creditedToday=Math.max(0,Math.min(5000,Number(sideQuestProgressById["regionalcredit:"+regionalToday()])||0));
         return {...base,location:item.location,cost:item.step_target,travelRequired:0,questTarget:item.step_target,
           progress:state.progress,active,ready:!base.completed&&state.ready,
+          availableSteps:base.completed||base.locked?0:Math.min(Math.max(0,item.step_target-state.progress),Math.max(0,explorationToday-creditedToday)),
           status:base.completed?"completed":active?"active":base.locked?"locked":"available",
           stages:state.stages.map(stage=>stage.title+" · "+stage.progress.toLocaleString("el-GR")+"/"+stage.target.toLocaleString("el-GR")+" βήματα εξερεύνησης"+(stage.done?" ✓":"")),
           stageIndex:state.stageIndex,enemyId:item.enemyId,enemyName:item.enemyName,difficulty:item.difficulty};
@@ -1260,6 +1263,7 @@
       const progress=Math.min(cost,travelProgress+questProgress);
       const active=activeSideQuestId===String(item.id)&&activeSideQuestType===type;
       return {...base,location:String(item.location||location||""),cost,travelRequired,questTarget,progress,active,ready:!base.completed&&progress>=cost&&cost>0,
+        availableSteps:base.completed||base.locked?0:Math.min(Math.max(0,cost-progress),Math.max(0,Math.floor(Number(window.ZeldaWorldTravel?.flowToday?.().exploration)||0))),
         status:base.completed?"completed":active?"active":base.locked?"locked":"available",
         stages:Array.isArray(item.step_stages)?item.step_stages.map(stage=>String(stage.title||stage.name||stage.description||"")).filter(Boolean):[]};
     };
@@ -1281,7 +1285,8 @@
         reward:String(Number(npcQuest.reward)||20)+" Rupees",completed:false,locked:!!activeSideQuestId&&npcQuest.status!=="accepted",
         location:String(npcQuest.destination||"Kakariko Village"),
         cost:Math.min(2000,Math.max(0,Number(npcQuest.required)||2000)),travelRequired:0,questTarget:Math.min(2000,Math.max(0,Number(npcQuest.required)||2000)),
-        progress:0,active:npcQuest.status==="accepted",status:npcQuest.status==="accepted"?"active":"available",stages:[]}];
+        progress:0,active:npcQuest.status==="accepted",status:npcQuest.status==="accepted"?"active":"available",stages:[],
+        availableSteps:Math.min(Math.min(2000,Math.max(0,Number(npcQuest.required)||2000)),Math.max(0,Math.floor(Number(window.ZeldaWorldTravel?.flowToday?.().exploration)||0)))}];
     }
     const regional=regionalOfferForLocation(location);
     if(!regional)return [];

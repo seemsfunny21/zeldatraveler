@@ -4,17 +4,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(process.cwd(), f), 'utf8');
 
-test('Settings shows compact categories plus management-only Admin and no demo clutter', () => {
+test('Settings shows compact categories, no Admin menu and no demo clutter', () => {
   const html = read('index.html');
   const start = html.indexOf('id="tab-settings"');
   const end = html.indexOf('</main>', start);
   const settings = html.slice(start, end);
   assert.ok(start > -1 && end > start);
-  assert.equal((settings.match(/data-settings-open=/g) || []).length, 10);
-  for (const id of ['account','difficulty','steps','save','battles','travelers','reading','estimate','admin','guide']) {
+  assert.equal((settings.match(/data-settings-open=/g) || []).length, 9);
+  for (const id of ['account','difficulty','steps','save','battles','travelers','reading','estimate','guide']) {
     assert.match(settings, new RegExp(`data-settings-open="${id}"`));
   }
-  for (const old of ['adminDemoToggle','adminDemoPanel','personalUseNote','ztStyleLab']) {
+  for (const old of ['adminDemoToggle','adminDemoPanel','personalUseNote','ztStyleLab','ztSettingsAdminTile','ztSettingsAdminDialog']) {
     assert.doesNotMatch(settings, new RegExp(old));
   }
   assert.match(settings, /<h2>ΡΥΘΜΙΣΕΙΣ<\/h2>/);
@@ -22,10 +22,10 @@ test('Settings shows compact categories plus management-only Admin and no demo c
 
 test('each settings category opens in its own accessible modal', () => {
   const html = read('index.html');
-  for (const id of ['Account','Difficulty','Steps','Save','BattleHistory','Travelers','Reading','StepFormula','Admin','Guide']) {
+  for (const id of ['Account','Difficulty','Steps','Save','BattleHistory','Travelers','Reading','StepFormula','Guide']) {
     assert.match(html, new RegExp(`<dialog class="zt-settings-dialog style-01[^"]*" id="ztSettings${id}Dialog"`));
   }
-  assert.equal((html.match(/data-settings-close/g) || []).length, 10);
+  assert.equal((html.match(/data-settings-close/g) || []).length, 9);
   const handlers = read('js/account/account-dialogs.js');
   assert.match(handlers, /showModal\(\)/);
   assert.match(handlers, /closest\("dialog"\)\?\.close\(\)/);
@@ -90,7 +90,7 @@ test('Ball and Chain boss popup is forced into the horizontal three-column layou
 });
 test('real battle Link uses battle-stance image everywhere', () => {
   const html = read('index.html');
-  assert.equal((html.match(/images\/link-battle\.svg/g) || []).length, 3); // travel + boss popup + admin demo battle stage
+  assert.equal((html.match(/images\/link-battle\.svg/g) || []).length, 2); // travel + boss popup
 });
 
 test('settings controls use equal two-column geometry for symmetry', () => {

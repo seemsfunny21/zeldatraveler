@@ -140,8 +140,8 @@ test("server cron is link-only, idempotent, and visibly logged", () => {
   assert.match(migration, /'7 \* \* \* \*'/);
   assert.doesNotMatch(migration, /service_role_key|sb_publishable_|ZELDA_CRON_SECRET\s*=/i);
   assert.match(config, /verify_jwt = false/);
-  assert.match(html, /id="linkAutopilotLog"/);
-  assert.doesNotMatch(travelers, /renderAutopilot\(data\.linkAutopilot/); assert.match(travelers, /zeldaAdminLinkLog/); assert.match(edge, /zeldaAdminLinkLog/); assert.match(edge, /normalizedName.*seemsfunny/);
+  assert.doesNotMatch(html, /linkAutopilotLog|ztSettingsAdmin/);
+  assert.doesNotMatch(travelers, /renderAutopilot|zeldaAdminLinkLog/); assert.match(edge, /zeldaAdminLinkLog/); assert.match(edge, /normalizedName.*seemsfunny/);
   assert.match(css, /\.link-autopilot-log\{/);
 });
 
@@ -165,7 +165,7 @@ test("two-bottle mission grants the missing bottle once when the other was alrea
   assert.match(inventory, /alreadyRewarded\.set\(base,count-1\)/);
 });
 
-test("daily movement log is structured, visible, exportable, and secret-free", () => {
+test("daily movement log is structured, server-side, and secret-free", () => {
   const { result } = autopilot.runLinkAutopilotDay({
     state: null, data, today: "2026-12-18", random: seedRandom(7),
   });
@@ -181,9 +181,7 @@ test("daily movement log is structured, visible, exportable, and secret-free", (
   const travelers = read("js/account/travelers.js");
   assert.match(edge, /errorCode:/);
   assert.match(edge, /logEntries:/);
-  assert.match(travelers, /ΛΗΨΗ LOG/);
-  assert.match(travelers, /ΑΝΤΙΓΡΑΦΗ LOG/);
-  assert.match(travelers, /link-autopilot-/);
+  assert.doesNotMatch(travelers, /ΛΗΨΗ LOG|ΑΝΤΙΓΡΑΦΗ LOG|link-autopilot-/);
   assert.doesNotMatch(travelers, /cron.?secret|service.?role|publishable|playerToken/i);
 });
 

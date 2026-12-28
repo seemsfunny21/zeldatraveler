@@ -7266,6 +7266,19 @@ button{touch-action:manipulation}
 #mapViewport .world-map-sidequest-pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border:1px solid #f4d27b;border-radius:50%;background:rgba(25,18,8,.92);color:#ffe08a;font-size:17px;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.8);pointer-events:auto;cursor:pointer;touch-action:manipulation}
 #mapViewport .world-map-sidequest-pin.is-active{background:#315c37;border-color:#a9e3a1;box-shadow:0 0 0 2px rgba(169,227,161,.35),0 2px 7px #000}
 #mapViewport .world-map-sidequest-pin.is-locked{opacity:.62;filter:grayscale(.65)}
+#mapViewport .world-map-sidequest-pin.has-available-steps{animation:zt-sidequest-pin-blink 1.15s ease-in-out infinite}
+@keyframes zt-sidequest-pin-blink{0%,100%{opacity:1;box-shadow:0 0 0 2px rgba(244,210,123,.95),0 0 14px 4px rgba(244,210,123,.75),0 2px 7px #000}50%{opacity:.45;box-shadow:0 0 0 1px rgba(244,210,123,.35),0 2px 7px #000}}
+@media (prefers-reduced-motion:reduce){#mapViewport .world-map-sidequest-pin.has-available-steps{animation:none}}
+#tab-missions .sidequest-regional-active{background:linear-gradient(180deg,#3a2817,#24180e)!important;border:1.5px solid #c9a24d!important;color:#fff6df!important}
+#tab-missions .sidequest-regional-active :is(strong,p,span,small){color:#fff6df!important}
+#tab-missions .sidequest-regional-active .sidequest-card-head span{color:#f0d17b!important}
+#tab-missions .sidequest-stage-lines{display:grid;gap:5px;margin:8px 0}
+#tab-missions .sidequest-stage-line{display:block;color:#ffe9b0!important}
+#tab-missions .sidequest-regional-active .sidequest-reward{display:block;color:#f0d17b!important;margin:6px 0}
+#tab-missions .sidequest-regional-active .side-quest-state{color:#ffe9b0!important}
+#tab-missions .sidequest-category-frame>summary{display:flex;align-items:center;gap:12px}
+#tab-missions .sidequest-category-frame>summary>span{min-width:0}
+#tab-missions .sidequest-category-frame>summary>small{margin-left:auto;white-space:nowrap}
 
 /* Cumulative steps above the 12,000 daily cap feed optional subquests. */
 .campaign-progress-sidequests .campaign-progress-foot{display:flex;justify-content:space-between;gap:8px;margin-top:3px;color:#d9c99f;font-size:9px}

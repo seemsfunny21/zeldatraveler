@@ -105,7 +105,7 @@ test("linkfast server is hidden, cron-only, logged in Admin and self-stopping", 
   assert.match(edge, /stalled_same_section/);
   assert.match(edge, /simulated_day_limit/);
   assert.match(edge, /linkfastRuns/);
-  assert.match(edge, /version: "20261228-boss-battle-button"/);
+  assert.match(edge, /version: "20261228-sequential-pin-noadmin"/);
   // Hidden from every player-facing surface.
   assert.match(edge, /\.eq\("active", true\)\.neq\("normalized_name", "linkfast"\)/);
   assert.match(edge, /target\.normalized_name === "linkfast"/);
@@ -127,12 +127,11 @@ test("linkfast server is hidden, cron-only, logged in Admin and self-stopping", 
   assert.match(migration, /revoke all on function public\.zelda_linkfast_claim\(\) from public, anon, authenticated/);
   assert.match(migration, /grant execute on function public\.zelda_linkfast_claim\(\) to service_role/);
 
-  assert.match(html, /id="linkfastAutopilotLog"/);
-  assert.match(travelers, /LINKFAST · ΚΡΥΦΗ ΔΟΚΙΜΗ ΚΑΘΕ 2 ΛΕΠΤΑ/);
-  assert.match(travelers, /12\.000 βήματα/);
-  assert.match(travelers, /adminRefreshTimer/);
-  assert.match(travelers, /30000/);
+  assert.doesNotMatch(html, /linkfastAutopilotLog|ztSettingsAdmin/);
+  assert.doesNotMatch(travelers, /LINKFAST · ΚΡΥΦΗ ΔΟΚΙΜΗ/);
+  assert.doesNotMatch(travelers, /adminRefreshTimer/);
+  
   assert.doesNotMatch(travelers, /setInterval/);
   assert.match(guide, /κρυφός δοκιμαστικός \*\*linkfast\*\*/);
-  assert.match(read("sw.js"), /CACHE_VERSION = '20261228-boss-battle-button'/);
+  assert.match(read("sw.js"), /CACHE_VERSION = '20261228-sequential-pin-noadmin'/);
 });

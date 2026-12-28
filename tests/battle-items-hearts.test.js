@@ -42,7 +42,6 @@ test('hearts: Items keep 20 places, battle surfaces show real hearts once', () =
   for (const file of [
     'js/core/story-engine.js',
     'js/world/world-travel.js',
-    'js/account/travelers.js',
     'js/features/game-modes.js'
   ]) {
     assert.match(read(file), /battleHeartsHtml/, file);
@@ -86,8 +85,8 @@ test('items: equipment in symmetric side columns around Link', () => {
 });
 
 test('battle/items/hearts cache and health version bumped everywhere', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-boss-battle-button'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261228-boss-battle-button/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-sequential-pin-noadmin'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261228-sequential-pin-noadmin/);
   assert.doesNotMatch(read('index.html'), /20261227-items-symmetric-sides/);
   const guide = read('docs/HOW_TO.md');
   assert.match(guide, /20 θέσεις καρδιάς σε δύο σειρές των δέκα/);
