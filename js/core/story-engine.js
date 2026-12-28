@@ -796,8 +796,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261228-boss-chronicle',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261228-boss-chronicle'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261228-boss-battle-button',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261228-boss-battle-button'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -822,6 +822,40 @@
     }).catch(finish);
   }
 
+  function populateBossPopup(boss,chance,canFight,reason){
+    const popup=document.getElementById("bossEncounterPopup");if(!popup||!boss)return;
+    const img=document.getElementById("bossPopupImage");
+    if(img){img.alt=boss.name||"Εικόνα αρχηγού";const src=String(boss.image||"").replace("../","./");if(img.getAttribute("src")!==src)img.src=src;}
+    const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+    set("bossPopupChance",chance+"%");
+    set("bossPopupFairies",String(battleState.fairies||0));
+    set("bossPopupRupees",String(battleState.rupees||0));
+    const helpful=boss.helpful_items||[];
+    set("bossPopupItems",helpful.filter(item=>hasUnlockedItem(item.id)).length+" / "+helpful.length);
+    set("bossPopupText",canFight?"Έτοιμος για την αναμέτρηση.":(reason||"Απαιτείται προετοιμασία."));
+    const chips=document.getElementById("bossPopupItemChips");
+    if(chips)chips.innerHTML=ownedBattleItemChips(boss).map(name=>'<span class="battle-item-chip">'+escapeHtml(name)+'</span>').join("");
+    const hearts=document.getElementById("bossPopupHearts");
+    if(hearts)hearts.innerHTML=window.ZeldaBattleHistory.battleHeartsHtml(battleState.hearts,battleState.maxHearts);
+    const fight=document.getElementById("bossPopupFightBtn");
+    if(fight){fight.disabled=!canFight;fight.textContent=canFight?"ΕΠΙΘΕΣΗ":"ΑΠΑΙΤΕΙΤΑΙ ΠΡΟΕΤΟΙΜΑΣΙΑ";}
+    const prep=document.getElementById("bossPopupPrepBtn");if(prep)prep.textContent="ΠΡΟΕΤΟΙΜΑΣΙΑ";
+  }
+  function openBossBattle(){
+    renderBossPanel();
+    const panel=document.getElementById("bossPanel");
+    const popup=document.getElementById("bossEncounterPopup");
+    if(!activeBoss||!popup||panel?.classList.contains("is-complete"))return;
+    const show=()=>{if(!popup.open){try{popup.showModal();}catch(e){popup.setAttribute("open","");}}};
+    const canFight=panel?.dataset.canFight==="1";
+    // Boss video first, then the horizontal battle card.
+    if(canFight&&BOSS_VIDEO_FILES[activeBoss.id]&&panel.dataset.chronicleVideoFor!==activeBoss.id){
+      panel.dataset.chronicleVideoFor=activeBoss.id;
+      playBossVideoThen(activeBoss,()=>{renderBossPanel();show();});
+      return;
+    }
+    show();
+  }
   function renderBossPanel(){
     const panel=document.getElementById("bossPanel");
     if(!QUESTS.length || !BATTLE_DATA.bosses.length){panel.hidden=true;return;}
@@ -860,14 +894,14 @@
     bossImg.onload=()=>{art.hidden=false;art.style.display="";bossImg.hidden=false;art.classList.add("has-image");};
     bossImg.alt=boss.name||"Εικόνα αρχηγού";
     bossImg.src=boss.image.replace("../","./");
-    document.getElementById("bossCurrentHearts").value=battleState.hearts;
-    document.getElementById("bossFairyCount").textContent=battleState.fairies;
+    const bossCurrentHeartsEl=document.getElementById("bossCurrentHearts");if(bossCurrentHeartsEl)bossCurrentHeartsEl.value=battleState.hearts;
+    const bossFairyCountEl=document.getElementById("bossFairyCount");if(bossFairyCountEl)bossFairyCountEl.textContent=battleState.fairies;
     document.getElementById("bossFairySummary").textContent=battleState.fairies;
     const bossHeartsHtml=window.ZeldaBattleHistory.battleHeartsHtml(battleState.hearts,battleState.maxHearts);
     document.getElementById("bossHeartSummary").textContent=battleState.hearts+" / "+battleState.maxHearts;
     const bossHeartsEl=document.getElementById("bossHearts");if(bossHeartsEl)bossHeartsEl.innerHTML=bossHeartsHtml;
     const checklist=document.getElementById("bossItemChecklist");
-    checklist.innerHTML=(boss.helpful_items||[]).map(item=>{
+    if(checklist)checklist.innerHTML=(boss.helpful_items||[]).map(item=>{
       const checked=hasUnlockedItem(item.id);
       return '<label class="boss-check"><input type="checkbox" disabled data-boss-item="'+escapeHtml(item.id)+'" '+(checked?'checked':'')+' /> <span>'+escapeHtml(item.name)+(item.penalty>0?' (−'+item.penalty+'%)':'')+(item.required?' · ΑΠΑΙΤΕΙΤΑΙ':'')+'</span></label>';
     }).join("");
@@ -883,7 +917,7 @@
     document.getElementById("bossProbability").textContent=chance+"%";
     document.getElementById("bossProbabilityFill").style.width=chance+"%";
     const early=(battleState.defeatedBosses||[]).length < (BATTLE_DATA.rules.intro_bosses_count||2);
-    document.getElementById("bossDifficultyNote").textContent=early
+    const bossDifficultyNoteEl=document.getElementById("bossDifficultyNote");if(bossDifficultyNoteEl)bossDifficultyNoteEl.textContent=early
       ? "Αρχική περίοδος: οι πρώτες δύο νίκες αρχηγών έχουν ίδια βασική δυσκολία για όλους. Οι ελλείψεις προαιρετικού εξοπλισμού δεν επιβάλλουν ποινή."
       : "Η πιθανότητα υπολογίζεται από τις καρδιές που διαθέτεις και τις προαιρετικές ενισχύσεις που λείπουν. Τα απαραίτητα αντικείμενα του αυθεντικού μηχανισμού δεν αντικαθίστανται από ποσοστά.";
     const target=getSceneStepTarget(currentScene);
@@ -893,8 +927,9 @@
     const coveredReady=(deathLostToday||!!worldTravelState?.recovery)&&coveredStoryDayDecision(currentScene).covered;
     const canFight=stepsReady&&missingRequired.length===0&&!pendingTravelBattle&&(!worldTravelState?.recovery||coveredReady)&&(!deathLostToday||coveredReady);
     const fightButton=document.getElementById("bossFightBtn");
-    fightButton.disabled=!canFight;
-    fightButton.textContent=canFight?"ΕΠΙΘΕΣΗ":"ΑΠΑΙΤΕΙΤΑΙ ΠΡΟΕΤΟΙΜΑΣΙΑ";
+    fightButton.disabled=false;
+    fightButton.textContent="ΜΑΧΗ";
+    panel.dataset.canFight=canFight?"1":"0";
     const prepareButton=document.getElementById("bossPrepareBtn");
     if(prepareButton)prepareButton.textContent="ΠΡΟΕΤΟΙΜΑΣΙΑ";
     const message=document.getElementById("bossMessage");
@@ -913,19 +948,13 @@
     } else {
       message.classList.remove("visible");
     }
-    // Boss battle/preparation lives only in Chronicle, below the story,
-    // with the enemy photo in the panel. No Missions panel, no boss popup
-    // on other tabs. Where a boss video exists it plays first, then the
-    // inline Chronicle panel is shown again.
-    const chronicleActive=!!document.getElementById("tab-chronicle")?.classList.contains("active");
-    const travelBattleOpen=!!document.getElementById("travelEncounterCard")?.open;
-    if(chronicleActive&&canFight&&!travelBattleOpen&&BOSS_VIDEO_FILES[boss.id]&&panel.dataset.chronicleVideoFor!==boss.id){
-      panel.dataset.chronicleVideoFor=boss.id;
-      panel.hidden=true;
-      playBossVideoThen(boss,()=>renderBossPanel());
-    }
-    document.getElementById("bossFairyMinus").disabled=true;
-    document.getElementById("bossFairyPlus").disabled=true;
+    // Boss battle/preparation lives only in Chronicle: short preparation
+    // card (photo + ΜΑΧΗ button);
+    // the battle itself opens the horizontal battle card like every
+    // other battle. No Missions panel, no inline battle card.
+    populateBossPopup(boss,chance,canFight,message.textContent);
+    const bossFairyMinusEl=document.getElementById("bossFairyMinus");if(bossFairyMinusEl)bossFairyMinusEl.disabled=true;
+    const bossFairyPlusEl=document.getElementById("bossFairyPlus");if(bossFairyPlusEl)bossFairyPlusEl.disabled=true;
   }
   function refreshBossChance(){
     if(activeBoss) renderBossPanel();
@@ -1113,7 +1142,7 @@
     }
     return won;
   }
-  document.getElementById("bossFightBtn").addEventListener("click",()=>fightBoss("panel"));
+  document.getElementById("bossFightBtn").addEventListener("click",openBossBattle);
   // Keep the source book untouched, but omit game-stat explanations from the
   // player-facing story. Pickups and rewards remain available in the inventory.
   function cleanStoryHeading(sourceTitle){

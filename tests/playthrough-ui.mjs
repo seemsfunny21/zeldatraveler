@@ -559,9 +559,15 @@ try {
     }
     if (state.fight) {
       bosses++;
-      await clickTab('missions');
+      await clickTab('chronicle');
       await closeOverlays();
       await page.locator('#bossFightBtn').click({ timeout: 8000 });
+      await page.waitForTimeout(300);
+      await closeOverlays();
+      if (await page.evaluate(() => document.getElementById('bossEncounterPopup')?.open).catch(() => false)) {
+        await page.locator('#bossPopupFightBtn').click({ timeout: 8000 });
+        await page.waitForTimeout(300);
+      }
       await closeOverlays();
       let bossAfter = await page.evaluate(() => ({
         activeBoss: activeBoss?.id,
@@ -582,6 +588,12 @@ try {
       const sceneBossIds = state.scene.bossIds || [state.scene.bossId];
       if (!sceneBossIds.every(id => bossAfter.defeated.includes(id))) {
         await page.locator('#bossFightBtn').click({ timeout: 8000 });
+        await page.waitForTimeout(300);
+        await closeOverlays();
+        if (await page.evaluate(() => document.getElementById('bossEncounterPopup')?.open).catch(() => false)) {
+          await page.locator('#bossPopupFightBtn').click({ timeout: 8000 });
+          await page.waitForTimeout(300);
+        }
         await closeOverlays();
         bossAfter = await page.evaluate(() => ({
           activeBoss: activeBoss?.id,

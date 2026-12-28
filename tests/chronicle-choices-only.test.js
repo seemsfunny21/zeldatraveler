@@ -15,9 +15,9 @@ test('Chronicle shows only the two story choices, no white boss info box', () =>
   assert.match(story, /Chronicle shows only the two story choices/);
 });
 
-test('boss battle is inline horizontal in Chronicle below story, not Missions', () => {
+test('boss prep is short in Chronicle below story, battle opens horizontal card, not Missions', () => {
   const css = read('css/core/style.css');
   assert.match(css, /#tab-chronicle #bossPanel:not\(\[hidden\]\)\{[\s\S]*position:relative!important[\s\S]*transform:none!important/);
   assert.match(css, /#tab-chronicle #bossPanel \.boss-art img/);
-  assert.match(css, /#bossPanel \.boss-battle-landscape\{[\s\S]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /#tab-chronicle #bossPanel \.boss-prep-card\{[\s\S]*grid-template-areas:"photo info" "actions actions"/);
 });

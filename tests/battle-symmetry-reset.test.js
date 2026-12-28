@@ -13,12 +13,12 @@ test('reset confirmation is one native modal above Settings, equal buttons',()=>
  assert.match(js,/overlay\.showModal\(\)/);
  assert.match(css,/zt-action-confirm-actions\{display:grid;grid-template-columns:1fr 1fr/);
 });
-test('boss video before Chronicle panel only, no stacked reward modal',()=>{
+test('boss video before horizontal battle card only, no stacked reward modal',()=>{
  const js=read('js/core/story-engine.js');
  assert.match(js,/chronicleVideoFor/);
- assert.match(js,/travelBattleOpen/);
+ assert.match(js,/playBossVideoThen\(activeBoss,\(\)=>\{renderBossPanel\(\);show\(\);\}\)/);
  const bonus=read('js/features/daily-bonus.js');
  assert.ok(bonus.includes("function queueRewardNotice(_text){return false;}"));
  assert.match(bonus,/dialog\.parentElement!==document\.body/);
- assert.match(read('sw.js'),/20261228-boss-chronicle/);
+ assert.match(read('sw.js'),/20261228-boss-battle-button/);
 });

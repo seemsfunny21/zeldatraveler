@@ -84,8 +84,8 @@ test('B6 synced steps never say waiting for Activity', () => {
 });
 
 test('cache bump sidequests-fixes everywhere', () => {
-  assert.match(read('sw.js'), /20261228-boss-chronicle/);
-  assert.match(read('index.html'), /20261228-boss-chronicle/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261228-boss-chronicle/);
+  assert.match(read('sw.js'), /20261228-boss-battle-button/);
+  assert.match(read('index.html'), /20261228-boss-battle-button/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261228-boss-battle-button/);
   assert.doesNotMatch(read('index.html'), /20261227-chronicle-magic-one-reveal/);
 });

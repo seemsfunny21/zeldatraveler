@@ -163,9 +163,8 @@ test('SPEC §8 unique shop purchases are idempotent and persist across reload', 
 
 test('SPEC §6 boss hearts/fairies are earned, not freely editable', () => {
   const index = read('index.html');
-  assert.match(index, /id="bossCurrentHearts"[^>]*readonly/);
-  assert.match(index, /id="bossFairyPlus" type="button" disabled/);
-  assert.match(index, /id="bossFairyMinus" type="button" disabled/);
+  assert.doesNotMatch(index, /id="bossCurrentHearts"|id="bossFairyPlus"|id="bossFairyMinus"/,
+    'no editable hearts/fairy controls in boss preparation');
   const story = read('js/core/story-engine.js');
   assert.doesNotMatch(story, /battleState\.fairies=Math\.min\(4,battleState\.fairies\+1\)/,
     'no free fairy increment remains');
