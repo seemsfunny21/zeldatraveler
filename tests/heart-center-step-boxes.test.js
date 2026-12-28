@@ -16,5 +16,5 @@ test('extra step boxes show current target percent and progress bar',()=>{
  assert.match(css,/\.daily-bonus-step-track i\{/);
 });
 test('cache version updated',()=>{
- assert.match(read('sw.js'),/20261228-desktop-interactive/);
+ assert.match(read('sw.js'),/20261228-boss-battle-button/);
 });

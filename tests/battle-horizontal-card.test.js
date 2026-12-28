@@ -51,14 +51,14 @@ test('displayed win chance follows selected items immediately',()=>{
  assert.match(js,/function toggleBattleItem\(action\)\{[\s\S]*?render\(\);\n \}/);
 });
 
-test('boss battle panel and popup use the same horizontal layout',()=>{
+test('Chronicle boss prep is short with ΜΑΧΗ button; popup is the horizontal battle card',()=>{
  const html=read('index.html');
  const panel=html.slice(html.indexOf('id="bossPanel"'),html.indexOf('id="chapterAccessGate"'));
- assert.match(panel,/boss-battle-landscape battle-landscape/);
- const art=panel.indexOf('id="bossArt"'),info=panel.indexOf('boss-battle-info'),link=panel.indexOf('battle-link-side');
- assert.ok(art>-1&&art<info&&info<link,'boss < info < Link');
- assert.ok(panel.indexOf('id="bossHearts"')<panel.indexOf('battle-link-img'));
- assert.ok(panel.indexOf('id="bossFairyItemBtn"')>panel.indexOf('battle-link-img'));
+ assert.match(panel,/boss-prep-card/);
+ const art=panel.indexOf('id="bossArt"'),info=panel.indexOf('boss-prep-info'),fight=panel.indexOf('id="bossFightBtn"');
+ assert.ok(art>-1&&art<info&&info<fight,'photo < info < ΜΑΧΗ');
+ assert.match(panel,/>ΜΑΧΗ</);
+ assert.doesNotMatch(panel,/boss-battle-landscape|battle-link-side|bossItemChecklist/);
  const popup=html.slice(html.indexOf('id="bossEncounterPopup"'));
  assert.ok(popup.indexOf('id="bossPopupHearts"')<popup.indexOf('battle-link-img'));
  assert.ok(popup.indexOf('id="bossPopupFairyBtn"')>popup.indexOf('battle-link-img'));
@@ -75,7 +75,7 @@ test('battle removed from admin, faithful design in real battles',()=>{
  assert.doesNotMatch(read('js/interface/admin-demo.js'),/data-admin-battle-chance/);
  const css=read('css/core/style.css');
  assert.match(css,/Πραγματική μάχη παντού/);
- assert.equal((html.match(/images\/link-battle\.svg/g)||[]).length,4); // travel + boss popup + boss panel + admin demo battle
+ assert.equal((html.match(/images\/link-battle\.svg/g)||[]).length,3); // travel + boss popup + admin demo battle
 });
 
 test('real battles show current hearts and only owned items with live quantities',()=>{
@@ -98,7 +98,7 @@ test('real battles show current hearts and only owned items with live quantities
  assert.match(story,/Boss battle\/preparation lives only in Chronicle/);
  assert.doesNotMatch(story,/canFight&&popup\.dataset\.shownFor!==boss\.id&&!popup\.open\)\{\s*\n\s*popup\.dataset\.shownFor/);
  const html=read('index.html');
- assert.ok(html.includes('id="bossBattleItemChips"'));
+ assert.ok(html.includes('id="bossPopupItemChips"'));
 });
 test('battle information text is readable and the center column scrolls on portrait',()=>{
  const css=read('css/core/style.css');
@@ -114,12 +114,12 @@ test('battle information text is readable and the center column scrolls on portr
 });
 
 
-test('boss popup rotates on portrait; Chronicle boss panel is inline horizontal',()=>{
+test('boss popup rotates on portrait; Chronicle prep card stays upright',()=>{
  const css=read('css/core/style.css');
  assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\][\s\S]*?transform:translate\(-50%,-50%\) rotate\(90deg\)!important/);
  assert.match(css,/dialog\.enemy-popup\.boss-popup\[open\] \.battle-card-body[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
  assert.match(css,/#tab-chronicle #bossPanel:not\(\[hidden\]\)\{[\s\S]*?transform:none!important/);
- assert.match(css,/#tab-chronicle #bossPanel \.boss-battle-landscape\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+ assert.match(css,/#tab-chronicle #bossPanel \.boss-prep-card\{[\s\S]*?grid-template-areas:"photo info" "actions actions"!important/);
  assert.doesNotMatch(css,/dialog#bossEncounterPopup\.enemy-popup\.boss-popup\[open\]/);
 });
 
