@@ -814,8 +814,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261228-sequential-pin-noadmin',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261228-sequential-pin-noadmin'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261228-sidequest-style01',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261228-sidequest-style01'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
