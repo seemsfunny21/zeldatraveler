@@ -434,11 +434,31 @@
       };
       const allocateSideQuestExtraSteps=()=>{
         const available=sideQuestExtraStepsAvailable();
-        if(activeSideQuestType==="regional")return 0; // never from bonus/extra bank
         if(!available||!activeSideQuestId||!activeSideQuestType)return 0;
         const item=findSideQuest(activeSideQuestType,activeSideQuestId);
         if(!item)return 0;
         const key=sideQuestProgressKey(activeSideQuestType,activeSideQuestId);
+        if(activeSideQuestType==="regional"){
+          // Regional target is one pool (stages are slices of it), so bank
+          // steps credit progress once and mirror travel progress, never
+          // travel + quest as two separate charges.
+          const target=Math.max(0,Math.floor(Number(item.step_target)||0));
+          const progress=Math.min(target,Math.max(0,Math.floor(Number(sideQuestProgressById[key])||0)));
+          const used=Math.min(available,Math.max(0,target-progress));
+          if(!used)return 0;
+          sideQuestProgressById[key]=progress+used;
+          const travel=sideQuestTravelProgressById[key]||{from:today,to:item.location,required:target,progress};
+          travel.required=target;travel.to=item.location;travel.progress=progress+used;
+          sideQuestTravelProgressById[key]=travel;
+          zeldaSideQuestExtraStepsConsumed=Math.min(zeldaSideQuestExtraStepsTotal,zeldaSideQuestExtraStepsConsumed+used);
+          localStorage.setItem("zeldaTravelerSideQuestProgress",JSON.stringify(sideQuestProgressById));
+          localStorage.setItem("zeldaTravelerSideQuestTravelProgress",JSON.stringify(sideQuestTravelProgressById));
+          persistZeldaActivityLedgers();
+          queueGameStateSave();
+          renderMissions(); // rescue completes a full regional quest once
+          window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
+          return used;
+        }
         const plan=getSideQuestTravelPlan(item);
         const travel=sideQuestTravelProgressById[key]||{from:plan.from,to:plan.to,required:plan.required,progress:0};
         const travelTarget=Math.max(0,Number(travel.required)||0);
@@ -683,7 +703,8 @@
         else localStorage.removeItem(blockedKey);
       }
       recordSideQuestExtraSteps();
-      allocateSideQuestExtraSteps();
+      // Today's exploration is spent first; the cumulative extra bank
+      // (steps above the 12,000 daily cap) only fills what remains.
       if(activeSideQuestType==="regional"&&window.ZeldaTraveler?.syncRegionalExploration){
         for(const row of rows){
           const date=String(row.activity_date);
@@ -694,6 +715,7 @@
           if(activeSideQuestType!=="regional")break;
         }
       }
+      allocateSideQuestExtraSteps();
       renderCampaignProgress(latestZeldaActivityRows);
     }finally{
       zeldaApplyingPendingActivitySteps=false;

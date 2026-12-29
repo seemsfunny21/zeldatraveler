@@ -19,7 +19,7 @@ test('no intro at all: game opens immediately without delay (2026-12-27)', () =>
   assert.doesNotMatch(account, /__ztLogoIntroDone/);
   const sw = read('sw.js');
   assert.doesNotMatch(sw, /logo-intro-video|logo-intro-poster/);
-  assert.match(sw, /CACHE_VERSION = '20261228-sidequest-style01'/);
+  assert.match(sw, /CACHE_VERSION = '20261229-regional-bank-map'/);
 });
 
 test('intro media assets are retained in repo but never play', () => {

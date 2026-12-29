@@ -267,14 +267,18 @@
      if(feedback)feedback.textContent="Δεν ήταν δυνατή η έναρξη. Έλεγξε αν έχεις ήδη ενεργή αποστολή ή αν σου λείπει κάποιο αντικείμενο.";
      return;
     }
-    dialog.close();
     document.getElementById("mapTravelConfirmation")?.close?.();
     const current=String(localStorage.getItem("zeldaTravelerCurrentLocation")||"").trim();
     if(current!==target){
+     dialog.close();
      window.ZeldaWorldTravel?.startRouteTo?.(target);
     }else{
-     document.querySelector('.nav-btn[data-tab="missions"]')?.click();
-     document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
+     // Stay on the map: refresh this popup with the new progress/state
+     // (bank steps may already have filled or completed the quest).
+     const refreshed=(window.ZeldaTraveler?.listSideQuestsAt?.(target)||[])[0];
+     if(refreshed)openSideQuestDetail(refreshed,target);
+     else if(feedback)feedback.textContent="Σε εξέλιξη.";
+     renderAnchors();
     }
    });
   }
@@ -368,9 +372,11 @@
        window.ZeldaShops?.openShop?.();
        document.querySelectorAll(".town-shop-section").forEach(section=>section.classList.toggle("map-shop-highlight",section.dataset.shopId===id));
       }else if(type==="sidequest"){
+       // Stay on the map popup, never jump to Αποστολές.
+       const quest=(window.ZeldaTraveler?.listSideQuestsAt?.(target)||[])[0];
        dialog.close();
-       document.querySelector('.nav-btn[data-tab="missions"]')?.click();
-       document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
+       if(quest)openSideQuestDetail(quest,target);
+       renderAnchors();
       }else if(feedback){
        feedback.textContent="Ο Link βρίσκεται ήδη εδώ. Διάλεξε κατάστημα ή side quest, ή πάτα άλλη διαθέσιμη περιοχή στον χάρτη.";
       }
