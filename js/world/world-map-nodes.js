@@ -194,6 +194,21 @@
    return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Διαθέσιμη περιοχή για μετακίνηση")+'" title="'+(seen?escapeText(node.label):"Διαθέσιμη περιοχή")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label">'+escapeText(seen?node.label:"ΔΙΑΘΕΣΙΜΗ · ΠΑΤΑ")+'</span>'+(seen&&pins.has(destinationName(node))?'<span class="world-map-pin" aria-label="Πινέζα">📌</span>':'')+'</button>';
   }).join("");
   renderSideQuestPins(data.nodes||[],world);
+  // Owed road battles wait as enemy pins near Link's region with their
+  // count (yesterday's included); tap opens one battle at a time.
+  const owedEnemies=window.ZeldaWorldTravel?.owedEnemyCount?.()||0;
+  const enemyNode=nodes.find(node=>destinationName(node)===currentName);
+  if(owedEnemies>0&&enemyNode){
+   const [ex,ey]=mapPointToViewport(enemyNode.point[0],enemyNode.point[1],world);
+   const pin=document.createElement("button");
+   pin.type="button";pin.className="world-map-enemy-pin";pin.dataset.enemyPin="1";
+   pin.style.left=Math.min(94,Number(ex)+5)+"%";pin.style.top="calc("+Number(ey)+"% - 30px)";
+   pin.innerHTML='⚔<span class="world-map-enemy-count">'+owedEnemies+'</span>';
+   pin.setAttribute("aria-label","Εχθροί στον χάρτη: "+owedEnemies+" μάχες. Πάτα για μάχη.");
+   pin.title="Εχθροί: "+owedEnemies;
+   pin.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();window.ZeldaWorldTravel?.openNextQueuedEncounter?.();});
+   layer.appendChild(pin);
+  }
   // Keep the entire map artwork visible; only the map's location/quest pins
   // and Link marker are interactive.
   // Fog/anchors are appended after the static marker. Re-append Link last
