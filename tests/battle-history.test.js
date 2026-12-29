@@ -106,10 +106,10 @@ test('travel and boss resolution reject duplicates and record full detail', () =
   assert.match(travel, /hasResolvedBattle\(worldTravelState\.encounterHistory,enemy\.battleId\)/);
   assert.match(travel, /recordBattleHistory\(worldTravelState\.encounterHistory,\{battleId:enemy\.battleId/);
   assert.match(travel, /chance,damage,heartsBefore,heartsAfter,maxHearts,wentHome/);
-  assert.match(travel, /applyBattleDamage\(battleState\.hearts,damage\)/);
+  assert.match(travel, /applyBattleDamage\(heartsBefore,damage\)/);
   assert.match(story, /bossFightInProgress/);
   assert.match(story, /createBattleId\("boss"\)/);
-  assert.match(story, /chance,damage:0,heartsBefore,heartsAfter:heartsBefore,maxHearts,wentHome:!won/);
+  assert.match(story, /chance,damage:won\?0:1,heartsBefore/);
 });
 
 test('recent battles UI shows order, time, chance, damage, hearts and home', () => {

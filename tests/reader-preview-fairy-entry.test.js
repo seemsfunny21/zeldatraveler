@@ -35,8 +35,8 @@ test('no first-visit tour; guide opens only from Settings',()=>{
 });
 
 test('cache version bumped for reader preview batch',()=>{
-  assert.match(read('sw.js'),/20261229-regional-bank-map/);
-  assert.match(read('index.html'),/style-01-system\.css\?v=20261229-regional-bank-map/);
+  assert.match(read('sw.js'),/20261229-shakes-battles/);
+  assert.match(read('index.html'),/style-01-system\.css\?v=20261229-shakes-battles/);
 });
 
 test('widget bridge sends real goal chapter region per player without sensitive data',()=>{

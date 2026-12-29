@@ -730,6 +730,41 @@ if(typeof document!=="undefined"){
     }
     var sequence=(async function(){
       await wait(240,state);
+      if(Array.isArray(opts.rounds)&&opts.rounds.length){
+        for(var r=0;r<opts.rounds.length;r++){
+          if(state.skipped)break;
+          var ev=opts.rounds[r];
+          if(ev.actor==="link"){
+            flash(linkEl,"zt-battle-lunge-left");
+            blip(ev.type==="sword"?520:ev.type==="bomb"?180:700,0.1,"square",0.035);
+            await projectile(overlay,linkPos,enemyPos,ev.type,state,ev.type==="bomb");
+            if(ev.type==="boomerang"&&!state.skipped)await projectile(overlay,enemyPos,linkPos,"boomerang",state,true);
+            if(ev.miss){damageNumber(overlay,enemyPos,"ΑΣΤΟΧΙΑ","");}
+            else{impact(overlay,enemyPos,ev.type);flash(enemyEl,"zt-battle-hit");damageNumber(overlay,enemyPos,(ev.crit?"CRIT ":"")+"-"+ev.damage,ev.crit?"is-win":"");}
+            setEnemyHp(ev.enemyHp);
+          }else if(ev.actor==="enemy"){
+            flash(enemyEl,"zt-battle-lunge-right");
+            blip(320,0.12,"sawtooth",0.04);
+            await projectile(overlay,enemyPos,linkPos,"magic",state,true);
+            if(ev.miss){damageNumber(overlay,linkPos,"ΑΣΤΟΧΙΑ","is-heal");}
+            else{impact(overlay,linkPos,"magic");flash(linkEl,"zt-battle-hit");damageNumber(overlay,linkPos,(ev.crit?"CRIT ":"")+"-"+ev.damage+" ♥","is-link-hit");}
+            if(opts.heartsEl)opts.heartsEl.innerHTML=heartsHtml(Math.ceil(ev.linkHearts),opts.maxHearts);
+          }else{
+            blip(880,0.18,"sine",0.05);
+            await projectile(overlay,linkPos,{x:linkPos.x,y:linkPos.y-34},"fairy",state,true);
+            damageNumber(overlay,linkPos,ev.actor==="fairy"?"🧚 +♥":"🧪 +♥","is-heal");
+            if(opts.heartsEl)opts.heartsEl.innerHTML=heartsHtml(Math.ceil(ev.linkHearts),opts.maxHearts);
+          }
+          await wait(300,state);
+        }
+        if(!state.skipped){
+          if(won){setEnemyHp(0);flash(enemyEl,"zt-battle-fallen");damageNumber(overlay,enemyPos,"ΝΙΚΗ!","is-win");}
+          else{flash(linkEl,"zt-battle-fallen");damageNumber(overlay,linkPos,"ΗΤΤΑ","is-link-hit");if(opts.heartsEl)opts.heartsEl.innerHTML=heartsHtml(opts.heartsAfter,opts.maxHearts);}
+          await wait(700,state);
+        }
+        return;
+      }
+
       for(var i=0;i<strikes.length;i++){
         var strike=strikes[i];
         for(var n=0;n<strike.count;n++){
@@ -805,6 +840,72 @@ if(typeof document!=="undefined"){
      strike is chosen in proportion to those weights (sword/base included),
      so the displayed chance is unchanged and only strikes up to the
      killing blow are consumed. On a loss every thrown strike is consumed. */
+  /* Shakes & Fidget-style alternating rounds. The displayed total win%
+     (already rolled by the caller) decides the outcome; rounds only show
+     how it happens: Link and enemy alternate, random damage/miss/crit on
+     both sides, enemy HP falls, Link battle hearts fall on every enemy
+     hit. Victory with any battle hearts left costs no permanent heart;
+     defeat at zero battle hearts costs exactly one permanent heart.
+     Selected weapons are thrown first in order, then sword repeats.
+     Red/blue potion auto-used when battle hearts are low, green potion
+     restores magic for a magic strike, bottled fairy revives at zero.
+     Only thrown consumables are consumed. */
+  function planRounds(opts){
+    opts=opts||{};
+    var won=!!opts.won;
+    var maxHearts=Math.max(1,Math.floor(Number(opts.maxHearts)||Number(opts.hearts)||3));
+    var linkHearts=Math.max(1,Math.min(maxHearts,Number(opts.hearts)||maxHearts));
+    var enemyHp=100,enemyPower=Math.max(0,Math.min(6,Number(opts.enemyPower)||1));
+    var weapons=(Array.isArray(opts.weapons)?opts.weapons:[]).filter(function(t){return DAMAGE.hasOwnProperty(t)&&t!=="fairy";});
+    var potions={red:Math.max(0,Math.floor(Number(opts.potions&&opts.potions.red)||0)),green:Math.max(0,Math.floor(Number(opts.potions&&opts.potions.green)||0)),blue:Math.max(0,Math.floor(Number(opts.potions&&opts.potions.blue)||0))};
+    var fairies=Math.max(0,Math.floor(Number(opts.fairies)||0));
+    var magicPower=Math.max(0,Number(opts.magicPower)||0),magicCost=Math.max(1,Number(opts.magicCost)||20);
+    var rand=typeof opts.random==="function"?opts.random:Math.random;
+    var BASE={sword:18,boomerang:12,arrow:16,bomb:26,magic:24,bee:20,goldenbee:30};
+    var events=[],thrown=[],potionsUsed={red:0,green:0,blue:0},fairiesUsed=0,wi=0;
+    function rollHit(){var r=rand();return r<0.12?{miss:true,crit:false,mult:0}:r<0.27?{miss:false,crit:true,mult:1.8}:{miss:false,crit:false,mult:0.7+rand()*0.6};}
+    for(var round=1;round<=24;round++){
+      var type=wi<weapons.length?weapons[wi++]:"sword";
+      if(type==="magic"&&magicPower<magicCost&&potions.green>0){
+        potions.green--;potionsUsed.green++;magicPower=100;
+        events.push({actor:"potion",type:"green",round:round,heal:0,enemyHp:enemyHp,linkHearts:linkHearts});
+      }
+      if(type==="magic")magicPower=Math.max(0,magicPower-magicCost);
+      var hit=rollHit();
+      var damage=hit.miss?0:Math.max(1,Math.round(BASE[type]*hit.mult));
+      if(!won)damage=Math.min(damage,Math.max(0,enemyHp-12)); // enemy survives a defeat
+      if(won&&round>=10)damage=Math.max(damage,enemyHp); // guarantee the decided win lands
+      enemyHp=Math.max(0,enemyHp-damage);
+      if(type!=="sword"&&type!=="boomerang")thrown.push(type);
+      events.push({actor:"link",type:type,round:round,damage:damage,miss:hit.miss,crit:hit.crit&&damage>0,enemyHp:enemyHp,linkHearts:linkHearts});
+      if(enemyHp<=0)break;
+      var ehit=rollHit();
+      var heartDamage=ehit.miss?0:Math.max(0.5,Math.round((0.5+enemyPower*0.25)*ehit.mult*2)/2);
+      var canRevive=fairies>0;
+      if(won&&!canRevive)heartDamage=Math.min(heartDamage,Math.max(0,linkHearts-0.5));
+      if(!won&&round>=10)heartDamage=Math.max(heartDamage,linkHearts);
+      linkHearts=Math.max(0,linkHearts-heartDamage);
+      events.push({actor:"enemy",type:"enemy",round:round,damage:heartDamage,miss:ehit.miss,crit:ehit.crit&&heartDamage>0,enemyHp:enemyHp,linkHearts:linkHearts});
+      if(linkHearts<=0){
+        if(fairies>0){
+          fairies--;fairiesUsed++;linkHearts=Math.max(1,Math.ceil(maxHearts/2));
+          events.push({actor:"fairy",type:"fairy",round:round,heal:linkHearts,enemyHp:enemyHp,linkHearts:linkHearts});
+          continue;
+        }
+        break;
+      }
+      if(linkHearts<=1&&(potions.red>0||potions.blue>0)){
+        var color=potions.red>0?"red":"blue";
+        potions[color]--;potionsUsed[color]++;
+        var heal=maxHearts-linkHearts;linkHearts=maxHearts;
+        if(color==="blue")magicPower=100;
+        events.push({actor:"potion",type:color,round:round,heal:heal,enemyHp:enemyHp,linkHearts:linkHearts});
+      }
+    }
+    return {events:events,thrown:thrown,potionsUsed:potionsUsed,fairiesUsed:fairiesUsed,
+      linkHeartsEnd:linkHearts,enemyHpEnd:enemyHp,won:won,
+      permanentHeartLoss:won?0:1,rounds:events.filter(function(e){return e.actor==="link";}).length};
+  }
   function planSequential(strikes,won,randomValue){
     var list=(Array.isArray(strikes)?strikes:[]).filter(function(s){return s&&s.type;});
     if(!won)return list.slice();
@@ -817,5 +918,5 @@ if(typeof document!=="undefined"){
     }
     return list.slice();
   }
-  window.ZeldaBattleAnimation={play:play,reducedMotion:reducedMotion,planSequential:planSequential};
+  window.ZeldaBattleAnimation={play:play,reducedMotion:reducedMotion,planSequential:planSequential,planRounds:planRounds};
 })();
