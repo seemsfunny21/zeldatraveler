@@ -22,12 +22,12 @@ test('road enemies by location and chapter, fallback world, sure-death 20 kept',
  assert.ok(byId.gibdo.min_chapter>=9,'no Gibdo before its chapter');
  for(const e of travel.enemies){assert.ok(Array.isArray(e.locations)&&e.locations.length,e.id);assert.ok(e.min_chapter>=1,e.id);}
  const src=read('js/world/world-travel.js');
- assert.match(src,/function pickRoadEnemy\(locationNames,dark\)/);
- assert.match(src,/pickRoadEnemy\(\[location\],dark\)/);
+ assert.match(src,/function pickRoadEnemy\(locationNames,dark,preferredEnemyId,meta\)/);
+ assert.match(src,/pickRoadEnemy\(\[location\],dark,preferredEnemyId,meta\)/);
  assert.match(read('js/features/game-modes.js'),/20/,'sure-death encounter count unchanged');
 });
 test('pins tool preloads verified pins, desktop same nodes, cache bumped',()=>{
  assert.match(read('pins/index.html'),/world_map_nodes_v1\.json\?v=7/);
  assert.match(read('desktop/app.js'),/world_map_nodes_v1\.json\?v=7/);
- assert.match(read('sw.js'),/CACHE_VERSION = '20261229-magic-x3'/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20261229-map-enemy-avatars'/);
 });

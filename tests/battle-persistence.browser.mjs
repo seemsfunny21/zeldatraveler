@@ -153,8 +153,8 @@ try{
  // Attack resolves immediately; the consumable confirmation was removed.
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter?.resolved===true,{timeout:5000});
  assert.equal(await page.evaluate(()=>window.ZeldaWorldTravel.getState().pendingEncounter?.resolved),true,'attack resolves the encounter');
- assert.equal(await page.evaluate(()=>battleState.bombs),3,'sequential consumption keeps the bomb when the sword lands the killing blow');
- await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true&&state?.battleState?.bombs===3,'attack result and unused bomb uploaded to cloud');
+ assert.equal(await page.evaluate(()=>battleState.bombs),2,'selected bomb is thrown before sword in alternating rounds and consumed once');
+ await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true&&state?.battleState?.bombs===2,'attack result and thrown bomb uploaded to cloud');
  assert.equal(await page.locator('#travelEncounterContinueBtn').isHidden(),true,'no manual continue control is shown after the result');
  await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε [123]$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:20000});
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:20000});

@@ -63,12 +63,12 @@
  function syncNativeBattleReminders(){const owed=window.ZeldaGameModes?.owedBattles?.()||[];const remaining=owed.reduce((sum,item)=>sum+Math.max(0,Math.floor(Number(item.remaining)||0)),0);try{window.ZeldaNative?.postMessage?.("setBattleReminderCount:"+remaining);}catch(error){console.warn("Zelda native battle reminder sync failed",error);}return remaining;}
  function returnCost(destination){if(["Link's House","Hyrule Castle","Sanctuary"].includes(destination))return 100;if(["Kakariko Village","Eastern Hyrule","Lost Woods","Haunted Grove","Graveyard","Magic Shop"].includes(destination))return 500;return 1000;}
  function chooseExploration(persistNow=true){const q=ensureQueue();if(!q.explorationChosen){q.explorationChosen=true;if(persistNow)persist();}return processEncounterQueue();}
- function processEncounterQueue(rows,explicitOpen){const q=ensureQueue();const flow=flowToday(rows);const delayedUntil=nextBattleReminderAt();const delayActive=delayedUntil>Date.now();if(delayedUntil&&!delayActive)setNextBattleReminderAt(0);
+ function processEncounterQueue(rows,explicitOpen,preferredEnemyId){const q=ensureQueue();const flow=flowToday(rows);const delayedUntil=nextBattleReminderAt();const delayActive=delayedUntil>Date.now();if(delayedUntil&&!delayActive)setNextBattleReminderAt(0);
   if(!window.ZeldaGameModes?.processActivityRows)return false;
   // Real rows (today + yesterday) so yesterday's exploration can become
   // owed carry-over battles; fall back to today's synced total.
   const activityRows=Array.isArray(rows)&&rows.length?rows:[{activity_date:today(),steps:flow.total,earnedSteps:flow.total}];
-  const run=onlyCarry=>window.ZeldaGameModes.processActivityRows(activityRows,row=>Number.isFinite(Number(row.earnedSteps))&&row.activity_date===today()&&!Array.isArray(rows)?Number(row.earnedSteps):getEarned(row),{explorationChosen:q.explorationChosen,resolvedEncounters:q.resolved,onlyCarry:onlyCarry===true,spawnEncounter:meta=>explicitOpen===true?spawnQueuedEncounter(meta):false,hasPendingEncounter:()=>explicitOpen!==true||delayActive||!!worldTravelState.pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden});
+  const run=onlyCarry=>window.ZeldaGameModes.processActivityRows(activityRows,row=>Number.isFinite(Number(row.earnedSteps))&&row.activity_date===today()&&!Array.isArray(rows)?Number(row.earnedSteps):getEarned(row),{explorationChosen:q.explorationChosen,resolvedEncounters:q.resolved,onlyCarry:onlyCarry===true,spawnEncounter:meta=>explicitOpen===true?spawnQueuedEncounter(meta,preferredEnemyId):false,hasPendingEncounter:()=>explicitOpen!==true||delayActive||!!worldTravelState.pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden});
   // Yesterday's owed battles open before the new day, even while a
   // death-return debt is still being paid from today's exploration.
   if(run(true)){syncNativeBattleReminders();return true;}
@@ -523,15 +523,57 @@
  document.addEventListener("close",event=>{
   if(event.target instanceof HTMLDialogElement&&event.target.id!=="heartRecoveryDialog")setTimeout(showNextHeartRecovery,0);
  },true);
- function pickRoadEnemy(locationNames,dark){
+ function roadEnemyCandidates(locationNames,dark){
   const chapter=currentChapter();
   const eligible=(config?.enemies||[]).filter(enemy=>chapter>=(Number(enemy.min_chapter)||1));
   const names=(locationNames||[]).filter(Boolean);
   const byLocation=eligible.filter(enemy=>Array.isArray(enemy.locations)&&enemy.locations.some(name=>names.includes(name)));
-  const candidates=byLocation.length?byLocation:eligible.filter(enemy=>enemy.world===(dark?"dark":"light"));
+  return byLocation.length?byLocation:eligible.filter(enemy=>enemy.world===(dark?"dark":"light"));
+ }
+ function deterministicRoadEnemy(meta,location,dark){
+  const candidates=roadEnemyCandidates([location],dark);
   if(!candidates.length)return null;
+  const seed=String(meta?.date||today())+":"+(Math.max(1,Number(meta?.index)||1)-1)+":"+location+":"+currentChapter();
+  let hash=0;for(let i=0;i<seed.length;i++)hash=(hash*31+seed.charCodeAt(i))>>>0;
+  return candidates[hash%candidates.length];
+ }
+ function pickRoadEnemy(locationNames,dark,preferredEnemyId,meta){
+  const candidates=roadEnemyCandidates(locationNames,dark);
+  if(!candidates.length)return null;
+  const preferred=candidates.find(enemy=>enemy.id===preferredEnemyId);
+  if(preferred)return preferred;
+  if(meta)return deterministicRoadEnemy(meta,(locationNames||[])[0]||currentLocation(),dark);
   const cond=window.ZeldaInteractiveDay?.conditions?.();
   return window.ZeldaInteractiveDay?.pickWeightedEnemy?.(candidates,cond)||candidates[Math.floor(Math.random()*candidates.length)];
+ }
+ // One small map avatar per owed road battle. The enemy pool is the same
+ // chapter/location pool used by the battle itself, and the badge is the
+ // existing daily extra-step threshold for that slot: 2,000 bonus steps
+ // plus the exploration steps that owed this battle under the difficulty
+ // cap. Tapping an avatar opens that exact enemy; no timed popup spawns it.
+ function owedEnemyAvatars(){
+  const location=currentLocation(),dark=isDarkLocation(location),chapter=currentChapter();
+  const pending=worldTravelState.pendingEncounter&&!worldTravelState.pendingEncounter.resolved?worldTravelState.pendingEncounter:null;
+  const avatars=[];let pendingShown=false;
+  (window.ZeldaGameModes?.owedBattles?.()||[]).forEach(entry=>{
+   const cap=Math.max(1,Number(entry.cap)||Number(entry.target)||1);
+   for(let slot=entry.resolved;slot<entry.target;slot++){
+    const explorationStepsRequired=Math.ceil((slot+1)*5000/cap);
+    const isPending=!!pending&&pending.queueBattle&&pending.queueDate===entry.date&&Number(pending.queueIndex)===slot+1;
+    const enemy=isPending?{id:pending.id,name:pending.name,image:"images/enemies/"+pending.id+".svg"}:deterministicRoadEnemy({date:entry.date,index:slot+1},location,dark);
+    if(isPending)pendingShown=true;
+    avatars.push({enemyId:enemy?.id||"",name:enemy?.name||"Εχθρός",image:enemy?.image?("./"+String(enemy.image).replace(/^\.\//,"")):"./images/enemies/moblin.svg",
+     date:entry.date,index:slot+1,total:entry.target,carry:entry.carry===true,pending:isPending,chapter,location,
+     explorationStepsRequired,extraStepsRequired:2000+explorationStepsRequired});
+   }
+  });
+  if(pending&&pending.queueBattle&&!pendingShown){
+   avatars.unshift({enemyId:pending.id,name:pending.name||"Εχθρός",image:"./images/enemies/"+pending.id+".svg",
+    date:pending.queueDate||today(),index:Number(pending.queueIndex)||1,total:Number(pending.queueTotal)||1,
+    carry:(pending.queueDate||today())<today(),pending:true,chapter,location,
+    explorationStepsRequired:0,extraStepsRequired:2000});
+  }
+  return avatars;
  }
  function startRoute(){
   if(!config||worldTravelState.route||worldTravelState.pendingEncounter)return;
@@ -1041,16 +1083,16 @@
   syncNativeBattleReminders();
   window.ZeldaTraveler?.refreshWorldMap?.();
  }).catch(error=>{console.warn("Zelda travel system unavailable",error);if(panel)panel.hidden=true;});
- function spawnQueuedEncounter(meta){
+ function spawnQueuedEncounter(meta,preferredEnemyId){
   if(worldTravelState.pendingEncounter||!config)return false;
   const location=currentLocation(),dark=isDarkLocation(location);
-  const enemy=pickRoadEnemy([location],dark);if(!enemy)return false;
+  const enemy=pickRoadEnemy([location],dark,preferredEnemyId,meta);if(!enemy)return false;
   const profile=window.ZeldaGameModes?.getProfile?.()||{};
   const cond=window.ZeldaInteractiveDay?.conditions?.();
   worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),queueBattle:true,queueDate:meta?.date||today(),queueIndex:meta?.index||0,queueTotal:meta?.total||0,queueLabel:meta?.label||"",id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location,conditionsLabel:cond?.label||"",conditionsChanceDelta:cond?.chanceDelta||0,rewardBonusPercent:cond?.rewardBonusPercent||0};
   persist();render();return true;
  }
- function openNextQueuedEncounter(){setNextBattleReminderAt(0);const opened=processEncounterQueue(null,true);if(worldTravelState.pendingEncounter){render();document.querySelector('.nav-btn[data-tab="map"]')?.click();}syncNativeBattleReminders();return opened;}
+ function openNextQueuedEncounter(preferredEnemyId){setNextBattleReminderAt(0);const opened=processEncounterQueue(null,true,preferredEnemyId);if(worldTravelState.pendingEncounter){render();document.querySelector('.nav-btn[data-tab="map"]')?.click();}syncNativeBattleReminders();return opened;}
  function spawnDarkPathEncounter(){
   // Dark-path enemy is one of today's queued road battles, never an extra
   // battle on top of the difficulty count. Heart recovery comes from the
@@ -1072,5 +1114,5 @@
    "desert palace":"Desert of Mystery","thieves' town":"Village of Outcasts","swamp palace":"Great Swamp",
    "flute boy / haunted grove":"Haunted Grove","eastern palace":"Eastern Hyrule",
    "well south of the blacksmith":"Kakariko Village","blacksmith":"Kakariko Village",
-   "blacksmiths — sword tempering":"Kakariko Village","waterfall of wishing":"Zora's Domain"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";if(from&&to&&from!==to)window.ZeldaTraveler?.refreshSideQuests?.();},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,spawnQueuedEncounter,chooseExploration,processEncounterQueue,openNextQueuedEncounter,syncNativeBattleReminders,owedEnemyCount(){const owed=(window.ZeldaGameModes?.owedBattles?.()||[]).reduce((sum,item)=>sum+Math.max(0,Math.floor(Number(item.remaining)||0)),0);return owed;},flowToday,returnCost,availableExtraToday,processHeartRecovery,grantHeartRecovery,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),isReady:()=>!!config,render,renderBattleHistory};
+   "blacksmiths — sword tempering":"Kakariko Village","waterfall of wishing":"Zora's Domain"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";if(from&&to&&from!==to)window.ZeldaTraveler?.refreshSideQuests?.();},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,spawnQueuedEncounter,chooseExploration,processEncounterQueue,openNextQueuedEncounter,syncNativeBattleReminders,owedEnemyCount(){const owed=(window.ZeldaGameModes?.owedBattles?.()||[]).reduce((sum,item)=>sum+Math.max(0,Math.floor(Number(item.remaining)||0)),0);return owed;},owedEnemyAvatars,flowToday,returnCost,availableExtraToday,processHeartRecovery,grantHeartRecovery,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),isReady:()=>!!config,render,renderBattleHistory};
 })();

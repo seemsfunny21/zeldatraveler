@@ -166,7 +166,8 @@
   return Object.values(days)
    .filter(entry=>entry.date<=today&&entry.explorationChosen&&entry.resolved<entry.target)
    .sort((a,b)=>a.date.localeCompare(b.date))
-   .map(entry=>({date:entry.date,target:entry.target,resolved:entry.resolved,
+   .map(entry=>({date:entry.date,mode:entry.mode,cap:MODES[entry.mode].dailyCap,
+    explorationSteps:entry.explorationSteps,target:entry.target,resolved:entry.resolved,
     spawned:entry.spawned,remaining:entry.target-entry.resolved,carry:entry.date<today}));
  }
  function recordQueueResolved(date){
