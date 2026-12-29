@@ -1,7 +1,7 @@
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const root=path.join(__dirname,'..');const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 test('pre-v2 form restored, gameplay shell intact, no intro',()=>{
  const index=read('index.html'),sw=read('sw.js'),css=read('css/theme/style-01-system.css');
- assert.match(index,/20261229-map-enemy-avatars/);
+ assert.match(index,/20261229-map-enemy-locked/);
  assert.equal((index.match(/zt-boot-runner/g)||[]).length,0);
  assert.doesNotMatch(index,/zt-boot-ganon|gannon\.gif/);
  assert.doesNotMatch(index,/v2-2027|v2-layout/);

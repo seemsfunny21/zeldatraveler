@@ -551,7 +551,12 @@
  // existing daily extra-step threshold for that slot: 2,000 bonus steps
  // plus the exploration steps that owed this battle under the difficulty
  // cap. Tapping an avatar opens that exact enemy; no timed popup spawns it.
+ let mapEnemyIngesting=false;
  function owedEnemyAvatars(){
+  // Ingest yesterday/today rows before reading the ledger so owed avatars
+  // (yesterday's carry-over included) show immediately on map open, even
+  // before today's first 5,000 story steps. Non-explicit: never spawns.
+  if(config&&!mapEnemyIngesting){mapEnemyIngesting=true;try{processEncounterQueue();}catch(_){}mapEnemyIngesting=false;}
   const location=currentLocation(),dark=isDarkLocation(location),chapter=currentChapter();
   const pending=worldTravelState.pendingEncounter&&!worldTravelState.pendingEncounter.resolved?worldTravelState.pendingEncounter:null;
   const avatars=[];let pendingShown=false;
@@ -563,15 +568,36 @@
     const enemy=isPending?{id:pending.id,name:pending.name,image:"images/enemies/"+pending.id+".svg"}:deterministicRoadEnemy({date:entry.date,index:slot+1},location,dark);
     if(isPending)pendingShown=true;
     avatars.push({enemyId:enemy?.id||"",name:enemy?.name||"Εχθρός",image:enemy?.image?("./"+String(enemy.image).replace(/^\.\//,"")):"./images/enemies/moblin.svg",
-     date:entry.date,index:slot+1,total:entry.target,carry:entry.carry===true,pending:isPending,chapter,location,
+     date:entry.date,index:slot+1,total:entry.target,carry:entry.carry===true,pending:isPending,owed:true,locked:false,chapter,location,
      explorationStepsRequired,extraStepsRequired:2000+explorationStepsRequired});
    }
   });
   if(pending&&pending.queueBattle&&!pendingShown){
    avatars.unshift({enemyId:pending.id,name:pending.name||"Εχθρός",image:"./images/enemies/"+pending.id+".svg",
     date:pending.queueDate||today(),index:Number(pending.queueIndex)||1,total:Number(pending.queueTotal)||1,
-    carry:(pending.queueDate||today())<today(),pending:true,chapter,location,
+    carry:(pending.queueDate||today())<today(),pending:true,owed:true,locked:false,chapter,location,
     explorationStepsRequired:0,extraStepsRequired:2000});
+  }
+  return avatars;
+ }
+ // Map avatars = owed battles (tappable now, yesterday's included) plus
+ // today's not-yet-owed slots up to the difficulty cap, shown locked with
+ // the extra-step badge that will owe them. Locked avatars never open a
+ // battle; only owed ones do. Past days never show locked slots.
+ function mapEnemyAvatars(){
+  const avatars=owedEnemyAvatars();
+  const location=currentLocation(),dark=isDarkLocation(location),chapter=currentChapter();
+  const day=window.ZeldaGameModes?.battleLedgerDay?.(today());
+  if(!day)return avatars;
+  const cap=Math.max(1,Number(day.cap)||1);
+  const flow=flowToday();
+  for(let slot=Math.max(day.target,day.resolved);slot<cap;slot++){
+   const explorationStepsRequired=Math.ceil((slot+1)*5000/cap);
+   const enemy=deterministicRoadEnemy({date:today(),index:slot+1},location,dark);
+   avatars.push({enemyId:enemy?.id||"",name:enemy?.name||"Εχθρός",image:enemy?.image?("./"+String(enemy.image).replace(/^\.\//,"")):"./images/enemies/moblin.svg",
+    date:today(),index:slot+1,total:cap,carry:false,pending:false,owed:false,locked:true,chapter,location,
+    explorationStepsRequired,extraStepsRequired:2000+explorationStepsRequired,
+    stepsRemaining:Math.max(0,5000+2000+explorationStepsRequired-(Number(flow.total)||0))});
   }
   return avatars;
  }
@@ -1114,5 +1140,5 @@
    "desert palace":"Desert of Mystery","thieves' town":"Village of Outcasts","swamp palace":"Great Swamp",
    "flute boy / haunted grove":"Haunted Grove","eastern palace":"Eastern Hyrule",
    "well south of the blacksmith":"Kakariko Village","blacksmith":"Kakariko Village",
-   "blacksmiths — sword tempering":"Kakariko Village","waterfall of wishing":"Zora's Domain"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";if(from&&to&&from!==to)window.ZeldaTraveler?.refreshSideQuests?.();},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,spawnQueuedEncounter,chooseExploration,processEncounterQueue,openNextQueuedEncounter,syncNativeBattleReminders,owedEnemyCount(){const owed=(window.ZeldaGameModes?.owedBattles?.()||[]).reduce((sum,item)=>sum+Math.max(0,Math.floor(Number(item.remaining)||0)),0);return owed;},owedEnemyAvatars,flowToday,returnCost,availableExtraToday,processHeartRecovery,grantHeartRecovery,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),isReady:()=>!!config,render,renderBattleHistory};
+   "blacksmiths — sword tempering":"Kakariko Village","waterfall of wishing":"Zora's Domain"};const raw=String(location||"").trim().toLocaleLowerCase("el-GR");const resolved=aliases[raw]||location;const requested=String(resolved||"").toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");if(!requested)return false;const match=(config?.world_locations||[]).find(name=>{const key=String(name).toLocaleLowerCase("el-GR").replace(/[^\p{L}\p{N}]+/gu,"");return requested===key||requested.startsWith(key);});return !!match&&destinationUnlocked(match);},onStoryTravel(from,to){if(from&&to&&from!==to&&el.worldTravelDescription)el.worldTravelDescription.textContent="Η ιστορία οδηγεί τον Link από "+from+" προς "+to+". Οι προαιρετικές διαδρομές παραμένουν διαθέσιμες στον χάρτη.";if(from&&to&&from!==to)window.ZeldaTraveler?.refreshSideQuests?.();},startRouteTo(destination){if(!config||!config.world_locations.includes(destination)||!el.worldTravelDestination)return false;el.worldTravelDestination.value=destination;startRoute();return !!worldTravelState.route&&worldTravelState.route.to===destination;},spawnDarkPathEncounter,spawnQueuedEncounter,chooseExploration,processEncounterQueue,openNextQueuedEncounter,syncNativeBattleReminders,owedEnemyCount(){const owed=(window.ZeldaGameModes?.owedBattles?.()||[]).reduce((sum,item)=>sum+Math.max(0,Math.floor(Number(item.remaining)||0)),0);return owed;},owedEnemyAvatars,mapEnemyAvatars,flowToday,returnCost,availableExtraToday,processHeartRecovery,grantHeartRecovery,getState:()=>JSON.parse(JSON.stringify(worldTravelState||{})),isReady:()=>!!config,render,renderBattleHistory};
 })();
