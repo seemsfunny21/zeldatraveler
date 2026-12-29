@@ -155,8 +155,61 @@
   layer.innerHTML=entries.join("");
   syncSideQuestPinToggle();
  }
+ function syncEnemyPinToggle(){
+  const button=document.getElementById("worldMapEnemyToggle");
+  const visible=localStorage.getItem("zeldaTravelerShowEnemyPins")!=="false";
+  if(button){button.textContent=visible?"ΑΠΟΚΡΥΨΗ ΕΧΘΡΩΝ":"ΕΜΦΑΝΙΣΗ ΕΧΘΡΩΝ";button.setAttribute("aria-pressed",visible?"true":"false");}
+  const layer=document.getElementById("worldMapEnemyPins");
+  if(layer){layer.hidden=!visible;layer.setAttribute("aria-hidden",visible?"false":"true");}
+ }
+ function bindEnemyPinToggle(){
+  const button=document.getElementById("worldMapEnemyToggle");
+  if(!button||button.dataset.bound==="1")return;
+  button.dataset.bound="1";
+  button.addEventListener("click",()=>{
+   const visible=localStorage.getItem("zeldaTravelerShowEnemyPins")!=="false";
+   try{localStorage.setItem("zeldaTravelerShowEnemyPins",visible?"false":"true");}catch(e){}
+   syncEnemyPinToggle();
+  });
+ }
+ function renderEnemyPins(nodes,world,currentName){
+  const root=viewport();if(!root)return;
+  let layer=document.getElementById("worldMapEnemyPins");
+  if(!layer){
+   layer=document.createElement("div");layer.id="worldMapEnemyPins";layer.className="world-map-enemy-pins";
+   layer.setAttribute("aria-label","Εχθροί στον χάρτη");root.appendChild(layer);
+   layer.addEventListener("click",event=>{
+    const pin=event.target.closest("[data-enemy-pin]");if(!pin)return;
+    event.preventDefault();event.stopPropagation();
+    window.ZeldaWorldTravel?.openNextQueuedEncounter?.(pin.dataset.enemyId||"");
+   });
+  }
+  const enemyNode=nodes.find(node=>destinationName(node)===currentName);
+  let avatars=window.ZeldaWorldTravel?.owedEnemyAvatars?.()||[];
+  if(!avatars.length){
+   const owed=window.ZeldaWorldTravel?.owedEnemyCount?.()||0;
+   avatars=Array.from({length:owed},(_,index)=>({enemyId:"",name:"Εχθρός",image:"",index:index+1,total:owed,extraStepsRequired:2000}));
+  }
+  if(!enemyNode||!avatars.length){layer.innerHTML="";syncEnemyPinToggle();return;}
+  const [ex,ey]=mapPointToViewport(enemyNode.point[0],enemyNode.point[1],world);
+  const columns=Math.min(5,Math.max(1,Math.ceil(Math.sqrt(avatars.length*1.6))));
+  const centerShift=ex<18?54:ex>82?-54:0;
+  const below=ey<30;
+  layer.innerHTML=avatars.map((avatar,index)=>{
+   const col=index%columns,row=Math.floor(index/columns);
+   const dx=centerShift+(col-(columns-1)/2)*42;
+   const dy=(below?48:-48)+(below?row*44:-row*44);
+   const steps=Number(avatar.extraStepsRequired)||2000;
+   const label=(avatar.carry?"Χθεσινή μάχη · ":"")+avatar.name+" · ζητά "+steps.toLocaleString("el-GR")+" έξτρα βήματα ημέρας. Πάτα για μάχη.";
+   return '<button type="button" class="world-map-enemy-avatar'+(avatar.pending?' is-pending':'')+'" data-enemy-pin data-enemy-id="'+escapeText(avatar.enemyId)+'" style="left:calc('+Number(ex)+'% + '+dx+'px);top:calc('+Number(ey)+'% + '+dy+'px)" aria-label="'+escapeText(label)+'" title="'+escapeText(label)+'">'+
+    (avatar.image?'<img src="'+escapeText(avatar.image)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'<span aria-hidden="true">⚔</span>')+
+    '<span class="world-map-enemy-steps">'+steps.toLocaleString("el-GR")+'</span></button>';
+  }).join("");
+  syncEnemyPinToggle();
+ }
  window.addEventListener("zelda:sidequest-context-updated",()=>renderAnchors());
  bindSideQuestPinToggle();
+ bindEnemyPinToggle();
  function renderAnchors(){
   const root=viewport();
   if(!root||!data)return;
@@ -194,21 +247,9 @@
    return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Διαθέσιμη περιοχή για μετακίνηση")+'" title="'+(seen?escapeText(node.label):"Διαθέσιμη περιοχή")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label">'+escapeText(seen?node.label:"ΔΙΑΘΕΣΙΜΗ · ΠΑΤΑ")+'</span>'+(seen&&pins.has(destinationName(node))?'<span class="world-map-pin" aria-label="Πινέζα">📌</span>':'')+'</button>';
   }).join("");
   renderSideQuestPins(data.nodes||[],world);
-  // Owed road battles wait as enemy pins near Link's region with their
-  // count (yesterday's included); tap opens one battle at a time.
-  const owedEnemies=window.ZeldaWorldTravel?.owedEnemyCount?.()||0;
-  const enemyNode=nodes.find(node=>destinationName(node)===currentName);
-  if(owedEnemies>0&&enemyNode){
-   const [ex,ey]=mapPointToViewport(enemyNode.point[0],enemyNode.point[1],world);
-   const pin=document.createElement("button");
-   pin.type="button";pin.className="world-map-enemy-pin";pin.dataset.enemyPin="1";
-   pin.style.left=Math.min(94,Number(ex)+5)+"%";pin.style.top="calc("+Number(ey)+"% - 30px)";
-   pin.innerHTML='⚔<span class="world-map-enemy-count">'+owedEnemies+'</span>';
-   pin.setAttribute("aria-label","Εχθροί στον χάρτη: "+owedEnemies+" μάχες. Πάτα για μάχη.");
-   pin.title="Εχθροί: "+owedEnemies;
-   pin.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();window.ZeldaWorldTravel?.openNextQueuedEncounter?.();});
-   layer.appendChild(pin);
-  }
+  // Owed road battles wait as small enemy avatars near Link (yesterday's
+  // included); tapping one opens that exact enemy, with no timed popup.
+  renderEnemyPins(nodes,world,currentName);
   // Keep the entire map artwork visible; only the map's location/quest pins
   // and Link marker are interactive.
   // Fog/anchors are appended after the static marker. Re-append Link last
