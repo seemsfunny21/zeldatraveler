@@ -7,6 +7,9 @@
  const destinationName=node=>String(node?.destination_name||node?.name||"");
  const destinationCard=name=>Array.from(document.querySelectorAll("#worldTravelDestinations [data-world-destination]")).find(node=>node.dataset.worldDestination===name);
  const escapeText=value=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
+ // Idempotent layer render: sync/observer re-renders with identical HTML
+ // must not recreate pins (blink/focus restart, map flicker on phone).
+ function setLayerHtml(layer,html){if(layer&&layer._ztHtml!==html){layer._ztHtml=html;layer.innerHTML=html;}}
  function activeWorld(){return image()?.dataset.world==="dark"?"dark":"light";}
  const MAP_IMAGE_DIMENSIONS={light:[1920,1744],dark:[2280,2280]};
  // Full-map view: no camera zoom or automatic recentering.
@@ -152,7 +155,7 @@
    const hasAvailableSteps=!item.locked&&!item.completed&&Number(item.availableSteps)>0;
    entries.push('<button type="button" class="world-map-sidequest-pin'+(item.active?' is-active':'')+(item.locked?' is-locked':'')+(hasAvailableSteps?' has-available-steps':'')+'" data-sidequest-pin data-sidequest-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" data-destination="'+escapeText(destination)+'" style="left:'+Number(x)+'%;top:calc('+Number(y)+'% - 24px)" aria-label="'+escapeText(item.title)+' · '+escapeText(destination)+(hasAvailableSteps?' · διαθέσιμα βήματα':'')+'" title="'+escapeText(item.title)+'">📌</button>');
   });
-  layer.innerHTML=entries.join("");
+  setLayerHtml(layer,entries.join(""));
   syncSideQuestPinToggle();
  }
  function syncEnemyPinToggle(){
@@ -192,12 +195,12 @@
    const owed=window.ZeldaWorldTravel?.owedEnemyCount?.()||0;
    avatars=Array.from({length:owed},(_,index)=>({enemyId:"",name:"Εχθρός",image:"",index:index+1,total:owed,extraStepsRequired:2000}));
   }
-  if(!enemyNode||!avatars.length){layer.innerHTML="";syncEnemyPinToggle();return;}
+  if(!enemyNode||!avatars.length){setLayerHtml(layer,"");syncEnemyPinToggle();return;}
   const [ex,ey]=mapPointToViewport(enemyNode.point[0],enemyNode.point[1],world);
   const columns=Math.min(5,Math.max(1,Math.ceil(Math.sqrt(avatars.length*1.6))));
   const centerShift=ex<18?54:ex>82?-54:0;
   const below=ey<30;
-  layer.innerHTML=avatars.map((avatar,index)=>{
+  setLayerHtml(layer,avatars.map((avatar,index)=>{
    const col=index%columns,row=Math.floor(index/columns);
    const dx=centerShift+(col-(columns-1)/2)*42;
    const dy=(below?48:-48)+(below?row*44:-row*44);
@@ -209,7 +212,7 @@
    return '<button type="button" class="world-map-enemy-avatar'+(avatar.pending?' is-pending':'')+(locked?' is-locked':'')+'" data-enemy-pin data-enemy-id="'+escapeText(avatar.enemyId)+'"'+(locked?' data-locked="1" disabled aria-disabled="true"':'')+' style="left:calc('+Number(ex)+'% + '+dx+'px);top:calc('+Number(ey)+'% + '+dy+'px)" aria-label="'+escapeText(label)+'" title="'+escapeText(label)+'">'+
     (avatar.image?'<img src="'+escapeText(avatar.image)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'<span aria-hidden="true">⚔</span>')+
     '<span class="world-map-enemy-steps">'+(locked?'🔒 ':'')+steps.toLocaleString("el-GR")+'</span></button>';
-  }).join("");
+  }).join(""));
   syncEnemyPinToggle();
  }
  window.addEventListener("zelda:sidequest-context-updated",()=>renderAnchors());
@@ -236,7 +239,7 @@
   ensureMapPanControls(root);
   removeMapFog();
   syncMapToggle();
-  layer.innerHTML=nodes.map(node=>{
+  setLayerHtml(layer,nodes.map(node=>{
    const card=destinationCard(destinationName(node));
    if(!card)return "";
    const [rawX,rawY]=node.point;
@@ -250,7 +253,7 @@
    // Unvisited: no name/area shows (solid fog); only a dim gem remains so
    // travel to a newly unlocked region stays possible.
    return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Διαθέσιμη περιοχή για μετακίνηση")+'" title="'+(seen?escapeText(node.label):"Διαθέσιμη περιοχή")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label">'+escapeText(seen?node.label:"ΔΙΑΘΕΣΙΜΗ · ΠΑΤΑ")+'</span>'+(seen&&pins.has(destinationName(node))?'<span class="world-map-pin" aria-label="Πινέζα">📌</span>':'')+'</button>';
-  }).join("");
+  }).join(""));
   renderSideQuestPins(data.nodes||[],world);
   // Owed road battles wait as small enemy avatars near Link (yesterday's
   // included, immediately, before today's 5,000); today's next slots show
@@ -271,7 +274,7 @@
    marker.style.left=mx+"%";marker.style.top=my+"%";marker.hidden=false;
    marker.classList.toggle("link-marker-flip",mx>72);
   }
-  if(marker&&marker.parentElement===root)root.appendChild(marker);
+  if(marker&&marker.parentElement===root&&root.lastElementChild!==marker)root.appendChild(marker);
  }
  window.ZeldaWorldMapNodes={
   status:"LOADING",

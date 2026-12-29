@@ -6,9 +6,9 @@ const js=jsAll.slice(jsAll.indexOf("Animations everywhere"));
 const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
 test("animations layer loaded and precached with new cache version",()=>{
-  assert.match(index,/animations-all\.css\?v=20261229-map-enemy-locked/);
+  assert.match(index,/animations-all\.css\?v=20261229-map-flicker/);
   assert.doesNotMatch(index,/animations-all\.js/);
-  assert.match(sw,/20261229-map-enemy-locked/);
+  assert.match(sw,/20261229-map-flicker/);
   assert.match(sw,/animations-all\.css/);
 });
 test("map Link weather water fire animations",()=>{
@@ -31,4 +31,17 @@ test("battle victory defeat animations, visual only",()=>{
 test("reduced motion disables animations",()=>{
   assert.match(css,/prefers-reduced-motion: reduce/);
   assert.match(js,/prefers-reduced-motion/);
+});
+test("night/evening map overlay is static, never flickers whole map",()=>{
+  // Regression 2026-12-29 phone: zt-night overrode weather background but
+  // inherited its opacity/transform animation (sun-glow/fog-drift), so the
+  // dark overlay over the whole map appeared/disappeared every few seconds.
+  assert.match(css,/\.zt-map-fx\.zt-night\{[^}]*animation:none/);
+  assert.match(css,/\.zt-map-fx\.zt-evening\{[^}]*animation:none/);
+  // ensureMapFx runs on every body mutation; reassigning the same class
+  // must not restart the weather animation.
+  assert.match(js,/if\(fx\.className!==nextClass\)fx\.className=nextClass/);
+  const nodes=fs.readFileSync(path.join(root,"js/world/world-map-nodes.js"),"utf8");
+  assert.match(nodes,/function setLayerHtml\(layer,html\)\{if\(layer&&layer\._ztHtml!==html\)/);
+  assert.match(nodes,/root\.lastElementChild!==marker/);
 });

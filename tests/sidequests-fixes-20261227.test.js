@@ -84,8 +84,8 @@ test('B6 synced steps never say waiting for Activity', () => {
 });
 
 test('cache bump sidequests-fixes everywhere', () => {
-  assert.match(read('sw.js'), /20261229-map-enemy-locked/);
-  assert.match(read('index.html'), /20261229-map-enemy-locked/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261229-map-enemy-locked/);
+  assert.match(read('sw.js'), /20261229-map-flicker/);
+  assert.match(read('index.html'), /20261229-map-flicker/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261229-map-flicker/);
   assert.doesNotMatch(read('index.html'), /20261227-chronicle-magic-one-reveal/);
 });
