@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261229-map-enemies", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261229-magic-x3", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -786,10 +786,10 @@
       el.classList.remove("zt-magic-pending");
       if(index>=magicWords.length){magicFinish(el);return;}
       /* Three words at a time, faster than the previous reveal
-         (3 words per 58ms, so about 100 words finish in roughly 2 seconds);
+         (3 words per 39ms, x3 speed, so about 100 words finish in roughly 1.3 seconds);
          duration grows with the whole-text word count instead of being
          capped, paragraph stage by paragraph stage to the end. */
-      var perTick=3,tickMs=58;
+      var perTick=3,tickMs=39;
       magicTimer=setInterval(function(){
         for(var k=0;k<perTick&&index<magicWords.length;k++,index++){
           (function(span){
