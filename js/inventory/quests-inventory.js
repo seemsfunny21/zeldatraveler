@@ -602,7 +602,8 @@
       window.dispatchEvent(new Event("zelda:sidequest-context-updated"));
       const flow=window.ZeldaWorldTravel?.flowToday?.();
       if(flow)syncRegionalExploration(regionalToday(),flow.exploration);
-      else applyPendingZeldaActivitySteps();
+      // Then let the extra-step bank fill any remainder (once, consumed).
+      if(activeSideQuestType==="regional")applyPendingZeldaActivitySteps();
       return true;
     }
     if(!item||!["mission","checklist","event"].includes(type))return false;
@@ -1246,9 +1247,10 @@
         const active=activeSideQuestId===String(item.id)&&activeSideQuestType===type;
         const explorationToday=Math.max(0,Math.floor(Number(window.ZeldaWorldTravel?.flowToday?.().exploration)||0));
         const creditedToday=Math.max(0,Math.min(5000,Number(sideQuestProgressById["regionalcredit:"+regionalToday()])||0));
+        const bankAvailable=typeof sideQuestExtraStepsAvailable==="function"?Math.max(0,Math.floor(Number(sideQuestExtraStepsAvailable())||0)):0;
         return {...base,location:item.location,cost:item.step_target,travelRequired:0,questTarget:item.step_target,
           progress:state.progress,active,ready:!base.completed&&state.ready,
-          availableSteps:base.completed||base.locked?0:Math.min(Math.max(0,item.step_target-state.progress),Math.max(0,explorationToday-creditedToday)),
+          availableSteps:base.completed||base.locked?0:Math.min(Math.max(0,item.step_target-state.progress),Math.max(0,explorationToday-creditedToday)+bankAvailable),
           status:base.completed?"completed":active?"active":base.locked?"locked":"available",
           stages:state.stages.map(stage=>stage.title+" · "+stage.progress.toLocaleString("el-GR")+"/"+stage.target.toLocaleString("el-GR")+" βήματα εξερεύνησης"+(stage.done?" ✓":"")),
           stageIndex:state.stageIndex,enemyId:item.enemyId,enemyName:item.enemyName,difficulty:item.difficulty};

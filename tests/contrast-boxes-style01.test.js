@@ -23,9 +23,9 @@ test('interactive day boxes are readable Style01 in every state', () => {
 });
 
 test('contrast boxes cache version is live-bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261228-sidequest-style01'/);
-  assert.match(read('index.html'), /interactive-day\.css\?v=20261228-sidequest-style01/);
-  assert.match(read('index.html'), /style-01-system\.css\?v=20261228-sidequest-style01/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261229-regional-bank-map'/);
+  assert.match(read('index.html'), /interactive-day\.css\?v=20261229-regional-bank-map/);
+  assert.match(read('index.html'), /style-01-system\.css\?v=20261229-regional-bank-map/);
 });
 
 test('active regional side quest card is dark Style01 with stage lines', () => {
