@@ -67,8 +67,8 @@ test('battle: Link hearts appear once, above Link on the card', () => {
 });
 
 test('battle no-names cache, health and guide updated', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261229-map-enemies'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261229-map-enemies/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261229-magic-x3'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261229-magic-x3/);
   assert.doesNotMatch(read('index.html'), /20261227-items-symmetric-sides/);
   const guide = read('docs/HOW_TO.md');
   assert.match(guide, /Στη μάχη οι καρδιές φαίνονται μία φορά/);

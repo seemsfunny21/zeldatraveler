@@ -57,6 +57,6 @@ test('purchase/use re-render inventory so bottle image changes at once', () => {
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20261229-map-enemies/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261229-map-enemies/);
+  assert.match(read('sw.js'), /20261229-magic-x3/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261229-magic-x3/);
 });

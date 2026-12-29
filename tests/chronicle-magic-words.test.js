@@ -17,7 +17,7 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.doesNotMatch(js, /magicWords\.indexOf\(span\)===-1\)span\.classList\.add\("zt-magic-on"\)/); // no paragraph shown whole from the start
   assert.doesNotMatch(js, /rect\.bottom>0&&rect\.top<viewportH|var viewportH=window\.innerHeight/); // no phone-height measurement
   assert.match(js, /Math\.random\(\)\*\(i\+1\)/); // random order
-  assert.match(js, /var perTick=3,tickMs=58/); // three at a time, faster, ~100 words in ~2s
+  assert.match(js, /var perTick=3,tickMs=39/); // three at a time, faster, x3, ~100 words in ~1.3s
   assert.doesNotMatch(js, /totalMs|ticks=30|magicWords\.length\/ticks/); // no 3s cap / no duration scaling
   assert.match(js, /if\(index>=magicWords\.length\)magicFinish\(el\);/); // runs until every word in the whole text
   assert.match(js, /if\(reduced\|\|magicSignedOut\)\{magicReleaseBoot\(\);magicSetCachedPending\(false\);el\.classList\.remove\("zt-magic-pending"\);return;\}/); // reduced motion/signed-out: immediate once correct state is settled
@@ -47,7 +47,7 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(css, /\.zt-magic-word\{opacity:0/); // stable layout, only opacity
   assert.match(css, /\.zt-magic-word\.zt-magic-on\{opacity:1\}/);
   assert.match(css, /\.zt-magic-word\{opacity:1!important\}/); // reduced motion
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261229-map-enemies'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261229-magic-x3'/);
   assert.match(html, /id="tab-chronicle" aria-busy="true"/);
   assert.match(html, /tab-view active zt-chronicle-boot-pending/); // neutral parchment from first paint
   assert.match(css, /#tab-chronicle\.zt-chronicle-boot-pending>\*\{visibility:hidden;pointer-events:none\}/); // banner/image/title/counter/choices covered
