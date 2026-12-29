@@ -22,3 +22,18 @@ test('no timed popup: spawn only on explicit avatar tap, yesterday owed remain',
  assert.match(guide,/μικρά avatar εχθρών/);assert.match(guide,/χθεσινές/);
  assert.match(guide,/Απόκρυψη\/Εμφάνιση εχθρών/);
 });
+test('owed avatars show immediately, next today slots locked with badge, tap only owed',()=>{
+ const map=read('js/world/world-map-nodes.js'),travel=read('js/world/world-travel.js'),modes=read('js/features/game-modes.js'),css=read('css/core/style.css'),guide=read('docs/HOW_TO.md');
+ // ingestion before ledger read: yesterday owed visible before today's 5,000
+ assert.match(travel,/mapEnemyIngesting/);assert.match(travel,/processEncounterQueue\(\);\}catch/);
+ assert.match(modes,/battleLedgerDay/);
+ assert.match(travel,/function mapEnemyAvatars/);
+ assert.match(travel,/slot=Math\.max\(day\.target,day\.resolved\);slot<cap/);
+ assert.match(travel,/owed:false,locked:true/);assert.match(travel,/owed:true,locked:false/);
+ assert.match(travel,/stepsRemaining/);
+ assert.match(map,/mapEnemyAvatars/);
+ assert.match(map,/pin\.disabled\|\|pin\.dataset\.locked==="1"/);
+ assert.match(map,/data-locked="1" disabled/);assert.match(map,/Κλειδωμένος εχθρός/);
+ assert.match(css,/world-map-enemy-avatar\.is-locked/);
+ assert.match(guide,/κλειδωμένοι 🔒/);assert.match(guide,/χωρίς να χρειάζονται πρώτα τα σημερινά 5\.000/);
+});

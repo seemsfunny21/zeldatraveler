@@ -179,13 +179,15 @@
    layer=document.createElement("div");layer.id="worldMapEnemyPins";layer.className="world-map-enemy-pins";
    layer.setAttribute("aria-label","Εχθροί στον χάρτη");root.appendChild(layer);
    layer.addEventListener("click",event=>{
-    const pin=event.target.closest("[data-enemy-pin]");if(!pin)return;
+    const pin=event.target.closest("[data-enemy-pin]");if(!pin||pin.disabled||pin.dataset.locked==="1")return;
     event.preventDefault();event.stopPropagation();
     window.ZeldaWorldTravel?.openNextQueuedEncounter?.(pin.dataset.enemyId||"");
    });
   }
-  const enemyNode=nodes.find(node=>destinationName(node)===currentName);
-  let avatars=window.ZeldaWorldTravel?.owedEnemyAvatars?.()||[];
+  const enemyNode=nodes.find(node=>destinationName(node)===currentName)
+   ||(data?.nodes||[]).find(node=>node.world===world&&destinationName(node)===currentName)
+   ||(data?.nodes||[]).find(node=>destinationName(node)===currentName);
+  let avatars=window.ZeldaWorldTravel?.mapEnemyAvatars?.()||window.ZeldaWorldTravel?.owedEnemyAvatars?.()||[];
   if(!avatars.length){
    const owed=window.ZeldaWorldTravel?.owedEnemyCount?.()||0;
    avatars=Array.from({length:owed},(_,index)=>({enemyId:"",name:"Εχθρός",image:"",index:index+1,total:owed,extraStepsRequired:2000}));
@@ -200,10 +202,13 @@
    const dx=centerShift+(col-(columns-1)/2)*42;
    const dy=(below?48:-48)+(below?row*44:-row*44);
    const steps=Number(avatar.extraStepsRequired)||2000;
-   const label=(avatar.carry?"Χθεσινή μάχη · ":"")+avatar.name+" · ζητά "+steps.toLocaleString("el-GR")+" έξτρα βήματα ημέρας. Πάτα για μάχη.";
-   return '<button type="button" class="world-map-enemy-avatar'+(avatar.pending?' is-pending':'')+'" data-enemy-pin data-enemy-id="'+escapeText(avatar.enemyId)+'" style="left:calc('+Number(ex)+'% + '+dx+'px);top:calc('+Number(ey)+'% + '+dy+'px)" aria-label="'+escapeText(label)+'" title="'+escapeText(label)+'">'+
+   const locked=avatar.locked===true;
+   const label=locked
+    ?"Κλειδωμένος εχθρός · "+avatar.name+" · ζητά "+steps.toLocaleString("el-GR")+" έξτρα βήματα ημέρας"+(Number(avatar.stepsRemaining)>0?" · μένουν "+Number(avatar.stepsRemaining).toLocaleString("el-GR")+" βήματα σήμερα":"")+"."
+    :(avatar.carry?"Χθεσινή μάχη · ":"")+avatar.name+" · ζητά "+steps.toLocaleString("el-GR")+" έξτρα βήματα ημέρας. Πάτα για μάχη.";
+   return '<button type="button" class="world-map-enemy-avatar'+(avatar.pending?' is-pending':'')+(locked?' is-locked':'')+'" data-enemy-pin data-enemy-id="'+escapeText(avatar.enemyId)+'"'+(locked?' data-locked="1" disabled aria-disabled="true"':'')+' style="left:calc('+Number(ex)+'% + '+dx+'px);top:calc('+Number(ey)+'% + '+dy+'px)" aria-label="'+escapeText(label)+'" title="'+escapeText(label)+'">'+
     (avatar.image?'<img src="'+escapeText(avatar.image)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'<span aria-hidden="true">⚔</span>')+
-    '<span class="world-map-enemy-steps">'+steps.toLocaleString("el-GR")+'</span></button>';
+    '<span class="world-map-enemy-steps">'+(locked?'🔒 ':'')+steps.toLocaleString("el-GR")+'</span></button>';
   }).join("");
   syncEnemyPinToggle();
  }
@@ -248,7 +253,8 @@
   }).join("");
   renderSideQuestPins(data.nodes||[],world);
   // Owed road battles wait as small enemy avatars near Link (yesterday's
-  // included); tapping one opens that exact enemy, with no timed popup.
+  // included, immediately, before today's 5,000); today's next slots show
+  // locked with their step badge. Tap opens only an owed enemy.
   renderEnemyPins(nodes,world,currentName);
   // Keep the entire map artwork visible; only the map's location/quest pins
   // and Link marker are interactive.

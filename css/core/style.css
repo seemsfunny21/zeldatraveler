@@ -7759,4 +7759,5 @@ html body #tab-map #worldTravelPanel .world-map-sidequest-toggle,html body #tab-
 #mapViewport .world-map-enemy-avatar{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border:2px solid #d8a94e;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a1f1f,#3a0d0d);color:#ffe9b0;font-size:18px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.65);pointer-events:auto;touch-action:manipulation}
 #mapViewport .world-map-enemy-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
 #mapViewport .world-map-enemy-avatar.is-pending{box-shadow:0 0 0 2px rgba(244,210,123,.9),0 2px 10px rgba(0,0,0,.65)}
+#mapViewport .world-map-enemy-avatar.is-locked{opacity:.55;filter:grayscale(.85);cursor:default;border-color:#8a7a55}
 .world-map-enemy-steps{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:34px;padding:1px 4px;border:1px solid #8a6420;border-radius:8px;background:#d8a94e;color:#24180e;font-size:9px;font-weight:800;line-height:1.25;white-space:nowrap}

@@ -170,6 +170,13 @@
     explorationSteps:entry.explorationSteps,target:entry.target,resolved:entry.resolved,
     spawned:entry.spawned,remaining:entry.target-entry.resolved,carry:entry.date<today}));
  }
+ function battleLedgerDay(date){
+  const day=validDay(date)?date:clock(new Date()).date;
+  const entry=readLedger()[day]||normalizeDay({mode:getMode()},day);
+  return {date:day,mode:entry.mode,cap:MODES[entry.mode].dailyCap,target:entry.target,
+   resolved:entry.resolved,spawned:entry.spawned,explorationSteps:entry.explorationSteps,
+   explorationChosen:entry.explorationChosen,remaining:Math.max(0,entry.target-entry.resolved)};
+ }
  function recordQueueResolved(date){
   const days=readLedger();
   let entry=validDay(date)?days[date]:null;
@@ -280,7 +287,7 @@
   const mode=button.dataset.gameMode;
   if(!setMode(mode))render();
  }));
- window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,battleTarget,flowAllocation,applyPartyTransfers,owedBattles,recordQueueResolved,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage,STORY_GOAL_STEPS,BONUS_STEPS,EXPLORATION_STEPS,DAILY_COUNTED_CAP};
+ window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,battleTarget,flowAllocation,applyPartyTransfers,owedBattles,battleLedgerDay,recordQueueResolved,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage,STORY_GOAL_STEPS,BONUS_STEPS,EXPLORATION_STEPS,DAILY_COUNTED_CAP};
  if(typeof window.addEventListener==="function"){window.addEventListener("focus",render);window.addEventListener("pageshow",render);}
  if(typeof window.setInterval==="function")window.setInterval(()=>{
   if(document.visibilityState==="hidden")return;
