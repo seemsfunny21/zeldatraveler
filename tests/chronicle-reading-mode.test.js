@@ -23,7 +23,7 @@ test('reading settings default to largest existing size',()=>{
 });
 
 test('cache and health version bumped',()=>{
-  assert.match(read('sw.js'),/20261229-regional-bank-map/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261229-regional-bank-map/);
-  assert.match(html,/animations-all\.css\?v=20261229-regional-bank-map/);
+  assert.match(read('sw.js'),/20261229-shakes-battles/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261229-shakes-battles/);
+  assert.match(html,/animations-all\.css\?v=20261229-shakes-battles/);
 });

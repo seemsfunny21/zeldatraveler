@@ -822,6 +822,7 @@
      heartsEl,
      items:(Array.isArray(enemy.usedItems)?enemy.usedItems:usedItems).map(type=>({type,count:type==="arrow"?(enemy.usedQuantities?.arrow||0):type==="bomb"?(enemy.usedQuantities?.bomb||0):1})).filter(item=>item.count>0),
      won:historyEntry?historyEntry.result==="win":String(enemy.result||"").startsWith("Νίκη"),
+     rounds:Array.isArray(enemy.battleRounds)?enemy.battleRounds:[],
      heartsBefore:heartsBeforeAnim,
      heartsAfter:Math.max(0,Math.floor(Number(battleState.hearts)||0)),
      maxHearts:maxHeartsAnim
@@ -893,28 +894,26 @@
   // selected chance exactly as before; on a win only strikes up to the
   // killing blow are consumed, on a loss everything thrown is consumed.
   // Fairy heals before the fight, so a selected Fairy is always used.
-  const sequenceStrikes=[];
-  {
-   const fairyOnly=new Set(usedItems.includes("fairy")?["fairy"]:[]);
-   let previous=calculateEncounterChance(enemy,fairyOnly,{arrow:0,bomb:0});
-   sequenceStrikes.push({type:"sword",weight:previous});
-   const cumulative=new Set(fairyOnly),cumulativeQuantities={arrow:0,bomb:0};
-   const addStrike=(type)=>{
-    const current=calculateEncounterChance(enemy,cumulative,cumulativeQuantities);
-    sequenceStrikes.push({type,weight:Math.max(0,current-previous)});previous=current;
-   };
-   if(usedItems.includes("boomerang")){cumulative.add("boomerang");addStrike("boomerang");}
-   for(let i=0;i<(usedItems.includes("arrow")?usedQuantities.arrow:0);i++){cumulative.add("arrow");cumulativeQuantities.arrow++;addStrike("arrow");}
-   for(let i=0;i<(usedItems.includes("bomb")?usedQuantities.bomb:0);i++){cumulative.add("bomb");cumulativeQuantities.bomb++;addStrike("bomb");}
-   for(const item of ["magic","bee","goldenbee"])if(usedItems.includes(item)){cumulative.add(item);addStrike(item);}
-  }
-  const thrownStrikes=window.ZeldaBattleAnimation?.planSequential?window.ZeldaBattleAnimation.planSequential(sequenceStrikes,won):sequenceStrikes;
-  const thrownQuantities={arrow:thrownStrikes.filter(strike=>strike.type==="arrow").length,bomb:thrownStrikes.filter(strike=>strike.type==="bomb").length};
-  const thrownItems=[...(usedItems.includes("fairy")?["fairy"]:[]),...new Set(thrownStrikes.map(strike=>strike.type).filter(type=>type!=="sword"))];
+  // Alternating rounds: total win% above decides outcome; selected
+  // weapons throw first in order, then sword. Only thrown consumables,
+  // potions used when low and bottled fairy revive are consumed.
+  const weapons=[];
+  if(usedItems.includes("boomerang"))weapons.push("boomerang");
+  for(let i=0;i<(usedItems.includes("arrow")?usedQuantities.arrow:0);i++)weapons.push("arrow");
+  for(let i=0;i<(usedItems.includes("bomb")?usedQuantities.bomb:0);i++)weapons.push("bomb");
+  for(const item of ["magic","bee","goldenbee"])if(usedItems.includes(item))weapons.push(item);
+  const battlePlan=window.ZeldaBattleAnimation?.planRounds?window.ZeldaBattleAnimation.planRounds({
+    won,hearts:heartsBefore,maxHearts,enemyPower:Math.max(0,Number(enemy.difficulty)||1),
+    weapons,potions:battleState.potions||{},fairies:Math.max(0,Number(battleState.fairies)||0),
+    magicPower:battleState.magicPower,magicCost:magicCost()}):null;
+  const thrownQuantities={arrow:battlePlan?battlePlan.thrown.filter(t=>t==="arrow").length:0,bomb:battlePlan?battlePlan.thrown.filter(t=>t==="bomb").length:0};
+  const thrownItems=battlePlan?[...new Set(battlePlan.thrown)]:[];
   enemy.usedItems=thrownItems;enemy.usedQuantities=thrownQuantities;
-  if(usedItems.includes("fairy")){
-   battleState.fairies=Math.max(0,Number(battleState.fairies)-1);
-   battleState.hearts=Number(battleState.maxHearts||battleState.hearts);
+  enemy.battleRounds=battlePlan?battlePlan.events:[];
+  if(battlePlan){
+    for(const color of ["red","green","blue"])if(battlePlan.potionsUsed[color]>0)battleState.potions[color]=Math.max(0,Number(battleState.potions[color]||0)-battlePlan.potionsUsed[color]);
+    if(battlePlan.fairiesUsed>0)battleState.fairies=Math.max(0,Number(battleState.fairies||0)-battlePlan.fairiesUsed);
+    if(battlePlan.potionsUsed.blue>0||battlePlan.potionsUsed.green>0)battleState.magicPower=Number(battleState.maxMagic||100);
   }
   if(thrownQuantities.bomb>0)battleState.bombs=Math.max(0,Number(battleState.bombs||0)-thrownQuantities.bomb);
   if(thrownQuantities.arrow>0)battleState.arrows=Math.max(0,Number(battleState.arrows||0)-thrownQuantities.arrow);
@@ -931,6 +930,8 @@
   const message=el.travelEncounterResult;
   let damage=0,wentHome=false;
   if(won){
+   if(battlePlan&&(battlePlan.fairiesUsed>0||battlePlan.potionsUsed.red>0||battlePlan.potionsUsed.blue>0))
+     battleState.hearts=Math.max(heartsBefore,Math.min(maxHearts,Math.ceil(battlePlan.linkHeartsEnd)));
    const rewards=config.reward_rupees||[1,5,20];
    const baseReward=Number(rewards[Math.floor(Math.random()*rewards.length)])||1;
    const reward=Math.max(1,Math.ceil(baseReward*(100+Math.max(0,Math.min(50,Number(enemy.rewardBonusPercent)||0)))/100));
@@ -939,8 +940,8 @@
    if(message){message.dataset.result="win";message.textContent="Νίκη! Ο Link νίκησε τον "+enemy.name+" και βρήκε "+reward+" Rupees."+(fairyHelped?" 🧚 Η νεράιδα συνοδός βοήθησε (+5%).":"");}
   }else{
    enemy.rewardRupees=0;
-   damage=Math.max(1,Number(enemy.damage)||1);
-   const outcome=window.ZeldaBattleHistory.applyBattleDamage(battleState.hearts,damage);
+   damage=1; // zero battle hearts: exactly one permanent heart
+   const outcome=window.ZeldaBattleHistory.applyBattleDamage(heartsBefore,damage);
    battleState.hearts=outcome.heartsAfter;
    wentHome=outcome.wentHome;
    if(wentHome){
@@ -953,7 +954,7 @@
     const modePenalty=window.ZeldaGameModes?.applyDeathPenalty?.()||"";
     const deathLostDate=typeof registerDeathDayLoss==="function"?registerDeathDayLoss():"";
     if(message){message.dataset.result="loss";message.textContent="Ο Link εξαντλήθηκε, επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού"+(deathLostDate?" ("+deathLostDate+")":"")+". Η ιστορία και τα αντικείμενά του διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Έχασες "+cost.toLocaleString("el-GR")+" βήματα για την επιστροφή σου λόγω ήττας"+(debt>0?" · απομένουν "+debt.toLocaleString("el-GR")+" βήματα επιστροφής":" · επέστρεψες στο σημείο της μάχης") +".";}
-   }else if(message){message.dataset.result="loss";message.textContent="Ο "+enemy.name+" χτύπησε τον Link. Έχασε "+damage+" καρδιά"+(damage===1?"":"ες")+". Μπορεί να συνεχίσει την εξερεύνηση.";}
+   }else if(message){message.dataset.result="loss";message.textContent="Οι καρδιές μάχης του Link μηδενίστηκαν. Έχασε 1 μόνιμη καρδιά και μπορεί να συνεχίσει την εξερεύνηση.";}
   }
   const heartsAfter=Math.max(0,Math.floor(Number(battleState.hearts)||0));
   window.ZeldaBattleHistory.recordBattleHistory(worldTravelState.encounterHistory,{battleId:enemy.battleId,date:today(),type:"travel",enemyId:enemy.id,name:enemy.name,action,result:won?"win":"loss",chance,damage,heartsBefore,heartsAfter,maxHearts,wentHome,origin:enemy.origin||"",destination:enemy.destination||"",usedItems:[...thrownItems],usedQuantities:{...thrownQuantities},rewardRupees:Math.max(0,Math.floor(Number(enemy.rewardRupees)||0)),resultText:message?.textContent||""});

@@ -42,6 +42,6 @@ test('Items hearts: only unlocked visible, undiscovered hidden reserved slots', 
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20261229-regional-bank-map/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261229-regional-bank-map/);
+  assert.match(read('sw.js'), /20261229-shakes-battles/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261229-shakes-battles/);
 });

@@ -11,8 +11,8 @@ test('sequential plan: win stops at killing strike, loss throws all',()=>{
 test('road and boss auto-select useful in order and consume thrown only',()=>{
  const travel=read('js/world/world-travel.js'),story=read('js/core/story-engine.js');
  assert.match(travel,/autoLoadoutVersion/);assert.match(travel,/for\(const action of \["arrow","bomb"\]\)/);assert.match(travel,/for\(const item of \["magic","bee","goldenbee"\]\)/);
- assert.match(travel,/planSequential\(sequenceStrikes,won\)/);assert.match(travel,/thrownQuantities\.bomb>0/);assert.match(travel,/enemy\.usedItems=thrownItems/);
- assert.match(story,/bossAutoLoadoutKey/);assert.match(story,/\["boomerang","arrow","bomb","magic","bee","goldenbee"\]/);assert.match(story,/planSequential\(sequenceStrikes,wonRoll\)/);assert.match(story,/lastBossThrownItems=thrownItems/);
+ assert.match(travel,/planRounds\(\{/);assert.match(travel,/thrownQuantities\.bomb>0/);assert.match(travel,/enemy\.usedItems=thrownItems/);
+ assert.match(story,/bossAutoLoadoutKey/);assert.match(story,/\["boomerang","arrow","bomb","magic","bee","goldenbee"\]/);assert.match(story,/planRounds\(\{/);assert.match(story,/lastBossThrownItems=thrownItems/);
 });
 test('side quest pin blinks only with available steps, reduced motion off',()=>{
  const map=read('js/world/world-map-nodes.js'),quests=read('js/inventory/quests-inventory.js'),css=read('css/core/style.css');
@@ -27,5 +27,5 @@ test('settings admin menu removed, guide last',()=>{
  const html=read('index.html'),travelers=read('js/account/travelers.js'),dialogs=read('js/account/account-dialogs.js'),guide=read('docs/HOW_TO.md');
  assert.doesNotMatch(html,/ztSettingsAdmin|adminTestBattle|data-settings-open="admin"/);
  assert.doesNotMatch(travelers,/admin/i);assert.doesNotMatch(dialogs,/ztSettingsAdminDialog/);
- assert.doesNotMatch(guide,/admin όπου/);assert.match(guide,/σειριακά/);assert.match(guide,/πινέζα αναβοσβήνει/);
+ assert.doesNotMatch(guide,/admin όπου/);assert.match(guide,/γύρους εναλλάξ/);assert.match(guide,/πινέζα αναβοσβήνει/);
 });

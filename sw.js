@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20261229-regional-bank-map';
+const CACHE_VERSION = '20261229-shakes-battles';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 // Exact original Google Fonts live in their own long-lived cache, kept
 // across shell updates, so openings after the first are instant and never
@@ -15,10 +15,10 @@ const SHELL = [
   './index.html',
   './desktop.html',
   './desktop/index.html',
-  './desktop/style.css?v=20261229-regional-bank-map',
+  './desktop/style.css?v=20261229-shakes-battles',
   './css/components/interactive-day.css' + V,
   './css/components/animations-all.css' + V,
-  './desktop/app.js?v=20261229-regional-bank-map',
+  './desktop/app.js?v=20261229-shakes-battles',
   './desktop/route.js' + V,
   './pins/index.html',
   './manifest.webmanifest',

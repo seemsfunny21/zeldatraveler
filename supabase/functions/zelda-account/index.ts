@@ -349,7 +349,7 @@ Deno.serve(async (req: Request) => {
       const linkfastResult = linkfastRun?.result && typeof linkfastRun.result === "object" ? linkfastRun.result : {};
       return reply({
         ok: true,
-        version: "20261229-regional-bank-map",
+        version: "20261229-shakes-battles",
         link: run || null,
         linkfast: linkfastRun ? {
           run_date: linkfastRun.run_date,
