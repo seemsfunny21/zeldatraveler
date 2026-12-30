@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T05:33:55.710Z",
+  "generatedAt": "2026-12-30T06:03:42.653Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -2827,18 +2827,8 @@
     {
       "device": "mobile",
       "category": "battles",
-      "label": "road-battle-win-quantity-adjusted",
-      "file": "screenview/mobile/battles/002-road-battle-win-quantity-adjusted.png",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      }
-    },
-    {
-      "device": "mobile",
-      "category": "battles",
       "label": "road-battle-win-victory",
-      "file": "screenview/mobile/battles/003-road-battle-win-victory.png",
+      "file": "screenview/mobile/battles/002-road-battle-win-victory.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2848,7 +2838,7 @@
       "device": "mobile",
       "category": "battles",
       "label": "road-battle-loss-equipment-default",
-      "file": "screenview/mobile/battles/004-road-battle-loss-equipment-default.png",
+      "file": "screenview/mobile/battles/003-road-battle-loss-equipment-default.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2858,7 +2848,7 @@
       "device": "mobile",
       "category": "battles",
       "label": "road-battle-loss-quantity-adjusted",
-      "file": "screenview/mobile/battles/005-road-battle-loss-quantity-adjusted.png",
+      "file": "screenview/mobile/battles/004-road-battle-loss-quantity-adjusted.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2868,7 +2858,7 @@
       "device": "mobile",
       "category": "battles",
       "label": "road-battle-loss-defeat",
-      "file": "screenview/mobile/battles/006-road-battle-loss-defeat.png",
+      "file": "screenview/mobile/battles/005-road-battle-loss-defeat.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2881,7 +2871,6 @@
       "spawned": 2,
       "captured": [
         "road-battle-win-equipment-default",
-        "road-battle-win-quantity-adjusted",
         "road-battle-win-victory",
         "road-battle-loss-equipment-default",
         "road-battle-loss-quantity-adjusted",
