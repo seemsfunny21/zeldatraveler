@@ -35,8 +35,8 @@ test('no first-visit tour; guide opens only from Settings',()=>{
 });
 
 test('cache version bumped for reader preview batch',()=>{
-  assert.match(read('sw.js'),/20261230-map-sun-moon/);
-  assert.match(read('index.html'),/style-01-system\.css\?v=20261230-map-sun-moon/);
+  assert.match(read('sw.js'),/20261230-linkfast-step-audit/);
+  assert.match(read('index.html'),/style-01-system\.css\?v=20261230-linkfast-step-audit/);
 });
 
 test('widget bridge sends real goal chapter region per player without sensitive data',()=>{

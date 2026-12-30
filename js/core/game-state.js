@@ -363,8 +363,8 @@
     const chapter=Math.max(Number(state.chapter)||1,(Math.max(0,Math.floor(Number(state.activeQuestIndex)||0)))+1);
     const sceneIndex=Math.max(0,Math.floor(Number(state.storySceneIndex)||0));
     const completedOptionalEvidence=new Set((Array.isArray(state.completedOptionalSteps)?state.completedOptionalSteps:[]).map(String));
-    const reachedBoots=completedChapters.has(2)||completedScenes.has("book_ch02_sec_05")||completedScenes.has("book_ch03_sec_01")||completedScenes.has("story_sidequest_2_5_2")||completedOptionalEvidence.has("item_pegasus_boots")||chapter>=3;
-    const reachedMirror=completedChapters.has(4)||completedScenes.has("book_ch04_sec_01")||completedScenes.has("story_sidequest_4_1_2")||completedOptionalEvidence.has("quest_old_man_route")||chapter>4||(chapter===4&&sceneIndex>=1);
+    const reachedBoots=completedChapters.has(2)||completedScenes.has("book_ch02_sec_05")||completedScenes.has("book_ch03_sec_01")||chapter>=3;
+    const reachedMirror=completedChapters.has(4)||completedScenes.has("book_ch04_sec_01")||chapter>4||(chapter===4&&sceneIndex>=1);
     const itemKey=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
     const unlocked=[];const seen=new Set();
     for(const item of (Array.isArray(state.unlockedItems)?state.unlockedItems:[])){
@@ -381,7 +381,7 @@
       if(typeof eventId!=="string"||!eventId.trim())continue;
       const clean=eventId.trim();
       if(!reachedBoots&&clean==="pegasus_boots_obtained")continue;
-      if(!reachedMirror&&["magic_mirror_obtained","old_man_route_completed"].includes(clean))continue;
+      if(!reachedMirror&&clean==="magic_mirror_obtained")continue;
       if(seenEvents.has(clean))continue;
       seenEvents.add(clean);events.push(clean);
     }
@@ -396,6 +396,9 @@
       for(const eventId of ["magic_mirror_obtained","old_man_route_completed"])if(!seenEvents.has(eventId))events.push(eventId);
       if(!optional.includes("quest_old_man_route"))optional.push("quest_old_man_route");
     }
+    // Route completion evidence survives even while the Mirror itself is
+    // held until 4.1 completes; it never grants the item early.
+    if((completedOptionalEvidence.has("quest_old_man_route")||completedScenes.has("story_sidequest_4_1_2"))&&!seenEvents.has("old_man_route_completed"))events.push("old_man_route_completed");
     const same=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((x,i)=>x===b[i]);
     if(same(state.unlockedItems,unlocked)&&same(state.completedStoryEvents,events)&&same(state.completedOptionalSteps,optional))return state;
     return {...state,unlockedItems:unlocked,completedStoryEvents:events,completedOptionalSteps:optional};

@@ -30,6 +30,80 @@ const int = (value, fallback = 0) => {
   return Number.isFinite(number) ? number : fallback;
 };
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+// Mirror of the client Shakes & Fidget-style round planner
+// (js/features/game-modes.js planRounds). The total win percentage still
+// decides the outcome; rounds only decide how many selected consumables are
+// actually thrown, when a potion is drunk, and whether a bottled fairy has
+// to revive Link. Victory stops at the killing blow, so unthrown items stay.
+export function planBattleRounds({ won, chance, hearts, maxHearts, enemyPower, weapons = [], redPotions = 0, bluePotions = 0, greenPotions = 0, fairies = 0, magicPower = 100, random = Math.random }) {
+  const rng = typeof random === "function" ? random : Math.random;
+  const clampNum = (value, min, max) => Math.max(min, Math.min(max, value));
+  const enemyHpMax = Math.max(4, Math.round(6 + enemyPower * 2 + Math.max(0, chance - 40) / 10));
+  let enemyHp = enemyHpMax;
+  let linkHearts = Math.max(1, Math.min(maxHearts, hearts));
+  let magic = clampNum(magicPower, 0, 100);
+  const thrown = [];
+  const potionsUsed = { red: 0, blue: 0, green: 0 };
+  let fairiesUsed = 0;
+  const queue = [...weapons];
+  const swordPower = Math.max(1, Math.round(2 + chance / 25));
+  const enemyDamageBase = Math.max(1, Math.round(enemyPower));
+  let guard = 0;
+  while (guard++ < 40) {
+    let weapon = null;
+    while (queue.length && !weapon) {
+      const candidate = queue.shift();
+      if (candidate === "magic" && magic < 15) continue;
+      weapon = candidate;
+    }
+    let damage;
+    if (weapon) {
+      thrown.push(weapon);
+      if (weapon === "magic") magic = Math.max(0, magic - 15);
+      damage = weapon === "goldenbee" ? 6 : weapon === "bomb" ? 4 : weapon === "bee" ? 3 : weapon === "magic" ? 3 : 2;
+      damage += Math.floor(rng() * 3);
+    } else {
+      damage = swordPower + Math.floor(rng() * 3) - 1;
+      if (rng() < 0.15) damage = 0;
+      else if (rng() < 0.12) damage += 2;
+    }
+    enemyHp = Math.max(0, enemyHp - Math.max(0, damage));
+    if (won && enemyHp <= 0) break;
+    if (!won && guard >= 3 && enemyHp <= Math.max(1, Math.floor(enemyHpMax * 0.25))) enemyHp = Math.max(1, enemyHp);
+    let enemyDamage = enemyDamageBase + Math.floor(rng() * 2) - (rng() < 0.35 ? 1 : 0);
+    if (rng() < 0.15) enemyDamage = 0;
+    else if (rng() < 0.10) enemyDamage += 1;
+    linkHearts -= Math.max(0, enemyDamage);
+    if (linkHearts <= 0) {
+      if (fairiesUsed < fairies) {
+        fairiesUsed++;
+        linkHearts = maxHearts;
+      } else if (won) {
+        linkHearts = 1;
+      } else {
+        break;
+      }
+    }
+    if (linkHearts <= Math.max(1, Math.floor(maxHearts / 3))) {
+      if (potionsUsed.blue < bluePotions) {
+        potionsUsed.blue++;
+        linkHearts = maxHearts;
+        magic = 100;
+      } else if (potionsUsed.red < redPotions) {
+        potionsUsed.red++;
+        linkHearts = maxHearts;
+      }
+    }
+    if (magic < 15 && potionsUsed.green < greenPotions && queue.includes("magic")) {
+      potionsUsed.green++;
+      magic = 100;
+    }
+    if (won && guard >= 12) { enemyHp = 0; break; }
+    if (!won && guard >= 14) break;
+  }
+  return { thrown, potionsUsed, fairiesUsed, endHearts: won ? Math.max(1, linkHearts) : 0, endMagic: magic };
+}
 const validDate = (value) => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
   if (!match) return false;
@@ -92,6 +166,18 @@ const REWARD_EVENTS = {
   "quake medallion": ["quake_medallion_obtained"], "silver arrows": ["silver_arrows_obtained"],
   "golden sword": ["golden_sword_obtained"],
 };
+const REGIONAL_LOCATIONS = ["Link's House", "Hyrule Castle", "Sanctuary", "Kakariko Village", "Eastern Hyrule", "Desert of Mystery", "Death Mountain", "Lost Woods", "Dark World", "Palace of Darkness", "Great Swamp", "Skull Woods", "Village of Outcasts", "Pyramid Shop", "Ice Palace", "Misery Mire", "Ganon's Tower", "Lake Hylia", "Skeleton Forest", "Lake of Ill Omen", "Ice Lake", "Magic Shop", "Zora's Domain", "Haunted Grove", "Graveyard", "Turtle Rock", "Bomb Shop"];
+const REGIONAL_DARK = new Set(["Dark World", "Palace of Darkness", "Great Swamp", "Skull Woods", "Village of Outcasts", "Pyramid Shop", "Ice Palace", "Misery Mire", "Ganon's Tower", "Skeleton Forest", "Lake of Ill Omen", "Ice Lake", "Turtle Rock", "Bomb Shop"]);
+const REGIONAL_ENEMIES = [
+  { id: "octorok", name: "Octorok", world: "light", difficulty: 1, minChapter: 1, locations: ["Link's House", "Hyrule Castle", "Eastern Hyrule", "Lake Hylia", "Kakariko Village"] },
+  { id: "moblin", name: "Moblin", world: "light", difficulty: 2, minChapter: 1, locations: ["Lost Woods", "Kakariko Village", "Haunted Grove", "Sanctuary", "Skeleton Forest", "Village of Outcasts"] },
+  { id: "leever", name: "Leever", world: "light", difficulty: 2, minChapter: 2, locations: ["Desert of Mystery", "Eastern Hyrule", "Lake Hylia"] },
+  { id: "zora", name: "Zora", world: "light", difficulty: 3, minChapter: 3, locations: ["Zora's Domain", "Lake Hylia", "Magic Shop"] },
+  { id: "hinox", name: "Hinox", world: "dark", difficulty: 3, minChapter: 6, locations: ["Dark World", "Great Swamp", "Skull Woods", "Village of Outcasts", "Pyramid Shop"] },
+  { id: "pikit", name: "Pikit", world: "dark", difficulty: 3, minChapter: 7, locations: ["Skeleton Forest", "Skull Woods", "Village of Outcasts", "Dark World"] },
+  { id: "stalfos", name: "Stalfos", world: "dark", difficulty: 4, minChapter: 8, locations: ["Ice Palace", "Ice Lake", "Lake of Ill Omen", "Turtle Rock", "Ganon's Tower"] },
+  { id: "gibdo", name: "Gibdo", world: "dark", difficulty: 4, minChapter: 9, locations: ["Misery Mire", "Great Swamp", "Graveyard", "Dark World", "Palace of Darkness"] },
+];
 const DARK_LOCATIONS = new Set([
   "Dark World", "Palace of Darkness", "Great Swamp", "Skull Woods", "Village of Outcasts",
   "Pyramid Shop", "Pyramid of Power", "Ice Palace", "Ice Lake", "Lake of Ill Omen",
@@ -331,7 +417,7 @@ function normalizeState(input, today, playerId) {
   state.campaignStartDate = validDate(state.campaignStartDate) ? state.campaignStartDate : today;
   state.walkingDates = asObject(state.walkingDates);
   state.activeSideQuestId = String(state.activeSideQuestId || "");
-  state.activeSideQuestType = ["mission", "checklist", "event"].includes(state.activeSideQuestType) ? state.activeSideQuestType : "";
+  state.activeSideQuestType = ["mission", "checklist", "event", "regional"].includes(state.activeSideQuestType) ? state.activeSideQuestType : "";
   if (!state.activeSideQuestId || !state.activeSideQuestType) { state.activeSideQuestId = ""; state.activeSideQuestType = ""; }
   state.sideQuestProgressById = asObject(state.sideQuestProgressById);
   state.sideQuestTravelProgressById = asObject(state.sideQuestTravelProgressById);
@@ -398,6 +484,26 @@ function normalizeState(input, today, playerId) {
     deathLostDays: asObject(applied.deathLostDays), bonusPoolByDate: asObject(applied.bonusPoolByDate),
   };
   normalizeSwordShieldState(state);
+  /* Canonical hold (linkfast step audit 2026-12-30): an old save that
+     completed a story detour early must not keep Pegasus Boots before
+     chapter 3 / 3.1 or Magic Mirror before 4.1 is completed. The detour
+     completion itself is preserved, so the item is rescued at its proper
+     point instead of stranding the save. */
+  {
+    const chapter = Math.max(int(state.chapter, 1), int(state.activeQuestIndex) + 1);
+    const bootsReached = state.completedChapters.includes(2) || chapter >= 3;
+    const mirrorReached = state.completedChapters.includes(4) || chapter > 4 ||
+      (chapter === 4 && int(state.storySceneIndex) >= 1) ||
+      state.completedMissionSteps.includes("book_ch04_sec_01");
+    if (!bootsReached) {
+      state.unlockedItems = state.unlockedItems.filter((item) => normalizeItem(item) !== "pegasusboots");
+      state.completedStoryEvents = state.completedStoryEvents.filter((eventId) => eventId !== "pegasus_boots_obtained");
+    }
+    if (!mirrorReached) {
+      state.unlockedItems = state.unlockedItems.filter((item) => normalizeItem(item) !== "magicmirror");
+      state.completedStoryEvents = state.completedStoryEvents.filter((eventId) => eventId !== "magic_mirror_obtained");
+    }
+  }
   /* Canonical rescue (2026-12-27): a completed section whose permanent
      reward item is missing from the save (e.g. Bow from 2.4 before the
      Armos Knights, who require it) would block Link forever. Restore
@@ -571,6 +677,13 @@ class LinkAutopilot {
       if (!reward) continue;
       const lower = reward.toLocaleLowerCase("en");
       const battle = this.battle();
+      // Canonical hold: never grant Boots/Mirror ahead of their story point,
+      // even if a detour was completed early in an older save.
+      if (lower === "pegasus boots" && !this.state.completedChapters.includes(2) && this.currentChapter() < 3) continue;
+      if (lower === "magic mirror" && !this.state.completedChapters.includes(4) && this.currentChapter() < 4) continue;
+      if (lower === "magic mirror" && this.currentChapter() === 4 && this.state.storySceneIndex < 1 &&
+          !this.state.completedMissionSteps.includes("book_ch04_sec_01") &&
+          !(this.state.storySceneSteps >= 5000 && this.currentScene()?.id === "book_ch04_sec_01")) continue;
       const bombCapacity = /^maximum\s+(\d+)\s+bombs?$/i.exec(reward);
       const arrowCapacity = /^maximum\s+(\d+)\s+arrows?$/i.exec(reward);
       if (bombCapacity) battle.maxBombs = clamp(int(bombCapacity[1], 10), 10, 50);
@@ -672,6 +785,23 @@ class LinkAutopilot {
     if (type === "mission") {
       if (this.state.completedMissionSteps.includes(item.id)) return false;
       if (int(item.ownerChapter, 1) > this.currentChapter()) return false;
+      // Story detours belong to their own section (linkfast step audit
+      // 2026-12-30): owner chapter alone let 1.6/2.5/3.5 detours complete
+      // days early, including Pegasus Boots before Eastern Palace.
+      const detour = /^story_sidequest_(\d+)_(\d+)_\d+$/.exec(String(item.id || ""));
+      if (detour) {
+        const detourChapter = int(detour[1]);
+        const detourSection = int(detour[2]);
+        const currentChapter = this.currentChapter();
+        const currentSection = this.state.storySceneIndex + 1;
+        if (detourChapter > currentChapter) return false;
+        if (detourChapter === currentChapter && detourSection > currentSection) return false;
+        if (detourChapter === currentChapter && detourSection === currentSection) {
+          const scene = this.currentScene();
+          const bossIds = asArray(scene?.boss_ids);
+          if (bossIds.length && !bossIds.every((bossId) => this.battle().defeatedBosses.includes(bossId))) return false;
+        }
+      }
     } else {
       if (this.state.completedOptionalSteps.includes(item.id)) return false;
       if (!item.reward && !asArray(item.completes_checklist_ids).length) return false;
@@ -905,6 +1035,119 @@ class LinkAutopilot {
       const completed = this.runSideQuest(candidate.type, candidate.item);
       if (completed) completions++;
       if (!completed || this.remaining === before) break;
+    }
+    return completions;
+  }
+
+
+  // Regional mini-stories mirror (client: js/inventory/quests-inventory.js).
+  // One active story, chapter-matched enemy, funded only by the day's
+  // exploration steps (above 5,000 story + 2,000 bonus, capped at 5,000),
+  // reward once, never a canonical item. The definition is encoded in the
+  // id exactly as the client does, so state survives reload/cloud.
+  regionalSlug(value) { return String(value || "").toLocaleLowerCase("en").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  regionalHash(text) { let h = 2166136261; for (const ch of String(text)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+  regionalRewardOptions(chapter, index) {
+    const options = [
+      { code: "rupees" + (30 + chapter * 10 + index * 10), label: (30 + chapter * 10 + index * 10) + " Rupees" },
+      { code: "heart1", label: "+1 καρδιά (αν λείπει· αλλιώς 30 Rupees)" },
+      { code: "info", label: "Πληροφορία για την περιοχή + 20 Rupees" },
+    ];
+    if (this.emptyBottles() > 0) options.push({ code: "fairy", label: "Fairy στο άδειο μπουκάλι" });
+    if (this.hasItem("Bombs")) options.push({ code: "bombs5", label: "+5 Bombs" });
+    if (this.hasItem("Bow")) options.push({ code: "arrows10", label: "+10 Arrows" });
+    if (chapter >= 6) options.push({ code: "magic", label: "Πλήρης μαγεία" });
+    return options;
+  }
+  regionalDefinition(location, chapter, index) {
+    const world = REGIONAL_DARK.has(location) ? "dark" : "light";
+    const pool = REGIONAL_ENEMIES.filter((enemy) => enemy.world === world && enemy.minChapter <= chapter && enemy.locations.includes(location));
+    const fallback = REGIONAL_ENEMIES.filter((enemy) => enemy.world === world && enemy.minChapter <= chapter);
+    const enemies = pool.length ? pool : fallback;
+    if (!enemies.length) return null;
+    const seed = this.regionalHash(location + "|" + chapter + "|" + index);
+    const enemy = enemies[seed % enemies.length];
+    const difficulty = Math.min(5, enemy.difficulty + (chapter >= 9 ? 1 : 0));
+    const target = 900 + difficulty * 450 + (seed % 4) * 150;
+    const rewards = this.regionalRewardOptions(chapter, index);
+    const reward = rewards[(seed >>> 3) % rewards.length];
+    const stage = Math.ceil(target / 3);
+    return {
+      id: "regional:" + this.regionalSlug(location) + ":c" + chapter + ":i" + index + ":" + enemy.id + ":d" + difficulty + ":t" + target + ":" + reward.code,
+      location, chapter, index, enemyId: enemy.id, enemyName: enemy.name, difficulty, target,
+      stages: [stage, stage, target - stage * 2], rewardCode: reward.code, rewardLabel: reward.label,
+      title: "Περιοχή: " + location,
+    };
+  }
+  parseRegionalId(id) {
+    const match = /^regional:([a-z0-9-]+):c(\d+):i(\d+):([a-z]+):d(\d+):t(\d+):([a-z0-9]+)$/.exec(String(id || ""));
+    if (!match) return null;
+    const location = REGIONAL_LOCATIONS.find((entry) => this.regionalSlug(entry) === match[1]);
+    const enemy = REGIONAL_ENEMIES.find((entry) => entry.id === match[4]);
+    if (!location || !enemy) return null;
+    const chapter = int(match[2]); const index = int(match[3]);
+    const difficulty = int(match[5]); const target = int(match[6]);
+    const stage = Math.ceil(target / 3);
+    const reward = this.regionalRewardOptions(chapter, index).find((entry) => entry.code === match[7]);
+    return { id: String(id), location, chapter, index, enemyId: enemy.id, enemyName: enemy.name, difficulty, target,
+      stages: [stage, stage, target - stage * 2], rewardCode: match[7], rewardLabel: reward?.label || match[7], title: "Περιοχή: " + location };
+  }
+  regionalOffer(location) {
+    if (!REGIONAL_LOCATIONS.includes(location) || !this.locationUnlocked(location)) return null;
+    const chapter = this.currentChapter();
+    const done = this.state.completedOptionalSteps.filter((id) => {
+      const def = this.parseRegionalId(id);
+      return def && def.location === location && def.chapter === chapter;
+    }).length;
+    return this.regionalDefinition(location, chapter, done);
+  }
+  grantRegionalReward(def) {
+    const battle = this.battle();
+    const code = def.rewardCode;
+    if (/^rupees(\d+)$/.test(code)) battle.rupees += int(RegExp.$1);
+    else if (code === "heart1") { if (battle.hearts < battle.maxHearts) battle.hearts += 1; else battle.rupees += 30; }
+    else if (code === "info") battle.rupees += 20;
+    else if (code === "fairy") { if (this.emptyBottles() > 0) battle.fairies = Math.min(4, battle.fairies + 1); else battle.rupees += 20; }
+    else if (code === "bombs5") battle.bombs = Math.min(battle.maxBombs, battle.bombs + 5);
+    else if (code === "arrows10") battle.arrows = Math.min(battle.maxArrows, battle.arrows + 10);
+    else if (code === "magic") battle.magicPower = battle.maxMagic;
+  }
+  runRegionalSideQuests() {
+    if (this.state.activeSideQuestId && this.state.activeSideQuestType !== "regional") return 0;
+    const exploration = Math.max(0, Math.min(5000, this.dailySteps - 7000));
+    if (exploration <= 0) return 0;
+    const ledgerKey = "regionalcredit:" + this.today;
+    let credited = Math.max(0, int(this.state.sideQuestProgressById[ledgerKey]));
+    let available = Math.max(0, exploration - credited);
+    let completions = 0;
+    for (let guard = 0; guard < 3 && available > 0; guard++) {
+      let def = this.state.activeSideQuestType === "regional" ? this.parseRegionalId(this.state.activeSideQuestId) : null;
+      if (!def) {
+        def = this.regionalOffer(this.currentLocation());
+        if (!def) break;
+        this.state.activeSideQuestId = def.id;
+        this.state.activeSideQuestType = "regional";
+        if (!int(this.state.sideQuestProgressById["regional:" + def.id])) this.state.sideQuestProgressById["regional:" + def.id] = 0;
+      }
+      if (this.state.completedOptionalSteps.includes(def.id)) {
+        this.state.activeSideQuestId = ""; this.state.activeSideQuestType = "";
+        continue;
+      }
+      const key = "regional:" + def.id;
+      const progress = Math.max(0, int(this.state.sideQuestProgressById[key]));
+      const spend = Math.min(available, Math.max(0, def.target - progress));
+      if (spend <= 0) break;
+      this.state.sideQuestProgressById[key] = progress + spend;
+      credited += spend;
+      available -= spend;
+      this.state.sideQuestProgressById[ledgerKey] = credited;
+      if (progress + spend < def.target) break;
+      this.state.completedOptionalSteps.push(def.id);
+      this.grantRegionalReward(def);
+      this.state.activeSideQuestId = ""; this.state.activeSideQuestType = "";
+      completions++;
+      this.sideQuests.push(def.title);
+      this.log("Ολοκλήρωσε regional side quest στην περιοχή " + def.location + " (" + def.enemyName + ", " + def.target + " βήματα εξερεύνησης) και κέρδισε " + def.rewardLabel + ".");
     }
     return completions;
   }
@@ -1356,7 +1599,7 @@ class LinkAutopilot {
     this.state.worldTravelState.pendingEncounter = pending;
     return pending;
   }
-  encounterChance(enemy, selected) {
+  encounterChance(enemy, selected, quantities = { arrow: 1, bomb: 1 }) {
     const battle = this.battle();
     const combat = this.data.travelData.combat || {};
     let chance = int(combat.base_win_percent, 65);
@@ -1368,35 +1611,63 @@ class LinkAutopilot {
     const charm = this.state.bonusEquipmentState.travelers_charm;
     if (charm && int(charm.tier) > 0 && int(charm.durability) > 0) chance += Math.min(3, int(charm.tier)) * 5;
     if (selected.has("boomerang")) chance += this.hasItem("Magical Boomerang") ? 15 : 10;
-    if (selected.has("bomb")) chance += int(combat.bomb_bonus, 20);
-    if (selected.has("arrow")) chance += int(combat.arrow_bonus, 15);
+    const requirements = { 1: { arrow: 1, bomb: 1 }, 2: { arrow: 2, bomb: 1 }, 3: { arrow: 3, bomb: 2 }, 4: { arrow: 4, bomb: 3 } }[clamp(int(enemy.difficulty, 1), 1, 4)];
+    if (selected.has("bomb")) chance += int(combat.bomb_bonus, 20) * Math.min(1, Math.max(0, int(quantities.bomb)) / requirements.bomb);
+    if (selected.has("arrow")) chance += int(combat.arrow_bonus, 15) * Math.min(1, Math.max(0, int(quantities.arrow)) / requirements.arrow);
     if (selected.has("bee")) chance += int(combat.bee_bonus, 20);
     if (selected.has("magic")) chance += int(combat.magic_bonus, 25);
+    if (selected.has("goldenbee")) chance += int(combat.goldenbee_bonus, 30);
     chance -= 25;
     chance += int(enemy.conditionsChanceDelta);
     if (this.dayRecord(this.today).companionFairy?.battleHelpUsed !== true) chance += 5;
-    if (selected.has("goldenbee")) return 100;
-    return clamp(Math.round(chance), int(combat.min_percent, 10), int(combat.max_percent, 95));
+    return clamp(Math.round(chance), int(combat.min_percent, 10), Math.min(95, int(combat.max_percent, 95)));
   }
   chooseEncounterItems(enemy) {
+    // Client loadout order (2026-12-28 sequential consumption): boomerang,
+    // arrows, bombs, magic, bee, Golden Bee — only while each addition
+    // actually raises the displayed chance toward the 95% cap. A bottled
+    // fairy is added by the best player only when hearts are low.
     const battle = this.battle();
     const selected = new Set();
+    const quantities = { arrow: 0, bomb: 0 };
     if (this.hasItem("Boomerang") || this.hasItem("Magical Boomerang")) selected.add("boomerang");
     if (battle.fairies > 0 && battle.hearts <= 2 && battle.hearts < battle.maxHearts) selected.add("fairy");
-    const options = [
-      { id: "arrow", bonus: 15, available: this.hasItem("Bow") && battle.arrows > 0, cost: 1 },
-      { id: "bomb", bonus: 20, available: battle.bombs > 0, cost: 2 },
-      { id: "bee", bonus: 20, available: battle.bees > 0, cost: 2 },
-      { id: "magic", bonus: 25, available: this.magicAvailable(), cost: battle.magicPower >= 60 ? 2 : 4 },
-      { id: "goldenbee", bonus: 100, available: battle.goldenBees > 0, cost: 10 },
-    ].sort((a, b) => (b.bonus / b.cost) - (a.bonus / a.cost));
-    for (const option of options) {
-      if (this.encounterChance(enemy, selected) >= 90) break;
-      if (!option.available) continue;
-      if (option.id === "goldenbee" && battle.hearts > int(enemy.damage, 1)) continue;
-      selected.add(option.id);
+    const requirements = { 1: { arrow: 1, bomb: 1 }, 2: { arrow: 2, bomb: 1 }, 3: { arrow: 3, bomb: 2 }, 4: { arrow: 4, bomb: 3 } }[clamp(int(enemy.difficulty, 1), 1, 4)];
+    const limits = {
+      arrow: this.hasItem("Bow") ? Math.min(requirements.arrow, battle.arrows) : 0,
+      bomb: this.hasItem("Bombs") ? Math.min(requirements.bomb, battle.bombs) : 0,
+    };
+    for (const action of ["arrow", "bomb"]) {
+      while (quantities[action] < limits[action]) {
+        const trial = { ...quantities, [action]: quantities[action] + 1 };
+        const trialSelected = new Set(selected); trialSelected.add(action);
+        if (this.encounterChance(enemy, trialSelected, trial) <= this.encounterChance(enemy, selected, quantities)) break;
+        quantities[action] = trial[action];
+        selected.add(action);
+      }
     }
-    return selected;
+    for (const item of ["magic", "bee", "goldenbee"]) {
+      const available = item === "magic" ? this.magicAvailable() : item === "bee" ? battle.bees > 0 : battle.goldenBees > 0;
+      if (!available) continue;
+      if (item === "goldenbee" && battle.hearts > 2 && this.encounterChance(enemy, selected, quantities) >= 85) continue;
+      const trial = new Set(selected); trial.add(item);
+      if (this.encounterChance(enemy, trial, quantities) > this.encounterChance(enemy, selected, quantities)) selected.add(item);
+    }
+    // Prune anything whose removal does not lower the chance.
+    for (const item of [...selected]) {
+      if (item === "arrow" || item === "bomb") continue;
+      const trial = new Set(selected); trial.delete(item);
+      if (this.encounterChance(enemy, trial, quantities) >= this.encounterChance(enemy, selected, quantities)) selected.delete(item);
+    }
+    for (const action of ["arrow", "bomb"]) {
+      while (quantities[action] > 0) {
+        const trial = { ...quantities, [action]: quantities[action] - 1 };
+        if (this.encounterChance(enemy, selected, trial) < this.encounterChance(enemy, selected, quantities)) break;
+        quantities[action] = trial[action];
+      }
+      if (quantities[action] > 0) selected.add(action); else selected.delete(action);
+    }
+    return { selected, quantities };
   }
   resolveEncounter(enemy) {
     if (!enemy) return false;
@@ -1407,10 +1678,12 @@ class LinkAutopilot {
     const heartsBefore = int(this.battle().hearts);
     const maxHearts = Math.max(heartsBefore, int(this.battle().maxHearts, heartsBefore));
     const battle = this.battle();
-    const selected = this.chooseEncounterItems(enemy);
-    const chance = this.encounterChance(enemy, selected);
-    const deathRisk = battle.hearts <= int(enemy.damage, 1) && !selected.has("fairy");
-    const shouldFight = !deathRisk && chance >= 90 && battle.hearts > int(enemy.damage, 1);
+    const { selected, quantities } = this.chooseEncounterItems(enemy);
+    const chance = this.encounterChance(enemy, selected, quantities);
+    // Shakes & Fidget rounds: defeat costs exactly one permanent heart,
+    // so the old multi-heart death-risk retreat rule no longer applies.
+    const deathRisk = battle.hearts <= 1 && !selected.has("fairy") && int(battle.potions.red) + int(battle.potions.blue) <= 0;
+    const shouldFight = !deathRisk && chance >= 90;
     const history = this.state.worldTravelState.encounterHistory;
     if (!shouldFight) {
       const result = "Ο Link υποχώρησε με ασφάλεια από τον " + enemy.name + " (" + chance + "% νίκη). Δεν έχασε βήματα ή αντικείμενα.";
@@ -1427,16 +1700,34 @@ class LinkAutopilot {
       fairyRecord.companionFairy = { ...(fairyRecord.companionFairy || {}), battleHelpUsed: true, battleId: enemy.battleId || "" };
       this.log("🧚 Η νεράιδα συνοδός βοήθησε στη μάχη (+5%).");
     }
-    if (selected.has("fairy")) { battle.fairies--; battle.hearts = battle.maxHearts; }
-    if (selected.has("bomb")) battle.bombs--;
-    if (selected.has("arrow")) battle.arrows--;
-    if (selected.has("bee")) battle.bees--;
-    if (selected.has("goldenbee")) {
+    const won = this.random() * 100 < chance;
+    const weapons = [];
+    if (selected.has("boomerang")) weapons.push("boomerang");
+    for (let i = 0; i < quantities.arrow; i++) weapons.push("arrow");
+    for (let i = 0; i < quantities.bomb; i++) weapons.push("bomb");
+    if (selected.has("magic")) weapons.push("magic");
+    if (selected.has("bee")) weapons.push("bee");
+    if (selected.has("goldenbee")) weapons.push("goldenbee");
+    const plan = planBattleRounds({
+      won, chance, hearts: heartsBefore, maxHearts,
+      enemyPower: Math.max(1, int(enemy.damage, 1)),
+      weapons,
+      redPotions: int(battle.potions.red), bluePotions: int(battle.potions.blue), greenPotions: int(battle.potions.green),
+      fairies: selected.has("fairy") ? battle.fairies : 0,
+      magicPower: battle.magicPower, random: this.random,
+    });
+    const thrownCount = (id) => plan.thrown.filter((entry) => entry === id).length;
+    battle.arrows = Math.max(0, battle.arrows - thrownCount("arrow"));
+    battle.bombs = Math.max(0, battle.bombs - thrownCount("bomb"));
+    battle.bees = Math.max(0, battle.bees - thrownCount("bee"));
+    if (thrownCount("goldenbee") > 0) {
       battle.goldenBees = 0;
       this.state.unlockedItems = this.state.unlockedItems.filter((item) => item !== "Golden Bee");
     }
-    if (selected.has("magic")) battle.magicPower = Math.max(0, battle.magicPower - this.magicCost());
-    const won = selected.has("goldenbee") || this.random() * 100 < chance;
+    if (thrownCount("magic") > 0) battle.magicPower = Math.max(0, battle.magicPower - this.magicCost() * thrownCount("magic"));
+    battle.magicPower = Math.min(battle.maxMagic, Math.max(0, plan.endMagic));
+    for (const color of ["red", "blue", "green"]) battle.potions[color] = Math.max(0, int(battle.potions[color]) - plan.potionsUsed[color]);
+    if (plan.fairiesUsed > 0) { battle.fairies = Math.max(0, battle.fairies - plan.fairiesUsed); battle.usedFairies += plan.fairiesUsed; }
     let result = "";
     let damage = 0;
     let wentHome = false;
@@ -1445,10 +1736,13 @@ class LinkAutopilot {
       const baseReward = int(rewards[Math.min(rewards.length - 1, Math.floor(this.random() * rewards.length))], 1);
       const reward = Math.max(1, Math.ceil(baseReward * (100 + Math.max(0, int(enemy.rewardBonusPercent))) / 100));
       battle.rupees += reward;
+      if (plan.potionsUsed.red + plan.potionsUsed.blue > 0 || plan.fairiesUsed > 0) {
+        battle.hearts = Math.max(heartsBefore, Math.min(maxHearts, Math.ceil(plan.endHearts)));
+      } else battle.hearts = heartsBefore;
       result = "Νίκη! Ο Link νίκησε τον " + enemy.name + " (" + chance + "%) και βρήκε " + reward + " Rupees.";
     } else {
-      damage = Math.max(1, int(enemy.damage, 1));
-      battle.hearts = Math.max(0, battle.hearts - damage);
+      damage = 1;
+      battle.hearts = Math.max(0, heartsBefore - 1);
       if (battle.hearts <= 0) {
         wentHome = true;
         battle.hearts = 1;
@@ -1461,10 +1755,10 @@ class LinkAutopilot {
         this.setLocation("Link's House", true);
         result = "Ο Link εξαντλήθηκε από τον " + enemy.name + " (" + chance + "%), επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού (" + lostDate + "). Έχασε " + cost.toLocaleString("el-GR") + " βήματα για την επιστροφή του λόγω ήττας. " + penalty;
       } else {
-        result = "Ο " + enemy.name + " χτύπησε τον Link (" + chance + "%). Έχασε " + damage + " καρδιά" + (damage === 1 ? "" : "ες") + ".";
+        result = "Ο " + enemy.name + " νίκησε τον Link (" + chance + "%). Έχασε ακριβώς 1 καρδιά.";
       }
     }
-    recordBattleHistory(history, { battleId: enemy.battleId || "", date: this.today, type: "travel", enemyId: enemy.id, name: enemy.name, action: "fight", result: won ? "win" : "loss", chance, damage, heartsBefore, heartsAfter: int(battle.hearts), maxHearts, wentHome, origin: enemy.origin || "", destination: enemy.destination || "", usedItems: [...selected], resultText: result });
+    recordBattleHistory(history, { battleId: enemy.battleId || "", date: this.today, type: "travel", enemyId: enemy.id, name: enemy.name, action: "fight", result: won ? "win" : "loss", chance, damage, heartsBefore, heartsAfter: int(battle.hearts), maxHearts, wentHome, origin: enemy.origin || "", destination: enemy.destination || "", usedItems: [...new Set(plan.thrown)], usedQuantities: { arrow: thrownCount("arrow"), bomb: thrownCount("bomb") }, selectedItems: [...selected], selectedQuantities: quantities, resultText: result });
     this.state.worldTravelState.encounterHistory = history.slice(-100);
     this.state.worldTravelState.pendingEncounter = null;
     this.battles.push(enemy.name + ": " + (won ? "νίκη" : "ήττα") + " (" + chance + "%)");
@@ -1556,18 +1850,24 @@ class LinkAutopilot {
     return clamp(Math.round(chance), int(rules.minimum_probability, 10), int(rules.maximum_probability, 95));
   }
   chooseBossItems(boss) {
+    // Client boss loadout order: boomerang, arrow, bomb, magic, bee,
+    // Golden Bee, fairy — only while each raises chance toward 95%.
+    const battle = this.battle();
     const selected = new Set();
     const defs = this.bossItemDefs();
     const boomerang = defs.find((item) => item.id === "boomerang");
     if (boomerang?.available) selected.add("boomerang");
-    const order = ["magic", "arrow", "bomb", "bee", "fairy", "goldenbee"];
-    for (const id of order) {
-      if (this.bossChance(boss, selected) >= 95) break;
+    for (const id of ["arrow", "bomb", "magic", "bee", "goldenbee", "fairy"]) {
       const item = defs.find((entry) => entry.id === id);
       if (!item?.available) continue;
-      if (id === "fairy" && this.bossChance(boss, selected) >= 90) continue;
-      if (id === "goldenbee" && this.bossChance(boss, selected) >= 85 && boss.id !== "ganon") continue;
-      selected.add(id);
+      if (id === "goldenbee" && battle.hearts > 2 && this.bossChance(boss, selected) >= 85 && boss.id !== "ganon") continue;
+      if (id === "fairy" && battle.hearts >= battle.maxHearts) continue;
+      const trial = new Set(selected); trial.add(id);
+      if (this.bossChance(boss, trial) > this.bossChance(boss, selected)) selected.add(id);
+    }
+    for (const id of [...selected]) {
+      const trial = new Set(selected); trial.delete(id);
+      if (this.bossChance(boss, trial) >= this.bossChance(boss, selected)) selected.delete(id);
     }
     return selected;
   }
@@ -1578,27 +1878,43 @@ class LinkAutopilot {
       this.log("Δεν ξεκίνησε μάχη με " + boss.name + ": λείπει " + missing.map((item) => item.name || item.id).join(", ") + ".");
       return false;
     }
-    this.usePotionIfNeeded(true);
     const selected = this.chooseBossItems(boss);
     const chance = this.bossChance(boss, selected);
-    if (selected.has("bomb")) battle.bombs--;
-    if (selected.has("arrow")) battle.arrows--;
-    if (selected.has("bee")) battle.bees--;
-    if (selected.has("goldenbee")) {
-      battle.goldenBees = 0;
-      this.state.unlockedItems = this.state.unlockedItems.filter((item) => item !== "Golden Bee");
-    }
-    if (selected.has("magic")) battle.magicPower = Math.max(0, battle.magicPower - this.magicCost());
-    if (selected.has("fairy")) { battle.fairies--; battle.usedFairies++; }
     const heartsBefore = int(battle.hearts);
     const maxHearts = Math.max(heartsBefore, int(battle.maxHearts, heartsBefore));
     const won = this.random() * 100 < chance;
+    const weapons = ["boomerang", "arrow", "bomb", "magic", "bee", "goldenbee"].filter((id) => selected.has(id));
+    const plan = planBattleRounds({
+      won, chance, hearts: heartsBefore, maxHearts, enemyPower: 3, weapons,
+      redPotions: int(battle.potions.red), bluePotions: int(battle.potions.blue), greenPotions: int(battle.potions.green),
+      fairies: selected.has("fairy") ? battle.fairies : 0,
+      magicPower: battle.magicPower, random: this.random,
+    });
+    const thrown = new Set(plan.thrown);
+    if (thrown.has("bomb")) battle.bombs = Math.max(0, battle.bombs - 1);
+    if (thrown.has("arrow")) battle.arrows = Math.max(0, battle.arrows - 1);
+    if (thrown.has("bee")) battle.bees = Math.max(0, battle.bees - 1);
+    if (thrown.has("goldenbee")) {
+      battle.goldenBees = 0;
+      this.state.unlockedItems = this.state.unlockedItems.filter((item) => item !== "Golden Bee");
+    }
+    if (thrown.has("magic")) battle.magicPower = Math.max(0, battle.magicPower - this.magicCost());
+    battle.magicPower = Math.min(battle.maxMagic, Math.max(0, plan.endMagic));
+    for (const color of ["red", "blue", "green"]) battle.potions[color] = Math.max(0, int(battle.potions[color]) - plan.potionsUsed[color]);
+    if (plan.fairiesUsed > 0) { battle.fairies = Math.max(0, battle.fairies - plan.fairiesUsed); battle.usedFairies += plan.fairiesUsed; }
+    if (won) {
+      battle.hearts = (plan.potionsUsed.red + plan.potionsUsed.blue > 0 || plan.fairiesUsed > 0)
+        ? Math.max(heartsBefore, Math.min(maxHearts, Math.ceil(plan.endHearts)))
+        : heartsBefore;
+    } else {
+      battle.hearts = Math.max(0, heartsBefore - 1);
+    }
     const history = this.state.worldTravelState.encounterHistory;
     recordBattleHistory(history, {
       date: this.today, type: "boss", enemyId: boss.id, name: boss.name, action: "fight",
-      result: won ? "win" : "loss", chance, damage: 0, heartsBefore, heartsAfter: heartsBefore,
+      result: won ? "win" : "loss", chance, damage: won ? 0 : 1, heartsBefore, heartsAfter: int(battle.hearts),
       maxHearts, wentHome: !won, origin: this.currentLocation(), destination: this.currentLocation(),
-      usedItems: [...selected], resultText: "",
+      usedItems: [...new Set(plan.thrown)], selectedItems: [...selected], resultText: "",
     });
     this.state.worldTravelState.encounterHistory = history.slice(-100);
     this.battles.push(boss.name + ": " + (won ? "νίκη" : "ήττα") + " (" + chance + "%)");
@@ -1610,7 +1926,7 @@ class LinkAutopilot {
       delete battle.retryBossId;
       delete battle.retryChapter;
       this.log("Νίκησε τον αρχηγό " + boss.name + " με πιθανότητα " + chance + "%" +
-        (selected.size ? " χρησιμοποιώντας " + [...selected].join(", ") : "") + ".");
+        (plan.thrown.length ? " χρησιμοποιώντας " + [...new Set(plan.thrown)].join(", ") : "") + ".");
       return true;
     }
     battle.retryFromHome = true;
@@ -1692,8 +2008,14 @@ class LinkAutopilot {
       }
     }
     if (this.state.activeSideQuestId && this.state.activeSideQuestId !== item.id) {
-      const active = this.findSideQuest(this.state.activeSideQuestType, this.state.activeSideQuestId);
-      if (active) this.runSideQuest(this.state.activeSideQuestType, active);
+      if (this.state.activeSideQuestType === "regional") {
+        // Regional progress is preserved in sideQuestProgressById; the
+        // story detour has priority and must not lose a day to it.
+        this.state.activeSideQuestId = ""; this.state.activeSideQuestType = "";
+      } else {
+        const active = this.findSideQuest(this.state.activeSideQuestType, this.state.activeSideQuestId);
+        if (active) this.runSideQuest(this.state.activeSideQuestType, active);
+      }
     }
     const completed = this.runSideQuest("mission", item);
     return completed && !String(this.state.storyChoiceSelections[scene.id] || "").includes(":pending");
@@ -1803,7 +2125,7 @@ class LinkAutopilot {
         .filter((boss) => boss && !this.battle().defeatedBosses.includes(boss.id));
       // A valuable preparation quest is worth one slot only when the boss
       // is genuinely risky; otherwise keep the slot for the detour choice.
-      if (bosses.length && this.bossChance(bosses[0], this.chooseBossItems(bosses[0])) < 80) {
+      if (bosses.length && !asArray(scene.choices).some((choice) => choice.requires_side_quest) && this.bossChance(bosses[0], this.chooseBossItems(bosses[0])) < 80) {
         const candidate = this.sideQuestCandidates().find(({ score }) => score >= 600);
         if (candidate) this.runSideQuest(candidate.type, candidate.item);
       }
@@ -1856,6 +2178,13 @@ class LinkAutopilot {
     this.state.activityApplied.byDate = prune(this.state.activityApplied.byDate, 180);
     this.state.activityApplied.bonusPoolByDate = prune(this.state.activityApplied.bonusPoolByDate, 180);
     this.state.worldTravelState.encounterHistory = this.state.worldTravelState.encounterHistory.slice(-200);
+    // Keep the server save bounded: completed regional progress and old
+    // daily exploration ledgers are no longer needed (today's ledger and
+    // the active regional progress stay for same-day rerun/resume).
+    for (const key of Object.keys(this.state.sideQuestProgressById)) {
+      if (key.startsWith("regionalcredit:") && key !== "regionalcredit:" + this.today) delete this.state.sideQuestProgressById[key];
+      else if (key.startsWith("regional:regional:") && this.state.completedOptionalSteps.includes(key.slice("regional:".length))) delete this.state.sideQuestProgressById[key];
+    }
     const scene = this.currentScene();
     const summary = this.playerName + " " + this.today + ": " + this.dailySteps.toLocaleString("el-GR") + " βήματα, Σίγουρη ήττα, Κεφάλαιο " + this.currentChapter() +
       (scene ? ", ενότητα " + scene.section : "") + ", " + this.currentLocation() +
@@ -1938,6 +2267,7 @@ class LinkAutopilot {
     this.runStory();
     this.runEndgameRoam();
     this.runSideQuests(4);
+    this.runRegionalSideQuests();
     this.buyBestSupplies();
     this.claimDailyRewards();
     this.enterDarkPaths();

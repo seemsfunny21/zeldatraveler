@@ -142,5 +142,5 @@ test('autonomous link records the same detailed battle history', () => {
   const source = read('supabase/functions/zelda-account/link-autopilot.js');
   assert.match(source, /hasResolvedBattle\(this\.state\.worldTravelState\.encounterHistory, enemy\.battleId\)/);
   assert.match(source, /chance, damage, heartsBefore, heartsAfter: int\(battle\.hearts\), maxHearts, wentHome/);
-  assert.match(source, /result: won \? "win" : "loss", chance, damage: 0, heartsBefore/);
+  assert.match(source, /result: won \? "win" : "loss", chance, damage: won \? 0 : 1, heartsBefore/);
 });
