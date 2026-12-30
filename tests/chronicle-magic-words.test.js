@@ -47,7 +47,7 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(css, /\.zt-magic-word\{opacity:0/); // stable layout, only opacity
   assert.match(css, /\.zt-magic-word\.zt-magic-on\{opacity:1\}/);
   assert.match(css, /\.zt-magic-word\{opacity:1!important\}/); // reduced motion
-  assert.match(read('sw.js'), /CACHE_VERSION = '20261229-map-enemy-locked'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20261229-map-flicker'/);
   assert.match(html, /id="tab-chronicle" aria-busy="true"/);
   assert.match(html, /tab-view active zt-chronicle-boot-pending/); // neutral parchment from first paint
   assert.match(css, /#tab-chronicle\.zt-chronicle-boot-pending>\*\{visibility:hidden;pointer-events:none\}/); // banner/image/title/counter/choices covered

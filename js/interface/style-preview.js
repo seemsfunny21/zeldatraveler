@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261229-map-enemy-locked", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261229-map-flicker", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -411,7 +411,8 @@
       fx.setAttribute("aria-hidden","true");
       viewport.appendChild(fx);
     }
-    fx.className=weatherClass();
+    var nextClass=weatherClass();
+    if(fx.className!==nextClass)fx.className=nextClass;
     return fx;
   }
 
