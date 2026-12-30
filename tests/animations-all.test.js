@@ -6,9 +6,9 @@ const js=jsAll.slice(jsAll.indexOf("Animations everywhere"));
 const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
 test("animations layer loaded and precached with new cache version",()=>{
-  assert.match(index,/animations-all\.css\?v=20261230-linkfast-step-audit/);
+  assert.match(index,/animations-all\.css\?v=20261230-goldenbee-guide/);
   assert.doesNotMatch(index,/animations-all\.js/);
-  assert.match(sw,/20261230-linkfast-step-audit/);
+  assert.match(sw,/20261230-goldenbee-guide/);
   assert.match(sw,/animations-all\.css/);
 });
 test("map Link weather water fire animations",()=>{
