@@ -1,0 +1,40 @@
+name: Deploy Zelda Supabase function
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-zelda-account
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: supabase-production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: zrbmsziipzabnniqcpav
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify deploy inputs are present
+        shell: bash
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          test -n "$SUPABASE_PROJECT_ID"
+          test -f supabase/functions/zelda-account/index.ts
+          test -f supabase/functions/zelda-account/link-autopilot.js
+          grep -q 'verify_jwt = false' supabase/config.toml
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Deploy only zelda-account
+        shell: bash
+        run: supabase functions deploy zelda-account --remote="$SUPABASE_PROJECT_ID" --yes
