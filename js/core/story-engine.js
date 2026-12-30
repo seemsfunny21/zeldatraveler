@@ -267,6 +267,18 @@
       return '<button type="button" aria-pressed="'+(active?'true':'false')+'" class="story-choice-btn story-choice-option'+(isDefault?' is-default':'')+(active?' is-selected selected':'')+'" data-story-choice="'+escapeHtml(choice.id)+'" data-story-scene="'+escapeHtml(scene.id)+'" '+(unavailable?'disabled':'')+'><span class="story-choice-mark">'+(isDefault?'◆':'◇')+'</span><span>'+escapeHtml(label)+'<small class="story-choice-tradeoff">'+escapeHtml(tradeoff)+'</small></span></button>';
     }).join("")+'</div>';
   }
+  // Clean chapter sequence (2026-12-30): story before the boss, prep,
+  // video, battle, victory story, and only then the two choices. A boss
+  // section's answers stay locked until every boss of the scene is won;
+  // a choice committed before the fight (old saves) cannot complete the
+  // chapter early either, because chapterComplete also requires bossWon.
+  function bossGateBlocksChoices(scene){
+    if(!scene||!scene.boss_encounter)return false;
+    const ids=Array.isArray(scene.boss_ids)&&scene.boss_ids.length?scene.boss_ids:(scene.boss_id?[scene.boss_id]:[]);
+    if(!ids.length)return false;
+    const defeated=battleState.defeatedBosses||[];
+    return !ids.every(id=>defeated.includes(id));
+  }
   let pendingStoryChoice=null;
   let activatingStoryChoice=false;
   const storyChoiceDialog=document.getElementById("storyChoiceConfirmOverlay");
@@ -283,6 +295,7 @@
     const activeChapter=Number(QUESTS[activeQuestIndex]?.chapter)||1;
     const currentScene=STORY_SCENES.filter(scene=>Number(scene.chapter)===activeChapter)[storySceneIndex];
     if(!liveScene||!liveChoice||Number(liveScene.chapter)!==activeChapter||currentScene?.id!==sceneId){closeStoryChoiceDialog();return;}
+    if(bossGateBlocksChoices(liveScene)){closeStoryChoiceDialog();renderStoryScene();return;}
     const previousValue=String(storyChoiceSelections[sceneId]||"");
     const previousChoiceId=previousValue.split(":")[0];
     closeStoryChoiceDialog();
@@ -342,6 +355,7 @@
       const selectedScene=STORY_SCENES.find(item=>item.id===sceneId);
       const selectedOption=(selectedScene?.choices||[]).find(item=>String(item.id)===String(choiceId));
       if(!selectedOption)return;
+      if(bossGateBlocksChoices(selectedScene))return;
       pendingStoryChoice={sceneId,choiceId,selectedScene,selectedOption};
       const confirmationText=document.getElementById("storyChoiceConfirmText");
       if(confirmationText){
@@ -448,6 +462,12 @@
       queueGameStateSave();
     }
     if(chapterComplete&&!completedChapters.has(Number(quest.chapter))){
+      // The chapter transition is today's story advance (2026-12-30):
+      // the next chapter's first section opens and can be read today,
+      // but covered-day credit and choice advance stay blocked until
+      // tomorrow, so two sections never complete on the same day.
+      zeldaStoryAdvancedByDate[zeldaLocalDate()]=true;
+      localStorage.setItem(zeldaAppliedKey("storyAdvancedByDate"),JSON.stringify(zeldaStoryAdvancedByDate));
       completedChapters.add(Number(quest.chapter));
       completedMissionSteps.add(scene.id);
       awardMissionRewards(scene);
@@ -518,7 +538,10 @@
         try{if(advanceStoryScene(false))return;}finally{activatingStoryChoice=false;}
       }
     }
-    renderStoryChoices(scene,canChoose,choiceBlockedReason,allowChoicePreselect);
+    if(bossGateBlocksChoices(scene)){
+      const choicesPanel=document.getElementById("storyChoicesPanel");
+      if(choicesPanel){choicesPanel.hidden=true;choicesPanel.innerHTML="";}
+    }else renderStoryChoices(scene,canChoose,choiceBlockedReason,allowChoicePreselect);
     const ready=!advancedToday&&!deathLostToday&&!isChapterEndScene&&(scene.boss_encounter?bossWon:stepsReady)&&choiceMade&&!recoveryBlocks;
     storySceneImage.classList.toggle("is-unlocked",ready);
     storySceneImage.setAttribute("role",isChapterEndScene?"img":"button");
@@ -815,8 +838,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261229-map-flicker',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261229-map-flicker'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261230-chapter-sequence',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261230-chapter-sequence'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -887,7 +910,9 @@
     if(!boss){
       activeBoss=null;
       panel.classList.add("is-complete");
-      panel.hidden=!document.getElementById("tab-chronicle")?.classList.contains("active");
+      // One victory display only (2026-12-30): the battle popup shows
+      // ΝΙΚΗ/ΣΥΝΕΧΕΙΑ; the complete prep panel must not repeat it behind.
+      panel.hidden=true;
       const art=document.getElementById("bossArt");
       const bossImg=document.getElementById("bossImage");
       if(art){art.hidden=true;art.style.display="none";}
