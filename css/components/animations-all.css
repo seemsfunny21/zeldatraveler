@@ -131,3 +131,9 @@ body.zt-desktop-embedded .bottom-nav-wrap{display:none!important}
 body.zt-desktop-embedded .app-shell{width:100%;max-width:none;min-height:100vh;margin:0;border:0;border-radius:0}
 body.zt-desktop-embedded main.parchment-panel{min-height:100vh}
 body.zt-desktop-embedded .tab-view{max-width:980px;margin-inline:auto}
+
+/* Map compass sun/moon (2026-12-30): same corner, size and style01
+   gold/dark circle; only the symbol changes with the Athens day-part. */
+.compass-rose .compass-moon{display:none}
+.compass-rose[data-daypart="moon"] .compass-sun{display:none}
+.compass-rose[data-daypart="moon"] .compass-moon{display:block}
