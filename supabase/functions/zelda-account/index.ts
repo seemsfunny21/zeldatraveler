@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
 // @ts-ignore: plain JS module shared with Node tests; Deno bundles it as-is.
 import { athensDate, LINK_PLAYER_ID, LINKFAST_PLAYER_ID, LINKFAST_DAILY_STEPS, LINKFAST_MAX_SIMULATED_DAYS, parseLinkGameData, runLinkAutopilotDay, runLinkfastAutopilotDay } from "./link-autopilot.js";
 
