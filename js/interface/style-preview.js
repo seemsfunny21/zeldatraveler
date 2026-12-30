@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20261230-chapter-sequence", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20261230-map-sun-moon", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -413,6 +413,14 @@
     }
     var nextClass=weatherClass();
     if(fx.className!==nextClass)fx.className=nextClass;
+    /* Compass sun/moon (2026-12-30): same Athens day-part as the map
+       night veil — moon 21:00-06:00, sun otherwise. */
+    var compass=document.getElementById("mapCompass");
+    if(compass){
+      var hour=athensHour();
+      var daypart=hour>=21||hour<6?"moon":"sun";
+      if(compass.dataset.daypart!==daypart)compass.dataset.daypart=daypart;
+    }
     return fx;
   }
 
