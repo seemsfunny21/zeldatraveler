@@ -349,7 +349,7 @@ Deno.serve(async (req: Request) => {
       const linkfastResult = linkfastRun?.result && typeof linkfastRun.result === "object" ? linkfastRun.result : {};
       return reply({
         ok: true,
-        version: "20261230-linkfast-step-audit",
+        version: "20261230-goldenbee-guide",
         link: run || null,
         linkfast: linkfastRun ? {
           run_date: linkfastRun.run_date,

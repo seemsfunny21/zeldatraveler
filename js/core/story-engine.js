@@ -838,8 +838,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261230-linkfast-step-audit',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261230-linkfast-step-audit'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261230-goldenbee-guide',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261230-goldenbee-guide'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
