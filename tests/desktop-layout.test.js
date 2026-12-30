@@ -39,7 +39,7 @@ test('mobile entry routes wide screens to the desktop view', () => {
 
 test('service worker precaches only the new desktop view assets', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
-  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261230-map-sun-moon', './desktop/app.js?v=20261230-map-sun-moon']) {
+  for (const path of ['./desktop.html', './desktop/index.html', './desktop/style.css?v=20261230-linkfast-step-audit', './desktop/app.js?v=20261230-linkfast-step-audit']) {
     assert.ok(sw.includes("'" + path + "'"), 'missing precache entry ' + path);
   }
   assert.ok(sw.includes("'./desktop/route.js' + V"), 'missing versioned route precache entry');
