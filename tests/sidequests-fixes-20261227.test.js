@@ -54,7 +54,7 @@ test('B3 permission tick persists from real evidence', () => {
   const d = read('js/account/account-dialogs.js');
   assert.match(d, /zeldaTravelerHealthPermissionV1/);
   assert.match(d, /checkHealthPermission/);
-  assert.match(d, /✓ Άδεια βημάτων δόθηκε/);
+  assert.match(d, /Συγχρονισμός βημάτων τώρα/);
   assert.match(d, /syncedStepsToday/);
 });
 
@@ -84,8 +84,8 @@ test('B6 synced steps never say waiting for Activity', () => {
 });
 
 test('cache bump sidequests-fixes everywhere', () => {
-  assert.match(read('sw.js'), /20261231-update-prompt/);
-  assert.match(read('index.html'), /20261231-update-prompt/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261231-update-prompt/);
+  assert.match(read('sw.js'), /20261231-step-sync-repair2/);
+  assert.match(read('index.html'), /20261231-step-sync-repair2/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261231-step-sync-repair2/);
   assert.doesNotMatch(read('index.html'), /20261227-chronicle-magic-one-reveal/);
 });

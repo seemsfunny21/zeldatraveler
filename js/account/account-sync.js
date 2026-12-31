@@ -58,14 +58,20 @@
   const ZELDA_AUTO_DEVICE_PLAYER_KEY="zeldaTravelerAutoDevicePlayerV1";
   let zeldaAutoDevicePairBusy=false;
   let zeldaAutoDevicePairAttempted=false;
-  async function ensureZeldaDevicePairing(){
+  async function ensureZeldaDevicePairing(force=false){
     const bridge=window.ZeldaNative;
-    if(!bridge||typeof bridge.postMessage!=="function"||zeldaAutoDevicePairBusy||zeldaAutoDevicePairAttempted)return false;
+    if(!bridge||typeof bridge.postMessage!=="function"||zeldaAutoDevicePairBusy||(!force&&zeldaAutoDevicePairAttempted))return false;
     await zeldaNativeDeviceTokenReady;
     const playerToken=getZeldaPlayerToken();
     const playerId=String(activeZeldaPlayerId||"");
     if(!playerToken||!playerId||playerId==="legacy")return false;
-    if(getZeldaDeviceCloudToken()&&localStorage.getItem(ZELDA_AUTO_DEVICE_PLAYER_KEY)===playerId)return true;
+    if(!force&&getZeldaDeviceCloudToken()&&localStorage.getItem(ZELDA_AUTO_DEVICE_PLAYER_KEY)===playerId){
+      try{
+        const verified=await window.zeldaActivityRequest("verifyZeldaDevicePairing",{deviceToken:getZeldaDeviceCloudToken()},playerToken);
+        if(verified.paired)return true;
+      }catch(_){}
+      localStorage.removeItem(ZELDA_AUTO_DEVICE_PLAYER_KEY);zeldaNativeDeviceToken="";
+    }
     zeldaAutoDevicePairBusy=true;
     zeldaAutoDevicePairAttempted=true;
     try{
@@ -73,7 +79,7 @@
       if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός σύνδεσης Zelda.");
       // Remember which account owns this device pairing. A later account
       // switch must create a fresh device token for the newly authenticated player.
-      localStorage.setItem(ZELDA_AUTO_DEVICE_PLAYER_KEY,playerId);
+      localStorage.setItem(ZELDA_AUTO_DEVICE_PLAYER_KEY+"Pending",playerId);
       const status=document.getElementById("activitySyncStatus");
       if(status)status.textContent="Ο λογαριασμός συνδέθηκε. Ολοκληρώνεται αυτόματα η σύνδεση με το Health Connect...";
       window.location.href="seemsfunnyactivity://zelda-connect?code="+encodeURIComponent(data.pairCode);
@@ -988,11 +994,11 @@
   // waiting for a cold start or the 6-hour background worker. Older APKs
   // ignore the unknown bridge message harmlessly.
   let zeldaNativeSyncRequestedAt=0;
-  function requestNativeStepsSync(){
+  function requestNativeStepsSync(force=false){
     const bridge=window.ZeldaNative;
     if(!bridge||typeof bridge.postMessage!=="function")return false;
     const now=Date.now();
-    if(now-zeldaNativeSyncRequestedAt<20000)return false;
+    if(!force&&now-zeldaNativeSyncRequestedAt<20000)return false;
     zeldaNativeSyncRequestedAt=now;
     try{bridge.postMessage("syncStepsNow");return true;}catch(_){return false;}
   }
@@ -1000,6 +1006,22 @@
   // Native calls this after a successful upload so fresh totals are read
   // immediately instead of at the next 30s poll.
   window.__ztNativeStepsSynced=()=>{syncZeldaActivitySteps().catch(()=>{});};
+  window.__ztNativeStepsSyncResult=(result)=>{
+    const status=document.getElementById("activitySyncStatus");
+    if(result?.ok){syncZeldaActivitySteps().catch(()=>{});return;}
+    const reason=String(result?.reason||"error");
+    if(status)status.textContent=reason==="permission"?"Δεν δόθηκε άδεια βημάτων Health Connect — Ρυθμίσεις → Βήματα.":reason==="unpaired"||reason==="pairing_expired"?"Η εφαρμογή Ζelda δεν είναι συνδεδεμένη με τον λογαριασμό — γίνεται αυτόματη επανασύνδεση…":"Ο συγχρονισμός βημάτων απέτυχε — πάτα Ρυθμίσεις → Βήματα για νέα προσπάθεια.";
+    if(reason==="unpaired"||reason==="pairing_expired"){
+      zeldaNativeDeviceToken="";localStorage.removeItem(ZELDA_AUTO_DEVICE_PLAYER_KEY);
+      void ensureZeldaDevicePairing(true);
+    }
+    window.refreshZeldaStepsPermission?.();
+  };
+  window.repairZeldaStepsSync=async()=>{
+    const paired=await ensureZeldaDevicePairing(true);
+    if(!paired)requestNativeStepsSync(true);
+    await syncZeldaActivitySteps();
+  };
   async function syncZeldaActivitySteps(){
     if(zeldaActivitySyncBusy){zeldaActivitySyncQueued=true;return;}
     const playerToken=getZeldaPlayerToken();
@@ -1035,8 +1057,8 @@
       if(syncStatus){
         const syncedAt=row&&row.synced_at?Date.parse(row.synced_at):NaN;
         const stale=!row||!Number.isFinite(syncedAt)||Date.now()-syncedAt>2*60*60*1000;
-        syncStatus.textContent=stale?"Τα βήματα δεν έχουν συγχρονιστεί ακόμη σήμερα — άνοιξε την εφαρμογή Ζelda με άδεια Health Connect.":"Βήματα συγχρονισμένα ✓";
-        if(stale)requestNativeStepsSync();
+        syncStatus.textContent=stale?"Τα βήματα δεν έχουν συγχρονιστεί ακόμη σήμερα — γίνεται έλεγχος σύνδεσης και συγχρονισμός…":"Βήματα συγχρονισμένα ✓";
+        if(stale){requestNativeStepsSync(true);void ensureZeldaDevicePairing();}
       }
       window.refreshZeldaStepsPermission?.();
       // Queue road battles from the same authoritative Health Connect rows

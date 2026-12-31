@@ -428,7 +428,7 @@ Deno.serve(async (req: Request) => {
       const lapisAudit = lapisRun?.result && typeof lapisRun.result === "object" && lapisRun.result.audit && typeof lapisRun.result.audit === "object" ? lapisRun.result.audit : null;
       return reply({
         ok: true,
-        version: "20261231-update-prompt",
+        version: "20261231-step-sync-repair2",
         link: run || null,
         lapis: lapisRun ? {
           run_date: lapisRun.run_date,
@@ -896,6 +896,16 @@ Deno.serve(async (req: Request) => {
       });
       if (error) throw error;
       return reply({ ok: true, pairCode, expiresAt });
+    }
+
+    if (body.action === "verifyZeldaDevicePairing") {
+      const deviceToken = String(body.deviceToken || "");
+      if (!tokenPattern.test(deviceToken)) return reply({ ok: true, paired: false });
+      const { data: device, error } = await db.from("zelda_activity_devices")
+        .select("player_id").eq("token_hash", await sha256(deviceToken))
+        .is("revoked_at", null).gt("expires_at", new Date().toISOString()).maybeSingle();
+      if (error) throw error;
+      return reply({ ok: true, paired: !!device && device.player_id === player.id });
     }
 
     if (body.action === "zeldaPlayerSteps") {
