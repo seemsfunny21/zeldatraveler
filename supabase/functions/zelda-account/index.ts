@@ -420,16 +420,32 @@ Deno.serve(async (req: Request) => {
           .eq("job_name", "linkfast_2min").eq("player_id", LINKFAST_PLAYER_ID)
           .order("run_date", { ascending: false }).limit(1).maybeSingle(),
         db.from("zelda_link_autopilot_runs")
-          .select("run_date,status,attempt_count,error_code,finished_at")
+          .select("run_date,status,attempt_count,error_code,finished_at,result")
           .eq("job_name", "lapis_daily").eq("player_id", LAPIS_PLAYER_ID)
           .order("run_date", { ascending: false }).limit(1).maybeSingle(),
       ]);
       const linkfastResult = linkfastRun?.result && typeof linkfastRun.result === "object" ? linkfastRun.result : {};
+      const lapisAudit = lapisRun?.result && typeof lapisRun.result === "object" && lapisRun.result.audit && typeof lapisRun.result.audit === "object" ? lapisRun.result.audit : null;
       return reply({
         ok: true,
-        version: "20261231-enemy-videos",
+        version: "20261231-lapis-daily-check",
         link: run || null,
-        lapis: lapisRun || null,
+        lapis: lapisRun ? {
+          run_date: lapisRun.run_date,
+          status: lapisRun.status,
+          attempt_count: lapisRun.attempt_count,
+          error_code: lapisRun.error_code,
+          finished_at: lapisRun.finished_at,
+          audit: lapisAudit ? {
+            date: String(lapisAudit.date || "").slice(0, 12),
+            ok: lapisAudit.ok === true,
+            issue_count: Array.isArray(lapisAudit.issues) ? lapisAudit.issues.length : 0,
+            areas: Array.isArray(lapisAudit.issues) ? [...new Set(lapisAudit.issues.map((entry: any) => String(entry?.area || "")).filter(Boolean))].slice(0, 3) : [],
+            fixes: Array.isArray(lapisAudit.fixes) ? lapisAudit.fixes.map((fix: any) => String(fix).slice(0, 40)).slice(0, 5) : [],
+            chapter: Math.max(0, Math.min(14, Math.floor(Number(lapisAudit.chapter) || 0))),
+            section: String(lapisAudit.section || "").slice(0, 12),
+          } : null,
+        } : null,
         linkfast: linkfastRun ? {
           run_date: linkfastRun.run_date,
           status: linkfastRun.status,

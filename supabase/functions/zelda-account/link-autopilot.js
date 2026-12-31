@@ -2282,6 +2282,68 @@ class LinkAutopilot {
   }
 }
 
+// Daily self-check for the visible companion player Lapis. After his normal
+// 12,000-step day he inspects what a player would see (appearance: hearts,
+// rupees, bottles and location must render sanely), the story order
+// (sequence: at most one contiguous section, chapters completed in order,
+// canonical Boots/Mirror gates) and the save logic (no duplicates, bounded
+// consumables, filled bottles never above owned bottles). Only repairs that
+// cannot change progress are applied in place (dedupe, clamping); anything
+// else is reported in result.audit and surfaced by zeldaHealth so a bug is
+// visible the same day instead of accumulating silently.
+export function auditLapisDay({ state, data, result, today } = {}) {
+  const issues = [];
+  const fixes = [];
+  const issue = (area, code, detail) => issues.push({ area, code, detail: String(detail).slice(0, 200) });
+  const battle = asObject(state?.battleState);
+  // Appearance: everything the HUD/items screens draw must be in range.
+  if (!(battle.hearts >= 1 && battle.hearts <= battle.maxHearts && battle.maxHearts <= 20)) {
+    issue("appearance", "hearts_out_of_range", battle.hearts + "/" + battle.maxHearts);
+    battle.maxHearts = clamp(int(battle.maxHearts, 3), 3, 20);
+    battle.hearts = clamp(int(battle.hearts, battle.maxHearts), 1, battle.maxHearts);
+    fixes.push("hearts_clamped");
+  }
+  if (!(battle.rupees >= 0)) { issue("appearance", "rupees_negative", battle.rupees); battle.rupees = 0; fixes.push("rupees_clamped"); }
+  if (!String(state?.currentAdventureLocation || "").trim()) issue("appearance", "location_empty", "currentAdventureLocation");
+  if (!result?.section && !state?.campaignCompleted) issue("appearance", "section_missing", "result.section");
+  // Sequence: one contiguous section per day, chapters in order.
+  const scenes = [...(data?.scenesByChapter?.values() || [])].flat();
+  const indexOf = (section) => scenes.findIndex((scene) => scene.section === section);
+  const before = indexOf(result?.sectionBefore), after = indexOf(result?.section);
+  if (before >= 0 && after >= 0 && (after - before < 0 || after - before > 1))
+    issue("sequence", "section_jump", result.sectionBefore + " -> " + result.section);
+  const completed = asArray(state?.completedChapters).map((x) => int(x)).sort((a, b) => a - b);
+  completed.forEach((chapter, i) => { if (chapter !== i + 1) issue("sequence", "chapter_gap", completed.join(",")); });
+  if (completed.length && int(result?.chapter) < completed[completed.length - 1])
+    issue("sequence", "chapter_behind_completed", result.chapter + " < " + completed[completed.length - 1]);
+  const items = asArray(state?.unlockedItems).map(String);
+  const has = (name) => items.some((item) => normalizeItem(item) === normalizeItem(name));
+  if (has("Pegasus Boots") && !completed.includes(2) && int(result?.chapter) < 3)
+    issue("sequence", "boots_early", "chapter " + result.chapter);
+  if (has("Magic Mirror") && !completed.includes(4) && int(result?.chapter) < 4)
+    issue("sequence", "mirror_early", "chapter " + result.chapter);
+  // Logic: bounded, duplicate-free save.
+  const uniqueItems = [...new Set(items)];
+  if (uniqueItems.length !== items.length) {
+    issue("logic", "duplicate_items", items.length - uniqueItems.length);
+    state.unlockedItems = uniqueItems; fixes.push("items_deduped");
+  }
+  const filled = int(battle.fairies) + int(battle.potions?.red) + int(battle.potions?.green) + int(battle.potions?.blue) + int(battle.bees) + int(battle.goldenBees);
+  if (filled > int(battle.bottles)) {
+    issue("logic", "filled_bottles_above_owned", filled + " > " + battle.bottles);
+    battle.fairies = clamp(int(battle.fairies), 0, int(battle.bottles)); fixes.push("fairies_clamped");
+  }
+  if (int(battle.bombs) > int(battle.maxBombs) || int(battle.arrows) > int(battle.maxArrows))
+    issue("logic", "consumables_above_max", battle.bombs + "/" + battle.maxBombs + " " + battle.arrows + "/" + battle.maxArrows);
+  if (int(result?.steps) !== LAPIS_DAILY_STEPS) issue("logic", "steps_not_daily", result?.steps);
+  for (const error of asArray(result?.errors)) issue("logic", "day_warning", error);
+  return {
+    date: today, ok: issues.length === 0, issues, fixes,
+    checks: { appearance: true, sequence: true, logic: true },
+    chapter: int(result?.chapter), section: String(result?.section || ""),
+  };
+}
+
 export function runLinkAutopilotDay({ state, data, today, playerId = LINK_PLAYER_ID, random } = {}) {
   if (!validDate(today)) throw new Error("Invalid autopilot date");
   if (playerId !== LINK_PLAYER_ID) throw new Error("Autopilot is restricted to link");
@@ -2315,6 +2377,11 @@ export function runLapisAutopilotDay({ state, data, today, playerId = LAPIS_PLAY
     playerName: "Lapis",
   });
   const result = bot.run();
+  result.audit = auditLapisDay({ state: normalized, data: parsed, result, today });
+  result.summary += result.audit.ok
+    ? " Έλεγχος Lapis: εμφάνιση, σειρά και λογική σωστά."
+    : " Έλεγχος Lapis: " + result.audit.issues.length + " θέμα(τα) για διόρθωση (" +
+      [...new Set(result.audit.issues.map((entry) => entry.area))].join(", ") + ").";
   return { state: normalized, result };
 }
 

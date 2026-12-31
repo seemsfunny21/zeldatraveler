@@ -22,3 +22,22 @@ test("Lapis server: visible account, PIN only from server secret, hourly cron",(
  assert.match(mig,/zelda-lapis-autopilot-hourly/);assert.match(mig,/'17 \* \* \* \*'/);
  assert.match(read("docs/HOW_TO.md"),/\*\*Lapis\*\*/);
 });
+test("Lapis daily check: appearance, sequence and logic, safe fixes only",()=>{
+ const day=autopilot.runLapisAutopilotDay({state:null,data,today:"2026-12-31",random:()=>0.5});
+ assert.equal(day.result.audit.ok,true,JSON.stringify(day.result.audit.issues));
+ assert.deepEqual(day.result.audit.checks,{appearance:true,sequence:true,logic:true});
+ assert.match(day.result.summary,/Έλεγχος Lapis: εμφάνιση, σειρά και λογική σωστά/);
+ const broken=JSON.parse(JSON.stringify(day.state));
+ broken.unlockedItems.push(broken.unlockedItems[0],"Pegasus Boots");
+ broken.battleState.hearts=99;broken.battleState.fairies=4;broken.battleState.bottles=0;
+ const audit=autopilot.auditLapisDay({state:broken,data,result:{...day.result,sectionBefore:"1.1",section:"1.4"},today:"2026-12-31"});
+ assert.equal(audit.ok,false);
+ const codes=audit.issues.map(i=>i.code);
+ for(const code of ["hearts_out_of_range","section_jump","boots_early","duplicate_items","filled_bottles_above_owned"])assert.ok(codes.includes(code),code);
+ assert.ok(broken.battleState.hearts<=broken.battleState.maxHearts);
+ assert.equal(new Set(broken.unlockedItems).size,broken.unlockedItems.length);
+ assert.equal(broken.battleState.fairies,0);
+ const edge=read("supabase/functions/zelda-account/index.ts");
+ assert.match(edge,/lapisAudit/);assert.match(edge,/issue_count/);
+ assert.match(read("docs/HOW_TO.md"),/ελέγχει μόνος του την εμφάνιση, τη σειρά των κεφαλαίων και τη λογική/);
+});
