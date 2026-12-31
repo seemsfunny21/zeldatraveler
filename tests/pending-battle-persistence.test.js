@@ -101,10 +101,10 @@ test('resolved battle waits for automatic silent background cloud save',()=>{
  assert.match(travel,/scheduleBattleCloudRetry\(enemy\)/);
  assert.match(travel,/completed\.resultAcknowledged=true;[\s\S]*?scheduleBattleCloudRetry\(completed\)/);
  assert.match(travel,/travelEncounterContinueBtn\.hidden=true/);
- assert.match(travel,/Νίκη - κέρδισες/);
+ assert.match(travel,/resultWord=resultKind==="win"\?"ΝΙΚΗ"/);
  assert.match(travel,/Κλείσιμο σε/);
  assert.doesNotMatch(travel,/Αποθήκευση…/);
- assert.match(travel,/battleResultCountdownDeadline=Date\.now\(\)\+3000/);
+ assert.match(travel,/battleResultCountdownDeadline=Date\.now\(\)\+1000/);
  assert.match(travel,/travelEncounterContinueBtn\)el\.travelEncounterContinueBtn\.click\(\)/);
  assert.doesNotMatch(travel,/ΕΠΑΝΑΛΗΨΗ ΑΠΟΘΗΚΕΥΣΗΣ/);
 });

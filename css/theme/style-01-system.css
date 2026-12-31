@@ -1296,3 +1296,138 @@ html body main.parchment-panel #tab-missions #sideMissionList > article.sideques
 html body main.parchment-panel #tab-missions #sideMissionList > article.sidequest-card.sidequest-regional-active .side-quest-state{
   color:#ffe9b0 !important;
 }
+
+
+/* Vertical battle card (2026-12-31, Άγγελος): the whole battle fits a
+   portrait phone without rotating the card. Enemy on top, compact info
+   in the middle, hearts + Link + item tray below, actions at the bottom.
+   Existing style01 colours/elements only; mechanics unchanged. */
+html body dialog.enemy-popup#travelEncounterCard[open],
+html body dialog.enemy-popup#bossEncounterPopup[open]{
+  position:fixed!important;left:50%!important;top:50%!important;z-index:15000!important;
+  width:min(96vw,540px)!important;height:min(96dvh,920px)!important;
+  max-width:96vw!important;max-height:96dvh!important;margin:0!important;padding:10px!important;
+  overflow:hidden!important;display:flex!important;flex-direction:column!important;gap:8px!important;
+  box-sizing:border-box!important;transform:translate(-50%,-50%)!important;transform-origin:center!important;
+  background:radial-gradient(120% 55% at 50% -10%,rgba(255,214,120,.16) 0%,transparent 55%),linear-gradient(180deg,#3a2410,#241505 60%,#170d02)!important;
+  border:2px solid #b9852f!important;border-radius:18px!important;color:#f8e8bd!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] h4,
+html body dialog.enemy-popup#bossEncounterPopup[open] h4{
+  flex:none!important;margin:0!important;padding:7px 44px!important;font-size:1rem!important;
+  background:rgba(20,11,2,.85)!important;border:1px solid rgba(255,214,120,.5)!important;
+  border-radius:999px!important;color:#ffe9b0!important;text-align:center!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .enemy-popup-close,
+html body dialog.enemy-popup#bossEncounterPopup[open] .enemy-popup-close{
+  position:absolute!important;top:8px!important;right:8px!important;z-index:45!important;
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-card-body,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-card-body{
+  flex:1 1 auto!important;min-height:0!important;display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(145px,1.08fr) auto minmax(178px,.92fr)!important;
+  gap:8px!important;align-items:stretch!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-card-body>*,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-card-body>*{
+  min-width:0!important;min-height:0!important;height:auto!important;box-sizing:border-box!important;
+  background:linear-gradient(165deg,#2e1c0a,#170d02)!important;
+  border:1px solid rgba(255,214,120,.5)!important;border-radius:14px!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-enemy-img,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-enemy-img{
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  object-fit:contain!important;object-position:center!important;padding:6px!important;margin:0!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-card-info,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-card-info{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-content:center!important;gap:2px 12px!important;padding:8px 12px!important;
+  overflow:hidden!important;text-align:center!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-card-info>p,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-card-info>p{
+  margin:2px 0!important;font-size:.9rem!important;line-height:1.3!important;color:#f4ecd8!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-card-info>p:first-child,
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-card-info>.battle-card-role,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-card-info>.boss-popup-chance,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-card-info>#bossPopupText,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-card-info>.battle-item-chips{
+  grid-column:1/-1!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-card-info>p:first-child strong{
+  font-size:1.55rem!important;line-height:1!important;color:#ffe9b0!important;
+}
+html body dialog.enemy-popup#bossEncounterPopup[open] .boss-popup-chance strong{font-size:1.7rem!important}
+html body dialog.enemy-popup#bossEncounterPopup[open] #bossPopupText{
+  max-height:3.9em!important;overflow-y:auto!important;overflow-x:hidden!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-link-side,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-link-side{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;padding:7px 8px!important;overflow:hidden!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-hearts,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-hearts{
+  flex:none!important;width:100%!important;margin:0!important;overflow:hidden!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-link-img,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-link-img{
+  flex:1 1 auto!important;width:auto!important;max-width:46%!important;height:auto!important;
+  min-height:82px!important;max-height:150px!important;object-fit:contain!important;margin:2px auto!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-item-tray,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-item-tray{
+  flex:none!important;width:100%!important;display:flex!important;flex-wrap:wrap!important;
+  justify-content:center!important;gap:5px!important;margin-top:4px!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-item-tray>*,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-item-tray>*{
+  flex:0 0 calc(25% - 4px)!important;min-width:0!important;height:50px!important;box-sizing:border-box!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-main-actions,
+html body dialog.enemy-popup#bossEncounterPopup[open] .travel-encounter-actions{
+  flex:none!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;width:100%!important;margin:0!important;padding:0!important;background:none!important;border:0!important;
+}
+html body dialog.enemy-popup#travelEncounterCard[open] .battle-main-actions button,
+html body dialog.enemy-popup#bossEncounterPopup[open] .travel-encounter-actions button{
+  width:100%!important;min-width:0!important;min-height:50px!important;padding:9px 6px!important;
+  font-size:1rem!important;
+}
+/* Final result: one centred ΝΙΚΗ/ΗΤΤΑ stamp over the vertical card. */
+html body dialog.enemy-popup#travelEncounterCard[open] #travelEncounterResult.battle-result-final,
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-result-final{
+  position:absolute!important;left:50%!important;top:50%!important;z-index:44!important;
+  width:min(86%,430px)!important;margin:0!important;padding:18px 16px!important;
+  transform:translate(-50%,-50%)!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;
+  background:linear-gradient(180deg,rgba(58,36,16,.97),rgba(23,13,2,.98))!important;
+  border:2px solid #d8a94e!important;border-radius:16px!important;color:#ffe9b0!important;
+  text-align:center!important;box-shadow:0 18px 48px rgba(0,0,0,.72),inset 0 0 0 1px rgba(255,233,176,.22)!important;
+  pointer-events:none!important;
+}
+html body dialog.enemy-popup#bossEncounterPopup[open] .battle-result-final[hidden]{display:none!important}
+.battle-result-final .battle-result-word{
+  display:block;font-size:clamp(2.6rem,13vw,4.4rem);font-weight:900;line-height:1;
+  letter-spacing:.08em;color:#ffe9b0;text-shadow:0 3px 0 #5c2e00,0 8px 22px rgba(0,0,0,.8);
+}
+.battle-result-final[data-result="loss"] .battle-result-word{color:#ffb59d}
+.battle-result-final .battle-result-detail{
+  display:block;font-size:1rem;font-weight:800;line-height:1.35;color:#fff6df;
+}
+@keyframes zt-battle-lunge-left{0%,100%{transform:translateY(0)}35%{transform:translateY(-16px) scale(1.05)}}
+@keyframes zt-battle-lunge-right{0%,100%{transform:translateY(0)}35%{transform:translateY(16px) scale(1.05)}}
+@media (max-height:700px){
+  html body dialog.enemy-popup#travelEncounterCard[open] .battle-card-body,
+  html body dialog.enemy-popup#bossEncounterPopup[open] .battle-card-body{
+    grid-template-rows:minmax(112px,1fr) auto minmax(150px,.9fr)!important;
+  }
+  html body dialog.enemy-popup#travelEncounterCard[open] .battle-link-img,
+  html body dialog.enemy-popup#bossEncounterPopup[open] .battle-link-img{max-height:104px!important}
+  html body dialog.enemy-popup#travelEncounterCard[open] .battle-item-tray>*,
+  html body dialog.enemy-popup#bossEncounterPopup[open] .battle-item-tray>*{height:44px!important}
+}

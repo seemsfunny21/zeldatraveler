@@ -838,8 +838,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261230-goldenbee-guide',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261230-goldenbee-guide'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261231-vertical-battle',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261231-vertical-battle'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -882,6 +882,7 @@
     const fight=document.getElementById("bossPopupFightBtn");
     if(fight){fight.disabled=!canFight;fight.textContent=canFight?"ΕΠΙΘΕΣΗ":"ΑΠΑΙΤΕΙΤΑΙ ΠΡΟΕΤΟΙΜΑΣΙΑ";}
     const prep=document.getElementById("bossPopupPrepBtn");if(prep)prep.textContent="ΠΡΟΕΤΟΙΜΑΣΙΑ";
+    const result=document.getElementById("bossPopupResult");if(result){result.hidden=true;result.textContent="";delete result.dataset.result;}
   }
   function openBossBattle(){
     renderBossPanel();
@@ -890,7 +891,7 @@
     if(!activeBoss||!popup||panel?.classList.contains("is-complete"))return;
     const show=()=>{if(!popup.open){try{popup.showModal();}catch(e){popup.setAttribute("open","");}}};
     const canFight=panel?.dataset.canFight==="1";
-    // Boss video first, then the horizontal battle card.
+    // Boss video first, then the vertical battle card.
     if(canFight&&BOSS_VIDEO_FILES[activeBoss.id]&&panel.dataset.chronicleVideoFor!==activeBoss.id){
       panel.dataset.chronicleVideoFor=activeBoss.id;
       playBossVideoThen(activeBoss,()=>{renderBossPanel();show();});
@@ -1075,6 +1076,16 @@
             maxHearts:maxHeartsAnim
           }).catch(()=>false);
           renderBossPanel();
+        }
+      }
+      if(won!==undefined&&source==="popup"){
+        const popup=document.getElementById("bossEncounterPopup");
+        const result=document.getElementById("bossPopupResult");
+        if(popup?.open&&result){
+          result.dataset.result=won?"win":"loss";
+          result.innerHTML='<span class="battle-result-word">'+(won?"ΝΙΚΗ":"ΗΤΤΑ")+'</span><span class="battle-result-detail">Κλείσιμο σε 1</span>';
+          result.hidden=false;
+          window.setTimeout(()=>{result.hidden=true;if(popup.open)popup.close();},1000);
         }
       }
       return won;
