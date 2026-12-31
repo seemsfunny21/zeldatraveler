@@ -1154,9 +1154,9 @@ test('all story side-quest choices use explicit locations, rewards and item prer
     '"1.2:2":{location:"Hyrule Castle"',
     '"1.6:2":{location:"Kakariko Village",rewards:["Fairy"]}',
     '"2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]}',
-    '"2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]}',
+    '"2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Rupees 50"]}',
     '"3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]}',
-    '"4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Magic Mirror"]}',
+    '"4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Rupees 50"]}',
     '"7.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]}',
     '"6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:["Rupees 50"]}',
     '"10.1:2":{location:"Village of Outcasts",rewards:["Rupees 50"]}',
@@ -2164,7 +2164,7 @@ test('Pegasus Boots Side Quest is unavailable once the permanent item is already
   const story=read('js/core/story-engine.js');
   const definition=story.slice(story.indexOf('"2.5:2":{'),story.indexOf('"3.1:2":{'));
   assert.match(definition,/requires_missing_items:\["Pegasus Boots"\]/);
-  assert.match(definition,/rewards:\["Pegasus Boots"\]/);
+  assert.match(definition,/rewards:\["Rupees 50"\]/);
   const inventory=read('js/inventory/quests-inventory.js');
   assert.match(inventory,/pegasusboots:\["pegasus_boots_obtained"\]/);
 });
@@ -2232,7 +2232,7 @@ test('every story Side Quest reward shared with a canonical checklist reward lin
   assert.notEqual(zoraIndex,-1);
   const zora=engine.slice(zoraIndex,zoraIndex+900);
   assert.match(zora,/completes_checklist_ids:\["item_flippers"\]/);
-  assert.ok(audited.length>=7,'expected all configured story/checklist reward overlaps to be covered');
+  assert.ok(audited.length>=5,'expected all configured story/checklist reward overlaps to be covered');
 });
 
 test('canonical ALttP reachability gates cannot be skipped (Phase B audit)',()=>{

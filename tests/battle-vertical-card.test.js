@@ -29,7 +29,7 @@ test('battle result is centred ΝΙΚΗ/ΗΤΤΑ and closes in one second',()=>{
  assert.match(story,/id="bossPopupResult"|bossPopupResult/);
  assert.match(story,/won\?"ΝΙΚΗ":"ΗΤΤΑ"/);
  assert.match(story,/Κλείσιμο σε 1/);
- assert.match(story,/setTimeout\(\(\)=>\{result\.hidden=true;if\(popup\.open\)popup\.close\(\);\},1000\)/);
+ assert.match(story,/bossResultStampToken/);
  const theme=read('css/theme/style-01-system.css');
  const block=theme.slice(theme.indexOf('Vertical battle card'));
  assert.match(block,/\.battle-result-final\{[\s\S]*?left:50%!important;top:50%!important/);
@@ -38,8 +38,8 @@ test('battle result is centred ΝΙΚΗ/ΗΤΤΑ and closes in one second',()=>{
 });
 
 test('vertical battle cache and health marker',()=>{
- assert.match(read('sw.js'),/CACHE_VERSION = '20261231-vertical-battle'/);
- assert.match(read('supabase/functions/zelda-account/index.ts'),/20261231-vertical-battle/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20261231-lapis'/);
+ assert.match(read('supabase/functions/zelda-account/index.ts'),/20261231-lapis/);
  assert.match(read('docs/HOW_TO.md'),/κάθετο παράθυρο/);
  assert.match(read('docs/HOW_TO.md'),/κλείνει μόνο του σε \*\*1 δευτερόλεπτο\*\*/);
 });

@@ -15,10 +15,10 @@ test('reset confirmation is one native modal above Settings, equal buttons',()=>
 });
 test('boss video before horizontal battle card only, no stacked reward modal',()=>{
  const js=read('js/core/story-engine.js');
- assert.match(js,/chronicleVideoFor/);
+ assert.doesNotMatch(js,/chronicleVideoFor/);
  assert.match(js,/playBossVideoThen\(activeBoss,\(\)=>\{renderBossPanel\(\);show\(\);\}\)/);
  const bonus=read('js/features/daily-bonus.js');
  assert.ok(bonus.includes("function queueRewardNotice(_text){return false;}"));
  assert.match(bonus,/dialog\.parentElement!==document\.body/);
- assert.match(read('sw.js'),/20261231-vertical-battle/);
+ assert.match(read('sw.js'),/20261231-lapis/);
 });

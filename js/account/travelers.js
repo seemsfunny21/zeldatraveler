@@ -134,6 +134,10 @@ function showInvite(){
  const respondOnce=async accept=>{if(acceptButton.disabled||declineButton.disabled)return;acceptButton.disabled=true;declineButton.disabled=true;await respond(accept);if(document.getElementById("partyInviteDialog")){acceptButton.disabled=false;declineButton.disabled=false;}};
  acceptButton.addEventListener("click",()=>respondOnce(true));
  declineButton.addEventListener("click",()=>respondOnce(false));
+ // Closing the invitation (Escape, backdrop, or any dismissal) counts as
+ // «Όχι», never as acceptance, and answers the invite exactly once.
+ dialog.addEventListener("cancel",event=>{event.preventDefault();respondOnce(false);});
+ dialog.addEventListener("click",event=>{if(event.target===dialog)respondOnce(false);});
   dialog.showModal();
 }
 function renderParty(){

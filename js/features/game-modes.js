@@ -496,7 +496,7 @@ function complete(id){
  state.done[id]=true;
  const activity=ACTIVITIES.find(item=>item.id===id);
  if(activity?.stat)state.stats[activity.stat]=(Number(state.stats[activity.stat])||0)+1;
- if(id==="hidden"){const spot="Κρυμμένο σημείο "+todayKey();if(!state.hiddenSpots.includes(spot))state.hiddenSpots.push(spot);}
+ if(id==="hidden"){const spot="Κρυμμένο σημείο "+todayKey();if(!state.hiddenSpots.includes(spot))state.hiddenSpots.push(spot);try{window.zeldaParty?.("zeldaPartyHiddenSpot",{spot})?.catch?.(()=>{});}catch(_){}}
  state.diary.push((activity?.label||id)+" ολοκληρώθηκε");
  write(state);render();return true;
 }
@@ -780,8 +780,8 @@ if(typeof document!=="undefined"){
           await wait(300,state);
         }
         if(!state.skipped){
-          if(won){setEnemyHp(0);flash(enemyEl,"zt-battle-fallen");damageNumber(overlay,enemyPos,"ΝΙΚΗ!","is-win");}
-          else{flash(linkEl,"zt-battle-fallen");damageNumber(overlay,linkPos,"ΗΤΤΑ","is-link-hit");if(opts.heartsEl)opts.heartsEl.innerHTML=heartsHtml(opts.heartsAfter,opts.maxHearts);}
+          if(won){setEnemyHp(0);flash(enemyEl,"zt-battle-fallen");}
+          else{flash(linkEl,"zt-battle-fallen");if(opts.heartsEl)opts.heartsEl.innerHTML=heartsHtml(opts.heartsAfter,opts.maxHearts);}
           await wait(700,state);
         }
         return;
@@ -894,18 +894,22 @@ if(typeof document!=="undefined"){
       }
       if(type==="magic")magicPower=Math.max(0,magicPower-magicCost);
       var hit=rollHit();
+      if(won&&round>=10)hit={miss:false,crit:false,mult:1}; // guarantee lands as a real hit, never a damaging miss
       var damage=hit.miss?0:Math.max(1,Math.round(BASE[type]*hit.mult));
       if(!won)damage=Math.min(damage,Math.max(0,enemyHp-12)); // enemy survives a defeat
-      if(won&&round>=10)damage=Math.max(damage,enemyHp); // guarantee the decided win lands
+      if(won&&round>=10)damage=Math.max(damage,enemyHp);
+      if(damage<=0)hit={miss:true,crit:false,mult:0};
       enemyHp=Math.max(0,enemyHp-damage);
       if(type!=="sword"&&type!=="boomerang")thrown.push(type);
       events.push({actor:"link",type:type,round:round,damage:damage,miss:hit.miss,crit:hit.crit&&damage>0,enemyHp:enemyHp,linkHearts:linkHearts});
       if(enemyHp<=0)break;
       var ehit=rollHit();
+      if(!won&&round>=10)ehit={miss:false,crit:false,mult:1};
       var heartDamage=ehit.miss?0:Math.max(0.5,Math.round((0.5+enemyPower*0.25)*ehit.mult*2)/2);
       var canRevive=fairies>0;
       if(won&&!canRevive)heartDamage=Math.min(heartDamage,Math.max(0,linkHearts-0.5));
       if(!won&&round>=10)heartDamage=Math.max(heartDamage,linkHearts);
+      if(heartDamage<=0)ehit={miss:true,crit:false,mult:0};
       linkHearts=Math.max(0,linkHearts-heartDamage);
       events.push({actor:"enemy",type:"enemy",round:round,damage:heartDamage,miss:ehit.miss,crit:ehit.crit&&heartDamage>0,enemyHp:enemyHp,linkHearts:linkHearts});
       if(linkHearts<=0){

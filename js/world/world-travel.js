@@ -63,12 +63,12 @@
  function syncNativeBattleReminders(){const owed=window.ZeldaGameModes?.owedBattles?.()||[];const remaining=owed.reduce((sum,item)=>sum+Math.max(0,Math.floor(Number(item.remaining)||0)),0);try{window.ZeldaNative?.postMessage?.("setBattleReminderCount:"+remaining);}catch(error){console.warn("Zelda native battle reminder sync failed",error);}return remaining;}
  function returnCost(destination){if(["Link's House","Hyrule Castle","Sanctuary"].includes(destination))return 100;if(["Kakariko Village","Eastern Hyrule","Lost Woods","Haunted Grove","Graveyard","Magic Shop"].includes(destination))return 500;return 1000;}
  function chooseExploration(persistNow=true){const q=ensureQueue();if(!q.explorationChosen){q.explorationChosen=true;if(persistNow)persist();}return processEncounterQueue();}
- function processEncounterQueue(rows,explicitOpen,preferredEnemyId){const q=ensureQueue();const flow=flowToday(rows);const delayedUntil=nextBattleReminderAt();const delayActive=delayedUntil>Date.now();if(delayedUntil&&!delayActive)setNextBattleReminderAt(0);
+ function processEncounterQueue(rows,explicitOpen,preferredEnemyId,preferredSlot){const q=ensureQueue();const flow=flowToday(rows);const delayedUntil=nextBattleReminderAt();const delayActive=delayedUntil>Date.now();if(delayedUntil&&!delayActive)setNextBattleReminderAt(0);
   if(!window.ZeldaGameModes?.processActivityRows)return false;
   // Real rows (today + yesterday) so yesterday's exploration can become
   // owed carry-over battles; fall back to today's synced total.
   const activityRows=Array.isArray(rows)&&rows.length?rows:[{activity_date:today(),steps:flow.total,earnedSteps:flow.total}];
-  const run=onlyCarry=>window.ZeldaGameModes.processActivityRows(activityRows,row=>Number.isFinite(Number(row.earnedSteps))&&row.activity_date===today()&&!Array.isArray(rows)?Number(row.earnedSteps):getEarned(row),{explorationChosen:q.explorationChosen,resolvedEncounters:q.resolved,onlyCarry:onlyCarry===true,spawnEncounter:meta=>explicitOpen===true?spawnQueuedEncounter(meta,preferredEnemyId):false,hasPendingEncounter:()=>explicitOpen!==true||delayActive||!!worldTravelState.pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden});
+  const run=onlyCarry=>window.ZeldaGameModes.processActivityRows(activityRows,row=>Number.isFinite(Number(row.earnedSteps))&&row.activity_date===today()&&!Array.isArray(rows)?Number(row.earnedSteps):getEarned(row),{explorationChosen:q.explorationChosen,resolvedEncounters:q.resolved,onlyCarry:onlyCarry===true,spawnEncounter:meta=>explicitOpen===true?spawnQueuedEncounter(meta,(!preferredSlot||(String(meta?.date||"")===String(preferredSlot.date||"")&&Number(meta?.index||0)===Number(preferredSlot.index||0)))?preferredEnemyId:""):false,hasPendingEncounter:()=>explicitOpen!==true||delayActive||!!worldTravelState.pendingEncounter||document.getElementById("bossEncounterPopup")?.open||!document.getElementById("bossVideoScreen")?.hidden});
   // Yesterday's owed battles open before the new day, even while a
   // death-return debt is still being paid from today's exploration.
   if(run(true)){syncNativeBattleReminders();return true;}
@@ -978,7 +978,7 @@
   for(const item of ["magic","bee","goldenbee"])if(usedItems.includes(item))weapons.push(item);
   const battlePlan=window.ZeldaBattleAnimation?.planRounds?window.ZeldaBattleAnimation.planRounds({
     won,hearts:heartsBefore,maxHearts,enemyPower:Math.max(0,Number(enemy.difficulty)||1),
-    weapons,potions:battleState.potions||{},fairies:Math.max(0,Number(battleState.fairies)||0),
+    weapons,potions:battleState.potions||{},fairies:usedItems.includes("fairy")?1:0,
     magicPower:battleState.magicPower,magicCost:magicCost()}):null;
   const thrownQuantities={arrow:battlePlan?battlePlan.thrown.filter(t=>t==="arrow").length:0,bomb:battlePlan?battlePlan.thrown.filter(t=>t==="bomb").length:0};
   const thrownItems=battlePlan?[...new Set(battlePlan.thrown)]:[];
@@ -986,7 +986,8 @@
   enemy.battleRounds=battlePlan?battlePlan.events:[];
   if(battlePlan){
     for(const color of ["red","green","blue"])if(battlePlan.potionsUsed[color]>0)battleState.potions[color]=Math.max(0,Number(battleState.potions[color]||0)-battlePlan.potionsUsed[color]);
-    if(battlePlan.fairiesUsed>0)battleState.fairies=Math.max(0,Number(battleState.fairies||0)-battlePlan.fairiesUsed);
+    const fairiesToConsume=usedItems.includes("fairy")?Math.max(1,battlePlan.fairiesUsed):battlePlan.fairiesUsed;
+    if(fairiesToConsume>0)battleState.fairies=Math.max(0,Number(battleState.fairies||0)-fairiesToConsume);
     if(battlePlan.potionsUsed.blue>0||battlePlan.potionsUsed.green>0)battleState.magicPower=Number(battleState.maxMagic||100);
   }
   if(thrownQuantities.bomb>0)battleState.bombs=Math.max(0,Number(battleState.bombs||0)-thrownQuantities.bomb);
@@ -1124,7 +1125,7 @@
   worldTravelState.pendingEncounter={battleId:window.ZeldaBattleHistory.createBattleId("battle"),queueBattle:true,queueDate:meta?.date||today(),queueIndex:meta?.index||0,queueTotal:meta?.total||0,queueLabel:meta?.label||"",id:enemy.id,name:enemy.name,difficulty:Math.min(5,Number(enemy.difficulty||1)+Number(profile.enemyDifficultyBonus||0)),damage:Math.max(1,Number(enemy.damage||1)+Number(profile.enemyDamageBonus||0)),world:enemy.world,origin:location,destination:location,conditionsLabel:cond?.label||"",conditionsChanceDelta:cond?.chanceDelta||0,rewardBonusPercent:cond?.rewardBonusPercent||0};
   persist();render();return true;
  }
- function openNextQueuedEncounter(preferredEnemyId){setNextBattleReminderAt(0);const opened=processEncounterQueue(null,true,preferredEnemyId);if(worldTravelState.pendingEncounter){render();document.querySelector('.nav-btn[data-tab="map"]')?.click();}syncNativeBattleReminders();return opened;}
+ function openNextQueuedEncounter(preferredEnemyId,preferredSlot){setNextBattleReminderAt(0);const opened=processEncounterQueue(null,true,preferredEnemyId,preferredSlot);if(worldTravelState.pendingEncounter){render();document.querySelector('.nav-btn[data-tab="map"]')?.click();}syncNativeBattleReminders();return opened;}
  function spawnDarkPathEncounter(){
   // Dark-path enemy is one of today's queued road battles, never an extra
   // battle on top of the difficulty count. Heart recovery comes from the

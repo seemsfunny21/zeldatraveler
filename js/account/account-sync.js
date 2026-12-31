@@ -80,7 +80,7 @@
       return true;
     }catch(error){
       const status=document.getElementById("activitySyncStatus");
-      if(status)status.textContent="Ο λογαριασμός συνδέθηκε, αλλά δεν ολοκληρώθηκε αυτόματα η σύνδεση της συσκευής. Μπορείς να επιλέξεις «Σύνδεση Activity APK».";
+      if(status)status.textContent="Ο λογαριασμός συνδέθηκε, αλλά δεν ολοκληρώθηκε αυτόματα η σύνδεση της συσκευής. Μπορείς να επιλέξεις «Σύνδεση εφαρμογής Ζelda».";
       console.warn("Automatic Zelda device pairing:",error);
       return false;
     }finally{
@@ -976,10 +976,10 @@
     }
   });
   document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
-    const token=getZeldaPlayerToken();if(!token){const status=document.getElementById("zeldaAccountStatus");if(status)status.textContent="Συνδέσου πρώτα στον λογαριασμό Zelda για να συνδέσεις το Activity APK.";return;}
+    const token=getZeldaPlayerToken();if(!token){const status=document.getElementById("zeldaAccountStatus");if(status)status.textContent="Συνδέσου πρώτα στον λογαριασμό Zelda για να συνδέσεις την εφαρμογή Ζelda.";return;}
     const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";
-    try{const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");button.textContent="Άνοιγμα Activity…";const activityUrl="seemsfunnyactivity://zelda-connect?code="+encodeURIComponent(data.pairCode);window.location.href=activityUrl;setTimeout(()=>{if(!document.hidden){button.textContent="Δεν άνοιξε το Activity — λήψη APK…";window.location.href="https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk";}},1800);}
-    catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση Activity APK";button.disabled=false;},2500);}
+    try{const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");button.textContent="Άνοιγμα Ζelda…";const activityUrl="seemsfunnyactivity://zelda-connect?code="+encodeURIComponent(data.pairCode);window.location.href=activityUrl;setTimeout(()=>{if(!document.hidden){button.textContent="Δεν άνοιξε η Ζelda — λήψη zelda.apk…";window.location.href="https://github.com/seemsfunny21/zeldatraveler/releases/download/latest/zelda.apk";}},1800);}
+    catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση εφαρμογής Ζelda";button.disabled=false;},2500);}
   });
 
   let zeldaActivitySyncQueued=false;

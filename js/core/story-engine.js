@@ -453,7 +453,8 @@
     const choiceId=choiceValue.split(":")[0];
     const validChoice=choiceRequired&&(scene.choices||[]).some(choice=>String(choice.id)===choiceId);
     const choiceMade=!choiceRequired||(validChoice&&!choiceValue.includes(":pending"));
-    const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady)&&choiceMade;
+    const advancedBeforeChapter=!!zeldaStoryAdvancedByDate[zeldaLocalDate()]&&!completedChapters.has(Number(quest.chapter));
+    const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady)&&choiceMade&&!advancedBeforeChapter;
     if(chapterComplete&&Number(quest.chapter)===14){
       completedStoryEvents.add("silver_arrows_final_hit");
       completedStoryEvents.add("triforce_reached");
@@ -818,8 +819,8 @@
     const screen=document.getElementById("bossVideoScreen");
     const video=document.getElementById("bossVideo");
     const soundBtn=document.getElementById("bossVideoSound");
-    let finished=false;
-    const finish=()=>{if(finished)return;finished=true;bossVideoPlaying=false;
+    let finished=false;let objectUrl="";
+    const finish=()=>{if(finished)return;finished=true;bossVideoPlaying=false;if(objectUrl){try{URL.revokeObjectURL(objectUrl);}catch(e){}objectUrl="";}
       if(video){try{video.pause();}catch(e){} video.removeAttribute("src"); try{video.load();}catch(e){}}
       if(screen){screen.hidden=true;screen.classList.remove("boss-video-playing","boss-video-muted");}
       done();};
@@ -838,8 +839,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261231-vertical-battle',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261231-vertical-battle'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261231-lapis',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261231-lapis'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -847,9 +848,9 @@
       const binary=atob(texts.join("").replace(/\s+/g,""));
       const bytes=new Uint8Array(binary.length);
       for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-      const objectUrl=URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
+      objectUrl=URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
       video.src=objectUrl;
-      window.setTimeout(()=>{URL.revokeObjectURL(objectUrl);finish();},9000);
+      window.setTimeout(finish,9000);
       const tryPlay=(withSound)=>{
         if(finished)return;
         video.muted=!withSound;
@@ -892,8 +893,7 @@
     const show=()=>{if(!popup.open){try{popup.showModal();}catch(e){popup.setAttribute("open","");}}};
     const canFight=panel?.dataset.canFight==="1";
     // Boss video first, then the vertical battle card.
-    if(canFight&&BOSS_VIDEO_FILES[activeBoss.id]&&panel.dataset.chronicleVideoFor!==activeBoss.id){
-      panel.dataset.chronicleVideoFor=activeBoss.id;
+    if(canFight&&BOSS_VIDEO_FILES[activeBoss.id]){
       playBossVideoThen(activeBoss,()=>{renderBossPanel();show();});
       return;
     }
@@ -1049,14 +1049,19 @@
     panel?.scrollIntoView({behavior:"smooth",block:"start"});
   });
   let bossFightInProgress=false;
+  let deferredBossStoryRender=false,bossResultStampToken=0;
   async function fightBoss(source){
     if(bossFightInProgress)return false;
-    bossFightInProgress=true;
+    bossFightInProgress=true;deferredBossStoryRender=true;
     const heartsBeforeAnim=Math.max(0,Math.floor(Number(battleState.hearts)||0));
     const maxHeartsAnim=Math.max(heartsBeforeAnim,Math.floor(Number(battleState.maxHearts)||heartsBeforeAnim));
     lastBossThrownItems=[...selectedBossItems];
     try{
       const won=fightBossInner(source);
+      const popupHearts=document.getElementById("bossPopupHearts");
+      if(popupHearts)popupHearts.innerHTML=window.ZeldaBattleHistory.battleHeartsHtml(heartsBeforeAnim,maxHeartsAnim);
+      const popupTextEl=document.getElementById("bossPopupText");if(popupTextEl&&won!==undefined)popupTextEl.textContent="";
+      const popupFightEl=document.getElementById("bossPopupFightBtn");if(popupFightEl&&won!==undefined){popupFightEl.disabled=true;popupFightEl.textContent="ΕΠΙΘΕΣΗ";}
       if(won!==undefined&&window.ZeldaBattleAnimation){
         const popup=document.getElementById("bossEncounterPopup");
         const panel=document.getElementById("bossPanel");
@@ -1075,9 +1080,12 @@
             heartsAfter:Math.max(0,Math.floor(Number(battleState.hearts)||0)),
             maxHearts:maxHeartsAnim
           }).catch(()=>false);
-          renderBossPanel();
         }
       }
+      deferredBossStoryRender=false;
+      if(won!==undefined){renderStoryScene();renderBossPanel();renderInventory();
+        const msg=document.getElementById("bossMessage");const pt=document.getElementById("bossPopupText");if(pt&&msg)pt.textContent=msg.textContent;
+        const pf=document.getElementById("bossPopupFightBtn");if(pf){pf.disabled=true;pf.textContent=won?"ΝΙΚΗ":"ΗΤΤΑ";}}
       if(won!==undefined&&source==="popup"){
         const popup=document.getElementById("bossEncounterPopup");
         const result=document.getElementById("bossPopupResult");
@@ -1085,11 +1093,12 @@
           result.dataset.result=won?"win":"loss";
           result.innerHTML='<span class="battle-result-word">'+(won?"ΝΙΚΗ":"ΗΤΤΑ")+'</span><span class="battle-result-detail">Κλείσιμο σε 1</span>';
           result.hidden=false;
-          window.setTimeout(()=>{result.hidden=true;if(popup.open)popup.close();},1000);
+          const stampToken=++bossResultStampToken;
+          window.setTimeout(()=>{if(stampToken!==bossResultStampToken)return;result.hidden=true;if(popup.open)popup.close();},1000);
         }
       }
       return won;
-    }finally{bossFightInProgress=false;}
+    }finally{bossFightInProgress=false;deferredBossStoryRender=false;}
   }
   function fightBossInner(source){
     const popup=document.getElementById("bossEncounterPopup");
@@ -1133,14 +1142,15 @@
       won:wonRoll,hearts:Math.max(1,Math.floor(Number(battleState.hearts)||1)),
       maxHearts:Math.max(1,Math.floor(Number(battleState.maxHearts)||battleState.hearts||1)),
       enemyPower:3,weapons,potions:battleState.potions||{},
-      fairies:Math.max(0,Number(battleState.fairies)||0),
+      fairies:useFairy?1:0,
       magicPower:battleState.magicPower,magicCost:Math.ceil(20/(hasUnlockedItem("Half Magic")?2:1))}):null;
     const thrownItems=battlePlan?[...new Set(battlePlan.thrown)]:[];
     lastBossThrownItems=thrownItems;
     lastBossBattleRounds=battlePlan?battlePlan.events:[];
     if(battlePlan){
       for(const color of ["red","green","blue"])if(battlePlan.potionsUsed[color]>0)battleState.potions[color]=Math.max(0,Number(battleState.potions[color]||0)-battlePlan.potionsUsed[color]);
-      if(battlePlan.fairiesUsed>0){battleState.fairies=Math.max(0,Number(battleState.fairies||0)-battlePlan.fairiesUsed);battleState.usedFairies=(battleState.usedFairies||0)+battlePlan.fairiesUsed;}
+      const fairiesToConsume=useFairy?Math.max(1,battlePlan.fairiesUsed):battlePlan.fairiesUsed;
+      if(fairiesToConsume>0){battleState.fairies=Math.max(0,Number(battleState.fairies||0)-fairiesToConsume);battleState.usedFairies=(battleState.usedFairies||0)+fairiesToConsume;}
       if(battlePlan.potionsUsed.blue>0||battlePlan.potionsUsed.green>0)battleState.magicPower=Number(battleState.maxMagic||100);
     }
     if(thrownItems.includes("bomb"))battleState.bombs=Math.max(0,Number(battleState.bombs||0)-1);
@@ -1182,9 +1192,7 @@
       message.dataset.result="win";message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε την εικόνα της ιστορίας για να συνεχίσεις.";
       if(battleEntry)battleEntry.resultText=message.textContent;
       message.classList.add("visible");
-      renderStoryScene();
-      renderBossPanel();
-      renderInventory();
+      if(!deferredBossStoryRender){renderStoryScene();renderBossPanel();renderInventory();}
     }else{
       battleState.retryFromHome=true;
       const modePenalty=window.ZeldaGameModes?.applyDeathPenalty?.()||"";
@@ -1203,15 +1211,14 @@
       if(battleEntry)battleEntry.resultText="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Έχασες "+bossReturnCost.toLocaleString("el-GR")+" βήματα για την επιστροφή σου λόγω ήττας. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       saveBattleState();
       queueGameStateSave();
-      renderStoryScene();
-      renderBossPanel();
+      if(!deferredBossStoryRender){renderStoryScene();renderBossPanel();}
       message.dataset.result="loss";message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Έχασες "+bossReturnCost.toLocaleString("el-GR")+" βήματα για την επιστροφή σου λόγω ήττας. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       if(battleEntry)battleEntry.resultText=message.textContent;
       message.classList.add("visible");
     }
     if(source==="popup"&&popup){
-      if(popupText)popupText.textContent=message.textContent;
-      if(popupFight){popupFight.disabled=true;popupFight.textContent=won?"ΝΙΚΗ":"ΗΤΤΑ";}
+      if(popupText&&!deferredBossStoryRender)popupText.textContent=message.textContent;
+      if(popupFight){popupFight.disabled=true;popupFight.textContent=deferredBossStoryRender?"ΕΠΙΘΕΣΗ":(won?"ΝΙΚΗ":"ΗΤΤΑ");}
       const prep=document.getElementById("bossPopupPrepBtn");if(prep)prep.textContent="ΣΥΝΕΧΕΙΑ";
       if(!popup.open){try{popup.showModal();}catch(e){popup.setAttribute("open","");}}
     }
@@ -1340,10 +1347,10 @@
       "1.2:2":{location:"Hyrule Castle",rewards:["Rupees 50"]},
       "1.6:2":{location:"Kakariko Village",rewards:["Fairy"]},
       "2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]},
-      "2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]},
+      "2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Rupees 50"]},
       "3.1:2":{location:"Desert of Mystery",rewards:["Rupees 50"]},
       "3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
-      "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Magic Mirror"]},
+      "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Rupees 50"]},
       "7.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]},
       "5.4:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
       "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:["Rupees 50"]},

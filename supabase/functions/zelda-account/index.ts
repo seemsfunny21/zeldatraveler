@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 // @ts-ignore: plain JS module shared with Node tests; Deno bundles it as-is.
-import { athensDate, LINK_PLAYER_ID, LINKFAST_PLAYER_ID, LINKFAST_DAILY_STEPS, LINKFAST_MAX_SIMULATED_DAYS, parseLinkGameData, runLinkAutopilotDay, runLinkfastAutopilotDay } from "./link-autopilot.js";
+import { athensDate, LINK_PLAYER_ID, LINKFAST_PLAYER_ID, LINKFAST_DAILY_STEPS, LINKFAST_MAX_SIMULATED_DAYS, LAPIS_PLAYER_ID, LAPIS_DAILY_STEPS, parseLinkGameData, runLinkAutopilotDay, runLinkfastAutopilotDay, runLapisAutopilotDay } from "./link-autopilot.js";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const headers = {
@@ -216,6 +216,79 @@ async function runLinkCron(req: Request, body: any) {
 }
 
 
+async function ensureLapisCredential() {
+  // Lapis PIN lives only as the Edge Function secret LAPIS_PIN. It is
+  // hashed (PBKDF2, same as every player) into the player row on each cron
+  // run so rotating the secret rotates the PIN; the value never leaves
+  // the server and is never returned or logged.
+  const pin = Deno.env.get("LAPIS_PIN") || "";
+  if (!/^\d{4,8}$/.test(pin)) return false;
+  const salt = randomHex(16);
+  const iterations = 310000;
+  const hash = await deriveCredential(pin, salt, iterations);
+  const { error } = await db.from("zelda_players").update({
+    pin_salt: salt, pin_hash: hash, pin_iterations: iterations, credential_type: "pin",
+  }).eq("id", LAPIS_PLAYER_ID).eq("normalized_name", "lapis");
+  if (error) throw error;
+  return true;
+}
+
+async function runLapisCron(req: Request, body: any) {
+  if (Object.keys(body).some((key) => key !== "action"))
+    return reply({ error: "Μη έγκυρο αίτημα." }, 400);
+  const expectedSecret = Deno.env.get("ZELDA_CRON_SECRET") || "";
+  if (!expectedSecret) return reply({ error: "Η αυτόνομη ημέρα του Lapis δεν έχει ρυθμιστεί ακόμη." }, 503);
+  if (!await secretMatches(req.headers.get("x-zelda-cron-secret") || "", expectedSecret))
+    return reply({ error: "Μη εξουσιοδοτημένο αίτημα." }, 401);
+  const { data: player, error: playerError } = await db.from("zelda_players")
+    .select("id,display_name,normalized_name,active").eq("id", LAPIS_PLAYER_ID).maybeSingle();
+  if (playerError) throw playerError;
+  if (!player || !player.active || player.normalized_name !== "lapis" || player.display_name !== "Lapis")
+    return reply({ error: "Ο λογαριασμός Lapis δεν είναι διαθέσιμος για αυτόνομο παιχνίδι." }, 409);
+  if (!await ensureLapisCredential())
+    return reply({ error: "Το PIN του Lapis δεν έχει ρυθμιστεί στον server." }, 503);
+  const runDate = athensDate();
+  const { data: claim, error: claimError } = await db.rpc("zelda_lapis_autopilot_claim", {
+    p_run_date: runDate, p_player_id: LAPIS_PLAYER_ID,
+  });
+  if (claimError) throw claimError;
+  if (!claim || typeof claim !== "object") throw new Error("autopilot_claim_failed");
+  if (claim.status === "already_done" || claim.status === "running")
+    return reply({ ok: true, status: claim.status, date: runDate, run: safeAutopilotRun(claim.run) });
+  if (claim.status !== "claimed" || !claim.run_id) throw new Error("autopilot_claim_failed");
+  const runId = String(claim.run_id);
+  try {
+    const data = await loadLinkGameData();
+    const { data: saved, error: savedError } = await db.from("zelda_player_game_state")
+      .select("state,version").eq("player_id", LAPIS_PLAYER_ID).maybeSingle();
+    if (savedError) throw savedError;
+    const expectedVersion = Math.max(0, Math.floor(Number(saved?.version) || 0));
+    const { state, result } = runLapisAutopilotDay({
+      state: saved?.state ?? null, data, today: runDate, playerId: LAPIS_PLAYER_ID,
+    });
+    if (new TextEncoder().encode(JSON.stringify(state)).length > 120000)
+      throw new Error("autopilot_state_too_large");
+    const { data: committed, error: commitError } = await db.rpc("zelda_lapis_autopilot_commit", {
+      p_run_id: runId, p_player_id: LAPIS_PLAYER_ID, p_run_date: runDate,
+      p_expected_version: expectedVersion, p_state: state,
+      p_result: { ...result, steps: LAPIS_DAILY_STEPS },
+    });
+    if (commitError) {
+      const conflict = String(commitError.code || "") === "40001" || String(commitError.message || "").includes("version_conflict");
+      await db.rpc("zelda_lapis_autopilot_fail", {
+        p_run_id: runId, p_error_code: conflict ? "version_conflict" : "commit_failed",
+      });
+      if (conflict) return reply({ ok: false, status: "conflict", date: runDate, error: "Η πρόοδος του Lapis άλλαξε ταυτόχρονα. Θα γίνει ασφαλής επανάληψη." }, 409);
+      throw commitError;
+    }
+    return reply({ ok: true, status: "completed", date: runDate, version: Number(committed?.version) || null, result });
+  } catch (error) {
+    const code = error instanceof Error && /^[a-z0-9_]{3,80}$/.test(error.message) ? error.message : "autopilot_failed";
+    await db.rpc("zelda_lapis_autopilot_fail", { p_run_id: runId, p_error_code: code });
+    throw error;
+  }
+}
+
 async function runLinkfastCron(req: Request, body: any) {
   // The cron caller may choose nothing: no player, date, steps or state.
   // One call is one simulated 12,000-step day for the hidden linkfast QA
@@ -333,10 +406,11 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "zeldaCronLinkDaily") return await runLinkCron(req, body);
     if (body.action === "zeldaCronLinkfast") return await runLinkfastCron(req, body);
+    if (body.action === "zeldaCronLapisDaily") return await runLapisCron(req, body);
     if (body.action === "zeldaHealth") {
       // Observe-only maintenance probe: no player names, saves or steps.
       if (Object.keys(body).some((key) => key !== "action")) return reply({ error: "Μη έγκυρο αίτημα." }, 400);
-      const [{ data: run }, { data: linkfastRun }] = await Promise.all([
+      const [{ data: run }, { data: linkfastRun }, { data: lapisRun }] = await Promise.all([
         db.from("zelda_link_autopilot_runs")
           .select("run_date,status,attempt_count,error_code,finished_at")
           .eq("job_name", "link_daily").eq("player_id", LINK_PLAYER_ID)
@@ -345,12 +419,17 @@ Deno.serve(async (req: Request) => {
           .select("run_date,status,attempt_count,error_code,finished_at,result")
           .eq("job_name", "linkfast_2min").eq("player_id", LINKFAST_PLAYER_ID)
           .order("run_date", { ascending: false }).limit(1).maybeSingle(),
+        db.from("zelda_link_autopilot_runs")
+          .select("run_date,status,attempt_count,error_code,finished_at")
+          .eq("job_name", "lapis_daily").eq("player_id", LAPIS_PLAYER_ID)
+          .order("run_date", { ascending: false }).limit(1).maybeSingle(),
       ]);
       const linkfastResult = linkfastRun?.result && typeof linkfastRun.result === "object" ? linkfastRun.result : {};
       return reply({
         ok: true,
-        version: "20261231-vertical-battle",
+        version: "20261231-lapis",
         link: run || null,
+        lapis: lapisRun || null,
         linkfast: linkfastRun ? {
           run_date: linkfastRun.run_date,
           status: linkfastRun.status,
