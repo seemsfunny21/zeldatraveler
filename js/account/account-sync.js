@@ -58,9 +58,21 @@
   const ZELDA_AUTO_DEVICE_PLAYER_KEY="zeldaTravelerAutoDevicePlayerV1";
   let zeldaAutoDevicePairBusy=false;
   let zeldaAutoDevicePairAttempted=false;
+  let zeldaAutoDevicePairDeferred=false;
+  // Prompt priority: while an external decision owns the screen (update
+  // allow-from-this-source, installer, Health permission) this page is
+  // hidden. Auto-pairing must not fire its deep-link intent then, or it
+  // raises the Chronicle over that screen before the player can tap.
+  // Defer and retry once the game is visible again.
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden||!zeldaAutoDevicePairDeferred)return;
+    zeldaAutoDevicePairDeferred=false;
+    void ensureZeldaDevicePairing(true);
+  });
   async function ensureZeldaDevicePairing(force=false){
     const bridge=window.ZeldaNative;
     if(!bridge||typeof bridge.postMessage!=="function"||zeldaAutoDevicePairBusy||(!force&&zeldaAutoDevicePairAttempted))return false;
+    if(document.hidden){zeldaAutoDevicePairDeferred=true;return false;}
     await zeldaNativeDeviceTokenReady;
     const playerToken=getZeldaPlayerToken();
     const playerId=String(activeZeldaPlayerId||"");
