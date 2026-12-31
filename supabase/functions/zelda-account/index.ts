@@ -427,7 +427,7 @@ Deno.serve(async (req: Request) => {
       const linkfastResult = linkfastRun?.result && typeof linkfastRun.result === "object" ? linkfastRun.result : {};
       return reply({
         ok: true,
-        version: "20261231-lapis",
+        version: "20261231-enemy-videos",
         link: run || null,
         lapis: lapisRun || null,
         linkfast: linkfastRun ? {
