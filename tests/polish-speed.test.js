@@ -8,7 +8,7 @@ test('polish: hidden page does no periodic sync, desktop renders active view onl
  assert.match(desktop,/dataset\.bound/);
  assert.match(read('index.html'),/rel="preconnect" href="https:\/\/zrbmsziipzabnniqcpav\.supabase\.co"/);
  assert.match(read('index.html'),/id="bossVideo"[^>]*preload="none"/);
- assert.match(read('sw.js'),/20261231-lapis/);
+ assert.match(read('sw.js'),/20261231-enemy-videos/);
  const html=read('index.html');
  assert.equal((html.match(/<script[^>]* defer src="\.\/js\//g)||[]).length,19); // scripts never block first paint
  assert.match(html,/rel="preload" as="fetch" href="\.\/data\/runtime\/quest_index_v2\.json"/);

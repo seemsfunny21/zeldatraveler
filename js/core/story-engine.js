@@ -811,11 +811,11 @@
     ball_chain_trooper:"ball-chain-trooper",
     ganon:"ganon"
   };
+  const ENEMY_VIDEO_FILES={octorok:"octorok",moblin:"moblin",leever:"leever",hinox:"hinox",stalfos:"stalfos",gibdo:"gibdo"};
   let bossVideoPlaying=false;
-  function playBossVideoThen(boss,done){
+  function playBattleVideoThen(prefix,slug,done){
     if(bossVideoPlaying){done();return;}
     bossVideoPlaying=true;
-    const slug=BOSS_VIDEO_FILES[boss&&boss.id];
     const screen=document.getElementById("bossVideoScreen");
     const video=document.getElementById("bossVideo");
     const soundBtn=document.getElementById("bossVideoSound");
@@ -839,10 +839,10 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261231-lapis',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261231-lapis'];
+    const parts=["./assets/"+prefix+"-"+slug+"-video.txt?v="+'20261231-enemy-videos',
+                 "./assets/"+prefix+"-"+slug+"-video-2.txt?v="+'20261231-enemy-videos'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
-      if(!res.ok)throw new Error("boss video "+res.status);return res.text();
+      if(!res.ok)throw new Error("battle video "+res.status);return res.text();
     }))).then(texts=>{
       if(finished)return;
       const binary=atob(texts.join("").replace(/\s+/g,""));
@@ -865,6 +865,8 @@
     }).catch(finish);
   }
 
+  function playBossVideoThen(boss,done){playBattleVideoThen("boss",BOSS_VIDEO_FILES[boss&&boss.id],done);}
+  window.ZeldaEnemyVideo={play(enemyId,done){const slug=ENEMY_VIDEO_FILES[enemyId];if(!slug){done();return;}playBattleVideoThen("enemy",slug,done);},has(enemyId){return !!ENEMY_VIDEO_FILES[enemyId];}};
   function populateBossPopup(boss,chance,canFight,reason){
     const popup=document.getElementById("bossEncounterPopup");if(!popup||!boss)return;
     const img=document.getElementById("bossPopupImage");
