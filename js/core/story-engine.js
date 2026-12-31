@@ -839,8 +839,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/"+prefix+"-"+slug+"-video.txt?v="+'20261231-step-sync-repair2',
-                 "./assets/"+prefix+"-"+slug+"-video-2.txt?v="+'20261231-step-sync-repair2'];
+    const parts=["./assets/"+prefix+"-"+slug+"-video.txt?v="+'20261231-prompt-gate',
+                 "./assets/"+prefix+"-"+slug+"-video-2.txt?v="+'20261231-prompt-gate'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("battle video "+res.status);return res.text();
     }))).then(texts=>{
