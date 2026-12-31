@@ -43,3 +43,15 @@ test('vertical battle cache and health marker',()=>{
  assert.match(read('docs/HOW_TO.md'),/κάθετο παράθυρο/);
  assert.match(read('docs/HOW_TO.md'),/κλείνει μόνο του σε \*\*1 δευτερόλεπτο\*\*/);
 });
+
+test('enemy damage 0 shows ΑΠΕΦΥΓΕ, heart only visually dodges',()=>{
+ const modes=read('js/features/game-modes.js');
+ assert.match(modes,/ev\.miss\|\|!\(Number\(ev\.damage\)>0\)/);
+ assert.match(modes,/damageNumber\(overlay,linkPos,"ΑΠΕΦΥΓΕ","is-heal"\)/);
+ assert.doesNotMatch(modes,/damageNumber\(overlay,linkPos,"ΑΣΤΟΧΙΑ","is-heal"\)/);
+ assert.match(modes,/zt-heart-dodge/);
+ assert.match(modes,/heartsHtml\(Math\.ceil\(ev\.linkHearts\),opts\.maxHearts\)/);
+ const theme=read('css/theme/style-01-system.css');
+ assert.match(theme,/@keyframes zt-heart-dodge\{0%,100%\{opacity:1;transform:scale\(1\)\}45%\{opacity:\.12;transform:scale\(\.35\)\}\}/);
+ assert.match(read('docs/HOW_TO.md'),/ζημιά 0.*ΑΠΕΦΥΓΕ/);
+});

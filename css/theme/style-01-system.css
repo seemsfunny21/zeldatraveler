@@ -1431,3 +1431,11 @@ html body dialog.enemy-popup#bossEncounterPopup[open] .battle-result-final[hidde
   html body dialog.enemy-popup#travelEncounterCard[open] .battle-item-tray>*,
   html body dialog.enemy-popup#bossEncounterPopup[open] .battle-item-tray>*{height:44px!important}
 }
+
+/* Enemy damage 0 = dodge: Link sidesteps, one heart visually shrinks
+   and reappears, but no heart is actually lost. */
+.zt-battle-dodge{animation:zt-battle-dodge .52s ease}
+@keyframes zt-battle-dodge{0%,100%{transform:translateX(0)}35%{transform:translateX(18px) scale(.96)}70%{transform:translateX(-6px)}}
+.battle-hearts .zt-heart-dodge{display:inline-block;animation:zt-heart-dodge .52s ease}
+@keyframes zt-heart-dodge{0%,100%{opacity:1;transform:scale(1)}45%{opacity:.12;transform:scale(.35)}}
+@media(prefers-reduced-motion:reduce){.zt-battle-dodge,.battle-hearts .zt-heart-dodge{animation:none!important}}

@@ -156,11 +156,11 @@ try{
  assert.equal(await page.evaluate(()=>battleState.bombs),2,'selected bomb is thrown before sword in alternating rounds and consumed once');
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter?.resolved===true&&state?.battleState?.bombs===2,'attack result and thrown bomb uploaded to cloud');
  assert.equal(await page.locator('#travelEncounterContinueBtn').isHidden(),true,'no manual continue control is shown after the result');
- await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε [123]$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:20000});
+ await page.waitForFunction(()=>/^ΝΙΚΗΚέρδισες \d+ ρουπίες\. Κλείσιμο σε 1$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:20000});
  await page.waitForFunction(()=>window.ZeldaWorldTravel.getState().pendingEncounter===null&&!document.querySelector('#travelEncounterCard')?.open,{timeout:20000});
  await waitForCloud(state=>state?.worldTravelState?.pendingEncounter===null,'battle completion uploaded before leaving the encounter');
  // Desktop-width main game + persistent cloud failure: the exact reported
- // loop. Countdown must still run 3,2,1, close once, stay closed on reload,
+ // loop. Countdown must show centred ΝΙΚΗ, close in 1s once, stay closed on reload,
  // and clear in cloud exactly once when saving recovers.
  await page.setViewportSize({width:1000,height:800});
  const rupeesBeforeDesktop=await page.evaluate(()=>battleState.rupees);
@@ -174,8 +174,7 @@ try{
  await page.evaluate(()=>{Math.random=()=>0;});
  await page.locator('#travelFightBtn').click();
  await page.locator('.zt-battle-anim-overlay').click({timeout:750}).catch(()=>{});
- await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε 3$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:20000});
- await page.waitForFunction(()=>/^Νίκη - κέρδισες \d+ ρουπίες\. Κλείσιμο σε 2$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:5000});
+ await page.waitForFunction(()=>/^ΝΙΚΗΚέρδισες \d+ ρουπίες\. Κλείσιμο σε 1$/.test(document.querySelector('#travelEncounterResult')?.textContent||''),{timeout:20000});
  await page.waitForFunction(()=>!document.querySelector('#travelEncounterCard')?.open,{timeout:20000});
  const desktopAfterClose=await page.evaluate(()=>({rupees:battleState.rupees,history:worldTravelState.encounterHistory.length,pending:window.ZeldaWorldTravel.getState().pendingEncounter&&{resolved:window.ZeldaWorldTravel.getState().pendingEncounter.resolved,acknowledged:window.ZeldaWorldTravel.getState().pendingEncounter.resultAcknowledged,reward:window.ZeldaWorldTravel.getState().pendingEncounter.rewardRupees}}));
  assert.equal(desktopAfterClose.history,historyBeforeDesktop+1,'desktop battle recorded exactly once during save failure');
