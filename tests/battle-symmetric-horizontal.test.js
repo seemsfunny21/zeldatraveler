@@ -20,8 +20,8 @@ test('battle: previous horizontal symmetric card, animated only addition',()=>{
  assert.match(read('js/features/game-modes.js'),/ZeldaBattleAnimation/);
 });
 test('battle symmetric horizontal cache and health',()=>{
- assert.match(read('sw.js'),/CACHE_VERSION = '20261231-remaining-gaps'/);
- assert.match(read('supabase/functions/zelda-account/index.ts'),/20261231-remaining-gaps/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20261231-lapis'/);
+ assert.match(read('supabase/functions/zelda-account/index.ts'),/20261231-lapis/);
  assert.doesNotMatch(read('index.html'),/20261227-battle-no-names-hearts/);
  assert.match(read('docs/HOW_TO.md'),/συμμετρικά εικονίδια αντικειμένων/);
 });

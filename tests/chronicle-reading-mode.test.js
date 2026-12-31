@@ -23,7 +23,7 @@ test('reading settings default to largest existing size',()=>{
 });
 
 test('cache and health version bumped',()=>{
-  assert.match(read('sw.js'),/20261231-remaining-gaps/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261231-remaining-gaps/);
-  assert.match(html,/animations-all\.css\?v=20261231-remaining-gaps/);
+  assert.match(read('sw.js'),/20261231-lapis/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261231-lapis/);
+  assert.match(html,/animations-all\.css\?v=20261231-lapis/);
 });

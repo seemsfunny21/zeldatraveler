@@ -16,6 +16,10 @@ export const LINK_DAILY_STEPS = 20000;
 export const LINKFAST_PLAYER_ID = "2e51f15f-423d-466a-af75-af1b6f40bc06";
 export const LINKFAST_DAILY_STEPS = 12000;
 export const LINKFAST_MAX_SIMULATED_DAYS = 180;
+// Visible autonomous companion player "Lapis": same autopilot rules as
+// link, but a normal 12,000-step day and a visible traveler/ranking row.
+export const LAPIS_PLAYER_ID = "b1efff68-4bd3-4d8d-b118-a6b1d39bb964";
+export const LAPIS_DAILY_STEPS = 12000;
 const DAILY_GOAL = 5000;
 const SCENE_TARGET = 5000;
 const SIDE_QUEST_BUDGET = 2000;
@@ -2296,6 +2300,19 @@ export function runLinkfastAutopilotDay({ state, data, today, playerId = LINKFAS
   const bot = new LinkAutopilot(normalized, parsed, today, random, {
     dailySteps: LINKFAST_DAILY_STEPS,
     playerName: "linkfast",
+  });
+  const result = bot.run();
+  return { state: normalized, result };
+}
+
+export function runLapisAutopilotDay({ state, data, today, playerId = LAPIS_PLAYER_ID, random } = {}) {
+  if (!validDate(today)) throw new Error("Invalid autopilot date");
+  if (playerId !== LAPIS_PLAYER_ID) throw new Error("Autopilot is restricted to Lapis");
+  const parsed = data?.scenesByChapter ? data : parseLinkGameData(data);
+  const normalized = normalizeState(state, today, playerId);
+  const bot = new LinkAutopilot(normalized, parsed, today, random, {
+    dailySteps: LAPIS_DAILY_STEPS,
+    playerName: "Lapis",
   });
   const result = bot.run();
   return { state: normalized, result };
