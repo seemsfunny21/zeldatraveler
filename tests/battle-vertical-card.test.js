@@ -38,8 +38,8 @@ test('battle result is centred ΝΙΚΗ/ΗΤΤΑ and closes in one second',()=>{
 });
 
 test('vertical battle cache and health marker',()=>{
- assert.match(read('sw.js'),/CACHE_VERSION = '20261231-enemy-videos-all'/);
- assert.match(read('supabase/functions/zelda-account/index.ts'),/20261231-enemy-videos-all/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20261231-update-prompt'/);
+ assert.match(read('supabase/functions/zelda-account/index.ts'),/20261231-update-prompt/);
  assert.match(read('docs/HOW_TO.md'),/κάθετο παράθυρο/);
  assert.match(read('docs/HOW_TO.md'),/κλείνει μόνο του σε \*\*1 δευτερόλεπτο\*\*/);
 });
