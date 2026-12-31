@@ -42,6 +42,6 @@ test('Items hearts: only unlocked visible, undiscovered hidden reserved slots', 
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20261231-update-prompt/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261231-update-prompt/);
+  assert.match(read('sw.js'), /20261231-step-sync-repair2/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20261231-step-sync-repair2/);
 });

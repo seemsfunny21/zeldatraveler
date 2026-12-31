@@ -16,3 +16,10 @@ test("server never moves a day backwards",()=>{
   assert.match(server,/Math\.max\(steps, existingByDate\.get\(activity_date\)/);
   assert.match(server,/unique\.set\(row\.date, Math\.max/);
 });
+
+test("pairing is verified and repaired, native failures are visible",()=>{
+  assert.match(sync,/verifyZeldaDevicePairing/);
+  assert.match(sync,/__ztNativeStepsSyncResult/);
+  assert.match(sync,/pairing_expired/);
+  assert.match(server,/verifyZeldaDevicePairing/);
+});

@@ -107,12 +107,12 @@
     if (today) today.textContent = "Βήματα σήμερα: " + steps + " / 12.000";
     const granted = permissionGranted();
     if (button) {
-      button.textContent = granted ? "✓ Άδεια βημάτων δόθηκε" : "Ζήτα άδεια βημάτων";
+      button.textContent = granted ? "Συγχρονισμός βημάτων τώρα" : "Ζήτα άδεια βημάτων";
       button.dataset.permissionGranted = granted ? "true" : "false";
       button.setAttribute("aria-pressed", granted ? "true" : "false");
     }
     if (note && granted && !note.dataset.busy) {
-      note.textContent = "✓ Η άδεια βημάτων είναι ενεργή. Ο συγχρονισμός δουλεύει.";
+      note.textContent = "✓ Η άδεια βημάτων είναι ενεργή. Πάτα για άμεσο συγχρονισμό και έλεγχο σύνδεσης λογαριασμού.";
     }
     return granted;
   }
@@ -138,11 +138,8 @@
       const button = event.target;
       if (permissionGranted()) {
         refresh();
-        const grantedBridge = window.ZeldaNative;
-        if (grantedBridge?.postMessage) {
-          try { grantedBridge.postMessage("openHealthConnectSettings"); } catch (_) {}
-          if (note) note.textContent = "Άνοιξε οι ρυθμίσεις Health Connect. Η άδεια βημάτων είναι ενεργή.";
-        }
+        if (note) note.textContent = "Συγχρονισμός βημάτων και έλεγχος σύνδεσης λογαριασμού…";
+        void window.repairZeldaStepsSync?.();
         return;
       }
       button.disabled = true;
