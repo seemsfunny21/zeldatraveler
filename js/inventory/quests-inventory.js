@@ -1434,5 +1434,5 @@
     }
   })();
   document.addEventListener("visibilitychange",()=>{
-    if(document.visibilityState==="visible"){syncZeldaActivitySteps();syncZeldaCloudStateIfNewer();}
+    if(document.visibilityState==="visible"){window.requestNativeStepsSync?.();syncZeldaActivitySteps();syncZeldaCloudStateIfNewer();}
   });

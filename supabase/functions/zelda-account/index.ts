@@ -428,7 +428,7 @@ Deno.serve(async (req: Request) => {
       const lapisAudit = lapisRun?.result && typeof lapisRun.result === "object" && lapisRun.result.audit && typeof lapisRun.result.audit === "object" ? lapisRun.result.audit : null;
       return reply({
         ok: true,
-        version: "20261231-lapis-daily-check",
+        version: "20261231-enemy-videos-all",
         link: run || null,
         lapis: lapisRun ? {
           run_date: lapisRun.run_date,
@@ -567,10 +567,19 @@ Deno.serve(async (req: Request) => {
         const dayOffset = (Date.now() - parsed.getTime()) / 86400000;
         if (dayOffset < -1 || dayOffset > 90)
           return reply({ error: "Η ημερομηνία είναι εκτός επιτρεπόμενου διαστήματος." }, 400);
-        unique.set(row.date, row.steps);
+        unique.set(row.date, Math.max(unique.get(row.date) || 0, row.steps));
       }
+      // Monotonic guard: a partial/stale Health Connect aggregate must
+      // never move a day backwards or erase already-synced steps.
+      const { data: existingRows, error: existingError } = await db.from("zelda_player_daily_steps")
+        .select("activity_date,steps").eq("player_id", device.player_id)
+        .in("activity_date", [...unique.keys()]);
+      if (existingError) throw existingError;
+      const existingByDate = new Map((existingRows || []).map((row: any) => [row.activity_date, Number(row.steps) || 0]));
       const rows = [...unique.entries()].map(([activity_date, steps]) => ({
-        player_id: device.player_id, activity_date, steps, source: "health_connect",
+        player_id: device.player_id, activity_date,
+        steps: Math.max(steps, existingByDate.get(activity_date) || 0),
+        source: "health_connect",
         synced_at: new Date().toISOString()
       }));
       const { error: upsertError } = await db.from("zelda_player_daily_steps")

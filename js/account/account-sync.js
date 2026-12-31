@@ -983,6 +983,23 @@
   });
 
   let zeldaActivitySyncQueued=false;
+  // The native APK uploads Health Connect totals; the web game only reads
+  // them back. Ask native to upload now (boot/resume/visibility) instead of
+  // waiting for a cold start or the 6-hour background worker. Older APKs
+  // ignore the unknown bridge message harmlessly.
+  let zeldaNativeSyncRequestedAt=0;
+  function requestNativeStepsSync(){
+    const bridge=window.ZeldaNative;
+    if(!bridge||typeof bridge.postMessage!=="function")return false;
+    const now=Date.now();
+    if(now-zeldaNativeSyncRequestedAt<20000)return false;
+    zeldaNativeSyncRequestedAt=now;
+    try{bridge.postMessage("syncStepsNow");return true;}catch(_){return false;}
+  }
+  window.requestNativeStepsSync=requestNativeStepsSync;
+  // Native calls this after a successful upload so fresh totals are read
+  // immediately instead of at the next 30s poll.
+  window.__ztNativeStepsSynced=()=>{syncZeldaActivitySteps().catch(()=>{});};
   async function syncZeldaActivitySteps(){
     if(zeldaActivitySyncBusy){zeldaActivitySyncQueued=true;return;}
     const playerToken=getZeldaPlayerToken();
@@ -1015,7 +1032,12 @@
       renderTodayStepProgress();
       stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
       const syncStatus=document.getElementById("activitySyncStatus");
-      if(syncStatus)syncStatus.textContent="Βήματα συγχρονισμένα ✓";
+      if(syncStatus){
+        const syncedAt=row&&row.synced_at?Date.parse(row.synced_at):NaN;
+        const stale=!row||!Number.isFinite(syncedAt)||Date.now()-syncedAt>2*60*60*1000;
+        syncStatus.textContent=stale?"Τα βήματα δεν έχουν συγχρονιστεί ακόμη σήμερα — άνοιξε την εφαρμογή Ζelda με άδεια Health Connect.":"Βήματα συγχρονισμένα ✓";
+        if(stale)requestNativeStepsSync();
+      }
       window.refreshZeldaStepsPermission?.();
       // Queue road battles from the same authoritative Health Connect rows
       // used by story progress, but only after this player's cloud state is restored.

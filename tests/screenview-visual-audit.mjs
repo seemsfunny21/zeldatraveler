@@ -361,6 +361,8 @@ async function runDevice(browser, device, viewport) {
       },forceLoss);
       const spawned=await page.evaluate(()=>window.ZeldaWorldTravel?.spawnDarkPathEncounter?.()===true);
       if(!spawned)throw new Error('Could not spawn isolated road encounter');
+      // Enemy video plays first; tap-skip it exactly like a player.
+      await page.locator('#bossVideoScreen').waitFor({state:'visible',timeout:3000}).then(()=>page.locator('#bossVideoScreen').click()).catch(()=>{});
       await page.locator('#travelEncounterCard').waitFor({state:'visible',timeout:5000});
       await page.waitForTimeout(35);
       await shot('battles',label+'-equipment-default');

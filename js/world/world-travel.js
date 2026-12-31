@@ -27,6 +27,7 @@
  let battleCloudRetryTimer=null;
  let battleCloudRetryDelay=2000;
  let browserBattleReminderTimer=null;
+ let enemyVideoBattleId="";
  const validDate=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||""));if(!m)return false;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];};
  const today=()=>typeof zeldaLocalDate==="function"?zeldaLocalDate():new Date().toISOString().slice(0,10);
  const currentLocation=()=>worldTravelState?.isFreeRoam&&worldTravelState.location?worldTravelState.location:(currentAdventureLocation||getCurrentAdventureLocation());
@@ -354,6 +355,13 @@
     else card.removeAttribute("open");
     card.hidden=true;
     delete card.dataset.modalFallback;
+   }else if(!pending.resolved&&window.ZeldaEnemyVideo?.has?.(pending.id)&&(!pending.videoPlayed||enemyVideoBattleId===(pending.battleId||pending.id))){
+    // Enemy video first (tap skips, never blocks): mark before playing so
+    // repeated renders/reload can never replay or stack it for this battle.
+    pending.videoPlayed=true;persist();
+    if(card.open)card.close();else card.removeAttribute("open");card.hidden=true;
+    const battleId=pending.battleId||pending.id;
+    if(enemyVideoBattleId!==battleId){enemyVideoBattleId=battleId;window.ZeldaEnemyVideo.play(pending.id,()=>{enemyVideoBattleId="";render();});}
    }else{
     // Unhide before promoting the dialog to the top layer. If another native
     // modal is open, defer until its close event rather than hiding the battle.
