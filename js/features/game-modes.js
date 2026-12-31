@@ -754,9 +754,23 @@ if(typeof document!=="undefined"){
             flash(enemyEl,"zt-battle-lunge-right");
             blip(320,0.12,"sawtooth",0.04);
             await projectile(overlay,enemyPos,linkPos,"magic",state,true);
-            if(ev.miss){damageNumber(overlay,linkPos,"ΑΣΤΟΧΙΑ","is-heal");}
-            else{impact(overlay,linkPos,"magic");flash(linkEl,"zt-battle-hit");damageNumber(overlay,linkPos,(ev.crit?"CRIT ":"")+"-"+ev.damage+" ♥","is-link-hit");}
-            if(opts.heartsEl)opts.heartsEl.innerHTML=heartsHtml(Math.ceil(ev.linkHearts),opts.maxHearts);
+            if(ev.miss||!(Number(ev.damage)>0)){
+              /* Enemy damage 0: Link dodged. No heart is lost; one heart
+                 only shrinks/fades and reappears as a visual cue. */
+              damageNumber(overlay,linkPos,"ΑΠΕΦΥΓΕ","is-heal");
+              flash(linkEl,"zt-battle-dodge");
+              if(opts.heartsEl){
+                opts.heartsEl.innerHTML=heartsHtml(Math.ceil(ev.linkHearts),opts.maxHearts);
+                var fullHearts=opts.heartsEl.querySelectorAll(".heart-full");
+                var dodgedHeart=fullHearts[fullHearts.length-1];
+                if(dodgedHeart)dodgedHeart.classList.add("zt-heart-dodge");
+                setTimeout(function(){if(opts.heartsEl)opts.heartsEl.innerHTML=heartsHtml(Math.ceil(ev.linkHearts),opts.maxHearts);},520);
+              }
+            }else{
+              impact(overlay,linkPos,"magic");flash(linkEl,"zt-battle-hit");
+              damageNumber(overlay,linkPos,(ev.crit?"CRIT ":"")+"-"+ev.damage+" ♥","is-link-hit");
+              if(opts.heartsEl)opts.heartsEl.innerHTML=heartsHtml(Math.ceil(ev.linkHearts),opts.maxHearts);
+            }
           }else{
             blip(880,0.18,"sine",0.05);
             await projectile(overlay,linkPos,{x:linkPos.x,y:linkPos.y-34},"fairy",state,true);

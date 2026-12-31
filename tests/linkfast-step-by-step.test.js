@@ -201,7 +201,7 @@ test("all 14 boss videos exist for the audited boss order", () => {
 
 test("linkfast audit cache and guide stay in sync", () => {
   for (const file of ["index.html", "sw.js", "supabase/functions/zelda-account/index.ts"]) {
-    assert.match(read(file), /20261230-goldenbee-guide/, file);
+    assert.match(read(file), /20261231-vertical-battle/, file);
   }
   const guide = read("docs/HOW_TO.md");
   assert.match(guide, /regional side quests/);

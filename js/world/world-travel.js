@@ -425,22 +425,27 @@
       const historyEntry=(worldTravelState.encounterHistory||[]).find(entry=>entry&&typeof entry==="object"&&entry.battleId===pending.battleId);
       const rewardMatch=raw.match(/βρήκε\s+(\d+)\s+Rupees/i)||String(historyEntry?.resultText||"").match(/βρήκε\s+(\d+)\s+Rupees/i);
       const reward=Math.max(0,Math.floor(Number(pending.rewardRupees??historyEntry?.rewardRupees??rewardMatch?.[1])||0));
-      const outcome=raw.startsWith("Νίκη")||historyEntry?.result==="win"
-        ?"Νίκη - κέρδισες "+reward.toLocaleString("el-GR")+" ρουπίες."
-        :raw.startsWith("Ο Link υποχώρησε")||historyEntry?.result==="retreat"?"Υποχώρηση.":"Ήττα.";
+      const resultKind=raw.startsWith("Νίκη")||historyEntry?.result==="win"?"win"
+        :raw.startsWith("Ο Link υποχώρησε")||historyEntry?.result==="retreat"?"retreat":"loss";
+      const resultWord=resultKind==="win"?"ΝΙΚΗ":resultKind==="retreat"?"ΥΠΟΧΩΡΗΣΗ":"ΗΤΤΑ";
+      const resultDetail=resultKind==="win"?"Κέρδισες "+reward.toLocaleString("el-GR")+" ρουπίες.":"";
+      const showBattleResult=seconds=>{
+        el.travelEncounterResult.dataset.result=resultKind;
+        el.travelEncounterResult.innerHTML='<span class="battle-result-word">'+resultWord+'</span><span class="battle-result-detail">'+(resultDetail?resultDetail+" ":"")+"Κλείσιμο σε "+seconds+"</span>";
+      };
       el.travelEncounterResult.classList.add("battle-result-final");
       const battleId=pending.battleId||pending.id;
       if(battleResultCountdownBattleId!==battleId){
        if(battleResultCountdownTimer)clearInterval(battleResultCountdownTimer);
        battleResultCountdownBattleId=battleId;
-       battleResultCountdownDeadline=Date.now()+3000;
+       battleResultCountdownDeadline=Date.now()+1000;
        battleResultCountdownTimer=setInterval(()=>{
         const current=worldTravelState.pendingEncounter;
         if(!current?.resolved||current.resultAcknowledged||(current.battleId||current.id)!==battleId){
          clearInterval(battleResultCountdownTimer);battleResultCountdownTimer=null;battleResultCountdownBattleId="";return;
         }
         const seconds=Math.max(0,Math.ceil((battleResultCountdownDeadline-Date.now())/1000));
-        el.travelEncounterResult.textContent=outcome+" Κλείσιμο σε "+seconds;
+        showBattleResult(seconds);
         if(seconds<=0){
          clearInterval(battleResultCountdownTimer);battleResultCountdownTimer=null;battleResultCountdownBattleId="";
          if(el.travelEncounterContinueBtn)el.travelEncounterContinueBtn.click();
@@ -448,11 +453,12 @@
        },150);
       }
       const remaining=Math.max(0,Math.ceil((battleResultCountdownDeadline-Date.now())/1000));
-      el.travelEncounterResult.textContent=outcome+" Κλείσιμο σε "+remaining;
+      showBattleResult(remaining);
      }else{
       if(battleResultCountdownTimer)clearInterval(battleResultCountdownTimer);
       battleResultCountdownTimer=null;battleResultCountdownBattleId="";battleResultCountdownDeadline=0;
       el.travelEncounterResult.classList.remove("battle-result-final");
+      delete el.travelEncounterResult.dataset.result;
       el.travelEncounterResult.textContent=pending.resolved?"":pending.result||"";
      }
     }

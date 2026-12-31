@@ -23,7 +23,7 @@ test('reading settings default to largest existing size',()=>{
 });
 
 test('cache and health version bumped',()=>{
-  assert.match(read('sw.js'),/20261230-goldenbee-guide/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261230-goldenbee-guide/);
-  assert.match(html,/animations-all\.css\?v=20261230-goldenbee-guide/);
+  assert.match(read('sw.js'),/20261231-vertical-battle/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20261231-vertical-battle/);
+  assert.match(html,/animations-all\.css\?v=20261231-vertical-battle/);
 });

@@ -8,9 +8,9 @@ test('animated battles: module ships inside an existing precached script', () =>
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
   assert.equal(scripts.length, 20, 'CI script count unchanged');
-  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261230-goldenbee-guide')));
+  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20261231-vertical-battle')));
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20261230-goldenbee-guide'/);
+  assert.match(sw, /CACHE_VERSION = '20261231-vertical-battle'/);
   assert.match(sw, /'\.\/js\/features\/game-modes\.js' \+ V/, 'animation code precached for offline');
 });
 
@@ -42,8 +42,9 @@ test('animated battles: travel battle animates, countdown waits, mechanics untou
   assert.match(js, /pending\.resolved&&!pending\.resultAcknowledged&&card\.dataset\.battleAnimating!=="true"/, 'countdown starts only after animation');
   assert.match(js, /window\.ZeldaBattleAnimation\.play\(\{[\s\S]{0,600}won:historyEntry\?historyEntry\.result==="win"/, 'animation shows the already-decided outcome');
   assert.match(js, /delete card\.dataset\.battleAnimating/, 'flag always cleared');
-  assert.match(js, /"Νίκη - κέρδισες "\+reward\.toLocaleString\("el-GR"\)\+" ρουπίες\."/, 'exact victory text kept');
-  assert.match(js, /battleResultCountdownDeadline=Date\.now\(\)\+3000/, '3s countdown kept');
+  assert.match(js, /resultWord=resultKind==="win"\?"ΝΙΚΗ"/, 'centred victory word kept');
+  assert.match(js, /"Κέρδισες "\+reward\.toLocaleString\("el-GR"\)\+" ρουπίες\."/, 'victory reward kept');
+  assert.match(js, /battleResultCountdownDeadline=Date\.now\(\)\+1000/, '1s countdown kept');
 });
 
 test('animated battles: boss popup and panel animate after boss video card', () => {
