@@ -184,7 +184,7 @@
    layer.addEventListener("click",event=>{
     const pin=event.target.closest("[data-enemy-pin]");if(!pin||pin.disabled||pin.dataset.locked==="1")return;
     event.preventDefault();event.stopPropagation();
-    window.ZeldaWorldTravel?.openNextQueuedEncounter?.(pin.dataset.enemyId||"");
+    window.ZeldaWorldTravel?.openNextQueuedEncounter?.(pin.dataset.enemyId||"",{date:pin.dataset.date||"",index:Number(pin.dataset.index||0)});
    });
   }
   const enemyNode=nodes.find(node=>destinationName(node)===currentName)
@@ -195,21 +195,23 @@
    const owed=window.ZeldaWorldTravel?.owedEnemyCount?.()||0;
    avatars=Array.from({length:owed},(_,index)=>({enemyId:"",name:"Εχθρός",image:"",index:index+1,total:owed,extraStepsRequired:2000}));
   }
-  if(!enemyNode||!avatars.length){setLayerHtml(layer,"");syncEnemyPinToggle();return;}
-  const [ex,ey]=mapPointToViewport(enemyNode.point[0],enemyNode.point[1],world);
-  const columns=Math.min(5,Math.max(1,Math.ceil(Math.sqrt(avatars.length*1.6))));
+  if(!avatars.length){setLayerHtml(layer,"");syncEnemyPinToggle();return;}
+  const anchorNode=enemyNode||(data?.nodes||[]).find(node=>node.world===world)||(data?.nodes||[])[0];
+  if(!anchorNode){setLayerHtml(layer,"");syncEnemyPinToggle();return;}
+  const [ex,ey]=mapPointToViewport(anchorNode.point[0],anchorNode.point[1],world);
+  const columns=Math.min(10,Math.max(1,Math.ceil(Math.sqrt(avatars.length*2.2))));
   const centerShift=ex<18?54:ex>82?-54:0;
   const below=ey<30;
   setLayerHtml(layer,avatars.map((avatar,index)=>{
    const col=index%columns,row=Math.floor(index/columns);
-   const dx=centerShift+(col-(columns-1)/2)*42;
-   const dy=(below?48:-48)+(below?row*44:-row*44);
+   const dx=centerShift+(col-(columns-1)/2)*36;
+   const dy=(below?48:-48)+(below?row*38:-row*38);
    const steps=Number(avatar.extraStepsRequired)||2000;
    const locked=avatar.locked===true;
    const label=locked
     ?"Κλειδωμένος εχθρός · "+avatar.name+" · ζητά "+steps.toLocaleString("el-GR")+" έξτρα βήματα ημέρας"+(Number(avatar.stepsRemaining)>0?" · μένουν "+Number(avatar.stepsRemaining).toLocaleString("el-GR")+" βήματα σήμερα":"")+"."
     :(avatar.carry?"Χθεσινή μάχη · ":"")+avatar.name+" · ζητά "+steps.toLocaleString("el-GR")+" έξτρα βήματα ημέρας. Πάτα για μάχη.";
-   return '<button type="button" class="world-map-enemy-avatar'+(avatar.pending?' is-pending':'')+(locked?' is-locked':'')+'" data-enemy-pin data-enemy-id="'+escapeText(avatar.enemyId)+'"'+(locked?' data-locked="1" disabled aria-disabled="true"':'')+' style="left:calc('+Number(ex)+'% + '+dx+'px);top:calc('+Number(ey)+'% + '+dy+'px)" aria-label="'+escapeText(label)+'" title="'+escapeText(label)+'">'+
+   return '<button type="button" class="world-map-enemy-avatar'+(avatar.pending?' is-pending':'')+(locked?' is-locked':'')+'" data-enemy-pin data-enemy-id="'+escapeText(avatar.enemyId)+'" data-date="'+escapeText(avatar.date||"")+'" data-index="'+Number(avatar.index||0)+'"'+(locked?' data-locked="1" disabled aria-disabled="true"':'')+' style="left:calc('+Number(ex)+'% + '+dx+'px);top:calc('+Number(ey)+'% + '+dy+'px)" aria-label="'+escapeText(label)+'" title="'+escapeText(label)+'">'+
     (avatar.image?'<img src="'+escapeText(avatar.image)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'<span aria-hidden="true">⚔</span>')+
     '<span class="world-map-enemy-steps">'+(locked?'🔒 ':'')+steps.toLocaleString("el-GR")+'</span></button>';
   }).join(""));

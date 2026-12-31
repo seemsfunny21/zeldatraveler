@@ -73,10 +73,10 @@
   // are invisible reserved slots, so the arrangement never jumps as
   // hearts are earned (Items layout unchanged).
   function heartsHtml(current, max) {
-    const cur = Math.max(0, Math.min(20, Math.floor(Number(current) || 0)));
+    const cur = Math.max(0, Math.min(20, Number(current) || 0));
     const mx = Math.max(cur, Math.min(20, Math.floor(Number(max) || cur)));
     const heart = i => i < mx
-      ? '<span class="' + (i < cur ? 'heart-full' : 'heart-empty') + '" aria-hidden="true">♥</span>'
+      ? '<span class="' + (i + 1 <= cur ? 'heart-full' : i + 0.5 <= cur ? 'heart-half' : 'heart-empty') + '" aria-hidden="true">♥</span>'
       : '<span class="heart-slot" aria-hidden="true">♥</span>';
     const row = start => '<span class="zt-hearts-row">' + Array.from({length:10}, (_, i) => heart(start + i)).join('') + '</span>';
     return row(0) + row(10);

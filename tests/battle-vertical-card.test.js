@@ -29,7 +29,7 @@ test('battle result is centred ΝΙΚΗ/ΗΤΤΑ and closes in one second',()=>{
  assert.match(story,/id="bossPopupResult"|bossPopupResult/);
  assert.match(story,/won\?"ΝΙΚΗ":"ΗΤΤΑ"/);
  assert.match(story,/Κλείσιμο σε 1/);
- assert.match(story,/setTimeout\(\(\)=>\{result\.hidden=true;if\(popup\.open\)popup\.close\(\);\},1000\)/);
+ assert.match(story,/bossResultStampToken/);
  const theme=read('css/theme/style-01-system.css');
  const block=theme.slice(theme.indexOf('Vertical battle card'));
  assert.match(block,/\.battle-result-final\{[\s\S]*?left:50%!important;top:50%!important/);

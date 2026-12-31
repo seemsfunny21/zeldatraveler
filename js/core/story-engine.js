@@ -453,7 +453,8 @@
     const choiceId=choiceValue.split(":")[0];
     const validChoice=choiceRequired&&(scene.choices||[]).some(choice=>String(choice.id)===choiceId);
     const choiceMade=!choiceRequired||(validChoice&&!choiceValue.includes(":pending"));
-    const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady)&&choiceMade;
+    const advancedBeforeChapter=!!zeldaStoryAdvancedByDate[zeldaLocalDate()]&&!completedChapters.has(Number(quest.chapter));
+    const chapterComplete=isChapterEndScene&&(encounterIds.length?bossWon:stepsReady)&&choiceMade&&!advancedBeforeChapter;
     if(chapterComplete&&Number(quest.chapter)===14){
       completedStoryEvents.add("silver_arrows_final_hit");
       completedStoryEvents.add("triforce_reached");
@@ -1048,14 +1049,19 @@
     panel?.scrollIntoView({behavior:"smooth",block:"start"});
   });
   let bossFightInProgress=false;
+  let deferredBossStoryRender=false,bossResultStampToken=0;
   async function fightBoss(source){
     if(bossFightInProgress)return false;
-    bossFightInProgress=true;
+    bossFightInProgress=true;deferredBossStoryRender=true;
     const heartsBeforeAnim=Math.max(0,Math.floor(Number(battleState.hearts)||0));
     const maxHeartsAnim=Math.max(heartsBeforeAnim,Math.floor(Number(battleState.maxHearts)||heartsBeforeAnim));
     lastBossThrownItems=[...selectedBossItems];
     try{
       const won=fightBossInner(source);
+      const popupHearts=document.getElementById("bossPopupHearts");
+      if(popupHearts)popupHearts.innerHTML=window.ZeldaBattleHistory.battleHeartsHtml(heartsBeforeAnim,maxHeartsAnim);
+      const popupTextEl=document.getElementById("bossPopupText");if(popupTextEl&&won!==undefined)popupTextEl.textContent="";
+      const popupFightEl=document.getElementById("bossPopupFightBtn");if(popupFightEl&&won!==undefined){popupFightEl.disabled=true;popupFightEl.textContent="ΕΠΙΘΕΣΗ";}
       if(won!==undefined&&window.ZeldaBattleAnimation){
         const popup=document.getElementById("bossEncounterPopup");
         const panel=document.getElementById("bossPanel");
@@ -1074,9 +1080,12 @@
             heartsAfter:Math.max(0,Math.floor(Number(battleState.hearts)||0)),
             maxHearts:maxHeartsAnim
           }).catch(()=>false);
-          renderBossPanel();
         }
       }
+      deferredBossStoryRender=false;
+      if(won!==undefined){renderStoryScene();renderBossPanel();renderInventory();
+        const msg=document.getElementById("bossMessage");const pt=document.getElementById("bossPopupText");if(pt&&msg)pt.textContent=msg.textContent;
+        const pf=document.getElementById("bossPopupFightBtn");if(pf){pf.disabled=true;pf.textContent=won?"ΝΙΚΗ":"ΗΤΤΑ";}}
       if(won!==undefined&&source==="popup"){
         const popup=document.getElementById("bossEncounterPopup");
         const result=document.getElementById("bossPopupResult");
@@ -1084,11 +1093,12 @@
           result.dataset.result=won?"win":"loss";
           result.innerHTML='<span class="battle-result-word">'+(won?"ΝΙΚΗ":"ΗΤΤΑ")+'</span><span class="battle-result-detail">Κλείσιμο σε 1</span>';
           result.hidden=false;
-          window.setTimeout(()=>{result.hidden=true;if(popup.open)popup.close();},1000);
+          const stampToken=++bossResultStampToken;
+          window.setTimeout(()=>{if(stampToken!==bossResultStampToken)return;result.hidden=true;if(popup.open)popup.close();},1000);
         }
       }
       return won;
-    }finally{bossFightInProgress=false;}
+    }finally{bossFightInProgress=false;deferredBossStoryRender=false;}
   }
   function fightBossInner(source){
     const popup=document.getElementById("bossEncounterPopup");
@@ -1132,14 +1142,15 @@
       won:wonRoll,hearts:Math.max(1,Math.floor(Number(battleState.hearts)||1)),
       maxHearts:Math.max(1,Math.floor(Number(battleState.maxHearts)||battleState.hearts||1)),
       enemyPower:3,weapons,potions:battleState.potions||{},
-      fairies:Math.max(0,Number(battleState.fairies)||0),
+      fairies:useFairy?1:0,
       magicPower:battleState.magicPower,magicCost:Math.ceil(20/(hasUnlockedItem("Half Magic")?2:1))}):null;
     const thrownItems=battlePlan?[...new Set(battlePlan.thrown)]:[];
     lastBossThrownItems=thrownItems;
     lastBossBattleRounds=battlePlan?battlePlan.events:[];
     if(battlePlan){
       for(const color of ["red","green","blue"])if(battlePlan.potionsUsed[color]>0)battleState.potions[color]=Math.max(0,Number(battleState.potions[color]||0)-battlePlan.potionsUsed[color]);
-      if(battlePlan.fairiesUsed>0){battleState.fairies=Math.max(0,Number(battleState.fairies||0)-battlePlan.fairiesUsed);battleState.usedFairies=(battleState.usedFairies||0)+battlePlan.fairiesUsed;}
+      const fairiesToConsume=useFairy?Math.max(1,battlePlan.fairiesUsed):battlePlan.fairiesUsed;
+      if(fairiesToConsume>0){battleState.fairies=Math.max(0,Number(battleState.fairies||0)-fairiesToConsume);battleState.usedFairies=(battleState.usedFairies||0)+fairiesToConsume;}
       if(battlePlan.potionsUsed.blue>0||battlePlan.potionsUsed.green>0)battleState.magicPower=Number(battleState.maxMagic||100);
     }
     if(thrownItems.includes("bomb"))battleState.bombs=Math.max(0,Number(battleState.bombs||0)-1);
@@ -1181,9 +1192,7 @@
       message.dataset.result="win";message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε την εικόνα της ιστορίας για να συνεχίσεις.";
       if(battleEntry)battleEntry.resultText=message.textContent;
       message.classList.add("visible");
-      renderStoryScene();
-      renderBossPanel();
-      renderInventory();
+      if(!deferredBossStoryRender){renderStoryScene();renderBossPanel();renderInventory();}
     }else{
       battleState.retryFromHome=true;
       const modePenalty=window.ZeldaGameModes?.applyDeathPenalty?.()||"";
@@ -1202,15 +1211,14 @@
       if(battleEntry)battleEntry.resultText="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Έχασες "+bossReturnCost.toLocaleString("el-GR")+" βήματα για την επιστροφή σου λόγω ήττας. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       saveBattleState();
       queueGameStateSave();
-      renderStoryScene();
-      renderBossPanel();
+      if(!deferredBossStoryRender){renderStoryScene();renderBossPanel();}
       message.dataset.result="loss";message.textContent="ΗΤΤΑ. Ο Link επέστρεψε στο σπίτι του και χάνει μία ημέρα παιχνιδιού ("+deathLostDate+"). Οι προηγούμενες αποστολές, τα αντικείμενα και η πρόοδος διατηρούνται. "+(modePenalty?modePenalty+" ":"")+"Έχασες "+bossReturnCost.toLocaleString("el-GR")+" βήματα για την επιστροφή σου λόγω ήττας. Για νέα προσπάθεια πρέπει να συγκεντρώσει ξανά "+retryTarget.toLocaleString("el-GR")+" βήματα προσέγγισης.";
       if(battleEntry)battleEntry.resultText=message.textContent;
       message.classList.add("visible");
     }
     if(source==="popup"&&popup){
-      if(popupText)popupText.textContent=message.textContent;
-      if(popupFight){popupFight.disabled=true;popupFight.textContent=won?"ΝΙΚΗ":"ΗΤΤΑ";}
+      if(popupText&&!deferredBossStoryRender)popupText.textContent=message.textContent;
+      if(popupFight){popupFight.disabled=true;popupFight.textContent=deferredBossStoryRender?"ΕΠΙΘΕΣΗ":(won?"ΝΙΚΗ":"ΗΤΤΑ");}
       const prep=document.getElementById("bossPopupPrepBtn");if(prep)prep.textContent="ΣΥΝΕΧΕΙΑ";
       if(!popup.open){try{popup.showModal();}catch(e){popup.setAttribute("open","");}}
     }

@@ -7475,12 +7475,13 @@ body.zt-loading .zt-boot-screen{display:flex!important;align-items:center;justif
   .zt-hero-hearts{font-size:14px}
 }
 .zt-hearts-row{gap:2px}
-.zt-hearts-row .heart-full,.zt-hearts-row .heart-empty,.zt-hearts-row .heart-undiscovered{
+.zt-hearts-row .heart-full,.zt-hearts-row .heart-half,.zt-hearts-row .heart-empty,.zt-hearts-row .heart-undiscovered{
   width:.92em;height:.86em;color:transparent!important;background:currentColor;
   clip-path:polygon(50% 100%,4% 38%,12% 10%,34% 2%,50% 20%,66% 2%,88% 10%,96% 38%);
 }
 .zt-hearts-row .heart-full{background:#e33}
 .zt-hearts-row .heart-empty{background:#111;box-shadow:none}
+.zt-hearts-row .heart-half{background:linear-gradient(90deg,#e33 50%,#111 50%)}
 .zt-hearts-row .heart-undiscovered{background:#7a6248}
 .zt-hero-oval{min-height:126px;width:min(100%,190px)}
 .zt-hero-oval img{object-fit:contain!important}

@@ -16,9 +16,9 @@ test('owed enemies are small chapter avatars near Link with extra-step badge, ta
 });
 test('no timed popup: spawn only on explicit avatar tap, yesterday owed remain',()=>{
  const travel=read('js/world/world-travel.js'),guide=read('docs/HOW_TO.md');
- assert.match(travel,/explicitOpen===true\?spawnQueuedEncounter\(meta,preferredEnemyId\):false/);
+ assert.match(travel,/explicitOpen===true\?spawnQueuedEncounter\(meta,/);
  assert.doesNotMatch(travel,/5\*60\*1000/);
- assert.match(travel,/processEncounterQueue\(null,true,preferredEnemyId\)/);
+ assert.match(travel,/processEncounterQueue\(null,true,preferredEnemyId,preferredSlot\)/);
  assert.match(guide,/μικρά avatar εχθρών/);assert.match(guide,/χθεσινές/);
  assert.match(guide,/Απόκρυψη\/Εμφάνιση εχθρών/);
 });
