@@ -119,13 +119,16 @@
   function askNativeToRecheck() {
     const bridge = window.ZeldaNative;
     if (!bridge?.postMessage) return;
-    const previousOnMessage = bridge.onmessage;
-    bridge.onmessage = (messageEvent) => {
-      const data = String(messageEvent?.data || "");
-      if (data === "healthPermissionGranted") { store("granted"); refresh(); return; }
-      if (data === "healthPermissionDenied") { store(""); refresh(); return; }
-      previousOnMessage?.(messageEvent);
-    };
+    if (!bridge.__ztHealthRecheckWrapped) {
+      bridge.__ztHealthRecheckWrapped = true;
+      const previousOnMessage = bridge.onmessage;
+      bridge.onmessage = (messageEvent) => {
+        const data = String(messageEvent?.data || "");
+        if (data === "healthPermissionGranted") { store("granted"); refresh(); return; }
+        if (data === "healthPermissionDenied") { store(""); refresh(); return; }
+        previousOnMessage?.(messageEvent);
+      };
+    }
     try { bridge.postMessage("checkHealthPermission"); } catch (_) {}
   }
   document.addEventListener("click", (event) => {
@@ -133,7 +136,15 @@
     if (event.target.id === "ztStepsOpenHealthBtn") {
       const note = document.getElementById("ztStepsNote");
       const button = event.target;
-      if (permissionGranted()) { refresh(); return; }
+      if (permissionGranted()) {
+        refresh();
+        const grantedBridge = window.ZeldaNative;
+        if (grantedBridge?.postMessage) {
+          try { grantedBridge.postMessage("openHealthConnectSettings"); } catch (_) {}
+          if (note) note.textContent = "Άνοιξε οι ρυθμίσεις Health Connect. Η άδεια βημάτων είναι ενεργή.";
+        }
+        return;
+      }
       button.disabled = true;
       if (note) { note.dataset.busy = "1"; note.textContent = "Ζητείται άδεια ανάγνωσης βημάτων από το Health Connect…"; }
       let answered = false;
@@ -172,11 +183,11 @@
         window.setTimeout(() => {
           if (answered) return;
           bridge.onmessage = previousOnMessage;
-          finish("Άνοιγμα Activity για άδεια βημάτων… Αν δεν ανοίξει, κατέβασε το zelda.apk από τον Λογαριασμό.");
+          finish("Άνοιγμα εφαρμογής Ζelda για άδεια βημάτων… Αν δεν ανοίξει, κατέβασε το zelda.apk από τον Λογαριασμό.");
           window.location.href = "seemsfunnyactivity://steps?module=zelda";
         }, 900);
       } else if (/Android/i.test(navigator.userAgent || "")) {
-        finish("Άνοιγμα Activity για άδεια βημάτων… Αν δεν ανοίξει, κατέβασε το zelda.apk από τον Λογαριασμό.");
+        finish("Άνοιγμα εφαρμογής Ζelda για άδεια βημάτων… Αν δεν ανοίξει, κατέβασε το zelda.apk από τον Λογαριασμό.");
         window.location.href = "seemsfunnyactivity://steps?module=zelda";
       } else {
         finish("Η άδεια βημάτων δίνεται μέσα στην εφαρμογή Ζelda στο κινητό. Κατέβασε το zelda.apk από τον Λογαριασμό.");

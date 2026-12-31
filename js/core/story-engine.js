@@ -818,8 +818,8 @@
     const screen=document.getElementById("bossVideoScreen");
     const video=document.getElementById("bossVideo");
     const soundBtn=document.getElementById("bossVideoSound");
-    let finished=false;
-    const finish=()=>{if(finished)return;finished=true;bossVideoPlaying=false;
+    let finished=false;let objectUrl="";
+    const finish=()=>{if(finished)return;finished=true;bossVideoPlaying=false;if(objectUrl){try{URL.revokeObjectURL(objectUrl);}catch(e){}objectUrl="";}
       if(video){try{video.pause();}catch(e){} video.removeAttribute("src"); try{video.load();}catch(e){}}
       if(screen){screen.hidden=true;screen.classList.remove("boss-video-playing","boss-video-muted");}
       done();};
@@ -838,8 +838,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261231-vertical-battle',
-                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261231-vertical-battle'];
+    const parts=["./assets/boss-"+slug+"-video.txt?v="+'20261231-remaining-gaps',
+                 "./assets/boss-"+slug+"-video-2.txt?v="+'20261231-remaining-gaps'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("boss video "+res.status);return res.text();
     }))).then(texts=>{
@@ -847,9 +847,9 @@
       const binary=atob(texts.join("").replace(/\s+/g,""));
       const bytes=new Uint8Array(binary.length);
       for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-      const objectUrl=URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
+      objectUrl=URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
       video.src=objectUrl;
-      window.setTimeout(()=>{URL.revokeObjectURL(objectUrl);finish();},9000);
+      window.setTimeout(finish,9000);
       const tryPlay=(withSound)=>{
         if(finished)return;
         video.muted=!withSound;
@@ -892,8 +892,7 @@
     const show=()=>{if(!popup.open){try{popup.showModal();}catch(e){popup.setAttribute("open","");}}};
     const canFight=panel?.dataset.canFight==="1";
     // Boss video first, then the vertical battle card.
-    if(canFight&&BOSS_VIDEO_FILES[activeBoss.id]&&panel.dataset.chronicleVideoFor!==activeBoss.id){
-      panel.dataset.chronicleVideoFor=activeBoss.id;
+    if(canFight&&BOSS_VIDEO_FILES[activeBoss.id]){
       playBossVideoThen(activeBoss,()=>{renderBossPanel();show();});
       return;
     }
@@ -1340,10 +1339,10 @@
       "1.2:2":{location:"Hyrule Castle",rewards:["Rupees 50"]},
       "1.6:2":{location:"Kakariko Village",rewards:["Fairy"]},
       "2.1:2":{location:"Eastern Hyrule",requires_items:["Bottle"],rewards:["Fairy"]},
-      "2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Pegasus Boots"]},
+      "2.5:2":{location:"Kakariko Village",requires_missing_items:["Pegasus Boots"],rewards:["Rupees 50"]},
       "3.1:2":{location:"Desert of Mystery",rewards:["Rupees 50"]},
       "3.5:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
-      "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Magic Mirror"]},
+      "4.1:2":{location:"Death Mountain",requires_missing_items:["Magic Mirror"],event_ids:["old_man_route_completed"],completes_checklist_ids:["quest_old_man_route"],rewards:["Rupees 50"]},
       "7.1:2":{location:"Haunted Grove",requires_missing_items:["Shovel","Flute"],event_ids:["flute_boy_shovel_given","flute_boy_event_completed"],completes_checklist_ids:["item_shovel","quest_flute_boy"],rewards:["Shovel","Flute"]},
       "5.4:2":{location:"Kakariko Village",requires_items:["Bottle"],rewards:["Fairy"]},
       "6.5:2":{location:"Dark World",requires_items:["Magic Mirror"],requires_event:"agahnim_first_defeated",rewards:["Rupees 50"]},

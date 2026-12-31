@@ -496,7 +496,7 @@ function complete(id){
  state.done[id]=true;
  const activity=ACTIVITIES.find(item=>item.id===id);
  if(activity?.stat)state.stats[activity.stat]=(Number(state.stats[activity.stat])||0)+1;
- if(id==="hidden"){const spot="Κρυμμένο σημείο "+todayKey();if(!state.hiddenSpots.includes(spot))state.hiddenSpots.push(spot);}
+ if(id==="hidden"){const spot="Κρυμμένο σημείο "+todayKey();if(!state.hiddenSpots.includes(spot))state.hiddenSpots.push(spot);try{window.zeldaParty?.("zeldaPartyHiddenSpot",{spot})?.catch?.(()=>{});}catch(_){}}
  state.diary.push((activity?.label||id)+" ολοκληρώθηκε");
  write(state);render();return true;
 }
