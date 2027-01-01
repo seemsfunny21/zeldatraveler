@@ -135,9 +135,43 @@ test('daily bonus history and pending rewards stay inside seven days including t
 
 test('2026-12-31 late sync repair credits once, never double', () => {
   const account = read('js/account/account-sync.js');
+  const activity = read('js/core/activity-steps.js');
   assert.match(account, /lateDayRepairDate="2026-12-31"/);
-  assert.match(account, /today==="2027-01-01"/);
-  assert.match(account, /zeldaStoryAdvancedByDate\[lateDayRepairDate\]!==true/);
-  assert.match(account, /zeldaStoryAdvancedByDate\[today\]!==true/);
+  assert.match(account, /lateDayRepairOk=lateDayRepairEligible\(\{today,repairDate:lateDayRepairDate,advancedByDate:zeldaStoryAdvancedByDate/);
+  assert.match(activity, /today !== "2027-01-01" \|\| repairDate !== "2026-12-31"/);
+  assert.match(activity, /advancedByDate\[repairDate\] === true \|\| advancedByDate\[today\] === true/);
   assert.match(account, /!scene\.boss_encounter&&!scene\.final_scene&&!scene\.chapter_end/);
+});
+
+test('yesterday ledger regression: 2026-12-31 credited once, 2027-01-01 remains creditable', () => {
+  const activity = read('js/core/activity-steps.js');
+  const story = read('js/core/story-engine.js');
+  // Extract the pure eligibility helper exactly as shipped.
+  const start = activity.indexOf('function lateDayRepairEligible(');
+  assert.notEqual(start, -1);
+  let depth = 0, end = -1;
+  for (let i = activity.indexOf('{', start); i < activity.length; i++) {
+    if (activity[i] === '{') depth++;
+    if (activity[i] === '}' && --depth === 0) { end = i + 1; break; }
+  }
+  const eligible = new Function(activity.slice(start, end) + ';return lateDayRepairEligible;')();
+  const rows = [
+    { activity_date: '2026-12-31', steps: 12575 },
+    { activity_date: '2027-01-01', steps: 6000 }
+  ];
+  const advancedByDate = {};
+  const opts = () => ({ today: '2027-01-01', repairDate: '2026-12-31', advancedByDate, resetBaselineByDate: {}, rows, goal: 5000 });
+  assert.equal(eligible(opts()), true, 'late-synced 12,575-step yesterday is eligible');
+  // advanceStoryScene marks the credited date in the once-only ledger.
+  assert.match(story, /zeldaStoryAdvancedByDate\[advanceDate\]=true/);
+  advancedByDate['2026-12-31'] = true;
+  assert.equal(eligible(opts()), false, 'rerun/reload never credits 2026-12-31 twice');
+  assert.equal(advancedByDate['2027-01-01'], undefined, 'today remains uncredited and creditable');
+  advancedByDate['2027-01-01'] = true;
+  assert.equal(eligible(opts()), false, 'both days credited exactly once each');
+  // If today had already advanced first, yesterday is never stolen/double-counted.
+  assert.equal(eligible({ ...opts(), advancedByDate: { '2027-01-01': true } }), false);
+  // A short yesterday or a different today never triggers the repair.
+  assert.equal(eligible({ ...opts(), advancedByDate: {}, rows: [{ activity_date: '2026-12-31', steps: 4999 }] }), false);
+  assert.equal(eligible({ ...opts(), advancedByDate: {}, today: '2027-01-02' }), false);
 });

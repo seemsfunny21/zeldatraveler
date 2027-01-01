@@ -31,5 +31,5 @@ test('only thrown consumables, weapons before sword, road+boss wired, guide',()=
  const travel=read('js/world/world-travel.js'),story=read('js/core/story-engine.js'),guide=read('docs/HOW_TO.md'),modes=read('js/features/game-modes.js');
  assert.match(travel,/planRounds\(\{/);assert.match(story,/planRounds\(\{/);
  assert.match(travel,/rounds:Array\.isArray\(enemy\.battleRounds\)/);assert.match(story,/rounds:lastBossBattleRounds/);
- assert.match(modes,/ev\.actor==="enemy"/);assert.match(guide,/εναλλάξ/);assert.match(guide,/μόνιμη καρδιά/);
+ assert.match(modes,/ev\.actor==="enemy"/);assert.match(guide,/γύρους εναλλάξ/);assert.match(guide,/υπόλοιπα κεφάλαια/);assert.match(guide,/μόνιμη καρδιά/);
 });
