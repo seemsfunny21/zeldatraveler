@@ -42,6 +42,6 @@ test('Items hearts: only unlocked visible, undiscovered hidden reserved slots', 
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20270101-no-blank-map-labels/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-no-blank-map-labels/);
+  assert.match(read('sw.js'), /20270101-lanmolas-videos/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-lanmolas-videos/);
 });

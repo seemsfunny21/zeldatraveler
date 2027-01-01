@@ -869,8 +869,8 @@
     video.onended=finish;
     video.onerror=finish;
     const fetchSlug=candidate=>{
-      const parts=["./assets/"+prefix+"-"+candidate+"-video.txt?v="+'20270101-no-blank-map-labels',
-                   "./assets/"+prefix+"-"+candidate+"-video-2.txt?v="+'20270101-no-blank-map-labels'];
+      const parts=["./assets/"+prefix+"-"+candidate+"-video.txt?v="+'20270101-lanmolas-videos',
+                   "./assets/"+prefix+"-"+candidate+"-video-2.txt?v="+'20270101-lanmolas-videos'];
       return Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
         if(!res.ok)throw new Error("battle video "+res.status);return res.text();
       })));
