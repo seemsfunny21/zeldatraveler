@@ -1,4 +1,4 @@
-name: Build stable signed Ζelda APK (standalone v4.5)
+name: Build stable signed Ζelda APK (standalone v4.6)
 
 on:
   push:
@@ -51,7 +51,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-      # Ζelda v4.5 standalone module from activity main (incl.
+      # Ζelda v4.6 standalone module from activity main (incl.
       # checkHealthPermission). Simple test build: opens straight into
       # the game, Health Connect permissions first, steps sync/bridge.
       # Activity/applications is NOT rebuilt or republished here.
@@ -65,7 +65,7 @@ jobs:
           ZEL="activity/android/zelda/build/outputs/apk/release/zelda-release.apk"
           test -s "$ZEL"
           "$AAPT" dump badging "$ZEL" | tee /tmp/zelda-badging.txt
-          grep -F "package: name='gr.seemsfunny.zelda' versionCode='36' versionName='4.5'" /tmp/zelda-badging.txt
+          grep -F "package: name='gr.seemsfunny.zelda' versionCode='37' versionName='4.6'" /tmp/zelda-badging.txt
           grep -F "application-label:'Ζelda'" /tmp/zelda-badging.txt
           grep -F "launchable-activity: name='gr.seemsfunny.activitybridge.WebAppActivity'" /tmp/zelda-badging.txt
           "$SIGNER" verify --verbose --print-certs "$ZEL" | tee /tmp/zelda-signature.txt
@@ -108,7 +108,7 @@ jobs:
           sha256sum dist/zelda.apk > dist/zelda.apk.sha256
           ZSHA=$(sha256sum dist/zelda.apk | awk '{print $1}')
           echo "ZELDA_SHA256=$ZSHA" >> "$GITHUB_ENV"
-          printf '{"versionCode":36,"versionName":"4.5","apkUrl":"https://github.com/seemsfunny21/zeldatraveler/releases/download/latest/zelda.apk","sha256":"%s"}\n' "$ZSHA" > dist/zelda-update.json
+          printf '{"versionCode":37,"versionName":"4.6","apkUrl":"https://github.com/seemsfunny21/zeldatraveler/releases/download/latest/zelda.apk","sha256":"%s"}\n' "$ZSHA" > dist/zelda-update.json
           cat dist/zelda-update.json
       - uses: actions/upload-artifact@v4
         with:
@@ -120,7 +120,7 @@ jobs:
       # release. The applications release (activity.apk and old zelda.apk),
       # activity.apk.sha256 and activity-update.json are not listed, so
       # they remain exactly as published.
-      - name: Publish Ζelda v4.5 APK download (replaces old zelda.apk only)
+      - name: Publish Ζelda v4.6 APK download (replaces old zelda.apk only)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
@@ -144,12 +144,12 @@ jobs:
             sleep 10
           done
           test "$(sha256sum /tmp/zelda-published.apk | awk '{print $1}')" = "$ZELDA_SHA256"
-          "$AAPT" dump badging /tmp/zelda-published.apk | grep -F "package: name='gr.seemsfunny.zelda' versionCode='36' versionName='4.5'"
+          "$AAPT" dump badging /tmp/zelda-published.apk | grep -F "package: name='gr.seemsfunny.zelda' versionCode='37' versionName='4.6'"
           "$AAPT" dump badging /tmp/zelda-published.apk | grep -F "application-label:'Ζelda'"
           "$SIGNER" verify --print-certs /tmp/zelda-published.apk | grep -F "Signer #1 certificate SHA-256 digest: 5f512294b6b3cc520a22b65282bf758745dea7bffed86d1cf3f5b7ef185def63"
           curl -fsSL -o /tmp/activity-after.apk "https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk"
           test "$(sha256sum /tmp/activity-after.apk | awk '{print $1}')" = "$ACTIVITY_SHA256_BEFORE"
           curl -fsSL "https://github.com/seemsfunny21/zeldatraveler/releases/download/latest/zelda-update.json?sf_cache=$(date +%s)" | tee /tmp/zelda-update-published.json
-          grep -F '"versionCode":36' /tmp/zelda-update-published.json
+          grep -F '"versionCode":37' /tmp/zelda-update-published.json
           grep -F "\"sha256\":\"$ZELDA_SHA256\"" /tmp/zelda-update-published.json
-          echo "Published zelda.apk v4.5 verified; activity.apk unchanged ($ACTIVITY_SHA256_BEFORE)"
+          echo "Published zelda.apk v4.6 verified; activity.apk unchanged ($ACTIVITY_SHA256_BEFORE)"
