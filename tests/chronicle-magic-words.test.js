@@ -20,7 +20,7 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(js, /var perTick=3,tickMs=39/); // three at a time, faster, x3, ~100 words in ~1.3s
   assert.doesNotMatch(js, /totalMs|ticks=30|magicWords\.length\/ticks/); // no 3s cap / no duration scaling
   assert.match(js, /if\(index>=magicWords\.length\)magicFinish\(el\);/); // runs until every word in the whole text
-  assert.match(js, /if\(reduced\|\|magicSignedOut\)\{magicReleaseBoot\(\);magicSetCachedPending\(false\);el\.classList\.remove\("zt-magic-pending"\);return;\}/); // reduced motion/signed-out: immediate once correct state is settled
+  assert.match(js, /if\(reduced\|\|magicSignedOut\)\{magicReleaseBoot\(\);magicReleaseFairy\(\);magicSetCachedPending\(false\);el\.classList\.remove\("zt-magic-pending"\);return;\}/); // reduced motion/signed-out: immediate once correct state is settled
   assert.match(js, /magicBusy&&!.*closest\("button"\)/); // tap skips, boss button safe
   assert.match(js, /magicBusy&&!el\.querySelector\("\.zt-magic-word"\)/); // late sync re-render is handled
   assert.match(js, /if\(!magicCloudReady\(\)&&!magicSignedOut&&!magicCachedReady\(\)\)\{magicHoldBoot\(\);magicArmPendingFallback\(el\);return;\}/); // verified cache reveals at once; otherwise sparkles on parchment
@@ -47,7 +47,7 @@ test('Chronicle magic words: fixed rows and final letter size calculated and loc
   assert.match(css, /\.zt-magic-word\{opacity:0/); // stable layout, only opacity
   assert.match(css, /\.zt-magic-word\.zt-magic-on\{opacity:1\}/);
   assert.match(css, /\.zt-magic-word\{opacity:1!important\}/); // reduced motion
-  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-fairy-flight'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-no-blank-map-labels'/);
   assert.match(html, /id="tab-chronicle" aria-busy="true"/);
   assert.match(html, /tab-view active zt-chronicle-boot-pending/); // neutral parchment from first paint
   assert.match(css, /#tab-chronicle\.zt-chronicle-boot-pending>\*\{visibility:hidden;pointer-events:none\}/); // banner/image/title/counter/choices covered

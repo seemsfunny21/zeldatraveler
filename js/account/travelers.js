@@ -167,13 +167,24 @@ async function loadTravelersOnMap(){
  let layer=document.getElementById("travelerMarkers");
  if(!layer){layer=document.createElement("div");layer.id="travelerMarkers";viewport.appendChild(layer);}
  const myName=String(document.getElementById("linkMarkerName")?.textContent||"");
- layer.innerHTML=travelersCache.filter(p=>p.name!==myName).map((player,index)=>{
+ const visibleTravelers=travelersCache.filter(p=>p.name!==myName);
+ window.__ztTravelerLocations=visibleTravelers.map(p=>String(p.location||""));
+ // Declutter: players sharing/near a place get fixed vertical slots in px
+ // (never the old diagonal % drift into region/enemy labels), and names
+ // flip left near the right edge instead of running off/over labels.
+ const slots=[[0,0],[0,-26],[0,26],[-42,-13],[42,-13],[-42,15],[42,15],[0,-52],[0,52]];
+ const seenAt={};
+ layer.innerHTML=visibleTravelers.map((player,index)=>{
   const rawPoint=window.ZeldaWorldMapNodes?.getPoint?.(player.location)||[20+index*12,30+index*8];
   const point=window.ZeldaWorldMapNodes?.toViewportPoint?.(rawPoint[0],rawPoint[1])||rawPoint;
-  const offset=(index%3)*2.5;
-  return '<button type="button" class="traveler-map-marker" data-traveler="'+esc(player.id)+'" style="left:'+(point[0]+offset)+'%;top:'+(point[1]+offset)+'%">'+
-   '<img src="./gifs/linkrunningtransparent.gif" alt=""><span>'+esc(player.name)+"</span></button>";
+  const key=Math.round(point[0]/6)+":"+Math.round(point[1]/6);
+  const slotIndex=seenAt[key]=(seenAt[key]||0)+1;
+  const slot=slots[(slotIndex-1)%slots.length];
+  const flip=point[0]>68;
+  return '<button type="button" class="traveler-map-marker'+(flip?' is-flip':'')+'" data-traveler="'+esc(player.id)+'" style="left:calc('+point[0]+'% + '+slot[0]+'px);top:calc('+point[1]+'% + '+slot[1]+'px)">'+
+   '<img src="./gifs/linkrunningtransparent.gif" alt=""><span class="traveler-map-name">'+esc(player.name)+"</span></button>";
  }).join("");
+ window.dispatchEvent(new Event("zelda:travelers-map-updated"));
  
  const ownMarker=document.getElementById("linkMarker");
  if(ownMarker&&ownMarker.parentElement===viewport)viewport.appendChild(ownMarker);

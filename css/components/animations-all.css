@@ -42,6 +42,15 @@
    choices) must never leak before the correct section replaces them. */
 #tab-chronicle.zt-chronicle-boot-pending{position:relative}
 #tab-chronicle.zt-chronicle-boot-pending>*{visibility:hidden;pointer-events:none}
+/* Fairy last (2027-01-01): she must not be the first thing on an empty
+   parchment. Layout space is reserved (no scroll/jump); she fades in only
+   after the Chronicle narrative itself starts appearing. The explicit
+   img rule beats the Style01 visibility:visible fairy override. */
+#tab-chronicle .story-reader-toggle,#tab-chronicle .story-fairy-note{transition:opacity .45s ease,visibility .45s}
+#tab-chronicle.zt-fairy-pending .story-reader-toggle,#tab-chronicle.zt-fairy-pending .story-fairy-note,
+#tab-chronicle.zt-chronicle-boot-pending .story-reader-toggle,#tab-chronicle.zt-chronicle-boot-pending .story-reader-toggle img,
+#tab-chronicle.zt-chronicle-boot-pending .story-fairy-note{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){#tab-chronicle .story-reader-toggle,#tab-chronicle .story-fairy-note{transition:none}}
 /* No verified cache yet: gold magic sparkles instead of blank gold wait. */
 #tab-chronicle.zt-chronicle-boot-pending::after{content:"";position:absolute;left:0;right:0;top:160px;height:90px;pointer-events:none;background:radial-gradient(circle at 30% 50%,rgba(255,215,110,.95) 0 3px,transparent 4px),radial-gradient(circle at 50% 35%,rgba(255,240,184,.95) 0 4px,transparent 5px),radial-gradient(circle at 70% 55%,rgba(255,215,110,.95) 0 3px,transparent 4px);animation:zt-boot-sparkles 1.15s ease-in-out infinite alternate}
 @keyframes zt-boot-sparkles{from{opacity:.35}to{opacity:.9}}

@@ -153,7 +153,7 @@
    if(!item)return;
    const [x,y]=mapPointToViewport(node.point[0],node.point[1],world);
    const hasAvailableSteps=!item.locked&&!item.completed&&Number(item.availableSteps)>0;
-   entries.push('<button type="button" class="world-map-sidequest-pin'+(item.active?' is-active':'')+(item.locked?' is-locked':'')+(hasAvailableSteps?' has-available-steps':'')+'" data-sidequest-pin data-sidequest-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" data-destination="'+escapeText(destination)+'" style="left:'+Number(x)+'%;top:calc('+Number(y)+'% - 24px)" aria-label="'+escapeText(item.title)+' · '+escapeText(destination)+(hasAvailableSteps?' · διαθέσιμα βήματα':'')+'" title="'+escapeText(item.title)+'">📌</button>');
+   entries.push('<button type="button" class="world-map-sidequest-pin'+(item.active?' is-active':'')+(item.locked?' is-locked':'')+(hasAvailableSteps?' has-available-steps':'')+'" data-sidequest-pin data-sidequest-id="'+escapeText(item.id)+'" data-sidequest-type="'+escapeText(item.type)+'" data-destination="'+escapeText(destination)+'" style="left:'+Number(x)+'%;top:calc('+Number(y)+'% - 38px)" aria-label="'+escapeText(item.title)+' · '+escapeText(destination)+(hasAvailableSteps?' · διαθέσιμα βήματα':'')+'" title="'+escapeText(item.title)+'">📌</button>');
   });
   setLayerHtml(layer,entries.join(""));
   syncSideQuestPinToggle();
@@ -204,8 +204,8 @@
   const below=ey<30;
   setLayerHtml(layer,avatars.map((avatar,index)=>{
    const col=index%columns,row=Math.floor(index/columns);
-   const dx=centerShift+(col-(columns-1)/2)*36;
-   const dy=(below?48:-48)+(below?row*38:-row*38);
+   const dx=centerShift+(col-(columns-1)/2)*46;
+   const dy=(below?66:-66)+(below?row*44:-row*44);
    const steps=Number(avatar.extraStepsRequired)||2000;
    const locked=avatar.locked===true;
    const label=locked
@@ -252,9 +252,13 @@
    const selected=card.classList.contains("is-selected");
    const here=card.classList.contains("is-current")||current.includes("τοποθεσία: "+destinationName(node));
    const seen=visited.has(destinationName(node))||here||destinationName(node)===currentName;
+   // Player names win over region labels at the same place: the region
+   // gem/tap stays, only its text quiets so names never overlap it.
+   const travelerHere=(window.__ztTravelerLocations||[]).includes(destinationName(node));
+   const labelQuiet=seen&&(here||destinationName(node)===currentName||travelerHere);
    // Unvisited: no name/area shows (solid fog); only a dim gem remains so
    // travel to a newly unlocked region stays possible.
-   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Διαθέσιμη περιοχή για μετακίνηση")+'" title="'+(seen?escapeText(node.label):"Διαθέσιμη περιοχή")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label">'+escapeText(seen?node.label:"ΔΙΑΘΕΣΙΜΗ · ΠΑΤΑ")+'</span>'+(seen&&pins.has(destinationName(node))?'<span class="world-map-pin" aria-label="Πινέζα">📌</span>':'')+'</button>';
+   return '<button type="button" class="world-map-anchor'+(node.kind==="crystal-dungeon"?" is-crystal":"")+(selected?" is-selected":"")+(here?" is-current":"")+(seen?"":" is-unvisited")+'" data-map-anchor="'+escapeText(destinationName(node))+'" style="left:'+Number(x)+'%;top:'+Number(y)+'%" aria-label="'+(seen?"Επιλογή περιοχής "+escapeText(node.label):"Διαθέσιμη περιοχή για μετακίνηση")+'" title="'+(seen?escapeText(node.label):"Διαθέσιμη περιοχή")+'">'+'<span class="world-map-anchor-gem" aria-hidden="true"></span>'+'<span class="world-map-anchor-label'+(labelQuiet?' is-label-quiet':'')+'">'+escapeText(seen?node.label:"ΔΙΑΘΕΣΙΜΗ · ΠΑΤΑ")+'</span>'+(seen&&pins.has(destinationName(node))?'<span class="world-map-pin" aria-label="Πινέζα">📌</span>':'')+'</button>';
   }).join(""));
   renderSideQuestPins(data.nodes||[],world);
   // Owed road battles wait as small enemy avatars near Link (yesterday's

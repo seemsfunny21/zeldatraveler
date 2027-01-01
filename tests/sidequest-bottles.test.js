@@ -57,6 +57,6 @@ test('purchase/use re-render inventory so bottle image changes at once', () => {
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20270101-fairy-flight/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-fairy-flight/);
+  assert.match(read('sw.js'), /20270101-no-blank-map-labels/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-no-blank-map-labels/);
 });
