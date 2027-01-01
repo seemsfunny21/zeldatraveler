@@ -792,9 +792,19 @@
   }
 
 
-  // Βίντεο αρχηγού (5-7s, κάθετο fullscreen, ήχος όπως στο λογότυπο):
-  // παίζει μία φορά πριν ανοίξει η κανονική κάρτα μάχης. Tap-skip,
-  // μαύρο cover, fallback χωρίς καθυστέρηση — ποτέ δεν μπλοκάρει μάχη/save.
+  // Battle videos (fullscreen, ήχος όπως στο λογότυπο, tap-skip, μαύρο
+  // cover, fallback χωρίς καθυστέρηση — ποτέ δεν μπλοκάρει μάχη/save).
+  // Chapters 1-3 final form (Άγγελος, «Φτιάξε όλα, ξεκίνα κεφάλαια 1–3»):
+  // the outcome is decided first by the existing chance/consumption code,
+  // then a 5s win/defeat video replaces the Shakes & Fidget rounds
+  // presentation for this roster only. Outcome assets are weekly batches:
+  //   assets/enemy-<id>-win-video.txt + enemy-<id>-win-video-2.txt
+  //   assets/enemy-<id>-defeat-video.txt + enemy-<id>-defeat-video-2.txt
+  //   assets/boss-<slug>-win-video.txt / boss-<slug>-defeat-video.txt (+ -2)
+  // A missing outcome asset falls back to the existing neutral video, and
+  // a missing neutral video falls back to the photo/result card. Every
+  // other chapter keeps the existing neutral-video + rounds behaviour
+  // until its own weekly batch lands.
   const BOSS_VIDEO_FILES={
     armos_knights:"armos-knights",
     lanmolas:"lanmolas",
@@ -812,15 +822,30 @@
     ganon:"ganon"
   };
   const ENEMY_VIDEO_FILES={octorok:"octorok",moblin:"moblin",leever:"leever",hinox:"hinox",stalfos:"stalfos",gibdo:"gibdo",zora:"zora",pikit:"pikit"};
+  const OUTCOME_VIDEO_ENEMIES=new Set(["octorok","moblin","leever","zora"]);
+  const OUTCOME_VIDEO_BOSSES=new Set(["ball_chain_trooper","armos_knights","lanmolas"]);
+  const OUTCOME_VIDEO_MS=5000;
+  function outcomeVideoSlug(prefix,id,won){
+    if(prefix==="enemy")return OUTCOME_VIDEO_ENEMIES.has(id)?ENEMY_VIDEO_FILES[id]+"-"+(won?"win":"defeat"):null;
+    if(prefix==="boss")return OUTCOME_VIDEO_BOSSES.has(id)?BOSS_VIDEO_FILES[id]+"-"+(won?"win":"defeat"):null;
+    return null;
+  }
+  function outcomeVideoParts(prefix,id,won){
+    const slug=outcomeVideoSlug(prefix,id,won);
+    if(!slug)return [];
+    return ["./assets/"+prefix+"-"+slug+"-video.txt",
+            "./assets/"+prefix+"-"+slug+"-video-2.txt"];
+  }
   let bossVideoPlaying=false;
-  function playBattleVideoThen(prefix,slug,done){
+  function playBattleVideoThen(prefix,slug,done,options){
+    const opts=options||{};
     if(bossVideoPlaying){done();return;}
     bossVideoPlaying=true;
     const screen=document.getElementById("bossVideoScreen");
     const video=document.getElementById("bossVideo");
     const soundBtn=document.getElementById("bossVideoSound");
-    let finished=false;let objectUrl="";
-    const finish=()=>{if(finished)return;finished=true;bossVideoPlaying=false;if(objectUrl){try{URL.revokeObjectURL(objectUrl);}catch(e){}objectUrl="";}
+    let finished=false;let objectUrl="";let capTimer=0;
+    const finish=()=>{if(finished)return;finished=true;bossVideoPlaying=false;if(capTimer)window.clearTimeout(capTimer);if(objectUrl){try{URL.revokeObjectURL(objectUrl);}catch(e){}objectUrl="";}
       if(video){try{video.pause();}catch(e){} video.removeAttribute("src"); try{video.load();}catch(e){}}
       if(screen){screen.hidden=true;screen.classList.remove("boss-video-playing","boss-video-muted");}
       done();};
@@ -836,14 +861,21 @@
     if(soundBtn){
       soundBtn.onclick=(event)=>{event.stopPropagation();video.muted=false;video.volume=1;screen.classList.remove("boss-video-muted");};
     }
-    video.onplaying=()=>screen.classList.add("boss-video-playing");
+    video.onplaying=()=>{
+      screen.classList.add("boss-video-playing");
+      // Outcome videos are capped at 5 seconds of actual playback.
+      if(opts.maxDurationMs&&!capTimer)capTimer=window.setTimeout(finish,opts.maxDurationMs);
+    };
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/"+prefix+"-"+slug+"-video.txt?v="+'20270101-black-flash',
-                 "./assets/"+prefix+"-"+slug+"-video-2.txt?v="+'20270101-black-flash'];
-    Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
-      if(!res.ok)throw new Error("battle video "+res.status);return res.text();
-    }))).then(texts=>{
+    const fetchSlug=candidate=>{
+      const parts=["./assets/"+prefix+"-"+candidate+"-video.txt?v="+'20270101-battle-videos-ch123',
+                   "./assets/"+prefix+"-"+candidate+"-video-2.txt?v="+'20270101-battle-videos-ch123'];
+      return Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
+        if(!res.ok)throw new Error("battle video "+res.status);return res.text();
+      })));
+    };
+    const playTexts=texts=>{
       if(finished)return;
       const binary=atob(texts.join("").replace(/\s+/g,""));
       const bytes=new Uint8Array(binary.length);
@@ -862,11 +894,39 @@
         }else if(!withSound){screen.classList.add("boss-video-muted");}
       };
       tryPlay(true);
-    }).catch(finish);
+    };
+    // Missing outcome asset -> existing neutral video -> photo/result.
+    // The overall guard below means a slow/missing asset never blocks.
+    window.setTimeout(finish,12000);
+    fetchSlug(slug).then(playTexts).catch(()=>{
+      if(finished)return;
+      const fallback=opts.fallbackSlug;
+      if(fallback&&fallback!==slug)fetchSlug(fallback).then(playTexts).catch(finish);
+      else finish();
+    });
   }
 
   function playBossVideoThen(boss,done){playBattleVideoThen("boss",BOSS_VIDEO_FILES[boss&&boss.id],done);}
-  window.ZeldaEnemyVideo={play(enemyId,done){const slug=ENEMY_VIDEO_FILES[enemyId];if(!slug){done();return;}playBattleVideoThen("enemy",slug,done);},has(enemyId){return !!ENEMY_VIDEO_FILES[enemyId];}};
+  function playBossOutcomeVideoThen(boss,won,done){
+    const slug=outcomeVideoSlug("boss",boss&&boss.id,won);
+    if(!slug){done();return;}
+    playBattleVideoThen("boss",slug,done,{maxDurationMs:OUTCOME_VIDEO_MS,fallbackSlug:BOSS_VIDEO_FILES[boss.id]});
+  }
+  window.ZeldaEnemyVideo={
+    play(enemyId,done){const slug=ENEMY_VIDEO_FILES[enemyId];if(!slug){done();return;}playBattleVideoThen("enemy",slug,done);},
+    has(enemyId){return !!ENEMY_VIDEO_FILES[enemyId];},
+    isOutcome(enemyId){return OUTCOME_VIDEO_ENEMIES.has(enemyId);},
+    playOutcome(enemyId,won,done){
+      const slug=outcomeVideoSlug("enemy",enemyId,won);
+      if(!slug){done();return;}
+      playBattleVideoThen("enemy",slug,done,{maxDurationMs:OUTCOME_VIDEO_MS,fallbackSlug:ENEMY_VIDEO_FILES[enemyId]});
+    },
+    outcomeParts(enemyId,won){return outcomeVideoParts("enemy",enemyId,won);}
+  };
+  window.ZeldaBossVideo={
+    isOutcome(bossId){return OUTCOME_VIDEO_BOSSES.has(bossId);},
+    outcomeParts(bossId,won){return outcomeVideoParts("boss",bossId,won);}
+  };
   function populateBossPopup(boss,chance,canFight,reason){
     const popup=document.getElementById("bossEncounterPopup");if(!popup||!boss)return;
     const img=document.getElementById("bossPopupImage");
@@ -894,8 +954,10 @@
     if(!activeBoss||!popup||panel?.classList.contains("is-complete"))return;
     const show=()=>{if(!popup.open){try{popup.showModal();}catch(e){popup.setAttribute("open","");}}};
     const canFight=panel?.dataset.canFight==="1";
-    // Boss video first, then the vertical battle card.
-    if(canFight&&BOSS_VIDEO_FILES[activeBoss.id]){
+    // Boss video first, then the vertical battle card. Chapters 1-3
+    // outcome-roster bosses open the card directly: their video is the
+    // 5s win/defeat video after ΕΠΙΘΕΣΗ, never the neutral one twice.
+    if(canFight&&BOSS_VIDEO_FILES[activeBoss.id]&&!OUTCOME_VIDEO_BOSSES.has(activeBoss.id)){
       playBossVideoThen(activeBoss,()=>{renderBossPanel();show();});
       return;
     }
@@ -1058,13 +1120,22 @@
     const heartsBeforeAnim=Math.max(0,Math.floor(Number(battleState.hearts)||0));
     const maxHeartsAnim=Math.max(heartsBeforeAnim,Math.floor(Number(battleState.maxHearts)||heartsBeforeAnim));
     lastBossThrownItems=[...selectedBossItems];
+    const foughtBoss=activeBoss;
     try{
       const won=fightBossInner(source);
       const popupHearts=document.getElementById("bossPopupHearts");
       if(popupHearts)popupHearts.innerHTML=window.ZeldaBattleHistory.battleHeartsHtml(heartsBeforeAnim,maxHeartsAnim);
       const popupTextEl=document.getElementById("bossPopupText");if(popupTextEl&&won!==undefined)popupTextEl.textContent="";
       const popupFightEl=document.getElementById("bossPopupFightBtn");if(popupFightEl&&won!==undefined){popupFightEl.disabled=true;popupFightEl.textContent="ΕΠΙΘΕΣΗ";}
-      if(won!==undefined&&window.ZeldaBattleAnimation){
+      if(won!==undefined&&foughtBoss&&OUTCOME_VIDEO_BOSSES.has(foughtBoss.id)){
+        // Chapters 1-3: outcome-first 5s fullscreen win/defeat video
+        // instead of the Shakes rounds. Close the modal card first so it
+        // cannot sit above the video; it reopens for ΝΙΚΗ/ΗΤΤΑ after.
+        const popup=document.getElementById("bossEncounterPopup");
+        if(popup?.open)popup.close();
+        await new Promise(resolve=>playBossOutcomeVideoThen(foughtBoss,!!won,resolve));
+        if(source==="popup"&&popup&&!popup.open){try{popup.showModal();}catch(e){popup.setAttribute("open","");}}
+      }else if(won!==undefined&&window.ZeldaBattleAnimation){
         const popup=document.getElementById("bossEncounterPopup");
         const panel=document.getElementById("bossPanel");
         const root=(source==="popup"&&popup&&popup.open)?popup:panel;
@@ -1096,7 +1167,20 @@
           result.innerHTML='<span class="battle-result-word">'+(won?"ΝΙΚΗ":"ΗΤΤΑ")+'</span><span class="battle-result-detail">Κλείσιμο σε 1</span>';
           result.hidden=false;
           const stampToken=++bossResultStampToken;
-          window.setTimeout(()=>{if(stampToken!==bossResultStampToken)return;result.hidden=true;if(popup.open)popup.close();},1000);
+          window.setTimeout(()=>{
+            if(stampToken!==bossResultStampToken)return;
+            result.hidden=true;if(popup.open)popup.close();
+            if(!won&&foughtBoss&&OUTCOME_VIDEO_BOSSES.has(foughtBoss.id)){
+              // Boss defeat returns to the preparation choice, with a
+              // fresh auto-selected loadout for the next attempt.
+              renderBossPanel();
+              const fightBtn=document.getElementById("bossFightBtn");
+              const prepBtn=document.getElementById("bossPrepareBtn");
+              if(fightBtn)fightBtn.textContent="ΜΑΧΗ";
+              if(prepBtn)prepBtn.textContent="ΠΡΟΕΤΟΙΜΑΣΙΑ";
+              document.getElementById("bossPanel")?.scrollIntoView({behavior:"auto",block:"start"});
+            }
+          },1000);
         }
       }
       return won;

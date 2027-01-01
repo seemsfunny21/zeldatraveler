@@ -574,14 +574,10 @@
       // story advance (storyAdvancedByDate is the once-only ledger, and
       // advanceStoryScene marks it), so it can never double progress.
       const lateDayRepairDate="2026-12-31";
-      const lateDayRepairEligible=today==="2027-01-01"&&
-        zeldaStoryAdvancedByDate[lateDayRepairDate]!==true&&
-        zeldaStoryAdvancedByDate[today]!==true&&
-        rows.some(row=>String(row.activity_date)===lateDayRepairDate&&
-          Math.max(0,Math.floor(Number(row.steps)||0))-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[lateDayRepairDate])||0))>=getDailyStepGoal());
+      const lateDayRepairOk=lateDayRepairEligible({today,repairDate:lateDayRepairDate,advancedByDate:zeldaStoryAdvancedByDate,resetBaselineByDate:zeldaResetBaselineByDate,rows,goal:getDailyStepGoal()});
       const isBackfillDateEligible=(date,scene)=>{
         if(date>=today)return date===today;
-        if(date===lateDayRepairDate&&lateDayRepairEligible&&scene&&!scene.boss_encounter&&!scene.final_scene&&!scene.chapter_end)return true;
+        if(date===lateDayRepairDate&&lateDayRepairOk&&scene&&!scene.boss_encounter&&!scene.final_scene&&!scene.chapter_end)return true;
         return !!scene&&storySceneOpenedId===String(scene.id||"")&&
           /^\d{4}-\d{2}-\d{2}$/.test(String(storySceneOpenedDate||""))&&
           date>=storySceneOpenedDate&&date>=backfillStart;

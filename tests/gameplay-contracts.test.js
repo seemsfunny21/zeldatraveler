@@ -1545,7 +1545,7 @@ test('Ice Palace, Turtle Rock and Ganon Tower boss rooms require their own Big K
 
 test('boss fight click revalidates the live chapter, scene, boss, defeat and recovery state',()=>{
  const story=read('js/core/story-engine.js');
- const handler=story.slice(story.indexOf('function fightBoss(source)'),story.indexOf('function fightBoss(source)')+5600);assert.match(story,/bossPopupFightBtn[\s\S]{0,120}?fightBoss\("popup"\)/);
+ const handler=story.slice(story.indexOf('function fightBoss(source)'),story.indexOf('function fightBoss(source)')+8200);assert.match(story,/bossPopupFightBtn[\s\S]{0,120}?fightBoss\("popup"\)/);
  assert.match(handler,/if\(!quest\)\{renderBossPanel\(\);return;\}/);
  assert.match(handler,/Number\(currentScene\.chapter\)!==Number\(foughtBoss\.chapter\)/);
  assert.match(handler,/currentScene\.boss_encounter!==true/);

@@ -84,8 +84,8 @@ test('B6 synced steps never say waiting for Activity', () => {
 });
 
 test('cache bump sidequests-fixes everywhere', () => {
-  assert.match(read('sw.js'), /20270101-black-flash/);
-  assert.match(read('index.html'), /20270101-black-flash/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-black-flash/);
+  assert.match(read('sw.js'), /20270101-battle-videos-ch123/);
+  assert.match(read('index.html'), /20270101-battle-videos-ch123/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-battle-videos-ch123/);
   assert.doesNotMatch(read('index.html'), /20261227-chronicle-magic-one-reveal/);
 });

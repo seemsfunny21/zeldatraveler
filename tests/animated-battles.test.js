@@ -8,9 +8,9 @@ test('animated battles: module ships inside an existing precached script', () =>
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
   assert.equal(scripts.length, 20, 'CI script count unchanged');
-  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20270101-black-flash')));
+  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20270101-battle-videos-ch123')));
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20270101-black-flash'/);
+  assert.match(sw, /CACHE_VERSION = '20270101-battle-videos-ch123'/);
   assert.match(sw, /'\.\/js\/features\/game-modes\.js' \+ V/, 'animation code precached for offline');
 });
 
@@ -47,20 +47,20 @@ test('animated battles: travel battle animates, countdown waits, mechanics untou
   assert.match(js, /battleResultCountdownDeadline=Date\.now\(\)\+1000/, '1s countdown kept');
 });
 
-test('animated battles: boss popup and panel animate after boss video card', () => {
+test('boss presentation: ch1-3 outcome video, other bosses animate after neutral video card', () => {
   const js = read('js/core/story-engine.js');
   assert.match(js, /async function fightBoss\(source\)/);
-  assert.match(js, /const won=fightBossInner\(source\);[\s\S]{0,900}window\.ZeldaBattleAnimation\.play\(/, 'animation after outcome, on the card');
+  assert.match(js, /const won=fightBossInner\(source\);[\s\S]{0,1600}window\.ZeldaBattleAnimation\.play\(/, 'animation after outcome, on the card (non ch1-3)'); assert.match(js, /playBossOutcomeVideoThen\(foughtBoss,!!won,resolve\)/, 'ch1-3 outcome video after outcome');
   assert.match(js, /fairyHeals:false/, 'boss fairy stays +5%, no fake heal');
-  assert.match(js, /playBossVideoThen\(boss/, 'boss video still plays before the card');
+  assert.match(js, /playBossVideoThen\(boss/, 'neutral boss video still plays before the card for non ch1-3');
   assert.match(js, /if\(bossFightInProgress\)return false;/, 'double-tap guard kept during animation');
 });
 
-test('animated battles: guide explains the live battle animation', () => {
+test('guide explains ch1-3 outcome video and remaining rounds animation', () => {
   const guide = read('docs/HOW_TO.md');
-  assert.match(guide, /ταξιδεύουν ορατά προς τον εχθρό/);
-  assert.match(guide, /επίθεση που πετάει στην εικόνα του Link/);
-  assert.match(guide, /Πάτα πάνω στη μάχη για παράλειψη/);
+  assert.match(guide, /fullscreen βίντεο 5 δευτερολέπτων, διαφορετικό για νίκη και για ήττα/);
+  assert.match(guide, /γύρους εναλλάξ, σαν Shakes & Fidget/);
+  assert.match(guide, /Πάτημα παρακάμπτει το βίντεο/);
 });
 
 test('admin test battle removed with Admin menu', () => {

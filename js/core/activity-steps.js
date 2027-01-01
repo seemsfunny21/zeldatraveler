@@ -296,6 +296,26 @@
     }
     return candidate;
   }
+  // One-time 2026-12-31 late-sync repair eligibility (pure, so the
+  // regression test can prove the ledger behaviour): credit yesterday
+  // only on 2027-01-01, only with a covered 12,575-step day, and only
+  // while neither yesterday nor today already has a recorded story
+  // advance. advanceStoryScene marks storyAdvancedByDate[date], so the
+  // credit can happen once and today remains creditable afterwards.
+  function lateDayRepairEligible(options) {
+    const opts = options || {};
+    const today = String(opts.today || "");
+    const repairDate = String(opts.repairDate || "2026-12-31");
+    const advancedByDate = opts.advancedByDate || {};
+    const resetBaselineByDate = opts.resetBaselineByDate || {};
+    const goal = Math.max(1, Math.floor(Number(opts.goal) || 5000));
+    if (today !== "2027-01-01" || repairDate !== "2026-12-31") return false;
+    if (advancedByDate[repairDate] === true || advancedByDate[today] === true) return false;
+    return (Array.isArray(opts.rows) ? opts.rows : []).some(row =>
+      String(row && row.activity_date) === repairDate &&
+      Math.max(0, Math.floor(Number(row.steps) || 0)) -
+        Math.max(0, Math.floor(Number(resetBaselineByDate[repairDate]) || 0)) >= goal);
+  }
   function isDeathLostDay(date) { return zeldaDeathLostDays[String(date)] === true; }
   function registerDeathDayLoss() {
     const lostDate = deathLostDayCandidate(zeldaLocalDate(), zeldaStoryAdvancedByDate, zeldaDeathLostDays);

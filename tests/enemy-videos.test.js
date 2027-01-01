@@ -15,9 +15,9 @@ test('eight generated enemy video assets are real mp4s with audio, carried as ba
   assert.ok(buf.length>200000&&buf.length<2500000,slug+' size '+buf.length);
   assert.equal(buf.toString('ascii',4,8),'ftyp',slug);assert.ok(buf.includes(Buffer.from('mp4a')),slug+' audio');}
 });
-test('enemy video plays once before road battle card, tap-skip, never blocks',()=>{
+test('neutral enemy video before road card (non ch1-3), outcome video after attack (ch1-3), tap-skip, never blocks',()=>{
  const js=read('js/core/story-engine.js');assert.match(js,/ZeldaEnemyVideo/);assert.match(js,/playBattleVideoThen\("enemy"/);
- const travel=read('js/world/world-travel.js');assert.match(travel,/pending\.videoPlayed=true;persist\(\)/);assert.match(travel,/enemyVideoBattleId/);
- assert.match(read('sw.js'),/CACHE_VERSION = '20270101-black-flash'/);
+ const travel=read('js/world/world-travel.js');assert.match(travel,/pending\.videoPlayed=true;persist\(\)/);assert.match(travel,/enemyVideoBattleId/);assert.match(travel,/isOutcome\(pending\.id\)/);assert.match(travel,/playOutcome\(enemy\.id,won,resolve\)/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20270101-battle-videos-ch123'/);
  assert.match(read('docs/HOW_TO.md'),/Octorok, Moblin, Zora, Leever, Hinox, Pikit, Stalfos, Gibdo/);
 });
