@@ -35,3 +35,7 @@
 #mapViewport .traveler-map-marker.is-flip{flex-direction:row-reverse;transform:translate(-100%,-100%)}
 #mapViewport .traveler-map-name{max-width:92px;overflow:hidden;text-overflow:ellipsis;text-wrap:nowrap;font-weight:800}
 #mapViewport .link-marker-name{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+/* Region anchors win the tap at their gem; player/enemy markers stay
+   tappable above/beside it. Marker images never intercept any tap. */
+#mapViewport .world-map-anchors{z-index:20!important}
+#mapViewport .traveler-map-marker img,#mapViewport .world-map-enemy-avatar img{pointer-events:none}

@@ -172,7 +172,9 @@ async function loadTravelersOnMap(){
  // Declutter: players sharing/near a place get fixed vertical slots in px
  // (never the old diagonal % drift into region/enemy labels), and names
  // flip left near the right edge instead of running off/over labels.
- const slots=[[0,0],[0,-26],[0,26],[-42,-13],[42,-13],[-42,15],[42,15],[0,-52],[0,52]];
+ // First slot sits above the region anchor (44px tap target centred on the
+ // point) so a player marker never intercepts the region tap underneath.
+ const slots=[[0,-34],[0,-62],[0,34],[-46,-20],[46,-20],[-46,14],[46,14],[0,-90],[0,62]];
  const seenAt={};
  layer.innerHTML=visibleTravelers.map((player,index)=>{
   const rawPoint=window.ZeldaWorldMapNodes?.getPoint?.(player.location)||[20+index*12,30+index*8];

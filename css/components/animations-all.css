@@ -146,3 +146,8 @@ body.zt-desktop-embedded .tab-view{max-width:980px;margin-inline:auto}
 .compass-rose .compass-moon{display:none}
 .compass-rose[data-daypart="moon"] .compass-sun{display:none}
 .compass-rose[data-daypart="moon"] .compass-moon{display:block}
+/* zt-critical-first-paint (2027-01-01): Style01 parchment first paint,
+   never black/empty. Lives in the last linked stylesheet (render-blocking,
+   service-worker cached) because CI forbids embedded <style> in index.html.
+   Same cascade position the embedded block had: after every other sheet. */
+html{background:#24180e}body{margin:0;background:linear-gradient(180deg,#e8d5a8,#d9bd82);min-height:100dvh}
