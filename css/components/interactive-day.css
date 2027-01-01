@@ -27,3 +27,15 @@
 .shop-offer-badge{display:block;margin:0 0 8px;padding:5px 7px;border:1.5px solid #f0d17b;border-radius:8px;background:linear-gradient(180deg,#80602c 0%,#4b311b 100%);color:#fff6df;font-weight:800;font-size:.72rem;text-align:center}
 .shop-ware-card.has-daily-offer{outline:2px solid #f0d17b}
 .shop-ware-price s{color:#e6cfa3;font-size:.82em}
+
+/* Map label declutter (2027-01-01): player names readable, region text
+   quiets under a player, long names ellipsize instead of overlapping. */
+#mapViewport .world-map-anchor-label.is-label-quiet{display:none!important}
+#mapViewport .traveler-map-marker{max-width:132px}
+#mapViewport .traveler-map-marker.is-flip{flex-direction:row-reverse;transform:translate(-100%,-100%)}
+#mapViewport .traveler-map-name{max-width:92px;overflow:hidden;text-overflow:ellipsis;text-wrap:nowrap;font-weight:800}
+#mapViewport .link-marker-name{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+/* Region anchors win the tap at their gem; player/enemy markers stay
+   tappable above/beside it. Marker images never intercept any tap. */
+#mapViewport .world-map-anchors{z-index:20!important}
+#mapViewport .traveler-map-marker img,#mapViewport .world-map-enemy-avatar img{pointer-events:none}

@@ -25,7 +25,7 @@ test('guide documents prompt priority before Chronicle', () => {
 });
 
 test('prompt gate cache and health marker', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-fairy-flight'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-fairy-flight/);
-  assert.match(read('index.html'), /account-sync\.js\?v=20270101-fairy-flight/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-no-blank-map-labels'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-no-blank-map-labels/);
+  assert.match(read('index.html'), /account-sync\.js\?v=20270101-no-blank-map-labels/);
 });

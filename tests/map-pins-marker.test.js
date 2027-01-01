@@ -38,5 +38,5 @@ test('side quests appear as direct map pins and completed quests disappear', () 
 });
 
 test('map pins cache version bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-fairy-flight'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-no-blank-map-labels'/);
 });

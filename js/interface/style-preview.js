@@ -113,7 +113,7 @@
     if (loaded) return;
     if (loading) return loading;
     status.textContent = "Φόρτωση οδηγού…";
-    loading = fetch("./docs/HOW_TO.md?v=20270101-fairy-flight", { cache: "force-cache" })
+    loading = fetch("./docs/HOW_TO.md?v=20270101-no-blank-map-labels", { cache: "force-cache" })
       .then(response => {
         if (!response.ok) throw new Error("guide fetch failed");
         return response.text();
@@ -465,6 +465,10 @@
     if(!tab.classList.contains("zt-chronicle-boot-pending"))tab.classList.add("zt-chronicle-boot-pending");
     if(tab.getAttribute("aria-busy")!=="true")tab.setAttribute("aria-busy","true");
   }
+  function magicReleaseFairy(){
+    var tab=document.getElementById("tab-chronicle");
+    if(tab&&tab.classList.contains("zt-fairy-pending"))tab.classList.remove("zt-fairy-pending");
+  }
   function magicReleaseBoot(){
     var tab=document.getElementById("tab-chronicle");
     if(!tab)return;
@@ -705,13 +709,13 @@
     if(!magicCloudReady()&&!magicSignedOut&&!magicCachedReady()){magicHoldBoot();magicArmPendingFallback(el);return;} /* no verified cache: gold sparkles on parchment, retry on cloud-ready */
     var sceneTitle=document.getElementById("storySceneTitle");
     if(!sceneTitle||!(sceneTitle.textContent||"").trim()){magicHoldBoot();magicArmPendingFallback(el);return;} /* static defaults: story data not rendered yet */
-    if(reduced||magicSignedOut){magicReleaseBoot();magicSetCachedPending(false);el.classList.remove("zt-magic-pending");return;}
+    if(reduced||magicSignedOut){magicReleaseBoot();magicReleaseFairy();magicSetCachedPending(false);el.classList.remove("zt-magic-pending");return;}
     var signature=magicTextSignature(el);
-    if(!signature){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
+    if(!signature){magicReleaseBoot();magicReleaseFairy();el.classList.remove("zt-magic-pending");return;}
     var tab=document.getElementById("tab-chronicle");
     if(tab&&!tab.classList.contains("active"))return; /* retry when shown, still covered */
     var sectionKey=magicSectionIdentity();
-    if(signature===magicSignature&&sectionKey===magicSectionKey){magicReleaseBoot();el.classList.remove("zt-magic-pending");return;}
+    if(signature===magicSignature&&sectionKey===magicSectionKey){magicReleaseBoot();magicReleaseFairy();el.classList.remove("zt-magic-pending");return;}
     var resume=(resumeState&&resumeState.sectionKey===sectionKey)?resumeState:
       (sectionKey===magicSectionKey&&magicOrderIndexes.length?
         {sectionKey:sectionKey,order:magicOrderIndexes.slice(),
@@ -793,6 +797,8 @@
     function startMagicTimer(){
       if(token!==magicLayoutToken||!magicBusy)return;
       el.classList.remove("zt-magic-pending");
+      /* Fairy last: words are now appearing, only then she fades in. */
+      magicReleaseFairy();
       if(index>=magicWords.length){magicFinish(el);return;}
       /* Three words at a time, faster than the previous reveal
          (3 words per 39ms, x3 speed, so about 100 words finish in roughly 1.3 seconds);
@@ -894,7 +900,7 @@
         magicHoldBoot();el.classList.add("zt-magic-pending");
       });
       window.addEventListener("zelda:account-boot-signed-out",function(){
-        magicSignedOut=true;magicSetCachedPending(false);magicReleaseBoot();el.classList.remove("zt-magic-pending");
+        magicSignedOut=true;magicSetCachedPending(false);magicReleaseBoot();magicReleaseFairy();el.classList.remove("zt-magic-pending");
       });
       var tab=document.getElementById("tab-chronicle");
       if(tab)new MutationObserver(function(){magicReveal(el);})
