@@ -794,7 +794,7 @@
 
   // Battle videos (fullscreen, ήχος όπως στο λογότυπο, tap-skip, μαύρο
   // cover, fallback χωρίς καθυστέρηση — ποτέ δεν μπλοκάρει μάχη/save).
-  // Chapters 1-3 final form (Άγγελος, «Φτιάξε όλα, ξεκίνα κεφάλαια 1–3»):
+  // Chapters 1-4 final form (Άγγελος, «Φτιάξε όλα, ξεκίνα κεφάλαια 1–3»):
   // the outcome is decided first by the existing chance/consumption code,
   // then a 5s win/defeat video replaces the Shakes & Fidget rounds
   // presentation for this roster only. Outcome assets are weekly batches:
@@ -823,7 +823,7 @@
   };
   const ENEMY_VIDEO_FILES={octorok:"octorok",moblin:"moblin",leever:"leever",hinox:"hinox",stalfos:"stalfos",gibdo:"gibdo",zora:"zora",pikit:"pikit"};
   const OUTCOME_VIDEO_ENEMIES=new Set(["octorok","moblin","leever","zora"]);
-  const OUTCOME_VIDEO_BOSSES=new Set(["ball_chain_trooper","armos_knights","lanmolas"]);
+  const OUTCOME_VIDEO_BOSSES=new Set(["ball_chain_trooper","armos_knights","lanmolas","moldorm"]);
   const OUTCOME_VIDEO_MS=5000;
   function outcomeVideoSlug(prefix,id,won){
     if(prefix==="enemy")return OUTCOME_VIDEO_ENEMIES.has(id)?ENEMY_VIDEO_FILES[id]+"-"+(won?"win":"defeat"):null;
@@ -869,8 +869,8 @@
     video.onended=finish;
     video.onerror=finish;
     const fetchSlug=candidate=>{
-      const parts=["./assets/"+prefix+"-"+candidate+"-video.txt?v="+'20270101-link-ch3-rescue',
-                   "./assets/"+prefix+"-"+candidate+"-video-2.txt?v="+'20270101-link-ch3-rescue'];
+      const parts=["./assets/"+prefix+"-"+candidate+"-video.txt?v="+'20270101-battle-videos-ch4',
+                   "./assets/"+prefix+"-"+candidate+"-video-2.txt?v="+'20270101-battle-videos-ch4'];
       return Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
         if(!res.ok)throw new Error("battle video "+res.status);return res.text();
       })));
@@ -954,7 +954,7 @@
     if(!activeBoss||!popup||panel?.classList.contains("is-complete"))return;
     const show=()=>{if(!popup.open){try{popup.showModal();}catch(e){popup.setAttribute("open","");}}};
     const canFight=panel?.dataset.canFight==="1";
-    // Boss video first, then the vertical battle card. Chapters 1-3
+    // Boss video first, then the vertical battle card. Chapters 1-4
     // outcome-roster bosses open the card directly: their video is the
     // 5s win/defeat video after ΕΠΙΘΕΣΗ, never the neutral one twice.
     if(canFight&&BOSS_VIDEO_FILES[activeBoss.id]&&!OUTCOME_VIDEO_BOSSES.has(activeBoss.id)){

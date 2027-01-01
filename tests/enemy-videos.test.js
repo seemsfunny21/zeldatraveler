@@ -18,6 +18,6 @@ test('eight generated enemy video assets are real mp4s with audio, carried as ba
 test('neutral enemy video before road card (non ch1-3), outcome video after attack (ch1-3), tap-skip, never blocks',()=>{
  const js=read('js/core/story-engine.js');assert.match(js,/ZeldaEnemyVideo/);assert.match(js,/playBattleVideoThen\("enemy"/);
  const travel=read('js/world/world-travel.js');assert.match(travel,/pending\.videoPlayed=true;persist\(\)/);assert.match(travel,/enemyVideoBattleId/);assert.match(travel,/isOutcome\(pending\.id\)/);assert.match(travel,/playOutcome\(enemy\.id,won,resolve\)/);
- assert.match(read('sw.js'),/CACHE_VERSION = '20270101-link-ch3-rescue'/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20270101-battle-videos-ch4'/);
  assert.match(read('docs/HOW_TO.md'),/Octorok, Moblin, Zora, Leever, Hinox, Pikit, Stalfos, Gibdo/);
 });

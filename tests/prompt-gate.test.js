@@ -25,7 +25,7 @@ test('guide documents prompt priority before Chronicle', () => {
 });
 
 test('prompt gate cache and health marker', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-link-ch3-rescue'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-link-ch3-rescue/);
-  assert.match(read('index.html'), /account-sync\.js\?v=20270101-link-ch3-rescue/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-battle-videos-ch4'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-battle-videos-ch4/);
+  assert.match(read('index.html'), /account-sync\.js\?v=20270101-battle-videos-ch4/);
 });

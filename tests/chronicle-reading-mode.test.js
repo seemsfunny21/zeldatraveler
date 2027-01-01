@@ -23,7 +23,7 @@ test('reading settings default to largest existing size',()=>{
 });
 
 test('cache and health version bumped',()=>{
-  assert.match(read('sw.js'),/20270101-link-ch3-rescue/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20270101-link-ch3-rescue/);
-  assert.match(html,/animations-all\.css\?v=20270101-link-ch3-rescue/);
+  assert.match(read('sw.js'),/20270101-battle-videos-ch4/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20270101-battle-videos-ch4/);
+  assert.match(html,/animations-all\.css\?v=20270101-battle-videos-ch4/);
 });

@@ -429,7 +429,7 @@ Deno.serve(async (req: Request) => {
       const lapisAudit = lapisRun?.result && typeof lapisRun.result === "object" && lapisRun.result.audit && typeof lapisRun.result.audit === "object" ? lapisRun.result.audit : null;
       return reply({
         ok: true,
-        version: "20270101-link-ch3-rescue",
+        version: "20270101-battle-videos-ch4",
         link: run ? {
           run_date: run.run_date, status: run.status, attempt_count: run.attempt_count,
           error_code: run.error_code, finished_at: run.finished_at,
