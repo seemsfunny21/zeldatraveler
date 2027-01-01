@@ -517,8 +517,22 @@
       // current on that date. Days before storySceneOpenedDate were already
       // credited to earlier sections (or before this section existed) and
       // must never be replayed, however large their step total was.
+      // One-time repair for the 2026-12-31 Health Connect range error:
+      // the day's 12,575 steps synced late, after the restored save had
+      // already re-stamped the current section as opened "today", so the
+      // normal opened-date guard rejected yesterday forever. Credit that
+      // single date once, only while neither it nor today has a recorded
+      // story advance (storyAdvancedByDate is the once-only ledger, and
+      // advanceStoryScene marks it), so it can never double progress.
+      const lateDayRepairDate="2026-12-31";
+      const lateDayRepairEligible=today==="2027-01-01"&&
+        zeldaStoryAdvancedByDate[lateDayRepairDate]!==true&&
+        zeldaStoryAdvancedByDate[today]!==true&&
+        rows.some(row=>String(row.activity_date)===lateDayRepairDate&&
+          Math.max(0,Math.floor(Number(row.steps)||0))-Math.max(0,Math.floor(Number(zeldaResetBaselineByDate[lateDayRepairDate])||0))>=getDailyStepGoal());
       const isBackfillDateEligible=(date,scene)=>{
         if(date>=today)return date===today;
+        if(date===lateDayRepairDate&&lateDayRepairEligible&&scene&&!scene.boss_encounter&&!scene.final_scene&&!scene.chapter_end)return true;
         return !!scene&&storySceneOpenedId===String(scene.id||"")&&
           /^\d{4}-\d{2}-\d{2}$/.test(String(storySceneOpenedDate||""))&&
           date>=storySceneOpenedDate&&date>=backfillStart;

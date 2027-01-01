@@ -30,7 +30,7 @@ test('boss consumables deselected when they do not raise displayed chance', () =
 
 test('version marker boss story consumables everywhere', () => {
   for (const f of ['sw.js','index.html','supabase/functions/zelda-account/index.ts']) {
-    assert.match(read(f), /20261231-prompt-gate/, f);
+    assert.match(read(f), /20270101-health-range-repair/, f);
     assert.doesNotMatch(read(f), /20261228-missions-magic-paragraph/, f);
   }
   const guide = read('docs/HOW_TO.md');
