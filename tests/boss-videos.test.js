@@ -30,7 +30,7 @@ test('boss neutral video before card (non ch1-3) / outcome video after attack (c
   assert.match(css, /\.boss-video-screen\{position:fixed;inset:0;z-index:9999;background:#000\}/);
   assert.match(css, /\.boss-video\{[^}]*object-fit:cover[^}]*opacity:0\}/, 'black until playing');
   assert.match(css, /\.boss-video-playing \.boss-video\{opacity:1\}/);
-  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-link-ch3-rescue'/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-battle-videos-ch4'/);
 });
 
 test('fourteen boss video assets are real mp4s with audio, carried as base64 text', () => {

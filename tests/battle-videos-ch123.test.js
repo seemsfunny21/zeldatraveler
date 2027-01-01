@@ -5,7 +5,7 @@ const read=f=>fs.readFileSync(path.join(process.cwd(),f),'utf8');
 test('ch1-3 roster: outcome-first 5s win/defeat video replaces Shakes presentation',()=>{
  const story=read('js/core/story-engine.js'),travel=read('js/world/world-travel.js'),guide=read('docs/HOW_TO.md');
  assert.match(story,/OUTCOME_VIDEO_ENEMIES=new Set\(\["octorok","moblin","leever","zora"\]\)/);
- assert.match(story,/OUTCOME_VIDEO_BOSSES=new Set\(\["ball_chain_trooper","armos_knights","lanmolas"\]\)/);
+ assert.match(story,/OUTCOME_VIDEO_BOSSES=new Set\(\["ball_chain_trooper","armos_knights","lanmolas","moldorm"\]\)/);
  assert.match(story,/const OUTCOME_VIDEO_MS=5000;/);
  assert.match(story,/maxDurationMs:OUTCOME_VIDEO_MS/);
  assert.match(story,/capTimer=window\.setTimeout\(finish,opts\.maxDurationMs\)/);
@@ -36,11 +36,11 @@ test('ch1-3 roster: outcome-first 5s win/defeat video replaces Shakes presentati
  // Other chapters keep existing behaviour: rounds still wired for non-roster.
  assert.match(travel,/rounds:Array\.isArray\(enemy\.battleRounds\)/);
  assert.match(story,/rounds:lastBossBattleRounds/);
- assert.match(guide,/κεφάλαια 1–3/);assert.match(guide,/βίντεο 5 δευτερολέπτων/);
+ assert.match(guide,/κεφάλαια 1–4/);assert.match(guide,/βίντεο 5 δευτερολέπτων/);
  assert.match(guide,/Octorok, Moblin, Zora, Leever/);
- assert.match(guide,/Ball & Chain Trooper, Armos Knights, Lanmolas/);
+ assert.match(guide,/Ball & Chain Trooper, Armos Knights, Lanmolas, Moldorm/);
  assert.match(guide,/υπόλοιπα κεφάλαια/);assert.match(guide,/Shakes & Fidget/);
- assert.match(read('sw.js'),/CACHE_VERSION = '20270101-link-ch3-rescue'/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20270101-battle-videos-ch4'/);
 });
 
 test('auto-select each battle only while raising chance to 95 cap; sequential consumption kept',()=>{
@@ -61,7 +61,7 @@ test('auto-select each battle only while raising chance to 95 cap; sequential co
  assert.match(guide,/σειριακή κατανάλωση/);
 });
 
-test('boss defeat (ch1-3) returns to prep ΜΑΧΗ/ΠΡΟΕΤΟΙΜΑΣΙΑ choice',()=>{
+test('boss defeat (ch1-4) returns to prep ΜΑΧΗ/ΠΡΟΕΤΟΙΜΑΣΙΑ choice',()=>{
  const story=read('js/core/story-engine.js'),guide=read('docs/HOW_TO.md');
  assert.match(story,/Boss defeat returns to the preparation choice/);
  assert.match(story,/fightBtn\.textContent="ΜΑΧΗ"/);
