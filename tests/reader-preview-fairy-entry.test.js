@@ -8,7 +8,7 @@ test('chronicle points to the small transparent gold fairy flying left-right in 
   assert.match(read('index.html'),/id="storyReaderToggle"[^>]*><img src="\.\/images\/fairy-gold\.svg"/);
   assert.doesNotMatch(read('index.html'),/navifinal\.gif/);
   const css=read('css/theme/style-01-system.css');
-  assert.match(css,/storyGoldFairyFly/);assert.match(css,/translate\(-38px/);assert.match(css,/translate\(38px/);
+  assert.match(css,/storyGoldFairyFly/);assert.match(css,/rotate\(-6deg\)/);
   assert.match(css,/\.story-reader-toggle\{width:min\(100%,210px\)!important;height:68px!important;overflow:visible/);
   assert.match(css,/\.story-reader-toggle img\{width:56px!important;height:64px!important/);
   assert.match(read('images/fairy-gold.svg'),/data:image\/webp;base64,/);
@@ -42,8 +42,8 @@ test('no first-visit tour; guide opens only from Settings',()=>{
 });
 
 test('cache version bumped for reader preview batch',()=>{
-  assert.match(read('sw.js'),/20270101-gold-fairy/);
-  assert.match(read('index.html'),/style-01-system\.css\?v=20270101-gold-fairy/);
+  assert.match(read('sw.js'),/20270101-fairy-flight/);
+  assert.match(read('index.html'),/style-01-system\.css\?v=20270101-fairy-flight/);
 });
 
 test('widget bridge sends real goal chapter region per player without sensitive data',()=>{

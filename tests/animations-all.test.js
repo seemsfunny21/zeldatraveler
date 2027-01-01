@@ -6,9 +6,9 @@ const js=jsAll.slice(jsAll.indexOf("Animations everywhere"));
 const index=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
 test("animations layer loaded and precached with new cache version",()=>{
-  assert.match(index,/animations-all\.css\?v=20270101-gold-fairy/);
+  assert.match(index,/animations-all\.css\?v=20270101-fairy-flight/);
   assert.doesNotMatch(index,/animations-all\.js/);
-  assert.match(sw,/20270101-gold-fairy/);
+  assert.match(sw,/20270101-fairy-flight/);
   assert.match(sw,/animations-all\.css/);
 });
 test("map Link weather water fire animations",()=>{
