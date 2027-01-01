@@ -1875,6 +1875,25 @@ class LinkAutopilot {
     }
     return selected;
   }
+  prepareForBoss(boss) {
+    // Best-player preparation (2027-01-01, Link many days in chapter 3):
+    // a boss defeat costs a heart, halves rupees and lowers the next
+    // attempt's chance, so entering Lanmolas hurt spirals into repeated
+    // lost days. Heal first with every legitimate source the client has
+    // (companion fairy, extra-step heart recovery, potion, shop hearts)
+    // and top up consumables before the fight, never after it.
+    for (let guard = 0; guard < 8 && this.battle().hearts < this.battle().maxHearts; guard++) {
+      if (!this.recoverLinkHeartBetweenBattles()) break;
+    }
+    this.usePotionIfNeeded(true);
+    this.buyBestSupplies();
+    if (this.battle().hearts < this.battle().maxHearts) this.shopPlan();
+    for (let guard = 0; guard < 8 && this.battle().hearts < this.battle().maxHearts; guard++) {
+      if (!this.recoverLinkHeartBetweenBattles()) break;
+    }
+    this.log("Προετοιμασία για " + boss.name + ": καρδιές " + this.battle().hearts + "/" + this.battle().maxHearts +
+      ", πιθανότητα " + this.bossChance(boss, this.chooseBossItems(boss)) + "%.");
+  }
   fightBoss(boss) {
     const battle = this.battle();
     const missing = asArray(boss.helpful_items).filter((item) => item.required && !this.hasItem(item.id));
@@ -2129,7 +2148,8 @@ class LinkAutopilot {
         .filter((boss) => boss && !this.battle().defeatedBosses.includes(boss.id));
       // A valuable preparation quest is worth one slot only when the boss
       // is genuinely risky; otherwise keep the slot for the detour choice.
-      if (bosses.length && !asArray(scene.choices).some((choice) => choice.requires_side_quest) && this.bossChance(bosses[0], this.chooseBossItems(bosses[0])) < 80) {
+      if (bosses.length) this.prepareForBoss(bosses[0]);
+      if (bosses.length && this.bossChance(bosses[0], this.chooseBossItems(bosses[0])) < 90) {
         const candidate = this.sideQuestCandidates().find(({ score }) => score >= 600);
         if (candidate) this.runSideQuest(candidate.type, candidate.item);
       }

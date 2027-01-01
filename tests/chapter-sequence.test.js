@@ -100,7 +100,7 @@ test('guide and version marker chapter sequence', () => {
   assert.match(guide, /Πριν νικηθεί ο αρχηγός οι επιλογές δεν φαίνονται και δεν πατιούνται/);
   assert.match(guide, /μετάβαση κεφαλαίου μετράει ως η πρόοδος ιστορίας της ημέρας/);
   for (const f of ['sw.js', 'index.html', 'supabase/functions/zelda-account/index.ts']) {
-    assert.match(read(f), /20270101-battle-videos-ch123/, f);
+    assert.match(read(f), /20270101-link-ch3-rescue/, f);
     assert.doesNotMatch(read(f), /20261229-map-flicker/, f);
   }
 });

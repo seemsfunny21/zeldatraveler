@@ -40,7 +40,7 @@ test('ch1-3 roster: outcome-first 5s win/defeat video replaces Shakes presentati
  assert.match(guide,/Octorok, Moblin, Zora, Leever/);
  assert.match(guide,/Ball & Chain Trooper, Armos Knights, Lanmolas/);
  assert.match(guide,/υπόλοιπα κεφάλαια/);assert.match(guide,/Shakes & Fidget/);
- assert.match(read('sw.js'),/CACHE_VERSION = '20270101-battle-videos-ch123'/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20270101-link-ch3-rescue'/);
 });
 
 test('auto-select each battle only while raising chance to 95 cap; sequential consumption kept',()=>{
