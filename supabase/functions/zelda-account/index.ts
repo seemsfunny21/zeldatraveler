@@ -428,7 +428,7 @@ Deno.serve(async (req: Request) => {
       const lapisAudit = lapisRun?.result && typeof lapisRun.result === "object" && lapisRun.result.audit && typeof lapisRun.result.audit === "object" ? lapisRun.result.audit : null;
       return reply({
         ok: true,
-        version: "20270101-all-discussed",
+        version: "20270101-black-flash",
         link: run || null,
         lapis: lapisRun ? {
           run_date: lapisRun.run_date,

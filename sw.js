@@ -3,7 +3,7 @@
 // cache-busting version in index.html, so a new release never mixes old and
 // new scripts: install precaches the whole shell under the new name and
 // activate deletes every older Zelda cache.
-const CACHE_VERSION = '20270101-all-discussed';
+const CACHE_VERSION = '20270101-black-flash';
 const CACHE_NAME = 'zelda-traveler-' + CACHE_VERSION;
 // Exact original Google Fonts live in their own long-lived cache, kept
 // across shell updates, so openings after the first are instant and never
@@ -15,10 +15,10 @@ const SHELL = [
   './index.html',
   './desktop.html',
   './desktop/index.html',
-  './desktop/style.css?v=20270101-all-discussed',
+  './desktop/style.css?v=20270101-black-flash',
   './css/components/interactive-day.css' + V,
   './css/components/animations-all.css' + V,
-  './desktop/app.js?v=20270101-all-discussed',
+  './desktop/app.js?v=20270101-black-flash',
   './desktop/route.js' + V,
   './pins/index.html',
   './manifest.webmanifest',

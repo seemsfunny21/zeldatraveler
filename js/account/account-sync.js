@@ -9,6 +9,8 @@
   let zeldaNativeBootstrapDone=false;
   let zeldaNativePlayerTokenSaveResolve=null;
   let zeldaNativePlayerTokenSaveTimer=null;
+  let zeldaNativePairResolve=null;
+  let zeldaNativePairTimer=null;
   function handleZeldaNativeMessage(event){
     const raw=String(event?.data||"");
     if(raw==="playerTokenSaved"||raw==="playerTokenSaveFailed"){
@@ -20,6 +22,15 @@
       return;
     }
     if(raw==="playerTokenCleared")return;
+    if(raw.startsWith("devicePaired:")||raw==="devicePairFailed"){
+      if(zeldaNativePairTimer)window.clearTimeout(zeldaNativePairTimer);
+      zeldaNativePairTimer=null;
+      const resolve=zeldaNativePairResolve;
+      zeldaNativePairResolve=null;
+      const token=raw.startsWith("devicePaired:")?raw.slice("devicePaired:".length):"";
+      resolve?.(/^[0-9a-f]{64}$/.test(token)?{ok:true,token}:{ok:false,token:""});
+      return;
+    }
     if(zeldaNativeBootstrapDone)return;
     try{
       const data=JSON.parse(raw);
@@ -69,6 +80,28 @@
     zeldaAutoDevicePairDeferred=false;
     void ensureZeldaDevicePairing(true);
   });
+  function pairZeldaDeviceViaBridge(code){
+    const bridge=window.ZeldaNative;
+    if(!bridge||typeof bridge.postMessage!=="function")return Promise.resolve(null);
+    return new Promise(resolve=>{
+      if(zeldaNativePairTimer)window.clearTimeout(zeldaNativePairTimer);
+      zeldaNativePairResolve=resolve;
+      // Older APKs ignore the unknown message: timeout means fall back
+      // to the established deep link. New APKs answer explicitly, so a
+      // real failure never opens a separate pairing screen.
+      zeldaNativePairTimer=window.setTimeout(()=>{
+        zeldaNativePairTimer=null;
+        zeldaNativePairResolve=null;
+        resolve(null);
+      },8000);
+      try{bridge.postMessage("pairDevice:"+code);}catch(_){
+        if(zeldaNativePairTimer)window.clearTimeout(zeldaNativePairTimer);
+        zeldaNativePairTimer=null;
+        zeldaNativePairResolve=null;
+        resolve(null);
+      }
+    });
+  }
   async function ensureZeldaDevicePairing(force=false){
     const bridge=window.ZeldaNative;
     if(!bridge||typeof bridge.postMessage!=="function"||zeldaAutoDevicePairBusy||(!force&&zeldaAutoDevicePairAttempted))return false;
@@ -77,10 +110,17 @@
     const playerToken=getZeldaPlayerToken();
     const playerId=String(activeZeldaPlayerId||"");
     if(!playerToken||!playerId||playerId==="legacy")return false;
-    if(!force&&getZeldaDeviceCloudToken()&&localStorage.getItem(ZELDA_AUTO_DEVICE_PLAYER_KEY)===playerId){
+    if(getZeldaDeviceCloudToken()){
       try{
         const verified=await window.zeldaActivityRequest("verifyZeldaDevicePairing",{deviceToken:getZeldaDeviceCloudToken()},playerToken);
-        if(verified.paired)return true;
+        if(verified.paired){
+          // Promote the pending owner recorded before the native exchange.
+          // Without this every opening looked unpaired and reopened the
+          // separate pairing screen over the Chronicle (black flash).
+          localStorage.setItem(ZELDA_AUTO_DEVICE_PLAYER_KEY,playerId);
+          localStorage.removeItem(ZELDA_AUTO_DEVICE_PLAYER_KEY+"Pending");
+          return true;
+        }
       }catch(_){}
       localStorage.removeItem(ZELDA_AUTO_DEVICE_PLAYER_KEY);zeldaNativeDeviceToken="";
     }
@@ -92,8 +132,16 @@
       // Remember which account owns this device pairing. A later account
       // switch must create a fresh device token for the newly authenticated player.
       localStorage.setItem(ZELDA_AUTO_DEVICE_PLAYER_KEY+"Pending",playerId);
-      const status=document.getElementById("activitySyncStatus");
-      if(status)status.textContent="Ο λογαριασμός συνδέθηκε. Ολοκληρώνεται αυτόματα η σύνδεση με το Health Connect...";
+      const paired=await pairZeldaDeviceViaBridge(data.pairCode);
+      if(paired?.ok){
+        zeldaNativeDeviceToken=paired.token;
+        localStorage.setItem(ZELDA_AUTO_DEVICE_PLAYER_KEY,playerId);
+        localStorage.removeItem(ZELDA_AUTO_DEVICE_PLAYER_KEY+"Pending");
+        requestNativeStepsSync(true);
+        return true;
+      }
+      if(paired&&!paired.ok)throw new Error("Δεν ολοκληρώθηκε η σύνδεση της συσκευής.");
+      // Old APK only: it does not know pairDevice, so use the deep link.
       window.location.href="seemsfunnyactivity://zelda-connect?code="+encodeURIComponent(data.pairCode);
       return true;
     }catch(error){
@@ -1017,7 +1065,7 @@
   document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
     const token=getZeldaPlayerToken();if(!token){const status=document.getElementById("zeldaAccountStatus");if(status)status.textContent="Συνδέσου πρώτα στον λογαριασμό Zelda για να συνδέσεις την εφαρμογή Ζelda.";return;}
     const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";
-    try{const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");button.textContent="Άνοιγμα Ζelda…";const activityUrl="seemsfunnyactivity://zelda-connect?code="+encodeURIComponent(data.pairCode);window.location.href=activityUrl;setTimeout(()=>{if(!document.hidden){button.textContent="Δεν άνοιξε η Ζelda — λήψη zelda.apk…";window.location.href="https://github.com/seemsfunny21/zeldatraveler/releases/download/latest/zelda.apk";}},1800);}
+    try{const data=await window.zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");const paired=await pairZeldaDeviceViaBridge(data.pairCode);if(paired?.ok){zeldaNativeDeviceToken=paired.token;if(activeZeldaPlayerId)localStorage.setItem(ZELDA_AUTO_DEVICE_PLAYER_KEY,String(activeZeldaPlayerId));localStorage.removeItem(ZELDA_AUTO_DEVICE_PLAYER_KEY+"Pending");requestNativeStepsSync(true);button.textContent="Η εφαρμογή Ζelda συνδέθηκε";setTimeout(()=>{button.textContent="Σύνδεση εφαρμογής Ζelda";button.disabled=false;},2500);return;}if(paired&&!paired.ok)throw new Error("Δεν ολοκληρώθηκε η σύνδεση της συσκευής.");button.textContent="Άνοιγμα Ζelda…";const activityUrl="seemsfunnyactivity://zelda-connect?code="+encodeURIComponent(data.pairCode);window.location.href=activityUrl;setTimeout(()=>{if(!document.hidden){button.textContent="Δεν άνοιξε η Ζelda — λήψη zelda.apk…";window.location.href="https://github.com/seemsfunny21/zeldatraveler/releases/download/latest/zelda.apk";}},1800);}
     catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση εφαρμογής Ζelda";button.disabled=false;},2500);}
   });
 

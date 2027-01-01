@@ -36,7 +36,7 @@ test('Items consumables and remaining sections use dark style01 backgrounds, nev
 });
 
 test('items compact cache and health version',()=>{
-  assert.match(read('sw.js'),/CACHE_VERSION = '20270101-all-discussed'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20270101-all-discussed/);
+  assert.match(read('sw.js'),/CACHE_VERSION = '20270101-black-flash'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20270101-black-flash/);
   assert.doesNotMatch(read('index.html'),/20261227-items-uniform/);
 });
