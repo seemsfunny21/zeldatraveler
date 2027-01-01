@@ -1977,8 +1977,11 @@ button{
   }
 
   @keyframes fairyFloat {
-    0%, 100% { transform: translateY(0px) scale(1); }
-    50% { transform: translateY(-4px) scale(1.06); }
+    0%, 100% { transform: translate(-2px,0px) rotate(-4deg) scale(1); }
+    22% { transform: translate(2px,-5px) rotate(3deg) scale(1.05,.97); }
+    47% { transform: translate(4px,-2px) rotate(6deg) scale(.98,1.04); }
+    71% { transform: translate(0px,-6px) rotate(-2deg) scale(1.06,.96); }
+    88% { transform: translate(-3px,-3px) rotate(-6deg) scale(1.01,1.01); }
   }
 
   /* PARCHMENT FRAME */
