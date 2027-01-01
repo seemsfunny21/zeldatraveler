@@ -428,7 +428,7 @@ Deno.serve(async (req: Request) => {
       const lapisAudit = lapisRun?.result && typeof lapisRun.result === "object" && lapisRun.result.audit && typeof lapisRun.result.audit === "object" ? lapisRun.result.audit : null;
       return reply({
         ok: true,
-        version: "20270101-health-range-repair",
+        version: "20270101-all-discussed",
         link: run || null,
         lapis: lapisRun ? {
           run_date: lapisRun.run_date,
@@ -839,7 +839,8 @@ Deno.serve(async (req: Request) => {
           .order("transfer_date", { ascending: true }).limit(100),
         db.from("zelda_player_daily_steps").select("player_id,steps")
           .neq("player_id", LINKFAST_PLAYER_ID)
-          .gte("activity_date", weekAgo).limit(500),
+          .gte("activity_date", weekAgo).lte("activity_date", today)
+          .order("activity_date", { ascending: false }).limit(1000),
       ]);
       let members: any[] = [], hiddenSpots: string[] = [], partyWeekSteps = 0;
       if (member?.party_id) {

@@ -232,7 +232,7 @@
     const num=value=>Math.max(0,Math.floor(Number(value)||0));
     const consumableInfo=item=>{
       if(item.id==="Bombs")return{label:"Βόμβες",quantity:num(battleState.bombs)+" / "+Math.max(10,num(battleState.maxBombs)||10)};
-      if(item.bottleIndex)return{label:"Μπουκάλι",quantity:"1 / 1"};
+      if(item.bottleIndex){const content=bottleContentFor(item);return{label:content?content.label:"Άδειο μπουκάλι",quantity:"1 / 1"};}
       if(item.id==="Golden Bee")return{label:"Χρυσή μέλισσα",quantity:num(battleState.goldenBees)+" / 1"};
       if(item.id==="Super Bomb")return{label:"Υπερβόμβα",quantity:"1 / 1"};
       if(item.id==="Bow")return{quantity:num(battleState.arrows)+" / "+Math.max(30,num(battleState.maxArrows)||30)};
@@ -872,7 +872,7 @@
       window.__zeldaDetourSkipDailyMark=false;
       document.querySelector('.nav-btn[data-tab="chronicle"]')?.click();
       renderStoryScene();
-      window.scrollTo({top:0,behavior:"smooth"});
+      window.scrollTo({top:0,behavior:"auto"});
     }
     applyPendingZeldaActivitySteps();
     return true;

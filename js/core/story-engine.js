@@ -377,7 +377,7 @@
     }
     if(event.target.closest("[data-open-sidequests]")){
       document.querySelector('.nav-btn[data-tab="missions"]')?.click();
-      document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
+      document.getElementById("sideMissionList")?.scrollIntoView({behavior:"auto",block:"start"});
     }
   }
   document.getElementById("storyChoicesPanel")?.addEventListener("click",handleStoryChoiceClick);
@@ -386,7 +386,7 @@
     const currentScene=STORY_SCENES.filter(item=>item.chapter===Number(QUESTS[activeQuestIndex]?.chapter))[storySceneIndex];
     document.querySelector('.nav-btn[data-tab="missions"]')?.click();
     if(currentScene?.id){
-      requestAnimationFrame(()=>document.getElementById("mission-section-"+currentScene.id)?.scrollIntoView({behavior:"smooth",block:"center"}));
+      requestAnimationFrame(()=>document.getElementById("mission-section-"+currentScene.id)?.scrollIntoView({behavior:"auto",block:"center"}));
     }
   });
   document.getElementById("storyChoiceConfirmYes")?.addEventListener("click",commitStoryChoice);
@@ -658,8 +658,8 @@
     if(processPending) applyPendingZeldaActivitySteps();
     if(!options.suppressNavigation)requestAnimationFrame(()=>{
       const panel=document.querySelector(".app-shell > main.parchment-panel");
-      if(panel&&panel.scrollHeight>panel.clientHeight)panel.scrollTo({top:0,behavior:"smooth"});
-      else window.scrollTo({top:0,behavior:"smooth"});
+      if(panel&&panel.scrollHeight>panel.clientHeight)panel.scrollTo({top:0,behavior:"auto"});
+      else window.scrollTo({top:0,behavior:"auto"});
     });
     return true;
   }
@@ -839,8 +839,8 @@
     video.onplaying=()=>screen.classList.add("boss-video-playing");
     video.onended=finish;
     video.onerror=finish;
-    const parts=["./assets/"+prefix+"-"+slug+"-video.txt?v="+'20270101-health-range-repair',
-                 "./assets/"+prefix+"-"+slug+"-video-2.txt?v="+'20270101-health-range-repair'];
+    const parts=["./assets/"+prefix+"-"+slug+"-video.txt?v="+'20270101-all-discussed',
+                 "./assets/"+prefix+"-"+slug+"-video-2.txt?v="+'20270101-all-discussed'];
     Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
       if(!res.ok)throw new Error("battle video "+res.status);return res.text();
     }))).then(texts=>{
@@ -1029,7 +1029,7 @@
       event.preventDefault();
       event.stopPropagation();
       renderBossPanel();
-      document.getElementById("bossPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+      document.getElementById("bossPanel")?.scrollIntoView({behavior:"auto",block:"start"});
       return;
     }
     if(target.closest("#bossPopupFightBtn")){fightBoss("popup");return;}
@@ -1048,7 +1048,7 @@
     const message=document.getElementById("bossMessage");
     message.textContent="Προετοιμασία εδώ στο Χρονικό: έλεγξε καρδιές, αντικείμενα και πιθανότητα. Μπορείς να εξερευνήσεις και να επιστρέψεις εδώ όταν είσαι έτοιμος.";
     message.classList.add("visible");
-    panel?.scrollIntoView({behavior:"smooth",block:"start"});
+    panel?.scrollIntoView({behavior:"auto",block:"start"});
   });
   let bossFightInProgress=false;
   let deferredBossStoryRender=false,bossResultStampToken=0;

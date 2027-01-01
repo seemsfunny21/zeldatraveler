@@ -84,7 +84,7 @@
     toggle.setAttribute('aria-expanded', String(open));
     if (open) {
       say('ΑΔΜΙΝ: διάλεξε παράθυρο από τη λίστα. Ανοίγει σε pop-up πλήρους οθόνης, όπως το βλέπει ο χρήστης. Τίποτα δεν αλλάζει στην πραγματική σου πρόοδο.');
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      panel.scrollIntoView({ behavior: 'auto', block: 'start' });
     }
   });
 

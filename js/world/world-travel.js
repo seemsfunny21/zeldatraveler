@@ -613,7 +613,7 @@
     explorationStepsRequired,extraStepsRequired:2000+explorationStepsRequired,
     stepsRemaining:Math.max(0,5000+2000+explorationStepsRequired-(Number(flow.total)||0))});
   }
-  return avatars;
+  return avatars.slice(0,3);
  }
  function startRoute(){
   if(!config||worldTravelState.route||worldTravelState.pendingEncounter)return;

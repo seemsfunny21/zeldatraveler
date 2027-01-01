@@ -279,8 +279,9 @@
   }
   window.showZeldaAuthGate=showZeldaAuthGate;
   window.hideZeldaAuthGate=hideZeldaAuthGate;
-  // Lock the interface immediately while account/cloud validation is pending.
-  showZeldaAuthGate("Έλεγχος λογαριασμού Zelda...");
+  // Returning players see cached Zelda immediately; validation is hidden.
+  // Only a first/signed-out opening needs the account decision screen.
+  if(!getZeldaPlayerToken()&&!localStorage.getItem("zeldaTravelerActivePlayerId"))showZeldaAuthGate("Για να ξεκινήσεις ή να συνεχίσεις την περιπέτεια, συνδέσου στον λογαριασμό σου.",true);
 
   window.askZeldaConfirm=function(message){
     return new Promise(resolve=>{
@@ -723,16 +724,22 @@
       const blockedSignature=backfillSummary.blockedSceneId+"|"+backfillSummary.blocked;
       const blockedKey=zeldaAppliedKey("backfillBlockedSummary");
       const showBlocked=!!backfillSummary.blocked&&localStorage.getItem(blockedKey)!==blockedSignature;
-      if(backfillSummary.advances.length||showBlocked){
+      const pendingPastDays=rows.filter(row=>{const date=String(row.activity_date);const total=Math.max(0,Math.floor(Number(row.steps)||0)-Math.floor(Number(zeldaResetBaselineByDate[date])||0));return date<today&&date>=backfillStart&&total>0&&zeldaStoryAdvancedByDate[date]!==true;}).map(row=>String(row.activity_date)+" · "+Math.max(0,Math.floor(Number(row.steps)||0)-Math.floor(Number(zeldaResetBaselineByDate[String(row.activity_date)])||0)).toLocaleString("el-GR")+" βήματα");
+      const pendingKey=zeldaAppliedKey("previousDaysPendingSummary");
+      const pendingSignature=pendingPastDays.join("|")+"|"+backfillSummary.blocked;
+      const showPending=pendingPastDays.length>0&&localStorage.getItem(pendingKey)!==pendingSignature;
+      if(backfillSummary.advances.length||showBlocked||showPending){
         const lines=["Συγχρονίστηκαν καταγεγραμμένα βήματα έως 7 ημερών."];
         if(backfillSummary.advances.length)lines.push("Πρόοδος: "+backfillSummary.advances.join(" · ")+".");
         if(backfillSummary.autoChoices.length)lines.push("Χρησιμοποιήθηκε η προεπιλεγμένη κύρια απάντηση: "+backfillSummary.autoChoices.join(" · ")+".");
         if(newRewards.length)lines.push("Ανταμοιβές έξτρα βημάτων που δόθηκαν: "+newRewards.length+".");
         if(backfillSummary.notes.length)lines.push([...new Set(backfillSummary.notes)].join(" · ")+".");
+        if(pendingPastDays.length)lines.push("Προηγούμενες ημέρες: τα βήματα έγιναν ("+pendingPastDays.join(" · ")+"), αλλά οι ενέργειες στην εφαρμογή Zelda δεν ολοκληρώθηκαν ακόμη.");
         if(backfillSummary.blocked)lines.push("Σταμάτησε γιατί "+backfillSummary.blocked+".");
         window.ZeldaDailyBonus?.queueNotice?.(lines.join("\n"));
         if(backfillSummary.blocked)localStorage.setItem(blockedKey,blockedSignature);
         else localStorage.removeItem(blockedKey);
+        if(pendingPastDays.length)localStorage.setItem(pendingKey,pendingSignature);else localStorage.removeItem(pendingKey);
       }
       recordSideQuestExtraSteps();
       // Today's exploration is spent first; the cumulative extra bank
@@ -894,7 +901,7 @@
   async function initializeZeldaPlayer(){
     zeldaCloudStateReady=false;
     window.dispatchEvent(new Event("zelda:account-boot-pending"));window.__ztAccountBootSignedOut=false;
-    showZeldaAuthGate("Έλεγχος λογαριασμού Zelda...");
+    // Cached Chronicle stays visible; account/cloud checks run hidden.
     await zeldaNativeDeviceTokenReady;
     const token=getZeldaPlayerToken();
     if(!token){
@@ -959,7 +966,7 @@
     // the next chapter instead of a silent failed chapter jump.
     if(event.currentTarget.dataset.gateMode==="missions"){
       document.querySelector('.nav-btn[data-tab="missions"]')?.click();
-      document.getElementById("sideMissionList")?.scrollIntoView({behavior:"smooth",block:"start"});
+      document.getElementById("sideMissionList")?.scrollIntoView({behavior:"auto",block:"start"});
       return;
     }
     goToZeldaQuest(activeQuestIndex + 1);

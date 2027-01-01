@@ -173,7 +173,7 @@
  fetch("./data/runtime/shop_catalog_v1.json?v=4").then(r=>{if(!r.ok)throw new Error("shop catalog");return r.json();}).then(data=>{shopData=data;render();}).catch(error=>{console.warn("Zelda shops unavailable",error);if(panel)panel.innerHTML='<p class="town-services-muted">Τα καταστήματα δεν φόρτωσαν. Δοκίμασε ξανά αργότερα.</p>';});
 // Shops live inline on the Map tab: "open" refreshes the frame and scrolls to it
 // (region dropdown / old button handlers keep working through this entry point).
-function openShop(){render();frame?.scrollIntoView({behavior:"smooth",block:"start"});}
+function openShop(){render();frame?.scrollIntoView({behavior:"auto",block:"start"});}
  function closeShop(){render();}
  // Keep the frame in sync with the current area/world without polling:
  // map tab open, light/dark toggle, and location writes to the hidden status node.
