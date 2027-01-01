@@ -3,9 +3,16 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8');
 
-test('chronicle points to the flying white fairy',()=>{
+test('chronicle points to the small transparent gold fairy flying left-right in the title gap',()=>{
   assert.match(read('index.html'),/Αν θέλεις να αλλάξει η εμφάνιση, πάτησε στη νεράιδα/);
-  assert.match(read('index.html'),/id="storyReaderToggle"[^>]*><img src="\.\/gifs\/navifinal\.gif"/);
+  assert.match(read('index.html'),/id="storyReaderToggle"[^>]*><img src="\.\/images\/fairy-gold\.svg"/);
+  assert.doesNotMatch(read('index.html'),/navifinal\.gif/);
+  const css=read('css/theme/style-01-system.css');
+  assert.match(css,/storyGoldFairyFly/);assert.match(css,/translate\(-38px/);assert.match(css,/translate\(38px/);
+  assert.match(css,/\.story-reader-toggle\{width:min\(100%,210px\)!important;height:68px!important;overflow:visible/);
+  assert.match(css,/\.story-reader-toggle img\{width:56px!important;height:64px!important/);
+  assert.match(read('images/fairy-gold.svg'),/data:image\/webp;base64,/);
+  assert.match(read('sw.js'),/fairy-gold\.svg/);assert.doesNotMatch(read('sw.js'),/navifinal/);
 });
 
 test('reading preview buttons work after the dialog moves to body',()=>{
@@ -35,8 +42,8 @@ test('no first-visit tour; guide opens only from Settings',()=>{
 });
 
 test('cache version bumped for reader preview batch',()=>{
-  assert.match(read('sw.js'),/20270101-battle-options-chronicle/);
-  assert.match(read('index.html'),/style-01-system\.css\?v=20270101-battle-options-chronicle/);
+  assert.match(read('sw.js'),/20270101-gold-fairy/);
+  assert.match(read('index.html'),/style-01-system\.css\?v=20270101-gold-fairy/);
 });
 
 test('widget bridge sends real goal chapter region per player without sensitive data',()=>{
