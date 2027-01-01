@@ -132,3 +132,12 @@ test('daily bonus history and pending rewards stay inside seven days including t
   assert.match(bonus, /date<rewardEarliest\|\|date>rewardToday/);
   assert.match(bonus, /date>=rewardEarliest&&date<=todayKey/);
 });
+
+test('2026-12-31 late sync repair credits once, never double', () => {
+  const account = read('js/account/account-sync.js');
+  assert.match(account, /lateDayRepairDate="2026-12-31"/);
+  assert.match(account, /today==="2027-01-01"/);
+  assert.match(account, /zeldaStoryAdvancedByDate\[lateDayRepairDate\]!==true/);
+  assert.match(account, /zeldaStoryAdvancedByDate\[today\]!==true/);
+  assert.match(account, /!scene\.boss_encounter&&!scene\.final_scene&&!scene\.chapter_end/);
+});

@@ -35,8 +35,8 @@ test('no first-visit tour; guide opens only from Settings',()=>{
 });
 
 test('cache version bumped for reader preview batch',()=>{
-  assert.match(read('sw.js'),/20261231-prompt-gate/);
-  assert.match(read('index.html'),/style-01-system\.css\?v=20261231-prompt-gate/);
+  assert.match(read('sw.js'),/20270101-health-range-repair/);
+  assert.match(read('index.html'),/style-01-system\.css\?v=20270101-health-range-repair/);
 });
 
 test('widget bridge sends real goal chapter region per player without sensitive data',()=>{
