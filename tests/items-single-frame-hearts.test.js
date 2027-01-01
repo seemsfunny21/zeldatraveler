@@ -42,6 +42,6 @@ test('Items hearts: only unlocked visible, undiscovered hidden reserved slots', 
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20270101-battle-videos-ch123/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-battle-videos-ch123/);
+  assert.match(read('sw.js'), /20270101-link-ch3-rescue/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-link-ch3-rescue/);
 });

@@ -412,7 +412,7 @@ Deno.serve(async (req: Request) => {
       if (Object.keys(body).some((key) => key !== "action")) return reply({ error: "Μη έγκυρο αίτημα." }, 400);
       const [{ data: run }, { data: linkfastRun }, { data: lapisRun }] = await Promise.all([
         db.from("zelda_link_autopilot_runs")
-          .select("run_date,status,attempt_count,error_code,finished_at")
+          .select("run_date,status,attempt_count,error_code,finished_at,result")
           .eq("job_name", "link_daily").eq("player_id", LINK_PLAYER_ID)
           .order("run_date", { ascending: false }).limit(1).maybeSingle(),
         db.from("zelda_link_autopilot_runs")
@@ -424,12 +424,22 @@ Deno.serve(async (req: Request) => {
           .eq("job_name", "lapis_daily").eq("player_id", LAPIS_PLAYER_ID)
           .order("run_date", { ascending: false }).limit(1).maybeSingle(),
       ]);
+      const linkResult = run?.result && typeof run.result === "object" ? run.result : {};
       const linkfastResult = linkfastRun?.result && typeof linkfastRun.result === "object" ? linkfastRun.result : {};
       const lapisAudit = lapisRun?.result && typeof lapisRun.result === "object" && lapisRun.result.audit && typeof lapisRun.result.audit === "object" ? lapisRun.result.audit : null;
       return reply({
         ok: true,
-        version: "20270101-battle-videos-ch123",
-        link: run || null,
+        version: "20270101-link-ch3-rescue",
+        link: run ? {
+          run_date: run.run_date, status: run.status, attempt_count: run.attempt_count,
+          error_code: run.error_code, finished_at: run.finished_at,
+          chapter: Math.max(0, Math.min(14, Math.floor(Number(linkResult.chapter) || 0))),
+          section: String(linkResult.section || "").slice(0, 12),
+          story_advanced: linkResult.storyAdvanced === true,
+          death_lost_day: linkResult.deathLostDay === true,
+          hearts: Math.max(0, Math.min(20, Math.floor(Number(linkResult.hearts) || 0))),
+          max_hearts: Math.max(0, Math.min(20, Math.floor(Number(linkResult.maxHearts) || 0))),
+        } : null,
         lapis: lapisRun ? {
           run_date: lapisRun.run_date,
           status: lapisRun.status,
