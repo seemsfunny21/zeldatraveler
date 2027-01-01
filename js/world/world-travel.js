@@ -733,13 +733,13 @@
   if(!pending.loadoutInitialized){
    // Supplies are selected by default only after their corresponding item is unlocked.
    const initial=new Set(Array.isArray(pending.selectedItems)?pending.selectedItems.filter(item=>allowedBattleItems.includes(item)):[]);
-   if(availableBattleItem("boomerang"))initial.add("boomerang");
+   if(availableBattleItem("boomerang")&&window.ZeldaGameModes?.isBattleAutoEnabled?.("boomerang")!==false)initial.add("boomerang");
    pending.selectedItems=[...initial];
    pending.loadoutInitialized=true;
   }
   // Migrate encounters created before the automatic boomerang default.
   if((Number(pending.loadoutVersion)||0)<2){
-   if(availableBattleItem("boomerang"))pending.selectedItems=[...new Set([...(pending.selectedItems||[]),"boomerang"])];
+   if(availableBattleItem("boomerang")&&window.ZeldaGameModes?.isBattleAutoEnabled?.("boomerang")!==false)pending.selectedItems=[...new Set([...(pending.selectedItems||[]),"boomerang"])];
    pending.loadoutVersion=2;
   }
   const chosen=new Set(Array.isArray(pending.selectedItems)?pending.selectedItems:[]);
@@ -759,9 +759,9 @@
    // Every new battle auto-selects again (manual deselection inside
    // this battle is then respected): only while each weapon/consumable
    // actually raises the displayed chance, up to the 95% cap.
-   if(availableBattleItem("boomerang"))chosen.add("boomerang");
+   if(availableBattleItem("boomerang")&&window.ZeldaGameModes?.isBattleAutoEnabled?.("boomerang")!==false)chosen.add("boomerang");
    {
-    for(const action of ["arrow","bomb"]){
+    for(const action of ["arrow","bomb"].filter(action=>window.ZeldaGameModes?.isBattleAutoEnabled?.(action)!==false)){
      while(pending.selectedQuantities[action]<limits[action]){
       const trialQuantities={...pending.selectedQuantities,[action]:pending.selectedQuantities[action]+1};
       const trial=new Set(chosen);trial.add(action);
@@ -770,7 +770,7 @@
      }
     }
    }
-   for(const item of ["magic","bee","goldenbee"]){
+   for(const item of ["magic","bee","goldenbee"].filter(item=>window.ZeldaGameModes?.isBattleAutoEnabled?.(item)!==false)){
     if(!availableBattleItem(item)||chosen.has(item))continue;
     const trial=new Set(chosen);trial.add(item);
     if(chanceFor(trial,pending.selectedQuantities)>chanceFor(chosen,pending.selectedQuantities))chosen.add(item);
@@ -1000,7 +1000,7 @@
   for(const item of ["magic","bee","goldenbee"])if(usedItems.includes(item))weapons.push(item);
   const battlePlan=window.ZeldaBattleAnimation?.planRounds?window.ZeldaBattleAnimation.planRounds({
     won,hearts:heartsBefore,maxHearts,enemyPower:Math.max(0,Number(enemy.difficulty)||1),
-    weapons,potions:battleState.potions||{},fairies:usedItems.includes("fairy")?1:0,
+    weapons,potions:window.ZeldaGameModes?.battleAutoPotions?window.ZeldaGameModes.battleAutoPotions(battleState.potions||{}):(battleState.potions||{}),fairies:(usedItems.includes("fairy")||(window.ZeldaGameModes?.isBattleAutoEnabled?.("fairy")!==false&&Number(battleState.fairies||0)>0))?1:0,
     magicPower:battleState.magicPower,magicCost:magicCost()}):null;
   const thrownQuantities={arrow:battlePlan?battlePlan.thrown.filter(t=>t==="arrow").length:0,bomb:battlePlan?battlePlan.thrown.filter(t=>t==="bomb").length:0};
   const thrownItems=battlePlan?[...new Set(battlePlan.thrown)]:[];

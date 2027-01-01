@@ -721,7 +721,7 @@
       const autoKey=String(activeBoss.id)+"|"+(battleState.defeatedBosses||[]).length;
       if(bossAutoLoadoutKey!==autoKey){
         bossAutoLoadoutKey=autoKey;
-        for(const id of ["boomerang","arrow","bomb","magic","bee","goldenbee"]){
+        for(const id of ["boomerang","arrow","bomb","magic","bee","goldenbee"].filter(id=>window.ZeldaGameModes?.isBattleAutoEnabled?.(id)!==false)){
           const def=defs.find(item=>item.id===id);
           if(!def?.available||selectedBossItems.has(id))continue;
           const current=calculateBossProbability(activeBoss,selectedBossItems.has("fairy")&&battleState.fairies>0,new Set(selectedBossItems));
@@ -869,8 +869,8 @@
     video.onended=finish;
     video.onerror=finish;
     const fetchSlug=candidate=>{
-      const parts=["./assets/"+prefix+"-"+candidate+"-video.txt?v="+'20270101-battle-videos-ch4',
-                   "./assets/"+prefix+"-"+candidate+"-video-2.txt?v="+'20270101-battle-videos-ch4'];
+      const parts=["./assets/"+prefix+"-"+candidate+"-video.txt?v="+'20270101-battle-options-chronicle',
+                   "./assets/"+prefix+"-"+candidate+"-video-2.txt?v="+'20270101-battle-options-chronicle'];
       return Promise.all(parts.map(url=>fetch(url,{credentials:"omit"}).then(res=>{
         if(!res.ok)throw new Error("battle video "+res.status);return res.text();
       })));
@@ -1227,8 +1227,8 @@
     const battlePlan=window.ZeldaBattleAnimation?.planRounds?window.ZeldaBattleAnimation.planRounds({
       won:wonRoll,hearts:Math.max(1,Math.floor(Number(battleState.hearts)||1)),
       maxHearts:Math.max(1,Math.floor(Number(battleState.maxHearts)||battleState.hearts||1)),
-      enemyPower:3,weapons,potions:battleState.potions||{},
-      fairies:useFairy?1:0,
+      enemyPower:3,weapons,potions:window.ZeldaGameModes?.battleAutoPotions?window.ZeldaGameModes.battleAutoPotions(battleState.potions||{}):(battleState.potions||{}),
+      fairies:(useFairy||(window.ZeldaGameModes?.isBattleAutoEnabled?.("fairy")!==false&&Number(battleState.fairies||0)>0))?1:0,
       magicPower:battleState.magicPower,magicCost:Math.ceil(20/(hasUnlockedItem("Half Magic")?2:1))}):null;
     const thrownItems=battlePlan?[...new Set(battlePlan.thrown)]:[];
     lastBossThrownItems=thrownItems;

@@ -40,7 +40,7 @@ test('ch1-3 roster: outcome-first 5s win/defeat video replaces Shakes presentati
  assert.match(guide,/Octorok, Moblin, Zora, Leever/);
  assert.match(guide,/Ball & Chain Trooper, Armos Knights, Lanmolas, Moldorm/);
  assert.match(guide,/υπόλοιπα κεφάλαια/);assert.match(guide,/Shakes & Fidget/);
- assert.match(read('sw.js'),/CACHE_VERSION = '20270101-battle-videos-ch4'/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20270101-battle-options-chronicle'/);
 });
 
 test('auto-select each battle only while raising chance to 95 cap; sequential consumption kept',()=>{
@@ -50,10 +50,10 @@ test('auto-select each battle only while raising chance to 95 cap; sequential co
  assert.match(travel,/if\(config&&\(Number\(pending\.autoLoadoutVersion\)\|\|0\)<1\)/);
  assert.doesNotMatch(travel,/if\(createdQuantities\)\{\s*for\(const action of \["arrow","bomb"\]\)/);
  assert.match(travel,/chanceFor\(trial,trialQuantities\)<=chanceFor\(chosen,pending\.selectedQuantities\)/);
- assert.match(travel,/for\(const item of \["magic","bee","goldenbee"\]\)/);
+ assert.match(travel,/for\(const item of \["magic","bee","goldenbee"\]\.filter/);
  // Boss: auto once per attempt, key reset after a fight so the next attempt re-selects.
  assert.match(story,/bossAutoLoadoutKey!==autoKey/);
- assert.match(story,/for\(const id of \["boomerang","arrow","bomb","magic","bee","goldenbee"\]\)/);
+ assert.match(story,/for\(const id of \["boomerang","arrow","bomb","magic","bee","goldenbee"\]\.filter/);
  assert.match(story,/selectedBossItems\.clear\(\);\s*bossAutoLoadoutKey="";/);
  // Sequential consumption plan still decides thrown items for both forms.
  assert.match(travel,/planRounds\(\{/);assert.match(story,/planRounds\(\{/);
