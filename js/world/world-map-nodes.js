@@ -190,7 +190,7 @@
   const enemyNode=nodes.find(node=>destinationName(node)===currentName)
    ||(data?.nodes||[]).find(node=>node.world===world&&destinationName(node)===currentName)
    ||(data?.nodes||[]).find(node=>destinationName(node)===currentName);
-  let avatars=window.ZeldaWorldTravel?.mapEnemyAvatars?.()||window.ZeldaWorldTravel?.owedEnemyAvatars?.()||[];
+  let avatars=(window.ZeldaWorldTravel?.mapEnemyAvatars?.()||window.ZeldaWorldTravel?.owedEnemyAvatars?.()||[]).slice(0,3);
   if(!avatars.length){
    const owed=window.ZeldaWorldTravel?.owedEnemyCount?.()||0;
    avatars=Array.from({length:owed},(_,index)=>({enemyId:"",name:"Εχθρός",image:"",index:index+1,total:owed,extraStepsRequired:2000}));
@@ -514,7 +514,7 @@
   const open=panel.hidden;
   panel.hidden=!open;
   button.setAttribute("aria-expanded",open?"true":"false");
-  if(open){window.ZeldaShops?.render?.();panel.scrollIntoView({behavior:"smooth",block:"start"});}
+  if(open){window.ZeldaShops?.render?.();panel.scrollIntoView({behavior:"auto",block:"start"});}
  }
  document.addEventListener("click",event=>{
   if(event.target.closest("#mapShopsBtn")){window.ZeldaShops?.openShop?.();return;}

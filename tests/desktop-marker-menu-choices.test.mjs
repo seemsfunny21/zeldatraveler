@@ -24,8 +24,8 @@ test('desktop choices are compact and story column is wider/calmer', () => {
   assert.match(css, /\.scene-text\{font-size:19px;line-height:1\.58\}/);
 });
 test('desktop marker menu cache version is current', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-health-range-repair'/);
-  assert.match(read('desktop/index.html'), /style\.css\?v=20270101-health-range-repair/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-all-discussed'/);
+  assert.match(read('desktop/index.html'), /style\.css\?v=20270101-all-discussed/);
 });
 test('desktop centre is the same interactive game, not a duplicate view', () => {
   const html = read('desktop/index.html');

@@ -42,7 +42,7 @@ test('bottle contents derive from battleState for every kind', () => {
   // asset + label + state + data attr follow content; empty stays empty
   assert.match(inv, /const content=bottleContentFor\(item\);\s+if\(content\)return "\.\/images\/items\/"\+content\.slug\+"\.svg";/);
   assert.match(inv, /data-bottle-content/);
-  assert.match(inv, /label:"Μπουκάλι",quantity:"1 \/ 1"/);
+  assert.match(inv, /content\?content\.label:"Άδειο μπουκάλι"/);
   // capped to owned bottles, never invents a bottle
   assert.match(inv, /contents\.slice\(0,Math\.max\(0,Math\.min\(4,owned\)\)\)/);
   for (const slug of ['red-potion','green-potion','blue-potion','bee','golden-bee','fairy-bottle'])
@@ -57,6 +57,6 @@ test('purchase/use re-render inventory so bottle image changes at once', () => {
 });
 
 test('cache/health version bumped', () => {
-  assert.match(read('sw.js'), /20270101-health-range-repair/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-health-range-repair/);
+  assert.match(read('sw.js'), /20270101-all-discussed/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'), /20270101-all-discussed/);
 });

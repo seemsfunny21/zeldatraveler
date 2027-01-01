@@ -105,7 +105,7 @@ test("linkfast server is hidden, cron-only, logged in Admin and self-stopping", 
   assert.match(edge, /stalled_same_section/);
   assert.match(edge, /simulated_day_limit/);
   assert.match(edge, /linkfastRuns/);
-  assert.match(edge, /version: "20270101-health-range-repair"/);
+  assert.match(edge, /version: "20270101-all-discussed"/);
   // Hidden from every player-facing surface.
   assert.match(edge, /\.eq\("active", true\)\.neq\("normalized_name", "linkfast"\)/);
   assert.match(edge, /target\.normalized_name === "linkfast"/);
@@ -133,5 +133,5 @@ test("linkfast server is hidden, cron-only, logged in Admin and self-stopping", 
   
   assert.doesNotMatch(travelers, /setInterval/);
   assert.match(guide, /κρυφός δοκιμαστικός \*\*linkfast\*\*/);
-  assert.match(read("sw.js"), /CACHE_VERSION = '20270101-health-range-repair'/);
+  assert.match(read("sw.js"), /CACHE_VERSION = '20270101-all-discussed'/);
 });

@@ -152,7 +152,7 @@ test('ALttP fidelity: dark path never grants a canonical Bottle', () => {
 test('playthrough: no game progress is saved or restored without player login', () => {
   const source = read('js/core/game-state.js');
   const account = read('js/account/account-sync.js');
-  assert.match(account, /showZeldaAuthGate\("Έλεγχος λογαριασμού Zelda/);
+  assert.doesNotMatch(account, /Έλεγχος λογαριασμού Zelda/);
   assert.match(account, /showZeldaAuthGate\("Για να παίξεις/);
   assert.match(source, /localStorage\.getItem\("zeldaTravelerStateOwnerIdV1"\)!==activePlayerId\)return false/);
   assert.match(source, /if\(applyingZeldaCloudState\|\|!isZeldaLoggedIn\(\)\)return/);

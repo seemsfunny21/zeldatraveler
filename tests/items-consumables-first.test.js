@@ -13,15 +13,15 @@ test('Items show owned consumables first, uniform name + quantity only, rest bel
   assert.match(js,/const consumables=allItems\.filter\(item=>isConsumable\(item\)&&inventoryItemUnlocked\(item\)\)/);
   assert.match(js,/const rest=allItems\.filter\(item=>!consumables\.includes\(item\)\)/);
   assert.match(js,/label:"Βόμβες",quantity:num\(battleState\.bombs\)\+" \/ "/);
-  assert.match(js,/label:"Μπουκάλι",quantity:"1 \/ 1"/);
+  assert.match(js,/content\?content\.label:"Άδειο μπουκάλι"/);
   assert.doesNotMatch(js,/bottleHelp|inventory-item-help|inventory-consumables-summary/);
-  assert.doesNotMatch(js,/Γεμίζει τις καρδιές|Για μάχη και ραγισμένους|Άδειο μπουκάλι|×1 μπουκάλι/);
+  assert.doesNotMatch(js,/Γεμίζει τις καρδιές|Για μάχη και ραγισμένους|×1 μπουκάλι/);
   assert.match(css,/Compact uniform item cards: icon, name, quantity\/state close together/);
   assert.match(css,/#tab-items \.inventory-item-card\{[^}]*min-height:0!important[^}]*padding:8px 6px!important;gap:3px!important/);
   assert.doesNotMatch(css,/#tab-items \.inventory-item-card \.inventory-item-name\{[^}]*min-height:2\.6em/);
   assert.doesNotMatch(css,/#tab-items \.inventory-item-card \.inventory-item-state\{[^}]*margin-top:auto/);
   assert.match(how,/εμφανίζονται πρώτα τα \*\*ΑΝΑΛΩΣΙΜΑ\*\*/);
-  assert.match(how,/Βόμβες 0 \/ 10, Μπουκάλι 1 \/ 1/);
+  assert.match(how,/Νεράιδα 1 \/ 1/);
   assert.match(how,/σκούρο καφέ φόντο με χρυσό περίγραμμα style01/);
 });
 
@@ -36,7 +36,7 @@ test('Items consumables and remaining sections use dark style01 backgrounds, nev
 });
 
 test('items compact cache and health version',()=>{
-  assert.match(read('sw.js'),/CACHE_VERSION = '20270101-health-range-repair'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20270101-health-range-repair/);
+  assert.match(read('sw.js'),/CACHE_VERSION = '20270101-all-discussed'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20270101-all-discussed/);
   assert.doesNotMatch(read('index.html'),/20261227-items-uniform/);
 });
