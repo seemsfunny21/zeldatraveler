@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T19:59:17.423Z",
+  "generatedAt": "2027-01-01T05:12:46.906Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -2171,8 +2171,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Palace of Darkness-Το χαμένο ίχνος · Palace of Darkness\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +5 βόμβες\nΚατάσταση: Διαθέσιμη",
-      "file": "screenview/mobile/map-side-quests/001-palace-of-darkness-palace-of-darkness-0-3-300-5.png",
+      "label": "Palace of Darkness-Η κλειστή πύλη · Palace of Darkness\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη",
+      "file": "screenview/mobile/map-side-quests/001-palace-of-darkness-palace-of-darkness-0-3-300-170-rupees.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2191,8 +2191,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Great Swamp-Το μήνυμα στον άνεμο · Great Swamp\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Πληροφορία για την περιοχή + 20 Rupees\nΚατάσταση: Διαθέσιμη",
-      "file": "screenview/mobile/map-side-quests/002-great-swamp-great-swamp-0-3-300-20-rupees.png",
+      "label": "Great Swamp-Το μήνυμα στον άνεμο · Great Swamp\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +5 βόμβες\nΚατάσταση: Διαθέσιμη",
+      "file": "screenview/mobile/map-side-quests/002-great-swamp-great-swamp-0-3-300-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2211,8 +2211,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Skull Woods-Ο ήχος στο σκοτάδι · Skull Woods\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +1 καρδιά (αν λείπει· αλλιώς 30 Rupees)\nΚατάσταση: Διαθέσιμη",
-      "file": "screenview/mobile/map-side-quests/003-skull-woods-skull-woods-0-3-300-1-30-rupees.png",
+      "label": "Skull Woods-Το σβησμένο φανάρι · Skull Woods\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη",
+      "file": "screenview/mobile/map-side-quests/003-skull-woods-skull-woods-0-3-300.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2231,8 +2231,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Village of Outcasts-Ο ήχος στο σκοτάδι · Village of Outcasts\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +1 καρδιά (αν λείπει· αλλιώς 30 Rupees)\nΚατάσταση: Διαθέσιμη",
-      "file": "screenview/mobile/map-side-quests/004-village-of-outcasts-village-of-outcasts-0-3-300-1-30-rupees.png",
+      "label": "Village of Outcasts-Ο ήχος στο σκοτάδι · Village of Outcasts\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +10 βέλη\nΚατάσταση: Διαθέσιμη",
+      "file": "screenview/mobile/map-side-quests/004-village-of-outcasts-village-of-outcasts-0-3-300-10.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2251,8 +2251,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Ice Palace-Το μήνυμα στον άνεμο · Ice Palace\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη",
-      "file": "screenview/mobile/map-side-quests/005-ice-palace-ice-palace-0-3-300.png",
+      "label": "Ice Palace-Το μήνυμα στον άνεμο · Ice Palace\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +1 καρδιά (αν λείπει· αλλιώς 30 Rupees)\nΚατάσταση: Διαθέσιμη",
+      "file": "screenview/mobile/map-side-quests/005-ice-palace-ice-palace-0-3-300-1-30-rupees.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2271,8 +2271,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Misery Mire-Η κλειστή πύλη · Misery Mire\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Πληροφορία για την περιοχή + 20 Rupees\nΚατάσταση: Διαθέσιμη",
-      "file": "screenview/mobile/map-side-quests/006-misery-mire-misery-mire-0-3-300-20-rupees.png",
+      "label": "Misery Mire-Η σπασμένη γέφυρα · Misery Mire\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +5 βόμβες\nΚατάσταση: Διαθέσιμη",
+      "file": "screenview/mobile/map-side-quests/006-misery-mire-misery-mire-0-3-300-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2291,7 +2291,7 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Turtle Rock-Το μήνυμα στον άνεμο · Turtle Rock\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη",
+      "label": "Turtle Rock-Ο ήχος στο σκοτάδι · Turtle Rock\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Γέμισμα μαγικής ενέργειας\nΚατάσταση: Διαθέσιμη",
       "file": "screenview/mobile/map-side-quests/007-turtle-rock-turtle-rock-0-3-300.png",
       "viewport": {
         "width": 390,
@@ -2311,8 +2311,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Ganon's Tower-Το χαμένο ίχνος · Ganon's Tower\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Πληροφορία για την περιοχή + 20 Rupees\nΚατάσταση: Διαθέσιμη",
-      "file": "screenview/mobile/map-side-quests/008-ganon-s-tower-ganon-s-tower-0-3-300-20-rupees.png",
+      "label": "Ganon's Tower-Η σπασμένη γέφυρα · Ganon's Tower\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη",
+      "file": "screenview/mobile/map-side-quests/008-ganon-s-tower-ganon-s-tower-0-3-300-170-rupees.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2331,8 +2331,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Skeleton Forest-Το χαμένο ίχνος · Skeleton Forest\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη",
-      "file": "screenview/mobile/map-side-quests/009-skeleton-forest-skeleton-forest-0-3-300-170-rupees.png",
+      "label": "Skeleton Forest-Το χαμένο ίχνος · Skeleton Forest\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Πληροφορία για την περιοχή + 20 Rupees\nΚατάσταση: Διαθέσιμη",
+      "file": "screenview/mobile/map-side-quests/009-skeleton-forest-skeleton-forest-0-3-300-20-rupees.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2351,8 +2351,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Lake of Ill Omen-Η κλειστή πύλη · Lake of Ill Omen\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη",
-      "file": "screenview/mobile/map-side-quests/010-lake-of-ill-omen-lake-of-ill-omen-0-3-300-170-rupees.png",
+      "label": "Lake of Ill Omen-Η σπασμένη γέφυρα · Lake of Ill Omen\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +5 βόμβες\nΚατάσταση: Διαθέσιμη",
+      "file": "screenview/mobile/map-side-quests/010-lake-of-ill-omen-lake-of-ill-omen-0-3-300-5.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2371,7 +2371,7 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Ice Lake-Η σπασμένη γέφυρα · Ice Lake\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Πληροφορία για την περιοχή + 20 Rupees\nΚατάσταση: Διαθέσιμη",
+      "label": "Ice Lake-Η κλειστή πύλη · Ice Lake\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Πληροφορία για την περιοχή + 20 Rupees\nΚατάσταση: Διαθέσιμη",
       "file": "screenview/mobile/map-side-quests/011-ice-lake-ice-lake-0-3-300-20-rupees.png",
       "viewport": {
         "width": 390,
@@ -2391,8 +2391,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Pyramid Shop-Το χαμένο ίχνος · Pyramid Shop\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +5 βόμβες\nΚατάσταση: Διαθέσιμη",
-      "file": "screenview/mobile/map-side-quests/012-pyramid-shop-pyramid-shop-0-3-300-5.png",
+      "label": "Pyramid Shop-Η σπασμένη γέφυρα · Pyramid Shop\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: Πληροφορία για την περιοχή + 20 Rupees\nΚατάσταση: Διαθέσιμη",
+      "file": "screenview/mobile/map-side-quests/012-pyramid-shop-pyramid-shop-0-3-300-20-rupees.png",
       "viewport": {
         "width": 390,
         "height": 844
@@ -2411,8 +2411,8 @@
     {
       "device": "mobile",
       "category": "map-side-quests",
-      "label": "Haunted Grove-Το χαμένο ίχνος · Haunted Grove\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: +5 βόμβες\nΚατάσταση: Διαθέσιμη",
-      "file": "screenview/mobile/map-side-quests/013-haunted-grove-haunted-grove-0-3-300-5.png",
+      "label": "Haunted Grove-Η σπασμένη γέφυρα · Haunted Grove\nΒήματα: 0 / 3.300 εξερεύνησης\nΚέρδος: 170 Rupees\nΚατάσταση: Διαθέσιμη",
+      "file": "screenview/mobile/map-side-quests/013-haunted-grove-haunted-grove-0-3-300-170-rupees.png",
       "viewport": {
         "width": 390,
         "height": 844
