@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T08:39:24.531Z",
+  "generatedAt": "2027-01-01T09:55:25.827Z",
   "device": "mobile",
   "viewport": {
     "width": 390,
@@ -2902,7 +2902,7 @@
     {
       "device": "mobile",
       "category": "settings",
-      "label": "submenu-difficulty-⚔\nΤρόπος παιχνιδιού\nΕπίλεξε επίπεδο δυσκολίας\n›",
+      "label": "submenu-difficulty-⚔\nΕπίπεδο δυσκολίας\nΔυσκολία και επιλογές μάχης\n›",
       "file": "screenview/mobile/settings/003-submenu-difficulty.png",
       "viewport": {
         "width": 390,
