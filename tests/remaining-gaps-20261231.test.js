@@ -10,6 +10,6 @@ test('planRounds never shows a damaging miss or zero-damage hit',()=>{
  for(const won of [true,false])for(let i=0;i<2000;i++){const r=plan({won,hearts:3,maxHearts:20,enemyPower:3,weapons:['bomb','arrow'],potions:{red:1,blue:1,green:1},fairies:1,magicPower:100,random:rand});
   for(const e of r.events){if(e.actor==='link'||e.actor==='enemy'){assert.equal(e.miss,e.damage<=0,JSON.stringify(e));}}
   assert.equal(r.enemyHpEnd<=0,won);if(!won)assert.equal(r.linkHeartsEnd,0);}
- const t=read('js/core/story-engine.js');assert.match(t,/deferredBossStoryRender/);assert.match(t,/fairies:useFairy\?1:0/);
+ const t=read('js/core/story-engine.js');assert.match(t,/deferredBossStoryRender/);assert.match(t,/fairies:\(useFairy\|\|/);
  assert.match(read('js/world/world-travel.js'),/preferredSlot/);
 });

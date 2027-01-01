@@ -2,6 +2,9 @@
  "use strict";
  const MODE_KEY="zeldaTravelerGameModeV1";
  const ACTIVITY_KEY="zeldaTravelerGameModeActivityV1";
+ const BATTLE_AUTO_KEY="zeldaTravelerBattleAutoOptionsV1";
+ const BATTLE_AUTO_ITEMS=["boomerang","arrow","bomb","magic","redPotion","bluePotion","greenPotion","fairy","bee","goldenbee"];
+ const BATTLE_AUTO_PRESETS={all:BATTLE_AUTO_ITEMS,attack:["boomerang","arrow","bomb","magic","bee","goldenbee"],"attack-potions":["boomerang","arrow","bomb","magic","redPotion","bluePotion","greenPotion","bee","goldenbee"],none:[]};
  // Locked step math (Άγγελος, 2026-12-20): one day counts at most 12,000
  // steps = 5,000 story + 2,000 bonus (500/1,000/1,500/2,000) + 5,000
  // exploration. Road battles are owed from the exploration steps only and
@@ -47,6 +50,7 @@
   });
   const lock=document.getElementById("ztDifficultyLock");
   if(lock)lock.textContent=lockMessage();
+  renderBattleAutoOptions();
   const label=document.getElementById("ztDifficultyCurrent");
   if(label)label.textContent="Τρέχουσα λειτουργία: "+MODES[current].label;
  }
@@ -61,6 +65,12 @@
   window.dispatchEvent(new CustomEvent("zelda:difficulty-changed",{detail:{mode,date:current.date}}));
   return true;
  }
+ function getBattleAutoOptions(){const saved=read(BATTLE_AUTO_KEY,{});const out={};BATTLE_AUTO_ITEMS.forEach(item=>{out[item]=saved[item]!==false;});return out;}
+ function isBattleAutoEnabled(item){return getBattleAutoOptions()[item]!==false;}
+ function setBattleAutoOption(item,enabled){if(!BATTLE_AUTO_ITEMS.includes(item))return false;const next=getBattleAutoOptions();next[item]=enabled===true;write(BATTLE_AUTO_KEY,next);renderBattleAutoOptions();return true;}
+ function setBattleAutoPreset(name){if(!BATTLE_AUTO_PRESETS[name])return false;const enabled=new Set(BATTLE_AUTO_PRESETS[name]);const next={};BATTLE_AUTO_ITEMS.forEach(item=>{next[item]=enabled.has(item);});write(BATTLE_AUTO_KEY,next);renderBattleAutoOptions();return true;}
+ function renderBattleAutoOptions(){const options=getBattleAutoOptions();document.querySelectorAll("[data-battle-auto]").forEach(input=>{input.checked=options[input.dataset.battleAuto]!==false;});document.querySelectorAll("[data-battle-auto-preset]").forEach(button=>{const preset=BATTLE_AUTO_PRESETS[button.dataset.battleAutoPreset]||[];const active=BATTLE_AUTO_ITEMS.every(item=>options[item]===preset.includes(item));button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",active?"true":"false");});}
+ function battleAutoPotions(potions){const options=getBattleAutoOptions();return {red:options.redPotion?Math.max(0,Math.floor(Number(potions?.red)||0)):0,blue:options.bluePotion?Math.max(0,Math.floor(Number(potions?.blue)||0)):0,green:options.greenPotion?Math.max(0,Math.floor(Number(potions?.green)||0)):0};}
  function readActivity(){const saved=read(ACTIVITY_KEY,{});return saved&&typeof saved==="object"?saved:{};}
  // Daily allocation of the locked math. The second argument is accepted for
  // call-site compatibility but ignored: the story goal is always 5,000,
@@ -287,7 +297,10 @@
   const mode=button.dataset.gameMode;
   if(!setMode(mode))render();
  }));
- window.ZeldaGameModes={getMode,getProfile,canChange,setMode,processActivityRows,battleTarget,flowAllocation,applyPartyTransfers,owedBattles,battleLedgerDay,recordQueueResolved,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage,STORY_GOAL_STEPS,BONUS_STEPS,EXPLORATION_STEPS,DAILY_COUNTED_CAP};
+ document.querySelectorAll("[data-battle-auto]").forEach(input=>input.addEventListener("change",()=>setBattleAutoOption(input.dataset.battleAuto,input.checked)));
+ document.querySelectorAll("[data-battle-auto-preset]").forEach(button=>button.addEventListener("click",()=>setBattleAutoPreset(button.dataset.battleAutoPreset)));
+ renderBattleAutoOptions();
+ window.ZeldaGameModes={getMode,getProfile,canChange,setMode,getBattleAutoOptions,isBattleAutoEnabled,setBattleAutoOption,setBattleAutoPreset,battleAutoPotions,renderBattleAutoOptions,processActivityRows,battleTarget,flowAllocation,applyPartyTransfers,owedBattles,battleLedgerDay,recordQueueResolved,recordDeath,applyDeathPenalty,render,getLockMessage:lockMessage,STORY_GOAL_STEPS,BONUS_STEPS,EXPLORATION_STEPS,DAILY_COUNTED_CAP};
  if(typeof window.addEventListener==="function"){window.addEventListener("focus",render);window.addEventListener("pageshow",render);}
  if(typeof window.setInterval==="function")window.setInterval(()=>{
   if(document.visibilityState==="hidden")return;

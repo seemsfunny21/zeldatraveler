@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8');
 
 test('chronicle points to the flying white fairy',()=>{
-  assert.match(read('index.html'),/Πάτησε στην άσπρη νεράιδα που πετάει για να αλλάξει η διάταξη και το μέγεθος του κειμένου\./);
+  assert.match(read('index.html'),/Αν θέλεις να αλλάξει η εμφάνιση, πάτησε στη νεράιδα/);
   assert.match(read('index.html'),/id="storyReaderToggle"[^>]*><img src="\.\/gifs\/navifinal\.gif"/);
 });
 
@@ -35,8 +35,8 @@ test('no first-visit tour; guide opens only from Settings',()=>{
 });
 
 test('cache version bumped for reader preview batch',()=>{
-  assert.match(read('sw.js'),/20270101-battle-videos-ch4/);
-  assert.match(read('index.html'),/style-01-system\.css\?v=20270101-battle-videos-ch4/);
+  assert.match(read('sw.js'),/20270101-battle-options-chronicle/);
+  assert.match(read('index.html'),/style-01-system\.css\?v=20270101-battle-options-chronicle/);
 });
 
 test('widget bridge sends real goal chapter region per player without sensitive data',()=>{

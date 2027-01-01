@@ -1132,6 +1132,39 @@ html body main.parchment-panel #tab-missions small{font-size:var(--zt-ui-small)!
   font-size:clamp(10px,3.2vw,13px)!important;white-space:nowrap!important;
 }
 
+
+/* Battle auto options + Chronicle head (2027-01-01): photo left top,
+   title right top, fairy below title, black frame below fairy. */
+.zt-battle-options{margin-top:14px;padding:12px;border:1px solid #c9a227;border-radius:12px;background:linear-gradient(180deg,rgba(43,28,12,.96),rgba(18,11,3,.98));color:#f3dfae}
+.zt-battle-options h4{margin:0 0 6px;color:#ffe9b0;letter-spacing:.06em;text-align:center}
+.zt-battle-options p{margin:0 0 10px;text-align:center;line-height:1.4}
+.zt-battle-auto-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.zt-battle-auto-presets button{min-height:42px;border:1px solid #c9a227;border-radius:9px;background:#1c1206;color:#f3dfae;font-weight:800;padding:7px}
+.zt-battle-auto-presets button.is-active{background:linear-gradient(180deg,#6b4a12,#3a2708);color:#fff0c8;box-shadow:inset 0 0 0 1px rgba(255,233,176,.35)}
+.zt-battle-auto-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.zt-battle-auto-option{display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 8px;border:1px solid rgba(201,162,39,.65);border-radius:9px;background:rgba(0,0,0,.32);cursor:pointer}
+.zt-battle-auto-option input{width:20px;height:20px;flex:0 0 auto;accent-color:#c9a227}
+.zt-battle-auto-option img{width:30px;height:30px;object-fit:contain;flex:0 0 auto}
+.zt-battle-auto-option span{line-height:1.2;font-weight:700}
+#tab-chronicle .story-chronicle-head{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+#tab-chronicle .story-chronicle-head .story-scene-title{margin:0 0 4px!important;text-align:center}
+#tab-chronicle .story-chronicle-head .story-reader-toggle{margin:0 auto 2px!important}
+#tab-chronicle .story-fairy-note{font-size:15px!important;width:min(100%,300px);margin:2px auto 8px!important;padding:8px 10px!important;border:1px solid #c9a227!important;border-radius:10px;background:#050505!important;color:#f3dfae!important;text-align:center;line-height:1.35!important;box-sizing:border-box}
+#tab-chronicle .story-chronicle-head .story-scene-location{text-align:center}
+@media(max-width:380px){.zt-battle-auto-grid{grid-template-columns:1fr 1fr}.zt-battle-auto-option{gap:5px;padding:5px}.zt-battle-auto-option img{width:25px;height:25px}}
+#tab-chronicle .story-fairy-note::first-letter{font-size:inherit!important;float:none!important;line-height:inherit!important}
+#tab-chronicle .story-chronicle-head .story-reader-toggle{width:72px!important;height:68px!important;flex:0 0 auto}
+#tab-chronicle .story-chronicle-head .story-reader-toggle img{width:68px!important;height:64px!important;opacity:1!important;visibility:visible!important}
+
+html body .zt-settings-dialog .zt-battle-options{font-size:16px!important}html body .zt-settings-dialog .zt-battle-options h4{font-size:20px!important}html body .zt-settings-dialog .zt-battle-options p{font-size:15px!important}
+html body .zt-settings-dialog .zt-battle-auto-presets button{font-size:15px!important;line-height:1.25}
+.zt-battle-auto-option{min-width:0;overflow:hidden}html body .zt-settings-dialog .zt-battle-auto-option span{font-size:15px!important;min-width:0;overflow-wrap:anywhere}
+#tab-chronicle .story-fairy-note::first-letter{margin:0!important;padding:0!important;font-weight:inherit!important}
+#tab-chronicle .story-chronicle-head .story-reader-toggle{overflow:hidden}
+#tab-chronicle .story-chronicle-head .story-reader-toggle img{width:132px!important;height:128px!important;max-width:none!important;object-fit:contain}
+
+.zt-battle-auto-option{gap:5px;padding:6px}.zt-battle-auto-option input{width:18px;height:18px}.zt-battle-auto-option img{width:24px;height:24px}
+html body .zt-settings-dialog .zt-battle-auto-option span{font-size:14px!important;overflow-wrap:normal;word-break:normal}
 /* Map reading scale (2026-12-27): every Map panel follows the common
    Settings reading choice (default largest), like Chronicle/Missions.
    Progress, stats, extra steps, shops, equipment upgrades, party/ranking
