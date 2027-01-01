@@ -32,8 +32,8 @@ test("Link hurt at Lanmolas heals before boss instead of spiralling in chapter 3
 });
 test("health exposes Link chapter/section without save contents",()=>{
   const edge=read("supabase/functions/zelda-account/index.ts");
-  assert.match(edge,/20270101-battle-options-chronicle/);
+  assert.match(edge,/20270101-gold-fairy/);
   assert.match(edge,/story_advanced: linkResult\.storyAdvanced/);
   assert.match(edge,/death_lost_day: linkResult\.deathLostDay/);
-  assert.match(read("sw.js"),/20270101-battle-options-chronicle/);
+  assert.match(read("sw.js"),/20270101-gold-fairy/);
 });

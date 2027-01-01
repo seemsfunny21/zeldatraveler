@@ -44,7 +44,7 @@ test('shop weather line is cream on dark walnut in every reader theme',()=>{
 });
 
 test('map reading weather cache and health version',()=>{
-  assert.match(read('sw.js'),/CACHE_VERSION = '20270101-battle-options-chronicle'/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20270101-battle-options-chronicle/);
+  assert.match(read('sw.js'),/CACHE_VERSION = '20270101-gold-fairy'/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20270101-gold-fairy/);
   assert.doesNotMatch(read('index.html'),/20261227-items-compact/);
 });

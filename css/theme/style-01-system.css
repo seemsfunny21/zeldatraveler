@@ -1160,8 +1160,10 @@ html body .zt-settings-dialog .zt-battle-options{font-size:16px!important}html b
 html body .zt-settings-dialog .zt-battle-auto-presets button{font-size:15px!important;line-height:1.25}
 .zt-battle-auto-option{min-width:0;overflow:hidden}html body .zt-settings-dialog .zt-battle-auto-option span{font-size:15px!important;min-width:0;overflow-wrap:anywhere}
 #tab-chronicle .story-fairy-note::first-letter{margin:0!important;padding:0!important;font-weight:inherit!important}
-#tab-chronicle .story-chronicle-head .story-reader-toggle{overflow:hidden}
-#tab-chronicle .story-chronicle-head .story-reader-toggle img{width:132px!important;height:128px!important;max-width:none!important;object-fit:contain}
+#tab-chronicle .story-chronicle-head .story-reader-toggle{width:min(100%,210px)!important;height:68px!important;overflow:visible;background:transparent!important}
+#tab-chronicle .story-chronicle-head .story-reader-toggle img{width:56px!important;height:64px!important;max-width:none!important;object-fit:contain;image-rendering:auto!important;filter:drop-shadow(0 0 7px rgba(255,196,64,.55))!important;animation:storyGoldFairyFly 4.8s ease-in-out infinite!important}
+@keyframes storyGoldFairyFly{0%,100%{transform:translate(-38px,-1px)}50%{transform:translate(38px,-6px)}}
+@media(prefers-reduced-motion:reduce){#tab-chronicle .story-chronicle-head .story-reader-toggle img{animation:none!important}}
 
 .zt-battle-auto-option{gap:5px;padding:6px}.zt-battle-auto-option input{width:18px;height:18px}.zt-battle-auto-option img{width:24px;height:24px}
 html body .zt-settings-dialog .zt-battle-auto-option span{font-size:14px!important;overflow-wrap:normal;word-break:normal}
