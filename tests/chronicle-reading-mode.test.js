@@ -23,7 +23,7 @@ test('reading settings default to largest existing size',()=>{
 });
 
 test('cache and health version bumped',()=>{
-  assert.match(read('sw.js'),/20270101-lanmolas-videos/);
-  assert.match(read('supabase/functions/zelda-account/index.ts'),/20270101-lanmolas-videos/);
-  assert.match(html,/animations-all\.css\?v=20270101-lanmolas-videos/);
+  assert.match(read('sw.js'),/20270102-share-magic-x5/);
+  assert.match(read('supabase/functions/zelda-account/index.ts'),/20270102-share-magic-x5/);
+  assert.match(html,/animations-all\.css\?v=20270102-share-magic-x5/);
 });

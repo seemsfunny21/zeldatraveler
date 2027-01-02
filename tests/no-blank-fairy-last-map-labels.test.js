@@ -26,5 +26,5 @@ test('map labels decluttered',()=>{
  assert.match(css,/traveler-map-marker img,#mapViewport \.world-map-enemy-avatar img\{pointer-events:none\}/,'marker images never intercept a tap');
 });
 test('marker swept',()=>{
- for(const p of ['index.html','sw.js','supabase/functions/zelda-account/index.ts'])assert.match(read(p),/20270101-lanmolas-videos/);
+ for(const p of ['index.html','sw.js','supabase/functions/zelda-account/index.ts'])assert.match(read(p),/20270102-share-magic-x5/);
 });

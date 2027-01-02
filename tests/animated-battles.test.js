@@ -8,9 +8,9 @@ test('animated battles: module ships inside an existing precached script', () =>
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m => m[1]);
   assert.equal(scripts.length, 20, 'CI script count unchanged');
-  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20270101-lanmolas-videos')));
+  assert.ok(scripts.some(src => src.startsWith('./js/features/game-modes.js?v=20270102-share-magic-x5')));
   const sw = read('sw.js');
-  assert.match(sw, /CACHE_VERSION = '20270101-lanmolas-videos'/);
+  assert.match(sw, /CACHE_VERSION = '20270102-share-magic-x5'/);
   assert.match(sw, /'\.\/js\/features\/game-modes\.js' \+ V/, 'animation code precached for offline');
 });
 

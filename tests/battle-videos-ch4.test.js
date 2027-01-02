@@ -20,5 +20,5 @@ test('ch4: Moldorm boss + road roster outcome 5s win/defeat videos',()=>{
  assert.match(story,/fallbackSlug:BOSS_VIDEO_FILES\[boss\.id\]/);
  assert.match(story,/playBossOutcomeVideoThen\(foughtBoss,!!won,resolve\)/);
  assert.match(guide,/κεφάλαια 1–4/);assert.match(guide,/Lanmolas, Moldorm/);
- assert.match(read('sw.js'),/CACHE_VERSION = '20270101-lanmolas-videos'/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20270102-share-magic-x5'/);
 });
