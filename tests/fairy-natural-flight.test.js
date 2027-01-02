@@ -10,7 +10,7 @@ test('Chronicle fairy flies an organic curve, never straight left-right',()=>{
  assert.ok(pts.some(p=>p[2]>0)&&pts.some(p=>p[2]<0),'banks both ways');
  assert.match(css,/storyGoldFairyFly 7\.3s/);
  assert.match(css,/prefers-reduced-motion:reduce\)\{#tab-chronicle[^{]*img\{animation:none/);
- assert.match(read('index.html'),/20270101-lanmolas-videos/);
+ assert.match(read('index.html'),/20270102-share-magic-x5/);
 });
 test('map companion and header fairies also wander organically',()=>{
  const day=read('css/components/interactive-day.css');

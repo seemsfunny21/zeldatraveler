@@ -28,7 +28,7 @@ test('compass follows Athens night 21:00-06:00 like the map veil', () => {
   const guide = read('docs/HOW_TO.md');
   assert.match(guide, /κύκλος δείχνει ήλιο την ημέρα και φεγγάρι τη νύχτα \(21:00–06:00/);
   for (const f of ['sw.js', 'index.html', 'supabase/functions/zelda-account/index.ts']) {
-    assert.match(read(f), /20270101-lanmolas-videos/, f);
+    assert.match(read(f), /20270102-share-magic-x5/, f);
     assert.doesNotMatch(read(f), /20261230-chapter-sequence/, f);
   }
 });

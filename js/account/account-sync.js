@@ -1058,6 +1058,24 @@
       zeldaLogoutButton.textContent="Αποσύνδεση λογαριασμού";
     }
   });
+
+  const zeldaShareFriendButton=document.getElementById("zeldaShareFriendBtn");
+  if(zeldaShareFriendButton)zeldaShareFriendButton.addEventListener("click",async()=>{
+    const status=document.getElementById("zeldaShareFriendStatus");
+    const shareUrl="https://seemsfunny21.github.io/zeldatraveler/";
+    const shareText="Zelda Traveler — περπάτα και ζήσε την περιπέτεια: "+shareUrl+" (Android εφαρμογή: https://github.com/seemsfunny21/zeldatraveler/releases/download/latest/zelda.apk)";
+    if(status)status.textContent="";
+    if(navigator.share){
+      try{await navigator.share({title:"Zelda Traveler",text:shareText,url:shareUrl});return;}
+      catch(error){if(error&&error.name==="AbortError")return;}
+    }
+    try{
+      await navigator.clipboard.writeText(shareText);
+      if(status)status.textContent="Ο σύνδεσμος αντιγράφηκε — επικόλλησέ τον σε Messenger, Instagram, Facebook ή email.";
+    }catch(error){
+      if(status)status.textContent=shareText;
+    }
+  });
   document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
     const token=getZeldaPlayerToken();if(!token){const status=document.getElementById("zeldaAccountStatus");if(status)status.textContent="Συνδέσου πρώτα στον λογαριασμό Zelda για να συνδέσεις την εφαρμογή Ζelda.";return;}
     const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";

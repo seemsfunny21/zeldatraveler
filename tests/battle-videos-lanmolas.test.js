@@ -19,6 +19,6 @@ test('lanmolas: boss outcome 5s win/defeat videos wired with fallback',()=>{
  assert.match(story,/fallbackSlug:BOSS_VIDEO_FILES\[boss\.id\]/);
  assert.match(story,/playBossOutcomeVideoThen\(foughtBoss,!!won,resolve\)/);
  assert.match(guide,/Lanmolas, Moldorm/);
- assert.match(read('sw.js'),/CACHE_VERSION = '20270101-lanmolas-videos'/);
- assert.match(read('supabase/functions/zelda-account/index.ts'),/20270101-lanmolas-videos/);
+ assert.match(read('sw.js'),/CACHE_VERSION = '20270102-share-magic-x5'/);
+ assert.match(read('supabase/functions/zelda-account/index.ts'),/20270102-share-magic-x5/);
 });

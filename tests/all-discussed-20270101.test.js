@@ -1,7 +1,7 @@
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8');
 test('all discussed: hidden startup, 2-3 map enemies, bottle contents, previous days',()=>{
- assert.match(read('sw.js'),/20270101-lanmolas-videos/);
+ assert.match(read('sw.js'),/20270102-share-magic-x5/);
  assert.doesNotMatch(read('js/account/account-sync.js'),/Έλεγχος λογαριασμού Zelda/);
  assert.match(read('js/account/account-sync.js'),/τα βήματα έγιναν/);
  assert.match(read('js/account/account-sync.js'),/οι ενέργειες στην εφαρμογή Zelda δεν ολοκληρώθηκαν/);

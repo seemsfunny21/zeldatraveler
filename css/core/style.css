@@ -2502,6 +2502,9 @@ button{
   .mission-section-locked.chapter-locked span { display:block; font-size:24px; }
   .mission-section-locked.chapter-locked strong,.mission-section-locked.chapter-locked small { display:block; }
   .zelda-activity-link { display:block; margin-top:10px; text-align:center; text-decoration:none; }
+  .zelda-share-friend-btn { display:block; width:100%; margin-top:10px; text-align:center; }
+  .zelda-share-friend-status { margin:6px 0 0; text-align:center; font-size:12px; color:#f4dfaa; overflow-wrap:anywhere; }
+  .zelda-share-friend-status:empty { display:none; }
   .mission-step {
     padding:11px 12px;
     border:1px solid rgba(121,80,24,.42);
@@ -5096,21 +5099,24 @@ html body #tab-settings .account-dialog-secondary,
 html body #tab-settings .reader-reset-btn,
 html body #tab-settings .account-entry-actions button,
 html body #tab-settings .zelda-account-actions-active button,
-html body #tab-settings .zelda-activity-link {
+html body #tab-settings .zelda-activity-link,
+html body #tab-settings .zelda-share-friend-btn {
   background:linear-gradient(180deg,#1b402b 0%,#0d281a 100%)!important;
   border:1px solid #d3aa50!important;
   color:#f4dfaa!important;
 }
 html body #tab-settings .account-entry-actions button :is(strong,small),
 html body #tab-settings .zelda-account-actions-active button,
-html body #tab-settings .zelda-activity-link {
+html body #tab-settings .zelda-activity-link,
+html body #tab-settings .zelda-share-friend-btn {
   color:#f4ecd8!important;
 }
 html body #tab-settings .reader-choice-buttons button:hover,
 html body #tab-settings .account-entry-actions button:hover,
 html body #tab-settings .zelda-account-actions-active button:hover,
 html body #tab-settings .reader-reset-btn:hover,
-html body #tab-settings .zelda-activity-link:hover {
+html body #tab-settings .zelda-activity-link:hover,
+html body #tab-settings .zelda-share-friend-btn:hover {
   filter:brightness(1.16) saturate(1.08)!important;
 }
 html body #tab-settings :is(button,input,select):focus-visible {

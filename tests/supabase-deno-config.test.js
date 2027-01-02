@@ -17,6 +17,6 @@ test('zelda-account supabase-js resolves through function deno.json', () => {
   const edge = read('supabase/functions/zelda-account/index.ts');
   assert.match(edge, /import \{ createClient \} from "@supabase\/supabase-js";/);
   assert.doesNotMatch(edge, /from "npm:@supabase\/supabase-js@2"/);
-  assert.match(edge, /version: "20270101-lanmolas-videos"/);
+  assert.match(edge, /version: "20270102-share-magic-x5"/);
   assert.match(read('supabase/config.toml'), /\[functions\.zelda-account\][\s\S]*verify_jwt = false/);
 });

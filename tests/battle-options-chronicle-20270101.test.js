@@ -22,4 +22,4 @@ test('chronicle head order title fairy black frame, no overlay text on photo',()
  assert.match(head,/Αν θέλεις να αλλάξει η εμφάνιση, πάτησε στη νεράιδα/);
  const css=read('css/theme/style-01-system.css');assert.match(css,/\.story-fairy-note\{[^}]*background:#050505/);
 });
-test('cache marker',()=>{assert.match(read('sw.js'),/20270101-lanmolas-videos/);assert.match(read('supabase/functions/zelda-account/index.ts'),/20270101-lanmolas-videos/);});
+test('cache marker',()=>{assert.match(read('sw.js'),/20270102-share-magic-x5/);assert.match(read('supabase/functions/zelda-account/index.ts'),/20270102-share-magic-x5/);});

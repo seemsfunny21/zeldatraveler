@@ -23,9 +23,9 @@ test('interactive day boxes are readable Style01 in every state', () => {
 });
 
 test('contrast boxes cache version is live-bumped', () => {
-  assert.match(read('sw.js'), /CACHE_VERSION = '20270101-lanmolas-videos'/);
-  assert.match(read('index.html'), /interactive-day\.css\?v=20270101-lanmolas-videos/);
-  assert.match(read('index.html'), /style-01-system\.css\?v=20270101-lanmolas-videos/);
+  assert.match(read('sw.js'), /CACHE_VERSION = '20270102-share-magic-x5'/);
+  assert.match(read('index.html'), /interactive-day\.css\?v=20270102-share-magic-x5/);
+  assert.match(read('index.html'), /style-01-system\.css\?v=20270102-share-magic-x5/);
 });
 
 test('active regional side quest card is dark Style01 with stage lines', () => {
